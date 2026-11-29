@@ -57,6 +57,9 @@ for (const mode of ["sloppy-iife", "strict-iife", "esm"] as const) {
     expect(await svg.evaluate(svgValues)).toEqual({ width: 100, height: 100, length: 24 });
     await expect(page.locator("#text")).toHaveValue("initial");
     await expect(page.locator("#check")).not.toBeChecked();
+    // Without a host value a select shows what its markup selects, not its last option.
+    await expect(page.locator("#uncontrolled")).toHaveValue("");
+    await expect(page.locator("#preselected")).toHaveValue("chosen");
     await page.getByRole("button", { name: "Action" }).click();
     await page.locator("#text").fill("typed");
     await page.evaluate(() => window.domPropertyFixture.update());

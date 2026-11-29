@@ -39,8 +39,10 @@ export function createWebRenderer(
     onMount(vnode, node) {
       // A native select cannot resolve its value until its options exist.
       // The normal property subscription still handles subsequent Signal updates.
-      if (vnode.type === "select" && Object.hasOwn(vnode.props, "value")) {
-        setDOMProperty(node as Element, "value", vnode.props.value);
+      if (vnode.type === "select") {
+        if (Object.hasOwn(vnode.props, "value"))
+          setDOMProperty(node as Element, "value", vnode.props.value);
+        else resetSelectedness(node as unknown as HTMLSelectElement);
       }
       return runShadows(runtime, vnode as unknown as VNode, node as unknown as Element);
     },
@@ -89,6 +91,23 @@ export function createWebRenderer(
     render,
     renderToHtml: (node) => renderToHtmlWithRuntime(runtime, node),
   };
+}
+
+/**
+ * Siblings mount last to first, so the browser selects a single-choice select's first inserted
+ * option, which is its last one. Without a host value, restore what parsing the same markup
+ * would select: the last `selected` option, otherwise the first enabled one.
+ */
+function resetSelectedness(select: HTMLSelectElement): void {
+  const options = Array.from(select.options ?? []);
+  if (select.multiple || select.size > 1) {
+    for (const option of options) option.selected = option.defaultSelected;
+    return;
+  }
+  const chosen =
+    options.filter((option) => option.defaultSelected).pop() ??
+    options.find((option) => !option.disabled);
+  if (chosen) chosen.selected = true;
 }
 
 /** The default runtime's Web renderer; apps that install into it use this one. */

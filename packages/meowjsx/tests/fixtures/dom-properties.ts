@@ -63,6 +63,20 @@ const rendered = createWebRenderer(runtime).render(
     }),
     h("input", { id: "check", type: "checkbox", checked }),
     h(
+      "select",
+      { id: "uncontrolled" },
+      h("option", { value: "" }, "Automatic"),
+      h("option", { value: "first" }, "First"),
+      h("option", { value: "last" }, "Last"),
+    ),
+    h(
+      "select",
+      { id: "preselected" },
+      h("option", { value: "first" }, "First"),
+      h("option", { value: "chosen", selected: true }, "Chosen"),
+      h("option", { value: "last" }, "Last"),
+    ),
+    h(
       "button",
       {
         type: "button",

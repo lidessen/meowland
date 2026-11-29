@@ -2,6 +2,7 @@ import { css, parts } from "meowcss/meowjsx";
 import { compileTokens, tokenRef, type TokenSet } from "meowcss";
 import {
   doodleUiTokens,
+  irisUiTokens,
   journalUiTokens,
   meowUiTokens,
   ottrUiTokens,
@@ -19,7 +20,15 @@ const navList = parts<typeof NavList>("nav-list");
 const searchInput = parts<typeof SearchInput>("search-input");
 
 /** The Meowtail themes that can paint the gallery's own chrome; standard when none is named. */
-export const chromeThemes = ["standard", "journal", "meow", "ottr", "doodle", "pine"] as const;
+export const chromeThemes = [
+  "standard",
+  "journal",
+  "meow",
+  "ottr",
+  "doodle",
+  "pine",
+  "iris",
+] as const;
 export type ChromeTheme = (typeof chromeThemes)[number];
 /** The root attribute that selects a chrome theme other than standard. */
 export const chromeThemeAttribute = "data-meowbook-chrome";
@@ -51,6 +60,7 @@ export const chromeThemeStyles = [
   scopedTokens("ottr", ottrUiTokens),
   scopedTokens("doodle", doodleUiTokens),
   scopedTokens("pine", pineUiTokens),
+  scopedTokens("iris", irisUiTokens),
 ].join("\n");
 
 export const galleryStyles = css`

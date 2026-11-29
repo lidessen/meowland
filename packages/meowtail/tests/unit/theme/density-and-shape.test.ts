@@ -5,6 +5,7 @@ import { css } from "meowcss/meowjsx";
 import {
   defineUiTokens,
   doodleUiTokenValues,
+  irisUiTokenValues,
   journalUiTokenValues,
   meowUiTokenValues,
   ottrTheme,
@@ -27,6 +28,7 @@ const themes = {
   ottr: ottrUiTokenValues,
   doodle: doodleUiTokenValues,
   pine: pineUiTokenValues,
+  iris: irisUiTokenValues,
 } as const;
 
 const rule = (cssText: string, selector: string) => {

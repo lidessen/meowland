@@ -33,6 +33,12 @@
   callouts and plan badges. Custom theme value trees add them. No new shadow role: `shadow.dock`
   and `shadow.float` already name floating chrome.
 
+- Add `irisTheme` (`irisUiTokenValues`, `irisUiTokens`, `irisFonts`) and the `iris` registry theme
+  preset: cool neutral surfaces, one iris accent with separately tuned dark values, pill controls
+  and fields, hairlines instead of shadows, Geist, Inter and Geist Mono, and compact density by
+  default. It is in the gallery's theme control and the story matrix. Ottr and the standard theme
+  are unchanged.
+
 - On a coarse pointer every field surface (`Input`, `Textarea`, `Select`, `SearchInput`,
   `NumberInput`, `Autocomplete`, `TokenField` and the `ChoiceSelect` trigger) takes the 44px
   touch height and 16px text. Before, only `ChoiceSelect` grew, so a search box beside a picker

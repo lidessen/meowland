@@ -3,6 +3,8 @@ import { auditCSS } from "meowcss";
 import {
   doodleTheme,
   doodleUiTokenValues,
+  irisTheme,
+  irisUiTokenValues,
   ottrTheme,
   ottrUiTokenValues,
   pineTheme,
@@ -58,6 +60,17 @@ test("the public Doodle theme uses the same roles and standard component rules",
   ).toBe(true);
   expect(doodleTheme.name).toBe(standardTheme.name);
   expect(auditCSS(doodleTheme.cssText, standardAuditRules)).toEqual([]);
+});
+
+test("Iris declares the standard roles, reuses the component rules and opens compact", () => {
+  expect(declaredNames(irisTheme.cssText)).toEqual(declaredNames(standardTheme.cssText));
+  expect(
+    irisTheme.cssText.endsWith(standardThemeStyles.map((style) => style.text).join("\n")),
+  ).toBe(true);
+  expect(irisTheme.name).toBe(standardTheme.name);
+  expect(auditCSS(irisTheme.cssText, standardAuditRules)).toEqual([]);
+  expect(irisTheme.defaults.attributes["data-option-meowui-density"]).toBe("compact");
+  expect(standardTheme.defaults.attributes["data-option-meowui-density"]).toBe("comfortable");
 });
 
 test("journal lists every web font its type stacks name", () => {
@@ -124,6 +137,7 @@ test("all concrete themes keep text, actions and focus readable in both schemes"
     ["ottr", ottrUiTokenValues],
     ["doodle", doodleUiTokenValues],
     ["pine", pineUiTokenValues],
+    ["iris", irisUiTokenValues],
   ] as const) {
     for (const scheme of [0, 1] as const) {
       for (const [ink, surface, minimum] of pairs) {

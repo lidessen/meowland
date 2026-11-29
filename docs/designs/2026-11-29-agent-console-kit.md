@@ -89,6 +89,28 @@ Role set: `control` (36 and 44px controls), `controlSmall` (28px controls), `fie
 plan named six; `controlSmall` and `dialog` are the two variants today's look needs, because small
 buttons use `md` and dialogs use `xxl` and Phase 1 keeps today's look in existing themes.
 
+### Phase 1 as built
+
+Landed with the decision above, on 2026-11-29:
+
+- `density` on `standardOptions`; `defineUiTokens` resolves the compact values (13px body on a 20px
+  line, leading 1.5384615385, 32px regular controls, 16px panel and section spacing). A theme's own
+  value is its `comfortable` branch, and a theme picks its default in `defineTheme`.
+- Eight shape roles. Families migrated: Button, field surfaces and the ChoiceSelect search field,
+  Item, ChoiceGroup rows, Tabs and SegmentedControl, the card-like surfaces, Popover, Toast, Dialog
+  and CommandPalette. Each role defaults to its ladder step; the existing themes did not change.
+  NavList rows, menu items, tags, avatars and the chat composer keep the ladder; the composer bar
+  moves to `radius.control` and the NavList rows move in phase 2.
+- `PageFrame` variant `inset`, `surface.glass` with `effect.backdrop` and the `ui.surface.glass`
+  class value, and the four `status.*Soft` fills. The Soft fills and the glass surface have their
+  consumers in phases 2 and 3 (the floating tab bar, Tag tones, plan badges); until then only
+  hosts use them.
+- The Iris preset (values, `irisFonts`, registry entry, gallery theme control, story matrix and a
+  browser spec).
+
+Not done here: the NavList `floating` surface and `badgeTone` (phase 2), and no host rule or
+Workcells file changed.
+
 ## Gap analysis
 
 What E needs, what Meowtail has today, and the change. "Theme" means token values only; "option" is

@@ -21,6 +21,7 @@ import { journalUiTokens } from "./journal.tokens";
 import { ottrUiTokens } from "./ottr.tokens";
 import { doodleUiTokens } from "./doodle.tokens";
 import { pineUiTokens } from "./pine.tokens";
+import { irisUiTokens } from "./iris.tokens";
 import { meowUiTokens } from "./meow.tokens";
 import { utilityStyles } from "./utilities";
 import { choiceSelectStyles } from "./components/choice-select.styles";
@@ -138,6 +139,7 @@ export { meowUiTokenValues, meowUiTokens } from "./meow.tokens";
 export { ottrUiTokenValues, ottrUiTokens } from "./ottr.tokens";
 export { doodleFonts, doodleUiTokenValues, doodleUiTokens } from "./doodle.tokens";
 export { pineFonts, pineUiTokenValues, pineUiTokens } from "./pine.tokens";
+export { irisFonts, irisUiTokenValues, irisUiTokens } from "./iris.tokens";
 export { ui, utilityStyles } from "./utilities";
 export { chartTokens } from "./shared/chart.tokens";
 
@@ -359,6 +361,27 @@ export const pineTheme = /* @__PURE__ */ defineTheme({
   options: standardOptions,
   defaults: { scheme: "auto", density: "comfortable" },
   tokens: pineThemeTokens,
+  styles: standardThemeStyles,
+});
+
+/**
+ * Iris is a dense workbench theme for supervising agents: cool neutral surfaces, one iris accent,
+ * pill controls and Geist, Inter and Geist Mono type. It opens at compact density; select
+ * `comfortable` for the standard scale. Mount it instead of `standardTheme`; components and
+ * markup do not change.
+ */
+export const irisThemeTokens = [
+  irisUiTokens,
+  chatTokens,
+  alertTokens,
+  codeHighlightTokens,
+  chartTokens,
+] as const;
+
+export const irisTheme = /* @__PURE__ */ defineTheme({
+  options: standardOptions,
+  defaults: { scheme: "auto", density: "compact" },
+  tokens: irisThemeTokens,
   styles: standardThemeStyles,
 });
 

@@ -67,4 +67,10 @@ export const segmentedControlStyles = css`
     opacity: 0.4;
     cursor: not-allowed;
   }
+  ${segmentedControlPartRefs.count} {
+    margin-inline-start: 6px;
+    color: ${uiTokens.ink.tertiary};
+    font-variant-numeric: tabular-nums;
+    font-weight: ${uiTokens.type.weight.regular};
+  }
 `;

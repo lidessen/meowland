@@ -3,6 +3,7 @@ import { uiTokens } from "../tokens";
 import { ui } from "../utilities";
 
 import type { Stat } from "../../components/stat";
+import { statOptions } from "../../components/stat.options";
 const stat = parts<typeof Stat>("stat");
 export const statStyles = css`
   ${stat.root} {
@@ -28,6 +29,11 @@ export const statStyles = css`
     letter-spacing: ${uiTokens.type.trackingTight};
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
+  }
+  ${stat.root}[${statOptions.attribute("size")}="compact"] ${stat.value} {
+    font-size: ${uiTokens.type.title};
+    line-height: ${uiTokens.type.line.title};
+    font-weight: ${uiTokens.type.weight.semibold};
   }
   ${stat.detail} {
     color: ${uiTokens.ink.tertiary};

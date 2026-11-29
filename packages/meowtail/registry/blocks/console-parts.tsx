@@ -44,7 +44,7 @@ const dotStates = {
 } as const;
 
 export function StateMark({ state }: { state: ConsoleState }) {
-  return <StatusDot state={dotStates[state]} />;
+  return <StatusDot state={dotStates[state]} appearance="glyph" />;
 }
 
 export interface ConsoleRecord {
@@ -55,7 +55,7 @@ export interface ConsoleRecord {
   facts: readonly string[];
   /** Short age such as "3m". */
   age?: string;
-  tag?: { label: string; tone?: "neutral" | "accent" | "warning" };
+  tag?: { label: string; tone?: "neutral" | "accent" | "warning" | "success" | "danger" };
 }
 
 export interface ConsoleRecordGroup {
@@ -84,16 +84,18 @@ export function RecordList(props: {
           {group.records.map((record) => (
             <Item
               as="button"
-              size="small"
+              size="compact"
               role="listitem"
               selected={selected(record.id)}
               onClick={() => props.onSelect?.(record)}
               leading={<StateMark state={record.state} />}
               title={record.title}
               description={record.facts.join(" · ")}
-              meta={record.age}
               trailing={
-                record.tag ? <Tag tone={record.tag.tone}>{record.tag.label}</Tag> : undefined
+                <Inline gap="compact" align="center">
+                  {record.tag ? <Tag tone={record.tag.tone}>{record.tag.label}</Tag> : null}
+                  {record.age ? <span>{record.age}</span> : null}
+                </Inline>
               }
             />
           ))}
@@ -111,7 +113,7 @@ export function PropertiesPanel(props: {
   return (
     <Stack gap="compact" aria-label={props.label}>
       <Text variant="caption">{props.label}</Text>
-      <DescriptionList>
+      <DescriptionList layout="properties">
         {props.rows.map(([term, value]) => (
           <DescriptionItem term={term}>{value}</DescriptionItem>
         ))}

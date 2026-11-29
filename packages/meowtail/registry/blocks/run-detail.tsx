@@ -1,5 +1,5 @@
 import { h, type Child } from "meowjsx";
-import { Grid, Inline, LayoutItem, Progress, Stack, Stat, TerminalBlock } from "meowtail";
+import { Inline, LayoutItem, Progress, Stack, Stat, StatGroup, TerminalBlock } from "meowtail";
 import { AgentRun, type RunStep } from "./console-parts";
 
 export interface RunDetailProps {
@@ -20,11 +20,11 @@ export interface RunDetailProps {
 export function RunDetail(props: RunDetailProps) {
   return (
     <Stack gap="normal">
-      <Grid columns="auto" minColumnWidth="compact" gap="compact">
+      <StatGroup label="Run summary">
         {props.stats.map((stat) => (
-          <Stat label={stat.label} value={stat.value} detail={stat.detail} />
+          <Stat size="compact" label={stat.label} value={stat.value} detail={stat.detail} />
         ))}
-      </Grid>
+      </StatGroup>
       <Progress
         label={props.progress.label}
         value={props.progress.value}

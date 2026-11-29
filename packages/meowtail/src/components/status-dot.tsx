@@ -36,5 +36,5 @@ export function StatusDot(
 StatusDot.meta = {
   name: "status-dot",
   parts: ["root"],
-  style: defineStyleProps(statusDotOptions, { defaults: { state: "unknown" } }),
+  style: defineStyleProps(statusDotOptions, { defaults: { state: "unknown", appearance: "dot" } }),
 } as const;

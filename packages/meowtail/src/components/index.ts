@@ -74,7 +74,8 @@ export {
 } from "./table";
 export { NavItem, type NavItemProps } from "./nav-item";
 export { Separator, type SeparatorProps } from "./separator";
-export { Stat, type StatProps } from "./stat";
+export { Stat, type StatProps, statOptions } from "./stat";
+export { StatGroup, type StatGroupProps } from "./stat-group";
 export { Textarea, type TextareaProps } from "./textarea";
 export { Stack, type StackProps } from "./stack";
 export { PageFrame, type PageFrameProps, pageFrameOptions } from "./page-frame";
@@ -96,6 +97,7 @@ export {
   DescriptionItem,
   type DescriptionListProps,
   type DescriptionItemProps,
+  descriptionListOptions,
 } from "./description-list";
 export type { LayoutAlign, LayoutJustify, LayoutGap, LayoutElement } from "./layout-types";
 export { Inline, type InlineProps } from "./inline";

@@ -4,6 +4,8 @@ import { elementId } from "../shared/element-id";
 export interface SegmentedControlOption {
   value: string;
   label: string;
+  /** A quiet number after the label, such as how many records the choice shows. */
+  count?: number | string;
   disabled?: boolean;
   title?: string;
 }
@@ -104,7 +106,14 @@ export function SegmentedControl(
                   ]}
                 />
               }
-              {<span ref={[context.parts.label]}>{option.label}</span>}
+              {
+                <span ref={[context.parts.label]}>
+                  {option.label}
+                  {option.count !== undefined ? (
+                    <span ref={[context.parts.count]}>{String(option.count)}</span>
+                  ) : null}
+                </span>
+              }
             </label>
           ))}
         </div>
@@ -114,5 +123,5 @@ export function SegmentedControl(
 }
 SegmentedControl.meta = {
   name: "segmented-control",
-  parts: ["root", "legend", "options", "option", "input", "label"],
+  parts: ["root", "legend", "options", "option", "input", "label", "count"],
 } as const;

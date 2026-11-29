@@ -77,6 +77,7 @@ import { tokenFieldStyles } from "./components/token-field.styles";
 import { autocompleteStyles } from "./components/autocomplete.styles";
 import { itemStyles } from "./components/item.styles";
 import { statStyles } from "./components/stat.styles";
+import { statGroupStyles } from "./components/stat-group.styles";
 import { toggleStyles } from "./components/toggle.styles";
 import { segmentedControlStyles } from "./components/segmented-control.styles";
 import { textShimmerStyles } from "./components/text-shimmer.styles";
@@ -220,6 +221,7 @@ export const standardThemeStyles = [
   mermaidDiagramStyles,
   itemStyles,
   statStyles,
+  statGroupStyles,
   toolbarStyles,
   tabsStyles,
   breadcrumbStyles,

@@ -2856,7 +2856,12 @@
     "description": "Related terms and values share a natural label column within the available width.",
     "status": "Beta",
     "parts": ["root"],
-    "options": {},
+    "options": {
+      "layout": {
+        "values": ["auto", "properties"],
+        "default": "auto"
+      }
+    },
     "props": [
       {
         "name": "className",
@@ -2865,7 +2870,7 @@
         "liveness": "unknown"
       }
     ],
-    "extends": ["Props"],
+    "extends": ["Props", "ThemedProps<typeof descriptionListOptions>"],
     "behaviors": [],
     "examples": ["description-list-composition"]
   },
@@ -3896,7 +3901,7 @@
     "parts": ["root", "leading", "content", "meta", "title", "description", "trailing"],
     "options": {
       "size": {
-        "values": ["small", "medium"],
+        "values": ["compact", "small", "medium"],
         "default": "medium"
       },
       "variant": {
@@ -6110,7 +6115,7 @@
     "symbol": "SegmentedControl",
     "description": "A single choice, using native radio keyboard semantics; tabs remain a separate component.",
     "status": "Beta",
-    "parts": ["root", "legend", "options", "option", "input", "label"],
+    "parts": ["root", "legend", "options", "option", "input", "label", "count"],
     "options": {},
     "props": [
       {
@@ -6563,7 +6568,12 @@
     "description": "One summary figure: a short label, the figure, and an optional supporting fact. The figure is the largest text in the block and is never colored; a state belongs in a Status beside it. Hosts place several Stats in a Grid, a Card, or a toolbar strip.",
     "status": "Beta",
     "parts": ["root", "label", "value", "detail"],
-    "options": {},
+    "options": {
+      "size": {
+        "values": ["default", "compact"],
+        "default": "default"
+      }
+    },
     "props": [
       {
         "name": "label",
@@ -6600,9 +6610,35 @@
         "liveness": "unknown"
       }
     ],
-    "extends": ["Props"],
+    "extends": ["Props", "ThemedProps<typeof statOptions>"],
     "behaviors": [],
     "examples": ["stat-summary"]
+  },
+  {
+    "name": "stat-group",
+    "symbol": "StatGroup",
+    "description": "Related figures in one outlined strip, divided by hairlines, such as a run's status, duration, agent and steps. Pass `Stat` children, usually at `size=\"compact\"`; the strip wraps to more rows when it runs out of width.",
+    "status": "Experimental",
+    "parts": ["root", "item"],
+    "options": {},
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "optional": false,
+        "description": "The group's accessible name, such as \"Run summary\".",
+        "liveness": "unknown"
+      },
+      {
+        "name": "className",
+        "type": "Props[\"className\"]",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "examples": ["stat-group"]
   },
   {
     "name": "state-dot",
@@ -6697,6 +6733,10 @@
       "state": {
         "values": ["processing", "success", "returned", "warning", "danger", "unknown", "idle"],
         "default": "unknown"
+      },
+      "appearance": {
+        "values": ["dot", "glyph"],
+        "default": "dot"
       }
     },
     "props": [
@@ -6956,7 +6996,7 @@
     "parts": ["root"],
     "options": {
       "tone": {
-        "values": ["neutral", "accent", "warning"],
+        "values": ["neutral", "accent", "warning", "success", "danger"],
         "default": "neutral"
       },
       "kind": {

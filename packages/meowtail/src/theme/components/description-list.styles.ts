@@ -2,6 +2,7 @@ import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
 import type { DescriptionItem, DescriptionList } from "../../components/description-list";
+import { descriptionListOptions } from "../../components/description-list.options";
 const descriptionListPartRefs = parts<typeof DescriptionList>("description-list");
 const descriptionItemPartRefs = parts<typeof DescriptionItem>("description-item");
 const list = descriptionListPartRefs.root;
@@ -45,5 +46,22 @@ export const descriptionListStyles = css`
       font-size: ${uiTokens.type.caption};
       line-height: ${uiTokens.type.line.caption};
     }
+  }
+  /* Properties: a side panel's facts. The term column keeps its width and the pairs never stack,
+     even in a narrow panel; values center on their row so chips and marks line up. */
+  ${list}[${descriptionListOptions.attribute("layout")}="properties"] {
+    grid-template-columns: minmax(64px, max-content) minmax(0, 1fr);
+    column-gap: ${uiTokens.space.section};
+    row-gap: 6px;
+  }
+  ${list}[${descriptionListOptions.attribute("layout")}="properties"] ${item("root")} {
+    grid-template-columns: subgrid;
+    align-items: center;
+    min-height: 24px;
+  }
+  ${list}[${descriptionListOptions.attribute("layout")}="properties"] ${item("term")} {
+    color: ${uiTokens.ink.tertiary};
+    font-size: ${uiTokens.type.caption};
+    line-height: ${uiTokens.type.line.caption};
   }
 `;

@@ -107,6 +107,7 @@ export const MeowUIComponent = {
   Field: "field",
   Separator: "separator",
   Stat: "stat",
+  StatGroup: "stat-group",
   Dialog: "dialog",
   DialogPanel: "dialog-panel",
   DialogHeader: "dialog-header",
@@ -253,6 +254,7 @@ export const meowUIComponents = [
   Components.Field,
   Components.Separator,
   Components.Stat,
+  Components.StatGroup,
   Components.Dialog,
   Components.DialogPanel,
   Components.DialogHeader,
@@ -448,6 +450,7 @@ declare module "meowjsx" {
     field: { parts: ComponentParts<typeof import("../components/field").Field> };
     separator: { parts: ComponentParts<typeof import("../components/separator").Separator> };
     stat: { parts: ComponentParts<typeof import("../components/stat").Stat> };
+    "stat-group": { parts: ComponentParts<typeof import("../components/stat-group").StatGroup> };
     dialog: { parts: ComponentParts<typeof import("../components/dialog").Dialog> };
     "dialog-panel": { parts: ComponentParts<typeof import("../components/dialog").DialogPanel> };
     "dialog-header": { parts: ComponentParts<typeof import("../components/dialog").DialogHeader> };

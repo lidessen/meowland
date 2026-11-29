@@ -32,6 +32,29 @@ export const itemStyles = css`
     }
   }
   ${itemPartRefs.root} {
+    ${itemOptions.when({ size: "compact" })} {
+      min-height: 0;
+      padding: 6px 10px;
+      gap: 10px;
+    }
+  }
+  /* A dense row scans down the left edge: one line of title, one of facts, and the trailing
+     facts (age, a tag) on the title's line instead of centered on the row. */
+  ${itemPartRefs.root}[${itemOptions.attribute("size")}="compact"] :is(${itemPartRefs.title}, ${itemPartRefs.description}) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  ${itemPartRefs.root}[${itemOptions.attribute("size")}="compact"] ${itemPartRefs.content} {
+    gap: 0;
+  }
+  ${itemPartRefs.root}[${itemOptions.attribute("size")}="compact"] ${itemPartRefs.trailing} {
+    align-self: flex-start;
+    height: 1lh;
+    flex-wrap: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  ${itemPartRefs.root} {
     ${itemOptions.when({ variant: "outline" })} {
       border-color: ${uiTokens.line.edge};
       background: ${uiTokens.surface.raised};

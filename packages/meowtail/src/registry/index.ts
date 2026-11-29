@@ -50,6 +50,8 @@ export const MeowUIComponent = {
   Chart: "chart",
   Form: "form",
   CommandPalette: "command-palette",
+  CommandTrigger: "command-trigger",
+  Sidebar: "sidebar",
   TreeView: "tree-view",
   TokenField: "token-field",
   Autocomplete: "autocomplete",
@@ -206,6 +208,8 @@ export const meowUIComponents = [
   Components.Chart,
   Components.Form,
   Components.CommandPalette,
+  Components.CommandTrigger,
+  Components.Sidebar,
   Components.TreeView,
   Components.TokenField,
   Components.Autocomplete,
@@ -367,6 +371,10 @@ declare module "meowjsx" {
     "command-palette": {
       parts: ComponentParts<typeof import("../components/command-palette").CommandPalette>;
     };
+    "command-trigger": {
+      parts: ComponentParts<typeof import("../components/command-trigger").CommandTrigger>;
+    };
+    sidebar: { parts: ComponentParts<typeof import("../components/sidebar").Sidebar> };
     "tree-view": { parts: ComponentParts<typeof import("../components/tree-view").TreeView> };
     "token-field": { parts: ComponentParts<typeof import("../components/token-field").TokenField> };
     autocomplete: {

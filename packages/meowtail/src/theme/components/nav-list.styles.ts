@@ -139,6 +139,15 @@ export const navListStyles = css`
     line-height: ${uiTokens.type.line.caption};
     overflow-wrap: anywhere;
   }
+  ${list("badge")}[data-tone="attention"] {
+    min-width: 18px;
+    padding: 0 6px;
+    border-radius: ${uiTokens.radius.full};
+    background: ${uiTokens.accent.soft};
+    color: ${uiTokens.accent.ink};
+    font-weight: ${uiTokens.type.weight.semibold};
+    text-align: center;
+  }
   ${list("meta")} {
     grid-area: meta;
     align-self: center;
@@ -198,6 +207,9 @@ export const navListStyles = css`
      longer fit their minimum the row scrolls sideways. */
   ${list("root")}[${layout}="bar"] {
     display: flex;
+    /* The horizontal scroll drops the bar's automatic minimum height, so a column layout would
+       squeeze it and clip the captions; the bar keeps its own height. */
+    flex: none;
     align-items: stretch;
     overflow-x: auto;
     overscroll-behavior-x: contain;

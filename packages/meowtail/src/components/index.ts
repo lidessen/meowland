@@ -78,7 +78,7 @@ export { Stat, type StatProps } from "./stat";
 export { Textarea, type TextareaProps } from "./textarea";
 export { Stack, type StackProps } from "./stack";
 export { PageFrame, type PageFrameProps, pageFrameOptions } from "./page-frame";
-export { AppBar, type AppBarProps } from "./app-bar";
+export { AppBar, type AppBarProps, appBarOptions } from "./app-bar";
 export {
   mountRegionLayout,
   type RegionRoots,
@@ -215,6 +215,8 @@ export { ResourceLink, type ResourceLinkProps } from "./resource-link";
 export { Page, type PageProps, type PageWidth } from "./page";
 export { PageHeader, type PageHeaderProps } from "./page-header";
 export { Section, type SectionProps, type SectionVariant } from "./section";
+export { Sidebar, type SidebarProps } from "./sidebar";
+export { CommandTrigger, type CommandTriggerProps } from "./command-trigger";
 export {
   NavList,
   type NavListGroup,

@@ -100,6 +100,8 @@ import { pageHeaderStyles } from "./components/page-header.styles";
 import { pageStyles } from "./components/page.styles";
 import { sectionStyles } from "./components/section.styles";
 import { navListStyles } from "./components/nav-list.styles";
+import { sidebarStyles } from "./components/sidebar.styles";
+import { commandTriggerStyles } from "./components/command-trigger.styles";
 import { modalStyles } from "./components/modal.styles";
 import { listGroupStyles } from "./components/list-group.styles";
 import { resourceCardStyles } from "./components/resource-card.styles";
@@ -172,6 +174,7 @@ export const standardThemeStyles = [
   pageStyles,
   sectionStyles,
   navListStyles,
+  sidebarStyles,
   modalStyles,
   listGroupStyles,
   resourceCardStyles,
@@ -225,6 +228,7 @@ export const standardThemeStyles = [
   chartStyles,
   formStyles,
   commandPaletteStyles,
+  commandTriggerStyles,
   treeViewStyles,
   tokenFieldStyles,
   autocompleteStyles,

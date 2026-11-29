@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+- New `Sidebar`: application navigation on the canvas with a header, a search entry, a scrolling
+  body (usually a NavList) and a footer pinned to the bottom. Routing and the narrow-screen layout
+  stay with the host.
+
+- New `CommandTrigger`: a field-shaped button that opens a command surface such as CommandPalette
+  and shows its shortcut. The host chooses the shortcut labels for the platform (`⌘ K`, `Ctrl K`).
+
+- `PageFrame` inset options: `headerPlacement` (`canvas` keeps the header above the panel; `panel`
+  makes it the panel's top edge with a hairline under it) and `bodyInset` (`panel` pads the panel's
+  content with `space.panel`).
+
+- `AppBar` takes `surface`: `canvas` (the default) paints the canvas and a bottom edge; `none` paints
+  neither, for a bar inside a container that already draws both, such as a panel header.
+
+- `NavListItem.badgeTone`: `count` (the default) keeps the quiet number; `attention` shows it as an
+  accent capsule for what needs the reader.
+
+- Fixes found by assembling the console blocks: an `Alert` keeps a code excerpt or long token inside
+  its width instead of widening past its container, and the NavList `bar` layout no longer shrinks
+  in a column layout, which clipped its captions.
+
 - **Breaking for hosts that write theme attributes by hand:** `standardOptions` has a `density`
   axis (`comfortable`, `compact`) and every theme default carries `density`. Body size, line
   height, regular control height and panel and section spacing resolve from it, so a host selects

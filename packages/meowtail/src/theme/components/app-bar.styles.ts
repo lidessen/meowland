@@ -2,6 +2,7 @@ import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
 import type { AppBar } from "../../components/app-bar";
+import { appBarOptions } from "../../components/app-bar.options";
 const appBarPartRefs = parts<typeof AppBar>("app-bar");
 export const appBarStyles = css`
   ${appBarPartRefs.root} {
@@ -13,6 +14,12 @@ export const appBarStyles = css`
     padding: 10px 16px;
     border-bottom: 1px solid ${uiTokens.line.edge};
     background: ${uiTokens.surface.canvas};
+  }
+  ${appBarPartRefs.root} {
+    ${appBarOptions.when({ surface: "none" })} {
+      border-bottom: 0;
+      background: transparent;
+    }
   }
   ${appBarPartRefs.identity} {
     display: grid;

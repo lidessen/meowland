@@ -50,7 +50,7 @@ export const choiceSelectStyles = css`
     padding: 4px 8px;
     margin-bottom: 4px;
     border: 1px solid ${uiTokens.line.control};
-    border-radius: ${uiTokens.radius.lg};
+    border-radius: ${uiTokens.radius.field};
     background: ${uiTokens.surface.field};
     color: ${uiTokens.ink.primary};
     font: ${uiTokens.type.body} / ${uiTokens.type.line.body} ${uiTokens.type.sans};

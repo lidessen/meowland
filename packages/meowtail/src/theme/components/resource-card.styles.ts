@@ -14,7 +14,7 @@ export const resourceCardStyles = css`
     min-width: 0;
     padding: ${uiTokens.space.insetInline};
     border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
-    border-radius: ${uiTokens.radius.xl};
+    border-radius: ${uiTokens.radius.card};
     background: ${uiTokens.surface.raised};
     box-shadow: ${uiTokens.shadow.raised};
     font: ${uiTokens.type.body} / ${uiTokens.type.leading} ${uiTokens.type.sans};

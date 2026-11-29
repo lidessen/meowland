@@ -40,7 +40,7 @@ export const choiceGroupStyles = css`
     min-height: 40px;
     padding: 8px 12px 8px 8px;
     border: 1px solid transparent;
-    border-radius: ${uiTokens.radius.lg};
+    border-radius: ${uiTokens.radius.row};
     cursor: pointer;
     transition:
       background-color ${uiTokens.motion.response} ${uiTokens.motion.ease},

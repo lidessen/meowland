@@ -36,6 +36,7 @@ const suggest = selectorForPart(autocompletePartRefs.input);
 const tokens = selectorForPart(tokenFieldPartRefs.control);
 
 const surfaces = `:where(${input}, ${textarea}, ${select}, ${choice}, ${search}, ${number}, ${suggest}, ${tokens})`;
+const multiLine = `:where(${textarea}, ${select}:is([multiple], [size]:not([size="0"]):not([size="1"])), ${tokens})`;
 const singleLine = `:where(${input}, ${select}:not([multiple]):is(:not([size]), [size="0"], [size="1"]), ${choice}, ${search}, ${number}, ${suggest}, ${tokens})`;
 /* Where focus lands: the element itself, or the wrapper around a bare control. */
 const focused = `:where(${input}:focus-visible, ${textarea}:focus-visible, ${select}:focus-visible, ${choice}:focus-visible, ${choice}[aria-expanded="true"], ${search}:focus-within, ${number}:focus-within, ${suggest}:focus-visible, ${tokens}:has(> input:focus-visible))`;
@@ -49,7 +50,7 @@ export const fieldSurfaceStyles = css`
     box-sizing: border-box;
     min-width: 0;
     border: 1px solid ${uiTokens.line.control};
-    border-radius: ${uiTokens.radius.lg};
+    border-radius: ${uiTokens.radius.field};
     color: ${uiTokens.ink.primary};
     background: ${uiTokens.surface.field};
     box-shadow: ${uiTokens.shadow.field};
@@ -61,6 +62,10 @@ export const fieldSurfaceStyles = css`
   }
   ${singleLine} {
     min-height: ${uiTokens.control.regular};
+  }
+  /* A box that grows past one line cannot be a capsule: it takes the row shape. */
+  ${multiLine} {
+    border-radius: ${uiTokens.radius.row};
   }
   /* A finger gets the large target and 16px text on every field, so a search box and a picker in
      one row keep one height, and iOS Safari does not zoom the page when a field takes focus. */

@@ -25,7 +25,7 @@ export const segmentedControlStyles = css`
     gap: 2px;
     /* Same track as Tabs: one control height, concentric radii. */
     padding: ${uiTokens.control.trackInset};
-    border-radius: calc(${uiTokens.radius.md} + ${uiTokens.control.trackInset});
+    border-radius: calc(${uiTokens.radius.controlSmall} + ${uiTokens.control.trackInset});
     background: ${uiTokens.surface.fill};
   }
   ${segmentedControlPartRefs.option} {
@@ -49,7 +49,7 @@ export const segmentedControlStyles = css`
     box-sizing: border-box;
     min-height: calc(${uiTokens.control.regular} - 2 * ${uiTokens.control.trackInset});
     padding: 4px 12px;
-    border-radius: ${uiTokens.radius.md};
+    border-radius: ${uiTokens.radius.controlSmall};
     text-align: center;
     font: ${uiTokens.type.weight.medium} ${uiTokens.type.body} / ${uiTokens.type.line.body}
       ${uiTokens.type.sans};

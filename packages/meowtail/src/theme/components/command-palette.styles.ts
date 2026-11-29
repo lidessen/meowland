@@ -14,7 +14,7 @@ export const commandPaletteStyles = css`
     margin: min(15vh, 120px) auto auto;
     padding: 0;
     border: 0;
-    border-radius: ${uiTokens.radius.xxl};
+    border-radius: ${uiTokens.radius.dialog};
     background: ${uiTokens.surface.overlay};
     box-shadow: ${uiTokens.shadow.float};
     color: ${uiTokens.ink.primary};

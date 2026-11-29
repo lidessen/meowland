@@ -7,7 +7,7 @@ export const webBlockStyles = css`
   ${webBlockPartRefs.root} {
     min-width: 0;
     padding: 12px 14px;
-    border-radius: ${uiTokens.radius.xl};
+    border-radius: ${uiTokens.radius.card};
     background: ${uiTokens.surface.fill};
     color: ${uiTokens.ink.primary};
     font: ${uiTokens.type.body} / ${uiTokens.type.line.bodyCompact} ${uiTokens.type.sans};

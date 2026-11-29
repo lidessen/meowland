@@ -1,5 +1,4 @@
-import { defineTokens } from "meowcss";
-import { standardUiTokenValues, type UiTokenValues } from "./tokens";
+import { defineUiTokens, standardUiTokenValues, type UiTokenValues } from "./tokens";
 
 /**
  * Meow: the standard theme recolored after the Meowland mark. Black carries the page (ink, filled
@@ -20,6 +19,7 @@ export const meowUiTokenValues = {
     tint: ["rgb(10 10 10 / 5%)", "rgb(255 255 255 / 8%)"],
     knockout: ["#fffdf8", "#141414"],
     scrim: ["rgb(10 10 10 / 32%)", "rgb(0 0 0 / 64%)"],
+    glass: ["rgb(255 253 248 / 72%)", "rgb(20 20 20 / 72%)"],
   },
   inverse: {
     surface: ["#0a0a0a", "#262626"],
@@ -74,6 +74,10 @@ export const meowUiTokenValues = {
     warning: ["#a85c00", "#f0a04b"],
     danger: ["#c81e1e", "#ff5a5f"],
     unknown: ["#a3a3a3", "#737373"],
+    infoSoft: ["rgb(37 99 235 / 6%)", "rgb(96 165 250 / 12%)"],
+    successSoft: ["rgb(21 128 61 / 6%)", "rgb(74 222 128 / 12%)"],
+    warningSoft: ["rgb(168 92 0 / 6%)", "rgb(240 160 75 / 12%)"],
+    dangerSoft: ["rgb(200 30 30 / 6%)", "rgb(255 90 95 / 12%)"],
   },
   type: standardUiTokenValues.type,
   space: standardUiTokenValues.space,
@@ -92,4 +96,4 @@ export const meowUiTokenValues = {
 } as const satisfies UiTokenValues;
 
 /** The Meow values under the shared `ui` names, so every standard theme rule paints with them. */
-export const meowUiTokens = /* @__PURE__ */ defineTokens("ui", meowUiTokenValues);
+export const meowUiTokens = /* @__PURE__ */ defineUiTokens(meowUiTokenValues);

@@ -11,7 +11,7 @@ export const chatQuestionStyles = css`
     padding: 16px 20px;
     border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
     box-shadow: ${uiTokens.shadow.raised};
-    border-radius: ${uiTokens.radius.xl};
+    border-radius: ${uiTokens.radius.card};
     background: ${uiTokens.surface.raised};
     color: ${uiTokens.ink.primary};
     font: ${chatTokens.fontBody} / ${chatTokens.leading} ${uiTokens.type.sans};

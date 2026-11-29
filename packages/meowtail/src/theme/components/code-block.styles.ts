@@ -14,7 +14,7 @@ export const codeBlockStyles = css`
     max-width: 100%;
     margin: 0;
     border: 0;
-    border-radius: ${uiTokens.radius.xl};
+    border-radius: ${uiTokens.radius.card};
     background: ${uiTokens.surface.fill};
     color: ${uiTokens.ink.primary};
     font: ${uiTokens.type.body} / ${uiTokens.type.leading} ${uiTokens.type.sans};

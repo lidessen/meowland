@@ -20,7 +20,7 @@ export const processGroupStyles = css`
     overflow: hidden;
     /* A recessed fill inside the reading flow: no edge. */
     border: 0;
-    border-radius: ${uiTokens.radius.xl};
+    border-radius: ${uiTokens.radius.card};
     background: ${uiTokens.surface.fill};
     color: ${uiTokens.ink.secondary};
     font: ${uiTokens.type.label} / ${uiTokens.type.line.label} ${uiTokens.type.sans};

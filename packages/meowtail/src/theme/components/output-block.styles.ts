@@ -20,7 +20,7 @@ export const outputBlockStyles = css`
   ${outputBlockPartRefs.root} {
     min-width: 0;
     overflow: hidden;
-    border-radius: ${uiTokens.radius.xl};
+    border-radius: ${uiTokens.radius.card};
     background: ${uiTokens.surface.fill};
     color: ${uiTokens.ink.primary};
   }

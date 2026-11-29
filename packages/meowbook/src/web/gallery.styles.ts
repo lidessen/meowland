@@ -6,6 +6,7 @@ import {
   meowUiTokens,
   ottrUiTokens,
   pineUiTokens,
+  standardOptions,
   uiTokens,
 } from "meowtail/theme";
 import type { Button, Disclosure, NavList, SearchInput } from "meowtail";
@@ -35,6 +36,10 @@ function scopedTokens(name: Exclude<ChromeTheme, "standard">, tokens: TokenSet) 
     sources: [
       {
         options: "scheme",
+        selector: `:where(${scope}[data-meowui-scope], ${scope} [data-meowui-scope])`,
+      },
+      {
+        options: standardOptions,
         selector: `:where(${scope}[data-meowui-scope], ${scope} [data-meowui-scope])`,
       },
     ],

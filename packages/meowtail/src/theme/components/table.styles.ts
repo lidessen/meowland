@@ -15,7 +15,7 @@ export const tableStyles = css`
   ${part("scroller")} {
     overflow: auto;
     border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
-    border-radius: ${uiTokens.radius.xl};
+    border-radius: ${uiTokens.radius.card};
     background: ${uiTokens.surface.raised};
     box-shadow: ${uiTokens.shadow.raised};
   }

@@ -1,5 +1,4 @@
-import { defineTokens } from "meowcss";
-import { standardUiTokenValues, type UiTokenValues } from "./tokens";
+import { defineUiTokens, standardUiTokenValues, type UiTokenValues } from "./tokens";
 
 const sans =
   '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", "Segoe UI", system-ui, sans-serif';
@@ -30,6 +29,7 @@ export const ottrUiTokenValues = {
     tint: ["rgb(20 20 19 / 4.5%)", "rgb(255 245 230 / 4.5%)"],
     knockout: ["#ffffff", "#262523"],
     scrim: ["rgb(20 20 19 / 24%)", "rgb(0 0 0 / 56%)"],
+    glass: ["rgb(255 255 255 / 72%)", "rgb(38 37 35 / 72%)"],
   },
   inverse: {
     surface: ["#141413", "#34322f"],
@@ -87,6 +87,10 @@ export const ottrUiTokenValues = {
     warning: ["#84560f", "#e3b25f"],
     danger: ["#a8392a", "#f08d7e"],
     unknown: ["#938d82", "#928c81"],
+    infoSoft: ["rgb(51 101 146 / 7%)", "rgb(129 175 217 / 12%)"],
+    successSoft: ["rgb(66 107 41 / 7%)", "rgb(154 188 123 / 12%)"],
+    warningSoft: ["rgb(132 86 15 / 7%)", "rgb(227 178 95 / 12%)"],
+    dangerSoft: ["rgb(168 57 42 / 7%)", "rgb(240 141 126 / 12%)"],
   },
   type: {
     ...standardUiTokenValues.type,
@@ -125,6 +129,7 @@ export const ottrUiTokenValues = {
     pageInline: "26px",
   },
   radius: {
+    ...standardUiTokenValues.radius,
     xs: "5px",
     sm: "7px",
     md: "8px",
@@ -148,4 +153,4 @@ export const ottrUiTokenValues = {
 } as const satisfies UiTokenValues;
 
 /** The Ottr values under the shared `ui` token names. */
-export const ottrUiTokens = /* @__PURE__ */ defineTokens("ui", ottrUiTokenValues);
+export const ottrUiTokens = /* @__PURE__ */ defineUiTokens(ottrUiTokenValues);

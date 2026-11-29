@@ -1,6 +1,6 @@
-import { defineTokens, tokenRef } from "meowcss";
+import { tokenRef } from "meowcss";
 import type { ThemeFont } from "./journal.tokens";
-import { standardUiTokenValues, type UiTokenValues } from "./tokens";
+import { defineUiTokens, standardUiTokenValues, type UiTokenValues } from "./tokens";
 
 const sans =
   '"Geist Variable", Geist, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif';
@@ -46,6 +46,7 @@ export const doodleUiTokenValues = {
     tint: ["rgb(23 23 21 / 5%)", "rgb(251 243 229 / 8%)"],
     knockout: ["#ffffff", "#24221f"],
     scrim: ["rgb(23 23 21 / 26%)", "rgb(0 0 0 / 58%)"],
+    glass: ["rgb(255 255 255 / 72%)", "rgb(36 34 31 / 72%)"],
   },
   inverse: { surface: ["#171715", "#393126"], ink: "#fbf3e5", action: "#acc7ec" },
   line: {
@@ -99,6 +100,10 @@ export const doodleUiTokenValues = {
     warning: ["#8a460f", "#ffd29a"],
     danger: ["#b93125", "#f0a392"],
     unknown: ["#827a6c", "#a79b89"],
+    infoSoft: ["rgb(0 101 190 / 7%)", "rgb(148 185 231 / 12%)"],
+    successSoft: ["rgb(35 91 67 / 7%)", "rgb(160 224 191 / 12%)"],
+    warningSoft: ["rgb(138 70 15 / 7%)", "rgb(255 210 154 / 12%)"],
+    dangerSoft: ["rgb(185 49 37 / 7%)", "rgb(240 163 146 / 12%)"],
   },
   type: {
     ...standardUiTokenValues.type,
@@ -136,7 +141,7 @@ export const doodleUiTokenValues = {
   },
 } as const satisfies UiTokenValues;
 
-export const doodleUiTokens = /* @__PURE__ */ defineTokens("ui", doodleUiTokenValues);
+export const doodleUiTokens = /* @__PURE__ */ defineUiTokens(doodleUiTokenValues);
 
 /** Optional Geist web font; system and CJK faces come from the host. */
 export const doodleFonts = [

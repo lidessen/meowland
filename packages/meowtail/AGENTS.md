@@ -128,25 +128,41 @@ region resolves its own value. Chat-only measures live in `chatTokens`; option-d
 (`chartTokens.series1` … `series8`, taken in fixed order, never cycled) are the only other sets. There are no
 aliases: one role, one name.
 
-| Group     | Keys                                                                                                | Rule                                                                                                          |
-| --------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `surface` | canvas, reading, raised, overlay, fill, field · tint, knockout, scrim                               | the surface ladder below; the last three are not rungs                                                        |
-| `inverse` | surface, ink, action                                                                                | Tooltip and Toast, dark in both schemes                                                                       |
-| `line`    | width, edge, divider, control, controlHover                                                         | three jobs, all 1px                                                                                           |
-| `ink`     | primary, secondary, tertiary, chip, reading                                                         | content, supporting copy and placeholders, captions, text on a chip, Prose copy                               |
-| `state`   | hover, active, focus, focusRing                                                                     | translucent overlays that work on any rung                                                                    |
-| `action`  | primary, primaryHover, onPrimary, soft, danger, onDanger                                            | filled actions; each "on" color sits with its fill                                                            |
-| `control` | small, regular, large, inset, fieldInset, trackInset, thumb, knob                                   | the 28 / 36 / 44 ladder every single-line control shares                                                      |
-| `accent`  | base, soft, selected, ink, line, halo                                                               | what is happening now and where the reader is                                                                 |
-| `status`  | info, success, warning, danger, unknown                                                             | one text-safe color per status, also used for markers; halos derive by mix                                    |
-| `type`    | sans, display, reading, mono, micro … readingSize … pageTitle, leading, trackingTight, trackingCaps | the ramp 11 / 12 / 12 / 13 / 14 / 16 / 20 / 24; display and reading are theme faces (the UI face in standard) |
-| `space`   | group, section, panel, prose, insetBlock, insetInline, page insets                                  | spacing by relationship; compact rows pad 12 / 16                                                             |
-| `icon`    | small, size, large, stroke                                                                          | 14 / 16 / 18; no other glyph size                                                                             |
-| `radius`  | xs, sm, md, lg, xl, xxl, full                                                                       | by element size: marks, tags, small elements, controls, surfaces, dialogs                                     |
-| `shadow`  | raised, field, action, filled, thumb, pressed, knob, sheet, float                                   | one shadow per role                                                                                           |
-| `motion`  | instant, response, settle, draw, loop, sweep, ease, enter                                           | press, hover, open, draw-in, spinner turn, shimmer pass, surface arrival                                      |
-| `layout`  | grid columns, containers, measure                                                                   |                                                                                                               |
-| `glyph`   | chevron, check, arrow, cross, selectChevron                                                         | mask glyphs colored by ink                                                                                    |
+| Group     | Keys                                                                                                | Rule                                                                                                                 |
+| --------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `surface` | canvas, reading, raised, overlay, fill, field · tint, knockout, scrim, glass                        | the surface ladder below; the last four are not rungs                                                                |
+| `inverse` | surface, ink, action                                                                                | Tooltip and Toast, dark in both schemes                                                                              |
+| `line`    | width, edge, divider, control, controlHover                                                         | three jobs, all 1px                                                                                                  |
+| `ink`     | primary, secondary, tertiary, chip, reading                                                         | content, supporting copy and placeholders, captions, text on a chip, Prose copy                                      |
+| `state`   | hover, active, focus, focusRing                                                                     | translucent overlays that work on any rung                                                                           |
+| `action`  | primary, primaryHover, onPrimary, soft, danger, onDanger                                            | filled actions; each "on" color sits with its fill                                                                   |
+| `control` | small, regular, large, inset, fieldInset, trackInset, thumb, knob                                   | the 28 / 36 / 44 ladder every single-line control shares                                                             |
+| `accent`  | base, soft, selected, ink, line, halo                                                               | what is happening now and where the reader is                                                                        |
+| `status`  | info, success, warning, danger, unknown · infoSoft, successSoft, warningSoft, dangerSoft            | one text-safe color per status, also used for markers; the Soft fills tint a chip or callout (accent: `accent.soft`) |
+| `type`    | sans, display, reading, mono, micro … readingSize … pageTitle, leading, trackingTight, trackingCaps | the ramp 11 / 12 / 12 / 13 / 14 / 16 / 20 / 24; display and reading are theme faces (the UI face in standard)        |
+| `space`   | group, section, panel, prose, insetBlock, insetInline, page insets                                  | spacing by relationship; compact rows pad 12 / 16                                                                    |
+| `icon`    | small, size, large, stroke                                                                          | 14 / 16 / 18; no other glyph size                                                                                    |
+| `radius`  | xs, sm, md, lg, xl, xxl, full · control, controlSmall, field, row, card, panel, overlay, dialog     | the ladder by element size; the shape roles by what is rounded, each defaulting to a ladder step                     |
+| `shadow`  | raised, field, action, filled, thumb, pressed, knob, sheet, float                                   | one shadow per role                                                                                                  |
+| `motion`  | instant, response, settle, draw, loop, sweep, ease, enter                                           | press, hover, open, draw-in, spinner turn, shimmer pass, surface arrival                                             |
+| `effect`  | backdrop                                                                                            | the blur behind glass chrome; used only through `ui.surface.glass`                                                   |
+| `layout`  | grid columns, containers, measure                                                                   |                                                                                                                      |
+| `glyph`   | chevron, check, arrow, cross, selectChevron                                                         | mask glyphs colored by ink                                                                                           |
+
+Density is a theme option, not a token a host redefines. `standardOptions` has the axis `density`
+(`comfortable`, `compact`): `defineUiTokens` resolves the roles `type.body`, `type.line.body`,
+`type.leading`, `control.regular`, `space.section` and `space.panel` to the theme's own value under
+`comfortable` and to the compact value under `compact`. A host selects it on the theme root or on
+any `data-meowui-scope` region and never writes `--ui-type-body` or `--ui-control-regular`. A theme
+chooses its default in `defineTheme({ defaults: { density } })` (Iris opens compact). Every theme
+builds its roles with `defineUiTokens`, so they share one token identity and one density axis.
+
+Shape roles name what is rounded. A family paints with the role that fits (Button `control` and
+`controlSmall`, field surfaces `field`, a growing field `row`, Item `row`, Card-like surfaces
+`card`, the inset PageFrame body `panel`, Popover, Menu and Toast `overlay`, Dialog and the command
+palette `dialog`); each role defaults to `var(--ui-radius-<step>)`, so a theme that only tunes the
+ladder keeps its look and a theme that wants pills sets `control`, `controlSmall` and `field` to
+`full`. Marks, tracks, thumbs and parts inside another part's geometry keep the ladder.
 
 Field surfaces (Input, Textarea, Select, ChoiceSelect, SearchInput, NumberInput) take their box and
 their hover, focus, read-only, invalid and disabled states from
@@ -178,7 +194,9 @@ operates (fields, outline actions, checkboxes), `line.controlHover` under the po
 Fields, actions, tracks and thumbs are rounded rectangles (`radius.lg`, `radius.md` at the small
 size); tracks and thumbs are concentric (track radius is the thumb radius plus
 `control.trackInset`); surfaces use `radius.xl`, and items inside a floating panel use `radius.md`
-(the panel radius minus its 6px inset). Do not introduce pills for actions or fields.
+(the panel radius minus its 6px inset). Do not introduce pills for actions or fields in a theme that has not chosen them: a pill is the
+`radius.control`, `controlSmall` and `field` values of a theme such as Iris, never a literal in a
+component file.
 
 Depth is a material, not decoration. Each role takes one shadow and nothing else: `shadow.raised`
 for in-flow surfaces (flat in light, where the edge carries the card; a faint top-edge highlight in

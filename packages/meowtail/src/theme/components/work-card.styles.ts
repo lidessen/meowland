@@ -16,7 +16,7 @@ export const workCardStyles = css`
     width: min(100%, 460px);
     padding: ${uiTokens.space.insetBlock} ${uiTokens.space.insetInline};
     border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
-    border-radius: ${uiTokens.radius.xl};
+    border-radius: ${uiTokens.radius.card};
     background: ${uiTokens.surface.raised};
     box-shadow: ${uiTokens.shadow.raised};
     color: ${uiTokens.ink.primary};

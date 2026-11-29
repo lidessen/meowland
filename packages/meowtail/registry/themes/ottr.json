@@ -12,12 +12,11 @@
       "field": ["#ffffff", "#191918"],
       "tint": ["rgb(20 20 19 / 4.5%)", "rgb(255 245 230 / 4.5%)"],
       "knockout": ["#ffffff", "#262523"],
-      "scrim": ["rgb(20 20 19 / 24%)", "rgb(0 0 0 / 56%)"]
+      "scrim": ["rgb(20 20 19 / 24%)", "rgb(0 0 0 / 56%)"],
+      "glass": ["rgb(255 255 255 / 72%)", "rgb(38 37 35 / 72%)"]
     },
-    "canvas": {
-      "wash": "none",
-      "selection": "revert"
-    },
+    "effect": { "backdrop": "blur(18px) saturate(1.6)" },
+    "canvas": { "wash": "none", "selection": "revert" },
     "marker": {
       "blue": ["#cce7fa", "#254359"],
       "ochre": ["#f4e6b6", "#4c3d24"],
@@ -44,11 +43,7 @@
       "info": "var(--ui-status-info)",
       "reference": "var(--code-highlight-function)"
     },
-    "inverse": {
-      "surface": ["#141413", "#34322f"],
-      "ink": "#faf9f5",
-      "action": "#8ad3bd"
-    },
+    "inverse": { "surface": ["#141413", "#34322f"], "ink": "#faf9f5", "action": "#8ad3bd" },
     "line": {
       "width": "1px",
       "raisedWidth": "var(--ui-line-width)",
@@ -101,7 +96,11 @@
       "success": ["#426b29", "#9abc7b"],
       "warning": ["#84560f", "#e3b25f"],
       "danger": ["#a8392a", "#f08d7e"],
-      "unknown": ["#938d82", "#928c81"]
+      "unknown": ["#938d82", "#928c81"],
+      "infoSoft": ["rgb(51 101 146 / 7%)", "rgb(129 175 217 / 12%)"],
+      "successSoft": ["rgb(66 107 41 / 7%)", "rgb(154 188 123 / 12%)"],
+      "warningSoft": ["rgb(132 86 15 / 7%)", "rgb(227 178 95 / 12%)"],
+      "dangerSoft": ["rgb(168 57 42 / 7%)", "rgb(240 141 126 / 12%)"]
     },
     "type": {
       "sans": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Helvetica Neue\", \"PingFang SC\", \"Segoe UI\", system-ui, sans-serif",
@@ -131,12 +130,7 @@
         "pageTitle": "30px",
         "hero": "48px"
       },
-      "weight": {
-        "regular": "400",
-        "medium": "500",
-        "semibold": "600",
-        "display": "650"
-      },
+      "weight": { "regular": "400", "medium": "500", "semibold": "600", "display": "650" },
       "leading": "1.5",
       "touchField": "16px",
       "trackingTight": "-0.02em",
@@ -155,12 +149,7 @@
       "pageBlockCompact": "20px",
       "pageInlineCompact": "16px"
     },
-    "icon": {
-      "small": "14px",
-      "size": "16px",
-      "large": "18px",
-      "stroke": "1.75"
-    },
+    "icon": { "small": "14px", "size": "16px", "large": "18px", "stroke": "1.75" },
     "radius": {
       "xs": "5px",
       "sm": "7px",
@@ -168,7 +157,15 @@
       "lg": "9px",
       "xl": "11px",
       "xxl": "14px",
-      "full": "999px"
+      "full": "999px",
+      "control": "var(--ui-radius-lg)",
+      "controlSmall": "var(--ui-radius-md)",
+      "field": "var(--ui-radius-lg)",
+      "row": "var(--ui-radius-lg)",
+      "card": "var(--ui-radius-xl)",
+      "panel": "var(--ui-radius-xl)",
+      "overlay": "var(--ui-radius-xl)",
+      "dialog": "var(--ui-radius-xxl)"
     },
     "shadow": {
       "raised": ["none", "inset 0 1px 0 rgb(255 255 255 / 3%)"],

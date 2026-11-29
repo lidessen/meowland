@@ -550,7 +550,7 @@ const siteStyles = css`
 /** Journal's component styles and token identities, with only site-owned chrome added. */
 export const blogTheme = defineTheme({
   options: standardOptions,
-  defaults: { scheme: "auto" },
+  defaults: { scheme: "auto", density: "comfortable" },
   tokens: journalThemeTokens,
   styles: [...standardThemeStyles, siteStyles],
 });

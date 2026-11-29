@@ -99,4 +99,29 @@ export const pageFrameStyles = css`
       overflow: visible;
     }
   }
+  /* Inset: the frame is canvas and the body is one raised panel inset from it, with the header,
+     toolbar, notice and footer on the canvas around it. A sidebar beside the frame stays on the
+     canvas too. */
+  ${pageFramePartRefs.root} {
+    ${pageFrameOptions.when({ variant: "inset" })} {
+      max-width: none;
+      gap: ${uiTokens.space.group};
+      padding: ${uiTokens.space.group};
+      background: ${uiTokens.surface.canvas};
+    }
+  }
+  ${pageFramePartRefs.root}[${pageFrameOptions.attribute("variant")}="inset"] > ${pageFramePartRefs.body} {
+    box-sizing: border-box;
+    border: ${uiTokens.line.raisedWidth} solid ${uiTokens.line.edge};
+    border-radius: ${uiTokens.radius.panel};
+    background: ${uiTokens.surface.raised};
+    box-shadow: ${uiTokens.shadow.raised};
+  }
+  ${pageFramePartRefs.root}[${pageFrameOptions.attribute("variant")}="inset"][${pageFrameOptions.attribute("scrollOwner")}="layout"] >
+  ${pageFramePartRefs.body} {
+    scrollbar-gutter: stable;
+  }
+  ${pageFramePartRefs.root}[${pageFrameOptions.attribute("variant")}="inset"] > :where(${pageFramePartRefs.toolbar}, ${pageFramePartRefs.header}, ${pageFramePartRefs.notice}, ${pageFramePartRefs.footer}) {
+    padding-inline: ${uiTokens.space.group};
+  }
 `;

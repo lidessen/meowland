@@ -15,7 +15,10 @@ const textValues = Object.values(ui.text);
 
 test("standard theme is generated from token definitions and typed part descriptors", () => {
   expect(standardTheme.name).toBe(standardOptions.name);
-  expect(standardTheme.defaults.attributes).toEqual({ "data-meowui-color-scheme": "auto" });
+  expect(standardTheme.defaults.attributes).toEqual({
+    "data-meowui-color-scheme": "auto",
+    "data-option-meowui-density": "comfortable",
+  });
   expect(standardTheme.cssText).toContain(`${uiTokens.surface.canvas.name}:`);
   expect(standardTheme.cssText).toContain('data-meowui-part="button/root"');
   expect(standardTheme.cssText).toContain('data-meowui-part="alert/title"');

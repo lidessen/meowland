@@ -15,7 +15,7 @@ export const itemStyles = css`
     min-height: 40px;
     padding: 8px 12px;
     border: 1px solid transparent;
-    border-radius: ${uiTokens.radius.lg};
+    border-radius: ${uiTokens.radius.row};
     background: transparent;
     color: ${uiTokens.ink.primary};
     font-family: ${uiTokens.type.sans};

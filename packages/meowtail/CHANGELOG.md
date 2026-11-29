@@ -2,6 +2,37 @@
 
 ## Unreleased
 
+- **Breaking for hosts that write theme attributes by hand:** `standardOptions` has a `density`
+  axis (`comfortable`, `compact`) and every theme default carries `density`. Body size, line
+  height, regular control height and panel and section spacing resolve from it, so a host selects
+  `standardOptions.select({ density: "compact" })` (or `data-option-meowui-density="compact"` on any
+  `data-meowui-scope` region) instead of redefining `--ui-type-body`, `--ui-control-regular` and the
+  related tokens. `themeAttributes`, `applyTheme`, `createMeowUITheme` and Meowpress write the new
+  attribute for you; a host that writes `data-meowui-*` attributes itself adds
+  `data-option-meowui-density`. A host that builds its own theme from `ui` token values uses
+  `defineUiTokens(values)` instead of `defineTokens("ui", values)`; the standard themes already do.
+
+- Shape roles join the `radius` tokens: `control`, `controlSmall`, `field`, `row`, `card`, `panel`,
+  `overlay` and `dialog`. Button, the field surfaces, Item, ChoiceGroup rows, the card-like surfaces
+  (Card, ListGroup, TaskList, ResourceCard, Table, Accordion, WorkCard, Alert and the code, output
+  and web blocks), Popover, Menu, Toast, Dialog and the command palette, and the Tabs and
+  SegmentedControl thumbs paint with them. Each role defaults to its ladder step, so no existing
+  theme changes; a theme that wants pill controls sets `control`, `controlSmall` and `field` to
+  `full`. A Textarea, a list Select and a TokenField take `row`, so a pill theme does not turn a
+  tall box into a capsule. Custom theme value trees add the eight roles (spread
+  `standardUiTokenValues.radius`).
+
+- `PageFrame` takes `variant="inset"`: the frame is canvas and the body is one raised panel inset
+  from it, with `radius.panel` and a hairline. The header, toolbar, notice and footer stay on the
+  canvas, so a sidebar beside the frame can too.
+
+- New token roles: `surface.glass` and `effect.backdrop` (a blur and saturation) back the
+  `ui.surface.glass` class value for chrome floating over scrolling content; it paints solid
+  `surface.overlay` where `backdrop-filter` is missing or the reader prefers reduced transparency.
+  `status.infoSoft`, `successSoft`, `warningSoft` and `dangerSoft` are soft fills for chips,
+  callouts and plan badges. Custom theme value trees add them. No new shadow role: `shadow.dock`
+  and `shadow.float` already name floating chrome.
+
 - On a coarse pointer every field surface (`Input`, `Textarea`, `Select`, `SearchInput`,
   `NumberInput`, `Autocomplete`, `TokenField` and the `ChoiceSelect` trigger) takes the 44px
   touch height and 16px text. Before, only `ChoiceSelect` grew, so a search box beside a picker

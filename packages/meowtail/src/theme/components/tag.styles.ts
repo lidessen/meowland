@@ -32,6 +32,16 @@ export const tagStyles = css`
       color: ${uiTokens.action.onPrimary};
       font-weight: ${uiTokens.type.weight.semibold};
     }
+    ${tagOptions.when({ tone: "success" })} {
+      background: ${uiTokens.status.successSoft};
+      color: ${uiTokens.status.success};
+      font-weight: ${uiTokens.type.weight.semibold};
+    }
+    ${tagOptions.when({ tone: "danger" })} {
+      background: ${uiTokens.status.dangerSoft};
+      color: ${uiTokens.status.danger};
+      font-weight: ${uiTokens.type.weight.semibold};
+    }
     ${tagOptions.when({ kind: "count" })} {
       min-width: 18px;
       height: 18px;

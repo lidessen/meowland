@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+- `StatusDot` takes `appearance: "glyph"`: a 14px shape per state that reads without color (a
+  spinning ring for processing, a check for success, a ringed check for returned, a bar for
+  warning, a cross for danger, a dashed ring for idle, a hollow ring for unknown). The default
+  `dot` is unchanged.
+
+- `Item` takes `size: "compact"` for dense list rows: one line of title, one of description, and
+  the trailing slot on the title's line.
+
+- `Tag` adds the soft tones `success` and `danger`, tinted from `status.*Soft`; `warning` stays the
+  solid tone for what needs the reader.
+
+- `DescriptionList` takes `layout: "properties"`: a side panel's facts with the term beside its
+  value at any width.
+
+- `SegmentedControl` options take `count`, a quiet number after the label (new part `count`).
+
+- New `StatGroup` sets related `Stat`s in one outlined strip divided by hairlines; `Stat` takes
+  `size: "compact"` for figures in such a strip.
+
 - New `Sidebar`: application navigation on the canvas with a header, a search entry, a scrolling
   body (usually a NavList) and a footer pinned to the bottom. Routing and the narrow-screen layout
   stay with the host.

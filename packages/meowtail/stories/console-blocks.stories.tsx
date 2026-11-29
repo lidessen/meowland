@@ -131,7 +131,7 @@ const taskGroups: ConsoleRecordGroup[] = [
         state: "running",
         facts: ["t-101", "web"],
         age: "3m",
-        tag: { label: "P1", tone: "warning" },
+        tag: { label: "P1" },
       },
       {
         id: "t-102",
@@ -146,7 +146,7 @@ const taskGroups: ConsoleRecordGroup[] = [
         state: "running",
         facts: ["t-107", "core"],
         age: "1m",
-        tag: { label: "P1", tone: "warning" },
+        tag: { label: "P1" },
       },
     ],
   },
@@ -159,7 +159,7 @@ const taskGroups: ConsoleRecordGroup[] = [
         state: "failed",
         facts: ["t-105", "cli"],
         age: "45m",
-        tag: { label: "P0", tone: "warning" },
+        tag: { label: "P0", tone: "danger" },
       },
       {
         id: "t-103",
@@ -216,7 +216,7 @@ function Filters(props: { options: readonly [string, string, number][]; value: s
       onValueChange={(next: string) => {
         value.value = next;
       }}
-      options={props.options.map(([id, label, n]) => ({ value: id, label: `${label} ${n}` }))}
+      options={props.options.map(([id, label, n]) => ({ value: id, label, count: n }))}
     />
   );
 }
@@ -318,7 +318,7 @@ export const ConsoleTasksBlockStory = defineStory({
                 In progress
               </Inline>,
             ],
-            ["Priority", <Tag tone="warning">P1</Tag>],
+            ["Priority", <Tag>P1</Tag>],
             ["Project", "web"],
             [
               "Agent",
@@ -452,7 +452,7 @@ export const ConsoleInboxBlockStory = defineStory({
                 Failed
               </Inline>,
             ],
-            ["Priority", <Tag tone="warning">P0</Tag>],
+            ["Priority", <Tag tone="danger">P0</Tag>],
             ["Project", "cli"],
             [
               "Agent",

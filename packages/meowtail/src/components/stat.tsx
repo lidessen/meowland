@@ -1,7 +1,11 @@
 import { h, type Child, type Context, type Props } from "meowjsx";
 import { type MaybeSignal } from "meowjsx/signal";
+import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 
-export interface StatProps extends Props {
+import { statOptions } from "./stat.options";
+export { statOptions } from "./stat.options";
+
+export interface StatProps extends Props, ThemedProps<typeof statOptions> {
   /** What the figure counts, in sentence case: "Active runs". */
   label: Child;
   /** The figure itself. Pass "unknown" (or the host's word for it) when the value cannot be read. */
@@ -34,4 +38,8 @@ export function Stat(
     </Tag>
   );
 }
-Stat.meta = { name: "stat", parts: ["root", "label", "value", "detail"] } as const;
+Stat.meta = {
+  name: "stat",
+  parts: ["root", "label", "value", "detail"],
+  style: defineStyleProps(statOptions, { defaults: { size: "default" } }),
+} as const;

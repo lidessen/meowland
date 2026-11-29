@@ -2,7 +2,7 @@
 
 This status table reflects Phase 2 (0 liveness / 0 DOM state violations) and Phase 3 (dedicated stories added for 19 standalone components).
 
-The inventory has 151 entries: 144 registered components plus seven public wrappers or parts not separately registered. There are 74 tracked findings: 0 prop liveness mismatches, 0 legacy DOM state attributes, and 74 missing dedicated story files (mostly sub-parts or components covered in shared stories).
+The inventory has 152 entries: 145 registered components plus seven public wrappers or parts not separately registered. There are 74 tracked findings: 0 prop liveness mismatches, 0 legacy DOM state attributes, and 74 missing dedicated story files (mostly sub-parts or components covered in shared stories).
 
 See [the baseline](tests/unit/contract-baseline.json) for machine-readable findings and [the contract](CONTRACT.md) for the target.
 
@@ -137,6 +137,7 @@ See [the baseline](tests/unit/contract-baseline.json) for machine-readable findi
 | `spinner`                   | Beta         | None detected                                          |
 | `stack`                     | Beta         | Missing story: `stack.stories.tsx`                     |
 | `stat`                      | Beta         | None detected                                          |
+| `stat-group`                | Experimental | None detected                                          |
 | `state-dot`                 | Beta         | Missing story: `state-dot.stories.tsx`                 |
 | `status`                    | Beta         | None detected                                          |
 | `status-dot`                | Beta         | None detected                                          |

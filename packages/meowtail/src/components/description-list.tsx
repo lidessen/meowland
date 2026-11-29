@@ -1,6 +1,10 @@
 import { type Child, type Props, type Context, h } from "meowjsx";
+import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 
-export interface DescriptionListProps extends Props {
+import { descriptionListOptions } from "./description-list.options";
+export { descriptionListOptions } from "./description-list.options";
+
+export interface DescriptionListProps extends Props, ThemedProps<typeof descriptionListOptions> {
   className?: Props["className"];
 }
 
@@ -15,7 +19,11 @@ export function DescriptionList(
     </dl>
   );
 }
-DescriptionList.meta = { name: "description-list", parts: ["root"] } as const;
+DescriptionList.meta = {
+  name: "description-list",
+  parts: ["root"],
+  style: defineStyleProps(descriptionListOptions, { defaults: { layout: "auto" } }),
+} as const;
 
 export interface DescriptionItemProps extends Props {
   term: Child;

@@ -24,6 +24,7 @@ export const StatusDotStory = defineStory({
     "One dot expresses one state only: an accent pulse means something is happening, green means returned or connected, orange means it waits for you, red means failure, and a hollow gray dot means not yet verified. The dot carries no text of its own, so a description must sit next to it.",
   covers: [
     "StatusDot all states",
+    "glyph appearance beside each dot",
     "halo processing/success",
     "size 6/8/10",
     "inline with text",
@@ -38,6 +39,7 @@ export const StatusDotStory = defineStory({
               {states.map(([state, label, note]) => (
                 <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
                   <StatusDot state={state} />
+                  <StatusDot state={state} appearance="glyph" />
                   <strong style={{ fontWeight: "500" }}>{label}</strong>
                   <span style={{ color: "var(--ui-ink-tertiary)" }}>{note}</span>
                 </div>

@@ -8,4 +8,11 @@ export const statusDotOptions = defineOptions("status-dot", {
    * idle: a known, quiet standby (solid gray), distinct from an unverified state.
    */
   state: ["processing", "success", "returned", "warning", "danger", "unknown", "idle"],
+  /**
+   * dot: a small colored mark. glyph: a 14px shape that reads without color: a spinning ring for
+   * processing, a check for success, a ringed check for returned, a bar for warning, a cross for
+   * danger, a dashed ring for idle and a hollow ring for unknown. Use glyphs where rows of mixed
+   * states are scanned, such as task and run lists.
+   */
+  appearance: ["dot", "glyph"],
 });

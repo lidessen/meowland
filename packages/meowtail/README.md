@@ -674,6 +674,23 @@ it (`radius.panel`, a hairline), and the header, toolbar, notice and footer stay
 `status.infoSoft`, `successSoft`, `warningSoft` and `dangerSoft` are soft fills for chips and
 callouts.
 
+### Iris theme
+
+`irisTheme` is a dense workbench for supervising agents: cool neutral surfaces, one iris accent
+(`#5b5bd6` light, `#8e8ff7` dark, each scheme tuned on its own) for selection, progress and what needs
+the reader, status in green, amber and red, hairlines instead of shadows, pill controls and fields,
+and compact density by default (`comfortable` restores the standard scale). `irisFonts` names the
+optional web faces: Geist for titles, Inter for text and Geist Mono for ids, commands and logs.
+
+```ts
+import { irisTheme } from "meowtail/theme";
+import { createMeowUITheme } from "meowtail/web";
+
+const theme = createMeowUITheme({ theme: irisTheme });
+```
+
+Iris is also in the registry as the `iris` theme preset next to `ottr` and `pine`.
+
 ### Doodle theme
 
 `doodleTheme` gives the standard components an editorial paper-and-ink finish: warm paper,

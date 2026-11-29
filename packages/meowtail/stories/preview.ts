@@ -1,6 +1,6 @@
 import { previewStyles } from "./preview.styles";
 import { languageStyles } from "./language.styles";
-import { doodleFontFaces, journalFontFaces, pineFontFaces } from "./journal-fonts";
+import { doodleFontFaces, irisFontFaces, journalFontFaces, pineFontFaces } from "./journal-fonts";
 import { defaultRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { installMeowUI, meowUIComponents, Select } from "meowtail";
@@ -8,6 +8,8 @@ import { compileTokens, type TokenSet } from "meowcss";
 import {
   doodleTheme,
   doodleUiTokens,
+  irisTheme,
+  irisUiTokens,
   journalTheme,
   journalUiTokens,
   meowTheme,
@@ -33,12 +35,14 @@ const themes = {
   ottr: ottrTheme,
   doodle: doodleTheme,
   pine: pineTheme,
+  iris: irisTheme,
 } as const;
 type ThemeKey = keyof typeof themes;
 const fontFaces: Partial<Record<ThemeKey, string>> = {
   journal: journalFontFaces,
   doodle: doodleFontFaces,
   pine: pineFontFaces,
+  iris: irisFontFaces,
 };
 const themeChoices = [
   ["standard", "Standard"],
@@ -47,6 +51,7 @@ const themeChoices = [
   ["ottr", "Ottr"],
   ["doodle", "Doodle"],
   ["pine", "Pine"],
+  ["iris", "Iris"],
 ] as const;
 
 /** A `?theme=` parameter wins, so captures and links are reproducible; otherwise the last choice. */
@@ -75,6 +80,7 @@ const embeddedThemeTokens: ReadonlyArray<readonly [Exclude<ThemeKey, "standard">
   ["ottr", ottrUiTokens],
   ["doodle", doodleUiTokens],
   ["pine", pineUiTokens],
+  ["iris", irisUiTokens],
 ];
 
 function embeddedScopedThemeCss(): string {
@@ -121,6 +127,7 @@ const preview: PreviewEnvironment = ({ root, onCleanup }) => {
         journalFontFaces,
         doodleFontFaces,
         pineFontFaces,
+        irisFontFaces,
         theme.cssText,
         embeddedScopedThemeCss(),
       ].join("\n")

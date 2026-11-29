@@ -72,6 +72,20 @@
           "target": "themes/pine.json"
         }
       ]
+    },
+    {
+      "name": "iris",
+      "type": "registry:theme",
+      "title": "Iris Theme Preset",
+      "description": "Cool neutral workbench with one iris accent, pill controls and compact density.",
+      "dependencies": ["meowcss", "meowtail"],
+      "files": [
+        {
+          "path": "themes/iris.json",
+          "type": "registry:theme",
+          "target": "themes/iris.json"
+        }
+      ]
     }
   ]
 }

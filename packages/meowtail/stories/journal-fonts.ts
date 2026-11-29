@@ -1,4 +1,5 @@
 import geistLatin from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2";
+import geistMonoLatin from "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2";
 import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2";
 import jetbrainsMonoLatin from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2";
 import newsreaderLatin from "@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2";
@@ -28,3 +29,10 @@ export const doodleFontFaces = face("Geist Variable", geistLatin, "100 900");
 
 /** Pine uses the same Latin Inter file as Journal. */
 export const pineFontFaces = face("Inter Variable", interLatin, "100 900");
+
+/** Iris sets titles in Geist, text in Inter and ids and logs in Geist Mono. */
+export const irisFontFaces = [
+  face("Geist Variable", geistLatin, "100 900"),
+  face("Inter Variable", interLatin, "100 900"),
+  face("Geist Mono Variable", geistMonoLatin, "100 900"),
+].join("\n");

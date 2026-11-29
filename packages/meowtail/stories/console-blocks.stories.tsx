@@ -31,7 +31,6 @@ import {
 } from "../registry/blocks/console-parts";
 
 /* Example records from an agent console; the blocks take any host data of this shape. */
-const count = (value: number) => <Text variant="caption">{String(value)}</Text>;
 const navigation: NavListGroup[] = [
   {
     id: "work",
@@ -41,16 +40,17 @@ const navigation: NavListGroup[] = [
         label: "Inbox",
         href: "#inbox",
         icon: <Icon name="message-square" />,
-        badge: count(3),
+        badge: "3",
+        badgeTone: "attention",
       },
       {
         id: "tasks",
         label: "Tasks",
         href: "#tasks",
         icon: <Icon name="list-checks" />,
-        badge: count(8),
+        badge: "8",
       },
-      { id: "runs", label: "Runs", href: "#runs", icon: <Icon name="history" />, badge: count(4) },
+      { id: "runs", label: "Runs", href: "#runs", icon: <Icon name="history" />, badge: "4" },
       { id: "goals", label: "Goals", href: "#goals", icon: <Icon name="gauge" /> },
     ],
   },
@@ -63,14 +63,14 @@ const navigation: NavListGroup[] = [
         label: "Cells",
         href: "#cells",
         icon: <Icon name="terminal" />,
-        badge: count(3),
+        badge: "3",
       },
       {
         id: "actions",
         label: "Actions",
         href: "#actions",
         icon: <Icon name="wrench" />,
-        badge: count(3),
+        badge: "3",
       },
     ],
   },
@@ -255,91 +255,89 @@ export const ConsoleTasksBlockStory = defineStory({
         ]}
         footer={agentsNow}
       >
-        <div style={{ padding: "16px" }}>
-          <TaskWorkbench
-            listLabel="Tasks"
-            searchLabel="Search tasks"
-            groups={taskGroups}
-            selectedId="t-101"
-            backLabel="Tasks"
-            filters={
-              <Filters
-                value="active"
-                options={[
-                  ["active", "Active", 4],
-                  ["needs", "Needs you", 2],
-                  ["all", "All", 8],
-                  ["done", "Done", 1],
+        <TaskWorkbench
+          listLabel="Tasks"
+          searchLabel="Search tasks"
+          groups={taskGroups}
+          selectedId="t-101"
+          backLabel="Tasks"
+          filters={
+            <Filters
+              value="active"
+              options={[
+                ["active", "Active", 4],
+                ["needs", "Needs you", 2],
+                ["all", "All", 8],
+                ["done", "Done", 1],
+              ]}
+            />
+          }
+          detail={
+            <RecordDocument
+              crumbs={["web", "t-101"]}
+              title="Redesign the settings page layout"
+              state="running"
+              stateLabel="In progress"
+              lead="Move settings into grouped sections with a sticky sidebar. Keep keyboard navigation working."
+              footer={<FollowUp placeholder="Send a follow-up to the agent…" agent="claude" />}
+            >
+              <AcceptancePlan
+                title="Done when · 0 of 3 verified"
+                entries={[
+                  {
+                    id: "a",
+                    label: "Sections are grouped by concern",
+                    state: "open",
+                    claim: "done",
+                  },
+                  {
+                    id: "b",
+                    label: "Keyboard navigation reaches every control",
+                    state: "checking",
+                  },
+                  { id: "c", label: "Dark mode matches the shared theme", state: "open" },
                 ]}
               />
-            }
-            detail={
-              <RecordDocument
-                crumbs={["web", "t-101"]}
-                title="Redesign the settings page layout"
-                state="running"
-                stateLabel="In progress"
-                lead="Move settings into grouped sections with a sticky sidebar. Keep keyboard navigation working."
-                footer={<FollowUp placeholder="Send a follow-up to the agent…" agent="claude" />}
-              >
-                <AcceptancePlan
-                  title="Done when · 0 of 3 verified"
-                  entries={[
-                    {
-                      id: "a",
-                      label: "Sections are grouped by concern",
-                      state: "open",
-                      claim: "done",
-                    },
-                    {
-                      id: "b",
-                      label: "Keyboard navigation reaches every control",
-                      state: "checking",
-                    },
-                    { id: "c", label: "Dark mode matches the shared theme", state: "open" },
-                  ]}
-                />
-                <AgentRun
-                  title="Agent run run-7f3a"
-                  facts="claude · cell-claude-1 · 3m 11s"
-                  steps={runSteps}
-                  live={[
-                    "edited src/settings/layout.tsx +84 −31",
-                    "✓ bun test settings · 12 passed",
-                    "checking keyboard navigation…",
-                  ]}
-                />
-              </RecordDocument>
-            }
-            properties={properties([
-              [
-                "Status",
-                <Inline gap="compact" align="center">
-                  <StateMark state="running" />
-                  In progress
-                </Inline>,
-              ],
-              ["Priority", <Tag tone="warning">P1</Tag>],
-              ["Project", "web"],
-              [
-                "Agent",
-                <Inline gap="compact" align="center">
-                  <Icon name="terminal" size={14} />
-                  claude
-                </Inline>,
-              ],
-              ["Run", "run-7f3a"],
-              [
-                "Labels",
-                <Inline gap="compact">
-                  <Tag>ui</Tag>
-                  <Tag>design</Tag>
-                </Inline>,
-              ],
-              ["Updated", "3 min ago"],
-            ])}
-          />
-        </div>
+              <AgentRun
+                title="Agent run run-7f3a"
+                facts="claude · cell-claude-1 · 3m 11s"
+                steps={runSteps}
+                live={[
+                  "edited src/settings/layout.tsx +84 −31",
+                  "✓ bun test settings · 12 passed",
+                  "checking keyboard navigation…",
+                ]}
+              />
+            </RecordDocument>
+          }
+          properties={properties([
+            [
+              "Status",
+              <Inline gap="compact" align="center">
+                <StateMark state="running" />
+                In progress
+              </Inline>,
+            ],
+            ["Priority", <Tag tone="warning">P1</Tag>],
+            ["Project", "web"],
+            [
+              "Agent",
+              <Inline gap="compact" align="center">
+                <Icon name="terminal" size={14} />
+                claude
+              </Inline>,
+            ],
+            ["Run", "run-7f3a"],
+            [
+              "Labels",
+              <Inline gap="compact">
+                <Tag>ui</Tag>
+                <Tag>design</Tag>
+              </Inline>,
+            ],
+            ["Updated", "3 min ago"],
+          ])}
+        />
       </ConsoleShell>
     </Frame>
   ),
@@ -365,110 +363,108 @@ export const ConsoleInboxBlockStory = defineStory({
         title="Inbox"
         footer={agentsNow}
       >
-        <div style={{ padding: "16px" }}>
-          <TaskWorkbench
-            listLabel="Inbox"
-            searchLabel="Search inbox"
-            backLabel="Inbox"
-            selectedId="t-105"
-            groups={[
-              {
-                label: "Needs a decision",
-                records: [
-                  {
-                    id: "t-105",
-                    title: "Fix flaky daemon restart test",
-                    state: "failed",
-                    facts: ["Run failed", "test suite timed out"],
-                    age: "45m",
-                  },
-                  {
-                    id: "t-109",
-                    title: "Add JSON output to task list",
-                    state: "review",
-                    facts: ["Result ready for your review"],
-                    age: "12m",
-                  },
-                  {
-                    id: "t-103",
-                    title: "Audit color contrast in dark mode",
-                    state: "blocked",
-                    facts: ["Blocked", "waiting for the palette"],
-                    age: "1h",
-                  },
-                ],
-              },
-              {
-                label: "Earlier",
-                records: [
-                  {
-                    id: "t-104",
-                    title: "Add --dry-run to the CLI",
-                    state: "done",
-                    facts: ["You accepted the result"],
-                    age: "1d",
-                  },
-                ],
-              },
-            ]}
-            detail={
-              <RecordDocument
-                crumbs={["cli", "t-105"]}
-                title="Fix flaky daemon restart test"
-                state="failed"
-                stateLabel="Failed"
-                notice={
-                  <Alert tone="danger" title="The agent stopped at agent.interactive">
-                    <CodeBlock
-                      language="shell"
-                      code={
-                        "$ go test ./internal/daemon -run TestRestart -count=50\n--- FAIL: TestRestart (600.02s)\npanic: test timed out after 10m0s"
-                      }
-                    />
-                  </Alert>
-                }
-                actions={[
-                  <Button size="small">Retry run</Button>,
-                  <Button size="small" variant="outline">
-                    Send follow-up
-                  </Button>,
-                  <Button size="small" variant="quiet">
-                    Open run
-                  </Button>,
+        <TaskWorkbench
+          listLabel="Inbox"
+          searchLabel="Search inbox"
+          backLabel="Inbox"
+          selectedId="t-105"
+          groups={[
+            {
+              label: "Needs a decision",
+              records: [
+                {
+                  id: "t-105",
+                  title: "Fix flaky daemon restart test",
+                  state: "failed",
+                  facts: ["Run failed", "test suite timed out"],
+                  age: "45m",
+                },
+                {
+                  id: "t-109",
+                  title: "Add JSON output to task list",
+                  state: "review",
+                  facts: ["Result ready for your review"],
+                  age: "12m",
+                },
+                {
+                  id: "t-103",
+                  title: "Audit color contrast in dark mode",
+                  state: "blocked",
+                  facts: ["Blocked", "waiting for the palette"],
+                  age: "1h",
+                },
+              ],
+            },
+            {
+              label: "Earlier",
+              records: [
+                {
+                  id: "t-104",
+                  title: "Add --dry-run to the CLI",
+                  state: "done",
+                  facts: ["You accepted the result"],
+                  age: "1d",
+                },
+              ],
+            },
+          ]}
+          detail={
+            <RecordDocument
+              crumbs={["cli", "t-105"]}
+              title="Fix flaky daemon restart test"
+              state="failed"
+              stateLabel="Failed"
+              notice={
+                <Alert tone="danger" title="The agent stopped at agent.interactive">
+                  <CodeBlock
+                    language="shell"
+                    code={
+                      "$ go test ./internal/daemon -run TestRestart -count=50\n--- FAIL: TestRestart (600.02s)\npanic: test timed out after 10m0s"
+                    }
+                  />
+                </Alert>
+              }
+              actions={[
+                <Button size="small">Retry run</Button>,
+                <Button size="small" variant="outline">
+                  Send follow-up
+                </Button>,
+                <Button size="small" variant="quiet">
+                  Open run
+                </Button>,
+              ]}
+              footer={<FollowUp placeholder="Tell the agent what to try next…" agent="codex" />}
+            >
+              <AcceptancePlan
+                title="Done when · 0 of 2 verified"
+                entries={[
+                  { id: "a", label: "Test passes 50 runs in a row", state: "failed" },
+                  { id: "b", label: "No wall-clock sleeps in the test", state: "open" },
                 ]}
-                footer={<FollowUp placeholder="Tell the agent what to try next…" agent="codex" />}
-              >
-                <AcceptancePlan
-                  title="Done when · 0 of 2 verified"
-                  entries={[
-                    { id: "a", label: "Test passes 50 runs in a row", state: "failed" },
-                    { id: "b", label: "No wall-clock sleeps in the test", state: "open" },
-                  ]}
-                />
-              </RecordDocument>
-            }
-            properties={properties([
-              [
-                "Status",
-                <Inline gap="compact" align="center">
-                  <StateMark state="failed" />
-                  Failed
-                </Inline>,
-              ],
-              ["Priority", <Tag tone="warning">P0</Tag>],
-              ["Project", "cli"],
-              [
-                "Agent",
-                <Inline gap="compact" align="center">
-                  <Icon name="terminal" size={14} />
-                  codex
-                </Inline>,
-              ],
-              ["Run", "run-5b90"],
-              ["Updated", "45 min ago"],
-            ])}
-          />
-        </div>
+              />
+            </RecordDocument>
+          }
+          properties={properties([
+            [
+              "Status",
+              <Inline gap="compact" align="center">
+                <StateMark state="failed" />
+                Failed
+              </Inline>,
+            ],
+            ["Priority", <Tag tone="warning">P0</Tag>],
+            ["Project", "cli"],
+            [
+              "Agent",
+              <Inline gap="compact" align="center">
+                <Icon name="terminal" size={14} />
+                codex
+              </Inline>,
+            ],
+            ["Run", "run-5b90"],
+            ["Updated", "45 min ago"],
+          ])}
+        />
       </ConsoleShell>
     </Frame>
   ),
@@ -503,39 +499,37 @@ export const ConsoleRunBlockStory = defineStory({
           <Button size="small">Open terminal</Button>,
         ]}
       >
-        <div style={{ padding: "16px" }}>
-          <RunDetail
-            stats={[
-              {
-                label: "Status",
-                value: (
-                  <Inline gap="compact" align="center">
-                    <StateMark state="running" />
-                    Running
-                  </Inline>
-                ),
-              },
-              { label: "Duration", value: "3m 11s" },
-              { label: "Agent", value: "claude", detail: "cell-claude-1" },
-              { label: "Steps", value: "2 of 4" },
-            ]}
-            progress={{ label: "Steps done", value: 2, max: 4 }}
-            runTitle="herdr-work · t-101"
-            runFacts="Redesign the settings page layout"
-            steps={runSteps}
-            logTitle="agent.interactive"
-            running
-            log={[
-              "read task://local/t-101 · 3 criteria",
-              "attached claude to herdr pane web/2",
-              "edit src/settings/layout.tsx +84 −31",
-              "edit src/settings/nav.tsx +22 −4",
-              "$ bun test settings",
-              "✓ 12 passed in 1.8s",
-              "checking keyboard navigation",
-            ]}
-          />
-        </div>
+        <RunDetail
+          stats={[
+            {
+              label: "Status",
+              value: (
+                <Inline gap="compact" align="center">
+                  <StateMark state="running" />
+                  Running
+                </Inline>
+              ),
+            },
+            { label: "Duration", value: "3m 11s" },
+            { label: "Agent", value: "claude", detail: "cell-claude-1" },
+            { label: "Steps", value: "2 of 4" },
+          ]}
+          progress={{ label: "Steps done", value: 2, max: 4 }}
+          runTitle="herdr-work · t-101"
+          runFacts="Redesign the settings page layout"
+          steps={runSteps}
+          logTitle="agent.interactive"
+          running
+          log={[
+            "read task://local/t-101 · 3 criteria",
+            "attached claude to herdr pane web/2",
+            "edit src/settings/layout.tsx +84 −31",
+            "edit src/settings/nav.tsx +22 −4",
+            "$ bun test settings",
+            "✓ 12 passed in 1.8s",
+            "checking keyboard navigation",
+          ]}
+        />
       </ConsoleShell>
     </Frame>
   ),
@@ -567,70 +561,68 @@ export const ConsoleCellsBlockStory = defineStory({
           <Button size="small">Add Cell</Button>,
         ]}
       >
-        <div style={{ padding: "16px" }}>
-          <ResourceGrid
-            label="Cells"
-            entries={[
-              {
-                id: "c1",
-                name: "cell-claude-1",
-                facts: "claude · subscription · max",
-                state: "success",
-                stateLabel: "ready",
-                meters: [
-                  { label: "5-hour window", value: 42, max: 100, detail: "resets 18:00" },
-                  { label: "Weekly", value: 63, max: 100, detail: "resets Mon" },
-                ],
-                actions: [
-                  <Button size="small" variant="outline">
-                    Use in runner
-                  </Button>,
-                  <Button size="small" variant="quiet">
-                    Refresh
-                  </Button>,
-                ],
-              },
-              {
-                id: "c2",
-                name: "cell-codex-1",
-                facts: "codex · subscription",
-                state: "warning",
-                stateLabel: "needs login",
-                note: "Sign in on this machine: workcells auth login --id cell-codex-1",
-                actions: [
-                  <Button size="small" variant="outline">
-                    Copy command
-                  </Button>,
-                  <Button size="small" variant="quiet">
-                    Mark ready
-                  </Button>,
-                ],
-              },
-              {
-                id: "c3",
-                name: "cell-pi",
-                facts: "pi · provider crabbro · $12.40",
-                state: "warning",
-                stateLabel: "cooling 58m",
-                meters: [{ label: "5-hour window", value: 91, max: 100 }],
-                actions: [
-                  <Button size="small" variant="outline">
-                    Use in runner
-                  </Button>,
-                  <Button size="small" variant="quiet">
-                    Refresh
-                  </Button>,
-                ],
-              },
-            ]}
-            footer={
-              <FollowUp
-                placeholder="Run a prompt on cell-claude-1 in ~/work/web…"
-                agent="cell-claude-1"
-              />
-            }
-          />
-        </div>
+        <ResourceGrid
+          label="Cells"
+          entries={[
+            {
+              id: "c1",
+              name: "cell-claude-1",
+              facts: "claude · subscription · max",
+              state: "success",
+              stateLabel: "ready",
+              meters: [
+                { label: "5-hour window", value: 42, max: 100, detail: "resets 18:00" },
+                { label: "Weekly", value: 63, max: 100, detail: "resets Mon" },
+              ],
+              actions: [
+                <Button size="small" variant="outline">
+                  Use in runner
+                </Button>,
+                <Button size="small" variant="quiet">
+                  Refresh
+                </Button>,
+              ],
+            },
+            {
+              id: "c2",
+              name: "cell-codex-1",
+              facts: "codex · subscription",
+              state: "warning",
+              stateLabel: "needs login",
+              note: "Sign in on this machine: workcells auth login --id cell-codex-1",
+              actions: [
+                <Button size="small" variant="outline">
+                  Copy command
+                </Button>,
+                <Button size="small" variant="quiet">
+                  Mark ready
+                </Button>,
+              ],
+            },
+            {
+              id: "c3",
+              name: "cell-pi",
+              facts: "pi · provider crabbro · $12.40",
+              state: "warning",
+              stateLabel: "cooling 58m",
+              meters: [{ label: "5-hour window", value: 91, max: 100 }],
+              actions: [
+                <Button size="small" variant="outline">
+                  Use in runner
+                </Button>,
+                <Button size="small" variant="quiet">
+                  Refresh
+                </Button>,
+              ],
+            },
+          ]}
+          footer={
+            <FollowUp
+              placeholder="Run a prompt on cell-claude-1 in ~/work/web…"
+              agent="cell-claude-1"
+            />
+          }
+        />
       </ConsoleShell>
     </Frame>
   ),

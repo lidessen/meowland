@@ -177,7 +177,12 @@
     "description": "Compact application chrome: one title, one optional status line, and the actions that belong to the whole screen. The page body keeps its own scroll.",
     "status": "Beta",
     "parts": ["root", "identity", "title", "status", "actions"],
-    "options": {},
+    "options": {
+      "surface": {
+        "values": ["canvas", "none"],
+        "default": "canvas"
+      }
+    },
     "props": [
       {
         "name": "title",
@@ -205,7 +210,7 @@
         "liveness": "unknown"
       }
     ],
-    "extends": ["Props"],
+    "extends": ["Props", "ThemedProps<typeof appBarOptions>"],
     "behaviors": [],
     "examples": ["app-bar"]
   },
@@ -2540,6 +2545,52 @@
     "extends": ["Props"],
     "behaviors": ["createListbox"],
     "examples": ["command-palette"]
+  },
+  {
+    "name": "command-trigger",
+    "symbol": "CommandTrigger",
+    "description": "A field-shaped button that opens a command or search surface and shows its shortcut. It does not filter by itself: typing happens in the surface it opens.",
+    "status": "Experimental",
+    "parts": ["root", "icon", "label", "shortcut"],
+    "options": {},
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "optional": false,
+        "description": "The visible prompt, such as \"Search or run a command\". It is also the accessible name.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "shortcut",
+        "type": "readonly string[]",
+        "optional": true,
+        "description": "The shortcut as the reader should see it, such as `[\"⌘\", \"K\"]` on Apple platforms and `[\"Ctrl\", \"K\"]` elsewhere. The command owner chooses the labels, as for ShortcutKeys.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "onClick",
+        "type": "(event: MouseEvent) => void",
+        "optional": true,
+        "description": "Opens the host's command surface, usually a CommandPalette.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "disabled",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "className",
+        "type": "Props[\"className\"]",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "examples": ["command-trigger"]
   },
   {
     "name": "composer-panel",
@@ -4884,6 +4935,14 @@
       "scrollOwner": {
         "values": ["content", "layout"],
         "default": "content"
+      },
+      "headerPlacement": {
+        "values": ["canvas", "panel"],
+        "default": "canvas"
+      },
+      "bodyInset": {
+        "values": ["none", "panel"],
+        "default": "none"
       }
     },
     "props": [
@@ -6234,6 +6293,53 @@
     "extends": ["Props"],
     "behaviors": [],
     "examples": ["shortcut-keys"]
+  },
+  {
+    "name": "sidebar",
+    "symbol": "Sidebar",
+    "description": "An application sidebar on the canvas: a header, an optional search entry, a scrolling body (usually a NavList) and a pinned footer. Navigation, routing and the narrow-screen layout (rail or tab bar) stay with the host.",
+    "status": "Experimental",
+    "parts": ["root", "header", "search", "body", "footer"],
+    "options": {},
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "optional": false,
+        "description": "The landmark name; the sidebar renders as an `aside` with this label.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "header",
+        "type": "Child",
+        "optional": true,
+        "description": "The top row, such as a workspace name and a create action.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "search",
+        "type": "Child",
+        "optional": true,
+        "description": "A search or command entry under the header, usually a CommandTrigger.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "footer",
+        "type": "Child",
+        "optional": true,
+        "description": "Pinned at the bottom while the body scrolls, such as a status card.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "className",
+        "type": "Props[\"className\"]",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "examples": ["sidebar"]
   },
   {
     "name": "skeleton",

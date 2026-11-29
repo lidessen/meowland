@@ -12,6 +12,8 @@ export interface NavListItem {
   href?: string;
   icon?: Child;
   badge?: Child;
+  /** count: a quiet number. attention: an accent capsule for what needs the reader, such as unread decisions. */
+  badgeTone?: "count" | "attention";
   meta?: Child;
   description?: Child;
   /** Disabled items keep their place but are not focusable and ignore activation. */
@@ -73,7 +75,11 @@ export function NavList(
     hasSlot(item.description) ? (
       <span ref={[context.parts.description]}>{item.description}</span>
     ) : null,
-    hasSlot(item.badge) ? <span ref={[context.parts.badge]}>{item.badge}</span> : null,
+    hasSlot(item.badge) ? (
+      <span data-tone={item.badgeTone ?? "count"} ref={[context.parts.badge]}>
+        {item.badge}
+      </span>
+    ) : null,
     hasSlot(item.meta) ? <span ref={[context.parts.meta]}>{item.meta}</span> : null,
   ];
 

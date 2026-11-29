@@ -1,6 +1,10 @@
 import { type Child, type Props, type Context, h } from "meowjsx";
+import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 
-export interface AppBarProps extends Props {
+import { appBarOptions } from "./app-bar.options";
+export { appBarOptions } from "./app-bar.options";
+
+export interface AppBarProps extends Props, ThemedProps<typeof appBarOptions> {
   title: Child;
   /** A short status line under the title, typically ChatStatus. */
   status?: Child;
@@ -31,4 +35,5 @@ export function AppBar(
 AppBar.meta = {
   name: "app-bar",
   parts: ["root", "identity", "title", "status", "actions"],
+  style: defineStyleProps(appBarOptions, { defaults: { surface: "canvas" } }),
 } as const;

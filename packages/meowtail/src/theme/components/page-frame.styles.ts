@@ -121,6 +121,24 @@ export const pageFrameStyles = css`
   ${pageFramePartRefs.body} {
     scrollbar-gutter: stable;
   }
+  /* Header in the panel: the header becomes the panel's top edge and the body its lower part, so
+     the two read as one surface with a hairline between them. */
+  ${pageFramePartRefs.root}[${pageFrameOptions.attribute("variant")}="inset"][${pageFrameOptions.attribute("headerPlacement")}="panel"] > ${pageFramePartRefs.header} {
+    box-sizing: border-box;
+    padding-inline: ${uiTokens.space.group};
+    border: ${uiTokens.line.raisedWidth} solid ${uiTokens.line.edge};
+    border-bottom-color: ${uiTokens.line.divider};
+    border-radius: ${uiTokens.radius.panel} ${uiTokens.radius.panel} 0 0;
+    background: ${uiTokens.surface.raised};
+  }
+  ${pageFramePartRefs.root}[${pageFrameOptions.attribute("variant")}="inset"][${pageFrameOptions.attribute("headerPlacement")}="panel"] > ${pageFramePartRefs.header} + ${pageFramePartRefs.body} {
+    margin-top: calc(-1 * ${uiTokens.space.group});
+    border-top: 0;
+    border-radius: 0 0 ${uiTokens.radius.panel} ${uiTokens.radius.panel};
+  }
+  ${pageFramePartRefs.root}[${pageFrameOptions.attribute("variant")}="inset"][${pageFrameOptions.attribute("bodyInset")}="panel"] > ${pageFramePartRefs.body} {
+    padding: ${uiTokens.space.panel};
+  }
   ${pageFramePartRefs.root}[${pageFrameOptions.attribute("variant")}="inset"] > :where(${pageFramePartRefs.toolbar}, ${pageFramePartRefs.header}, ${pageFramePartRefs.notice}, ${pageFramePartRefs.footer}) {
     padding-inline: ${uiTokens.space.group};
   }

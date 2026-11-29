@@ -7,6 +7,9 @@ const alertPartRefs = parts<typeof Alert>("alert");
 export const alertStyles = css`
   ${alertPartRefs.root} {
     display: grid;
+    /* One shrinkable column: a code excerpt or long token in the body scrolls or wraps inside the
+       alert instead of widening it past its container. */
+    grid-template-columns: minmax(0, 1fr);
     /* Title and body read as one statement; actions keep a group gap. */
     gap: 4px;
     padding: 14px 16px;
@@ -24,6 +27,7 @@ export const alertStyles = css`
     font-weight: ${uiTokens.type.weight.semibold};
   }
   ${alertPartRefs.body} {
+    min-width: 0;
     line-height: ${uiTokens.type.leading};
   }
   ${alertPartRefs.actions} {

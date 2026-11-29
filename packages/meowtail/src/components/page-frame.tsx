@@ -36,6 +36,11 @@ PageFrame.meta = {
   name: "page-frame",
   parts: ["root", "toolbar", "header", "notice", "body", "footer"],
   style: defineStyleProps(pageFrameOptions, {
-    defaults: { variant: "page", scrollOwner: "content" },
+    defaults: {
+      variant: "page",
+      scrollOwner: "content",
+      headerPlacement: "canvas",
+      bodyInset: "none",
+    },
   }),
 } as const;

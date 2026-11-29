@@ -86,6 +86,72 @@
           "target": "themes/iris.json"
         }
       ]
+    },
+    {
+      "name": "console-shell",
+      "type": "registry:block",
+      "title": "Console Shell",
+      "description": "An agent console frame: a labelled sidebar on the canvas, content on an inset panel, a tab bar on a phone.",
+      "dependencies": ["meowjsx", "meowtail"],
+      "files": [
+        {
+          "path": "blocks/console-shell.tsx",
+          "type": "registry:block",
+          "target": "blocks/console-shell.tsx"
+        }
+      ]
+    },
+    {
+      "name": "task-workbench",
+      "type": "registry:block",
+      "title": "Task Workbench",
+      "description": "Grouped records beside one record's document and properties; on a phone the list and the document take turns.",
+      "dependencies": ["meowjsx", "meowtail"],
+      "files": [
+        {
+          "path": "blocks/task-workbench.tsx",
+          "type": "registry:block",
+          "target": "blocks/task-workbench.tsx"
+        },
+        {
+          "path": "blocks/console-parts.tsx",
+          "type": "registry:block",
+          "target": "blocks/console-parts.tsx"
+        }
+      ]
+    },
+    {
+      "name": "run-detail",
+      "type": "registry:block",
+      "title": "Run Detail",
+      "description": "One agent run: summary figures, a progress strip, its tool-call steps and the step log.",
+      "dependencies": ["meowjsx", "meowtail"],
+      "files": [
+        {
+          "path": "blocks/run-detail.tsx",
+          "type": "registry:block",
+          "target": "blocks/run-detail.tsx"
+        },
+        {
+          "path": "blocks/console-parts.tsx",
+          "type": "registry:block",
+          "target": "blocks/console-parts.tsx"
+        }
+      ]
+    },
+    {
+      "name": "resource-grid",
+      "type": "registry:block",
+      "title": "Resource Grid",
+      "description": "Cards for capacity-limited resources such as agent cells: state, meters and actions.",
+      "dependencies": ["meowjsx", "meowtail"],
+      "files": [
+        {
+          "path": "blocks/resource-grid.tsx",
+          "type": "registry:block",
+          "target": "blocks/resource-grid.tsx"
+        }
+      ]
     }
   ]
 }

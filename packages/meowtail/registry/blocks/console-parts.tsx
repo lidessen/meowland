@@ -1,0 +1,267 @@
+import { h, type Child } from "meowjsx";
+import { isSignal, mapSignal, signal, type MaybeSignal } from "meowjsx/signal";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  ChatToolCall,
+  ComposerPanel,
+  DescriptionItem,
+  DescriptionList,
+  Icon,
+  Inline,
+  Item,
+  PageHeader,
+  Stack,
+  StatusDot,
+  Tag,
+  TaskList,
+  TerminalBlock,
+  Text,
+  type ChatExecutionState,
+  type TaskListEntry,
+} from "meowtail";
+
+/** The record states an agent console shows. Each maps to one StatusDot state. */
+export type ConsoleState =
+  | "running"
+  | "pending"
+  | "failed"
+  | "blocked"
+  | "review"
+  | "done"
+  | "unknown";
+
+const dotStates = {
+  running: "processing",
+  pending: "idle",
+  failed: "danger",
+  blocked: "warning",
+  review: "returned",
+  done: "success",
+  unknown: "unknown",
+} as const;
+
+export function StateMark({ state }: { state: ConsoleState }) {
+  return <StatusDot state={dotStates[state]} />;
+}
+
+export interface ConsoleRecord {
+  id: string;
+  title: string;
+  state: ConsoleState;
+  /** One line of facts under the title: id, project, reason. */
+  facts: readonly string[];
+  /** Short age such as "3m". */
+  age?: string;
+  tag?: { label: string; tone?: "neutral" | "accent" | "warning" };
+}
+
+export interface ConsoleRecordGroup {
+  label: string;
+  records: readonly ConsoleRecord[];
+}
+
+/** Grouped two-line records with a state mark, used by the task and inbox lists. */
+export function RecordList(props: {
+  label: string;
+  groups: readonly ConsoleRecordGroup[];
+  selectedId?: MaybeSignal<string>;
+  onSelect?: (record: ConsoleRecord) => void;
+}) {
+  const current = props.selectedId;
+  const selected = (id: string) =>
+    isSignal(current) ? mapSignal(current, (value) => value === id) : current === id;
+  return (
+    <Stack gap="compact" aria-label={props.label} role="list">
+      {props.groups.map((group) => (
+        <Stack gap="none" role="group" aria-label={group.label}>
+          <Inline gap="compact" align="center">
+            <Text variant="eyebrow">{group.label}</Text>
+            <Tag kind="count">{String(group.records.length)}</Tag>
+          </Inline>
+          {group.records.map((record) => (
+            <Item
+              as="button"
+              size="small"
+              role="listitem"
+              selected={selected(record.id)}
+              onClick={() => props.onSelect?.(record)}
+              leading={<StateMark state={record.state} />}
+              title={record.title}
+              description={record.facts.join(" · ")}
+              meta={record.age}
+              trailing={
+                record.tag ? <Tag tone={record.tag.tone}>{record.tag.label}</Tag> : undefined
+              }
+            />
+          ))}
+        </Stack>
+      ))}
+    </Stack>
+  );
+}
+
+/** Facts about one record, read top to bottom in a side panel. */
+export function PropertiesPanel(props: {
+  label: string;
+  rows: readonly (readonly [string, Child])[];
+}) {
+  return (
+    <Stack gap="compact" aria-label={props.label}>
+      <Text variant="caption">{props.label}</Text>
+      <DescriptionList>
+        {props.rows.map(([term, value]) => (
+          <DescriptionItem term={term}>{value}</DescriptionItem>
+        ))}
+      </DescriptionList>
+    </Stack>
+  );
+}
+
+export interface PlanEntry {
+  id: string;
+  label: string;
+  /** Verified result: done, open, checking, failed. */
+  state: "done" | "open" | "checking" | "failed";
+  /** What the agent says, kept apart from the verified state. */
+  claim?: string;
+}
+
+const planStates: Record<PlanEntry["state"], ChatExecutionState> = {
+  done: "success",
+  open: "queued",
+  checking: "running",
+  failed: "error",
+};
+
+/** Acceptance criteria as an agent plan. A claim never marks an entry done. */
+export function AcceptancePlan(props: { title: string; entries: readonly PlanEntry[] }) {
+  const items: TaskListEntry[] = props.entries.map((entry) => ({
+    id: entry.id,
+    label: entry.claim ? `${entry.label} (agent: ${entry.claim})` : entry.label,
+    state: planStates[entry.state],
+  }));
+  return <TaskList title={props.title} items={items} defaultOpen />;
+}
+
+export interface RunStep {
+  id: string;
+  label: string;
+  summary?: string;
+  state: ChatExecutionState;
+  duration?: string;
+}
+
+/** One agent run: its tool calls in order and the live tail of the running step. */
+export function AgentRun(props: {
+  title: Child;
+  facts: string;
+  steps: readonly RunStep[];
+  live?: readonly string[];
+  liveCommand?: string;
+}) {
+  return (
+    <Card>
+      <CardHeader>
+        <Inline gap="compact" align="center" justify="between">
+          <CardTitle>{props.title}</CardTitle>
+          <Text variant="caption">{props.facts}</Text>
+        </Inline>
+      </CardHeader>
+      <CardContent>
+        <Stack gap="compact">
+          {props.steps.map((step) => (
+            <ChatToolCall
+              label={step.label}
+              summary={[step.summary, step.duration].filter(Boolean).join(" · ") || undefined}
+              state={step.state}
+              collapsible={false}
+            />
+          ))}
+          {props.live?.length ? (
+            <TerminalBlock
+              command={props.liveCommand ?? "agent output"}
+              output={props.live.join("\n")}
+              running
+              maxLines={6}
+            />
+          ) : null}
+        </Stack>
+      </CardContent>
+    </Card>
+  );
+}
+
+/** The follow-up writing bar under a record. */
+export function FollowUp(props: {
+  placeholder: string;
+  agent?: string;
+  onSend?: (text: string) => void;
+}) {
+  const draft = signal("");
+  return (
+    <ComposerPanel
+      layout="bar"
+      inputLabel="Follow-up"
+      placeholder={props.placeholder}
+      value={draft}
+      onValueChange={(value: string) => {
+        draft.value = value;
+      }}
+      submitLabel="Send follow-up"
+      trailing={
+        props.agent ? (
+          <Inline gap="compact" align="center">
+            <Icon name="terminal" size={14} />
+            <Text variant="caption">{props.agent}</Text>
+          </Inline>
+        ) : undefined
+      }
+      onSubmit={(event: SubmitEvent) => {
+        event.preventDefault();
+        if (!draft.value.trim()) return;
+        props.onSend?.(draft.value);
+        draft.value = "";
+      }}
+    />
+  );
+}
+
+/** A record's document: where it sits, what it is, then the host's sections in order. */
+export function RecordDocument(props: {
+  crumbs: readonly string[];
+  title: string;
+  state: ConsoleState;
+  stateLabel: string;
+  lead?: string;
+  notice?: Child;
+  actions?: Child;
+  children?: Child;
+  footer?: Child;
+}) {
+  return (
+    <Stack gap="normal">
+      <Text variant="caption">{props.crumbs.join(" / ")}</Text>
+      <PageHeader
+        title={props.title}
+        description={props.lead}
+        actions={
+          <Inline gap="compact" align="center">
+            <StateMark state={props.state} />
+            <Text variant="label">{props.stateLabel}</Text>
+          </Inline>
+        }
+      />
+      {props.notice}
+      {props.actions ? (
+        <Inline gap="compact" wrap>
+          {props.actions}
+        </Inline>
+      ) : null}
+      {props.children}
+      {props.footer}
+    </Stack>
+  );
+}

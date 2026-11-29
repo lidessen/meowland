@@ -183,6 +183,36 @@ The registry already has `workbench-shell`, `list-and-detail` and `docs-shell`. 
 Blocks import only public exports and are validated by the registry check. Workcells adopts them by
 `meowland add`, then deletes its host copies.
 
+### Blocks as built (2026-11-29)
+
+E is reproduced in Meowland as registry blocks built only from public exports, so assembly problems
+show up here instead of in Workcells: `console-shell`, `task-workbench`, `run-detail`,
+`resource-grid` and their shared `console-parts` (record list, acceptance plan, agent run, follow-up
+bar, properties panel, record document). The inbox is `task-workbench` with inbox groups. The
+gallery renders four screens under "Composition examples" (`console-block-tasks`, `-inbox`, `-run`, `-cells`),
+so the story matrix checks them in Standard and Iris, light and dark, 1100 and 390 wide.
+
+The blocks use today's components as they are, with no host CSS on library parts. Each gap below
+was seen in those screens; it is the list the later phases close, not a fix made here.
+
+| Seen in the assembled screens                                                                        | Cause                                                                                                                          | Closed by                                                                                                      |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| Sidebar, list and document wrapped onto new lines.                                                   | `Inline` wraps by default; a block must pass `wrap={false}` for side-by-side regions.                                          | Document the default; blocks pass it (done).                                                                   |
+| The inset panel grew past its frame and pushed the phone tab bar out of view.                        | `PageFrame` with `scrollOwner="layout"` needs a bounded height that the host must give it (`height: 100%` inside a flex item). | Phase 2 `Sidebar`/shell owns the height; until then blocks set it (done).                                      |
+| The phone tab bar lost its labels in a column layout.                                                | NavList `bar` sets `overflow-x: auto`, which drops its minimum height, so a column flex shrinks it.                            | NavList `bar` root should not shrink (`flex: none`); blocks wrap it in `LayoutItem shrink={false}` (done).     |
+| The panel header sits on the canvas, the panel body has no inset.                                    | `PageFrame` `inset` keeps the header outside the panel and gives the body no padding.                                          | Phase 2: a header-inside option and a body inset from `space.panel`.                                           |
+| A command excerpt inside an `Alert` overflows the alert and its copy controls cover the next column. | `CodeBlock` does not shrink inside the alert body.                                                                             | Phase 3 `Alert` `excerpt` slot, and `min-width: 0` on the alert body.                                          |
+| `OutputBlock` could not be used for the live output well.                                            | It is registered in the catalog but exported from no public entry point.                                                       | Export it (Phase 4 `OutputBlock` `follow` and `well` builds on it); the blocks use `TerminalBlock` until then. |
+| The ⌘K hint reads "Mod K".                                                                           | `ShortcutKeys` prints key names; it does not map `Mod` to ⌘ or Ctrl.                                                           | `ShortcutKeys` platform mapping (Phase 2, with `CommandTrigger`).                                              |
+| The search trigger is a centred pill button, not a field.                                            | No command trigger component.                                                                                                  | Phase 2 `CommandTrigger`.                                                                                      |
+| List rows take three lines: age above the title, facts wrapping.                                     | `Item` puts `meta` on its own line; no compact size.                                                                           | Phase 3 `Item` `compact` and meta on the title line.                                                           |
+| Running and pending look alike; state has only colour.                                               | `StatusDot` `processing` is a pale dot.                                                                                        | Phase 3 glyph appearance and the merged state vocabulary.                                                      |
+| Priority chips are solid amber blocks.                                                               | `Tag` `warning` is a solid fill; no soft tones.                                                                                | Phase 3 `Tag` tones from `status.*Soft`.                                                                       |
+| Properties stack term over value in the side panel.                                                  | `DescriptionList` stacks under 28rem.                                                                                          | Phase 3 `DescriptionList` `layout: properties`.                                                                |
+| Each tool call takes three lines with a box icon and a status pill.                                  | `ChatToolCall` has no row density or duration.                                                                                 | Phase 4 `ChatToolCall` `density: row` and `duration`.                                                          |
+| The agent's claim is appended to the criterion text.                                                 | `TaskList` has no claim separate from state.                                                                                   | Phase 4 `TaskList` `variant: plan` with `claim`.                                                               |
+| The sidebar's agent card had no surface.                                                             | Composition detail.                                                                                                            | `ConsoleShell` wraps its footer in a `Card` (done).                                                            |
+
 ## Necessary infrastructure changes
 
 1. **Shape roles and density** in the token tree and `standardOptions`, with every family migrated to

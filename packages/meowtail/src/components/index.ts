@@ -215,7 +215,13 @@ export { ResourceLink, type ResourceLinkProps } from "./resource-link";
 export { Page, type PageProps, type PageWidth } from "./page";
 export { PageHeader, type PageHeaderProps } from "./page-header";
 export { Section, type SectionProps, type SectionVariant } from "./section";
-export { NavList, type NavListGroup, type NavListItem, type NavListProps } from "./nav-list";
+export {
+  NavList,
+  type NavListGroup,
+  type NavListItem,
+  type NavListProps,
+  navListOptions,
+} from "./nav-list";
 export { Modal, type ModalProps } from "./modal";
 export { WindowTitleBar, type WindowTitleBarProps } from "./window-title-bar";
 export { ListGroup, type ListGroupProps } from "./list-group";

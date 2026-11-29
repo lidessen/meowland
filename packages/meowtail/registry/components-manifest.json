@@ -4572,7 +4572,12 @@
       "meta",
       "description"
     ],
-    "options": {},
+    "options": {
+      "layout": {
+        "values": ["list", "rail", "bar"],
+        "default": "list"
+      }
+    },
     "props": [
       {
         "name": "label",
@@ -4609,7 +4614,7 @@
         "liveness": "unknown"
       }
     ],
-    "extends": ["Props"],
+    "extends": ["Props", "ThemedProps<typeof navListOptions>"],
     "behaviors": [],
     "examples": ["nav-list", "nav-list-long-labels"]
   },

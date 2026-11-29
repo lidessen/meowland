@@ -1,9 +1,11 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 import type { NavList } from "../../components/nav-list";
+import { navListOptions } from "../../components/nav-list.options";
 import { ui } from "../utilities";
 const navListPartRefs = parts<typeof NavList>("nav-list");
 const list = (part: keyof typeof navListPartRefs) => navListPartRefs[part];
+const layout = navListOptions.attribute("layout");
 
 export const navListStyles = css`
   ${list("root")} {
@@ -154,5 +156,55 @@ export const navListStyles = css`
     ${list("item")} {
       min-height: 44px;
     }
+  }
+
+  /* Rail and bar: one square icon target per item. The label stays the accessible name (the item
+     carries it as aria-label); badge, meta, description and group titles step aside. */
+  ${list("root")}:is([${layout}="rail"], [${layout}="bar"]) ${list("item")} {
+    grid-template-columns: auto;
+    grid-template-areas: "icon";
+    place-content: center;
+    place-items: center;
+    width: ${uiTokens.control.regular};
+    height: ${uiTokens.control.regular};
+    min-height: 0;
+    padding: 0;
+    justify-self: center;
+  }
+  @media (pointer: coarse) {
+    ${list("root")}:is([${layout}="rail"], [${layout}="bar"]) ${list("item")} {
+      width: ${uiTokens.control.large};
+      height: ${uiTokens.control.large};
+    }
+  }
+  ${list("root")}:is([${layout}="rail"], [${layout}="bar"]) ${list("icon")} {
+    align-self: center;
+    margin: 0;
+    height: ${uiTokens.icon.size};
+  }
+  ${list("root")}:is([${layout}="rail"], [${layout}="bar"]) :is(${list("label")}, ${list("badge")}, ${list("meta")}, ${list("description")}, ${list("groupTitle")}) {
+    display: none;
+  }
+  ${list("root")}:is([${layout}="rail"], [${layout}="bar"]) ${list("list")} > li {
+    justify-items: center;
+  }
+
+  /* Bar: the groups and their items run in one row that scrolls sideways when it overflows. */
+  ${list("root")}[${layout}="bar"] {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  ${list("root")}[${layout}="bar"]::-webkit-scrollbar {
+    display: none;
+  }
+  ${list("root")}[${layout}="bar"] :is(${list("group")}, ${list("list")}) {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 2px;
   }
 `;

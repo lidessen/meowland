@@ -17,12 +17,27 @@ const iconButtonPartRefs = parts<typeof IconButton>("icon-button");
 const popoverPartRefs = parts<typeof Popover>("popover");
 const selectPartRefs = parts<typeof Select>("select");
 export const chatComposerStyles = css`
+  /* Trailing choices wrap onto another line instead of shrinking under their neighbors: a host
+  with several choices (project, runner, model, a menu) never paints one over another or over send.
+  A long choice value still ends in an ellipsis inside its own trigger. */
   ${chatComposerPartRefs.trailing} {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: flex-end;
+    gap: 2px 4px;
     margin-inline-start: auto;
     min-width: 0;
-    max-width: min(280px, 60%);
+    max-width: 100%;
+  }
+
+  ${chatComposerPartRefs.trailing} > * {
+    flex: none;
+    max-width: 100%;
+  }
+
+  ${chatComposerPartRefs.trailing} ${choiceSelectPartRefs.trigger} {
+    max-width: 240px;
   }
 
   ${chatComposerPartRefs.trailing} ${choiceSelectPartRefs.trigger} {
@@ -411,7 +426,7 @@ export const chatComposerStyles = css`
   ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] ${chatComposerPartRefs.actions} > ${chatComposerPartRefs.trailing} {
     margin-inline-start: auto;
     min-width: 0;
-    max-width: min(360px, 70%);
+    max-width: 100%;
   }
 
   ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] ${chatComposerPartRefs.actions} > ${chatComposerPartRefs.submit} {

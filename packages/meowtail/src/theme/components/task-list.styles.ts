@@ -123,6 +123,18 @@ export const taskListStyles = css`
     clip-path: inset(50%);
     white-space: nowrap;
   }
+  /* The agent's own report sits beside the step as a soft accent chip, apart from the marker
+     that shows the verified state. */
+  ${part("claim")} {
+    flex: none;
+    padding: 0 8px;
+    border-radius: ${uiTokens.radius.full};
+    background: ${uiTokens.accent.soft};
+    color: ${uiTokens.accent.ink};
+    font-size: ${uiTokens.type.caption};
+    line-height: ${uiTokens.type.line.caption};
+    white-space: nowrap;
+  }
   ${part("progress")} {
     flex: none;
     font-variant-numeric: tabular-nums;

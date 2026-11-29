@@ -39,7 +39,7 @@ export {
 } from "./number-input";
 export { Checkbox, type CheckboxProps } from "./checkbox";
 export { Slider, type SliderProps } from "./slider";
-export { Progress, type ProgressProps } from "./progress";
+export { Progress, type ProgressProps, progressOptions } from "./progress";
 export { Avatar, type AvatarProps, avatarOptions, initialsFromName } from "./avatar";
 export { Link, type LinkProps } from "./link";
 export { Text, type TextProps, textOptions } from "./text";

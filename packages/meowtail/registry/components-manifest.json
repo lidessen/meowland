@@ -1907,9 +1907,11 @@
       "root",
       "header",
       "icon",
+      "mark",
       "label",
       "summary",
       "status",
+      "duration",
       "fact",
       "chevron",
       "detail",
@@ -1919,7 +1921,12 @@
       "outputSummary",
       "actions"
     ],
-    "options": {},
+    "options": {
+      "density": {
+        "values": ["auto", "row"],
+        "default": "auto"
+      }
+    },
     "props": [
       {
         "name": "label",
@@ -1932,6 +1939,13 @@
         "type": "MaybeSignal<string | undefined>",
         "optional": true,
         "description": "Short target or action summary, visible while collapsed.",
+        "liveness": "signal"
+      },
+      {
+        "name": "duration",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "description": "How long the call took or has been running, such as \"3m 11s\"; it ends the header line.",
         "liveness": "signal"
       },
       {
@@ -2049,9 +2063,10 @@
         "liveness": "signal"
       }
     ],
-    "extends": ["Props"],
+    "extends": ["Props", "ThemedProps<typeof chatToolCallOptions>"],
     "behaviors": [],
     "examples": [
+      "chat-tool-call-row",
       "chat-tool-sequence",
       "chat-tool-call-action",
       "execution-details",
@@ -5458,8 +5473,17 @@
     "symbol": "Progress",
     "description": "Native progress: a known amount, or an indeterminate bar when value is omitted.",
     "status": "Beta",
-    "parts": ["root", "bar"],
-    "options": {},
+    "parts": ["root", "bar", "center"],
+    "options": {
+      "shape": {
+        "values": ["bar", "ring"],
+        "default": "bar"
+      },
+      "tone": {
+        "values": ["accent", "warning", "danger"],
+        "default": "accent"
+      }
+    },
     "props": [
       {
         "name": "label",
@@ -5483,15 +5507,22 @@
         "liveness": "signal"
       },
       {
+        "name": "children",
+        "type": "Child",
+        "optional": true,
+        "description": "What a ring shows in its middle, such as \"42%\". Ignored by the bar.",
+        "liveness": "unknown"
+      },
+      {
         "name": "className",
         "type": "Props[\"className\"]",
         "optional": true,
         "liveness": "unknown"
       }
     ],
-    "extends": ["Props"],
+    "extends": ["Props", "ThemedProps<typeof progressOptions>"],
     "behaviors": [],
-    "examples": ["progress"]
+    "examples": ["progress-ring", "progress"]
   },
   {
     "name": "prose",
@@ -7033,6 +7064,7 @@
       "itemMarker",
       "label",
       "state",
+      "claim",
       "progress"
     ],
     "options": {},
@@ -7067,7 +7099,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
-    "examples": ["task-list"]
+    "examples": ["task-list", "task-list-claims"]
   },
   {
     "name": "terminal-block",

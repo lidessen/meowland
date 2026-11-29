@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- `ChatToolCall` takes `density: "row"` and `duration`. A row keeps each call on one line at any
+  width: the state glyph leads (new part `mark`), the target truncates, the duration ends the line
+  (new part `duration`) and the state word stays for assistive technology only. The default
+  `auto` density is unchanged apart from showing `duration` when given.
+
+- `TaskListEntry.claim`: what the agent reports for a step, shown as a soft accent chip beside the
+  label (new part `claim`). It never changes the step's verified `state`.
+
+- `Progress` takes `shape: "ring"` (a 56px ring that shows its children in the middle) and
+  `tone` (`accent`, `warning`, `danger`) for amounts near or past a limit, on the ring and the bar.
+
 - `StatusDot` takes `appearance: "glyph"`: a 14px shape per state that reads without color (a
   spinning ring for processing, a check for success, a ringed check for returned, a bar for
   warning, a cross for danger, a dashed ring for idle, a hollow ring for unknown). The default

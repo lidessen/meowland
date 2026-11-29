@@ -56,6 +56,7 @@ export { ChatStatus, type ChatStatusProps, type ChatStatusTone } from "./status"
 export { chatStatusOptions } from "./status.options";
 export {
   ChatToolCall,
+  chatToolCallOptions,
   type ChatToolCallProps,
   type ChatToolCallState,
   type ChatToolCallLabels,

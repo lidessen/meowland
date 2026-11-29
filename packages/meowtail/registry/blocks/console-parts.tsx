@@ -17,7 +17,6 @@ import {
   StatusDot,
   Tag,
   TaskList,
-  TerminalBlock,
   Text,
   type ChatExecutionState,
   type TaskListEntry,
@@ -142,8 +141,9 @@ const planStates: Record<PlanEntry["state"], ChatExecutionState> = {
 export function AcceptancePlan(props: { title: string; entries: readonly PlanEntry[] }) {
   const items: TaskListEntry[] = props.entries.map((entry) => ({
     id: entry.id,
-    label: entry.claim ? `${entry.label} (agent: ${entry.claim})` : entry.label,
+    label: entry.label,
     state: planStates[entry.state],
+    claim: entry.claim,
   }));
   return <TaskList title={props.title} items={items} defaultOpen />;
 }
@@ -161,8 +161,8 @@ export function AgentRun(props: {
   title: Child;
   facts: string;
   steps: readonly RunStep[];
+  /** The latest output of the running step, shown under it. */
   live?: readonly string[];
-  liveCommand?: string;
 }) {
   return (
     <Card>
@@ -176,20 +176,18 @@ export function AgentRun(props: {
         <Stack gap="compact">
           {props.steps.map((step) => (
             <ChatToolCall
+              density="row"
               label={step.label}
-              summary={[step.summary, step.duration].filter(Boolean).join(" · ") || undefined}
+              summary={step.summary}
+              duration={step.duration}
               state={step.state}
+              output={
+                step.state === "running" && props.live?.length ? props.live.join("\n") : undefined
+              }
+              maxLines={6}
               collapsible={false}
             />
           ))}
-          {props.live?.length ? (
-            <TerminalBlock
-              command={props.liveCommand ?? "agent output"}
-              output={props.live.join("\n")}
-              running
-              maxLines={6}
-            />
-          ) : null}
         </Stack>
       </CardContent>
     </Card>

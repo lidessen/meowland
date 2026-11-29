@@ -17,6 +17,11 @@ export interface TaskListEntry {
   label: string;
   state: ChatExecutionState;
   progress?: TaskListProgress;
+  /**
+   * What the agent reports for this step, such as "done" or "tests pass". It is shown beside the
+   * label and never changes `state`: a claim is not a verified result.
+   */
+  claim?: string;
 }
 
 export interface TaskListProps extends Props {
@@ -85,6 +90,9 @@ export function TaskList(
             />
           </span>
           <span ref={context.parts.state}>{derived(() => executionStateLabel(state.value))}</span>
+          <span hidden={derived(() => !entry.value.claim)} ref={context.parts.claim}>
+            {derived(() => (entry.value.claim ? `Agent: ${entry.value.claim}` : ""))}
+          </span>
           {derived(() => {
             const value = percent.value;
             return value === undefined ? null : (
@@ -144,6 +152,7 @@ TaskList.meta = {
     "itemMarker",
     "label",
     "state",
+    "claim",
     "progress",
   ],
 } as const;

@@ -4,6 +4,7 @@ import { chatTokens, uiTokens } from "../tokens";
 import { ui } from "../utilities";
 import type { ChatProcess } from "../../chat/process";
 import type { ChatSources } from "../../chat/sources";
+import { chatToolCallOptions } from "../../chat/tool-call.options";
 import type { ChatToolCall } from "../../chat/tool-call";
 import type { OutputBlock } from "../../components/output-block";
 const chatProcessPartRefs = parts<typeof ChatProcess>("chat-process");
@@ -380,6 +381,19 @@ export const chatRecordsStyles = css`
     white-space: nowrap;
   }
 
+  /* The state mark leads only a row-density call; elsewhere the tool icon leads. */
+  ${chatToolCallPartRefs.mark} {
+    display: none;
+  }
+  ${chatToolCallPartRefs.duration} {
+    flex: none;
+    margin-inline-start: auto;
+    padding-inline-start: ${uiTokens.space.group};
+    color: ${uiTokens.ink.tertiary};
+    font-size: ${uiTokens.type.caption};
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
   /* A narrow host gives each fact a readable line instead of making two thin text columns. */
   @container (max-width: 400px) {
     ${chatToolCallPartRefs.header} {
@@ -582,5 +596,51 @@ export const chatRecordsStyles = css`
     ${chatSourcesPartRefs.summary} {
       min-height: ${uiTokens.control.regular};
     }
+  }
+
+  /* Row density: one line at any width, for a run timeline. The state glyph replaces the tool
+     icon, the target truncates, the duration ends the line, and the state word stays readable
+     only to assistive technology. These rules outrank the narrow-host grid above. */
+  ${chatToolCallPartRefs.root}[${chatToolCallOptions.attribute("density")}="row"] > ${chatToolCallPartRefs.header} {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: ${uiTokens.space.group};
+  }
+  ${chatToolCallPartRefs.root}[${chatToolCallOptions.attribute("density")}="row"] ${chatToolCallPartRefs.icon} {
+    display: none;
+  }
+  ${chatToolCallPartRefs.root}[${chatToolCallOptions.attribute("density")}="row"] ${chatToolCallPartRefs.mark} {
+    display: inline-flex;
+    flex: none;
+  }
+  ${chatToolCallPartRefs.root}[${chatToolCallOptions.attribute("density")}="row"] :is(${chatToolCallPartRefs.label}, ${chatToolCallPartRefs.summary}) {
+    grid-column: auto;
+    margin-inline-start: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  ${chatToolCallPartRefs.root}[${chatToolCallOptions.attribute("density")}="row"] ${chatToolCallPartRefs.label} {
+    flex: 0 0 auto;
+    max-width: 55%;
+    font-family: ${uiTokens.type.mono};
+    font-size: ${uiTokens.type.code};
+  }
+  ${chatToolCallPartRefs.root}[${chatToolCallOptions.attribute("density")}="row"] ${chatToolCallPartRefs.summary} {
+    flex: 1 1 auto;
+  }
+  ${chatToolCallPartRefs.root}[${chatToolCallOptions.attribute("density")}="row"] ${chatToolCallPartRefs.status} {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  ${chatToolCallPartRefs.root}[${chatToolCallOptions.attribute("density")}="row"] ${chatToolCallPartRefs.fact} {
+    display: none;
   }
 `;

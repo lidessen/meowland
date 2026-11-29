@@ -27,6 +27,68 @@ redesign is built in Workcells first, with host components that use only public 
 lists what Meowtail must provide so those host components can be deleted and the console has no
 host selector on `[data-meowui-part]`.
 
+## Decision: where the new look goes
+
+Decided on 2026-11-29, before Phase 1 code. Phase 1 adds generic mechanisms to the base and puts the
+palette and fonts in a **new theme preset named Iris**. It does not rewrite the standard tokens or
+Ottr.
+
+Evidence from the code:
+
+- Ottr is not Workcells-private. It is exported from `meowtail/theme`, listed in the registry as the
+  `ottr` theme preset, covered by a browser spec (`tests/browser/theme/ottr-theme.spec.ts` asserts
+  its mint action colors), selectable in the docs site (`apps/docs/theme.ts`, `document.tsx`), in
+  the Meowbook gallery chrome (`meowbook/src/web/gallery.styles.ts`) and in the story preview, and
+  described in the README as "warm paper or charcoal, mint". Workcells is one consumer. Turning it
+  into cool neutral surfaces with an iris accent would break its stated character and those
+  consumers' expectations without a version signal.
+- The standard tokens are the neutral baseline every theme spreads (`...standardUiTokenValues`) and
+  the docs site renders by default. Moving the standard palette to iris or the standard fonts to
+  Geist and Inter would change every theme that does not override those roles.
+- What is generic is separate from identity. Density, shape roles, an inset frame, a glass surface
+  and soft status tints say nothing about a palette; any theme benefits from them. These go in the
+  base. The E palette, the fonts and the pill shape are a character, and the repository already
+  expresses a character as a theme preset (Ottr, Pine, Meow, Doodle, Journal).
+
+Name: **Iris**. The presets are named for what they feel like (Ottr, Pine) or are named after a
+subject (Journal, Meow, Doodle), not for the job they do, so "Console" would name one use and date
+the preset. The one accent that sets E apart is iris, and the word is short and a plant like Pine.
+It does not collide with an existing export, token or component.
+
+Deviation from the table above: no new `shadow.floating`. `shadow.dock` already names a bar floating
+over scrolling content (composer, and the Phase 2 tab bar) and `shadow.float` names floating
+surfaces (menus, popovers, toasts, dialogs). A third role would be an alias with a different name,
+which the design system forbids ("no aliases: one role, one name"). The Iris theme gives both roles
+E's single soft shadow, so E's floating chrome needs no new role. A status `accentSoft` is likewise
+`accent.soft`, which exists; the new `status.*Soft` tints cover info, success, warning and danger.
+
+### Bounded challenge: density
+
+| Alternative                                                       | Why it loses                                                                                                                                                                                   |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A. Theme option on `standardOptions` (chosen)                     | One attribute on any region, resolved to token values by the existing option mechanism (the same one `scheme` uses). A theme can default to compact and a dense panel can sit in a roomy page. |
+| B. A second token set per theme ("compact tokens") the host swaps | Two token identities per theme, so a region cannot differ from the page and a host mounts a different theme to change density. It doubles every theme file and breaks one theme assembly.      |
+| C. A `size` or `density` prop on each family                      | Dozens of families gain an axis the host sets on every instance; text size and control height are shared across families on purpose (a field and a button in one row share a height).          |
+| D. Keep host overrides of `--ui-type-body` and `--ui-control-*`   | The status quo. Each host guesses which tokens move together (Workcells redefines six) and nothing keeps them in step with the theme.                                                          |
+
+The compact branch moves only what Workcells moved: body size and line, leading, regular control
+height, panel and section spacing. Everything else stays, so density is a small, predictable axis
+and not a second theme.
+
+### Bounded challenge: shape roles
+
+| Alternative                                                       | Why it loses                                                                                                                                                                                         |
+| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A. Roles in the token tree that default to a ladder step (chosen) | A theme that only tunes the ladder keeps working (each role is `var(--ui-radius-<step>)` until overridden), and a theme that wants pills sets two roles. Families name the role they paint.          |
+| B. A `shape` option on each family (`pill`, `soft`, `square`)     | Every instance carries the choice, hosts repeat it, and the contract baseline grows an axis per family. Shape belongs to a theme, not to a use.                                                      |
+| C. One global `shape` theme option that rewrites the ladder       | The ladder is by element size: 36px controls and 14px cards share `lg` and `xl` with other elements, so no ladder rewrite gives pill controls and 14px cards. Fixed presets cannot express E either. |
+| D. Per-theme ladder overrides only (what Ottr does)               | Same problem as C: a pill ladder step makes every element on that step a pill.                                                                                                                       |
+
+Role set: `control` (36 and 44px controls), `controlSmall` (28px controls), `field`, `row`, `card`,
+`panel`, `overlay` (popovers, menus, toasts) and `dialog` (dialogs and the command palette). The
+plan named six; `controlSmall` and `dialog` are the two variants today's look needs, because small
+buttons use `md` and dialogs use `xxl` and Phase 1 keeps today's look in existing themes.
+
 ## Gap analysis
 
 What E needs, what Meowtail has today, and the change. "Theme" means token values only; "option" is

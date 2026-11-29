@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- `NavList` takes a `layout` style option: `list` (the default rows), `rail` (a narrow column of
+  icon targets) and `bar` (one horizontal, scrollable row of icons). Rail and bar keep each label as
+  the item's accessible name and hide badge, meta, description and group titles. A Signal keeps it
+  live, so a host can switch layouts at its own breakpoints instead of overriding the list's parts.
+
+- `ChatComposer` trailing choices wrap onto another line, aligned to the end, instead of shrinking
+  under each other. A host with several choices (for example project, runner, model and a menu) no
+  longer paints the last one over the send button. The fixed 280px/360px trailing caps are gone; a
+  choice trigger in the trailing slot caps itself at 240px and ends its value in an ellipsis.
+
 - Document the distinct jobs of overlapping status markers, list entries, and labels in
   [catalog curation](CATALOG-CURATION.md). Deprecate `AddButton` in favor of composing
   `Button` and `Icon`; the existing export remains available.

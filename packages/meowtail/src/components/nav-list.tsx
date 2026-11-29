@@ -1,5 +1,9 @@
 import { h, type Child, type Props, type Context } from "meowjsx";
 import { derived, isSignal, unwrap, type MaybeSignal } from "meowjsx/signal";
+import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
+
+import { navListOptions } from "./nav-list.options";
+export { navListOptions } from "./nav-list.options";
 
 export interface NavListItem {
   id: string;
@@ -22,7 +26,7 @@ export interface NavListGroup {
   items: readonly NavListItem[];
 }
 
-export interface NavListProps extends Props {
+export interface NavListProps extends Props, ThemedProps<typeof navListOptions> {
   /** The navigation landmark name, rendered as the nav element's `aria-label`. */
   label: string;
   /**
@@ -141,4 +145,5 @@ NavList.meta = {
     "meta",
     "description",
   ],
+  style: defineStyleProps(navListOptions, { defaults: { layout: "list" } }),
 } as const;

@@ -245,3 +245,22 @@ test("an empty nav list still exposes its landmark", () => {
   expect(html).toContain('aria-label="Empty navigation"');
   expect(html).not.toContain('data-meowui-part="nav-list/item"');
 });
+
+test("NavList layout is a live style option on the root", async () => {
+  const layout = signal<"list" | "rail" | "bar">("list");
+  const { host, unmount } = mount(
+    h(NavList, {
+      label: "Main",
+      layout,
+      groups: [{ items: [{ id: "a", label: "Alpha", href: "/a", icon: "A" }] }],
+    }),
+  );
+  const root = host.querySelector('[data-meowui-part="nav-list/root"]')!;
+  expect(root.getAttribute("data-option-nav-list-layout")).toBe("list");
+  layout.value = "bar";
+  await Promise.resolve();
+  expect(root.getAttribute("data-option-nav-list-layout")).toBe("bar");
+  // A compact layout keeps the label as the item's accessible name.
+  expect(host.querySelector("a")!.getAttribute("aria-label")).toBe("Alpha");
+  unmount();
+});

@@ -39,7 +39,7 @@ export const presentationThemeStyles = /* @__PURE__ */ (() =>
 /** One complete theme, assembled from the original UI token and fragment objects. */
 export const presentationTheme = /* @__PURE__ */ defineTheme({
   options: presentationOptions,
-  defaults: { scheme: "auto" },
+  defaults: { scheme: "auto", density: "comfortable" },
   tokens: presentationThemeTokens,
   styles: presentationThemeStyles,
 });

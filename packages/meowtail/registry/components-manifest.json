@@ -4878,7 +4878,7 @@
     "parts": ["root", "toolbar", "header", "notice", "body", "footer"],
     "options": {
       "variant": {
-        "values": ["page", "workspace"],
+        "values": ["page", "workspace", "inset"],
         "default": "page"
       },
       "scrollOwner": {
@@ -4922,7 +4922,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof pageFrameOptions>"],
     "behaviors": [],
-    "examples": ["page-frame-catalog", "region-layout-workspace"]
+    "examples": ["page-frame-catalog", "page-frame-inset", "region-layout-workspace"]
   },
   {
     "name": "page-header",

@@ -14,7 +14,7 @@ export const popoverStyles = css`
     width: 300px;
     padding: 8px;
     border: 0;
-    border-radius: ${uiTokens.radius.xl};
+    border-radius: ${uiTokens.radius.overlay};
     color: ${uiTokens.ink.primary};
     /* Solid, as in Grok and Mobbin: depth comes from the shadow, not translucency. */
     background: ${uiTokens.surface.overlay};

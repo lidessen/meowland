@@ -44,7 +44,7 @@ const spaceKeys = [
 ] as const;
 type SpaceKey = (typeof spaceKeys)[number];
 
-const surfaceKeys = ["canvas", "raised", "overlay", "fill"] as const;
+const surfaceKeys = ["canvas", "raised", "overlay", "fill", "glass"] as const;
 type SurfaceKey = (typeof surfaceKeys)[number];
 
 function textDeclarations(key: TextKey): string {
@@ -79,11 +79,22 @@ function surfaceDeclarations(key: SurfaceKey): string {
     case "canvas":
       return `background: ${uiTokens.surface.canvas}; color: ${uiTokens.ink.primary};`;
     case "raised":
-      return `border: ${uiTokens.line.raisedWidth} solid ${uiTokens.line.edge}; border-radius: ${uiTokens.radius.xl}; background: ${uiTokens.surface.raised}; box-shadow: ${uiTokens.shadow.raised}; color: ${uiTokens.ink.primary}; --meowui-focus-halo: ${uiTokens.surface.raised};`;
+      return `border: ${uiTokens.line.raisedWidth} solid ${uiTokens.line.edge}; border-radius: ${uiTokens.radius.card}; background: ${uiTokens.surface.raised}; box-shadow: ${uiTokens.shadow.raised}; color: ${uiTokens.ink.primary}; --meowui-focus-halo: ${uiTokens.surface.raised};`;
     case "overlay":
-      return `border: 0; border-radius: ${uiTokens.radius.xl}; background: ${uiTokens.surface.overlay}; box-shadow: ${uiTokens.shadow.float}; color: ${uiTokens.ink.primary}; --meowui-focus-halo: ${uiTokens.surface.overlay};`;
+      return `border: 0; border-radius: ${uiTokens.radius.overlay}; background: ${uiTokens.surface.overlay}; box-shadow: ${uiTokens.shadow.float}; color: ${uiTokens.ink.primary}; --meowui-focus-halo: ${uiTokens.surface.overlay};`;
     case "fill":
       return `border: 0; border-radius: ${uiTokens.radius.lg}; background: ${uiTokens.surface.fill}; box-shadow: none; color: ${uiTokens.ink.primary};`;
+    // Chrome floating over scrolling content: translucent over a blur, solid where the blur is
+    // unavailable or the reader asks for less transparency.
+    case "glass":
+      return `border: ${uiTokens.line.raisedWidth} solid ${uiTokens.line.edge}; border-radius: ${uiTokens.radius.overlay}; background: ${uiTokens.surface.overlay}; box-shadow: ${uiTokens.shadow.dock}; color: ${uiTokens.ink.primary}; --meowui-focus-halo: ${uiTokens.surface.overlay};
+        @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+          @media (not (prefers-reduced-transparency: reduce)) {
+            background: ${uiTokens.surface.glass};
+            -webkit-backdrop-filter: ${uiTokens.effect.backdrop};
+            backdrop-filter: ${uiTokens.effect.backdrop};
+          }
+        }`;
   }
 }
 

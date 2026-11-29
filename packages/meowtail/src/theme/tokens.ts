@@ -1,12 +1,24 @@
 import { alertOptions } from "../components/alert.options";
-import { defineOptions, defineTokens, tokenRef } from "meowcss";
+import {
+  defineOptions,
+  defineTokens,
+  tokenRef,
+  type TokenRefs,
+  type TokenSet,
+  type TokenTree,
+} from "meowcss";
 
 // A component role can inherit a palette role while remaining independently overridable.
 const uiRole = (...path: string[]) => String(tokenRef("ui", ...path));
 const codeRole = (...path: string[]) => String(tokenRef("code-highlight", ...path));
 
-/** Shared standard-theme parameters; scheme is built in, no fixed density axis. */
-export const standardOptions = defineOptions("meowui", {});
+/**
+ * Shared standard-theme parameters; scheme is built in. `density` resolves to token values
+ * (body size, control height, panel spacing), so a host sets it instead of redefining roles.
+ */
+export const standardOptions = defineOptions("meowui", {
+  density: ["comfortable", "compact"],
+});
 
 /**
  * The design system in one tree. Every value a theme file paints with is one of
@@ -33,7 +45,14 @@ export const standardUiTokenValues = {
     tint: ["rgb(0 0 0 / 5%)", "rgb(255 255 255 / 8%)"],
     knockout: ["#ffffff", "#1a1a1a"],
     scrim: ["rgb(0 0 0 / 24%)", "rgb(0 0 0 / 50%)"],
+    /**
+     * Translucent chrome that floats over scrolling content (a phone tab bar). Only floating
+     * chrome paints it, and always through `ui.surface.glass`, which adds a solid fallback.
+     */
+    glass: ["rgb(255 255 255 / 72%)", "rgb(26 26 26 / 72%)"],
   },
+  /** Effects a surface asks of what is behind it. `backdrop` is the glass blur and saturation. */
+  effect: { backdrop: "blur(18px) saturate(1.6)" },
   /** Decorative canvas layers never replace the readable background color. */
   canvas: { wash: "none", selection: "revert" },
   /** Non-semantic illustration fills; never use these to communicate outcome. */
@@ -150,6 +169,14 @@ export const standardUiTokenValues = {
     warning: ["#a85c00", "#f0a04b"],
     danger: ["#c81e1e", "#f25a5a"],
     unknown: ["#a3a3a3", "#737373"],
+    /**
+     * Soft fills for a chip, callout or plan badge of that status; the matching ink reads on them.
+     * Translucent, so they work on any rung. Accent has `accent.soft`.
+     */
+    infoSoft: ["rgb(37 99 235 / 6%)", "rgb(96 165 250 / 12%)"],
+    successSoft: ["rgb(21 128 61 / 6%)", "rgb(74 222 128 / 12%)"],
+    warningSoft: ["rgb(168 92 0 / 6%)", "rgb(240 160 75 / 12%)"],
+    dangerSoft: ["rgb(200 30 30 / 6%)", "rgb(242 90 90 / 12%)"],
   },
   /** The type ramp: sizes, the line box of each size, and weights. */
   type: {
@@ -238,9 +265,12 @@ export const standardUiTokenValues = {
     stroke: "1.75",
   },
   /**
-   * Radii by element size: xs marks and key caps, sm tags, md 24-32px elements and
-   * items in floating panels, lg 36-44px controls, xl surfaces, xxl dialogs and
-   * large floating sheets.
+   * Radii. The ladder is by element size: xs marks and key caps, sm tags, md 24-32px elements
+   * and items in floating panels, lg 36-44px controls, xl surfaces, xxl dialogs and large
+   * floating sheets. The roles below name what is rounded; each defaults to a ladder step, so a
+   * theme that only tunes the ladder keeps working, and a theme that wants pill controls sets
+   * `control`, `controlSmall` and `field` to `full`. Component files paint with a role where
+   * one fits and with the ladder for marks, tracks and parts of one geometry.
    */
   radius: {
     xs: "4px",
@@ -251,6 +281,22 @@ export const standardUiTokenValues = {
     xxl: "22px",
     /** Capsules: badges, tags, pills, tracks and round floating buttons. */
     full: "999px",
+    /** Buttons, toggles and segmented controls at the regular and large sizes. */
+    control: uiRole("radius", "lg"),
+    /** Buttons and segmented controls at the small size. */
+    controlSmall: uiRole("radius", "md"),
+    /** Input, Textarea, Select, ChoiceSelect, SearchInput, NumberInput. */
+    field: uiRole("radius", "lg"),
+    /** A selectable or linked row: Item and navigation items. */
+    row: uiRole("radius", "lg"),
+    /** A raised in-flow surface: Card, ListGroup, TaskList, ResourceCard, Table. */
+    card: uiRole("radius", "xl"),
+    /** The inset content panel of a PageFrame. */
+    panel: uiRole("radius", "xl"),
+    /** A popover, menu or toast. */
+    overlay: uiRole("radius", "xl"),
+    /** A dialog or the command palette. */
+    dialog: uiRole("radius", "xxl"),
   },
   /** Depth by role; each role takes one shadow and nothing else. */
   shadow: {
@@ -339,7 +385,50 @@ export type TokenValues<T> = {
  */
 export type UiTokenValues = TokenValues<typeof standardUiTokenValues>;
 
-export const uiTokens = /* @__PURE__ */ defineTokens("ui", standardUiTokenValues);
+/**
+ * The roles density moves, with their `compact` values. A theme's own value is the `comfortable`
+ * branch; compact is Workcells' console scale: 13px body on a 20px line, 32px controls and 16px
+ * panel and section spacing. Nothing else changes with density.
+ */
+export const standardCompactDensity = {
+  type: { body: "13px", leading: "1.5384615385", line: { body: "20px" } },
+  control: { regular: "32px" },
+  space: { section: "16px", panel: "16px" },
+} as const;
+
+type DensityValues = { readonly [key: string]: string | DensityValues };
+
+function densityTree(base: unknown, compact: DensityValues, path: string[] = []): TokenTree {
+  const tree: Record<string, unknown> = { ...(base as Record<string, unknown>) };
+  for (const [key, value] of Object.entries(compact)) {
+    const at = [...path, key];
+    const current = tree[key];
+    if (typeof value === "string") {
+      if (typeof current !== "string")
+        throw new Error(`Density needs a single value at ui.${at.join(".")}`);
+      tree[key] = standardOptions.by.density({ comfortable: current, compact: value });
+    } else {
+      tree[key] = densityTree(current, value, at);
+    }
+  }
+  return tree as TokenTree;
+}
+
+/**
+ * Compiles a value tree into the `ui` roles and resolves density: the roles named by `compact`
+ * (the standard set unless a theme passes its own) take the theme's value under `comfortable`
+ * and the compact value under `compact`. Every theme builds its roles here, so they share one
+ * token identity and one density axis.
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function defineUiTokens<const T extends UiTokenValues>(
+  values: T,
+  compact: DensityValues = standardCompactDensity,
+): TokenRefs<T> & TokenSet {
+  return defineTokens("ui", densityTree(values, compact)) as unknown as TokenRefs<T> & TokenSet;
+}
+
+export const uiTokens = /* @__PURE__ */ defineUiTokens(standardUiTokenValues);
 
 /** Chat-only measures; colors and surfaces come from uiTokens. */
 export const chatTokens = defineTokens("chat", {

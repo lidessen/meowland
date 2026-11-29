@@ -18,7 +18,7 @@ export const buttonStyles = css`
   min-height: ${uiTokens.control.regular};
   padding: 0 14px;
   border: 0;
-  border-radius: ${uiTokens.radius.lg};
+  border-radius: ${uiTokens.radius.control};
   background: transparent;
   color: ${uiTokens.ink.primary};
   font: ${uiTokens.type.weight.medium} ${uiTokens.type.body} / ${uiTokens.type.line.body} ${uiTokens.type.sans};
@@ -134,7 +134,7 @@ ${buttonPartRefs.root} {
   ${buttonOptions.when({ size: "small" })} {
     min-height: ${uiTokens.control.small};
     padding-inline: 10px;
-    border-radius: ${uiTokens.radius.md};
+    border-radius: ${uiTokens.radius.controlSmall};
     font-size: ${uiTokens.type.caption};
     line-height: ${uiTokens.type.line.caption};
   }
@@ -151,7 +151,7 @@ ${iconButtonPartRefs.root} {
     min-width: ${uiTokens.control.small};
     height: ${uiTokens.control.small};
     min-height: ${uiTokens.control.small};
-    border-radius: ${uiTokens.radius.md};
+    border-radius: ${uiTokens.radius.controlSmall};
   }
 }
 ${iconButtonPartRefs.root} {

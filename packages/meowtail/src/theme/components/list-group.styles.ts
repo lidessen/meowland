@@ -12,7 +12,7 @@ export const listGroupStyles = css`
     display: grid;
     overflow: hidden;
     border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
-    border-radius: ${uiTokens.radius.xl};
+    border-radius: ${uiTokens.radius.card};
     background: ${uiTokens.surface.raised};
     box-shadow: ${uiTokens.shadow.raised};
   }
@@ -95,7 +95,7 @@ export const listGroupStyles = css`
   /* A row standing alone is a summary: it carries its own outline. */
   ${row("root")}[data-tone="accent"] {
     border: ${uiTokens.line.width} solid ${uiTokens.accent.line};
-    border-radius: ${uiTokens.radius.xl};
+    border-radius: ${uiTokens.radius.card};
     background: ${uiTokens.accent.soft};
   }
 `;

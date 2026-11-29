@@ -17,7 +17,7 @@ export const dialogStyles = css`
   ${dialogPartRefs.root} {
     background: ${uiTokens.surface.overlay};
     border: 0;
-    border-radius: ${uiTokens.radius.xxl};
+    border-radius: ${uiTokens.radius.dialog};
   }
   ${dialogPanelPartRefs.root} {
     box-sizing: border-box;

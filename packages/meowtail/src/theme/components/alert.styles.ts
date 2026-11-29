@@ -13,7 +13,7 @@ export const alertStyles = css`
     /* A tinted hairline over transparency stays light on any surface, instead
        of stacking the tone on top of the general border ink. */
     border: 1px solid color-mix(in srgb, ${alertTokens.accent} 20%, transparent);
-    border-radius: ${uiTokens.radius.xl};
+    border-radius: ${uiTokens.radius.card};
     background: color-mix(in srgb, ${alertTokens.accent} 6%, ${uiTokens.surface.knockout});
     color: ${uiTokens.ink.primary};
     overflow-wrap: anywhere;

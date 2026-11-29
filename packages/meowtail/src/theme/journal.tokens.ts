@@ -1,5 +1,4 @@
-import { defineTokens } from "meowcss";
-import { standardUiTokenValues, type UiTokenValues } from "./tokens";
+import { defineUiTokens, standardUiTokenValues, type UiTokenValues } from "./tokens";
 
 const serif =
   '"Newsreader Variable", Newsreader, "Iowan Old Style", Charter, Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif';
@@ -29,6 +28,7 @@ export const journalUiTokenValues = {
     tint: ["rgb(40 30 20 / 5%)", "rgb(255 245 230 / 7%)"],
     knockout: ["#fffefb", "#181715"],
     scrim: ["rgb(26 23 20 / 30%)", "rgb(0 0 0 / 60%)"],
+    glass: ["rgb(255 254 251 / 72%)", "rgb(24 23 21 / 72%)"],
   },
   inverse: {
     surface: ["#1c1a17", "#302d29"],
@@ -83,6 +83,10 @@ export const journalUiTokenValues = {
     warning: ["#8a5a0e", "#e2b25c"],
     danger: ["#b42318", "#f2836f"],
     unknown: ["#a39a8c", "#6f675d"],
+    infoSoft: ["rgb(47 93 138 / 7%)", "rgb(127 168 212 / 12%)"],
+    successSoft: ["rgb(45 106 69 / 7%)", "rgb(124 199 154 / 12%)"],
+    warningSoft: ["rgb(138 90 14 / 7%)", "rgb(226 178 92 / 12%)"],
+    dangerSoft: ["rgb(180 35 24 / 7%)", "rgb(242 131 111 / 12%)"],
   },
   type: {
     ...standardUiTokenValues.type,
@@ -125,6 +129,7 @@ export const journalUiTokenValues = {
   },
   icon: standardUiTokenValues.icon,
   radius: {
+    ...standardUiTokenValues.radius,
     xs: "3px",
     sm: "4px",
     md: "4px",
@@ -172,7 +177,7 @@ export const journalUiTokenValues = {
 } as const satisfies UiTokenValues;
 
 /** The Journal values under the shared `ui` names, so every standard theme rule paints with them. */
-export const journalUiTokens = /* @__PURE__ */ defineTokens("ui", journalUiTokenValues);
+export const journalUiTokens = /* @__PURE__ */ defineUiTokens(journalUiTokenValues);
 
 /**
  * A web font a theme names in its type stacks, as a Fontsource variable package: `family` is the

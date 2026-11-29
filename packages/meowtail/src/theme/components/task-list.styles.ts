@@ -27,7 +27,7 @@ export const taskListStyles = css`
     min-width: 0;
     overflow: hidden;
     border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
-    border-radius: ${uiTokens.radius.xl};
+    border-radius: ${uiTokens.radius.card};
     background: ${uiTokens.surface.raised};
     box-shadow: ${uiTokens.shadow.raised};
     color: ${uiTokens.ink.primary};
@@ -47,7 +47,7 @@ export const taskListStyles = css`
   }
   ${part("summary")}:focus-visible {
     ${ui.focus.inset}
-    border-radius: ${uiTokens.radius.xl};
+    border-radius: ${uiTokens.radius.card};
   }
   ${part("title")} {
     min-width: 0;

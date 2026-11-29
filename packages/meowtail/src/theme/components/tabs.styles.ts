@@ -20,7 +20,7 @@ export const tabsStyles = css`
     max-width: 100%;
     /* Same track as SegmentedControl: one control height, concentric radii. */
     padding: ${uiTokens.control.trackInset};
-    border-radius: calc(${uiTokens.radius.md} + ${uiTokens.control.trackInset});
+    border-radius: calc(${uiTokens.radius.controlSmall} + ${uiTokens.control.trackInset});
     background: ${uiTokens.surface.fill};
   }
   ${tabsPartRefs.indicator} {
@@ -29,7 +29,7 @@ export const tabsStyles = css`
     inset-inline-start: ${uiTokens.control.trackInset};
     width: calc((100% - 2 * ${uiTokens.control.trackInset}) / ${tabsCount});
     box-sizing: border-box;
-    border-radius: ${uiTokens.radius.md};
+    border-radius: ${uiTokens.radius.controlSmall};
     background: ${uiTokens.control.thumb};
     box-shadow: ${uiTokens.shadow.thumb};
     transform: translateX(calc(${tabsIndex} * 100%));
@@ -49,7 +49,7 @@ export const tabsStyles = css`
     min-height: calc(${uiTokens.control.regular} - 2 * ${uiTokens.control.trackInset});
     padding: 0 12px;
     border: 0;
-    border-radius: ${uiTokens.radius.md};
+    border-radius: ${uiTokens.radius.controlSmall};
     background: transparent;
     color: ${uiTokens.ink.secondary};
     font: inherit;

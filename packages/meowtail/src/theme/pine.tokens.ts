@@ -1,6 +1,5 @@
-import { defineTokens } from "meowcss";
 import type { ThemeFont } from "./journal.tokens";
-import { standardUiTokenValues, type UiTokenValues } from "./tokens";
+import { defineUiTokens, standardUiTokenValues, type UiTokenValues } from "./tokens";
 
 const sans =
   '"Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif';
@@ -30,6 +29,7 @@ export const pineUiTokenValues = {
     tint: ["rgb(23 31 27 / 5%)", "rgb(241 243 238 / 7%)"],
     knockout: ["#ffffff", "#1a2027"],
     scrim: ["rgb(17 23 28 / 24%)", "rgb(6 9 13 / 55%)"],
+    glass: ["rgb(255 255 255 / 72%)", "rgb(26 32 39 / 72%)"],
   },
   inverse: {
     surface: ["#11171c", "#252f39"],
@@ -83,6 +83,10 @@ export const pineUiTokenValues = {
     warning: ["#815409", "#e6c479"],
     danger: ["#9e342b", "#f6a69d"],
     unknown: ["#8b978e", "#7f8c98"],
+    infoSoft: ["rgb(67 85 156 / 7%)", "rgb(190 203 255 / 12%)"],
+    successSoft: ["rgb(32 99 71 / 7%)", "rgb(166 228 189 / 12%)"],
+    warningSoft: ["rgb(129 84 9 / 7%)", "rgb(230 196 121 / 12%)"],
+    dangerSoft: ["rgb(158 52 43 / 7%)", "rgb(246 166 157 / 12%)"],
   },
   terminal: {
     surface: "#11171c",
@@ -125,7 +129,7 @@ export const pineUiTokenValues = {
   },
 } as const satisfies UiTokenValues;
 
-export const pineUiTokens = /* @__PURE__ */ defineTokens("ui", pineUiTokenValues);
+export const pineUiTokens = /* @__PURE__ */ defineUiTokens(pineUiTokenValues);
 
 /** Optional web face. The mono stack prefers IBM Plex Mono when the host supplies it. */
 export const pineFonts = [

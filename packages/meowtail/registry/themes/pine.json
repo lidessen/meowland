@@ -2,11 +2,7 @@
   "name": "pine",
   "type": "registry:theme",
   "fonts": [
-    {
-      "family": "Inter Variable",
-      "package": "@fontsource-variable/inter",
-      "styles": ["normal"]
-    }
+    { "family": "Inter Variable", "package": "@fontsource-variable/inter", "styles": ["normal"] }
   ],
   "tokens": {
     "surface": {
@@ -18,12 +14,11 @@
       "field": ["#ffffff", "#151b21"],
       "tint": ["rgb(23 31 27 / 5%)", "rgb(241 243 238 / 7%)"],
       "knockout": ["#ffffff", "#1a2027"],
-      "scrim": ["rgb(17 23 28 / 24%)", "rgb(6 9 13 / 55%)"]
+      "scrim": ["rgb(17 23 28 / 24%)", "rgb(6 9 13 / 55%)"],
+      "glass": ["rgb(255 255 255 / 72%)", "rgb(26 32 39 / 72%)"]
     },
-    "canvas": {
-      "wash": "none",
-      "selection": "revert"
-    },
+    "effect": { "backdrop": "blur(18px) saturate(1.6)" },
+    "canvas": { "wash": "none", "selection": "revert" },
     "marker": {
       "blue": ["#cce7fa", "#254359"],
       "ochre": ["#f4e6b6", "#4c3d24"],
@@ -50,11 +45,7 @@
       "info": "#afc6eb",
       "reference": "#becbff"
     },
-    "inverse": {
-      "surface": ["#11171c", "#252f39"],
-      "ink": "#edf3ef",
-      "action": "#a6e4bd"
-    },
+    "inverse": { "surface": ["#11171c", "#252f39"], "ink": "#edf3ef", "action": "#a6e4bd" },
     "line": {
       "width": "1px",
       "raisedWidth": "var(--ui-line-width)",
@@ -107,7 +98,11 @@
       "success": ["#206347", "#a6e4bd"],
       "warning": ["#815409", "#e6c479"],
       "danger": ["#9e342b", "#f6a69d"],
-      "unknown": ["#8b978e", "#7f8c98"]
+      "unknown": ["#8b978e", "#7f8c98"],
+      "infoSoft": ["rgb(67 85 156 / 7%)", "rgb(190 203 255 / 12%)"],
+      "successSoft": ["rgb(32 99 71 / 7%)", "rgb(166 228 189 / 12%)"],
+      "warningSoft": ["rgb(129 84 9 / 7%)", "rgb(230 196 121 / 12%)"],
+      "dangerSoft": ["rgb(158 52 43 / 7%)", "rgb(246 166 157 / 12%)"]
     },
     "type": {
       "sans": "\"Inter Variable\", Inter, -apple-system, BlinkMacSystemFont, \"Segoe UI\", \"PingFang SC\", \"Hiragino Sans GB\", \"Microsoft YaHei\", system-ui, sans-serif",
@@ -137,12 +132,7 @@
         "pageTitle": "32px",
         "hero": "48px"
       },
-      "weight": {
-        "regular": "400",
-        "medium": "500",
-        "semibold": "600",
-        "display": "600"
-      },
+      "weight": { "regular": "400", "medium": "500", "semibold": "600", "display": "600" },
       "leading": "1.5714285714",
       "touchField": "16px",
       "trackingTight": "-0.025em",
@@ -161,12 +151,7 @@
       "pageBlockCompact": "20px",
       "pageInlineCompact": "16px"
     },
-    "icon": {
-      "small": "14px",
-      "size": "16px",
-      "large": "18px",
-      "stroke": "1.75"
-    },
+    "icon": { "small": "14px", "size": "16px", "large": "18px", "stroke": "1.75" },
     "radius": {
       "xs": "4px",
       "sm": "6px",
@@ -174,7 +159,15 @@
       "lg": "8px",
       "xl": "14px",
       "xxl": "18px",
-      "full": "999px"
+      "full": "999px",
+      "control": "var(--ui-radius-lg)",
+      "controlSmall": "var(--ui-radius-md)",
+      "field": "var(--ui-radius-lg)",
+      "row": "var(--ui-radius-lg)",
+      "card": "var(--ui-radius-xl)",
+      "panel": "var(--ui-radius-xl)",
+      "overlay": "var(--ui-radius-xl)",
+      "dialog": "var(--ui-radius-xxl)"
     },
     "shadow": {
       "raised": ["none", "inset 0 1px 0 rgb(255 255 255 / 3%)"],

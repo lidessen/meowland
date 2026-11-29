@@ -12,7 +12,7 @@ export const toastStyles = css`
     max-width: 100%;
     box-sizing: border-box;
     padding: 12px 16px;
-    border-radius: ${uiTokens.radius.xl};
+    border-radius: ${uiTokens.radius.overlay};
     background: ${uiTokens.inverse.surface};
     color: ${uiTokens.inverse.ink};
     box-shadow: ${uiTokens.shadow.float};

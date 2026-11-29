@@ -82,6 +82,10 @@ function scopedThemeTokens(name: (typeof DOCS_THEMES)[number], tokens: TokenSet)
           options: "scheme",
           selector: `:where(${scope}[data-meowui-scope], ${scope} [data-meowui-scope])`,
         },
+        {
+          options: standardOptions,
+          selector: `:where(${scope}[data-meowui-scope], ${scope} [data-meowui-scope])`,
+        },
       ],
     })}
   `;
@@ -1424,7 +1428,7 @@ export const docsStyles = css`
 /** One assembly retains the shared token identities and light/dark schemes. */
 export const docsTheme = defineTheme({
   options: standardOptions,
-  defaults: { scheme: "auto" },
+  defaults: { scheme: "auto", density: "comfortable" },
   tokens: [...standardThemeTokens, docsTokens],
   styles: [
     ...standardThemeStyles,

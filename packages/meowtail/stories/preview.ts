@@ -16,6 +16,7 @@ import {
   ottrUiTokens,
   pineTheme,
   pineUiTokens,
+  standardOptions,
   standardTheme,
 } from "meowtail/theme";
 import { applyTheme, mountStyles } from "meowcss/web";
@@ -85,6 +86,10 @@ function embeddedScopedThemeCss(): string {
         sources: [
           {
             options: "scheme",
+            selector: `:where(${selector}[data-meowui-scope], ${selector} [data-meowui-scope])`,
+          },
+          {
+            options: standardOptions,
             selector: `:where(${selector}[data-meowui-scope], ${selector} [data-meowui-scope])`,
           },
         ],

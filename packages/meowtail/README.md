@@ -124,7 +124,7 @@ and installation entry point, not a shadcn-style source distribution directory.
 `PageFrame` accepts header, toolbar, notice, footer, and children, allocates available height between the page header and body, and provides the shared page outer edge.
 The optional `notice` sits between the header and the scrolling body; the optional `footer` stays after the body, so a composer or action bar does not need to float over content.
 Business content and iframes go into the body and no longer each subtract the header height from the viewport.
-The default `variant="page"` provides a bounded width and the page outer edge; `variant="workspace"` is for full-width toolbars and continuous reading/input workspaces, where the shell does not add another page inset and content components keep owning reading width and a safe bottom edge.
+The default `variant="page"` provides a bounded width and the page outer edge; `variant="workspace"` is for full-width toolbars and continuous reading/input workspaces, where the shell does not add another page inset and content components keep owning reading width and a safe bottom edge. `variant="inset"` is for a console shell: the frame is canvas and the body is one raised panel inset from it, with the header, toolbar, notice and footer on the canvas around it.
 Both shells constrain the body height; the header takes its natural height, actions can wrap, and content expanded in place can overlay the main region.
 `AppBar` is the compact application chrome used in `PageFrame`'s header slot: one title, one optional status line (usually `ChatStatus`), and the actions for the whole screen. It is distinct from `PageHeader` (page title block) and the keyboard `Toolbar`; use it for continuous small-screen workspaces, not as a second page header on desktop pages.
 
@@ -637,6 +637,43 @@ import { createMeowUITheme } from "meowtail/web";
 const theme = createMeowUITheme({ theme: ottrTheme });
 ```
 
+### Density
+
+`standardOptions` has a `density` axis. `comfortable` (the default) is the standard scale; `compact`
+is a 13px body on a 20px line, 32px regular controls and 16px panel and section spacing. A host
+selects it with the theme selection instead of redefining `--ui-type-body` or
+`--ui-control-regular`, and a single region can differ from the page:
+
+```ts
+import { createMeowUITheme } from "meowtail/web";
+import { ottrTheme, standardOptions } from "meowtail/theme";
+
+createMeowUITheme({ theme: ottrTheme, config: standardOptions.select({ density: "compact" }) });
+```
+
+```html
+<section data-meowui-scope data-option-meowui-density="compact">...</section>
+```
+
+A host that writes theme attributes by hand (rather than `themeAttributes`, `applyTheme` or
+`createMeowUITheme`) must add `data-option-meowui-density` with the theme's default, or the roles
+density moves stay undefined. A theme builds its roles with `defineUiTokens(values)`, which resolves
+density, and picks its default in `defineTheme({ defaults: { scheme, density } })`.
+
+### Shape roles
+
+Radii have two layers. The ladder `radius.xs` to `radius.full` is by element size. The roles
+`radius.control`, `controlSmall`, `field`, `row`, `card`, `panel`, `overlay` and `dialog` are by what
+is rounded; each defaults to a ladder step, so existing themes look the same. A theme that wants
+pill controls sets `control`, `controlSmall` and `field` to `full`.
+
+`PageFrame` takes `variant="inset"`: the frame is canvas, the body is one raised panel inset from
+it (`radius.panel`, a hairline), and the header, toolbar, notice and footer stay on the canvas.
+`ui.surface.glass` paints floating chrome with `surface.glass` over `effect.backdrop` and a solid
+`overlay` fallback where `backdrop-filter` is missing or the reader prefers reduced transparency.
+`status.infoSoft`, `successSoft`, `warningSoft` and `dangerSoft` are soft fills for chips and
+callouts.
+
 ### Doodle theme
 
 `doodleTheme` gives the standard components an editorial paper-and-ink finish: warm paper,
@@ -748,7 +785,8 @@ without supplying page gutters.
 
 Density follows the activity. Navigation and metadata can stay compact; form groups need clear
 boundaries; conversation uses a maximum reading width of 720px and 28px between messages. Use the existing
-layout and content roles to make these differences. The standard theme has no global density axis.
+layout and content roles to make these differences. The standard theme has one theme-level density axis (`comfortable`, `compact`, see [Density](#density));
+it moves body size, control height and panel spacing together and is not a per-component switch.
 
 For settings that are being read, `DescriptionList` aligns terms and values and stacks them when its
 local container narrows. For continuous editing, compose `FieldGroup`, `Field`, native controls,

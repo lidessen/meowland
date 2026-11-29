@@ -118,6 +118,8 @@ import { accordionStyles } from "./components/accordion.styles";
 import { contextMenuStyles } from "./components/context-menu.styles";
 
 export {
+  defineUiTokens,
+  standardCompactDensity,
   standardOptions,
   standardUiTokenValues,
   uiTokens,
@@ -268,7 +270,7 @@ export const standardThemeStyles = [
 
 export const standardTheme = /* @__PURE__ */ defineTheme({
   options: standardOptions,
-  defaults: { scheme: "auto" },
+  defaults: { scheme: "auto", density: "comfortable" },
   tokens: standardThemeTokens,
   styles: standardThemeStyles,
 });
@@ -287,7 +289,7 @@ export const journalThemeTokens = [
 
 export const journalTheme = /* @__PURE__ */ defineTheme({
   options: standardOptions,
-  defaults: { scheme: "auto" },
+  defaults: { scheme: "auto", density: "comfortable" },
   tokens: journalThemeTokens,
   styles: standardThemeStyles,
 });
@@ -307,7 +309,7 @@ export const meowThemeTokens = [
 
 export const meowTheme = /* @__PURE__ */ defineTheme({
   options: standardOptions,
-  defaults: { scheme: "auto" },
+  defaults: { scheme: "auto", density: "comfortable" },
   tokens: meowThemeTokens,
   styles: standardThemeStyles,
 });
@@ -323,7 +325,7 @@ export const ottrThemeTokens = [
 
 export const ottrTheme = /* @__PURE__ */ defineTheme({
   options: standardOptions,
-  defaults: { scheme: "auto" },
+  defaults: { scheme: "auto", density: "comfortable" },
   tokens: ottrThemeTokens,
   styles: standardThemeStyles,
 });
@@ -339,7 +341,7 @@ export const doodleThemeTokens = [
 
 export const doodleTheme = /* @__PURE__ */ defineTheme({
   options: standardOptions,
-  defaults: { scheme: "auto" },
+  defaults: { scheme: "auto", density: "comfortable" },
   tokens: doodleThemeTokens,
   styles: standardThemeStyles,
 });
@@ -355,7 +357,7 @@ export const pineThemeTokens = [
 
 export const pineTheme = /* @__PURE__ */ defineTheme({
   options: standardOptions,
-  defaults: { scheme: "auto" },
+  defaults: { scheme: "auto", density: "comfortable" },
   tokens: pineThemeTokens,
   styles: standardThemeStyles,
 });
@@ -376,7 +378,7 @@ export function extendStandardTheme(extension: {
 }) {
   return defineTheme({
     options: standardOptions,
-    defaults: { scheme: "auto" },
+    defaults: { scheme: "auto", density: "comfortable" },
     tokens: [...standardThemeTokens, ...(extension.tokens ?? [])],
     styles: [
       ...standardThemeStyles.filter((style) => style !== utilityStyles),

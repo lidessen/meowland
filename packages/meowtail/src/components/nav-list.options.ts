@@ -2,9 +2,10 @@ import { defineOptions } from "meowcss";
 
 export const navListOptions = defineOptions("nav-list", {
   /**
-   * list: rows with icon, label, badge and meta. rail: a narrow column of icons. bar: one
-   * horizontal, scrollable row of icons. Rail and bar keep each label as the item's accessible
-   * name and hide badge, meta and description; give every item an icon.
+   * list: rows with icon, label, badge and meta. rail: a narrow column of icon targets, the label
+   * kept only as the accessible name. bar: a tab bar, each item an icon over a short caption,
+   * sharing one row that scrolls sideways when it overflows. Rail and bar hide badge, meta,
+   * description and group titles; give every item an icon and, for bar, a short label.
    */
   layout: ["list", "rail", "bar"],
 });

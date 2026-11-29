@@ -62,6 +62,16 @@ export const fieldSurfaceStyles = css`
   ${singleLine} {
     min-height: ${uiTokens.control.regular};
   }
+  /* A finger gets the large target and 16px text on every field, so a search box and a picker in
+     one row keep one height, and iOS Safari does not zoom the page when a field takes focus. */
+  @media (pointer: coarse) {
+    ${surfaces} {
+      font-size: ${uiTokens.type.touchField};
+    }
+    ${singleLine} {
+      min-height: ${uiTokens.control.large};
+    }
+  }
 
   @media (hover: hover) {
     :where(${surfaces}:hover) {

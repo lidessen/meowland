@@ -2,9 +2,19 @@
 
 ## Unreleased
 
+- On a coarse pointer every field surface (`Input`, `Textarea`, `Select`, `SearchInput`,
+  `NumberInput`, `Autocomplete`, `TokenField` and the `ChoiceSelect` trigger) takes the 44px
+  touch height and 16px text. Before, only `ChoiceSelect` grew, so a search box beside a picker
+  disagreed in height, and iOS Safari zoomed the page when a smaller field took focus.
+
+- A narrow `DescriptionList` (under 28rem) stacks each term directly over its value as a caption
+  instead of spacing term and value as far apart as two items, so a phone reader can tell which
+  value belongs to which term.
+
 - `NavList` takes a `layout` style option: `list` (the default rows), `rail` (a narrow column of
-  icon targets) and `bar` (one horizontal, scrollable row of icons). Rail and bar keep each label as
-  the item's accessible name and hide badge, meta, description and group titles. A Signal keeps it
+  icon targets, the label kept as the accessible name) and `bar` (a tab bar: each item an icon over
+  a short caption, sharing one row that scrolls sideways when it overflows). Rail and bar hide
+  badge, meta, description and group titles. A Signal keeps it
   live, so a host can switch layouts at its own breakpoints instead of overriding the list's parts.
 
 - `ChatComposer` trailing choices wrap onto another line, aligned to the end, instead of shrinking

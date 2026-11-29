@@ -158,9 +158,19 @@ export const navListStyles = css`
     }
   }
 
-  /* Rail and bar: one square icon target per item. The label stays the accessible name (the item
-     carries it as aria-label); badge, meta, description and group titles step aside. */
-  ${list("root")}:is([${layout}="rail"], [${layout}="bar"]) ${list("item")} {
+  /* Rail and bar drop badge, meta, description and group titles; the label stays the item's
+     accessible name (the item carries it as aria-label). */
+  ${list("root")}:is([${layout}="rail"], [${layout}="bar"]) :is(${list("badge")}, ${list("meta")}, ${list("description")}, ${list("groupTitle")}) {
+    display: none;
+  }
+  ${list("root")}:is([${layout}="rail"], [${layout}="bar"]) ${list("icon")} {
+    align-self: center;
+    margin: 0;
+    height: ${uiTokens.icon.size};
+  }
+
+  /* Rail: one square icon target per item in a narrow column. */
+  ${list("root")}[${layout}="rail"] ${list("item")} {
     grid-template-columns: auto;
     grid-template-areas: "icon";
     place-content: center;
@@ -172,28 +182,23 @@ export const navListStyles = css`
     justify-self: center;
   }
   @media (pointer: coarse) {
-    ${list("root")}:is([${layout}="rail"], [${layout}="bar"]) ${list("item")} {
+    ${list("root")}[${layout}="rail"] ${list("item")} {
       width: ${uiTokens.control.large};
       height: ${uiTokens.control.large};
     }
   }
-  ${list("root")}:is([${layout}="rail"], [${layout}="bar"]) ${list("icon")} {
-    align-self: center;
-    margin: 0;
-    height: ${uiTokens.icon.size};
-  }
-  ${list("root")}:is([${layout}="rail"], [${layout}="bar"]) :is(${list("label")}, ${list("badge")}, ${list("meta")}, ${list("description")}, ${list("groupTitle")}) {
+  ${list("root")}[${layout}="rail"] ${list("label")} {
     display: none;
   }
-  ${list("root")}:is([${layout}="rail"], [${layout}="bar"]) ${list("list")} > li {
+  ${list("root")}[${layout}="rail"] ${list("list")} > li {
     justify-items: center;
   }
 
-  /* Bar: the groups and their items run in one row that scrolls sideways when it overflows. */
+  /* Bar: a tab bar. Items share the row evenly, each an icon over a short caption; when they no
+     longer fit their minimum the row scrolls sideways. */
   ${list("root")}[${layout}="bar"] {
     display: flex;
-    align-items: center;
-    gap: 2px;
+    align-items: stretch;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
@@ -203,8 +208,34 @@ export const navListStyles = css`
   }
   ${list("root")}[${layout}="bar"] :is(${list("group")}, ${list("list")}) {
     display: flex;
-    flex: none;
-    align-items: center;
-    gap: 2px;
+    flex: 1 0 auto;
+    align-items: stretch;
+    gap: 0;
+  }
+  ${list("root")}[${layout}="bar"] ${list("list")} > li {
+    display: flex;
+    flex: 1 0 auto;
+  }
+  ${list("root")}[${layout}="bar"] ${list("item")} {
+    grid-template-columns: auto;
+    grid-template-areas:
+      "icon"
+      "label";
+    place-content: center;
+    place-items: center;
+    row-gap: 2px;
+    min-width: 48px;
+    min-height: ${uiTokens.control.large};
+    padding: 4px 2px;
+  }
+  ${list("root")}[${layout}="bar"] ${list("label")} {
+    color: ${uiTokens.ink.secondary};
+    font-size: ${uiTokens.type.micro};
+    line-height: ${uiTokens.type.line.micro};
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+  ${list("root")}[${layout}="bar"] ${list("item")}[aria-current="page"] ${list("label")} {
+    color: ${uiTokens.ink.primary};
   }
 `;

@@ -34,10 +34,16 @@ export const descriptionListStyles = css`
   ${item("term")} {
     color: ${uiTokens.ink.secondary};
   }
+  /* Narrow, each term sits directly over its value as a caption, so a pair reads as one unit and
+     the list's row gap alone separates the pairs. */
   @container meowui-description-list (max-width: 28rem) {
     ${item("root")} {
       grid-template-columns: minmax(0, 1fr);
-      row-gap: ${uiTokens.space.group};
+      row-gap: 0;
+    }
+    ${item("term")} {
+      font-size: ${uiTokens.type.caption};
+      line-height: ${uiTokens.type.line.caption};
     }
   }
 `;

@@ -160,6 +160,20 @@
       ]
     },
     {
+      "name": "task-composer",
+      "type": "registry:block",
+      "title": "Task Composer",
+      "description": "Starts agent work from one prompt: a composer with @ references and context chips, execution choices such as project, runner and model, starter prompts and feedback.",
+      "dependencies": ["meowjsx", "meowtail"],
+      "files": [
+        {
+          "path": "blocks/task-composer.tsx",
+          "type": "registry:block",
+          "target": "blocks/task-composer.tsx"
+        }
+      ]
+    },
+    {
       "name": "agent-chat",
       "type": "registry:block",
       "title": "Agent Chat",

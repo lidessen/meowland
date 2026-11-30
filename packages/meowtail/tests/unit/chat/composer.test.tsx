@@ -19,11 +19,14 @@ test("composer places supplied attachments within the form without owning upload
 
 test("draft images expose distinct preview and removal callbacks while sent images stay links", () => {
   const runtime = createRuntime();
-  const actions = new Map<string, () => void>();
+  const actions = new Map<string, (event: Event) => void>();
   runtime.use({
     render: ({ vnode }, next) => {
       if (vnode.type === "button")
-        actions.set(String(unwrap(vnode.props["aria-label"])), vnode.props.onClick as () => void);
+        actions.set(
+          String(unwrap(vnode.props["aria-label"])),
+          vnode.props.onClick as (event: Event) => void,
+        );
       return next(vnode);
     },
   });
@@ -40,8 +43,8 @@ test("draft images expose distinct preview and removal callbacks while sent imag
   expect(draft).toContain('aria-label="Preview canvas.svg"');
   expect(draft).toContain('aria-label="Remove canvas.svg"');
   expect(draft).not.toContain('href="/canvas.svg"');
-  actions.get("Preview canvas.svg")!();
-  actions.get("Remove canvas.svg")!();
+  actions.get("Preview canvas.svg")!(new Event("click"));
+  actions.get("Remove canvas.svg")!(new Event("click"));
   expect(calls).toEqual(["preview", "remove"]);
   const sent = web.renderToHtml(<ChatAttachments items={[file]} />);
   expect(sent).toContain('href="/canvas.svg"');

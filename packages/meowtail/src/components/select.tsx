@@ -913,6 +913,7 @@ export function SelectItem({ value, render, ref, children, ...props }: SelectIte
     itemDisabled: derived(() => group.state.disabled.value || !item.value || !!item.value.disabled),
   };
   const itemScope = { group, item, state };
+  let pointer: PointerEvent | undefined;
   const bindings: Props = {
     ...props,
     type: "button",
@@ -935,9 +936,18 @@ export function SelectItem({ value, render, ref, children, ...props }: SelectIte
       if (typeof props.onFocus === "function") props.onFocus(event);
       if (!event.defaultPrevented && !state.itemDisabled.value) group.highlighted.value = value;
     },
+    onPointerDown: (event: PointerEvent) => {
+      if (typeof props.onPointerDown === "function") props.onPointerDown(event);
+      pointer = event.defaultPrevented ? undefined : event;
+    },
     onClick: (event: MouseEvent) => {
       if (typeof props.onClick === "function") props.onClick(event);
-      if (!event.defaultPrevented) group.choose(value, event);
+      const origin =
+        event.detail !== 0 && pointer && event.timeStamp - pointer.timeStamp < 750
+          ? pointer
+          : event;
+      pointer = undefined;
+      if (!event.defaultPrevented) group.choose(value, origin);
     },
     ref: [
       composePartRef(group.parts.item),

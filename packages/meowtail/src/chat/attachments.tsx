@@ -3,6 +3,7 @@ import { derived, type MaybeSignal } from "meowjsx/signal";
 import { Icon } from "../icons/icon";
 import { FileTypeIcon, fileExtension } from "../icons/file-type-icon";
 import { ImagePreview } from "../components/image-preview";
+import { createActivationOrigin } from "../shared/change-details";
 
 export interface ChatAttachmentItem {
   id: string;
@@ -14,7 +15,7 @@ export interface ChatAttachmentItem {
   /** Let the host download a file while retaining the default anchor without a hook. */
   onDownload?: () => void;
   /** Present only while this attachment can still be removed from the host's draft. */
-  onRemove?: () => void;
+  onRemove?: (event: Event) => void;
 }
 
 export interface ChatAttachmentsProps extends Props {
@@ -42,10 +43,23 @@ export function ChatAttachments(
           ].join(":"),
         (item) => {
           const current = item.value;
+          const origin = createActivationOrigin();
+          let pointer: PointerEvent | undefined;
           const remove = current.onRemove ? (
             <button
               type="button"
-              onClick={() => item.value.onRemove?.()}
+              onKeyDown={(event: KeyboardEvent) => origin.remember(event)}
+              onPointerDown={(event: PointerEvent) => {
+                pointer = event;
+              }}
+              onClick={(event: MouseEvent) => {
+                const source =
+                  event.detail !== 0 && pointer && event.timeStamp - pointer.timeStamp < 750
+                    ? pointer
+                    : origin.take(event);
+                pointer = undefined;
+                item.value.onRemove?.(source);
+              }}
               aria-label={derived(() => `Remove ${item.value.name}`)}
               ref={parts.remove}
             >

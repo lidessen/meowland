@@ -1,4 +1,7 @@
 import type { ComposerTrigger } from "./composer-triggers";
+import type { ChatComposerValueChangeReason } from "./composer";
+import type { SelectValueChangeReason } from "../components/select";
+import type { ChangeDetails } from "../shared/change-details";
 import type { IconName } from "../icons/icon";
 import type { Child, Props } from "meowjsx";
 import type { MaybeSignal } from "meowjsx/signal";
@@ -15,6 +18,13 @@ export interface AssistantDraft {
   text: string;
   attachments: readonly AssistantAttachment[];
 }
+
+export type AssistantDraftChangeReason =
+  | ChatComposerValueChangeReason
+  | "attachment-add"
+  | "attachment-remove"
+  | "submit-accepted";
+export type AssistantChoiceChangeReason = SelectValueChangeReason;
 
 export interface AssistantProcessStep {
   id: string;
@@ -144,7 +154,10 @@ export interface AssistantViewProps extends Props {
   draft?: MaybeSignal<AssistantDraft>;
   defaultDraft?: AssistantDraft;
   readOnly?: MaybeSignal<boolean>;
-  onDraftChange?: (draft: AssistantDraft) => void;
+  onDraftChange?: (
+    draft: AssistantDraft,
+    details: ChangeDetails<AssistantDraftChangeReason>,
+  ) => void;
   /** Only an explicit accepted:true may clear an unchanged submitted snapshot. */
   onSubmit?: (draft: AssistantDraft) => { accepted: boolean } | Promise<{ accepted: boolean }>;
   /** Host attachment ingestion. Return normalized entries or update controlled draft. No upload is implicit. */
@@ -157,10 +170,10 @@ export interface AssistantViewProps extends Props {
   disabledReason?: MaybeSignal<string>;
   models?: MaybeSignal<readonly AssistantChoice[]>;
   model?: MaybeSignal<string>;
-  onModelChange?: (value: string) => void;
+  onModelChange?: (value: string, details: ChangeDetails<AssistantChoiceChangeReason>) => void;
   reasoningOptions?: MaybeSignal<readonly AssistantChoice[]>;
   reasoning?: MaybeSignal<string>;
-  onReasoningChange?: (value: string) => void;
+  onReasoningChange?: (value: string, details: ChangeDetails<AssistantChoiceChangeReason>) => void;
   onAnswer?: (questionId: string, answer: string) => void | Promise<void>;
   onDismissQuestion?: (questionId: string) => void;
   /** An explicit host intent. The host owns availability, execution and subsequent state. */

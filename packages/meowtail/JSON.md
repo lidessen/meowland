@@ -32,8 +32,8 @@ const child = createJsonView(view, {
   actions: new Map<string, (...args: any[]) => unknown>([
     [
       "draft.change",
-      (next: AssistantDraft) => {
-        draft.value = next;
+      ({ value }: { value: AssistantDraft }) => {
+        draft.value = value;
       },
     ],
     ["submit", (snapshot: AssistantDraft) => ({ accepted: snapshot.text.trim().length > 0 })],
@@ -54,5 +54,8 @@ This slice supports serialized attachment metadata (id/name/url/mediaType/sizeBy
 
 `Button` sends `{ value: null, reason, source }` to a host action bound to `onAction`. `Input`
 sends `{ value, reason, source }` to a host action bound to `onValueChange`, with the validated
-next string as `value`. JSON view admission accepts the listed properties and finite host
+next string as `value`. Assistant `onDraftChange`, `onModelChange`, and `onReasoningChange` send
+the same envelope with the draft or selected string as `value`. Native events and the local
+`cancel()` function do not cross the JSON boundary; a controlled host refuses a change by keeping
+its binding unchanged. JSON view admission accepts the listed properties and finite host
 references. A component joins the catalog through an explicit JSON definition.

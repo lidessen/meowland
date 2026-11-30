@@ -246,3 +246,16 @@ own separator, while the first visible fact suppresses the separator. Decorative
 points come from the theme, so unstyled HTML contains no leading marker. A
 progress part carries its own color and only renders for a finite value. The
 registry host still owns changing metadata and retains its item nodes on update.
+
+## Composer and Assistant requests
+
+ChatComposer runs keyboard input, suggestions, controllers, and the authorized
+agent actions through one cancelable draft request. A native form reset restores
+the last accepted value under the control's ownership. A declined suggestion
+leaves the current draft and selection intact. TaskComposer starters and mentions
+use the same controller. Assistant exposes the same request details for its
+draft, model, and reasoning state. JSON handlers receive a finite value, reason,
+and source. Attachment cancellation releases newly created object URLs, and the
+submitted snapshot owns its attachments until the host acknowledges it.
+The main entry measured 593,295 gzip bytes against the revised 594,000-byte
+budget. The other public entry and isolated Button budgets remained in place.

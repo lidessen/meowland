@@ -3,6 +3,12 @@ import { Fragment, h, keyed, type Child, type Context, type Props } from "meowjs
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { createListbox } from "../behaviors";
 import { createPopup } from "../internal/popup";
+import { bindAgentActions } from "../internal/agent-actions";
+import {
+  createChangeDetails,
+  type ChangeDetails,
+  type InputChangeReason,
+} from "../shared/change-details";
 import { activeElementInRoot, elementByIdInRoot } from "../shared/dom-root";
 import { elementId } from "../shared/element-id";
 import {
@@ -17,15 +23,37 @@ import { Icon } from "../icons/icon";
 
 export type ChatComposerSubmit = (event: SubmitEvent) => void;
 export type ChatComposerInput = (event: Event) => void;
+export type ChatComposerValueChangeReason = InputChangeReason | "suggestion-accept";
+export interface ChatComposerController {
+  getValue(): string;
+  setValue(
+    value: string,
+    options?: { reason?: ChatComposerValueChangeReason; event?: Event },
+  ): boolean;
+  clear(): boolean;
+  focus(): boolean;
+}
+const composerControllers = new WeakMap<ChatComposerController, ChatComposerController>();
+export function createChatComposerController(): ChatComposerController {
+  const controller: ChatComposerController = {
+    getValue: () => composerControllers.get(controller)?.getValue() ?? "",
+    setValue: (value, options) =>
+      composerControllers.get(controller)?.setValue(value, options) ?? false,
+    clear: () => composerControllers.get(controller)?.clear() ?? false,
+    focus: () => composerControllers.get(controller)?.focus() ?? false,
+  };
+  return controller;
+}
 
 export interface ChatComposerProps extends Props {
   /** Controlled text; a Signal stays live. Omit it to keep a local draft that starts at defaultValue. */
   value?: MaybeSignal<string>;
   defaultValue?: string;
-  /** Called for every edit and for text the composer writes itself (an accepted suggestion, a reset). */
-  onValueChange?: (value: string) => void;
-  placeholder?: string;
-  inputLabel?: string;
+  /** Called before an edit, accepted suggestion or controller write; form reset is silent. */
+  onValueChange?: (value: string, details: ChangeDetails<ChatComposerValueChangeReason>) => void;
+  controller?: ChatComposerController;
+  placeholder?: MaybeSignal<string>;
+  inputLabel?: MaybeSignal<string>;
   /** Inline keeps a short draft and its actions on one row; long drafts still grow.
    * Bar is one rounded row: attach, text, trailing choices, send. */
   /** Draft attachments belong to the same writing surface; upload ownership stays with the host. */
@@ -38,7 +66,7 @@ export interface ChatComposerProps extends Props {
   /** Supporting instructions below the writing surface, associated through hintId. */
   hint?: Child;
   hintId?: string;
-  submitLabel?: string;
+  submitLabel?: MaybeSignal<string>;
   /** Visible action content; the accessible name always comes from submitLabel. */
   submitContent?: Child;
   disabled?: MaybeSignal<boolean>;
@@ -57,7 +85,7 @@ export interface ChatComposerProps extends Props {
   suggestionSide?: "top" | "bottom";
   suggestionPlacement?: never;
   /** Status shown while a trigger's lookup is pending. */
-  loadingMessage?: string;
+  loadingMessage?: MaybeSignal<string>;
   onSubmit?: ChatComposerSubmit;
   onInput?: ChatComposerInput;
 }
@@ -73,8 +101,9 @@ const sameMatch = (a: ActiveTrigger | null, b: ActiveTrigger | null) =>
 export function ChatComposer(
   {
     value,
-    defaultValue = "",
+    defaultValue,
     onValueChange,
+    controller,
     placeholder = "Write a message…",
     inputLabel = "Message",
     attachments,
@@ -100,8 +129,14 @@ export function ChatComposer(
   }: ChatComposerProps,
   context: Context<typeof ChatComposer>,
 ) {
-  const local = signal(defaultValue);
-  const current = value !== undefined ? value : local;
+  const controlled = value !== undefined;
+  const initial = defaultValue ?? "";
+  const nodeEnv = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
+    ?.NODE_ENV;
+  if (controlled && defaultValue !== undefined && nodeEnv !== "production")
+    console.warn("ChatComposer received both value and defaultValue; value owns the state.");
+  const local = signal(initial);
+  const current = controlled ? value : local;
   const submitBlocked =
     disabled === true
       ? true
@@ -117,6 +152,10 @@ export function ChatComposer(
   let surface: HTMLElement | undefined;
   let field: HTMLTextAreaElement | undefined;
   let submitButton: HTMLButtonElement | undefined;
+  let keyboard: KeyboardEvent | undefined;
+  let beforeEdit:
+    | { value: string; start: number; end: number; direction: "forward" | "backward" | "none" }
+    | undefined;
   let alive = true;
   context.onCleanup(() => {
     alive = false;
@@ -259,24 +298,80 @@ export function ChatComposer(
   if (popup) context.onCleanup(open.subscribe(() => popup.sync()));
   const announcement = derived(() => {
     if (!open.value) return "";
-    if (loading.value) return loadingMessage;
+    if (loading.value) return unwrap(loadingMessage);
     if (showEmpty.value) return emptyMessage.value ?? "";
     const count = items.value.length;
     return `${match.value!.trigger.label}: ${count} ${count === 1 ? "suggestion" : "suggestions"}`;
   });
 
-  const write = (text: string) => {
-    if (value === undefined) local.value = text;
-    onValueChange?.(text);
+  const write = (
+    text: string,
+    reason: ChatComposerValueChangeReason,
+    event?: Event,
+    source?: "agent",
+  ) => {
+    if (
+      unwrap(disabled) ||
+      unwrap(readOnly) ||
+      field?.matches(":disabled") ||
+      text === unwrap(current) ||
+      (controlled && !onValueChange)
+    )
+      return false;
+    const details = createChangeDetails(reason, event, source);
+    onValueChange?.(text, details);
+    if (details.canceled) return false;
+    if (!controlled) local.value = text;
+    return true;
   };
-  const accept = (suggestion: ComposerSuggestion) => {
+  const binding: ChatComposerController = {
+    getValue: () => unwrap(current),
+    setValue: (text, options) => write(text, options?.reason ?? "imperative", options?.event),
+    clear: () => write("", "imperative"),
+    focus() {
+      if (!field?.isConnected || unwrap(disabled) || field.matches(":disabled")) return false;
+      if (activeElementInRoot(field) === field) {
+        evaluate();
+        return false;
+      }
+      field.focus();
+      const focused = activeElementInRoot(field) === field;
+      if (focused) evaluate();
+      return focused;
+    },
+  };
+  if (controller) {
+    if (composerControllers.has(controller))
+      throw new Error("A ChatComposer controller can control one mounted ChatComposer");
+    composerControllers.set(controller, binding);
+    context.onCleanup(() => composerControllers.delete(controller));
+  }
+  const accept = (suggestion: ComposerSuggestion, event: Event) => {
     const active = match.value;
     const element = field;
-    if (!active || !element || suggestion.disabled) return;
+    if (
+      !active ||
+      !element ||
+      suggestion.disabled ||
+      unwrap(disabled) ||
+      unwrap(readOnly) ||
+      (controlled && !onValueChange)
+    )
+      return;
+    const previous = {
+      start: element.selectionStart,
+      end: element.selectionEnd,
+      direction: element.selectionDirection,
+    };
     const next = insertComposerSuggestion(element.value, active, suggestion);
-    write(next.text);
-    // A controlled host that ignores the change still sees the field match its own value.
-    element.value = value === undefined ? next.text : unwrap(current);
+    if (next.text !== unwrap(current) && !write(next.text, "suggestion-accept", event)) return;
+    if (unwrap(current) !== next.text) {
+      element.value = unwrap(current);
+      element.setSelectionRange(previous.start, previous.end, previous.direction);
+      resize();
+      return;
+    }
+    element.value = next.text;
     element.setSelectionRange(next.caret, next.caret);
     resize();
     match.value = null;
@@ -305,7 +400,7 @@ export function ChatComposer(
         const chosen = enabledItems().find((item) => item.id === activeId.value);
         if (chosen) {
           event.preventDefault();
-          accept(chosen);
+          accept(chosen, event);
           return;
         }
       }
@@ -360,21 +455,28 @@ export function ChatComposer(
     queueMicrotask(() => {
       if (textarea.isConnected) resize();
     });
-    const form = textarea.form;
+    textarea.defaultValue = controlled ? unwrap(current) : initial;
+    let form: HTMLFormElement | null = null;
+    let mounted = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    // Native reset restores the attribute default; the owner signal follows it.
+    // Native reset restores local initial state; a controlled owner keeps its value.
     const reset = (event: Event) => {
       clearTimeout(timer);
       timer = setTimeout(() => {
         if (!alive || event.defaultPrevented) return;
-        write(defaultValue);
+        if (!controlled) local.value = initial;
         textarea.value = unwrap(current);
         match.value = null;
         resize();
       }, 0);
     };
-    form?.addEventListener("reset", reset);
+    queueMicrotask(() => {
+      if (!mounted) return;
+      form = textarea.form;
+      form?.addEventListener("reset", reset);
+    });
     return () => {
+      mounted = false;
       stop();
       stopState();
       clearTimeout(timer);
@@ -386,7 +488,22 @@ export function ChatComposer(
     };
   };
   return (
-    <form {...props} className={className} onSubmit={onSubmit} ref={[parts.root, ref]}>
+    <form
+      {...props}
+      className={className}
+      onSubmit={onSubmit}
+      ref={[
+        parts.root,
+        ref,
+        (element: HTMLElement) =>
+          bindAgentActions(element, parts.root, {
+            setValue: (next) =>
+              typeof next === "string" && write(next, "imperative", undefined, "agent"),
+            clear: () => write("", "imperative", undefined, "agent"),
+            focus: binding.focus,
+          }),
+      ]}
+    >
       <div
         ref={[
           parts.surface,
@@ -427,14 +544,38 @@ export function ChatComposer(
             }
             disabled={disabled}
             readOnly={readOnly}
+            onBeforeInput={(event: Event) => {
+              const element = event.currentTarget as HTMLTextAreaElement;
+              beforeEdit = {
+                value: element.value,
+                start: element.selectionStart,
+                end: element.selectionEnd,
+                direction: element.selectionDirection,
+              };
+            }}
             onInput={(event: Event) => {
-              const text = (event.currentTarget as HTMLTextAreaElement).value;
-              if (value === undefined) local.value = text;
-              onValueChange?.(text);
+              const element = event.currentTarget as HTMLTextAreaElement;
+              const text = element.value;
               onInput?.(event);
+              const original =
+                keyboard && event.timeStamp - keyboard.timeStamp < 750 ? keyboard : event;
+              keyboard = undefined;
+              const accepted = !event.defaultPrevented && write(text, "input-edit", original);
+              const actual = unwrap(current);
+              if (element.value !== actual) {
+                element.value = actual;
+                if (beforeEdit && (!accepted || beforeEdit.value === actual))
+                  element.setSelectionRange(beforeEdit.start, beforeEdit.end, beforeEdit.direction);
+              }
+              beforeEdit = undefined;
+              resize();
               evaluate((event as InputEvent).inputType === "insertFromPaste");
             }}
-            onKeyDown={keydown}
+            onKeyDown={(event: KeyboardEvent) => {
+              keyboard = event;
+              keydown(event);
+              if (event.defaultPrevented) keyboard = undefined;
+            }}
             onKeyUp={(event: KeyboardEvent) => {
               if (
                 ["ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"].includes(event.key)
@@ -444,6 +585,7 @@ export function ChatComposer(
                 evaluate();
             }}
             onPointerUp={() => evaluate()}
+            onSelect={() => evaluate()}
             onFocus={() => evaluate()}
             onBlur={() => {
               match.value = null;
@@ -486,43 +628,56 @@ export function ChatComposer(
               {keyed(
                 items,
                 (item) => item.id,
-                (item) => (
-                  <div
-                    id={listbox!.idForKey(item.value.id)}
-                    role="option"
-                    aria-selected={derived(() => String(activeId.value === item.value.id))}
-                    aria-disabled={derived(() => (item.value.disabled ? "true" : undefined))}
-                    // Keep focus in the textarea; a pointer choice does not blur it.
-                    onMouseDown={(event: MouseEvent) => event.preventDefault()}
-                    onClick={() => accept(item.value)}
-                    ref={parts.suggestion}
-                  >
-                    {derived(() =>
-                      item.value.leading !== undefined && item.value.leading !== null ? (
-                        <span ref={parts.suggestionLeading}>{item.value.leading}</span>
-                      ) : null,
-                    )}
-                    <span ref={parts.suggestionCopy}>
-                      <span ref={parts.suggestionLabel}>{derived(() => item.value.label)}</span>
-                      <span
-                        hidden={derived(() => !item.value.description)}
-                        ref={parts.suggestionDescription}
-                      >
-                        {derived(() => item.value.description ?? "")}
+                (item) => {
+                  let pointer: PointerEvent | undefined;
+                  return (
+                    <div
+                      id={listbox!.idForKey(item.value.id)}
+                      role="option"
+                      aria-selected={derived(() => String(activeId.value === item.value.id))}
+                      aria-disabled={derived(() => (item.value.disabled ? "true" : undefined))}
+                      // Keep focus in the textarea; a pointer choice does not blur it.
+                      onPointerDown={(event: PointerEvent) => {
+                        pointer = event;
+                      }}
+                      onMouseDown={(event: MouseEvent) => event.preventDefault()}
+                      onClick={(event: MouseEvent) => {
+                        const origin =
+                          event.detail !== 0 && pointer && event.timeStamp - pointer.timeStamp < 750
+                            ? pointer
+                            : event;
+                        pointer = undefined;
+                        accept(item.value, origin);
+                      }}
+                      ref={parts.suggestion}
+                    >
+                      {derived(() =>
+                        item.value.leading !== undefined && item.value.leading !== null ? (
+                          <span ref={parts.suggestionLeading}>{item.value.leading}</span>
+                        ) : null,
+                      )}
+                      <span ref={parts.suggestionCopy}>
+                        <span ref={parts.suggestionLabel}>{derived(() => item.value.label)}</span>
+                        <span
+                          hidden={derived(() => !item.value.description)}
+                          ref={parts.suggestionDescription}
+                        >
+                          {derived(() => item.value.description ?? "")}
+                        </span>
                       </span>
-                    </span>
-                    <span hidden={derived(() => !item.value.meta)} ref={parts.suggestionMeta}>
-                      {derived(() => item.value.meta ?? "")}
-                    </span>
-                  </div>
-                ),
+                      <span hidden={derived(() => !item.value.meta)} ref={parts.suggestionMeta}>
+                        {derived(() => item.value.meta ?? "")}
+                      </span>
+                    </div>
+                  );
+                },
               )}
             </div>
             <p
               hidden={derived(() => !loading.value && !showEmpty.value)}
               ref={parts.suggestionStatus}
             >
-              {derived(() => (loading.value ? loadingMessage : (emptyMessage.value ?? "")))}
+              {derived(() => (loading.value ? unwrap(loadingMessage) : (emptyMessage.value ?? "")))}
             </p>
           </div>
           <span role="status" aria-live="polite" ref={parts.announcement}>
@@ -541,6 +696,7 @@ export function ChatComposer(
 
 ChatComposer.meta = {
   name: "chat-composer",
+  agent: ["setValue", "clear", "focus"],
   parts: [
     "root",
     "surface",

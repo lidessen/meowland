@@ -512,7 +512,7 @@
       },
       {
         "name": "onDraftChange",
-        "type": "(draft: AssistantDraft) => void",
+        "type": "( draft: AssistantDraft, details: ChangeDetails<AssistantDraftChangeReason>, ) => void",
         "optional": true,
         "liveness": "unknown"
       },
@@ -563,7 +563,7 @@
       },
       {
         "name": "onModelChange",
-        "type": "(value: string) => void",
+        "type": "(value: string, details: ChangeDetails<AssistantChoiceChangeReason>) => void",
         "optional": true,
         "liveness": "unknown"
       },
@@ -581,7 +581,7 @@
       },
       {
         "name": "onReasoningChange",
-        "type": "(value: string) => void",
+        "type": "(value: string, details: ChangeDetails<AssistantChoiceChangeReason>) => void",
         "optional": true,
         "liveness": "unknown"
       },
@@ -1331,6 +1331,7 @@
       "suggestionStatus",
       "announcement"
     ],
+    "agentActions": ["setValue", "clear", "focus"],
     "options": {
       "layout": {
         "values": ["stacked", "inline", "hero", "bar"],
@@ -1353,29 +1354,34 @@
         "name": "defaultValue",
         "type": "string",
         "optional": true,
-        "default": "\"\"",
         "liveness": "unknown"
       },
       {
         "name": "onValueChange",
-        "type": "(value: string) => void",
+        "type": "(value: string, details: ChangeDetails<ChatComposerValueChangeReason>) => void",
         "optional": true,
-        "description": "Called for every edit and for text the composer writes itself (an accepted suggestion, a reset).",
+        "description": "Called before an edit, accepted suggestion or controller write; form reset is silent.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "controller",
+        "type": "ChatComposerController",
+        "optional": true,
         "liveness": "unknown"
       },
       {
         "name": "placeholder",
-        "type": "string",
+        "type": "MaybeSignal<string>",
         "optional": true,
         "default": "\"Write a message…\"",
-        "liveness": "unknown"
+        "liveness": "signal"
       },
       {
         "name": "inputLabel",
-        "type": "string",
+        "type": "MaybeSignal<string>",
         "optional": true,
         "default": "\"Message\"",
-        "liveness": "unknown"
+        "liveness": "signal"
       },
       {
         "name": "attachments",
@@ -1406,10 +1412,10 @@
       },
       {
         "name": "submitLabel",
-        "type": "string",
+        "type": "MaybeSignal<string>",
         "optional": true,
         "default": "\"Send\"",
-        "liveness": "unknown"
+        "liveness": "signal"
       },
       {
         "name": "submitContent",
@@ -1466,11 +1472,11 @@
       },
       {
         "name": "loadingMessage",
-        "type": "string",
+        "type": "MaybeSignal<string>",
         "optional": true,
         "description": "Status shown while a trigger's lookup is pending.",
         "default": "\"Loading suggestions\"",
-        "liveness": "unknown"
+        "liveness": "signal"
       },
       {
         "name": "onSubmit",
@@ -2727,22 +2733,28 @@
       },
       {
         "name": "onValueChange",
-        "type": "(value: string) => void",
+        "type": "(value: string, details: ChangeDetails<ChatComposerValueChangeReason>) => void",
         "optional": true,
-        "description": "Called for every edit and for text the composer writes itself (an accepted suggestion, a reset).",
+        "description": "Called before an edit, accepted suggestion or controller write; form reset is silent.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "controller",
+        "type": "ChatComposerController",
+        "optional": true,
         "liveness": "unknown"
       },
       {
         "name": "placeholder",
-        "type": "string",
+        "type": "MaybeSignal<string>",
         "optional": true,
-        "liveness": "unknown"
+        "liveness": "signal"
       },
       {
         "name": "inputLabel",
-        "type": "string",
+        "type": "MaybeSignal<string>",
         "optional": true,
-        "liveness": "unknown"
+        "liveness": "signal"
       },
       {
         "name": "attachments",
@@ -2773,9 +2785,9 @@
       },
       {
         "name": "submitLabel",
-        "type": "string",
+        "type": "MaybeSignal<string>",
         "optional": true,
-        "liveness": "unknown"
+        "liveness": "signal"
       },
       {
         "name": "submitContent",
@@ -2826,10 +2838,10 @@
       },
       {
         "name": "loadingMessage",
-        "type": "string",
+        "type": "MaybeSignal<string>",
         "optional": true,
         "description": "Status shown while a trigger's lookup is pending.",
-        "liveness": "unknown"
+        "liveness": "signal"
       },
       {
         "name": "onSubmit",

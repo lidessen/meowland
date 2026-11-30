@@ -122,8 +122,8 @@ export const ComposerAttachments = defineStory({
             inputLabel="Working draft"
             hint="You can keep editing while waiting for a result; removing an attachment only affects the next submission."
             hintId="input-attachment-hint"
-            onInput={(event) => {
-              draft.value = (event.target as HTMLTextAreaElement).value;
+            onValueChange={(next) => {
+              draft.value = next;
             }}
             onSubmit={(event) => {
               event.preventDefault();

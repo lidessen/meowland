@@ -158,6 +158,16 @@ const action = <const S extends readonly JsonSchema<unknown>[]>(...args: S) => (
   args,
 });
 
+const changeSource = s.enum(
+  "mouse",
+  "touch",
+  "pen",
+  "keyboard",
+  "virtual",
+  "programmatic",
+  "agent",
+);
+
 const assistant = defineJsonComponent<AssistantViewProps>(AssistantView, {
   title: value(s.string()),
   description: value(s.string()),
@@ -171,16 +181,50 @@ const assistant = defineJsonComponent<AssistantViewProps>(AssistantView, {
   defaultDraft: value(draft),
   readOnly: value(s.boolean()),
   allowAttachments: { kind: "value", schema: s.enum(false), default: false },
-  onDraftChange: action(draft),
+  onDraftChange: {
+    ...action(
+      s.object({
+        value: draft,
+        reason: s.enum(
+          "input-edit",
+          "suggestion-accept",
+          "imperative",
+          "attachment-add",
+          "attachment-remove",
+          "submit-accepted",
+        ),
+        source: changeSource,
+      }),
+    ),
+    mapArgs: (next, { reason, source }) => [{ value: next, reason, source }],
+  },
   onSubmit: action(draft),
   disabled: binding(s.boolean()),
   disabledReason: binding(s.string()),
   models: binding(s.array(choice)),
   model: binding(s.string()),
-  onModelChange: action(s.string()),
+  onModelChange: {
+    ...action(
+      s.object({
+        value: s.string(),
+        reason: s.enum("item-press", "arrow-key", "imperative"),
+        source: changeSource,
+      }),
+    ),
+    mapArgs: (next, { reason, source }) => [{ value: next, reason, source }],
+  },
   reasoningOptions: binding(s.array(choice)),
   reasoning: binding(s.string()),
-  onReasoningChange: action(s.string()),
+  onReasoningChange: {
+    ...action(
+      s.object({
+        value: s.string(),
+        reason: s.enum("item-press", "arrow-key", "imperative"),
+        source: changeSource,
+      }),
+    ),
+    mapArgs: (next, { reason, source }) => [{ value: next, reason, source }],
+  },
   onAnswer: action(s.string(), s.string()),
   onDismissQuestion: action(s.string()),
   onToolAction: action(s.string(), s.string(), s.enum("retry", "cancel")),
@@ -190,15 +234,6 @@ const assistant = defineJsonComponent<AssistantViewProps>(AssistantView, {
   className: value(s.string()),
 });
 
-const changeSource = s.enum(
-  "mouse",
-  "touch",
-  "pen",
-  "keyboard",
-  "virtual",
-  "programmatic",
-  "agent",
-);
 const button = defineJsonComponent<ButtonProps>(Button, {
   variant: value(s.enum("solid", "soft", "outline", "quiet")),
   tone: value(s.enum("neutral", "accent", "danger")),

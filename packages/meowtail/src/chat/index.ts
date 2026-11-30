@@ -1,6 +1,9 @@
 export { ChatAttachments, type ChatAttachmentItem, type ChatAttachmentsProps } from "./attachments";
 export {
   ChatComposer,
+  createChatComposerController,
+  type ChatComposerController,
+  type ChatComposerValueChangeReason,
   type ChatComposerProps,
   type ChatComposerInput,
   type ChatComposerSubmit,
@@ -22,6 +25,8 @@ export {
   assistantCopy,
   type AssistantViewProps,
   type AssistantDraft,
+  type AssistantDraftChangeReason,
+  type AssistantChoiceChangeReason,
   type AssistantAttachment,
   type AssistantMessage,
   type AssistantMessagePart,

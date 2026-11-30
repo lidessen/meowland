@@ -1709,39 +1709,14 @@
       "detail": "AssistantSteps"
     },
     {
-      "component": "assistant-view",
-      "kind": "change-details",
-      "detail": "onDraftChange"
-    },
-    {
-      "component": "assistant-view",
-      "kind": "change-details",
-      "detail": "onModelChange"
-    },
-    {
-      "component": "assistant-view",
-      "kind": "change-details",
-      "detail": "onReasoningChange"
-    },
-    {
       "component": "autocomplete-item",
       "kind": "liveness",
       "detail": "value"
     },
     {
-      "component": "chat-composer",
-      "kind": "change-details",
-      "detail": "onValueChange"
-    },
-    {
       "component": "combobox-item",
       "kind": "liveness",
       "detail": "value"
-    },
-    {
-      "component": "composer-panel",
-      "kind": "change-details",
-      "detail": "onValueChange"
     },
     {
       "component": "dialog-header",

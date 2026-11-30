@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Route Composer and Assistant draft, model, and reasoning changes through
+  cancelable state requests. Keep submitted drafts and attachment ownership
+  consistent when the host ignores or cancels a request.
+
 - Compose MetaRow from fact and progress parts. Keep each separator with its
   fact when wrapping, and omit progress for an unavailable value.
 

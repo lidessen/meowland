@@ -16,9 +16,11 @@ import {
 } from "../components/select";
 import { Icon } from "../icons/icon";
 import { consumeAssistantDraft, snapshotAssistantDraft } from "./assistant-draft";
+import { createChangeDetails, type ChangeDetails } from "../shared/change-details";
 import {
   assistantCopy as defaultAssistantCopy,
   type AssistantDraft,
+  type AssistantDraftChangeReason,
   type AssistantViewProps,
 } from "./assistant-types";
 
@@ -50,6 +52,9 @@ export function AssistantComposer(
   let previousText = draft.value.text;
   let disposed = false;
   let fileInput: HTMLInputElement | undefined;
+  let attachPointer: PointerEvent | undefined;
+  let attachKey: KeyboardEvent | undefined;
+  let attachOrigin: Event | undefined;
   const urls = new Set<string>();
   context.effect(() => {
     if (previousText !== draft.value.text) {
@@ -57,10 +62,19 @@ export function AssistantComposer(
       textVersion++;
     }
   });
-  const change = (next: AssistantDraft, accepted = false) => {
-    if (!accepted && disabled.value) return;
+  const change = (
+    next: AssistantDraft,
+    details: ChangeDetails<AssistantDraftChangeReason>,
+    accepted = false,
+  ) => {
+    if ((!accepted && disabled.value) || (controlled && !options.onDraftChange)) {
+      details.cancel();
+      return false;
+    }
+    options.onDraftChange?.(next, details);
+    if (details.canceled) return false;
     if (!controlled) local.value = next;
-    options.onDraftChange?.(next);
+    return true;
   };
   const send = async (event: Event) => {
     event.preventDefault();
@@ -73,7 +87,11 @@ export function AssistantComposer(
       const result = await options.onSubmit(snapshot);
       if (disposed) return;
       if (result?.accepted === true) {
-        change(consumeAssistantDraft(draft.value, snapshot, version === textVersion), true);
+        change(
+          consumeAssistantDraft(draft.value, snapshot, version === textVersion),
+          createChangeDetails("submit-accepted"),
+          true,
+        );
       } else feedback.value = "rejected";
     } catch {
       if (!disposed) feedback.value = "submitError";
@@ -84,16 +102,21 @@ export function AssistantComposer(
   const attach = async (event: Event) => {
     const input = event.currentTarget as HTMLInputElement;
     const files = [...(input.files ?? [])];
+    const origin = attachOrigin;
+    attachOrigin = undefined;
     input.value = "";
     if (!files.length || disabled.value || attaching.value) return;
     attaching.value = true;
     feedback.value = "";
+    const created: string[] = [];
+    let committed = false;
     try {
       const result = options.onAttach
         ? await options.onAttach(files)
         : files.map((file) => {
             const url = URL.createObjectURL(file);
             urls.add(url);
+            created.push(url);
             return {
               id: url,
               name: file.name,
@@ -104,10 +127,18 @@ export function AssistantComposer(
             };
           });
       if (!disposed && result)
-        change({ ...draft.value, attachments: [...draft.value.attachments, ...result] });
+        committed = change(
+          { ...draft.value, attachments: [...draft.value.attachments, ...result] },
+          createChangeDetails("attachment-add", origin),
+        );
     } catch {
       if (!disposed) feedback.value = "attachError";
     } finally {
+      if (!committed)
+        for (const url of created) {
+          URL.revokeObjectURL(url);
+          urls.delete(url);
+        }
       if (!disposed) attaching.value = false;
     }
   };
@@ -130,10 +161,10 @@ export function AssistantComposer(
           items={derived(() => unwrap(options.models ?? []))}
           value={options.model ?? localModel}
           aria-label={derived(() => assistantCopy.value.model)}
-          onValueChange={(value) => {
+          onValueChange={(value, details) => {
             if (value === null) return;
-            if (options.model === undefined) localModel.value = value;
-            options.onModelChange?.(value);
+            options.onModelChange?.(value, details);
+            if (!details.canceled && options.model === undefined) localModel.value = value;
           }}
         >
           <SelectTrigger>
@@ -151,10 +182,10 @@ export function AssistantComposer(
           items={derived(() => unwrap(options.reasoningOptions ?? []))}
           value={options.reasoning ?? localReasoning}
           aria-label={derived(() => assistantCopy.value.reasoning)}
-          onValueChange={(value) => {
+          onValueChange={(value, details) => {
             if (value === null) return;
-            if (options.reasoning === undefined) localReasoning.value = value;
-            options.onReasoningChange?.(value);
+            options.onReasoningChange?.(value, details);
+            if (!details.canceled && options.reasoning === undefined) localReasoning.value = value;
           }}
         >
           <SelectTrigger>
@@ -175,9 +206,9 @@ export function AssistantComposer(
       <ChatComposer
         layout="bar"
         value={text}
-        placeholder={derived(() => assistantCopy.value.placeholder) as unknown as string}
-        inputLabel={derived(() => assistantCopy.value.composer) as unknown as string}
-        submitLabel={derived(() => assistantCopy.value.send) as unknown as string}
+        placeholder={derived(() => assistantCopy.value.placeholder)}
+        inputLabel={derived(() => assistantCopy.value.composer)}
+        submitLabel={derived(() => assistantCopy.value.send)}
         disabled={disabled}
         readOnly={derived(() => Boolean(unwrap(options.readOnly)))}
         submitDisabled={submitDisabled}
@@ -190,22 +221,26 @@ export function AssistantComposer(
                 ...attachment,
                 onRemove: disabled.value
                   ? undefined
-                  : () =>
-                      change({
-                        ...draft.value,
-                        attachments: draft.value.attachments.filter(
-                          (item) => item.id !== attachment.id,
-                        ),
-                      }),
+                  : (event: Event) =>
+                      change(
+                        {
+                          ...draft.value,
+                          attachments: draft.value.attachments.filter(
+                            (item) => item.id !== attachment.id,
+                          ),
+                        },
+                        createChangeDetails("attachment-remove", event),
+                      ),
               })),
             )}
           />
         }
         hint={derived(() => unwrap(options.disabledReason ?? ""))}
         onSubmit={send}
-        onInput={(event: Event) => {
-          textVersion++;
-          change({ ...draft.value, text: (event.target as HTMLTextAreaElement).value });
+        onValueChange={(value, details) => {
+          const previous = draft.value.text;
+          if (change({ ...draft.value, text: value }, details) && draft.value.text !== previous)
+            textVersion++;
         }}
         submitOn="enter"
         triggers={options.composerTriggers}
@@ -215,8 +250,25 @@ export function AssistantComposer(
             <IconButton
               label={derived(() => assistantCopy.value.attach)}
               disabled={derived(() => disabled.value || attaching.value)}
-              onClick={() => {
-                if (!disabled.value && !attaching.value) fileInput?.click();
+              onPointerDown={(event: PointerEvent) => {
+                attachPointer = event;
+              }}
+              onKeyDown={(event: KeyboardEvent) => {
+                if (event.key === "Enter" || event.key === " ") attachKey = event;
+              }}
+              onClick={(event: MouseEvent) => {
+                if (disabled.value || attaching.value) return;
+                attachOrigin =
+                  event.detail === 0 && attachKey && event.timeStamp - attachKey.timeStamp < 750
+                    ? attachKey
+                    : event.detail !== 0 &&
+                        attachPointer &&
+                        event.timeStamp - attachPointer.timeStamp < 750
+                      ? attachPointer
+                      : event;
+                attachKey = undefined;
+                attachPointer = undefined;
+                fileInput?.click();
               }}
             >
               <Icon name="paperclip" />
@@ -226,6 +278,9 @@ export function AssistantComposer(
               multiple
               hidden
               onChange={attach}
+              onCancel={() => {
+                attachOrigin = undefined;
+              }}
               ref={[
                 context.parts.file,
                 (element: HTMLInputElement) => {

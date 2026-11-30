@@ -4,6 +4,7 @@ import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { createMeowtail } from "../../src/registry";
 import { Button } from "../../src/components/button";
+import { AssistantView } from "../../src/chat/assistant";
 import { Input } from "../../src/components/input";
 import { Popover, PopoverTrigger } from "../../src/components/popover";
 import { RadioGroup, RadioGroupItem } from "../../src/components/radio-group";
@@ -19,6 +20,7 @@ function setup(shadow = false) {
     "Element",
     "Node",
     "MutationObserver",
+    "ResizeObserver",
   ] as const) {
     Object.defineProperty(globalThis, key, { value: dom[key], configurable: true, writable: true });
   }
@@ -115,6 +117,35 @@ test("Popover actions go through its cancelable change with agent origin", async
     expect(root.querySelector('[data-slot="popover-trigger"]')?.getAttribute("aria-expanded")).toBe(
       "false",
     );
+  } finally {
+    mount.unmount();
+    host.remove();
+  }
+});
+
+test("Assistant draft agent edits use the cancelable host change path", async () => {
+  const { root, host } = setup();
+  const changes: string[] = [];
+  const mount = createWebRenderer(createRuntime()).render(
+    <AssistantView
+      messages={[]}
+      onDraftChange={(_draft, details) => {
+        changes.push(`${details.reason}:${details.source}`);
+        details.cancel();
+      }}
+    />,
+    root,
+  );
+  try {
+    const bridge = createAgentBridge({ root });
+    const composer = bridge.query({ part: "chat-composer" })[0]!;
+    expect(composer.actions).toContain("setValue");
+    expect(composer.actions).not.toContain("submit");
+    await expect(
+      bridge.act({ targetRef: composer.ref, type: "setValue", value: "agent" }),
+    ).rejects.toThrow("refused");
+    expect(changes).toEqual(["imperative:agent"]);
+    expect(root.querySelector("textarea")!.value).toBe("");
   } finally {
     mount.unmount();
     host.remove();

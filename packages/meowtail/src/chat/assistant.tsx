@@ -576,6 +576,8 @@ AssistantView.meta = {
 export type {
   AssistantViewProps,
   AssistantDraft,
+  AssistantDraftChangeReason,
+  AssistantChoiceChangeReason,
   AssistantAttachment,
   AssistantMessage,
   AssistantMessagePart,

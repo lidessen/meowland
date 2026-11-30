@@ -12,6 +12,8 @@ import {
   SelectList,
   SelectEmpty,
   ComposerPanel,
+  createChatComposerController,
+  type ChatComposerProps,
   Icon,
   IconButton,
   Grid,
@@ -94,7 +96,7 @@ export interface TaskComposerProps {
   placeholder: string;
   /** The draft; the host owns it so it can read references and clear it after creating. */
   value: MaybeSignal<string>;
-  onValueChange: (value: string) => void;
+  onValueChange: NonNullable<ChatComposerProps["onValueChange"]>;
   /** Inline suggestions, such as `@` to reference another record. */
   triggers?: readonly ComposerTrigger[];
   chips?: MaybeSignal<readonly ComposerChip[]>;
@@ -265,15 +267,17 @@ export function TaskComposer(props: TaskComposerProps) {
   // so the composer opens the same suggestions typing would.
   const mention = props.triggers?.find((trigger) => trigger.char === "@");
   let composerRoot: HTMLElement | undefined;
-  const openMention = () => {
+  const composer = createChatComposerController();
+  const openMention = (event: MouseEvent) => {
     const draft = String(unwrap(props.value) ?? "");
     const next = `${draft}${draft && !/\s$/.test(draft) ? " " : ""}@`;
-    props.onValueChange(next);
+    if (!composer.setValue(next, { reason: "imperative", event })) return;
     requestAnimationFrame(() => {
+      if (composer.getValue() !== next) return;
       const input = composerRoot?.querySelector("textarea");
       if (!input) return;
       input.setSelectionRange(next.length, next.length);
-      input.focus();
+      composer.focus();
     });
   };
   return (
@@ -283,6 +287,7 @@ export function TaskComposer(props: TaskComposerProps) {
         {props.lead ? <Text variant="secondary">{props.lead}</Text> : null}
       </Stack>
       <ComposerPanel
+        controller={composer}
         ref={(element: HTMLElement) => {
           composerRoot = element;
         }}
@@ -394,7 +399,9 @@ export function TaskComposer(props: TaskComposerProps) {
               {props.starters.map((starter) => (
                 <Item
                   size="compact"
-                  onClick={() => props.onValueChange(starter.text)}
+                  onClick={(event: MouseEvent) => {
+                    composer.setValue(starter.text, { reason: "imperative", event });
+                  }}
                   render={(part) => <button {...part} type="button" />}
                 >
                   <ItemLeading>{<Icon name="arrow-up-right" size={14} />}</ItemLeading>

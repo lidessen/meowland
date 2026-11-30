@@ -332,8 +332,8 @@ export const WorkspaceRegionStory = defineStory({
                   inputLabel="Workspace draft"
                   placeholder="What should we push forward together?"
                   value={draft}
-                  onInput={(event: Event) => {
-                    draft.value = (event.target as HTMLTextAreaElement).value;
+                  onValueChange={(next) => {
+                    draft.value = next;
                   }}
                   onSubmit={(event: Event) => event.preventDefault()}
                   trailing={

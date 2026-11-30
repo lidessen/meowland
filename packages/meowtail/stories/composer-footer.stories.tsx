@@ -129,8 +129,8 @@ export const ComposerFooterStory = defineStory({
                 />
               </div>
             }
-            onInput={(event) => {
-              draft.value = (event.currentTarget as HTMLTextAreaElement).value;
+            onValueChange={(next) => {
+              draft.value = next;
             }}
             onSubmit={(event) => {
               event.preventDefault();

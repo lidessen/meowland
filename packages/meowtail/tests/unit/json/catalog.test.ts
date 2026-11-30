@@ -278,3 +278,54 @@ test("primitive JSON bindings and actions stay explicit host references", () => 
   value.value = "later";
   expect(renderToHtml(child)).toContain('value="later"');
 });
+
+test("Assistant JSON projects draft and choice change details without exposing events or cancellation", () => {
+  const catalog = createMeowtailCatalog();
+  const view = parseJsonView(
+    {
+      component: "AssistantView",
+      props: {
+        messages: [],
+        onDraftChange: { $action: "draft" },
+        onModelChange: { $action: "model" },
+        onReasoningChange: { $action: "reasoning" },
+      },
+    },
+    catalog,
+  );
+  const calls: unknown[][] = [];
+  const node = createJsonView(view, {
+    catalog,
+    actions: new Map([
+      ["draft", (...args: unknown[]) => calls.push(args)],
+      ["model", (...args: unknown[]) => calls.push(args)],
+      ["reasoning", (...args: unknown[]) => calls.push(args)],
+    ]),
+  }) as VNode;
+  const details = {
+    reason: "input-edit",
+    source: "keyboard",
+    event: { private: true },
+    cancel() {},
+    canceled: false,
+  };
+  (node.props.onDraftChange as (...args: unknown[]) => void)(
+    { text: "draft", attachments: [] },
+    details,
+  );
+  (node.props.onModelChange as (...args: unknown[]) => void)("fast", {
+    ...details,
+    reason: "item-press",
+    source: "mouse",
+  });
+  (node.props.onReasoningChange as (...args: unknown[]) => void)("deep", {
+    ...details,
+    reason: "arrow-key",
+  });
+  expect(calls).toEqual([
+    [{ value: { text: "draft", attachments: [] }, reason: "input-edit", source: "keyboard" }],
+    [{ value: "fast", reason: "item-press", source: "mouse" }],
+    [{ value: "deep", reason: "arrow-key", source: "keyboard" }],
+  ]);
+  expect(JSON.stringify(calls)).not.toContain("private");
+});

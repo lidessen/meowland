@@ -59,8 +59,8 @@ const child = createJsonView(description, {
   actions: new Map<string, (...args: any[]) => unknown>([
     [
       "draft.change",
-      (next: AssistantDraft) => {
-        draft.value = next;
+      ({ value }: { value: AssistantDraft }) => {
+        draft.value = value;
       },
     ],
     [

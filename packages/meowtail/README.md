@@ -619,7 +619,7 @@ Each item can provide `onRemove`, passed only when a draft needs a remove action
 the Composer inside uses its natural width within that container and is no longer narrowed or margined by an ancestor Frame.
 
 `ChatComposer`'s `hintId` associates the hint node with the input through `aria-describedby`;
-`onInput` is bound on the textarea and `onSubmit` on the outer form. `value` supports Signals, and
+`onValueChange(value, details)` reports edits and accepted suggestions; call `details.cancel()` to refuse a change. `onInput` observes the native textarea event, and `onSubmit` belongs to the outer form. A controlled owner must apply an accepted suggestion synchronously for its `onAccept` to run. A native form reset silently restores the local default or the controlled owner's current value. `createChatComposerController()` exposes `getValue`, `setValue`, `clear` and `focus`. `value` supports Signals, and
 `submitDisabled` only prevents submission, which suits continued editing while waiting for a result; `disabled` prevents both editing and submission.
 Request state, submitted snapshots, and the latest draft are managed by the caller. `attachments` holds materials to send, and `inputLabel` provides the input name.
 The form groups a writing `surface` and its supporting `hint`. Attachments, input and actions stay inside the surface; the hint follows outside its rounded edge and focus outline, associated with the textarea by `hintId`. Page-level metadata follows the whole composer.
@@ -632,8 +632,8 @@ share one keyboard order and one place for state. The design record is
 [Composer extensions](../../docs/designs/2026-11-27-composer-extensions.md).
 
 - **Text.** `value` (a Signal stays live) is controlled; without it a local draft starts at
-  `defaultValue`. `onValueChange` reports every edit and every text change the composer makes
-  itself, such as an accepted suggestion or a form reset.
+  `defaultValue`. `onValueChange` reports edits and accepted suggestions with cancelable details;
+  native form reset restores the initial local value without firing a change callback.
 - **Keyboard submit.** `submitOn="enter"` submits on Enter (Shift+Enter for a newline);
   `"mod-enter"` on Cmd or Ctrl+Enter; the default `"none"` leaves Enter to the textarea. The key
   goes through the form's submit button, so a `submitDisabled` composer swallows it, and IME

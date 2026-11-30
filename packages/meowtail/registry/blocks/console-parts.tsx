@@ -56,7 +56,12 @@ export interface ConsoleRecord {
   href?: string;
   /** Short age such as "3m". */
   age?: string;
-  tag?: { label: string; tone?: "neutral" | "accent" | "warning" | "success" | "danger" };
+  tag?: {
+    label: string;
+    tone?: "neutral" | "accent" | "warning" | "success" | "danger";
+  };
+  /** Nesting level under a parent record listed just above it, such as a subtask; 0 by default. */
+  depth?: number;
 }
 
 export interface ConsoleRecordGroup {
@@ -82,33 +87,41 @@ export function RecordList(props: {
             <Text variant="eyebrow">{group.label}</Text>
             <Tag kind="count">{String(group.records.length)}</Tag>
           </Inline>
-          {group.records.map((record) => (
-            <Item
-              as={record.href ? undefined : "button"}
-              href={record.href}
-              size="compact"
-              role="listitem"
-              selected={selected(record.id)}
-              onClick={
-                props.onSelect
-                  ? (event: MouseEvent) => {
-                      if (record.href && (event.metaKey || event.ctrlKey || event.shiftKey)) return;
-                      if (record.href) event.preventDefault();
-                      props.onSelect?.(record);
-                    }
-                  : undefined
-              }
-              leading={<StateMark state={record.state} />}
-              title={record.title}
-              description={record.facts.join(" · ")}
-              trailing={
-                <Inline gap="compact" align="center">
-                  {record.tag ? <Tag tone={record.tag.tone}>{record.tag.label}</Tag> : null}
-                  {record.age ? <span>{record.age}</span> : null}
-                </Inline>
-              }
-            />
-          ))}
+          {group.records.map((record) => {
+            const row = (
+              <Item
+                as={record.href ? undefined : "button"}
+                href={record.href}
+                size="compact"
+                role="listitem"
+                selected={selected(record.id)}
+                onClick={
+                  props.onSelect
+                    ? (event: MouseEvent) => {
+                        if (record.href && (event.metaKey || event.ctrlKey || event.shiftKey))
+                          return;
+                        if (record.href) event.preventDefault();
+                        props.onSelect?.(record);
+                      }
+                    : undefined
+                }
+                leading={<StateMark state={record.state} />}
+                title={record.title}
+                description={record.facts.join(" · ")}
+                trailing={
+                  <Inline gap="compact" align="center">
+                    {record.tag ? <Tag tone={record.tag.tone}>{record.tag.label}</Tag> : null}
+                    {record.age ? <span>{record.age}</span> : null}
+                  </Inline>
+                }
+              />
+            );
+            return record.depth ? (
+              <div style={{ paddingInlineStart: `${record.depth * 20}px` }}>{row}</div>
+            ) : (
+              row
+            );
+          })}
         </Stack>
       ))}
     </Stack>

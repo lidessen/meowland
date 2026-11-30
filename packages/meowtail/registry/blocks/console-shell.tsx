@@ -1,5 +1,5 @@
 import { h, type Child, type ComponentRenderContext } from "meowjsx";
-import { mapSignal, signal, type MaybeSignal } from "meowjsx/signal";
+import { isSignal, mapSignal, signal, type MaybeSignal } from "meowjsx/signal";
 import {
   AppBar,
   Card,
@@ -26,6 +26,8 @@ export interface ConsoleShellProps {
   navigation: readonly NavListGroup[];
   /** The phone tab bar: at most five destinations, each with an icon and a short label. */
   tabs: readonly NavListItem[];
+  /** The tab that stands for every destination the tab bar leaves out, such as More. */
+  overflowTabId?: string;
   activeId?: MaybeSignal<string>;
   onSelect?: (item: NavListItem) => void;
   onCreate?: () => void;
@@ -114,6 +116,13 @@ export function ConsoleShell(props: ConsoleShellProps, context: ComponentRenderC
       {props.children}
     </PageFrame>
   );
+  const tabActive = (id: string) =>
+    props.overflowTabId && !props.tabs.some((tab) => tab.id === id) ? props.overflowTabId : id;
+  const tabActiveId = isSignal(props.activeId)
+    ? mapSignal(props.activeId, tabActive)
+    : props.activeId === undefined
+      ? undefined
+      : tabActive(props.activeId);
   return mapSignal(compact, (narrow) =>
     narrow ? (
       <Stack gap="none" style={{ height: "100%" }}>
@@ -124,7 +133,7 @@ export function ConsoleShell(props: ConsoleShellProps, context: ComponentRenderC
           label={props.navigationLabel}
           layout="bar"
           groups={[{ items: props.tabs }]}
-          activeId={props.activeId}
+          activeId={tabActiveId}
           onSelect={props.onSelect}
         />
       </Stack>

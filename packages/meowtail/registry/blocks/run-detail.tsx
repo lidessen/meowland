@@ -8,12 +8,14 @@ export interface RunDetailProps {
   steps: readonly RunStep[];
   /** Steps completed out of the total, for the progress strip. */
   progress: { value: number; max: number; label: string };
-  /** The step whose log is shown, as its command line. */
-  logTitle: string;
+  /** The step whose log is shown, as its command line. Without a log the steps take the full width. */
+  logTitle?: string;
   running?: boolean;
-  log: readonly string[];
+  log?: readonly string[];
   runTitle: Child;
   runFacts: string;
+  /** Sections after the steps, such as the prompt, inputs and outputs. */
+  children?: Child;
 }
 
 /** One run: summary figures, a progress strip, its steps and the selected step's log. */
@@ -34,15 +36,18 @@ export function RunDetail(props: RunDetailProps) {
         <LayoutItem basis={320} grow shrink>
           <AgentRun title={props.runTitle} facts={props.runFacts} steps={props.steps} />
         </LayoutItem>
-        <LayoutItem basis={360} grow shrink>
-          <TerminalBlock
-            command={props.logTitle}
-            output={props.log.join("\n")}
-            running={props.running}
-            maxLines={14}
-          />
-        </LayoutItem>
+        {props.log ? (
+          <LayoutItem basis={360} grow shrink>
+            <TerminalBlock
+              command={props.logTitle ?? "Log"}
+              output={props.log.join("\n")}
+              running={props.running}
+              maxLines={14}
+            />
+          </LayoutItem>
+        ) : null}
       </Inline>
+      {props.children}
     </Stack>
   );
 }

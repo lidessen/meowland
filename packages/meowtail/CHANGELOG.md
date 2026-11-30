@@ -6,6 +6,11 @@
   "Composition examples": `console-shell`, `task-workbench`, `run-detail`, `resource-grid` and
   `agent-chat` (a conversation with a coding agent: reasoning, tool calls, plan with claims, reply,
   composer and the task's context).
+  Adopting them in a real console added: nested records (`ConsoleRecord.depth`), a detail
+  placeholder for wide screens (`TaskWorkbench.empty`), record groups as a signal so search keeps
+  its focus while the list changes, an optional run log and trailing sections in `RunDetail`, a
+  resource note beside its meters, and `ConsoleShell.overflowTabId` so a destination left out of
+  the phone tab bar marks its More tab.
 
 - `ChatToolCall` takes `density: "row"` and `duration`. A row keeps each call on one line at any
   width: the state glyph leads (new part `mark`), the target truncates, the duration ends the line

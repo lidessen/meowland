@@ -1,5 +1,5 @@
 import { h, type Child } from "meowjsx";
-import { signal } from "meowjsx/signal";
+import { derived, signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import {
   Alert,
@@ -21,6 +21,7 @@ import { TaskWorkbench } from "../registry/blocks/task-workbench";
 import { RunDetail } from "../registry/blocks/run-detail";
 import { ResourceGrid } from "../registry/blocks/resource-grid";
 import { AgentChat } from "../registry/blocks/agent-chat";
+import { TaskComposer, type ComposerChip } from "../registry/blocks/task-composer";
 import {
   AcceptancePlan,
   AgentRun,
@@ -765,6 +766,123 @@ export const ConsoleChatBlockStory = defineStory({
             ["Updated", "just now"],
           ])}
         />
+      </ConsoleShell>
+    </Frame>
+  ),
+});
+
+/** A composer with a parent, one reference and execution choices; the host owns the draft. */
+function ComposerExample() {
+  const draft = signal("Split the settings sidebar into a reusable component. Follow @t-103 ");
+  const project = signal("web"),
+    runner = signal("auto"),
+    model = signal("auto");
+  const parent = signal("t-101");
+  const references = signal(["t-103"]);
+  const chips = derived((): ComposerChip[] => [
+    ...(parent.value
+      ? [
+          {
+            id: "parent",
+            label: `Subtask of ${parent.value}`,
+            removeLabel: "Clear parent task",
+            onRemove: () => {
+              parent.value = "";
+            },
+          },
+        ]
+      : []),
+    ...references.value.map((id) => ({
+      id,
+      label: `@${id}`,
+      removeLabel: `Remove reference ${id}`,
+      onRemove: () => {
+        references.value = references.value.filter((value) => value !== id);
+      },
+    })),
+  ]);
+  const options = (values: string[]) =>
+    values.map((value) => ({ value, label: value === "auto" ? "Auto" : value }));
+  return (
+    <TaskComposer
+      heading={derived(() =>
+        parent.value ? `Add a subtask to ${parent.value}` : "New task in web",
+      )}
+      lead="Describe the outcome; the agent plans the steps. Use @ to reference another task."
+      inputLabel="Task description"
+      placeholder="Describe the task…"
+      value={draft}
+      onValueChange={(value) => {
+        draft.value = value;
+      }}
+      chips={chips}
+      choices={[
+        {
+          id: "project",
+          label: "Project",
+          options: options(["web", "core", "cli"]),
+          value: project,
+          onValueChange: (value) => {
+            project.value = value;
+          },
+          searchable: true,
+          searchPlaceholder: "Find a project",
+        },
+        {
+          id: "runner",
+          label: "Runner",
+          options: options(["auto", "claude", "codex"]),
+          value: runner,
+          onValueChange: (value) => {
+            runner.value = value;
+          },
+        },
+        {
+          id: "model",
+          label: "Model",
+          options: options(["auto"]),
+          value: model,
+          onValueChange: (value) => {
+            model.value = value;
+          },
+        },
+      ]}
+      more={{ label: "More creation options", items: [{ id: "draft", label: "Save as draft" }] }}
+      submitLabel="Create & run"
+      hint="Enter to create & run · Shift+Enter for a new line"
+      onSubmit={() => {
+        draft.value = "";
+      }}
+      starters={[
+        { label: "Fix a failing test", text: "Find why the failing test fails and fix it. " },
+        { label: "Review a change", text: "Review the latest change against its task. " },
+        { label: "Write docs", text: "Document the module's public behavior. " },
+      ]}
+    />
+  );
+}
+
+export const ConsoleComposerBlockStory = defineStory({
+  id: "console-block-composer",
+  title: "Console Blocks · Task composer",
+  group: "Composition examples",
+  groupOrder: 110,
+  variant: "Starting agent work from one prompt",
+  description:
+    "TaskComposer inside the console shell: a heading for where the task goes, the composer with context chips for its parent and references, project, runner and model choices in its bottom row, more ways to submit behind a menu, and starter prompts while the draft is empty.",
+  covers: ["TaskComposer", "ComposerPanel", "ChoiceSelect", "context chips", "starter prompts"],
+  render: () => (
+    <Frame>
+      <ConsoleShell
+        workspace="Workcells"
+        navigationLabel="Console"
+        navigation={navigation}
+        tabs={tabs}
+        activeId="tasks"
+        title="New task"
+        footer={agentsNow}
+      >
+        <ComposerExample />
       </ConsoleShell>
     </Frame>
   ),

@@ -256,6 +256,16 @@ child it collapsed to zero until the block gave it `flex: 1 1 0`. ChatConversati
 a flex parent by default (2026-11-30). On a list narrower than 400px a claim chip now moves under
 its step instead of narrowing a long criterion.
 
+### Task composer block (2026-11-30)
+
+`task-composer` (story `console-block-composer`) turns Workcells' task creation into a block: a
+heading for where the task goes, the composer with `@` references, context chips for the parent
+and each reference, execution choices (project, runner, model) in the composer's bottom row, less
+common submits behind one menu, starter prompts while the draft is empty, and a feedback slot. The
+host owns the draft, so it can read references and clear it after creating. Assembling it found
+that a Stack's own `display` wins over a host style, so the starter prompts toggle on a plain
+wrapper. Workcells now renders its composer through the block.
+
 ### Adoption in Workcells (2026-11-30)
 
 Workcells rebuilt its web console on these blocks against the local packages (shell, Inbox, Tasks,

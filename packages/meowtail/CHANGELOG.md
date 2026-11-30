@@ -5,7 +5,9 @@
 - Registry blocks for an agent console, built from public exports and shown in the gallery under
   "Composition examples": `console-shell`, `task-workbench`, `run-detail`, `resource-grid` and
   `agent-chat` (a conversation with a coding agent: reasoning, tool calls, plan with claims, reply,
-  composer and the task's context).
+  composer and the task's context) and `task-composer` (starting agent work from one prompt: `@`
+  references and context chips, project, runner and model choices, more ways to submit, starter
+  prompts while the draft is empty, and feedback).
   Adopting them in a real console added: nested records (`ConsoleRecord.depth`), a detail
   placeholder for wide screens (`TaskWorkbench.empty`), record groups as a signal so search keeps
   its focus while the list changes, an optional run log and trailing sections in `RunDetail`, a

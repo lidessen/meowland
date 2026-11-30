@@ -30,7 +30,7 @@ test("SearchInput keeps native input semantics and Field associations without a 
       <FieldControl>
         <SearchInput
           id="query"
-          label="Search"
+
           name="q"
           value="Theme"
           disabled
@@ -50,10 +50,21 @@ test("SearchInput keeps native input semantics and Field associations without a 
     readOnly: true,
     onInput,
     type: "search",
-    "aria-label": "Search",
   });
+  expect(html).toContain('<label for="query" data-slot="field-label">Search</label>');
   expect(html).toContain('data-slot="search-input"');
   expect(html).toContain('data-slot="search-input-control"');
   expect(html).toContain('aria-invalid="true"');
   expect(html).toContain('aria-describedby="query-description query-error"');
+});
+
+test("SearchInput forwards author aria-labelledby to its native control", () => {
+  const html = createWebRenderer(createRuntime()).renderToHtml(
+    <div>
+      <span id="search-name">Find records</span>
+      <SearchInput aria-labelledby="search-name" />
+    </div>,
+  );
+  expect(html).toContain('aria-labelledby="search-name"');
+  expect(html).not.toContain("aria-label=");
 });

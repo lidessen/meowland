@@ -42,7 +42,7 @@ export const IconsStory = defineStory({
         <FieldControl>
           <SearchInput
             id="icon-search"
-            label="Find an icon"
+
             placeholder="For example: search, file, arrow…"
           />
         </FieldControl>

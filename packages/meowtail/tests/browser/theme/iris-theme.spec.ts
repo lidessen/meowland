@@ -110,10 +110,17 @@ test("glass chrome is translucent over a blur with a solid fallback in the rule"
   // the translucent paint sits inside a support test and a reduced-transparency opt-out.
   const text = await page.evaluate(() => {
     const found: string[] = [];
-    for (const sheet of Array.from(document.styleSheets))
-      for (const rule of Array.from(sheet.cssRules))
-        if (rule instanceof CSSStyleRule && rule.selectorText.includes("ui-surface-glass"))
-          found.push(rule.cssText);
+    const inspect = (rules: CSSRuleList, groups: readonly string[] = []) => {
+      for (const rule of rules) {
+        if (rule instanceof CSSStyleRule && rule.selectorText.includes("ui-surface-glass")) {
+          found.push([...groups, rule.cssText].join(" "));
+        } else if (rule instanceof CSSGroupingRule) {
+          const group = rule.cssText.slice(0, rule.cssText.indexOf("{")).trim();
+          inspect(rule.cssRules, [...groups, group]);
+        }
+      }
+    };
+    for (const sheet of document.styleSheets) inspect(sheet.cssRules);
     return found.join("\n");
   });
   expect(text).toContain("var(--ui-surface-overlay)");

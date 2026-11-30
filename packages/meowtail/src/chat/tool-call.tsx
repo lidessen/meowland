@@ -8,7 +8,7 @@ import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Fragment } from "meowjsx";
 import { Icon } from "../icons/icon";
 import { Button } from "../components/button";
-import { OutputBlock } from "../components/output-block";
+import { OutputBlock, OutputBlockTitle } from "../components/output-block";
 import { workStatusLabel } from "../shared/work-status";
 import { StatusDot, type WorkStatus } from "../components/status-dot";
 
@@ -101,7 +101,6 @@ export function ChatToolCall(
   const payload = (kind: "input" | "output", text: MaybeSignal<string | undefined> | undefined) => (
     <div hidden={derived(() => unwrap(text) === undefined)} ref={parts[kind]}>
       <OutputBlock
-        title={derived(() => copy.value[kind])}
         rows={derived(() => {
           const value = unwrap(text);
           return value === undefined || value === ""
@@ -111,7 +110,9 @@ export function ChatToolCall(
         copyText={derived(() => unwrap(text) ?? "")}
         maxLines={maxLines}
         wrap
-      />
+      >
+        <OutputBlockTitle>{derived(() => copy.value[kind])}</OutputBlockTitle>
+      </OutputBlock>
     </div>
   );
   const hasBody =

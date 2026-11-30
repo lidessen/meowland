@@ -2,7 +2,7 @@ import type { WorkStatus } from "../../src/components/status-dot";
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { ChatToolCall } from "../../src/chat/tool-call";
-import { OutputBlock } from "../../src/components/output-block";
+import { OutputBlock, OutputBlockTitle } from "../../src/components/output-block";
 
 const state = signal<WorkStatus>("queued");
 const output = signal<string | undefined>(undefined);
@@ -26,12 +26,9 @@ const tool = (
   />
 );
 const block = (
-  <OutputBlock
-    title="Result"
-    rows={signal<readonly string[]>(["one"])}
-    copyText={signal("one")}
-    wrap
-  />
+  <OutputBlock rows={signal<readonly string[]>(["one"])} copyText={signal("one")} wrap>
+    <OutputBlockTitle>{"Result"}</OutputBlockTitle>
+  </OutputBlock>
 );
 // @ts-expect-error Tool payloads are inert text, not executable or raw HTML objects.
 const invalidPayload = <ChatToolCall label="Read" output={{ html: "<b>unsafe</b>" }} />;

@@ -3,8 +3,7 @@ import { unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Icon } from "../icons/icon";
 
 export interface SearchInputProps extends Props {
-  /** Accessible name; placeholder text is only a hint. */
-  label: string;
+  label?: never;
   value?: MaybeSignal<string>;
   name?: string;
   disabled?: MaybeSignal<boolean>;
@@ -20,7 +19,7 @@ export interface SearchInputProps extends Props {
  */
 export function SearchInput(
   {
-    label,
+    label: _label,
     className,
     inputClassName,
     children: _children,
@@ -45,7 +44,6 @@ export function SearchInput(
           if (!unwrap(disabled) && !unwrap(readOnly)) onInput?.(event);
         }}
         type="search"
-        aria-label={label}
         className={inputClassName}
         ref={[context.parts.control, ref]}
       />

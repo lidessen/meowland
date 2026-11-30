@@ -1,6 +1,6 @@
 import { h, type Child, type Props, type Context } from "meowjsx";
 import { signal } from "meowjsx/signal";
-import { OutputBlock } from "./output-block";
+import { OutputBlock, OutputBlockTitle } from "./output-block";
 
 import { highlightCode, type HighlightSpan } from "../syntax-highlight";
 export interface ReadBlockLine {
@@ -97,12 +97,6 @@ export function ReadBlock(
     >
       {
         <OutputBlock
-          title={
-            <span>
-              {label}
-              {totalLines !== undefined ? ` · Showing ${lines.length} / ${totalLines} lines` : ""}
-            </span>
-          }
           maxLines={maxLines}
           onCopy={onCopy}
           copyText={raw}
@@ -116,7 +110,16 @@ export function ReadBlock(
               {<span ref={[context.parts.text]}>{content[index]!}</span>}
             </div>
           ))}
-        />
+        >
+          <OutputBlockTitle>
+            {
+              <span>
+                {label}
+                {totalLines !== undefined ? ` · Showing ${lines.length} / ${totalLines} lines` : ""}
+              </span>
+            }
+          </OutputBlockTitle>
+        </OutputBlock>
       }
     </div>
   );

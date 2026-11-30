@@ -104,7 +104,7 @@ export const BasicQualityControlsStory = defineStory({
           {/* Top-aligned on purpose: the row only lines up if every height agrees. */}
           <Inline gap="group" align="start" data-mixed-row>
             <Input aria-label="Filter name" placeholder="Name" />
-            <SearchInput label="Search files" placeholder="Search" />
+            <SearchInput aria-label="Search files" placeholder="Search" />
             <NativeSelect aria-label="Status">
               <option>Any status</option>
             </NativeSelect>

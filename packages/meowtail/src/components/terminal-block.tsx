@@ -1,6 +1,6 @@
 import { h, type Context, type Props } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { OutputBlock } from "./output-block";
+import { OutputBlock, OutputBlockTitle } from "./output-block";
 import { StatusDot } from "./status-dot";
 
 export interface TerminalBlockProps extends Props {
@@ -109,38 +109,6 @@ export function TerminalBlock(
       ref={[context.parts.root, ref]}
     >
       <OutputBlock
-        title={
-          <div>
-            <div ref={context.parts.prompt}>
-              <span ref={context.parts.runStateLabel}>{status}</span>
-              {commandLines.map((line, index) => (
-                <div ref={context.parts.promptLine}>
-                  {index === 0 ? (
-                    <span ref={context.parts.runState}>
-                      <StatusDot status={state} variant={running ? "glyph" : "dot"} />
-                    </span>
-                  ) : null}
-                  <span title={index === 0 && cwd ? cwd : undefined} ref={context.parts.cwd}>
-                    {index === 0 ? directory : "$"}
-                  </span>
-                  <span title={line} ref={context.parts.command}>
-                    {line || "​"}
-                  </span>
-                </div>
-              ))}
-            </div>
-            {!running && (failed || exitCode !== 0) ? (
-              <span
-                data-terminal-error={failed ? "true" : undefined}
-                data-status={failed ? "error" : "unknown"}
-                ref={context.parts.status}
-              >
-                <StatusDot status={failed ? "error" : "unknown"} />
-                {status}
-              </span>
-            ) : null}
-          </div>
-        }
         copyText={copyText ?? output}
         stickToEnd
         scrollHeader
@@ -162,7 +130,42 @@ export function TerminalBlock(
               )
             : [],
         )}
-      />
+      >
+        <OutputBlockTitle>
+          {
+            <div>
+              <div ref={context.parts.prompt}>
+                <span ref={context.parts.runStateLabel}>{status}</span>
+                {commandLines.map((line, index) => (
+                  <div ref={context.parts.promptLine}>
+                    {index === 0 ? (
+                      <span ref={context.parts.runState}>
+                        <StatusDot status={state} variant={running ? "glyph" : "dot"} />
+                      </span>
+                    ) : null}
+                    <span title={index === 0 && cwd ? cwd : undefined} ref={context.parts.cwd}>
+                      {index === 0 ? directory : "$"}
+                    </span>
+                    <span title={line} ref={context.parts.command}>
+                      {line || "​"}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              {!running && (failed || exitCode !== 0) ? (
+                <span
+                  data-terminal-error={failed ? "true" : undefined}
+                  data-status={failed ? "error" : "unknown"}
+                  ref={context.parts.status}
+                >
+                  <StatusDot status={failed ? "error" : "unknown"} />
+                  {status}
+                </span>
+              ) : null}
+            </div>
+          }
+        </OutputBlockTitle>
+      </OutputBlock>
     </div>
   );
 }

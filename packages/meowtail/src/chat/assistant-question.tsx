@@ -13,18 +13,15 @@ import {
   type AssistantViewProps,
 } from "./assistant-types";
 
+interface AssistantQuestionViewProps {
+  value: Signal<AssistantQuestion>;
+  onAnswer?: AssistantViewProps["onAnswer"];
+  onDismiss?: AssistantViewProps["onDismissQuestion"];
+  labels?: MaybeSignal<Partial<AssistantLabels>>;
+}
+
 export function AssistantQuestionView(
-  {
-    value,
-    onAnswer,
-    onDismiss,
-    labels,
-  }: {
-    value: Signal<AssistantQuestion>;
-    onAnswer?: AssistantViewProps["onAnswer"];
-    onDismiss?: AssistantViewProps["onDismissQuestion"];
-    labels?: MaybeSignal<Partial<AssistantLabels>>;
-  },
+  { value, onAnswer, onDismiss, labels }: AssistantQuestionViewProps,
   context: Context<typeof AssistantQuestionView>,
 ) {
   const assistantCopy = derived(() => ({ ...defaultAssistantCopy, ...unwrap(labels) }));

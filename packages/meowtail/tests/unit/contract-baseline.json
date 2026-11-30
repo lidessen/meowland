@@ -102,6 +102,26 @@
       "source": "src/components/app-bar.tsx"
     },
     {
+      "name": "app-bar-actions",
+      "symbol": "AppBarActions",
+      "source": "src/components/app-bar.tsx"
+    },
+    {
+      "name": "app-bar-identity",
+      "symbol": "AppBarIdentity",
+      "source": "src/components/app-bar.tsx"
+    },
+    {
+      "name": "app-bar-status",
+      "symbol": "AppBarStatus",
+      "source": "src/components/app-bar.tsx"
+    },
+    {
+      "name": "app-bar-title",
+      "symbol": "AppBarTitle",
+      "source": "src/components/app-bar.tsx"
+    },
+    {
       "name": "aspect-ratio",
       "symbol": "AspectRatio",
       "source": "src/components/aspect-ratio.tsx"
@@ -847,6 +867,51 @@
       "source": "src/components/list-group.tsx"
     },
     {
+      "name": "list-row-actions",
+      "symbol": "ListRowActions",
+      "source": "src/components/list-group.tsx"
+    },
+    {
+      "name": "list-row-copy",
+      "symbol": "ListRowCopy",
+      "source": "src/components/list-group.tsx"
+    },
+    {
+      "name": "list-row-description",
+      "symbol": "ListRowDescription",
+      "source": "src/components/list-group.tsx"
+    },
+    {
+      "name": "list-row-heading",
+      "symbol": "ListRowHeading",
+      "source": "src/components/list-group.tsx"
+    },
+    {
+      "name": "list-row-line",
+      "symbol": "ListRowLine",
+      "source": "src/components/list-group.tsx"
+    },
+    {
+      "name": "list-row-panel",
+      "symbol": "ListRowPanel",
+      "source": "src/components/list-group.tsx"
+    },
+    {
+      "name": "list-row-status",
+      "symbol": "ListRowStatus",
+      "source": "src/components/list-group.tsx"
+    },
+    {
+      "name": "list-row-tags",
+      "symbol": "ListRowTags",
+      "source": "src/components/list-group.tsx"
+    },
+    {
+      "name": "list-row-title",
+      "symbol": "ListRowTitle",
+      "source": "src/components/list-group.tsx"
+    },
+    {
       "name": "markdown",
       "symbol": "Markdown",
       "source": "src/components/markdown.tsx"
@@ -1132,6 +1197,11 @@
       "source": "src/components/output-block.tsx"
     },
     {
+      "name": "output-block-title",
+      "symbol": "OutputBlockTitle",
+      "source": "src/components/output-block.tsx"
+    },
+    {
       "name": "page",
       "symbol": "Page",
       "source": "src/components/page.tsx"
@@ -1229,6 +1299,31 @@
     {
       "name": "process-group",
       "symbol": "ProcessGroup",
+      "source": "src/components/process-group.tsx"
+    },
+    {
+      "name": "process-group-body",
+      "symbol": "ProcessGroupBody",
+      "source": "src/components/process-group.tsx"
+    },
+    {
+      "name": "process-group-status",
+      "symbol": "ProcessGroupStatus",
+      "source": "src/components/process-group.tsx"
+    },
+    {
+      "name": "process-group-summary",
+      "symbol": "ProcessGroupSummary",
+      "source": "src/components/process-group.tsx"
+    },
+    {
+      "name": "process-group-title",
+      "symbol": "ProcessGroupTitle",
+      "source": "src/components/process-group.tsx"
+    },
+    {
+      "name": "process-group-trailing",
+      "symbol": "ProcessGroupTrailing",
       "source": "src/components/process-group.tsx"
     },
     {
@@ -1692,6 +1787,41 @@
       "source": "src/components/timeline.tsx"
     },
     {
+      "name": "timeline-item-actions",
+      "symbol": "TimelineItemActions",
+      "source": "src/components/timeline.tsx"
+    },
+    {
+      "name": "timeline-item-content",
+      "symbol": "TimelineItemContent",
+      "source": "src/components/timeline.tsx"
+    },
+    {
+      "name": "timeline-item-description",
+      "symbol": "TimelineItemDescription",
+      "source": "src/components/timeline.tsx"
+    },
+    {
+      "name": "timeline-item-head",
+      "symbol": "TimelineItemHead",
+      "source": "src/components/timeline.tsx"
+    },
+    {
+      "name": "timeline-item-marker",
+      "symbol": "TimelineItemMarker",
+      "source": "src/components/timeline.tsx"
+    },
+    {
+      "name": "timeline-item-status",
+      "symbol": "TimelineItemStatus",
+      "source": "src/components/timeline.tsx"
+    },
+    {
+      "name": "timeline-item-title",
+      "symbol": "TimelineItemTitle",
+      "source": "src/components/timeline.tsx"
+    },
+    {
       "name": "toast",
       "symbol": "Toast",
       "source": "src/components/toast.tsx"
@@ -1817,61 +1947,5 @@
       "source": "src/components/work-card.tsx"
     }
   ],
-  "violations": [
-    {
-      "component": "accordion-item",
-      "kind": "liveness",
-      "detail": "value"
-    },
-    {
-      "component": "alert-dialog-action",
-      "kind": "liveness",
-      "detail": "value"
-    },
-    {
-      "component": "alert-dialog-cancel",
-      "kind": "liveness",
-      "detail": "value"
-    },
-    {
-      "component": "assistant-composer",
-      "kind": "props-uninspected",
-      "detail": "AssistantComposer"
-    },
-    {
-      "component": "assistant-question",
-      "kind": "props-uninspected",
-      "detail": "AssistantQuestionView"
-    },
-    {
-      "component": "assistant-steps",
-      "kind": "props-uninspected",
-      "detail": "AssistantSteps"
-    },
-    {
-      "component": "autocomplete-item",
-      "kind": "liveness",
-      "detail": "value"
-    },
-    {
-      "component": "combobox-item",
-      "kind": "liveness",
-      "detail": "value"
-    },
-    {
-      "component": "risk-confirmation-action",
-      "kind": "liveness",
-      "detail": "value"
-    },
-    {
-      "component": "tabs-panel",
-      "kind": "liveness",
-      "detail": "value"
-    },
-    {
-      "component": "tabs-tab",
-      "kind": "liveness",
-      "detail": "value"
-    }
-  ]
+  "violations": []
 }

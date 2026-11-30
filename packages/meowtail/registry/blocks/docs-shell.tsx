@@ -5,7 +5,18 @@ import {
 } from "./navigation-data";
 import { h, type Child } from "meowjsx";
 import type { MaybeSignal } from "meowjsx/signal";
-import { AppBar, Grid, Page, Section, SectionContent, SectionHeader, SectionTitle } from "meowtail";
+import {
+  AppBar,
+  Grid,
+  Page,
+  Section,
+  SectionContent,
+  SectionHeader,
+  SectionTitle,
+  AppBarIdentity,
+  AppBarTitle,
+  AppBarActions,
+} from "meowtail";
 
 export interface DocsShellProps {
   siteTitle: Child;
@@ -29,7 +40,12 @@ export function DocsShell(props: DocsShellProps) {
   const hasSectionTitle = props.sectionTitle != null && props.sectionTitle !== false;
   return (
     <div>
-      <AppBar title={props.siteTitle} actions={props.siteActions} />
+      <AppBar>
+        <AppBarIdentity>
+          <AppBarTitle>{props.siteTitle}</AppBarTitle>
+        </AppBarIdentity>
+        {props.siteActions ? <AppBarActions>{props.siteActions}</AppBarActions> : null}
+      </AppBar>
       <Grid minColumnWidth="compact">
         <NavigationData
           label={props.navigationLabel}

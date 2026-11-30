@@ -17,7 +17,7 @@ const commands: readonly CommandPaletteItem[] = [
     label: "New conversation",
     group: "Assistant",
     icon: "plus",
-    shortcut: ["⌘", "N"],
+    shortcut: "mod+n",
   },
   {
     id: "search",
@@ -33,7 +33,7 @@ const commands: readonly CommandPaletteItem[] = [
     icon: "square",
     disabled: true,
   },
-  { id: "open-file", label: "Open file", group: "Workspace", icon: "file", shortcut: ["⌘", "O"] },
+  { id: "open-file", label: "Open file", group: "Workspace", icon: "file", shortcut: "mod+o" },
   {
     id: "terminal",
     label: "Open terminal",
@@ -46,7 +46,7 @@ const commands: readonly CommandPaletteItem[] = [
     label: "Toggle side panel",
     group: "View",
     icon: "panel-left",
-    shortcut: ["⌘", "B"],
+    shortcut: "mod+b",
   },
   { id: "refresh", label: "Reload workspace", group: "Workspace", icon: "refresh-cw" },
 ];

@@ -12,6 +12,10 @@ import {
   Icon,
   IconButton,
   PageFrame,
+  AppBarIdentity,
+  AppBarTitle,
+  AppBarStatus,
+  AppBarActions,
 } from "meowtail";
 import { AlertDescription, AlertActions } from "meowtail";
 
@@ -24,18 +28,24 @@ export function MobilePage(): Child {
     <PageFrame
       variant="workspace"
       header={
-        <AppBar
-          title="Studio MacBook"
-          status={<ChatStatus presence="waiting">Offline · Draft saved</ChatStatus>}
-          actions={[
-            <Button variant="quiet" size="small">
-              Reconnect
-            </Button>,
-            <IconButton label="Conversation actions">
-              <Icon name="menu" />
-            </IconButton>,
-          ]}
-        />
+        <AppBar>
+          <AppBarIdentity>
+            <AppBarTitle>{"Studio MacBook"}</AppBarTitle>
+            <AppBarStatus>
+              {<ChatStatus presence="waiting">Offline · Draft saved</ChatStatus>}
+            </AppBarStatus>
+          </AppBarIdentity>
+          <AppBarActions>
+            {[
+              <Button variant="quiet" size="small">
+                Reconnect
+              </Button>,
+              <IconButton label="Conversation actions">
+                <Icon name="menu" />
+              </IconButton>,
+            ]}
+          </AppBarActions>
+        </AppBar>
       }
       notice={
         <Alert layout="bar" tone="warning">

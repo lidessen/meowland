@@ -19,6 +19,9 @@ import {
   Stack,
   StatusDot,
   Tag,
+  AppBarIdentity,
+  AppBarTitle,
+  AppBarActions,
 } from "meowtail";
 import { ui } from "meowtail/theme";
 import { NavigationData } from "../registry/blocks/navigation-data";
@@ -105,14 +108,18 @@ export const PageFrameInsetStory = defineStory({
           variant="inset"
           scrollOwner="layout"
           header={
-            <AppBar
-              title="Tasks"
-              actions={[
-                <Button size="small" variant="outline">
-                  New task
-                </Button>,
-              ]}
-            />
+            <AppBar>
+              <AppBarIdentity>
+                <AppBarTitle>{"Tasks"}</AppBarTitle>
+              </AppBarIdentity>
+              <AppBarActions>
+                {[
+                  <Button size="small" variant="outline">
+                    New task
+                  </Button>,
+                ]}
+              </AppBarActions>
+            </AppBar>
           }
         >
           <Stack gap="section" style={{ padding: "16px" }}>

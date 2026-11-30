@@ -58,5 +58,7 @@ test("a menu opened from the keyboard marks its first row", async ({ page }) => 
   // Menu rows mark focus with their active background, which the pointer rule leaves alone.
   const background = (target: Locator) =>
     target.evaluate((element) => getComputedStyle(element).backgroundColor);
-  expect(await background(row)).not.toBe(await background(page.getByRole("menuitem").nth(1)));
+  await expect
+    .poll(() => background(row))
+    .not.toBe(await background(page.getByRole("menuitem").nth(1)));
 });

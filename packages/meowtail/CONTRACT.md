@@ -202,8 +202,9 @@ The same idea uses the same name in every component:
 
 Collection data uses `items`. Structural terms keep their names, such as a
 grid's `rows` and `columns` tracks. There is no `placement`, `anchorRect`, `anchorElement` or
-`matchTriggerWidth`: a theme or application sizes content with `--anchor-width`. There is no `dir`
-prop; direction is read from the DOM. No boolean traps: three or more modes are a string union.
+`matchTriggerWidth`: a theme or application sizes content with `--anchor-width`.
+Use `--anchor-fit-width` to fall back to the trigger width when a point has no width.
+Direction is read from the DOM. Use a string union for three or more modes.
 Callbacks follow `on<Key>Change`, `on<Key>Commit` and `on<Event>`.
 
 Popover defaults to `presentation="popup"` and non-modal behavior. Explicit `"auto"` selects a

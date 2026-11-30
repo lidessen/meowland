@@ -70,11 +70,13 @@ export interface TabsPartProps extends Props {
   render?: (props: Props, state: TabsState) => Child;
 }
 export interface TabsTabProps extends Props {
+  /** Identity used to associate this part with its record; fixed for the mount. */
   value: string;
   disabled?: MaybeSignal<boolean>;
   render?: (props: Props, state: TabsTabState) => Child;
 }
 export interface TabsPanelProps extends Props {
+  /** Identity used to associate this part with its record; fixed for the mount. */
   value: string;
   render?: (props: Props, state: TabsPanelState) => Child;
 }

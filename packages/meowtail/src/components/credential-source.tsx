@@ -3,7 +3,17 @@ import { unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Button } from "./button";
 import { Field, FieldControl, FieldDescription, FieldLabel } from "./field";
 import { Input } from "./input";
-import { ListGroup, ListRow } from "./list-group";
+import {
+  ListGroup,
+  ListRow,
+  ListRowActions,
+  ListRowCopy,
+  ListRowDescription,
+  ListRowHeading,
+  ListRowLine,
+  ListRowStatus,
+  ListRowTitle,
+} from "./list-group";
 import { NativeSelect } from "./native-select";
 import { Stack } from "./stack";
 import { Status } from "./status";
@@ -92,46 +102,64 @@ export function CredentialSource(props: CredentialSourceProps) {
             // The host's check result: one row per variable, its state as the shared badge.
             <ListGroup aria-label="Environment variables">
               {props.variables.map((variable) => (
-                <ListRow
-                  title={<code>{variable.name}</code>}
-                  description={
-                    variable.available === null
-                      ? "Read from the WorkCell runtime environment"
-                      : undefined
-                  }
-                  status={
-                    variable.available === null ? (
-                      <Status status="unknown" label="At runtime" />
-                    ) : variable.available ? (
-                      <Status status="success" label="Available" />
-                    ) : (
-                      <Status status="warning" label="Not set" />
-                    )
-                  }
-                />
+                <ListRow>
+                  <ListRowLine>
+                    <ListRowCopy>
+                      <ListRowHeading>
+                        <ListRowTitle>{<code>{variable.name}</code>}</ListRowTitle>
+                      </ListRowHeading>
+                      {variable.available === null ? (
+                        <ListRowDescription>
+                          {variable.available === null
+                            ? "Read from the WorkCell runtime environment"
+                            : undefined}
+                        </ListRowDescription>
+                      ) : null}
+                    </ListRowCopy>
+                    <ListRowStatus>
+                      {variable.available === null ? (
+                        <Status status="unknown" label="At runtime" />
+                      ) : variable.available ? (
+                        <Status status="success" label="Available" />
+                      ) : (
+                        <Status status="warning" label="Not set" />
+                      )}
+                    </ListRowStatus>
+                  </ListRowLine>
+                </ListRow>
               ))}
             </ListGroup>
           ) : null}
         </Stack>
       ) : props.keepStored && props.hasStored ? (
-        <ListRow
-          title="Saved API Key"
-          description="Kept in the credential store; never shown again."
-          status={<Status status="success" label="Saved" />}
-          actions={
-            <Button
-              type="button"
-              variant="outline"
-              size="small"
-              disabled={disabled}
-              onClick={() => {
-                if (!unwrap(disabled)) props.onReplace();
-              }}
-            >
-              Replace API Key
-            </Button>
-          }
-        />
+        <ListRow>
+          <ListRowLine>
+            <ListRowCopy>
+              <ListRowHeading>
+                <ListRowTitle>{"Saved API Key"}</ListRowTitle>
+              </ListRowHeading>
+              <ListRowDescription>
+                {"Kept in the credential store; never shown again."}
+              </ListRowDescription>
+            </ListRowCopy>
+            <ListRowStatus>{<Status status="success" label="Saved" />}</ListRowStatus>
+            <ListRowActions>
+              {
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="small"
+                  disabled={disabled}
+                  onClick={() => {
+                    if (!unwrap(disabled)) props.onReplace();
+                  }}
+                >
+                  Replace API Key
+                </Button>
+              }
+            </ListRowActions>
+          </ListRowLine>
+        </ListRow>
       ) : (
         <Field>
           <FieldLabel>API Key</FieldLabel>

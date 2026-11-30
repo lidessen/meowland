@@ -46,7 +46,7 @@ export function ListAndDetail(props: ListAndDetailProps) {
     <Grid minColumnWidth="compact">
       <Stack>
         <SearchInput
-          label={props.searchLabel}
+          aria-label={props.searchLabel}
           value={props.searchValue}
           onInput={props.onSearchInput}
         />

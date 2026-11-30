@@ -1,16 +1,15 @@
 import { h, type Context, type Props } from "meowjsx";
 import type { MaybeSignal } from "meowjsx/signal";
 import { Icon } from "../icons/icon";
+import { shortcutLayerPriority } from "../internal/popup";
+import { registerElementShortcut } from "../internal/shortcuts";
 import { Kbd } from "./kbd";
 
 export interface CommandTriggerProps extends Props {
-  /** The visible prompt, such as "Search or run a command". It is also the accessible name. */
-  label: string;
-  /**
-   * The shortcut as the reader should see it, such as `["⌘", "K"]` on Apple platforms and
-   * `["Ctrl", "K"]` elsewhere. The command owner chooses the labels, as for Kbd.
-   */
-  shortcut?: readonly string[];
+  /** The visible prompt is supplied as children, or use aria-label / aria-labelledby. */
+  label?: never;
+  /** A chord such as mod+k; fixed for the mount. */
+  shortcut?: string;
   /** Opens the host's command surface, usually a CommandPalette. */
   onClick?: (event: MouseEvent) => void;
   disabled?: MaybeSignal<boolean>;
@@ -22,7 +21,16 @@ export interface CommandTriggerProps extends Props {
  * not filter by itself: typing happens in the surface it opens.
  */
 export function CommandTrigger(
-  { label, shortcut, onClick, disabled, className, ref, ...props }: CommandTriggerProps,
+  {
+    label: _label,
+    children,
+    shortcut,
+    onClick,
+    disabled,
+    className,
+    ref,
+    ...props
+  }: CommandTriggerProps,
   context: Context<typeof CommandTrigger>,
 ) {
   return (
@@ -33,15 +41,20 @@ export function CommandTrigger(
       disabled={disabled}
       onClick={onClick}
       className={className}
-      ref={[context.parts.root, ref]}
+      ref={[
+        context.parts.root,
+        ref,
+        (element: HTMLElement) =>
+          registerElementShortcut(element, shortcut, () => shortcutLayerPriority(element)),
+      ]}
     >
       <span ref={[context.parts.icon]}>
         <Icon name="search" size={14} />
       </span>
-      <span ref={[context.parts.label]}>{label}</span>
+      <span ref={[context.parts.label]}>{children}</span>
       {shortcut?.length ? (
         <span ref={[context.parts.shortcut]} aria-hidden="true">
-          <Kbd keys={shortcut} />
+          <Kbd keys={shortcut.split("+")} />
         </span>
       ) : null}
     </button>

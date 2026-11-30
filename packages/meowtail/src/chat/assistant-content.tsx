@@ -8,7 +8,13 @@ import { ChatBubble } from "./bubble";
 import { ChatAttachments } from "./attachments";
 import { ChatToolCall } from "./tool-call";
 import { ChatTask } from "./task";
-import { ProcessGroup } from "../components/process-group";
+import {
+  ProcessGroup,
+  ProcessGroupBody,
+  ProcessGroupStatus,
+  ProcessGroupSummary,
+  ProcessGroupTitle,
+} from "../components/process-group";
 import { CodeBlock } from "../components/code-block";
 import { Status } from "../components/status";
 import { StatusDot } from "../components/status-dot";
@@ -46,8 +52,12 @@ function AssistantStep({
     </li>
   );
 }
+interface AssistantStepsProps {
+  steps: Signal<readonly AssistantProcessStep[]>;
+}
+
 export function AssistantSteps(
-  { steps }: { steps: Signal<readonly AssistantProcessStep[]> },
+  { steps }: AssistantStepsProps,
   context: Context<typeof AssistantSteps>,
 ) {
   return (
@@ -163,12 +173,14 @@ export function AssistantPartView(
         </>
       );
     fallback = (
-      <ProcessGroup
-        title={derived(() => processPart().title)}
-        status={status}
-        open={initial.defaultOpen ?? false}
-      >
-        <AssistantSteps steps={derived(() => processPart().steps)} />
+      <ProcessGroup open={initial.defaultOpen ?? false}>
+        <ProcessGroupSummary>
+          <ProcessGroupTitle>{derived(() => processPart().title)}</ProcessGroupTitle>
+          <ProcessGroupStatus>{status}</ProcessGroupStatus>
+        </ProcessGroupSummary>
+        <ProcessGroupBody>
+          <AssistantSteps steps={derived(() => processPart().steps)} />
+        </ProcessGroupBody>
       </ProcessGroup>
     );
   } else if (initial.kind === "code") {

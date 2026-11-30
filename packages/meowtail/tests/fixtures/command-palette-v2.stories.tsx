@@ -69,7 +69,7 @@ export const CommandPaletteV2Story = defineStory({
                 label: "Save document",
                 disabled: true,
                 icon: "box",
-                shortcut: ["X"],
+                shortcut: "X",
               },
               { id: "duplicate", label: "Duplicate one" },
               { id: "duplicate", label: "Duplicate two" },

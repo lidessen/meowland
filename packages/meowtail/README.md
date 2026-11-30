@@ -121,7 +121,7 @@ The optional `notice` sits between the header and the scrolling body; the option
 Business content and iframes go into the body and no longer each subtract the header height from the viewport.
 The default `variant="page"` provides a bounded width and the page outer edge; `variant="workspace"` is for full-width toolbars and continuous reading/input workspaces, where the shell does not add another page inset and content components keep owning reading width and a safe bottom edge. `variant="inset"` is for a console shell: the frame is canvas and the body is one raised panel inset from it, with the header, toolbar, notice and footer on the canvas around it.
 Both shells constrain the body height; the header takes its natural height, actions can wrap, and content expanded in place can overlay the main region.
-`AppBar` is the compact application chrome used in `PageFrame`'s header slot: one title, one optional status line (usually `ChatStatus`), and the actions for the whole screen. It is distinct from `PageHeader` (page title block) and the keyboard `Toolbar`; use it for continuous small-screen workspaces, not as a second page header on desktop pages.
+`AppBar` is the compact application chrome used in `PageFrame`'s header slot. Compose `AppBarIdentity`, `AppBarTitle`, and optional `AppBarStatus` and `AppBarActions` parts for the screen. It is distinct from `PageHeader` (page title block) and the keyboard `Toolbar`; use it for continuous small-screen workspaces, not as a second page header on desktop pages.
 
 `scrollOwner="content"` is the default, where the body hands scrolling to an existing inner container; `scrollOwner="layout"` has the body itself carry natural flow and scrolling. Titles, close buttons, and other header actions do not go inside the body scroll region.
 Only `content` mode allocates stretch space to direct content roots; `layout` mode keeps controls' own default sizes.
@@ -186,15 +186,18 @@ layer at a time and returns focus to its trigger.
 ```
 
 `CommandPalette` filters the host's `items` by label, group and keywords. Compose a
-`CommandPaletteTrigger` and `CommandPaletteContent` inside it. The host registers opening
-shortcuts; item shortcut labels are display only. `onRun(id, details)` runs while the palette is
-open and can cancel the action. A returned promise keeps the palette open until it succeeds;
+`CommandPaletteTrigger` and `CommandPaletteContent` inside it. Set `shortcut="mod+k"` on the
+trigger to open it; `mod` means Meta on Apple platforms and Control elsewhere. Item shortcuts
+are active only while the palette is open and the item is visible and enabled. Menu triggers, menu
+items, dialog and popover triggers, and `CommandTrigger` accept the same chord syntax. Only the
+current layer receives a shortcut; typing and input composition are preserved. `onRun(id, details)`
+runs while the palette is open and can cancel the action. A returned promise keeps the palette open until it succeeds;
 rejection keeps it open and announces the error. After success, the palette requests closure.
 If a controlled owner refuses to close, the completed action is not repeated on a later dismissal.
 
 ```tsx
 <CommandPalette items={commands} onRun={(id) => runCommand(id)}>
-  <CommandPaletteTrigger>Search commands</CommandPaletteTrigger>
+  <CommandPaletteTrigger shortcut="mod+k">Search commands</CommandPaletteTrigger>
   <CommandPaletteContent />
 </CommandPalette>
 ```
@@ -215,8 +218,8 @@ Its `returned` status means an execution came back, not that its goal is complet
 does not imply a known result. The marker is decorative, so its owner supplies visible status text.
 `Status` accepts `status: WorkStatus` and a required `label`, treating the decorative dot and visible state text as one content unit; the standard theme fixes the dot at 7px
 and exposes no `size` or `halo`. `label` keeps `Child` composition and excludes direct empty values and booleans; callers must ensure
-strings, arrays, and dynamic content are actually non-empty and visible, and use content suitable for inline presentation. `ListRow.status` and
-`ResourceCard.status` still accept `Child` and can take `Status`; `WorkCard`, `Timeline`, and similar components keep their internal markers
+strings, arrays, and dynamic content are actually non-empty and visible, and use content suitable for inline presentation. `ListRowStatus` and
+`ResourceCard.status` can take `Status`; `WorkCard`, `Timeline`, and similar components keep their internal markers
 and are not mechanically replaced with imperative rewrites, per-signal dots, or decorative dot matrices without per-dot text. The caller still reviews the non-empty semantics of status text.
 `Tag` is a static fact next to content
 (neutral, emphasized, or monospace path). `Badge` shows counts and `Pill` handles filtering; `ProcessGroup` and `ProcessStep` are collapsible step records;
@@ -281,7 +284,7 @@ and expanded destinations. Each part also accepts `render` to choose its element
 bindings through `render={(props) => <a {...props} href="/guide/" />}`. A promise returned by
 `onAction` keeps the control focused and blocks repeat activations until it settles.
 Details and page structures added in the second stage: `DetailSection` (a block with a hairline; its title is a small label rather than a page title), `Timeline` and
-`TimelineItem` (events threaded on one line, with markers following `StatusDot` semantics),
+`TimelineItem` (compose its marker, content, head, title, optional status, description, and actions; its status marker follows `StatusDot` semantics),
 `ResourceLink` (a whole-row reference to an openable object), `Item` (a row for navigation or selection), and `Stat` (a summary figure for overview strips). `ResourceLink` defaults to a button. Use `render={(bindings) => <a {...bindings} href="/records/a" />}` on any of these roots when it has a destination. `Item` exposes separate `current` and `selected` states. Compose an item with `ItemContent`, `ItemTitle` and optional supporting parts. Use `StatLabel`, `StatValue` and `StatDetail` inside a stat. `PageHeader` (page name, one-sentence purpose, an optional `leading` mark before the title, and page-level actions; `Page` forwards `leading` into that header), `ListGroup` and `ListRow` (sibling entries share one
 outline, an editing area can expand below a row, and a standalone row with `tone="accent"` is a summary row), `ResourceCard` (a capability on an overview page, with a dashed
 low-contrast disabled state); `Drawer` is a native modal panel that slides in from the start edge. Compose its trigger, content and close parts; a `PageFrame` inside the content can keep its header fixed while its body scrolls. It supports local or controlled `open`, and reports backdrop and Escape dismissal through `onOpenChange`. `SegmentedControl`
@@ -469,6 +472,19 @@ and forwards its bindings and children. `variant="card"` wraps the region in a C
   <SectionFooter>Saved automatically.</SectionFooter>
 </Section>
 ```
+
+### List rows and process groups
+
+Compose `ListRowLine` with `ListRowCopy`, `ListRowHeading`, `ListRowTitle` and optional
+`ListRowTags`, `ListRowDescription`, `ListRowStatus` and `ListRowActions`. Put expandable
+content in `ListRowPanel` and bind the row's `expanded` value; the panel remains mounted while
+hidden. `ListGroup` and `ListRow` provide list and listitem roles by default.
+
+Compose `ProcessGroupSummary`, `ProcessGroupTitle`, optional `ProcessGroupStatus` and
+`ProcessGroupTrailing`, and `ProcessGroupBody` inside `ProcessGroup`. The root and summary are
+native `details` and `summary`, so keyboard and disclosure remain browser-owned. For capped,
+copyable output, put `OutputBlockTitle` inside `OutputBlock`; its rows and copy payload remain
+separate, and the default Copy control uses the complete payload.
 
 ### Text and reading content
 
@@ -849,7 +865,7 @@ The parent container must provide a finite height; the LayoutItem in the example
 The host handles reading position, show/hide, append following, and holding position; `returnToLatest` should scroll to the end, hand focus back to that viewport with `preventScroll`, and then hide the action.
 Do not turn the snippet into absolute positioning and expect it to avoid the body automatically, and do not protect the middle of history with message-end padding or device offsets.
 
-`SearchInput` provides a shared shell with a search icon and a native search input; `label` is the required accessible name.
+`SearchInput` provides a shared shell with a search icon and a native search input. Supply its accessible name with a `FieldLabel`, `aria-label`, or `aria-labelledby`; placeholder text is only a hint.
 `className` applies to the shell and `inputClassName` to the input; `id/name/value/disabled/readOnly/aria-*`
 and events all pass to the input, keeping Field descriptions and error associations. Filtering, submission, and result state remain the consumer's responsibility.
 The parts are `root/icon/control`, and the theme decides the default surface, focus, and error boundary.

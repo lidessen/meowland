@@ -19,7 +19,13 @@ import {
 } from "meowjsx/signal";
 import { createListbox, isTypeaheadKey, uniqueListboxItems } from "../behaviors";
 import { bindAgentActions } from "../internal/agent-actions";
-import { createPopup, type PopupEngineOptions, type PopupAnchor } from "../internal/popup";
+import {
+  createPopup,
+  registerPopupShortcut,
+  type PopupEngineOptions,
+  type PopupAnchor,
+} from "../internal/popup";
+import { shortcutOrigin } from "../internal/shortcuts";
 import {
   createChangeDetails,
   type ChangeDetails,
@@ -111,6 +117,9 @@ export interface SelectLabels {
 export interface SelectPartProps extends Props {
   render?: (props: Props, state: SelectState) => Child;
 }
+export interface SelectTriggerProps extends SelectPartProps {
+  shortcut?: string;
+}
 export interface SelectContentProps extends SelectPartProps {
   side?: "top" | "bottom" | "left" | "right";
   align?: "start" | "center" | "end";
@@ -122,6 +131,7 @@ export interface SelectContentProps extends SelectPartProps {
 export interface SelectItemProps extends Props {
   /** Fixed for this item's mount; it must identify exactly one root item. */
   value: string;
+  shortcut?: string;
   render?: (props: Props, state: SelectItemState) => Child;
 }
 export interface SelectItemPartProps extends Props {
@@ -713,7 +723,7 @@ Select.meta = {
 } as const;
 
 /** Opens the selection list; author ARIA names and ids are forwarded. */
-export function SelectTrigger({ render, ref, children, ...props }: SelectPartProps) {
+export function SelectTrigger({ render, ref, children, shortcut, ...props }: SelectTriggerProps) {
   const scope = useSelect();
   if (props.id !== undefined) scope.triggerIdInput.value = props.id as MaybeSignal<string>;
   const releaseFieldId = registerFieldControlId(scope.triggerId);
@@ -761,7 +771,7 @@ export function SelectTrigger({ render, ref, children, ...props }: SelectPartPro
       if (typeof props.onClick === "function") props.onClick(event);
       if (
         !event.defaultPrevented &&
-        scope.requestOpen(!scope.state.open.value, "trigger-press", event) &&
+        scope.requestOpen(!scope.state.open.value, "trigger-press", shortcutOrigin(event)) &&
         scope.state.open.value
       )
         scope.focusInitial();
@@ -776,7 +786,9 @@ export function SelectTrigger({ render, ref, children, ...props }: SelectPartPro
       ref,
       (element: HTMLElement) => {
         scope.trigger = element;
+        const releaseShortcut = registerPopupShortcut(element, shortcut);
         return () => {
+          releaseShortcut();
           if (scope.trigger === element) scope.trigger = null;
         };
       },
@@ -912,7 +924,7 @@ export function SelectList({ render, ref, children, ...props }: SelectPartProps)
   };
   return render ? render(bindings, scope.state) : <div {...bindings} />;
 }
-export function SelectItem({ value, render, ref, children, ...props }: SelectItemProps) {
+export function SelectItem({ value, render, ref, children, shortcut, ...props }: SelectItemProps) {
   const group = useSelect();
   const item = derived(() => group.records.value.find((entry) => entry.value === value));
   const state: SelectItemState = {
@@ -954,7 +966,7 @@ export function SelectItem({ value, render, ref, children, ...props }: SelectIte
       const origin =
         event.detail !== 0 && pointer && event.timeStamp - pointer.timeStamp < 750
           ? pointer
-          : event;
+          : shortcutOrigin(event);
       pointer = undefined;
       if (!event.defaultPrevented) group.choose(value, origin);
     },
@@ -962,6 +974,8 @@ export function SelectItem({ value, render, ref, children, ...props }: SelectIte
       composePartRef(group.parts.item),
       ref,
       (element: HTMLElement) => group.register(value, element),
+      (element: HTMLElement) =>
+        registerPopupShortcut(element, shortcut, () => group.state.open.value),
     ],
     children: (
       <itemContext.Provider value={itemScope}>

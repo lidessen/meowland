@@ -216,6 +216,7 @@ export {
   type SelectItemData,
   type SelectLabels,
   type SelectPartProps,
+  type SelectTriggerProps,
   type SelectContentProps,
   type SelectItemPartProps,
   type SelectState,
@@ -309,7 +310,16 @@ export {
 } from "./textarea";
 export { Stack, type StackProps } from "./stack";
 export { PageFrame, type PageFrameProps, pageFrameOptions } from "./page-frame";
-export { AppBar, type AppBarProps, appBarOptions } from "./app-bar";
+export {
+  AppBar,
+  AppBarIdentity,
+  AppBarTitle,
+  AppBarStatus,
+  AppBarActions,
+  type AppBarProps,
+  type AppBarPartProps,
+  appBarOptions,
+} from "./app-bar";
 export {
   mountRegionLayout,
   type RegionRoots,
@@ -459,6 +469,7 @@ export {
   createComboboxController,
   type ComboboxProps,
   type ComboboxPartProps,
+  type ComboboxTriggerProps,
   type ComboboxItemProps,
   type ComboboxItemPartProps,
   type ComboboxContentProps,
@@ -679,7 +690,16 @@ export { ImagePreview, type ImagePreviewProps } from "./image-preview";
 export { StatusDot, type StatusDotProps, type WorkStatus, statusDotOptions } from "./status-dot";
 export { Status, type StatusProps } from "./status";
 export { Tag, type TagProps, tagOptions } from "./tag";
-export { ProcessGroup, type ProcessGroupProps } from "./process-group";
+export {
+  ProcessGroup,
+  ProcessGroupSummary,
+  ProcessGroupTitle,
+  ProcessGroupStatus,
+  ProcessGroupTrailing,
+  ProcessGroupBody,
+  type ProcessGroupProps,
+  type ProcessGroupPartProps,
+} from "./process-group";
 export { ProcessStep, type ProcessStepProps } from "./process-step";
 export {
   WorkCard,
@@ -720,7 +740,19 @@ export {
 } from "./navigation-rail";
 export { DetailSection, type DetailSectionProps } from "./detail-section";
 export { Timeline, type TimelineProps } from "./timeline";
-export { TimelineItem, type TimelineItemProps } from "./timeline";
+export {
+  TimelineItem,
+  TimelineItemMarker,
+  TimelineItemContent,
+  TimelineItemHead,
+  TimelineItemTitle,
+  TimelineItemStatus,
+  TimelineItemDescription,
+  TimelineItemActions,
+  type TimelineItemProps,
+  type TimelineItemPartProps,
+  type TimelineItemState,
+} from "./timeline";
 export {
   Entry,
   EntryList,
@@ -787,8 +819,29 @@ export {
   type NavListPartProps,
 } from "./nav-list";
 export { WindowTitleBar, type WindowTitleBarProps } from "./window-title-bar";
-export { ListGroup, type ListGroupProps } from "./list-group";
-export { ListRow, type ListRowProps } from "./list-group";
+export {
+  ListGroup,
+  ListRow,
+  ListRowLine,
+  ListRowCopy,
+  ListRowHeading,
+  ListRowTitle,
+  ListRowTags,
+  ListRowDescription,
+  ListRowStatus,
+  ListRowActions,
+  ListRowPanel,
+  type ListGroupProps,
+  type ListRowProps,
+  type ListRowPartProps,
+  type ListRowState,
+} from "./list-group";
+export {
+  OutputBlock,
+  OutputBlockTitle,
+  type OutputBlockProps,
+  type OutputBlockTitleProps,
+} from "./output-block";
 export { ResourceCard, type ResourceCardProps } from "./resource-card";
 export {
   Drawer,

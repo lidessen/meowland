@@ -1,6 +1,17 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { Button, Timeline, TimelineItem } from "meowtail";
+import {
+  Button,
+  Timeline,
+  TimelineItem,
+  TimelineItemMarker,
+  TimelineItemContent,
+  TimelineItemHead,
+  TimelineItemTitle,
+  TimelineItemStatus,
+  TimelineItemDescription,
+  TimelineItemActions,
+} from "meowtail";
 import { Specimen, Specimens } from "./specimen";
 
 export const TimelineStory = defineStory({
@@ -16,24 +27,46 @@ export const TimelineStory = defineStory({
     <Specimens>
       <Specimen label="Recent activity" width="content">
         <Timeline>
-          <TimelineItem
-            title="Checks running"
-            status="running"
-            statusText="In progress"
-            description="The host is checking the submitted changes."
-          />
-          <TimelineItem
-            title="Changes received"
-            status="success"
-            statusText="Complete"
-            description="All files were received and are ready for review."
-            actions={
-              <Button size="small" variant="quiet">
-                View details
-              </Button>
-            }
-          />
-          <TimelineItem title="Request created" statusText="Recorded" />
+          <TimelineItem status="running">
+            <TimelineItemMarker />
+            <TimelineItemContent>
+              <TimelineItemHead>
+                <TimelineItemTitle>{"Checks running"}</TimelineItemTitle>
+                <TimelineItemStatus>{"In progress"}</TimelineItemStatus>
+              </TimelineItemHead>
+              <TimelineItemDescription>
+                {"The host is checking the submitted changes."}
+              </TimelineItemDescription>
+            </TimelineItemContent>
+          </TimelineItem>
+          <TimelineItem status="success">
+            <TimelineItemMarker />
+            <TimelineItemContent>
+              <TimelineItemHead>
+                <TimelineItemTitle>{"Changes received"}</TimelineItemTitle>
+                <TimelineItemStatus>{"Complete"}</TimelineItemStatus>
+              </TimelineItemHead>
+              <TimelineItemDescription>
+                {"All files were received and are ready for review."}
+              </TimelineItemDescription>
+              <TimelineItemActions>
+                {
+                  <Button size="small" variant="quiet">
+                    View details
+                  </Button>
+                }
+              </TimelineItemActions>
+            </TimelineItemContent>
+          </TimelineItem>
+          <TimelineItem>
+            <TimelineItemMarker />
+            <TimelineItemContent>
+              <TimelineItemHead>
+                <TimelineItemTitle>{"Request created"}</TimelineItemTitle>
+                <TimelineItemStatus>{"Recorded"}</TimelineItemStatus>
+              </TimelineItemHead>
+            </TimelineItemContent>
+          </TimelineItem>
         </Timeline>
       </Specimen>
       <Specimen label="Empty history">

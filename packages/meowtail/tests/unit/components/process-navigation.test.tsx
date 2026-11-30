@@ -18,7 +18,14 @@ import {
   NavigationRailSectionShortcut,
   NavigationRailSectionItems,
 } from "../../../src/components/navigation-rail";
-import { ProcessGroup } from "../../../src/components/process-group";
+import {
+  ProcessGroup,
+  ProcessGroupBody,
+  ProcessGroupStatus,
+  ProcessGroupSummary,
+  ProcessGroupTitle,
+  ProcessGroupTrailing,
+} from "../../../src/components/process-group";
 import { ProcessStep } from "../../../src/components/process-step";
 import { Badge } from "../../../src/components/badge";
 import { Tag } from "../../../src/components/tag";
@@ -53,8 +60,15 @@ test("counts use Badge and paths use Tag with separate style axes", () => {
 
 test("process group keeps native details and one row per step", () => {
   const html = renderToHtml(
-    <ProcessGroup title="Process · 2 steps" status="Completed" trailing="4.2s" open>
-      <ProcessStep meta="1.1s">Read file</ProcessStep>
+    <ProcessGroup open>
+      <ProcessGroupSummary>
+        <ProcessGroupTitle>{"Process · 2 steps"}</ProcessGroupTitle>
+        <ProcessGroupStatus>{"Completed"}</ProcessGroupStatus>
+        <ProcessGroupTrailing>{"4.2s"}</ProcessGroupTrailing>
+      </ProcessGroupSummary>
+      <ProcessGroupBody>
+        <ProcessStep meta="1.1s">Read file</ProcessStep>
+      </ProcessGroupBody>
     </ProcessGroup>,
   );
   expect(html).toContain("<details");
@@ -152,13 +166,21 @@ test("process disclosures follow signal changes and retain native interaction wh
   document.body.append(host);
   const mounted = createWebRenderer(runtime).render(
     <div>
-      <ProcessGroup title="Group" open={groupOpen}>
-        Step
+      <ProcessGroup open={groupOpen}>
+        <ProcessGroupSummary>
+          <ProcessGroupTitle>{"Group"}</ProcessGroupTitle>
+        </ProcessGroupSummary>
+        <ProcessGroupBody>Step</ProcessGroupBody>
       </ProcessGroup>
       <ChatProcess label="Process" open={processOpen}>
         Step
       </ChatProcess>
-      <ProcessGroup title="Native">Step</ProcessGroup>
+      <ProcessGroup>
+        <ProcessGroupSummary>
+          <ProcessGroupTitle>{"Native"}</ProcessGroupTitle>
+        </ProcessGroupSummary>
+        <ProcessGroupBody>Step</ProcessGroupBody>
+      </ProcessGroup>
     </div>,
     host,
   );
@@ -305,4 +327,23 @@ test("work card parts allow host-selected elements while retaining the work stat
   expect(html).toContain('<em data-slot="work-card-title"');
   expect(html).toContain('data-status="waiting"');
   expect(html).toContain("Waiting for input");
+});
+
+test("process parts forward render bindings and keep native disclosure", () => {
+  const html = renderToHtml(
+    <ProcessGroup open render={(props) => <details {...props} />}>
+      <ProcessGroupSummary render={(props) => <summary {...props} />}>
+        <ProcessGroupTitle render={(props) => <b {...props} />}>Tasks</ProcessGroupTitle>
+        <ProcessGroupStatus render={(props) => <em {...props} />}>Ready</ProcessGroupStatus>
+        <ProcessGroupTrailing render={(props) => <small {...props} />}>2s</ProcessGroupTrailing>
+      </ProcessGroupSummary>
+      <ProcessGroupBody render={(props) => <div {...props} />}>Body</ProcessGroupBody>
+    </ProcessGroup>,
+  );
+  expect(html).toContain('data-slot="process-group"');
+  expect(html).toContain('data-slot="process-group-summary"');
+  expect(html).toContain('<b data-slot="process-group-title">Tasks</b>');
+  expect(html).toContain('<em data-slot="process-group-status">Ready</em>');
+  expect(html).toContain('<small aria-hidden="true" data-slot="process-group-trailing">2s</small>');
+  expect(html).toContain('<div data-slot="process-group-body">Body</div>');
 });

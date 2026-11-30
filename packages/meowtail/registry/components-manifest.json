@@ -226,7 +226,7 @@
   {
     "name": "app-bar",
     "symbol": "AppBar",
-    "description": "Compact application chrome: one title, one optional status line, and the actions that belong to the whole screen. The page body keeps its own scroll.",
+    "description": "Compact application chrome for a screen's identity and actions.",
     "status": "Beta",
     "parts": ["root", "identity", "title", "status", "actions"],
     "options": {
@@ -237,27 +237,8 @@
     },
     "props": [
       {
-        "name": "title",
-        "type": "Child",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "status",
-        "type": "Child",
-        "optional": true,
-        "description": "A short status line under the title, typically ChatStatus.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "actions",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props) => Child",
         "optional": true,
         "liveness": "unknown"
       }
@@ -2662,18 +2643,11 @@
     "options": {},
     "props": [
       {
-        "name": "label",
-        "type": "string",
-        "optional": false,
-        "description": "The visible prompt, such as \"Search or run a command\". It is also the accessible name.",
-        "liveness": "unknown"
-      },
-      {
         "name": "shortcut",
-        "type": "readonly string[]",
+        "type": "string",
         "optional": true,
-        "description": "The shortcut as the reader should see it, such as `[\"⌘\", \"K\"]` on Apple platforms and `[\"Ctrl\", \"K\"]` elsewhere. The command owner chooses the labels, as for Kbd.",
-        "liveness": "unknown"
+        "description": "A chord such as mod+k; fixed for the mount.",
+        "liveness": "fixed"
       },
       {
         "name": "onClick",
@@ -4204,8 +4178,8 @@
     "options": {},
     "props": [
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props) => Child",
         "optional": true,
         "liveness": "unknown"
       }
@@ -4234,42 +4208,9 @@
     "options": {},
     "props": [
       {
-        "name": "title",
-        "type": "Child",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "tags",
-        "type": "Child",
-        "optional": true,
-        "description": "Tags beside the title, such as \"CLI\" or \"Default\".",
-        "liveness": "unknown"
-      },
-      {
-        "name": "description",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "status",
-        "type": "Child",
-        "optional": true,
-        "description": "A state in words with its dot; the row's only status.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "actions",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
         "name": "tone",
         "type": "\"default\" | \"accent\"",
         "optional": true,
-        "description": "\"accent\" is the row the reader should notice first, such as the default.",
         "default": "\"default\"",
         "liveness": "unknown"
       },
@@ -4277,13 +4218,12 @@
         "name": "expanded",
         "type": "MaybeSignal<boolean>",
         "optional": true,
-        "description": "Open content under the row, such as its editor. Children render here.",
         "default": "false",
         "liveness": "signal"
       },
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props, state: ListRowState) => Child",
         "optional": true,
         "liveness": "unknown"
       }
@@ -5085,12 +5025,6 @@
     "options": {},
     "props": [
       {
-        "name": "title",
-        "type": "Child",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
         "name": "rows",
         "type": "MaybeSignal<readonly Child[]>",
         "optional": false,
@@ -5631,35 +5565,14 @@
     "options": {},
     "props": [
       {
-        "name": "title",
-        "type": "Child",
-        "optional": false,
-        "description": "The group's name and size, for example \"Process · 3 steps\".",
-        "liveness": "unknown"
-      },
-      {
-        "name": "status",
-        "type": "Child",
-        "optional": true,
-        "description": "The group's state right after the name: pass the shared state badge, for example `<Status status=\"success\" label=\"Completed\" />`. Plain words still render as a quiet fact.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "trailing",
-        "type": "Child",
-        "optional": true,
-        "description": "One quiet right-aligned fact, such as the total duration or \"2 / 4\". Not a row of dots.",
-        "liveness": "unknown"
-      },
-      {
         "name": "open",
         "type": "MaybeSignal<boolean>",
         "optional": true,
         "liveness": "signal"
       },
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props) => Child",
         "optional": true,
         "liveness": "unknown"
       }
@@ -6240,13 +6153,6 @@
     "parts": ["root", "icon", "control"],
     "options": {},
     "props": [
-      {
-        "name": "label",
-        "type": "string",
-        "optional": false,
-        "description": "Accessible name; placeholder text is only a hint.",
-        "liveness": "unknown"
-      },
       {
         "name": "value",
         "type": "MaybeSignal<string>",
@@ -7572,43 +7478,17 @@
     "options": {},
     "props": [
       {
-        "name": "title",
-        "type": "Child",
-        "optional": false,
+        "name": "render",
+        "type": "(props: Props, state: TimelineItemState) => Child",
+        "optional": true,
         "liveness": "unknown"
       },
       {
         "name": "status",
         "type": "MaybeSignal<WorkStatus>",
         "optional": true,
-        "description": "What the marker says; `statusText` stays the source of truth.",
         "default": "\"unknown\"",
         "liveness": "signal"
-      },
-      {
-        "name": "statusText",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "description",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "actions",
-        "type": "Child",
-        "optional": true,
-        "description": "Controls that belong to this event, for example opening its log.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
-        "optional": true,
-        "liveness": "unknown"
       }
     ],
     "extends": ["Props"],

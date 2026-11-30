@@ -32,7 +32,7 @@ export const SidebarStory = defineStory({
             <Icon name="plus" size={16} />
           </IconButton>,
         ]}
-        search={<CommandTrigger label="Search or run a command" shortcut={["⌘", "K"]} />}
+        search={<CommandTrigger shortcut="mod+k">Search or run a command</CommandTrigger>}
         footer={
           <Inline gap="group" align="center">
             <StatusDot status="success" halo />

@@ -70,7 +70,15 @@ import {
   WorkCardStatusLabel,
   WorkCardDetail,
 } from "../../../src/components/work-card";
-import { Timeline, TimelineItem } from "../../../src/components/timeline";
+import {
+  Timeline,
+  TimelineItem,
+  TimelineItemMarker,
+  TimelineItemContent,
+  TimelineItemHead,
+  TimelineItemTitle,
+  TimelineItemStatus,
+} from "../../../src/components/timeline";
 import type { WorkStatus } from "../../../src/components/status-dot";
 import { createMeowtail } from "../../../src/registry";
 
@@ -390,7 +398,15 @@ test("work card and timeline follow one work status without inventing their visi
         </WorkCardCopy>
       </WorkCard>
       <Timeline>
-        <TimelineItem title="Review" status={status} statusText="Host fact" />
+        <TimelineItem status={status}>
+          <TimelineItemMarker />
+          <TimelineItemContent>
+            <TimelineItemHead>
+              <TimelineItemTitle>{"Review"}</TimelineItemTitle>
+              <TimelineItemStatus>{"Host fact"}</TimelineItemStatus>
+            </TimelineItemHead>
+          </TimelineItemContent>
+        </TimelineItem>
       </Timeline>
     </div>,
   );

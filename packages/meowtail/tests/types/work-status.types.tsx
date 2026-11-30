@@ -8,6 +8,11 @@ import {
   WorkCardStatus,
   WorkCardStatusLabel,
   type WorkStatus,
+  TimelineItemMarker,
+  TimelineItemContent,
+  TimelineItemHead,
+  TimelineItemTitle,
+  TimelineItemStatus,
 } from "../../src/components";
 import { ChatTask, ChatToolCall } from "../../src/chat";
 
@@ -21,7 +26,15 @@ const accepted = (
         <WorkCardStatusLabel>Reply not received</WorkCardStatusLabel>
       </WorkCardStatus>
     </WorkCard>
-    <TimelineItem title="Review" status={work} statusText="Returned" />
+    <TimelineItem status={work}>
+      <TimelineItemMarker />
+      <TimelineItemContent>
+        <TimelineItemHead>
+          <TimelineItemTitle>{"Review"}</TimelineItemTitle>
+          <TimelineItemStatus>{"Returned"}</TimelineItemStatus>
+        </TimelineItemHead>
+      </TimelineItemContent>
+    </TimelineItem>
     <ChatTask title="Review" status="canceled" />
     <ChatToolCall label="Read" status="warning" />
   </div>

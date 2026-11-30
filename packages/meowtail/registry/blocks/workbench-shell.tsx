@@ -5,7 +5,16 @@ import {
 } from "./navigation-data";
 import { h, type Child } from "meowjsx";
 import type { MaybeSignal } from "meowjsx/signal";
-import { AppBar, Grid, PageFrame, Toolbar } from "meowtail";
+import {
+  AppBar,
+  Grid,
+  PageFrame,
+  Toolbar,
+  AppBarIdentity,
+  AppBarTitle,
+  AppBarStatus,
+  AppBarActions,
+} from "meowtail";
 
 export interface WorkbenchShellProps {
   title: Child;
@@ -26,7 +35,17 @@ export function WorkbenchShell(props: WorkbenchShellProps) {
   return (
     <PageFrame
       variant="workspace"
-      header={<AppBar title={props.title} status={props.status} actions={props.actions} />}
+      header={
+        <AppBar>
+          <AppBarIdentity>
+            <AppBarTitle>{props.title}</AppBarTitle>
+            {props.status !== undefined && props.status !== null ? (
+              <AppBarStatus>{props.status}</AppBarStatus>
+            ) : null}
+          </AppBarIdentity>
+          {props.actions ? <AppBarActions>{props.actions}</AppBarActions> : null}
+        </AppBar>
+      }
       toolbar={
         props.toolbar ? (
           <Toolbar aria-label={props.toolbarLabel}>{props.toolbar}</Toolbar>

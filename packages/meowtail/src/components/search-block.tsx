@@ -1,5 +1,5 @@
 import { h, type Props, type Context } from "meowjsx";
-import { OutputBlock, outputWindow } from "./output-block";
+import { OutputBlock, OutputBlockTitle, outputWindow } from "./output-block";
 
 export interface SearchFileGroup {
   path: string;
@@ -75,13 +75,14 @@ export function SearchBlock(props: SearchBlockProps, context: Context<typeof Sea
     <div {...rest} ref={[context.parts.root, rest.ref]}>
       {
         <OutputBlock
-          title={`Search · showing ${shown} / ${total}${truncated ? " · results truncated" : ""}`}
           rows={rows}
           copyText={searchBlockText(props)}
           maxLines={maxLines}
           onCopy={onCopy}
           emptyText="No results"
-        />
+        >
+          <OutputBlockTitle>{`Search · showing ${shown} / ${total}${truncated ? " · results truncated" : ""}`}</OutputBlockTitle>
+        </OutputBlock>
       }
     </div>
   );

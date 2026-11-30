@@ -1,11 +1,18 @@
-import { composePartRef, h, type Child, type Props, type Context } from "meowjsx";
+import {
+  composePartRef,
+  createContext,
+  h,
+  useContext,
+  type Child,
+  type Props,
+  type Context,
+} from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { copyTextToClipboard } from "../clipboard";
 import { createAnnouncements } from "../internal/announcer";
 import { ScrollArea, ScrollAreaContent, ScrollAreaViewport } from "./scroll-area";
 
 export interface OutputBlockProps extends Props {
-  title: Child;
   rows: MaybeSignal<readonly Child[]>;
   copyText: MaybeSignal<string>;
   maxLines?: number;
@@ -19,6 +26,19 @@ export interface OutputBlockProps extends Props {
   scrollHeader?: boolean;
 }
 
+export interface OutputBlockTitleProps extends Props {
+  render?: (props: Props) => Child;
+}
+
+const outputScope = createContext<Context<typeof OutputBlock>["parts"] | null>(null);
+
+export function OutputBlockTitle({ render, ref, ...props }: OutputBlockTitleProps) {
+  const parts = useContext(outputScope);
+  if (!parts) throw new Error("OutputBlockTitle requires an OutputBlock");
+  const bindings: Props = { ...props, ref: [composePartRef(parts.title), ref] };
+  return render ? render(bindings) : <div {...bindings} />;
+}
+
 /** A display cap hides only the middle; copying always uses the complete payload. */
 export function outputWindow(length: number, maxLines = 16) {
   const limit = Number.isFinite(maxLines) ? Math.max(2, Math.floor(maxLines)) : length;
@@ -29,7 +49,7 @@ export function outputWindow(length: number, maxLines = 16) {
 
 export function OutputBlock(
   {
-    title,
+    children,
     rows,
     copyText,
     maxLines,
@@ -76,7 +96,7 @@ export function OutputBlock(
   const renderRows = (items: readonly Child[]) =>
     items.map((row) => <div ref={context.parts.line}>{row}</div>);
   const headerContents = [
-    <div ref={context.parts.title}>{title}</div>,
+    <outputScope.Provider value={context.parts}>{children}</outputScope.Provider>,
     <button
       type="button"
       aria-busy={derived(() => (busy.value ? "true" : undefined))}

@@ -32,6 +32,7 @@ const toast = host.toast({
 });
 toast.close();
 const checked = signal(false);
+const resultValue = signal("confirm");
 const view = (
   <div>
     <OverlayHost host={host} />
@@ -39,15 +40,15 @@ const view = (
       <AlertDialogContent>
         <AlertDialogTitle>Review</AlertDialogTitle>
         <AlertDialogDescription>Check the details.</AlertDialogDescription>
-        <AlertDialogCancel>Cancel</AlertDialogCancel>
-        <AlertDialogAction>Confirm</AlertDialogAction>
+        <AlertDialogCancel value={resultValue}>Cancel</AlertDialogCancel>
+        <AlertDialogAction value={resultValue}>Confirm</AlertDialogAction>
       </AlertDialogContent>
     </AlertDialog>
     <RiskConfirmation acknowledged={checked}>
       <AlertDialogContent>
         <AlertDialogTitle>Danger</AlertDialogTitle>
         <AlertDialogDescription>Review risk.</AlertDialogDescription>
-        <RiskConfirmationAction>Continue</RiskConfirmationAction>
+        <RiskConfirmationAction value={resultValue}>Continue</RiskConfirmationAction>
       </AlertDialogContent>
     </RiskConfirmation>
     <ToastRegion>

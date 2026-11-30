@@ -571,7 +571,7 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
         <SearchInput
           className="workshop-search"
           id="search"
-          label="Find components"
+          aria-label="Find components"
           placeholder="Find components…"
           value={query}
           onInput={(event) => (query.value = (event.target as HTMLInputElement).value)}

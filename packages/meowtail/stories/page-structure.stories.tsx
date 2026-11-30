@@ -5,6 +5,13 @@ import {
   Icon,
   ListGroup,
   ListRow,
+  ListRowCopy,
+  ListRowDescription,
+  ListRowHeading,
+  ListRowLine,
+  ListRowPanel,
+  ListRowTags,
+  ListRowTitle,
   PageHeader,
   ResourceCard,
   Stack,
@@ -52,16 +59,39 @@ export const PageStructureStory = defineStory({
         tone="muted"
         description="Component example in the disabled state."
       />
-      <ListRow
-        tone="accent"
-        title="Summary row"
-        tags={<Tag tone="accent">Selected</Tag>}
-        description="Standalone item"
-      />
+      <ListRow tone="accent">
+        <ListRowLine>
+          <ListRowCopy>
+            <ListRowHeading>
+              <ListRowTitle>{"Summary row"}</ListRowTitle>
+              <ListRowTags>{<Tag tone="accent">Selected</Tag>}</ListRowTags>
+            </ListRowHeading>
+            <ListRowDescription>{"Standalone item"}</ListRowDescription>
+          </ListRowCopy>
+        </ListRowLine>
+      </ListRow>
       <ListGroup>
-        <ListRow title="First item" description="The caller provides the content" />
-        <ListRow title="Expanded item" expanded>
-          <p>Expanded content slot</p>
+        <ListRow>
+          <ListRowLine>
+            <ListRowCopy>
+              <ListRowHeading>
+                <ListRowTitle>{"First item"}</ListRowTitle>
+              </ListRowHeading>
+              <ListRowDescription>{"The caller provides the content"}</ListRowDescription>
+            </ListRowCopy>
+          </ListRowLine>
+        </ListRow>
+        <ListRow expanded>
+          <ListRowLine>
+            <ListRowCopy>
+              <ListRowHeading>
+                <ListRowTitle>{"Expanded item"}</ListRowTitle>
+              </ListRowHeading>
+            </ListRowCopy>
+          </ListRowLine>
+          <ListRowPanel>
+            <p>Expanded content slot</p>
+          </ListRowPanel>
         </ListRow>
       </ListGroup>
     </Stack>

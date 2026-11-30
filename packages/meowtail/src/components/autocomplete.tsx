@@ -19,7 +19,13 @@ import {
 } from "meowjsx/signal";
 import { createListbox, uniqueListboxItems } from "../behaviors";
 import { bindAgentActions } from "../internal/agent-actions";
-import { createPopup, type PopupEngineOptions, type PopupAnchor } from "../internal/popup";
+import {
+  createPopup,
+  registerPopupShortcut,
+  type PopupEngineOptions,
+  type PopupAnchor,
+} from "../internal/popup";
+import { shortcutOrigin } from "../internal/shortcuts";
 import { activeElementInRoot } from "../shared/dom-root";
 import { registerFieldControlId } from "../internal/field-control-context";
 import {
@@ -117,7 +123,9 @@ export interface AutocompletePartProps extends Props {
   render?: (props: Props, state: AutocompleteState) => Child;
 }
 export interface AutocompleteItemProps extends Props {
+  /** Identity used to associate this part with its record; fixed for the mount. */
   value: string;
+  shortcut?: string;
   render?: (props: Props, state: AutocompleteItemState) => Child;
 }
 export interface AutocompleteItemPartProps extends Props {
@@ -782,6 +790,7 @@ export function AutocompleteList({ render, ref, children, ...props }: Autocomple
 }
 export function AutocompleteItem({
   value,
+  shortcut,
   render,
   ref,
   children,
@@ -809,12 +818,14 @@ export function AutocompleteItem({
     },
     onClick: (event: MouseEvent) => {
       if (typeof props.onClick === "function") props.onClick(event);
-      if (!event.defaultPrevented) scope.accept(value, event);
+      if (!event.defaultPrevented) scope.accept(value, shortcutOrigin(event));
     },
     ref: [
       composePartRef(scope.parts.item),
       ref,
       (element: HTMLElement) => scope.register(value, element),
+      (element: HTMLElement) =>
+        registerPopupShortcut(element, shortcut, () => scope.state.open.value),
     ],
     children: (
       <itemContext.Provider value={{ scope, item, state }}>

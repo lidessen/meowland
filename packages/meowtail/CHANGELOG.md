@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Register keyboard chords with the owning document and active overlay layer.
+  Support command, menu, dialog, popover, and selection actions through their
+  existing activation paths.
+- Compose AppBar, TimelineItem, ListRow, ProcessGroup, and output titles with
+  named parts. Name SearchInput through its field or native ARIA attributes.
+
 - Compose alerts, page headers, dialog headers, and sections with named parts.
   Preserve native headings and derive alert roles from announcement priority.
 

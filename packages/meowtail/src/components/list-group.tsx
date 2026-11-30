@@ -1,84 +1,69 @@
-import { type Child, type Props, type Context, h } from "meowjsx";
-import { derived, isSignal, unwrap, type MaybeSignal } from "meowjsx/signal";
+import {
+  composePartRef,
+  createContext,
+  useContext,
+  type Child,
+  type Props,
+  type Context,
+  h,
+} from "meowjsx";
+import { derived, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 
 export interface ListGroupProps extends Props {
-  className?: Props["className"];
+  render?: (props: Props) => Child;
 }
 
 /** Rows that read as one set: a single rounded outline with hairlines between the rows. */
 export function ListGroup(
-  { className, children, ...props }: ListGroupProps,
+  { render, ref, ...props }: ListGroupProps,
   context: Context<typeof ListGroup>,
 ) {
-  return (
-    <div role="list" {...props} className={className} ref={[context.parts.root, props.ref]}>
-      {children}
-    </div>
-  );
+  const bindings: Props = {
+    role: "list",
+    ...props,
+    ref: [composePartRef(context.parts.root), ref],
+  };
+  return render ? render(bindings) : <div {...bindings} />;
 }
 ListGroup.meta = { name: "list-group", parts: ["root"] } as const;
 
-export interface ListRowProps extends Props {
-  title: Child;
-  /** Tags beside the title, such as "CLI" or "Default". */
-  tags?: Child;
-  description?: Child;
-  /** A state in words with its dot; the row's only status. */
-  status?: Child;
-  actions?: Child;
-  /** "accent" is the row the reader should notice first, such as the default. */
-  tone?: "default" | "accent";
-  /** Open content under the row, such as its editor. Children render here. */
-  expanded?: MaybeSignal<boolean>;
-  className?: Props["className"];
+export interface ListRowState {
+  readonly expanded: ReadableSignal<boolean>;
 }
+
+export interface ListRowProps extends Props {
+  tone?: "default" | "accent";
+  expanded?: MaybeSignal<boolean>;
+  render?: (props: Props, state: ListRowState) => Child;
+}
+
+export interface ListRowPartProps extends Props {
+  render?: (props: Props, state: ListRowState) => Child;
+}
+
+const rowScope = createContext<{
+  parts: Context<typeof ListRow>["parts"];
+  state: ListRowState;
+} | null>(null);
 
 /** A key/value or expandable detail row in a ListGroup, also usable alone as a summary. */
 export function ListRow(
-  {
-    title,
-    tags,
-    description,
-    status,
-    actions,
-    tone = "default",
-    expanded = false,
-    className,
-    children,
-    ...props
-  }: ListRowProps,
+  { tone = "default", expanded = false, render, children, ref, ...props }: ListRowProps,
   context: Context<typeof ListRow>,
 ) {
-  return (
-    <div
-      role="listitem"
-      {...props}
-      className={className}
-      data-tone={tone}
-      data-open={derived(() => (unwrap(expanded) ? "" : undefined))}
-      data-closed={derived(() => (unwrap(expanded) ? undefined : ""))}
-      ref={[context.parts.root, props.ref]}
-    >
-      <div ref={[context.parts.line]}>
-        <span ref={[context.parts.copy]}>
-          <span ref={[context.parts.heading]}>
-            <strong ref={[context.parts.title]}>{title}</strong>
-            {tags ? <span ref={[context.parts.tags]}>{tags}</span> : null}
-          </span>
-          {description !== undefined && description !== null && description !== false ? (
-            <span ref={[context.parts.description]}>{description}</span>
-          ) : null}
-        </span>
-        {status ? <span ref={[context.parts.status]}>{status}</span> : null}
-        {actions ? <span ref={[context.parts.actions]}>{actions}</span> : null}
-      </div>
-      {(isSignal(expanded) || expanded) && children ? (
-        <div hidden={derived(() => !unwrap(expanded))} ref={[context.parts.panel]}>
-          {children}
-        </div>
-      ) : null}
-    </div>
-  );
+  const state = { expanded: derived(() => Boolean(unwrap(expanded))) };
+  const bindings: Props = {
+    role: "listitem",
+    ...props,
+    "data-tone": tone,
+    "data-open": derived(() => (state.expanded.value ? "" : undefined)),
+    "data-closed": derived(() => (state.expanded.value ? undefined : "")),
+    ref: [composePartRef(context.parts.root), ref],
+    children: (
+      <rowScope.Provider value={{ parts: context.parts, state }}>{children}</rowScope.Provider>
+    ),
+  };
+  return render ? render(bindings, state) : <div {...bindings} />;
 }
 ListRow.meta = {
   name: "list-row",
@@ -95,3 +80,43 @@ ListRow.meta = {
     "panel",
   ],
 } as const;
+
+type RowPart = Exclude<keyof Context<typeof ListRow>["parts"], "root">;
+function renderRowPart(part: RowPart, tag: string, { render, ref, ...props }: ListRowPartProps) {
+  const scope = useContext(rowScope);
+  if (!scope) throw new Error("ListRow parts require a ListRow");
+  const bindings: Props = {
+    ...props,
+    ...(part === "panel" ? { hidden: derived(() => !scope.state.expanded.value) } : {}),
+    ref: [composePartRef(scope.parts[part]), ref],
+  };
+  return render ? render(bindings, scope.state) : h(tag, bindings);
+}
+
+export function ListRowLine(props: ListRowPartProps) {
+  return renderRowPart("line", "div", props);
+}
+export function ListRowCopy(props: ListRowPartProps) {
+  return renderRowPart("copy", "span", props);
+}
+export function ListRowHeading(props: ListRowPartProps) {
+  return renderRowPart("heading", "span", props);
+}
+export function ListRowTitle(props: ListRowPartProps) {
+  return renderRowPart("title", "strong", props);
+}
+export function ListRowTags(props: ListRowPartProps) {
+  return renderRowPart("tags", "span", props);
+}
+export function ListRowDescription(props: ListRowPartProps) {
+  return renderRowPart("description", "span", props);
+}
+export function ListRowStatus(props: ListRowPartProps) {
+  return renderRowPart("status", "span", props);
+}
+export function ListRowActions(props: ListRowPartProps) {
+  return renderRowPart("actions", "span", props);
+}
+export function ListRowPanel(props: ListRowPartProps) {
+  return renderRowPart("panel", "div", props);
+}

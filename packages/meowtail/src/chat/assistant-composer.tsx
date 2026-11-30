@@ -24,8 +24,13 @@ import {
   type AssistantViewProps,
 } from "./assistant-types";
 
+interface AssistantComposerProps {
+  options: AssistantViewProps;
+  trailing?: Child;
+}
+
 export function AssistantComposer(
-  { options, trailing }: { options: AssistantViewProps; trailing?: Child },
+  { options, trailing }: AssistantComposerProps,
   context: Context<typeof AssistantComposer>,
 ) {
   const assistantCopy = derived(() => ({ ...defaultAssistantCopy, ...unwrap(options.labels) }));

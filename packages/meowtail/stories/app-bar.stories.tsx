@@ -1,6 +1,6 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { AppBar, Button } from "meowtail";
+import { AppBar, Button, AppBarIdentity, AppBarTitle, AppBarStatus, AppBarActions } from "meowtail";
 import { Specimen, Specimens } from "./specimen";
 
 export const AppBarStory = defineStory({
@@ -14,14 +14,20 @@ export const AppBarStory = defineStory({
   render: () => (
     <Specimens>
       <Specimen label="Title only">
-        <AppBar title="Workspace" />
+        <AppBar>
+          <AppBarIdentity>
+            <AppBarTitle>{"Workspace"}</AppBarTitle>
+          </AppBarIdentity>
+        </AppBar>
       </Specimen>
       <Specimen label="Status and action" width="narrow">
-        <AppBar
-          title="Project review and delivery workspace"
-          status="Changes saved"
-          actions={<Button size="small">Share</Button>}
-        />
+        <AppBar>
+          <AppBarIdentity>
+            <AppBarTitle>{"Project review and delivery workspace"}</AppBarTitle>
+            <AppBarStatus>{"Changes saved"}</AppBarStatus>
+          </AppBarIdentity>
+          <AppBarActions>{<Button size="small">Share</Button>}</AppBarActions>
+        </AppBar>
       </Specimen>
     </Specimens>
   ),

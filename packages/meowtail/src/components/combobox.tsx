@@ -19,7 +19,13 @@ import {
 } from "meowjsx/signal";
 import { createListbox, uniqueListboxItems } from "../behaviors";
 import { bindAgentActions } from "../internal/agent-actions";
-import { createPopup, type PopupEngineOptions, type PopupAnchor } from "../internal/popup";
+import {
+  createPopup,
+  registerPopupShortcut,
+  type PopupEngineOptions,
+  type PopupAnchor,
+} from "../internal/popup";
+import { shortcutOrigin } from "../internal/shortcuts";
 import { activeElementInRoot } from "../shared/dom-root";
 import { registerFieldControlId } from "../internal/field-control-context";
 import {
@@ -115,7 +121,9 @@ export interface ComboboxPartProps extends Props {
   render?: (props: Props, state: ComboboxState) => Child;
 }
 export interface ComboboxItemProps extends Props {
+  /** Identity used to associate this part with its record; fixed for the mount. */
   value: string;
+  shortcut?: string;
   render?: (props: Props, state: ComboboxItemState) => Child;
 }
 export interface ComboboxItemPartProps extends Props {
@@ -889,7 +897,16 @@ export function ComboboxInput({ render, ref, ...props }: ComboboxPartProps) {
   };
   return render ? render(bindings, scope.state) : <input {...bindings} />;
 }
-export function ComboboxTrigger({ render, ref, children, ...props }: ComboboxPartProps) {
+export interface ComboboxTriggerProps extends ComboboxPartProps {
+  shortcut?: string;
+}
+export function ComboboxTrigger({
+  render,
+  ref,
+  children,
+  shortcut,
+  ...props
+}: ComboboxTriggerProps) {
   const scope = useCombobox();
   const bindings: Props = {
     ...props,
@@ -902,11 +919,15 @@ export function ComboboxTrigger({ render, ref, children, ...props }: ComboboxPar
     onClick: (event: MouseEvent) => {
       if (typeof props.onClick === "function") props.onClick(event);
       if (!event.defaultPrevented) {
-        scope.requestOpen(!scope.state.open.value, "trigger-press", event);
+        scope.requestOpen(!scope.state.open.value, "trigger-press", shortcutOrigin(event));
         scope.input?.focus();
       }
     },
-    ref: [composePartRef(scope.parts.trigger), ref],
+    ref: [
+      composePartRef(scope.parts.trigger),
+      ref,
+      (element: HTMLElement) => registerPopupShortcut(element, shortcut),
+    ],
     children,
   };
   return render ? render(bindings, scope.state) : <button {...bindings} />;
@@ -975,7 +996,14 @@ export function ComboboxList({ render, ref, children, ...props }: ComboboxPartPr
   };
   return render ? render(bindings, scope.state) : <div {...bindings} />;
 }
-export function ComboboxItem({ value, render, ref, children, ...props }: ComboboxItemProps) {
+export function ComboboxItem({
+  value,
+  render,
+  ref,
+  children,
+  shortcut,
+  ...props
+}: ComboboxItemProps) {
   const scope = useCombobox();
   const item = derived(() => scope.records.value.find((item) => item.value === value));
   const state: ComboboxItemState = {
@@ -998,12 +1026,14 @@ export function ComboboxItem({ value, render, ref, children, ...props }: Combobo
     },
     onClick: (event: MouseEvent) => {
       if (typeof props.onClick === "function") props.onClick(event);
-      if (!event.defaultPrevented) scope.accept(value, event);
+      if (!event.defaultPrevented) scope.accept(value, shortcutOrigin(event));
     },
     ref: [
       composePartRef(scope.parts.item),
       ref,
       (element: HTMLElement) => scope.register(value, element),
+      (element: HTMLElement) =>
+        registerPopupShortcut(element, shortcut, () => scope.state.open.value),
     ],
     children: (
       <itemContext.Provider value={{ scope, item, state }}>

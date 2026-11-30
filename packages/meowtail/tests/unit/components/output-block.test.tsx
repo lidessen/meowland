@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h, type Props } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { OutputBlock, outputWindow } from "../../../src/components/output-block";
+import { OutputBlock, OutputBlockTitle, outputWindow } from "../../../src/components/output-block";
 import { ReadBlock } from "../../../src/components/read-block";
 import { DiffBlock, diffBlockText } from "../../../src/components/diff-block";
 import { SearchBlock, searchBlockText } from "../../../src/components/search-block";
@@ -12,11 +12,9 @@ test("output cap keeps head and tail, with a native expandable middle", () => {
   expect(outputWindow(23, 16)).toEqual({ head: 8, tail: 8, hidden: 7 });
   expect(outputWindow(23, Infinity).hidden).toBe(0);
   const html = createWebRenderer(createRuntime()).renderToHtml(
-    <OutputBlock
-      title="result"
-      rows={Array.from({ length: 23 }, (_, i) => String(i))}
-      copyText="raw"
-    />,
+    <OutputBlock rows={Array.from({ length: 23 }, (_, i) => String(i))} copyText="raw">
+      <OutputBlockTitle>{"result"}</OutputBlockTitle>
+    </OutputBlock>,
   );
   expect(html).toContain("<details");
   expect(html).toContain("Show the 7 hidden middle lines");
@@ -37,14 +35,15 @@ test("output copy retains raw payload independently of cap and deduplicates pend
     const raw = "\u001b[31m  raw\nline  \n";
     createWebRenderer(runtime).renderToHtml(
       <OutputBlock
-        title="test"
         rows={["display"]}
         copyText={raw}
         onCopy={async (text) => {
           values.push(text);
           if (failure) throw new Error("denied");
         }}
-      />,
+      >
+        <OutputBlockTitle>{"test"}</OutputBlockTitle>
+      </OutputBlock>,
     );
     const copy = button.onClick as () => Promise<void>;
     const pending = copy();
@@ -143,4 +142,17 @@ test("terminal presents one truthful call state and preserves multiline prompt w
   expect(unknown).toContain('data-status="warning"');
   expect(unknown).toContain("Unknown exit status");
   expect(unknown).not.toContain('data-status="success"');
+});
+
+test("OutputBlockTitle render forwards bindings while the default copy remains", () => {
+  const runtime = createRuntime();
+  runtime.use(createMeowtail());
+  const html = createWebRenderer(runtime).renderToHtml(
+    <OutputBlock rows={["Row"]} copyText="Row">
+      <OutputBlockTitle render={(props) => <h3 {...props} />}>Output</OutputBlockTitle>
+    </OutputBlock>,
+  );
+  expect(html).toContain('<h3 data-slot="output-block-title">Output</h3>');
+  expect(html).toContain('data-slot="output-block-actions"');
+  expect(html).toContain(">Copy</button>");
 });

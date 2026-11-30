@@ -11,6 +11,12 @@ import {
   Stack,
   Timeline,
   TimelineItem,
+  TimelineItemMarker,
+  TimelineItemContent,
+  TimelineItemHead,
+  TimelineItemTitle,
+  TimelineItemStatus,
+  TimelineItemDescription,
 } from "meowtail";
 
 export const DetailComponentsStory = defineStory({
@@ -28,19 +34,37 @@ export const DetailComponentsStory = defineStory({
         <p>The body is provided by the caller.</p>
       </DetailSection>
       <Timeline>
-        <TimelineItem
-          status="success"
-          title="Draft submitted"
-          statusText="Done"
-          description="09:12 · 4 files changed"
-        />
-        <TimelineItem
-          status="returned"
-          title="Review returned"
-          statusText="Returned"
-          description="Two comments need a reply before the next run."
-        />
-        <TimelineItem status="running" title="Checks running" statusText="In progress" />
+        <TimelineItem status="success">
+          <TimelineItemMarker />
+          <TimelineItemContent>
+            <TimelineItemHead>
+              <TimelineItemTitle>{"Draft submitted"}</TimelineItemTitle>
+              <TimelineItemStatus>{"Done"}</TimelineItemStatus>
+            </TimelineItemHead>
+            <TimelineItemDescription>{"09:12 · 4 files changed"}</TimelineItemDescription>
+          </TimelineItemContent>
+        </TimelineItem>
+        <TimelineItem status="returned">
+          <TimelineItemMarker />
+          <TimelineItemContent>
+            <TimelineItemHead>
+              <TimelineItemTitle>{"Review returned"}</TimelineItemTitle>
+              <TimelineItemStatus>{"Returned"}</TimelineItemStatus>
+            </TimelineItemHead>
+            <TimelineItemDescription>
+              {"Two comments need a reply before the next run."}
+            </TimelineItemDescription>
+          </TimelineItemContent>
+        </TimelineItem>
+        <TimelineItem status="running">
+          <TimelineItemMarker />
+          <TimelineItemContent>
+            <TimelineItemHead>
+              <TimelineItemTitle>{"Checks running"}</TimelineItemTitle>
+              <TimelineItemStatus>{"In progress"}</TimelineItemStatus>
+            </TimelineItemHead>
+          </TimelineItemContent>
+        </TimelineItem>
       </Timeline>
       <ResourceLink render={(part) => <a {...part} href="#sample" />}>
         <ResourceLinkIcon />

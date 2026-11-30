@@ -429,7 +429,7 @@ test("input and display signals update mounted components and guard changes", as
         <NumberInputIncrement />
       </NumberInput>
       <SearchInput
-        label="Search"
+        aria-label="Search"
         disabled={disabled}
         readOnly={readOnly}
         onInput={() => changes.push("search")}

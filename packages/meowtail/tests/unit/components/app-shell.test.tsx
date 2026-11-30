@@ -1,7 +1,18 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { Alert, AppBar, ChatStatus, ComposerPanel, PageFrame, createMeowtail } from "meowtail";
+import {
+  Alert,
+  AppBar,
+  ChatStatus,
+  ComposerPanel,
+  PageFrame,
+  createMeowtail,
+  AppBarIdentity,
+  AppBarTitle,
+  AppBarStatus,
+  AppBarActions,
+} from "meowtail";
 import { AlertDescription } from "meowtail";
 
 function web() {
@@ -14,7 +25,14 @@ test("PageFrame puts notice and footer in named parts around the body", () => {
   const html = web().renderToHtml(
     <PageFrame
       variant="workspace"
-      header={<AppBar title="Studio" status={<ChatStatus>Offline</ChatStatus>} />}
+      header={
+        <AppBar>
+          <AppBarIdentity>
+            <AppBarTitle>{"Studio"}</AppBarTitle>
+            <AppBarStatus>{<ChatStatus>Offline</ChatStatus>}</AppBarStatus>
+          </AppBarIdentity>
+        </AppBar>
+      }
       notice={
         <Alert tone="warning">
           <AlertDescription>Saved</AlertDescription>
@@ -46,11 +64,13 @@ test("PageFrame puts notice and footer in named parts around the body", () => {
 
 test("AppBar exposes title, status and actions", () => {
   const html = web().renderToHtml(
-    <AppBar
-      title="Studio MacBook"
-      status={<ChatStatus>Offline</ChatStatus>}
-      actions={<button>Reconnect</button>}
-    />,
+    <AppBar>
+      <AppBarIdentity>
+        <AppBarTitle>{"Studio MacBook"}</AppBarTitle>
+        <AppBarStatus>{<ChatStatus>Offline</ChatStatus>}</AppBarStatus>
+      </AppBarIdentity>
+      <AppBarActions>{<button>Reconnect</button>}</AppBarActions>
+    </AppBar>,
   );
   for (const part of [
     "app-bar",
@@ -61,4 +81,20 @@ test("AppBar exposes title, status and actions", () => {
   ])
     expect(html).toContain(`data-slot="${part}"`);
   expect(html).toContain('<h1 data-slot="app-bar-title">Studio MacBook</h1>');
+});
+
+test("AppBar parts preserve slots when their elements are supplied by the host", () => {
+  const html = web().renderToHtml(
+    <AppBar render={(props) => <section {...props} />}>
+      <AppBarIdentity>
+        <AppBarTitle render={(props) => <h2 {...props} />}>Workspace</AppBarTitle>
+      </AppBarIdentity>
+      <AppBarActions>
+        <button>Open</button>
+      </AppBarActions>
+    </AppBar>,
+  );
+  expect(html.startsWith("<section")).toBe(true);
+  expect(html).toContain('<h2 data-slot="app-bar-title">Workspace</h2>');
+  expect(html).toContain('data-slot="app-bar-actions"');
 });

@@ -1,3 +1,5 @@
+import { registerElementShortcut, shortcutOrigin } from "../internal/shortcuts";
+import { shortcutLayerPriority } from "../internal/popup";
 import {
   composePartRef,
   createContext,
@@ -453,9 +455,10 @@ Popover.meta = {
 } as const;
 
 export interface PopoverTriggerProps extends Props {
+  shortcut?: string;
   render?: (props: Props, state: PopoverTriggerState) => Child;
 }
-export function PopoverTrigger({ render, children, ref, ...props }: PopoverTriggerProps) {
+export function PopoverTrigger({ render, children, ref, shortcut, ...props }: PopoverTriggerProps) {
   const scope = usePopover();
   let keyboard: KeyboardEvent | undefined;
   let keyAt = 0;
@@ -466,7 +469,13 @@ export function PopoverTrigger({ render, children, ref, ...props }: PopoverTrigg
     "aria-expanded": mapSignal(scope.state, String),
     "aria-haspopup": "dialog",
     "data-open": mapSignal(scope.state, (value) => (value ? "" : undefined)),
-    ref: [composePartRef(scope.parts.trigger), ref, scope.observeAnchor],
+    ref: [
+      composePartRef(scope.parts.trigger),
+      ref,
+      scope.observeAnchor,
+      (element: HTMLElement) =>
+        registerElementShortcut(element, shortcut, () => shortcutLayerPriority(element)),
+    ],
     onKeyDown: (event: KeyboardEvent) => {
       if (event.key === "Enter" || event.key === " ") {
         keyboard = event;
@@ -480,7 +489,11 @@ export function PopoverTrigger({ render, children, ref, ...props }: PopoverTrigg
         scope.request(
           !scope.state.value,
           "trigger-press",
-          event.detail === 0 && Date.now() - keyAt < 1000 ? (keyboard ?? event) : event,
+          shortcutOrigin(event) !== event
+            ? shortcutOrigin(event)
+            : event.detail === 0 && Date.now() - keyAt < 1000
+              ? (keyboard ?? event)
+              : event,
         );
       keyboard = undefined;
     },

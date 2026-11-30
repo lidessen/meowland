@@ -150,7 +150,7 @@ export function TaskWorkbench(props: TaskWorkbenchProps, context: ComponentRende
       >
         <Stack gap="section">
           <SearchInput
-            label={props.searchLabel}
+            aria-label={props.searchLabel}
             placeholder={`${props.searchLabel}…`}
             value={props.searchValue}
             onInput={props.onSearchInput}

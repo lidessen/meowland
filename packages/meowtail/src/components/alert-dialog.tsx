@@ -23,7 +23,7 @@ import {
   type DialogPartState,
 } from "./dialog";
 import { Button, type ButtonProps, type ButtonState } from "./button";
-import type { Signal } from "meowjsx/signal";
+import { unwrap, type MaybeSignal, type Signal } from "meowjsx/signal";
 
 export interface AlertDialogProps extends DialogProps {
   modal?: never;
@@ -172,10 +172,12 @@ export function AlertDialogDescription(props: DialogPartProps) {
   return textPart(DialogDescription, "description", props, useAlert());
 }
 export interface AlertDialogCancelProps extends DialogPartProps {
-  value?: string;
+  /** Result returned when cancellation is activated. */
+  value?: MaybeSignal<string>;
 }
 export interface AlertDialogActionProps extends ButtonProps {
-  value?: string;
+  /** Result captured when this action is activated. */
+  value?: MaybeSignal<string>;
 }
 export function AlertDialogCancel({ render, children, ref, ...props }: AlertDialogCancelProps) {
   const scope = useAlert();
@@ -214,10 +216,11 @@ export function AlertDialogAction(
       ref={[composePartRef(scope.parts.action), ref]}
       onAction={(details) => {
         const generation = scope.generation;
+        const actionValue = unwrap(props.value) ?? "confirm";
         const result = onAction?.(details);
         if (details.canceled) return;
         const close = () =>
-          scope.controller.close(props.value ?? "confirm", {
+          scope.controller.close(actionValue, {
             reason: "close-press",
             event: details.event,
           });

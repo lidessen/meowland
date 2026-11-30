@@ -5,7 +5,19 @@ import { renderToHtml } from "meowjsx/web";
 import { mountComponent } from "./mount";
 import { DetailSection } from "../../../src/components/detail-section";
 import { Drawer, DrawerContent } from "../../../src/components/drawer";
-import { ListGroup, ListRow } from "../../../src/components/list-group";
+import {
+  ListGroup,
+  ListRow,
+  ListRowActions,
+  ListRowStatus,
+  ListRowTags,
+  ListRowCopy,
+  ListRowDescription,
+  ListRowHeading,
+  ListRowLine,
+  ListRowPanel,
+  ListRowTitle,
+} from "../../../src/components/list-group";
 import { PageHeader } from "../../../src/components/page-header";
 import {
   PageHeaderCopy,
@@ -24,7 +36,17 @@ import {
   ResourceLinkCopy,
   ResourceLinkTrailing,
 } from "../../../src/components/resource-link";
-import { Timeline, TimelineItem } from "../../../src/components/timeline";
+import {
+  Timeline,
+  TimelineItem,
+  TimelineItemMarker,
+  TimelineItemContent,
+  TimelineItemHead,
+  TimelineItemTitle,
+  TimelineItemStatus,
+  TimelineItemDescription,
+  TimelineItemActions,
+} from "../../../src/components/timeline";
 import { createMeowtail } from "../../../src/registry/factory";
 
 defaultRuntime.use(createMeowtail());
@@ -46,14 +68,26 @@ test("detail sections keep a heading, an optional aside and their body", () => {
 test("timeline items are list entries whose marker carries one state", () => {
   const html = renderToHtml(
     <Timeline>
-      <TimelineItem
-        status="running"
-        title="Review the record format"
-        statusText="In progress"
-        description="Started at 09:46"
-        actions={<button type="button">View outcome</button>}
-      />
-      <TimelineItem status="returned" title="Draft the record body" statusText="Returned" />
+      <TimelineItem status="running">
+        <TimelineItemMarker />
+        <TimelineItemContent>
+          <TimelineItemHead>
+            <TimelineItemTitle>{"Review the record format"}</TimelineItemTitle>
+            <TimelineItemStatus>{"In progress"}</TimelineItemStatus>
+          </TimelineItemHead>
+          <TimelineItemDescription>{"Started at 09:46"}</TimelineItemDescription>
+          <TimelineItemActions>{<button type="button">View outcome</button>}</TimelineItemActions>
+        </TimelineItemContent>
+      </TimelineItem>
+      <TimelineItem status="returned">
+        <TimelineItemMarker />
+        <TimelineItemContent>
+          <TimelineItemHead>
+            <TimelineItemTitle>{"Draft the record body"}</TimelineItemTitle>
+            <TimelineItemStatus>{"Returned"}</TimelineItemStatus>
+          </TimelineItemHead>
+        </TimelineItemContent>
+      </TimelineItem>
     </Timeline>,
   );
   expect(html.startsWith("<ol")).toBe(true);
@@ -133,17 +167,36 @@ test("a page header can lead the title with a mark", () => {
 test("list rows open their editor only when expanded", () => {
   const closed = renderToHtml(
     <ListGroup>
-      <ListRow title="Codex" description="model-a">
-        <p>Editor</p>
+      <ListRow>
+        <ListRowLine>
+          <ListRowCopy>
+            <ListRowHeading>
+              <ListRowTitle>{"Codex"}</ListRowTitle>
+            </ListRowHeading>
+            <ListRowDescription>{"model-a"}</ListRowDescription>
+          </ListRowCopy>
+        </ListRowLine>
+        <ListRowPanel>
+          <p>Editor</p>
+        </ListRowPanel>
       </ListRow>
     </ListGroup>,
   );
   expect(closed).toContain('role="list"');
   expect(closed).toContain('role="listitem"');
-  expect(closed).not.toContain("Editor");
+  expect(closed).toContain('hidden data-slot="list-row-panel"');
   const open = renderToHtml(
-    <ListRow expanded title="Codex">
-      <p>Editor</p>
+    <ListRow expanded>
+      <ListRowLine>
+        <ListRowCopy>
+          <ListRowHeading>
+            <ListRowTitle>{"Codex"}</ListRowTitle>
+          </ListRowHeading>
+        </ListRowCopy>
+      </ListRowLine>
+      <ListRowPanel>
+        <p>Editor</p>
+      </ListRowPanel>
     </ListRow>,
   );
   expect(open).toContain("Editor");
@@ -155,8 +208,17 @@ test("list rows follow expanded signals and preserve their panel", async () => {
   const runtime = createRuntime();
   runtime.use(createMeowtail());
   const view = mountComponent(
-    <ListRow expanded={expanded} title="Codex">
-      <input value="Draft" />
+    <ListRow expanded={expanded}>
+      <ListRowLine>
+        <ListRowCopy>
+          <ListRowHeading>
+            <ListRowTitle>{"Codex"}</ListRowTitle>
+          </ListRowHeading>
+        </ListRowCopy>
+      </ListRowLine>
+      <ListRowPanel>
+        <input value="Draft" />
+      </ListRowPanel>
     </ListRow>,
     runtime,
   );
@@ -203,4 +265,66 @@ test("a drawer is a labelled native dialog around its panel", () => {
   expect(html).toContain('aria-label="Main navigation"');
   expect(html).not.toContain(" open");
   expect(html).toContain("Navigation");
+});
+
+test("timeline parts can render host elements while retaining status and marker", () => {
+  const html = renderToHtml(
+    <Timeline>
+      <TimelineItem status="waiting" render={(props) => <li {...props} data-host="yes" />}>
+        <TimelineItemMarker />
+        <TimelineItemContent>
+          <TimelineItemHead>
+            <TimelineItemTitle render={(props) => <b {...props} />}>Review</TimelineItemTitle>
+            <TimelineItemStatus>Waiting for input</TimelineItemStatus>
+          </TimelineItemHead>
+        </TimelineItemContent>
+      </TimelineItem>
+    </Timeline>,
+  );
+  expect(html).toContain('data-host="yes"');
+  expect(html).toContain('data-slot="timeline-item-title"');
+  expect(html).toContain('data-status="waiting"');
+  expect(html).toContain('data-slot="status-dot"');
+  expect(html).toContain("Waiting for input");
+});
+
+test("list row parts forward render bindings and retain their expanded state", () => {
+  const html = renderToHtml(
+    <ListGroup render={(props) => <ul {...props} />}>
+      <ListRow expanded render={(props) => <li {...props} />}>
+        <ListRowLine render={(props) => <div {...props} />}>
+          <ListRowCopy render={(props) => <div {...props} />}>
+            <ListRowHeading render={(props) => <div {...props} />}>
+              <ListRowTitle render={(props) => <b {...props} />}>Title</ListRowTitle>
+              <ListRowTags render={(props) => <span {...props} />}>Tag</ListRowTags>
+            </ListRowHeading>
+            <ListRowDescription render={(props) => <p {...props} />}>
+              Description
+            </ListRowDescription>
+          </ListRowCopy>
+          <ListRowStatus render={(props) => <span {...props} />}>Ready</ListRowStatus>
+          <ListRowActions render={(props) => <nav {...props} />}>Actions</ListRowActions>
+        </ListRowLine>
+        <ListRowPanel render={(props) => <section {...props} />}>Panel</ListRowPanel>
+      </ListRow>
+    </ListGroup>,
+  );
+  for (const part of [
+    "list-group",
+    "list-row",
+    "list-row-line",
+    "list-row-copy",
+    "list-row-heading",
+    "list-row-title",
+    "list-row-tags",
+    "list-row-description",
+    "list-row-status",
+    "list-row-actions",
+    "list-row-panel",
+  ]) {
+    expect(html).toContain(`data-slot="${part}"`);
+  }
+  expect(html).toContain('role="list"');
+  expect(html).toContain('role="listitem"');
+  expect(html).toContain('<section data-slot="list-row-panel">Panel</section>');
 });

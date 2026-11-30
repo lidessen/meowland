@@ -12,7 +12,8 @@ import { deferStaticAttribute } from "meowjsx/web";
 import { createTypeahead, isTypeaheadKey } from "../behaviors";
 import { bindAgentActions } from "../internal/agent-actions";
 import { createAnnouncements } from "../internal/announcer";
-import { createPopup, readPopupAnchor } from "../internal/popup";
+import { createPopup, readPopupAnchor, shortcutLayerPriority } from "../internal/popup";
+import { registerElementShortcut, shortcutOrigin } from "../internal/shortcuts";
 import {
   createActivationOrigin,
   createChangeDetails,
@@ -221,7 +222,13 @@ Menu.meta = {
 export interface MenuPartProps extends Props {
   render?: (props: Props, state: { readonly open: Signal<boolean> }) => Child;
 }
-export function MenuTrigger({ children, render, ref, ...props }: MenuPartProps) {
+export function MenuTrigger({
+  children,
+  render,
+  ref,
+  shortcut,
+  ...props
+}: MenuPartProps & { shortcut?: string }) {
   const scope = useMenuScope();
   const sub = !!scope.parent;
   const id = typeof props.id === "string" ? props.id : `${scope.id}-trigger`;
@@ -241,8 +248,12 @@ export function MenuTrigger({ children, render, ref, ...props }: MenuPartProps) 
       ref,
       (element: HTMLElement) => {
         scope.trigger = element;
+        const releaseShortcut = registerElementShortcut(element, shortcut, () =>
+          sub && !scope.parent?.state.value ? -1 : shortcutLayerPriority(element),
+        );
         scope.sync();
         return () => {
+          releaseShortcut();
           if (scope.trigger === element) {
             scope.trigger = null;
             if (scope.triggerId.value === id) scope.triggerId.value = undefined;
@@ -278,7 +289,7 @@ export function MenuTrigger({ children, render, ref, ...props }: MenuPartProps) 
         (event.currentTarget as HTMLElement).matches(':disabled, [aria-disabled="true"]')
       )
         return;
-      scope.request(sub ? true : !scope.state.value, "trigger-press", event);
+      scope.request(sub ? true : !scope.state.value, "trigger-press", shortcutOrigin(event));
       if (scope.state.value) scope.focusEdge();
     },
   };
@@ -385,6 +396,7 @@ export function MenuSubContent(props: MenuSubContentProps) {
 }
 
 export interface MenuItemProps extends Props {
+  shortcut?: string;
   disabled?: MaybeSignal<boolean>;
   onAction?: (details: ChangeDetails<ActionChangeReason>) => void | Promise<void>;
   render?: (
@@ -397,7 +409,7 @@ export interface MenuItemProps extends Props {
   ) => Child;
 }
 export function MenuItem(
-  { children, render, ref, disabled = false, onAction, ...props }: MenuItemProps,
+  { children, render, ref, disabled = false, onAction, shortcut, ...props }: MenuItemProps,
   context: Context<typeof Menu>,
 ) {
   const scope = useMenuScope();
@@ -424,6 +436,11 @@ export function MenuItem(
       ref,
       (node: HTMLElement) => {
         element = node;
+        const releaseShortcut = registerElementShortcut(node, shortcut, () =>
+          scope.state.value && !unavailable.value && !pending.value
+            ? shortcutLayerPriority(node)
+            : -1,
+        );
         const revoke = bindAgentActions(node, scope.parts.item, {
           press: () => {
             if (!element?.isConnected || unavailable.value || pending.value) return false;
@@ -441,6 +458,7 @@ export function MenuItem(
         });
         return () => {
           revoke?.();
+          releaseShortcut();
           if (element === node) element = undefined;
         };
       },
@@ -470,7 +488,11 @@ export function MenuItem(
       if (event.defaultPrevented) return;
       const details = createChangeDetails(
         programmatic ? "imperative" : "action-press",
-        programmatic ? undefined : origin.take(event),
+        programmatic
+          ? undefined
+          : shortcutOrigin(event) === event
+            ? origin.take(event)
+            : shortcutOrigin(event),
         programmatic?.source,
       );
       let result: void | Promise<void>;
@@ -500,7 +522,7 @@ export function MenuItem(
           });
       }
       if (programmatic) programmatic.accepted = true;
-      scope.closeTree("close-press", event);
+      scope.closeTree("close-press", shortcutOrigin(event));
     },
   };
   return render ? (

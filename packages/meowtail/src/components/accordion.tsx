@@ -64,6 +64,7 @@ export interface AccordionProps extends Props {
 }
 
 export interface AccordionItemProps extends Props {
+  /** Identity used to associate this part with its record; fixed for the mount. */
   value: string;
   disabled?: MaybeSignal<boolean>;
   render?: (props: Props, state: AccordionItemState) => Child;

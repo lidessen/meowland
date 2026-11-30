@@ -186,7 +186,10 @@ export function statusMarkdown(current: Audit, oldStatus: string): string {
       : "None detected by these rules";
     return `| \`${name}\` | ${tiers.get(name) ?? "Experimental"} | ${details} |`;
   });
-  return `# Component contract status\n\nThis table is generated from the v2 static audit: ${current.components.length} component entries and ${current.violations.length} findings (${summary}). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.\n\nThe audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness and owned JSX state. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).\n\n| Component | Tier | Static v2 findings |\n| --- | --- | --- |\n${rows.join("\n")}\n`;
+  const findingSummary = summary
+    ? `${current.violations.length} findings (${summary})`
+    : "no findings";
+  return `# Component contract status\n\nThis table is generated from the v2 static audit: ${current.components.length} component entries and ${findingSummary}. The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.\n\nThe audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness and owned JSX state. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).\n\n| Component | Tier | Static v2 findings |\n| --- | --- | --- |\n${rows.join("\n")}\n`;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

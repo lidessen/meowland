@@ -16,7 +16,7 @@ export const autocompleteStyles = css`
   }
   ${autocomplete.content} {
     padding: 6px;
-    width: min(var(--anchor-width), var(--available-width));
+    width: min(var(--anchor-fit-width), var(--available-width));
     border: 1px solid ${uiTokens.line.edge};
     border-radius: ${uiTokens.radius.overlay};
     background: ${uiTokens.surface.overlay};

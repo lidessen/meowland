@@ -841,7 +841,7 @@ function Sidebar({
       <div className="docs-search-wrap">
         <SearchInput
           className="docs-search"
-          label="Filter navigation"
+          aria-label="Filter navigation"
           placeholder="Filter navigation…"
         />
         <kbd className="docs-search-key" aria-hidden="true">

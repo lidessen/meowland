@@ -31,7 +31,7 @@ export const SearchStory = defineStory({
           <SearchInput
             id="sample-search"
             name="query"
-            label="Search in the current project"
+
             placeholder="Enter a word from the title…"
           />
         </FieldControl>
@@ -61,7 +61,7 @@ export const SearchStory = defineStory({
           <FieldControl>
             <SearchInput
               id="locked-query"
-              label="Scope locked"
+
               value="packages/meowtail"
               readOnly
             />
@@ -72,7 +72,7 @@ export const SearchStory = defineStory({
           <FieldControl>
             <SearchInput
               id="pending-query"
-              label="Waiting for index"
+
               placeholder="Search becomes available after indexing"
               disabled
             />
@@ -81,7 +81,7 @@ export const SearchStory = defineStory({
         <Field>
           <FieldLabel>Query format</FieldLabel>
           <FieldControl>
-            <SearchInput id="invalid-query" label="Query format" value="type:" />
+            <SearchInput id="invalid-query" value="type:" />
           </FieldControl>
           <FieldError>
             This sample accepts title text only; remove the filter expression.

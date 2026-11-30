@@ -16,6 +16,9 @@ import {
   PageFrame,
   Sidebar,
   Text,
+  AppBarIdentity,
+  AppBarTitle,
+  AppBarActions,
 } from "meowtail";
 
 export interface ConsoleShellProps {
@@ -34,8 +37,8 @@ export interface ConsoleShellProps {
   createLabel?: string;
   onCommand?: () => void;
   commandLabel?: string;
-  /** Shortcut labels for the command trigger; by default ⌘ K on Apple platforms, Ctrl K elsewhere. */
-  commandShortcut?: readonly string[];
+  /** Shortcut chord for the command trigger; defaults to mod+k. */
+  commandShortcut?: string;
   title: Child;
   /** Header controls inside the panel, such as filters and the primary action. */
   actions?: Child;
@@ -44,15 +47,6 @@ export interface ConsoleShellProps {
   /** Width at or below which the sidebar becomes the bottom tab bar. */
   compactBelow?: number;
   children?: Child;
-}
-
-function defaultShortcut(): readonly string[] {
-  const platform =
-    typeof navigator === "undefined"
-      ? ""
-      : ((navigator as { userAgentData?: { platform?: string } }).userAgentData?.platform ??
-        navigator.userAgent);
-  return /Mac|iPhone|iPad/.test(platform) ? ["⌘", "K"] : ["Ctrl", "K"];
 }
 
 /**
@@ -89,11 +83,9 @@ export function ConsoleShell(props: ConsoleShellProps, context: ComponentRenderC
       search={
         // Without a command there is nothing to trigger, so the sidebar leaves the slot empty.
         props.onCommand ? (
-          <CommandTrigger
-            label={props.commandLabel ?? "Search or command"}
-            shortcut={props.commandShortcut ?? defaultShortcut()}
-            onClick={props.onCommand}
-          />
+          <CommandTrigger shortcut={props.commandShortcut ?? "mod+k"} onClick={props.onCommand}>
+            {props.commandLabel ?? "Search or command"}
+          </CommandTrigger>
         ) : undefined
       }
       footer={
@@ -118,7 +110,14 @@ export function ConsoleShell(props: ConsoleShellProps, context: ComponentRenderC
       scrollOwner="layout"
       headerPlacement="panel"
       bodyInset="panel"
-      header={<AppBar surface="none" title={props.title} actions={props.actions} />}
+      header={
+        <AppBar surface="none">
+          <AppBarIdentity>
+            <AppBarTitle>{props.title}</AppBarTitle>
+          </AppBarIdentity>
+          {props.actions ? <AppBarActions>{props.actions}</AppBarActions> : null}
+        </AppBar>
+      }
     >
       {props.children}
     </PageFrame>

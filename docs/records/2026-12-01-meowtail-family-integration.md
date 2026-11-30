@@ -289,3 +289,30 @@ DialogDescription keep ownership of accessible IDs when styled by DialogHeader
 parts. Alert priority owns the live-region role, independently of its visual
 tone. Form errors use a single assertive region. These public parts bring the
 main entry to 594,267 gzip bytes against a 595,000-byte budget.
+
+## Keyboard shortcuts and content composition
+
+Mounted command, menu, dialog, popover, and selection actions register chords
+with the shared keyboard manager in their owning document. An active layer
+owns its chords, inactive or disabled actions do not capture them, and the
+normal action sees the initiating keyboard event. Selection items only
+participate while their collection is open. Plain editing, composition, and
+key repeat retain their native behavior.
+When an authored anchor is a point, the popup still publishes its zero-width
+geometry. The default listbox themes use the trigger width in that case so the
+list remains readable.
+
+AppBar, TimelineItem, ListRow, ProcessGroup, and OutputBlock now compose their
+named content. The native details and summary remain the interaction for a
+process. The output keeps the full copy payload and native scroll viewport
+when the display folds the middle lines. SearchInput takes its accessible name
+from its field label or native ARIA attributes.
+
+The two entries that include the new keyboard manager and composition exports
+measured 595,742 and 570,929 gzip bytes. Their budgets are 597,000 and 572,000
+bytes. The isolated Button entry measured 9,431 bytes with its original limit.
+
+The contract audit now recognizes the named Assistant props and distinguishes
+mount-fixed item identities from live result data. Confirmation actions and
+cancel parts take a Signal-backed result snapshot on activation and keep it
+through asynchronous completion.

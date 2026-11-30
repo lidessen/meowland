@@ -1,6 +1,6 @@
 import { autoUpdate, computePosition, offset, flip, shift, size } from "@floating-ui/dom";
 import { activeElementInRoot } from "../shared/dom-root";
-import { registerShortcut } from "./shortcuts";
+import { registerElementShortcut, registerShortcut } from "./shortcuts";
 
 export interface PopupVirtualAnchor {
   getBoundingClientRect(): DOMRect;
@@ -26,7 +26,6 @@ export interface PopupEngineOptions {
   sideOffset?: number;
   alignOffset?: number;
   collisionPadding?: number;
-  matchTriggerWidth?: boolean;
   presentation?(): "popup" | "sheet";
   modal?(): boolean | "trap-focus";
   initialFocus?(): HTMLElement | null;
@@ -38,6 +37,42 @@ export interface PopupEngineOptions {
 }
 
 const layers = new WeakMap<Document, HTMLElement[]>();
+/** Limit keyboard actions to the current managed layer and any native modal above it. */
+export function shortcutLayerPriority(element: HTMLElement): number {
+  const document = element.ownerDocument;
+  const within = (target: Element) => {
+    let current: Element | null = element;
+    while (current) {
+      if (current === target) return true;
+      const root = current.getRootNode();
+      current = current.parentElement ?? ("host" in root ? (root as ShadowRoot).host : null);
+    }
+    return false;
+  };
+  let active: Element | null = document.activeElement;
+  while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+  let current = active;
+  while (current) {
+    if (current.localName === "dialog" && current.matches(":modal")) {
+      if (!within(current)) return -1;
+      break;
+    }
+    const root = current.getRootNode();
+    current = current.parentElement ?? ("host" in root ? (root as ShadowRoot).host : null);
+  }
+  const top = layers.get(document)?.at(-1);
+  return top ? (within(top) ? 1 : -1) : 0;
+}
+
+export function registerPopupShortcut(
+  element: HTMLElement,
+  shortcut: string | undefined,
+  enabled?: () => boolean,
+) {
+  return registerElementShortcut(element, shortcut, () =>
+    !enabled || enabled() ? shortcutLayerPriority(element) : -1,
+  );
+}
 const dismissers = new WeakMap<HTMLElement, () => void>();
 const dismissedEvents = new WeakSet<Event>();
 const scrollLocks = new WeakMap<Document, { count: number; overflow: string }>();
@@ -347,7 +382,7 @@ export function createPopup(options: PopupEngineOptions) {
       }
       element.style.right = "auto";
       element.style.bottom = "auto";
-      if (!options.matchTriggerWidth) restoreWidth();
+      restoreWidth();
       const reference = referenceFor(anchor);
       const align = options.align ?? "start";
       const side = options.side ?? "bottom";
@@ -366,14 +401,16 @@ export function createPopup(options: PopupEngineOptions) {
               element.style.maxWidth = `${width}px`;
               element.style.maxHeight = `${Math.max(0, Math.floor(availableHeight))}px`;
               element.style.setProperty("--anchor-width", `${rects.reference.width}px`);
+              element.style.setProperty(
+                "--anchor-fit-width",
+                `${rects.reference.width || anchor.getBoundingClientRect().width}px`,
+              );
               element.style.setProperty("--anchor-height", `${rects.reference.height}px`);
               element.style.setProperty("--available-width", `${width}px`);
               element.style.setProperty(
                 "--available-height",
                 `${Math.max(0, Math.floor(availableHeight))}px`,
               );
-              if (options.matchTriggerWidth)
-                setWidth(`${Math.min(Math.floor(rects.reference.width), width)}px`);
             },
           }),
         ],

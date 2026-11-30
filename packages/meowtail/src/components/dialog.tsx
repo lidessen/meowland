@@ -1,3 +1,5 @@
+import { registerElementShortcut, shortcutOrigin } from "../internal/shortcuts";
+import { shortcutLayerPriority } from "../internal/popup";
 import {
   composePartRef,
   createContext,
@@ -346,7 +348,13 @@ Dialog.meta = {
 export interface DialogPartProps extends Props {
   render?: (props: Props, state: DialogPartState) => Child;
 }
-export function DialogTrigger({ render, children, ref, ...props }: DialogPartProps) {
+export function DialogTrigger({
+  render,
+  children,
+  ref,
+  shortcut,
+  ...props
+}: DialogPartProps & { shortcut?: string }) {
   const scope = useDialog();
   scope.contentId.value ??= scope.getId();
   const root: Props = {
@@ -361,14 +369,19 @@ export function DialogTrigger({ render, children, ref, ...props }: DialogPartPro
       ref,
       (element: HTMLElement) => {
         scope.trigger = element;
+        const releaseShortcut = registerElementShortcut(element, shortcut, () =>
+          shortcutLayerPriority(element),
+        );
         return () => {
+          releaseShortcut();
           if (scope.trigger === element) scope.trigger = null;
         };
       },
     ],
     onClick: (event: MouseEvent) => {
       if (typeof props.onClick === "function") props.onClick(event);
-      if (!event.defaultPrevented) scope.request(!scope.state.value, "trigger-press", event);
+      if (!event.defaultPrevented)
+        scope.request(!scope.state.value, "trigger-press", shortcutOrigin(event));
     },
   };
   return render ? (
@@ -476,14 +489,10 @@ export function DialogClose({ render, children, ref, ...props }: DialogPartProps
     children: children ?? "Close",
     ref: [composePartRef(scope.parts.close), ref],
     onClick: (event: MouseEvent) => {
+      const value = unwrap(props.value);
       if (typeof props.onClick === "function") props.onClick(event);
       if (!event.defaultPrevented)
-        scope.request(
-          false,
-          "close-press",
-          event,
-          typeof props.value === "string" ? props.value : undefined,
-        );
+        scope.request(false, "close-press", event, typeof value === "string" ? value : undefined);
     },
   };
   return render ? (

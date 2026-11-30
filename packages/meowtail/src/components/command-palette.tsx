@@ -4,6 +4,8 @@ import { createContext, h, keyed, useContext, type Child, type Context } from "m
 import { Fragment } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal, type Signal } from "meowjsx/signal";
 import { createListbox, uniqueListboxItems } from "../behaviors";
+import { shortcutLayerPriority } from "../internal/popup";
+import { registerElementShortcut } from "../internal/shortcuts";
 import { createAnnouncements } from "../internal/announcer";
 import { dialogAgentOwner } from "../internal/dialog-agent";
 import { projectDialogPart } from "../internal/dialog-preset";
@@ -33,8 +35,8 @@ export interface CommandPaletteItem {
   label: string;
   group?: string;
   keywords?: readonly string[];
-  /** Display labels only; the host registers any shortcut. */
-  shortcut?: readonly string[];
+  /** A chord available while this item is visible in the open palette. */
+  shortcut?: string;
   icon?: IconName;
   disabled?: boolean;
 }
@@ -356,7 +358,22 @@ export function CommandPalette(
                           pointer = undefined;
                           run(value, origin);
                         }}
-                        ref={context.parts.item}
+                        ref={[
+                          context.parts.item,
+                          (element: HTMLElement) =>
+                            registerElementShortcut(
+                              element,
+                              () => command.value.shortcut,
+                              () =>
+                                !command.value.disabled &&
+                                !pending.value &&
+                                commandMatches(command.value, query.value) &&
+                                scope.state?.value
+                                  ? shortcutLayerPriority(element)
+                                  : -1,
+                              (event) => run(value, event),
+                            ),
+                        ]}
                       >
                         {derived(() => {
                           const icon = command.value.icon;
@@ -369,7 +386,7 @@ export function CommandPalette(
                         <span ref={context.parts.label}>{derived(() => command.value.label)}</span>
                         {derived(() => {
                           const shortcut = command.value.shortcut;
-                          return shortcut ? <Kbd keys={shortcut} /> : null;
+                          return shortcut ? <Kbd keys={shortcut.split("+")} /> : null;
                         })}
                       </div>
                     );
@@ -441,17 +458,21 @@ CommandPalette.meta = {
   agent: ["open", "close", "setOpen"],
 } as const;
 
-export interface CommandPaletteTriggerProps extends DialogPartProps {}
+export interface CommandPaletteTriggerProps extends DialogPartProps {
+  shortcut?: string;
+}
 export function CommandPaletteTrigger({
   children,
   render,
   ref,
+  shortcut,
   ...props
 }: CommandPaletteTriggerProps) {
   const scope = usePalette();
   return (
     <DialogTrigger
       {...props}
+      shortcut={shortcut}
       render={(bindings, state) => {
         const value = { ...projectDialogPart(bindings, scope.parts.trigger, ref), children };
         return render ? (

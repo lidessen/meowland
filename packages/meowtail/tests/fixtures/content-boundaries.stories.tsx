@@ -19,6 +19,13 @@ import {
   Input,
   ListGroup,
   ListRow,
+  ListRowActions,
+  ListRowCopy,
+  ListRowDescription,
+  ListRowHeading,
+  ListRowLine,
+  ListRowStatus,
+  ListRowTitle,
   ResourceCard,
   Stack,
   Status,
@@ -88,19 +95,29 @@ export const ContentBoundariesStory = defineStory({
         />
         <ResourceCard title="Short title" status={<Status status="idle" label={identity} />} />
         <ListGroup>
-          <ListRow
-            title={title}
-            description={mapSignal(expanded, (value) => (value ? identity : "A short description"))}
-            status={<Status status="warning" label={status} />}
-            actions={
-              <Inline gap="group">
-                <Button size="small" onClick={() => (expanded.value = !expanded.value)}>
-                  Toggle details
-                </Button>
-                <Button size="small">Inspect record</Button>
-              </Inline>
-            }
-          />
+          <ListRow>
+            <ListRowLine>
+              <ListRowCopy>
+                <ListRowHeading>
+                  <ListRowTitle>{title}</ListRowTitle>
+                </ListRowHeading>
+                <ListRowDescription>
+                  {mapSignal(expanded, (value) => (value ? identity : "A short description"))}
+                </ListRowDescription>
+              </ListRowCopy>
+              <ListRowStatus>{<Status status="warning" label={status} />}</ListRowStatus>
+              <ListRowActions>
+                {
+                  <Inline gap="group">
+                    <Button size="small" onClick={() => (expanded.value = !expanded.value)}>
+                      Toggle details
+                    </Button>
+                    <Button size="small">Inspect record</Button>
+                  </Inline>
+                }
+              </ListRowActions>
+            </ListRowLine>
+          </ListRow>
         </ListGroup>
       </Stack>
     );

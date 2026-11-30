@@ -17,7 +17,7 @@ export const CommandTriggerStory = defineStory({
   component: "CommandTrigger",
   variant: "Field-shaped opener with its shortcut",
   description:
-    "A button shaped like a field that opens the CommandPalette. The host chooses the shortcut labels for the platform and registers the shortcut itself; the trigger only shows it.",
+    "A button shaped like a field that opens the CommandPalette. The trigger registers a platform-aware shortcut while mounted.",
   covers: ["field shape", "shortcut labels", "opens a CommandPalette", "disabled"],
   render: () => {
     const open = signal(false);
@@ -29,7 +29,7 @@ export const CommandTriggerStory = defineStory({
             open.value = next;
           }}
           items={[
-            { id: "new-task", label: "New task", group: "Tasks", shortcut: ["C"] },
+            { id: "new-task", label: "New task", group: "Tasks", shortcut: "c" },
             { id: "inbox", label: "Go to Inbox", group: "Navigate" },
             { id: "runs", label: "Go to Runs", group: "Navigate" },
           ]}
@@ -37,12 +37,16 @@ export const CommandTriggerStory = defineStory({
         >
           <CommandPaletteTrigger
             render={(bindings) => (
-              <CommandTrigger {...bindings} label="Search or run a command" shortcut={["⌘", "K"]} />
+              <CommandTrigger {...bindings} shortcut="mod+k">
+                Search or run a command
+              </CommandTrigger>
             )}
           />
           <CommandPaletteContent />
         </CommandPalette>
-        <CommandTrigger label="Search tasks" shortcut={["Ctrl", "K"]} disabled />
+        <CommandTrigger shortcut="mod+k" disabled>
+          Search tasks
+        </CommandTrigger>
       </Stack>
     );
   },

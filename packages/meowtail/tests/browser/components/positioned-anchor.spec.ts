@@ -14,10 +14,19 @@ for (const control of ["select", "combobox", "autocomplete", "tooltip"] as const
     const surface = page.locator(`[data-slot="${control}-content"]`);
     await expect(surface).toBeVisible();
     await expect(surface).toHaveAttribute("data-side", "bottom");
-    expect(await surface.boundingBox()).toMatchObject({ x: 310, y: 294 });
+    await expect.poll(() => surface.boundingBox()).toMatchObject({ x: 310, y: 294 });
     await expect
       .poll(() => surface.evaluate((element) => element.style.getPropertyValue("--anchor-width")))
       .toBe(control === "autocomplete" ? "0px" : "92px");
+
+    if (control === "autocomplete") {
+      await expect(surface.getByRole("option", { name: "Available" })).toBeVisible();
+      await expect
+        .poll(() =>
+          surface.evaluate((element) => element.style.getPropertyValue("--anchor-fit-width")),
+        )
+        .toBe("140px");
+    }
 
     if (control === "select" || control === "tooltip") {
       const anchor = page.locator("#alternate-anchor");

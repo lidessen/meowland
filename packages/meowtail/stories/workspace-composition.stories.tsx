@@ -16,6 +16,12 @@ import {
   Input,
   ListGroup,
   ListRow,
+  ListRowCopy,
+  ListRowDescription,
+  ListRowHeading,
+  ListRowLine,
+  ListRowStatus,
+  ListRowTitle,
   PageFrame,
   PageHeader,
   Popover,
@@ -134,11 +140,21 @@ export const WorkspaceCompositionStory = defineStory({
                 <ListGroup>
                   {mapSignal(expanded, (value) =>
                     Array.from({ length: value ? 28 : 10 }, (_, index) => (
-                      <ListRow
-                        title={`Check ${index + 1}`}
-                        description="Dynamic content grows in the natural text flow; the body keeps scrolling while the page header stays put."
-                        status={<Status status="success" label="Ready" />}
-                      />
+                      <ListRow>
+                        <ListRowLine>
+                          <ListRowCopy>
+                            <ListRowHeading>
+                              <ListRowTitle>{`Check ${index + 1}`}</ListRowTitle>
+                            </ListRowHeading>
+                            <ListRowDescription>
+                              {
+                                "Dynamic content grows in the natural text flow; the body keeps scrolling while the page header stays put."
+                              }
+                            </ListRowDescription>
+                          </ListRowCopy>
+                          <ListRowStatus>{<Status status="success" label="Ready" />}</ListRowStatus>
+                        </ListRowLine>
+                      </ListRow>
                     )),
                   )}
                 </ListGroup>

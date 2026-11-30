@@ -8,6 +8,12 @@ import {
   Icon,
   ListGroup,
   ListRow,
+  ListRowCopy,
+  ListRowDescription,
+  ListRowHeading,
+  ListRowLine,
+  ListRowStatus,
+  ListRowTitle,
   Page,
   Section,
   SectionActions,
@@ -112,20 +118,44 @@ export const PageStory = defineStory({
               belongs to, and the actions act on the page rather than on one section.
             </p>
             <ListGroup>
-              <ListRow
-                title="Eyebrow"
-                description="A small label for the area the page belongs to."
-                status="Optional"
-              />
-              <ListRow
-                title="Actions"
-                description="Controls that act on the whole page, aligned with the title."
-              />
-              <ListRow
-                title="Notice"
-                description="A status row between the identity and the content."
-                status={[<Badge tone="accent">Current</Badge>]}
-              />
+              <ListRow>
+                <ListRowLine>
+                  <ListRowCopy>
+                    <ListRowHeading>
+                      <ListRowTitle>{"Eyebrow"}</ListRowTitle>
+                    </ListRowHeading>
+                    <ListRowDescription>
+                      {"A small label for the area the page belongs to."}
+                    </ListRowDescription>
+                  </ListRowCopy>
+                  <ListRowStatus>{"Optional"}</ListRowStatus>
+                </ListRowLine>
+              </ListRow>
+              <ListRow>
+                <ListRowLine>
+                  <ListRowCopy>
+                    <ListRowHeading>
+                      <ListRowTitle>{"Actions"}</ListRowTitle>
+                    </ListRowHeading>
+                    <ListRowDescription>
+                      {"Controls that act on the whole page, aligned with the title."}
+                    </ListRowDescription>
+                  </ListRowCopy>
+                </ListRowLine>
+              </ListRow>
+              <ListRow>
+                <ListRowLine>
+                  <ListRowCopy>
+                    <ListRowHeading>
+                      <ListRowTitle>{"Notice"}</ListRowTitle>
+                    </ListRowHeading>
+                    <ListRowDescription>
+                      {"A status row between the identity and the content."}
+                    </ListRowDescription>
+                  </ListRowCopy>
+                  <ListRowStatus>{[<Badge tone="accent">Current</Badge>]}</ListRowStatus>
+                </ListRowLine>
+              </ListRow>
             </ListGroup>
           </SectionContent>
         </Section>

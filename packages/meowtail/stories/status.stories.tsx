@@ -9,6 +9,13 @@ import {
   Input,
   ListGroup,
   ListRow,
+  ListRowActions,
+  ListRowCopy,
+  ListRowDescription,
+  ListRowHeading,
+  ListRowLine,
+  ListRowStatus,
+  ListRowTitle,
   ResourceCard,
   Stack,
   Status,
@@ -40,20 +47,34 @@ export const StatusStory = defineStory({
             <Status status="unknown" label="Status unconfirmed" />
           </Inline>
           <ListGroup>
-            <ListRow
-              title="Model source"
-              description="Choose an executable model connection"
-              status={<Status status="success" label="In use" />}
-              actions={
-                <Button size="small" variant="quiet">
-                  Configure
-                </Button>
-              }
-            />
-            <ListRow
-              title="Local service"
-              status={<Status status="unknown" label="No version yet" />}
-            />
+            <ListRow>
+              <ListRowLine>
+                <ListRowCopy>
+                  <ListRowHeading>
+                    <ListRowTitle>{"Model source"}</ListRowTitle>
+                  </ListRowHeading>
+                  <ListRowDescription>{"Choose an executable model connection"}</ListRowDescription>
+                </ListRowCopy>
+                <ListRowStatus>{<Status status="success" label="In use" />}</ListRowStatus>
+                <ListRowActions>
+                  {
+                    <Button size="small" variant="quiet">
+                      Configure
+                    </Button>
+                  }
+                </ListRowActions>
+              </ListRowLine>
+            </ListRow>
+            <ListRow>
+              <ListRowLine>
+                <ListRowCopy>
+                  <ListRowHeading>
+                    <ListRowTitle>{"Local service"}</ListRowTitle>
+                  </ListRowHeading>
+                </ListRowCopy>
+                <ListRowStatus>{<Status status="unknown" label="No version yet" />}</ListRowStatus>
+              </ListRowLine>
+            </ListRow>
           </ListGroup>
           <ResourceCard
             title="Message extensions"

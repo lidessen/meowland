@@ -1,6 +1,7 @@
 import { h, keyed, type Child, type Props, type Context } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { Checkbox } from "./checkbox";
+import { Checkbox, CheckboxInput } from "./checkbox";
+import { suppressToggleAgentContext } from "../internal/toggle";
 import { Icon } from "../icons/icon";
 import { tableMinWidth } from "./table.options";
 export { tableMinWidth } from "./table.options";
@@ -214,29 +215,27 @@ export function Table(
                           {
                             <div ref={[context.parts.select]}>
                               {
-                                <Checkbox
-                                  label="Select all rows"
-                                  labelHidden
-                                  checked={derived(() => {
-                                    const enabled = enabledIds();
-                                    const chosen = selectedState.value;
-                                    return (
-                                      enabled.length > 0 &&
-                                      enabled.every((id) => chosen.includes(id))
-                                    );
-                                  })}
-                                  indeterminate={derived(() => {
-                                    const enabled = enabledIds();
-                                    const count = enabled.filter((id) =>
-                                      selectedState.value.includes(id),
-                                    ).length;
-                                    return count > 0 && count < enabled.length;
-                                  })}
-                                  onChange={(event: Event) => {
-                                    const box = event.currentTarget as HTMLInputElement;
-                                    requestSelected(box.checked ? enabledIds() : []);
-                                  }}
-                                />
+                                <suppressToggleAgentContext.Provider value={true}>
+                                  <Checkbox
+                                    aria-label="Select all rows"
+                                    checked={derived(() => {
+                                      const enabled = enabledIds();
+                                      const count = enabled.filter((id) =>
+                                        selectedState.value.includes(id),
+                                      ).length;
+                                      return count === 0
+                                        ? false
+                                        : count === enabled.length
+                                          ? true
+                                          : "indeterminate";
+                                    })}
+                                    onCheckedChange={(checked) =>
+                                      requestSelected(checked === true ? enabledIds() : [])
+                                    }
+                                  >
+                                    <CheckboxInput />
+                                  </Checkbox>
+                                </suppressToggleAgentContext.Provider>
                               }
                             </div>
                           }
@@ -265,27 +264,27 @@ export function Table(
                             {
                               <div ref={[context.parts.select]}>
                                 {
-                                  <Checkbox
-                                    label={derived(() => {
-                                      const current = row.value;
-                                      if (current.label) return current.label;
-                                      const index = rowsView.value.findIndex(
-                                        (item) => item.id === current.id,
-                                      );
-                                      return `Select row ${index + 1}`;
-                                    })}
-                                    labelHidden
-                                    disabled={derived(() => Boolean(row.value.disabled))}
-                                    checked={derived(() =>
-                                      selectedState.value.includes(row.value.id),
-                                    )}
-                                    onChange={(event: Event) => {
-                                      toggleRow(
-                                        row.value.id,
-                                        (event.currentTarget as HTMLInputElement).checked,
-                                      );
-                                    }}
-                                  />
+                                  <suppressToggleAgentContext.Provider value={true}>
+                                    <Checkbox
+                                      aria-label={derived(() => {
+                                        const current = row.value;
+                                        if (current.label) return current.label;
+                                        const index = rowsView.value.findIndex(
+                                          (item) => item.id === current.id,
+                                        );
+                                        return `Select row ${index + 1}`;
+                                      })}
+                                      disabled={derived(() => Boolean(row.value.disabled))}
+                                      checked={derived(() =>
+                                        selectedState.value.includes(row.value.id),
+                                      )}
+                                      onCheckedChange={(checked) =>
+                                        toggleRow(row.value.id, checked === true)
+                                      }
+                                    >
+                                      <CheckboxInput />
+                                    </Checkbox>
+                                  </suppressToggleAgentContext.Provider>
                                 }
                               </div>
                             }

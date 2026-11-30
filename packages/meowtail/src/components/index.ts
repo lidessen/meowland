@@ -109,7 +109,18 @@ export {
   formatNumber,
   numberPrecision,
 } from "./number-input";
-export { Checkbox, type CheckboxProps } from "./checkbox";
+export {
+  Checkbox,
+  CheckboxInput,
+  CheckboxLabel,
+  createCheckboxController,
+  type CheckboxProps,
+  type CheckboxPartProps,
+  type CheckboxState,
+  type CheckboxChecked,
+  type CheckboxController,
+  type CheckboxCheckedChangeReason,
+} from "./checkbox";
 export { Slider, type SliderProps } from "./slider";
 export { Progress, type ProgressProps, progressOptions } from "./progress";
 export { Avatar, type AvatarProps, avatarOptions, initialsFromName } from "./avatar";
@@ -122,7 +133,19 @@ export {
   type TaskListEntry,
   type TaskListProgress,
 } from "./task-list";
-export { Switch, type SwitchProps } from "./switch";
+export {
+  Switch,
+  SwitchInput,
+  SwitchTrack,
+  SwitchThumb,
+  SwitchLabel,
+  createSwitchController,
+  type SwitchProps,
+  type SwitchPartProps,
+  type SwitchState,
+  type SwitchController,
+  type SwitchCheckedChangeReason,
+} from "./switch";
 export { NativeSelect, type NativeSelectProps } from "./native-select";
 export {
   Select,

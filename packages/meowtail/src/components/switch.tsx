@@ -1,24 +1,166 @@
-import { type Context, h } from "meowjsx";
-import { nativeToggleBindings, type CheckboxProps } from "./checkbox";
+import { composePartRef, h, useContext, type Child, type Context, type Props } from "meowjsx";
+import { deferStaticAttribute } from "meowjsx/web";
+import { derived, type MaybeSignal } from "meowjsx/signal";
+import { bindAgentActions } from "../internal/agent-actions";
+import {
+  createToggle,
+  suppressToggleAgentContext,
+  toggleContext,
+  toggleInputBindings,
+  useToggle,
+  type ToggleChecked,
+  type ToggleController,
+  type ToggleScope,
+  type ToggleState,
+} from "../internal/toggle";
+import type { ChangeDetails, ToggleChangeReason } from "../shared/change-details";
 
-export interface SwitchProps extends CheckboxProps {}
-
-/** A native checkbox with switch semantics; form reset and keyboard remain native. */
-export function Switch(
-  { label, className, ...props }: SwitchProps,
-  context: Context<typeof Switch>,
-) {
-  const inputProps = nativeToggleBindings(props);
-  return (
-    <label className={className} ref={[context.parts.root]}>
-      <input {...inputProps} role={"switch"} ref={[context.parts.input, inputProps.ref]} />
-      {
-        <span aria-hidden={"true"} ref={[context.parts.track]}>
-          {<span ref={[context.parts.thumb]} />}
-        </span>
-      }
-      {<span ref={[context.parts.label]}>{label}</span>}
-    </label>
-  );
+export type SwitchCheckedChangeReason = ToggleChangeReason;
+export type SwitchState = ToggleState<boolean>;
+export type SwitchController = ToggleController<boolean>;
+const controllers = new WeakMap<SwitchController, SwitchController>();
+export function createSwitchController(): SwitchController {
+  const controller: SwitchController = {
+    getChecked: () => controllers.get(controller)?.getChecked() ?? false,
+    setChecked: (next, options) => controllers.get(controller)?.setChecked(next, options) ?? false,
+    focus: () => controllers.get(controller)?.focus() ?? false,
+  };
+  return controller;
 }
-Switch.meta = { name: "switch", parts: ["root", "input", "track", "thumb", "label"] } as const;
+export interface SwitchProps extends Props {
+  checked?: MaybeSignal<boolean>;
+  defaultChecked?: boolean;
+  onCheckedChange?: (value: boolean, details: ChangeDetails<SwitchCheckedChangeReason>) => void;
+  disabled?: MaybeSignal<boolean>;
+  readOnly?: MaybeSignal<boolean>;
+  required?: MaybeSignal<boolean>;
+  id?: MaybeSignal<string | undefined>;
+  name?: MaybeSignal<string | undefined>;
+  form?: MaybeSignal<string | undefined>;
+  value?: MaybeSignal<string | undefined>;
+  controller?: SwitchController;
+  label?: never;
+  labelHidden?: never;
+  indeterminate?: never;
+  onChange?: never;
+  render?: (props: Props, state: SwitchState) => Child;
+}
+export interface SwitchPartProps extends Props {
+  render?: (props: Props, state: SwitchState) => Child;
+}
+/** A binary native checkbox with switch semantics. */
+export function Switch(
+  {
+    checked,
+    defaultChecked,
+    onCheckedChange,
+    disabled,
+    readOnly,
+    required,
+    id,
+    name,
+    form,
+    value,
+    controller,
+    render,
+    children,
+    ref,
+    className,
+    ...props
+  }: SwitchProps,
+  component: Context<typeof Switch>,
+) {
+  const scope = createToggle(
+    "switch",
+    {
+      checked,
+      defaultChecked,
+      onCheckedChange,
+      disabled,
+      readOnly,
+      required,
+      id,
+      name,
+      form,
+      value,
+    },
+    component,
+    props,
+    false,
+    false,
+  );
+  const suppressed = useContext(suppressToggleAgentContext);
+  if (controller) {
+    if (controllers.has(controller))
+      throw new Error("A Switch controller can control one mounted Switch");
+    controllers.set(controller, {
+      getChecked: () => scope.state.checked.value,
+      setChecked: (next, options) =>
+        scope.request(next, options?.reason ?? "imperative", options?.event),
+      focus: scope.focus,
+    });
+    component.onCleanup(() => controllers.delete(controller));
+  }
+  const bindings: Props = {
+    className,
+    "data-checked": scope.state.checked,
+    "data-disabled": scope.state.disabled,
+    "data-readonly": scope.state.readOnly,
+    ref: [
+      composePartRef(component.parts.root),
+      ref,
+      (element: HTMLElement) =>
+        suppressed
+          ? undefined
+          : bindAgentActions(element, component.parts.root, {
+              setChecked: (next) =>
+                typeof next === "boolean" && scope.request(next, "imperative", undefined, "agent"),
+              focus: scope.focus,
+            }),
+    ],
+    children: (
+      <toggleContext.Provider value={scope as unknown as ToggleScope<ToggleChecked>}>
+        {children}
+      </toggleContext.Provider>
+    ),
+  };
+  return render ? render(bindings, scope.state) : <span {...bindings} />;
+}
+Switch.meta = {
+  name: "switch",
+  parts: ["root", "input", "track", "thumb", "label"],
+  agent: ["setChecked", "focus"],
+} as const;
+export function SwitchInput({ render, ref, ...props }: SwitchPartProps) {
+  const scope = useToggle("switch");
+  const bindings = toggleInputBindings(scope, scope.parts.input!, props, ref, true);
+  return render ? render(bindings, scope.state as SwitchState) : <input {...bindings} />;
+}
+export function SwitchLabel({ render, ref, ...props }: SwitchPartProps) {
+  const scope = useToggle("switch");
+  const bindings: Props = {
+    ...props,
+    htmlFor: deferStaticAttribute(scope.inputId),
+    ref: [composePartRef(scope.parts.label!), ref],
+  };
+  return render ? render(bindings, scope.state as SwitchState) : <label {...bindings} />;
+}
+export function SwitchTrack({ render, ref, ...props }: SwitchPartProps) {
+  const scope = useToggle("switch");
+  const bindings: Props = {
+    ...props,
+    "aria-hidden": "true",
+    "data-checked": derived(() => scope.state.checked.value === true),
+    ref: [composePartRef(scope.parts.track!), ref],
+  };
+  return render ? render(bindings, scope.state as SwitchState) : <span {...bindings} />;
+}
+export function SwitchThumb({ render, ref, ...props }: SwitchPartProps) {
+  const scope = useToggle("switch");
+  const bindings: Props = {
+    ...props,
+    "aria-hidden": "true",
+    ref: [composePartRef(scope.parts.thumb!), ref],
+  };
+  return render ? render(bindings, scope.state as SwitchState) : <span {...bindings} />;
+}

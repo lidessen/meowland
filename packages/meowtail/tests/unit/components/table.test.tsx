@@ -2,6 +2,8 @@ import { expect, test } from "bun:test";
 import { createRuntime, h, type Props } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { Table, createMeowtail } from "../../../src/index";
+import { createAgentBridge } from "../../../src/agent/bridge";
+import { mountComponent } from "./mount";
 
 const columns = [
   { id: "name", header: "Name", sortable: true, width: 160 },
@@ -61,6 +63,31 @@ test("selectable tables toggle rows and the header mixed state", () => {
   expect(html).toContain("Select all rows");
   expect(html).toContain("Select alpha.md");
   expect(html).toContain('data-row-id="alpha"');
+});
+
+test("table selection does not expose child checkbox agent actions", () => {
+  const view = mountComponent(
+    <Table label="Files" selectable columns={columns} rows={rows} defaultSelected={["alpha"]} />,
+  );
+  try {
+    const bridge = createAgentBridge({ root: view.host });
+    const checkboxes = bridge
+      .snapshot()
+      .filter((node) => node.part === "checkbox" || node.part === "checkbox-input");
+    expect(checkboxes.length).toBeGreaterThan(0);
+    expect(
+      checkboxes.every(
+        (node) => !node.actions.includes("setChecked") && !node.actions.includes("click"),
+      ),
+    ).toBe(true);
+    const header = view.host.querySelector<HTMLInputElement>('[aria-label="Select all rows"]')!;
+    expect(header.indeterminate).toBe(true);
+    header.click();
+    expect(header.indeterminate).toBe(false);
+    expect(header.checked).toBe(true);
+  } finally {
+    view.unmount();
+  }
 });
 
 test("the last column fills the row while the table keeps a minimum width", () => {

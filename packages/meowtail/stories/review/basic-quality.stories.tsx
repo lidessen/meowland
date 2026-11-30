@@ -5,6 +5,8 @@ import {
   Button,
   ChatComposer,
   Checkbox,
+  CheckboxInput,
+  CheckboxLabel,
   Select,
   SelectContent,
   SelectIndicator,
@@ -20,6 +22,10 @@ import {
   SegmentedControl,
   NativeSelect,
   Switch,
+  SwitchInput,
+  SwitchTrack,
+  SwitchThumb,
+  SwitchLabel,
 } from "meowtail";
 import { Specimen } from "../specimen";
 
@@ -154,8 +160,17 @@ export const BasicQualityControlsStory = defineStory({
 
         <Specimen label="Switches and checkboxes" align="start">
           <div className="workshop-row">
-            <Checkbox label="Keep draft" defaultChecked data-batch1="checkbox" />
-            <Switch label="Notify when complete" data-batch1="switch" />
+            <Checkbox defaultChecked data-batch1="checkbox">
+              <CheckboxInput />
+              <CheckboxLabel>Keep draft</CheckboxLabel>
+            </Checkbox>
+            <Switch data-batch1="switch">
+              <SwitchInput />
+              <SwitchTrack>
+                <SwitchThumb />
+              </SwitchTrack>
+              <SwitchLabel>Notify when complete</SwitchLabel>
+            </Switch>
           </div>
         </Specimen>
 

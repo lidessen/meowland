@@ -327,6 +327,16 @@
       "source": "src/components/checkbox.tsx"
     },
     {
+      "name": "checkbox-input",
+      "symbol": "CheckboxInput",
+      "source": "src/components/checkbox.tsx"
+    },
+    {
+      "name": "checkbox-label",
+      "symbol": "CheckboxLabel",
+      "source": "src/components/checkbox.tsx"
+    },
+    {
       "name": "code-block",
       "symbol": "CodeBlock",
       "source": "src/components/code-block.tsx"
@@ -1199,6 +1209,26 @@
     {
       "name": "switch",
       "symbol": "Switch",
+      "source": "src/components/switch.tsx"
+    },
+    {
+      "name": "switch-input",
+      "symbol": "SwitchInput",
+      "source": "src/components/switch.tsx"
+    },
+    {
+      "name": "switch-label",
+      "symbol": "SwitchLabel",
+      "source": "src/components/switch.tsx"
+    },
+    {
+      "name": "switch-thumb",
+      "symbol": "SwitchThumb",
+      "source": "src/components/switch.tsx"
+    },
+    {
+      "name": "switch-track",
+      "symbol": "SwitchTrack",
       "source": "src/components/switch.tsx"
     },
     {

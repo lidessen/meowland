@@ -2247,52 +2247,81 @@
   {
     "name": "checkbox",
     "symbol": "Checkbox",
-    "description": "A native checkbox with its label, including the mixed state.",
+    "description": "A native checkbox whose mixed state is part of its checked value.",
     "status": "Beta",
     "parts": ["root", "input", "label"],
+    "agentActions": ["setChecked", "focus"],
     "options": {},
     "props": [
       {
         "name": "checked",
-        "type": "MaybeSignal<boolean>",
+        "type": "MaybeSignal<CheckboxChecked>",
         "optional": true,
         "liveness": "signal"
       },
       {
         "name": "defaultChecked",
-        "type": "boolean",
+        "type": "CheckboxChecked",
         "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "indeterminate",
+        "name": "onCheckedChange",
+        "type": "( value: CheckboxChecked, details: ChangeDetails<CheckboxCheckedChangeReason>, ) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "disabled",
         "type": "MaybeSignal<boolean>",
         "optional": true,
-        "description": "Native indeterminate property. Assistive technology reads `aria-checked=\"mixed\"`.",
         "liveness": "signal"
       },
       {
-        "name": "onChange",
-        "type": "(event: Event) => void",
+        "name": "readOnly",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "required",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "id",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "name",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "form",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "value",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "controller",
+        "type": "CheckboxController",
         "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "label",
-        "type": "MaybeSignal<string>",
-        "optional": false,
-        "liveness": "signal"
-      },
-      {
-        "name": "labelHidden",
-        "type": "boolean",
-        "optional": true,
-        "description": "Keep the accessible name while hiding the visible label, for compact tables.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props, state: CheckboxState) => Child",
         "optional": true,
         "liveness": "unknown"
       }
@@ -7218,9 +7247,10 @@
   {
     "name": "switch",
     "symbol": "Switch",
-    "description": "A native checkbox with switch semantics; form reset and keyboard remain native.",
+    "description": "A binary native checkbox with switch semantics.",
     "status": "Beta",
     "parts": ["root", "input", "track", "thumb", "label"],
+    "agentActions": ["setChecked", "focus"],
     "options": {},
     "props": [
       {
@@ -7236,34 +7266,62 @@
         "liveness": "unknown"
       },
       {
-        "name": "indeterminate",
+        "name": "onCheckedChange",
+        "type": "(value: boolean, details: ChangeDetails<SwitchCheckedChangeReason>) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "disabled",
         "type": "MaybeSignal<boolean>",
         "optional": true,
-        "description": "Native indeterminate property. Assistive technology reads `aria-checked=\"mixed\"`.",
         "liveness": "signal"
       },
       {
-        "name": "onChange",
-        "type": "(event: Event) => void",
+        "name": "readOnly",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "required",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "id",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "name",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "form",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "value",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "controller",
+        "type": "SwitchController",
         "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "label",
-        "type": "MaybeSignal<string>",
-        "optional": false,
-        "liveness": "signal"
-      },
-      {
-        "name": "labelHidden",
-        "type": "boolean",
-        "optional": true,
-        "description": "Keep the accessible name while hiding the visible label, for compact tables.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props, state: SwitchState) => Child",
         "optional": true,
         "liveness": "unknown"
       }

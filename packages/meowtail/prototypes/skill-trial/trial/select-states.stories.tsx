@@ -4,6 +4,8 @@ import { defineStory } from "meowbook";
 import {
   Button,
   Checkbox,
+  CheckboxInput,
+  CheckboxLabel,
   RadioGroup,
   RadioGroupLabel,
   RadioGroupItem,
@@ -200,14 +202,18 @@ export const DeliveryChoiceStory = defineStory({
           <fieldset style={{ border: "0", padding: "0", margin: "0" }}>
             <legend>Included outcomes</legend>
             <Stack gap="group">
-              <Checkbox
-                name="contents"
-                value="Source code changes"
-                defaultChecked
-                label="Source code changes"
-              />
-              <Checkbox name="contents" value="Verification record" label="Verification record" />
-              <Checkbox name="contents" value="Design notes" label="Design notes" />
+              <Checkbox name="contents" value="Source code changes" defaultChecked>
+                <CheckboxInput />
+                <CheckboxLabel>Source code changes</CheckboxLabel>
+              </Checkbox>
+              <Checkbox name="contents" value="Verification record">
+                <CheckboxInput />
+                <CheckboxLabel>Verification record</CheckboxLabel>
+              </Checkbox>
+              <Checkbox name="contents" value="Design notes">
+                <CheckboxInput />
+                <CheckboxLabel>Design notes</CheckboxLabel>
+              </Checkbox>
             </Stack>
           </fieldset>
           <Inline>

@@ -14,6 +14,8 @@ import {
   AlertDialogDescription,
   AlertDialogCancel,
   Checkbox,
+  CheckboxInput,
+  CheckboxLabel,
 } from "meowtail";
 import { Note } from "./specimen";
 
@@ -144,12 +146,14 @@ export const SelectionFeedbackStory = defineStory({
               This is a local component example; it does not delete real files.
             </AlertDialogDescription>
             <Checkbox
-              label="I understand this action only affects the example."
               checked={acknowledged}
-              onChange={(event) => {
-                acknowledged.value = (event.currentTarget as HTMLInputElement).checked;
+              onCheckedChange={(next) => {
+                acknowledged.value = next === true;
               }}
-            />
+            >
+              <CheckboxInput />
+              <CheckboxLabel>I understand this action only affects the example.</CheckboxLabel>
+            </Checkbox>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <RiskConfirmationAction
               onClick={() => {

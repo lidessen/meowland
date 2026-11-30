@@ -160,7 +160,8 @@ export function Counter({ step = 1 }: { step?: number }) {
 - Events are DOM events with camel-case names (`onClick`, `onInput`, `onChange`, `onKeyDown`).
 - Presence decides who owns a value. Omit `value` and the component keeps its own state, starting from `defaultValue`. Pass
   `value={selected}` (a Signal) and the host owns it: set `selected.value` in `onValueChange`, or
-  the control will not move. `Checkbox` and `Switch` use `checked` with the native `onChange`.
+  the control will not move. `Checkbox` and `Switch` use `checked` and `onCheckedChange`; Checkbox
+  also accepts `"indeterminate"` for a mixed selection.
 
 ## 6. Style without leaving the theme
 

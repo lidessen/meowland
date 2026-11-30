@@ -135,3 +135,15 @@ The integrated suites passed 54 tests in Chromium and 43 in WebKit. The WebKit
 set covers the real confirmation trigger, backdrop dismissal at wide and narrow
 viewports, nested Escape and dynamic images. It excludes the four clipboard tests
 whose Playwright permission setup is unsupported in WebKit.
+
+## Native boolean controls
+
+Checkbox and Switch compose named parts around real checkbox inputs. Checkbox's
+mixed value stays unchecked for native submission and validity. A user activation
+selects it, and reset restores the original local state. Switch remains binary.
+Field names the actual input while Table retains ownership of its selection
+behavior through its own event path.
+
+The integrated suites passed 19 tests in Chromium and 6 in WebKit, including
+keyboard activation, the label and FormData, controlled refusal, readonly,
+disabled fieldsets, reset, and confirmation behavior.

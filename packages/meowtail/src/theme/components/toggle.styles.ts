@@ -52,29 +52,19 @@ export const toggleStyles = css`
     background: ${uiTokens.control.knob};
     transition: transform ${uiTokens.motion.settle} ${uiTokens.motion.ease};
   }
-  ${switchPartRefs.input}:checked + ${switchPartRefs.track} {
+  ${switchPartRefs.track}[data-checked] {
     background: ${uiTokens.action.primary};
   }
-  ${switchPartRefs.input}:checked + ${switchPartRefs.track} ${switchPartRefs.thumb} {
+  ${switchPartRefs.track}[data-checked] ${switchPartRefs.thumb} {
     transform: translateX(16px);
     background: ${uiTokens.action.onPrimary};
   }
-  :where(${checkboxPartRefs.input}:focus-visible, ${switchPartRefs.input}:focus-visible + ${switchPartRefs.track}) {
+  :where(${checkboxPartRefs.input}:focus-visible, ${switchPartRefs.root}:has(${switchPartRefs.input}:focus-visible) ${switchPartRefs.track}) {
     ${ui.focus.ring}
   }
   :where(${checkboxPartRefs.root}, ${switchPartRefs.root}):has(input:disabled) {
     cursor: default;
     opacity: 0.5;
-  }
-  ${checkboxPartRefs.root}[data-label-hidden] {
-    gap: 0;
-  }
-  ${checkboxPartRefs.label}[data-label-hidden] {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
   @media (prefers-reduced-motion: reduce) {
     ${switchPartRefs.thumb} {
@@ -88,10 +78,10 @@ export const toggleStyles = css`
     ${switchPartRefs.thumb} {
       background: ButtonText;
     }
-    ${switchPartRefs.input}:checked + ${switchPartRefs.track} {
+    ${switchPartRefs.track}[data-checked] {
       background: Highlight;
     }
-    ${switchPartRefs.input}:checked + ${switchPartRefs.track} ${switchPartRefs.thumb} {
+    ${switchPartRefs.track}[data-checked] ${switchPartRefs.thumb} {
       background: HighlightText;
     }
   }

@@ -1,7 +1,7 @@
 import { h } from "meowjsx";
 import { mapSignal, signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Switch } from "meowtail";
+import { Switch, SwitchInput, SwitchTrack, SwitchThumb, SwitchLabel } from "meowtail";
 import { Note, Specimen, Specimens } from "./specimen";
 
 export const SwitchStory = defineStory({
@@ -17,23 +17,46 @@ export const SwitchStory = defineStory({
     return (
       <Specimens>
         <Specimen label="Uncontrolled" align="start">
-          <Switch label="Show notifications" defaultChecked />
+          <Switch defaultChecked>
+            <SwitchInput />
+            <SwitchTrack>
+              <SwitchThumb />
+            </SwitchTrack>
+            <SwitchLabel>Show notifications</SwitchLabel>
+          </Switch>
         </Specimen>
         <Specimen label="Controlled" align="start">
           <Switch
-            label="Enable updates"
             checked={enabled}
-            onChange={(event) => {
-              enabled.value = (event.currentTarget as HTMLInputElement).checked;
+            onCheckedChange={(next) => {
+              enabled.value = next === true;
             }}
-          />
+          >
+            <SwitchInput />
+            <SwitchTrack>
+              <SwitchThumb />
+            </SwitchTrack>
+            <SwitchLabel>Enable updates</SwitchLabel>
+          </Switch>
           <Note>
             {mapSignal(enabled, (value) => (value ? "Updates enabled" : "Updates disabled"))}
           </Note>
         </Specimen>
         <Specimen label="Unavailable" align="start">
-          <Switch label="Automatic sync" disabled />
-          <Switch label="Required protection" defaultChecked disabled />
+          <Switch disabled>
+            <SwitchInput />
+            <SwitchTrack>
+              <SwitchThumb />
+            </SwitchTrack>
+            <SwitchLabel>Automatic sync</SwitchLabel>
+          </Switch>
+          <Switch defaultChecked disabled>
+            <SwitchInput />
+            <SwitchTrack>
+              <SwitchThumb />
+            </SwitchTrack>
+            <SwitchLabel>Required protection</SwitchLabel>
+          </Switch>
         </Specimen>
       </Specimens>
     );

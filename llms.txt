@@ -102,7 +102,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - ChatStatus (chat-status): Shows the connection or activity state of a conversation as a mark and a word. Parts: root, dot, label. Options: none.
 - ChatTask (chat-task): A task record, not an executable task or a whole-card control. Parts: root, header, title, status, fact, description, execution, reply, progress, progressLabel, progressBar, body, footer. Options: none.
 - ChatToolCall (chat-tool-call): One tool call in an assistant's work: what ran, on what, and how it ended. Parts: root, header, icon, mark, label, summary, status, duration, fact, chevron, detail, body, input, output, outputSummary, actions. Options: density=auto|row (default auto).
-- Checkbox (checkbox): A native checkbox with its label, including the mixed state. Parts: root, input, label. Options: none. Replaces: <input type="checkbox">.
+- Checkbox (checkbox): A native checkbox whose mixed state is part of its checked value. Parts: root, input, label. Options: none. Replaces: <input type="checkbox">.
 - CodeBlock (code-block): A block of code with its language, an optional title, line annotations, soft wrap and copy. Parts: root, header, heading, title, caption, language, actions, copyIcon, copiedIcon, content, code, feedback. Options: size=regular|compact (default regular). Replaces: code in <pre>.
 - Combobox (combobox): An editable, single-choice picker with a native form fallback. Parts: root, native, input, trigger, content, list, item, itemLabel, itemDescription, empty, status. Options: none.
 - CommandPalette (command-palette): Search the host's commands, run one, and give focus back to where the reader was. Parts: root, dialog, search, searchIcon, input, list, group, heading, option, icon, label, empty, count. Options: none.
@@ -199,7 +199,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - StatGroup (stat-group): Related figures in one outlined strip, divided by hairlines, such as a run's status, duration, agent and steps. Pass `Stat` children, usually at `size="compact"`; the strip wraps to more rows when it runs out of width. Parts: root, item. Options: none.
 - Status (status): The state badge: a decorative dot and the state in a word or two, on a soft tint of the state's ink. Use as slot content; composed markers remain owned by WorkCard and Timeline. Parts: root, label. Options: none.
 - StatusDot (status-dot): A decorative work-status mark; the owner supplies adjacent accessible text. Parts: root. Options: variant=dot|glyph|step (default dot).
-- Switch (switch): A native checkbox with switch semantics; form reset and keyboard remain native. Parts: root, input, track, thumb, label. Options: none. Replaces: checkbox switch.
+- Switch (switch): A binary native checkbox with switch semantics. Parts: root, input, track, thumb, label. Options: none. Replaces: checkbox switch.
 - Table (table): Data table. Sorting and selection are reported; row order and records stay with the caller. Parts: root, scroller, table, header, heading, sort, resize, body, row, cell, select. Options: none. Replaces: <table>.
 - Tabs (tabs): Composes a tab list and its panels. Switching tabs preserves panel state. Parts: root, list, indicator, tab, panel. Options: none.
 - Tag (tag): A categorical or metadata label; use Pill for interactive filters. Parts: root, remove. Options: tone=neutral|accent|warning|success|danger (default neutral); variant=label|path (default label).

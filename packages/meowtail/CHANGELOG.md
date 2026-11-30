@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Compose Checkbox and Switch from native input and label parts. Checkbox represents mixed
+  selection in its checked value. Both accept cancelable checked changes and controllers.
+
 - Build Drawer and ImageLightbox on the native Dialog. Composer suggestions now
   bind directly to the shared popup engine and CSS anchor width.
 

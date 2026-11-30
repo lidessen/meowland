@@ -27,6 +27,7 @@ export type ExpansionChangeReason = "toggle-press" | "arrow-key" | "asterisk-key
 
 export type ActionChangeReason = "action-press" | "imperative";
 export type InputChangeReason = "input-edit" | "imperative";
+export type ToggleChangeReason = "input-press" | "imperative";
 
 export interface ChangeDetails<Reason extends string> {
   readonly reason: Reason;

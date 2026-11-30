@@ -4,6 +4,8 @@ import { defineStory } from "meowbook";
 import {
   Button,
   Checkbox,
+  CheckboxInput,
+  CheckboxLabel,
   RiskConfirmation,
   RiskConfirmationAction,
   AlertDialogContent,
@@ -52,12 +54,14 @@ export const RiskConfirmationStory = defineStory({
                 This action removes the local example from this demonstration.
               </AlertDialogDescription>
               <Checkbox
-                label="I understand the example will be removed."
                 checked={acknowledged}
-                onChange={(event) => {
-                  acknowledged.value = (event.currentTarget as HTMLInputElement).checked;
+                onCheckedChange={(next) => {
+                  acknowledged.value = next === true;
                 }}
-              />
+              >
+                <CheckboxInput />
+                <CheckboxLabel>I understand the example will be removed.</CheckboxLabel>
+              </Checkbox>
               <AlertDialogCancel
                 onClick={() => {
                   feedback.value = "Removal cancelled.";

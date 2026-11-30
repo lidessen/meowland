@@ -1,6 +1,6 @@
 # Component contract status
 
-This table is generated from the v2 static audit: 269 component entries and 33 findings (change-details: 12, liveness: 8, props-uninspected: 7, retired-prop: 6). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
+This table is generated from the v2 static audit: 275 component entries and 33 findings (change-details: 12, liveness: 8, props-uninspected: 7, retired-prop: 6). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
 
 The audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness and owned JSX state. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).
 
@@ -71,6 +71,8 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `chat-task`                        | Beta         | None detected by these rules                                                                          |
 | `chat-tool-call`                   | Beta         | None detected by these rules                                                                          |
 | `checkbox`                         | Beta         | None detected by these rules                                                                          |
+| `checkbox-input`                   | Experimental | None detected by these rules                                                                          |
+| `checkbox-label`                   | Experimental | None detected by these rules                                                                          |
 | `code-block`                       | Beta         | None detected by these rules                                                                          |
 | `combobox`                         | Experimental | None detected by these rules                                                                          |
 | `combobox-content`                 | Experimental | None detected by these rules                                                                          |
@@ -246,6 +248,10 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `status`                           | Beta         | None detected by these rules                                                                          |
 | `status-dot`                       | Beta         | None detected by these rules                                                                          |
 | `switch`                           | Beta         | None detected by these rules                                                                          |
+| `switch-input`                     | Experimental | None detected by these rules                                                                          |
+| `switch-label`                     | Experimental | None detected by these rules                                                                          |
+| `switch-thumb`                     | Experimental | None detected by these rules                                                                          |
+| `switch-track`                     | Experimental | None detected by these rules                                                                          |
 | `table`                            | Beta         | change-details: `onSelectedChange`; change-details: `onSortChange`                                    |
 | `tabs`                             | Beta         | None detected by these rules                                                                          |
 | `tabs-indicator`                   | Experimental | None detected by these rules                                                                          |

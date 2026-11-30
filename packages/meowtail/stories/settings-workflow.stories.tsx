@@ -4,6 +4,8 @@ import { defineStory } from "meowbook";
 import {
   Button,
   Checkbox,
+  CheckboxInput,
+  CheckboxLabel,
   Container,
   Field,
   FieldControl,
@@ -163,22 +165,30 @@ function deliveryPreferences() {
               <FieldsetContent>
                 <Checkbox
                   name="mentions"
-                  label="When someone mentions me or requests my review"
+
                   checked={mentions}
-                  onChange={(event: Event) => {
-                    mentions.value = (event.currentTarget as HTMLInputElement).checked;
+                  onCheckedChange={(next) => {
+                    mentions.value = next === true;
                     edited();
                   }}
-                />
+                >
+                  <CheckboxInput />
+                  <CheckboxLabel>When someone mentions me or requests my review</CheckboxLabel>
+                </Checkbox>
                 <Checkbox
                   name="milestones"
-                  label="When a project milestone is completed or its due date changes"
+
                   checked={milestones}
-                  onChange={(event: Event) => {
-                    milestones.value = (event.currentTarget as HTMLInputElement).checked;
+                  onCheckedChange={(next) => {
+                    milestones.value = next === true;
                     edited();
                   }}
-                />
+                >
+                  <CheckboxInput />
+                  <CheckboxLabel>
+                    When a project milestone is completed or its due date changes
+                  </CheckboxLabel>
+                </Checkbox>
               </FieldsetContent>
             </Fieldset>
 

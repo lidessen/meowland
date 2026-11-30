@@ -1,109 +1,154 @@
-import { type Props, type Context, h } from "meowjsx";
-import { isSignal, mapSignal, unwrap, type MaybeSignal } from "meowjsx/signal";
+import { composePartRef, h, useContext, type Child, type Context, type Props } from "meowjsx";
+import { deferStaticAttribute } from "meowjsx/web";
+import { derived, type MaybeSignal } from "meowjsx/signal";
+import { bindAgentActions } from "../internal/agent-actions";
+import {
+  createToggle,
+  suppressToggleAgentContext,
+  toggleContext,
+  toggleInputBindings,
+  useToggle,
+  type ToggleChecked,
+  type ToggleController,
+  type ToggleScope,
+  type ToggleState,
+} from "../internal/toggle";
+import type { ChangeDetails, ToggleChangeReason } from "../shared/change-details";
 
-interface NativeToggleProps extends Props {
-  checked?: MaybeSignal<boolean>;
-  defaultChecked?: boolean;
-  /** Native indeterminate property. Assistive technology reads `aria-checked="mixed"`. */
-  indeterminate?: MaybeSignal<boolean>;
-  onChange?: (event: Event) => void;
-}
-
-export interface CheckboxProps extends NativeToggleProps {
-  label: MaybeSignal<string>;
-  /** Keep the accessible name while hiding the visible label, for compact tables. */
-  labelHidden?: boolean;
-  className?: Props["className"];
-}
-
-function mixedValue(indeterminate: MaybeSignal<boolean> | undefined): boolean {
-  return Boolean(indeterminate !== undefined && unwrap(indeterminate));
-}
-
-/** Native state owns uncontrolled toggles; controlled callers retain the final say. */
-export function nativeToggleBindings({
-  checked,
-  defaultChecked = false,
-  indeterminate,
-  onChange,
-  ref,
-  ...props
-}: NativeToggleProps): Props {
-  const mixedAttr =
-    indeterminate === undefined
-      ? undefined
-      : isSignal(indeterminate)
-        ? mapSignal(indeterminate, (value) => (value ? "mixed" : undefined))
-        : unwrap(indeterminate)
-          ? "mixed"
-          : undefined;
-  const apply = (input: HTMLInputElement) => {
-    input.defaultChecked = defaultChecked;
-    input.checked = checked === undefined ? defaultChecked : unwrap(checked);
-    input.indeterminate = mixedValue(indeterminate);
+export type CheckboxChecked = ToggleChecked;
+export type CheckboxCheckedChangeReason = ToggleChangeReason;
+export type CheckboxState = ToggleState<CheckboxChecked>;
+export type CheckboxController = ToggleController<CheckboxChecked>;
+const controllers = new WeakMap<CheckboxController, CheckboxController>();
+export function createCheckboxController(): CheckboxController {
+  const controller: CheckboxController = {
+    getChecked: () => controllers.get(controller)?.getChecked() ?? false,
+    setChecked: (next, options) => controllers.get(controller)?.setChecked(next, options) ?? false,
+    focus: () => controllers.get(controller)?.focus() ?? false,
   };
-  return {
-    ...props,
-    type: "checkbox",
-    checked: checked !== undefined ? checked : defaultChecked,
-    "aria-checked": mixedAttr,
-    ref: [
-      ref,
-      (input: HTMLInputElement) => {
-        apply(input);
-        let disposed = false;
-        let timer: ReturnType<typeof setTimeout> | undefined;
-        const reset = (event: Event) => {
-          if (checked === undefined || event.target !== input.form) return;
-          clearTimeout(timer);
-          timer = setTimeout(() => {
-            if (!disposed && !event.defaultPrevented) apply(input);
-          }, 0);
-        };
-        const refresh = () => {
-          if (!disposed) apply(input);
-        };
-        const unsubIndeterminate = isSignal(indeterminate)
-          ? indeterminate.subscribe(refresh)
-          : undefined;
-        const unsubChecked = isSignal(checked) ? checked.subscribe(refresh) : undefined;
-        // The native form owner may change through the form attribute after mount.
-        input.ownerDocument.addEventListener("reset", reset, true);
-        return () => {
-          disposed = true;
-          clearTimeout(timer);
-          unsubIndeterminate?.();
-          unsubChecked?.();
-          input.ownerDocument.removeEventListener("reset", reset, true);
-        };
-      },
-    ],
-    onChange: (event: Event) => {
-      onChange?.(event);
-      const input = event.currentTarget as HTMLInputElement;
-      if (checked !== undefined) input.checked = unwrap(checked);
-      if (indeterminate !== undefined) input.indeterminate = unwrap(indeterminate);
-    },
-  };
+  return controller;
+}
+export interface CheckboxProps extends Props {
+  checked?: MaybeSignal<CheckboxChecked>;
+  defaultChecked?: CheckboxChecked;
+  onCheckedChange?: (
+    value: CheckboxChecked,
+    details: ChangeDetails<CheckboxCheckedChangeReason>,
+  ) => void;
+  disabled?: MaybeSignal<boolean>;
+  readOnly?: MaybeSignal<boolean>;
+  required?: MaybeSignal<boolean>;
+  id?: MaybeSignal<string | undefined>;
+  name?: MaybeSignal<string | undefined>;
+  form?: MaybeSignal<string | undefined>;
+  value?: MaybeSignal<string | undefined>;
+  controller?: CheckboxController;
+  label?: never;
+  labelHidden?: never;
+  indeterminate?: never;
+  onChange?: never;
+  render?: (props: Props, state: CheckboxState) => Child;
+}
+export interface CheckboxPartProps extends Props {
+  render?: (props: Props, state: CheckboxState) => Child;
 }
 
-/** A native checkbox with its label, including the mixed state. */
+/** A native checkbox whose mixed state is part of its checked value. */
 export function Checkbox(
-  { label, labelHidden, className, ...props }: CheckboxProps,
-  context: Context<typeof Checkbox>,
+  {
+    checked,
+    defaultChecked,
+    onCheckedChange,
+    disabled,
+    readOnly,
+    required,
+    id,
+    name,
+    form,
+    value,
+    controller,
+    render,
+    children,
+    ref,
+    className,
+    ...props
+  }: CheckboxProps,
+  component: Context<typeof Checkbox>,
 ) {
-  const inputProps = nativeToggleBindings(props);
-  return (
-    <label
-      className={className}
-      data-label-hidden={labelHidden ? "true" : undefined}
-      ref={[context.parts.root]}
-    >
-      <input {...inputProps} ref={[context.parts.input, inputProps.ref]} />
-      <span data-label-hidden={labelHidden ? "true" : undefined} ref={[context.parts.label]}>
-        {label}
-      </span>
-    </label>
+  const scope = createToggle(
+    "checkbox",
+    {
+      checked,
+      defaultChecked,
+      onCheckedChange,
+      disabled,
+      readOnly,
+      required,
+      id,
+      name,
+      form,
+      value,
+    },
+    component,
+    props,
+    true,
+    false,
   );
+  const suppressed = useContext(suppressToggleAgentContext);
+  if (controller) {
+    if (controllers.has(controller))
+      throw new Error("A Checkbox controller can control one mounted Checkbox");
+    controllers.set(controller, {
+      getChecked: () => scope.state.checked.value,
+      setChecked: (next, options) =>
+        scope.request(next, options?.reason ?? "imperative", options?.event),
+      focus: scope.focus,
+    });
+    component.onCleanup(() => controllers.delete(controller));
+  }
+  const bindings: Props = {
+    className,
+    "data-checked": derived(() => scope.state.checked.value === true),
+    "data-indeterminate": derived(() => scope.state.checked.value === "indeterminate"),
+    "data-disabled": scope.state.disabled,
+    "data-readonly": scope.state.readOnly,
+    ref: [
+      composePartRef(component.parts.root),
+      ref,
+      (element: HTMLElement) =>
+        suppressed
+          ? undefined
+          : bindAgentActions(element, component.parts.root, {
+              setChecked: (next) =>
+                (typeof next === "boolean" || next === "indeterminate") &&
+                scope.request(next, "imperative", undefined, "agent"),
+              focus: scope.focus,
+            }),
+    ],
+    children: (
+      <toggleContext.Provider value={scope as unknown as ToggleScope<ToggleChecked>}>
+        {children}
+      </toggleContext.Provider>
+    ),
+  };
+  return render ? render(bindings, scope.state) : <span {...bindings} />;
 }
-Checkbox.meta = { name: "checkbox", parts: ["root", "input", "label"] } as const;
+Checkbox.meta = {
+  name: "checkbox",
+  parts: ["root", "input", "label"],
+  agent: ["setChecked", "focus"],
+} as const;
+export function CheckboxInput({ render, ref, ...props }: CheckboxPartProps) {
+  const scope = useToggle("checkbox");
+  const bindings = toggleInputBindings(scope, scope.parts.input!, props, ref, false);
+  return render ? render(bindings, scope.state) : <input {...bindings} />;
+}
+export function CheckboxLabel({ render, ref, ...props }: CheckboxPartProps) {
+  const scope = useToggle("checkbox");
+  const bindings: Props = {
+    ...props,
+    htmlFor: deferStaticAttribute(scope.inputId),
+    ref: [composePartRef(scope.parts.label!), ref],
+  };
+  return render ? render(bindings, scope.state) : <label {...bindings} />;
+}

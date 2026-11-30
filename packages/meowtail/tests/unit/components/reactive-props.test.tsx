@@ -7,7 +7,7 @@ import { AssistantComposer } from "../../../src/chat/assistant-composer";
 import { AssistantView } from "../../../src/chat/assistant";
 import type { AssistantDraft } from "../../../src/chat/assistant-types";
 import { ChatComposer } from "../../../src/chat/composer";
-import { Checkbox } from "../../../src/components/checkbox";
+import { Checkbox, CheckboxInput, CheckboxLabel } from "../../../src/components/checkbox";
 import {
   RadioGroup,
   RadioGroupItem,
@@ -113,7 +113,10 @@ test("controlled false, zero, and empty string stay live after mount", async () 
         </SelectContent>
       </Select>
       <MetaRow items={[{ label: "Ready" }]} progress={progress} />
-      <Checkbox label="Save" checked={checked} defaultChecked />
+      <Checkbox checked={checked} defaultChecked>
+        <CheckboxInput />
+        <CheckboxLabel>Save</CheckboxLabel>
+      </Checkbox>
       <RiskConfirmation id="reactive-risk" open={false} acknowledged={acknowledged}>
         <AlertDialogContent keepMounted>
           <AlertDialogTitle>Confirm</AlertDialogTitle>

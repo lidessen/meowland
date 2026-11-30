@@ -30,6 +30,10 @@ import {
   AutocompleteInput,
   Combobox,
   ComboboxInput,
+  Checkbox,
+  CheckboxInput,
+  Switch,
+  SwitchInput,
   Table,
   Menu,
   MenuTrigger,
@@ -47,6 +51,33 @@ import {
   Drawer,
   DrawerContent,
 } from "../../src/components";
+
+const checkboxMixed: JSX.Element = (
+  <Checkbox checked="indeterminate">
+    <CheckboxInput aria-label="Partial" />
+  </Checkbox>
+);
+const switchBinary: JSX.Element = (
+  <Switch checked>
+    <SwitchInput aria-label="Enabled" />
+  </Switch>
+);
+const switchMixed: JSX.Element = (
+  // @ts-expect-error A switch has no mixed state.
+  <Switch checked="indeterminate">
+    <SwitchInput aria-label="Enabled" />
+  </Switch>
+);
+const oldCheckboxLabel: JSX.Element = (
+  // @ts-expect-error Checkbox accepts a label part.
+  <Checkbox label="Old">
+    <CheckboxInput />
+  </Checkbox>
+);
+void checkboxMixed;
+void switchBinary;
+void switchMixed;
+void oldCheckboxLabel;
 
 const button: JSX.Element = (
   <Button tone="danger" size="small" type="submit">

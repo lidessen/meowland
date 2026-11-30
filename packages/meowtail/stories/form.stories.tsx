@@ -15,6 +15,10 @@ import {
   Form,
   Input,
   Switch,
+  SwitchInput,
+  SwitchTrack,
+  SwitchThumb,
+  SwitchLabel,
 } from "meowtail";
 import { Measure, Note, Specimen, Specimens } from "./specimen";
 
@@ -95,7 +99,13 @@ export const FormStory = defineStory({
                   </Select>
                 </FieldControl>
               </Field>
-              <Switch name="verify" label="Verify certificates" defaultChecked />
+              <Switch name="verify" defaultChecked>
+                <SwitchInput />
+                <SwitchTrack>
+                  <SwitchThumb />
+                </SwitchTrack>
+                <SwitchLabel>Verify certificates</SwitchLabel>
+              </Switch>
             </Form>
             <Note role="status">{cancelled}</Note>
           </Measure>

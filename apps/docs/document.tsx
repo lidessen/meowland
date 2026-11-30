@@ -695,6 +695,12 @@ function sidebarGroups(catalog: Catalog, packages: DocsPackage[], path: string):
           icon: navIcon(PAGE_ICONS.components),
         },
         {
+          id: "blocks",
+          href: "/blocks/",
+          label: "Blocks",
+          icon: navIcon(PAGE_ICONS.blocks),
+        },
+        {
           id: "gallery",
           href: "/gallery/",
           label: "Component playground",
@@ -743,6 +749,7 @@ function sidebarPages(
   return [
     { href: "/", label: "Home" },
     { href: "/components/", label: "Components" },
+    { href: "/blocks/", label: "Blocks" },
     ...packages.map((entry) => ({ href: `/${entry.path}/`, label: entry.title })),
     ...catalog.navigation.flatMap((group) =>
       group.entries.map((entry) => ({ href: entry.href, label: entry.label })),

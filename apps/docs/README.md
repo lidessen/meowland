@@ -52,6 +52,9 @@ follow their separate manual workflow.
 | File                      | What it owns                                                                            |
 | ------------------------- | --------------------------------------------------------------------------------------- |
 | `build.ts`                | The build order: discover the stories, generate the site, then build the galleries.     |
+| `blocks.ts`               | Registry block entries, installed files and their mapped preview stories.               |
+| `block-pages.tsx`         | The Blocks index, interactive previews, source pages and Markdown copies.               |
+| `block-styles.ts`         | The documentation layout for the Blocks index and previews.                             |
 | `catalog.ts`              | The story manifest and the component registry become the component reference.           |
 | `code.ts`                 | The source of a story, sliced out of the story file at build time.                      |
 | `families.ts`             | The Meowtail component families, read from its catalog, and the reading form of a name. |
@@ -74,7 +77,10 @@ dist/
   index.html                     the home page
   packages/<pkg>/index.html      the package pages
   components/<kebab>/index.html  the component pages
+  blocks/index.html              the Blocks catalog
+  blocks/<name>/index.html       an installable block and its source
   examples/<story>/index.html    the stories that compose several components
+  registry/                      the standalone registry and installer
   gallery/                       the Meowbook playground and its live canvas
   gallery/slides/                the presentation playground
   llm.txt  llms.txt  agents.md   the agent-facing indexes
@@ -85,7 +91,8 @@ dist/
 
 The Markdown copies are for agents. A component's copy carries what its page shows minus the live
 preview: the install command, the import line, the registration, the props table, the DOM parts
-and the code of every example. The [Meowland skill](../../skills/meowland/SKILL.md) and `llms.txt`
+and the code of every example. A block's Markdown copy carries the registry source and its shared
+files. The [Meowland skill](../../skills/meowland/SKILL.md) and `llms.txt`
 point agents at them.
 
 ## The boundaries
@@ -104,6 +111,9 @@ point agents at them.
   maintain another planning inventory. A documented page the families do not list goes under
   the catalog category its own stories name (region layout under "Pages and layout"), otherwise
   under "Icons and theme", and a story that declares no `component` under "Composition examples".
+- Blocks listed at `/blocks/` join registry items to explicitly mapped stories in `blocks.ts`.
+  Previewed block stories live on their block pages; other composition stories remain under
+  `/examples/`. A block without a suitable story stays in the registry until its preview exists.
 - Vercel deploys this static site from the repository configuration. The GitHub build-and-lint
   workflow does not publish it, and the npm release workflow remains separate.
 

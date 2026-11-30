@@ -30,6 +30,8 @@ import {
   StoryExample,
 } from "./parts";
 import { renderDocument, SITE_DESCRIPTION, SITE_NAME, type TrailItem } from "./document";
+import { BlockPage, BlocksIndex } from "./block-pages";
+import type { BlockEntry } from "./blocks";
 
 /** Everything the page builders need that is not part of the Meowpress context. */
 export interface DocsState {
@@ -38,10 +40,13 @@ export interface DocsState {
   sources: Map<string, StorySource>;
   /** The props each component declares, by component name. */
   props?: Map<string, ComponentProps>;
+  /** Registry-backed blocks with their installed files and preview stories. */
+  blocks?: BlockEntry[];
 }
 
 /** The index of every component page. */
 export const COMPONENTS_PATH = "components";
+export const BLOCKS_PATH = "blocks";
 
 /** The package that owns the component library. */
 export const COMPONENT_PACKAGE = "meowtail";
@@ -122,6 +127,11 @@ function trailFor(path: string, state: DocsState): TrailItem[] {
     return [{ label: "Packages", href: "/#packages" }, { label: entry?.title ?? "Package" }];
   }
   if (path === COMPONENTS_PATH) return [{ label: "Components" }];
+  if (path === BLOCKS_PATH) return [{ label: "Blocks" }];
+  if (path.startsWith("blocks/")) {
+    const block = state.blocks?.find((candidate) => candidate.path === path);
+    return [{ label: "Blocks", href: "/blocks/" }, { label: block?.title ?? "Block" }];
+  }
   if (path.startsWith("components/")) {
     const component = state.catalog.components.find((candidate) => candidate.path === path);
     return [
@@ -613,7 +623,7 @@ function ComponentPage({
               <Note>
                 The component's static <code>meta</code> declares the name{" "}
                 <code>{component.meta.name}</code>. Register its function with{" "}
-                <code>createMeowtail({"{ components: [...] }"})</code> on the runtime that renders
+                <code>createMeowtail()</code> on the runtime that renders
                 it.
               </Note>
             ) : (
@@ -720,6 +730,11 @@ export function renderPageBody(
 ): Child {
   if (path === "") return <HomePage state={state} />;
   if (path === COMPONENTS_PATH) return <ComponentsPage state={state} />;
+  if (path === BLOCKS_PATH) return <BlocksIndex blocks={state.blocks ?? []} />;
+  if (path.startsWith("blocks/")) {
+    const block = state.blocks?.find((candidate) => candidate.path === path);
+    return block ? <BlockPage block={block} /> : <Note>Unknown block.</Note>;
+  }
   if (path.startsWith("packages/")) {
     const name = path.slice("packages/".length);
     const entry = state.packages.find((candidate) => candidate.path === path);
@@ -777,6 +792,10 @@ export function buildPages(
 
   add("", SITE_NAME, SITE_DESCRIPTION, "Overview", 0);
   add(COMPONENTS_PATH, "Components", COMPONENTS_SUMMARY, "Overview", 5);
+  add(BLOCKS_PATH, "Blocks", "Complete interfaces built from Meowtail components.", "Overview", 6);
+  for (const block of state.blocks ?? []) {
+    add(block.path, block.title, block.description, "Blocks", 25);
+  }
   for (const entry of state.packages) {
     add(entry.path, entry.title, entry.summary, "Packages", 10);
   }

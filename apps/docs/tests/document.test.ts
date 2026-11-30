@@ -108,7 +108,7 @@ describe("the page document", () => {
 
   test("the rail leads entry pages and packages with icons and marks component groups", () => {
     const html = document("components/button");
-    expect(html.match(/data-slot="nav-list-icon"/g)).toHaveLength(3 + packages.length);
+    expect(html.match(/data-slot="nav-list-icon"/g)).toHaveLength(4 + packages.length);
     expect(html).toContain('class="meow-icon docs-nav-group-icon"');
     expect(html).toMatch(
       /nav-list-group-title"><button[^>]*aria-expanded="true"[^>]*><svg[^>]*docs-nav-group-icon[\s\S]*?<span>Basic controls<\/span>/,
@@ -302,8 +302,8 @@ describe("the page sequence", () => {
   test("a page links the pages before and after it in sidebar order", () => {
     const html = document("packages/meowtail");
     const pager = html.slice(html.indexOf('class="docs-pager"'));
-    expect(pager).toContain('href="/components/" rel="prev"');
-    expect(pager).toContain("Components");
+    expect(pager).toContain('href="/blocks/" rel="prev"');
+    expect(pager).toContain("Blocks");
     expect(pager).toContain('rel="next"');
     expect(pager).not.toContain("/gallery/");
   });

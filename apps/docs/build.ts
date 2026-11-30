@@ -13,6 +13,8 @@ import { readPackages } from "./packages";
 import { readComponentProps, splitSummary } from "./props";
 import { createSiteConfig } from "./site.config";
 import { type DocsState } from "./pages";
+import { readBlockCatalog } from "./blocks";
+import { buildStaticRegistry } from "../../scripts/static-registry";
 import { DARK_LOGO, LIGHT_LOGO, SITE_NAME } from "./document";
 import { DOCS_APPEARANCE_STORE, DOCS_THEME_STORE, DOCS_THEMES, DOCS_THEME_LABELS } from "./theme";
 import type { GalleryConfig, StoryConfig } from "meowbook";
@@ -52,6 +54,20 @@ export async function buildDocs(): Promise<void> {
     undefined,
     await readFamilies(root),
   );
+  const blocks = await readBlockCatalog(root, stories);
+  const blockStoryIds = new Set(blocks.map((block) => block.story.id));
+  const blockExamplePaths = new Set(
+    catalog.examples
+      .filter((example) => blockStoryIds.has(example.story.id))
+      .map((example) => example.path),
+  );
+  catalog.examples = catalog.examples.filter((example) => !blockStoryIds.has(example.story.id));
+  catalog.navigation = catalog.navigation
+    .map((group) => ({
+      ...group,
+      entries: group.entries.filter((entry) => !blockExamplePaths.has(entry.path)),
+    }))
+    .filter((group) => group.entries.length > 0);
 
   const props = await readComponentProps(resolve(root, "packages/meowtail/src"));
   // What a component is comes from the first sentence of its JSDoc; a story description says
@@ -60,8 +76,12 @@ export async function buildDocs(): Promise<void> {
     const summary = props.get(component.title)?.summary;
     if (summary) component.summary = splitSummary(summary).summary.replace(/`/g, "");
   }
-  const state: DocsState = { catalog, packages, sources, props };
+  const state: DocsState = { catalog, packages, sources, props, blocks };
   await buildSite(createSiteConfig(state, outputDirectory));
+  await buildStaticRegistry({
+    registryPath: resolve(root, "packages/meowtail/registry/registry.json"),
+    outputDir: resolve(outputDirectory, "registry"),
+  });
   await removeEmptyScriptChunks(outputDirectory);
   await highlightStaticCode(outputDirectory);
   await writeSearchIndex(outputDirectory);
@@ -86,6 +106,7 @@ export async function buildDocs(): Promise<void> {
   // Each story's docs page is known only once the catalog is built, so the link joins here.
   const pages = new Map<string, string>();
   for (const example of catalog.examples) pages.set(example.story.id, `/${example.path}/`);
+  for (const block of blocks) pages.set(block.story.id, `/${block.path}/`);
   for (const component of catalog.components)
     for (const story of component.stories)
       if (!pages.has(story.id)) pages.set(story.id, `/${component.path}/`);

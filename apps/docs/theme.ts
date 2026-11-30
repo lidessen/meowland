@@ -1,5 +1,6 @@
 import { compileTokens, defineTokens, type TokenSet } from "meowcss";
 import { css, defineTheme, parts } from "meowcss/meowjsx";
+import { blockStyles } from "./block-styles";
 import type {
   Breadcrumb,
   CodeBlock,
@@ -1463,5 +1464,6 @@ export const docsTheme = defineTheme({
     docsDoodleTokenStyles,
     docsPineTokenStyles,
     docsStyles,
+    blockStyles,
   ],
 });

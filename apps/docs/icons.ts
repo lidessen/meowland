@@ -31,6 +31,7 @@ import { EXAMPLE_GROUP, FOUNDATIONS_GROUP, UNCATEGORIZED_GROUP } from "./catalog
 export const PAGE_ICONS = {
   home: House,
   components: Blocks,
+  blocks: LayoutDashboard,
   gallery: LayoutPanelLeft,
 } satisfies Record<string, IconNode>;
 

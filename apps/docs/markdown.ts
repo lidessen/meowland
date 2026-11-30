@@ -23,6 +23,7 @@ import { splitSummary, type ComponentProps } from "./props";
 import * as meowtail from "meowtail";
 import * as meowtailIcons from "meowtail/icons";
 import { SITE_DESCRIPTION, SITE_NAME } from "./document";
+import { blockMarkdown, blocksIndexMarkdown } from "./block-pages";
 
 /**
  * The Markdown an agent reads in place of a page. Each copy says what the HTML page says, minus
@@ -203,7 +204,7 @@ export function componentMarkdown(component: CatalogComponent, state: DocsState)
   if (component.meta) {
     lines.push(
       "",
-      `Register \`${component.title}\` on the runtime that renders it: \`createMeowtail({ components: [${component.title}] })\`, or pass the complete \`meowtailComponents\` list. Its registry name is \`${component.meta.name}\`.`,
+      `Register \`${component.title}\` on the runtime that renders it: \`createMeowtail()\`, or pass the complete \`meowtailComponents\` list. Its registry name is \`${component.meta.name}\`.`,
     );
   }
   lines.push(
@@ -388,6 +389,9 @@ function markdownFor(
 ): string | undefined {
   if (path === "") return homeMarkdown(state);
   if (path === COMPONENTS_PATH) return componentsIndexMarkdown(state);
+  if (path === "blocks") return blocksIndexMarkdown(state.blocks ?? []);
+  const block = state.blocks?.find((candidate) => candidate.path === path);
+  if (block) return blockMarkdown(block);
   const entry = state.packages.find((candidate) => candidate.path === path);
   if (entry) return packageMarkdown(entry, contentBySlug.get(path));
   const component = state.catalog.components.find((candidate) => candidate.path === path);

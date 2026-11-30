@@ -1,6 +1,22 @@
 import { h, type Child } from "meowjsx";
 import { isSignal, mapSignal, signal, type MaybeSignal } from "meowjsx/signal";
-import { Button, Field, Grid, Inline, Input, Section, Select, Stack, Textarea } from "meowtail";
+import {
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+  Field,
+  Grid,
+  Inline,
+  Input,
+  Select,
+  Stack,
+  Text,
+  Textarea,
+} from "meowtail";
 
 export interface FormCardField {
   /** The form value's name; a host can also find the control by it. */
@@ -14,6 +30,8 @@ export interface FormCardField {
   /** Takes a whole row, such as a path or a prompt; short fields share rows. */
   wide?: boolean;
   rows?: number;
+  /** One line under the control, such as what a path must point to. */
+  hint?: string;
   value?: MaybeSignal<string>;
   onChange?: (value: string) => void;
   /** Leaves the field out while true, such as a provider reference outside provider mode. */
@@ -32,6 +50,8 @@ export interface FormCardProps {
   onSubmit: (values: Record<string, string>) => void;
   cancelLabel?: string;
   onCancel?: () => void;
+  /** A quiet line at the start of the footer, such as where the result appears. */
+  note?: Child;
 }
 
 function Control({ field }: { field: FormCardField }) {
@@ -69,7 +89,7 @@ function Control({ field }: { field: FormCardField }) {
 
 function FieldView({ field }: { field: FormCardField }) {
   const view = (
-    <Field label={field.label}>
+    <Field label={field.label} description={field.hint}>
       <Control field={field} />
     </Field>
   );
@@ -89,42 +109,54 @@ export function FormCard(props: FormCardProps): Child {
   const short = props.fields.filter((field) => !field.wide);
   const wide = props.fields.filter((field) => field.wide);
   return (
-    <Section variant="card" title={props.title} description={props.description}>
-      <form
-        id={props.id}
-        onSubmit={(event: SubmitEvent) => {
-          event.preventDefault();
-          const values = Object.fromEntries(
-            [...new FormData(event.currentTarget as HTMLFormElement)]
-              .map(([key, value]) => [key, String(value).trim()])
-              .filter(([, value]) => value),
-          ) as Record<string, string>;
-          props.onSubmit(values);
-        }}
-      >
-        <Stack gap="normal">
-          {short.length ? (
-            <Grid columns="auto" minColumnWidth="compact" gap="compact">
-              {short.map((field) => (
-                <FieldView field={field} />
-              ))}
-            </Grid>
-          ) : null}
-          {wide.map((field) => (
-            <FieldView field={field} />
-          ))}
-          <Inline gap="compact" justify="end">
-            {props.onCancel ? (
-              <Button variant="quiet" size="small" onClick={props.onCancel}>
-                {props.cancelLabel ?? "Cancel"}
-              </Button>
+    // The form wraps the card, so the card's own parts stay its direct children and keep their spacing.
+    <form
+      id={props.id}
+      onSubmit={(event: SubmitEvent) => {
+        event.preventDefault();
+        const values = Object.fromEntries(
+          [...new FormData(event.currentTarget as HTMLFormElement)]
+            .map(([key, value]) => [key, String(value).trim()])
+            .filter(([, value]) => value),
+        ) as Record<string, string>;
+        props.onSubmit(values);
+      }}
+    >
+      <Card>
+        <CardHeader>
+          <CardTitle>{props.title}</CardTitle>
+          {props.description ? <CardDescription>{props.description}</CardDescription> : null}
+        </CardHeader>
+        <CardContent>
+          <Stack gap="normal">
+            {short.length ? (
+              <Grid columns="auto" minColumnWidth="compact" gap="compact">
+                {short.map((field) => (
+                  <FieldView field={field} />
+                ))}
+              </Grid>
             ) : null}
-            <Button type="submit" size="small" disabled={props.busy}>
-              {props.submitLabel}
-            </Button>
+            {wide.map((field) => (
+              <FieldView field={field} />
+            ))}
+          </Stack>
+        </CardContent>
+        <CardFooter>
+          <Inline gap="compact" align="center" justify="between" wrap style={{ flex: "1" }}>
+            {props.note ? <Text variant="caption">{props.note}</Text> : <span />}
+            <Inline gap="compact" align="center">
+              {props.onCancel ? (
+                <Button variant="quiet" size="small" onClick={props.onCancel}>
+                  {props.cancelLabel ?? "Cancel"}
+                </Button>
+              ) : null}
+              <Button type="submit" size="small" disabled={props.busy}>
+                {props.submitLabel}
+              </Button>
+            </Inline>
           </Inline>
-        </Stack>
-      </form>
-    </Section>
+        </CardFooter>
+      </Card>
+    </form>
   );
 }

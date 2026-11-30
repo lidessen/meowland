@@ -1,16 +1,51 @@
 import { h, type Child } from "meowjsx";
-import { Alert, Button, CodeBlock, Icon, Section, Stack } from "meowtail";
 import {
-  PropertiesPanel,
+  Alert,
+  Button,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  DescriptionItem,
+  DescriptionList,
+  Grid,
+  Icon,
+  Inline,
+  JsonBlock,
+  Link,
+  Stack,
+  Table,
+  Tag,
+  Text,
+} from "meowtail";
+import {
+  CardRow,
   RecordCard,
   RecordDocument,
+  StateMark,
   type ConsoleRecord,
   type ConsoleState,
 } from "./console-parts";
 
+/** One configured definition as the catalog lists it. */
+export interface CatalogDefinition {
+  id: string;
+  name: string;
+  href?: string;
+  enabled: boolean;
+  /** How it fires, as written: "on task.status_changed", "cron 0 3 * * *". */
+  trigger?: string;
+  workflow?: string;
+  version?: string;
+  /** Where it comes from: "local", "plugin:memory". */
+  source: string;
+}
+
 /**
- * Configured definitions (actions, workflows, schedules): whether the set could be read in full,
- * which definitions failed to load and why, then one row per definition with its trigger and source.
+ * Configured definitions (actions, workflows, schedules) as a table: whether the set could be read
+ * in full, which definitions failed to load and why, then one row per definition with its state,
+ * trigger, workflow, version and source.
  */
 export function DefinitionCatalog(props: {
   title: string;
@@ -18,10 +53,11 @@ export function DefinitionCatalog(props: {
   /** False when some sources could not be read, so the list may be missing definitions. */
   complete?: boolean;
   problems?: readonly string[];
-  definitions: readonly ConsoleRecord[];
+  definitions: readonly CatalogDefinition[];
   empty?: string;
 }) {
   const problems = props.problems ?? [];
+  const enabled = props.definitions.filter((definition) => definition.enabled).length;
   return (
     <Stack gap="relaxed">
       {props.complete === false ? (
@@ -34,28 +70,68 @@ export function DefinitionCatalog(props: {
           tone="danger"
           title={
             problems.length === 1
-              ? "1 definition has a problem"
-              : `${problems.length} definitions have problems`
+              ? "1 definition did not load"
+              : `${problems.length} definitions did not load`
           }
         >
           <Stack gap="none">
             {problems.map((problem) => (
-              <span>{problem}</span>
+              <code>{problem}</code>
             ))}
           </Stack>
         </Alert>
       ) : null}
-      <RecordCard
-        title={props.title}
-        description={props.description}
-        records={props.definitions}
-        empty={props.empty ?? "Nothing is defined"}
-      />
+      <Card>
+        <CardHeader>
+          <CardRow title={props.title} count={props.definitions.length} />
+          <CardDescription>
+            {props.description
+              ? `${props.description} ${enabled} of ${props.definitions.length} enabled.`
+              : `${enabled} of ${props.definitions.length} enabled.`}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {props.definitions.length ? (
+            <Table
+              label={props.title}
+              columns={[
+                { id: "name", header: "Name", minWidth: 180 },
+                { id: "trigger", header: "Trigger", minWidth: 200 },
+                { id: "workflow", header: "Workflow", width: 140 },
+                { id: "version", header: "Version", width: 80 },
+                { id: "source", header: "Source", width: 140 },
+              ]}
+              rows={props.definitions.map((definition) => ({
+                id: definition.id,
+                cells: [
+                  <Inline gap="compact" align="center" wrap={false}>
+                    <StateMark state={definition.enabled ? "done" : "pending"} />
+                    {definition.href ? (
+                      <Link href={definition.href}>{definition.name}</Link>
+                    ) : (
+                      definition.name
+                    )}
+                  </Inline>,
+                  definition.trigger ? <Tag kind="path">{definition.trigger}</Tag> : "unknown",
+                  definition.workflow ?? "inline steps",
+                  definition.version ?? "unknown",
+                  <Tag>{definition.source}</Tag>,
+                ],
+              }))}
+            />
+          ) : (
+            <Text variant="secondary">{props.empty ?? "Nothing is defined"}</Text>
+          )}
+        </CardContent>
+      </Card>
     </Stack>
   );
 }
 
-/** One definition: what it is, how it fires, what it recently started and its full source. */
+/**
+ * One definition: where it lives and whether it is on, how it fires beside what it recently
+ * started, and its stored source folded away until asked for.
+ */
 export function DefinitionDetail(props: {
   crumbs: readonly string[];
   title: string;
@@ -66,6 +142,7 @@ export function DefinitionDetail(props: {
   properties: readonly (readonly [string, Child])[];
   runs: readonly ConsoleRecord[];
   runsTitle?: string;
+  runsLink?: { label: string; href: string };
   /** The definition as stored, shown as JSON. */
   source: unknown;
 }) {
@@ -84,16 +161,28 @@ export function DefinitionDetail(props: {
         ) : undefined
       }
     >
-      <PropertiesPanel label="Definition" rows={props.properties} />
-      <RecordCard
-        title={props.runsTitle ?? "Recent runs"}
-        description="Newest first."
-        records={props.runs}
-        empty="No runs yet"
-      />
-      <Section variant="card" title="Source">
-        <CodeBlock language="json" code={JSON.stringify(props.source, null, 2)} />
-      </Section>
+      <Grid columns="auto" minColumnWidth="normal" gap="normal" align="start">
+        <Card>
+          <CardHeader>
+            <CardTitle>How it fires</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <DescriptionList layout="properties">
+              {props.properties.map(([term, value]) => (
+                <DescriptionItem term={term}>{value}</DescriptionItem>
+              ))}
+            </DescriptionList>
+          </CardContent>
+        </Card>
+        <RecordCard
+          title={props.runsTitle ?? "Recent runs"}
+          description="Newest first."
+          link={props.runsLink}
+          records={props.runs}
+          empty="It has not started a run yet"
+        />
+      </Grid>
+      <JsonBlock label="Stored definition" payload={props.source} />
     </RecordDocument>
   );
 }

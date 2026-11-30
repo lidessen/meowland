@@ -304,6 +304,32 @@ found two defects:
   Only an absent prop reset the selection. Both now select the first option, and a browser
   fixture covers the explicit-undefined case.
 
+### Page block redesign (2026-11-30)
+
+The page blocks were designed again, not just assembled. Changes per block:
+
+- **RecordCard:** the header is one line with the title, a count and a quiet "View all →" link.
+  An empty list reads as a check and a calm sentence.
+- **CoordinationBoard:** four figures lead the board (goals off track, running, queued, open
+  findings), all derived from the same data. A queue that could not be read shows as unknown,
+  not empty. Each goal has a slim bar and one caption ("2 of 4 milestones · moved 30m ago"), and
+  a finding's severity is a tag.
+- **GoalTracker:** each card leads with a progress ring and its count. The first open milestone
+  is marked Next, and a strip shows progress across every goal beside the filter.
+- **DefinitionCatalog:** a table with state, name, trigger as a code chip, workflow, version and
+  source. The detail sets "How it fires" beside recent runs and folds the stored definition away.
+- **SystemStatus and WorkSummary:** the summary is a quiet left-aligned card, not a large icon.
+- **FormCard:** a real card header and footer, a footer note, and field hints.
+
+Assembling them found three things:
+
+- CardHeader's own action slot moves the action under the title on cards narrower than about
+  500px, which is right for long actions but wrong for a link or a status. The blocks use
+  `CardRow` for that.
+- Card spaces its parts with direct-child rules, so a form must wrap the card rather than sit
+  inside it.
+- StatGroup's 140px minimum stacked four figures on a phone.
+
 ### Adoption in Workcells (2026-11-30)
 
 Workcells rebuilt its web console on these blocks against the local packages (shell, Inbox, Tasks,

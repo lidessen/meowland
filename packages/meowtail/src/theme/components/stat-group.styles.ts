@@ -9,7 +9,7 @@ export const statGroupStyles = css`
   ${group.root} {
     box-sizing: border-box;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr));
     gap: ${uiTokens.line.width};
     overflow: hidden;
     border: ${uiTokens.line.width} solid ${uiTokens.line.edge};

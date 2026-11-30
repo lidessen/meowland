@@ -8,8 +8,10 @@ import {
   type ReadableSignal,
 } from "meowjsx/signal";
 import {
+  Button,
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
   ChatToolCall,
@@ -21,7 +23,6 @@ import {
   Item,
   LayoutItem,
   PageHeader,
-  Section,
   Stack,
   StatusDot,
   Tag,
@@ -190,34 +191,78 @@ export function RecordRow({ record }: { record: ConsoleRecord }) {
 }
 
 /**
- * A titled card holding a short list of records, with a quiet line when it is empty and one link
- * to the full list. The building piece of boards and overviews.
+ * A card header's first line: the title and how many, with one small control at the end. It stays
+ * one line at any card width (CardHeader's own action slot moves a long action under the title).
+ */
+export function CardRow(props: { title: Child; count?: number; end?: Child }) {
+  return (
+    <Inline gap="compact" align="center" justify="between" wrap={false}>
+      <LayoutItem grow shrink>
+        <Inline gap="compact" align="center" wrap={false}>
+          <CardTitle>{props.title}</CardTitle>
+          {props.count ? <Tag kind="count">{String(props.count)}</Tag> : null}
+        </Inline>
+      </LayoutItem>
+      {/* The title wraps first; the control keeps its one line. */}
+      {props.end ? (
+        <LayoutItem shrink={false} style={{ whiteSpace: "nowrap" }}>
+          {props.end}
+        </LayoutItem>
+      ) : null}
+    </Inline>
+  );
+}
+
+/**
+ * A titled card holding a short list of records: the title with how many there are, an optional
+ * line under it, one quiet link to the full list, and a calm line with a check when it is empty.
+ * The building piece of boards and overviews.
  */
 export function RecordCard(props: {
   title: string;
   description?: string;
-  /** One link or button in the header, such as "View all". */
+  /** A link to the full list, such as "View all"; shown as a quiet link with an arrow. */
+  link?: { label: string; href: string };
+  /** Any other control at the end of the header, in place of the link. */
   action?: Child;
   records: readonly ConsoleRecord[];
   empty: string;
+  /** Hide the count beside the title, such as for a list that is only a sample. */
+  count?: boolean;
 }) {
+  const link = props.link ? (
+    <Button variant="quiet" size="small" href={props.link.href}>
+      {props.link.label}
+      <Icon name="arrow-right" size={14} />
+    </Button>
+  ) : (
+    props.action
+  );
   return (
-    <Section
-      variant="card"
-      title={props.title}
-      description={props.description}
-      actions={props.action}
-    >
-      {props.records.length ? (
-        <Stack gap="none" role="list" aria-label={props.title}>
-          {props.records.map((record) => (
-            <RecordRow record={record} />
-          ))}
-        </Stack>
-      ) : (
-        <Text variant="secondary">{props.empty}</Text>
-      )}
-    </Section>
+    <Card>
+      <CardHeader>
+        <CardRow
+          title={props.title}
+          count={props.count === false ? undefined : props.records.length}
+          end={link}
+        />
+        {props.description ? <CardDescription>{props.description}</CardDescription> : null}
+      </CardHeader>
+      <CardContent>
+        {props.records.length ? (
+          <Stack gap="none" role="list" aria-label={props.title}>
+            {props.records.map((record) => (
+              <RecordRow record={record} />
+            ))}
+          </Stack>
+        ) : (
+          <Inline gap="compact" align="center" wrap={false}>
+            <StatusDot state="success" appearance="glyph" />
+            <Text variant="secondary">{props.empty}</Text>
+          </Inline>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

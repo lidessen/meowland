@@ -82,16 +82,16 @@ export const ContentBoundariesStory = defineStory({
         <ResourceCard
           title={title}
           icon={<Icon name="folder" />}
-          status={<Status state="warning" label={status} />}
+          status={<Status status="warning" label={status} />}
           identity={identity}
           actions={<Button size="small">Inspect resource</Button>}
         />
-        <ResourceCard title="Short title" status={<Status state="idle" label={identity} />} />
+        <ResourceCard title="Short title" status={<Status status="idle" label={identity} />} />
         <ListGroup>
           <ListRow
             title={title}
             description={mapSignal(expanded, (value) => (value ? identity : "A short description"))}
-            status={<Status state="warning" label={status} />}
+            status={<Status status="warning" label={status} />}
             actions={
               <Inline gap="group">
                 <Button size="small" onClick={() => (expanded.value = !expanded.value)}>

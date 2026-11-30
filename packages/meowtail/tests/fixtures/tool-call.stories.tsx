@@ -1,14 +1,15 @@
+import type { WorkStatus } from "meowtail";
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import { Button, Inline, Stack } from "meowtail";
-import { ChatToolCall, type ChatToolCallState } from "../../src/chat/tool-call";
+import { ChatToolCall } from "meowtail/chat";
 
 export const ToolCallContract = defineStory({
   id: "tool-call-contract",
   title: "Tool call contract",
   render: () => {
-    const state = signal<ChatToolCallState>("queued");
+    const state = signal<WorkStatus>("queued");
     const summary = signal<string | undefined>(
       "workspace/source/very-long-path/no-other-width-limit",
     );
@@ -64,7 +65,7 @@ export const ToolCallContract = defineStory({
           <ChatToolCall
             label={"check_" + "VeryLongToolNameWithoutSpaces".repeat(6)}
             summary={summary}
-            state={state}
+            status={state}
             statusLabel={status}
             input={
               "<script>window.untrustedExecuted = true</script>\n" + "VeryLongInputText".repeat(35)
@@ -96,7 +97,7 @@ export const ToolCallContract = defineStory({
           data-wide-tool
           label="Read long source material"
           summary={"/very-long-source-name".repeat(50)}
-          state="cancelled"
+          status="canceled"
           statusLabel="Canceled"
           collapsible
         />

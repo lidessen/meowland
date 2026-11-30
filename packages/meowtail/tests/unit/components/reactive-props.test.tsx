@@ -40,6 +40,9 @@ import {
 import { SegmentedControl } from "../../../src/components/segmented-control";
 import { Slider } from "../../../src/components/slider";
 import { TextShimmer } from "../../../src/components/text-shimmer";
+import { WorkCard } from "../../../src/components/work-card";
+import { Timeline, TimelineItem } from "../../../src/components/timeline";
+import type { WorkStatus } from "../../../src/components/status-dot";
 import { createMeowtail } from "../../../src/registry";
 
 const dom = new Window() as unknown as Record<string, unknown>;
@@ -301,7 +304,7 @@ test("an Assistant process badge follows later states without remounting", async
           id: "process",
           kind: "process" as const,
           title: "Review process",
-          state,
+          status: state,
           statusText,
           steps: [],
         },
@@ -313,13 +316,41 @@ test("an Assistant process badge follows later states without remounting", async
   const badge = () =>
     view.host.querySelector('[data-slot="process-group-status"] [data-slot="status"]');
   const first = badge();
-  expect(first?.getAttribute("data-tone")).toBe("processing");
+  expect(first?.getAttribute("data-status")).toBe("running");
   expect(first?.textContent).toContain("Running");
   expect(view.host.textContent).toContain("1 of 3");
   messages.value = process("success", "3 steps");
   await Promise.resolve();
   expect(badge()).toBe(first);
-  expect(first?.getAttribute("data-tone")).toBe("success");
+  expect(first?.getAttribute("data-status")).toBe("success");
   expect(view.host.textContent).toContain("3 steps");
+  view.unmount();
+});
+
+test("work card and timeline follow one work status without inventing their visible fact", async () => {
+  const status = signal<WorkStatus>("returned");
+  const view = mount(
+    <div>
+      <WorkCard title="Review" status={status} statusText="Backend returned; reply pending" />
+      <Timeline>
+        <TimelineItem title="Review" status={status} statusText="Host fact" />
+      </Timeline>
+    </div>,
+  );
+  const card = view.host.querySelector('[data-slot="work-card"]')!;
+  const item = view.host.querySelector('[data-slot="timeline-item"]')!;
+  const dot = item.querySelector('[data-slot="status-dot"]')!;
+  expect(card.getAttribute("data-status")).toBe("returned");
+  expect(item.getAttribute("data-status")).toBe("returned");
+  expect(card.textContent).toContain("Backend returned; reply pending");
+  status.value = "running";
+  await Promise.resolve();
+  expect(card.getAttribute("data-status")).toBe("running");
+  expect(item.getAttribute("data-status")).toBe("running");
+  expect(dot.getAttribute("data-halo")).toBe("true");
+  status.value = "success";
+  await Promise.resolve();
+  expect(dot.getAttribute("data-halo")).toBeNull();
+  expect(card.textContent).toContain("Backend returned; reply pending");
   view.unmount();
 });

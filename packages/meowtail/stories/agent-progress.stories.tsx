@@ -16,7 +16,7 @@ function plan(current: number, percent?: number): TaskListEntry[] {
   return steps.map((label, index) => ({
     id: `step-${index}`,
     label,
-    state: index < current ? "success" : index === current ? "running" : "queued",
+    status: index < current ? "success" : index === current ? "running" : "queued",
     progress: index === current && percent !== undefined ? { value: percent, max: 100 } : undefined,
   }));
 }
@@ -30,7 +30,7 @@ export const TaskListStory = defineStory({
   variant: "Pending, current, done and failed steps",
   description:
     "The host reports each step's state; the list shows the plan, the current step and how many are done. Rows keep their place by id while states move on.",
-  covers: ["TaskList", "queued", "running", "success", "error", "cancelled", "waiting", "progress"],
+  covers: ["TaskList", "queued", "running", "success", "error", "canceled", "waiting", "progress"],
   render() {
     const current = signal(1);
     const items = signal(plan(1, 4));
@@ -66,11 +66,11 @@ export const TaskListStory = defineStory({
           <TaskList
             title="Release checks"
             items={[
-              { id: "a", label: "Run the test suite", state: "success" },
-              { id: "b", label: "Approve the migration", state: "waiting" },
-              { id: "c", label: "Upload the source maps", state: "error" },
-              { id: "d", label: "Notify the beta channel", state: "cancelled" },
-              { id: "e", label: "Tag the release", state: "queued" },
+              { id: "a", label: "Run the test suite", status: "success" },
+              { id: "b", label: "Approve the migration", status: "waiting" },
+              { id: "c", label: "Upload the source maps", status: "error" },
+              { id: "d", label: "Notify the beta channel", status: "canceled" },
+              { id: "e", label: "Tag the release", status: "queued" },
             ]}
           />
         </Specimen>

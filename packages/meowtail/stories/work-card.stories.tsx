@@ -31,34 +31,34 @@ export const WorkCardStory = defineStory({
           <div style={{ display: "grid", gap: "12px" }}>
             <WorkCard
               title="Organize notes from the workflow prototype trial"
-              state="processing"
-              status="In progress: reviewing the record format"
+              status="running"
+              statusText="In progress: reviewing the record format"
               detail="1 outcome linked"
               onClick={open("prototype notes")}
             />
             <WorkCard
               title="Complete the release notes"
-              state="returned"
-              status="Backend returned · awaiting a public reply"
+              status="returned"
+              statusText="Backend returned · awaiting a public reply"
               onClick={open("release notes")}
             />
             <WorkCard
               title="Verify the Kimi provider trial results"
-              state="warning"
-              status="Waiting for your answer"
+              status="waiting"
+              statusText="Waiting for your answer"
               icon={<Icon name="list-checks" />}
               onClick={open("Kimi")}
             />
             <WorkCard
               title="Migrate the old Notes data while keeping all history and attachments, and remove the interfaces and configuration items that have already been replaced"
-              state="success"
-              status="Goal completed"
+              status="success"
+              statusText="Goal completed"
               onClick={open("migration")}
             />
             <WorkCard
               title="A goal that has not started"
-              state="unknown"
-              status="Goal registered"
+              status="unknown"
+              statusText="Goal registered"
               action="View work"
               onClick={open("registration")}
             />

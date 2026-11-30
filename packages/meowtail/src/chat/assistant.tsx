@@ -15,7 +15,6 @@ import { attachExistingScrollArea } from "../internal/existing-scroll-area";
 import { Button } from "../components/button";
 import { WorkCard } from "../components/work-card";
 import { StatusDot } from "../components/status-dot";
-import { legacyStatusToWorkStatus } from "../shared/legacy-status";
 import { Dialog, DialogContent } from "../components/dialog";
 import { ChatHeader } from "./header";
 import { ChatMessageList } from "./message-list";
@@ -45,8 +44,8 @@ function AssistantWorkRow({
     <WorkCard
       action={actionLabel}
       title={derived(() => value.value.title)}
-      state={derived(() => value.value.tone ?? "unknown")}
-      status={derived(() => value.value.statusText)}
+      status={derived(() => value.value.status ?? "unknown")}
+      statusText={derived(() => value.value.statusText)}
       detail={derived(() =>
         [value.value.executionText, value.value.replyText].filter(Boolean).join(" · "),
       )}
@@ -100,7 +99,7 @@ function AssistantWorkDetail(
       <div hidden={hidden} ref={parts.facts}>
         <h3>{derived(() => value.value?.title ?? "")}</h3>
         <p>
-          <StatusDot status={derived(() => legacyStatusToWorkStatus(value.value?.tone))} />{" "}
+          <StatusDot status={derived(() => value.value?.status ?? "unknown")} />{" "}
           {derived(() => value.value?.statusText ?? "")}
         </p>
         <p>{derived(() => value.value?.executionText ?? "")}</p>
@@ -357,9 +356,7 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
       <section ref={parts.section}>
         <h3>{derived(() => assistantCopy.value.current)}</h3>
         <p ref={parts.status}>
-          <StatusDot
-            status={derived(() => legacyStatusToWorkStatus(activity.value?.tone ?? "idle"))}
-          />
+          <StatusDot status={derived(() => activity.value?.status ?? "idle")} />
           {derived(() => activity.value?.statusText ?? assistantCopy.value.noActivity)}
         </p>
         <strong>{derived(() => activity.value?.title ?? "")}</strong>

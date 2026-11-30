@@ -7,7 +7,7 @@ import {
   Inline,
   ResourceLink,
   Stack,
-  type ChatExecutionState,
+  type WorkStatus,
   type ChatTaskProgress,
 } from "meowtail";
 
@@ -15,7 +15,7 @@ export const ChatTaskFixture = defineStory({
   id: "chat-task-boundaries",
   title: "Task record boundaries",
   render: () => {
-    const state = signal<ChatExecutionState>("queued");
+    const state = signal<WorkStatus>("queued");
     const status = signal("Queued for an available worker · Waiting for an available reviewer");
     const execution = signal<string | undefined>(undefined);
     const reply = signal<string | undefined>(undefined);
@@ -54,7 +54,7 @@ export const ChatTaskFixture = defineStory({
           title={"Review the shared component contract · Checking composition boundaries and long titles ".repeat(
             3,
           )}
-          state={state}
+          status={state}
           statusLabel={status}
           description={"A long English description must wrap alongside a supplementary explanation without widening a narrow task record. ".repeat(
             3,
@@ -79,7 +79,7 @@ export const ChatTaskFixture = defineStory({
         >
           <ChatTask
             title={"SubtaskIdentifier".repeat(12)}
-            state="waiting"
+            status="waiting"
             statusLabel={"WaitingForTheSourceOwner".repeat(6)}
             description="Waiting for a source owner is not an execution failure."
             footer={

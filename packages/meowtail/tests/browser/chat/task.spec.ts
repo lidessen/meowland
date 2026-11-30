@@ -8,19 +8,19 @@ test("task facts update without interpreting a missing reply as failure or repla
   const task = page.locator('[data-slot="chat-task"]').first();
   const retry = page.getByRole("button", { name: "Retry task", exact: true });
   const retryNode = await retry.elementHandle();
-  await expect(task).toHaveAttribute("data-execution-state", "queued");
+  await expect(task).toHaveAttribute("data-status", "queued");
   await expect(task.getByRole("progressbar")).toHaveCount(0);
   await page.getByRole("button", { name: "Start task", exact: true }).click();
-  await expect(task).toHaveAttribute("data-execution-state", "running");
+  await expect(task).toHaveAttribute("data-status", "running");
   await expect(task.getByRole("progressbar")).toHaveAttribute("value", "1");
   await page.getByRole("button", { name: "Complete execution", exact: true }).click();
-  await expect(task).toHaveAttribute("data-execution-state", "success");
+  await expect(task).toHaveAttribute("data-status", "success");
   await expect(task).toContainText("Waiting for the author to publish the reply");
   expect(await retryNode!.evaluate((element) => element.isConnected)).toBe(true);
   await retry.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("status")).toHaveText("Retry intent delivered to the host.");
-  await expect(task).toHaveAttribute("data-execution-state", "success");
+  await expect(task).toHaveAttribute("data-status", "success");
 });
 
 test("nested task records keep long titles, statuses and footer controls within a narrow container", async ({

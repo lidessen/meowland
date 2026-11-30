@@ -26,7 +26,7 @@ export interface TrackedGoal {
 }
 
 const statusMark = (status: string) =>
-  status === "active" ? "processing" : status === "done" ? "success" : "idle";
+  status === "active" ? "running" : status === "done" ? "success" : "idle";
 const sentence = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 const percent = (done: number, total: number) => `${Math.round((done / total) * 100)}%`;
 
@@ -53,7 +53,7 @@ function GoalCard({ goal }: { goal: TrackedGoal }) {
             </Stack>
           </LayoutItem>
           {goal.status ? (
-            <Status state={statusMark(goal.status)} label={sentence(goal.status)} />
+            <Status status={statusMark(goal.status)} label={sentence(goal.status)} />
           ) : null}
         </Inline>
       </CardHeader>

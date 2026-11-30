@@ -132,7 +132,7 @@ export const WorkspaceCompositionStory = defineStory({
                       <ListRow
                         title={`Check ${index + 1}`}
                         description="Dynamic content grows in the natural text flow; the body keeps scrolling while the page header stays put."
-                        status={<Status state="success" label="Ready" />}
+                        status={<Status status="success" label="Ready" />}
                       />
                     )),
                   )}

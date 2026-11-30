@@ -1,15 +1,15 @@
 import { h, type Child, type Context, type Props } from "meowjsx";
-import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
+import { type MaybeSignal } from "meowjsx/signal";
 import { Icon } from "../icons/icon";
-import { StatusDot } from "./status-dot";
-import { legacyStatusToWorkStatus, type LegacyStatusTone } from "../shared/legacy-status";
+import { StatusDot, type WorkStatus } from "./status-dot";
 
 export interface WorkCardProps extends Props {
   title: Child;
-  /** What the dot says; the words in `status` stay the source of truth. */
-  state?: MaybeSignal<LegacyStatusTone>;
+  /** The host-supplied work fact; the words in `statusText` remain explicit. */
+  status?: MaybeSignal<WorkStatus>;
+  state?: never;
   /** Current status in words, for example "In progress: reviewing the record format". */
-  status?: Child;
+  statusText?: Child;
   /** A quiet extra fact after the status, for example "1 outcome linked". */
   detail?: Child;
   icon?: Child;
@@ -22,8 +22,8 @@ export interface WorkCardProps extends Props {
 export function WorkCard(
   {
     title,
-    state = "unknown",
-    status,
+    status = "unknown",
+    statusText,
     detail,
     icon,
     action = "Details",
@@ -35,17 +35,23 @@ export function WorkCard(
   context: Context<typeof WorkCard>,
 ) {
   return (
-    <button type="button" {...props} className={className} ref={[context.parts.root, ref]}>
+    <button
+      type="button"
+      {...props}
+      className={className}
+      data-status={status}
+      ref={[context.parts.root, ref]}
+    >
       <span aria-hidden="true" ref={context.parts.icon}>
         {icon ?? <Icon name="file-text" />}
       </span>
       <span ref={context.parts.copy}>
         <strong ref={context.parts.title}>{title}</strong>
-        {status !== undefined || detail !== undefined ? (
+        {statusText !== undefined || detail !== undefined ? (
           <span ref={context.parts.status}>
-            <StatusDot status={derived(() => legacyStatusToWorkStatus(unwrap(state)))} size={6} />
+            <StatusDot status={status} size={6} />
             <span data-work-card-status ref={context.parts.statusText}>
-              {status}
+              {statusText}
             </span>
             {detail ? <span ref={context.parts.detail}>{detail}</span> : null}
           </span>

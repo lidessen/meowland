@@ -4,8 +4,7 @@ import type { Child, Props } from "meowjsx";
 import type { MaybeSignal } from "meowjsx/signal";
 import type { ChatAttachmentItem } from "./attachments";
 import type { ChatMessageRole, ChatMessageStatus } from "./message";
-import type { LegacyStatusTone } from "../shared/legacy-status";
-import type { ChatExecutionState } from "../shared/execution-state";
+import type { WorkStatus } from "../components/status-dot";
 
 export interface AssistantAttachment extends Omit<ChatAttachmentItem, "onRemove"> {
   /** Optional local source. The component never uploads or persists files. */
@@ -22,7 +21,7 @@ export interface AssistantProcessStep {
   title: string;
   description?: string;
   statusText?: string;
-  tone?: LegacyStatusTone;
+  status?: WorkStatus;
 }
 
 /** Serializable tool data. Actions only notify the host; they never execute the tool. */
@@ -33,7 +32,7 @@ export interface AssistantToolPart {
   /** The tool's type glyph (terminal, file-text, search…); the generic tool glyph otherwise. */
   icon?: IconName;
   summary?: string;
-  state?: ChatExecutionState;
+  status?: WorkStatus;
   statusLabel?: string;
   input?: string;
   output?: string;
@@ -51,7 +50,7 @@ export interface AssistantTaskPart {
   id: string;
   kind: "task";
   title: string;
-  state: ChatExecutionState;
+  status: WorkStatus;
   statusLabel?: string;
   description?: string;
   executionText?: string;
@@ -74,7 +73,7 @@ export type AssistantMessagePart =
        * badge exists is fixed by the part's first value; later values update it in place.
        * Omit it to keep the title and `statusText` alone.
        */
-      state?: ChatExecutionState;
+      status?: WorkStatus;
       /** A quiet fact after the badge (or alone), such as "3 steps · returned". */
       statusText?: string;
       steps: readonly AssistantProcessStep[];
@@ -94,7 +93,7 @@ export interface AssistantMessage {
 export interface AssistantActivity {
   title: string;
   statusText: string;
-  tone?: LegacyStatusTone;
+  status?: WorkStatus;
   description?: string;
   steps?: readonly AssistantProcessStep[];
 }
@@ -105,7 +104,7 @@ export interface AssistantWork {
   title: string;
   summary?: string;
   statusText: string;
-  tone?: LegacyStatusTone;
+  status?: WorkStatus;
   executionText?: string;
   replyText?: string;
   detail?: string;

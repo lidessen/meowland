@@ -26,7 +26,7 @@ const messages = signal<readonly AssistantMessage[]>([
         id: "welcome-process",
         kind: "process",
         title: "Example setup",
-        steps: [{ id: "loaded", title: "Public packages loaded", tone: "success" }],
+        steps: [{ id: "loaded", title: "Public packages loaded", status: "success" }],
       },
     ],
   },

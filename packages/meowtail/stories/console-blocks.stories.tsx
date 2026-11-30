@@ -837,14 +837,14 @@ export const ConsoleChatBlockStory = defineStory({
               plan: {
                 title: "Done when · 1 of 3 verified",
                 items: [
-                  { id: "c1", label: "Sections are grouped by concern", state: "success" },
+                  { id: "c1", label: "Sections are grouped by concern", status: "success" },
                   {
                     id: "c2",
                     label: "Keyboard navigation reaches every control",
-                    state: "running",
+                    status: "running",
                     claim: "Agent: fixed",
                   },
-                  { id: "c3", label: "Dark mode matches the shared theme", state: "queued" },
+                  { id: "c3", label: "Dark mode matches the shared theme", status: "queued" },
                 ],
               },
             },
@@ -1348,7 +1348,7 @@ export const ConsoleSystemBlockStory = defineStory({
           figures={[
             {
               label: "Daemon",
-              value: <Status state="success" label="Running" />,
+              value: <Status status="success" label="Running" />,
               detail: "Uptime 3h 12m",
             },
             { label: "Needs you", value: "3", detail: "Review, blocked or failed" },
@@ -1384,7 +1384,7 @@ export const ConsoleSystemBlockStory = defineStory({
               id: "agent",
               name: "agent/project-a",
               enabled: true,
-              state: "danger",
+              state: "error",
               stateLabel: "failed",
             },
             {

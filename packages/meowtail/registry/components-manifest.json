@@ -2018,8 +2018,8 @@
         "liveness": "signal"
       },
       {
-        "name": "state",
-        "type": "MaybeSignal<ChatExecutionState>",
+        "name": "status",
+        "type": "MaybeSignal<WorkStatus>",
         "optional": true,
         "default": "\"unknown\"",
         "liveness": "signal"
@@ -2120,10 +2120,10 @@
         "liveness": "signal"
       },
       {
-        "name": "state",
-        "type": "MaybeSignal<ChatToolCallState>",
+        "name": "status",
+        "type": "MaybeSignal<WorkStatus>",
         "optional": true,
-        "default": "\"complete\"",
+        "default": "\"unknown\"",
         "liveness": "signal"
       },
       {
@@ -5775,7 +5775,7 @@
         "name": "status",
         "type": "Child",
         "optional": true,
-        "description": "The group's state right after the name: pass the shared state badge, for example `<Status state=\"success\" label=\"Completed\" />`. Plain words still render as a quiet fact.",
+        "description": "The group's state right after the name: pass the shared state badge, for example `<Status status=\"success\" label=\"Completed\" />`. Plain words still render as a quiet fact.",
         "liveness": "unknown"
       },
       {
@@ -7083,9 +7083,10 @@
     "options": {},
     "props": [
       {
-        "name": "state",
-        "type": "MaybeSignal<LegacyStatusTone>",
+        "name": "status",
+        "type": "MaybeSignal<WorkStatus>",
         "optional": true,
+        "default": "\"unknown\"",
         "liveness": "signal"
       },
       {
@@ -7137,11 +7138,11 @@
       },
       {
         "name": "halo",
-        "type": "boolean",
+        "type": "MaybeSignal<boolean>",
         "optional": true,
         "description": "A soft ring behind the leading dot on a surface.",
         "default": "false",
-        "liveness": "unknown"
+        "liveness": "signal"
       }
     ],
     "extends": ["Props", "ThemedProps<typeof statusDotOptions>"],
@@ -7661,15 +7662,15 @@
         "liveness": "unknown"
       },
       {
-        "name": "state",
-        "type": "LegacyStatusTone",
+        "name": "status",
+        "type": "MaybeSignal<WorkStatus>",
         "optional": true,
-        "description": "What the marker says; `stateLabel` stays the source of truth.",
+        "description": "What the marker says; `statusText` stays the source of truth.",
         "default": "\"unknown\"",
-        "liveness": "unknown"
+        "liveness": "signal"
       },
       {
-        "name": "stateLabel",
+        "name": "statusText",
         "type": "Child",
         "optional": true,
         "liveness": "unknown"
@@ -8164,15 +8165,15 @@
         "liveness": "unknown"
       },
       {
-        "name": "state",
-        "type": "MaybeSignal<LegacyStatusTone>",
+        "name": "status",
+        "type": "MaybeSignal<WorkStatus>",
         "optional": true,
-        "description": "What the dot says; the words in `status` stay the source of truth.",
+        "description": "The host-supplied work fact; the words in `statusText` remain explicit.",
         "default": "\"unknown\"",
         "liveness": "signal"
       },
       {
-        "name": "status",
+        "name": "statusText",
         "type": "Child",
         "optional": true,
         "description": "Current status in words, for example \"In progress: reviewing the record format\".",

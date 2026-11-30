@@ -101,11 +101,11 @@ export function CredentialSource(props: CredentialSourceProps) {
                   }
                   status={
                     variable.available === null ? (
-                      <Status state="unknown" label="At runtime" />
+                      <Status status="unknown" label="At runtime" />
                     ) : variable.available ? (
-                      <Status state="success" label="Available" />
+                      <Status status="success" label="Available" />
                     ) : (
-                      <Status state="warning" label="Not set" />
+                      <Status status="warning" label="Not set" />
                     )
                   }
                 />
@@ -117,7 +117,7 @@ export function CredentialSource(props: CredentialSourceProps) {
         <ListRow
           title="Saved API Key"
           description="Kept in the credential store; never shown again."
-          status={<Status state="success" label="Saved" />}
+          status={<Status status="success" label="Saved" />}
           actions={
             <Button
               type="button"

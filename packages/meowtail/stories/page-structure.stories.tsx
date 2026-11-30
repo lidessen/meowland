@@ -93,7 +93,7 @@ export const PageStructureLongContentStory = defineStory({
         subtitle={longContentCopy.category}
         description={longContentCopy.description}
         icon={<Icon name="folder" />}
-        status={<Status state="success" label={longContentCopy.status} />}
+        status={<Status status="success" label={longContentCopy.status} />}
         identity="workspace:development-documentation-service"
         actions={<Button size="small">{longContentCopy.action}</Button>}
       />

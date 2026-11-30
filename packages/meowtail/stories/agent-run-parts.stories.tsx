@@ -56,27 +56,27 @@ export const ToolCallRowStory = defineStory({
           label="task.get"
           summary="t-101"
           duration="0.4s"
-          state="success"
+          status="success"
         />
         <ChatToolCall
           density="row"
           label="resource.read"
           summary="task://local/t-101/followups"
           duration="1.1s"
-          state="success"
+          status="success"
         />
         <ChatToolCall
           density="row"
           label="agent.interactive"
           summary="herdr pane web/2"
           duration="3m 11s"
-          state="running"
+          status="running"
           output={
             "edited src/settings/layout.tsx +84 −31\n✓ bun test settings · 12 passed\nchecking keyboard navigation"
           }
           maxLines={6}
         />
-        <ChatToolCall density="row" label="task.result.submit" state="queued" />
+        <ChatToolCall density="row" label="task.result.submit" status="queued" />
       </Stack>
     </Measure>
   ),
@@ -100,17 +100,17 @@ export const TaskListClaimStory = defineStory({
           {
             id: "a",
             label: "Sections are grouped by concern",
-            state: "queued",
+            status: "queued",
             claim: "Agent: done",
           },
-          { id: "b", label: "Keyboard navigation reaches every control", state: "running" },
+          { id: "b", label: "Keyboard navigation reaches every control", status: "running" },
           {
             id: "c",
             label: "Test passes 50 runs in a row",
-            state: "error",
+            status: "error",
             claim: "Agent: flaky at run 37",
           },
-          { id: "d", label: "Dark mode matches the shared theme", state: "success" },
+          { id: "d", label: "Dark mode matches the shared theme", status: "success" },
         ]}
       />
     </Measure>

@@ -83,3 +83,20 @@ WebKit. The docs build generated 196 pages. The browser checks exercised the
 script-free native control and submission of empty, edited, disabled, and
 confirmed selections. Final package installation is part of the separate
 pinned Blocks acceptance.
+
+## Work status and composer recovery
+
+`WorkStatus` supplies the vocabulary for work cards, lists, timelines, tool calls
+and Assistant facts. `returned` records that an execution returned. TaskList counts
+only items with explicit `success`. An unconfirmed tool result uses `unknown`, and
+presence and chat message delivery retain their own attributes. The finite JSON
+catalog validates the new status values.
+
+A browser run found that the composer recovery story was changing a Button's DOM
+property while its authored `disabled` prop stayed true. The story now drives the
+public components from Signals, keeps the submitted text separate from the editable
+draft, and restores focus through the mounted Button controller.
+
+The related browser suites passed 29 tests in Chromium and 8 in WebKit. An
+isolated consumer installed local tarballs and used the public exports to render
+`returned` and `unknown`; the integrated Blocks install is checked separately.

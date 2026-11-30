@@ -1,10 +1,10 @@
 import { h, type Child, type Props, type Context } from "meowjsx";
-import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { StatusDot } from "./status-dot";
-import { legacyStatusToWorkStatus, type LegacyStatusTone } from "../shared/legacy-status";
+import { type MaybeSignal } from "meowjsx/signal";
+import { StatusDot, type WorkStatus } from "./status-dot";
 
 export interface StatusProps extends Props {
-  state?: MaybeSignal<LegacyStatusTone>;
+  status?: MaybeSignal<WorkStatus>;
+  state?: never;
   /** Supply visible, non-empty content, including when the Child is dynamic. */
   label: Exclude<Child, null | undefined | boolean>;
   size?: never;
@@ -14,17 +14,17 @@ export interface StatusProps extends Props {
 
 /** The state badge: a decorative dot and the state in a word or two, on a soft tint of the state's ink. Use as slot content; composed markers remain owned by WorkCard and Timeline. */
 export function Status(
-  { state, label, className, children: _children, ...props }: StatusProps,
+  { status = "unknown", label, className, children: _children, ...props }: StatusProps,
   context: Context<typeof Status>,
 ) {
   return (
     <span
       {...props}
       className={className}
-      data-tone={state ?? "unknown"}
+      data-status={status}
       ref={[context.parts.root, props.ref]}
     >
-      {<StatusDot status={derived(() => legacyStatusToWorkStatus(unwrap(state)))} />}
+      {<StatusDot status={status} />}
       {<span ref={[context.parts.label]}>{label}</span>}
     </span>
   );

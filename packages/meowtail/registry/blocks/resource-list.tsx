@@ -34,7 +34,7 @@ export interface ResourceEntry {
   name: string;
   /** What it is, as short tags beside the name: ["claude", "subscription"]. */
   tags?: readonly string[];
-  state: "success" | "warning" | "danger" | "idle";
+  state: "success" | "warning" | "error" | "idle";
   stateLabel: string;
   meters?: readonly ResourceMeter[];
   /** Short facts in one quiet line: "Plan max", "Synced 3m ago". */
@@ -82,7 +82,7 @@ function ResourceRow(props: { entry: ResourceEntry }) {
           </Inline>
         </LayoutItem>
         <Inline gap="group" align="center" wrap={false}>
-          <Status state={entry.state} label={entry.stateLabel} />
+          <Status status={entry.state} label={entry.stateLabel} />
           {entry.actions}
         </Inline>
       </Inline>
@@ -134,7 +134,7 @@ export function ResourceList(props: {
         <Inline gap="section" align="center">
           {[...counts].map(([stateLabel, { state, count }]) => (
             <Inline gap="group" align="center" wrap={false}>
-              <StatusDot status={state === "danger" ? "error" : state} />
+              <StatusDot status={state} />
               <Text
                 render={(part) => <span {...part} />}
                 variant="secondary"

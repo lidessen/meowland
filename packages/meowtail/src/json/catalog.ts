@@ -15,7 +15,18 @@ import { Input, type InputProps } from "../components/input";
 import { Stack } from "../components/stack";
 
 const optional = s.optional;
-const tone = s.enum("processing", "success", "returned", "warning", "danger", "unknown", "idle");
+const workStatus = s.enum(
+  "queued",
+  "running",
+  "waiting",
+  "success",
+  "returned",
+  "warning",
+  "error",
+  "canceled",
+  "idle",
+  "unknown",
+);
 const attachment = s.object({
   id: s.string(),
   name: s.string(),
@@ -28,19 +39,9 @@ const step = s.object({
   title: s.string(),
   description: optional(s.string()),
   statusText: optional(s.string()),
-  tone: optional(tone),
+  status: optional(workStatus),
 });
 const steps = s.array(step);
-const executionState = s.enum(
-  "queued",
-  "running",
-  "waiting",
-  "success",
-  "error",
-  "cancelled",
-  "unknown",
-  "complete",
-);
 const taskProgress = s.object({ value: s.number(), max: s.number(), label: s.string() });
 const part = s.union(
   s.object({ id: s.string(), kind: s.enum("text"), text: s.string() }),
@@ -54,7 +55,7 @@ const part = s.union(
     id: s.string(),
     kind: s.enum("process"),
     title: s.string(),
-    state: optional(executionState),
+    status: optional(workStatus),
     statusText: optional(s.string()),
     steps,
     defaultOpen: optional(s.boolean()),
@@ -65,7 +66,7 @@ const part = s.union(
     kind: s.enum("tool"),
     label: s.string(),
     summary: optional(s.string()),
-    state: optional(executionState),
+    status: optional(workStatus),
     statusLabel: optional(s.string()),
     input: optional(s.string()),
     output: optional(s.string()),
@@ -81,7 +82,7 @@ const part = s.union(
     id: s.string(),
     kind: s.enum("task"),
     title: s.string(),
-    state: executionState,
+    status: workStatus,
     statusLabel: optional(s.string()),
     description: optional(s.string()),
     executionText: optional(s.string()),
@@ -105,7 +106,7 @@ const draft = s.object({
 const activity = s.object({
   title: s.string(),
   statusText: s.string(),
-  tone: optional(tone),
+  status: optional(workStatus),
   description: optional(s.string()),
   steps: optional(steps),
 });
@@ -114,7 +115,7 @@ const work = s.object({
   title: s.string(),
   summary: optional(s.string()),
   statusText: s.string(),
-  tone: optional(tone),
+  status: optional(workStatus),
   executionText: optional(s.string()),
   replyText: optional(s.string()),
   detail: optional(s.string()),
@@ -143,7 +144,7 @@ export const assistantJsonSchemas = Object.freeze({
   work,
   question,
   choice,
-  executionState,
+  workStatus,
   taskProgress,
 });
 const value = <T>(schema: JsonSchema<T>) => ({ kind: "value" as const, schema });

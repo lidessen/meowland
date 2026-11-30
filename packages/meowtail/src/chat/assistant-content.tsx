@@ -12,8 +12,7 @@ import { ProcessGroup } from "../components/process-group";
 import { CodeBlock } from "../components/code-block";
 import { Status } from "../components/status";
 import { StatusDot } from "../components/status-dot";
-import { legacyStatusToWorkStatus } from "../shared/legacy-status";
-import { executionStateLabel, executionStateTone } from "../shared/execution-state";
+import { workStatusLabel } from "../shared/work-status";
 import { AssistantMarkdown } from "./assistant-markdown";
 import { ChatMessageActions } from "./message-actions";
 import { IconButton } from "../components/icon-button";
@@ -36,7 +35,7 @@ function AssistantStep({
 }) {
   return (
     <li ref={parts.step}>
-      <StatusDot status={derived(() => legacyStatusToWorkStatus(value.value.tone))} />
+      <StatusDot status={derived(() => value.value.status ?? "unknown")} />
       <div ref={parts.label}>
         <strong>{derived(() => value.value.title)}</strong>
         <p hidden={derived(() => !value.value.description)} ref={parts.description}>
@@ -103,7 +102,7 @@ export function AssistantPartView(
         icon={initial.icon ? <Icon name={initial.icon} /> : undefined}
         label={derived(() => tool().label)}
         summary={derived(() => tool().summary)}
-        state={derived(() => tool().state ?? "unknown")}
+        status={derived(() => tool().status ?? "unknown")}
         statusLabel={derived(() => tool().statusLabel)}
         input={derived(() => tool().input)}
         output={derived(() => tool().output)}
@@ -138,7 +137,7 @@ export function AssistantPartView(
     fallback = (
       <ChatTask
         title={derived(() => task().title)}
-        state={derived(() => task().state)}
+        status={derived(() => task().status)}
         statusLabel={derived(() => task().statusLabel)}
         description={derived(() => task().description)}
         executionText={derived(() => task().executionText)}
@@ -152,13 +151,13 @@ export function AssistantPartView(
     const processPart = () => value.value as typeof initial;
     const statusText = derived(() => processPart().statusText);
     const status =
-      initial.state === undefined ? (
+      initial.status === undefined ? (
         statusText
       ) : (
         <>
           <Status
-            state={derived(() => executionStateTone(processPart().state ?? "unknown"))}
-            label={derived(() => executionStateLabel(processPart().state ?? "unknown"))}
+            status={derived(() => processPart().status ?? "unknown")}
+            label={derived(() => workStatusLabel(processPart().status ?? "unknown"))}
           />
           <span hidden={derived(() => !processPart().statusText)}>{statusText}</span>
         </>

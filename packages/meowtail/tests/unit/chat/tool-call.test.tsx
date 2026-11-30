@@ -3,11 +3,8 @@ import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { ChatToolCall } from "../../../src/chat/tool-call";
-import {
-  executionStateLabel,
-  executionStateTone,
-  type ChatExecutionState,
-} from "../../../src/shared/execution-state";
+import { workStatusLabel } from "../../../src/shared/work-status";
+import type { WorkStatus } from "../../../src/components/status-dot";
 import { createMeowtail } from "../../../src/registry";
 
 const render = (props: Parameters<typeof ChatToolCall>[0]) => {
@@ -23,19 +20,18 @@ test("tool execution states distinguish queued, waiting, cancelled and unknown f
     "waiting",
     "success",
     "error",
-    "cancelled",
+    "canceled",
     "unknown",
-    "complete",
-  ] as const satisfies readonly ChatExecutionState[]) {
-    const html = render({ label: "Read", state });
-    expect(html).toContain(`data-tool-state="${state}"`);
-    expect(html).toContain(executionStateLabel(state));
+    "returned",
+    "warning",
+    "idle",
+  ] as const satisfies readonly WorkStatus[]) {
+    const html = render({ label: "Read", status: state });
+    expect(html).toContain(`data-status="${state}"`);
+    expect(html).toContain(workStatusLabel(state));
   }
-  expect(executionStateTone("queued")).toBe("idle");
-  expect(executionStateTone("cancelled")).toBe("idle");
-  expect(executionStateTone("unknown")).toBe("unknown");
   expect(
-    render({ label: "Read", state: "waiting", statusLabel: "Waiting for approval" }),
+    render({ label: "Read", status: "waiting", statusLabel: "Waiting for approval" }),
   ).toContain("Waiting for approval");
 });
 
@@ -58,7 +54,7 @@ test("tool payloads are inert text, with explicit empty output and optional miss
 test("tool intents remain native buttons outside the disclosure summary", () => {
   const html = render({
     label: "Read",
-    state: "error",
+    status: "error",
     collapsible: true,
     onRetry: () => {},
     onCancel: () => {},

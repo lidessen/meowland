@@ -33,17 +33,17 @@ export const StatusStory = defineStory({
       {(scheme) => (
         <Stack gap="panel">
           <Inline gap="section">
-            <Status state="processing" label="In progress" />
-            <Status state="returned" label="Run returned" />
-            <Status state="warning" label="Waiting for answer" />
-            <Status state="danger" label="Connection failed" />
-            <Status state="unknown" label="Status unconfirmed" />
+            <Status status="running" label="In progress" />
+            <Status status="returned" label="Run returned" />
+            <Status status="waiting" label="Waiting for answer" />
+            <Status status="error" label="Connection failed" />
+            <Status status="unknown" label="Status unconfirmed" />
           </Inline>
           <ListGroup>
             <ListRow
               title="Model source"
               description="Choose an executable model connection"
-              status={<Status state="success" label="In use" />}
+              status={<Status status="success" label="In use" />}
               actions={
                 <Button size="small" variant="quiet">
                   Configure
@@ -52,17 +52,17 @@ export const StatusStory = defineStory({
             />
             <ListRow
               title="Local service"
-              status={<Status state="unknown" label="No version yet" />}
+              status={<Status status="unknown" label="No version yet" />}
             />
           </ListGroup>
           <ResourceCard
             title="Message extensions"
             subtitle="Channel"
-            status={<Status state="success" label="Enabled" />}
+            status={<Status status="success" label="Enabled" />}
             actions={<Button size="small">View settings</Button>}
           />
           <Status
-            state="danger"
+            status="error"
             label="Connection failed for development-workspace-with-a-long-identifier; retry after checking its configuration."
           />
           <Field>

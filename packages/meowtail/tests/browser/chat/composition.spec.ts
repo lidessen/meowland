@@ -105,8 +105,8 @@ test("composer failure and recovery preserve the user's draft", async ({ page })
 test("all execution states retain real expand and collapse behavior", async ({ page }) => {
   await page.goto("/canvas.html?story=execution-details");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  for (const state of ["running", "complete", "waiting", "error"]) {
-    const details = page.locator(`details[data-tool-state="${state}"]`);
+  for (const state of ["running", "success", "waiting", "error"]) {
+    const details = page.locator(`details[data-status="${state}"]`);
     await expect(details).toHaveJSProperty("open", false);
     await details.locator("summary").focus();
     await page.keyboard.press("Enter");

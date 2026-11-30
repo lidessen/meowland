@@ -31,7 +31,15 @@ const badges = `:where(${[
   selectorForPart(terminalBlockPartRefs.status),
 ].join(", ")})`;
 const dot = statusDotPartRefs.root;
-const tone = (name: string) => `:where(${badges}[data-tone="${name}"])`;
+const workBadges = `:where(${[
+  selectorForPart(statusPartRefs.root),
+  selectorForPart(chatToolCallPartRefs.status),
+  selectorForPart(chatTaskPartRefs.status),
+  selectorForPart(terminalBlockPartRefs.status),
+].join(", ")})`;
+const work = (name: string) => `:where(${workBadges}[data-status="${name}"])`;
+const tone = (name: string) =>
+  `:where(${selectorForPart(chatMessagePartRefs.status)}[data-tone="${name}"])`;
 const presence = (name: string) => `:where(${chatStatusPartRefs.root}[data-presence="${name}"])`;
 
 export const stateBadgeStyles = css`
@@ -62,28 +70,31 @@ export const stateBadgeStyles = css`
     height: 6px;
     margin-top: 5px;
   }
+  ${work("running")},
   ${tone("processing")},
   ${presence("busy")} {
     background: ${uiTokens.accent.soft};
     color: ${uiTokens.accent.ink};
   }
-  ${tone("success")},
-  ${tone("returned")},
+  ${work("success")},
+  ${work("returned")},
   ${presence("online")} {
     background: color-mix(in srgb, ${uiTokens.status.success} 10%, transparent);
     color: ${uiTokens.status.success};
   }
-  ${tone("warning")},
+  ${work("warning")},
+  ${work("waiting")},
   ${presence("waiting")} {
     background: color-mix(in srgb, ${uiTokens.status.warning} 12%, transparent);
     color: ${uiTokens.status.warning};
   }
+  ${work("error")},
   ${tone("danger")},
   ${presence("error")} {
     background: color-mix(in srgb, ${uiTokens.status.danger} 10%, transparent);
     color: ${uiTokens.status.danger};
   }
-  ${tone("idle")}, ${presence("idle")} {
+  ${work("idle")}, ${tone("idle")}, ${presence("idle")} {
     color: ${uiTokens.ink.tertiary};
   }
 `;

@@ -1,7 +1,8 @@
 import { h, keyed, type Child, type Context, type Props } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Icon } from "../icons/icon";
-import { executionStateLabel, type ChatExecutionState } from "../shared/execution-state";
+import { workStatusLabel } from "../shared/work-status";
+import type { WorkStatus } from "./status-dot";
 import { Badge } from "./badge";
 import { TextShimmer } from "./text-shimmer";
 
@@ -15,7 +16,7 @@ export interface TaskListEntry {
   /** Stable identity; rows keep their DOM while the state moves on. */
   id: string;
   label: string;
-  state: ChatExecutionState;
+  status: WorkStatus;
   progress?: TaskListProgress;
   /**
    * What the agent reports for this step, such as "done" or "tests pass". It is shown beside the
@@ -32,7 +33,7 @@ export interface TaskListProps extends Props {
   className?: Props["className"];
 }
 
-const isDone = (state: ChatExecutionState) => state === "success" || state === "complete";
+const isDone = (status: WorkStatus) => status === "success";
 
 function checkedProgress(value: TaskListProgress | undefined): number | undefined {
   if (value === undefined) return undefined;
@@ -50,16 +51,6 @@ function checkedProgress(value: TaskListProgress | undefined): number | undefine
   return Math.round((value.value / value.max) * 100);
 }
 
-/** The state the header ring shows: running work first, then failures, then completion. */
-function aggregateState(items: readonly TaskListEntry[]): ChatExecutionState {
-  if (items.some((item) => item.state === "running")) return "running";
-  if (items.some((item) => item.state === "error")) return "error";
-  if (items.some((item) => item.state === "waiting")) return "waiting";
-  if (items.length > 0 && items.every((item) => isDone(item.state) || item.state === "cancelled"))
-    return "success";
-  return "queued";
-}
-
 /**
  * An ordered plan of host-reported steps that an agent works through. It is not
  * executable and not a ChatTask record: the host owns every state, and the list
@@ -72,24 +63,24 @@ export function TaskList(
 ) {
   void children;
   const entries = derived(() => unwrap(items));
-  const done = derived(() => entries.value.filter((item) => isDone(item.state)).length);
+  const done = derived(() => entries.value.filter((item) => isDone(item.status)).length);
   const total = derived(() => entries.value.length);
   const rows = keyed(
     entries,
     (entry) => entry.id,
     (entry) => {
-      const state = derived(() => entry.value.state);
+      const status = derived(() => entry.value.status);
       const percent = derived(() => checkedProgress(entry.value.progress));
       return (
-        <li data-execution-state={state} ref={context.parts.item}>
+        <li data-status={status} ref={context.parts.item}>
           <span aria-hidden="true" ref={context.parts.itemMarker} />
           <span ref={context.parts.label}>
             <TextShimmer
               text={derived(() => entry.value.label)}
-              active={derived(() => state.value === "running")}
+              active={derived(() => status.value === "running")}
             />
           </span>
-          <span ref={context.parts.state}>{derived(() => executionStateLabel(state.value))}</span>
+          <span ref={context.parts.state}>{derived(() => workStatusLabel(status.value))}</span>
           <span hidden={derived(() => !entry.value.claim)} ref={context.parts.claim}>
             {derived(() => entry.value.claim ?? "")}
           </span>
@@ -106,13 +97,7 @@ export function TaskList(
     },
   );
   return (
-    <details
-      {...props}
-      className={className}
-      open={defaultOpen}
-      data-execution-state={derived(() => aggregateState(entries.value))}
-      ref={[context.parts.root, ref]}
-    >
+    <details {...props} className={className} open={defaultOpen} ref={[context.parts.root, ref]}>
       <summary ref={context.parts.summary}>
         {/* The header donut fills by the share of finished steps. */}
         <span

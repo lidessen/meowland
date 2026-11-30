@@ -63,11 +63,9 @@ export {
   ChatToolCall,
   chatToolCallOptions,
   type ChatToolCallProps,
-  type ChatToolCallState,
   type ChatToolCallLabels,
 } from "./tool-call";
 export { ChatTask, type ChatTaskProps, type ChatTaskProgress } from "./task";
-export type { ChatExecutionState } from "../shared/execution-state";
 export { ChatProcess, type ChatProcessProps } from "./process";
 export { ChatReasoning, type ChatReasoningProps } from "./reasoning";
 export { ChatQuestion, type ChatQuestionProps } from "./question";

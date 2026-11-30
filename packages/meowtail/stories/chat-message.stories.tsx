@@ -33,7 +33,7 @@ export const ChatToolSequenceStory = defineStory({
   groupOrder: 90,
   component: "ChatToolCall",
   description:
-    "Each tool call is one row: the action, its target and its state. Results expand on demand, and any state other than done is always labeled.",
+    "Each tool call is one row: the action, its target and its state. Results expand on demand, and every reported state is labeled.",
   render: () => (
     <Measure>
       <ChatFrame>
@@ -51,6 +51,7 @@ export const ChatToolSequenceStory = defineStory({
               <ChatToolCall
                 label="Read"
                 summary="src/search/request.ts"
+                status="success"
                 icon={<Icon name="file-text" />}
                 collapsible
               >
@@ -61,6 +62,7 @@ export const ChatToolSequenceStory = defineStory({
               <ChatToolCall
                 label="Search"
                 summary="currentRequest · src/search"
+                status="success"
                 icon={<Icon name="search" />}
                 collapsible
               >
@@ -69,6 +71,7 @@ export const ChatToolSequenceStory = defineStory({
               <ChatToolCall
                 label="Read"
                 summary="src/search/results.ts"
+                status="success"
                 icon={<Icon name="file-text" />}
                 collapsible
               >
@@ -85,7 +88,7 @@ export const ChatToolSequenceStory = defineStory({
                 icon={<Icon name="terminal" />}
                 label="Run"
                 summary="bun test search/request.test.ts"
-                state="running"
+                status="running"
                 collapsible
               >
                 <p>Waiting for process output.</p>
@@ -94,7 +97,7 @@ export const ChatToolSequenceStory = defineStory({
                 icon={<Icon name="file-text" />}
                 label="Read"
                 summary="Restricted workspace configuration"
-                state="waiting"
+                status="waiting"
                 collapsible
               >
                 <p>Waiting for permission confirmation.</p>
@@ -103,7 +106,7 @@ export const ChatToolSequenceStory = defineStory({
                 icon={<Icon name="terminal" />}
                 label="Run"
                 summary="Remote connection check"
-                state="error"
+                status="error"
                 collapsible
               >
                 <p>The connection failed; nothing on the remote was changed.</p>
@@ -112,7 +115,7 @@ export const ChatToolSequenceStory = defineStory({
                 icon={<Icon name="terminal" />}
                 label="Run"
                 summary="Previous interrupted verification"
-                state="unknown"
+                status="unknown"
                 collapsible
               >
                 <p>There is no final receipt, so the execution result cannot be confirmed.</p>
@@ -163,7 +166,7 @@ export const ChatToolCallActionStory = defineStory({
                 label="Run"
                 summary="Remote connection check"
                 icon={<Icon name="terminal" />}
-                state="error"
+                status="error"
               />
             </ChatMessageList>
           </ChatFrame>
@@ -264,7 +267,7 @@ export const ChatMessageCompositionStory = defineStory({
                 <ChatToolCall
                   icon={<Icon name="file-text" />}
                   label="Read request log"
-                  state="complete"
+                  status="success"
                   collapsible
                   detail="In this example the second request finished first."
                 >
@@ -275,7 +278,7 @@ export const ChatMessageCompositionStory = defineStory({
                 <ChatToolCall
                   icon={<Icon name="file-text" />}
                   label="Check the result write path"
-                  state="complete"
+                  status="success"
                   collapsible
                   detail="The callback replaces the list directly, without an identity check."
                 >
@@ -356,7 +359,7 @@ export const ChatProcessDetailStory = defineStory({
           <ChatToolCall
             icon={<Icon name="search" />}
             label="Verify quick successive input and list recovery after clearing the search term"
-            state="waiting"
+            status="waiting"
             detail="Requires a connection to the real service."
           />
         </ChatProcess>

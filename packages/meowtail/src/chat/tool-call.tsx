@@ -9,16 +9,8 @@ import { Fragment } from "meowjsx";
 import { Icon } from "../icons/icon";
 import { Button } from "../components/button";
 import { OutputBlock } from "../components/output-block";
-import {
-  executionStateLabel,
-  executionStateStatus,
-  executionStateTone,
-  type ChatExecutionState,
-} from "../shared/execution-state";
-import { StatusDot } from "../components/status-dot";
-
-/** The complete spelling remains supported for existing tool consumers. */
-export type ChatToolCallState = ChatExecutionState;
+import { workStatusLabel } from "../shared/work-status";
+import { StatusDot, type WorkStatus } from "../components/status-dot";
 
 export interface ChatToolCallLabels {
   input: string;
@@ -35,7 +27,8 @@ export interface ChatToolCallProps extends Props, ThemedProps<typeof chatToolCal
   summary?: MaybeSignal<string | undefined>;
   /** How long the call took or has been running, such as "3m 11s"; it ends the header line. */
   duration?: MaybeSignal<string | undefined>;
-  state?: MaybeSignal<ChatToolCallState>;
+  status?: MaybeSignal<WorkStatus>;
+  state?: never;
   /** The host's account of the state (who or what is being waited on, why it failed). */
   statusLabel?: MaybeSignal<string | undefined>;
   detail?: Child;
@@ -67,7 +60,7 @@ export function ChatToolCall(
     label,
     summary,
     duration,
-    state = "complete",
+    status = "unknown",
     statusLabel,
     detail,
     icon,
@@ -100,10 +93,9 @@ export function ChatToolCall(
   }));
   const parts = context.parts;
   const stateWord = derived(() =>
-    unwrap(statusLabel) === "" ? "" : executionStateLabel(unwrap(state)),
+    unwrap(statusLabel) === "" ? "" : workStatusLabel(unwrap(status)),
   );
   const fact = derived(() => unwrap(statusLabel) ?? "");
-  const quietStatus = derived(() => unwrap(state) === "complete" && !unwrap(statusLabel));
   const reveals = collapsible && onActivate === undefined;
   const interactive = reveals || onActivate !== undefined;
   const payload = (kind: "input" | "output", text: MaybeSignal<string | undefined> | undefined) => (
@@ -135,8 +127,7 @@ export function ChatToolCall(
     {
       ...props,
       className: props.className,
-      "data-tool-state": state,
-      "data-tool-default-complete": derived(() => (quietStatus.value ? "true" : undefined)),
+      "data-status": status,
       "data-tool-interactive": interactive ? "true" : undefined,
       "data-tool-collapsible": reveals ? "true" : undefined,
       ref: [parts.root, ref],
@@ -150,10 +141,7 @@ export function ChatToolCall(
             {icon ?? <Icon name="box" />}
           </span>
           <span aria-hidden="true" ref={parts.mark}>
-            <StatusDot
-              variant="glyph"
-              status={derived(() => executionStateStatus(unwrap(state)))}
-            />
+            <StatusDot variant="glyph" status={status} />
           </span>
           <strong ref={parts.label}>{label}</strong>
           {summary !== undefined ? (
@@ -161,12 +149,8 @@ export function ChatToolCall(
               {summary}
             </span>
           ) : null}
-          <span
-            hidden={derived(() => !stateWord.value)}
-            data-tone={derived(() => executionStateTone(unwrap(state)))}
-            ref={parts.status}
-          >
-            <StatusDot status={derived(() => executionStateStatus(unwrap(state)))} />
+          <span hidden={derived(() => !stateWord.value)} data-status={status} ref={parts.status}>
+            <StatusDot status={status} />
             {stateWord}
           </span>
           {duration !== undefined ? (

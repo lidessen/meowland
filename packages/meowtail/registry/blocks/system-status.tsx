@@ -29,7 +29,7 @@ export interface ComponentInstance {
   name: string;
   /** Whether it is configured to run; leave it out when that cannot be read. */
   enabled?: boolean;
-  state: "success" | "warning" | "danger" | "idle" | "unknown";
+  state: "success" | "warning" | "error" | "idle" | "unknown";
   stateLabel: string;
 }
 
@@ -104,7 +104,7 @@ export function SystemStatus(props: {
                 cells: [
                   component.name,
                   component.enabled === undefined ? "unknown" : component.enabled ? "Yes" : "No",
-                  <Status state={component.state} label={component.stateLabel} />,
+                  <Status status={component.state} label={component.stateLabel} />,
                 ],
               }))}
             />

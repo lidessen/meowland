@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Use WorkStatus and the same `data-status` vocabulary across work records, timelines,
+  task lists, chat tool calls, and Assistant data. Task counts require explicit success.
+
 - Compose Autocomplete from input, content, list and item parts. Hosts supply filtered `items`,
   and value and open changes use cancelable details while native forms and IME composition work.
 - Add Combobox for editable constrained selections, with a script-free native select fallback and

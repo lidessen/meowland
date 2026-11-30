@@ -60,8 +60,8 @@ test("work card is one native button with a status dot and an open affordance", 
   const html = renderToHtml(
     <WorkCard
       title="Organize records"
-      state="returned"
-      status="In progress"
+      status="returned"
+      statusText="In progress"
       detail="1 outcome linked"
     />,
   );

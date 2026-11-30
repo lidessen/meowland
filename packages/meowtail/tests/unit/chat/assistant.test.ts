@@ -154,7 +154,7 @@ describe("Assistant public composition", () => {
       activity: {
         title: "Reviewing",
         statusText: "Reading source files",
-        steps: [{ id: "read", title: "Read source", tone: "processing" }],
+        steps: [{ id: "read", title: "Read source", status: "running" }],
       },
       questions: [{ id: "scope", title: "Review scope", state: "open" }],
       onAnswer: () => undefined,
@@ -202,7 +202,7 @@ describe("Assistant public composition", () => {
             id: "t",
             kind: "tool" as const,
             label: "Read source",
-            state: "waiting" as const,
+            status: "waiting" as const,
             statusLabel: "Waiting for access",
             canRetry: true,
             canCancel: false,
@@ -216,7 +216,7 @@ describe("Assistant public composition", () => {
     expect(passive).not.toContain("Retry");
     const actionable = render({ messages, readOnly: true, onToolAction: () => undefined });
     expect(actionable).toContain("Retry");
-    expect(actionable).toContain('data-tool-state="waiting"');
+    expect(actionable).toContain('data-status="waiting"');
   });
   test("a tool with no execution state is unknown rather than completed", () => {
     const html = render({
@@ -236,7 +236,7 @@ describe("Assistant public composition", () => {
         },
       ],
     });
-    expect(html).toContain('data-tool-state="unknown"');
+    expect(html).toContain('data-status="unknown"');
     expect(html).toContain("Unconfirmed result");
   });
 });

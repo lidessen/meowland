@@ -131,12 +131,12 @@ test("theme variants use original props while components retain semantic state",
   }
   for (const [state, label] of [
     ["running", "Running"],
-    ["complete", "Completed"],
+    ["success", "Completed"],
     ["waiting", "Waiting"],
     ["error", "Error"],
   ] as const) {
-    const html = web.renderToHtml(<ChatToolCall label="Tool" state={state} />);
-    expect(html).toContain('data-tool-state="' + state + '"');
+    const html = web.renderToHtml(<ChatToolCall label="Tool" status={state} />);
+    expect(html).toContain('data-status="' + state + '"');
     expect(html).toContain(label);
   }
 });

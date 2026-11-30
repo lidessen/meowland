@@ -1489,11 +1489,6 @@
       "detail": "data-state"
     },
     {
-      "component": "timeline-item",
-      "kind": "legacy-state",
-      "detail": "data-state"
-    },
-    {
       "component": "toast-description",
       "kind": "props-uninspected",
       "detail": "ToastDescription"

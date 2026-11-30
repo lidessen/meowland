@@ -18,7 +18,7 @@ import {
   TaskList,
   Text,
   TextShimmer,
-  type ChatExecutionState,
+  type WorkStatus,
   type TaskListEntry,
 } from "meowtail";
 import type { RunStep } from "./console-parts";
@@ -40,7 +40,7 @@ export interface AgentResult {
   title: string;
   summary: string;
   /** Leave it out for a result whose outcome nobody decided, such as an earlier one that was superseded. */
-  state?: ChatExecutionState;
+  state?: WorkStatus;
   /** Who or what the result waits on: "Waiting for your review". */
   statusLabel: string;
   /** Ordinary buttons or links, such as accept and send back. */
@@ -113,7 +113,7 @@ function ProcessView({ process }: { process: AgentProcess }) {
             label={step.label}
             summary={step.summary}
             duration={step.duration}
-            state={step.state}
+            status={step.state}
             output={
               step.state === "running" && process.live?.length ? process.live.join("\n") : undefined
             }
@@ -156,7 +156,7 @@ function TurnView({ turn }: { turn: AgentTurn }) {
         {turn.result ? (
           <ChatTask
             title={turn.result.title}
-            state={turn.result.state}
+            status={turn.result.state}
             statusLabel={turn.result.statusLabel}
             replyText={turn.result.summary}
             footer={turn.result.actions}

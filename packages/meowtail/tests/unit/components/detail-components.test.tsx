@@ -32,13 +32,13 @@ test("timeline items are list entries whose marker carries one state", () => {
   const html = renderToHtml(
     <Timeline>
       <TimelineItem
-        state="processing"
+        status="running"
         title="Review the record format"
-        stateLabel="In progress"
+        statusText="In progress"
         description="Started at 09:46"
         actions={<button type="button">View outcome</button>}
       />
-      <TimelineItem state="returned" title="Draft the record body" stateLabel="Returned" />
+      <TimelineItem status="returned" title="Draft the record body" statusText="Returned" />
     </Timeline>,
   );
   expect(html.startsWith("<ol")).toBe(true);

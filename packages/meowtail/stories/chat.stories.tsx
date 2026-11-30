@@ -1,7 +1,9 @@
 import { h, signal } from "meowjsx/runtime";
+import { derived } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import {
   Button,
+  createButtonController,
   ChatAttachments,
   ChatComposer,
   ChatFrame,
@@ -160,92 +162,98 @@ export const ComposerRecoveryStory = defineStory({
     "pending/error/recovery",
     "long hint",
   ],
-  render: () => (
-    <div className="workshop-composition">
-      <ChatComposer
-        value="Check component states in light and dark themes, and keep this input I am editing."
-        submitLabel="Submit check"
-        hint="Local send simulation: you can keep writing while waiting, and the latest draft is not cleared."
-        hintId="recovery-hint"
-      >
-        <IconButton label="Attachments not available yet" disabled>
-          <Icon name="plus" />
-        </IconButton>
-      </ChatComposer>
-      <Note data-composer-submitted>No content submitted yet.</Note>
-      <div className="workshop-row">
-        <Button variant="outline" data-composer-result="failure" disabled>
-          Simulate failure
-        </Button>
-        <Button variant="outline" data-composer-result="success" disabled>
-          Simulate success
-        </Button>
-        <Button variant="quiet" data-composer-recover disabled>
-          Recover and keep editing
-        </Button>
-      </div>
-      <Note role="status" data-composer-feedback>
-        Waiting for submission. Local demo only.
-      </Note>
-    </div>
-  ),
-  setup({ root, onCleanup }) {
-    const form = root.querySelector("form")!;
-    const input = root.querySelector("textarea")!;
-    const submit = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
-    const feedback = root.querySelector("[data-composer-feedback]")!;
-    const submitted = root.querySelector("[data-composer-submitted]")!;
-    const results = [...root.querySelectorAll<HTMLButtonElement>("[data-composer-result]")];
-    const recover = root.querySelector<HTMLButtonElement>("[data-composer-recover]")!;
-    const send = (event: Event) => {
+  render: () => {
+    const initialDraft =
+      "Check component states in light and dark themes, and keep this input I am editing.";
+    const phase = signal<"editing" | "pending" | "result">("editing");
+    const draft = signal(initialDraft);
+    const submitted = signal("No content submitted yet.");
+    const feedback = signal("Waiting for submission. Local demo only.");
+    const recovery = createButtonController();
+    let composer: HTMLFormElement | undefined;
+    const focusDraft = () =>
+      (composer?.elements.namedItem("message") as HTMLTextAreaElement | null)?.focus();
+    const submit = (event: SubmitEvent) => {
       event.preventDefault();
-      if (submit.disabled) return;
-      if (!input.value.trim()) {
-        feedback.textContent = "Enter the check request first.";
-        input.focus();
+      if (phase.value !== "editing") return;
+      if (!draft.value.trim()) {
+        feedback.value = "Enter the check request first.";
+        focusDraft();
         return;
       }
-      submitted.textContent = `This submission: ${input.value}`;
-      submit.disabled = true;
-      results.forEach((button) => {
-        button.disabled = false;
-      });
-      feedback.textContent =
+      submitted.value = `This submission: ${draft.value}`;
+      phase.value = "pending";
+      feedback.value =
         "Accepted the local send simulation and waiting for a result. You can keep editing the next draft.";
     };
-    const click = (event: Event) => {
-      const result = (event.target as Element).closest<HTMLElement>("[data-composer-result]");
-      if (result) {
-        results.forEach((button) => {
-          button.disabled = true;
-        });
-        recover.disabled = false;
-        feedback.textContent =
-          result.dataset.composerResult === "failure"
-            ? "Simulated connection failure. Not completed yet; you can recover and retry."
-            : "The local check sample completed; you can keep editing.";
-        recover.focus();
-      }
-      if ((event.target as Element).closest("[data-composer-recover]")) {
-        submit.disabled = false;
-        recover.disabled = true;
-        feedback.textContent = "Recovered; the input is unchanged.";
-        input.focus();
-      }
+    const edit = (text: string) => {
+      draft.value = text;
+      feedback.value =
+        phase.value === "editing"
+          ? "Editing; the latest changes have not been submitted."
+          : "Editing the latest draft; the previously submitted content is unchanged, and you can submit again after the result or recovery.";
     };
-    const edit = () => {
-      feedback.textContent = submit.disabled
-        ? "Editing the latest draft; the previously submitted content is unchanged, and you can submit again after the result or recovery."
-        : "Editing; the latest changes have not been submitted.";
+    const receive = (result: "failure" | "success") => {
+      phase.value = "result";
+      feedback.value =
+        result === "failure"
+          ? "Simulated connection failure. Not completed yet; you can recover and retry."
+          : "The local check sample completed; you can keep editing.";
+      queueMicrotask(() => recovery.focus());
     };
-    form.addEventListener("submit", send);
-    input.addEventListener("input", edit);
-    root.addEventListener("click", click);
-    onCleanup(() => {
-      form.removeEventListener("submit", send);
-      input.removeEventListener("input", edit);
-      root.removeEventListener("click", click);
-    });
+    const restore = () => {
+      phase.value = "editing";
+      feedback.value = "Recovered; the input is unchanged.";
+      focusDraft();
+    };
+    return (
+      <div className="workshop-composition">
+        <ChatComposer
+          ref={(element: HTMLFormElement) => {
+            composer = element;
+          }}
+          value={draft}
+          submitDisabled={derived(() => phase.value !== "editing")}
+          onValueChange={edit}
+          onSubmit={submit}
+          submitLabel="Submit check"
+          hint="Local send simulation: you can keep writing while waiting, and the latest draft is not cleared."
+          hintId="recovery-hint"
+        >
+          <IconButton label="Attachments not available yet" disabled>
+            <Icon name="plus" />
+          </IconButton>
+        </ChatComposer>
+        <Note data-composer-submitted>{submitted}</Note>
+        <div className="workshop-row">
+          <Button
+            variant="outline"
+            disabled={derived(() => phase.value !== "pending")}
+            onAction={() => receive("failure")}
+          >
+            Simulate failure
+          </Button>
+          <Button
+            variant="outline"
+            disabled={derived(() => phase.value !== "pending")}
+            onAction={() => receive("success")}
+          >
+            Simulate success
+          </Button>
+          <Button
+            variant="quiet"
+            controller={recovery}
+            disabled={derived(() => phase.value !== "result")}
+            onAction={restore}
+          >
+            Recover and keep editing
+          </Button>
+        </div>
+        <Note role="status" data-composer-feedback>
+          {feedback}
+        </Note>
+      </div>
+    );
   },
 });
 
@@ -273,18 +281,18 @@ export const ExecutionDetailsStory = defineStory({
       <ChatProcess label="Supporting process you expand when needed">
         <p>Tab to the heading, then use Enter or Space to expand and the same keys to collapse.</p>
       </ChatProcess>
-      {(["running", "complete", "waiting", "error"] as const).map((state) => (
+      {(["running", "success", "waiting", "error"] as const).map((state) => (
         <section className="workshop-section" aria-label={`${state} execution state`}>
           <ChatToolCall
             icon={<Icon name="list-checks" />}
             label={`Component check · ${state}`}
-            state={state}
+            status={state}
             detail="The plain carrier shows the evidence directly."
           />
           <ChatToolCall
             icon={<Icon name="list-checks" />}
             label={`Expand the full check details and follow-up notes for ${state}`}
-            state={state}
+            status={state}
             collapsible
             detail="The summary and details belong to the same execution."
           >
@@ -348,7 +356,7 @@ export const ExecutionWorkflowStory = defineStory({
             <ChatToolCall
               icon={<Icon name="file-text" />}
               label="Read the order summary and tests"
-              state="complete"
+              status="success"
               collapsible
             >
               <p>
@@ -360,7 +368,7 @@ export const ExecutionWorkflowStory = defineStory({
             <ChatToolCall
               icon={<Icon name="file-text" />}
               label="Fix the summary for special SKUs"
-              state="complete"
+              status="success"
               collapsible
             >
               <p>
@@ -372,7 +380,7 @@ export const ExecutionWorkflowStory = defineStory({
             <ChatToolCall
               icon={<Icon name="terminal" />}
               label="Run the order summary tests"
-              state="complete"
+              status="success"
               collapsible
               open
             >
@@ -398,7 +406,7 @@ Exit code 0`}</code>
           <ChatToolCall
             icon={<Icon name="file-text" />}
             label="Check component library types"
-            state="running"
+            status="running"
             collapsible
             open
             detail="Started checking Meowtail; no final result yet."
@@ -411,7 +419,7 @@ Checking packages/meowtail/src/chat/tool-call.tsx`}</code>
           <ChatToolCall
             icon={<Icon name="terminal" />}
             label="Install project dependencies"
-            state="waiting"
+            status="waiting"
             collapsible
             detail="Waiting for permission to access the dependency repository; nothing installed yet."
           >
@@ -423,7 +431,7 @@ Checking packages/meowtail/src/chat/tool-call.tsx`}</code>
           <ChatToolCall
             icon={<Icon name="terminal" />}
             label="Check formatting across the repository"
-            state="error"
+            status="error"
             collapsible
             open
           >

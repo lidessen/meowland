@@ -40,7 +40,7 @@ export const TextRolesStory = defineStory({
                 <Text render={(part) => <span {...part} />}>
                   <strong>Weekly digest</strong>
                 </Text>
-                <Status state="success" label="On" />
+                <Status status="success" label="On" />
               </Inline>
               <Text variant="secondary">
                 A summary of progress, decisions and upcoming milestones, sent every Monday.

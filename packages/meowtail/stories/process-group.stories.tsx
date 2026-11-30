@@ -27,7 +27,7 @@ export const ProcessGroupStory = defineStory({
             <ProcessGroup
               open
               title="Process · 3 steps"
-              status={<Status state="success" label="Completed" />}
+              status={<Status status="success" label="Completed" />}
               trailing="4.2s"
             >
               <ProcessStep icon={<Icon name="search" />} meta="12 matches">
@@ -42,7 +42,7 @@ export const ProcessGroupStory = defineStory({
             </ProcessGroup>
             <ProcessGroup
               title="Process · 4 steps"
-              status={<Status state="processing" label="Running" />}
+              status={<Status status="running" label="Running" />}
               trailing="2 / 4"
             >
               <ProcessStep icon={<Icon name="terminal" />} meta="2.0s">
@@ -52,7 +52,7 @@ export const ProcessGroupStory = defineStory({
             <ProcessGroup
               open
               title="Process · 1 step"
-              status={<Status state="unknown" label="Unconfirmed" />}
+              status={<Status status="unknown" label="Unconfirmed" />}
             >
               <ProcessStep icon={<Icon name="folder-open" />} meta={<Tag>Not checked</Tag>}>
                 View directory{" "}
@@ -89,7 +89,7 @@ export const ProcessGroupNarrowStory = defineStory({
         {() => (
           <ProcessGroup
             title="Process · 13 steps"
-            status={<Status state="success" label="Completed" />}
+            status={<Status status="success" label="Completed" />}
             trailing="12.4s"
           >
             <ProcessStep icon={<Icon name="terminal" />} meta="2.0s">

@@ -161,11 +161,11 @@ export const outputBlockStyles = css`
   ${terminalBlockPartRefs.root} :is(${outputBlockPartRefs.actions}, ${outputBlockPartRefs.toggle}, ${outputBlockPartRefs.body}):focus-visible {
     outline-color: ${uiTokens.terminal.focus};
   }
-  ${terminalBlockPartRefs.status}[data-tone="danger"] {
+  ${terminalBlockPartRefs.status}[data-status="error"] {
     color: ${uiTokens.terminal.danger};
     background: color-mix(in srgb, ${uiTokens.terminal.danger} 10%, transparent);
   }
-  ${terminalBlockPartRefs.status}[data-tone="danger"] > ${statusDotPartRefs.root} {
+  ${terminalBlockPartRefs.status}[data-status="error"] > ${statusDotPartRefs.root} {
     background: currentColor;
   }
   ${terminalBlockPartRefs.runState} ${statusDotPartRefs.root}[data-status="success"] {

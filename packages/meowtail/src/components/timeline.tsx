@@ -1,6 +1,6 @@
 import { h, type Child, type Context, type Props } from "meowjsx";
-import { StatusDot } from "./status-dot";
-import { legacyStatusToWorkStatus, type LegacyStatusTone } from "../shared/legacy-status";
+import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
+import { StatusDot, type WorkStatus } from "./status-dot";
 
 export interface TimelineProps extends Props {
   className?: Props["className"];
@@ -21,9 +21,10 @@ Timeline.meta = { name: "timeline", parts: ["root"] } as const;
 
 export interface TimelineItemProps extends Props {
   title: Child;
-  /** What the marker says; `stateLabel` stays the source of truth. */
-  state?: LegacyStatusTone;
-  stateLabel?: Child;
+  /** What the marker says; `statusText` stays the source of truth. */
+  status?: MaybeSignal<WorkStatus>;
+  state?: never;
+  statusText?: Child;
   description?: Child;
   /** Controls that belong to this event, for example opening its log. */
   actions?: Child;
@@ -34,8 +35,8 @@ export interface TimelineItemProps extends Props {
 export function TimelineItem(
   {
     title,
-    state = "unknown",
-    stateLabel,
+    status = "unknown",
+    statusText,
     description,
     actions,
     className,
@@ -46,19 +47,15 @@ export function TimelineItem(
   context: Context<typeof TimelineItem>,
 ) {
   return (
-    <li {...props} className={className} data-state={state} ref={[context.parts.root, ref]}>
+    <li {...props} className={className} data-status={status} ref={[context.parts.root, ref]}>
       <span aria-hidden="true" ref={context.parts.marker}>
-        <StatusDot
-          status={legacyStatusToWorkStatus(state)}
-          size={10}
-          halo={state === "processing"}
-        />
+        <StatusDot status={status} size={10} halo={derived(() => unwrap(status) === "running")} />
       </span>
       <div ref={context.parts.content}>
         <div ref={context.parts.head}>
           <strong ref={context.parts.title}>{title}</strong>
-          {stateLabel !== undefined && stateLabel !== null && stateLabel !== false ? (
-            <span ref={context.parts.state}>{stateLabel}</span>
+          {statusText !== undefined && statusText !== null && statusText !== false ? (
+            <span ref={context.parts.state}>{statusText}</span>
           ) : null}
         </div>
         {description !== undefined && description !== null && description !== false ? (

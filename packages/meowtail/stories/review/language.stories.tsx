@@ -324,21 +324,21 @@ export const DesignLanguageStory = defineStory({
             </div>
             <Separator />
             <div className="workshop-row">
-              <Status state="idle" label="Draft" />
-              <Status state="processing" label="Syncing" />
-              <Status state="success" label="Synced" />
-              <Status state="warning" label="In review" />
-              <Status state="danger" label="Failed" />
+              <Status status="idle" label="Draft" />
+              <Status status="running" label="Syncing" />
+              <Status status="success" label="Synced" />
+              <Status status="warning" label="In review" />
+              <Status status="error" label="Failed" />
             </div>
             <div className="language-samples" aria-label="Execution state meanings">
-              <Status state="processing" label="Processing · Work is happening now" />
-              <Status state="success" label="Success · The goal is confirmed complete" />
+              <Status status="running" label="Processing · Work is happening now" />
+              <Status status="success" label="Success · The goal is confirmed complete" />
               <Status
-                state="returned"
+                status="returned"
                 label="Returned · Execution ended; the goal needs checking"
               />
-              <Status state="unknown" label="Unknown · Current state has not been verified" />
-              <Status state="idle" label="Idle · Known to be standing by" />
+              <Status status="unknown" label="Unknown · Current state has not been verified" />
+              <Status status="idle" label="Idle · Known to be standing by" />
             </div>
             <Alert tone="info" title="Keep the current work">
               Light and dark choose an appearance. Auto follows the system. Changing scheme keeps
@@ -382,7 +382,7 @@ export const DesignLanguageStory = defineStory({
                     <ChatToolCall
                       icon={<Icon name="file-text" />}
                       label="Calibrate component boundaries"
-                      state="complete"
+                      status="success"
                       detail="Structure, state and accessibility come from components; size, material and motion come from themes."
                     />
                   </ChatProcess>
@@ -413,7 +413,7 @@ export const DesignLanguageStory = defineStory({
                 </p>
                 <Separator />
                 <div className="workshop-row">
-                  <Status state="success" label="Synced" />
+                  <Status status="success" label="Synced" />
                   <span className="language-note">Updated just now</span>
                 </div>
                 <Button variant="outline">View project</Button>
@@ -537,13 +537,13 @@ export const ContentCarriersStory = defineStory({
         <ChatToolCall
           icon={<Icon name="file-text" />}
           label="Check component states"
-          state="running"
+          status="running"
           detail="This is a fixed-state example; no background task runs."
         />
         <ChatToolCall
           icon={<Icon name="file-text" />}
           label="Waiting to confirm the change scope"
-          state="waiting"
+          status="waiting"
           collapsible
         >
           <p>The component contract stays stable, and themes can evolve independently.</p>
@@ -551,7 +551,7 @@ export const ContentCarriersStory = defineStory({
         <ChatToolCall
           icon={<Icon name="network" />}
           label="Example connection lost"
-          state="error"
+          status="error"
           detail="Input is kept; retry once the connection returns."
         />
         <ChatSources

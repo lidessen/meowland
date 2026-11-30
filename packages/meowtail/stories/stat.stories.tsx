@@ -27,7 +27,7 @@ export const StatStory = defineStory({
               <Stat
                 label="Daemon"
                 value="3h 12m"
-                detail={<Status state="success" label="Running" />}
+                detail={<Status status="success" label="Running" />}
               />
             </Card>
             <Card>

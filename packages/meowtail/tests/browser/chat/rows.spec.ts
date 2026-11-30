@@ -287,25 +287,14 @@ test("a process row centres its glyph in the leading box, as a tool row does", a
   expect(centres.glyph).toBeCloseTo(centres.box, 0);
 });
 
-test("a completed row keeps its default outcome out of the reading column", async ({ page }) => {
+test("a completed row shows its explicitly reported outcome", async ({ page }) => {
   await page.goto("/canvas.html?story=chat-tool-sequence");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   await openFirstProcess(page);
   const row = page.locator(toolCallPart).first();
-  const geometry = await row.evaluate((root) => {
-    const summary = root.querySelector('[data-slot="chat-tool-call-summary"]')!;
-    const status = root.querySelector('[data-slot="chat-tool-call-status"]')!;
-    return {
-      quiet: root.getAttribute("data-tool-default-complete"),
-      placed: getComputedStyle(status).position,
-      summaryRight: summary.getBoundingClientRect().right,
-      rowRight: root.getBoundingClientRect().right,
-    };
-  });
-  expect(geometry.quiet).toBe("true");
-  expect(geometry.placed).toBe("absolute");
-  // The target sits beside its verb; the quiet outcome takes no place in the row.
-  expect(geometry.summaryRight).toBeLessThanOrEqual(geometry.rowRight);
+  await expect(row).toHaveAttribute("data-status", "success");
+  await expect(row.locator('[data-slot="chat-tool-call-status"]')).toBeVisible();
+  await expect(row.locator('[data-slot="chat-tool-call-status"]')).toContainText("Completed");
 });
 
 test("an activating row is one focus stop with the same row geometry", async ({ page }) => {
@@ -354,7 +343,7 @@ test("a row's type glyph stays neutral and its state badge carries the color", a
       const icon = root.querySelector('[data-slot="chat-tool-call-icon"] svg')!;
       const status = root.querySelector('[data-slot="chat-tool-call-status"]')!;
       return {
-        state: root.getAttribute("data-tool-state"),
+        state: root.getAttribute("data-status"),
         glyph: getComputedStyle(icon).color,
         status: getComputedStyle(status).color,
         tint: getComputedStyle(status).backgroundColor,
@@ -362,10 +351,10 @@ test("a row's type glyph stays neutral and its state badge carries the color", a
     };
     return rows.map(read);
   });
-  const complete = colours.find((row) => row.state === "complete")!;
+  const unknown = colours.find((row) => row.state === "unknown")!;
   const failed = colours.find((row) => row.state === "error")!;
   // The glyph names the tool's type in every state; only the badge speaks in the danger ink.
-  expect(failed.glyph).toBe(complete.glyph);
+  expect(failed.glyph).toBe(unknown.glyph);
   expect(failed.status).not.toBe(failed.glyph);
   expect(failed.tint).not.toBe("rgba(0, 0, 0, 0)");
 });

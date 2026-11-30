@@ -31,7 +31,7 @@ navigation or a component remount. [Component contract](CONTRACT.md#agent-operab
 | Message role, author, time, streaming text            | `ChatMessage`, `ChatMessageList`, `ChatConversation`, `AssistantView`; stable id updates messages                             | Assistant default parts connect tools and tasks                                                   | The host normalizes events and updates data; it does not parse server streaming protocols                                                   |
 | Markdown and code                                     | Assistant `text` is safe Markdown by default, `code` reuses `CodeBlock`; unknown languages stay plain text                    | Tool input/output are displayed separately as raw text                                            | Tool strings are not executed as Markdown or HTML; code is not executed                                                                     |
 | Public execution summary                              | `ChatProcess`, `ProcessGroup/ProcessStep`, Assistant process/activity                                                         | `ChatTask` description, executionText                                                             | Display publicly shareable activity facts; do not require or assume disclosure of private model reasoning                                   |
-| Tool call state                                       | `ChatToolCall`, `ChatStatus`, `StatusDot`                                                                                     | queued/running/waiting/success/error/cancelled/unknown; complete stays compatible                 | State comes from the host; success/failure is not inferred from output presence, timeouts, or lack of reply                                 |
+| Tool call state                                       | `ChatToolCall`, `ChatStatus`, `StatusDot`                                                                                     | queued/running/waiting/success/returned/warning/error/canceled/idle/unknown                       | State comes from the host; success/failure is not inferred from output presence, timeouts, or lack of reply                                 |
 | Input, output, and long results                       | `ReadBlock`, `TerminalBlock`, `JsonBlock/JsonTree`, etc.; internally reuses OutputBlock                                       | `ChatToolCall` reactive input/output/outputSummary, collapse, and full copy                       | `maxLines` is a display window, not data truncation; merging streaming chunks is the host's responsibility                                  |
 | Multimodal tool results                               | `ChatAttachments`, `ImagePreview/ImageLightbox`, media and resource components                                                | Tool children keep an ordinary composition outlet                                                 | The host provides alternative descriptions, sources, and supported resources; arbitrary binary formats are not guessed                      |
 | Delegation, nesting, and concurrent tasks             | Assistant activity/work, `WorkCard`, shared layout and process groups                                                         | `ChatTask` and the Assistant task part                                                            | Compose trees with children and `ChatProcess`; there is no task scheduler or general tree protocol                                          |
@@ -52,16 +52,17 @@ navigation or a component remount. [Component contract](CONTRACT.md#agent-operab
 ```tsx
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
-import { ChatToolCall, type ChatExecutionState } from "meowtail/chat";
+import { ChatToolCall } from "meowtail/chat";
+import type { WorkStatus } from "meowtail";
 
-const state = signal<ChatExecutionState>("queued");
+const state = signal<WorkStatus>("queued");
 const output = signal<string | undefined>(undefined);
 
 const view = (
   <ChatToolCall
     label="Read file"
     summary="docs/layout.md"
-    state={state}
+    status={state}
     input={'{"path":"docs/layout.md"}'}
     output={output}
     outputSummary="Short result provided by the host"
@@ -78,7 +79,7 @@ const view = (
 
 `onRetry` and `onCancel` express user intent only. The component does not turn error into running on its own, does not silently drop existing results, and does not claim the task succeeded because a callback returned. The Assistant part's `canRetry/canCancel` only decide whether entries are shown and grant no execution permission; the host must still check eligibility. The host can prevent duplicate operations with reactive `retryDisabled/cancelDisabled` and must update state explicitly. When `onActivate` chooses a host navigation action, the tool row does not also toggle its internal disclosure; do not wrap the entire row button in another clickable card.
 
-For compatibility with existing calls, using `ChatToolCall` alone and omitting state still follows `complete`; new calls should pass facts explicitly and use `unknown` when they are unknown. The Assistant tool part uses unknown when state is omitted, so a missing fact does not become completion. `complete` and success are both spellings of execution completion and do not mean the public reply was delivered.
+`ChatToolCall` defaults to `unknown` when the host supplies no status. Use `success` only when the host knows execution succeeded; it does not imply that a public reply was delivered.
 
 ## Tasks: execution, progress, and waiting are separately visible
 
@@ -90,7 +91,7 @@ import { Button, Inline } from "meowtail";
 const view = (
   <ChatTask
     title="Independent keyboard review"
-    state="success"
+    status="success"
     statusLabel="Execution succeeded · waiting for public reply"
     executionText="Execution returned; 5 checks completed."
     replyText="Public reply not yet received."
@@ -101,12 +102,12 @@ const view = (
       </Inline>
     }
   >
-    <ChatToolCall label="Check focus order" state="success" summary="5 interaction entry points" />
+    <ChatToolCall label="Check focus order" status="success" summary="5 interaction entry points" />
   </ChatTask>
 );
 ```
 
-`ChatTask` is a semantic section with state and optional content; its default state is unknown, and it is not an execution container or a whole-card button. `title/state/statusLabel/description/executionText/replyText/progress` can all be updated by Signals. `progress` accepts only finite valid numbers, requiring `0 <= value <= max` and `max > 0`, and explicitly throws otherwise; when not provided, no progress bar is shown.
+`ChatTask` is a semantic section with state and optional content; its default state is unknown, and it is not an execution container or a whole-card button. `title/status/statusLabel/description/executionText/replyText/progress` can all be updated by Signals. `progress` accepts only finite valid numbers, requiring `0 <= value <= max` and `max > 0`, and explicitly throws otherwise; when not provided, no progress bar is shown.
 
 waiting should say "who and what it is waiting for": waiting for a user option, waiting for scheduling, and waiting for an external result are different facts. queued means not yet started; running should have a current activity fact; unknown fits a state that cannot be confirmed after a connection interruption. No result, no new message, and no public reply are not automatic failure conditions.
 

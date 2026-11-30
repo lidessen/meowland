@@ -132,7 +132,7 @@ export function TerminalBlock(
             {!running && (failed || exitCode !== 0) ? (
               <span
                 data-terminal-error={failed ? "true" : undefined}
-                data-tone={failed ? "danger" : "unknown"}
+                data-status={failed ? "error" : "unknown"}
                 ref={context.parts.status}
               >
                 <StatusDot status={failed ? "error" : "unknown"} />

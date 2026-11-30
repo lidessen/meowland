@@ -2,12 +2,8 @@ import { h, type Child, type Context, type Props } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Progress } from "../components/progress";
 import { StatusDot } from "../components/status-dot";
-import {
-  executionStateLabel,
-  executionStateStatus,
-  executionStateTone,
-  type ChatExecutionState,
-} from "../shared/execution-state";
+import { workStatusLabel } from "../shared/work-status";
+import type { WorkStatus } from "../components/status-dot";
 
 export interface ChatTaskProgress {
   value: number;
@@ -18,7 +14,8 @@ export interface ChatTaskProgress {
 
 export interface ChatTaskProps extends Props {
   title: MaybeSignal<string>;
-  state?: MaybeSignal<ChatExecutionState>;
+  status?: MaybeSignal<WorkStatus>;
+  state?: never;
   /** Explain the current state, including who or what a waiting task needs. */
   statusLabel?: MaybeSignal<string | undefined>;
   description?: MaybeSignal<string | undefined>;
@@ -51,7 +48,7 @@ function checkedProgress(value: ChatTaskProgress | undefined) {
 export function ChatTask(
   {
     title,
-    state = "unknown",
+    status = "unknown",
     statusLabel,
     description,
     executionText,
@@ -90,19 +87,18 @@ export function ChatTask(
       </p>
     );
   };
-  const stateTone = derived(() => executionStateTone(unwrap(state)));
   return (
     <section
       {...props}
       aria-label={props["aria-label"] ?? title}
-      data-execution-state={state}
+      data-status={status}
       ref={[parts.root, ref]}
     >
       <div ref={parts.header}>
         <strong ref={parts.title}>{title}</strong>
-        <span data-tone={stateTone} ref={parts.status}>
-          <StatusDot status={derived(() => executionStateStatus(unwrap(state)))} />
-          {derived(() => executionStateLabel(unwrap(state)))}
+        <span data-status={status} ref={parts.status}>
+          <StatusDot status={status} />
+          {derived(() => workStatusLabel(unwrap(status)))}
         </span>
         <span hidden={derived(() => !unwrap(statusLabel))} ref={parts.fact}>
           {derived(() => unwrap(statusLabel) ?? "")}

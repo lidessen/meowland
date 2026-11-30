@@ -21,7 +21,7 @@ const messages = [
         id: "process",
         kind: "process" as const,
         title: "Reading sources",
-        steps: [{ id: "s1", title: "Read", tone: "success" as const }],
+        steps: [{ id: "s1", title: "Read", status: "success" as const }],
       },
       {
         id: "files",
@@ -48,7 +48,7 @@ test("JSON Assistant is the public component with the same message part renderer
     title: "Project assistant",
     readOnly: true,
     allowAttachments: false,
-    work: [{ id: "w1", title: "Review", statusText: "Returned", tone: "returned" as const }],
+    work: [{ id: "w1", title: "Review", statusText: "Returned", status: "returned" as const }],
   };
   const child = createJsonView(parseJsonView({ component: "AssistantView", props }, catalog), {
     catalog,
@@ -84,7 +84,7 @@ test("agent parts render the same escaped tool data and independent task facts i
             id: "tool",
             kind: "tool" as const,
             label: "Read files",
-            state: "running" as const,
+            status: "running" as const,
             input: "<script>not executable</script>",
             output: "",
             defaultOpen: true,
@@ -95,7 +95,7 @@ test("agent parts render the same escaped tool data and independent task facts i
             id: "task",
             kind: "task" as const,
             title: "Review files",
-            state: "success" as const,
+            status: "success" as const,
             executionText: "Execution completed",
             replyText: "Awaiting a public reply",
             progress: { value: 2, max: 2, label: "Reviewed two files" },
@@ -133,7 +133,7 @@ test("a process state renders the same badge in JSON and JSX and stays optional"
             id: "process",
             kind: "process" as const,
             title: "Review process",
-            ...(state ? { state } : {}),
+            ...(state ? { status: state } : {}),
             statusText: "1 of 3",
             steps: [],
           },
@@ -147,11 +147,11 @@ test("a process state renders the same badge in JSON and JSX and stays optional"
     );
   const badged = withState("running");
   expect(json(badged)).toBe(renderToHtml(h(AssistantView, badged)));
-  expect(json(badged)).toContain('data-tone="processing"');
+  expect(json(badged)).toContain('data-status="running"');
   expect(json(badged)).toContain("Running");
   const plain = withState();
   expect(json(plain)).toBe(renderToHtml(h(AssistantView, plain)));
-  expect(json(plain)).not.toContain('data-tone="processing"');
+  expect(json(plain)).not.toContain('data-status="running"');
   expect(json(plain)).toContain("1 of 3");
 });
 
@@ -164,13 +164,19 @@ test("agent JSON fields and intents remain a finite data contract", () => {
     },
   });
   for (const invalid of [
-    { id: "t", kind: "tool", label: "Read", state: "not-replied" },
+    { id: "t", kind: "tool", label: "Read", state: "running" },
+    { id: "t", kind: "tool", label: "Read", status: "complete" },
+    { id: "t", kind: "tool", label: "Read", status: "cancelled" },
     { id: "t", kind: "tool", label: "Read", input: { html: "<b>data</b>" } },
     { id: "t", kind: "tool", label: "Read", onRetry: "execute" },
-    { id: "t", kind: "task", title: "Review", state: "running", children: [] },
-    { id: "t", kind: "task", title: "Review", state: "running", progress: { value: 1, max: 2 } },
+    { id: "t", kind: "task", title: "Review", status: "running", children: [] },
+    { id: "t", kind: "task", title: "Review", status: "running", progress: { value: 1, max: 2 } },
   ])
     expect(() => parseJsonView(view(invalid), catalog)).toThrow("union");
+  for (const status of ["returned", "warning", "canceled", "idle"] as const)
+    expect(() =>
+      parseJsonView(view({ id: "t", kind: "tool", label: "Read", status }), catalog),
+    ).not.toThrow();
   const parsed = parseJsonView(
     {
       component: "AssistantView",

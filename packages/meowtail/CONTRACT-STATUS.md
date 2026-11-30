@@ -1,6 +1,6 @@
 # Component contract status
 
-This table is generated from the v2 static audit: 258 component entries and 45 findings (change-details: 15, legacy-state: 8, liveness: 8, props-uninspected: 7, retired-prop: 7). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
+This table is generated from the v2 static audit: 258 component entries and 44 findings (change-details: 15, legacy-state: 7, liveness: 8, props-uninspected: 7, retired-prop: 7). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
 
 The audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness and owned JSX state. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).
 
@@ -248,7 +248,7 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `text-shimmer`                     | Beta         | legacy-state: `data-state`                                                                                                        |
 | `textarea`                         | Beta         | None detected by these rules                                                                                                      |
 | `timeline`                         | Beta         | None detected by these rules                                                                                                      |
-| `timeline-item`                    | Beta         | legacy-state: `data-state`                                                                                                        |
+| `timeline-item`                    | Beta         | None detected by these rules                                                                                                      |
 | `toast`                            | Beta         | None detected by these rules                                                                                                      |
 | `toast-action`                     | Experimental | None detected by these rules                                                                                                      |
 | `toast-close`                      | Experimental | None detected by these rules                                                                                                      |

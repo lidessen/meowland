@@ -29,7 +29,7 @@ import {
   Tag,
   TaskList,
   Text,
-  type ChatExecutionState,
+  type WorkStatus,
   type TaskListEntry,
 } from "meowtail";
 
@@ -298,7 +298,7 @@ export interface PlanEntry {
   claim?: string;
 }
 
-const planStates: Record<PlanEntry["state"], ChatExecutionState> = {
+const planStates: Record<PlanEntry["state"], WorkStatus> = {
   done: "success",
   open: "queued",
   checking: "running",
@@ -310,7 +310,7 @@ export function AcceptancePlan(props: { title: string; entries: readonly PlanEnt
   const items: TaskListEntry[] = props.entries.map((entry) => ({
     id: entry.id,
     label: entry.label,
-    state: planStates[entry.state],
+    status: planStates[entry.state],
     claim: entry.claim ? `Agent: ${entry.claim}` : undefined,
   }));
   return <TaskList title={props.title} items={items} defaultOpen />;
@@ -320,7 +320,7 @@ export interface RunStep {
   id: string;
   label: string;
   summary?: string;
-  state: ChatExecutionState;
+  state: WorkStatus;
   duration?: string;
 }
 
@@ -355,7 +355,7 @@ export function AgentRun(props: {
               label={step.label}
               summary={step.summary}
               duration={step.duration}
-              state={step.state}
+              status={step.state}
               output={
                 step.state === "running" && props.live?.length ? props.live.join("\n") : undefined
               }

@@ -38,9 +38,9 @@ test("host retry and cancel intents update their own stable tool records", async
   const failed = failedPart.locator('[data-slot="chat-tool-call"]');
   await failed.locator(":scope > summary").click();
   await failedPart.getByRole("button", { name: "Retry", exact: true }).click();
-  await expect(failed).toHaveAttribute("data-tool-state", "running");
+  await expect(failed).toHaveAttribute("data-status", "running");
   await expect(failedPart.getByRole("button", { name: "Retry", exact: true })).toBeDisabled();
-  await expect(failed).toHaveAttribute("data-tool-state", "success");
+  await expect(failed).toHaveAttribute("data-status", "success");
   await expect(failed).toHaveAttribute("open", "");
   await expect(failedPart.getByRole("button", { name: "Retry", exact: true })).toBeHidden();
   await expect(failedPart).toContainText("Index read completed in this local fixture.");
@@ -48,12 +48,12 @@ test("host retry and cancel intents update their own stable tool records", async
   const runningPart = page.locator('[data-assistant-part-id="inspect-tool"]');
   await runningPart.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(runningPart.locator('[data-slot="chat-tool-call"]')).toHaveAttribute(
-    "data-tool-state",
-    "cancelled",
+    "data-status",
+    "canceled",
   );
   await expect(runningPart.getByRole("button", { name: "Cancel", exact: true })).toBeHidden();
   await expect(runningPart).toContainText("The user canceled further checks");
-  await expect(failed).toHaveAttribute("data-tool-state", "success");
+  await expect(failed).toHaveAttribute("data-status", "success");
 });
 
 test("narrow assistant keeps independent task facts, keyboard disclosure and draft", async ({
@@ -76,10 +76,7 @@ test("narrow assistant keeps independent task facts, keyboard disclosure and dra
   await expect(summary).toBeFocused();
   await expect(draft).toHaveValue("Keep the next question while tools update");
   const task = page.locator('[data-assistant-part-id="delegate-task"]');
-  await expect(task.locator('[data-slot="chat-task"]')).toHaveAttribute(
-    "data-execution-state",
-    "success",
-  );
+  await expect(task.locator('[data-slot="chat-task"]')).toHaveAttribute("data-status", "success");
   await expect(task).toContainText("Public reply not received");
   await expect(task.getByRole("progressbar")).toHaveAccessibleName("Execution check 5 / 5 items");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(

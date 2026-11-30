@@ -18,14 +18,14 @@ export const TimelineStory = defineStory({
         <Timeline>
           <TimelineItem
             title="Checks running"
-            state="processing"
-            stateLabel="In progress"
+            status="running"
+            statusText="In progress"
             description="The host is checking the submitted changes."
           />
           <TimelineItem
             title="Changes received"
-            state="success"
-            stateLabel="Complete"
+            status="success"
+            statusText="Complete"
             description="All files were received and are ready for review."
             actions={
               <Button size="small" variant="quiet">
@@ -33,7 +33,7 @@ export const TimelineStory = defineStory({
               </Button>
             }
           />
-          <TimelineItem title="Request created" stateLabel="Recorded" />
+          <TimelineItem title="Request created" statusText="Recorded" />
         </Timeline>
       </Specimen>
       <Specimen label="Empty history">

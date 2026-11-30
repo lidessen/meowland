@@ -1,7 +1,17 @@
 import { h, type Child } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { ActionRow, Button, DiffBlock, Icon, Inline, ResourceLink, Stack, Text } from "meowtail";
+import {
+  ActionRow,
+  Button,
+  DiffBlock,
+  Icon,
+  Inline,
+  ResourceLink,
+  Stack,
+  Text,
+  type WorkStatus,
+} from "meowtail";
 import {
   AssistantView,
   ChatProcess,
@@ -12,7 +22,6 @@ import {
   type AssistantDraft,
   type AssistantMessage,
   type AssistantQuestion,
-  type ChatExecutionState,
   type ChatTaskProgress,
 } from "meowtail/chat";
 
@@ -48,7 +57,7 @@ const reply = (id: string, ...parts: AssistantMessage["parts"]): AssistantMessag
 
 /** A host fixture owns state and local scheduling; every visible surface is a public component. */
 export function agentWorkflowDemo(narrow = false): Child {
-  const state = signal<ChatExecutionState>("running");
+  const state = signal<WorkStatus>("running");
   const status = signal("Checking file 2");
   const output = signal<string | undefined>(resultLines);
   const progress = signal<ChatTaskProgress | undefined>({
@@ -60,8 +69,8 @@ export function agentWorkflowDemo(narrow = false): Child {
     "Public reply not received yet; execution is complete, which does not mean the reply failed.",
   );
   const answer = signal("Waiting for you to choose the check scope; no execution failed.");
-  const waiting = signal<ChatExecutionState>("waiting");
-  const retryState = signal<ChatExecutionState>("error");
+  const waiting = signal<WorkStatus>("waiting");
+  const retryState = signal<WorkStatus>("error");
   const retryStatus = signal("Local simulated read failed; it can be retried");
   const feedback = signal(
     "All actions only change local example state; no tool or network request runs.",
@@ -117,7 +126,7 @@ export function agentWorkflowDemo(narrow = false): Child {
     "layout-task": () => (
       <ChatTask
         title="Check component layout"
-        state={state}
+        status={state}
         statusLabel={status}
         description="Public summary: check the reading axis, long content and action reachability."
         progress={progress}
@@ -126,7 +135,7 @@ export function agentWorkflowDemo(narrow = false): Child {
           icon={<Icon name="file-text" />}
           label="Read file"
           summary="chat/agent-workflow-with-a-very-long-unbroken-file-name.tsx"
-          state={state}
+          status={state}
           statusLabel={status}
           input={payload}
           output={output}
@@ -134,7 +143,7 @@ export function agentWorkflowDemo(narrow = false): Child {
           maxLines={4}
           collapsible
           onCancel={() => {
-            state.value = "cancelled";
+            state.value = "canceled";
             status.value = "Canceled further checks; existing output is kept";
             progress.value = undefined;
           }}
@@ -143,7 +152,7 @@ export function agentWorkflowDemo(narrow = false): Child {
           icon={<Icon name="file-text" />}
           label="Generate check report"
           summary="Waiting for the file check to finish"
-          state="queued"
+          status="queued"
           statusLabel="Not started yet"
           input="Summarize only confirmed findings."
           collapsible
@@ -153,7 +162,7 @@ export function agentWorkflowDemo(narrow = false): Child {
     "scope-task": () => (
       <ChatTask
         title="Confirm check scope"
-        state={waiting}
+        status={waiting}
         statusLabel={answer}
         executionText="Execution paused, waiting for the user's answer."
       >
@@ -176,7 +185,7 @@ export function agentWorkflowDemo(narrow = false): Child {
                 size="small"
                 variant="outline"
                 onClick={() => {
-                  waiting.value = "cancelled";
+                  waiting.value = "canceled";
                   answer.value = "The user canceled this scope confirmation";
                 }}
               >
@@ -190,7 +199,7 @@ export function agentWorkflowDemo(narrow = false): Child {
     "review-task": () => (
       <ChatTask
         title="Delegated: Independent keyboard review"
-        state="success"
+        status="success"
         statusLabel="Succeeded · Waiting for public reply"
         executionText="The delegated execution returned and checked 5 interaction entry points."
         replyText={publicReply}
@@ -210,7 +219,7 @@ export function agentWorkflowDemo(narrow = false): Child {
         <ChatProcess label="Subtask record · 1 item">
           <ChatTask
             title="Check focus order"
-            state="success"
+            status="success"
             statusLabel="Succeeded"
             executionText="Tab, Shift+Tab and expandable controls were checked."
           />
@@ -222,7 +231,7 @@ export function agentWorkflowDemo(narrow = false): Child {
         <ChatToolCall
           icon={<Icon name="database" />}
           label="Read local index"
-          state={retryState}
+          status={retryState}
           statusLabel={retryStatus}
           input="index.json"
           output="Last confirmed result retained."
@@ -239,7 +248,7 @@ export function agentWorkflowDemo(narrow = false): Child {
         <ChatToolCall
           icon={<Icon name="search" />}
           label="Extra network search"
-          state="cancelled"
+          status="canceled"
           statusLabel="No network request was sent"
           outputSummary="Cancellation is a separate fact and is not shown as an execution error."
           collapsible
@@ -353,7 +362,7 @@ export function agentAssistantDemo(): Child {
           icon: "file-text",
           label: "Read component files",
           summary: "packages/meowtail/src/chat/long-component-file-name.tsx",
-          state: "running",
+          status: "running",
           statusLabel: "Receiving output",
           input: payload,
           output: resultLines,
@@ -366,7 +375,7 @@ export function agentAssistantDemo(): Child {
           id: "delegate-task",
           kind: "task",
           title: "Independent keyboard review",
-          state: "success",
+          status: "success",
           statusLabel: "Succeeded · Public reply not received",
           executionText: "Execution returned; 5 / 5 items complete.",
           replyText: "Waiting for the public reply does not mean execution failed.",
@@ -376,13 +385,13 @@ export function agentAssistantDemo(): Child {
               id: "focus-order",
               title: "Check the focus order",
               statusText: "Reviewed",
-              tone: "success",
+              status: "success",
             },
             {
               id: "shortcuts",
               title: "Try every keyboard shortcut",
               statusText: "Reviewed",
-              tone: "success",
+              status: "success",
             },
           ],
         },
@@ -391,7 +400,7 @@ export function agentAssistantDemo(): Child {
           kind: "tool",
           icon: "database",
           label: "Read index",
-          state: "error",
+          status: "error",
           statusLabel: "Local simulated read failed",
           input: "index.json",
           output: "Previous confirmed data is retained.",
@@ -480,28 +489,28 @@ export function agentAssistantDemo(): Child {
         activity={{
           title: "Check shared components",
           statusText: "File check in progress",
-          tone: "processing",
+          status: "running",
         }}
         work={[
           {
             id: "running",
             title: "File check",
             statusText: "Receiving output",
-            tone: "processing",
+            status: "running",
             executionText: "Running",
           },
           {
             id: "queued",
             title: "Organize the report",
             statusText: "Queued · Not started yet",
-            tone: "idle",
+            status: "idle",
             executionText: "Waiting for scheduling",
           },
           {
             id: "returned",
             title: "Independent keyboard review",
             statusText: "Succeeded · Waiting for public reply",
-            tone: "success",
+            status: "success",
             executionText: "Execution complete",
             replyText: "Public reply not received yet",
           },
@@ -522,14 +531,14 @@ export function agentAssistantDemo(): Child {
         onToolAction={(_messageId, partId, action) => {
           if (action === "cancel") {
             patchTool(partId, {
-              state: "cancelled",
+              status: "canceled",
               statusLabel: "The user canceled further checks",
               canCancel: false,
             });
             return;
           }
           patchTool(partId, {
-            state: "running",
+            status: "running",
             statusLabel: "Retrying the local simulation",
             retryDisabled: true,
           });
@@ -537,7 +546,7 @@ export function agentAssistantDemo(): Child {
             timers.delete(timer);
             if (alive)
               patchTool(partId, {
-                state: "success",
+                status: "success",
                 statusLabel: "Local simulation retry succeeded",
                 canRetry: false,
                 output: "Index read completed in this local fixture.",
@@ -588,7 +597,7 @@ export const AgentWorkflow = defineStory({
     "nested tasks",
     "waiting",
     "retry",
-    "cancelled",
+    "canceled",
     "progress",
   ],
   render: () => agentWorkflowDemo(),

@@ -182,11 +182,11 @@ export const chatRecordsStyles = css`
   ${chatToolCallPartRefs.output} ${outputBlockPartRefs.body} {
     max-height: 24rem;
   }
-  ${chatToolCallPartRefs.root}[data-tool-state="running"] {
+  ${chatToolCallPartRefs.root}[data-status="running"] {
     color: ${uiTokens.ink.tertiary};
   }
 
-  ${chatToolCallPartRefs.root}[data-tool-state="error"] {
+  ${chatToolCallPartRefs.root}[data-status="error"] {
     color: ${uiTokens.ink.tertiary};
   }
 
@@ -368,17 +368,6 @@ export const chatRecordsStyles = css`
     flex: 0 1 auto;
     margin-inline-start: 2px;
     color: ${uiTokens.ink.tertiary};
-  }
-
-  ${chatToolCallPartRefs.root}[data-tool-default-complete="true"] ${chatToolCallPartRefs.status} {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 
   /* The state mark leads only a row-density call; elsewhere the tool icon leads. */

@@ -33,7 +33,7 @@ test("native keyboard disclosure preserves its node, copy focus and fold across 
   await expect(copy).toHaveAttribute("data-stable-copy", "yes");
   await expect(tool).toHaveJSProperty("open", true);
   await expect(fold).toHaveJSProperty("open", true);
-  await expect(tool).toHaveAttribute("data-tool-state", "running");
+  await expect(tool).toHaveAttribute("data-status", "running");
   await copy.click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("new streamed line");
   await expect(tool.locator("script")).toHaveCount(0);
@@ -55,13 +55,13 @@ test("missing and empty results stay distinct; retry and cancel only emit host i
   await expect(tool.locator(part("chat-tool-call-output"))).not.toBeVisible();
   await tool.getByRole("button", { name: "Retry", exact: true }).click();
   await expect(tool.getByRole("button", { name: "Retry", exact: true })).toBeDisabled();
-  await expect(tool).toHaveAttribute("data-tool-state", "queued");
+  await expect(tool).toHaveAttribute("data-status", "queued");
   await expect(page.locator("[data-tool-intents]")).toHaveText("Retry intent");
   await page.getByRole("button", { name: "Toggle retry", exact: true }).click();
   await expect(tool.getByRole("button", { name: "Retry", exact: true })).toHaveCount(0);
   await tool.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(page.locator("[data-tool-intents]")).toHaveText("Cancel intent");
-  await expect(tool).toHaveAttribute("data-tool-state", "queued");
+  await expect(tool).toHaveAttribute("data-status", "queued");
 });
 
 test("long tool names, status facts and oversized payloads fit a narrow container", async ({

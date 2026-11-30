@@ -144,8 +144,8 @@ test("attachment sizes are optional and use compact reference formatting", () =>
 });
 
 test("unknown tool result is explicitly unconfirmed", () => {
-  const html = renderToHtml(<ChatToolCall label="Run action" state="unknown" />);
-  expect(html).toContain('data-tool-state="unknown"');
+  const html = renderToHtml(<ChatToolCall label="Run action" status="unknown" />);
+  expect(html).toContain('data-status="unknown"');
   expect(html).toContain("Unconfirmed result");
   for (const misleading of ["Waiting", "Error", "Completed"])
     expect(html).not.toContain(misleading);
@@ -153,7 +153,13 @@ test("unknown tool result is explicitly unconfirmed", () => {
 
 test("tool target remains in its native disclosure summary while details stay outside", () => {
   const html = renderToHtml(
-    <ChatToolCall label="Read" summary="src/request.ts" detail="Read range 1–20" collapsible>
+    <ChatToolCall
+      label="Read"
+      status="success"
+      summary="src/request.ts"
+      detail="Read range 1–20"
+      collapsible
+    >
       Complete result
     </ChatToolCall>,
   );
@@ -167,25 +173,25 @@ test("tool target remains in its native disclosure summary while details stay ou
   expect(html).toContain("<details");
 });
 
-test("explicit completion outcomes remain visible instead of using the quiet default", () => {
-  const html = renderToHtml(<ChatToolCall label="Execute" statusLabel="Stopped" collapsible />);
-  expect(html).toContain("Stopped");
-  expect(html).not.toContain("data-tool-default-complete");
-  expect(renderToHtml(<ChatToolCall label="Read" collapsible />)).toContain(
-    'data-tool-default-complete="true"',
-  );
+test("the default result is unknown and explicit success remains visible", () => {
+  const unknown = renderToHtml(<ChatToolCall label="Read" collapsible />);
+  expect(unknown).toContain('data-status="unknown"');
+  expect(unknown).toContain("Unconfirmed result");
+  expect(unknown).not.toContain("Completed");
+  const success = renderToHtml(<ChatToolCall label="Read" status="success" collapsible />);
+  expect(success).toContain('data-status="success"');
+  expect(success).toContain("Completed");
+  const fact = renderToHtml(<ChatToolCall label="Execute" status="error" statusLabel="Stopped" />);
+  expect(fact).toContain("Stopped");
+  expect(fact).toContain("Error");
 });
 
-test("an unnamed outcome stays quiet, and a running row still states its state", () => {
-  const complete = renderToHtml(
-    <ChatToolCall label="Read" state="complete" statusLabel="" collapsible />,
-  );
-  expect(complete).toContain('data-tool-default-complete="true"');
-  expect(complete).not.toContain("Completed");
-  const running = renderToHtml(
-    <ChatToolCall label="Execute" state="running" statusLabel="" collapsible />,
-  );
-  expect(running).not.toContain("data-tool-default-complete");
+test("an explicit empty status label hides the state text", () => {
+  for (const status of ["success", "running"] as const) {
+    const html = renderToHtml(<ChatToolCall label="Read" status={status} statusLabel="" />);
+    expect(html).toContain(`data-status="${status}"`);
+    expect(html).not.toContain(status === "success" ? "Completed" : "Running");
+  }
 });
 
 test("empty attachments render a labelled group without links", () => {

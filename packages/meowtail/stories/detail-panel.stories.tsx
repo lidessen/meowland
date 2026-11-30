@@ -18,18 +18,18 @@ export const DetailComponentsStory = defineStory({
       </DetailSection>
       <Timeline>
         <TimelineItem
-          state="success"
+          status="success"
           title="Draft submitted"
-          stateLabel="Done"
+          statusText="Done"
           description="09:12 · 4 files changed"
         />
         <TimelineItem
-          state="returned"
+          status="returned"
           title="Review returned"
-          stateLabel="Returned"
+          statusText="Returned"
           description="Two comments need a reply before the next run."
         />
-        <TimelineItem state="processing" title="Checks running" stateLabel="In progress" />
+        <TimelineItem status="running" title="Checks running" statusText="In progress" />
       </Timeline>
       <ResourceLink href="#sample" title="Sample link" detail="Link style" />
       <ResourceLink

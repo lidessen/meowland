@@ -10,7 +10,7 @@ const html = (props: Parameters<typeof ChatTask>[0]) =>
 test("a task is a named record with no inferred execution or reply outcome", () => {
   const output = html({ title: "Inspect an attachment" });
   expect(output).toContain('<section aria-label="Inspect an attachment"');
-  expect(output).toContain('data-execution-state="unknown"');
+  expect(output).toContain('data-status="unknown"');
   expect(output).not.toContain("<button");
   expect(output).not.toContain("No reply");
   expect(output).not.toContain("Failed");
@@ -19,13 +19,13 @@ test("a task is a named record with no inferred execution or reply outcome", () 
 test("execution success and a missing public reply remain independent", () => {
   const output = html({
     title: "Review a source",
-    state: "success",
+    status: "success",
     executionText: "The reader returned successfully.",
     replyText: "The author has not published a reply yet.",
     footer: <button type="button">Open result</button>,
     children: <p>Existing result content</p>,
   });
-  expect(output).toContain('data-execution-state="success"');
+  expect(output).toContain('data-status="success"');
   expect(output).toContain("The reader returned successfully.");
   expect(output).toContain("The author has not published a reply yet.");
   expect(output).toContain("Existing result content");
@@ -35,7 +35,7 @@ test("execution success and a missing public reply remain independent", () => {
 test("task facts remain text and explicit progress uses native semantics", () => {
   const output = html({
     title: signal("<script>title</script>"),
-    state: signal("waiting" as const),
+    status: signal("waiting" as const),
     statusLabel: signal("Waiting for the author"),
     description: "<img src=x onerror=alert(1)>",
     progress: signal({ value: 0, max: 4, label: "Reviewed 0 of 4 files" }),

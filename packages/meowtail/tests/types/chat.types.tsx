@@ -33,7 +33,7 @@ const chat: JSX.Element = (
         }
       >
         <p>One message</p>
-        <ChatToolCall label="search" state="complete" detail="Completed" />
+        <ChatToolCall label="search" status="success" detail="Completed" />
       </ChatMessage>
     </ChatMessageList>
     <ChatComposer
@@ -55,13 +55,13 @@ const missingMessageIdentity = <ChatMessage>Content</ChatMessage>;
 
 const children: Child = chat;
 const sources = <ChatSources items={[{ title: "Document", url: "https://example.com" }]} />;
-const tool = <ChatToolCall label="Read" state="running" collapsible />;
-const unconfirmedTool = <ChatToolCall label="Unconfirmed result" state="unknown" />;
+const tool = <ChatToolCall label="Read" status="running" collapsible />;
+const unconfirmedTool = <ChatToolCall label="Unconfirmed result" status="unknown" />;
 const sourceRules = { "chat-sources": { summary: { className: "summary" } } } satisfies ThemeRules;
 // @ts-expect-error A source must have a URL.
 const invalidSource = <ChatSources items={[{ title: "Missing address" }]} />;
 // @ts-expect-error Tool state is a finite lifecycle.
-const invalidTool = <ChatToolCall label="Read" state="magic" />;
+const invalidTool = <ChatToolCall label="Read" status="magic" />;
 void sources;
 void tool;
 void unconfirmedTool;

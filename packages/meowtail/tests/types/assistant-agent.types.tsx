@@ -11,7 +11,7 @@ const tool: AssistantToolPart = {
   id: "read",
   kind: "tool",
   label: "Read source",
-  state: "queued",
+  status: "queued",
   input: "path/to/source.ts",
   output: "",
   canCancel: true,
@@ -20,7 +20,7 @@ const task: AssistantTaskPart = {
   id: "review",
   kind: "task",
   title: "Review sources",
-  state: "success",
+  status: "success",
   executionText: "Execution completed",
   replyText: "Awaiting a public reply",
   progress: { value: 2, max: 3, label: "Two files reviewed" },
@@ -55,7 +55,7 @@ const invalidProgress: AssistantTaskPart = {
   id: "x",
   kind: "task",
   title: "Review",
-  state: "running",
+  status: "running",
   // @ts-expect-error A task progress fact needs its readable label.
   progress: { value: 1, max: 2 },
 };

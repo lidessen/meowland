@@ -21,7 +21,7 @@ import { CardRow, RecordCard, type ConsoleRecord } from "./console-parts";
 export interface BoardGoal {
   id: string;
   title: string;
-  health: { state: "success" | "warning" | "danger" | "unknown"; label: string };
+  health: { state: "success" | "warning" | "error" | "unknown"; label: string };
   /** Milestones done and in total; leave them out when they cannot be read. */
   done?: number;
   total?: number;
@@ -43,7 +43,7 @@ export interface CoordinationBoardProps {
 }
 
 const progressTone = (state: BoardGoal["health"]["state"]) =>
-  state === "warning" ? "warning" : state === "danger" ? "danger" : "accent";
+  state === "warning" ? "warning" : state === "error" ? "danger" : "accent";
 const known = (done?: number, total?: number) =>
   done !== undefined &&
   total !== undefined &&
@@ -128,7 +128,7 @@ export function CoordinationBoard(props: CoordinationBoardProps) {
                     <Stack gap="group">
                       <Inline gap="group" align="center" justify="between" wrap={false}>
                         <Text variant="label">{goal.title}</Text>
-                        <Status state={goal.health.state} label={goal.health.label} />
+                        <Status status={goal.health.state} label={goal.health.label} />
                       </Inline>
                       <GoalProgress
                         done={goal.done}

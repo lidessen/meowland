@@ -1,5 +1,5 @@
 import { h, type Props, type Context } from "meowjsx";
-import type { MaybeSignal } from "meowjsx/signal";
+import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { statusDotOptions } from "./status-dot.options";
 export { statusDotOptions } from "./status-dot.options";
@@ -23,7 +23,7 @@ export interface StatusDotProps extends Props, ThemedProps<typeof statusDotOptio
   /** Diameter in px for the dot variant. */
   size?: number;
   /** A soft ring behind the leading dot on a surface. */
-  halo?: boolean;
+  halo?: MaybeSignal<boolean>;
 }
 
 /** A decorative work-status mark; the owner supplies adjacent accessible text. */
@@ -37,7 +37,7 @@ export function StatusDot(
       className={className}
       aria-hidden="true"
       data-status={status}
-      data-halo={halo ? "true" : undefined}
+      data-halo={derived(() => (unwrap(halo) ? "true" : undefined))}
       style={{ ...(typeof style === "object" ? style : null), "--status-dot-size": `${size}px` }}
       ref={[context.parts.root, ref]}
     />

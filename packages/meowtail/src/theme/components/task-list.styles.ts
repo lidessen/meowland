@@ -8,12 +8,10 @@ const part = (name: keyof typeof taskListPartRefs) => selectorForPart(taskListPa
 const row = (states: string) =>
   `${part("item")}:is(${states
     .split(" ")
-    .map((state) => `[data-execution-state="${state}"]`)
+    .map((state) => `[data-status="${state}"]`)
     .join(", ")})`;
-const finished = row("success complete");
-const struck = row("success complete cancelled");
-const header = (state: string) =>
-  `${part("root")}[data-execution-state="${state}"] > ${part("summary")} > ${part("marker")}`;
+const finished = row("success");
+const struck = row("success canceled");
 
 /* Finished and waiting ink is the foreground at reduced strength, not a second grey,
    so every state stays one hue and only steps back. */
@@ -199,55 +197,45 @@ export const taskListStyles = css`
     border: 0;
     background: ${doneInk};
   }
-  ${finished} > ${part("itemMarker")}::after,
-  ${header("success")}::after {
+  ${finished} > ${part("itemMarker")}::after {
     background: ${uiTokens.surface.raised};
     mask-image: ${uiTokens.glyph.check};
   }
-  ${row("error")} > ${part("itemMarker")},
-  ${header("error")} {
+  ${row("error")} > ${part("itemMarker")} {
     border: 0;
     background: ${uiTokens.status.danger};
   }
-  ${row("error")} > ${part("itemMarker")}::after,
-  ${header("error")}::after {
+  ${row("error")} > ${part("itemMarker")}::after {
     background: ${uiTokens.surface.raised};
     mask-image: ${uiTokens.glyph.cross};
   }
-  ${row("waiting")} > ${part("itemMarker")},
-  ${header("waiting")} {
+  ${row("waiting")} > ${part("itemMarker")} {
     border: 1.5px solid ${uiTokens.status.warning};
   }
-  ${row("waiting")} > ${part("itemMarker")}::after,
-  ${header("waiting")}::after {
+  ${row("waiting")} > ${part("itemMarker")}::after {
     width: 5px;
     height: 5px;
     border-radius: 50%;
     background: ${uiTokens.status.warning};
   }
-  ${row("cancelled")} > ${part("itemMarker")} {
+  ${row("canceled")} > ${part("itemMarker")} {
     border-style: solid;
     border-color: ${doneInk};
   }
-  ${row("cancelled")} > ${part("itemMarker")}::after {
+  ${row("canceled")} > ${part("itemMarker")}::after {
     width: 7px;
     height: 1.5px;
     background: ${doneInk};
   }
 
-  /* The header marker is a donut that fills by the share of finished steps, and
-     becomes a filled check when the whole plan is done. */
-  :is(${header("running")}, ${header("queued")}) {
+  /* A neutral donut shows only the share of successful steps. */
+  ${part("marker")} {
     border: 0;
     background: conic-gradient(
       ${uiTokens.ink.primary} var(--task-list-done, 0%),
       color-mix(in srgb, ${uiTokens.ink.primary} 14%, transparent) 0
     );
     mask: radial-gradient(circle, transparent 4.5px, black 5px);
-  }
-  ${header("success")} {
-    border: 0;
-    background: ${uiTokens.accent.base};
   }
   @media (prefers-reduced-motion: reduce) {
     ${part("root")} * {

@@ -18,7 +18,11 @@ audit is rewritten for v2.
 
 - Use `value`, `defaultValue` and `onValueChange` for a main value, and `open`, `defaultOpen` and
   `onOpenChange` for visibility. Use `checked` and `pressed` the same way. Use another key only
-  for genuinely new state. A disclosure, accordion item or tree item is `open`, not `expanded`.
+  for genuinely new state. A disclosure or accordion item is `open`. A tree's selection is
+  `value` with a `mode`, and its expanded items are `expanded: string[]`, the one tree-specific
+  key. Sort order and page are genuinely new keys (`sort`, `page`) with the same triple. A dialog
+  reports closing through `onOpenChange` with a reason, never through `onClose`, `onCancel` or
+  `onConfirm`.
 - A passed value prop is controlled for the mount; when omitted, the component owns a local Signal.
   Switching between controlled and uncontrolled during a mount, or passing both `x` and
   `defaultX`, warns in development.
@@ -91,7 +95,8 @@ parts the composition API uses.
 - Every part carries `data-slot`, written by the part binding: the root's value is the component
   name in kebab case (`data-slot="scroll-area"`) and every other part's is
   `<component>-<part>` (`data-slot="scroll-area-viewport"`). This replaces `data-meowui-part`
-  and its `component/part` values. Part names follow one vocabulary: the root is the component; layers over the page are `Content`; regions in the flow are `Panel`; opening parts
+  and its `component/part` values. Part names follow one vocabulary: the root is the component;
+  layers over the page are `Content`; regions in the flow are `Panel`; opening parts
   are `Trigger`; collection members are `Item`; fixed names are `Indicator`, `Arrow`, `Title`,
   `Description`, `Label`, `GroupLabel`, `Separator` and `Close`.
 - Every part changes its element through `render`, never through `as` or a component-specific
@@ -108,23 +113,55 @@ parts the composition API uses.
 - Parts render default children from state when they have none, and children always replace the
   default.
 
+## Composition
+
+A component is assembled from its parts, not configured through props that carry markup.
+
+- **No markup props.** A prop never takes a `Child` for a region the component lays out: no
+  `title`, `description`, `actions`, `message`, `icon`, `label` or `error` props carrying
+  content. Each is a part (`DialogTitle`, `DialogDescription`, `ToastAction`, `FieldLabel`,
+  `FieldError`). A styled component may ship a ready-made composition of its parts, but that
+  composition is built from the same public parts an application can use.
+- **Triggers are parts.** `PopoverTrigger`, `MenuTrigger` and `TooltipTrigger` wrap the
+  application's element through `render`. No component takes a `trigger: (bindings) => Child`
+  function.
+- **References wire themselves.** `Title`, `Description`, `Label` and `Error` parts connect
+  `aria-labelledby`, `aria-describedby`, `for` and `aria-controls` automatically, including on
+  the server. There are no `labelledBy`, `describedBy`, `triggerId`, `htmlFor`, `descriptionId`
+  or `errorId` props; an author's own `id` on a part wins and every reference follows it.
+- **Names come from content or `aria-*`.** No `label: string` prop names a component (`Tabs`,
+  `Toolbar`, `TreeView`, `Accordion`, `Checkbox`). A component with no visible name takes
+  `aria-label` or `aria-labelledby` and warns in development when it has neither. A visible label
+  is a `Label` part; there is no `labelHidden`.
+- **The pattern fixes the role.** No `role` prop overrides a component's ARIA role. A different
+  role is a different component; a toast's urgency is a typed `priority: "normal" | "high"`.
+- **One component per job.** A themed native element and a complete widget for the same job are
+  one component with parts: `Dialog` replaces both `Dialog` and `Modal`.
+- **Overlays from code.** An overlay host renders overlays opened from code: `await confirm({...})`
+  resolves with the chosen action, and `toast({...})` adds to a `ToastRegion` queue with
+  `side`, `align` and a maximum visible count.
+
 ## Names
 
 The same idea uses the same name in every component:
 
-| Idea                                       | Name                                                  |
-| ------------------------------------------ | ----------------------------------------------------- |
-| Arrow keys wrap                            | `loop` (default `true`)                               |
-| Focus moves selection, or Enter confirms   | `activation: "automatic" \| "manual"`                 |
-| Axis                                       | `orientation: "horizontal" \| "vertical"`             |
-| Position against an anchor or the viewport | `side`, `align`, `sideOffset`, `alignOffset`          |
-| Popup or sheet                             | `presentation: "auto" \| "popup" \| "sheet"`          |
-| Page made inert, scroll locked, focus held | `modal: boolean \| "trap-focus"`                      |
-| Content kept in the DOM while closed       | `keepMounted`                                         |
-| Where focus goes on open and on close      | `initialFocus`, `finalFocus`                          |
-| Keyboard shortcut on a trigger or item     | `shortcut="mod+k"`, through the shared shortcut layer |
+| Idea                                       | Name                                                             |
+| ------------------------------------------ | ---------------------------------------------------------------- |
+| Arrow keys wrap                            | `loop` (default `true`)                                          |
+| Focus moves selection, or Enter confirms   | `activation: "automatic" \| "manual"`                            |
+| Axis                                       | `orientation: "horizontal" \| "vertical"`                        |
+| Position against an anchor or the viewport | `side`, `align`, `sideOffset`, `alignOffset`, `collisionPadding` |
+| What a popup is placed against             | `anchor`: an element, a rect, a point or a getter of one         |
+| Collection data                            | `items`, never `options`, `entries` or `rows`                    |
+| Popup or sheet                             | `presentation: "auto" \| "popup" \| "sheet"`                     |
+| Page made inert, scroll locked, focus held | `modal: boolean \| "trap-focus"`                                 |
+| Content kept in the DOM while closed       | `keepMounted`                                                    |
+| Where focus goes on open and on close      | `initialFocus`, `finalFocus`                                     |
+| Keyboard shortcut on a trigger or item     | `shortcut="mod+k"`, through the shared shortcut layer            |
 
-There is no `dir` prop; direction is read from the DOM. No boolean traps: three or more modes are a
+There is no `placement`, `anchorRect`, `anchorElement` or `matchTriggerWidth`: a theme or
+application sizes content with `--anchor-width`. There is no `dir` prop; direction is read from
+the DOM. No boolean traps: three or more modes are a
 string union. Callbacks follow `on<Key>Change`, `on<Key>Commit` and `on<Event>`.
 
 ## DOM state and CSS variables
@@ -136,14 +173,42 @@ string union. Callbacks follow `on<Key>Change`, `on<Key>Commit` and `on<Event>`.
   `data-invalid`, `data-pending`, `data-starting-style`, `data-ending-style`.
 - Valued attributes describe layout and domain values: `data-orientation`, `data-side`,
   `data-align`, `data-modality` (`keyboard` or `pointer` on popup content), and `data-status` for
-  a domain status such as a run or step (`running`, `done`, `error`).
-- The same state uses the same attribute on every part that has it. Style options stay under
-  `data-option-*`.
+  a domain status.
+- A domain status uses one exported vocabulary, `WorkStatus`: `queued`, `running`, `waiting`,
+  `success`, `warning`, `error`, `canceled`, `idle` and `unknown`. Every status carrier (status
+  dots, badges, steps, tool calls, runs, timeline items and the JSON entry) takes `status` of that
+  type and writes `data-status`. A status is never a style option, and there are no alternative
+  spellings.
+- The same state uses the same attribute on every part that has it.
 - Continuous geometry is a CSS variable named after what it measures, with the component in the
   name (`--scroll-area-overflow-y-start`, `--popup-available-height`). A variable that changes
   every frame is registered as not inherited, so updating it restyles only its element.
 - Attributes and variables are written through the shared helpers, so the docs can generate their
   tables from source.
+
+## Style options
+
+Style options are the theme's axes, written as `data-option-*`. Axis names are fixed: `variant`
+for the visual treatment, `tone` for the semantic color, `size` for the control ladder, and the
+layout axes (`gap`, `align`, `justify`, `columns`) on layout components. A new axis name needs a
+reason none of these covers. An option never carries state or status, and never duplicates a
+prop: if the component's behavior reads it, it is a prop.
+
+## Forms
+
+Form controls are native elements or form-associated, so forms submit before hydration and without
+a framework. Every control takes `name`, `form`, `required`, `readOnly` and `disabled`, writes
+`data-required`, `data-readonly`, `data-disabled` and `data-invalid`, handles form reset and a
+disabled `fieldset`, and keeps native validity. `Field` provides `FieldLabel`,
+`FieldDescription` and `FieldError` parts that wire to the control inside it; `invalid` is
+`true`, `false` or left out for the browser to decide.
+
+## Component declaration
+
+A component's `meta` is its single declaration: name, parts, each prop's kind and liveness, each
+part's state fields, reason unions, controller methods, agent actions and style options. The
+contract audit, the machine manifest, the generated docs tables and the JSON entry's schemas all
+read it. Nothing about a component's public surface is written by hand in a second place.
 
 ## Shared engines
 
@@ -156,6 +221,10 @@ A component uses the shared engine for its job and never copies its logic:
 - **Roving focus**: one engine for tabs, toolbars, radio groups, segmented controls and menubars.
 - **Shortcuts**: one layer-aware manager; no component adds its own global keydown listener.
 - **Scrolling**: one `ScrollArea` for every independently scrolling region, including follow-to-end.
+- **Positioning**: one `position(anchor, element, options)` that writes `data-side`, `data-align`
+  and the `--anchor-*`, `--available-*` and `--transform-origin` variables.
+- **Presence**: one enter and exit helper that writes `data-starting-style` and
+  `data-ending-style` and keeps content mounted until its exit finishes.
 
 ## Copy and accessibility
 
@@ -178,8 +247,8 @@ or report no value. DOM-level clicks remain a fallback for host markup only.
 Parts are identified by `[data-slot]`; host styles must not reach library parts through element
 or `data-slot` selectors. Other libraries, shadcn/ui among them, also write `data-slot` with
 overlapping names such as `card-header`, so every theme selector stays scoped under its theme root
-and never matches a bare `[data-slot]` elsewhere on the page. Theme rules move into named cascade layers so the order of reset,
-library and application rules is explicit. The layer names and order are settled by the
+and never matches a bare `[data-slot]` elsewhere on the page. Theme rules move into named cascade
+layers so the order of reset, library and application rules is explicit. The layer names and order are settled by the
 [layer spike](../../docs/designs/2026-12-01-meowtail-ui-foundations.md#cascade-layers) and then
 written here. Until then theme rules stay zero-specificity and unlayered.
 

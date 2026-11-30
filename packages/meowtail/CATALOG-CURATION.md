@@ -1,7 +1,9 @@
 # Catalog curation
 
 Phase 4 keeps components with distinct jobs and retires the redundant add-action wrapper.
-These choices guide new uses; they do not remove existing exports or change behavior.
+These choices describe the current exports. [Contract v2](CONTRACT.md) and the
+[design corrections](../../docs/designs/2026-12-01-meowtail-ui-foundations.md#design-corrections)
+change several of them; each section names its v2 target.
 
 ## Status markers: keep with distinct jobs
 
@@ -13,6 +15,9 @@ Use `StateDot` for execution-step progress: `done`, `warning`, `ongoing`, `error
 `ongoing` shows a spinner; `appearance="step"` gives `done` a checkmark. Both markers are
 decorative and need adjacent accessible status text.
 
+Under contract v2 the two merge into one `StatusDot` with `status` from the shared `WorkStatus`
+vocabulary and `variant: "dot" | "step"`; the separate vocabularies and `StateDot` are removed.
+
 ## List entries: keep with distinct jobs
 
 Use `Item` for a selectable or navigable item in a `NavList`, menu, or other list. Use
@@ -21,7 +26,8 @@ Use `ResourceLink` for an actionable reference to an openable file, record, or a
 
 ## Labels and filters: keep with distinct jobs
 
-Use `Badge` for a non-interactive status or count indicator. Use `Tag` for a categorical or
+Use `Badge` for a non-interactive count or category; under contract v2 a status always goes
+through a status carrier, never a `Badge`. Use `Tag` for a categorical or
 metadata label. A removable tag needs a separate host-provided removal action; `Tag` does not
 currently expose an `onRemove` prop.
 

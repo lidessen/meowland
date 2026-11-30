@@ -8,8 +8,8 @@ working the v1 way.
 
 v2 takes its conventions from the [UI SDK API guide](https://github.com/vercel-labs/ui/blob/6965fac689a248d9385d23afae296f30ed2e44ac/contributing/api-guide.md)
 wherever it describes the same job, so an author or an agent who knows one can predict the
-other. Meowtail keeps its own runtime (MeowJSX Signals, setup once per mount), its part identity
-(`data-meowui-part`) and its theme. The reasons for each choice are in the
+other. Meowtail keeps only its own runtime (MeowJSX Signals, setup once per mount) and its
+theme; part identity uses UI SDK's `data-slot`. The reasons for each choice are in the
 [UI foundations proposal](../../docs/designs/2026-12-01-meowtail-ui-foundations.md#what-meowtail-takes-from-ui-sdk).
 See [the status matrix](CONTRACT-STATUS.md) for the current audit; it still measures v1 until the
 audit is rewritten for v2.
@@ -88,8 +88,10 @@ parts the composition API uses.
 
 ## Parts and elements
 
-- Every part carries `data-meowui-part`. Part names follow one vocabulary: the root is the
-  component; layers over the page are `Content`; regions in the flow are `Panel`; opening parts
+- Every part carries `data-slot`, written by the part binding: the root's value is the component
+  name in kebab case (`data-slot="scroll-area"`) and every other part's is
+  `<component>-<part>` (`data-slot="scroll-area-viewport"`). This replaces `data-meowui-part`
+  and its `component/part` values. Part names follow one vocabulary: the root is the component; layers over the page are `Content`; regions in the flow are `Panel`; opening parts
   are `Trigger`; collection members are `Item`; fixed names are `Indicator`, `Arrow`, `Title`,
   `Description`, `Label`, `GroupLabel`, `Separator` and `Close`.
 - Every part changes its element through `render`, never through `as` or a component-specific
@@ -173,8 +175,10 @@ or report no value. DOM-level clicks remain a fallback for host markup only.
 
 ## Styling boundary
 
-Parts are identified by `[data-meowui-part]`; host styles must not reach library parts through
-element or part selectors. Theme rules move into named cascade layers so the order of reset,
+Parts are identified by `[data-slot]`; host styles must not reach library parts through element
+or `data-slot` selectors. Other libraries, shadcn/ui among them, also write `data-slot` with
+overlapping names such as `card-header`, so every theme selector stays scoped under its theme root
+and never matches a bare `[data-slot]` elsewhere on the page. Theme rules move into named cascade layers so the order of reset,
 library and application rules is explicit. The layer names and order are settled by the
 [layer spike](../../docs/designs/2026-12-01-meowtail-ui-foundations.md#cascade-layers) and then
 written here. Until then theme rules stay zero-specificity and unlayered.

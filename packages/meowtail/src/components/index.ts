@@ -287,7 +287,18 @@ export {
   type CommandPaletteProps,
   type CommandPaletteCommand,
 } from "./command-palette";
-export { TreeView, treeViewLevel, type TreeViewProps, type TreeViewItem } from "./tree-view";
+export {
+  TreeView,
+  createTreeViewController,
+  treeViewLevel,
+  type TreeViewProps,
+  type TreeViewItem,
+  type TreeViewValue,
+  type TreeViewState,
+  type TreeViewController,
+  type TreeViewValueChangeReason,
+  type TreeViewExpandedChangeReason,
+} from "./tree-view";
 export { TokenField, type TokenFieldProps, type TokenFieldToken } from "./token-field";
 export {
   Autocomplete,

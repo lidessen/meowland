@@ -1349,29 +1349,14 @@
       "detail": "onReasoningChange"
     },
     {
-      "component": "assistant-view",
-      "kind": "legacy-state",
-      "detail": "data-state"
-    },
-    {
       "component": "autocomplete-item",
       "kind": "liveness",
       "detail": "value"
     },
     {
-      "component": "chart",
-      "kind": "legacy-state",
-      "detail": "data-state"
-    },
-    {
       "component": "chat-composer",
       "kind": "change-details",
       "detail": "onValueChange"
-    },
-    {
-      "component": "chat-reasoning",
-      "kind": "legacy-state",
-      "detail": "data-state"
     },
     {
       "component": "combobox-item",
@@ -1417,16 +1402,6 @@
       "component": "item",
       "kind": "retired-prop",
       "detail": "href"
-    },
-    {
-      "component": "list-row",
-      "kind": "legacy-state",
-      "detail": "data-state"
-    },
-    {
-      "component": "mermaid-diagram",
-      "kind": "legacy-state",
-      "detail": "data-state"
     },
     {
       "component": "number-input",
@@ -1484,11 +1459,6 @@
       "detail": "value"
     },
     {
-      "component": "text-shimmer",
-      "kind": "legacy-state",
-      "detail": "data-state"
-    },
-    {
       "component": "toast-description",
       "kind": "props-uninspected",
       "detail": "ToastDescription"
@@ -1497,21 +1467,6 @@
       "component": "toast-title",
       "kind": "props-uninspected",
       "detail": "ToastTitle"
-    },
-    {
-      "component": "tree-view",
-      "kind": "change-details",
-      "detail": "onExpandedChange"
-    },
-    {
-      "component": "tree-view",
-      "kind": "change-details",
-      "detail": "onSelectedChange"
-    },
-    {
-      "component": "tree-view",
-      "kind": "legacy-state",
-      "detail": "data-state"
     }
   ]
 }

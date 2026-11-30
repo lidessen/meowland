@@ -62,7 +62,8 @@ export const TreeViewStory = defineStory({
     "Arrow keys move through visible rows, Right and Left open, close and climb branches, Enter selects and a letter jumps to the next match. The host owns the hierarchy, open branches and the selection it acts on.",
   covers: ["TreeView keyboard", "TreeView selection", "TreeView controlled expansion", "disabled"],
   render: () => {
-    const selected = signal<string | undefined>("button");
+    const selected = signal<string | null>("button");
+    const workSelection = signal<readonly string[] | null>(null);
     const expanded = signal<readonly string[]>(["research", "build"]);
     return (
       <Specimens>
@@ -70,11 +71,11 @@ export const TreeViewStory = defineStory({
           <Measure width="narrow">
             <Stack gap="group">
               <TreeView
-                label="Project files"
+                aria-label="Project files"
                 items={files}
                 defaultExpanded={["src", "components"]}
-                selected={selected}
-                onSelectedChange={(id) => {
+                value={selected}
+                onValueChange={(id) => {
                   selected.value = id;
                 }}
               />
@@ -88,13 +89,22 @@ export const TreeViewStory = defineStory({
           <Measure width="narrow">
             <Stack>
               <TreeView
-                label="Plan"
+                aria-label="Plan"
+                mode="multiple"
                 items={plan}
+                value={workSelection}
+                onValueChange={(ids, details) => {
+                  if (ids?.includes("research")) details.cancel();
+                  else workSelection.value = ids;
+                }}
                 expanded={expanded}
                 onExpandedChange={(ids) => {
                   expanded.value = ids;
                 }}
               />
+              <Note role="status">
+                {mapSignal(workSelection, (ids) => ids?.join(", ") ?? "Nothing selected.")}
+              </Note>
               <ActionRow>
                 <Button
                   variant="outline"

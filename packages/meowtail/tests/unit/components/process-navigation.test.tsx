@@ -229,18 +229,18 @@ test("assistant history reports its open and closed states", async () => {
     />,
     host,
   );
-  const history = host.querySelector("nav[data-state]")!;
-  expect(history.getAttribute("data-state")).toBe("closed");
+  const history = host.querySelector('[data-slot="assistant-view-history"]')!;
+  expect(history.hasAttribute("data-open")).toBe(false);
   const trigger =
     host.querySelector<HTMLElement>("[aria-controls]") ??
     host.querySelector<HTMLElement>('[aria-label="History"]');
   expect(trigger).not.toBeNull();
   trigger!.click();
   await Promise.resolve();
-  expect(history.getAttribute("data-state")).toBe("open");
+  expect(history.hasAttribute("data-open")).toBe(true);
   trigger!.click();
   await Promise.resolve();
-  expect(history.getAttribute("data-state")).toBe("closed");
+  expect(history.hasAttribute("data-open")).toBe(false);
   mounted.unmount();
   host.remove();
 });

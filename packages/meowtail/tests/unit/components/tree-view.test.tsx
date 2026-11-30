@@ -1,9 +1,16 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
+import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { checkPattern, checkSsrPurity } from "../pattern-kit";
 import { mountComponent } from "./mount";
-import { TreeView, createMeowtail } from "../../../src/index";
+import { createAgentBridge } from "../../../src/agent";
+import {
+  TreeView,
+  createMeowtail,
+  createTreeViewController,
+  type TreeViewItem,
+} from "../../../src/index";
 
 function html(view: unknown) {
   const runtime = createRuntime();
@@ -14,9 +21,9 @@ function html(view: unknown) {
 test("tree items carry level, position, expansion and selection; closed groups stay mounted", () => {
   const output = html(
     <TreeView
-      label="Files"
+      aria-label="Files"
       defaultExpanded={["src"]}
-      defaultSelected="index"
+      defaultValue="index"
       items={[
         {
           id: "src",
@@ -31,7 +38,8 @@ test("tree items carry level, position, expansion and selection; closed groups s
     />,
   );
   const item = (id: string) => new RegExp(`<li [^>]*data-tree-id="${id}"[^>]*>`).exec(output)![0];
-  expect(output).toContain('role="tree" aria-label="Files"');
+  expect(output).toContain('aria-label="Files"');
+  expect(output).toContain('role="tree"');
   expect(item("src")).toContain('aria-level="1"');
   expect(item("src")).toContain('aria-expanded="true"');
   expect(item("src")).toContain('aria-setsize="2"');
@@ -50,11 +58,11 @@ test("tree items carry level, position, expansion and selection; closed groups s
 });
 
 test("tree satisfies the composite pattern and disabled items remain focusable but not selectable", async () => {
-  const selected: string[] = [];
+  const selected: (string | null)[] = [];
   const view = mountComponent(
     <TreeView
-      label="Files"
-      onSelectedChange={(id) => selected.push(id)}
+      aria-label="Files"
+      onValueChange={(id) => selected.push(id)}
       items={[
         { id: "one", label: "One" },
         { id: "locked", label: "Locked", disabled: true },
@@ -90,6 +98,67 @@ test("tree satisfies the composite pattern and disabled items remain focusable b
 
 test("tree renders on the server without impure global calls", () => {
   expect(
-    checkSsrPurity(() => html(<TreeView label="Files" items={[{ id: "one", label: "One" }]} />)),
+    checkSsrPurity(() =>
+      html(<TreeView aria-label="Files" items={[{ id: "one", label: "One" }]} />),
+    ),
   ).toContain('role="tree"');
+});
+
+test("effective TreeView selection recovers across host refresh and both write paths can be canceled", async () => {
+  const nodes: readonly TreeViewItem[] = [
+    { id: "branch", label: "Branch", disabled: true, children: [{ id: "child", label: "Child" }] },
+    { id: "other", label: "Other" },
+  ];
+  const items = signal(nodes);
+  const controller = createTreeViewController("multiple");
+  const changes: unknown[] = [];
+  const view = mountComponent(
+    <TreeView
+      aria-label="Project"
+      mode="multiple"
+      defaultValue={["child", "other"]}
+      defaultExpanded={["branch"]}
+      items={items}
+      controller={controller}
+      onExpandedChange={(ids, details) => {
+        changes.push([ids, details.source]);
+        if (ids.length === 0) details.cancel();
+      }}
+      onValueChange={(next, details) => {
+        changes.push([next, details.source]);
+        if (details.source === "agent") details.cancel();
+      }}
+    />,
+  );
+  try {
+    expect(controller.getValue()).toEqual(["child", "other"]);
+    expect(controller.getExpanded()).toEqual(["branch"]);
+    expect(controller.setExpanded([])).toBe(false);
+    expect(controller.setValue(["branch"])).toBe(false);
+    items.value = [{ id: "other", label: "Other", disabled: true }];
+    expect(controller.getValue()).toBe(null);
+    expect(controller.getExpanded()).toEqual([]);
+    items.value = nodes;
+    expect(controller.getValue()).toEqual(["child", "other"]);
+    expect(controller.getExpanded()).toEqual(["branch"]);
+    const bridge = createAgentBridge({ root: view.host, authorize: () => true });
+    const target = bridge.query({ part: "tree-view" })[0]!;
+    await expect(
+      bridge.act({ targetRef: target.ref, type: "setValue", value: ["other"] }),
+    ).rejects.toThrow("refused");
+    expect(controller.setValue(["other"])).toBe(true);
+    expect(controller.setValue(["other", "other"])).toBe(false);
+    expect(controller.setValue([])).toBe(true);
+    expect(controller.getValue()).toBe(null);
+    expect(changes).toEqual([
+      [[], "programmatic"],
+      [["other"], "agent"],
+      [["other"], "programmatic"],
+      [null, "programmatic"],
+    ]);
+  } finally {
+    view.unmount();
+  }
+  expect(controller.getValue()).toBe(null);
+  expect(controller.focus("other")).toBe(false);
 });

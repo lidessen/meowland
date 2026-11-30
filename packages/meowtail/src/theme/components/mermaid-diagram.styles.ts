@@ -84,10 +84,10 @@ export const mermaidDiagramStyles = css`
   }
   /* Nothing drawn yet: the canvas keeps no empty band above the source. After a failure only
      the error line and the source show, not the engine's own message. */
-  ${part("root")}:not([data-state="ready"]) ${part("canvas")} {
+  ${part("root")}:not([data-ready]) ${part("canvas")} {
     padding: 0;
   }
-  ${part("root")}[data-state="error"] ${part("canvas")} {
+  ${part("root")}[data-error] ${part("canvas")} {
     display: none;
   }
   /*

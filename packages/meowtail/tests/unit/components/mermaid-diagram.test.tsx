@@ -9,7 +9,7 @@ test("server output shows the source as text and draws nothing", () => {
     h(MermaidDiagram, { title: "Release flow", source: "flowchart LR\n  A[Draft] --> B[Publish]" }),
   );
   expect(html).toContain('data-slot="mermaid-diagram"');
-  expect(html).toContain('data-state="source"');
+  expect(html).toContain('data-source=""');
   expect(html).toMatch(/data-slot="mermaid-diagram-source"[^>]*>flowchart LR/);
   expect(html).toContain("A[Draft] --&gt; B[Publish]");
   expect(html).toMatch(

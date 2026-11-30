@@ -50,7 +50,7 @@ const actionable =
   "button, input, select, textarea, a[href], [role], [contenteditable], [tabindex]";
 const candidates = `[data-slot], ${actionable}`;
 const visibleState = new Set([
-  "data-state",
+  "data-active",
   "data-open",
   "data-closed",
   "data-checked",
@@ -65,6 +65,8 @@ const visibleState = new Set([
   "data-required",
   "data-invalid",
   "data-pending",
+  "data-ready",
+  "data-streaming",
   "data-error",
   "data-status",
   "data-presence",

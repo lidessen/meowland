@@ -41,6 +41,8 @@ import {
   Separator,
   Textarea,
   Toolbar,
+  TreeView,
+  createTreeViewController,
   PageFrame,
   Drawer,
 } from "../../src/components";
@@ -105,6 +107,21 @@ const accordion: JSX.Element = (
     </AccordionItem>
   </Accordion>
 );
+const tree: JSX.Element = (
+  <TreeView
+    aria-label="Project files"
+    mode="multiple"
+    items={[]}
+    defaultValue={["docs"]}
+    controller={createTreeViewController("multiple")}
+  />
+);
+const invalidTree: JSX.Element = (
+  // @ts-expect-error Multiple selection requires an array or null.
+  <TreeView aria-label="Files" mode="multiple" items={[]} value="docs" />
+);
+void tree;
+void invalidTree;
 const table: JSX.Element = (
   <Table
     label="Files"

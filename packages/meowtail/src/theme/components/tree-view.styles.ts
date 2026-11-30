@@ -43,11 +43,11 @@ export const treeViewStyles = css`
     outline: 2px solid ${uiTokens.state.focus};
     outline-offset: -2px;
   }
-  ${tree.item}[aria-selected="true"] > ${tree.row} {
+  ${tree.item}[data-selected] > ${tree.row} {
     background: ${uiTokens.accent.selected};
     font-weight: ${uiTokens.type.weight.medium};
   }
-  ${tree.item}[aria-disabled="true"] > ${tree.row} {
+  ${tree.item}[data-disabled] > ${tree.row} {
     color: ${uiTokens.ink.tertiary};
     cursor: not-allowed;
   }
@@ -65,7 +65,7 @@ export const treeViewStyles = css`
   ${tree.toggle}[hidden] {
     visibility: hidden;
   }
-  ${tree.toggle}[data-state="open"] {
+  ${tree.toggle}[data-open] {
     transform: rotate(90deg);
   }
   ${tree.toggle} svg {

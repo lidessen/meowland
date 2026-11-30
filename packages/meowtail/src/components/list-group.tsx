@@ -55,7 +55,8 @@ export function ListRow(
       {...props}
       className={className}
       data-tone={tone}
-      data-state={derived(() => (unwrap(expanded) ? "open" : "closed"))}
+      data-open={derived(() => (unwrap(expanded) ? "" : undefined))}
+      data-closed={derived(() => (unwrap(expanded) ? undefined : ""))}
       ref={[context.parts.root, props.ref]}
     >
       <div ref={[context.parts.line]}>

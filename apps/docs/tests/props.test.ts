@@ -45,6 +45,19 @@ describe("the props reader", () => {
     ]);
   });
 
+  test("includes props from every object in a mode-discriminated union", async () => {
+    const props = await readComponentProps(
+      resolve(import.meta.dir, "../../../packages/meowtail/src"),
+    );
+    const tree = new Map(props.get("TreeView")?.props.map((field) => [field.name, field]));
+    expect(tree.get("mode")).toMatchObject({ type: '"single" | "multiple"', optional: true });
+    expect(tree.get("value")).toMatchObject({
+      type: "MaybeSignal<string | null> | MaybeSignal<readonly string[] | null>",
+      optional: true,
+    });
+    expect(tree.get("onValueChange")?.type).toContain("ChangeDetails<TreeViewValueChangeReason>");
+  });
+
   test("pairs an ordinary function declaration with its props interface and setup defaults", () => {
     const interfaces = new Map();
     const components = new Map();

@@ -100,3 +100,19 @@ draft, and restores focus through the mounted Button controller.
 The related browser suites passed 29 tests in Chromium and 8 in WebKit. An
 isolated consumer installed local tarballs and used the public exports to render
 `returned` and `unknown`; the integrated Blocks install is checked separately.
+
+## Tree selection and DOM state
+
+`TreeView` keeps selection separate from the roving focus position. Single and
+multiple selection support `null` and use the same cancelable request path for
+pointer, keyboard, controller and authorized agent actions. An unavailable id is
+filtered from the effective state without changing what the host owns. A collapsed
+branch can keep its selected descendants, and the focused descendant moves to its
+nearest visible ancestor.
+
+The rendered component code no longer uses `data-state`. Tree options, expandable
+rows, Assistant history, chart highlights, diagram results and live reasoning
+write a presence attribute for each state. The affected Chromium suites passed
+11 tests. The isolated TreeView suite passed in both engines. The integrated
+WebKit run found a related confirmation focus return issue addressed in the
+native Dialog preset work.

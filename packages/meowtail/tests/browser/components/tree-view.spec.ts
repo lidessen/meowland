@@ -75,3 +75,31 @@ test("focus moves to a visible ancestor when the host collapses its branch", asy
   );
   await expect(tree.getByRole("treeitem", { name: /^Build/ })).toBeFocused();
 });
+
+test("multiple selection is independent of focus and respects vetoes and hidden branches", async ({
+  page,
+}) => {
+  await page.goto("/canvas.html?story=tree-view");
+  const tree = page.getByRole("tree", { name: "Plan" });
+  await expect(tree).toHaveAttribute("aria-multiselectable", "true");
+  const research = tree.getByRole("treeitem", { name: /^Research/ });
+  const interviews = tree.getByRole("treeitem", { name: "Interview five readers" });
+  const notes = tree.getByRole("treeitem", { name: "Summarize notes" });
+  await research.press("Space");
+  await expect(research).toHaveAttribute("aria-selected", "false");
+  await research.press("ArrowDown");
+  await expect(interviews).toBeFocused();
+  await expect(interviews).toHaveAttribute("aria-selected", "false");
+  await interviews.press("Space");
+  await notes.press("Enter");
+  await expect(interviews).toHaveAttribute("data-selected", "");
+  await expect(notes).toHaveAttribute("data-selected", "");
+  await page.getByRole("button", { name: "Collapse all" }).click();
+  await expect(notes).toBeHidden();
+  await page.getByRole("button", { name: "Expand all" }).click();
+  await expect(notes).toHaveAttribute("aria-selected", "true");
+  await expect(interviews).toHaveAttribute("aria-selected", "true");
+  await interviews.press("Space");
+  await notes.press("Space");
+  await expect(page.getByText("Nothing selected.", { exact: true })).toBeVisible();
+});

@@ -22,6 +22,9 @@ export type PopupChangeReason =
 /** Reasons for selecting one item from a collection. */
 export type SelectionChangeReason = "item-press" | "arrow-key" | "imperative";
 
+/** Reasons for opening one branch or a group of sibling branches. */
+export type ExpansionChangeReason = "toggle-press" | "arrow-key" | "asterisk-key" | "imperative";
+
 export type ActionChangeReason = "action-press" | "imperative";
 export type InputChangeReason = "input-edit" | "imperative";
 

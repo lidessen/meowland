@@ -318,7 +318,7 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
             },
             attachExistingScrollArea,
           ]}
-          data-state={derived(() => (historyOpen.value ? "open" : "closed"))}
+          data-open={derived(() => (historyOpen.value ? "" : undefined))}
           inert={derived(() => !historyOpen.value)}
           onClick={(event: MouseEvent) => {
             if (event.target === event.currentTarget) closeHistory();

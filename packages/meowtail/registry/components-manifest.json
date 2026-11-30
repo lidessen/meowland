@@ -4078,6 +4078,18 @@
         "type": "(text: string) => Promise<void>",
         "optional": true,
         "liveness": "unknown"
+      },
+      {
+        "name": "text",
+        "type": "string | never",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "payload",
+        "type": "never | unknown",
+        "optional": true,
+        "liveness": "unknown"
       }
     ],
     "extends": [
@@ -6372,6 +6384,24 @@
         "type": "(text: string) => Promise<void>",
         "optional": true,
         "liveness": "unknown"
+      },
+      {
+        "name": "kind",
+        "type": "\"paths\" | \"matches\"",
+        "optional": false,
+        "liveness": "unknown"
+      },
+      {
+        "name": "paths",
+        "type": "readonly string[]",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "files",
+        "type": "readonly SearchFileGroup[]",
+        "optional": true,
+        "liveness": "unknown"
       }
     ],
     "extends": [
@@ -7992,69 +8022,82 @@
     "description": "A hierarchy to explore and select from, with the tree keyboard model.",
     "status": "Beta",
     "parts": ["root", "item", "row", "toggle", "icon", "label", "description", "group"],
+    "agentActions": ["setValue", "setExpanded", "focus"],
     "options": {},
     "props": [
-      {
-        "name": "label",
-        "type": "string",
-        "optional": false,
-        "description": "Accessible name of the tree.",
-        "liveness": "unknown"
-      },
       {
         "name": "items",
         "type": "MaybeSignal<readonly TreeViewItem[]>",
         "optional": false,
-        "description": "The host owns the hierarchy; a Signal keeps it live and rows keep their DOM by id.",
+        "description": "The host owns the hierarchy. Rows keyed by id retain their DOM when items change.",
         "liveness": "signal"
       },
       {
         "name": "expanded",
         "type": "MaybeSignal<readonly string[]>",
         "optional": true,
-        "description": "Controlled open branches. Omit it to keep them locally from defaultExpanded.",
+        "description": "Open branch ids. Omit for local state.",
         "liveness": "signal"
       },
       {
         "name": "defaultExpanded",
         "type": "readonly string[]",
         "optional": true,
-        "default": "[]",
         "liveness": "unknown"
       },
       {
         "name": "onExpandedChange",
-        "type": "(ids: readonly string[]) => void",
+        "type": "( ids: readonly string[], details: ChangeDetails<TreeViewExpandedChangeReason>, ) => void",
         "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "selected",
-        "type": "MaybeSignal<string | undefined>",
+        "name": "deselectable",
+        "type": "MaybeSignal<boolean>",
         "optional": true,
-        "description": "Controlled selection. Omit it to keep it locally from defaultSelected.",
         "liveness": "signal"
       },
       {
-        "name": "defaultSelected",
-        "type": "string",
+        "name": "render",
+        "type": "(props: Props, state: TreeViewState) => Child",
         "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "onSelectedChange",
-        "type": "(id: string) => void",
+        "name": "mode",
+        "type": "\"single\" | \"multiple\"",
         "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "value",
+        "type": "MaybeSignal<string | null> | MaybeSignal<readonly string[] | null>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | null | readonly string[] | null",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(( value: string | null, details: ChangeDetails<TreeViewValueChangeReason>, ) => void) | (( value: readonly string[] | null, details: ChangeDetails<TreeViewValueChangeReason>, ) => void)",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "controller",
+        "type": "TreeViewController | TreeViewController<readonly string[] | null>",
         "optional": true,
         "liveness": "unknown"
       }
     ],
-    "extends": ["Props"],
+    "extends": [
+      "Props",
+      "( | { mode?: \"single\"; value?: MaybeSignal<string | null>; defaultValue?: string | null; onValueChange?: ( value: string | null, details: ChangeDetails<TreeViewValueChangeReason>, ) => void; controller?: TreeViewController; } | { mode: \"multiple\"; value?: MaybeSignal<readonly string[] | null>; defaultValue?: readonly string[] | null; onValueChange?: ( value: readonly string[] | null, details: ChangeDetails<TreeViewValueChangeReason>, ) => void; controller?: TreeViewController<readonly string[] | null>; } )"
+    ],
     "behaviors": ["createRovingFocus", "createTypeahead", "isTypeaheadKey"],
     "examples": ["tree-view"]
   },

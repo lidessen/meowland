@@ -68,6 +68,29 @@ export function interfaceMembers(body: string): PropDoc[] {
   return members;
 }
 
+function unionMembers(type: string): PropDoc[] {
+  if (!type.startsWith("(") || !type.endsWith(")")) return [];
+  const variants = splitTopLevel(type.slice(1, -1), "|");
+  if (variants.length < 2 || variants.some((variant) => !variant.startsWith("{"))) return [];
+  const declarations = variants.map((variant) => interfaceMembers(variant.slice(1, -1)));
+  const names = new Set(declarations.flatMap((members) => members.map(({ name }) => name)));
+  return Array.from(names, (name) => {
+    const definitions = declarations.flatMap((members) =>
+      members.filter((member) => member.name === name),
+    );
+    const types = [...new Set(definitions.map((member) => member.type))];
+    return {
+      ...definitions[0]!,
+      type:
+        types.length === 1
+          ? types[0]!
+          : types.map((entry) => (entry.startsWith("(") ? `(${entry})` : entry)).join(" | "),
+      optional:
+        definitions.length !== variants.length || definitions.some((entry) => entry.optional),
+    };
+  });
+}
+
 /** The JSDoc block that ends right before `index`, when one does. */
 function docBefore(source: string, index: number): string | undefined {
   const comment = /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*$/.exec(source.slice(0, index));
@@ -112,9 +135,10 @@ export function readPropsSource(
   for (const match of source.matchAll(/export type ([\w$]+Props)(?:<[^=]*?>)?\s*=/g)) {
     const start = match.index + match[0].length;
     const parts = splitTopLevel(source.slice(start, statementEnd(source, start) - 1), "&");
-    const literal = parts.find((part) => part.startsWith("{"));
     interfaces.set(match[1]!, {
-      members: literal ? interfaceMembers(literal.slice(1, -1)) : [],
+      members: parts.flatMap((part) =>
+        part.startsWith("{") ? interfaceMembers(part.slice(1, -1)) : unionMembers(part),
+      ),
       extends: parts
         .filter((part) => !part.startsWith("{"))
         .map((part) => part.replace(/\s+/g, " ")),

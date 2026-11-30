@@ -125,7 +125,13 @@ export function MermaidDiagram(
   };
 
   return (
-    <figure {...props} data-state={state} ref={[context.parts.root, props.ref]}>
+    <figure
+      {...props}
+      data-source={derived(() => (state.value === "source" ? "" : undefined))}
+      data-ready={derived(() => (state.value === "ready" ? "" : undefined))}
+      data-error={derived(() => (state.value === "error" ? "" : undefined))}
+      ref={[context.parts.root, props.ref]}
+    >
       {[
         <figcaption ref={[context.parts.header]}>
           {[

@@ -23,7 +23,7 @@ test("long history, activity and work details scroll independently and preserve 
   await expect.poll(() => transcript.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
   const transcriptTop = await transcript.evaluate((element) => element.scrollTop);
   await page.getByRole("button", { name: "Your messages", exact: true }).click();
-  await expect(history).toHaveAttribute("data-state", "open");
+  await expect(history).toHaveAttribute("data-open", "");
   await expect(history.locator("button").last()).toBeFocused();
   await expect
     .poll(() => history.evaluate((element) => element.scrollHeight - element.clientHeight))

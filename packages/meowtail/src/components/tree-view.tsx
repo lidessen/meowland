@@ -1,7 +1,14 @@
-import { h, keyed, type Child, type Context, type Props } from "meowjsx";
+import { composePartRef, h, keyed, type Child, type Context, type Props } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { createRovingFocus, createTypeahead, isTypeaheadKey } from "../behaviors";
 import { Icon, type IconName } from "../icons/icon";
+import { bindAgentActions } from "../internal/agent-actions";
+import {
+  createChangeDetails,
+  type ChangeDetails,
+  type ExpansionChangeReason,
+  type SelectionChangeReason,
+} from "../shared/change-details";
 import { activeElementInRoot } from "../shared/dom-root";
 import { elementId } from "../shared/element-id";
 import { treeViewLevel } from "./tree-view.options";
@@ -20,20 +27,101 @@ export interface TreeViewItem {
   children?: readonly TreeViewItem[];
 }
 
-export interface TreeViewProps extends Props {
-  /** Accessible name of the tree. */
-  label: string;
-  /** The host owns the hierarchy; a Signal keeps it live and rows keep their DOM by id. */
+export type TreeViewValue = string | readonly string[] | null;
+export type TreeViewValueChangeReason = SelectionChangeReason;
+export type TreeViewExpandedChangeReason = ExpansionChangeReason;
+
+export interface TreeViewState {
+  readonly value: ReadableSignal<TreeViewValue>;
+  readonly expanded: ReadableSignal<readonly string[]>;
+}
+
+export interface TreeViewController<Value extends TreeViewValue = string | null> {
+  getValue(): Value;
+  setValue(value: Value, options?: { reason?: TreeViewValueChangeReason; event?: Event }): boolean;
+  getExpanded(): readonly string[];
+  setExpanded(
+    ids: readonly string[],
+    options?: { reason?: TreeViewExpandedChangeReason; event?: Event },
+  ): boolean;
+  focus(id: string): boolean;
+}
+
+type Mode = "single" | "multiple";
+const controllers = new WeakMap<
+  object,
+  { mode: Mode; mounted?: TreeViewController<TreeViewValue> }
+>();
+
+export function createTreeViewController(mode?: "single"): TreeViewController;
+export function createTreeViewController(
+  mode: "multiple",
+): TreeViewController<readonly string[] | null>;
+export function createTreeViewController(mode: Mode = "single"): TreeViewController<TreeViewValue> {
+  const controller: TreeViewController<TreeViewValue> = {
+    getValue: () => controllers.get(controller)?.mounted?.getValue() ?? null,
+    setValue: (value, options) =>
+      controllers.get(controller)?.mounted?.setValue(value, options) ?? false,
+    getExpanded: () => controllers.get(controller)?.mounted?.getExpanded() ?? [],
+    setExpanded: (ids, options) =>
+      controllers.get(controller)?.mounted?.setExpanded(ids, options) ?? false,
+    focus: (id) => controllers.get(controller)?.mounted?.focus(id) ?? false,
+  };
+  controllers.set(controller, { mode });
+  return controller;
+}
+
+interface TreeViewBaseProps extends Props {
+  label?: never;
+  selected?: never;
+  defaultSelected?: never;
+  onSelectedChange?: never;
+  role?: never;
+  /** The host owns the hierarchy. Rows keyed by id retain their DOM when items change. */
   items: MaybeSignal<readonly TreeViewItem[]>;
-  /** Controlled open branches. Omit it to keep them locally from defaultExpanded. */
+  /** Open branch ids. Omit for local state. */
   expanded?: MaybeSignal<readonly string[]>;
   defaultExpanded?: readonly string[];
-  onExpandedChange?: (ids: readonly string[]) => void;
-  /** Controlled selection. Omit it to keep it locally from defaultSelected. */
-  selected?: MaybeSignal<string | undefined>;
-  defaultSelected?: string;
-  onSelectedChange?: (id: string) => void;
-  className?: Props["className"];
+  onExpandedChange?: (
+    ids: readonly string[],
+    details: ChangeDetails<TreeViewExpandedChangeReason>,
+  ) => void;
+  deselectable?: MaybeSignal<boolean>;
+  render?: (props: Props, state: TreeViewState) => Child;
+}
+export type TreeViewProps = TreeViewBaseProps &
+  (
+    | {
+        mode?: "single";
+        value?: MaybeSignal<string | null>;
+        defaultValue?: string | null;
+        onValueChange?: (
+          value: string | null,
+          details: ChangeDetails<TreeViewValueChangeReason>,
+        ) => void;
+        controller?: TreeViewController;
+      }
+    | {
+        mode: "multiple";
+        value?: MaybeSignal<readonly string[] | null>;
+        defaultValue?: readonly string[] | null;
+        onValueChange?: (
+          value: readonly string[] | null,
+          details: ChangeDetails<TreeViewValueChangeReason>,
+        ) => void;
+        controller?: TreeViewController<readonly string[] | null>;
+      }
+  );
+
+function sameIds(a: readonly string[], b: readonly string[]) {
+  if (a.length !== b.length) return false;
+  const previous = new Set(a);
+  return b.every((id) => previous.has(id));
+}
+
+function selectionIds(value: TreeViewValue): readonly string[] {
+  if (value === null) return [];
+  return typeof value === "string" ? [value] : value;
 }
 
 /** Ids of the items a reader can reach: every root, and the children of each open branch. */
@@ -64,34 +152,74 @@ function find(items: readonly TreeViewItem[], id: string): TreeViewItem | undefi
 }
 
 /** A hierarchy to explore and select from, with the tree keyboard model. */
-export function TreeView(
-  {
-    label,
+export function TreeView(input: TreeViewProps, context: Context<typeof TreeView>) {
+  const {
+    label: _label,
+    selected: _selected,
+    defaultSelected: _defaultSelected,
+    onSelectedChange: _onSelectedChange,
+    role: _role,
     items,
     expanded,
     defaultExpanded = [],
     onExpandedChange,
-    selected,
-    defaultSelected,
-    onSelectedChange,
-    className,
+    mode = "single",
+    value,
+    defaultValue = null,
+    onValueChange,
+    deselectable = false,
+    controller,
+    render,
+    children: _children,
     ref,
     ...props
-  }: TreeViewProps,
-  context: Context<typeof TreeView>,
-) {
+  } = input;
+  const multiple = mode === "multiple";
   const base = elementId("tree");
   const localExpanded = signal<readonly string[]>(defaultExpanded);
-  const openIds = expanded !== undefined ? expanded : localExpanded;
-  const localSelected = signal<string | undefined>(defaultSelected);
-  const current = selected !== undefined ? selected : localSelected;
-  const openSet = derived(() => new Set(unwrap(openIds)));
+  const localValue = signal<TreeViewValue>(defaultValue);
+  const recordMap = derived(() => {
+    const records = new Map<string, TreeViewItem>();
+    const visit = (rows: readonly TreeViewItem[]) => {
+      for (const row of rows) {
+        if (records.has(row.id)) throw new Error(`Duplicate TreeView item id: ${row.id}`);
+        records.set(row.id, row);
+        if (row.children) visit(row.children);
+      }
+    };
+    visit(unwrap(items));
+    return records;
+  });
+  const selectable = (id: string) => {
+    const item = recordMap.value.get(id);
+    return item !== undefined && !item.disabled;
+  };
+  const isBranch = (id: string) => recordMap.value.get(id)?.children !== undefined;
+  const expandedIds = derived(() => [
+    ...new Set(unwrap(expanded ?? localExpanded).filter(isBranch)),
+  ]);
+  const openSet = derived(() => new Set(expandedIds.value));
+  const selection: MaybeSignal<TreeViewValue> = value === undefined ? localValue : value;
+  const selectedIds = derived(() => [
+    ...new Set(selectionIds(unwrap(selection)).filter(selectable)),
+  ]);
+  const selectedSet = derived(() => new Set(selectedIds.value));
+  const current = derived<TreeViewValue>(() =>
+    multiple
+      ? selectedIds.value.length
+        ? selectedIds.value
+        : null
+      : (selectedIds.value[0] ?? null),
+  );
+  const state: TreeViewState = { value: current, expanded: expandedIds };
   const visible = derived(() => visibleIds(unwrap(items), openSet.value));
   const stop = signal<string | undefined>(undefined);
   // The single tab stop: where the reader last stood, else the selection, else the first item.
   const tabStop = derived(() => {
     const ids = visible.value;
-    const wanted = [stop.value, unwrap(current)].find((id) => id !== undefined && ids.includes(id));
+    const wanted = [stop.value, ...selectedIds.value].find(
+      (id) => id !== undefined && ids.includes(id),
+    );
     return wanted ?? ids[0];
   });
   const elements = new Map<string, HTMLElement>();
@@ -122,19 +250,91 @@ export function TreeView(
     element?.focus();
     element?.scrollIntoView?.({ block: "nearest" });
   };
-  const setOpen = (id: string, open: boolean) => {
-    const ids = unwrap(openIds);
-    if (ids.includes(id) === open) return;
-    const next = open ? [...ids, id] : ids.filter((value) => value !== id);
+  const requestExpanded = (
+    ids: readonly string[],
+    reason: TreeViewExpandedChangeReason,
+    event?: Event,
+    source?: "agent",
+  ) => {
+    if (ids.some((id) => !isBranch(id))) return false;
+    const next = [...new Set(ids)];
+    if (sameIds(expandedIds.value, next) || (expanded !== undefined && !onExpandedChange))
+      return false;
+    const details = createChangeDetails(reason, event, source);
+    onExpandedChange?.(next, details);
+    if (details.canceled) return false;
     if (expanded === undefined) localExpanded.value = next;
-    onExpandedChange?.(next);
+    return true;
   };
-  const select = (id: string) => {
-    const item = find(unwrap(items), id);
-    if (!item || item.disabled) return;
-    if (selected === undefined) localSelected.value = id;
-    onSelectedChange?.(id);
+  const setOpen = (
+    id: string,
+    open: boolean,
+    reason: TreeViewExpandedChangeReason,
+    event: Event,
+  ) => {
+    const ids = expandedIds.value;
+    return requestExpanded(
+      open ? [...ids, id] : ids.filter((value) => value !== id),
+      reason,
+      event,
+    );
   };
+  const requestValue = (
+    next: TreeViewValue,
+    reason: TreeViewValueChangeReason,
+    event?: Event,
+    source?: "agent",
+  ) => {
+    if (next !== null && (typeof next === "string") === multiple) return false;
+    const ids = [...new Set(selectionIds(next))];
+    if (ids.some((id) => !selectable(id)) || sameIds(selectedIds.value, ids)) return false;
+    if (value !== undefined && !onValueChange) return false;
+    const pending = multiple ? (ids.length ? ids : null) : (ids[0] ?? null);
+    const details = createChangeDetails(reason, event, source);
+    if (input.mode === "multiple") input.onValueChange?.(ids.length ? ids : null, details);
+    else input.onValueChange?.(typeof pending === "string" ? pending : null, details);
+    if (details.canceled) return false;
+    if (value === undefined) localValue.value = pending;
+    return true;
+  };
+  const select = (id: string, event: Event) => {
+    if (!selectable(id)) return;
+    const selected = selectedSet.value.has(id);
+    const current = selectedIds.value;
+    const next = multiple
+      ? selected
+        ? current.filter((entry) => entry !== id)
+        : [...current, id]
+      : selected && unwrap(deselectable)
+        ? null
+        : id;
+    requestValue(next, "item-press", event);
+  };
+  const focus = (id: string) => {
+    const element = elements.get(id);
+    if (!element || !visible.value.includes(id) || !element.isConnected) return false;
+    if (activeElementInRoot(element) === element) return false;
+    focusItem(id);
+    return activeElementInRoot(element) === element;
+  };
+  if (controller) {
+    const registration = controllers.get(controller);
+    if (registration?.mode !== mode)
+      throw new Error("A TreeView controller must match the selection mode");
+    if (registration.mounted) throw new Error("A TreeView controller can control one mounted tree");
+    registration.mounted = {
+      getValue: () => current.value,
+      setValue: (next, options) =>
+        requestValue(next, options?.reason ?? "imperative", options?.event),
+      getExpanded: () => expandedIds.value,
+      setExpanded: (ids, options) =>
+        requestExpanded(ids, options?.reason ?? "imperative", options?.event),
+      focus,
+    };
+    context.onCleanup(() => {
+      delete registration.mounted;
+    });
+  }
   // Focus that was inside the tree and lost its item moves to the nearest visible ancestor.
   const repair = () => {
     if (!holder || !root) return;
@@ -152,6 +352,8 @@ export function TreeView(
   });
 
   const keydown = (event: KeyboardEvent) => {
+    if (typeof props.onKeyDown === "function") props.onKeyDown(event);
+    if (event.defaultPrevented) return;
     const element = (event.target as HTMLElement).closest<HTMLElement>('[role="treeitem"]');
     const id = element?.dataset.treeId;
     if (!element || id === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -180,18 +382,18 @@ export function TreeView(
     switch (event.key) {
       case "ArrowRight":
         handled();
-        if (branch && !open) setOpen(id, true);
+        if (branch && !open) setOpen(id, true, "arrow-key", event);
         else if (branch && item!.children!.length > 0) focusItem(item!.children![0]!.id);
         break;
       case "ArrowLeft":
         handled();
-        if (branch && open) setOpen(id, false);
+        if (branch && open) setOpen(id, false, "arrow-key", event);
         else focusItem(ancestorsOf(unwrap(items), id)?.[0]);
         break;
       case "Enter":
       case " ":
         handled();
-        select(id);
+        select(id, event);
         break;
       case "*": {
         handled();
@@ -201,9 +403,7 @@ export function TreeView(
         const add = siblings
           .filter((sibling) => sibling.children !== undefined)
           .map((sibling) => sibling.id);
-        const next = [...new Set([...unwrap(openIds), ...add])];
-        if (expanded === undefined) localExpanded.value = next;
-        onExpandedChange?.(next);
+        requestExpanded([...expandedIds.value, ...add], "asterisk-key", event);
         break;
       }
     }
@@ -230,8 +430,11 @@ export function TreeView(
             aria-setsize={derived(() => String(unwrap(siblings).length))}
             aria-posinset={derived(() => String(position.value))}
             aria-expanded={derived(() => (branch.value ? String(open.value) : undefined))}
+            data-open={derived(() => (open.value ? "" : undefined))}
+            data-selected={derived(() => (selectedSet.value.has(id) ? "" : undefined))}
+            data-disabled={derived(() => (disabled.value ? "" : undefined))}
             aria-selected={derived(() =>
-              disabled.value ? undefined : String(unwrap(current) === id),
+              disabled.value ? undefined : String(selectedSet.value.has(id)),
             )}
             aria-disabled={derived(() => (disabled.value ? "true" : undefined))}
             tabIndex={derived(() => (tabStop.value === id ? 0 : -1))}
@@ -260,19 +463,19 @@ export function TreeView(
                 if ((event.target as HTMLElement).closest('[role="treeitem"]') !== elements.get(id))
                   return;
                 focusItem(id);
-                select(id);
+                select(id, event);
               }}
               ref={context.parts.row}
             >
               {/* Pointer only: a treeitem holds no focusable control. */}
               <span
                 aria-hidden="true"
-                data-state={derived(() => (open.value ? "open" : "closed"))}
+                data-open={derived(() => (open.value ? "" : undefined))}
                 hidden={derived(() => !branch.value)}
                 onClick={(event: MouseEvent) => {
                   event.stopPropagation();
                   focusItem(id);
-                  setOpen(id, !open.value);
+                  setOpen(id, !open.value, "toggle-press", event);
                 }}
                 ref={context.parts.toggle}
               >
@@ -300,39 +503,53 @@ export function TreeView(
       },
     );
 
-  return (
-    <ul
-      {...props}
-      role="tree"
-      aria-label={label}
-      className={className}
-      onKeyDown={keydown}
-      onFocusOut={(event: FocusEvent) => {
-        const left = event.target as HTMLElement;
-        queueMicrotask(() => {
-          // Focus the reader moved elsewhere on purpose is not repaired later.
-          const active = root && activeElementInRoot(root);
-          if (
-            left.isConnected &&
-            left.getClientRects().length > 0 &&
-            !root?.contains(active ?? null)
-          )
-            holder = undefined;
+  const development =
+    (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !==
+    "production";
+  if (development && !unwrap(props["aria-label"]) && !unwrap(props["aria-labelledby"]))
+    console.warn("TreeView requires aria-label or aria-labelledby.");
+  const rootProps: Props = {
+    ...props,
+    role: "tree",
+    "aria-multiselectable": multiple ? "true" : undefined,
+    onKeyDown: keydown,
+    onFocusOut(event: FocusEvent) {
+      if (typeof props.onFocusOut === "function") props.onFocusOut(event);
+      if (event.defaultPrevented) return;
+      const left = event.target as HTMLElement;
+      queueMicrotask(() => {
+        // Focus the reader moved elsewhere on purpose is not repaired later.
+        const active = root && activeElementInRoot(root);
+        if (left.isConnected && left.getClientRects().length > 0 && !root?.contains(active ?? null))
+          holder = undefined;
+      });
+    },
+    ref: [
+      composePartRef(context.parts.root),
+      (element: HTMLElement) => {
+        root = element;
+        return bindAgentActions(element, context.parts.root, {
+          setValue: (next) =>
+            (next === null ||
+              typeof next === "string" ||
+              (Array.isArray(next) && next.every((id) => typeof id === "string"))) &&
+            requestValue(next, "imperative", undefined, "agent"),
+          setExpanded: (next) =>
+            Array.isArray(next) &&
+            next.every((id) => typeof id === "string") &&
+            requestExpanded(next, "imperative", undefined, "agent"),
+          focus: (id) => typeof id === "string" && focus(id),
         });
-      }}
-      ref={[
-        context.parts.root,
-        ref,
-        (element: HTMLElement) => {
-          root = element;
-        },
-      ]}
-    >
-      {renderLevel(1, items)}
-    </ul>
-  );
+      },
+      ref,
+    ],
+    children: renderLevel(1, items),
+  };
+  return render ? render(rootProps, state) : <ul {...rootProps} />;
 }
+
 TreeView.meta = {
   name: "tree-view",
+  agent: ["setValue", "setExpanded", "focus"],
   parts: ["root", "item", "row", "toggle", "icon", "label", "description", "group"],
 } as const;

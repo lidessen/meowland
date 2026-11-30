@@ -238,7 +238,7 @@ export const assistantStyles = css`
       opacity ${uiTokens.motion.settle} ${uiTokens.motion.ease},
       visibility 0s linear ${uiTokens.motion.settle};
   }
-  ${history}[data-state="open"] {
+  ${history}[data-open] {
     visibility: visible;
     opacity: 1;
     transition: opacity ${uiTokens.motion.settle} ${uiTokens.motion.ease};
@@ -266,7 +266,7 @@ export const assistantStyles = css`
     transform: translateY(${uiTokens.space.group});
     transition: transform ${uiTokens.motion.settle} ${uiTokens.motion.ease};
   }
-  ${history}[data-state="open"] > ol > li {
+  ${history}[data-open] > ol > li {
     transform: none;
   }
   ${historyItem} {

@@ -106,7 +106,7 @@ test("list rows open their editor only when expanded", () => {
     </ListRow>,
   );
   expect(open).toContain("Editor");
-  expect(open).toContain('data-state="open"');
+  expect(open).toContain('data-open=""');
 });
 
 test("list rows follow expanded signals and preserve their panel", async () => {
@@ -123,18 +123,18 @@ test("list rows follow expanded signals and preserve their panel", async () => {
     const row = view.host.querySelector('[role="listitem"]')!;
     const panel = view.host.querySelector<HTMLElement>('[data-slot="list-row-panel"]')!;
     const input = panel.querySelector("input")!;
-    expect(row.getAttribute("data-state")).toBe("closed");
+    expect(row.hasAttribute("data-closed")).toBe(true);
     expect(panel.hidden).toBe(true);
     input.value = "Edited";
     expanded.value = true;
     await Promise.resolve();
-    expect(row.getAttribute("data-state")).toBe("open");
+    expect(row.hasAttribute("data-open")).toBe(true);
     expect(panel.hidden).toBe(false);
     expect(panel.querySelector("input")).toBe(input);
     expect(input.value).toBe("Edited");
     expanded.value = false;
     await Promise.resolve();
-    expect(row.getAttribute("data-state")).toBe("closed");
+    expect(row.hasAttribute("data-closed")).toBe(true);
     expect(panel.hidden).toBe(true);
   } finally {
     view.unmount();

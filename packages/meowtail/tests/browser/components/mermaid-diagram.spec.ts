@@ -13,7 +13,7 @@ test("diagrams draw on the theme, follow the scheme in place and update from a S
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
 
   for (const name of ["flowchart", "sequence", "state", "pie"]) {
-    await expect(page.locator(diagram(name))).toHaveAttribute("data-state", "ready");
+    await expect(page.locator(diagram(name))).toHaveAttribute("data-ready", "");
     await expect(page.locator(`${canvas(name)} > svg`)).toBeVisible();
     await expect(
       page.locator(`${diagram(name)} [data-slot="mermaid-diagram-source"]`),
@@ -80,7 +80,7 @@ test("a failed or oversized diagram shows one error line and its source", async 
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   for (const name of ["invalid", "limited"]) {
     const root = page.locator(diagram(name));
-    await expect(root).toHaveAttribute("data-state", "error");
+    await expect(root).toHaveAttribute("data-error", "");
     await expect(root.locator('[data-slot="mermaid-diagram-error"]')).toBeVisible();
     await expect(root.locator('[data-slot="mermaid-diagram-error"]')).not.toBeEmpty();
     await expect(root.locator('[data-slot="mermaid-diagram-source"]')).toBeVisible();

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Give TreeView single and multiple selection, cancelable changes and a controller.
+  Replace the remaining `data-state` attributes with presence attributes.
+
 - Use WorkStatus and the same `data-status` vocabulary across work records, timelines,
   task lists, chat tool calls, and Assistant data. Task counts require explicit success.
 

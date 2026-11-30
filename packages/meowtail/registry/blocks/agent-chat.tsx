@@ -221,46 +221,49 @@ export function AgentChat(props: AgentChatProps, context: ComponentRenderContext
           </ChatMessageList>
         </ChatConversation>
       </LayoutItem>
-      <Stack gap="compact">
-        {props.notice}
-        <div role="status" aria-live="polite">
-          {mapSignal(
-            derived(() => unwrap(props.activity)),
-            (activity) =>
-              activity ? (
-                <Inline gap="compact" align="center">
-                  <Icon name="loader-circle" size={14} />
-                  <Text variant="caption">
-                    <TextShimmer text={activity} />
-                  </Text>
-                </Inline>
-              ) : null,
-          )}
-        </div>
-        <ComposerPanel
-          layout="bar"
-          inputLabel={`Message ${agentName}`}
-          placeholder={props.placeholder ?? `Message ${agentName}…`}
-          value={draft}
-          onValueChange={(value: string) => {
-            draft.value = value;
-          }}
-          submitLabel="Send"
-          submitOn="enter"
-          submitDisabled={sending}
-          hint={props.composerHint}
-          trailing={
-            <Inline gap="compact" align="center">
-              <Icon name="terminal" size={14} />
-              <Text variant="caption">{derived(() => unwrap(props.agent))}</Text>
-            </Inline>
-          }
-          onSubmit={(event: SubmitEvent) => {
-            event.preventDefault();
-            send();
-          }}
-        />
-      </Stack>
+      {/* Without a way to send, a read-only transcript shows no composer. */}
+      {props.onSend ? (
+        <Stack gap="compact">
+          {props.notice}
+          <div role="status" aria-live="polite">
+            {mapSignal(
+              derived(() => unwrap(props.activity)),
+              (activity) =>
+                activity ? (
+                  <Inline gap="compact" align="center">
+                    <Icon name="loader-circle" size={14} />
+                    <Text variant="caption">
+                      <TextShimmer text={activity} />
+                    </Text>
+                  </Inline>
+                ) : null,
+            )}
+          </div>
+          <ComposerPanel
+            layout="bar"
+            inputLabel={`Message ${agentName}`}
+            placeholder={props.placeholder ?? `Message ${agentName}…`}
+            value={draft}
+            onValueChange={(value: string) => {
+              draft.value = value;
+            }}
+            submitLabel="Send"
+            submitOn="enter"
+            submitDisabled={sending}
+            hint={props.composerHint}
+            trailing={
+              <Inline gap="compact" align="center">
+                <Icon name="terminal" size={14} />
+                <Text variant="caption">{derived(() => unwrap(props.agent))}</Text>
+              </Inline>
+            }
+            onSubmit={(event: SubmitEvent) => {
+              event.preventDefault();
+              send();
+            }}
+          />
+        </Stack>
+      ) : null}
     </Stack>
   );
   // The conversation mounts once; a narrow screen only hides the context, so the draft and the

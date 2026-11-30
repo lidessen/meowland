@@ -33,7 +33,8 @@ export interface CatalogDefinition {
   id: string;
   name: string;
   href?: string;
-  enabled: boolean;
+  /** Whether it is on; leave it out when that cannot be read. */
+  enabled?: boolean;
   /** How it fires, as written: "on task.status_changed", "cron 0 3 * * *". */
   trigger?: string;
   workflow?: string;
@@ -58,6 +59,9 @@ export function DefinitionCatalog(props: {
 }) {
   const problems = props.problems ?? [];
   const enabled = props.definitions.filter((definition) => definition.enabled).length;
+  const enabledText = props.definitions.some((definition) => definition.enabled === undefined)
+    ? "Enabled count unknown."
+    : `${enabled} of ${props.definitions.length} enabled.`;
   return (
     <Stack gap="relaxed">
       {props.complete === false ? (
@@ -85,9 +89,7 @@ export function DefinitionCatalog(props: {
         <CardHeader>
           <CardRow title={props.title} count={props.definitions.length} />
           <CardDescription>
-            {props.description
-              ? `${props.description} ${enabled} of ${props.definitions.length} enabled.`
-              : `${enabled} of ${props.definitions.length} enabled.`}
+            {props.description ? `${props.description} ${enabledText}` : enabledText}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -105,7 +107,15 @@ export function DefinitionCatalog(props: {
                 id: definition.id,
                 cells: [
                   <Inline gap="compact" align="center" wrap={false}>
-                    <StateMark state={definition.enabled ? "done" : "pending"} />
+                    <StateMark
+                      state={
+                        definition.enabled === undefined
+                          ? "unknown"
+                          : definition.enabled
+                            ? "done"
+                            : "pending"
+                      }
+                    />
                     {definition.href ? (
                       <Link href={definition.href}>{definition.name}</Link>
                     ) : (
@@ -140,7 +150,8 @@ export function DefinitionDetail(props: {
   /** The way back to the catalog, for a phone that has no list beside it. */
   back?: { label: string; href: string };
   properties: readonly (readonly [string, Child])[];
-  runs: readonly ConsoleRecord[];
+  /** Runs it started; leave them out when they cannot be read, and the card is left out too. */
+  runs?: readonly ConsoleRecord[];
   runsTitle?: string;
   runsLink?: { label: string; href: string };
   /** The definition as stored, shown as JSON. */
@@ -174,13 +185,15 @@ export function DefinitionDetail(props: {
             </DescriptionList>
           </CardContent>
         </Card>
-        <RecordCard
-          title={props.runsTitle ?? "Recent runs"}
-          description="Newest first."
-          link={props.runsLink}
-          records={props.runs}
-          empty="It has not started a run yet"
-        />
+        {props.runs ? (
+          <RecordCard
+            title={props.runsTitle ?? "Recent runs"}
+            description="Newest first."
+            link={props.runsLink}
+            records={props.runs}
+            empty="It has not started a run yet"
+          />
+        ) : null}
       </Grid>
       <JsonBlock label="Stored definition" payload={props.source} />
     </RecordDocument>

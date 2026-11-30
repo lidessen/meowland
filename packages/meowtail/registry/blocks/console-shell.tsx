@@ -85,11 +85,14 @@ export function ConsoleShell(props: ConsoleShellProps, context: ComponentRenderC
         </Inline>
       }
       search={
-        <CommandTrigger
-          label={props.commandLabel ?? "Search or command"}
-          shortcut={props.commandShortcut ?? defaultShortcut()}
-          onClick={props.onCommand}
-        />
+        // Without a command there is nothing to trigger, so the sidebar leaves the slot empty.
+        props.onCommand ? (
+          <CommandTrigger
+            label={props.commandLabel ?? "Search or command"}
+            shortcut={props.commandShortcut ?? defaultShortcut()}
+            onClick={props.onCommand}
+          />
+        ) : undefined
       }
       footer={
         props.footer ? (

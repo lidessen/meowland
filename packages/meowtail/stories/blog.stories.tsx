@@ -10,6 +10,11 @@ import {
   CardTitle,
   Container,
   Entry,
+  EntryEyebrow,
+  EntryLink,
+  EntryTitle,
+  EntryDescription,
+  EntryMeta,
   EntryList,
   Field,
   FieldControl,
@@ -161,24 +166,31 @@ export const BlogIndexStory = defineStory({
         description="Essays on components, type and the space between them."
         actions={<Button variant="outline">Subscribe</Button>}
       >
-        <Entry
-          size="feature"
-          eyebrow={posts[0]!.date}
-          title={posts[0]!.title}
-          href="#latest"
-          description={posts[0]!.description}
-          meta={<MetaRow items={[author, { label: posts[0]!.readingTime }]} />}
-        />
+        <Entry size="feature">
+          <EntryEyebrow>{posts[0]!.date}</EntryEyebrow>
+          <EntryTitle>
+            <EntryLink render={(part) => <a {...part} href="#latest" />}>
+              {posts[0]!.title}
+            </EntryLink>
+          </EntryTitle>
+          <EntryDescription>{posts[0]!.description}</EntryDescription>
+          <EntryMeta>{<MetaRow items={[author, { label: posts[0]!.readingTime }]} />}</EntryMeta>
+        </Entry>
         <Section title="Archive">
           <EntryList>
             {posts.slice(1).map((post) => (
-              <Entry
-                eyebrow={post.date}
-                title={post.title}
-                href="#post"
-                description={post.description}
-                meta={<MetaRow items={[author, { label: post.readingTime }]} />}
-              />
+              <Entry>
+                {post.date != null ? <EntryEyebrow>{post.date}</EntryEyebrow> : null}
+                <EntryTitle>
+                  <EntryLink render={(part) => <a {...part} href="#post" />}>
+                    {post.title}
+                  </EntryLink>
+                </EntryTitle>
+                {post.description != null ? (
+                  <EntryDescription>{post.description}</EntryDescription>
+                ) : null}
+                <EntryMeta>{<MetaRow items={[author, { label: post.readingTime }]} />}</EntryMeta>
+              </Entry>
             ))}
           </EntryList>
         </Section>

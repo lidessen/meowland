@@ -19,10 +19,14 @@ import {
   HoverCardTrigger,
   HoverCardContent,
   Item,
+  ItemTitle,
+  ItemContent,
   NumberInput,
   SearchInput,
   Slider,
   Stat,
+  StatLabel,
+  StatValue,
   Badge,
   Card,
   Dialog,
@@ -368,8 +372,15 @@ test("input and display signals update mounted components and guard changes", as
         onInput={() => changes.push("search")}
       />
       <Slider label="Volume" disabled={disabled} onValueChange={() => changes.push("slider")} />
-      <Item href="#one" title="One" selected={selected} />
-      <Stat label="Count" value={value} />
+      <Item render={(part) => <a {...part} href="#one" />} current={selected}>
+        <ItemContent>
+          <ItemTitle>{"One"}</ItemTitle>
+        </ItemContent>
+      </Item>
+      <Stat>
+        <StatLabel>{"Count"}</StatLabel>
+        <StatValue>{value}</StatValue>
+      </Stat>
     </div>,
   );
   try {
@@ -389,7 +400,7 @@ test("input and display signals update mounted components and guard changes", as
     const slider = view.host.querySelector<HTMLInputElement>('input[type="range"]')!;
     const item = view.host.querySelector<HTMLAnchorElement>('a[href="#one"]')!;
     expect(radio.disabled).toBe(false);
-    expect(item.hasAttribute("data-selected")).toBe(false);
+    expect(item.hasAttribute("data-current")).toBe(false);
     expect(view.host.textContent).toContain("First");
     disabled.value = true;
     selected.value = true;
@@ -401,7 +412,7 @@ test("input and display signals update mounted components and guard changes", as
         (node) => node.disabled,
       ),
     ).toBe(true);
-    expect(item.getAttribute("data-selected")).toBe("true");
+    expect(item.hasAttribute("data-current")).toBe(true);
     expect(item.getAttribute("aria-current")).toBe("page");
     expect(view.host.textContent).toContain("Second");
     radio.checked = true;
@@ -421,7 +432,7 @@ test("input and display signals update mounted components and guard changes", as
     expect(search.readOnly).toBe(true);
     expect([...steps].every((button) => button.disabled)).toBe(true);
     expect(radio.disabled).toBe(false);
-    expect(item.hasAttribute("data-selected")).toBe(false);
+    expect(item.hasAttribute("data-current")).toBe(false);
     expect(item.hasAttribute("aria-current")).toBe(false);
     number.dispatchEvent(new dom.KeyboardEvent("keydown", { key: "ArrowUp" }));
     search.dispatchEvent(new dom.Event("input"));

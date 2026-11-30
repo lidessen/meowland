@@ -6,6 +6,11 @@ import {
   Button,
   Container,
   Entry,
+  EntryEyebrow,
+  EntryLink,
+  EntryTitle,
+  EntryDescription,
+  EntryMeta,
   EntryList,
   Inline,
   MetaRow,
@@ -352,14 +357,19 @@ function ThoughtCard({
   linked?: boolean;
 }): Child {
   return (
-    <Entry
-      className="thought"
-      data-kind="thought"
-      lang={entryLang(item, locale)}
-      title={item.title}
-      href={linked ? itemUrl(locale, item) : undefined}
-      eyebrow={text(locale, M.thoughtEntryEyebrow, { when: item.timeLabel || item.dateKey })}
-    >
+    <Entry className="thought" data-kind="thought" lang={entryLang(item, locale)}>
+      <EntryEyebrow>
+        {text(locale, M.thoughtEntryEyebrow, { when: item.timeLabel || item.dateKey })}
+      </EntryEyebrow>
+      <EntryTitle>
+        {linked ? (
+          <EntryLink render={(part) => <a {...part} href={itemUrl(locale, item)} />}>
+            {item.title}
+          </EntryLink>
+        ) : (
+          item.title
+        )}
+      </EntryTitle>
       <Prose dangerouslySetInnerHTML={{ __html: withoutLeadingHeading(item.html) }} />
       <Tags item={item} />
     </Entry>
@@ -384,16 +394,15 @@ function PostCard({ item, locale }: { item: ContentItem; locale: PageLocale }): 
       ? item.metadata.category
       : text(locale, M.postFallbackCategory);
   return (
-    <Entry
-      size="feature"
-      data-kind="post"
-      lang={entryLang(item, locale)}
-      title={item.title}
-      href={itemUrl(locale, item)}
-      eyebrow={category}
-      description={item.excerpt || text(locale, M.noSummary)}
-      meta={<ReadingMeta item={item} locale={locale} />}
-    >
+    <Entry size="feature" data-kind="post" lang={entryLang(item, locale)}>
+      <EntryEyebrow>{category}</EntryEyebrow>
+      <EntryTitle>
+        <EntryLink render={(part) => <a {...part} href={itemUrl(locale, item)} />}>
+          {item.title}
+        </EntryLink>
+      </EntryTitle>
+      <EntryDescription>{item.excerpt || text(locale, M.noSummary)}</EntryDescription>
+      <EntryMeta>{<ReadingMeta item={item} locale={locale} />}</EntryMeta>
       <Tags item={item} />
     </Entry>
   );
@@ -644,28 +653,38 @@ function PostNavigation({
   return (
     <nav className="post-nav" aria-label={text(locale, M.postNavigation)}>
       {older ? (
-        <Entry
-          eyebrow={
-            <span className="site-icon-label">
-              <Icon name="chevron-left" size={14} /> {text(locale, M.previousPost)}
-            </span>
-          }
-          title={older.title}
-          href={itemUrl(locale, older)}
-        />
+        <Entry>
+          <EntryEyebrow>
+            {
+              <span className="site-icon-label">
+                <Icon name="chevron-left" size={14} /> {text(locale, M.previousPost)}
+              </span>
+            }
+          </EntryEyebrow>
+          <EntryTitle>
+            <EntryLink render={(part) => <a {...part} href={itemUrl(locale, older)} />}>
+              {older.title}
+            </EntryLink>
+          </EntryTitle>
+        </Entry>
       ) : (
         <span />
       )}
       {newer ? (
-        <Entry
-          eyebrow={
-            <span className="site-icon-label">
-              {text(locale, M.nextPost)} <Icon name="chevron-right" size={14} />
-            </span>
-          }
-          title={newer.title}
-          href={itemUrl(locale, newer)}
-        />
+        <Entry>
+          <EntryEyebrow>
+            {
+              <span className="site-icon-label">
+                {text(locale, M.nextPost)} <Icon name="chevron-right" size={14} />
+              </span>
+            }
+          </EntryEyebrow>
+          <EntryTitle>
+            <EntryLink render={(part) => <a {...part} href={itemUrl(locale, newer)} />}>
+              {newer.title}
+            </EntryLink>
+          </EntryTitle>
+        </Entry>
       ) : (
         <Text variant="caption">{text(locale, M.nothingNewer)}</Text>
       )}
@@ -833,19 +852,21 @@ export function aboutPage(
           <Section title={about.linksHeading ?? text(locale, M.findMe)}>
             <EntryList>
               {about.links.map((link) => (
-                <Entry
-                  title={
-                    <a
-                      className="site-icon-label site-link"
-                      href={link.href}
-                      target="_blank"
-                      rel="me noopener noreferrer"
-                    >
-                      {link.handle} <Icon name="arrow-up-right" size={16} />
-                    </a>
-                  }
-                  eyebrow={link.label}
-                />
+                <Entry>
+                  {link.label != null ? <EntryEyebrow>{link.label}</EntryEyebrow> : null}
+                  <EntryTitle>
+                    {
+                      <a
+                        className="site-icon-label site-link"
+                        href={link.href}
+                        target="_blank"
+                        rel="me noopener noreferrer"
+                      >
+                        {link.handle} <Icon name="arrow-up-right" size={16} />
+                      </a>
+                    }
+                  </EntryTitle>
+                </Entry>
               ))}
             </EntryList>
           </Section>
@@ -889,23 +910,28 @@ function SkillCard({
 }): Child {
   const lang = skillLang(skill, locale);
   return (
-    <Entry
-      href={localePath(locale, skillUrl(skill))}
-      title={lang ? <span lang={lang}>{skill.name}</span> : skill.name}
-      description={lang ? <span lang={lang}>{skill.description}</span> : skill.description}
-      eyebrow={text(
-        locale,
-        skill.scope === "project" ? M.projectSkillEyebrow : M.publicSkillEyebrow,
-      )}
-      meta={
-        <MetaRow
-          items={[
-            { label: text(locale, M.markdownFiles, { count: count(skill.files.length) }) },
-            { label: text(locale, M.references, { count: count(skill.relations.length) }) },
-          ]}
-        />
-      }
-    >
+    <Entry>
+      <EntryEyebrow>
+        {text(locale, skill.scope === "project" ? M.projectSkillEyebrow : M.publicSkillEyebrow)}
+      </EntryEyebrow>
+      <EntryTitle>
+        <EntryLink render={(part) => <a {...part} href={localePath(locale, skillUrl(skill))} />}>
+          {lang ? <span lang={lang}>{skill.name}</span> : skill.name}
+        </EntryLink>
+      </EntryTitle>
+      <EntryDescription>
+        {lang ? <span lang={lang}>{skill.description}</span> : skill.description}
+      </EntryDescription>
+      <EntryMeta>
+        {
+          <MetaRow
+            items={[
+              { label: text(locale, M.markdownFiles, { count: count(skill.files.length) }) },
+              { label: text(locale, M.references, { count: count(skill.relations.length) }) },
+            ]}
+          />
+        }
+      </EntryMeta>
       <Text variant="caption">
         <code className="skill-command-text">
           {skill.scope === "public" ? skillInstallCommand(site, skill) : skill.sourceBasePath}

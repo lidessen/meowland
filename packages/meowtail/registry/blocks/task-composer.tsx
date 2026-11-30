@@ -17,6 +17,10 @@ import {
   Grid,
   Inline,
   Item,
+  ItemLeading,
+  ItemTitle,
+  ItemDescription,
+  ItemContent,
   Menu,
   MenuTrigger,
   MenuContent,
@@ -389,13 +393,18 @@ export function TaskComposer(props: TaskComposerProps) {
             <Grid columns="auto" minColumnWidth="compact" gap="group">
               {props.starters.map((starter) => (
                 <Item
-                  as="button"
                   size="compact"
-                  leading={<Icon name="arrow-up-right" size={14} />}
-                  title={starter.label}
-                  description={starter.description}
                   onClick={() => props.onValueChange(starter.text)}
-                />
+                  render={(part) => <button {...part} type="button" />}
+                >
+                  <ItemLeading>{<Icon name="arrow-up-right" size={14} />}</ItemLeading>
+                  <ItemContent>
+                    <ItemTitle>{starter.label}</ItemTitle>
+                    {starter.description != null ? (
+                      <ItemDescription>{starter.description}</ItemDescription>
+                    ) : null}
+                  </ItemContent>
+                </Item>
               ))}
             </Grid>
           </Stack>

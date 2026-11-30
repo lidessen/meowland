@@ -1,6 +1,21 @@
 import { h } from "meowjsx/runtime";
 import { defineStory } from "meowbook";
-import { Card, Grid, Item, ListGroup, Stack, Stat, Status } from "meowtail";
+import {
+  Card,
+  Grid,
+  Item,
+  ItemTitle,
+  ItemDescription,
+  ItemContent,
+  ItemTrailing,
+  ListGroup,
+  Stack,
+  Stat,
+  StatLabel,
+  StatValue,
+  StatDetail,
+  Status,
+} from "meowtail";
 import { Measure, Specimen, Specimens } from "./specimen";
 
 export const StatStory = defineStory({
@@ -18,20 +33,32 @@ export const StatStory = defineStory({
         <Specimen label="Summary strip" note="Each card links to the records it counts.">
           <Grid columns={4}>
             <Card>
-              <Stat href="#runs" label="Active runs" value="2" detail="1 waiting on review" />
+              <Stat render={(part) => <a {...part} href="#runs" />}>
+                <StatLabel>{"Active runs"}</StatLabel>
+                <StatValue>{"2"}</StatValue>
+                <StatDetail>{"1 waiting on review"}</StatDetail>
+              </Stat>
             </Card>
             <Card>
-              <Stat href="#tasks" label="Open tasks" value="14" detail="Across 3 projects" />
+              <Stat render={(part) => <a {...part} href="#tasks" />}>
+                <StatLabel>{"Open tasks"}</StatLabel>
+                <StatValue>{"14"}</StatValue>
+                <StatDetail>{"Across 3 projects"}</StatDetail>
+              </Stat>
             </Card>
             <Card>
-              <Stat
-                label="Daemon"
-                value="3h 12m"
-                detail={<Status status="success" label="Running" />}
-              />
+              <Stat>
+                <StatLabel>{"Daemon"}</StatLabel>
+                <StatValue>{"3h 12m"}</StatValue>
+                <StatDetail>{<Status status="success" label="Running" />}</StatDetail>
+              </Stat>
             </Card>
             <Card>
-              <Stat label="Goals needing attention" value="unknown" detail="Board unavailable" />
+              <Stat>
+                <StatLabel>{"Goals needing attention"}</StatLabel>
+                <StatValue>{"unknown"}</StatValue>
+                <StatDetail>{"Board unavailable"}</StatDetail>
+              </Stat>
             </Card>
           </Grid>
         </Specimen>
@@ -41,19 +68,20 @@ export const StatStory = defineStory({
         >
           <ListGroup>
             <Stack gap="none">
-              <Item
-                href="#t-101"
-                selected
-                title="Redesign the task workbench"
-                description="t-101 · in progress"
-                trailing="3m"
-              />
-              <Item
-                href="#t-102"
-                title="Audit dark contrast"
-                description="t-102 · pending"
-                trailing="40m"
-              />
+              <Item render={(part) => <a {...part} href="#t-101" />} current>
+                <ItemContent>
+                  <ItemTitle>{"Redesign the task workbench"}</ItemTitle>
+                  <ItemDescription>{"t-101 · in progress"}</ItemDescription>
+                </ItemContent>
+                <ItemTrailing>{"3m"}</ItemTrailing>
+              </Item>
+              <Item render={(part) => <a {...part} href="#t-102" />}>
+                <ItemContent>
+                  <ItemTitle>{"Audit dark contrast"}</ItemTitle>
+                  <ItemDescription>{"t-102 · pending"}</ItemDescription>
+                </ItemContent>
+                <ItemTrailing>{"40m"}</ItemTrailing>
+              </Item>
             </Stack>
           </ListGroup>
         </Specimen>

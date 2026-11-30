@@ -240,20 +240,19 @@ and expanded destinations. Each part also accepts `render` to choose its element
 bindings through `render={(props) => <a {...props} href="/guide/" />}`. A promise returned by
 `onAction` keeps the control focused and blocks repeat activations until it settles.
 Details and page structures added in the second stage: `DetailSection` (a block with a hairline; its title is a small label rather than a page title), `Timeline` and
-`TimelineItem` (events threaded on one line, with markers following `StatusDot` semantics), `ResourceLink` (a whole-row reference to an openable object:
-a link when href is present, otherwise a button); `Item` takes the same `href` and marks a selected link `aria-current="page"`, which suits master-detail lists; `Stat` is one summary figure (label, figure, optional fact, optional `href`) for overview strips; `PageHeader` (page name, one-sentence purpose, an optional `leading` mark before the title, and page-level actions; `Page` forwards `leading` into that header), `ListGroup` and `ListRow` (sibling entries share one
+`TimelineItem` (events threaded on one line, with markers following `StatusDot` semantics),
+`ResourceLink` (a whole-row reference to an openable object), `Item` (a row for navigation or selection), and `Stat` (a summary figure for overview strips). `ResourceLink` defaults to a button. Use `render={(bindings) => <a {...bindings} href="/records/a" />}` on any of these roots when it has a destination. `Item` exposes separate `current` and `selected` states. Compose an item with `ItemContent`, `ItemTitle` and optional supporting parts. Use `StatLabel`, `StatValue` and `StatDetail` inside a stat. `PageHeader` (page name, one-sentence purpose, an optional `leading` mark before the title, and page-level actions; `Page` forwards `leading` into that header), `ListGroup` and `ListRow` (sibling entries share one
 outline, an editing area can expand below a row, and a standalone row with `tone="accent"` is a summary row), `ResourceCard` (a capability on an overview page, with a dashed
 low-contrast disabled state); `Drawer` is a native modal panel that slides in from the start edge. Compose its trigger, content and close parts; a `PageFrame` inside the content can keep its header fixed while its body scrolls. It supports local or controlled `open`, and reports backdrop and Escape dismissal through `onOpenChange`. `SegmentedControl`
 tightens its track and selected state to match the design draft. The narrow-screen `ChatComposer` stacked layout puts "add, input, send" on one row and keeps model selection below.
 Every color, size, radius, shadow and duration is a role in one tree, `uiTokens` in `theme/tokens.ts` (surface, inverse, line, ink, state, action, control, accent, status, type, space, icon, radius, shadow, motion, layout, glyph; CSS names `--ui-<group>-<key>`). Accent expresses only "happening now" and "where you are", while the main action stays black and white. The rules for each group are in [AGENTS.md](AGENTS.md#design-system).
 
 `EntryList` and `Entry` present content entries such as posts, notes, releases or results. An
-`Entry` takes `title`, an optional `href` that the title links to, an `eyebrow` kicker (often the
-date), a `description` standfirst and `meta` facts (for example a `MetaRow` byline);
-`size="feature"` makes it the lead entry with a larger title and a reading-size standfirst. Its
-heading level follows the surrounding `Page` or `Section`. Inside an `EntryList` it is a list item and
-on its own an article; the list sits on the surrounding surface and opens each entry with a hairline,
-with no box around the run.
+Compose an `Entry` with `EntryTitle` and optional `EntryEyebrow`,
+`EntryDescription` and `EntryMeta`. Place `EntryLink` inside the title and
+render it as an anchor when the entry has a destination. The heading follows
+the surrounding `Page` or `Section`. In `EntryList` the entry is a list item;
+on its own it is an article.
 
 `ChatToolCall` uses `label` for the action and `summary` for the short target still visible when collapsed; input/output are reactive lazy text,
 and overlong results collapse through the shared `OutputBlock` and copy in full. queued/running/waiting/success/error/cancelled/unknown

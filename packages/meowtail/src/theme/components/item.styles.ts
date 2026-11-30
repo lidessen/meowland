@@ -70,13 +70,13 @@ export const itemStyles = css`
       background-color ${uiTokens.motion.response} ${uiTokens.motion.ease},
       border-color ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
-  button${itemPartRefs.root}:hover:not(:disabled, [data-selected="true"]),
-  a${itemPartRefs.root}:hover:not([data-selected="true"]) {
+  button${itemPartRefs.root}:hover:not(:disabled, [data-selected], [data-current]),
+  a${itemPartRefs.root}:hover:not([data-selected], [data-current]) {
     background: ${uiTokens.state.hover};
   }
   /* Selected takes the one selection tint used by navigation, tables and choices; an open
      disclosure is a pressed state, not a selection. */
-  ${itemPartRefs.root}[data-selected="true"] {
+  ${itemPartRefs.root}:is([data-selected], [data-current]) {
     background: ${uiTokens.accent.selected};
   }
   button${itemPartRefs.root}[aria-expanded="true"] {

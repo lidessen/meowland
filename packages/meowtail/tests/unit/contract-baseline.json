@@ -562,8 +562,33 @@
       "source": "src/components/entry.tsx"
     },
     {
+      "name": "entry-description",
+      "symbol": "EntryDescription",
+      "source": "src/components/entry.tsx"
+    },
+    {
+      "name": "entry-eyebrow",
+      "symbol": "EntryEyebrow",
+      "source": "src/components/entry.tsx"
+    },
+    {
+      "name": "entry-link",
+      "symbol": "EntryLink",
+      "source": "src/components/entry.tsx"
+    },
+    {
       "name": "entry-list",
       "symbol": "EntryList",
+      "source": "src/components/entry.tsx"
+    },
+    {
+      "name": "entry-meta",
+      "symbol": "EntryMeta",
+      "source": "src/components/entry.tsx"
+    },
+    {
+      "name": "entry-title",
+      "symbol": "EntryTitle",
       "source": "src/components/entry.tsx"
     },
     {
@@ -699,6 +724,36 @@
     {
       "name": "item",
       "symbol": "Item",
+      "source": "src/components/item.tsx"
+    },
+    {
+      "name": "item-content",
+      "symbol": "ItemContent",
+      "source": "src/components/item.tsx"
+    },
+    {
+      "name": "item-description",
+      "symbol": "ItemDescription",
+      "source": "src/components/item.tsx"
+    },
+    {
+      "name": "item-leading",
+      "symbol": "ItemLeading",
+      "source": "src/components/item.tsx"
+    },
+    {
+      "name": "item-meta",
+      "symbol": "ItemMeta",
+      "source": "src/components/item.tsx"
+    },
+    {
+      "name": "item-title",
+      "symbol": "ItemTitle",
+      "source": "src/components/item.tsx"
+    },
+    {
+      "name": "item-trailing",
+      "symbol": "ItemTrailing",
       "source": "src/components/item.tsx"
     },
     {
@@ -1042,6 +1097,31 @@
       "source": "src/components/resource-link.tsx"
     },
     {
+      "name": "resource-link-copy",
+      "symbol": "ResourceLinkCopy",
+      "source": "src/components/resource-link.tsx"
+    },
+    {
+      "name": "resource-link-detail",
+      "symbol": "ResourceLinkDetail",
+      "source": "src/components/resource-link.tsx"
+    },
+    {
+      "name": "resource-link-icon",
+      "symbol": "ResourceLinkIcon",
+      "source": "src/components/resource-link.tsx"
+    },
+    {
+      "name": "resource-link-title",
+      "symbol": "ResourceLinkTitle",
+      "source": "src/components/resource-link.tsx"
+    },
+    {
+      "name": "resource-link-trailing",
+      "symbol": "ResourceLinkTrailing",
+      "source": "src/components/resource-link.tsx"
+    },
+    {
       "name": "risk-confirmation",
       "symbol": "RiskConfirmation",
       "source": "src/components/risk-confirmation.tsx"
@@ -1242,9 +1322,24 @@
       "source": "src/components/stat.tsx"
     },
     {
+      "name": "stat-detail",
+      "symbol": "StatDetail",
+      "source": "src/components/stat.tsx"
+    },
+    {
       "name": "stat-group",
       "symbol": "StatGroup",
       "source": "src/components/stat-group.tsx"
+    },
+    {
+      "name": "stat-label",
+      "symbol": "StatLabel",
+      "source": "src/components/stat.tsx"
+    },
+    {
+      "name": "stat-value",
+      "symbol": "StatValue",
+      "source": "src/components/stat.tsx"
     },
     {
       "name": "status",
@@ -1459,16 +1554,6 @@
       "detail": "value"
     },
     {
-      "component": "alert-dialog-description",
-      "kind": "props-uninspected",
-      "detail": "AlertDialogDescription"
-    },
-    {
-      "component": "alert-dialog-title",
-      "kind": "props-uninspected",
-      "detail": "AlertDialogTitle"
-    },
-    {
       "component": "assistant-composer",
       "kind": "props-uninspected",
       "detail": "AssistantComposer"
@@ -1529,21 +1614,6 @@
       "detail": "descriptionId"
     },
     {
-      "component": "entry",
-      "kind": "retired-prop",
-      "detail": "href"
-    },
-    {
-      "component": "item",
-      "kind": "retired-prop",
-      "detail": "as"
-    },
-    {
-      "component": "item",
-      "kind": "retired-prop",
-      "detail": "href"
-    },
-    {
       "component": "number-input",
       "kind": "change-details",
       "detail": "onValueChange"
@@ -1554,11 +1624,6 @@
       "detail": "onPageChange"
     },
     {
-      "component": "resource-link",
-      "kind": "retired-prop",
-      "detail": "href"
-    },
-    {
       "component": "risk-confirmation-action",
       "kind": "liveness",
       "detail": "value"
@@ -1567,11 +1632,6 @@
       "component": "slider",
       "kind": "change-details",
       "detail": "onValueChange"
-    },
-    {
-      "component": "stat",
-      "kind": "retired-prop",
-      "detail": "href"
     },
     {
       "component": "table",
@@ -1592,16 +1652,6 @@
       "component": "tabs-tab",
       "kind": "liveness",
       "detail": "value"
-    },
-    {
-      "component": "toast-description",
-      "kind": "props-uninspected",
-      "detail": "ToastDescription"
-    },
-    {
-      "component": "toast-title",
-      "kind": "props-uninspected",
-      "detail": "ToastTitle"
     }
   ]
 }

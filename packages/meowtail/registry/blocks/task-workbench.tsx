@@ -94,10 +94,11 @@ export function TaskWorkbench(props: TaskWorkbenchProps, context: ComponentRende
       if (root === element) root = undefined;
     };
   };
-  const select = (record: ConsoleRecord) => {
-    const active = activeElement();
-    if (active && list?.contains(active) && typeof (active as HTMLElement).focus === "function")
-      previousListFocus = active as HTMLElement;
+  const select = (record: ConsoleRecord, event: MouseEvent) => {
+    const trigger = event.currentTarget;
+    const view = list?.ownerDocument.defaultView;
+    previousListFocus =
+      view && trigger instanceof view.HTMLElement && list?.contains(trigger) ? trigger : undefined;
     props.onSelect?.(record);
     if (props.open === undefined) localOpen.value = true;
     if (compact.value && open.value) {

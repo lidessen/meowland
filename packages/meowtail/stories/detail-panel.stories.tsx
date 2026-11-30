@@ -1,6 +1,17 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { DetailSection, ResourceLink, Stack, Timeline, TimelineItem } from "meowtail";
+import {
+  DetailSection,
+  ResourceLink,
+  ResourceLinkIcon,
+  ResourceLinkTitle,
+  ResourceLinkDetail,
+  ResourceLinkCopy,
+  ResourceLinkTrailing,
+  Stack,
+  Timeline,
+  TimelineItem,
+} from "meowtail";
 
 export const DetailComponentsStory = defineStory({
   id: "detail-components",
@@ -31,11 +42,24 @@ export const DetailComponentsStory = defineStory({
         />
         <TimelineItem status="running" title="Checks running" statusText="In progress" />
       </Timeline>
-      <ResourceLink href="#sample" title="Sample link" detail="Link style" />
-      <ResourceLink
-        title="A very long sample resource name to observe how caller-supplied long text behaves"
-        detail="Button style"
-      />
+      <ResourceLink render={(part) => <a {...part} href="#sample" />}>
+        <ResourceLinkIcon />
+        <ResourceLinkCopy>
+          <ResourceLinkTitle>{"Sample link"}</ResourceLinkTitle>
+          <ResourceLinkDetail>{"Link style"}</ResourceLinkDetail>
+        </ResourceLinkCopy>
+        <ResourceLinkTrailing />
+      </ResourceLink>
+      <ResourceLink>
+        <ResourceLinkIcon />
+        <ResourceLinkCopy>
+          <ResourceLinkTitle>
+            {"A very long sample resource name to observe how caller-supplied long text behaves"}
+          </ResourceLinkTitle>
+          <ResourceLinkDetail>{"Button style"}</ResourceLinkDetail>
+        </ResourceLinkCopy>
+        <ResourceLinkTrailing />
+      </ResourceLink>
     </Stack>
   ),
 });

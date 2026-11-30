@@ -1,45 +1,71 @@
-import { h, type Child, type Context, type Props } from "meowjsx";
-import { type MaybeSignal } from "meowjsx/signal";
+import {
+  composePartRef,
+  createContext,
+  h,
+  useContext,
+  type Child,
+  type Context,
+  type Props,
+} from "meowjsx";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
-
 import { statOptions } from "./stat.options";
+
 export { statOptions } from "./stat.options";
 
-export interface StatProps extends Props, ThemedProps<typeof statOptions> {
-  /** What the figure counts, in sentence case: "Active runs". */
-  label: Child;
-  /** The figure itself. Pass "unknown" (or the host's word for it) when the value cannot be read. */
-  value: MaybeSignal<Child>;
-  /** One supporting fact under the figure, such as its scope or when it was read. */
-  detail?: Child;
-  /** Makes the whole summary a link to the records it counts; routing stays with the host. */
-  href?: string;
-  className?: Props["className"];
+export interface StatPartProps extends Props {
+  render?: (props: Props) => Child;
+}
+export interface StatProps extends StatPartProps, ThemedProps<typeof statOptions> {
+  href?: never;
+  label?: never;
+  value?: never;
+  detail?: never;
 }
 
-/**
- * One summary figure: a short label, the figure, and an optional supporting fact. The figure is
- * the largest text in the block and is never colored; a state belongs in a Status beside it.
- * Hosts place several Stats in a Grid, a Card, or a toolbar strip.
- */
+const statScope = createContext<Context<typeof Stat>["parts"] | null>(null);
+
+/** A summary figure with a label, a value, and optional supporting detail. */
 export function Stat(
-  { label, value, detail, href, className, children, ref, ...props }: StatProps,
+  {
+    href: _href,
+    label: _label,
+    value: _value,
+    detail: _detail,
+    children,
+    ref,
+    render,
+    ...props
+  }: StatProps,
   context: Context<typeof Stat>,
 ) {
-  const Tag = href !== undefined ? "a" : "div";
-  return (
-    <Tag {...props} href={href} className={className} ref={[context.parts.root, ref]}>
-      <span ref={context.parts.label}>{label}</span>
-      <span ref={context.parts.value}>{value}</span>
-      {detail !== undefined && detail !== null && detail !== false ? (
-        <span ref={context.parts.detail}>{detail}</span>
-      ) : null}
-      {children}
-    </Tag>
-  );
+  const bindings: Props = {
+    ...props,
+    ref: [composePartRef(context.parts.root), ref],
+    children: <statScope.Provider value={context.parts}>{children}</statScope.Provider>,
+  };
+  return render ? render(bindings) : <div {...bindings} />;
 }
 Stat.meta = {
   name: "stat",
   parts: ["root", "label", "value", "detail"],
   style: defineStyleProps(statOptions, { defaults: { size: "default" } }),
 } as const;
+
+function statPart(
+  name: keyof Context<typeof Stat>["parts"],
+  { render, ref, ...props }: StatPartProps,
+) {
+  const scope = useContext(statScope);
+  if (!scope) throw new Error("Stat parts require Stat");
+  const bindings: Props = { ...props, ref: [composePartRef(scope[name]), ref] };
+  return render ? render(bindings) : <span {...bindings} />;
+}
+export function StatLabel(props: StatPartProps) {
+  return statPart("label", props);
+}
+export function StatValue(props: StatPartProps) {
+  return statPart("value", props);
+}
+export function StatDetail(props: StatPartProps) {
+  return statPart("detail", props);
+}

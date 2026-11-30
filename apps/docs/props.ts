@@ -156,6 +156,14 @@ export function readPropsSource(
       summary: docBefore(source, match.index),
     });
   }
+  const namedArgument = /export function ([A-Z][\w$]*)\s*\(\s*[\w$]+\s*:\s*([\w$]+)/g;
+  for (const match of source.matchAll(namedArgument)) {
+    components.set(match[1]!, {
+      propsName: match[2]!,
+      defaults: new Map(),
+      summary: docBefore(source, match.index),
+    });
+  }
   // Any other exported component still has its JSDoc, even when its props are not destructured.
   for (const match of source.matchAll(/^export (?:const|function) ([A-Z][\w$]*)\b/gm)) {
     const summary = docBefore(source, match.index);

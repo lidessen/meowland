@@ -8,7 +8,14 @@ import { Drawer, DrawerContent } from "../../../src/components/drawer";
 import { ListGroup, ListRow } from "../../../src/components/list-group";
 import { PageHeader } from "../../../src/components/page-header";
 import { ResourceCard } from "../../../src/components/resource-card";
-import { ResourceLink } from "../../../src/components/resource-link";
+import {
+  ResourceLink,
+  ResourceLinkIcon,
+  ResourceLinkTitle,
+  ResourceLinkDetail,
+  ResourceLinkCopy,
+  ResourceLinkTrailing,
+} from "../../../src/components/resource-link";
 import { Timeline, TimelineItem } from "../../../src/components/timeline";
 import { createMeowtail } from "../../../src/registry/factory";
 
@@ -49,10 +56,27 @@ test("timeline items are list entries whose marker carries one state", () => {
 });
 
 test("a resource link is an anchor for a destination and a button for an action", () => {
-  expect(renderToHtml(<ResourceLink href="/records/a" title="Record" />).startsWith("<a")).toBe(
-    true,
+  expect(
+    renderToHtml(
+      <ResourceLink render={(part) => <a {...part} href="/records/a" />}>
+        <ResourceLinkIcon />
+        <ResourceLinkCopy>
+          <ResourceLinkTitle>{"Record"}</ResourceLinkTitle>
+        </ResourceLinkCopy>
+        <ResourceLinkTrailing />
+      </ResourceLink>,
+    ).startsWith("<a"),
+  ).toBe(true);
+  const action = renderToHtml(
+    <ResourceLink>
+      <ResourceLinkIcon />
+      <ResourceLinkCopy>
+        <ResourceLinkTitle>{"Material"}</ResourceLinkTitle>
+        <ResourceLinkDetail>{"Selected material"}</ResourceLinkDetail>
+      </ResourceLinkCopy>
+      <ResourceLinkTrailing />
+    </ResourceLink>,
   );
-  const action = renderToHtml(<ResourceLink title="Material" detail="Selected material" />);
   expect(action.startsWith("<button")).toBe(true);
   expect(action).toContain('type="button"');
   expect(action).toContain("Selected material");

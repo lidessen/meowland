@@ -4,6 +4,10 @@ import {
   ChatTask,
   Button,
   ResourceLink,
+  ResourceLinkIcon,
+  ResourceLinkTitle,
+  ResourceLinkCopy,
+  ResourceLinkTrailing,
   type ChatTaskProgress,
   type WorkStatus,
 } from "../../src/index";
@@ -20,7 +24,13 @@ const task = (
     replyText="A public reply has not been requested."
     footer={<Button>Inspect task</Button>}
   >
-    <ResourceLink href="/review.txt" title="Review notes" />
+    <ResourceLink render={(part) => <a {...part} href="/review.txt" />}>
+      <ResourceLinkIcon />
+      <ResourceLinkCopy>
+        <ResourceLinkTitle>{"Review notes"}</ResourceLinkTitle>
+      </ResourceLinkCopy>
+      <ResourceLinkTrailing />
+    </ResourceLink>
     <ChatTask title="Read a chapter" status="running" />
   </ChatTask>
 );

@@ -8,6 +8,11 @@ import {
   Icon,
   Inline,
   ResourceLink,
+  ResourceLinkIcon,
+  ResourceLinkTitle,
+  ResourceLinkDetail,
+  ResourceLinkCopy,
+  ResourceLinkTrailing,
   Stack,
   Text,
   type WorkStatus,
@@ -254,13 +259,20 @@ export function agentWorkflowDemo(narrow = false): Child {
           collapsible
         />
         <ResourceLink
-          title="Component review record"
-          detail="Local example artifact · Click only shows a notice"
           onClick={() => {
             feedback.value =
               "The host received the intent to open the review record; the example loaded no file.";
           }}
-        />
+        >
+          <ResourceLinkIcon />
+          <ResourceLinkCopy>
+            <ResourceLinkTitle>{"Component review record"}</ResourceLinkTitle>
+            <ResourceLinkDetail>
+              {"Local example artifact · Click only shows a notice"}
+            </ResourceLinkDetail>
+          </ResourceLinkCopy>
+          <ResourceLinkTrailing />
+        </ResourceLink>
         <DiffBlock
           files={[
             {
@@ -557,11 +569,16 @@ export function agentAssistantDemo(): Child {
         renderPart={(part) =>
           part.id === "references" ? (
             <Stack gap="group">
-              <ResourceLink
-                title="Component review artifact"
-                detail="Example entry point · Uses a local anchor only"
-                href="#agent-reference"
-              />
+              <ResourceLink render={(part) => <a {...part} href="#agent-reference" />}>
+                <ResourceLinkIcon />
+                <ResourceLinkCopy>
+                  <ResourceLinkTitle>{"Component review artifact"}</ResourceLinkTitle>
+                  <ResourceLinkDetail>
+                    {"Example entry point · Uses a local anchor only"}
+                  </ResourceLinkDetail>
+                </ResourceLinkCopy>
+                <ResourceLinkTrailing />
+              </ResourceLink>
               <ChatSources
                 items={[
                   {

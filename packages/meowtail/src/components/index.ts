@@ -236,7 +236,15 @@ export {
 } from "./table";
 export { NavItem, type NavItemProps } from "./nav-item";
 export { Separator, type SeparatorProps } from "./separator";
-export { Stat, type StatProps, statOptions } from "./stat";
+export {
+  Stat,
+  type StatProps,
+  statOptions,
+  StatLabel,
+  StatValue,
+  StatDetail,
+  type StatPartProps,
+} from "./stat";
 export { StatGroup, type StatGroupProps } from "./stat-group";
 export { Textarea, type TextareaProps } from "./textarea";
 export { Stack, type StackProps } from "./stack";
@@ -395,7 +403,19 @@ export {
 export { Alert, type AlertProps, alertOptions } from "./alert";
 export { Skeleton, type SkeletonProps, skeletonOptions } from "./skeleton";
 export { Spinner, type SpinnerProps } from "./spinner";
-export { Item, type ItemProps, itemOptions } from "./item";
+export {
+  Item,
+  type ItemProps,
+  itemOptions,
+  ItemLeading,
+  ItemContent,
+  ItemMeta,
+  ItemTitle,
+  ItemDescription,
+  ItemTrailing,
+  type ItemPartProps,
+  type ItemState,
+} from "./item";
 export {
   RadioGroup,
   RadioGroupLabel,
@@ -609,9 +629,29 @@ export {
 export { DetailSection, type DetailSectionProps } from "./detail-section";
 export { Timeline, type TimelineProps } from "./timeline";
 export { TimelineItem, type TimelineItemProps } from "./timeline";
-export { Entry, EntryList, type EntryProps, type EntryListProps } from "./entry";
+export {
+  Entry,
+  EntryList,
+  type EntryProps,
+  type EntryListProps,
+  EntryEyebrow,
+  EntryTitle,
+  EntryLink,
+  EntryDescription,
+  EntryMeta,
+  type EntryPartProps,
+} from "./entry";
 export { entryOptions } from "./entry.options";
-export { ResourceLink, type ResourceLinkProps } from "./resource-link";
+export {
+  ResourceLink,
+  type ResourceLinkProps,
+  ResourceLinkIcon,
+  ResourceLinkCopy,
+  ResourceLinkTitle,
+  ResourceLinkDetail,
+  ResourceLinkTrailing,
+  type ResourceLinkPartProps,
+} from "./resource-link";
 export { Page, type PageProps, type PageWidth } from "./page";
 export { PageHeader, type PageHeaderProps } from "./page-header";
 export { Section, type SectionProps, type SectionVariant } from "./section";

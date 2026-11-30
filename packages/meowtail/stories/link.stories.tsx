@@ -1,6 +1,15 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { Link, ResourceLink, Stack } from "meowtail";
+import {
+  Link,
+  ResourceLink,
+  ResourceLinkIcon,
+  ResourceLinkTitle,
+  ResourceLinkDetail,
+  ResourceLinkCopy,
+  ResourceLinkTrailing,
+  Stack,
+} from "meowtail";
 
 export const LinkStory = defineStory({
   id: "text-link",
@@ -20,11 +29,14 @@ export const LinkStory = defineStory({
         </Link>{" "}
         for the library source.
       </p>
-      <ResourceLink
-        href="https://github.com/lidessen/meowland"
-        title="Meowland repository"
-        detail="Whole-row reference, not an inline link"
-      />
+      <ResourceLink render={(part) => <a {...part} href="https://github.com/lidessen/meowland" />}>
+        <ResourceLinkIcon />
+        <ResourceLinkCopy>
+          <ResourceLinkTitle>{"Meowland repository"}</ResourceLinkTitle>
+          <ResourceLinkDetail>{"Whole-row reference, not an inline link"}</ResourceLinkDetail>
+        </ResourceLinkCopy>
+        <ResourceLinkTrailing />
+      </ResourceLink>
     </Stack>
   ),
 });

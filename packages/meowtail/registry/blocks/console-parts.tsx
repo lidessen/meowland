@@ -22,6 +22,11 @@ import {
   Icon,
   Inline,
   Item,
+  ItemLeading,
+  ItemTitle,
+  ItemDescription,
+  ItemContent,
+  ItemTrailing,
   LayoutItem,
   PageHeader,
   Stack,
@@ -90,7 +95,7 @@ export function RecordList(props: {
   label: string;
   groups: MaybeSignal<readonly ConsoleRecordGroup[]>;
   selectedId?: MaybeSignal<string>;
-  onSelect?: (record: ConsoleRecord) => void;
+  onSelect?: (record: ConsoleRecord, event: MouseEvent) => void;
 }) {
   const current = props.selectedId;
   const selected = (id: string) =>
@@ -104,37 +109,54 @@ export function RecordList(props: {
         style={record.depth ? { paddingInlineStart: `${record.depth * 20}px` } : undefined}
       >
         <Item
-          as={record.href ? undefined : "button"}
-          href={record.href}
           size="compact"
-          selected={selected(record.id)}
           onClick={
             props.onSelect
               ? (event: MouseEvent) => {
-                  if (record.href && (event.metaKey || event.ctrlKey || event.shiftKey)) return;
+                  if (
+                    record.href &&
+                    (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+                  )
+                    return;
                   if (record.href) event.preventDefault();
-                  props.onSelect?.(entry.value);
+                  props.onSelect?.(entry.value, event);
                 }
               : undefined
           }
-          leading={mapSignal(
-            field((value) => value.state),
-            (state) => (
-              <StateMark state={state} />
-            ),
-          )}
-          title={field((value) => value.title)}
-          description={field((value) => value.facts.join(" · "))}
-          trailing={
-            <Inline gap="group" align="center">
-              {mapSignal(
-                field((value) => value.tag),
-                (tag) => (tag ? <Tag tone={tag.tone}>{tag.label}</Tag> : null),
-              )}
-              <span>{field((value) => value.age ?? "")}</span>
-            </Inline>
+          render={(part) =>
+            record.href === undefined ? (
+              <button {...part} type="button" />
+            ) : (
+              <a {...part} href={record.href} />
+            )
           }
-        />
+          selected={record.href === undefined ? selected(record.id) : false}
+          current={record.href === undefined ? false : selected(record.id)}
+        >
+          <ItemLeading>
+            {mapSignal(
+              field((value) => value.state),
+              (state) => (
+                <StateMark state={state} />
+              ),
+            )}
+          </ItemLeading>
+          <ItemContent>
+            <ItemTitle>{field((value) => value.title)}</ItemTitle>
+            <ItemDescription>{field((value) => value.facts.join(" · "))}</ItemDescription>
+          </ItemContent>
+          <ItemTrailing>
+            {
+              <Inline gap="group" align="center">
+                {mapSignal(
+                  field((value) => value.tag),
+                  (tag) => (tag ? <Tag tone={tag.tone}>{tag.label}</Tag> : null),
+                )}
+                <span>{field((value) => value.age ?? "")}</span>
+              </Inline>
+            }
+          </ItemTrailing>
+        </Item>
       </div>
     );
   };
@@ -167,26 +189,33 @@ export function RecordRow({ record }: { record: ConsoleRecord }) {
   return (
     <div role="listitem">
       <Item
-        href={record.href}
         size="compact"
-        leading={
-          record.rank !== undefined ? (
+        render={
+          record.href === undefined ? undefined : (part) => <a {...part} href={record.href} />
+        }
+      >
+        <ItemLeading>
+          {record.rank !== undefined ? (
             <Badge size="small">{String(record.rank)}</Badge>
           ) : (
             <StateMark state={record.state} />
-          )
-        }
-        title={record.title}
-        description={record.facts.length ? record.facts.join(" · ") : undefined}
-        trailing={
-          record.tag || record.age ? (
+          )}
+        </ItemLeading>
+        <ItemContent>
+          <ItemTitle>{record.title}</ItemTitle>
+          {record.facts.length ? (
+            <ItemDescription>{record.facts.join(" · ")}</ItemDescription>
+          ) : null}
+        </ItemContent>
+        <ItemTrailing>
+          {record.tag || record.age ? (
             <Inline gap="group" align="center">
               {record.tag ? <Tag tone={record.tag.tone}>{record.tag.label}</Tag> : null}
               {record.age ? <span>{record.age}</span> : null}
             </Inline>
-          ) : undefined
-        }
-      />
+          ) : undefined}
+        </ItemTrailing>
+      </Item>
     </div>
   );
 }

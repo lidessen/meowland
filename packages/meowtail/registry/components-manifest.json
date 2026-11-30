@@ -3399,7 +3399,7 @@
   {
     "name": "entry",
     "symbol": "Entry",
-    "description": "One summary of a piece of content: an optional kicker, a titled heading that can link to the content, a standfirst and its facts. In an EntryList it is a list item; on its own it is an article. Its heading level follows the surrounding `Page` or `Section`.",
+    "description": "A content summary with the list semantics and heading depth of its surrounding region.",
     "status": "Beta",
     "parts": ["root", "eyebrow", "title", "link", "description", "meta"],
     "options": {
@@ -3410,43 +3410,8 @@
     },
     "props": [
       {
-        "name": "title",
-        "type": "Child",
-        "optional": false,
-        "description": "The entry's name; rendered as a heading one level below the surrounding region.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "href",
-        "type": "string",
-        "optional": true,
-        "description": "Where the entry lives; the title links to it.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "eyebrow",
-        "type": "Child",
-        "optional": true,
-        "description": "A short kicker above the title, such as the date or the section.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "description",
-        "type": "Child",
-        "optional": true,
-        "description": "One or two sentences that say what the entry is about.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "meta",
-        "type": "Child",
-        "optional": true,
-        "description": "Facts under the description, such as a byline, reading time or tags.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props) => Child",
         "optional": true,
         "liveness": "unknown"
       }
@@ -4028,7 +3993,7 @@
   {
     "name": "item",
     "symbol": "Item",
-    "description": "A selectable or navigable list item. Button and link content must not contain nested controls.",
+    "description": "A selectable or navigable row. Native action elements come from the host via render.",
     "status": "Beta",
     "parts": ["root", "leading", "content", "meta", "title", "description", "trailing"],
     "options": {
@@ -4043,46 +4008,8 @@
     },
     "props": [
       {
-        "name": "as",
-        "type": "\"div\" | \"button\"",
-        "optional": true,
-        "default": "\"div\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "href",
-        "type": "string",
-        "optional": true,
-        "description": "Makes the whole item a link to this destination, overriding `as`. A selected link item is the current destination and carries `aria-current=\"page\"`; routing stays with the host.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "title",
-        "type": "Child",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "description",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "leading",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "trailing",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "meta",
-        "type": "Child",
+        "name": "render",
+        "type": "(props: Props, state: ItemState) => Child",
         "optional": true,
         "liveness": "unknown"
       },
@@ -4090,13 +4017,15 @@
         "name": "selected",
         "type": "MaybeSignal<boolean>",
         "optional": true,
+        "default": "false",
         "liveness": "signal"
       },
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "current",
+        "type": "MaybeSignal<boolean>",
         "optional": true,
-        "liveness": "unknown"
+        "default": "false",
+        "liveness": "signal"
       }
     ],
     "extends": ["Props", "ThemedProps<typeof itemOptions>"],
@@ -6235,47 +6164,14 @@
   {
     "name": "resource-link",
     "symbol": "ResourceLink",
-    "description": "An actionable reference to an openable file, record, or artifact.",
+    "description": "An actionable reference to an openable file, record or artifact.",
     "status": "Beta",
     "parts": ["root", "icon", "copy", "title", "detail", "trailing"],
     "options": {},
     "props": [
       {
-        "name": "title",
-        "type": "Child",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "detail",
-        "type": "Child",
-        "optional": true,
-        "description": "Where it lives and which version, for example \"docs/records · Revision 1\".",
-        "liveness": "unknown"
-      },
-      {
-        "name": "icon",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "trailing",
-        "type": "Child",
-        "optional": true,
-        "description": "Replaces the arrow, for a state the reader should see before opening.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "href",
-        "type": "string",
-        "optional": true,
-        "description": "A destination renders an anchor; an in-page action renders a button.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props) => Child",
         "optional": true,
         "liveness": "unknown"
       }
@@ -7088,7 +6984,7 @@
   {
     "name": "stat",
     "symbol": "Stat",
-    "description": "One summary figure: a short label, the figure, and an optional supporting fact. The figure is the largest text in the block and is never colored; a state belongs in a Status beside it. Hosts place several Stats in a Grid, a Card, or a toolbar strip.",
+    "description": "A summary figure with a label, a value, and optional supporting detail.",
     "status": "Beta",
     "parts": ["root", "label", "value", "detail"],
     "options": {
@@ -7099,36 +6995,8 @@
     },
     "props": [
       {
-        "name": "label",
-        "type": "Child",
-        "optional": false,
-        "description": "What the figure counts, in sentence case: \"Active runs\".",
-        "liveness": "unknown"
-      },
-      {
-        "name": "value",
-        "type": "MaybeSignal<Child>",
-        "optional": false,
-        "description": "The figure itself. Pass \"unknown\" (or the host's word for it) when the value cannot be read.",
-        "liveness": "signal"
-      },
-      {
-        "name": "detail",
-        "type": "Child",
-        "optional": true,
-        "description": "One supporting fact under the figure, such as its scope or when it was read.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "href",
-        "type": "string",
-        "optional": true,
-        "description": "Makes the whole summary a link to the records it counts; routing stays with the host.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props) => Child",
         "optional": true,
         "liveness": "unknown"
       }

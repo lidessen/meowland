@@ -1,7 +1,14 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { ResourceLink } from "meowtail";
+import {
+  ResourceLink,
+  ResourceLinkIcon,
+  ResourceLinkTitle,
+  ResourceLinkDetail,
+  ResourceLinkCopy,
+  ResourceLinkTrailing,
+} from "meowtail";
 import { Note, Specimen, Specimens } from "./specimen";
 
 export const ResourceLinkStory = defineStory({
@@ -18,17 +25,30 @@ export const ResourceLinkStory = defineStory({
     return (
       <Specimens>
         <Specimen label="Document" width="content">
-          <ResourceLink href="#guide" title="Component guide" detail="docs/guide · Revision 2" />
+          <ResourceLink render={(part) => <a {...part} href="#guide" />}>
+            <ResourceLinkIcon />
+            <ResourceLinkCopy>
+              <ResourceLinkTitle>{"Component guide"}</ResourceLinkTitle>
+              <ResourceLinkDetail>{"docs/guide · Revision 2"}</ResourceLinkDetail>
+            </ResourceLinkCopy>
+            <ResourceLinkTrailing />
+          </ResourceLink>
         </Specimen>
         <Specimen label="In-page action" width="content">
           <ResourceLink
-            title="Open the local preview of a longer resource name that may wrap in a narrow space"
-            detail="Preview · Available locally"
-            trailing="Open"
             onClick={() => {
               feedback.value = "Opened the local preview.";
             }}
-          />
+          >
+            <ResourceLinkIcon />
+            <ResourceLinkCopy>
+              <ResourceLinkTitle>
+                {"Open the local preview of a longer resource name that may wrap in a narrow space"}
+              </ResourceLinkTitle>
+              <ResourceLinkDetail>{"Preview · Available locally"}</ResourceLinkDetail>
+            </ResourceLinkCopy>
+            <ResourceLinkTrailing>{"Open"}</ResourceLinkTrailing>
+          </ResourceLink>
           <Note role="status">{feedback}</Note>
         </Specimen>
       </Specimens>

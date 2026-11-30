@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Compose Item, Stat, Entry, and ResourceLink with named content parts and native
+  elements supplied through `render`. Keep the activating record for workbench focus return.
+
 - Compose Toolbar groups, items and separators, Breadcrumb destinations, and the
   native radio parts in SegmentedControl.
 

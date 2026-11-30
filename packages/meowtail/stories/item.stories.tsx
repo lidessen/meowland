@@ -1,6 +1,16 @@
 import { h } from "meowjsx/runtime";
 import { defineStory } from "meowbook";
-import { Item, Icon, Stack } from "meowtail";
+import {
+  Item,
+  ItemTitle,
+  ItemDescription,
+  ItemContent,
+  ItemTrailing,
+  ItemLeading,
+  ItemMeta,
+  Icon,
+  Stack,
+} from "meowtail";
 import { Measure } from "./specimen";
 
 export const ItemStory = defineStory({
@@ -15,37 +25,46 @@ export const ItemStory = defineStory({
   render: () => (
     <Measure>
       <Stack>
-        <Item
-          title="Release check"
-          description="Static records show no clickable feedback."
-          meta="Record"
-          leading={<Icon name="file-text" />}
-        />
-        <Item
-          as="button"
-          title="Design system"
-          description="Shared conventions for type, typography, and theme"
-          meta="Project"
-          leading={<Icon name="network" />}
-          trailing={<Icon name="arrow-right" />}
-        />
-        <Item
-          as="button"
-          size="small"
-          variant="outline"
-          title="very-long-source-reference-component.tsx"
-          description="packages/meowtail/src/components/"
-          leading={<Icon name="file-text" />}
-          trailing="L24–48"
-        />
-        <Item
-          as="button"
-          selected
-          title="Selected source"
-          description="Keeps position and reading context"
-          trailing={<Icon name="arrow-right" />}
-        />
-        <Item as="button" disabled title="Unavailable file" description="File is not synced yet" />
+        <Item>
+          <ItemLeading>{<Icon name="file-text" />}</ItemLeading>
+          <ItemContent>
+            <ItemMeta>{"Record"}</ItemMeta>
+            <ItemTitle>{"Release check"}</ItemTitle>
+            <ItemDescription>{"Static records show no clickable feedback."}</ItemDescription>
+          </ItemContent>
+        </Item>
+        <Item render={(part) => <button {...part} type="button" />}>
+          <ItemLeading>{<Icon name="network" />}</ItemLeading>
+          <ItemContent>
+            <ItemMeta>{"Project"}</ItemMeta>
+            <ItemTitle>{"Design system"}</ItemTitle>
+            <ItemDescription>
+              {"Shared conventions for type, typography, and theme"}
+            </ItemDescription>
+          </ItemContent>
+          <ItemTrailing>{<Icon name="arrow-right" />}</ItemTrailing>
+        </Item>
+        <Item size="small" variant="outline" render={(part) => <button {...part} type="button" />}>
+          <ItemLeading>{<Icon name="file-text" />}</ItemLeading>
+          <ItemContent>
+            <ItemTitle>{"very-long-source-reference-component.tsx"}</ItemTitle>
+            <ItemDescription>{"packages/meowtail/src/components/"}</ItemDescription>
+          </ItemContent>
+          <ItemTrailing>{"L24–48"}</ItemTrailing>
+        </Item>
+        <Item selected render={(part) => <button {...part} type="button" />}>
+          <ItemContent>
+            <ItemTitle>{"Selected source"}</ItemTitle>
+            <ItemDescription>{"Keeps position and reading context"}</ItemDescription>
+          </ItemContent>
+          <ItemTrailing>{<Icon name="arrow-right" />}</ItemTrailing>
+        </Item>
+        <Item disabled render={(part) => <button {...part} type="button" />}>
+          <ItemContent>
+            <ItemTitle>{"Unavailable file"}</ItemTitle>
+            <ItemDescription>{"File is not synced yet"}</ItemDescription>
+          </ItemContent>
+        </Item>
       </Stack>
     </Measure>
   ),

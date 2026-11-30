@@ -6,6 +6,11 @@ import {
   ChatTask,
   Inline,
   ResourceLink,
+  ResourceLinkIcon,
+  ResourceLinkTitle,
+  ResourceLinkDetail,
+  ResourceLinkCopy,
+  ResourceLinkTrailing,
   Stack,
   type WorkStatus,
   type ChatTaskProgress,
@@ -88,11 +93,14 @@ export const ChatTaskFixture = defineStory({
               </Button>
             }
           >
-            <ResourceLink
-              title="Review notes"
-              href="#task-review-notes"
-              detail="A host-provided artifact link"
-            />
+            <ResourceLink render={(part) => <a {...part} href="#task-review-notes" />}>
+              <ResourceLinkIcon />
+              <ResourceLinkCopy>
+                <ResourceLinkTitle>{"Review notes"}</ResourceLinkTitle>
+                <ResourceLinkDetail>{"A host-provided artifact link"}</ResourceLinkDetail>
+              </ResourceLinkCopy>
+              <ResourceLinkTrailing />
+            </ResourceLink>
           </ChatTask>
         </ChatTask>
         <p role="status">{feedback}</p>

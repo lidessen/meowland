@@ -9,6 +9,9 @@ import {
   Inline,
   Stack,
   Stat,
+  StatLabel,
+  StatValue,
+  StatDetail,
   StatGroup,
   Status,
   Table,
@@ -54,11 +57,14 @@ export function SystemStatus(props: {
       <StatGroup label="System summary">
         {props.figures.map((figure) => (
           <Stat
-            label={figure.label}
-            value={figure.value}
-            detail={figure.detail}
-            href={figure.href}
-          />
+            render={
+              figure.href === undefined ? undefined : (part) => <a {...part} href={figure.href} />
+            }
+          >
+            <StatLabel>{figure.label}</StatLabel>
+            <StatValue>{figure.value}</StatValue>
+            {figure.detail != null ? <StatDetail>{figure.detail}</StatDetail> : null}
+          </Stat>
         ))}
       </StatGroup>
       <Grid columns="auto" minColumnWidth="wide" gap="section" align="start">
@@ -147,11 +153,14 @@ export function WorkSummary(props: {
         {props.figures.map((figure) => (
           <Stat
             size="compact"
-            label={figure.label}
-            value={figure.value}
-            detail={figure.detail}
-            href={figure.href}
-          />
+            render={
+              figure.href === undefined ? undefined : (part) => <a {...part} href={figure.href} />
+            }
+          >
+            <StatLabel>{figure.label}</StatLabel>
+            <StatValue>{figure.value}</StatValue>
+            {figure.detail != null ? <StatDetail>{figure.detail}</StatDetail> : null}
+          </Stat>
         ))}
       </StatGroup>
     </Stack>

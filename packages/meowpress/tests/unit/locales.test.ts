@@ -100,9 +100,9 @@ test("a target locale publishes its own tree with translated chrome and honest f
       expect(await Bun.file(join(output, "fr", image[1]!)).exists()).toBe(true);
     }
     // Every entry is an untranslated original: marked with its language, linked to the source URL.
-    const entries = [...home.matchAll(/<li data-kind="(post|thought)"([^>]*)>/g)];
+    const entries = [...home.matchAll(/<li\b[^>]*\bdata-kind="(?:post|thought)"[^>]*>/g)];
     expect(entries).toHaveLength(4);
-    for (const entry of entries) expect(entry[2]).toContain('lang="en"');
+    for (const [entry] of entries) expect(entry).toContain('lang="en"');
     expect(home).toContain('href="/posts/first/"');
     expect(home).toContain('href="/thoughts/note/"');
     expect(home).not.toContain('href="/fr/posts/first/"');

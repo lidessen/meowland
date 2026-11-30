@@ -121,7 +121,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - Disclosure (disclosure): A section the reader can expand and collapse. Native details owns expansion and keyboard behavior, independently of the theme. Parts: root, summary, icon, content. Options: none.
 - Drawer (drawer): Modal navigation at the start edge, sharing Dialog's native lifecycle. Parts: root, trigger, content, title, description, close. Options: none.
 - EmptyState (empty-state): What a region shows while it has nothing: artwork, a title, a line of help and an optional next step. Parts: root, illustration, title, description, action. Options: size=default|compact (default default).
-- Entry (entry): One summary of a piece of content: an optional kicker, a titled heading that can link to the content, a standfirst and its facts. In an EntryList it is a list item; on its own it is an article. Its heading level follows the surrounding `Page` or `Section`. Parts: root, eyebrow, title, link, description, meta. Options: size=default|feature (default default).
+- Entry (entry): A content summary with the list semantics and heading depth of its surrounding region. Parts: root, eyebrow, title, link, description, meta. Options: size=default|feature (default default).
 - EntryList (entry-list): A run of content entries, such as posts, notes or releases. Entries are separated by hairlines and sit on the surrounding surface; there is no box around the run. Parts: root. Options: none.
 - Field (field): Coordinates a label, one control and its messages. Parts: root, label, description, error, control. Options: none. Replaces: label, control and validation message.
 - Fieldset (fieldset): Groups related form controls and applies the browser's disabled and validation semantics. Parts: root, legend, description, content. Options: none.
@@ -133,7 +133,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - ImagePreview (image-preview): Passive media display; navigation, preview activation and URL authorization belong to the host. Parts: root, image, status. Options: none.
 - Inline (inline): Lays out children in a row that wraps, with a gap from the spacing scale. Parts: root. Options: gap=none|group|section|panel (default section); rowGap=auto|none|group|section|panel (default auto); columnGap=auto|none|group|section|panel (default auto).
 - Input (input): A native single-line input with a cancelable value change path. Parts: root. Options: none. Replaces: <input>.
-- Item (item): A selectable or navigable list item. Button and link content must not contain nested controls. Parts: root, leading, content, meta, title, description, trailing. Options: size=compact|small|medium (default medium); variant=plain|outline (default plain).
+- Item (item): A selectable or navigable row. Native action elements come from the host via render. Parts: root, leading, content, meta, title, description, trailing. Options: size=compact|small|medium (default medium); variant=plain|outline (default plain).
 - JsonBlock (json-block): A collapsible block that shows a JSON value as a tree. Serialization and rendering wait for expansion. Invalid text remains verbatim. Parts: root, summary, body, error. Options: none. Replaces: JSON in <pre>.
 - JsonTree (json-tree): A JSON value as an expandable tree. Children are materialized only when their branch is first expanded. Parts: root, summary, children, property, punctuation, expander, value, copy, feedback. Options: none.
 - Kbd (kbd): A keyboard shortcut, shown as keys. Effective key labels belong to the command owner, including platform differences. Parts: root, key. Options: variant=plain|tooltip (default plain).
@@ -180,7 +180,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - ReadBlock (read-block): Displays a supplied file window; never opens the named path. Parts: root, number, text. Options: none.
 - RegionLayoutShell (region-layout):  Parts: root, back, grid, region, content. Options: none.
 - ResourceCard (resource-card): One prepared capability on an overview page: what it is, whether it runs, what to do next. The title sits one heading level below the surrounding `Page` or `Section`. Parts: root, head, icon, copy, title, subtitle, status, description, actions, identity. Options: none.
-- ResourceLink (resource-link): An actionable reference to an openable file, record, or artifact. Parts: root, icon, copy, title, detail, trailing. Options: none.
+- ResourceLink (resource-link): An actionable reference to an openable file, record or artifact. Parts: root, icon, copy, title, detail, trailing. Options: none.
 - RiskConfirmation (risk-confirmation): An alert dialog whose confirm action waits for the host's acknowledgement. Parts: root, action. Options: none.
 - ScrollArea (scroll-area): A native scrolling viewport with optional sticky following and independently painted parts. Parts: root, viewport, content, scrollbar, thumb, corner, scroll-to-end. Options: none.
 - SearchBlock (search-block): Search matches grouped by file, with line numbers. Parts: root, file, path, match, number. Options: none.
@@ -195,7 +195,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - Slider (slider): Native range control. The visible figure is the same value assistive technology reads. Parts: root, control, track, thumb, value. Options: none. Replaces: <input type="range">.
 - Spinner (spinner): An indeterminate loading indicator with a label that says what is loading. Parts: root, icon, label. Options: none.
 - Stack (stack): Lays out children in a column, with a gap from the spacing scale. Parts: root. Options: gap=none|group|section|panel (default section); rowGap=auto|none|group|section|panel (default auto); columnGap=auto|none|group|section|panel (default auto).
-- Stat (stat): One summary figure: a short label, the figure, and an optional supporting fact. The figure is the largest text in the block and is never colored; a state belongs in a Status beside it. Hosts place several Stats in a Grid, a Card, or a toolbar strip. Parts: root, label, value, detail. Options: size=default|compact (default default).
+- Stat (stat): A summary figure with a label, a value, and optional supporting detail. Parts: root, label, value, detail. Options: size=default|compact (default default).
 - StatGroup (stat-group): Related figures in one outlined strip, divided by hairlines, such as a run's status, duration, agent and steps. Pass `Stat` children, usually at `size="compact"`; the strip wraps to more rows when it runs out of width. Parts: root, item. Options: none.
 - Status (status): The state badge: a decorative dot and the state in a word or two, on a soft tint of the state's ink. Use as slot content; composed markers remain owned by WorkCard and Timeline. Parts: root, label. Options: none.
 - StatusDot (status-dot): A decorative work-status mark; the owner supplies adjacent accessible text. Parts: root. Options: variant=dot|glyph|step (default dot).

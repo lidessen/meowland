@@ -1,6 +1,6 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { Stat, StatGroup, StatusDot, Inline } from "meowtail";
+import { Stat, StatLabel, StatValue, StatDetail, StatGroup, StatusDot, Inline } from "meowtail";
 
 export const StatGroupStory = defineStory({
   id: "stat-group",
@@ -14,19 +14,30 @@ export const StatGroupStory = defineStory({
   covers: ["hairline cells", "compact Stat", "a state as a value", "wrapping on a phone"],
   render: () => (
     <StatGroup label="Run summary">
-      <Stat
-        size="compact"
-        label="Status"
-        value={
-          <Inline gap="group" align="center">
-            <StatusDot status="running" variant="glyph" />
-            Running
-          </Inline>
-        }
-      />
-      <Stat size="compact" label="Duration" value="3m 11s" />
-      <Stat size="compact" label="Agent" value="claude" detail="cell-claude-1" />
-      <Stat size="compact" label="Steps" value="2 of 4" />
+      <Stat size="compact">
+        <StatLabel>{"Status"}</StatLabel>
+        <StatValue>
+          {
+            <Inline gap="group" align="center">
+              <StatusDot status="running" variant="glyph" />
+              Running
+            </Inline>
+          }
+        </StatValue>
+      </Stat>
+      <Stat size="compact">
+        <StatLabel>{"Duration"}</StatLabel>
+        <StatValue>{"3m 11s"}</StatValue>
+      </Stat>
+      <Stat size="compact">
+        <StatLabel>{"Agent"}</StatLabel>
+        <StatValue>{"claude"}</StatValue>
+        <StatDetail>{"cell-claude-1"}</StatDetail>
+      </Stat>
+      <Stat size="compact">
+        <StatLabel>{"Steps"}</StatLabel>
+        <StatValue>{"2 of 4"}</StatValue>
+      </Stat>
     </StatGroup>
   ),
 });

@@ -161,3 +161,16 @@ The integrated related suites passed 28 tests in Chromium and 7 in WebKit.
 They exercised native anchors, RTL and disabled radios, late form ownership,
 and the combined toolbar and segmented keyboard path. The docs build produced
 196 pages.
+
+## Actionable records and summaries
+
+Item, Stat, Entry and ResourceLink now compose their content and let the host
+choose the native element using `render`. In a record list, a current destination
+uses an anchor and a local selection uses a button, preserving browser navigation
+and modifier keys. TaskWorkbench records the actual activation element. Returning
+from a narrow detail pane restores that row even when the browser did not focus it
+on pointer activation.
+
+The related browser suites passed 11 tests in Chromium and 7 in WebKit, including
+390px switching, focus restoration and the typography of standalone and embedded
+entry pages. Meowpress's output snapshots cover the migrated entry compositions.

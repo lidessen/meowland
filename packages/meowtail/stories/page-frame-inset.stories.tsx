@@ -10,6 +10,11 @@ import {
   Icon,
   Input,
   Item,
+  ItemLeading,
+  ItemTitle,
+  ItemDescription,
+  ItemContent,
+  ItemTrailing,
   NavList,
   PageFrame,
   Stack,
@@ -52,13 +57,14 @@ function Records() {
   return (
     <Stack gap="group">
       {rows.map(([title, description, state]) => (
-        <Item
-          as="button"
-          title={title}
-          description={description}
-          leading={<StatusDot status={state} />}
-          trailing={<Tag>{state === "warning" ? "Needs you" : "Agent"}</Tag>}
-        />
+        <Item render={(part) => <button {...part} type="button" />}>
+          <ItemLeading>{<StatusDot status={state} />}</ItemLeading>
+          <ItemContent>
+            <ItemTitle>{title}</ItemTitle>
+            <ItemDescription>{description}</ItemDescription>
+          </ItemContent>
+          <ItemTrailing>{<Tag>{state === "warning" ? "Needs you" : "Agent"}</Tag>}</ItemTrailing>
+        </Item>
       ))}
     </Stack>
   );

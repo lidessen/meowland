@@ -58,6 +58,14 @@ describe("the props reader", () => {
     expect(tree.get("onValueChange")?.type).toContain("ChangeDetails<TreeViewValueChangeReason>");
   });
 
+  test("reads the shared props of a part that forwards its argument", async () => {
+    const props = await readComponentProps(
+      resolve(import.meta.dir, "../../../packages/meowtail/src"),
+    );
+    expect(props.get("ItemLeading")?.props.map(({ name }) => name)).toContain("render");
+    expect(props.get("EntryLink")?.props.map(({ name }) => name)).toContain("render");
+  });
+
   test("pairs an ordinary function declaration with its props interface and setup defaults", () => {
     const interfaces = new Map();
     const components = new Map();

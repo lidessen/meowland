@@ -11,6 +11,9 @@ import {
   Progress,
   Stack,
   Stat,
+  StatLabel,
+  StatValue,
+  StatDetail,
   StatGroup,
   Status,
   Text,
@@ -84,21 +87,27 @@ export function CoordinationBoard(props: CoordinationBoardProps) {
     <Stack gap="panel">
       {props.notices}
       <StatGroup label="Board summary">
-        <Stat
-          size="compact"
-          label="Goals off track"
-          value={`${offTrack.length}/${props.goals.length}`}
-          detail={
-            offTrack.length ? offTrack.map((goal) => goal.health.label).join(", ") : "All on track"
-          }
-        />
-        <Stat size="compact" label="Running" value={String(props.running.length)} />
-        <Stat
-          size="compact"
-          label="Queued"
-          value={props.queue ? String(props.queue.length) : "unknown"}
-        />
-        <Stat size="compact" label="Open findings" value={String(props.findings.length)} />
+        <Stat size="compact">
+          <StatLabel>{"Goals off track"}</StatLabel>
+          <StatValue>{`${offTrack.length}/${props.goals.length}`}</StatValue>
+          <StatDetail>
+            {offTrack.length
+              ? offTrack.map((goal) => goal.health.label).join(", ")
+              : "All on track"}
+          </StatDetail>
+        </Stat>
+        <Stat size="compact">
+          <StatLabel>{"Running"}</StatLabel>
+          <StatValue>{String(props.running.length)}</StatValue>
+        </Stat>
+        <Stat size="compact">
+          <StatLabel>{"Queued"}</StatLabel>
+          <StatValue>{props.queue ? String(props.queue.length) : "unknown"}</StatValue>
+        </Stat>
+        <Stat size="compact">
+          <StatLabel>{"Open findings"}</StatLabel>
+          <StatValue>{String(props.findings.length)}</StatValue>
+        </Stat>
       </StatGroup>
       <Grid columns="auto" minColumnWidth="wide" gap="section" align="start">
         <Stack gap="section">

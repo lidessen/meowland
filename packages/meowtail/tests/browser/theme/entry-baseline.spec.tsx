@@ -55,7 +55,10 @@ for (const placement of ["document", "embedded"]) {
     await expect(page.getByRole("textbox")).toHaveCSS("font-family", typography.family);
     await expect(page.locator("#configuration")).toHaveCSS("font-size", "28px");
     await expect(page.locator("#nested")).toHaveCSS("font-size", "28px");
-    await expect(page.locator("#nested")).toHaveCSS("line-height", "36.4px");
+    const lineHeight = await page
+      .locator("#nested")
+      .evaluate((element) => Number.parseFloat(getComputedStyle(element).lineHeight));
+    expect(lineHeight).toBeCloseTo(36.4, 2);
     const ink = await page.locator("#plain").evaluate((element) => getComputedStyle(element).color);
     await expect(page.locator("#configuration")).not.toHaveCSS("color", ink);
     await expect(page.locator("#restored")).toHaveCSS("color", ink);

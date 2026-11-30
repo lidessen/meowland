@@ -1,4 +1,12 @@
-import { createContext, h, useContext, type Child, type Context, type Props } from "meowjsx";
+import {
+  composePartRef,
+  createContext,
+  h,
+  useContext,
+  type Child,
+  type Context,
+  type Props,
+} from "meowjsx";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { entryOptions } from "./entry.options";
 import { nestedHeadingLevel } from "./heading-level";
@@ -26,48 +34,42 @@ export function EntryList(
 }
 EntryList.meta = { name: "entry-list", parts: ["root"] } as const;
 
-export interface EntryProps extends Props, ThemedProps<typeof entryOptions> {
-  /** The entry's name; rendered as a heading one level below the surrounding region. */
-  title: Child;
-  /** Where the entry lives; the title links to it. */
-  href?: string;
-  /** A short kicker above the title, such as the date or the section. */
-  eyebrow?: Child;
-  /** One or two sentences that say what the entry is about. */
-  description?: Child;
-  /** Facts under the description, such as a byline, reading time or tags. */
-  meta?: Child;
-  className?: Props["className"];
+export interface EntryPartProps extends Props {
+  render?: (props: Props) => Child;
 }
 
-/**
- * One summary of a piece of content: an optional kicker, a titled heading that can link to the
- * content, a standfirst and its facts. In an EntryList it is a list item; on its own it is an
- * article. Its heading level follows the surrounding `Page` or `Section`.
- */
+export interface EntryProps extends EntryPartProps, ThemedProps<typeof entryOptions> {
+  title?: never;
+  href?: never;
+  eyebrow?: never;
+  description?: never;
+  meta?: never;
+}
+
+const entryScope = createContext<Context<typeof Entry>["parts"] | null>(null);
+
+/** A content summary with the list semantics and heading depth of its surrounding region. */
 export function Entry(
-  { title, href, eyebrow, description, meta, className, children, ref, ...props }: EntryProps,
+  {
+    title: _title,
+    href: _href,
+    eyebrow: _eyebrow,
+    description: _description,
+    meta: _meta,
+    children,
+    ref,
+    render,
+    ...props
+  }: EntryProps,
   context: Context<typeof Entry>,
 ) {
   const Root = useContext(entryListContext) ? "li" : "article";
-  const Heading = `h${nestedHeadingLevel()}`;
-  return (
-    <Root {...props} className={className} ref={[context.parts.root, ref]}>
-      {hasSlot(eyebrow) ? <p ref={context.parts.eyebrow}>{eyebrow}</p> : null}
-      <Heading ref={context.parts.title}>
-        {href === undefined ? (
-          title
-        ) : (
-          <a href={href} ref={context.parts.link}>
-            {title}
-          </a>
-        )}
-      </Heading>
-      {hasSlot(description) ? <p ref={context.parts.description}>{description}</p> : null}
-      {hasSlot(meta) ? <div ref={context.parts.meta}>{meta}</div> : null}
-      {children}
-    </Root>
-  );
+  const bindings: Props = {
+    ...props,
+    ref: [composePartRef(context.parts.root), ref],
+    children: <entryScope.Provider value={context.parts}>{children}</entryScope.Provider>,
+  };
+  return render ? render(bindings) : <Root {...bindings} />;
 }
 Entry.meta = {
   name: "entry",
@@ -75,6 +77,29 @@ Entry.meta = {
   style: defineStyleProps(entryOptions, { defaults: { size: "default" } }),
 } as const;
 
-function hasSlot(value: Child | undefined): boolean {
-  return value !== undefined && value !== null && value !== false && value !== "";
+function entryPart(
+  name: keyof Context<typeof Entry>["parts"],
+  Tag: string,
+  { render, ref, ...props }: EntryPartProps,
+) {
+  const scope = useContext(entryScope);
+  if (!scope) throw new Error("Entry parts require Entry");
+  const bindings: Props = { ...props, ref: [composePartRef(scope[name]), ref] };
+  return render ? render(bindings) : <Tag {...bindings} />;
+}
+
+export function EntryTitle(props: EntryPartProps) {
+  return entryPart("title", `h${nestedHeadingLevel()}`, props);
+}
+export function EntryEyebrow(props: EntryPartProps) {
+  return entryPart("eyebrow", "p", props);
+}
+export function EntryLink(props: EntryPartProps) {
+  return entryPart("link", "a", props);
+}
+export function EntryDescription(props: EntryPartProps) {
+  return entryPart("description", "p", props);
+}
+export function EntryMeta(props: EntryPartProps) {
+  return entryPart("meta", "div", props);
 }

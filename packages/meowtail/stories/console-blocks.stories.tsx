@@ -9,6 +9,7 @@ import {
   Inline,
   SegmentedControl,
   Stack,
+  Status,
   StatusDot,
   Tag,
   Text,
@@ -22,6 +23,11 @@ import { RunDetail } from "../registry/blocks/run-detail";
 import { ResourceGrid } from "../registry/blocks/resource-grid";
 import { AgentChat } from "../registry/blocks/agent-chat";
 import { TaskComposer, type ComposerChip } from "../registry/blocks/task-composer";
+import { CoordinationBoard } from "../registry/blocks/coordination-board";
+import { GoalTracker } from "../registry/blocks/goal-tracker";
+import { DefinitionCatalog, DefinitionDetail } from "../registry/blocks/definition-catalog";
+import { SystemStatus, WorkSummary } from "../registry/blocks/system-status";
+import { FormCard } from "../registry/blocks/form-card";
 import { IconSource } from "meowtail/icons";
 import { Cpu, Folder } from "meowtail/icons/lucide";
 import {
@@ -837,7 +843,11 @@ function ComposerExample() {
   const draft = signal("Split the settings sidebar into a reusable component. Follow @t-103 ");
   const project = signal("web"),
     runner = signal("auto"),
-    model = signal("auto");
+    model = signal("large"),
+    effort = signal("high"),
+    mode = signal("code"),
+    approval = signal("commands"),
+    priority = signal("p1");
   const parent = signal("t-101");
   const references = signal(["t-103"]);
   const chips = derived((): ComposerChip[] => [
@@ -891,23 +901,112 @@ function ComposerExample() {
           searchPlaceholder: "Find a project",
         },
         {
+          id: "model",
+          label: "Model",
+          icon: <IconSource source={Cpu} size={14} />,
+          options: [
+            { value: "auto", label: "Auto", description: "The runner picks per task" },
+            {
+              value: "large",
+              label: "Large",
+              description: "Best for multi-file changes",
+              group: "claude",
+            },
+            {
+              value: "fast",
+              label: "Fast",
+              description: "Quick edits and reviews",
+              group: "claude",
+            },
+            {
+              value: "codex",
+              label: "Codex",
+              description: "Long-running refactors",
+              group: "codex",
+            },
+          ],
+          value: model,
+          onValueChange: (value) => {
+            model.value = value;
+          },
+        },
+        {
+          id: "effort",
+          label: "Effort",
+          placement: "options",
+          description: "How long the agent may think before it acts.",
+          options: options(["low", "medium", "high"]).map((option) => ({
+            ...option,
+            label: option.label[0]!.toUpperCase() + option.label.slice(1),
+          })),
+          value: effort,
+          defaultValue: "medium",
+          summary: (label) => `${label} effort`,
+          onValueChange: (value) => {
+            effort.value = value;
+          },
+        },
+        {
+          id: "mode",
+          label: "Mode",
+          placement: "options",
+          description: "Ask answers without changing files; Code edits and runs checks.",
+          options: [
+            { value: "code", label: "Code" },
+            { value: "ask", label: "Ask" },
+          ],
+          value: mode,
+          defaultValue: "code",
+          summary: (label) => label,
+          onValueChange: (value) => {
+            mode.value = value;
+          },
+        },
+        {
+          id: "approval",
+          label: "Approval",
+          placement: "options",
+          description: "When the agent stops for you before acting.",
+          options: [
+            { value: "edits", label: "Before edits" },
+            { value: "commands", label: "Before commands" },
+            { value: "never", label: "Never" },
+          ],
+          value: approval,
+          defaultValue: "commands",
+          summary: (label) => `Approve ${label.toLowerCase()}`,
+          onValueChange: (value) => {
+            approval.value = value;
+          },
+        },
+        {
           id: "runner",
           label: "Runner",
+          placement: "options",
           icon: <Icon name="terminal" size={14} />,
-          options: options(["auto", "claude", "codex"]),
+          options: options(["auto", "claude", "codex", "cursor"]),
           value: runner,
+          defaultValue: "auto",
+          summary: (label) => `On ${label}`,
           onValueChange: (value) => {
             runner.value = value;
           },
         },
         {
-          id: "model",
-          label: "Model",
-          icon: <IconSource source={Cpu} size={14} />,
-          options: options(["auto"]),
-          value: model,
+          id: "priority",
+          label: "Priority",
+          placement: "options",
+          options: [
+            { value: "normal", label: "Normal" },
+            { value: "p0", label: "P0" },
+            { value: "p1", label: "P1" },
+            { value: "p2", label: "P2" },
+          ],
+          value: priority,
+          defaultValue: "normal",
+          summary: (label) => label,
           onValueChange: (value) => {
-            model.value = value;
+            priority.value = value;
           },
         },
       ]}
@@ -977,4 +1076,369 @@ export const ConsoleComposerBlockStory = defineStory({
       </ConsoleShell>
     </Frame>
   ),
+});
+
+/* The remaining console pages as blocks: board, goals, definitions, system and forms. */
+const shell = (activeId: string, title: string, children: Child) => (
+  <Frame>
+    <ConsoleShell
+      workspace="Workcells"
+      navigationLabel="Console"
+      navigation={navigation}
+      tabs={tabs}
+      activeId={activeId}
+      title={title}
+      footer={agentsNow}
+    >
+      {children}
+    </ConsoleShell>
+  </Frame>
+);
+
+export const ConsoleBoardBlockStory = defineStory({
+  id: "console-block-board",
+  title: "Console Blocks · Coordination board",
+  group: "Composition examples",
+  groupOrder: 110,
+  variant: "Attention beside what is moving",
+  description:
+    "CoordinationBoard inside the console shell: goals off track with their milestone progress and open findings beside active runs and the ranked priority queue.",
+  covers: ["CoordinationBoard", "RecordCard", "GoalProgress", "ranked records"],
+  render: () =>
+    shell(
+      "goals",
+      "Board",
+      <CoordinationBoard
+        notices={
+          <Alert tone="warning" layout="bar">
+            One goal file could not be read.
+          </Alert>
+        }
+        goals={[
+          {
+            id: "g1",
+            title: "Ship the console redesign",
+            health: { state: "success", label: "On track" },
+            done: 2,
+            total: 4,
+            facts: "Last progress 30m",
+          },
+          {
+            id: "g2",
+            title: "CLI parity with the web console",
+            health: { state: "warning", label: "Stale" },
+            done: 1,
+            total: 3,
+            facts: "Last progress 6d",
+          },
+        ]}
+        goalsAction={
+          <Button size="small" variant="quiet">
+            View goals
+          </Button>
+        }
+        runsAction={
+          <Button size="small" variant="quiet">
+            View runs
+          </Button>
+        }
+        findings={[
+          {
+            id: "f1",
+            title: "Daemon restart test depends on the wall clock",
+            state: "blocked",
+            facts: ["f-1", "severity: medium"],
+          },
+        ]}
+        running={[
+          {
+            id: "r1",
+            title: "herdr-work · t-101",
+            state: "running",
+            facts: ["run-7f3a", "claude"],
+            age: "3m 4s",
+          },
+        ]}
+        queue={[
+          {
+            id: "t-108",
+            title: "Document the Context path protocol",
+            state: "pending",
+            rank: 1,
+            facts: ["t-108", "core"],
+            tag: { label: "P2" },
+          },
+          {
+            id: "t-102",
+            title: "Split the sidebar into a reusable component",
+            state: "pending",
+            rank: 2,
+            facts: ["t-102", "web"],
+          },
+        ]}
+      />,
+    ),
+});
+
+export const ConsoleGoalsBlockStory = defineStory({
+  id: "console-block-goals",
+  title: "Console Blocks · Goal tracker",
+  group: "Composition examples",
+  groupOrder: 110,
+  variant: "Goals with their milestones",
+  description:
+    "GoalTracker inside the console shell: goals as cards with milestones checked off, a status filter with counts and the milestone total.",
+  covers: ["GoalTracker", "SegmentedControl count", "milestones"],
+  render: () =>
+    shell(
+      "goals",
+      "Goals",
+      <GoalTracker
+        goals={[
+          {
+            id: "g1",
+            title: "Ship the console redesign",
+            status: "active",
+            milestones: [
+              { id: "1", label: "Settle navigation", done: true },
+              { id: "2", label: "Task workbench", done: true },
+              { id: "3", label: "Run detail timeline", done: false },
+              { id: "4", label: "Cells management", done: false },
+            ],
+          },
+          {
+            id: "g2",
+            title: "CLI parity with the web console",
+            status: "active",
+            milestones: [
+              { id: "1", label: "dry-run", done: true },
+              { id: "2", label: "JSON output everywhere", done: false },
+            ],
+          },
+          {
+            id: "g3",
+            title: "Contributor documentation",
+            status: "done",
+            milestones: [{ id: "1", label: "Architecture page", done: true }],
+          },
+        ]}
+      />,
+    ),
+});
+
+export const ConsoleDefinitionsBlockStory = defineStory({
+  id: "console-block-definitions",
+  title: "Console Blocks · Definitions",
+  group: "Composition examples",
+  groupOrder: 110,
+  variant: "A catalog and one definition",
+  description:
+    "DefinitionCatalog and DefinitionDetail inside the console shell: definitions with a load problem and their triggers, then one definition's properties, recent runs and source.",
+  covers: ["DefinitionCatalog", "DefinitionDetail", "load problems", "source JSON"],
+  render: () =>
+    shell(
+      "cells",
+      "Actions",
+      <Stack gap="relaxed">
+        <DefinitionCatalog
+          title="Action definitions"
+          description="Actions start runs when their trigger fires."
+          problems={['actions/legacy.yaml: unknown field "retries"']}
+          definitions={[
+            {
+              id: "herdr-work",
+              title: "herdr-work",
+              state: "done",
+              facts: ["Version 3", "on task.status_changed", "workflow herdr-task"],
+              tag: { label: "local" },
+            },
+            {
+              id: "nightly-review",
+              title: "nightly-review",
+              state: "done",
+              facts: ["Version 1", "cron 0 3 * * *"],
+              tag: { label: "local" },
+            },
+          ]}
+        />
+        <DefinitionDetail
+          crumbs={["Actions", "local"]}
+          title="herdr-work"
+          state="done"
+          stateLabel="Enabled"
+          back={{ label: "All actions", href: "#actions" }}
+          properties={[
+            ["Trigger", <code>on task.status_changed</code>],
+            ["Workflow", <code>herdr-task</code>],
+            ["Version", "3"],
+          ]}
+          runs={[
+            {
+              id: "run-7f3a",
+              title: "run-7f3a",
+              state: "running",
+              facts: ["Running", "3m 17s"],
+              age: "3m",
+            },
+          ]}
+          source={{ id: "herdr-work", version: 3, trigger: { on: "task.status_changed" } }}
+        />
+      </Stack>,
+    ),
+});
+
+export const ConsoleSystemBlockStory = defineStory({
+  id: "console-block-system",
+  title: "Console Blocks · System status",
+  group: "Composition examples",
+  groupOrder: 110,
+  variant: "The host at a glance",
+  description:
+    "SystemStatus inside the console shell: daemon, attention, tasks and plugins as figures, what waits beside what ran, and every plugin instance; WorkSummary is the same facts for an empty detail column.",
+  covers: ["SystemStatus", "WorkSummary", "Table", "StatGroup"],
+  render: () =>
+    shell(
+      "inbox",
+      "System",
+      <Stack gap="relaxed">
+        <SystemStatus
+          figures={[
+            {
+              label: "Daemon",
+              value: <Status state="success" label="Running" />,
+              detail: "Uptime 3h 12m",
+            },
+            { label: "Needs you", value: "3", detail: "Review, blocked or failed" },
+            { label: "Active tasks", value: "3", detail: "2 pending" },
+            { label: "Plugins running", value: "2/4", detail: "1 failed" },
+          ]}
+          attention={[
+            {
+              id: "t-109",
+              title: "Tighten the release checklist",
+              state: "review",
+              facts: ["t-109", "result ready"],
+              age: "8m",
+            },
+          ]}
+          recent={[
+            {
+              id: "run-5b90",
+              title: "nightly-review",
+              state: "failed",
+              facts: ["run-5b90", "Failed"],
+            },
+          ]}
+          components={[
+            {
+              id: "task",
+              name: "task/local",
+              enabled: true,
+              state: "success",
+              stateLabel: "running",
+            },
+            {
+              id: "agent",
+              name: "agent/project-a",
+              enabled: true,
+              state: "danger",
+              stateLabel: "failed",
+            },
+            {
+              id: "memory",
+              name: "memory/default",
+              enabled: false,
+              state: "idle",
+              stateLabel: "stopped",
+            },
+          ]}
+        />
+        <WorkSummary
+          icon={<Icon name="list-checks" size={28} />}
+          title="3 items wait on you"
+          copy="Select one to review it."
+          figures={[
+            { label: "Daemon", value: "Running" },
+            { label: "Active tasks", value: "3" },
+            { label: "Running", value: "1" },
+          ]}
+        />
+      </Stack>,
+    ),
+});
+
+export const ConsoleFormBlockStory = defineStory({
+  id: "console-block-form",
+  title: "Console Blocks · Form card",
+  group: "Composition examples",
+  groupOrder: 110,
+  variant: "An operational form",
+  description:
+    "FormCard inside the console shell: short fields share rows, the working directory and prompt take a row each, and a field appears only when another value needs it.",
+  covers: ["FormCard", "conditional field", "wide fields"],
+  render: () => {
+    const mode = signal("subscription");
+    return shell(
+      "cells",
+      "Cells",
+      <Stack gap="relaxed">
+        <FormCard
+          title="Add a cell"
+          fields={[
+            {
+              name: "harness",
+              label: "Harness",
+              kind: "select",
+              options: ["claude", "codex", "cursor"].map((value) => ({ value, label: value })),
+            },
+            {
+              name: "mode",
+              label: "Mode",
+              kind: "select",
+              options: ["subscription", "provider"].map((value) => ({ value, label: value })),
+              value: mode,
+              onChange: (value) => {
+                mode.value = value;
+              },
+            },
+            {
+              name: "providerRef",
+              label: "Provider reference",
+              hidden: derived(() => mode.value !== "provider"),
+            },
+            { name: "note", label: "Note", placeholder: "Optional" },
+          ]}
+          submitLabel="Add cell"
+          onCancel={() => {}}
+          onSubmit={() => {}}
+        />
+        <FormCard
+          title="Run a cell"
+          description="Send one prompt to a cell. The run appears under Runs."
+          fields={[
+            {
+              name: "authId",
+              label: "Cell",
+              kind: "select",
+              options: [
+                { value: "", label: "Automatic" },
+                { value: "cell-claude-1", label: "cell-claude-1 · claude" },
+              ],
+            },
+            { name: "model", label: "Model", placeholder: "Optional" },
+            {
+              name: "workdir",
+              label: "Working directory",
+              placeholder: "/absolute/path/to/project",
+              required: true,
+              wide: true,
+            },
+            { name: "prompt", label: "Prompt", kind: "textarea", required: true, wide: true },
+          ]}
+          submitLabel="Run cell"
+          onSubmit={() => {}}
+        />
+      </Stack>,
+    );
+  },
 });

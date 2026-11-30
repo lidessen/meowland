@@ -1,6 +1,7 @@
 import { h, keyed, type Child } from "meowjsx";
 import { derived, mapSignal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import {
+  Button,
   ChoiceSelect,
   ComposerPanel,
   Icon,
@@ -10,6 +11,8 @@ import {
   Item,
   Menu,
   PageHeader,
+  Popover,
+  SegmentedControl,
   Stack,
   Tag,
   Text,
@@ -18,7 +21,7 @@ import {
   type MenuEntry,
 } from "meowtail";
 import { IconSource } from "meowtail/icons";
-import { AtSign, Ellipsis } from "meowtail/icons/lucide";
+import { AtSign, Ellipsis, SlidersHorizontal } from "meowtail/icons/lucide";
 
 /** One execution choice in the composer's bottom row, such as the project, runner or model. */
 export interface ComposerChoice {
@@ -32,6 +35,17 @@ export interface ComposerChoice {
   onValueChange: (value: string) => void;
   searchable?: boolean;
   searchPlaceholder?: string;
+  /**
+   * inline: in the composer row, for the two or three choices people change most (project, model).
+   * options: in the options panel, for the rest (effort, mode, priority, runner). Inline by default.
+   */
+  placement?: "inline" | "options";
+  /** The value that needs no mention; a panel choice set to anything else is summarized on its button. */
+  defaultValue?: string;
+  /** One line under the label in the panel, such as what the setting changes. */
+  description?: string;
+  /** A short form of the chosen value for the panel button: (label) => "High effort". */
+  summary?: (label: string) => string;
 }
 
 /** Context attached to the draft: a referenced record, the parent it will be created under. */
@@ -64,6 +78,8 @@ export interface TaskComposerProps {
   triggers?: readonly ComposerTrigger[];
   chips?: MaybeSignal<readonly ComposerChip[]>;
   choices?: readonly ComposerChoice[];
+  /** The panel button's name while every panel choice is at its default; "Options" by default. */
+  optionsLabel?: string;
   /** Less common ways to submit, such as saving a draft, behind one menu. */
   more?: { label: string; items: readonly MenuEntry[] };
   submitLabel: string;
@@ -77,6 +93,121 @@ export interface TaskComposerProps {
   children?: Child;
 }
 
+const labelOf = (choice: ComposerChoice, value: string) =>
+  unwrap(choice.options).find((option) => option.value === value)?.label ?? value;
+
+/**
+ * The composer's less common settings behind one button. The button names what differs from the
+ * defaults ("High effort · Code"), so a changed setting is visible without opening the panel; small
+ * sets are segmented, longer ones are selects, and one action puts every setting back.
+ */
+function ComposerOptions(props: {
+  choices: readonly ComposerChoice[];
+  busy: MaybeSignal<boolean>;
+  label: string;
+}) {
+  const changed = derived(() =>
+    props.choices.filter(
+      (choice) => choice.defaultValue !== undefined && unwrap(choice.value) !== choice.defaultValue,
+    ),
+  );
+  const summary = derived(() => {
+    const items = changed.value.map((choice) => {
+      const label = labelOf(choice, unwrap(choice.value));
+      return choice.summary ? choice.summary(label) : `${choice.label}: ${label}`;
+    });
+    return items.length ? items.join(" · ") : props.label;
+  });
+  return (
+    <Popover
+      align="end"
+      placement="bottom"
+      role="dialog"
+      trigger={(bindings) => (
+        <Button
+          {...bindings}
+          variant="quiet"
+          size="small"
+          disabled={props.busy}
+          aria-label={derived(() => `${props.label}: ${summary.value}`)}
+          title={summary}
+        >
+          <IconSource source={SlidersHorizontal} size={14} />
+          <span
+            style={{
+              maxWidth: "180px",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+          >
+            {summary}
+          </span>
+        </Button>
+      )}
+    >
+      {/* The popover panel is 300px wide; the body scrolls when the settings outgrow the screen. */}
+      <Stack
+        gap="normal"
+        style={{
+          maxHeight: "min(440px, 60vh)",
+          overflowY: "auto",
+          padding: "4px",
+          boxSizing: "border-box",
+        }}
+      >
+        <Text variant="eyebrow">{props.label}</Text>
+        {props.choices.map((choice) => {
+          // A few short values read best side by side; anything longer is a select.
+          const values = unwrap(choice.options);
+          const segmented =
+            values.length <= 3 && values.every((option) => option.label.length <= 8);
+          return (
+            <Stack gap="compact" style={{ flexShrink: 0, paddingBottom: "4px" }}>
+              <Inline gap="compact" align="center" wrap={false}>
+                {choice.icon}
+                <Text variant="label">{choice.label}</Text>
+              </Inline>
+              {choice.description ? <Text variant="caption">{choice.description}</Text> : null}
+              {segmented ? (
+                <SegmentedControl
+                  label={choice.label}
+                  value={choice.value}
+                  options={unwrap(choice.options).map((option) => ({
+                    value: option.value,
+                    label: option.label,
+                  }))}
+                  onValueChange={choice.onValueChange}
+                />
+              ) : (
+                <ChoiceSelect
+                  aria-label={choice.label}
+                  options={choice.options}
+                  value={choice.value}
+                  searchable={choice.searchable}
+                  searchPlaceholder={choice.searchPlaceholder}
+                  onValueChange={choice.onValueChange}
+                />
+              )}
+            </Stack>
+          );
+        })}
+        <div style={{ display: mapSignal(changed, (items) => (items.length ? "block" : "none")) }}>
+          <Button
+            variant="quiet"
+            size="small"
+            onClick={() => {
+              for (const choice of changed.value) choice.onValueChange(choice.defaultValue!);
+            }}
+          >
+            Reset to defaults
+          </Button>
+        </div>
+      </Stack>
+    </Popover>
+  );
+}
+
 /**
  * Starts agent work from one prompt: a heading, a composer with `@` references and context chips,
  * execution choices in its bottom row, starter prompts while the draft is empty, and feedback.
@@ -84,6 +215,8 @@ export interface TaskComposerProps {
 export function TaskComposer(props: TaskComposerProps) {
   const empty = derived(() => !String(unwrap(props.value) ?? "").trim());
   const busy = derived(() => Boolean(unwrap(props.busy)));
+  const inlineChoices = (props.choices ?? []).filter((choice) => choice.placement !== "options");
+  const panelChoices = (props.choices ?? []).filter((choice) => choice.placement === "options");
   // The @ button writes the trigger character at the end of the draft and puts the caret after it,
   // so the composer opens the same suggestions typing would.
   const mention = props.triggers?.find((trigger) => trigger.char === "@");
@@ -155,7 +288,7 @@ export function TaskComposer(props: TaskComposerProps) {
                 <IconSource source={AtSign} size={16} />
               </IconButton>
             ) : null}
-            {(props.choices ?? []).map((choice) => (
+            {inlineChoices.map((choice) => (
               <ChoiceSelect
                 aria-label={choice.label}
                 title={choice.label}
@@ -170,6 +303,13 @@ export function TaskComposer(props: TaskComposerProps) {
                 onValueChange={choice.onValueChange}
               />
             ))}
+            {panelChoices.length ? (
+              <ComposerOptions
+                choices={panelChoices}
+                busy={busy}
+                label={props.optionsLabel ?? "Options"}
+              />
+            ) : null}
             {props.more ? (
               <Menu
                 align="end"

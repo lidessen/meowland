@@ -285,6 +285,25 @@ results. Assembling it found three gaps, now fixed:
 - A live conversation rebuilt itself on every snapshot and lost its draft. Turns are now keyed by
   id and version.
 
+### Every console page as a block, and composer settings (2026-11-30)
+
+Every Workcells page is now a registry block, and Workcells renders its pages as data mappers onto
+them. Board is `coordination-board` (goals off track and findings beside active runs and the
+ranked queue). Goals is `goal-tracker`. Actions and an action's detail are `definition-catalog`.
+System and the inbox placeholder are `system-status` with `WorkSummary`, and the Cells forms are
+`form-card`. The list cards share `RecordCard` from `console-parts`, with `rank` for queue
+positions.
+
+The composer handles many settings: two or three choices stay inline, and the rest (effort,
+mode, approval, runner, priority) sit in an options panel. The panel's button summarizes what
+differs from each default, so a changed setting stays visible without opening it. Assembling it
+found two defects:
+
+- The panel's scroll column shrank its rows instead of scrolling. Rows no longer shrink.
+- In MeowJSX, a native select mounted with `value={undefined}` kept its last-inserted option.
+  Only an absent prop reset the selection. Both now select the first option, and a browser
+  fixture covers the explicit-undefined case.
+
 ### Adoption in Workcells (2026-11-30)
 
 Workcells rebuilt its web console on these blocks against the local packages (shell, Inbox, Tasks,

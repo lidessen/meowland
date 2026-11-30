@@ -7,9 +7,14 @@
   `agent-chat` (a conversation with a coding agent: each agent turn folds its thinking and tool
   calls under one activity line, then its plan, reply and the result it submitted for review; a
   person's turns carry what they reference; turns can be a live signal keyed by id and version; a
-  live activity line, a notice slot and an async send that keeps a failed draft) and `task-composer` (starting agent work from one prompt: `@`
+  live activity line, a notice slot and an async send that keeps a failed draft), the console's
+  remaining pages (`coordination-board`, `goal-tracker`, `definition-catalog`, `system-status`
+  with `WorkSummary`, and `form-card`, all built on a shared `RecordCard`) and `task-composer` (starting agent work from one prompt: `@`
   references and context chips, project, runner and model choices, more ways to submit, starter
-  prompts while the draft is empty, and feedback).
+  prompts while the draft is empty, and feedback). A composer with many settings keeps two or three
+  inline (`placement: "inline"`) and puts the rest in an options panel behind one button that names
+  what differs from each `defaultValue` ("High effort · P1"); small sets are segmented, longer ones
+  are selects, and one action resets them.
   Adopting them in a real console added: nested records (`ConsoleRecord.depth`), a detail
   placeholder for wide screens (`TaskWorkbench.empty`), record groups as a signal so search keeps
   its focus while the list changes, an optional run log and trailing sections in `RunDetail`, a

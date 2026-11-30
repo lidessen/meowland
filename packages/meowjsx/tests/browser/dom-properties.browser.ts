@@ -59,6 +59,8 @@ for (const mode of ["sloppy-iife", "strict-iife", "esm"] as const) {
     await expect(page.locator("#check")).not.toBeChecked();
     // Without a host value a select shows what its markup selects, not its last option.
     await expect(page.locator("#uncontrolled")).toHaveValue("");
+    // An explicit `value: undefined` is no value too, as a wrapper component passes it through.
+    await expect(page.locator("#unset")).toHaveValue("");
     await expect(page.locator("#preselected")).toHaveValue("chosen");
     await page.getByRole("button", { name: "Action" }).click();
     await page.locator("#text").fill("typed");

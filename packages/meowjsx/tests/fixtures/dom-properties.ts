@@ -71,6 +71,13 @@ const rendered = createWebRenderer(runtime).render(
     ),
     h(
       "select",
+      { id: "unset", value: undefined },
+      h("option", { value: "" }, "Automatic"),
+      h("option", { value: "first" }, "First"),
+      h("option", { value: "last" }, "Last"),
+    ),
+    h(
+      "select",
       { id: "preselected" },
       h("option", { value: "first" }, "First"),
       h("option", { value: "chosen", selected: true }, "Chosen"),

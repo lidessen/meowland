@@ -1,6 +1,6 @@
 {
   "name": "meowtail",
-  "version": "0.4.0-alpha.9",
+  "version": "0.4.0-alpha.10",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -72,7 +72,7 @@
     "shiki": "4.3.1"
   },
   "peerDependencies": {
-    "meowjsx": "^0.3.0-alpha.1",
+    "meowjsx": "^0.3.0-alpha.4",
     "meowcss": "^0.3.0-alpha.2"
   },
   "devDependencies": {

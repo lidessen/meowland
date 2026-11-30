@@ -341,7 +341,21 @@ export function ChatComposer(
     });
     const onResizeInput = () => resize();
     textarea.addEventListener("input", onResizeInput);
-    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(resize) : undefined;
+    const view = textarea.ownerDocument.defaultView;
+    let observedWidth: number | undefined;
+    let resizeFrame: number | undefined;
+    const observer = view?.ResizeObserver
+      ? new view.ResizeObserver((entries) => {
+          const width = entries[0]!.contentRect.width;
+          if (observedWidth === width) return;
+          observedWidth = width;
+          if (resizeFrame !== undefined) return;
+          resizeFrame = view.requestAnimationFrame(() => {
+            resizeFrame = undefined;
+            resize();
+          });
+        })
+      : undefined;
     observer?.observe(textarea);
     queueMicrotask(() => {
       if (textarea.isConnected) resize();
@@ -367,6 +381,7 @@ export function ChatComposer(
       form?.removeEventListener("reset", reset);
       textarea.removeEventListener("input", onResizeInput);
       observer?.disconnect();
+      if (resizeFrame !== undefined) view?.cancelAnimationFrame(resizeFrame);
       field = undefined;
     };
   };

@@ -203,6 +203,8 @@ test("TaskWorkbench lets a reader open a record and return to the list", async (
 });
 
 test("TaskWorkbench keeps a focused list visible when its container narrows", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
   await page.setViewportSize({ width: 1280, height: 844 });
   await openStory(page, "console-block-tasks");
 
@@ -247,4 +249,12 @@ test("TaskWorkbench keeps a focused list visible when its container narrows", as
   await back.click();
   await expect(first).toBeFocused();
   await expect(search).toHaveValue("keep this search");
+
+  await page.evaluate(() =>
+    document.documentElement.style.setProperty("--test-workbench-width", "900px"),
+  );
+  await expect(title).toBeVisible();
+  await expect(search).toHaveValue("keep this search");
+  await settleLayout(page);
+  expect(errors).toEqual([]);
 });

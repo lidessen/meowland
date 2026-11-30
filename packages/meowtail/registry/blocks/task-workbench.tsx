@@ -81,16 +81,25 @@ export function TaskWorkbench(props: TaskWorkbenchProps, context: ComponentRende
     root = element;
     const view = element.ownerDocument.defaultView;
     if (!view?.ResizeObserver) return;
+    let frame: number | undefined;
+    let next = compact.value;
     const observer = new view.ResizeObserver((entries) => {
-      const next = entries[0]!.contentRect.width <= (props.compactBelow ?? 680);
+      next = entries[0]!.contentRect.width <= (props.compactBelow ?? 680);
+      if (frame !== undefined) return;
       if (compact.value === next) return;
-      const active = activeElement();
-      focusedList.value = next && !!active && !!list?.contains(active);
-      compact.value = next;
+      // Changing the active pane can resize this same element. Write outside this delivery.
+      frame = view.requestAnimationFrame(() => {
+        frame = undefined;
+        if (compact.value === next) return;
+        const active = activeElement();
+        focusedList.value = next && !!active && !!list?.contains(active);
+        compact.value = next;
+      });
     });
     observer.observe(element);
     return () => {
       observer.disconnect();
+      if (frame !== undefined) view.cancelAnimationFrame(frame);
       if (root === element) root = undefined;
     };
   };

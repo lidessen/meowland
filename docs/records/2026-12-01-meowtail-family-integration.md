@@ -225,3 +225,16 @@ Compared with the pagination baseline, numeric controls add 2,347 gzip bytes
 to the full entry and 2,309 bytes to the components entry. Their ceilings move
 to 593,000 and 569,500 bytes respectively. The dedicated Button, chat, registry
 and theme ceilings hold.
+
+## Resize from an installed Workbench
+
+The clean local consumer reproduced a ResizeObserver loop warning when WebKit
+switched TaskWorkbench from 390px to a wide viewport. The workbench now applies
+its pane change in the next animation frame. The live catalog exposed a second
+writer in ChatComposer, so the composer also schedules height writes outside
+observer delivery and observes changes in inline width. Both cancel pending
+frames on unmount.
+
+The repeated composition and composer checks passed 22 tests in Chromium. The
+repeated composition checks passed eight in WebKit, including widening with a
+focused row and preserving the search value.

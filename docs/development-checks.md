@@ -1,5 +1,9 @@
 # Development checks
 
+After building, run `bun scripts/size-budget.ts` to check the gzip budgets for every public
+Meowtail entry and a Button-only consumer. Run it with `--measure` to record the minified browser
+bundle sizes without enforcing the limits in `packages/meowtail/size-budget.json`.
+
 Status: current; commands follow the root `package.json`. Checks and fixes are separate: a failing check returns non-zero and does not automatically change source, update golden files, or publish packages.
 
 ## Installation and versions

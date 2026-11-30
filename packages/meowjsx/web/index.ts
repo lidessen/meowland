@@ -16,6 +16,7 @@ export {
 export { renderToHtmlWithRuntime } from "./html";
 export { useWebObservation } from "./observation";
 export { bindElementPart, getElementPart } from "./parts";
+export { deferStaticAttribute } from "./attributes";
 export { createDomStrategy, setDOMProperty, type DomNode } from "./strategy";
 export {
   createSkeletonController,

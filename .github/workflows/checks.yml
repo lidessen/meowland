@@ -20,6 +20,7 @@ jobs:
           bun-version: 1.4.2
       - run: bun install --frozen-lockfile
       - run: bun run build
+      - run: bun scripts/size-budget.ts
       - run: bun run --cwd apps/docs build
       # format:check → lint → typecheck → test; typecheck and tests consume the built dist.
       - run: bun run check

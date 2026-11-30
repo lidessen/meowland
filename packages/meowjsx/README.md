@@ -117,6 +117,10 @@ meowjsx (this package: core + JSX contract)
 The core root has no `render`/`renderToHtml`: `render(node, Element)` and HTML serialization are imported from
 `meowjsx/web`. The root does not import Web back; both use the same core module, and multiple explicit Runtimes can still be created independently.
 
+For an attribute that refers to a sibling part's ID, `deferStaticAttribute(signal)` lets the HTML
+renderer read the current value after all components in that render have run. In mounted Web
+views it stays a normal Signal binding.
+
 ### Component metadata and replacements
 
 Declare component parts on the function's `meta`. MeowJSX reads this metadata when it first

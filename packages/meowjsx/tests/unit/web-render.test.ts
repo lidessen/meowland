@@ -12,7 +12,12 @@ import {
   type WritableSignal,
   type Context,
 } from "../../src/index";
-import { createWebRenderer, getElementPart, renderToHtml } from "../../web/index";
+import {
+  createWebRenderer,
+  deferStaticAttribute,
+  getElementPart,
+  renderToHtml,
+} from "../../web/index";
 import { createJSXRuntime } from "../../src/jsx-runtime";
 
 test("replacement covers prebuilt, repeated, Signal and Promise children with its own lifecycle", async () => {
@@ -675,6 +680,24 @@ test("render hooks normalize refs they add and preserve callback cleanup", async
     view.unmount();
     expect(events).toEqual(["mount", "cleanup"]);
   });
+});
+
+test("static HTML resolves an opted-in attribute after visiting its sibling once", () => {
+  const targetId = signal<string | undefined>(undefined);
+  let setups = 0;
+  function Target() {
+    setups += 1;
+    targetId.value = 'content "quoted"';
+    return h("div", { id: targetId });
+  }
+  const html = renderToHtml([
+    h("button", { "aria-controls": deferStaticAttribute(targetId), title: targetId }, "Open"),
+    h(Target, null),
+  ]);
+  expect(html).toBe(
+    '<button aria-controls="content &quot;quoted&quot;">Open</button><div id="content &quot;quoted&quot;"></div>',
+  );
+  expect(setups).toBe(1);
 });
 
 test("static HTML neither invokes nor serializes ref", () => {

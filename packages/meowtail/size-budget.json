@@ -1,0 +1,15 @@
+{
+  "gzipBytes": {
+    "meowtail": 590000,
+    "meowtail/components": 565000,
+    "meowtail/chat": 255000,
+    "meowtail/icons": 16000,
+    "meowtail/icons/lucide": 116000,
+    "meowtail/registry": 580000,
+    "meowtail/theme": 84000,
+    "meowtail/web": 96000,
+    "meowtail/json": 255000,
+    "meowtail/agent": 2250,
+    "meowtail:Button": 8500
+  }
+}

@@ -366,12 +366,13 @@ application. Scoping under the theme root does not separate them, so theme rules
 boundary: `@scope ([theme root]) to ([data-meowcss-boundary])`. A host wraps another library's
 subtree in an element with `data-meowcss-boundary`, and no Meowtail rule reaches inside it.
 
-Cascade layers order the theme against Tailwind: base, then Meowtail's rules, then utilities. They
-do not protect the theme from unlayered host rules, because an unlayered rule beats every layered
-one; that protection remains the [host CSS rule](../../docs/designs/2026-11-27-host-css-rule.md)
-and its audit. The layer names are settled by the
-[layer spike](../../docs/designs/2026-12-01-meowtail-ui-foundations.md#cascade-layers) and then
-written here. Until then theme rules stay zero-specificity and unlayered.
+The [layer spike](../../docs/records/2026-12-01-meowtail-cascade-scope-spike.md) verified
+`@layer theme, base, meowtail, utilities;` in Chromium and WebKit. Hosts declare that order
+before any named layer appears when using layered delivery. It places Tailwind helpers ahead of
+base, then Meowtail rules, then Tailwind utilities. Theme rules currently remain unlayered.
+When delivery migrates, move the runtime utility scanner and the static stylesheet together and
+verify both. The [host CSS rule](../../docs/designs/2026-11-27-host-css-rule.md) and its audit
+remain in force because ordinary unlayered host rules take precedence over named layers.
 
 ## Definition of done
 

@@ -4,9 +4,18 @@ import { Checkbox, CheckboxInput } from "./checkbox";
 import { suppressToggleAgentContext } from "../internal/toggle";
 import { Icon } from "../icons/icon";
 import { tableMinWidth } from "./table.options";
+import {
+  createActivationOrigin,
+  createChangeDetails,
+  type ChangeDetails,
+  type TableSelectionChangeReason,
+  type TableSortChangeReason as SharedTableSortChangeReason,
+} from "../shared/change-details";
 export { tableMinWidth } from "./table.options";
 
 export type TableSortDirection = "asc" | "desc";
+export type TableSelectedChangeReason = TableSelectionChangeReason;
+export type TableSortChangeReason = SharedTableSortChangeReason;
 
 export interface TableSort {
   columnId: string;
@@ -41,10 +50,13 @@ export interface TableProps extends Props {
   rows: MaybeSignal<readonly TableRow[]>;
   sort?: MaybeSignal<TableSort | undefined>;
   defaultSort?: TableSort;
-  onSortChange?: (sort: TableSort) => void;
+  onSortChange?: (sort: TableSort, details: ChangeDetails<TableSortChangeReason>) => void;
   selected?: MaybeSignal<readonly string[]>;
   defaultSelected?: readonly string[];
-  onSelectedChange?: (ids: readonly string[]) => void;
+  onSelectedChange?: (
+    ids: readonly string[],
+    details: ChangeDetails<TableSelectedChangeReason>,
+  ) => void;
   selectable?: boolean;
   className?: Props["className"];
 }
@@ -94,21 +106,30 @@ export function Table(
       columns.flatMap((column) => (column.width !== undefined ? [[column.id, column.width]] : [])),
     ),
   );
-  const requestSort = (column: TableColumn) => {
+  const requestSort = (column: TableColumn, event?: Event) => {
     const next = sortFor(column, sortState.value);
     if (!next) return;
+    const details = createChangeDetails("sort-press", event);
+    onSortChange?.(next, details);
+    if (details.canceled) return;
     if (sort === undefined) localSort.value = next;
-    onSortChange?.(next);
   };
-  const requestSelected = (ids: readonly string[]) => {
+  const requestSelected = (
+    ids: readonly string[],
+    reason: TableSelectedChangeReason,
+    event?: Event,
+  ) => {
+    const details = createChangeDetails(reason, event);
+    onSelectedChange?.(ids, details);
+    if (details.canceled) return false;
     if (selected === undefined) localSelected.value = ids;
-    onSelectedChange?.(ids);
+    return true;
   };
-  const toggleRow = (id: string, checked: boolean) => {
+  const toggleRow = (id: string, checked: boolean, event?: Event) => {
     const next = new Set(selectedState.value);
     if (checked) next.add(id);
     else next.delete(id);
-    requestSelected([...next]);
+    return requestSelected([...next], "row-press", event);
   };
   const enabledIds = () => rowsView.value.filter((row) => !row.disabled).map((row) => row.id);
   let resize: { id: string; startX: number; startWidth: number; minWidth: number } | undefined;
@@ -131,8 +152,14 @@ export function Table(
       `${columns.reduce((sum, column) => sum + columnWidth(column), selectable ? selectColumnWidth : 0)}px`,
   );
   const headerCell = (column: TableColumn) => {
+    const origin = createActivationOrigin();
     const heading = column.sortable ? (
-      <button type={"button"} onClick={() => requestSort(column)} ref={[context.parts.sort]}>
+      <button
+        type={"button"}
+        onKeyDown={(event: KeyboardEvent) => origin.remember(event)}
+        onClick={(event: MouseEvent) => requestSort(column, origin.take(event))}
+        ref={[context.parts.sort]}
+      >
         {column.header}
         {
           <span
@@ -229,9 +256,16 @@ export function Table(
                                           ? true
                                           : "indeterminate";
                                     })}
-                                    onCheckedChange={(checked) =>
-                                      requestSelected(checked === true ? enabledIds() : [])
-                                    }
+                                    onCheckedChange={(checked, details) => {
+                                      if (
+                                        !requestSelected(
+                                          checked === true ? enabledIds() : [],
+                                          "select-all-press",
+                                          details.event,
+                                        )
+                                      )
+                                        details.cancel();
+                                    }}
                                   >
                                     <CheckboxInput />
                                   </Checkbox>
@@ -278,9 +312,12 @@ export function Table(
                                       checked={derived(() =>
                                         selectedState.value.includes(row.value.id),
                                       )}
-                                      onCheckedChange={(checked) =>
-                                        toggleRow(row.value.id, checked === true)
-                                      }
+                                      onCheckedChange={(checked, details) => {
+                                        if (
+                                          !toggleRow(row.value.id, checked === true, details.event)
+                                        )
+                                          details.cancel();
+                                      }}
                                     >
                                       <CheckboxInput />
                                     </Checkbox>

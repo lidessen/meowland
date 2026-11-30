@@ -1675,6 +1675,41 @@
       "name": "work-card",
       "symbol": "WorkCard",
       "source": "src/components/work-card.tsx"
+    },
+    {
+      "name": "work-card-action",
+      "symbol": "WorkCardAction",
+      "source": "src/components/work-card.tsx"
+    },
+    {
+      "name": "work-card-copy",
+      "symbol": "WorkCardCopy",
+      "source": "src/components/work-card.tsx"
+    },
+    {
+      "name": "work-card-detail",
+      "symbol": "WorkCardDetail",
+      "source": "src/components/work-card.tsx"
+    },
+    {
+      "name": "work-card-icon",
+      "symbol": "WorkCardIcon",
+      "source": "src/components/work-card.tsx"
+    },
+    {
+      "name": "work-card-status",
+      "symbol": "WorkCardStatus",
+      "source": "src/components/work-card.tsx"
+    },
+    {
+      "name": "work-card-status-label",
+      "symbol": "WorkCardStatusLabel",
+      "source": "src/components/work-card.tsx"
+    },
+    {
+      "name": "work-card-title",
+      "symbol": "WorkCardTitle",
+      "source": "src/components/work-card.tsx"
     }
   ],
   "violations": [
@@ -1727,16 +1762,6 @@
       "component": "risk-confirmation-action",
       "kind": "liveness",
       "detail": "value"
-    },
-    {
-      "component": "table",
-      "kind": "change-details",
-      "detail": "onSelectedChange"
-    },
-    {
-      "component": "table",
-      "kind": "change-details",
-      "detail": "onSortChange"
     },
     {
       "component": "tabs-panel",

@@ -13,7 +13,16 @@ import {
 import { configureScrollAreaForChat } from "../internal/scroll-area";
 import { attachExistingScrollArea } from "../internal/existing-scroll-area";
 import { Button } from "../components/button";
-import { WorkCard } from "../components/work-card";
+import {
+  WorkCard,
+  WorkCardIcon,
+  WorkCardCopy,
+  WorkCardTitle,
+  WorkCardStatus,
+  WorkCardStatusLabel,
+  WorkCardDetail,
+  WorkCardAction,
+} from "../components/work-card";
 import { StatusDot } from "../components/status-dot";
 import { Dialog, DialogContent } from "../components/dialog";
 import { ChatHeader } from "./header";
@@ -42,15 +51,23 @@ function AssistantWorkRow({
 }) {
   return (
     <WorkCard
-      action={actionLabel}
-      title={derived(() => value.value.title)}
       status={derived(() => value.value.status ?? "unknown")}
-      statusText={derived(() => value.value.statusText)}
-      detail={derived(() =>
-        [value.value.executionText, value.value.replyText].filter(Boolean).join(" · "),
-      )}
       onClick={(event: MouseEvent) => onOpen(value.value.id, event.currentTarget as HTMLElement)}
-    />
+    >
+      <WorkCardIcon />
+      <WorkCardCopy>
+        <WorkCardTitle>{derived(() => value.value.title)}</WorkCardTitle>
+        <WorkCardStatus>
+          <WorkCardStatusLabel>{derived(() => value.value.statusText)}</WorkCardStatusLabel>
+          <WorkCardDetail>
+            {derived(() =>
+              [value.value.executionText, value.value.replyText].filter(Boolean).join(" · "),
+            )}
+          </WorkCardDetail>
+        </WorkCardStatus>
+      </WorkCardCopy>
+      <WorkCardAction>{actionLabel}</WorkCardAction>
+    </WorkCard>
   );
 }
 AssistantWorkRow.meta = { name: "assistant-work-row", parts: ["root"] } as const;

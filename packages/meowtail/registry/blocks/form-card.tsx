@@ -57,7 +57,7 @@ export interface FormCardProps {
   note?: Child;
 }
 
-function Control({ field, ...bindings }: Props & { field: FormCardField }) {
+function Control({ field, children: _children, ...bindings }: Props & { field: FormCardField }) {
   const change = (event: Event) =>
     field.onChange?.((event.target as HTMLInputElement | HTMLSelectElement).value);
   if (field.kind === "select")

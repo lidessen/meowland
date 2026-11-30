@@ -1,71 +1,115 @@
-import { h, type Child, type Context, type Props } from "meowjsx";
-import { type MaybeSignal } from "meowjsx/signal";
+import {
+  composePartRef,
+  createContext,
+  h,
+  useContext,
+  type Child,
+  type Context,
+  type Props,
+} from "meowjsx";
+import { derived, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { Icon } from "../icons/icon";
 import { StatusDot, type WorkStatus } from "./status-dot";
 
-export interface WorkCardProps extends Props {
-  title: Child;
-  /** The host-supplied work fact; the words in `statusText` remain explicit. */
-  status?: MaybeSignal<WorkStatus>;
-  state?: never;
-  /** Current status in words, for example "In progress: reviewing the record format". */
-  statusText?: Child;
-  /** A quiet extra fact after the status, for example "1 outcome linked". */
-  detail?: Child;
-  icon?: Child;
-  /** Label of the open affordance; the whole card is the control. */
-  action?: Child;
-  className?: Props["className"];
+export interface WorkCardState {
+  readonly status: ReadableSignal<WorkStatus>;
 }
 
-/** A work reference inside a conversation: one control that opens the work's details. */
+export interface WorkCardPartProps extends Props {
+  render?: (props: Props, state: WorkCardState) => Child;
+}
+
+export interface WorkCardProps extends WorkCardPartProps {
+  /** The host's work fact; the status label remains explicit. */
+  status?: MaybeSignal<WorkStatus>;
+  state?: never;
+  title?: never;
+  statusText?: never;
+  detail?: never;
+  icon?: never;
+  action?: never;
+}
+
+const workCardScope = createContext<{
+  parts: Context<typeof WorkCard>["parts"];
+  state: WorkCardState;
+} | null>(null);
+
+/** A work reference inside a conversation, exposed as one control. */
 export function WorkCard(
-  {
-    title,
-    status = "unknown",
-    statusText,
-    detail,
-    icon,
-    action = "Details",
-    className,
-    children,
-    ref,
-    ...props
-  }: WorkCardProps,
+  { status = "unknown", render, children, ref, ...props }: WorkCardProps,
   context: Context<typeof WorkCard>,
 ) {
-  return (
-    <button
-      type="button"
-      {...props}
-      className={className}
-      data-status={status}
-      ref={[context.parts.root, ref]}
-    >
-      <span aria-hidden="true" ref={context.parts.icon}>
-        {icon ?? <Icon name="file-text" />}
-      </span>
-      <span ref={context.parts.copy}>
-        <strong ref={context.parts.title}>{title}</strong>
-        {statusText !== undefined || detail !== undefined ? (
-          <span ref={context.parts.status}>
-            <StatusDot status={status} size={6} />
-            <span data-work-card-status ref={context.parts.statusText}>
-              {statusText}
-            </span>
-            {detail ? <span ref={context.parts.detail}>{detail}</span> : null}
-          </span>
-        ) : null}
+  const state: WorkCardState = { status: derived(() => unwrap(status)) };
+  const bindings: Props = {
+    ...props,
+    "data-status": state.status,
+    ref: [composePartRef(context.parts.root), ref],
+    children: (
+      <workCardScope.Provider value={{ parts: context.parts, state }}>
         {children}
-      </span>
-      <span ref={context.parts.action}>
-        {action}
-        <Icon name="chevron-right" size={14} />
-      </span>
-    </button>
-  );
+      </workCardScope.Provider>
+    ),
+  };
+  return render ? render(bindings, state) : <button type="button" {...bindings} />;
 }
 WorkCard.meta = {
   name: "work-card",
   parts: ["root", "icon", "copy", "title", "status", "statusText", "detail", "action"],
 } as const;
+
+function workCardPart(
+  name: keyof Context<typeof WorkCard>["parts"],
+  { render, ref, ...props }: WorkCardPartProps,
+  tag: "span" | "strong" = "span",
+) {
+  const scope = useContext(workCardScope);
+  if (!scope) throw new Error("WorkCard parts require WorkCard");
+  const bindings: Props = { ...props, ref: [composePartRef(scope.parts[name]), ref] };
+  if (render) return render(bindings, scope.state);
+  return tag === "strong" ? <strong {...bindings} /> : <span {...bindings} />;
+}
+
+export function WorkCardIcon({ children, ...props }: WorkCardPartProps) {
+  return workCardPart("icon", {
+    "aria-hidden": "true",
+    ...props,
+    children: children ?? <Icon name="file-text" />,
+  });
+}
+export function WorkCardCopy(props: WorkCardPartProps) {
+  return workCardPart("copy", props);
+}
+export function WorkCardTitle(props: WorkCardPartProps) {
+  return workCardPart("title", props, "strong");
+}
+export function WorkCardStatus({ children, ...props }: WorkCardPartProps) {
+  const scope = useContext(workCardScope);
+  if (!scope) throw new Error("WorkCard parts require WorkCard");
+  return workCardPart("status", {
+    ...props,
+    children: [<StatusDot status={scope.state.status} size={6} />, children],
+  });
+}
+export function WorkCardStatusLabel(props: WorkCardPartProps) {
+  return workCardPart("statusText", { "data-work-card-status": "", ...props });
+}
+export function WorkCardDetail({ children, ...props }: WorkCardPartProps) {
+  return workCardPart("detail", {
+    ...props,
+    hidden:
+      props.hidden ??
+      derived(() => {
+        const value = unwrap(children);
+        return value === undefined || value === null || value === false || value === "";
+      }),
+    children,
+  });
+}
+/** The visual affordance is part of the card control, not a separate action. */
+export function WorkCardAction({ children = "Details", ...props }: WorkCardPartProps) {
+  return workCardPart("action", {
+    ...props,
+    children: [children, <Icon name="chevron-right" size={14} />],
+  });
+}

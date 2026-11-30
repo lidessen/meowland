@@ -265,6 +265,8 @@ export {
   type TableRow,
   type TableSort,
   type TableSortDirection,
+  type TableSelectedChangeReason,
+  type TableSortChangeReason,
 } from "./table";
 export {
   NavItem,
@@ -289,7 +291,14 @@ export {
   type StatPartProps,
 } from "./stat";
 export { StatGroup, type StatGroupProps } from "./stat-group";
-export { Textarea, type TextareaProps } from "./textarea";
+export {
+  Textarea,
+  createTextareaController,
+  type TextareaProps,
+  type TextareaController,
+  type TextareaState,
+  type TextareaValueChangeReason,
+} from "./textarea";
 export { Stack, type StackProps } from "./stack";
 export { PageFrame, type PageFrameProps, pageFrameOptions } from "./page-frame";
 export { AppBar, type AppBarProps, appBarOptions } from "./app-bar";
@@ -655,7 +664,19 @@ export { Status, type StatusProps } from "./status";
 export { Tag, type TagProps, tagOptions } from "./tag";
 export { ProcessGroup, type ProcessGroupProps } from "./process-group";
 export { ProcessStep, type ProcessStepProps } from "./process-step";
-export { WorkCard, type WorkCardProps } from "./work-card";
+export {
+  WorkCard,
+  WorkCardIcon,
+  WorkCardCopy,
+  WorkCardTitle,
+  WorkCardStatus,
+  WorkCardStatusLabel,
+  WorkCardDetail,
+  WorkCardAction,
+  type WorkCardProps,
+  type WorkCardPartProps,
+  type WorkCardState,
+} from "./work-card";
 export {
   NavigationRail,
   NavigationRailDrawer,

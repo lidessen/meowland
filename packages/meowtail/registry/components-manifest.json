@@ -3941,7 +3941,6 @@
         "name": "type",
         "type": "string",
         "optional": true,
-        "default": "\"text\"",
         "liveness": "unknown"
       },
       {
@@ -3968,14 +3967,12 @@
         "name": "disabled",
         "type": "MaybeSignal<boolean>",
         "optional": true,
-        "default": "false",
         "liveness": "signal"
       },
       {
         "name": "readOnly",
         "type": "MaybeSignal<boolean>",
         "optional": true,
-        "default": "false",
         "liveness": "signal"
       },
       {
@@ -7220,7 +7217,7 @@
       },
       {
         "name": "onSortChange",
-        "type": "(sort: TableSort) => void",
+        "type": "(sort: TableSort, details: ChangeDetails<TableSortChangeReason>) => void",
         "optional": true,
         "liveness": "unknown"
       },
@@ -7239,7 +7236,7 @@
       },
       {
         "name": "onSelectedChange",
-        "type": "(ids: readonly string[]) => void",
+        "type": "( ids: readonly string[], details: ChangeDetails<TableSelectedChangeReason>, ) => void",
         "optional": true,
         "liveness": "unknown"
       },
@@ -7259,7 +7256,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
-    "examples": ["data-table"]
+    "examples": ["data-table", "table-change-requests"]
   },
   {
     "name": "tabs",
@@ -7574,14 +7571,70 @@
   {
     "name": "textarea",
     "symbol": "Textarea",
-    "description": "A multi-line text input.",
+    "description": "A native multiline text input with a cancelable value change path.",
     "status": "Beta",
     "parts": ["root"],
+    "agentActions": ["setValue", "clear", "focus"],
     "options": {},
     "props": [
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "children",
+        "type": "string",
+        "optional": true,
+        "description": "Legacy static initial text; use defaultValue for new code.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "value",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "disabled",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "readOnly",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "readonly",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "placeholder",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string, details: ChangeDetails<TextareaValueChangeReason>) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "controller",
+        "type": "TextareaController",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props, state: TextareaState) => Child",
         "optional": true,
         "liveness": "unknown"
       }
@@ -8122,58 +8175,24 @@
   {
     "name": "work-card",
     "symbol": "WorkCard",
-    "description": "A work reference inside a conversation: one control that opens the work's details.",
+    "description": "A work reference inside a conversation, exposed as one control.",
     "status": "Beta",
     "parts": ["root", "icon", "copy", "title", "status", "statusText", "detail", "action"],
     "options": {},
     "props": [
       {
-        "name": "title",
-        "type": "Child",
-        "optional": false,
+        "name": "render",
+        "type": "(props: Props, state: WorkCardState) => Child",
+        "optional": true,
         "liveness": "unknown"
       },
       {
         "name": "status",
         "type": "MaybeSignal<WorkStatus>",
         "optional": true,
-        "description": "The host-supplied work fact; the words in `statusText` remain explicit.",
+        "description": "The host's work fact; the status label remains explicit.",
         "default": "\"unknown\"",
         "liveness": "signal"
-      },
-      {
-        "name": "statusText",
-        "type": "Child",
-        "optional": true,
-        "description": "Current status in words, for example \"In progress: reviewing the record format\".",
-        "liveness": "unknown"
-      },
-      {
-        "name": "detail",
-        "type": "Child",
-        "optional": true,
-        "description": "A quiet extra fact after the status, for example \"1 outcome linked\".",
-        "liveness": "unknown"
-      },
-      {
-        "name": "icon",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "action",
-        "type": "Child",
-        "optional": true,
-        "description": "Label of the open affordance; the whole card is the control.",
-        "default": "\"Details\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
-        "optional": true,
-        "liveness": "unknown"
       }
     ],
     "extends": ["Props"],

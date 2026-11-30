@@ -192,7 +192,9 @@ test("unthemed base components preserve caller classes and native semantics", ()
   expect(html).toContain('aria-describedby="title-description title-error"');
   expect(html).toContain('aria-invalid="true"');
   expect(html).toContain('id="title" name="title" required');
-  expect(html).toContain('<textarea name="copy" data-slot="textarea">Draft</textarea>');
+  expect(html).toContain(
+    '<textarea name="copy" value="Draft" data-slot="textarea">Draft</textarea>',
+  );
   expect(html).toContain('role="separator" aria-orientation="vertical"');
   expect(html).toContain('aria-current="page"');
   expect(html).toContain('type="submit" disabled aria-label="Close"');

@@ -22,7 +22,16 @@ import { ProcessGroup } from "../../../src/components/process-group";
 import { ProcessStep } from "../../../src/components/process-step";
 import { Badge } from "../../../src/components/badge";
 import { Tag } from "../../../src/components/tag";
-import { WorkCard } from "../../../src/components/work-card";
+import {
+  WorkCard,
+  WorkCardIcon,
+  WorkCardCopy,
+  WorkCardTitle,
+  WorkCardStatus,
+  WorkCardStatusLabel,
+  WorkCardDetail,
+  WorkCardAction,
+} from "../../../src/components/work-card";
 import { createMeowtail } from "../../../src/registry/factory";
 
 defaultRuntime.use(createMeowtail());
@@ -58,12 +67,17 @@ test("process group keeps native details and one row per step", () => {
 
 test("work card is one native button with a status dot and an open affordance", () => {
   const html = renderToHtml(
-    <WorkCard
-      title="Organize records"
-      status="returned"
-      statusText="In progress"
-      detail="1 outcome linked"
-    />,
+    <WorkCard status="returned">
+      <WorkCardIcon />
+      <WorkCardCopy>
+        <WorkCardTitle>Organize records</WorkCardTitle>
+        <WorkCardStatus>
+          <WorkCardStatusLabel>In progress</WorkCardStatusLabel>
+          <WorkCardDetail>1 outcome linked</WorkCardDetail>
+        </WorkCardStatus>
+      </WorkCardCopy>
+      <WorkCardAction />
+    </WorkCard>,
   );
   expect(html.startsWith("<button")).toBe(true);
   expect(html).toContain('type="button"');
@@ -273,4 +287,22 @@ test("assistant question labels update without replacing the answer", async () =
   expect(answer.placeholder).toBe("Write two");
   mounted.unmount();
   host.remove();
+});
+
+test("work card parts allow host-selected elements while retaining the work status", () => {
+  const html = renderToHtml(
+    <WorkCard status="waiting" render={(props) => <a {...props} href="/work" />}>
+      <WorkCardTitle render={(props) => <em {...props} />}>Review</WorkCardTitle>
+      <WorkCardStatus>
+        <WorkCardStatusLabel>Waiting for input</WorkCardStatusLabel>
+      </WorkCardStatus>
+      <WorkCardAction>Open</WorkCardAction>
+    </WorkCard>,
+  );
+  expect(html.startsWith("<a")).toBe(true);
+  expect(html).toContain('href="/work"');
+  expect(html).not.toContain('type="button"');
+  expect(html).toContain('<em data-slot="work-card-title"');
+  expect(html).toContain('data-status="waiting"');
+  expect(html).toContain("Waiting for input");
 });

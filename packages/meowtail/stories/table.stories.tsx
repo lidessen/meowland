@@ -78,3 +78,64 @@ export const TableStory = defineStory({
     );
   },
 });
+
+export const TableRequestsStory = defineStory({
+  id: "table-change-requests",
+  title: "Table · Change requests",
+  group: "Records and surfaces",
+  groupOrder: 60,
+  component: "Table",
+  description: "The host can reject a change or apply it after the interaction.",
+  render() {
+    const blocked = signal(true);
+    const selected = signal<readonly string[]>(["alpha"]);
+    const sort = signal<TableSort | undefined>({ columnId: "name", direction: "asc" });
+    const selectionEvent = signal("");
+    const sortEvent = signal("");
+    return (
+      <Stack>
+        <button
+          type="button"
+          onClick={() => {
+            blocked.value = false;
+          }}
+        >
+          Allow changes
+        </button>
+        <Table
+          label="Request files"
+          selectable
+          rows={rowsFor(undefined)}
+          columns={[
+            { id: "name", header: "Name", sortable: true },
+            { id: "kind", header: "Kind" },
+          ]}
+          selected={selected}
+          sort={sort}
+          onSelectedChange={(next, details) => {
+            selectionEvent.value = `${details.reason}:${details.source}`;
+            if (blocked.value) details.cancel();
+            else
+              requestAnimationFrame(() => {
+                selected.value = next;
+              });
+          }}
+          onSortChange={(next, details) => {
+            sortEvent.value = `${details.reason}:${details.source}`;
+            if (blocked.value) details.cancel();
+            else
+              requestAnimationFrame(() => {
+                sort.value = next;
+              });
+          }}
+        />
+        <output id="table-selection-event" hidden>
+          {selectionEvent}
+        </output>
+        <output id="table-sort-event" hidden>
+          {sortEvent}
+        </output>
+      </Stack>
+    );
+  },
+});

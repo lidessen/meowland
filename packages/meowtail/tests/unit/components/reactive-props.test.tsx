@@ -62,7 +62,14 @@ import {
   SliderValue,
 } from "../../../src/components/slider";
 import { TextShimmer } from "../../../src/components/text-shimmer";
-import { WorkCard } from "../../../src/components/work-card";
+import {
+  WorkCard,
+  WorkCardCopy,
+  WorkCardTitle,
+  WorkCardStatus,
+  WorkCardStatusLabel,
+  WorkCardDetail,
+} from "../../../src/components/work-card";
 import { Timeline, TimelineItem } from "../../../src/components/timeline";
 import type { WorkStatus } from "../../../src/components/status-dot";
 import { createMeowtail } from "../../../src/registry";
@@ -374,7 +381,14 @@ test("work card and timeline follow one work status without inventing their visi
   const status = signal<WorkStatus>("returned");
   const view = mount(
     <div>
-      <WorkCard title="Review" status={status} statusText="Backend returned; reply pending" />
+      <WorkCard status={status}>
+        <WorkCardCopy>
+          <WorkCardTitle>Review</WorkCardTitle>
+          <WorkCardStatus>
+            <WorkCardStatusLabel>Backend returned; reply pending</WorkCardStatusLabel>
+          </WorkCardStatus>
+        </WorkCardCopy>
+      </WorkCard>
       <Timeline>
         <TimelineItem title="Review" status={status} statusText="Host fact" />
       </Timeline>
@@ -395,5 +409,40 @@ test("work card and timeline follow one work status without inventing their visi
   await Promise.resolve();
   expect(dot.getAttribute("data-halo")).toBeNull();
   expect(card.textContent).toContain("Backend returned; reply pending");
+  view.unmount();
+});
+
+test("work card keeps its live host facts separate from status and hides empty details", async () => {
+  const status = signal<WorkStatus>("returned");
+  const label = signal("Backend returned; reply pending");
+  const detail = signal("");
+  const view = mount(
+    <WorkCard status={status}>
+      <WorkCardCopy>
+        <WorkCardTitle>Review</WorkCardTitle>
+        <WorkCardStatus>
+          <WorkCardStatusLabel>{label}</WorkCardStatusLabel>
+          <WorkCardDetail>{detail}</WorkCardDetail>
+        </WorkCardStatus>
+      </WorkCardCopy>
+    </WorkCard>,
+  );
+  const card = view.host.querySelector('[data-slot="work-card"]')!;
+  const dot = card.querySelector('[data-slot="status-dot"]')!;
+  const extra = card.querySelector('[data-slot="work-card-detail"]')!;
+  expect(extra.hasAttribute("hidden")).toBe(true);
+  status.value = "running";
+  detail.value = "One outcome linked";
+  await Promise.resolve();
+  expect(card.getAttribute("data-status")).toBe("running");
+  expect(dot.getAttribute("data-status")).toBe("running");
+  expect(extra.hasAttribute("hidden")).toBe(false);
+  expect(extra.textContent).toBe("One outcome linked");
+  expect(card.textContent).toContain("Backend returned; reply pending");
+  label.value = "Reviewing";
+  detail.value = "";
+  await Promise.resolve();
+  expect(extra.hasAttribute("hidden")).toBe(true);
+  expect(card.textContent).toContain("Reviewing");
   view.unmount();
 });

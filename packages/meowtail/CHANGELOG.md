@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Compose WorkCard content with named parts, including its visible status label.
+  Share native text control changes between Input and Textarea, and let table
+  selection and sorting cancel their proposed values before commit.
+
 - Route Composer and Assistant draft, model, and reasoning changes through
   cancelable state requests. Keep submitted drafts and attachment ownership
   consistent when the host ignores or cancels a request.

@@ -259,3 +259,13 @@ and source. Attachment cancellation releases newly created object URLs, and the
 submitted snapshot owns its attachments until the host acknowledges it.
 The main entry measured 593,295 gzip bytes against the revised 594,000-byte
 budget. The other public entry and isolated Button budgets remained in place.
+
+## Text entry, table and work records
+
+Input and Textarea share one cancelable text control path for native editing,
+controllers, agent requests, and form reset. Textarea preserves native form
+ownership, its default text during HTML rendering, and the textarea element's
+keyboard and selection behavior. Table notifies the host before sorting or
+changing selection, including the mixed select-all state. WorkCard exposes
+renderable content and status parts while keeping the canonical WorkStatus
+available in the card's structure.

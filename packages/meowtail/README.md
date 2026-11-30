@@ -148,11 +148,17 @@ Unknown languages or failed highlight loads keep a plain-text display.
 
 `Checkbox`, `Switch`, and `SegmentedControl` provide native form selection; `Tabs` handles switching panels that stay mounted.
 Compose a `CheckboxInput` and an optional `CheckboxLabel` inside `Checkbox`. Its `checked` value can be `true`, `false`, or `"indeterminate"`. A mixed checkbox submits no value until selected. Compose `SwitchInput`, `SwitchTrack`, `SwitchThumb`, and an optional `SwitchLabel` inside `Switch`, whose `checked` value is boolean. Both report cancelable changes through `onCheckedChange` and accept an accessible name through their label part or `aria-label`.
+`Textarea` is a native multiline control. `defaultValue` sets the initial text and the reset
+value; legacy string children also provide an initial value. A supplied `value` remains owned by
+the host, and `onValueChange` can cancel an edit. `createTextareaController()` exposes the same
+value, clear, and focus operations as `Input`. Native attributes such as `name`, `form`, `rows`,
+`required`, and `readOnly` continue to apply, including through `FieldControl`.
 `NumberInput` uses a native number field. Compose `NumberInputControl` with optional `NumberInputDecrement` and `NumberInputIncrement`; its value is a number or `null` when empty. On commit it clamps to the range and nearest step. `Slider` uses a native range: compose `SliderControl`, `SliderTrack`, `SliderThumb`, and an optional `SliderValue`. Its effective value follows the current bounds and step. Both expose cancelable `onValueChange`, report completed interaction through `onValueCommit`, and keep native form validation and reset.
 `Progress` is a labeled native progress bar, determinate or indeterminate; `Spinner` remains the wait with no known amount. `ChatTask` reuses `Progress` for explicit host progress.
 `Avatar` shows a picture or initials; `ChatMessage` still takes any avatar child in its identity column, because that slot already hosts icons and other artwork.
 `Link` is a themed inline text link. It is not `ResourceLink`, which remains the whole-row reference to an openable object.
 `Table` shows host rows in columns that the user can sort, resize, and multi-select; row order and records stay with the caller.
+`onSelectedChange` and `onSortChange` receive cancelable details before an uncontrolled change is applied. A controlled host decides when to update its selection or sort Signal.
 `Accordion` composes native details sections in single- or multiple-open mode.
 Compose `MenuTrigger` and `MenuContent` inside `Menu`. `ContextMenuTrigger` opens the
 same content through a right-click or Shift+F10. Submenus use `MenuSub`,
@@ -214,7 +220,28 @@ strings, arrays, and dynamic content are actually non-empty and visible, and use
 and are not mechanically replaced with imperative rewrites, per-signal dots, or decorative dot matrices without per-dot text. The caller still reviews the non-empty semantics of status text.
 `Tag` is a static fact next to content
 (neutral, emphasized, or monospace path). `Badge` shows counts and `Pill` handles filtering; `ProcessGroup` and `ProcessStep` are collapsible step records;
-`WorkCard` is a single control in a conversation that points to one piece of work. `NavigationRail`
+`WorkCard` is a single control in a conversation that points to one piece of work. Compose
+`WorkCardIcon`, `WorkCardCopy`, `WorkCardTitle`, `WorkCardStatus`, `WorkCardStatusLabel`,
+`WorkCardDetail`, and `WorkCardAction` as needed. The root `status` is a `WorkStatus`, while
+the status label and any detail remain explicit host facts. The icon and action parts provide a
+default icon and "Details" label; the action part is not a separate interactive control.
+`WorkCard` and its parts accept `render` for a different host element.
+
+```tsx
+<WorkCard status="returned" onClick={openWork}>
+  <WorkCardIcon />
+  <WorkCardCopy>
+    <WorkCardTitle>Review records</WorkCardTitle>
+    <WorkCardStatus>
+      <WorkCardStatusLabel>Backend returned; reply pending</WorkCardStatusLabel>
+      <WorkCardDetail>1 outcome linked</WorkCardDetail>
+    </WorkCardStatus>
+  </WorkCardCopy>
+  <WorkCardAction />
+</WorkCard>
+```
+
+`NavigationRail`
 keeps a 56px place in the layout while its drawer expands on hover or keyboard focus. A section
 can provide one shortcut in the collapsed rail and its destinations in the expanded drawer.
 The shortcut reflects a current destination or attention dot visually; only the actual current

@@ -1,7 +1,17 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Icon, WorkCard } from "meowtail";
+import {
+  Icon,
+  WorkCard,
+  WorkCardIcon,
+  WorkCardCopy,
+  WorkCardTitle,
+  WorkCardStatus,
+  WorkCardStatusLabel,
+  WorkCardDetail,
+  WorkCardAction,
+} from "meowtail";
 import { SchemePair } from "./scheme-pair";
 
 export const WorkCardStory = defineStory({
@@ -29,39 +39,66 @@ export const WorkCardStory = defineStory({
       <SchemePair width={480}>
         {() => (
           <div style={{ display: "grid", gap: "12px" }}>
-            <WorkCard
-              title="Organize notes from the workflow prototype trial"
-              status="running"
-              statusText="In progress: reviewing the record format"
-              detail="1 outcome linked"
-              onClick={open("prototype notes")}
-            />
-            <WorkCard
-              title="Complete the release notes"
-              status="returned"
-              statusText="Backend returned · awaiting a public reply"
-              onClick={open("release notes")}
-            />
-            <WorkCard
-              title="Verify the Kimi provider trial results"
-              status="waiting"
-              statusText="Waiting for your answer"
-              icon={<Icon name="list-checks" />}
-              onClick={open("Kimi")}
-            />
-            <WorkCard
-              title="Migrate the old Notes data while keeping all history and attachments, and remove the interfaces and configuration items that have already been replaced"
-              status="success"
-              statusText="Goal completed"
-              onClick={open("migration")}
-            />
-            <WorkCard
-              title="A goal that has not started"
-              status="unknown"
-              statusText="Goal registered"
-              action="View work"
-              onClick={open("registration")}
-            />
+            <WorkCard status="running" onClick={open("prototype notes")}>
+              <WorkCardIcon></WorkCardIcon>
+              <WorkCardCopy>
+                <WorkCardTitle>Organize notes from the workflow prototype trial</WorkCardTitle>
+                <WorkCardStatus>
+                  <WorkCardStatusLabel>
+                    In progress: reviewing the record format
+                  </WorkCardStatusLabel>
+                  <WorkCardDetail>1 outcome linked</WorkCardDetail>
+                </WorkCardStatus>
+              </WorkCardCopy>
+              <WorkCardAction></WorkCardAction>
+            </WorkCard>
+            <WorkCard status="returned" onClick={open("release notes")}>
+              <WorkCardIcon></WorkCardIcon>
+              <WorkCardCopy>
+                <WorkCardTitle>Complete the release notes</WorkCardTitle>
+                <WorkCardStatus>
+                  <WorkCardStatusLabel>
+                    Backend returned · awaiting a public reply
+                  </WorkCardStatusLabel>
+                </WorkCardStatus>
+              </WorkCardCopy>
+              <WorkCardAction></WorkCardAction>
+            </WorkCard>
+            <WorkCard status="waiting" onClick={open("Kimi")}>
+              <WorkCardIcon>
+                <Icon name="list-checks" />
+              </WorkCardIcon>
+              <WorkCardCopy>
+                <WorkCardTitle>Verify the Kimi provider trial results</WorkCardTitle>
+                <WorkCardStatus>
+                  <WorkCardStatusLabel>Waiting for your answer</WorkCardStatusLabel>
+                </WorkCardStatus>
+              </WorkCardCopy>
+              <WorkCardAction></WorkCardAction>
+            </WorkCard>
+            <WorkCard status="success" onClick={open("migration")}>
+              <WorkCardIcon></WorkCardIcon>
+              <WorkCardCopy>
+                <WorkCardTitle>
+                  Migrate the old Notes data while keeping all history and attachments, and remove
+                  the interfaces and configuration items that have already been replaced
+                </WorkCardTitle>
+                <WorkCardStatus>
+                  <WorkCardStatusLabel>Goal completed</WorkCardStatusLabel>
+                </WorkCardStatus>
+              </WorkCardCopy>
+              <WorkCardAction></WorkCardAction>
+            </WorkCard>
+            <WorkCard status="unknown" onClick={open("registration")}>
+              <WorkCardIcon></WorkCardIcon>
+              <WorkCardCopy>
+                <WorkCardTitle>A goal that has not started</WorkCardTitle>
+                <WorkCardStatus>
+                  <WorkCardStatusLabel>Goal registered</WorkCardStatusLabel>
+                </WorkCardStatus>
+              </WorkCardCopy>
+              <WorkCardAction>View work</WorkCardAction>
+            </WorkCard>
             <p style={{ margin: 0, fontSize: "12.5px", color: "var(--ui-ink-tertiary)" }}>
               {opened}
             </p>

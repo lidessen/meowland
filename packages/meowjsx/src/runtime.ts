@@ -1,6 +1,12 @@
 export { createContext, useContext, type ContextScope, type ContextValue } from "./context";
 export { keyed, type KeyedChild } from "./keyed";
-export { createPartDescriptor, isPartDescriptor, partSlot } from "./parts";
+export {
+  composePartRef,
+  createPartDescriptor,
+  getPartMeta,
+  isPartDescriptor,
+  partSlot,
+} from "./parts";
 export type { PartDescriptor, RefBinding, RefCallback, RefCleanup } from "./parts";
 import { isContextProvider } from "./context";
 import {
@@ -14,8 +20,7 @@ import {
 import {
   addHook,
   createBaseVNode,
-  createComponentRegistry,
-  createShadowRegistry,
+  createComponentNames,
   invokeComponent,
   removeHook,
   runCreateHooks,
@@ -26,15 +31,11 @@ import {
 } from "./registry";
 import { disposeCleanups } from "./lifecycle";
 import type {
-  AnyShadowDefinition,
   Child,
   Cleanup,
-  ComponentMeta,
   Component,
   HFactory,
   PrepareContainerHook,
-  ShadowDefinition,
-  ShadowSetup,
   CreateHook,
   FragmentComponent,
   Props,
@@ -55,9 +56,10 @@ export type {
   Cleanup,
   Component,
   ComponentMeta,
-  ComponentMetadata,
+  ComponentAnnotation,
+  ComponentToolMeta,
+  ComponentReplacement,
   ComponentPartRef,
-  ComponentRegistry,
   ComponentRegistryMap,
   ComponentRenderContext,
   Context,
@@ -90,10 +92,6 @@ export type {
   RuntimePluginSetup,
   RuntimeRendererOptions,
   RuntimeTargetHooks,
-  ShadowContext,
-  ShadowDefinition,
-  ShadowRegistry,
-  ShadowSetup,
   Signal,
   StyleObject,
   StyleScalar,
@@ -131,44 +129,32 @@ function replacementFor(state: RuntimeState, node: VNode): Component<any> | unde
   if (node.raw || typeof node.type !== "string") return undefined;
   return state.overrides.get(node.type);
 }
-export function defineShadow<
-  C extends Component<any, any> & { readonly meta: ComponentMeta },
-  Part extends C["meta"]["parts"][number],
-  TNode = unknown,
->(
-  component: C,
-  part: Part,
-  setup: ShadowSetup<Parameters<C>[0], C["meta"]["name"], Part, TNode>,
-): ShadowDefinition<Parameters<C>[0], C["meta"]["name"], C["meta"]["parts"][number], Part, TNode> {
-  const meta = component.meta;
-  if (!meta.parts.includes(part))
-    throw new Error(
-      `meowjsx shadow ${meta.name}.${String(part)} is not declared in component metadata`,
-    );
-  return {
-    name: `meowjsx-shadow:${meta.name}/${String(part)}`,
-    component,
-    part,
-    setup,
-  } as ShadowDefinition<
-    Parameters<C>[0],
-    C["meta"]["name"],
-    C["meta"]["parts"][number],
-    Part,
-    TNode
-  >;
-}
-
 export function createRuntime(options: RuntimeOptions = {}): Runtime {
   const state: RuntimeState = {
     createHooks: [],
     renderHooks: [],
     resolveComponentHooks: [],
     containerHooks: [],
-    shadowRegistry: createShadowRegistry(options.shadows),
     overrides: new Map(Object.entries(options.overrides ?? {})),
   };
-  const registry = createComponentRegistry(options.components ?? []);
+
+  const validateComponent = createComponentNames();
+  const replacements = new Map<Component<any, any>, Component<any, any>>();
+  const replaceComponent: Runtime["replaceComponent"] = (component, replacement) => {
+    if (replacements.has(component))
+      throw new Error(
+        `meowjsx already has a replacement for ${component.meta?.name ?? component.name}`,
+      );
+    replacements.set(component, replacement);
+    let active = true;
+    return () => {
+      if (!active) return;
+      active = false;
+      replacements.delete(component);
+    };
+  };
+  for (const entry of options.replacements ?? [])
+    replaceComponent(entry.component, entry.replacement);
 
   const runtime = {} as Runtime;
   // The cleanups each mount hook still owes, so uninstalling its plugin can release them.
@@ -239,14 +225,8 @@ export function createRuntime(options: RuntimeOptions = {}): Runtime {
         contributionCleanups.push(() => removeHook(state.resolveComponentHooks, entry));
       }
 
-      for (const shadow of plugin.shadows ?? []) {
-        const disposeShadow = state.shadowRegistry.register(shadow);
-        contributionCleanups.push(disposeShadow);
-      }
-      for (const component of plugin.components ?? []) {
-        const disposeComponent = registry.register(component);
-        contributionCleanups.push(disposeComponent);
-      }
+      for (const entry of plugin.replacements ?? [])
+        contributionCleanups.push(replaceComponent(entry.component, entry.replacement));
 
       for (const [name, replacement] of Object.entries(plugin.overrides ?? {})) {
         previousOverrides.set(name, state.overrides.get(name));
@@ -261,8 +241,6 @@ export function createRuntime(options: RuntimeOptions = {}): Runtime {
 
       const setupCleanup = plugin.setup?.({
         runtime,
-        registry,
-        shadowRegistry: state.shadowRegistry,
         onCleanup: registerPluginCleanup,
       });
       if (setupCleanup) registerPluginCleanup(setupCleanup);
@@ -326,14 +304,17 @@ export function createRuntime(options: RuntimeOptions = {}): Runtime {
   fragments.add(Fragment);
   const targetHooks: RuntimeTargetHooks = {
     invokeComponent(component, props, contextScope) {
-      let selected = component;
-      for (const entry of state.resolveComponentHooks) {
+      const declared = replacements.get(component);
+      let selected = declared ?? component;
+      for (const entry of declared ? [] : state.resolveComponentHooks) {
         const replacement = entry.handler({ component, props, runtime });
         if (replacement !== undefined) {
           selected = replacement;
           break;
         }
       }
+      validateComponent(component);
+      if (selected !== component) validateComponent(selected, component);
       return {
         ...invokeComponent(selected, props, runtime, contextScope),
         component: selected,
@@ -383,19 +364,6 @@ export function createRuntime(options: RuntimeOptions = {}): Runtime {
     strategy: RenderStrategy<TNode>,
     rendererOptions: RuntimeRendererOptions<TNode> = {},
   ): TargetRenderer<TNode> => {
-    const defaultOnMount = (vnode: RenderableVNode): void => {
-      const identity = vnode.componentPart;
-      if (!identity || !registry.has(identity.component)) return;
-      const hasShadow = state.shadowRegistry.list().some((shadow) => {
-        return shadow.component.meta.name === identity.component && shadow.part === identity.part;
-      });
-      if (hasShadow) {
-        throw new Error(
-          `meowjsx target renderer needs an onMount hook for shadow ${identity.component}.${identity.part}`,
-        );
-      }
-    };
-
     return createTargetRenderer(strategy, {
       invokeComponent(component, props, contextScope) {
         const invocation = targetHooks.invokeComponent(
@@ -419,33 +387,19 @@ export function createRuntime(options: RuntimeOptions = {}): Runtime {
           | RenderableComponent
           | undefined;
       },
-      onMount: rendererOptions.onMount ?? defaultOnMount,
+      onMount: rendererOptions.onMount,
       onError: rendererOptions.onError,
       observer: rendererOptions.observer,
     });
   };
 
-  const registerShadows = (shadows: readonly AnyShadowDefinition[]): Cleanup => {
-    const disposals = shadows.map((shadow) => state.shadowRegistry.register(shadow));
-    let active = true;
-    return () => {
-      if (!active) return;
-      active = false;
-      for (const dispose of disposals.reverse()) dispose();
-    };
-  };
-
   Object.assign(runtime, {
-    registry,
-    shadowRegistry: state.shadowRegistry,
     h,
     raw,
     Fragment,
     targetHooks,
     createRenderer,
-    registerComponent: registry.register,
-    registerShadow: state.shadowRegistry.register,
-    registerShadows,
+    replaceComponent,
     use,
   });
 
@@ -461,12 +415,9 @@ function defaultMember<Key extends keyof Runtime>(key: Key): Runtime[Key] {
   return defaultRuntime[key];
 }
 
-export const registry = /* @__PURE__ */ defaultMember("registry");
 export const h = /* @__PURE__ */ defaultMember("h");
 export const raw = /* @__PURE__ */ defaultMember("raw");
 export const Fragment = /* @__PURE__ */ defaultMember("Fragment");
-
-export const registerComponent = /* @__PURE__ */ defaultMember("registerComponent");
 
 export function useRuntime(plugin: RuntimePluginOption): Cleanup {
   return defaultRuntime.use(plugin);

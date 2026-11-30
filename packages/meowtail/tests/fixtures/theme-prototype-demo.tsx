@@ -70,7 +70,7 @@ PrototypePane.meta = {
 } as const;
 
 export function installPrototype(runtime: Runtime) {
-  return runtime.use(createMeowtail({ components: [PrototypeButton, PrototypePane] }));
+  return runtime.use(createMeowtail());
 }
 
 const button = parts<typeof PrototypeButton>("prototype-button");

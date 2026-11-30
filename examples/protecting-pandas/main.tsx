@@ -1,7 +1,7 @@
 import { defaultRuntime } from "meowjsx";
 import { render } from "meowjsx/web";
-import { ImagePreview, Inline, Stack, installMeowtail } from "meowtail";
-import { installMeowSlides } from "meowslides";
+import { createMeowtail } from "meowtail";
+
 import { presentationOptions, presentationTheme } from "meowslides/theme";
 import { applyTheme, mountStyles } from "meowcss/web";
 import { installFocusModality } from "meowtail/web";
@@ -10,8 +10,7 @@ import { lessonCss } from "./lesson.styles";
 
 const root = document.querySelector<HTMLElement>("#app");
 if (!root) throw new Error("Lesson mount point is missing");
-const uninstall = installMeowtail({ components: [ImagePreview, Inline, Stack] }, defaultRuntime);
-const uninstallSlides = installMeowSlides();
+const uninstall = defaultRuntime.use(createMeowtail());
 installFocusModality(document);
 const restore = applyTheme(
   document.documentElement,
@@ -32,7 +31,7 @@ window.addEventListener(
     mounted.unmount();
     removeStyles();
     restore();
-    uninstallSlides();
+
     uninstall();
   },
   { once: true },

@@ -1,167 +1,160 @@
 # Component contract status
 
-This status table reflects Phase 2 (0 liveness / 0 DOM state violations) and Phase 3 (dedicated stories added for 19 standalone components).
+This table is generated from the v2 static audit: 152 component entries and 93 findings (change-details: 26, legacy-state: 11, props-uninspected: 3, retired-component: 10, retired-prop: 43). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
 
-The inventory has 152 entries: 145 registered components plus seven public wrappers or parts not separately registered. There are 74 tracked findings: 0 prop liveness mismatches, 0 legacy DOM state attributes, and 74 missing dedicated story files (mostly sub-parts or components covered in shared stories).
+The audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness and owned JSX state. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).
 
-See [the baseline](tests/unit/contract-baseline.json) for machine-readable findings and [the contract](CONTRACT.md) for the target.
-
-These findings measure contract v1. Contract v2 replaces `data-slot` with `data-slot`, `data-state` with presence attributes, `as`
-and per-component `href` with `render`, and adds change details and controllers; the audit and this
-table are rewritten for v2 as the first implementation step of the
-[UI foundations proposal](../../docs/designs/2026-12-01-meowtail-ui-foundations.md#implementation-and-acceptance).
-
-| Component                   | Tier         | Tracked findings                                       |
-| --------------------------- | ------------ | ------------------------------------------------------ |
-| `accordion`                 | Beta         | None detected                                          |
-| `action-rail`               | Beta         | None detected                                          |
-| `action-row`                | Beta         | None detected                                          |
-| `add-button`                | Beta         | Missing story: `add-button.stories.tsx`                |
-| `alert`                     | Beta         | None detected                                          |
-| `app-bar`                   | Beta         | None detected                                          |
-| `aspect-ratio`              | Beta         | Missing story: `aspect-ratio.stories.tsx`              |
-| `assistant-composer`        | Beta         | Missing story: `assistant-composer.stories.tsx`        |
-| `assistant-markdown`        | Beta         | Missing story: `assistant-markdown.stories.tsx`        |
-| `assistant-question`        | Beta         | Missing story: `assistant-question.stories.tsx`        |
-| `assistant-steps`           | Beta         | Missing story: `assistant-steps.stories.tsx`           |
-| `assistant-view`            | Beta         | Missing story: `assistant-view.stories.tsx`            |
-| `autocomplete`              | Beta         | None detected                                          |
-| `avatar`                    | Beta         | None detected                                          |
-| `badge`                     | Beta         | Missing story: `badge.stories.tsx`                     |
-| `breadcrumb`                | Beta         | None detected                                          |
-| `button`                    | Beta         | Missing story: `button.stories.tsx`                    |
-| `card`                      | Beta         | None detected                                          |
-| `card-action`               | Beta         | Missing story: `card-action.stories.tsx`               |
-| `card-content`              | Beta         | Missing story: `card-content.stories.tsx`              |
-| `card-description`          | Beta         | Missing story: `card-description.stories.tsx`          |
-| `card-footer`               | Beta         | Missing story: `card-footer.stories.tsx`               |
-| `card-header`               | Beta         | Missing story: `card-header.stories.tsx`               |
-| `card-title`                | Beta         | Missing story: `card-title.stories.tsx`                |
-| `chart`                     | Beta         | None detected                                          |
-| `chat-attachments`          | Beta         | Missing story: `chat-attachments.stories.tsx`          |
-| `chat-bubble`               | Beta         | Missing story: `chat-bubble.stories.tsx`               |
-| `chat-composer`             | Beta         | Missing story: `chat-composer.stories.tsx`             |
-| `chat-conversation`         | Beta         | Missing story: `chat-conversation.stories.tsx`         |
-| `chat-conversation-latest`  | Beta         | Missing story: `chat-conversation-latest.stories.tsx`  |
-| `chat-frame`                | Beta         | Missing story: `chat-frame.stories.tsx`                |
-| `chat-header`               | Beta         | None detected                                          |
-| `chat-message`              | Beta         | None detected                                          |
-| `chat-message-actions`      | Beta         | Missing story: `chat-message-actions.stories.tsx`      |
-| `chat-message-list`         | Beta         | Missing story: `chat-message-list.stories.tsx`         |
-| `chat-message-list-content` | Beta         | Missing story: `chat-message-list-content.stories.tsx` |
-| `chat-message-list-date`    | Beta         | Missing story: `chat-message-list-date.stories.tsx`    |
-| `chat-message-list-item`    | Beta         | Missing story: `chat-message-list-item.stories.tsx`    |
-| `chat-process`              | Beta         | Missing story: `chat-process.stories.tsx`              |
-| `chat-question`             | Beta         | None detected                                          |
-| `chat-reasoning`            | Beta         | Missing story: `chat-reasoning.stories.tsx`            |
-| `chat-sources`              | Beta         | Missing story: `chat-sources.stories.tsx`              |
-| `chat-status`               | Beta         | Missing story: `chat-status.stories.tsx`               |
-| `chat-task`                 | Beta         | Missing story: `chat-task.stories.tsx`                 |
-| `chat-tool-call`            | Beta         | Missing story: `chat-tool-call.stories.tsx`            |
-| `checkbox`                  | Beta         | Missing story: `checkbox.stories.tsx`                  |
-| `choice-group`              | Beta         | Missing story: `choice-group.stories.tsx`              |
-| `choice-select`             | Beta         | None detected                                          |
-| `code-block`                | Beta         | None detected                                          |
-| `command-palette`           | Beta         | None detected                                          |
-| `command-trigger`           | Experimental | None detected                                          |
-| `composer-panel`            | Beta         | None detected                                          |
-| `container`                 | Beta         | Missing story: `container.stories.tsx`                 |
-| `context-menu`              | Beta         | None detected                                          |
-| `credential-source`         | Beta         | None detected                                          |
-| `description-item`          | Beta         | Missing story: `description-item.stories.tsx`          |
-| `description-list`          | Beta         | None detected                                          |
-| `detail-section`            | Beta         | Missing story: `detail-section.stories.tsx`            |
-| `dialog`                    | Beta         | Missing story: `dialog.stories.tsx`                    |
-| `dialog-actions`            | Beta         | Missing story: `dialog-actions.stories.tsx`            |
-| `dialog-header`             | Beta         | Missing story: `dialog-header.stories.tsx`             |
-| `dialog-panel`              | Beta         | Missing story: `dialog-panel.stories.tsx`              |
-| `diff-block`                | Beta         | None detected                                          |
-| `disclosure`                | Beta         | None detected                                          |
-| `drawer`                    | Beta         | None detected                                          |
-| `empty-state`               | Beta         | Missing story: `empty-state.stories.tsx`               |
-| `entry`                     | Beta         | Missing story: `entry.stories.tsx`                     |
-| `entry-list`                | Beta         | None detected                                          |
-| `field`                     | Beta         | None detected                                          |
-| `field-group`               | Beta         | Missing story: `field-group.stories.tsx`               |
-| `form`                      | Beta         | None detected                                          |
-| `grid`                      | Beta         | Missing story: `grid.stories.tsx`                      |
-| `hover-card`                | Beta         | None detected                                          |
-| `icon-button`               | Beta         | Missing story: `icon-button.stories.tsx`               |
-| `icon-rail`                 | Beta         | None detected                                          |
-| `image-lightbox`            | Beta         | None detected                                          |
-| `image-preview`             | Beta         | None detected                                          |
-| `inline`                    | Beta         | Missing story: `inline.stories.tsx`                    |
-| `input`                     | Beta         | Missing story: `input.stories.tsx`                     |
-| `item`                      | Beta         | None detected                                          |
-| `json-block`                | Beta         | None detected                                          |
-| `json-tree`                 | Beta         | None detected                                          |
-| `layout-item`               | Beta         | Missing story: `layout-item.stories.tsx`               |
-| `link`                      | Beta         | None detected                                          |
-| `list-group`                | Beta         | None detected                                          |
-| `list-row`                  | Beta         | Missing story: `list-row.stories.tsx`                  |
-| `markdown`                  | Beta         | None detected                                          |
-| `menu`                      | Beta         | None detected                                          |
-| `menu-button`               | Beta         | None detected                                          |
-| `mermaid-diagram`           | Beta         | None detected                                          |
-| `meta-row`                  | Beta         | None detected                                          |
-| `modal`                     | Beta         | None detected                                          |
-| `nav-item`                  | Beta         | Missing story: `nav-item.stories.tsx`                  |
-| `nav-list`                  | Beta         | None detected                                          |
-| `number-input`              | Beta         | None detected                                          |
-| `output-block`              | Beta         | Missing story: `output-block.stories.tsx`              |
-| `page`                      | Beta         | None detected                                          |
-| `page-frame`                | Beta         | Missing story: `page-frame.stories.tsx`                |
-| `page-header`               | Beta         | Missing story: `page-header.stories.tsx`               |
-| `pagination`                | Beta         | None detected                                          |
-| `path-label`                | Beta         | Missing story: `path-label.stories.tsx`                |
-| `path-picker`               | Beta         | None detected                                          |
-| `pill`                      | Beta         | None detected                                          |
-| `popover`                   | Beta         | None detected                                          |
-| `process-group`             | Beta         | None detected                                          |
-| `process-step`              | Beta         | Missing story: `process-step.stories.tsx`              |
-| `progress`                  | Beta         | None detected                                          |
-| `prose`                     | Beta         | Missing story: `prose.stories.tsx`                     |
-| `rail-item`                 | Beta         | Missing story: `rail-item.stories.tsx`                 |
-| `rail-section`              | Beta         | Missing story: `rail-section.stories.tsx`              |
-| `read-block`                | Beta         | Missing story: `read-block.stories.tsx`                |
-| `region-layout`             | Beta         | None detected                                          |
-| `resource-card`             | Beta         | Missing story: `resource-card.stories.tsx`             |
-| `resource-link`             | Beta         | None detected                                          |
-| `risk-confirmation`         | Beta         | None detected                                          |
-| `search-block`              | Beta         | None detected                                          |
-| `search-input`              | Beta         | Missing story: `search-input.stories.tsx`              |
-| `section`                   | Beta         | None detected                                          |
-| `segmented-control`         | Beta         | Missing story: `segmented-control.stories.tsx`         |
-| `select`                    | Beta         | Missing story: `select.stories.tsx`                    |
-| `separator`                 | Beta         | Missing story: `separator.stories.tsx`                 |
-| `shortcut-keys`             | Beta         | Missing story: `shortcut-keys.stories.tsx`             |
-| `sidebar`                   | Experimental | None detected                                          |
-| `skeleton`                  | Beta         | None detected                                          |
-| `skeleton-boundary`         | Beta         | None detected                                          |
-| `slider`                    | Beta         | None detected                                          |
-| `spinner`                   | Beta         | None detected                                          |
-| `stack`                     | Beta         | Missing story: `stack.stories.tsx`                     |
-| `stat`                      | Beta         | None detected                                          |
-| `stat-group`                | Experimental | None detected                                          |
-| `state-dot`                 | Beta         | Missing story: `state-dot.stories.tsx`                 |
-| `status`                    | Beta         | None detected                                          |
-| `status-dot`                | Beta         | None detected                                          |
-| `switch`                    | Beta         | None detected                                          |
-| `table`                     | Beta         | None detected                                          |
-| `tabs`                      | Beta         | None detected                                          |
-| `tag`                       | Beta         | None detected                                          |
-| `task-list`                 | Beta         | Missing story: `task-list.stories.tsx`                 |
-| `terminal-block`            | Beta         | Missing story: `terminal-block.stories.tsx`            |
-| `text`                      | Beta         | Missing story: `text.stories.tsx`                      |
-| `text-shimmer`              | Beta         | None detected                                          |
-| `textarea`                  | Beta         | None detected                                          |
-| `timeline`                  | Beta         | None detected                                          |
-| `timeline-item`             | Beta         | Missing story: `timeline-item.stories.tsx`             |
-| `toast`                     | Beta         | None detected                                          |
-| `token-field`               | Beta         | None detected                                          |
-| `toolbar`                   | Beta         | Missing story: `toolbar.stories.tsx`                   |
-| `tooltip`                   | Beta         | Missing story: `tooltip.stories.tsx`                   |
-| `tree-view`                 | Beta         | None detected                                          |
-| `web-block`                 | Beta         | None detected                                          |
-| `window-title-bar`          | Beta         | None detected                                          |
-| `work-card`                 | Beta         | None detected                                          |
+| Component                   | Tier         | Static v2 findings                                                                                                                                                                                                                      |
+| --------------------------- | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accordion`                 | Beta         | change-details: `onValueChange`                                                                                                                                                                                                         |
+| `action-rail`               | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `action-row`                | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `add-button`                | Beta         | retired-component: `AddButton`; retired-prop: `href`                                                                                                                                                                                    |
+| `alert`                     | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `app-bar`                   | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `aspect-ratio`              | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `assistant-composer`        | Beta         | props-uninspected: `AssistantComposer`                                                                                                                                                                                                  |
+| `assistant-markdown`        | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `assistant-question`        | Beta         | props-uninspected: `AssistantQuestionView`                                                                                                                                                                                              |
+| `assistant-steps`           | Beta         | props-uninspected: `AssistantSteps`                                                                                                                                                                                                     |
+| `assistant-view`            | Beta         | change-details: `onDraftChange`; change-details: `onModelChange`; change-details: `onReasoningChange`; legacy-state: `data-state`                                                                                                       |
+| `autocomplete`              | Beta         | change-details: `onValueChange`                                                                                                                                                                                                         |
+| `avatar`                    | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `badge`                     | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `breadcrumb`                | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `button`                    | Beta         | retired-prop: `href`                                                                                                                                                                                                                    |
+| `card`                      | Beta         | retired-prop: `as`                                                                                                                                                                                                                      |
+| `card-action`               | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `card-content`              | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `card-description`          | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `card-footer`               | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `card-header`               | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `card-title`                | Beta         | retired-prop: `as`                                                                                                                                                                                                                      |
+| `chart`                     | Beta         | legacy-state: `data-state`                                                                                                                                                                                                              |
+| `chat-attachments`          | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `chat-bubble`               | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `chat-composer`             | Beta         | change-details: `onValueChange`                                                                                                                                                                                                         |
+| `chat-conversation`         | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `chat-conversation-latest`  | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `chat-frame`                | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `chat-header`               | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `chat-message`              | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `chat-message-actions`      | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `chat-message-list`         | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `chat-message-list-content` | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `chat-message-list-date`    | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `chat-message-list-item`    | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `chat-process`              | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `chat-question`             | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `chat-reasoning`            | Beta         | legacy-state: `data-state`                                                                                                                                                                                                              |
+| `chat-sources`              | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `chat-status`               | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `chat-task`                 | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `chat-tool-call`            | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `checkbox`                  | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `choice-group`              | Beta         | change-details: `onValueChange`; retired-component: `ChoiceGroup`                                                                                                                                                                       |
+| `choice-select`             | Beta         | change-details: `onValueChange`; retired-component: `ChoiceSelect`; retired-prop: `matchTriggerWidth`; retired-prop: `placement`                                                                                                        |
+| `code-block`                | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `command-palette`           | Beta         | change-details: `onOpenChange`                                                                                                                                                                                                          |
+| `command-trigger`           | Experimental | None detected by these rules                                                                                                                                                                                                            |
+| `composer-panel`            | Beta         | change-details: `onValueChange`                                                                                                                                                                                                         |
+| `container`                 | Beta         | retired-prop: `as`                                                                                                                                                                                                                      |
+| `context-menu`              | Beta         | change-details: `onOpenChange`                                                                                                                                                                                                          |
+| `credential-source`         | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `description-item`          | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `description-list`          | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `detail-section`            | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `dialog`                    | Beta         | retired-prop: `describedBy`; retired-prop: `labelledBy`                                                                                                                                                                                 |
+| `dialog-actions`            | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `dialog-header`             | Beta         | retired-prop: `descriptionId`                                                                                                                                                                                                           |
+| `dialog-panel`              | Beta         | retired-prop: `as`                                                                                                                                                                                                                      |
+| `diff-block`                | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `disclosure`                | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `drawer`                    | Beta         | change-details: `onOpenChange`                                                                                                                                                                                                          |
+| `empty-state`               | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `entry`                     | Beta         | retired-prop: `href`                                                                                                                                                                                                                    |
+| `entry-list`                | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `field`                     | Beta         | retired-prop: `descriptionId`; retired-prop: `errorId`; retired-prop: `htmlFor`                                                                                                                                                         |
+| `field-group`               | Beta         | retired-component: `FieldGroup`; retired-prop: `descriptionId`                                                                                                                                                                          |
+| `form`                      | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `grid`                      | Beta         | retired-prop: `as`                                                                                                                                                                                                                      |
+| `hover-card`                | Beta         | retired-prop: `trigger`                                                                                                                                                                                                                 |
+| `icon-button`               | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `icon-rail`                 | Beta         | legacy-state: `data-state`; retired-component: `IconRail`                                                                                                                                                                               |
+| `image-lightbox`            | Beta         | retired-prop: `trigger`                                                                                                                                                                                                                 |
+| `image-preview`             | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `inline`                    | Beta         | retired-prop: `as`                                                                                                                                                                                                                      |
+| `input`                     | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `item`                      | Beta         | retired-prop: `as`; retired-prop: `href`                                                                                                                                                                                                |
+| `json-block`                | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `json-tree`                 | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `layout-item`               | Beta         | retired-prop: `as`                                                                                                                                                                                                                      |
+| `link`                      | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `list-group`                | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `list-row`                  | Beta         | legacy-state: `data-state`                                                                                                                                                                                                              |
+| `markdown`                  | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `menu`                      | Beta         | change-details: `onOpenChange`; retired-prop: `anchorElement`; retired-prop: `anchorRect`; retired-prop: `placement`; retired-prop: `trigger`                                                                                           |
+| `menu-button`               | Beta         | change-details: `onOpenChange`; retired-prop: `href`                                                                                                                                                                                    |
+| `mermaid-diagram`           | Beta         | legacy-state: `data-state`                                                                                                                                                                                                              |
+| `meta-row`                  | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `modal`                     | Beta         | change-details: `onOpenChange`; retired-component: `Modal`                                                                                                                                                                              |
+| `nav-item`                  | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `nav-list`                  | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `number-input`              | Beta         | change-details: `onValueChange`                                                                                                                                                                                                         |
+| `output-block`              | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `page`                      | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `page-frame`                | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `page-header`               | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `pagination`                | Beta         | change-details: `onPageChange`                                                                                                                                                                                                          |
+| `path-label`                | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `path-picker`               | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `pill`                      | Beta         | legacy-state: `data-state`                                                                                                                                                                                                              |
+| `popover`                   | Beta         | change-details: `onOpenChange`; retired-prop: `anchorElement`; retired-prop: `anchorRect`; retired-prop: `labelledBy`; retired-prop: `matchTriggerWidth`; retired-prop: `placement`; retired-prop: `trigger`; retired-prop: `triggerId` |
+| `process-group`             | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `process-step`              | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `progress`                  | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `prose`                     | Beta         | retired-prop: `as`                                                                                                                                                                                                                      |
+| `rail-item`                 | Beta         | retired-component: `RailItem`; retired-prop: `href`                                                                                                                                                                                     |
+| `rail-section`              | Beta         | retired-component: `RailSection`; retired-prop: `href`                                                                                                                                                                                  |
+| `read-block`                | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `region-layout`             | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `resource-card`             | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `resource-link`             | Beta         | retired-prop: `href`                                                                                                                                                                                                                    |
+| `risk-confirmation`         | Beta         | change-details: `onAcknowledgedChange`                                                                                                                                                                                                  |
+| `search-block`              | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `search-input`              | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `section`                   | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `segmented-control`         | Beta         | change-details: `onValueChange`                                                                                                                                                                                                         |
+| `select`                    | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `separator`                 | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `shortcut-keys`             | Beta         | retired-component: `ShortcutKeys`                                                                                                                                                                                                       |
+| `sidebar`                   | Experimental | None detected by these rules                                                                                                                                                                                                            |
+| `skeleton`                  | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `skeleton-boundary`         | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `slider`                    | Beta         | change-details: `onValueChange`                                                                                                                                                                                                         |
+| `spinner`                   | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `stack`                     | Beta         | retired-prop: `as`                                                                                                                                                                                                                      |
+| `stat`                      | Beta         | retired-prop: `href`                                                                                                                                                                                                                    |
+| `stat-group`                | Experimental | None detected by these rules                                                                                                                                                                                                            |
+| `state-dot`                 | Beta         | legacy-state: `data-state`; retired-component: `StateDot`                                                                                                                                                                               |
+| `status`                    | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `status-dot`                | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `switch`                    | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `table`                     | Beta         | change-details: `onSelectedChange`; change-details: `onSortChange`                                                                                                                                                                      |
+| `tabs`                      | Beta         | change-details: `onValueChange`                                                                                                                                                                                                         |
+| `tag`                       | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `task-list`                 | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `terminal-block`            | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `text`                      | Beta         | retired-prop: `as`                                                                                                                                                                                                                      |
+| `text-shimmer`              | Beta         | legacy-state: `data-state`                                                                                                                                                                                                              |
+| `textarea`                  | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `timeline`                  | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `timeline-item`             | Beta         | legacy-state: `data-state`                                                                                                                                                                                                              |
+| `toast`                     | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `token-field`               | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `toolbar`                   | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `tooltip`                   | Beta         | retired-prop: `trigger`                                                                                                                                                                                                                 |
+| `tree-view`                 | Beta         | change-details: `onExpandedChange`; change-details: `onSelectedChange`; legacy-state: `data-state`                                                                                                                                      |
+| `web-block`                 | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `window-title-bar`          | Beta         | None detected by these rules                                                                                                                                                                                                            |
+| `work-card`                 | Beta         | None detected by these rules                                                                                                                                                                                                            |

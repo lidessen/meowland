@@ -1,9 +1,4 @@
-import {
-  defaultRuntime,
-  type RegisteredComponent,
-  type Runtime,
-  type RuntimePlugin,
-} from "meowjsx";
+import type { RegisteredComponent } from "meowjsx";
 import { MDXSlide } from "./mdx";
 import {
   Presentation,
@@ -52,17 +47,4 @@ declare module "meowjsx" {
     "presentation-video": { parts: (typeof PresentationVideo.meta.parts)[number] };
     "presentation-audio": { parts: (typeof PresentationAudio.meta.parts)[number] };
   }
-}
-
-/** Register slides only. The host installs Meowtail's shared UI and style adapter separately. */
-export function createMeowSlides({
-  components = meowSlidesComponents,
-}: {
-  components?: readonly RegisteredComponent[];
-} = {}): RuntimePlugin {
-  return { name: "meow-slides", components };
-}
-
-export function installMeowSlides(runtime: Runtime = defaultRuntime): () => void {
-  return runtime.use(createMeowSlides({ components: meowSlidesComponents }));
 }

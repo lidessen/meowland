@@ -1,7 +1,6 @@
 import { themeAttributes, type ThemeDefinition } from "meowcss";
-import "./runtime";
 import { h, type Child } from "meowjsx";
-import { renderToHtml } from "meowjsx/web";
+import { renderToHtml } from "./runtime";
 import { Breadcrumb, NavList, SearchInput, tabsIndex, type NavListGroup } from "meowtail";
 import { Icon, IconSource, type IconSourceProps } from "meowtail/icons";
 import { focusModalityScript } from "meowtail/web";

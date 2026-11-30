@@ -10,8 +10,6 @@ remain in their linked guides.
 
 The presentation player, Reveal, media lifecycle, presentation content layouts, and themes have moved into the separate [MeowSlides](../meowslides/README.md). Meowtail does not depend on the presentation package in reverse, and the old `meowtail/presentation` and root presentation exports are removed; shared UI and layout are still provided by this package.
 
-This package's npm name is `meowtail`; existing APIs such as `createMeowtail`, `installMeowtail`, and `createMeowtailCatalog`, along with runtime style identity, stay unchanged. Use the new package import path; do not derive new function names, `data-*` markers, or CSS variables from the package name.
-
 Agents building an application with this package start with the
 [Meowland skill](https://github.com/lidessen/meowland/blob/main/skills/meowland/SKILL.md) (`npx skills add lidessen/meowland --skill meowland`)
 and the Markdown component pages listed in [meowland.dev/llms.txt](https://meowland.dev/llms.txt).
@@ -29,7 +27,7 @@ authoring contract. The published releases remain listed in the root README.
 ## Minimal browser integration
 
 In a browser entry point containing `<main id="app"></main>`, install two plugins on the runtime that
-renders the page: `createMeowtail` registers the components and `createMeowtailTheme` delivers the theme
+renders the page. `createMeowtail` binds style options and `createMeowtailTheme` delivers the theme
 to every Web mount. Rendering is then MeowJSX's own `render`.
 
 ```tsx
@@ -42,10 +40,7 @@ import { createMeowtailTheme } from "meowtail/web";
 const root = document.querySelector<HTMLElement>("#app");
 if (!root) throw new Error("Missing app root");
 const runtime = createRuntime({
-  plugins: [
-    createMeowtail({ components: [Button, Inline, Stack] }),
-    createMeowtailTheme({ theme: standardTheme }),
-  ],
+  plugins: [createMeowtail(), createMeowtailTheme({ theme: standardTheme })],
 });
 const mounted = createWebRenderer(runtime).render(
   <Stack align="start">
@@ -71,7 +66,7 @@ scheme never sits on a white page. The first mount in a document sets the page's
 last one releases it. A region embedded in a page whose ground belongs to the host passes
 `page: false`. A second themed
 render into the same container, or a container inside a shadow root, throws instead of leaving a
-page half-styled. Registration alone (`createMeowtail` without the theme plugin) changes nothing in the
+page half-styled. The style-props adapter alone (`createMeowtail` without the theme plugin) changes nothing in the
 document, and a bundle that only registers components carries no theme delivery. Static output does
 not run the theme plugin; deliver CSS at build time as described in
 [Component installation and style delivery](#component-installation-and-style-delivery).
@@ -831,8 +826,7 @@ A browser host normally installs both through the runtime, as in
 [Minimal browser integration](#minimal-browser-integration). The pieces below are what those two
 plugins do, and what a static host or a host with its own delivery uses directly.
 
-`createMeowtail({ components })` registers
-an explicit list of component functions and the style-props adapter. `standardTheme.cssText` provides
+`createMeowtail()` installs the style-props adapter. Each component supplies its own part and style metadata. `standardTheme.cssText` provides
 the complete CSS with variable declarations, component rules and built-in utility classes. A dynamic
 host can assemble it like this:
 
@@ -843,7 +837,7 @@ import { Button, createMeowtail } from "meowtail";
 import { standardTheme, standardOptions } from "meowtail/theme";
 import { applyTheme, mountStyles } from "meowcss/web";
 
-const runtime = createRuntime({ plugins: [createMeowtail({ components: [Button] })] });
+const runtime = createRuntime({ plugins: [createMeowtail()] });
 const web = createWebRenderer(runtime);
 const removeStyles = mountStyles(container.ownerDocument, standardTheme.cssText);
 const removeTheme = applyTheme(
@@ -859,11 +853,10 @@ removeTheme();
 removeStyles();
 ```
 
-When using defaultRuntime, call `installMeowtail({ components: [Button] }, defaultRuntime)` and use the
-same runtime for the initial render and dynamic controls. Hosts that need the complete catalog import
-`meowtailComponents` and pass it explicitly; selective registration does not import that catalog into the
-factory. Register the component families rendered by the host and its compositions on that runtime.
-No separate standard theme plugin needs to be installed. Valid values, defaults and carrier parts for
+When using the default runtime, install the adapter with
+`defaultRuntime.use(createMeowtail())`. Use the same runtime for the initial render and subsequent
+interactive content. Import `meowtailComponents` when a tool needs to enumerate the full catalog.
+Valid values, defaults and carrier parts for
 style props are declared by `meta.style: defineStyleProps(...)`; the adapter consumes the props so
 style options such as variant are not passed through as ordinary DOM attributes.
 `ThemedProps` provides union types and Signal inputs; components keep open native Props and therefore do not promise to reject all unknown attributes.
@@ -955,42 +948,12 @@ open component scenes and check light/dark, desktop and narrow screens, input dr
 see the DeepSeek migration record above for the current visual baseline. See meow-design (historical reference in the original product repository)
 for design judgment and polishing methods; its historical exploration recipes are not the standard theme specification.
 
-### Lifecycle extensions
+### Component lifecycle
 
-Static visuals use CSS. Use a shadow only when real DOM, instance state, listeners, or cleanup are needed:
-
-```ts
-// Web shadow: context.element is a real Element.
-import { signal } from "meowjsx/signal";
-import { defineShadow } from "meowjsx/web";
-
-runtime.use({
-  shadows: [
-    defineShadow(Button, "root", (props, context) => {
-      const active = signal(false);
-      context.effect(() => {
-        context.element.classList.toggle("is-active", active.value);
-      });
-      const enter = () => {
-        active.value = true;
-      };
-      const leave = () => {
-        active.value = false;
-      };
-      context.element.addEventListener("pointerenter", enter);
-      context.element.addEventListener("pointerleave", leave);
-      context.onCleanup(() => {
-        context.element.removeEventListener("pointerenter", enter);
-        context.element.removeEventListener("pointerleave", leave);
-      });
-    }),
-  ],
-});
-```
-
-Register centrally; do not generate wrapper components. Shadows and components import `signal` from `meowjsx/signal` and share the `effect`/`onCleanup` lifecycle API.
-Plugin uninstall blocks later application; instance cleanup for existing elements is handled by the unmount of their mount. Do not use
-renderToHtml + innerHTML instead of browser mounting that needs a lifecycle.
+Use a composed ref for behavior that needs the mounted DOM element. A ref can return a cleanup
+function. Inside a component, use its lifecycle context for effects and cleanup. For a deliberate
+runtime-wide substitution, call `runtime.replaceComponent(original, replacement)` and render the
+original function in the view.
 
 ### Files and verification
 
@@ -1007,5 +970,5 @@ renderToHtml + innerHTML instead of browser mounting that needs a lifecycle.
   loaded by this package's dedicated Playwright test config and not part of the component gallery.
 - Dashboard composition verification for Rossovia is still maintained by the product repository and is not a runnable command in this library; the library keeps no tests that depend on a product checkout.
 
-Browser acceptance covers the corresponding scenes and cannot be replaced by passing types or build. Component registration must apply to the runtime that actually renders;
+Browser acceptance covers the corresponding scenes and cannot be replaced by passing types or build. Install the style-props adapter on the runtime that renders;
 content that needs a lifecycle is mounted with render rather than inserted as an HTML string.

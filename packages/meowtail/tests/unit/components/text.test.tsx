@@ -3,11 +3,11 @@ import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { standardTheme } from "../../../src/theme/index";
-import { Prose, Text, installMeowtail, meowtailComponents } from "../../../src/index";
+import { Prose, Text, createMeowtail } from "../../../src/index";
 
 function render(child: Parameters<ReturnType<typeof createWebRenderer>["renderToHtml"]>[0]) {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   return createWebRenderer(runtime).renderToHtml(child);
 }
 
@@ -27,7 +27,7 @@ test("text is a paragraph in the body role unless the caller picks a role and el
 
 test("text roles accept a signal", () => {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   const variant = signal<"secondary" | "caption">("secondary");
   const host = createWebRenderer(runtime).renderToHtml(<Text variant={variant}>Note</Text>);
   expect(host).toContain('data-option-text-variant="secondary"');

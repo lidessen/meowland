@@ -53,7 +53,7 @@ theme, host components or providers.
 ```ts
 import { createRuntime } from "meowjsx";
 import { applyTheme, mountStyles } from "meowcss/web";
-import { createMeowtail, meowtailComponents } from "meowtail";
+import { createMeowtail } from "meowtail";
 import { standardTheme } from "meowtail/theme";
 import type { PreviewEnvironment } from "meowbook";
 
@@ -61,7 +61,7 @@ export default (({ root, onCleanup }) => {
   const document = root.ownerDocument;
   onCleanup(mountStyles(document, standardTheme.cssText));
   onCleanup(applyTheme(document.documentElement, standardTheme));
-  return createRuntime({ plugins: [createMeowtail({ components: meowtailComponents })] });
+  return createRuntime({ plugins: [createMeowtail()] });
 }) satisfies PreviewEnvironment;
 ```
 

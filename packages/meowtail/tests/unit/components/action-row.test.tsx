@@ -1,18 +1,11 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { renderToHtmlWithRuntime } from "meowjsx/web";
-import {
-  ActionRow,
-  Button,
-  CardFooter,
-  createMeowtail,
-  DialogActions,
-  meowtailComponents,
-} from "meowtail";
+import { ActionRow, Button, CardFooter, createMeowtail, DialogActions } from "meowtail";
 
 test("action rows render as plain rows; only a client measurement stacks them", () => {
   const html = renderToHtmlWithRuntime(
-    createRuntime({ plugins: [createMeowtail({ components: meowtailComponents })] }),
+    createRuntime({ plugins: [createMeowtail()] }),
     h("div", null, [
       h(ActionRow, { align: "end" }, [
         h(Button, { variant: "quiet" }, "Cancel"),

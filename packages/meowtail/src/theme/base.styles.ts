@@ -33,20 +33,21 @@ export const foundationStyles = css`
   /* A themed page: the document takes the canvas and tells the browser its scheme, so native
      controls, scrollbars and the overscroll area match instead of leaving a white page around a
      dark one. Only the theme plugin marks a page; an embedded region keeps its host's ground. */
-  :where(html[${pageAttribute}][data-meowcss-scope]) {
+  :where(html[${pageAttribute}][data-meowcss-scope], :scope:is(html[${pageAttribute}][data-meowcss-scope])) {
     background-color: ${uiTokens.surface.canvas};
     background-image: ${uiTokens.canvas.wash};
     background-attachment: fixed;
     color-scheme: light;
   }
-  :where(html[${pageAttribute}][data-meowcss-color-scheme="dark"]) {
+  :where(html[${pageAttribute}][data-meowcss-color-scheme="dark"], :scope:is(html[${pageAttribute}][data-meowcss-color-scheme="dark"])) {
     color-scheme: dark;
   }
-  :where(html[${pageAttribute}][data-meowcss-color-scheme="auto"]) {
+  :where(html[${pageAttribute}][data-meowcss-color-scheme="auto"], :scope:is(html[${pageAttribute}][data-meowcss-color-scheme="auto"])) {
     color-scheme: light dark;
   }
   :where(
     [data-meowcss-theme="meowtail"],
+    :scope[data-meowcss-theme="meowtail"],
     [data-meowcss-theme="meowtail"] *,
     [data-meowcss-theme="meowtail"] ::before,
     [data-meowcss-theme="meowtail"] ::after
@@ -125,18 +126,18 @@ export const foundationStyles = css`
      !important because each family's own ring is more specific than this floor. Tailwind's
      \`focus-visible:ring-*\` paints with box-shadow through these properties, so they go too. */
   :where([data-meowtail-focus-modality="pointer"])
-  :where([data-meowcss-theme="meowtail"], [data-meowcss-theme="meowtail"] *):focus-visible:not(${textEntry}) {
+  :where([data-meowcss-theme="meowtail"], :scope[data-meowcss-theme="meowtail"], [data-meowcss-theme="meowtail"] *):focus-visible:not(${textEntry}) {
     outline: none !important;
     --tw-ring-shadow: 0 0 #0000 !important;
     --tw-ring-offset-shadow: 0 0 #0000 !important;
   }
   /* Mobile Safari outlines tapped targets; every control here shows its own pressed or checked
      state instead. The property inherits, so the root covers parts and host elements alike. */
-  :where([data-meowcss-theme="meowtail"]) {
+  :where([data-meowcss-theme="meowtail"], :scope[data-meowcss-theme="meowtail"]) {
     -webkit-tap-highlight-color: transparent;
   }
   /* One quiet scrollbar for every scroll region: a thin control-line thumb on no track. */
-  :where([data-meowcss-theme="meowtail"], [data-meowcss-theme="meowtail"] *) {
+  :where([data-meowcss-theme="meowtail"], :scope[data-meowcss-theme="meowtail"], [data-meowcss-theme="meowtail"] *) {
     scrollbar-width: thin;
     scrollbar-color: ${uiTokens.line.control} transparent;
   }
@@ -145,7 +146,10 @@ export const foundationStyles = css`
 export const baseStyles = css`
   /* Establish UI typography at an entry root without resetting an author's
      typography when a nested region changes its theme or appearance. */
-  :where([data-meowcss-theme="meowtail"]:not([data-meowcss-theme] *)) {
+  :where(
+    [data-meowcss-theme="meowtail"]:not([data-meowcss-theme] *),
+    :scope[data-meowcss-theme="meowtail"]:not([data-meowcss-theme] *)
+  ) {
     font-family: ${uiTokens.type.sans};
     font-size: ${uiTokens.type.body};
     line-height: ${uiTokens.type.leading};
@@ -153,12 +157,13 @@ export const baseStyles = css`
   /* Unlike typography, ink must resolve again at a local appearance boundary. */
   :where(
     [data-meowcss-theme="meowtail"],
+    :scope[data-meowcss-theme="meowtail"],
     [data-meowcss-theme="meowtail"]
       [data-meowcss-scope]:not([data-meowcss-theme]:not([data-meowcss-theme="meowtail"]))
   ) {
     color: ${uiTokens.ink.primary};
   }
-  :where([data-meowcss-theme="meowtail"]) {
+  :where([data-meowcss-theme="meowtail"], :scope[data-meowcss-theme="meowtail"]) {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-autospace: normal;

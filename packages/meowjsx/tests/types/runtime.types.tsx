@@ -1,7 +1,6 @@
 import {
   createContext,
   useContext,
-  defineShadow,
   h,
   keyed,
   type Child,
@@ -9,7 +8,6 @@ import {
   type Component,
   type Context,
   type LifecycleScope,
-  type ShadowContext,
   type Props,
   type ThemeStyle,
   type RuntimePlugin,
@@ -47,7 +45,6 @@ type _LifecycleHasNoSignalFactory = Assert<"signal" extends keyof LifecycleScope
 type _ComponentHasNoSignalFactory = Assert<
   "signal" extends keyof Context<typeof Card> ? false : true
 >;
-type _ShadowHasNoSignalFactory = Assert<"signal" extends keyof ShadowContext ? false : true>;
 const rows = signal<readonly { id: string; label: string }[]>([]);
 const keyedChild: Child = keyed(
   rows,
@@ -161,23 +158,6 @@ function Card({ title }: CardProps, context: Context<typeof Card>): Child {
   );
 }
 Card.meta = cardContract;
-const CardRootShadow = defineShadow(Card, "root", (props, { component, element, effect }) => {
-  const name: "card" = component.component;
-  const part: "root" | "title" = component.part;
-  // Core owns the shadow contract, not a target node: the host handle stays
-  // target-neutral until a target package narrows it.
-  const handle: unknown = element;
-  effect(() => {
-    void handle;
-    void props.title;
-  });
-  void name;
-  void part;
-});
-
-// @ts-expect-error Shadows can only target metadata-declared parts.
-const _invalidCardShadow = defineShadow(Card, "description", () => {});
-void _invalidCardShadow;
 
 const cardNode: JSX.Element = <Card title="Typed card" />;
 const cardFactoryNode = h(Card, { title: "Factory card" });
@@ -192,19 +172,14 @@ const componentProvider = (
 const providedComponent: typeof Card = useContext(ComponentValue);
 void componentProvider;
 void providedComponent;
-void CardRootShadow;
 void cardNode;
 
 const lifecyclePlugin: RuntimePlugin = {
   name: "typed-plugin",
   enforce: "pre",
-  setup({ runtime, registry, shadowRegistry, onCleanup }) {
-    const contracts = registry.list();
-    const shadows = shadowRegistry.list();
+  setup({ runtime, onCleanup }) {
     onCleanup(() => {
       void runtime;
-      void contracts;
-      void shadows;
     });
   },
 };

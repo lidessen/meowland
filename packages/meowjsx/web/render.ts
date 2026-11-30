@@ -5,12 +5,10 @@ import {
   type Child,
   type MountResult,
   type Runtime,
-  type VNode,
 } from "../src/index";
 import type { RenderableChild, RendererOptions } from "../src/renderer";
 import { renderToHtmlWithRuntime } from "./html";
 import { createDomStrategy, setDOMProperty, type DomNode } from "./strategy";
-import { runShadows } from "./shadows";
 import { WebObservationContext } from "./observation";
 
 /**
@@ -45,7 +43,6 @@ export function createWebRenderer(
           setDOMProperty(node as Element, "value", vnode.props.value);
         else resetSelectedness(node as unknown as HTMLSelectElement);
       }
-      return runShadows(runtime, vnode as unknown as VNode, node as unknown as Element);
     },
     onError:
       options.onError ??

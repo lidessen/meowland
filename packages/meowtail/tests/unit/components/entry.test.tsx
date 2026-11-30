@@ -2,11 +2,11 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { Entry, EntryList, Page, Section } from "../../../src/components";
-import { installMeowtail, meowtailComponents } from "../../../src/registry";
+import { createMeowtail } from "../../../src/registry";
 
 function html(node: Parameters<ReturnType<typeof createWebRenderer>["renderToHtml"]>[0]) {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   return createWebRenderer(runtime).renderToHtml(node);
 }
 

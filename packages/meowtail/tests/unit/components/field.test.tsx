@@ -3,7 +3,7 @@ import { Window } from "happy-dom";
 import { createRuntime, h, type Child } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Field, Input, installMeowtail, meowtailComponents } from "../../../src/index";
+import { Field, Input, createMeowtail } from "../../../src/index";
 
 const dom = new Window() as unknown as Record<string, unknown>;
 for (const key of ["document", "HTMLElement", "HTMLInputElement", "Element", "Node"]) {
@@ -16,7 +16,7 @@ for (const key of ["document", "HTMLElement", "HTMLInputElement", "Element", "No
 
 function mount(node: Child) {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   const host = document.createElement("div");
   document.body.append(host);
   const mounted = createWebRenderer(runtime).render(node, host);

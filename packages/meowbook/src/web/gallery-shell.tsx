@@ -2,8 +2,7 @@ import { h, createRuntime, keyed, type Child, type ComponentRenderContext } from
 import { createWebRenderer } from "meowjsx/web";
 import { batch as flush, derived, mapSignal, signal } from "meowjsx/signal";
 import {
-  installMeowtail,
-  meowtailComponents,
+  createMeowtail,
   Button,
   NavList,
   SearchInput,
@@ -1025,7 +1024,7 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
 /** Only tool composition lives here; controls, icons and theme are Meowtail. */
 export function mountGallery(props: GalleryProps) {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   applyTheme(document.documentElement, standardTheme);
   installFocusModality(document);
   return createWebRenderer(runtime).render(<Gallery {...props} />, document.body);

@@ -1,12 +1,12 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { Alert, installMeowtail, meowtailComponents } from "meowtail";
+import { Alert, createMeowtail } from "meowtail";
 import { standardTheme } from "../../../src/theme";
 
 function web() {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   return createWebRenderer(runtime);
 }
 

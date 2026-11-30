@@ -119,17 +119,14 @@ nullish values and empty strings. Static HTML reads the current values without s
 lists do not interpret object dictionaries or merge conflicting classes. The
 [MeowCSS guide](/packages/meowcss/#class-values-and-cx) covers reusable class values and `cx`.
 
-## Shadows
+## Metadata and replacements
 
-`defineShadow(component, part, setup)` creates a definition for behavior attached to a declared
-component part. Register that definition through `createRuntime({ shadows: [...] })` or a runtime
-plugin. Defining it does not run setup; the target runs setup when it mounts the matching part and
-releases the instance on unmount. Component parts remain the theme's styling boundary.
+A component declares its parts in static `meta`, which MeowJSX reads when the component first
+renders. Two different functions with the same name cause an error. To deliberately substitute one
+function for another, call `runtime.replaceComponent(original, replacement)`. Future mounts use
+the replacement’s parts and lifecycle, and the returned cleanup removes the substitution.
 
-Import `defineShadow` from `meowjsx/web` for browser behavior; its context supplies a real `Element`.
-The core `defineShadow` keeps the host handle generic for other targets. `context.effect` and
-`context.onCleanup` follow the same mount lifecycle as components. The former `shadow` function alias
-is removed; `defineShadow` is the declaration API.
+Compose a ref with a part ref when behavior needs the mounted element. The ref can return cleanup.
 
 ## Internationalization
 

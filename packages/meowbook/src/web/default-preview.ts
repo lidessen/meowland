@@ -1,5 +1,5 @@
 import { createRuntime } from "meowjsx";
-import { createMeowtail, meowtailComponents } from "meowtail";
+import { createMeowtail } from "meowtail";
 import { standardOptions, standardTheme } from "meowtail/theme";
 import { installFocusModality } from "meowtail/web";
 import { applyTheme, mountStyles } from "meowcss/web";
@@ -22,6 +22,6 @@ const preview: PreviewEnvironment = ({ root, onCleanup }) => {
     applyTheme(document.documentElement, standardTheme, standardOptions.select({ scheme })),
   );
   onCleanup(installFocusModality(document));
-  return createRuntime({ plugins: [createMeowtail({ components: meowtailComponents })] });
+  return createRuntime({ plugins: [createMeowtail()] });
 };
 export default preview;

@@ -10,12 +10,9 @@ import {
   Card,
   ChatMessageListItem,
   ChatToolCall,
-  meowtailComponents,
 } from "../../../src/index";
 
-const { renderToHtml } = createWebRenderer(
-  createRuntime({ plugins: [createMeowtail({ components: meowtailComponents })] }),
-);
+const { renderToHtml } = createWebRenderer(createRuntime({ plugins: [createMeowtail()] }));
 
 test("composer uses a labelled icon action and accepts alternate visible content", () => {
   const html = renderToHtml(<ChatComposer submitLabel="Send message" />);

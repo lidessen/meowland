@@ -1,13 +1,7 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import {
-  Chart,
-  admitSeries,
-  installMeowtail,
-  meowtailComponents,
-  niceTicks,
-} from "../../../src/index";
+import { Chart, admitSeries, createMeowtail, niceTicks } from "../../../src/index";
 import { barRect, linePath, valueDomain } from "../../../src/components/chart-scale";
 
 test("ticks are round numbers covering the range, and degenerate ranges stay usable", () => {
@@ -50,7 +44,7 @@ test("bars start at zero, negative values grow down and missing values draw noth
 
 test("the figure is labelled, the drawing is hidden and the plot is the focus target", () => {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   const output = createWebRenderer(runtime).renderToHtml(
     <Chart
       type="bar"

@@ -2,13 +2,7 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { derived, signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import {
-  Markdown,
-  installMeowtail,
-  markdownBlocks,
-  meowtailComponents,
-  repairMarkdownTail,
-} from "../../../src/index";
+import { Markdown, createMeowtail, markdownBlocks, repairMarkdownTail } from "../../../src/index";
 import { AssistantMarkdown } from "../../../src/chat/assistant-markdown";
 import { mountComponent } from "./mount";
 
@@ -68,7 +62,7 @@ test("blocks take their element from the token, skip empty tokens and resolve la
 
 function runtime() {
   const value = createRuntime();
-  installMeowtail({ components: meowtailComponents }, value);
+  value.use(createMeowtail());
   return value;
 }
 

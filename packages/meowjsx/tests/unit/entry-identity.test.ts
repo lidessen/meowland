@@ -13,7 +13,8 @@ import * as web from "../../web/index";
 test("root, automatic JSX, development JSX and Web share the same runtime and context", () => {
   expect(runtimeEntry).toBe(defaultRuntime);
   expect(defaultWebRenderer.runtime).toBe(defaultRuntime);
-  expect(rootSignals.defineShadow).toBe(runtimeSignals.defineShadow);
+  expect(rootSignals.getPartMeta).toBe(runtimeSignals.getPartMeta);
+  expect("defineShadow" in rootSignals).toBe(false);
   expect("shadow" in rootSignals).toBe(false);
   expect("shadow" in runtimeSignals).toBe(false);
   expect(web.render).toBe(defaultWebRenderer.render);

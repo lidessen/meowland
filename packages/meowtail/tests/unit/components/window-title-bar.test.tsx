@@ -2,10 +2,10 @@ import { expect, test } from "bun:test";
 import { h, defaultRuntime } from "meowjsx";
 import { renderToHtml } from "meowjsx/web";
 import { WindowTitleBar } from "../../../src/components/window-title-bar";
-import { installMeowtail, meowtailComponents } from "../../../src/registry";
+import { createMeowtail } from "../../../src/registry";
 import { standardTheme } from "../../../src/theme";
 
-installMeowtail({ components: meowtailComponents }, defaultRuntime);
+defaultRuntime.use(createMeowtail());
 
 test("the title bar is a header with leading, title and trailing slots", () => {
   const html = renderToHtml(

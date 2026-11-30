@@ -110,7 +110,7 @@ test("creates and dispatches a task through mounted components", async () => {
   const tasks: { title: string; queue: string }[] = [];
   let title = "";
   let queue = "local";
-  const runtime = createRuntime({ plugins: [createMeowtail({ components: [Input, Button] })] });
+  const runtime = createRuntime({ plugins: [createMeowtail()] });
   const mounted = createWebRenderer(runtime).render(
     <div>
       <Input

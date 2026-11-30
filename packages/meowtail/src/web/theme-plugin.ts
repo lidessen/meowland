@@ -114,7 +114,7 @@ function prepare(
  * ```ts
  * const theme = createMeowtailTheme({ theme: standardTheme });
  * const runtime = createRuntime({
- *   plugins: [createMeowtail({ components: meowtailComponents }), theme],
+ *   plugins: [createMeowtail(), theme],
  * });
  * await theme.ready;
  * ```

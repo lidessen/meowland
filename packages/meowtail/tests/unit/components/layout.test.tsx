@@ -8,7 +8,7 @@ import { Grid } from "../../../src/components/grid";
 import { AspectRatio } from "../../../src/components/aspect-ratio";
 import { FieldGroup } from "../../../src/components/field-group";
 import { LayoutItem } from "../../../src/components/layout-item";
-import { createMeowtail, meowtailComponents } from "../../../src/registry";
+import { createMeowtail } from "../../../src/registry";
 
 test("layout items own flex placement without changing content semantics", () => {
   const web = createWebRenderer(createRuntime());
@@ -35,7 +35,7 @@ test("layout items own flex placement without changing content semantics", () =>
 
 test("layout spacing defaults preserve gap and expose axis overrides through metadata", () => {
   const runtime = createRuntime();
-  runtime.use(createMeowtail({ components: meowtailComponents }));
+  runtime.use(createMeowtail());
   const web = createWebRenderer(runtime);
   const html = web.renderToHtml(
     <Inline gap="relaxed" rowGap="compact">
@@ -118,7 +118,6 @@ test("unthemed layouts retain semantic elements and structure without choosing v
 
 test("layout themes can change spacing independently from structure and uninstall cleanly", () => {
   const runtime = createRuntime();
-  for (const component of [Stack, Inline, Grid, Container]) runtime.registry.register(component);
   const web = createWebRenderer(runtime);
   const view = (
     <Grid minColumnWidth="compact" gap="relaxed">

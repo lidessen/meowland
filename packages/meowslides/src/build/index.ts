@@ -24,22 +24,21 @@ export interface BuildSlidesResult {
 
 const host = `import { h, createRuntime } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { createMeowtail, meowtailComponents } from "meowtail";
+import { createMeowtail } from "meowtail";
 import { applyTheme, mountStyles } from "meowcss/web";
 import { installFocusModality } from "meowtail/web";
 import { Presentation } from "meowslides";
-import { createMeowSlides, meowSlidesComponents } from "meowslides/registry";
+
 import { presentationTheme } from "meowslides/theme";
 import { createDeck } from "meowslides:deck";
 const runtime = createRuntime();
-const uninstallUI = runtime.use(createMeowtail({ components: meowtailComponents }));
-const uninstallSlides = runtime.use(createMeowSlides({ components: meowSlidesComponents }));
+const uninstallUI = runtime.use(createMeowtail());
 const root = document.getElementById("app");
 const removeStyles = mountStyles(document, presentationTheme.cssText);
 const restoreTheme = applyTheme(document.documentElement, presentationTheme);
 const removeFocusModality = installFocusModality(document);
 const mounted = createWebRenderer(runtime).render(h(Presentation, createDeck()), root);
-window.addEventListener("pagehide", (event) => { if (event.persisted) return; mounted.unmount(); removeFocusModality(); restoreTheme(); removeStyles(); uninstallSlides(); uninstallUI(); });
+window.addEventListener("pagehide", (event) => { if (event.persisted) return; mounted.unmount(); removeFocusModality(); restoreTheme(); removeStyles(); uninstallUI(); });
 `;
 
 function html(title: string, script: string): string {

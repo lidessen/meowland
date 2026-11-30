@@ -7,7 +7,7 @@ import { createMeowtail } from "../../../src/registry";
 
 test("Button keeps form semantics by default and applies the same parts to navigation", () => {
   const runtime = createRuntime();
-  runtime.use(createMeowtail({ components: [Button] }));
+  runtime.use(createMeowtail());
   const web = createWebRenderer(runtime);
   const submit = web.renderToHtml(<Button type="submit">Submit</Button>);
   const destination = web.renderToHtml(

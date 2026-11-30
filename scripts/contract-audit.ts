@@ -1,0 +1,189 @@
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { format } from "oxfmt";
+import { readComponentProps, type PropDoc } from "../apps/docs/props";
+
+export interface Finding {
+  component: string;
+  kind: string;
+  detail: string;
+}
+export interface AuditedComponent {
+  name: string;
+  symbol: string;
+  source: string;
+}
+export interface Audit {
+  version: 2;
+  components: AuditedComponent[];
+  violations: Finding[];
+}
+type Violation = Finding;
+const root = resolve(import.meta.dir, "../packages/meowtail");
+const read = (path: string) => readFileSync(resolve(root, path), "utf8");
+const mutable = /^(disabled|readOnly|open|value|checked|pressed|selected|expanded|labels)$/;
+const retiredNames = new Set([
+  "AddButton",
+  "ChoiceGroup",
+  "ChoiceSelect",
+  "FieldGroup",
+  "IconRail",
+  "RailItem",
+  "RailSection",
+  "ShortcutKeys",
+  "StateDot",
+  "Modal",
+]);
+const retiredProps = new Set([
+  "as",
+  "trigger",
+  "triggerId",
+  "labelledBy",
+  "describedBy",
+  "descriptionId",
+  "errorId",
+  "htmlFor",
+  "placement",
+  "anchorRect",
+  "anchorElement",
+  "matchTriggerWidth",
+]);
+
+/** Inspect a component's declared props and its own rendered source. */
+export function auditComponent(
+  component: string,
+  symbol: string,
+  body: string,
+  props: PropDoc[],
+): Finding[] {
+  const findings = new Map<string, Finding>();
+  const add = (kind: string, detail: string) =>
+    findings.set(`${kind}:${detail}`, { component, kind, detail });
+  if (retiredNames.has(symbol)) add("retired-component", symbol);
+  for (const { name, type } of props) {
+    if (mutable.test(name) && !/\b(?:MaybeSignal|ReadableSignal|Signal)\b/.test(type))
+      add("liveness", name);
+    if (retiredProps.has(name) || (name === "href" && symbol !== "Link")) add("retired-prop", name);
+    if (/^on[A-Z]\w*Change$/.test(name) && /^\([^,)]*\)\s*=>/.test(type))
+      add("change-details", name);
+  }
+  if (
+    /(?:\bdata-state\s*=|["']data-state["']\s*:|\bsetAttribute\(\s*["']data-state["'])/.test(body)
+  )
+    add("legacy-state", "data-state");
+  return [...findings.values()];
+}
+
+export async function audit(readSource = read): Promise<Audit> {
+  const props = await readComponentProps(resolve(root, "src"));
+  const files = ["components", "chat"].flatMap((dir) =>
+    readdirSync(resolve(root, `src/${dir}`))
+      .filter((file) => /\.tsx?$/.test(file))
+      .map((file) => ({ path: `src/${dir}/${file}`, text: readSource(`src/${dir}/${file}`) })),
+  );
+  const violations: Violation[] = [];
+  const components: AuditedComponent[] = [];
+  const registry = readSource("src/registry/index.ts");
+  const entries = registry.match(/export const meowtailComponents\s*=\s*\[([\s\S]*?)\]/)?.[1];
+  if (!entries) throw new Error("Cannot read meowtailComponents");
+  const registered = entries
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  const registeredSymbols = new Set(registered.map((entry) => entry.split(".").at(-1)));
+  const exports = new Map<string, string>();
+  for (const dir of ["components", "chat"]) {
+    const index = readSource(`src/${dir}/index.ts`);
+    for (const match of index.matchAll(/export\s*\{([^}]+)\}\s*from\s*["']\.\/([^"']+)["']/gs)) {
+      for (const name of match[1]!.split(",").map((part) => part.trim())) {
+        if (/^[A-Z]\w*$/.test(name) && !registeredSymbols.has(name))
+          exports.set(name, `src/${dir}/${match[2]}.tsx`);
+      }
+    }
+  }
+  for (const entry of [...registered, ...exports.keys()]) {
+    const symbol = entry.split(".").at(-1)!;
+    if (!/^\w+$/.test(symbol)) throw new Error(`Cannot read registry entry ${entry}`);
+    const candidates = files.filter(({ path, text }) =>
+      exports.has(symbol)
+        ? path === exports.get(symbol)
+        : new RegExp(`\\b${symbol}\\.meta\\s*=`).test(text),
+    );
+    if (candidates.length !== 1) throw new Error(`Cannot resolve registry entry ${entry}`);
+    const source = candidates[0]!;
+    const target = source.text.match(new RegExp(`\\b${symbol}\\.meta\\s*=\\s*(\\w+)`))?.[1];
+    const isMetaReference = target && source.text.includes(`${symbol}.meta = ${target}.meta`);
+    const metaOwner = isMetaReference
+      ? `\\b${target}\\.meta`
+      : target
+        ? `(?:const|let)\\s+${target}`
+        : `\\b${symbol}\\.meta`;
+    const meta = source.text.match(
+      new RegExp(`${metaOwner}\\s*=\\s*\\{[\\s\\S]*?\\bname\\s*:\\s*["']([^"']+)["']`),
+    );
+    const name = exports.has(symbol)
+      ? symbol.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()
+      : meta?.[1];
+    if (!name) throw new Error(`Cannot resolve metadata for ${entry}`);
+    components.push({ name, symbol, source: source.path });
+
+    const start = source.text.search(new RegExp(`export\\s+function\\s+${symbol}\\s*\\(`));
+    const metaEnd = source.text.search(new RegExp(`\\b${symbol}\\.meta\\s*=`));
+    const nextFunction = source.text.slice(start + 1).search(/export\s+function\s+\w+\s*\(/);
+    const ends = [metaEnd, nextFunction < 0 ? -1 : start + 1 + nextFunction].filter(
+      (end) => end > start,
+    );
+    const end = ends.length ? Math.min(...ends) : source.text.length;
+    if (start < 0 || end < start) throw new Error(`Cannot inspect function for ${entry}`);
+    const body = source.text.slice(start, end);
+    const documented = props.get(symbol);
+    if (!documented)
+      violations.push({ component: name, kind: "props-uninspected", detail: symbol });
+    else violations.push(...auditComponent(name, symbol, body, documented.props));
+  }
+  return {
+    version: 2,
+    components: components.sort((a, b) => a.name.localeCompare(b.name)),
+    violations: violations.sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
+  };
+}
+
+export function statusMarkdown(current: Audit, oldStatus: string): string {
+  const tiers = new Map(
+    [...oldStatus.matchAll(/^\|\s*`([^`]+)`\s*\|\s*([^|]+?)\s*\|/gm)].map((m) => [
+      m[1]!,
+      m[2]!.trim(),
+    ]),
+  );
+  const counts = new Map<string, number>();
+  for (const finding of current.violations)
+    counts.set(finding.kind, (counts.get(finding.kind) ?? 0) + 1);
+  const summary = [...counts]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([kind, count]) => `${kind}: ${count}`)
+    .join(", ");
+  const rows = current.components.map(({ name }) => {
+    const findings = current.violations.filter((finding) => finding.component === name);
+    const details = findings.length
+      ? findings.map((finding) => `${finding.kind}: \`${finding.detail}\``).join("; ")
+      : "None detected by these rules";
+    return `| \`${name}\` | ${tiers.get(name) ?? "Experimental"} | ${details} |`;
+  });
+  return `# Component contract status\n\nThis table is generated from the v2 static audit: ${current.components.length} component entries and ${current.violations.length} findings (${summary}). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.\n\nThe audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness and owned JSX state. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).\n\n| Component | Tier | Static v2 findings |\n| --- | --- | --- |\n${rows.join("\n")}\n`;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const current = await audit();
+  const baseline = resolve(root, "tests/unit/contract-baseline.json");
+  const status = resolve(root, "CONTRACT-STATUS.md");
+  if (process.argv.includes("--write") || process.argv.includes("--write-status")) {
+    if (process.argv.includes("--write"))
+      writeFileSync(baseline, `${JSON.stringify(current, null, 2)}\n`);
+    const formatted = await format(status, statusMarkdown(current, readFileSync(status, "utf8")));
+    if (formatted.errors.length) throw new Error("Cannot format contract status");
+    writeFileSync(status, formatted.code);
+  } else {
+    process.stdout.write(`${JSON.stringify(current, null, 2)}\n`);
+  }
+}

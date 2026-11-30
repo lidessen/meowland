@@ -623,8 +623,7 @@ function ComponentPage({
               <Note>
                 The component's static <code>meta</code> declares the name{" "}
                 <code>{component.meta.name}</code>. Register its function with{" "}
-                <code>createMeowtail()</code> on the runtime that renders
-                it.
+                <code>createMeowtail()</code> on the runtime that renders it.
               </Note>
             ) : (
               <Note>This entry has no registry metadata.</Note>

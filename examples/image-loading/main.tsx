@@ -1,7 +1,7 @@
 import { defaultRuntime } from "meowjsx";
 import { render } from "meowjsx/web";
-import { Button, Grid, ImagePreview, Inline, Stack, installMeowtail } from "meowtail";
-import { installMeowSlides } from "meowslides";
+import { createMeowtail } from "meowtail";
+
 import { presentationOptions, presentationTheme } from "meowslides/theme";
 import { applyTheme, mountStyles } from "meowcss/web";
 import { installFocusModality } from "meowtail/web";
@@ -10,11 +10,7 @@ import { imageLoadingCss } from "./styles";
 
 const root = document.querySelector<HTMLElement>("#app");
 if (!root) throw new Error("Presentation mount point is missing");
-const uninstall = installMeowtail(
-  { components: [Button, Grid, ImagePreview, Inline, Stack] },
-  defaultRuntime,
-);
-const uninstallSlides = installMeowSlides();
+const uninstall = defaultRuntime.use(createMeowtail());
 installFocusModality(document);
 const restoreTheme = applyTheme(
   document.documentElement,
@@ -42,6 +38,6 @@ window.addEventListener("pagehide", (event) => {
   mounted.unmount();
   removeStyles();
   restoreTheme();
-  uninstallSlides();
+
   uninstall();
 });

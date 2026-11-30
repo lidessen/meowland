@@ -47,9 +47,10 @@ function assembleTheme<O extends Options<any>>(
     constantScopes.set(entry.values, entry.at);
     return entry.values;
   });
-  const scope = ":where([data-meowcss-scope])";
+  const scope = ":where([data-meowcss-scope], :scope[data-meowcss-scope])";
+  const root = `[data-meowcss-theme="${config.options.name}"]`;
   const declarations = compileTokens(groups, {
-    constants: `:where([data-meowcss-theme="${config.options.name}"])`,
+    constants: `:where(${root}, :scope${root})`,
     constantScopes,
     sources: [
       { options: config.options, selector: scope },
@@ -61,7 +62,10 @@ function assembleTheme<O extends Options<any>>(
   return Object.freeze({
     name: config.options.name,
     defaults,
-    cssText: [declarations, ...fragments.map((fragment) => fragment.text)].join("\n"),
+    cssText: `@scope (:where(${root})) to (:where([data-meowcss-boundary])) {\n${[
+      declarations,
+      ...fragments.map((fragment) => fragment.text),
+    ].join("\n")}\n}`,
   });
 }
 

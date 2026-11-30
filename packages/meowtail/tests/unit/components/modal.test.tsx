@@ -4,12 +4,12 @@ import { signal, type MaybeSignal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { Button } from "../../../src/components/button";
 import { Modal } from "../../../src/components/modal";
-import { installMeowtail, meowtailComponents } from "../../../src/registry";
+import { createMeowtail } from "../../../src/registry";
 import { mountComponent } from "./mount";
 
 function web() {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   return createWebRenderer(runtime);
 }
 

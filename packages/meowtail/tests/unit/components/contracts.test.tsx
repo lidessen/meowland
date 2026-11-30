@@ -3,7 +3,7 @@ import { createRuntime, createThemePlugin, h, type Child } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { mountComponent } from "./mount";
-import { installMeowtail, meowtailComponents } from "../../../src/registry";
+import { createMeowtail } from "../../../src/registry";
 import {
   AddButton,
   Alert,
@@ -39,7 +39,7 @@ import {
 
 function web() {
   const result = createRuntime();
-  installMeowtail({ components: meowtailComponents }, result);
+  result.use(createMeowtail());
   return createWebRenderer(result);
 }
 
@@ -229,8 +229,8 @@ test("theme sees original visual props while native elements do not", () => {
       name: "host-style",
       resolve({ component }) {
         if (component.component !== "badge" || component.part !== "root") return null;
-        seen.push(component.state);
-        return { className: `custom-${component.state?.tone}` };
+        seen.push(component.componentProps);
+        return { className: `custom-${component.componentProps?.tone}` };
       },
     }),
   );

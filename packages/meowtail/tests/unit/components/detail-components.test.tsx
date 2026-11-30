@@ -10,9 +10,9 @@ import { PageHeader } from "../../../src/components/page-header";
 import { ResourceCard } from "../../../src/components/resource-card";
 import { ResourceLink } from "../../../src/components/resource-link";
 import { Timeline, TimelineItem } from "../../../src/components/timeline";
-import { installMeowtail, meowtailComponents } from "../../../src/registry";
+import { createMeowtail } from "../../../src/registry";
 
-installMeowtail({ components: meowtailComponents }, defaultRuntime);
+defaultRuntime.use(createMeowtail());
 
 test("detail sections keep a heading, an optional aside and their body", () => {
   const html = renderToHtml(
@@ -112,7 +112,7 @@ test("list rows open their editor only when expanded", () => {
 test("list rows follow expanded signals and preserve their panel", async () => {
   const expanded = signal(false);
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   const view = mountComponent(
     <ListRow expanded={expanded} title="Codex">
       <input value="Draft" />

@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { Field, Select, installMeowtail, meowtailComponents } from "../../../src/index";
+import { Field, Select, createMeowtail } from "../../../src/index";
 
 test("Select preserves native form semantics and change callback without a runtime visual plugin", () => {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   const onChange = (_event: Event) => {};
   let handler: unknown;
   runtime.use({

@@ -45,8 +45,8 @@ export type Props = {
 
 /** Open type-level registry for application component name completion. */
 export interface ComponentRegistryMap {}
-/** Open development-tool metadata; namespace owners extend this interface. */
-export interface ComponentMetadata {}
+/** Open namespace for development tools on a component's `meta`. */
+export interface ComponentToolMeta {}
 export type RegisteredComponentName = Extract<keyof ComponentRegistryMap, string>;
 export type RegisteredComponentPart<Name extends string> = Name extends keyof ComponentRegistryMap
   ? ComponentRegistryMap[Name] extends { parts: infer Part extends string }
@@ -58,21 +58,22 @@ export interface ComponentMeta<
   Name extends string = string,
   Parts extends readonly string[] = readonly string[],
   Style = unknown,
-> {
+> extends ComponentToolMeta {
   readonly name: Name;
   readonly parts: Parts;
   readonly style?: Style;
 }
+export type ComponentAnnotation<Meta extends ComponentMeta = ComponentMeta> =
+  | Meta
+  | (ComponentToolMeta & {
+      readonly name?: string;
+      readonly parts?: undefined;
+      readonly style?: undefined;
+    });
 export type ComponentPartRef<
   Name extends string = string,
   Part extends string = string,
 > = PartDescriptor<Name, Part>;
-export interface ComponentRegistry {
-  register(component: RegisteredComponent): () => void;
-  get(name: string): RegisteredComponent | undefined;
-  has(name: string): boolean;
-  list(): readonly RegisteredComponent[];
-}
 export interface LifecycleScope {
   readonly runtime: Runtime;
   effect(run: Effect): Cleanup;
@@ -92,8 +93,7 @@ export type Component<
   Meta extends ComponentMeta = ComponentMeta,
 > = {
   (props: PropsType, context: ComponentRenderContext<Meta, PropsType>): Child;
-  readonly meta?: Meta;
-  metadata?: ComponentMetadata;
+  readonly meta?: ComponentAnnotation<Meta>;
 };
 export type RegisteredComponent = Component<any, any> & { readonly meta: ComponentMeta };
 export type ElementType = string | Component<any, any>;
@@ -127,40 +127,6 @@ export type ThemeRule<Name extends string = string, Part extends string = string
   | ((
       context: ThemeContext & { component: ComponentPartRef<Name, Part> },
     ) => ThemeStyle | null | undefined);
-export interface ShadowContext<
-  PropsType extends object = Props,
-  Name extends string = string,
-  Part extends string = string,
-  TNode = unknown,
-> extends LifecycleScope {
-  readonly component: ComponentPartRef<Name, Part>;
-  readonly props: PropsType;
-  readonly vnode: VNode;
-  readonly element: TNode;
-}
-export interface ShadowDefinition<
-  PropsType extends object = any,
-  Name extends string = string,
-  AllPart extends string = string,
-  Part extends AllPart = AllPart,
-  TNode = unknown,
-> {
-  readonly name: string;
-  readonly component: RegisteredComponent;
-  readonly part: Part;
-  readonly setup: ShadowSetup<PropsType, Name, Part, TNode>;
-}
-export type AnyShadowDefinition = ShadowDefinition<any, any, any, any, any>;
-export type ShadowSetup<
-  PropsType extends object = Props,
-  Name extends string = string,
-  Part extends string = string,
-  TNode = unknown,
-> = (props: PropsType, context: ShadowContext<PropsType, Name, Part, TNode>) => void | Cleanup;
-export interface ShadowRegistry {
-  register(shadow: AnyShadowDefinition): Cleanup;
-  list(): readonly AnyShadowDefinition[];
-}
 export type ThemeRules = {
   [Name in RegisteredComponentName]?: {
     [Part in RegisteredComponentPart<Name>]?: ThemeRule<Name, Part>;
@@ -177,6 +143,7 @@ export interface VNode {
   key?: Key;
   raw?: boolean;
   componentPart?: ComponentPartRef;
+  appearanceParts?: readonly ComponentPartRef[];
 }
 export interface CreateContext {
   type: ElementType;
@@ -199,11 +166,13 @@ export interface ResolveComponentContext {
 export type ResolveComponentHook = (
   context: ResolveComponentContext,
 ) => Component<any, any> | undefined;
+export interface ComponentReplacement {
+  readonly component: Component<any, any>;
+  readonly replacement: Component<any, any>;
+}
 export type RuntimePluginEnforce = "pre" | "post";
 export interface RuntimePluginContext {
   readonly runtime: Runtime;
-  readonly registry: ComponentRegistry;
-  readonly shadowRegistry: ShadowRegistry;
   onCleanup(cleanup: Cleanup): void;
 }
 export type RuntimePluginSetup = (context: RuntimePluginContext) => void | Cleanup;
@@ -229,9 +198,8 @@ export type RuntimePlugin = {
   resolveComponent?: ResolveComponentHook;
   /** Runs when a target renderer mounts into a container; not for static output. */
   prepareContainer?: PrepareContainerHook;
-  shadows?: readonly AnyShadowDefinition[];
   overrides?: Record<string, Component<any>>;
-  components?: readonly RegisteredComponent[];
+  replacements?: readonly ComponentReplacement[];
 };
 export type RuntimePluginOption =
   | RuntimePlugin
@@ -242,8 +210,7 @@ export type RuntimePluginOption =
 export type RuntimeOptions = {
   plugins?: readonly RuntimePluginOption[];
   overrides?: Record<string, Component<any>>;
-  components?: readonly RegisteredComponent[];
-  shadows?: readonly AnyShadowDefinition[];
+  replacements?: readonly ComponentReplacement[];
 };
 export interface MountResult {
   unmount(): void;
@@ -283,8 +250,6 @@ export type HFactory = {
   (type: string, props: Props | null, ...children: Child[]): VNode;
 };
 export interface Runtime {
-  readonly registry: ComponentRegistry;
-  readonly shadowRegistry: ShadowRegistry;
   readonly h: HFactory;
   readonly raw: (type: string, props: Props | null, ...children: Child[]) => VNode;
   readonly Fragment: FragmentComponent;
@@ -293,9 +258,10 @@ export interface Runtime {
     strategy: RenderStrategy<TNode>,
     options?: RuntimeRendererOptions<TNode>,
   ) => TargetRenderer<TNode>;
-  registerComponent(component: RegisteredComponent): () => void;
-  registerShadow(shadow: AnyShadowDefinition): Cleanup;
-  registerShadows(shadows: readonly AnyShadowDefinition[]): Cleanup;
+  replaceComponent<P extends object>(
+    component: Component<P, any>,
+    replacement: Component<NoInfer<P>, any>,
+  ): Cleanup;
   use(plugin: RuntimePluginOption): Cleanup;
 }
 

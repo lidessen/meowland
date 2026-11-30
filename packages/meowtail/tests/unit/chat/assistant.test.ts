@@ -6,7 +6,7 @@ import { AssistantView } from "../../../src/chat/assistant";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { installMeowtail, meowtailComponents } from "meowtail";
+import { createMeowtail } from "meowtail";
 
 describe("Assistant draft acceptance", () => {
   const sent = { id: "a", name: "sent.txt", url: "https://example.com/a", mediaType: "text/plain" };
@@ -89,7 +89,7 @@ describe("Assistant safe rich text", () => {
 describe("Assistant public composition", () => {
   const render = (props: Parameters<typeof AssistantView>[0]) => {
     const runtime = createRuntime();
-    installMeowtail({ components: meowtailComponents }, runtime);
+    runtime.use(createMeowtail());
     return createWebRenderer(runtime).renderToHtml(h(AssistantView, props));
   };
   test("a controlled draft requires its host change callback or explicit read-only mode", () => {
@@ -267,7 +267,7 @@ test("Assistant signals update mounted controls and copy", async () => {
   const root = dom.document.createElement("div");
   dom.document.body.append(root);
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   const readOnly = signal(false);
   const labels = signal({
     title: "First title",

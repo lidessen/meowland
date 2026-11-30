@@ -96,14 +96,14 @@ The style lifecycle is owned by the environment; switching stories in the same d
 
 ```ts
 import { createRuntime } from "meowjsx";
-import { createMeowtail, meowtailComponents } from "meowtail";
+import { createMeowtail } from "meowtail";
 import { standardTheme } from "meowtail/theme";
 import { applyTheme, mountStyles } from "meowcss/web";
 import type { PreviewEnvironment } from "meowbook";
 export default (({ root, onCleanup }) => {
   onCleanup(mountStyles(root.ownerDocument, standardTheme.cssText));
   onCleanup(applyTheme(root.ownerDocument.documentElement, standardTheme));
-  return createRuntime({ plugins: [createMeowtail({ components: meowtailComponents })] });
+  return createRuntime({ plugins: [createMeowtail()] });
 }) satisfies PreviewEnvironment;
 ```
 
@@ -226,8 +226,8 @@ The default depth is `1`, and the first non-transparent component layer is `0`; 
 Other transparent components are marked next to their declaration; core does not interpret capture metadata:
 
 ```ts
-import type { ComponentMetadata } from "meowbook";
-Layout.metadata = { capture: { transparent: true } } satisfies ComponentMetadata;
+import type { ComponentToolMeta } from "meowbook";
+Layout.meta = { capture: { transparent: true } } satisfies ComponentToolMeta;
 ```
 
 `--select` exactly matches the display name of the actual component or the replaced component and keeps all instances with the same name; explicitly selecting a transparent component also captures it.

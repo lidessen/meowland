@@ -1,35 +1,20 @@
-import type { ComponentMetadata, ComponentMeta } from "meowjsx";
+import type { ComponentToolMeta, ComponentMeta } from "meowjsx";
 
-interface TypedComponent {
-  (props: { label: string }): null;
-  meta: ComponentMeta<"capture-metadata", readonly []>;
-  metadata?: ComponentMetadata;
-}
-
-declare const Typed: TypedComponent;
-Typed.metadata = { capture: { transparent: true } };
-// @ts-expect-error Capture transparency requires a boolean.
-Typed.metadata = { capture: { transparent: "true" } };
-// @ts-expect-error Capture metadata rejects misspelled fields.
-Typed.metadata = { capture: { transparant: true } };
-
-function Defined() {
-  return null;
-}
-Defined.meta = { name: "capture-metadata", parts: [] } as const;
-Defined.metadata = { capture: { transparent: false } };
-const InvalidMeta: ComponentMeta = {
+const captureMeta = {
+  name: "capture-metadata",
+  parts: ["root"],
+  capture: { transparent: true },
+} as const satisfies ComponentMeta;
+const invalidMeta: ComponentMeta = {
   name: "capture-metadata",
   parts: [],
-  // @ts-expect-error Capture metadata remains a separate extension.
-  capture: { transparent: 1 },
+  // @ts-expect-error Capture transparency requires a boolean.
+  capture: { transparent: "false" },
 };
-void InvalidMeta;
-
 function Plain() {
   return null;
 }
-Plain.metadata = { capture: { transparent: true } } satisfies ComponentMetadata;
-// @ts-expect-error satisfies checks ordinary function metadata explicitly.
-const Invalid = { capture: { transparent: "false" } } satisfies ComponentMetadata;
-void Invalid;
+Plain.meta = { capture: { transparent: true } } satisfies ComponentToolMeta;
+// @ts-expect-error Capture rejects misspelled fields.
+const invalidToolMeta = { capture: { transparant: true } } satisfies ComponentToolMeta;
+void [captureMeta, invalidMeta, invalidToolMeta];

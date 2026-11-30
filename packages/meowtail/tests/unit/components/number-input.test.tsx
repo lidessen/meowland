@@ -6,8 +6,7 @@ import {
   clampNumber,
   formatNumber,
   numberPrecision,
-  installMeowtail,
-  meowtailComponents,
+  createMeowtail,
 } from "../../../src/index";
 
 test("step precision and clamping format a committed number", () => {
@@ -19,7 +18,7 @@ test("step precision and clamping format a committed number", () => {
 
 test("number input names its steppers and shows a committed default", () => {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   const html = createWebRenderer(runtime).renderToHtml(
     <NumberInput id="copies" name="copies" defaultValue={2} min={1} max={12} />,
   );

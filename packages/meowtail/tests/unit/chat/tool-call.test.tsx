@@ -8,11 +8,11 @@ import {
   executionStateTone,
   type ChatExecutionState,
 } from "../../../src/shared/execution-state";
-import { installMeowtail, meowtailComponents } from "../../../src/registry";
+import { createMeowtail } from "../../../src/registry";
 
 const render = (props: Parameters<typeof ChatToolCall>[0]) => {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   return createWebRenderer(runtime).renderToHtml(<ChatToolCall {...props} />);
 };
 

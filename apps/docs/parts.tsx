@@ -1,5 +1,4 @@
 import { Fragment, h, type Child } from "meowjsx";
-import "./runtime";
 import { Badge, Card, CodeBlock, IconButton, Inline, Link, Stack, Table, Tabs } from "meowtail";
 import { Icon } from "meowtail/icons";
 import { styleAxes, type CatalogStyleProps } from "./catalog";

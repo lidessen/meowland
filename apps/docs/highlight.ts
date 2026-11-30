@@ -1,8 +1,7 @@
 import { resolve } from "node:path";
 import { h } from "meowjsx";
-import { renderToHtml } from "meowjsx/web";
+import { renderToHtml } from "./runtime";
 import { CodeBlock, highlightCode } from "meowtail";
-import "./runtime";
 
 const ENTITIES: Record<string, string> = {
   "&amp;": "&",

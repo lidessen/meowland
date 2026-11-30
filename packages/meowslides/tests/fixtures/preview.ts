@@ -1,7 +1,7 @@
 import { createRuntime } from "meowjsx";
 import { applyTheme, mountStyles } from "meowcss/web";
-import { createMeowtail, meowtailComponents } from "meowtail";
-import { createMeowSlides } from "meowslides";
+import { createMeowtail } from "meowtail";
+
 import { presentationOptions, presentationTheme } from "meowslides/theme";
 import type { PreviewEnvironment } from "meowbook";
 
@@ -29,6 +29,6 @@ export default (({ root, onCleanup }) => {
   root.before(label);
   onCleanup(() => label.remove());
   return createRuntime({
-    plugins: [createMeowtail({ components: meowtailComponents }), createMeowSlides()],
+    plugins: [createMeowtail()],
   });
 }) satisfies PreviewEnvironment;

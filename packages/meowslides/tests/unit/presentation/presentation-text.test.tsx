@@ -3,12 +3,11 @@ import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { PresentationText } from "../../../src/presentation/presentation-text";
-import { createMeowtail, meowtailComponents } from "meowtail";
-import { createMeowSlides } from "../../../src/registry";
+import { createMeowtail } from "meowtail";
 
 test("presentation text preserves one semantic, native text source", () => {
   const runtime = createRuntime({
-    plugins: [createMeowtail({ components: meowtailComponents }), createMeowSlides()],
+    plugins: [createMeowtail()],
   });
   // Mixed-script payload is intentional: verifies text splitting across scripts.
   const text = signal("A clear idea / 清楚的想法");
@@ -35,7 +34,7 @@ test("presentation text preserves one semantic, native text source", () => {
 test("presentation text defaults to an inline source without owning its text or scale", () => {
   const html = createWebRenderer(
     createRuntime({
-      plugins: [createMeowtail({ components: meowtailComponents }), createMeowSlides()],
+      plugins: [createMeowtail()],
     }),
   ).renderToHtml(
     // Mixed-script payload is intentional: verifies text splitting across scripts.

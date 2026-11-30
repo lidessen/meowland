@@ -1,6 +1,6 @@
 import { createContext, h, useContext } from "meowjsx";
 import { signal } from "meowjsx/signal";
-import { defineStory, replaceComponent, type ComponentMetadata } from "meowbook";
+import { defineStory, replaceComponent, type ComponentToolMeta } from "meowbook";
 import { readCaptureFacts } from "../../src/web/capture-facts";
 import {
   Button,
@@ -9,9 +9,8 @@ import {
   DialogHeader,
   Menu,
   PageFrame,
-  meowtailComponents,
   mountRegionLayout,
-  installMeowtail,
+  createMeowtail,
 } from "meowtail";
 
 const LabelContext = createContext("missing-context");
@@ -28,7 +27,7 @@ function CaptureButton({ label }: { label?: string }) {
 function TransparentLayout({ children }: { children?: import("meowjsx").Child }) {
   return <div style="padding:12px">{children}</div>;
 }
-TransparentLayout.metadata = { capture: { transparent: true } } satisfies ComponentMetadata;
+TransparentLayout.meta = { capture: { transparent: true } } satisfies ComponentToolMeta;
 function VisibleLayout({ children }: { children?: import("meowjsx").Child }) {
   return <section style="padding:10px;background:#edf2f5">{children}</section>;
 }
@@ -183,7 +182,7 @@ export const Inspector = defineStory({
   id: "capture/inspector",
   render: () => <InspectorApp />,
   setup({ root, runtime, onCleanup }) {
-    onCleanup(installMeowtail({ components: meowtailComponents }, runtime));
+    onCleanup(runtime.use(createMeowtail()));
     const host = root.querySelector<HTMLElement>("[data-inspector-shadow]")!;
     const layout = mountRegionLayout(
       host,

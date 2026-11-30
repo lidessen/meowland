@@ -2,12 +2,12 @@ import { expect, test } from "bun:test";
 import { createRuntime, h, type Props } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Checkbox, Switch, installMeowtail, meowtailComponents } from "../../../src/index";
+import { Checkbox, Switch, createMeowtail } from "../../../src/index";
 import { mountComponent } from "./mount";
 
 test("toggles expose native form semantics and implicit labels without a theme", () => {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   const html = createWebRenderer(runtime).renderToHtml(
     <div>
       <Checkbox
@@ -33,7 +33,7 @@ test("toggles expose native form semantics and implicit labels without a theme",
 
 test("indeterminate checkboxes expose mixed native state", () => {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   const node = <Checkbox label="Some selected" indeterminate labelHidden />;
   const html = createWebRenderer(runtime).renderToHtml(node);
   expect(html).toContain('aria-checked="mixed"');

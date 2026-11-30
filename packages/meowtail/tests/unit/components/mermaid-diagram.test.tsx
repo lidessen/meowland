@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { renderToHtmlWithRuntime } from "meowjsx/web";
-import { createMeowtail, MermaidDiagram, meowtailComponents } from "meowtail";
+import { createMeowtail, MermaidDiagram } from "meowtail";
 
 test("server output shows the source as text and draws nothing", () => {
   const html = renderToHtmlWithRuntime(
-    createRuntime({ plugins: [createMeowtail({ components: meowtailComponents })] }),
+    createRuntime({ plugins: [createMeowtail()] }),
     h(MermaidDiagram, { title: "Release flow", source: "flowchart LR\n  A[Draft] --> B[Publish]" }),
   );
   expect(html).toContain('data-slot="mermaid-diagram"');

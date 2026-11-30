@@ -20,7 +20,7 @@ import { RiskConfirmation } from "../../../src/components/risk-confirmation";
 import { SegmentedControl } from "../../../src/components/segmented-control";
 import { Slider } from "../../../src/components/slider";
 import { TextShimmer } from "../../../src/components/text-shimmer";
-import { installMeowtail, meowtailComponents } from "../../../src/registry";
+import { createMeowtail } from "../../../src/registry";
 
 const dom = new Window() as unknown as Record<string, unknown>;
 for (const key of [
@@ -43,7 +43,7 @@ for (const key of [
 
 function mount(node: unknown) {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   const host = document.createElement("div");
   document.body.append(host);
   const mounted = createWebRenderer(runtime).render(node as never, host);

@@ -5,7 +5,7 @@ import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { ChatReasoning } from "../../../src/chat/reasoning";
 import { TaskList, type TaskListEntry } from "../../../src/components/task-list";
-import { installMeowtail, meowtailComponents } from "../../../src/registry";
+import { createMeowtail } from "../../../src/registry";
 
 const dom = new Window() as unknown as Record<string, unknown>;
 for (const key of ["document", "HTMLElement", "Element", "Node", "MutationObserver"]) {
@@ -14,7 +14,7 @@ for (const key of ["document", "HTMLElement", "Element", "Node", "MutationObserv
 
 function mount(node: unknown) {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   const host = document.createElement("div");
   document.body.append(host);
   const mounted = createWebRenderer(runtime).render(node as never, host);

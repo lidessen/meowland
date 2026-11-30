@@ -8,7 +8,7 @@ export {
   type ComponentObservation,
   type ComponentObservationOptions,
 } from "./observation";
-import type { ComponentMeta, ComponentMetadata } from "./types";
+import type { ComponentAnnotation } from "./types";
 
 /** A target-owned cleanup operation. */
 export type RendererCleanup = () => void;
@@ -47,14 +47,13 @@ export type RenderableProps = Record<string, unknown> & {
  */
 export type RenderableComponent = {
   (...args: never[]): RenderableChild;
-  readonly meta?: ComponentMeta;
-  metadata?: ComponentMetadata;
+  readonly meta?: ComponentAnnotation;
 };
 
 export interface RenderableComponentPart {
   readonly component: string;
   readonly part: string;
-  readonly state?: Readonly<Record<string, unknown>>;
+  readonly componentProps?: Readonly<Record<string, unknown>>;
 }
 
 export interface RenderableVNode {
@@ -63,6 +62,7 @@ export interface RenderableVNode {
   readonly key?: string | number;
   readonly raw?: boolean;
   readonly componentPart?: RenderableComponentPart;
+  readonly appearanceParts?: readonly RenderableComponentPart[];
 }
 
 /**

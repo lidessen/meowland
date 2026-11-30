@@ -1,24 +1,27 @@
-import type { Component, ComponentMetadata, Context } from "meowjsx";
+import type { Component, ComponentToolMeta, Context } from "meowjsx";
 
 declare module "meowjsx" {
-  interface ComponentMetadata {
+  interface ComponentToolMeta {
     inspection?: { transparent: boolean };
   }
 }
 
-const Typed = (({ label }: { label: string }) => label) as Component<{ label: string }>;
-Typed.metadata = { inspection: { transparent: true } };
+const Typed: Component<{ label: string }> = Object.assign(({ label }: { label: string }) => label, {
+  meta: { inspection: { transparent: true } },
+});
+void Typed;
 // @ts-expect-error Metadata extension values must match their declared types.
-Typed.metadata = { inspection: { transparent: "true" } };
+const invalidInspection = { inspection: { transparent: "true" } } satisfies ComponentToolMeta;
 // @ts-expect-error Misspelled metadata namespaces are rejected.
-Typed.metadata = { inspectoin: { transparent: true } };
+const invalidNamespace = { inspectoin: { transparent: true } } satisfies ComponentToolMeta;
+void [invalidInspection, invalidNamespace];
 
 function Plain() {
   return "plain";
 }
-Plain.metadata = { inspection: { transparent: true } } satisfies ComponentMetadata;
+Plain.meta = { inspection: { transparent: true } } satisfies ComponentToolMeta;
 // @ts-expect-error satisfies checks metadata on untyped ordinary functions.
-const Invalid = { inspection: { transparent: "false" } } satisfies ComponentMetadata;
+const Invalid = { inspection: { transparent: "false" } } satisfies ComponentToolMeta;
 void Invalid;
 
 function Card(_props: { title: string }, context: Context<typeof Card, { title: string }>): string {

@@ -13,12 +13,12 @@ import {
   uiTokens,
   utilityStyles,
 } from "meowtail/theme";
-import { appComponents, appStyles, appTheme } from "../../fixtures/authoring/app-theme";
+import { appStyles, appTheme } from "../../fixtures/authoring/app-theme";
 import { ListRow } from "../../fixtures/authoring/list-row";
 import { PlanBadge } from "../../fixtures/authoring/plan-badge";
 import { StatCard } from "../../fixtures/authoring/stat-card";
 
-const runtime = () => createRuntime({ plugins: [createMeowtail({ components: appComponents })] });
+const runtime = () => createRuntime({ plugins: [createMeowtail()] });
 
 describe("host authoring floor", () => {
   test("host components get their parts and options through the one installed plugin", () => {

@@ -12,7 +12,7 @@ import {
   type WritableSignal,
   type Context,
 } from "../../src/index";
-import { createWebRenderer, defineShadow, getElementPart, renderToHtml } from "../../web/index";
+import { createWebRenderer, getElementPart, renderToHtml } from "../../web/index";
 import { createJSXRuntime } from "../../src/jsx-runtime";
 
 test("replacement covers prebuilt, repeated, Signal and Promise children with its own lifecycle", async () => {
@@ -20,8 +20,6 @@ test("replacement covers prebuilt, repeated, Signal and Promise children with it
     let originals = 0;
     let mounts = 0;
     let cleanups = 0;
-    let shadowMounts = 0;
-    let shadowCleanups = 0;
     const Original: Component = () => {
       originals++;
       return "original";
@@ -41,15 +39,6 @@ test("replacement covers prebuilt, repeated, Signal and Promise children with it
     const prebuilt = h(Original, {});
     const changing = signal(prebuilt);
     const runtime = createRuntime({
-      components: [Replacement],
-      shadows: [
-        defineShadow(Replacement, "root", (_props, context) => {
-          shadowMounts++;
-          context.onCleanup(() => {
-            shadowCleanups++;
-          });
-        }),
-      ],
       plugins: [
         {
           render({ vnode }, next) {
@@ -61,15 +50,12 @@ test("replacement covers prebuilt, repeated, Signal and Promise children with it
         },
       ],
     });
-    const remove = runtime.use({
-      resolveComponent: ({ component }) => (component === Original ? Replacement : undefined),
-    });
+    const remove = runtime.replaceComponent(Original, Replacement);
     const web = createWebRenderer(runtime);
     const html = web.renderToHtml(prebuilt);
     expect(html).toContain("placeholder");
     expect(mounts).toBe(1);
     expect(cleanups).toBe(1);
-    expect(shadowMounts).toBe(0);
     expect(html).toContain('data-theme="replacement"');
     const root = new TestElement("main");
     const mounted = web.render(
@@ -81,7 +67,6 @@ test("replacement covers prebuilt, repeated, Signal and Promise children with it
     expect(mounts).toBe(5);
     expect((root.childNodes[0] as TestElement).tagName).toBe("aside");
     expect((root.childNodes[0] as TestElement).getAttribute("data-theme")).toBe("replacement");
-    expect(shadowMounts).toBe(4);
     remove();
     changing.value = h(Original, {});
     await new Promise<void>((resolve) => queueMicrotask(resolve));
@@ -89,7 +74,6 @@ test("replacement covers prebuilt, repeated, Signal and Promise children with it
     expect(cleanups).toBe(2);
     mounted.unmount();
     expect(cleanups).toBe(5);
-    expect(shadowCleanups).toBe(4);
     expect(root.childNodes).toHaveLength(0);
   });
 });
@@ -266,7 +250,6 @@ test("nested class lists agree in static HTML and Web and retain theme classes",
     Card.meta = { name: "class-card", parts: ["root"] } as const;
     const themeClass = signal<ClassValue>(["themed", [false, "surface"]]);
     const runtime = createRuntime({
-      components: [Card],
       plugins: [createThemePlugin({ name: "classes", resolve: () => ({ className: themeClass }) })],
     });
     const classes = ["host", [null, false, undefined, "", { toString: () => "custom" }]] as const;
@@ -566,7 +549,7 @@ test("part refs bypass create hooks, preserve one identity, and static output om
     expect(vnode.componentPart).toEqual({
       component: "part-card",
       part: "root",
-      state: { title: "original" },
+      componentProps: { title: "original" },
     });
     expect(createCalls).toBe(0);
     expect(renderToHtml(vnode)).toBe('<section data-slot="part-card">ready</section>');
@@ -888,12 +871,11 @@ test("runtime plugins support presets, falsy entries, and enforce ordering", () 
   ]);
 });
 
-test("components and shadows scope effects and cleanup with imported signals", async () => {
+test("components scope effects and cleanup with imported signals", async () => {
   await withTestDOM(async () => {
     type CardProps = { title: string; active: boolean };
     const events: string[] = [];
     let componentValue: WritableSignal<string> | undefined;
-    let shadowValue: WritableSignal<boolean> | undefined;
     function Card(props: CardProps, context: Context<typeof Card, CardProps>) {
       expect("signal" in context).toBe(false);
       componentValue = signal(props.title);
@@ -906,19 +888,7 @@ test("components and shadows scope effects and cleanup with imported signals", a
     }
     Card.meta = { name: "lifecycle-card", parts: ["root"] } as const;
 
-    const CardRootShadow = defineShadow(Card, "root", (props, context) => {
-      expect("signal" in context).toBe(false);
-      shadowValue = signal(props.active);
-      context.effect(() => {
-        context.element.toggleAttribute("data-active", shadowValue?.value);
-        events.push(`shadow:${shadowValue?.value}`);
-        return () => events.push("shadow effect cleanup");
-      });
-      context.onCleanup(() => events.push("shadow scope cleanup"));
-    });
-
-    const runtime = createRuntime({ components: [Card] });
-    runtime.registerShadow(CardRootShadow);
+    const runtime = createRuntime();
     const web = createWebRenderer(runtime);
     const root = new TestElement("main");
     const mounted = web.render(
@@ -928,16 +898,10 @@ test("components and shadows scope effects and cleanup with imported signals", a
     const element = root.childNodes[0] as TestElement;
 
     expect(element.tagName).toBe("article");
-    expect(element.getAttribute("data-active")).toBe(null);
     expect(
       element.childNodes.some((node) => node instanceof TestText && node.data === "hello"),
     ).toBe(true);
-    expect(events).toEqual(["component:hello", "shadow:false"]);
-
-    shadowValue!.value = true;
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(element.hasAttribute("data-active")).toBe(true);
+    expect(events).toEqual(["component:hello"]);
 
     componentValue!.value = "updated";
     await Promise.resolve();
@@ -952,46 +916,15 @@ test("components and shadows scope effects and cleanup with imported signals", a
     expect(root.childNodes).toEqual([]);
     const afterUnmount = [...events];
     componentValue!.value = "after unmount";
-    shadowValue!.value = false;
     await Promise.resolve();
     await Promise.resolve();
     expect(events).toEqual(afterUnmount);
     expect(events).toEqual([
       "component:hello",
-      "shadow:false",
-      "shadow effect cleanup",
-      "shadow:true",
       "component cleanup",
       "component:updated",
       "component scope cleanup",
       "component cleanup",
-      "shadow scope cleanup",
-      "shadow effect cleanup",
     ]);
   });
-});
-
-test("shadows are mount-only and do not affect static HTML rendering", () => {
-  const events: string[] = [];
-  function Card(props: { title: string }, context: Context<typeof Card, { title: string }>) {
-    return h("article", { ref: context.parts.root }, props.title);
-  }
-  Card.meta = { name: "static-card", parts: ["root"] } as const;
-  const CardRootShadow = defineShadow(Card, "root", () => {
-    events.push("shadow mounted");
-  });
-  const runtime = createRuntime({ components: [Card], shadows: [CardRootShadow] });
-  expect(typeof CardRootShadow).toBe("object");
-  expect(runtime.shadowRegistry.list()).toEqual([CardRootShadow]);
-
-  const secondShadow = defineShadow(Card, "root", () => {});
-  const disposeShadows = runtime.registerShadows([secondShadow]);
-  expect(runtime.shadowRegistry.list()).toEqual([CardRootShadow, secondShadow]);
-  disposeShadows();
-  expect(runtime.shadowRegistry.list()).toEqual([CardRootShadow]);
-
-  expect(createWebRenderer(runtime).renderToHtml(runtime.h(Card, { title: "hello" }))).toBe(
-    '<article data-slot="static-card">hello</article>',
-  );
-  expect(events).toEqual([]);
 });

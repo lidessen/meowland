@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Components describe their parts and style options through their own `meta`. Install the style
+  adapter once with `runtime.use(createMeowtail())`. Runtime component replacement names the
+  original function explicitly. Tool namespaces share `meta`, and part descriptors expose
+  `componentProps`.
 - Meowtail's setup and catalog exports use `Meowtail` names. Rendered parts use `data-slot` and
   the theme binding uses `data-meowcss-*` attributes. The Page heading and ChatMessage action group
   use `page-heading` and `chat-message-action-group` to keep slot names unique. Mounted tooling

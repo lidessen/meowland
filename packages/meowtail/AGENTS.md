@@ -104,15 +104,15 @@ values or application classes, while the component's default look remains in the
 
 Put the rules in `src/theme/<area>/<responsibility>.styles.ts`, one family in one file, using the
 `css` template from `meowcss/meowjsx`. Type-import the component and construct `parts<typeof Button>("button")`;
-its members emit `:where([data-slot="<name>-<part>"])` and use just `<name>` for the root. Declare axes with `defineOptions` in an
+its members emit zero-specificity selectors for `data-slot="<name>-<part>"` and use just `<name>` for the root. Declare axes with `defineOptions` in an
 implementation-free `*.options.ts` module, shared by the component and its theme. Attach
 `style: defineStyleProps(...)` to `meta`. Option attributes are written on the carrier parts named
 in that binding (`root` when omitted), so `options.when({ tone: "accent" })` belongs on one of those
 parts. Hover rules can interpolate `options.attribute` when the selector names the variant.
 
-`createMeowtail({ components })` registers component functions and the style-props adapter. The
-explicit `meowtailComponents` catalog covers the full library; a selective host supplies its own list.
-A new library family goes in that catalog, and its fragment goes in `standardThemeStyles`.
+Components describe themselves through `meta`. Install `createMeowtail()` on the rendering runtime
+to bind their style options. The tooling catalog `meowtailComponents` lists the full library. A new
+library family goes in that catalog, and its fragment goes in `standardThemeStyles`.
 Components do not hand-write generated marker or option attributes. Importing a styles module does
 not insert CSS; a browser host installs `createMeowtailTheme` from `meowtail/web`, which mounts the
 theme's `cssText` per document, or mounts it itself with `mountStyles`.
@@ -357,7 +357,7 @@ The descriptor map exposes only parts declared in the component's `meta`. `defin
 accepts defaults that are real choices. Component metadata remains outside the fragment; the JSX
 adapter binds conditional component tokens through their generated option attributes.
 
-File names, registration, and `mountStyles` / `applyTheme` / `Theme` stay in
+File names, catalog entries, and `mountStyles` / `applyTheme` / `Theme` stay in
 [Style implementation](#style-implementation).
 
 ## Default scale and composition
@@ -532,7 +532,7 @@ package. Import typed part composition from `meowcss/meowjsx` and DOM theme bind
 conditions; do not hand-write generated variable names or build another visual class-name mapping.
 Components declare style options and defaults on `meta.style`, wired by the `createMeowtail` adapter.
 Themes type-import components and runtime-import only implementation-free options modules. The
-selective registration factory imports no complete component catalog. The syntax highlighter stays
+style-props adapter imports no complete component catalog. The syntax highlighter stays
 in the code-surface components, so a host registering only Button does not retain its engine graph.
 `sideEffects: false` lets a bundler drop unused component modules from the package barrel.
 Inside a kept module, esbuild and Bun drop an unused top-level value only when its call is marked
@@ -546,8 +546,8 @@ the token, `ui`, Signal-only, presentation-options and Dialog bundles.
 `standardTheme.cssText` is handed to the host for explicit composition: static builds generate CSS
 assets; dynamic documents install `createMeowtailTheme` (the theme delivery plugin in `meowtail/web`,
 built on MeowJSX's `prepareContainer` hook) or use `mountStyles` and clean up; root configuration
-uses `Theme`, `applyTheme`, or `themeAttributes`. Theme delivery stays out of the registry factory,
+uses `Theme`, `applyTheme`, or `themeAttributes`. Theme delivery stays out of the style-props factory,
 so a host that only registers components carries no DOM delivery code
 (`tests/unit/registry-bundle.test.ts`).
 Importing style modules does not touch the DOM. Business layout stays in the application; installing
-styles and configuration does not replace component registration.
+Loading styles and configuration is separate from binding style props.

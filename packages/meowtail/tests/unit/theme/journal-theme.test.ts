@@ -28,8 +28,8 @@ const declaredNames = (cssText: string) =>
 test("journal declares exactly the standard ui roles and paints with the standard rules", () => {
   expect(declaredNames(journalTheme.cssText)).toEqual(declaredNames(standardTheme.cssText));
   const rules = standardThemeStyles.map((fragment) => fragment.text).join("\n");
-  expect(standardTheme.cssText.endsWith(rules)).toBe(true);
-  expect(journalTheme.cssText.endsWith(rules)).toBe(true);
+  expect(standardTheme.cssText.endsWith(`${rules}\n}`)).toBe(true);
+  expect(journalTheme.cssText.endsWith(`${rules}\n}`)).toBe(true);
   expect(journalTheme.name).toBe(standardTheme.name);
   expect(auditCSS(journalTheme.cssText, standardAuditRules)).toEqual([]);
 });
@@ -37,7 +37,7 @@ test("journal declares exactly the standard ui roles and paints with the standar
 test("meow declares exactly the standard ui roles and changes only colors", () => {
   expect(declaredNames(meowTheme.cssText)).toEqual(declaredNames(standardTheme.cssText));
   const rules = standardThemeStyles.map((fragment) => fragment.text).join("\n");
-  expect(meowTheme.cssText.endsWith(rules)).toBe(true);
+  expect(meowTheme.cssText.endsWith(`${rules}\n}`)).toBe(true);
   expect(meowTheme.name).toBe(standardTheme.name);
   expect(auditCSS(meowTheme.cssText, standardAuditRules)).toEqual([]);
   for (const group of ["type", "space", "icon", "radius", "shadow", "motion", "layout"] as const)
@@ -47,7 +47,7 @@ test("meow declares exactly the standard ui roles and changes only colors", () =
 test("the public Ottr theme declares the standard roles and reuses its component rules", () => {
   expect(declaredNames(ottrTheme.cssText)).toEqual(declaredNames(standardTheme.cssText));
   expect(
-    ottrTheme.cssText.endsWith(standardThemeStyles.map((style) => style.text).join("\n")),
+    ottrTheme.cssText.endsWith(`${standardThemeStyles.map((style) => style.text).join("\n")}\n}`),
   ).toBe(true);
   expect(ottrTheme.name).toBe(standardTheme.name);
   expect(auditCSS(ottrTheme.cssText, standardAuditRules)).toEqual([]);
@@ -56,7 +56,7 @@ test("the public Ottr theme declares the standard roles and reuses its component
 test("the public Doodle theme uses the same roles and standard component rules", () => {
   expect(declaredNames(doodleTheme.cssText)).toEqual(declaredNames(standardTheme.cssText));
   expect(
-    doodleTheme.cssText.endsWith(standardThemeStyles.map((style) => style.text).join("\n")),
+    doodleTheme.cssText.endsWith(`${standardThemeStyles.map((style) => style.text).join("\n")}\n}`),
   ).toBe(true);
   expect(doodleTheme.name).toBe(standardTheme.name);
   expect(auditCSS(doodleTheme.cssText, standardAuditRules)).toEqual([]);
@@ -65,7 +65,7 @@ test("the public Doodle theme uses the same roles and standard component rules",
 test("Iris declares the standard roles, reuses the component rules and opens compact", () => {
   expect(declaredNames(irisTheme.cssText)).toEqual(declaredNames(standardTheme.cssText));
   expect(
-    irisTheme.cssText.endsWith(standardThemeStyles.map((style) => style.text).join("\n")),
+    irisTheme.cssText.endsWith(`${standardThemeStyles.map((style) => style.text).join("\n")}\n}`),
   ).toBe(true);
   expect(irisTheme.name).toBe(standardTheme.name);
   expect(auditCSS(irisTheme.cssText, standardAuditRules)).toEqual([]);

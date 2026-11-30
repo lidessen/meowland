@@ -2,9 +2,9 @@ import { expect, test } from "bun:test";
 import { h, defaultRuntime } from "meowjsx";
 import { renderToHtml } from "meowjsx/web";
 import { signal } from "meowjsx/signal";
-import { Stat, installMeowtail, meowtailComponents } from "../../../src";
+import { Stat, createMeowtail } from "../../../src";
 
-installMeowtail({ components: meowtailComponents }, defaultRuntime);
+defaultRuntime.use(createMeowtail());
 
 test("stat names its figure and keeps the supporting fact optional", () => {
   const html = renderToHtml(<Stat label="Active runs" value="3" detail="Across 2 projects" />);

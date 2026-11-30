@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { createRuntime, h, type Context } from "meowjsx";
+import { composePartRef, createRuntime, h, type Context, type Props } from "meowjsx";
 import { renderToHtmlWithRuntime } from "meowjsx/web";
 import { createStylePropsPlugin, css, defineStyleProps, parts } from "meowcss/meowjsx";
 import { defineOptions } from "meowcss";
@@ -12,8 +12,8 @@ const style = defineStyleProps(options, {
   defaults: { variant: "primary", size: "normal" },
 });
 
-function Button(props: Record<string, unknown>, context: Context<typeof Button>) {
-  return h("button", { ...props, ref: context.parts.root });
+function Button({ ref, ...props }: Props, context: Context<typeof Button>) {
+  return h("button", { ...props, ref: [context.parts.root, ref] });
 }
 Button.meta = {
   name: "prototype-button",
@@ -24,7 +24,6 @@ const p = parts<typeof Button>("prototype-button");
 
 function runtime() {
   return createRuntime({
-    components: [Button],
     plugins: [createStylePropsPlugin()],
   });
 }
@@ -47,6 +46,19 @@ describe("component style props Web adapter", () => {
     });
   });
 
+  test("a composed part keeps its identity and preserves the inner component's style options", () => {
+    function PopoverTrigger(_props: Props, context: Context<typeof PopoverTrigger>) {
+      return h(Button, { variant: "quiet", ref: composePartRef(context.parts.trigger) }, "Open");
+    }
+    PopoverTrigger.meta = { name: "prototype-popover", parts: ["trigger"] } as const;
+    const rt = runtime();
+    const html = renderToHtmlWithRuntime(rt, rt.h(PopoverTrigger, {}));
+    expect(html).toContain('data-slot="prototype-popover-trigger"');
+    expect(html).toContain('data-meowcss-part="prototype-button"');
+    expect(html).toContain('data-option-prototype-button-variant="quiet"');
+    expect(html).not.toContain('data-slot="prototype-button"');
+  });
+
   test("invalid metadata carrier parts and runtime selections fail explicitly", () => {
     const invalid = defineStyleProps(options, {
       defaults: style.defaults,
@@ -61,11 +73,9 @@ describe("component style props Web adapter", () => {
       style: invalid,
     } as const;
     const rt = createRuntime({
-      components: [Invalid],
       plugins: [createStylePropsPlugin()],
     });
     const node = rt.h(Invalid, {});
-    node.componentPart = { component: "invalid", part: "root" };
     expect(() => renderToHtmlWithRuntime(rt, node)).toThrow("Unknown bound part");
   });
 });

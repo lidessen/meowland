@@ -41,11 +41,11 @@ test("density is a theme option that resolves the console scale to token values"
   expect(standardOptions.axes.density).toEqual(["comfortable", "compact"]);
   const comfortable = rule(
     standardTheme.cssText,
-    ':where([data-meowcss-scope]):where([data-option-meowtail-density="comfortable"])',
+    ':where([data-meowcss-scope], :scope[data-meowcss-scope]):where([data-option-meowtail-density="comfortable"])',
   );
   const compact = rule(
     standardTheme.cssText,
-    ':where([data-meowcss-scope]):where([data-option-meowtail-density="compact"])',
+    ':where([data-meowcss-scope], :scope[data-meowcss-scope]):where([data-option-meowtail-density="compact"])',
   );
   expect(comfortable).toContain("--ui-type-body: 14px;");
   expect(comfortable).toContain("--ui-control-regular: 36px;");
@@ -61,7 +61,7 @@ test("density is a theme option that resolves the console scale to token values"
 test("a theme's own value is its comfortable branch and a host selects density per region", () => {
   const comfortable = rule(
     ottrTheme.cssText,
-    ':where([data-meowcss-scope]):where([data-option-meowtail-density="comfortable"])',
+    ':where([data-meowcss-scope], :scope[data-meowcss-scope]):where([data-option-meowtail-density="comfortable"])',
   );
   expect(comfortable).toContain(`--ui-space-panel: ${ottrUiTokenValues.space.panel};`);
   expect(standardOptions.select({ density: "compact" }).attributes).toEqual({

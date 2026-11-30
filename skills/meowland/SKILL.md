@@ -66,16 +66,13 @@ focus rings). Rendering is MeowJSX's own `render`, and `unmount()` releases ever
 // src/main.tsx
 import { createRuntime } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { createMeowtail, meowtailComponents } from "meowtail";
+import { createMeowtail } from "meowtail";
 import { standardTheme } from "meowtail/theme";
 import { createMeowtailTheme } from "meowtail/web";
 import { App } from "./app";
 
 const runtime = createRuntime({
-  plugins: [
-    createMeowtail({ components: meowtailComponents }),
-    createMeowtailTheme({ theme: standardTheme }),
-  ],
+  plugins: [createMeowtail(), createMeowtailTheme({ theme: standardTheme })],
 });
 createWebRenderer(runtime).render(<App />, document.querySelector<HTMLElement>("#app")!);
 ```

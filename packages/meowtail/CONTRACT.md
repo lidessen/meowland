@@ -15,7 +15,7 @@ v2 states the MeowJSX form. The reasons for each choice are in the
 [UI foundations proposal](../../docs/designs/2026-12-01-meowtail-ui-foundations.md#what-meowtail-takes-from-ui-sdk),
 and the [challenger review](../../docs/designs/2026-12-01-meowtail-ui-foundations.md#challenger-review)
 records what changed after review. See [the status matrix](CONTRACT-STATUS.md) for the current
-audit; it still measures v1 until the audit is rewritten for v2.
+v2 static audit and the remaining findings by component.
 
 ## Values and ownership
 
@@ -112,7 +112,7 @@ parts the composition API uses.
   and the part name, with a camelCase part name converted to kebab case
   (`assistant-view/activityHeader` becomes `assistant-view-activity-header`). This replaces
   `data-meowui-part` and its `component/part` values.
-- Slot values are unique across the library. A registration-time check and a unit test fail when
+- Slot values are unique across the library. A first-use check and a unit test fail when
   two parts produce the same value. Today `page/header` and `page-header`, and
   `chat-message/actions` and `chat-message-actions`, collide; the colliding part is renamed, or
   removed where it only wraps the component of the same name.
@@ -130,6 +130,9 @@ parts the composition API uses.
   `ref`; spreading them, or forwarding `props.ref` to the host element, is required. The state
   fields are read-only Signals, so the element binds them like any other Signal. Activating a link
   part from the keyboard calls `el.click()`, so routers and modifier keys work.
+  When the element comes from another component, compose its ref with `composePartRef`. The outer
+  part supplies the DOM slot and the descriptor seen by tools. MeowCSS also applies the inner
+  part's styles and options through `data-meowcss-part`.
 - Each part with state exports `<Component><Part>State`, an object of read-only Signals named like
   its attributes. MeowJSX's part descriptor field that holds the component's props is renamed
   `componentProps`, so `state` means one thing.
@@ -291,9 +294,8 @@ A component is self-describing. MeowJSX reads `meta` from the component function
 binds parts and `data-slot` without a registry lookup; the Meowtail runtime plugin, installed once,
 applies style options to every rendered component with `meta`. A host therefore no longer lists
 the families a composition renders. Without the plugin, parts and slots still bind and style
-options are not applied. Registration exists only to replace a component: a replacement names the
-component it replaces, and registering a second component under an existing name is an error,
-never a silent layer. Meowtail parts are extended through `render`, events and controllers; MeowJSX
+options are not applied. Use `runtime.replaceComponent(original, replacement)` for deliberate substitutions.
+Two distinct components with the same name cause an error when the runtime encounters both. Meowtail parts are extended through `render`, events and controllers; MeowJSX
 removes `defineShadow`.
 
 ## Public names

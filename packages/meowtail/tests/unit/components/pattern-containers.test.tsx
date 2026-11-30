@@ -1,19 +1,11 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import {
-  ActionRail,
-  Button,
-  Icon,
-  IconButton,
-  MetaRow,
-  installMeowtail,
-  meowtailComponents,
-} from "meowtail";
+import { ActionRail, Button, Icon, IconButton, MetaRow, createMeowtail } from "meowtail";
 
 function web() {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   return createWebRenderer(runtime);
 }
 

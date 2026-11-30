@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { createMeowtail, meowtailComponents } from "meowtail";
+import { createMeowtail } from "meowtail";
 import {
   standardOptions,
   standardTheme,
@@ -11,8 +11,7 @@ import {
   ui,
   utilityStyles,
 } from "meowtail/theme";
-import { PresentationText, createMeowSlides } from "../../src/index";
-import { meowSlidesComponents, installMeowSlides } from "../../src/registry";
+import { PresentationText } from "../../src/index";
 import {
   presentationOptions,
   presentationTheme,
@@ -21,25 +20,14 @@ import {
   presentationTokens,
 } from "../../src/theme";
 
-test("slides registers component implementations and leaves the shared UI registration intact", () => {
-  const runtime = createRuntime({ plugins: [createMeowtail({ components: meowtailComponents })] });
-  expect(runtime.registry.get("presentation")).toBeUndefined();
-  const remove = installMeowSlides(runtime);
-  for (const component of meowSlidesComponents)
-    expect(runtime.registry.get(component.meta!.name)).toBe(component);
-  expect(runtime.registry.get("presentation-text")).toBe(PresentationText);
-  remove();
-  expect(runtime.registry.get("presentation-text")).toBeUndefined();
-  expect(runtime.registry.get("button")).toBeDefined();
-});
-
 test("shared UI style adapter binds slides typography in the same runtime", () => {
   const runtime = createRuntime({
-    plugins: [createMeowtail({ components: meowtailComponents }), createMeowSlides()],
+    plugins: [createMeowtail()],
   });
   const html = createWebRenderer(runtime).renderToHtml(
     <PresentationText effect="marker">One original text</PresentationText>,
   );
+  expect(html).toContain('data-slot="presentation-text"');
   expect(html).toContain('data-option-presentation-text-effect="marker"');
   expect(html).not.toContain(" effect=");
 });

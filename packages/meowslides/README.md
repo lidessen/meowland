@@ -18,20 +18,19 @@ The root entry point exports `Presentation`, `Reveal`, `PresentationLayout`, `Pr
 `usePresentationActivity` and the existing `SlideDefinition`, `SlidePosition`, `SlideSession` and
 other types.
 
-`createMeowSlides` and `installMeowSlides` from `meowslides/registry` register only presentation
-components. The host separately installs the generic `createMeowtail`; do not create a new Runtime for
-every page.
+Presentation components declare their parts on the component function. Install `createMeowtail()`
+on the runtime rendering the deck so it can bind style options for both presentation and UI components.
 
 ```tsx
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { applyTheme, mountStyles } from "meowcss/web";
-import { createMeowtail, meowtailComponents } from "meowtail";
-import { Presentation, Reveal, createMeowSlides, type SlideDefinition } from "meowslides";
+import { createMeowtail } from "meowtail";
+import { Presentation, Reveal, type SlideDefinition } from "meowslides";
 import { presentationTheme } from "meowslides/theme";
 
 const runtime = createRuntime({
-  plugins: [createMeowtail({ components: meowtailComponents }), createMeowSlides()],
+  plugins: [createMeowtail()],
 });
 const slides: readonly SlideDefinition[] = [
   {
@@ -87,7 +86,7 @@ permissions, backend or automatic persistence.
 ### Start from one script file
 
 An ordinary author only maintains `slides.mdx` and does not need to write main, a server, theme
-assembly or component registration:
+assembly:
 
 ```mdx
 # Observation

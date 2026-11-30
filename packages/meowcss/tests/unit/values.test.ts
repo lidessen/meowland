@@ -28,12 +28,14 @@ describe("parameterized theme values", () => {
       }
     `;
     expect("dependencies" in composed).toBe(false);
-    expect(composed.text).toContain(':where([data-slot="button"])');
+    expect(composed.text).toContain(
+      ':where([data-slot="button"], [data-meowcss-part~="button"], :scope[data-slot="button"], :scope[data-meowcss-part~="button"])',
+    );
     expect(String(composed)).toBe(composed.text);
     const conflict = css`
       ${button.root} ${button.root}
     `;
-    expect(conflict.text.match(/data-slot/g)).toHaveLength(2);
+    expect(conflict.text.match(/:scope\[data-slot="button"\]/g)).toHaveLength(2);
   });
   test("conditional source definitions with the same option attribute must match", () => {
     const source = defineOptions("app", { density: ["compact", "normal"] });

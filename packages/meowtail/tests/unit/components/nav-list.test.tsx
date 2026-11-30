@@ -3,7 +3,7 @@ import { Window } from "happy-dom";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { installMeowtail, meowtailComponents } from "../../../src/registry";
+import { createMeowtail } from "../../../src/registry";
 import { NavList, type NavListItem } from "../../../src/components/nav-list";
 
 const dom = new Window() as unknown as Record<string, unknown>;
@@ -27,7 +27,7 @@ for (const key of [
 
 function renderer() {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   return createWebRenderer(runtime);
 }
 

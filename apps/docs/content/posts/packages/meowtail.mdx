@@ -5,8 +5,8 @@ Assistant composition. Networking, execution, permissions and persistence stay w
 
 ## Two plugins and a render
 
-Install two plugins on the runtime that renders the page: `createMeowtail` registers the components
-and `createMeowtailTheme` delivers the theme to every mount. This browser entry assumes the page
+Install two plugins on the rendering runtime. `createMeowtail` binds style props, and
+`createMeowtailTheme` delivers the theme to every mount. This browser entry assumes the page
 contains `<main id="app"></main>`.
 
 ```tsx
@@ -20,10 +20,7 @@ const host = document.querySelector<HTMLElement>("#app");
 if (!host) throw new Error("Missing app root");
 
 const runtime = createRuntime({
-  plugins: [
-    createMeowtail({ components: [Button] }),
-    createMeowtailTheme({ theme: standardTheme }),
-  ],
+  plugins: [createMeowtail(), createMeowtailTheme({ theme: standardTheme })],
 });
 const mounted = createWebRenderer(runtime).render(<Button>Save</Button>, host);
 
@@ -33,15 +30,12 @@ export function dispose() {
 ```
 
 For each mount, the theme plugin puts the stylesheet in the document once, binds the theme root to
-the container and tracks focus modality; `unmount()` releases all of it. Register every family
-rendered by the host and its compositions. A host that needs the full catalog can import
-`meowtailComponents` from `meowtail` and pass it as `components`; the selective factory does not
-import the full catalog itself. Static pages deliver the CSS at build time instead; see the package
-README for that path.
+the container and tracks focus modality. Call `unmount()` to release those resources. Static pages
+can deliver the CSS at build time as described in the package README.
 
 The standard theme provides typography, component rules and utility classes. It does not reset
 `html` or `body` margins or allocate the page layout. Compose a page with `Page`, `Stack`, `Inline`
-and `Grid`; register those components when the page uses them.
+and `Grid`.
 
 ## Class lists and cx
 
@@ -156,7 +150,7 @@ hand-write those attributes. `parts<typeof Callout>("callout")` exposes only the
 `Callout.meta`, and `defineStyleProps` checks the allowed defaults.
 
 To mount this custom component, use the same lifecycle as the first example with
-`components: [Callout]`, `calloutTheme` and `<Callout title="Saved" tone="accent">Your changes are
+`calloutTheme` and `<Callout title="Saved" tone="accent">Your changes are
 ready.</Callout>`. Extended themes reuse the standard token and fragment objects, including one
 utility fragment after the component styles. Keep those shared identities when assembling a theme.
 
@@ -166,7 +160,7 @@ The package declares `sideEffects: false` and every public entry is plain ESM, s
 only what you import. `uiTokens` or `ui` alone does not bring in components, the JSX runtime or the
 theme rules; `standardTheme` brings the complete stylesheet; a `Button` import does not bring other
 components. Shiki loads only with the code surfaces (`CodeBlock`, `ReadBlock`, `JsonBlock`,
-`AssistantView`). Register components with `createMeowtail({ components: [...] })`; `meowtailComponents`
+`AssistantView`). Register components with `createMeowtail()`; `meowtailComponents`
 is the full catalog and keeps every component.
 
 ## This site is made of it

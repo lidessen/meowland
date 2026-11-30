@@ -2,11 +2,11 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Progress, installMeowtail, meowtailComponents } from "../../../src/index";
+import { Progress, createMeowtail } from "../../../src/index";
 
 function html(view: unknown) {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   return createWebRenderer(runtime).renderToHtml(view as never);
 }
 
@@ -30,7 +30,7 @@ test("omitting value leaves an indeterminate native progress", () => {
 test("progress values accept signals", () => {
   const value = signal(1);
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   const app = createWebRenderer(runtime);
   const view = <Progress label="Copying" value={value} max={4} />;
   expect(app.renderToHtml(view)).toContain('value="1"');

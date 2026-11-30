@@ -55,7 +55,7 @@ badge, a stat card or a settings row belong to the host.
 ## Components and parts
 
 A component is a function with static metadata. The second argument supplies that mount's lifecycle
-and finite part bindings. Register the function itself; declaring metadata does not register it.
+and finite part bindings. MeowJSX reads the function’s `meta` when it first renders it.
 
 ```tsx
 import { h, type Context, type Props, type RefBinding } from "meowjsx";
@@ -96,19 +96,16 @@ its text, attribute or child binding. An event handler reads the live value with
 
 ## Wiring
 
-Register the component families the host renders, and assemble its styles with the standard theme:
+Install the style-props adapter and assemble application styles with the standard theme.
 
 ```ts
 import { createRuntime } from "meowjsx";
-import { createMeowtail, meowtailComponents } from "meowtail";
+import { createMeowtail } from "meowtail";
 import { extendStandardTheme } from "meowtail/theme";
 import { mountStyles } from "meowcss/web";
-import { PlanBadge } from "./plan-badge";
-import { StatCard } from "./stat-card";
-import { ListRow } from "./list-row";
 
 const runtime = createRuntime({
-  plugins: [createMeowtail({ components: [...meowtailComponents, PlanBadge, StatCard, ListRow] })],
+  plugins: [createMeowtail()],
 });
 const appTheme = extendStandardTheme({
   styles: [planBadgeStyles, statCardStyles, listRowStyles],
@@ -116,13 +113,10 @@ const appTheme = extendStandardTheme({
 const removeStyles = mountStyles(document, appTheme.cssText);
 ```
 
-For a small host, pass a narrow list such as `[Button, PlanBadge]` instead of the complete
-`meowtailComponents` catalog. The selective factory does not import the complete catalog or its
-optional engines. Register nested component families that the composition renders as well.
-
-Prefix host metadata names (`app-badge`, for example). The registry layers by name, so registering
-a host component as `card` replaces the library identity with that name. Install one style-props
-adapter through `createMeowtail`; a separate runtime plugin can also list component functions.
+Import the components your view renders. The style adapter reads their metadata from the part
+descriptors. Prefix host names with an application name (for example, `app-badge`). If the same
+runtime encounters two different component functions with the same name it throws. To swap a
+function deliberately, call `runtime.replaceComponent(original, replacement)`.
 
 `extendStandardTheme` keeps the foundation first, standard component rules before host fragments,
 and the shared utility sheet last. Part descriptors use zero-specificity selectors; complete rules
@@ -167,7 +161,7 @@ import { createMeowtailTheme } from "meowtail/web";
 const nearLimit = true;
 const theme = createMeowtailTheme({ theme: standardTheme });
 const runtime = createRuntime({
-  plugins: [createMeowtail({ components: meowtailComponents }), theme],
+  plugins: [createMeowtail(), theme],
 });
 await theme.ready;
 
@@ -319,7 +313,7 @@ export const planBadgeStyles = css`
 ```
 
 `<PlanBadge tone="pro">` carries `data-option-app-plan-badge-tone="pro"`; the adapter consumes the
-`tone` prop. `defineStyleProps` validates defaults, and registration validates that carrier parts
+`tone` prop. `defineStyleProps` validates defaults, and the adapter checks that carrier parts
 exist. Token assembly rejects conflicting definitions for the same option attribute. It does not
 compare the component with an independently authored theme schema; share the options object.
 

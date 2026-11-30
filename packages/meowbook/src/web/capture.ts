@@ -137,7 +137,7 @@ export function createCaptureProjection(
         "Direct function calls, private renderers, closed shadow roots and native popups have no observable internal component boundary.",
       ],
       nodes: instances.map((instance) => {
-        const metadata = instance.component.metadata?.capture;
+        const metadata = instance.component.meta?.capture;
         if (
           metadata !== undefined &&
           (metadata === null ||

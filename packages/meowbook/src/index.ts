@@ -1,7 +1,7 @@
 import type { Component } from "meowjsx";
 import type { ComponentReplacement, Story, StoryConfig } from "./types";
 export type * from "./types";
-export type { ComponentMetadata } from "./metadata";
+export type { ComponentToolMeta } from "./metadata";
 
 export function defineStory<T extends Story>(story: T): T {
   return story;

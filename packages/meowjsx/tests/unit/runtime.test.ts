@@ -3,23 +3,25 @@ import { createReactiveEffect, derived } from "../../src/reactive";
 import {
   batch,
   createRuntime,
-  defineShadow,
   h,
   isAsyncIterable,
   isPromiseLike,
   signal,
   type Context,
 } from "../../src/runtime";
+import { renderToHtmlWithRuntime } from "../../web/index";
 import type { RenderStrategy } from "../../src/renderer";
 
-test("registration rejects slot collisions between different component names", () => {
+test("first use rejects slot collisions between different component names", () => {
   const Page = Object.assign(() => null, { meta: { name: "test-page", parts: ["pageHeader"] } });
   const Header = Object.assign(() => null, {
     meta: { name: "test-page-page-header", parts: ["root"] },
   });
-  const runtime = createRuntime({ components: [Page] });
-  expect(() => runtime.registerComponent(Header)).toThrow("share data-slot test-page-page-header");
-  expect(runtime.registry.has("test-page-page-header")).toBe(false);
+  const runtime = createRuntime();
+  renderToHtmlWithRuntime(runtime, runtime.h(Page, null));
+  expect(() => renderToHtmlWithRuntime(runtime, runtime.h(Header, null))).toThrow(
+    "share data-slot test-page-page-header",
+  );
 });
 
 class TestNode {
@@ -273,7 +275,7 @@ test("runtime can bind its component and Signal semantics to a target renderer",
   expect(root.childNodes).toEqual([]);
 });
 
-test("target renderers preserve component parts and declare shadow mount capability", () => {
+test("target renderers preserve component parts", () => {
   function Card(
     _props: Record<string, never>,
     context: Context<typeof Card, Record<string, never>>,
@@ -281,8 +283,7 @@ test("target renderers preserve component parts and declare shadow mount capabil
     return h("article", { ref: context.parts.root }, "ready");
   }
   Card.meta = { name: "target-card", parts: ["root"] } as const;
-  const shadow = defineShadow(Card, "root", () => {});
-  const runtime = createRuntime({ components: [Card], shadows: [shadow] });
+  const runtime = createRuntime();
   const strategy: RenderStrategy<TestNode> = {
     createText: (value) => new TestText(value),
     createElement: (type) => new TestHostNode(type),
@@ -302,10 +303,6 @@ test("target renderers preserve component parts and declare shadow mount capabil
     setProperty() {},
   };
   const root = new TestHostNode("main");
-
-  expect(() => runtime.createRenderer(strategy).render(runtime.h(Card, null), root)).toThrow(
-    /onMount hook for shadow target-card\.root/,
-  );
 
   let seenPart: string | undefined;
   let mountCount = 0;
@@ -364,49 +361,31 @@ test("runtime.use accepts nested presets and returns a grouped cleanup", () => {
   expect(events).toEqual(["active"]);
 });
 
-test("plugin setup receives registered contributions and owns cleanup", () => {
-  function Card(
-    _props: Record<string, never>,
-    context: Context<typeof Card, Record<string, never>>,
-  ) {
-    return h("article", { ref: context.parts.root });
-  }
-  Card.meta = { name: "plugin-card", parts: ["root"] } as const;
-  const pluginShadow = defineShadow(Card, "root", () => {});
-  const events: string[] = [];
+test("plugin setup observes replacements and owns cleanup", () => {
+  const Original = Object.assign(() => "original", { meta: { name: "example", parts: [] } });
+  const Replacement = Object.assign(() => "replacement", { meta: { name: "example", parts: [] } });
+  const Duplicate = Object.assign(() => "duplicate", { meta: { name: "example", parts: [] } });
   const runtime = createRuntime();
+  const events: string[] = [];
+  const view = runtime.h(Original, null);
+  expect(renderToHtmlWithRuntime(runtime, view)).toBe("original");
   const dispose = runtime.use({
-    name: "lifecycle-plugin",
-    components: [Card],
-    shadows: [pluginShadow],
-    setup({ runtime: setupRuntime, registry, shadowRegistry, onCleanup }) {
-      events.push(
-        `setup:${setupRuntime === runtime}:${registry.has(Card.meta.name)}:${shadowRegistry.list().includes(pluginShadow)}`,
-      );
-      onCleanup(() => {
-        events.push(
-          `registered-cleanup:${registry.has(Card.meta.name)}:${shadowRegistry.list().includes(pluginShadow)}`,
-        );
-      });
-      return () => {
-        events.push(
-          `returned-cleanup:${registry.has(Card.meta.name)}:${shadowRegistry.list().includes(pluginShadow)}`,
-        );
-      };
+    replacements: [{ component: Original, replacement: Replacement }],
+    setup({ runtime: setupRuntime, onCleanup }) {
+      expect(setupRuntime).toBe(runtime);
+      events.push(renderToHtmlWithRuntime(setupRuntime, view));
+      onCleanup(() => events.push("registered cleanup"));
+      return () => events.push("returned cleanup");
     },
   });
-
-  expect(events).toEqual(["setup:true:true:true"]);
+  expect(renderToHtmlWithRuntime(runtime, view)).toBe("replacement");
+  expect(() => renderToHtmlWithRuntime(runtime, runtime.h(Duplicate, null))).toThrow(
+    "name example is already in use",
+  );
   dispose();
   dispose();
-
-  expect(events).toEqual([
-    "setup:true:true:true",
-    "returned-cleanup:true:true",
-    "registered-cleanup:true:true",
-  ]);
-  expect(runtime.registry.has(Card.meta.name)).toBe(false);
-  expect(runtime.shadowRegistry.list()).toEqual([]);
+  expect(renderToHtmlWithRuntime(runtime, view)).toBe("original");
+  expect(events).toEqual(["replacement", "returned cleanup", "registered cleanup"]);
 });
 
 test("hosts without a ref and components pass through create hooks exactly once", () => {

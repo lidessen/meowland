@@ -17,7 +17,7 @@ const declaredNames = (cssText: string) =>
 test("Iris declares the standard roles, reuses the component rules and opens compact", () => {
   expect(declaredNames(irisTheme.cssText)).toEqual(declaredNames(standardTheme.cssText));
   expect(
-    irisTheme.cssText.endsWith(standardThemeStyles.map((style) => style.text).join("\n")),
+    irisTheme.cssText.endsWith(`${standardThemeStyles.map((style) => style.text).join("\n")}\n}`),
   ).toBe(true);
   expect(irisTheme.name).toBe(standardTheme.name);
   expect(auditCSS(irisTheme.cssText, standardAuditRules)).toEqual([]);

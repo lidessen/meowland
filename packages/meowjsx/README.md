@@ -32,9 +32,10 @@ It does not intercept module side effects or direct function calls, and does not
 
 ## Development metadata and instance observation
 
-Component functions may carry `metadata?: ComponentMetadata`. `ComponentMetadata` is an open type-extension interface; development tools register their own namespaces through declaration merging, and core does not interpret or read their tool fields.
-`Component<Props>` preserves this constraint, and ordinary functions can use
-`satisfies ComponentMetadata` to check assignment. Metadata is not part of props or component runtime options.
+Development tools extend the component's `meta` through declaration merging on
+`ComponentToolMeta`. Use `satisfies ComponentToolMeta` to check a tool-only annotation or
+`satisfies ComponentMeta` to check an annotation with part declarations. Core treats the tool fields
+as opaque.
 
 `runtime.createRenderer(strategy, { observer })` enables target-neutral instance observation:
 `onComponent(instance)` reports creation, `onUnmount(instance)` reports unmounting; the optional
@@ -78,7 +79,7 @@ if that outlet is missing or throws again, the error is reported asynchronously 
 from an existing renderer are ignored. Usually one observation center is attached to one renderer; the implementation stores by instance identity and does not overwrite because different renderers have the same numeric id. `roots` may use a getter, but the scope is read and fixed when the renderer is created, suitable for tools that set the real child before creation; it is not a runtime dynamic-switch entry. Purely host or text roots
 have no component instances, and external DOM/styles, font loading and browser size changes also do not belong to this observation contract.
 
-MeowJSX core: the JSX/VNode factory, Signal/batch/effect, component metadata and part bindings, shadow/plugin/theme
+MeowJSX core: the JSX/VNode factory, Signal/batch/effect, component metadata and part bindings, plugin/theme
 contracts, lifecycle and context, and the target-neutral renderer seam (`RenderStrategy<TNode>` /
 `createRenderer()`). Core does not know the target platform.
 
@@ -91,7 +92,7 @@ meowjsx (this package: core + JSX contract)
 
 ## Exports
 
-- `.`, `./runtime`: `h`, `Fragment`, `raw`, `createRuntime`, `defaultRuntime`, `defineShadow`,
+- `.`, `./runtime`: `h`, `Fragment`, `raw`, `createRuntime`, `defaultRuntime`,
   `createThemePlugin`, part descriptor helpers, plus VNode/metadata, `Context` and generic ref types.
   Existing reactive exports remain available and share the implementation below.
 - `./signal`: `signal`, `batch`, `mapSignal`, `derived`, `isSignal`, `unwrap`, and the
@@ -108,7 +109,7 @@ meowjsx (this package: core + JSX contract)
   render hooks, overrides and `key`/`componentPart` identity; the target only implements node and attribute placement.
 - `./jsx-runtime`: `jsx`/`jsxs`/`jsxDEV`/`Fragment`.
 - `./jsx-dev-runtime`: the `jsxDEV`/`Fragment` needed by development automatic JSX, reusing the same implementation.
-- `./web`: DOM mount, static HTML, Web shadow, instance-observation sources and skeleton visual controls.
+- `./web`: DOM mount, static HTML, instance-observation sources and skeleton visual controls.
 - `./json`: finite descriptions, host binding/action references, single-source metadata validation and catalog descriptions; see [JSON entry](JSON.md).
 - `Runtime.targetHooks`: when the target owns the output path (Web's static HTML), reuse the runtime's
   component calls, render hooks and override semantics instead of copying a set into the target.
@@ -116,12 +117,21 @@ meowjsx (this package: core + JSX contract)
 The core root has no `render`/`renderToHtml`: `render(node, Element)` and HTML serialization are imported from
 `meowjsx/web`. The root does not import Web back; both use the same core module, and multiple explicit Runtimes can still be created independently.
 
-### API migration
+### Component metadata and replacements
 
-- Use `defineShadow(component, part, setup)` in place of the removed `shadow` alias. It creates a
-  definition; register it through `createRuntime({ shadows: [...] })` or a runtime plugin. Setup runs
-  when the target mounts the matching part. Core keeps the host handle generic; `meowjsx/web` types
-  it as `Element`.
+Declare component parts on the function's `meta`. MeowJSX reads this metadata when it first
+encounters the component. Within one runtime, distinct functions with the same name and distinct
+parts with the same `data-slot` value cause an error. Tool packages can augment `ComponentToolMeta`
+to add a namespace to the same `meta` object.
+
+Use `runtime.replaceComponent(original, replacement)` to deliberately select a different function
+at mount time. The replacement receives the original props and uses its own parts and lifecycle.
+The returned cleanup removes the replacement for future mounts. A plugin can declare the same
+function pairs in its `replacements` option. For mounted element behavior, compose a ref with
+the part ref and return cleanup from that ref. A part that lets callers supply a component
+through a render callback can forward `composePartRef(part)`. The outer part becomes the
+element identity, and any inner part bindings retain their styling metadata.
+
 - Use `renderer.render(node, parent, before?)` on the target-neutral renderer and
   `web.render(node, container)` on the Web renderer. Both return an `unmount()` handle. The `mount`
   methods and top-level Web `mount` export are removed; static output remains `renderToHtml`.
@@ -138,9 +148,7 @@ bun node_modules/typescript/bin/tsc -p packages/meowjsx/tsconfig.core.json
 
 The command above runs from the repository root and only checks the DOM-free core group. The package's `bun run typecheck` runs core, renderer and Web configurations in order; the final Web group explicitly includes the DOM and is not equivalent to the DOM-free core-only check. `tsconfig.renderer.json` independently checks the target-neutral renderer seam, and behavior cases use a fake target.
 
-`ShadowContext.element` is the target-provided host handle, typed as generic `TNode` in core
-(defaults to `unknown`); the Web module narrows it to a real element. Theme contracts (`Theme`/`ThemeRule`/
-`ThemeStyle` and their merge rules) stay in core as planned; they carry values only and touch no style API.
+Theme contracts (`Theme`/`ThemeRule`/`ThemeStyle`) carry values and do not touch a style API.
 
 ## Class lists
 
@@ -382,7 +390,7 @@ const mounted = web.render(h("p", {}, "Hello"), document.querySelector("main")!)
 mounted.unmount();
 ```
 
-The Web source lives in `web/`, and DOM types only arrive through that entry. Static `renderToHtml` does not mount a DOM or run shadow;
+The Web source lives in `web/`, and DOM types only arrive through that entry. Static `renderToHtml` does not mount DOM elements or invoke refs;
 `createSkeletonController` needs a real document and CSS Custom Highlight support only when called.
 Importing the module creates the default Web renderer and observation Context; it does not install styles or listeners.
 `createWebRenderer(runtime)` respects the components, themes and plugins already installed in that runtime; when an observation source is passed explicitly,

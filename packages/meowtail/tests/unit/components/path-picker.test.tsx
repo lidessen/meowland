@@ -2,17 +2,11 @@ import { expect, test } from "bun:test";
 import { createRuntime, h, type Props } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import {
-  Field,
-  PathPicker,
-  installMeowtail,
-  meowtailComponents,
-  type PathPickerProps,
-} from "../../../src/index";
+import { Field, PathPicker, createMeowtail, type PathPickerProps } from "../../../src/index";
 
 function fixture(options: Partial<PathPickerProps> = {}) {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   let input: Props = {};
   let button: Props = {};
   let status: unknown;

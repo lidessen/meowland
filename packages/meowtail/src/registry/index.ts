@@ -7,12 +7,7 @@ import { AssistantSteps } from "../chat/assistant-content";
 import { OutputBlock } from "../components/output-block";
 import { RegionLayoutShell } from "../components/region-layout";
 import type { RegisteredComponent } from "meowjsx";
-export {
-  createMeowtail,
-  installMeowtail,
-  type MeowtailOptions,
-  type MeowtailRegisteredComponent,
-} from "./factory";
+export { createMeowtail } from "./factory";
 
 export const MeowtailComponent = {
   PageFrame: "page-frame",

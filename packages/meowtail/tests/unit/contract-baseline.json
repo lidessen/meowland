@@ -1,972 +1,1232 @@
 {
+  "version": 2,
   "components": [
     {
       "name": "accordion",
+      "symbol": "Accordion",
       "source": "src/components/accordion.tsx"
     },
     {
       "name": "action-rail",
+      "symbol": "ActionRail",
       "source": "src/components/action-rail.tsx"
     },
     {
       "name": "action-row",
+      "symbol": "ActionRow",
       "source": "src/components/action-row.tsx"
     },
     {
       "name": "add-button",
+      "symbol": "AddButton",
       "source": "src/components/add-button.tsx"
     },
     {
       "name": "alert",
+      "symbol": "Alert",
       "source": "src/components/alert.tsx"
     },
     {
       "name": "app-bar",
+      "symbol": "AppBar",
       "source": "src/components/app-bar.tsx"
     },
     {
       "name": "aspect-ratio",
+      "symbol": "AspectRatio",
       "source": "src/components/aspect-ratio.tsx"
     },
     {
       "name": "assistant-composer",
+      "symbol": "AssistantComposer",
       "source": "src/chat/assistant-composer.tsx"
     },
     {
       "name": "assistant-markdown",
+      "symbol": "AssistantMarkdown",
       "source": "src/chat/assistant-markdown.tsx"
     },
     {
       "name": "assistant-question",
+      "symbol": "AssistantQuestionView",
       "source": "src/chat/assistant-question.tsx"
     },
     {
       "name": "assistant-steps",
+      "symbol": "AssistantSteps",
       "source": "src/chat/assistant-content.tsx"
     },
     {
       "name": "assistant-view",
+      "symbol": "AssistantView",
       "source": "src/chat/assistant.tsx"
     },
     {
       "name": "autocomplete",
+      "symbol": "Autocomplete",
       "source": "src/components/autocomplete.tsx"
     },
     {
       "name": "avatar",
+      "symbol": "Avatar",
       "source": "src/components/avatar.tsx"
     },
     {
       "name": "badge",
+      "symbol": "Badge",
       "source": "src/components/badge.tsx"
     },
     {
       "name": "breadcrumb",
+      "symbol": "Breadcrumb",
       "source": "src/components/breadcrumb.tsx"
     },
     {
       "name": "button",
+      "symbol": "Button",
       "source": "src/components/button.tsx"
     },
     {
       "name": "card",
+      "symbol": "Card",
       "source": "src/components/card.tsx"
     },
     {
       "name": "card-action",
+      "symbol": "CardAction",
       "source": "src/components/card-action.tsx"
     },
     {
       "name": "card-content",
+      "symbol": "CardContent",
       "source": "src/components/card-content.tsx"
     },
     {
       "name": "card-description",
+      "symbol": "CardDescription",
       "source": "src/components/card-description.tsx"
     },
     {
       "name": "card-footer",
+      "symbol": "CardFooter",
       "source": "src/components/card-footer.tsx"
     },
     {
       "name": "card-header",
+      "symbol": "CardHeader",
       "source": "src/components/card-header.tsx"
     },
     {
       "name": "card-title",
+      "symbol": "CardTitle",
       "source": "src/components/card-title.tsx"
     },
     {
       "name": "chart",
+      "symbol": "Chart",
       "source": "src/components/chart.tsx"
     },
     {
       "name": "chat-attachments",
+      "symbol": "ChatAttachments",
       "source": "src/chat/attachments.tsx"
     },
     {
       "name": "chat-bubble",
+      "symbol": "ChatBubble",
       "source": "src/chat/bubble.tsx"
     },
     {
       "name": "chat-composer",
+      "symbol": "ChatComposer",
       "source": "src/chat/composer.tsx"
     },
     {
       "name": "chat-conversation",
+      "symbol": "ChatConversation",
       "source": "src/chat/conversation.tsx"
     },
     {
       "name": "chat-conversation-latest",
+      "symbol": "ChatConversationLatest",
       "source": "src/chat/conversation.tsx"
     },
     {
       "name": "chat-frame",
+      "symbol": "ChatFrame",
       "source": "src/chat/frame.tsx"
     },
     {
       "name": "chat-header",
+      "symbol": "ChatHeader",
       "source": "src/chat/header.tsx"
     },
     {
       "name": "chat-message",
+      "symbol": "ChatMessage",
       "source": "src/chat/message.tsx"
     },
     {
       "name": "chat-message-actions",
+      "symbol": "ChatMessageActions",
       "source": "src/chat/message-actions.tsx"
     },
     {
       "name": "chat-message-list",
+      "symbol": "ChatMessageList",
       "source": "src/chat/message-list.tsx"
     },
     {
       "name": "chat-message-list-content",
+      "symbol": "ChatMessageListContent",
       "source": "src/chat/message-list.tsx"
     },
     {
       "name": "chat-message-list-date",
+      "symbol": "ChatMessageListDate",
       "source": "src/chat/message-list.tsx"
     },
     {
       "name": "chat-message-list-item",
+      "symbol": "ChatMessageListItem",
       "source": "src/chat/message-list.tsx"
     },
     {
       "name": "chat-process",
+      "symbol": "ChatProcess",
       "source": "src/chat/process.tsx"
     },
     {
       "name": "chat-question",
+      "symbol": "ChatQuestion",
       "source": "src/chat/question.tsx"
     },
     {
       "name": "chat-reasoning",
+      "symbol": "ChatReasoning",
       "source": "src/chat/reasoning.tsx"
     },
     {
       "name": "chat-sources",
+      "symbol": "ChatSources",
       "source": "src/chat/sources.tsx"
     },
     {
       "name": "chat-status",
+      "symbol": "ChatStatus",
       "source": "src/chat/status.tsx"
     },
     {
       "name": "chat-task",
+      "symbol": "ChatTask",
       "source": "src/chat/task.tsx"
     },
     {
       "name": "chat-tool-call",
+      "symbol": "ChatToolCall",
       "source": "src/chat/tool-call.tsx"
     },
     {
       "name": "checkbox",
+      "symbol": "Checkbox",
       "source": "src/components/checkbox.tsx"
     },
     {
       "name": "choice-group",
+      "symbol": "ChoiceGroup",
       "source": "src/components/choice-group.tsx"
     },
     {
       "name": "choice-select",
+      "symbol": "ChoiceSelect",
       "source": "src/components/choice-select.tsx"
     },
     {
       "name": "code-block",
+      "symbol": "CodeBlock",
       "source": "src/components/code-block.tsx"
     },
     {
       "name": "command-palette",
+      "symbol": "CommandPalette",
       "source": "src/components/command-palette.tsx"
     },
     {
+      "name": "command-trigger",
+      "symbol": "CommandTrigger",
+      "source": "src/components/command-trigger.tsx"
+    },
+    {
       "name": "composer-panel",
+      "symbol": "ComposerPanel",
       "source": "src/chat/composer-panel.tsx"
     },
     {
       "name": "container",
+      "symbol": "Container",
       "source": "src/components/container.tsx"
     },
     {
       "name": "context-menu",
+      "symbol": "ContextMenu",
       "source": "src/components/context-menu.tsx"
     },
     {
       "name": "credential-source",
+      "symbol": "CredentialSource",
       "source": "src/components/credential-source.tsx"
     },
     {
       "name": "description-item",
+      "symbol": "DescriptionItem",
       "source": "src/components/description-list.tsx"
     },
     {
       "name": "description-list",
+      "symbol": "DescriptionList",
       "source": "src/components/description-list.tsx"
     },
     {
       "name": "detail-section",
+      "symbol": "DetailSection",
       "source": "src/components/detail-section.tsx"
     },
     {
       "name": "dialog",
+      "symbol": "Dialog",
       "source": "src/components/dialog.tsx"
     },
     {
       "name": "dialog-actions",
+      "symbol": "DialogActions",
       "source": "src/components/dialog-actions.tsx"
     },
     {
       "name": "dialog-header",
+      "symbol": "DialogHeader",
       "source": "src/components/dialog-header.tsx"
     },
     {
       "name": "dialog-panel",
+      "symbol": "DialogPanel",
       "source": "src/components/dialog-panel.tsx"
     },
     {
       "name": "diff-block",
+      "symbol": "DiffBlock",
       "source": "src/components/diff-block.tsx"
     },
     {
       "name": "disclosure",
+      "symbol": "Disclosure",
       "source": "src/components/disclosure.tsx"
     },
     {
       "name": "drawer",
+      "symbol": "Drawer",
       "source": "src/components/drawer.tsx"
     },
     {
       "name": "empty-state",
+      "symbol": "EmptyState",
       "source": "src/components/empty-state.tsx"
     },
     {
       "name": "entry",
+      "symbol": "Entry",
       "source": "src/components/entry.tsx"
     },
     {
       "name": "entry-list",
+      "symbol": "EntryList",
       "source": "src/components/entry.tsx"
     },
     {
       "name": "field",
+      "symbol": "Field",
       "source": "src/components/field.tsx"
     },
     {
       "name": "field-group",
+      "symbol": "FieldGroup",
       "source": "src/components/field-group.tsx"
     },
     {
       "name": "form",
+      "symbol": "Form",
       "source": "src/components/form.tsx"
     },
     {
       "name": "grid",
+      "symbol": "Grid",
       "source": "src/components/grid.tsx"
     },
     {
       "name": "hover-card",
+      "symbol": "HoverCard",
       "source": "src/components/hover-card.tsx"
     },
     {
       "name": "icon-button",
+      "symbol": "IconButton",
       "source": "src/components/icon-button.tsx"
     },
     {
       "name": "icon-rail",
+      "symbol": "IconRail",
       "source": "src/components/icon-rail.tsx"
     },
     {
       "name": "image-lightbox",
+      "symbol": "ImageLightbox",
       "source": "src/components/image-lightbox.tsx"
     },
     {
       "name": "image-preview",
+      "symbol": "ImagePreview",
       "source": "src/components/image-preview.tsx"
     },
     {
       "name": "inline",
+      "symbol": "Inline",
       "source": "src/components/inline.tsx"
     },
     {
       "name": "input",
+      "symbol": "Input",
       "source": "src/components/input.tsx"
     },
     {
       "name": "item",
+      "symbol": "Item",
       "source": "src/components/item.tsx"
     },
     {
       "name": "json-block",
+      "symbol": "JsonBlock",
       "source": "src/components/json-block.tsx"
     },
     {
       "name": "json-tree",
+      "symbol": "JsonTree",
       "source": "src/components/json-tree.tsx"
     },
     {
       "name": "layout-item",
+      "symbol": "LayoutItem",
       "source": "src/components/layout-item.tsx"
     },
     {
       "name": "link",
+      "symbol": "Link",
       "source": "src/components/link.tsx"
     },
     {
       "name": "list-group",
+      "symbol": "ListGroup",
       "source": "src/components/list-group.tsx"
     },
     {
       "name": "list-row",
+      "symbol": "ListRow",
       "source": "src/components/list-group.tsx"
     },
     {
       "name": "markdown",
+      "symbol": "Markdown",
       "source": "src/components/markdown.tsx"
     },
     {
       "name": "menu",
+      "symbol": "Menu",
       "source": "src/components/menu.tsx"
     },
     {
       "name": "menu-button",
+      "symbol": "MenuButton",
       "source": "src/components/menu-button.tsx"
     },
     {
       "name": "mermaid-diagram",
+      "symbol": "MermaidDiagram",
       "source": "src/components/mermaid-diagram.tsx"
     },
     {
       "name": "meta-row",
+      "symbol": "MetaRow",
       "source": "src/components/meta-row.tsx"
     },
     {
       "name": "modal",
+      "symbol": "Modal",
       "source": "src/components/modal.tsx"
     },
     {
       "name": "nav-item",
+      "symbol": "NavItem",
       "source": "src/components/nav-item.tsx"
     },
     {
       "name": "nav-list",
+      "symbol": "NavList",
       "source": "src/components/nav-list.tsx"
     },
     {
       "name": "number-input",
+      "symbol": "NumberInput",
       "source": "src/components/number-input.tsx"
     },
     {
       "name": "output-block",
+      "symbol": "OutputBlock",
       "source": "src/components/output-block.tsx"
     },
     {
       "name": "page",
+      "symbol": "Page",
       "source": "src/components/page.tsx"
     },
     {
       "name": "page-frame",
+      "symbol": "PageFrame",
       "source": "src/components/page-frame.tsx"
     },
     {
       "name": "page-header",
+      "symbol": "PageHeader",
       "source": "src/components/page-header.tsx"
     },
     {
       "name": "pagination",
+      "symbol": "Pagination",
       "source": "src/components/pagination.tsx"
     },
     {
       "name": "path-label",
+      "symbol": "PathLabel",
       "source": "src/components/path-label.tsx"
     },
     {
       "name": "path-picker",
+      "symbol": "PathPicker",
       "source": "src/components/path-picker.tsx"
     },
     {
       "name": "pill",
+      "symbol": "Pill",
       "source": "src/components/pill.tsx"
     },
     {
       "name": "popover",
+      "symbol": "Popover",
       "source": "src/components/popover.tsx"
     },
     {
       "name": "process-group",
+      "symbol": "ProcessGroup",
       "source": "src/components/process-group.tsx"
     },
     {
       "name": "process-step",
+      "symbol": "ProcessStep",
       "source": "src/components/process-step.tsx"
     },
     {
       "name": "progress",
+      "symbol": "Progress",
       "source": "src/components/progress.tsx"
     },
     {
       "name": "prose",
+      "symbol": "Prose",
       "source": "src/components/prose.tsx"
     },
     {
       "name": "rail-item",
+      "symbol": "RailItem",
       "source": "src/components/rail-item.tsx"
     },
     {
       "name": "rail-section",
+      "symbol": "RailSection",
       "source": "src/components/rail-section.tsx"
     },
     {
       "name": "read-block",
+      "symbol": "ReadBlock",
       "source": "src/components/read-block.tsx"
     },
     {
       "name": "region-layout",
+      "symbol": "RegionLayoutShell",
       "source": "src/components/region-layout.tsx"
     },
     {
       "name": "resource-card",
+      "symbol": "ResourceCard",
       "source": "src/components/resource-card.tsx"
     },
     {
       "name": "resource-link",
+      "symbol": "ResourceLink",
       "source": "src/components/resource-link.tsx"
     },
     {
       "name": "risk-confirmation",
+      "symbol": "RiskConfirmation",
       "source": "src/components/risk-confirmation.tsx"
     },
     {
       "name": "search-block",
+      "symbol": "SearchBlock",
       "source": "src/components/search-block.tsx"
     },
     {
       "name": "search-input",
+      "symbol": "SearchInput",
       "source": "src/components/search-input.tsx"
     },
     {
       "name": "section",
+      "symbol": "Section",
       "source": "src/components/section.tsx"
     },
     {
       "name": "segmented-control",
+      "symbol": "SegmentedControl",
       "source": "src/components/segmented-control.tsx"
     },
     {
       "name": "select",
+      "symbol": "Select",
       "source": "src/components/select.tsx"
     },
     {
       "name": "separator",
+      "symbol": "Separator",
       "source": "src/components/separator.tsx"
     },
     {
       "name": "shortcut-keys",
+      "symbol": "ShortcutKeys",
       "source": "src/components/shortcut-keys.tsx"
     },
     {
+      "name": "sidebar",
+      "symbol": "Sidebar",
+      "source": "src/components/sidebar.tsx"
+    },
+    {
       "name": "skeleton",
+      "symbol": "Skeleton",
       "source": "src/components/skeleton.tsx"
     },
     {
       "name": "skeleton-boundary",
+      "symbol": "SkeletonBoundary",
       "source": "src/components/skeleton-boundary.tsx"
     },
     {
       "name": "slider",
+      "symbol": "Slider",
       "source": "src/components/slider.tsx"
     },
     {
       "name": "spinner",
+      "symbol": "Spinner",
       "source": "src/components/spinner.tsx"
     },
     {
       "name": "stack",
+      "symbol": "Stack",
       "source": "src/components/stack.tsx"
     },
     {
       "name": "stat",
+      "symbol": "Stat",
       "source": "src/components/stat.tsx"
     },
     {
+      "name": "stat-group",
+      "symbol": "StatGroup",
+      "source": "src/components/stat-group.tsx"
+    },
+    {
       "name": "state-dot",
+      "symbol": "StateDot",
       "source": "src/components/state-dot.tsx"
     },
     {
       "name": "status",
+      "symbol": "Status",
       "source": "src/components/status.tsx"
     },
     {
       "name": "status-dot",
+      "symbol": "StatusDot",
       "source": "src/components/status-dot.tsx"
     },
     {
       "name": "switch",
+      "symbol": "Switch",
       "source": "src/components/switch.tsx"
     },
     {
       "name": "table",
+      "symbol": "Table",
       "source": "src/components/table.tsx"
     },
     {
       "name": "tabs",
+      "symbol": "Tabs",
       "source": "src/components/tabs.tsx"
     },
     {
       "name": "tag",
+      "symbol": "Tag",
       "source": "src/components/tag.tsx"
     },
     {
       "name": "task-list",
+      "symbol": "TaskList",
       "source": "src/components/task-list.tsx"
     },
     {
       "name": "terminal-block",
+      "symbol": "TerminalBlock",
       "source": "src/components/terminal-block.tsx"
     },
     {
       "name": "text",
+      "symbol": "Text",
       "source": "src/components/text.tsx"
     },
     {
       "name": "text-shimmer",
+      "symbol": "TextShimmer",
       "source": "src/components/text-shimmer.tsx"
     },
     {
       "name": "textarea",
+      "symbol": "Textarea",
       "source": "src/components/textarea.tsx"
     },
     {
       "name": "timeline",
+      "symbol": "Timeline",
       "source": "src/components/timeline.tsx"
     },
     {
       "name": "timeline-item",
+      "symbol": "TimelineItem",
       "source": "src/components/timeline.tsx"
     },
     {
       "name": "toast",
+      "symbol": "Toast",
       "source": "src/components/toast.tsx"
     },
     {
       "name": "token-field",
+      "symbol": "TokenField",
       "source": "src/components/token-field.tsx"
     },
     {
       "name": "toolbar",
+      "symbol": "Toolbar",
       "source": "src/components/toolbar.tsx"
     },
     {
       "name": "tooltip",
+      "symbol": "Tooltip",
       "source": "src/components/tooltip.tsx"
     },
     {
       "name": "tree-view",
+      "symbol": "TreeView",
       "source": "src/components/tree-view.tsx"
     },
     {
       "name": "web-block",
+      "symbol": "WebBlock",
       "source": "src/components/web-block.tsx"
     },
     {
       "name": "window-title-bar",
+      "symbol": "WindowTitleBar",
       "source": "src/components/window-title-bar.tsx"
     },
     {
       "name": "work-card",
+      "symbol": "WorkCard",
       "source": "src/components/work-card.tsx"
     }
   ],
   "violations": [
     {
-      "component": "add-button",
-      "kind": "story",
-      "detail": "add-button.stories.tsx"
+      "component": "accordion",
+      "kind": "change-details",
+      "detail": "onValueChange"
     },
     {
-      "component": "aspect-ratio",
-      "kind": "story",
-      "detail": "aspect-ratio.stories.tsx"
+      "component": "add-button",
+      "kind": "retired-component",
+      "detail": "AddButton"
+    },
+    {
+      "component": "add-button",
+      "kind": "retired-prop",
+      "detail": "href"
     },
     {
       "component": "assistant-composer",
-      "kind": "story",
-      "detail": "assistant-composer.stories.tsx"
-    },
-    {
-      "component": "assistant-markdown",
-      "kind": "story",
-      "detail": "assistant-markdown.stories.tsx"
+      "kind": "props-uninspected",
+      "detail": "AssistantComposer"
     },
     {
       "component": "assistant-question",
-      "kind": "story",
-      "detail": "assistant-question.stories.tsx"
+      "kind": "props-uninspected",
+      "detail": "AssistantQuestionView"
     },
     {
       "component": "assistant-steps",
-      "kind": "story",
-      "detail": "assistant-steps.stories.tsx"
+      "kind": "props-uninspected",
+      "detail": "AssistantSteps"
     },
     {
       "component": "assistant-view",
-      "kind": "story",
-      "detail": "assistant-view.stories.tsx"
+      "kind": "change-details",
+      "detail": "onDraftChange"
     },
     {
-      "component": "badge",
-      "kind": "story",
-      "detail": "badge.stories.tsx"
+      "component": "assistant-view",
+      "kind": "change-details",
+      "detail": "onModelChange"
+    },
+    {
+      "component": "assistant-view",
+      "kind": "change-details",
+      "detail": "onReasoningChange"
+    },
+    {
+      "component": "assistant-view",
+      "kind": "legacy-state",
+      "detail": "data-state"
+    },
+    {
+      "component": "autocomplete",
+      "kind": "change-details",
+      "detail": "onValueChange"
     },
     {
       "component": "button",
-      "kind": "story",
-      "detail": "button.stories.tsx"
-    },
-    {
-      "component": "card-action",
-      "kind": "story",
-      "detail": "card-action.stories.tsx"
-    },
-    {
-      "component": "card-content",
-      "kind": "story",
-      "detail": "card-content.stories.tsx"
-    },
-    {
-      "component": "card-description",
-      "kind": "story",
-      "detail": "card-description.stories.tsx"
-    },
-    {
-      "component": "card-footer",
-      "kind": "story",
-      "detail": "card-footer.stories.tsx"
-    },
-    {
-      "component": "card-header",
-      "kind": "story",
-      "detail": "card-header.stories.tsx"
+      "kind": "retired-prop",
+      "detail": "href"
     },
     {
       "component": "card-title",
-      "kind": "story",
-      "detail": "card-title.stories.tsx"
+      "kind": "retired-prop",
+      "detail": "as"
     },
     {
-      "component": "chat-attachments",
-      "kind": "story",
-      "detail": "chat-attachments.stories.tsx"
+      "component": "card",
+      "kind": "retired-prop",
+      "detail": "as"
     },
     {
-      "component": "chat-bubble",
-      "kind": "story",
-      "detail": "chat-bubble.stories.tsx"
+      "component": "chart",
+      "kind": "legacy-state",
+      "detail": "data-state"
     },
     {
       "component": "chat-composer",
-      "kind": "story",
-      "detail": "chat-composer.stories.tsx"
-    },
-    {
-      "component": "chat-conversation-latest",
-      "kind": "story",
-      "detail": "chat-conversation-latest.stories.tsx"
-    },
-    {
-      "component": "chat-conversation",
-      "kind": "story",
-      "detail": "chat-conversation.stories.tsx"
-    },
-    {
-      "component": "chat-frame",
-      "kind": "story",
-      "detail": "chat-frame.stories.tsx"
-    },
-    {
-      "component": "chat-message-actions",
-      "kind": "story",
-      "detail": "chat-message-actions.stories.tsx"
-    },
-    {
-      "component": "chat-message-list-content",
-      "kind": "story",
-      "detail": "chat-message-list-content.stories.tsx"
-    },
-    {
-      "component": "chat-message-list-date",
-      "kind": "story",
-      "detail": "chat-message-list-date.stories.tsx"
-    },
-    {
-      "component": "chat-message-list-item",
-      "kind": "story",
-      "detail": "chat-message-list-item.stories.tsx"
-    },
-    {
-      "component": "chat-message-list",
-      "kind": "story",
-      "detail": "chat-message-list.stories.tsx"
-    },
-    {
-      "component": "chat-process",
-      "kind": "story",
-      "detail": "chat-process.stories.tsx"
+      "kind": "change-details",
+      "detail": "onValueChange"
     },
     {
       "component": "chat-reasoning",
-      "kind": "story",
-      "detail": "chat-reasoning.stories.tsx"
-    },
-    {
-      "component": "chat-sources",
-      "kind": "story",
-      "detail": "chat-sources.stories.tsx"
-    },
-    {
-      "component": "chat-status",
-      "kind": "story",
-      "detail": "chat-status.stories.tsx"
-    },
-    {
-      "component": "chat-task",
-      "kind": "story",
-      "detail": "chat-task.stories.tsx"
-    },
-    {
-      "component": "chat-tool-call",
-      "kind": "story",
-      "detail": "chat-tool-call.stories.tsx"
-    },
-    {
-      "component": "checkbox",
-      "kind": "story",
-      "detail": "checkbox.stories.tsx"
+      "kind": "legacy-state",
+      "detail": "data-state"
     },
     {
       "component": "choice-group",
-      "kind": "story",
-      "detail": "choice-group.stories.tsx"
+      "kind": "change-details",
+      "detail": "onValueChange"
+    },
+    {
+      "component": "choice-group",
+      "kind": "retired-component",
+      "detail": "ChoiceGroup"
+    },
+    {
+      "component": "choice-select",
+      "kind": "change-details",
+      "detail": "onValueChange"
+    },
+    {
+      "component": "choice-select",
+      "kind": "retired-component",
+      "detail": "ChoiceSelect"
+    },
+    {
+      "component": "choice-select",
+      "kind": "retired-prop",
+      "detail": "matchTriggerWidth"
+    },
+    {
+      "component": "choice-select",
+      "kind": "retired-prop",
+      "detail": "placement"
+    },
+    {
+      "component": "command-palette",
+      "kind": "change-details",
+      "detail": "onOpenChange"
+    },
+    {
+      "component": "composer-panel",
+      "kind": "change-details",
+      "detail": "onValueChange"
     },
     {
       "component": "container",
-      "kind": "story",
-      "detail": "container.stories.tsx"
+      "kind": "retired-prop",
+      "detail": "as"
     },
     {
-      "component": "description-item",
-      "kind": "story",
-      "detail": "description-item.stories.tsx"
-    },
-    {
-      "component": "detail-section",
-      "kind": "story",
-      "detail": "detail-section.stories.tsx"
-    },
-    {
-      "component": "dialog-actions",
-      "kind": "story",
-      "detail": "dialog-actions.stories.tsx"
+      "component": "context-menu",
+      "kind": "change-details",
+      "detail": "onOpenChange"
     },
     {
       "component": "dialog-header",
-      "kind": "story",
-      "detail": "dialog-header.stories.tsx"
+      "kind": "retired-prop",
+      "detail": "descriptionId"
     },
     {
       "component": "dialog-panel",
-      "kind": "story",
-      "detail": "dialog-panel.stories.tsx"
+      "kind": "retired-prop",
+      "detail": "as"
     },
     {
       "component": "dialog",
-      "kind": "story",
-      "detail": "dialog.stories.tsx"
+      "kind": "retired-prop",
+      "detail": "describedBy"
     },
     {
-      "component": "empty-state",
-      "kind": "story",
-      "detail": "empty-state.stories.tsx"
+      "component": "dialog",
+      "kind": "retired-prop",
+      "detail": "labelledBy"
+    },
+    {
+      "component": "drawer",
+      "kind": "change-details",
+      "detail": "onOpenChange"
     },
     {
       "component": "entry",
-      "kind": "story",
-      "detail": "entry.stories.tsx"
+      "kind": "retired-prop",
+      "detail": "href"
     },
     {
       "component": "field-group",
-      "kind": "story",
-      "detail": "field-group.stories.tsx"
+      "kind": "retired-component",
+      "detail": "FieldGroup"
+    },
+    {
+      "component": "field-group",
+      "kind": "retired-prop",
+      "detail": "descriptionId"
+    },
+    {
+      "component": "field",
+      "kind": "retired-prop",
+      "detail": "descriptionId"
+    },
+    {
+      "component": "field",
+      "kind": "retired-prop",
+      "detail": "errorId"
+    },
+    {
+      "component": "field",
+      "kind": "retired-prop",
+      "detail": "htmlFor"
     },
     {
       "component": "grid",
-      "kind": "story",
-      "detail": "grid.stories.tsx"
+      "kind": "retired-prop",
+      "detail": "as"
     },
     {
-      "component": "icon-button",
-      "kind": "story",
-      "detail": "icon-button.stories.tsx"
+      "component": "hover-card",
+      "kind": "retired-prop",
+      "detail": "trigger"
+    },
+    {
+      "component": "icon-rail",
+      "kind": "legacy-state",
+      "detail": "data-state"
+    },
+    {
+      "component": "icon-rail",
+      "kind": "retired-component",
+      "detail": "IconRail"
+    },
+    {
+      "component": "image-lightbox",
+      "kind": "retired-prop",
+      "detail": "trigger"
     },
     {
       "component": "inline",
-      "kind": "story",
-      "detail": "inline.stories.tsx"
+      "kind": "retired-prop",
+      "detail": "as"
     },
     {
-      "component": "input",
-      "kind": "story",
-      "detail": "input.stories.tsx"
+      "component": "item",
+      "kind": "retired-prop",
+      "detail": "as"
+    },
+    {
+      "component": "item",
+      "kind": "retired-prop",
+      "detail": "href"
     },
     {
       "component": "layout-item",
-      "kind": "story",
-      "detail": "layout-item.stories.tsx"
+      "kind": "retired-prop",
+      "detail": "as"
     },
     {
       "component": "list-row",
-      "kind": "story",
-      "detail": "list-row.stories.tsx"
+      "kind": "legacy-state",
+      "detail": "data-state"
     },
     {
-      "component": "nav-item",
-      "kind": "story",
-      "detail": "nav-item.stories.tsx"
+      "component": "menu-button",
+      "kind": "change-details",
+      "detail": "onOpenChange"
     },
     {
-      "component": "output-block",
-      "kind": "story",
-      "detail": "output-block.stories.tsx"
+      "component": "menu-button",
+      "kind": "retired-prop",
+      "detail": "href"
     },
     {
-      "component": "page-frame",
-      "kind": "story",
-      "detail": "page-frame.stories.tsx"
+      "component": "menu",
+      "kind": "change-details",
+      "detail": "onOpenChange"
     },
     {
-      "component": "page-header",
-      "kind": "story",
-      "detail": "page-header.stories.tsx"
+      "component": "menu",
+      "kind": "retired-prop",
+      "detail": "anchorElement"
     },
     {
-      "component": "path-label",
-      "kind": "story",
-      "detail": "path-label.stories.tsx"
+      "component": "menu",
+      "kind": "retired-prop",
+      "detail": "anchorRect"
     },
     {
-      "component": "process-step",
-      "kind": "story",
-      "detail": "process-step.stories.tsx"
+      "component": "menu",
+      "kind": "retired-prop",
+      "detail": "placement"
+    },
+    {
+      "component": "menu",
+      "kind": "retired-prop",
+      "detail": "trigger"
+    },
+    {
+      "component": "mermaid-diagram",
+      "kind": "legacy-state",
+      "detail": "data-state"
+    },
+    {
+      "component": "modal",
+      "kind": "change-details",
+      "detail": "onOpenChange"
+    },
+    {
+      "component": "modal",
+      "kind": "retired-component",
+      "detail": "Modal"
+    },
+    {
+      "component": "number-input",
+      "kind": "change-details",
+      "detail": "onValueChange"
+    },
+    {
+      "component": "pagination",
+      "kind": "change-details",
+      "detail": "onPageChange"
+    },
+    {
+      "component": "pill",
+      "kind": "legacy-state",
+      "detail": "data-state"
+    },
+    {
+      "component": "popover",
+      "kind": "change-details",
+      "detail": "onOpenChange"
+    },
+    {
+      "component": "popover",
+      "kind": "retired-prop",
+      "detail": "anchorElement"
+    },
+    {
+      "component": "popover",
+      "kind": "retired-prop",
+      "detail": "anchorRect"
+    },
+    {
+      "component": "popover",
+      "kind": "retired-prop",
+      "detail": "labelledBy"
+    },
+    {
+      "component": "popover",
+      "kind": "retired-prop",
+      "detail": "matchTriggerWidth"
+    },
+    {
+      "component": "popover",
+      "kind": "retired-prop",
+      "detail": "placement"
+    },
+    {
+      "component": "popover",
+      "kind": "retired-prop",
+      "detail": "trigger"
+    },
+    {
+      "component": "popover",
+      "kind": "retired-prop",
+      "detail": "triggerId"
     },
     {
       "component": "prose",
-      "kind": "story",
-      "detail": "prose.stories.tsx"
+      "kind": "retired-prop",
+      "detail": "as"
     },
     {
       "component": "rail-item",
-      "kind": "story",
-      "detail": "rail-item.stories.tsx"
+      "kind": "retired-component",
+      "detail": "RailItem"
+    },
+    {
+      "component": "rail-item",
+      "kind": "retired-prop",
+      "detail": "href"
     },
     {
       "component": "rail-section",
-      "kind": "story",
-      "detail": "rail-section.stories.tsx"
+      "kind": "retired-component",
+      "detail": "RailSection"
     },
     {
-      "component": "read-block",
-      "kind": "story",
-      "detail": "read-block.stories.tsx"
+      "component": "rail-section",
+      "kind": "retired-prop",
+      "detail": "href"
     },
     {
-      "component": "resource-card",
-      "kind": "story",
-      "detail": "resource-card.stories.tsx"
+      "component": "resource-link",
+      "kind": "retired-prop",
+      "detail": "href"
     },
     {
-      "component": "search-input",
-      "kind": "story",
-      "detail": "search-input.stories.tsx"
+      "component": "risk-confirmation",
+      "kind": "change-details",
+      "detail": "onAcknowledgedChange"
     },
     {
       "component": "segmented-control",
-      "kind": "story",
-      "detail": "segmented-control.stories.tsx"
-    },
-    {
-      "component": "select",
-      "kind": "story",
-      "detail": "select.stories.tsx"
-    },
-    {
-      "component": "separator",
-      "kind": "story",
-      "detail": "separator.stories.tsx"
+      "kind": "change-details",
+      "detail": "onValueChange"
     },
     {
       "component": "shortcut-keys",
-      "kind": "story",
-      "detail": "shortcut-keys.stories.tsx"
+      "kind": "retired-component",
+      "detail": "ShortcutKeys"
+    },
+    {
+      "component": "slider",
+      "kind": "change-details",
+      "detail": "onValueChange"
     },
     {
       "component": "stack",
-      "kind": "story",
-      "detail": "stack.stories.tsx"
+      "kind": "retired-prop",
+      "detail": "as"
+    },
+    {
+      "component": "stat",
+      "kind": "retired-prop",
+      "detail": "href"
     },
     {
       "component": "state-dot",
-      "kind": "story",
-      "detail": "state-dot.stories.tsx"
+      "kind": "legacy-state",
+      "detail": "data-state"
     },
     {
-      "component": "task-list",
-      "kind": "story",
-      "detail": "task-list.stories.tsx"
+      "component": "state-dot",
+      "kind": "retired-component",
+      "detail": "StateDot"
     },
     {
-      "component": "terminal-block",
-      "kind": "story",
-      "detail": "terminal-block.stories.tsx"
+      "component": "table",
+      "kind": "change-details",
+      "detail": "onSelectedChange"
+    },
+    {
+      "component": "table",
+      "kind": "change-details",
+      "detail": "onSortChange"
+    },
+    {
+      "component": "tabs",
+      "kind": "change-details",
+      "detail": "onValueChange"
+    },
+    {
+      "component": "text-shimmer",
+      "kind": "legacy-state",
+      "detail": "data-state"
     },
     {
       "component": "text",
-      "kind": "story",
-      "detail": "text.stories.tsx"
+      "kind": "retired-prop",
+      "detail": "as"
     },
     {
       "component": "timeline-item",
-      "kind": "story",
-      "detail": "timeline-item.stories.tsx"
-    },
-    {
-      "component": "toolbar",
-      "kind": "story",
-      "detail": "toolbar.stories.tsx"
+      "kind": "legacy-state",
+      "detail": "data-state"
     },
     {
       "component": "tooltip",
-      "kind": "story",
-      "detail": "tooltip.stories.tsx"
+      "kind": "retired-prop",
+      "detail": "trigger"
+    },
+    {
+      "component": "tree-view",
+      "kind": "change-details",
+      "detail": "onExpandedChange"
+    },
+    {
+      "component": "tree-view",
+      "kind": "change-details",
+      "detail": "onSelectedChange"
+    },
+    {
+      "component": "tree-view",
+      "kind": "legacy-state",
+      "detail": "data-state"
     }
   ]
 }

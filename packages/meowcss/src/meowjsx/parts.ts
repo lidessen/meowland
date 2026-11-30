@@ -1,5 +1,6 @@
 import {
   createPartDescriptor,
+  getPartMeta,
   type Component,
   type ComponentMeta,
   type PartDescriptor,
@@ -111,41 +112,44 @@ function selectedValue(
   });
 }
 
-/** Reads component metadata registered by MeowJSX; no second component registry. */
+/** Applies style options from the component that declared the part. */
 export function createStylePropsPlugin(): RuntimePlugin {
-  const checked = new WeakSet<Function>();
+  const checked = new WeakSet<ComponentMeta>();
   return {
     name: "meowtail-style-props",
     enforce: "pre",
-    render({ vnode, runtime }, next) {
-      const identity = vnode.componentPart;
-      if (!identity) return next(vnode);
-      const component = runtime.registry.get(identity.component);
-      const metadata = component?.meta;
-      if (!component || !metadata) return next(vnode);
-      const binding = metadata.style as StylePropsBinding | undefined;
-      if (!binding) return next(vnode);
-      const props = { ...vnode.props } as Props;
-      if (!checked.has(component)) {
-        const declared = new Set(metadata.parts);
-        for (const part of binding.parts)
-          if (!declared.has(part)) throw new Error(`Unknown bound part: ${part}`);
-        checked.add(component);
+    render({ vnode }, next) {
+      if (!vnode.componentPart) return next(vnode);
+      const identities = vnode.appearanceParts
+        ? [...vnode.appearanceParts, vnode.componentPart]
+        : [vnode.componentPart];
+      let props: Props | undefined;
+      for (const identity of identities) {
+        const metadata = getPartMeta(identity);
+        const binding = metadata?.style as StylePropsBinding | undefined;
+        if (!metadata || !binding) continue;
+        props ??= { ...vnode.props };
+        if (!checked.has(metadata)) {
+          const declared = new Set(metadata.parts);
+          for (const part of binding.parts)
+            if (!declared.has(part)) throw new Error(`Unknown bound part: ${part}`);
+          checked.add(metadata);
+        }
+        const bound = binding.parts.includes(identity.part);
+        for (const [field, choices] of Object.entries(binding.options.axes)) {
+          const explicit = props[field];
+          delete props[field];
+          if (bound)
+            props[binding.options.attribute(field)] = selectedValue(
+              explicit,
+              identity.componentProps?.[field],
+              binding.defaults[field],
+              choices as readonly string[],
+              field,
+            );
+        }
       }
-      const bound = binding.parts.includes(identity.part);
-      for (const [field, choices] of Object.entries(binding.options.axes)) {
-        const explicit = props[field];
-        delete props[field];
-        if (bound)
-          props[binding.options.attribute(field)] = selectedValue(
-            explicit,
-            identity.state?.[field],
-            binding.defaults[field],
-            choices as readonly string[],
-            field,
-          );
-      }
-      return next({ ...vnode, props });
+      return next(props ? { ...vnode, props } : vnode);
     },
   };
 }

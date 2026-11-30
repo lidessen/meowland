@@ -1,17 +1,12 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
-import {
-  Pagination,
-  installMeowtail,
-  meowtailComponents,
-  paginationEntries,
-} from "../../../src/index";
+import { Pagination, createMeowtail, paginationEntries } from "../../../src/index";
 import { mountComponent } from "./mount";
 
 function runtime() {
   const value = createRuntime();
-  installMeowtail({ components: meowtailComponents }, value);
+  value.use(createMeowtail());
   return value;
 }
 

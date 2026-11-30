@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { Disclosure, installMeowtail, meowtailComponents } from "meowtail";
+import { Disclosure, createMeowtail } from "meowtail";
 
 test("Disclosure retains native semantics and host slots through its stable part contract", () => {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   const web = createWebRenderer(runtime);
   const view = (
     <Disclosure

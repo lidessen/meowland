@@ -3,7 +3,7 @@ import { createRuntime, h, type Props } from "meowjsx";
 import { unwrap, signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { CodeBlock, codeLanguageName } from "../../../src/components/code-block";
-import { installMeowtail, meowtailComponents } from "../../../src/registry";
+import { createMeowtail } from "../../../src/registry";
 import { mountComponent } from "./mount";
 
 test("code blocks escape executable markup and retain exact whitespace", () => {
@@ -64,7 +64,7 @@ test("copy preserves raw code, prevents concurrent requests and exposes failures
 
 test("title and caption parts appear in the header only when provided", () => {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   const renderer = createWebRenderer(runtime);
   const plain = renderer.renderToHtml(<CodeBlock language="typescript" code="const value = 1;" />);
   expect(plain).not.toContain('data-slot="code-block-title"');
@@ -155,7 +155,7 @@ test("language ids read as names, and unknown ids stay as given", () => {
 
 test("code block supports compact size, line numbers, highlighted lines and diff lines", () => {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   const renderer = createWebRenderer(runtime);
   const html = renderer.renderToHtml(
     <CodeBlock

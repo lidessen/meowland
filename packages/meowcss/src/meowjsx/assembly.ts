@@ -1,7 +1,7 @@
 import { defineThemeWithSourceResolver, type ThemeDefinition } from "../assembly";
 import { isTokenSet, type Options, type TokenSet } from "../values";
-import { partSlot, type PartDescriptor } from "meowjsx";
-import type { CSSFragment } from "./fragments";
+import type { PartDescriptor } from "meowjsx";
+import { selectorForPart, type CSSFragment } from "./fragments";
 
 type Defaults<O extends Options<any>> = {
   [K in keyof O["axes"]]: O["axes"][K][number];
@@ -11,10 +11,6 @@ type Defaults<O extends Options<any>> = {
 export interface ScopedTokens {
   readonly at: PartDescriptor;
   readonly values: TokenSet;
-}
-
-function selectorForPart(part: PartDescriptor): string {
-  return `:where([data-slot=${JSON.stringify(partSlot(part))}])`;
 }
 
 /* @__NO_SIDE_EFFECTS__ */
@@ -45,6 +41,6 @@ export function defineTheme<O extends Options<any>>(config: {
       }),
       styles: config.styles,
     },
-    (attribute) => `:where([${attribute}])`,
+    (attribute) => `:where([${attribute}], :scope[${attribute}])`,
   );
 }

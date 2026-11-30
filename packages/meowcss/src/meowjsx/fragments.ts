@@ -5,6 +5,13 @@ import type { Condition, TokenRef } from "../values";
 
 export type CSSFragment = Fragment;
 
+/** A composed element keeps one slot and may carry additional part identities. */
+export function selectorForPart(part: PartDescriptor): string {
+  const slot = JSON.stringify(partSlot(part));
+  const selectors = [`[data-slot=${slot}]`, `[data-meowcss-part~=${slot}]`];
+  return `:where(${selectors.join(", ")}, ${selectors.map((selector) => `:scope${selector}`).join(", ")})`;
+}
+
 /** CSS composition emits part selectors while leaving theme assembly registry-free. */
 /* @__NO_SIDE_EFFECTS__ */
 export function css(
@@ -13,7 +20,7 @@ export function css(
 ): CSSFragment {
   const rendered = values.map((value) => {
     if (isPartDescriptor(value)) {
-      return `:where([data-slot=${JSON.stringify(partSlot(value))}])`;
+      return selectorForPart(value);
     }
     return value;
   });

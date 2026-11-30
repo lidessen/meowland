@@ -1,4 +1,4 @@
-import { h, keyed, type Child, type Context } from "meowjsx";
+import { h, keyed, type Child, type Context, type LifecycleScope } from "meowjsx";
 import { derived, signal, unwrap, type ReadableSignal, type Signal } from "meowjsx/signal";
 // Fragment is required by the classic JSX transform for process status content.
 // eslint-disable-next-line no-unused-vars
@@ -26,11 +26,13 @@ import type {
   AssistantViewProps,
 } from "./assistant-types";
 
-function AssistantStep(
-  { value }: { value: Signal<AssistantProcessStep> },
-  context: Context<typeof AssistantStep>,
-) {
-  const parts = context.parts;
+function AssistantStep({
+  value,
+  parts,
+}: {
+  value: Signal<AssistantProcessStep>;
+  parts: Context<typeof AssistantSteps>["parts"];
+}) {
   return (
     <li ref={parts.step}>
       <StatusDot state={derived(() => value.value.tone ?? "unknown")} />
@@ -44,11 +46,6 @@ function AssistantStep(
     </li>
   );
 }
-AssistantStep.meta = {
-  name: "assistant-steps",
-  parts: ["root", "step", "label", "description", "status"],
-} as const;
-
 export function AssistantSteps(
   { steps }: { steps: Signal<readonly AssistantProcessStep[]> },
   context: Context<typeof AssistantSteps>,
@@ -59,13 +56,16 @@ export function AssistantSteps(
         steps,
         (step) => step.id,
         (value) => (
-          <AssistantStep value={value} />
+          <AssistantStep value={value} parts={context.parts} />
         ),
       )}
     </ol>
   );
 }
-AssistantSteps.meta = AssistantStep.meta;
+AssistantSteps.meta = {
+  name: "assistant-steps",
+  parts: ["root", "step", "label", "description", "status"],
+} as const;
 
 export function AssistantPartView(
   {
@@ -198,7 +198,7 @@ function AssistantReplyActions(
     labels: ReadableSignal<AssistantLabels>;
     onMessageAction?: AssistantViewProps["onMessageAction"];
   },
-  context: Context<typeof AssistantReplyActions>,
+  context: LifecycleScope,
 ) {
   const copied = signal(false);
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -263,7 +263,6 @@ function AssistantReplyActions(
     </ChatMessageActions>
   );
 }
-AssistantReplyActions.meta = { name: "assistant-message", parts: ["root"] } as const;
 
 export function AssistantMessageView(
   {

@@ -3,7 +3,7 @@ import { languageStyles } from "./language.styles";
 import { doodleFontFaces, irisFontFaces, journalFontFaces, pineFontFaces } from "./journal-fonts";
 import { defaultRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { installMeowtail, meowtailComponents, Select } from "meowtail";
+import { createMeowtail, Select } from "meowtail";
 import { compileTokens, type TokenSet } from "meowcss";
 import {
   doodleTheme,
@@ -25,7 +25,7 @@ import { applyTheme, mountStyles } from "meowcss/web";
 import { installFocusModality } from "meowtail/web";
 import type { PreviewEnvironment } from "meowbook";
 
-installMeowtail({ components: meowtailComponents }, defaultRuntime);
+defaultRuntime.use(createMeowtail());
 
 /** Concrete themes the gallery can paint every story with; the markup is the same for each. */
 const themes = {

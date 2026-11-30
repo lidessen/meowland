@@ -32,6 +32,12 @@ The root `defineTheme` only understands explicit selector/source bindings. If to
 the options and the carrier selector through `sources`; local constants can be written as `{ at: ".control", values: tokens }`.
 It does not guess components from CSS text and does not install styles.
 
+The assembled stylesheet scopes its rules to a matching `data-meowcss-theme` root and stops at a
+`data-meowcss-boundary` descendant. A separate theme root inside that boundary begins a new scope.
+When a hand-written rule must match the theme root itself, use `:scope` in the selector. Part
+descriptors include the root automatically. CSS inheritance still applies across a boundary, so a
+foreign subtree may inherit text color and custom properties from its parent.
+
 ## JSX component adapters
 
 Consuming components requires a compatible `meowjsx` install. `meowcss/meowjsx` provides `defineStyleProps`,

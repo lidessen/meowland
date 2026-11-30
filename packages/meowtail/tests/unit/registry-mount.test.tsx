@@ -4,7 +4,7 @@ import { createRuntime, defaultRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer, render } from "meowjsx/web";
 import { mountStyles } from "meowcss/web";
-import { Button, createMeowtail, installMeowtail } from "meowtail";
+import { Button, createMeowtail } from "meowtail";
 import { standardOptions, standardTheme } from "meowtail/theme";
 import { createMeowtailTheme, focusModalityAttribute } from "meowtail/web";
 
@@ -28,10 +28,7 @@ function pressTab(document: Document): void {
 
 const themed = (config?: Parameters<typeof createMeowtailTheme>[0]["config"]) =>
   createRuntime({
-    plugins: [
-      createMeowtail({ components: [Button] }),
-      createMeowtailTheme({ theme: standardTheme, config }),
-    ],
+    plugins: [createMeowtail(), createMeowtailTheme({ theme: standardTheme, config })],
   });
 
 test("the theme plugin delivers the stylesheet, the theme root and focus modality per mount", () => {
@@ -116,7 +113,7 @@ test("a container inside a shadow root is refused rather than left unstyled", ()
 test("uninstalling the theme plugin takes its delivery away from a live mount", () => {
   const document = freshDocument();
   const root = document.createElement("main");
-  const runtime = createRuntime({ plugins: [createMeowtail({ components: [Button] })] });
+  const runtime = createRuntime({ plugins: [createMeowtail()] });
   const uninstall = runtime.use(createMeowtailTheme({ theme: standardTheme }));
   const mounted = createWebRenderer(runtime).render(h(Button, {}, "Save"), root);
   expect(styles(document)).toBe(1);
@@ -132,7 +129,7 @@ test("the default runtime and renderer take the same plugins", () => {
   const document = freshDocument();
   const root = document.createElement("main");
   const uninstall = [
-    installMeowtail({ components: [Button] }, defaultRuntime),
+    defaultRuntime.use(createMeowtail()),
     defaultRuntime.use(createMeowtailTheme({ theme: standardTheme })),
   ];
   try {
@@ -149,7 +146,7 @@ test("the default runtime and renderer take the same plugins", () => {
 test("registration alone leaves the document alone", () => {
   const document = freshDocument();
   const root = document.createElement("main");
-  const runtime = createRuntime({ plugins: [createMeowtail({ components: [Button] })] });
+  const runtime = createRuntime({ plugins: [createMeowtail()] });
   const mounted = createWebRenderer(runtime).render(h(Button, {}, "Save"), root);
   expect(styles(document)).toBe(0);
   expect(root.hasAttribute("data-meowcss-theme")).toBe(false);
@@ -185,10 +182,7 @@ test("an embedded region leaves the page to its host", () => {
   const document = freshDocument();
   const root = document.createElement("main");
   const runtime = createRuntime({
-    plugins: [
-      createMeowtail({ components: [Button] }),
-      createMeowtailTheme({ theme: standardTheme, page: false }),
-    ],
+    plugins: [createMeowtail(), createMeowtailTheme({ theme: standardTheme, page: false })],
   });
   const mounted = createWebRenderer(runtime).render(h(Button, {}, "Save"), root);
   expect(root.getAttribute("data-meowcss-theme")).toBe("meowtail");
@@ -199,8 +193,8 @@ test("an embedded region leaves the page to its host", () => {
 
 test("the theme paints a marked page with its canvas and color scheme", () => {
   const css = standardTheme.cssText;
-  expect(css).toContain(":where(html[data-meowtail-page][data-meowcss-scope])");
+  expect(css).toContain(":scope:is(html[data-meowtail-page][data-meowcss-scope])");
   expect(css).toMatch(
-    /html\[data-meowtail-page\]\[data-meowcss-color-scheme="dark"\]\)\s*\{\s*color-scheme: dark;/,
+    /:scope:is\(html\[data-meowtail-page\]\[data-meowcss-color-scheme="dark"\]\)\)\s*\{\s*color-scheme: dark;/,
   );
 });

@@ -2,11 +2,11 @@ import { expect, test } from "bun:test";
 import { createRuntime, h, type Props } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Slider, installMeowtail, meowtailComponents } from "../../../src/index";
+import { Slider, createMeowtail } from "../../../src/index";
 
 test("slider exposes a named native range and the same visible value", () => {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   const html = createWebRenderer(runtime).renderToHtml(
     <Slider id="volume" label="Volume" defaultValue={40} min={0} max={100} step={5} />,
   );

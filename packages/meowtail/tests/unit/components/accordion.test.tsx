@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Accordion, installMeowtail, meowtailComponents } from "../../../src/index";
+import { Accordion, createMeowtail } from "../../../src/index";
 
 const items = [
   { id: "general", summary: "General", content: <p>Language</p> },
@@ -11,7 +11,7 @@ const items = [
 
 test("accordion composes disclosures and keeps a group name", () => {
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   const html = createWebRenderer(runtime).renderToHtml(
     <Accordion id="settings" label="Settings" defaultValue="general" items={items} />,
   );

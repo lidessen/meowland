@@ -1,23 +1,19 @@
 import { createPartDescriptor, normalizeRefBinding, isNormalizedRef, partSlot } from "./parts";
 import type {
-  AnyShadowDefinition,
   Child,
   Cleanup,
   Component,
   ComponentMeta,
-  ComponentRegistry,
   ComponentRenderContext,
   CreateContext,
   CreateHook,
   LifecycleScope,
   Props,
-  RegisteredComponent,
   RenderHook,
   ResolveComponentHook,
   PrepareContainerHook,
   Runtime,
   RuntimePluginEnforce,
-  ShadowRegistry,
   VNode,
 } from "./types";
 import { contextScopeForProvider, runComponentBody, type ContextScope } from "./context";
@@ -32,7 +28,6 @@ export interface RuntimeState {
   renderHooks: HookEntry<RenderHook>[];
   resolveComponentHooks: HookEntry<ResolveComponentHook>[];
   containerHooks: HookEntry<PrepareContainerHook>[];
-  shadowRegistry: ShadowRegistry;
   overrides: Map<string, Component<any>>;
 }
 export function addHook<Hook>(
@@ -60,76 +55,55 @@ export function removeHook<Hook>(hooks: HookEntry<Hook>[], entry: HookEntry<Hook
   if (index >= 0) hooks.splice(index, 1);
 }
 
-export function createComponentRegistry(
-  initial: readonly RegisteredComponent[],
-): ComponentRegistry {
-  const components = new Map<string, RegisteredComponent>();
-  const register = (component: RegisteredComponent): (() => void) => {
+export function createComponentNames() {
+  const names = new Map<string, Component<any, any>>();
+  const slots = new Map<string, string>();
+  const checked = new WeakSet<Component<any, any>>();
+  return (component: Component<any, any>, original = component) => {
     const meta = component.meta;
-    if (!meta?.name.trim()) throw new Error("meowjsx components need a nonempty meta.name");
-    if (!Array.isArray(meta.parts) || new Set(meta.parts).size !== meta.parts.length)
-      throw new Error(`meowjsx component ${meta.name} needs unique meta.parts`);
-    if (meta.parts.some((part: string) => typeof part !== "string" || !part.trim()))
-      throw new Error(`meowjsx component ${meta.name} has an invalid meta.parts entry`);
-    const slots = new Set(
-      meta.parts.map((part: string) => partSlot({ component: meta.name, part })),
-    );
-    if (slots.size !== meta.parts.length)
-      throw new Error(`meowjsx component ${meta.name} has colliding data-slot names`);
-    for (const registered of components.values()) {
-      if (registered.meta.name === meta.name) continue;
-      for (const part of registered.meta.parts) {
-        const slot = partSlot({ component: registered.meta.name, part });
-        if (slots.has(slot)) throw new Error(`meowjsx components share data-slot ${slot}`);
-      }
+    if (!meta?.name && !meta?.parts) return;
+    if (!meta.name?.trim())
+      throw new Error("meowjsx components with parts need a nonempty meta.name");
+    const owner = original.meta?.name === meta.name ? original : component;
+    const existing = names.get(meta.name);
+    if (existing && existing !== owner)
+      throw new Error(`meowjsx component name ${meta.name} is already in use`);
+    if (checked.has(component)) return;
+    const declared = new Map<string, string>();
+    for (const part of meta.parts ?? []) {
+      if (typeof part !== "string" || !part.trim())
+        throw new Error(`meowjsx component ${meta.name} has an invalid meta.parts entry`);
+      const slot = partSlot({ component: meta.name, part });
+      const identity = `${meta.name}/${part}`;
+      if (declared.has(slot) || (slots.has(slot) && slots.get(slot) !== identity))
+        throw new Error(`meowjsx components share data-slot ${slot}`);
+      declared.set(slot, identity);
     }
-    const previous = components.get(meta.name);
-    components.set(meta.name, component);
-    let active = true;
-    return () => {
-      if (!active) return;
-      active = false;
-      if (components.get(meta.name) !== component) return;
-      if (previous) components.set(meta.name, previous);
-      else components.delete(meta.name);
-    };
-  };
-  for (const component of initial) register(component);
-  return {
-    register,
-    get: (name) => components.get(name),
-    has: (name) => components.has(name),
-    list: () => [...components.values()],
+    for (const [slot, identity] of declared) slots.set(slot, identity);
+    names.set(meta.name, owner);
+    checked.add(component);
   };
 }
-export function createShadowRegistry(initial: readonly AnyShadowDefinition[] = []): ShadowRegistry {
-  const shadows: AnyShadowDefinition[] = [];
-  const register = (shadow: AnyShadowDefinition): Cleanup => {
-    shadows.push(shadow);
-    let active = true;
-    return () => {
-      if (!active) return;
-      active = false;
-      const index = shadows.lastIndexOf(shadow);
-      if (index >= 0) shadows.splice(index, 1);
-    };
-  };
-  for (const shadow of initial) register(shadow);
-  return { register, list: () => [...shadows] };
-}
+
 export function createComponentContext<Meta extends ComponentMeta, PropsType extends object>(
   runtime: Runtime,
   component: Component<PropsType, Meta>,
   props: PropsType,
   scope: LifecycleScope,
 ): ComponentRenderContext<Meta, PropsType> {
-  const meta = component.meta ?? ({ name: "anonymous", parts: [] } as unknown as Meta);
+  const annotation = component.meta;
+  const meta = (
+    annotation?.parts
+      ? annotation
+      : { ...annotation, name: annotation?.name ?? "anonymous", parts: [] }
+  ) as Meta;
   const bindings = Object.create(null) as Record<string, ReturnType<typeof createPartDescriptor>>;
   for (const part of meta.parts)
     bindings[part] = createPartDescriptor(
       meta.name,
       part,
       props as unknown as Readonly<Record<string, unknown>>,
+      meta,
     );
   return {
     ...scope,
@@ -207,15 +181,14 @@ export function normalizeHostVNode(vnode: VNode): VNode {
   )
     throw new Error("meowjsx host refs cannot bind multiple distinct parts");
   (props as Record<string, unknown>)["data-slot"] = partSlot(normalized.part);
+  if (normalized.appearanceParts)
+    props["data-meowcss-part"] = normalized.appearanceParts.map(partSlot).join(" ");
   return {
     ...vnode,
     raw: true,
     props,
-    componentPart: {
-      component: normalized.part.component,
-      part: normalized.part.part,
-      state: normalized.part.state,
-    },
+    componentPart: normalized.part,
+    ...(normalized.appearanceParts ? { appearanceParts: normalized.appearanceParts } : {}),
   };
 }
 export { isNormalizedRef, isPartDescriptor, mountRefBindings } from "./parts";

@@ -1,6 +1,6 @@
 import { createRuntime } from "meowjsx";
-import { createMeowtail, meowtailComponents } from "meowtail";
-import { createMeowSlides } from "meowslides";
+import { createMeowtail } from "meowtail";
+
 import { presentationOptions, presentationTheme } from "meowslides/theme";
 import { applyTheme, mountStyles } from "meowcss/web";
 import { installFocusModality } from "meowtail/web";
@@ -21,6 +21,6 @@ export default (({ root, onCleanup }) => {
     ),
   );
   return createRuntime({
-    plugins: [createMeowtail({ components: meowtailComponents }), createMeowSlides()],
+    plugins: [createMeowtail()],
   });
 }) satisfies PreviewEnvironment;

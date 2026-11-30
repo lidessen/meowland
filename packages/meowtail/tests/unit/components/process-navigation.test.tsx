@@ -15,9 +15,9 @@ import { RailSection } from "../../../src/components/rail-section";
 import { StatusDot, statusDotOptions } from "../../../src/components/status-dot";
 import { Tag } from "../../../src/components/tag";
 import { WorkCard } from "../../../src/components/work-card";
-import { installMeowtail, meowtailComponents } from "../../../src/registry";
+import { createMeowtail } from "../../../src/registry";
 
-installMeowtail({ components: meowtailComponents }, defaultRuntime);
+defaultRuntime.use(createMeowtail());
 
 test("status dots are decorative and carry exactly one state", () => {
   for (const state of statusDotOptions.axes.state) {
@@ -107,7 +107,7 @@ test("process disclosures follow signal changes and retain native interaction wh
     });
   }
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   const groupOpen = signal(false);
   const processOpen = signal(false);
   const host = document.createElement("div");
@@ -153,7 +153,7 @@ test("tool call labels update after mount", async () => {
     });
   }
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   const labels = signal({ input: "Input one", emptyInput: "Empty one", retry: "Retry one" });
   const host = document.createElement("div");
   document.body.append(host);
@@ -188,7 +188,7 @@ test("assistant history reports its open and closed states", async () => {
     });
   }
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   const host = document.createElement("div");
   document.body.append(host);
   const mounted = createWebRenderer(runtime).render(
@@ -231,7 +231,7 @@ test("assistant question labels update without replacing the answer", async () =
     });
   }
   const runtime = createRuntime();
-  installMeowtail({ components: meowtailComponents }, runtime);
+  runtime.use(createMeowtail());
   const labels = signal({ answer: "Answer one", answerPlaceholder: "Write one" });
   const question = signal({ id: "q", title: "Question", state: "open" as const });
   const host = document.createElement("div");

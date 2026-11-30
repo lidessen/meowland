@@ -1,11 +1,13 @@
 import { expect, test } from "bun:test";
-import { h, type VNode } from "meowjsx";
+import { createRuntime, h, type VNode } from "meowjsx";
 import { signal } from "meowjsx/signal";
-import { renderToHtml } from "meowjsx/web";
+import { createWebRenderer } from "meowjsx/web";
 import { createJsonView, describeJsonCatalog, parseJsonView } from "meowjsx/json";
 import { AssistantView } from "../../../src/chat/assistant";
 import { Button } from "../../../src/components/button";
 import { createMeowtailCatalog } from "../../../src/json/index";
+
+const { renderToHtml } = createWebRenderer(createRuntime());
 
 const messages = [
   {

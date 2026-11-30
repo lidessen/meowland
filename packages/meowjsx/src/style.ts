@@ -176,16 +176,17 @@ export function createThemePlugin(theme: Theme): RuntimePlugin {
   return {
     name: theme.name,
     render: (context, next) => {
-      const identity = context.vnode.componentPart;
-      if (!identity || !context.runtime.registry.has(identity.component))
-        return next(context.vnode);
-      const style = theme.resolve({
-        component: identity,
-        vnode: context.vnode,
-        runtime: context.runtime,
-      });
-      if (!style) return next(context.vnode);
-      return next({ ...context.vnode, props: applyThemeStyle(context.vnode.props, style) });
+      const { vnode, runtime } = context;
+      if (!vnode.componentPart) return next(vnode);
+      const identities = vnode.appearanceParts
+        ? [...vnode.appearanceParts, vnode.componentPart]
+        : [vnode.componentPart];
+      let props = vnode.props;
+      for (const component of identities) {
+        const style = theme.resolve({ component, vnode, runtime });
+        if (style) props = applyThemeStyle(props, style);
+      }
+      return next(props === vnode.props ? vnode : { ...vnode, props });
     },
   };
 }

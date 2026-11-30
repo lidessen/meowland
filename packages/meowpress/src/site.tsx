@@ -300,24 +300,7 @@ function Document({
 function pageHtml(props: DocumentProps): string {
   // Static rendering needs the same part/option adapter as a browser mount. No hydration is needed.
   const runtime = createRuntime({
-    plugins: [
-      createMeowtail({
-        components: [
-          Button,
-          Container,
-          Entry,
-          EntryList,
-          Inline,
-          MetaRow,
-          Page,
-          PageHeader,
-          Prose,
-          Section,
-          Tag,
-          Text,
-        ],
-      }),
-    ],
+    plugins: [createMeowtail()],
   });
   // Components below the provider may use the ambient `t`; the page functions use the instance.
   return `<!doctype html>\n${renderToHtmlWithRuntime(

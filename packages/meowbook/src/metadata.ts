@@ -1,9 +1,9 @@
-import type { ComponentMetadata } from "meowjsx";
+import type { ComponentToolMeta } from "meowjsx";
 
 declare module "meowjsx" {
-  interface ComponentMetadata {
+  interface ComponentToolMeta {
     capture?: { transparent?: boolean };
   }
 }
 
-export type { ComponentMetadata };
+export type { ComponentToolMeta };

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { h } from "meowjsx";
-import { renderToHtml } from "meowjsx/web";
+import { renderToHtml } from "../runtime";
 import { BlockPage, BlocksIndex, blockMarkdown, blocksIndexMarkdown } from "../block-pages";
 import type { BlockEntry } from "../blocks";
 import { buildCatalog } from "../catalog";

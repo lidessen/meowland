@@ -8,6 +8,7 @@ export const chatConversationStyles = css`
   /* Inside a flex parent the transcript takes the free space; the viewport's zero basis would
   otherwise collapse a content-sized root. An explicit height stays the basis. */
   ${chatConversationPartRefs.root} {
+    container: chat-conversation / inline-size;
     flex: 1 1 auto;
     position: relative;
     display: flex;
@@ -17,8 +18,10 @@ export const chatConversationStyles = css`
     font-family: ${uiTokens.type.sans};
     font-size: ${uiTokens.type.body};
   }
+  /* An auto basis lets a transcript in an unconstrained column take its content height (the page
+  scrolls); in a constrained one it still shrinks and scrolls on its own. */
   ${chatConversationPartRefs.viewport} {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     min-height: 0;
     min-width: 0;
     scrollbar-gutter: stable;

@@ -4,8 +4,10 @@
 
 - Registry blocks for an agent console, built from public exports and shown in the gallery under
   "Composition examples": `console-shell`, `task-workbench`, `run-detail`, `resource-grid` and
-  `agent-chat` (a conversation with a coding agent: reasoning, tool calls, plan with claims, reply,
-  composer and the task's context) and `task-composer` (starting agent work from one prompt: `@`
+  `agent-chat` (a conversation with a coding agent: each agent turn folds its thinking and tool
+  calls under one activity line, then its plan, reply and the result it submitted for review; a
+  person's turns carry what they reference; turns can be a live signal keyed by id and version; a
+  live activity line, a notice slot and an async send that keeps a failed draft) and `task-composer` (starting agent work from one prompt: `@`
   references and context chips, project, runner and model choices, more ways to submit, starter
   prompts while the draft is empty, and feedback).
   Adopting them in a real console added: nested records (`ConsoleRecord.depth`), a detail
@@ -28,7 +30,16 @@
   `auto` density is unchanged apart from showing `duration` when given.
 
 - `ChatConversation` fills a height-constrained flex column by default instead of collapsing to
-  zero; a block parent still sets its height.
+  zero; a block parent still sets its height. In a column whose height is not set, the transcript
+  takes its content height and the page scrolls. A phone-width transcript keeps a slim inset, and a
+  message list narrower than 400px drops the avatar gutter (the author line still names who
+  speaks).
+
+- `Tag` takes `onRemove` and `removeLabel`: a removable tag ends in a small round control inside the
+  same capsule (new part `remove`), for context attached to a draft.
+
+- `ChoiceSelect` takes `icon`, a glyph before the value that says what is chosen (new part `icon`),
+  so a composer's project, runner and model read as compact choices without a caption.
 
 - `TaskListEntry.claim`: what the agent reports for a step, shown as a soft accent chip beside the
   label (new part `claim`) exactly as given, so the host words it ("Agent: tests pass"). It never

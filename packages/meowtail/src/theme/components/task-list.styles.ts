@@ -55,8 +55,10 @@ export const taskListStyles = css`
     font-weight: ${uiTokens.type.weight.semibold};
   }
   ${part("count")} {
+    flex: none;
     color: ${uiTokens.ink.secondary};
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   ${part("chevron")} {
     display: grid;

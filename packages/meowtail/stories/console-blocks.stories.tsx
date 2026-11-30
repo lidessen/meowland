@@ -22,6 +22,8 @@ import { RunDetail } from "../registry/blocks/run-detail";
 import { ResourceGrid } from "../registry/blocks/resource-grid";
 import { AgentChat } from "../registry/blocks/agent-chat";
 import { TaskComposer, type ComposerChip } from "../registry/blocks/task-composer";
+import { IconSource } from "meowtail/icons";
+import { Cpu, Folder } from "meowtail/icons/lucide";
 import {
   AcceptancePlan,
   AgentRun,
@@ -638,9 +640,11 @@ export const ConsoleChatBlockStory = defineStory({
   groupOrder: 110,
   variant: "A conversation with a working agent",
   description:
-    "AgentChat inside the console shell: the agent's reasoning, its tool calls one line each with the running step's output, the acceptance plan with its claims, the reply, and a composer bound to the agent. The task's properties sit beside it on a wide screen.",
+    "AgentChat inside the console shell: a full round. Each agent turn folds how it worked (thinking and one-line tool calls) under one line, then shows its reply and the result it submitted for review; a follow-up carries what it references; the running turn keeps its steps open with live output, and a live line sits above the composer. The task's properties sit beside it on a wide screen.",
   covers: [
     "AgentChat",
+    "ChatProcess",
+    "ChatTask result",
     "ChatReasoning",
     "ChatToolCall row",
     "TaskList claims",
@@ -667,6 +671,8 @@ export const ConsoleChatBlockStory = defineStory({
           label="Conversation with claude"
           dateLabel="Today 11:38"
           agent="claude"
+          activity="claude is running bun test settings · 38s"
+          composerHint="Follow-ups reach claude at its next start."
           turns={[
             {
               id: "u1",
@@ -685,65 +691,120 @@ export const ConsoleChatBlockStory = defineStory({
               role: "assistant",
               author: "claude",
               timestamp: "11:39",
-              reasoning: {
-                label: "Thought for 12s",
-                text: "The settings page renders one long form. Grouping it means a section per concern, a sticky list of anchors, and focus order that follows the sections.",
-              },
-              steps: [
-                {
-                  id: "s1",
-                  label: "task.get",
-                  summary: "t-101",
-                  state: "success",
-                  duration: "0.4s",
+              process: {
+                label: "Worked for 2m 41s · 5 steps",
+                reasoning: {
+                  label: "Thought for 12s",
+                  text: "The settings page renders one long form. Grouping it means a section per concern, a sticky list of anchors, and focus order that follows the sections.",
                 },
-                {
-                  id: "s2",
-                  label: "read",
-                  summary: "src/settings/layout.tsx",
-                  state: "success",
-                  duration: "0.2s",
-                },
-                {
-                  id: "s3",
-                  label: "edit",
-                  summary: "src/settings/layout.tsx",
-                  state: "success",
-                  duration: "1.6s",
-                },
-                {
-                  id: "s4",
-                  label: "bash",
-                  summary: "bun test settings",
-                  state: "running",
-                  duration: "38s",
-                },
-              ],
-              live: ["✓ 11 passed", "running keyboard navigation (1 of 1)…"],
-              plan: {
-                title: "Done when",
-                items: [
+                steps: [
                   {
-                    id: "c1",
-                    label: "Sections are grouped by concern",
-                    state: "queued",
-                    claim: "Agent: done",
+                    id: "s1",
+                    label: "task.get",
+                    summary: "t-101",
+                    state: "success",
+                    duration: "0.4s",
                   },
                   {
-                    id: "c2",
-                    label: "Keyboard navigation reaches every control",
-                    state: "running",
+                    id: "s2",
+                    label: "read",
+                    summary: "src/settings/layout.tsx",
+                    state: "success",
+                    duration: "0.2s",
                   },
-                  { id: "c3", label: "Dark mode matches the shared theme", state: "queued" },
+                  {
+                    id: "s3",
+                    label: "edit",
+                    summary: "src/settings/layout.tsx +84 −31",
+                    state: "success",
+                    duration: "1.6s",
+                  },
+                  {
+                    id: "s4",
+                    label: "bash",
+                    summary: "bun test settings",
+                    state: "success",
+                    duration: "41s",
+                  },
+                  {
+                    id: "s5",
+                    label: "task.result.submit",
+                    summary: "candidate 1",
+                    state: "success",
+                    duration: "0.3s",
+                  },
                 ],
               },
               body: (
                 <p>
                   The page now has four sections (Account, Workspace, Agents, Appearance) with a
-                  sticky list beside them. I am running the settings tests before I check keyboard
-                  focus.
+                  sticky list beside them. The settings tests pass.
                 </p>
               ),
+              result: {
+                title: "Candidate result 1",
+                summary:
+                  "Grouped settings into four sections with a sticky anchor list; 11 settings tests pass.",
+                state: "waiting",
+                statusLabel: "Sent back with a follow-up",
+              },
+            },
+            {
+              id: "u2",
+              role: "user",
+              author: "You",
+              timestamp: "11:46",
+              context: ["@t-103 Audit color contrast"],
+              body: (
+                <p>Focus skips the Appearance section. Also check the contrast notes in t-103.</p>
+              ),
+            },
+            {
+              id: "a2",
+              role: "assistant",
+              author: "claude",
+              timestamp: "11:47",
+              process: {
+                label: "Working · bun test settings",
+                active: true,
+                steps: [
+                  {
+                    id: "s6",
+                    label: "read",
+                    summary: "task://local/t-101/followups",
+                    state: "success",
+                    duration: "0.1s",
+                  },
+                  {
+                    id: "s7",
+                    label: "edit",
+                    summary: "src/settings/nav.tsx +22 −4",
+                    state: "success",
+                    duration: "0.9s",
+                  },
+                  {
+                    id: "s8",
+                    label: "bash",
+                    summary: "bun test settings",
+                    state: "running",
+                    duration: "38s",
+                  },
+                ],
+                live: ["✓ 11 passed", "running keyboard navigation (1 of 1)…"],
+              },
+              plan: {
+                title: "Done when · 1 of 3 verified",
+                items: [
+                  { id: "c1", label: "Sections are grouped by concern", state: "success" },
+                  {
+                    id: "c2",
+                    label: "Keyboard navigation reaches every control",
+                    state: "running",
+                    claim: "Agent: fixed",
+                  },
+                  { id: "c3", label: "Dark mode matches the shared theme", state: "queued" },
+                ],
+              },
             },
           ]}
           context={properties([
@@ -820,6 +881,7 @@ function ComposerExample() {
         {
           id: "project",
           label: "Project",
+          icon: <IconSource source={Folder} size={14} />,
           options: options(["web", "core", "cli"]),
           value: project,
           onValueChange: (value) => {
@@ -831,6 +893,7 @@ function ComposerExample() {
         {
           id: "runner",
           label: "Runner",
+          icon: <Icon name="terminal" size={14} />,
           options: options(["auto", "claude", "codex"]),
           value: runner,
           onValueChange: (value) => {
@@ -840,6 +903,7 @@ function ComposerExample() {
         {
           id: "model",
           label: "Model",
+          icon: <IconSource source={Cpu} size={14} />,
           options: options(["auto"]),
           value: model,
           onValueChange: (value) => {
@@ -850,13 +914,40 @@ function ComposerExample() {
       more={{ label: "More creation options", items: [{ id: "draft", label: "Save as draft" }] }}
       submitLabel="Create & run"
       hint="Enter to create & run · Shift+Enter for a new line"
+      triggers={[
+        {
+          char: "@",
+          label: "Tasks",
+          emptyMessage: "No matching task",
+          suggest: (query: string) =>
+            [
+              { id: "t-103", label: "Audit color contrast in dark mode", meta: "t-103" },
+              { id: "t-107", label: "Investigate memory growth", meta: "t-107" },
+            ].filter((item) => `${item.id} ${item.label}`.toLowerCase().includes(query)),
+          onAccept: (suggestion: { id: string }) => {
+            references.value = [...new Set([...references.value, suggestion.id])];
+          },
+        },
+      ]}
       onSubmit={() => {
         draft.value = "";
       }}
       starters={[
-        { label: "Fix a failing test", text: "Find why the failing test fails and fix it. " },
-        { label: "Review a change", text: "Review the latest change against its task. " },
-        { label: "Write docs", text: "Document the module's public behavior. " },
+        {
+          label: "Fix a failing test",
+          description: "Find the cause, fix it, rerun the suite",
+          text: "Find why the failing test fails and fix it. ",
+        },
+        {
+          label: "Review a change",
+          description: "Check the diff against its acceptance criteria",
+          text: "Review the latest change against its task. ",
+        },
+        {
+          label: "Write docs",
+          description: "Describe the module's public behavior",
+          text: "Document the module's public behavior. ",
+        },
       ]}
     />
   );

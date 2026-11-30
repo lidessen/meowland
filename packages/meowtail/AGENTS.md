@@ -1,7 +1,9 @@
 # Meowtail component development
 
-`meowtail` is the npm identity; the existing MeowUI API, plugin name, and DOM/CSS markers remain the
-implementation contract and are not mechanically replaced to match the package directory name.
+`meowtail` is the npm identity. The current code still uses the MeowUI API names, plugin name and
+DOM/CSS markers; [contract v2](CONTRACT.md) replaces them with Meowtail names, `data-slot` and
+MeowCSS-owned theme attributes in one change, and this file is rewritten to v2 in that change.
+Until then, write new code in the current names and do not rename piecemeal.
 
 Implement shared components in this package first, review real content and interactions in Meowbook,
 then let applications adopt them. Applications own business state, components own reusable structure,

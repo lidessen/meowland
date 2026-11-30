@@ -192,7 +192,14 @@ Style options are the theme's axes, written as `data-option-*`. Axis names are f
 for the visual treatment, `tone` for the semantic color, `size` for the control ladder, and the
 layout axes (`gap`, `align`, `justify`, `columns`) on layout components. A new axis name needs a
 reason none of these covers. An option never carries state or status, and never duplicates a
-prop: if the component's behavior reads it, it is a prop.
+prop: if the component's behavior reads it, it is a prop. A value names one thing on its axis: a
+treatment value never encodes a color or a domain action. Button's `variant` is `solid`, `soft`,
+`outline` or `quiet` and its `tone` is `neutral`, `accent` or `danger`; there is no `stop`
+variant, since stopping work is a composition's action, not a look.
+
+Spacing has one vocabulary. Layout `gap` takes the spacing roles by name, `none`, `group`,
+`section` and `panel`, the same names as `uiTokens.space`. There is no second scale of
+`compact`, `normal` and `relaxed`.
 
 ## Forms
 
@@ -208,7 +215,30 @@ disabled `fieldset`, and keeps native validity. `Field` provides `FieldLabel`,
 A component's `meta` is its single declaration: name, parts, each prop's kind and liveness, each
 part's state fields, reason unions, controller methods, agent actions and style options. The
 contract audit, the machine manifest, the generated docs tables and the JSON entry's schemas all
-read it. Nothing about a component's public surface is written by hand in a second place.
+read it. Nothing about a component's public surface is written by hand in a second place. There is
+one static field: development tools extend `meta` instead of a separate `metadata`.
+
+A component is self-describing. Rendering a component that carries `meta` binds its parts,
+`data-slot` values and style options without registration, so a component that is imported and
+rendered always looks and behaves the same. Registration exists only to replace a component, and a
+replacement names the component it replaces; registering a second component under an existing
+name is an error, never a silent override. Meowtail parts are extended through `render`, events
+and controllers, not by attaching runtime shadows to library parts.
+
+## Public names
+
+The package is Meowtail and its public names say so: `createMeowtail`, `meowtailComponents`,
+`createMeowtailTheme`, with one way to install (the runtime plugin). The MeowUI names
+(`createMeowUI`, `installMeowUI`, `meowUIComponents`, `createMeowUITheme`, `MeowUI*` types) are
+removed. Attributes written by MeowCSS's theme binding carry MeowCSS's name
+(`data-meowcss-theme`, `data-meowcss-scope`, `data-meowcss-color-scheme`), because MeowCSS owns
+them and does not know about UI. Component names use the familiar name when the behavior matches
+it (`RadioGroup`, `Fieldset`, `Kbd`, `NavigationRail`), and keep a specific name only when a
+familiar one would promise different behavior.
+
+Class names are composed with one helper, `cn`: it accepts strings, `ui` values, lists and
+Signals, resolves conflicting Tailwind utilities, and its result also expands inside a theme rule.
+There is no second helper with an overlapping job.
 
 ## Shared engines
 

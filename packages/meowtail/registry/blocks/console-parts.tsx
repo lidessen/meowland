@@ -19,6 +19,7 @@ import {
   Icon,
   Inline,
   Item,
+  LayoutItem,
   PageHeader,
   Stack,
   StatusDot,
@@ -212,6 +213,8 @@ export interface RunStep {
 export function AgentRun(props: {
   title: Child;
   facts: string;
+  /** One quiet control at the end of the header, such as a link to the full run. */
+  action?: Child;
   steps: readonly RunStep[];
   /** The latest output of the running step, shown under it. */
   live?: readonly string[];
@@ -219,9 +222,14 @@ export function AgentRun(props: {
   return (
     <Card>
       <CardHeader>
-        <Inline gap="compact" align="center" justify="between">
-          <CardTitle>{props.title}</CardTitle>
-          <Text variant="caption">{props.facts}</Text>
+        <Inline gap="compact" align="center" justify="between" wrap={false}>
+          <LayoutItem grow shrink>
+            <Stack gap="none">
+              <CardTitle>{props.title}</CardTitle>
+              <Text variant="caption">{props.facts}</Text>
+            </Stack>
+          </LayoutItem>
+          {props.action ? <LayoutItem shrink={false}>{props.action}</LayoutItem> : null}
         </Inline>
       </CardHeader>
       <CardContent>
@@ -295,17 +303,15 @@ export function RecordDocument(props: {
 }) {
   return (
     <Stack gap="normal">
-      <Text variant="caption">{props.crumbs.join(" / ")}</Text>
-      <PageHeader
-        title={props.title}
-        description={props.lead}
-        actions={
-          <Inline gap="compact" align="center">
-            <StateMark state={props.state} />
-            <Text variant="label">{props.stateLabel}</Text>
-          </Inline>
-        }
-      />
+      {/* Where the record sits and what state it is in share one quiet line above the title. */}
+      <Inline gap="compact" align="center" justify="between" wrap={false}>
+        <Text variant="caption">{props.crumbs.join(" / ")}</Text>
+        <Inline gap="compact" align="center" wrap={false}>
+          <StateMark state={props.state} />
+          <Text variant="label">{props.stateLabel}</Text>
+        </Inline>
+      </Inline>
+      <PageHeader title={props.title} description={props.lead} />
       {props.notice}
       {props.actions ? (
         <Inline gap="compact" wrap>

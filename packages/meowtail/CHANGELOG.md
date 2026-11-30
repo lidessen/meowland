@@ -16,6 +16,9 @@
   chat mount every region once and switch layout through styles, so a resize keeps drafts, scroll
   and focus (`TaskWorkbench.open` says whether a record is open on a narrow screen); the shell's
   create button appears only with `onCreate`.
+  Visual polish from the same adoption: a record's state shares the breadcrumb line instead of
+  floating under its description, `AgentRun` takes one header `action` (such as "Open run") beside
+  a title and facts that shrink first, and `RunDetail` progress takes a `tone` for failed runs.
 
 - `ChatToolCall` takes `density: "row"` and `duration`. A row keeps each call on one line at any
   width: the state glyph leads (new part `mark`), the target truncates, the duration ends the line

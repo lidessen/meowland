@@ -3,11 +3,14 @@ import type { MaybeSignal } from "meowjsx/signal";
 import type { Selection, ThemeDefinition } from "meowcss";
 import { applyTheme, mountStyles } from "meowcss/web";
 import { installFocusModality } from "./focus-modality";
+import { createMeowUtilityScanner } from "./scanner-plugin";
 import { pageAttribute } from "../shared/page-attribute";
 
 export interface MeowUIThemeOptions {
   /** The theme every Web mount delivers, such as `standardTheme` from `meowtail/theme`. */
   readonly theme: ThemeDefinition;
+  /** Enable runtime utility scanning for this theme's mounts. */
+  readonly runtimeUtilities?: boolean | { onUnknownClass?: "ignore" | "warn" | "throw" };
   /** The root selection, such as `standardOptions.select({ scheme: "dark" })`; a Signal stays live. */
   readonly config?: MaybeSignal<Selection>;
   /**
@@ -112,8 +115,26 @@ function prepare(
  * Static output does not run it; deliver CSS at build time and use `themeAttributes` there.
  */
 export function createMeowUITheme(options: MeowUIThemeOptions): RuntimePlugin {
+  const scanner = options.runtimeUtilities
+    ? createMeowUtilityScanner(
+        typeof options.runtimeUtilities === "object" ? options.runtimeUtilities : undefined,
+      )
+    : undefined;
   return {
     name: "meow-ui-theme",
-    prepareContainer: (context) => prepare(options, context),
+    render: scanner?.render,
+    prepareContainer(context) {
+      const releaseTheme = prepare(options, context);
+      try {
+        const releaseScanner = scanner?.prepareContainer?.(context);
+        return () => {
+          releaseScanner?.();
+          releaseTheme?.();
+        };
+      } catch (error) {
+        releaseTheme?.();
+        throw error;
+      }
+    },
   };
 }

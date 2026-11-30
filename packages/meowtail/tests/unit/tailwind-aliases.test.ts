@@ -1,7 +1,15 @@
 import { describe, expect, test } from "bun:test";
 import { cx } from "meowcss";
 import { css } from "meowcss/meowjsx";
-import { extendStandardTheme, irisTheme, standardTheme, tw, ui, uiTokens } from "meowtail/theme";
+import {
+  cn,
+  extendStandardTheme,
+  irisTheme,
+  standardTheme,
+  tw,
+  ui,
+  uiTokens,
+} from "meowtail/theme";
 
 describe("Tailwind-familiar utilities", () => {
   test("all keys have stable class names and compose with other class values", () => {
@@ -19,6 +27,21 @@ describe("Tailwind-familiar utilities", () => {
     `.text;
     expect(text).toContain(`gap: ${uiTokens.space.section};`);
     expect(text).toContain(`padding: ${uiTokens.space.group};`);
+  });
+
+  test("cn aliases cx and semantic catalog values use theme tokens", () => {
+    expect(cn).toBe(cx);
+    expect(String(cn("flex", false, "bg-muted"))).toBe("flex bg-muted");
+    expect(
+      css`
+        ${tw.bgBackground}
+      `.text,
+    ).toContain(`${uiTokens.surface.canvas}`);
+    expect(
+      css`
+        ${tw.textMutedForeground}
+      `.text,
+    ).toContain(`${uiTokens.ink.secondary}`);
   });
 
   test("standard and iris themes emit the catalog", () => {

@@ -145,7 +145,7 @@ export { doodleFonts, doodleUiTokenValues, doodleUiTokens } from "./doodle.token
 export { pineFonts, pineUiTokenValues, pineUiTokens } from "./pine.tokens";
 export { irisFonts, irisUiTokenValues, irisUiTokens } from "./iris.tokens";
 export { ui, utilityStyles } from "./utilities";
-export { tw, twStyles } from "./tailwind";
+export { cn, tw, twStyles, resolveMeowUtility } from "./tailwind";
 export { chartTokens } from "./shared/chart.tokens";
 
 export const standardThemeTokens = [

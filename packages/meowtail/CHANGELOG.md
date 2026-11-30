@@ -44,6 +44,14 @@
 - `Tag` takes `onRemove` and `removeLabel`: a removable tag ends in a small round control inside the
   same capsule (new part `remove`), for context attached to a draft.
 
+- Iris status colours: a warmer, clearer amber (`#a34e00`, `#f0a43c` dark) that no longer reads
+  as brown, a brighter dark-mode green, and 10% (14% dark) status tints so chips and notes hold
+  their tone. Every light status ink keeps 4.5:1 on white, the canvas and its own tint.
+
+- `Tag` `tone: "warning"` is a soft tint like success and danger instead of a solid fill, so one
+  tone no longer shouts over the others. Its ink leans 15% toward the primary ink, keeping 4.5:1
+  in every theme; the readability test now measures a translucent tag over its surface.
+
 - `StatGroup` fits two figures per row from 120px each (was 140px), so four headline figures read as
   a 2×2 grid on a phone instead of a column.
 

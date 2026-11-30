@@ -3,7 +3,7 @@ import type { MaybeSignal } from "meowjsx/signal";
 import type { Selection, ThemeDefinition } from "meowcss";
 import { applyTheme, mountStyles } from "meowcss/web";
 import { installFocusModality } from "./focus-modality";
-import { createMeowUtilityScanner } from "./scanner-plugin";
+import { createTailwind } from "./scanner-plugin";
 import { pageAttribute } from "../shared/page-attribute";
 
 export interface MeowUIThemeOptions {
@@ -11,8 +11,6 @@ export interface MeowUIThemeOptions {
   readonly theme: ThemeDefinition;
   /** Enable runtime Tailwind utility scanning for this theme's mounts. Defaults to true. */
   readonly tailwind?: boolean | { onUnknownClass?: "ignore" | "warn" | "throw" };
-  /** Alias for `tailwind`. */
-  readonly runtimeUtilities?: boolean | { onUnknownClass?: "ignore" | "warn" | "throw" };
   /** The root selection, such as `standardOptions.select({ scheme: "dark" })`; a Signal stays live. */
   readonly config?: MaybeSignal<Selection>;
   /**
@@ -117,9 +115,9 @@ function prepare(
  * Static output does not run it; deliver CSS at build time and use `themeAttributes` there.
  */
 export function createMeowUITheme(options: MeowUIThemeOptions): RuntimePlugin {
-  const tailwindOption = options.tailwind ?? options.runtimeUtilities ?? true;
+  const tailwindOption = options.tailwind ?? true;
   const scanner = tailwindOption
-    ? createMeowUtilityScanner(typeof tailwindOption === "object" ? tailwindOption : undefined)
+    ? createTailwind(typeof tailwindOption === "object" ? tailwindOption : undefined)
     : undefined;
   return {
     name: "meow-ui-theme",

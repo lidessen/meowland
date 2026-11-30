@@ -203,18 +203,15 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - WindowTitleBar (window-title-bar): The title bar of a window whose native title bar is hidden but whose window controls remain (a desktop shell). The shell reports the room it needs as `--mygo-titlebar-height`, `--mygo-titlebar-inset-left` (traffic lights) and `--mygo-titlebar-inset-right`; the bar keeps clear of that room and marks itself as the window's drag area with `--app-region: drag`, while buttons, links and fields inside it opt out. Double-click zooming is the shell's job. The component does not detect the platform: the host renders it only where the shell exists, and in a browser tab the variables fall back to a plain bar. Parts: root, leading, title, trailing. Options: none.
 - WorkCard (work-card): A work reference inside a conversation: one control that opens the work's details. Parts: root, icon, copy, title, status, statusText, detail, action. Options: none.
 
-## Tailwind-to-Meowtail/Meowcss Cheat Sheet
+## Tailwind & shadcn Semantic Styling (Default in createMeowUITheme)
 
-Use class values from meowtail/theme (ui), composed with cx from meowcss. These are semantic theme values, not Tailwind class strings; there is no tw.* export in this repository.
+Write standard Tailwind/shadcn class strings directly in `className` and compose them with `cn` from `meowtail/theme`. `createMeowUITheme({ theme })` enables runtime Tailwind scanning (`tailwind: true`) by default, resolving tokens strictly to `uiTokens` (pass `tailwind: false` to opt out).
 
-- flex / flex-col: Inline / Stack; use wrap, align and justify as needed.
-- gap-*: Stack, Inline or Grid gap="none|compact|normal|relaxed"; rowGap and columnGap override individual axes. For custom layouts use ui.gap.group / section / panel / prose.
-- p-* / px-* / py-*: ui.p.panel, ui.p.group, ui.px.pageInline or ui.py.pageBlock (choose semantic spacing).
-- bg-card: Card or ui.surface.raised; ui.bg.raised sets only the background.
-- bg-muted: ui.bg.fill or ui.surface.fill for a complete surface.
-- text-sm: ui.text.caption or Text variant="caption" when its semantic role fits.
-- text-muted-foreground: ui.text.secondary or ui.text.caption; these also set typography.
-- rounded-md: ui.radius.md.
-- border: ui.border.edge; see the theme utility catalog for other line roles.
+- Layout: `flex`, `inline-flex`, `flex-col`, `flex-row`, `flex-wrap`, `flex-1`, `grid`, `grid-cols-1..4`, `items-center`, `justify-between`, `min-w-0`, `w-full` (or use `Stack`, `Inline`, `Grid` components).
+- Spacing (mapped to `uiTokens.space`): `p-0..8`, `px-*`, `py-*`, `pt/pb/pl/pr-*`, `m-*`, `gap-0..8`, `gap-x-*`, `gap-y-*`.
+- Surfaces: `bg-background`, `bg-card`, `bg-popover`, `bg-muted`, `bg-glass`, `bg-primary`, `bg-secondary`.
+- Text & Typography: `text-foreground`, `text-muted-foreground`, `text-subtle`, `text-primary`, `text-primary-foreground`, `text-xs|sm|base|lg|xl`, `font-medium|semibold|mono`, `tabular-nums`, `truncate`.
+- Borders & Radius: `border`, `border-t|b|l|r`, `border-border`, `border-input`, `ring-ring`, `rounded-none|sm|md|lg|full`.
+- Modifiers: `sm:`, `md:`, `lg:`, `dark:`, `hover:`, `focus-visible:`, `disabled:` (e.g. `md:grid-cols-2 hover:bg-muted`).
 
-See packages/meowtail/src/theme/utilities.ts and packages/meowtail/AUTHORING.md for available values and composition.
+See packages/meowtail/src/theme/tailwind.ts and packages/meowtail/AUTHORING.md for the full token vocabulary.

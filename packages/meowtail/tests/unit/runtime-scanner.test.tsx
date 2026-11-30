@@ -2,8 +2,8 @@ import { expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { irisTheme, resolveMeowUtility, uiTokens } from "meowtail/theme";
-import { createMeowUITheme, createMeowUtilityScanner } from "meowtail/web";
+import { irisTheme, resolveTailwindClass, uiTokens } from "meowtail/theme";
+import { createMeowUITheme, createTailwind } from "meowtail/web";
 
 const classes =
   "flex flex-col gap-3 p-4 bg-card text-foreground border rounded-md md:grid-cols-2 hover:bg-muted";
@@ -23,10 +23,10 @@ function expectRules(text: string) {
   expect(text).toContain(".hover\\:bg-muted:hover");
 }
 
-test("utility scanner generates rules and removes its stylesheet on unmount", () => {
+test("createTailwind generates rules and removes its stylesheet on unmount", () => {
   const document = documentForTest();
   const root = document.createElement("main");
-  const scanner = createMeowUtilityScanner();
+  const scanner = createTailwind();
   const mounted = createWebRenderer(createRuntime({ plugins: [scanner] })).render(
     h("div", { className: classes }),
     root,
@@ -38,21 +38,27 @@ test("utility scanner generates rules and removes its stylesheet on unmount", ()
   expect(document.querySelector("style[data-meowcss-runtime]")).toBeNull();
 });
 
-test("theme plugin opts into utility scanning and cleans up", () => {
+test("createMeowUITheme enables tailwind scanning by default and supports opting out", () => {
   const document = documentForTest();
   const root = document.createElement("main");
-  const theme = createMeowUITheme({ theme: irisTheme, runtimeUtilities: true });
-  const mounted = createWebRenderer(createRuntime({ plugins: [theme] })).render(
-    h("div", { className: classes }),
-    root,
-  );
+  const mounted = createWebRenderer(
+    createRuntime({ plugins: [createMeowUITheme({ theme: irisTheme })] }),
+  ).render(h("div", { className: classes }), root);
   expectRules(document.querySelector("style[data-meowcss-runtime]")?.textContent ?? "");
   mounted.unmount();
   expect(document.querySelector("style[data-meowcss-runtime]")).toBeNull();
+
+  const disabledMount = createWebRenderer(
+    createRuntime({ plugins: [createMeowUITheme({ theme: irisTheme, tailwind: false })] }),
+  ).render(h("div", { className: classes }), root);
+  expect(document.querySelector("style[data-meowcss-runtime]")).toBeNull();
+  disabledMount.unmount();
 });
 
-test("utility resolver rejects unknown names and orders directional spacing after shorthands", () => {
-  expect(resolveMeowUtility("unknown")).toBeNull();
-  expect(resolveMeowUtility("px-4")!.bucket).toBeGreaterThan(resolveMeowUtility("p-4")!.bucket);
-  expect(resolveMeowUtility("pt-4")!.bucket).toBeGreaterThan(resolveMeowUtility("py-4")!.bucket);
+test("resolveTailwindClass rejects unknown names and orders directional spacing after shorthands", () => {
+  expect(resolveTailwindClass("unknown")).toBeNull();
+  expect(resolveTailwindClass("px-4")!.bucket).toBeGreaterThan(resolveTailwindClass("p-4")!.bucket);
+  expect(resolveTailwindClass("pt-4")!.bucket).toBeGreaterThan(
+    resolveTailwindClass("py-4")!.bucket,
+  );
 });

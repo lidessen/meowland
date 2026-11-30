@@ -1,8 +1,6 @@
 import { createTailwindScanner } from "meowcss/web";
-import { resolveMeowUtility } from "../theme/tailwind";
+import { resolveTailwindClass } from "../theme/tailwind";
 
 export function createTailwind(options?: { onUnknownClass?: "ignore" | "warn" | "throw" }) {
-  return createTailwindScanner({ resolve: resolveMeowUtility, ...options });
+  return createTailwindScanner({ resolve: resolveTailwindClass, ...options });
 }
-
-export const createMeowUtilityScanner = createTailwind;

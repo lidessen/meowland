@@ -14,8 +14,62 @@ import {
   FieldsetDescription,
   FieldsetLegend,
   Input,
+  Select,
+  SelectTrigger,
+  SelectContent,
+  SelectList,
+  Autocomplete,
+  AutocompleteInput,
+  AutocompleteContent,
+  AutocompleteList,
   createMeowtail,
 } from "../../../src/index";
+
+test("Field uses explicit dynamic ids on the actual composite controls", async () => {
+  const selectId = signal("choice-trigger");
+  const inputId = signal("suggestion-input");
+  const view = mount(
+    <div>
+      <Field>
+        <FieldControl>
+          <Select items={[]}>
+            <SelectTrigger id={selectId} />
+            <SelectContent>
+              <SelectList />
+            </SelectContent>
+          </Select>
+        </FieldControl>
+        <FieldLabel>Choice</FieldLabel>
+      </Field>
+      <Field>
+        <FieldControl>
+          <Autocomplete items={[]}>
+            <AutocompleteInput id={inputId} />
+            <AutocompleteContent>
+              <AutocompleteList />
+            </AutocompleteContent>
+          </Autocomplete>
+        </FieldControl>
+        <FieldLabel>Suggestion</FieldLabel>
+      </Field>
+    </div>,
+  );
+  try {
+    const labels = view.host.querySelectorAll<HTMLLabelElement>("label");
+    await Promise.resolve();
+    expect(labels[0]!.htmlFor).toBe("choice-trigger");
+    expect(labels[1]!.htmlFor).toBe("suggestion-input");
+    selectId.value = "next-choice";
+    inputId.value = "next-suggestion";
+    await Promise.resolve();
+    expect(labels[0]!.htmlFor).toBe("next-choice");
+    expect(labels[1]!.htmlFor).toBe("next-suggestion");
+    expect(view.host.querySelector("#next-choice")?.tagName).toBe("BUTTON");
+    expect(view.host.querySelector("#next-suggestion")?.tagName).toBe("INPUT");
+  } finally {
+    view.unmount();
+  }
+});
 
 const dom = new Window() as unknown as Record<string, unknown>;
 for (const key of ["document", "HTMLElement", "HTMLInputElement", "Element", "Node"]) {

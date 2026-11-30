@@ -1,0 +1,330 @@
+import { expect, test } from "bun:test";
+import { Window } from "happy-dom";
+import { createRuntime, h } from "meowjsx";
+// Fragment is required by the classic JSX transform.
+// eslint-disable-next-line no-unused-vars
+import { Fragment } from "meowjsx";
+import { signal } from "meowjsx/signal";
+import { createWebRenderer } from "meowjsx/web";
+import { createAgentBridge } from "../../../src/agent/bridge";
+import {
+  Combobox,
+  ComboboxInput,
+  ComboboxContent,
+  ComboboxList,
+  createComboboxController,
+  Field,
+  FieldControl,
+  FieldLabel,
+  createMeowtail,
+} from "../../../src/index";
+function mount(view: unknown, shadow = false) {
+  const before = Object.getOwnPropertyDescriptors(globalThis);
+  const dom = new Window();
+  const opened = new WeakSet<Element>();
+  const prototype = dom.HTMLElement.prototype;
+  const originals = Object.getOwnPropertyDescriptors(prototype);
+  const originalMatches = prototype.matches;
+  Object.defineProperties(dom.HTMLElement.prototype, {
+    showPopover: {
+      configurable: true,
+      value(this: Element) {
+        opened.add(this);
+      },
+    },
+    hidePopover: {
+      configurable: true,
+      value(this: Element) {
+        opened.delete(this);
+      },
+    },
+    matches: {
+      configurable: true,
+      value(this: Element, selector: string) {
+        return selector === ":popover-open"
+          ? opened.has(this)
+          : originalMatches.call(this, selector);
+      },
+    },
+  });
+  for (const name of [
+    "window",
+    "document",
+    "HTMLElement",
+    "HTMLInputElement",
+    "Element",
+    "Node",
+    "MutationObserver",
+  ] as const)
+    Object.defineProperty(globalThis, name, {
+      value: dom[name],
+      configurable: true,
+      writable: true,
+    });
+  Object.defineProperty(globalThis, "getComputedStyle", {
+    value: dom.getComputedStyle.bind(dom),
+    configurable: true,
+    writable: true,
+  });
+  const host = dom.document.createElement("div");
+  dom.document.body.append(host);
+  const root = dom.document.createElement("div");
+  (shadow ? host.attachShadow({ mode: "open" }) : host).append(root);
+  const mounted = createWebRenderer(createRuntime()).render(
+    view as never,
+    root as unknown as Element,
+  );
+  return {
+    root: root as unknown as HTMLElement,
+    active: () =>
+      (shadow
+        ? host.shadowRoot!.activeElement
+        : dom.document.activeElement) as unknown as Element | null,
+    key(target: Element, key: string, extra: KeyboardEventInit = {}) {
+      const Keyboard = dom.KeyboardEvent as unknown as typeof KeyboardEvent;
+      const event = new Keyboard("keydown", {
+        key,
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        ...extra,
+      });
+      target.dispatchEvent(event as unknown as Event);
+      return event;
+    },
+    async unmount() {
+      mounted.unmount();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      for (const name of ["showPopover", "hidePopover", "matches"] as const) {
+        const descriptor = originals[name];
+        if (descriptor) Object.defineProperty(prototype, name, descriptor);
+        else Reflect.deleteProperty(prototype, name);
+      }
+      host.remove();
+      for (const name of Reflect.ownKeys(globalThis))
+        if (!Object.hasOwn(before, name)) Reflect.deleteProperty(globalThis, name);
+      for (const name of Reflect.ownKeys(before))
+        Object.defineProperty(globalThis, name, before[name as keyof typeof before]!);
+    },
+  };
+}
+
+const items = [
+  { value: "", label: "Empty key" },
+  { value: "one", label: "First" },
+  { value: "locked", label: "Locked", disabled: true },
+];
+const parts = (
+  <>
+    <ComboboxInput />
+    <ComboboxContent>
+      <ComboboxList />
+    </ComboboxContent>
+  </>
+);
+
+test("static output exposes one labeled native select with a disabled placeholder", () => {
+  const runtime = createRuntime();
+  runtime.use(createMeowtail());
+  const html = createWebRenderer(runtime).renderToHtml(
+    <Field>
+      <FieldControl>
+        <Combobox name="choice" items={items} required>
+          {parts}
+        </Combobox>
+      </FieldControl>
+      <FieldLabel>Choice</FieldLabel>
+    </Field>,
+  );
+  const id = /<label for="([^"]+)"/.exec(html)![1]!;
+  expect(html).toMatch(new RegExp(`<select[^>]*id="${id}"`));
+  expect(html).toMatch(/<option value="" disabled[^>]*>Select an option/);
+  expect(html).toMatch(/<option value=""[^>]*>Empty key/);
+  expect(html.match(new RegExp(`id="${id}"`, "g")) ?? []).toHaveLength(1);
+});
+
+test("editing preserves selected ownership but removes its stale submitted value", async () => {
+  const selected = signal<string | null>("one");
+  const options = signal(items);
+  const controller = createComboboxController();
+  const view = mount(
+    <form>
+      <Combobox
+        name="choice"
+        items={options}
+        value={selected}
+        controller={controller}
+        onValueChange={() => {}}
+      >
+        {parts}
+      </Combobox>
+    </form>,
+  );
+  try {
+    const input = view.root.querySelector<HTMLInputElement>('[role="combobox"]')!;
+    const native = view.root.querySelector<HTMLSelectElement>("select")!;
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(input.value).toBe("First");
+    expect(native.selectedIndex).toBe(2);
+    input.value = "draft";
+    input.dispatchEvent(new input.ownerDocument.defaultView!.Event("input", { bubbles: true }));
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(selected.value).toBe("one");
+    expect(native.selectedIndex).toBe(0);
+    expect(native.required).toBe(true);
+    // Happy DOM serializes disabled options; browser coverage verifies FormData omission.
+    expect(native.selectedOptions[0]!.disabled).toBe(true);
+    selected.value = "";
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(input.value).toBe("Empty key");
+    expect(native.selectedIndex).toBe(1);
+    expect(new input.ownerDocument.defaultView!.FormData(input.form!).get("choice")).toBe("");
+    options.value = [{ value: "", label: "Empty key", disabled: true }];
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(input.value).toBe("Empty key");
+    expect(native.selectedIndex).toBe(0);
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("a rejected selection leaves the controlled key and draft with their owner", async () => {
+  const selected = signal<string | null>("one");
+  const seen: string[] = [];
+  const controller = createComboboxController();
+  const view = mount(
+    <Combobox
+      items={items}
+      value={selected}
+      controller={controller}
+      onValueChange={(next, details) => {
+        seen.push(String(next));
+        details.cancel();
+      }}
+    >
+      {parts}
+    </Combobox>,
+  );
+  try {
+    expect(controller.setValue("")).toBe(false);
+    expect(seen).toEqual([""]);
+    expect(view.root.querySelector<HTMLInputElement>('[role="combobox"]')!.value).toBe("First");
+    expect(controller.setValue("locked")).toBe(false);
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("draft cancellation keeps the confirmed value, text and caret", async () => {
+  const controller = createComboboxController();
+  const view = mount(
+    <Combobox
+      items={items}
+      defaultValue="one"
+      controller={controller}
+      onInputValueChange={(_next, details) => details.cancel()}
+    >
+      {parts}
+    </Combobox>,
+  );
+  try {
+    const input = view.root.querySelector<HTMLInputElement>('[role="combobox"]')!;
+    const win = input.ownerDocument.defaultView!;
+    input.focus();
+    input.setSelectionRange(2, 2);
+    input.dispatchEvent(new win.InputEvent("beforeinput", { bubbles: true }) as unknown as Event);
+    input.value = "FiXrst";
+    input.dispatchEvent(new win.InputEvent("input", { bubbles: true }) as unknown as Event);
+    expect(input.value).toBe("First");
+    expect(input.selectionStart).toBe(2);
+    expect(controller.getValue()).toBe("one");
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("custom input id and Field attributes address the visible native fallback in static output", () => {
+  const runtime = createRuntime();
+  runtime.use(createMeowtail());
+  const output = createWebRenderer(runtime).renderToHtml(
+    <Field>
+      <FieldControl>
+        <Combobox items={items} aria-invalid="true" aria-describedby="outer">
+          <ComboboxInput id="explicit" aria-invalid="false" aria-describedby="inner" />
+          <ComboboxContent>
+            <ComboboxList />
+          </ComboboxContent>
+        </Combobox>
+      </FieldControl>
+      <FieldLabel>Choice</FieldLabel>
+    </Field>,
+  );
+  expect(output).toMatch(
+    /<select[^>]*id="explicit"[^>]*aria-describedby="inner"[^>]*aria-invalid="false"/,
+  );
+  expect(output).toContain('<label for="explicit"');
+  expect(output.match(/id="explicit"/g) ?? []).toHaveLength(1);
+});
+
+test("an in-progress composition cannot submit the old selection", async () => {
+  const view = mount(
+    <form>
+      <Combobox name="choice" items={items} defaultValue="one">
+        {parts}
+      </Combobox>
+    </form>,
+  );
+  try {
+    const input = view.root.querySelector<HTMLInputElement>('[role="combobox"]')!;
+    const native = view.root.querySelector<HTMLSelectElement>("select")!;
+    const win = input.ownerDocument.defaultView!;
+    await Promise.resolve();
+    await Promise.resolve();
+    input.dispatchEvent(
+      new win.CompositionEvent("compositionstart", { bubbles: true }) as unknown as Event,
+    );
+    input.value = "draft";
+    input.dispatchEvent(
+      new win.InputEvent("input", { bubbles: true, isComposing: true }) as unknown as Event,
+    );
+    expect(input.value).toBe("draft");
+    expect(native.selectedIndex).toBe(0);
+    expect(native.required).toBe(true);
+    input.dispatchEvent(
+      new win.CompositionEvent("compositionend", { bubbles: true }) as unknown as Event,
+    );
+    expect(input.value).toBe("draft");
+    expect(native.selectedIndex).toBe(0);
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("the declared agent selection uses the same cancelable path", async () => {
+  const sources: string[] = [];
+  const view = mount(
+    <Combobox
+      items={items}
+      onValueChange={(_value, details) => {
+        sources.push(details.source);
+        details.cancel();
+      }}
+    >
+      {parts}
+    </Combobox>,
+  );
+  try {
+    const bridge = createAgentBridge({ root: view.root });
+    const target = bridge.snapshot().find((node) => node.part === "combobox")!;
+    await expect(
+      bridge.act({ targetRef: target.ref, type: "setValue", value: "one" }),
+    ).rejects.toThrow("refused");
+    expect(sources).toEqual(["agent"]);
+  } finally {
+    await view.unmount();
+  }
+});

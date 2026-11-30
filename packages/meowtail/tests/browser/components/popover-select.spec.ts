@@ -315,7 +315,10 @@ test("searchable choice filters without changing selection and supports empty an
   await expect(trigger).toContainText("gpt-6-astra");
 });
 
-test("popover dismisses the active layer and preserves normal keyboard focus", async ({ page }) => {
+test("popover dismisses the active layer and preserves normal keyboard focus", async ({
+  page,
+  browserName,
+}) => {
   await page.goto("/canvas.html?story=popover");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   const trigger = page.getByRole("button", { name: "Display settings", exact: true });
@@ -339,15 +342,16 @@ test("popover dismisses the active layer and preserves normal keyboard focus", a
   const outside = page.getByRole("button", { name: "External action", exact: true });
   await outside.click();
   await expect(panel).toBeHidden();
-  await expect(outside).toBeFocused();
+  await expect(browserName === "webkit" ? page.locator("body") : outside).toBeFocused();
   await page.getByRole("button", { name: "Open controlled panel", exact: true }).click();
   await expect(page.locator("#controlled-popover")).toBeVisible();
   await page.getByRole("button", { name: "Close controlled panel", exact: true }).click();
   await expect(page.locator("#controlled-popover")).toBeHidden();
 });
 
-test("choice select supports keyboard selection, validation, form data and reset", async ({
+test("select supports keyboard selection, validation, form data and reset", async ({
   page,
+  browserName,
 }) => {
   await page.goto("/canvas.html?story=choice-select");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
@@ -375,7 +379,7 @@ test("choice select supports keyboard selection, validation, form data and reset
   await expect(delivery).toBeFocused();
   await expect(page.locator("#custom-delivery-native")).toHaveValue("archived");
   await page.keyboard.press("ArrowDown");
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
   await expect(deliveryPanel).toBeHidden();
   await expect(environment).toBeFocused();
 

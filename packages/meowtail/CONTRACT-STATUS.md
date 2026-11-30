@@ -1,6 +1,6 @@
 # Component contract status
 
-This table is generated from the v2 static audit: 239 component entries and 44 findings (change-details: 16, legacy-state: 8, liveness: 6, props-uninspected: 7, retired-prop: 7). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
+This table is generated from the v2 static audit: 258 component entries and 45 findings (change-details: 15, legacy-state: 8, liveness: 8, props-uninspected: 7, retired-prop: 7). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
 
 The audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness and owned JSX state. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).
 
@@ -28,7 +28,16 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `assistant-question`               | Beta         | props-uninspected: `AssistantQuestionView`                                                                                        |
 | `assistant-steps`                  | Beta         | props-uninspected: `AssistantSteps`                                                                                               |
 | `assistant-view`                   | Beta         | change-details: `onDraftChange`; change-details: `onModelChange`; change-details: `onReasoningChange`; legacy-state: `data-state` |
-| `autocomplete`                     | Beta         | change-details: `onValueChange`                                                                                                   |
+| `autocomplete`                     | Beta         | None detected by these rules                                                                                                      |
+| `autocomplete-content`             | Experimental | None detected by these rules                                                                                                      |
+| `autocomplete-empty`               | Experimental | None detected by these rules                                                                                                      |
+| `autocomplete-input`               | Experimental | None detected by these rules                                                                                                      |
+| `autocomplete-item`                | Experimental | liveness: `value`                                                                                                                 |
+| `autocomplete-item-description`    | Experimental | None detected by these rules                                                                                                      |
+| `autocomplete-item-label`          | Experimental | None detected by these rules                                                                                                      |
+| `autocomplete-list`                | Experimental | None detected by these rules                                                                                                      |
+| `autocomplete-status`              | Experimental | None detected by these rules                                                                                                      |
+| `autocomplete-trigger`             | Experimental | None detected by these rules                                                                                                      |
 | `avatar`                           | Beta         | None detected by these rules                                                                                                      |
 | `badge`                            | Beta         | None detected by these rules                                                                                                      |
 | `breadcrumb`                       | Beta         | None detected by these rules                                                                                                      |
@@ -63,6 +72,16 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `chat-tool-call`                   | Beta         | None detected by these rules                                                                                                      |
 | `checkbox`                         | Beta         | None detected by these rules                                                                                                      |
 | `code-block`                       | Beta         | None detected by these rules                                                                                                      |
+| `combobox`                         | Experimental | None detected by these rules                                                                                                      |
+| `combobox-content`                 | Experimental | None detected by these rules                                                                                                      |
+| `combobox-empty`                   | Experimental | None detected by these rules                                                                                                      |
+| `combobox-input`                   | Experimental | None detected by these rules                                                                                                      |
+| `combobox-item`                    | Experimental | liveness: `value`                                                                                                                 |
+| `combobox-item-description`        | Experimental | None detected by these rules                                                                                                      |
+| `combobox-item-label`              | Experimental | None detected by these rules                                                                                                      |
+| `combobox-list`                    | Experimental | None detected by these rules                                                                                                      |
+| `combobox-status`                  | Experimental | None detected by these rules                                                                                                      |
+| `combobox-trigger`                 | Experimental | None detected by these rules                                                                                                      |
 | `command-palette`                  | Beta         | change-details: `onOpenChange`                                                                                                    |
 | `command-trigger`                  | Experimental | None detected by these rules                                                                                                      |
 | `composer-panel`                   | Beta         | change-details: `onValueChange`                                                                                                   |

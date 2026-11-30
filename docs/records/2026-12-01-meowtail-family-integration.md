@@ -68,3 +68,18 @@ The related integrated suites passed 74 tests in Chromium and 32 in WebKit.
 The docs build produced 195 pages. The touch assertion uses each engine's
 keyboard focus navigation in an emulated touch context. Real phone and screen
 reader behavior remain unverified.
+
+## Editable selections and field associations
+
+`Autocomplete` submits free text. `Combobox` submits only a confirmed key
+present among the enabled items and keeps the native select available in static
+HTML. Both preserve native forms, editable input, IME composition, and virtual
+listbox focus. The empty-string item is a valid key and stays distinct from no
+selection. `Field` follows the authored id of the editable input or Select
+trigger, including after a Signal changes and in reversed static sibling order.
+
+The related selection and field suites passed 23 tests each in Chromium and
+WebKit. The docs build generated 196 pages. The browser checks exercised the
+script-free native control and submission of empty, edited, disabled, and
+confirmed selections. Final package installation is part of the separate
+pinned Blocks acceptance.

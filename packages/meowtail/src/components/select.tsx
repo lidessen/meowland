@@ -28,6 +28,7 @@ import {
 } from "../shared/change-details";
 import { elementId } from "../shared/element-id";
 import { activeElementInRoot } from "../shared/dom-root";
+import { registerFieldControlId } from "../internal/field-control-context";
 import { Icon } from "../icons/icon";
 
 export interface SelectItemData {
@@ -714,6 +715,7 @@ Select.meta = {
 export function SelectTrigger({ render, ref, children, ...props }: SelectPartProps) {
   const scope = useSelect();
   if (props.id !== undefined) scope.triggerIdInput.value = props.id as MaybeSignal<string>;
+  const releaseFieldId = registerFieldControlId(scope.triggerId);
   const bindings: Props = {
     ...scope.triggerProps,
     ...props,
@@ -769,6 +771,7 @@ export function SelectTrigger({ render, ref, children, ...props }: SelectPartPro
     },
     ref: [
       composePartRef(scope.parts.trigger),
+      () => releaseFieldId,
       ref,
       (element: HTMLElement) => {
         scope.trigger = element;

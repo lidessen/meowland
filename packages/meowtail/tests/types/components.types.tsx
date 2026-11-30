@@ -26,6 +26,10 @@ import {
   AccordionItem,
   AccordionTrigger,
   AccordionContent,
+  Autocomplete,
+  AutocompleteInput,
+  Combobox,
+  ComboboxInput,
   Table,
   Menu,
   MenuTrigger,
@@ -108,6 +112,20 @@ const table: JSX.Element = (
     rows={[{ id: "a", cells: ["alpha.md"] }]}
   />
 );
+const editableChoices: JSX.Element = (
+  <div>
+    <Autocomplete items={[]} defaultValue="Any text">
+      <AutocompleteInput aria-label="Draft title" />
+    </Autocomplete>
+    <Combobox items={[]} defaultValue={null}>
+      <ComboboxInput aria-label="Search projects" />
+    </Combobox>
+  </div>
+);
+// @ts-expect-error Editable choices accept items through the shared collection contract.
+const retiredSuggestions: JSX.Element = <Autocomplete items={[]} suggestions={[]} />;
+void editableChoices;
+void retiredSuggestions;
 const menuButton: JSX.Element = (
   <Menu>
     <MenuTrigger>Export</MenuTrigger>

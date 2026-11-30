@@ -76,6 +76,7 @@ import { commandPaletteStyles } from "./components/command-palette.styles";
 import { treeViewStyles } from "./components/tree-view.styles";
 import { tokenFieldStyles } from "./components/token-field.styles";
 import { autocompleteStyles } from "./components/autocomplete.styles";
+import { comboboxStyles } from "./components/combobox.styles";
 import { itemStyles } from "./components/item.styles";
 import { statStyles } from "./components/stat.styles";
 import { statGroupStyles } from "./components/stat-group.styles";
@@ -235,6 +236,7 @@ export const standardThemeStyles = [
   treeViewStyles,
   tokenFieldStyles,
   autocompleteStyles,
+  comboboxStyles,
   alertStyles,
   skeletonStyles,
   spinnerStyles,

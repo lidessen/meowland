@@ -6,6 +6,11 @@ import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import {
   Autocomplete,
+  AutocompleteInput,
+  AutocompleteContent,
+  AutocompleteList,
+  AutocompleteStatus,
+  createAutocompleteController,
   Field,
   FieldControl,
   FieldDescription,
@@ -26,8 +31,14 @@ test("the input is a closed list combobox that keeps native form participation",
       name="path"
       required
       defaultValue="src/"
-      suggestions={[{ value: "src/index.ts" }]}
-    />,
+      items={[{ value: "src/index.ts" }]}
+    >
+      <AutocompleteInput />
+      <AutocompleteContent>
+        <AutocompleteList />
+        <AutocompleteStatus />
+      </AutocompleteContent>
+    </Autocomplete>,
   );
   expect(output).toContain('id="path"');
   expect(output).toContain('role="combobox"');
@@ -48,7 +59,13 @@ test("Field labels and describes the text input itself", () => {
       <FieldLabel>Path</FieldLabel>
       <FieldDescription>Any path is valid</FieldDescription>
       <FieldControl>
-        <Autocomplete suggestions={[]} />
+        <Autocomplete items={[]}>
+          <AutocompleteInput />
+          <AutocompleteContent>
+            <AutocompleteList />
+            <AutocompleteStatus />
+          </AutocompleteContent>
+        </Autocomplete>
       </FieldControl>
     </Field>,
   );
@@ -154,7 +171,17 @@ function mount(view: unknown, shadow = false) {
 
 test("renders without browser globals or nondeterminism", () => {
   expect(
-    checkSsrPurity(() => html(<Autocomplete id="paths" suggestions={[{ value: "one" }]} />)),
+    checkSsrPurity(() =>
+      html(
+        <Autocomplete id="paths" items={[{ value: "one" }]}>
+          <AutocompleteInput />
+          <AutocompleteContent>
+            <AutocompleteList />
+            <AutocompleteStatus />
+          </AutocompleteContent>
+        </Autocomplete>,
+      ),
+    ),
   ).toContain('role="combobox"');
 });
 
@@ -165,9 +192,17 @@ for (const shadow of [false, true]) {
     const view = mount(
       <Autocomplete
         id="paths"
-        suggestions={suggestions}
-        onAccept={(item) => accepted.push(item.value)}
-      />,
+        items={suggestions}
+        onValueChange={(value, details) => {
+          if (details.reason === "item-press") accepted.push(value);
+        }}
+      >
+        <AutocompleteInput />
+        <AutocompleteContent>
+          <AutocompleteList />
+          <AutocompleteStatus />
+        </AutocompleteContent>
+      </Autocomplete>,
       shadow,
     );
     try {
@@ -202,7 +237,13 @@ for (const shadow of [false, true]) {
 
 test("opening arrows highlight, typing clears, and unhighlighted Home and Enter remain native", async () => {
   const view = mount(
-    <Autocomplete id="keyboard" suggestions={[{ value: "one" }, { value: "two" }]} />,
+    <Autocomplete id="keyboard" items={[{ value: "one" }, { value: "two" }]}>
+      <AutocompleteInput />
+      <AutocompleteContent>
+        <AutocompleteList />
+        <AutocompleteStatus />
+      </AutocompleteContent>
+    </Autocomplete>,
   );
   try {
     const input = view.root.querySelector<HTMLInputElement>('input[role="combobox"]')!;
@@ -224,6 +265,229 @@ test("opening arrows highlight, typing clears, and unhighlighted Home and Enter 
     view.key(input, "Escape");
     await Promise.resolve();
     expect(input.hasAttribute("aria-activedescendant")).toBe(false);
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("composition keeps its draft until the IME commits and reports one change", async () => {
+  const changes: string[] = [];
+  const view = mount(
+    <Autocomplete items={[]} onValueChange={(next) => changes.push(next)}>
+      <AutocompleteInput />
+      <AutocompleteContent>
+        <AutocompleteList />
+      </AutocompleteContent>
+    </Autocomplete>,
+  );
+  try {
+    const input = view.root.querySelector<HTMLInputElement>('input[role="combobox"]')!;
+    const win = input.ownerDocument.defaultView!;
+    input.dispatchEvent(
+      new win.CompositionEvent("compositionstart", { bubbles: true }) as unknown as Event,
+    );
+    input.value = "draft";
+    input.dispatchEvent(
+      new win.InputEvent("input", { bubbles: true, isComposing: true }) as unknown as Event,
+    );
+    expect(input.value).toBe("draft");
+    expect(changes).toEqual([]);
+    const composingEnter = view.key(input, "Enter", { isComposing: true });
+    expect(composingEnter.defaultPrevented).toBe(false);
+    input.dispatchEvent(
+      new win.CompositionEvent("compositionend", { bubbles: true }) as unknown as Event,
+    );
+    input.dispatchEvent(new win.InputEvent("input", { bubbles: true }) as unknown as Event);
+    expect(changes).toEqual(["draft"]);
+    expect(input.value).toBe("draft");
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("cancelled changes restore the controlled value and leave disabled items ineligible", async () => {
+  const selected = signal("initial");
+  const options = signal([{ value: "enabled" }, { value: "blocked", disabled: true }]);
+  const view = mount(
+    <Autocomplete
+      id="disabled"
+      value={selected}
+      items={options}
+      onValueChange={(_next, details) => details.cancel()}
+    >
+      <AutocompleteInput />
+      <AutocompleteContent>
+        <AutocompleteList />
+      </AutocompleteContent>
+    </Autocomplete>,
+  );
+  try {
+    const input = view.root.querySelector<HTMLInputElement>('input[role="combobox"]')!;
+    input.value = "rejected";
+    input.dispatchEvent(new input.ownerDocument.defaultView!.Event("input", { bubbles: true }));
+    expect(input.value).toBe("initial");
+    view.key(input, "ArrowDown");
+    await Promise.resolve();
+    view.key(input, "ArrowDown");
+    expect(input.getAttribute("aria-activedescendant")).toBe("disabled-option-enabled");
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("a later FieldLabel resolves the deferred input id in static output", () => {
+  const output = html(
+    <Field>
+      <FieldControl>
+        <Autocomplete items={[]}>
+          <AutocompleteInput />
+          <AutocompleteContent>
+            <AutocompleteList />
+          </AutocompleteContent>
+        </Autocomplete>
+      </FieldControl>
+      <FieldLabel>Path</FieldLabel>
+    </Field>,
+  );
+  const id = /<label for="([^"]+)"/.exec(output)![1]!;
+  expect(output).toContain(`id="${id}"`);
+  expect(output.match(new RegExp(`id="${id}"`, "g")) ?? []).toHaveLength(1);
+});
+
+test("native form reset restores uncontrolled text and preserves controlled ownership", async () => {
+  for (const controlled of [false, true]) {
+    const value = signal("owner");
+    const view = mount(
+      <form>
+        <Autocomplete
+          name="path"
+          items={[]}
+          defaultValue="initial"
+          value={controlled ? value : undefined}
+          onValueChange={() => {}}
+        >
+          <AutocompleteInput />
+          <AutocompleteContent>
+            <AutocompleteList />
+          </AutocompleteContent>
+        </Autocomplete>
+      </form>,
+    );
+    try {
+      const input = view.root.querySelector<HTMLInputElement>("input")!;
+      await Promise.resolve();
+      if (!controlled) {
+        input.value = "edited";
+        input.dispatchEvent(new input.ownerDocument.defaultView!.Event("input", { bubbles: true }));
+      } else value.value = "updated";
+      await Promise.resolve();
+      input.form!.reset();
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      expect(input.value).toBe(controlled ? "updated" : "initial");
+      expect(new input.ownerDocument.defaultView!.FormData(input.form!).get("path")).toBe(
+        input.value,
+      );
+    } finally {
+      await view.unmount();
+    }
+  }
+});
+
+test("controller changes share cancellation and refuse disabled writes", async () => {
+  const controller = createAutocompleteController();
+  const disabled = signal(false);
+  const events: string[] = [];
+  const view = mount(
+    <Autocomplete
+      items={[{ value: "one" }]}
+      controller={controller}
+      disabled={disabled}
+      onValueChange={(next, details) => {
+        events.push(`${next}:${details.reason}`);
+        details.cancel();
+      }}
+    >
+      <AutocompleteInput />
+      <AutocompleteContent>
+        <AutocompleteList />
+      </AutocompleteContent>
+    </Autocomplete>,
+  );
+  try {
+    expect(controller.setValue("one")).toBe(false);
+    expect(events).toEqual(["one:imperative"]);
+    expect(controller.setOpen(true)).toBe(true);
+    disabled.value = true;
+    expect(controller.setValue("two")).toBe(false);
+    expect(controller.setOpen(true)).toBe(false);
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("a controlled update during composition does not overwrite the in-progress text", async () => {
+  const value = signal("start");
+  const view = mount(
+    <Autocomplete
+      items={[]}
+      value={value}
+      onValueChange={(next) => {
+        value.value = next;
+      }}
+    >
+      <AutocompleteInput />
+      <AutocompleteContent>
+        <AutocompleteList />
+      </AutocompleteContent>
+    </Autocomplete>,
+  );
+  try {
+    const input = view.root.querySelector<HTMLInputElement>('input[role="combobox"]')!;
+    const win = input.ownerDocument.defaultView!;
+    input.dispatchEvent(
+      new win.CompositionEvent("compositionstart", { bubbles: true }) as unknown as Event,
+    );
+    input.value = "draft";
+    input.dispatchEvent(
+      new win.InputEvent("input", { bubbles: true, isComposing: true }) as unknown as Event,
+    );
+    value.value = "external";
+    await Promise.resolve();
+    expect(input.value).toBe("draft");
+    input.dispatchEvent(
+      new win.CompositionEvent("compositionend", { bubbles: true }) as unknown as Event,
+    );
+    await Promise.resolve();
+    expect(value.value).toBe("draft");
+    expect(input.value).toBe("draft");
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("a cancelled edit restores the text selection", async () => {
+  const view = mount(
+    <Autocomplete
+      items={[]}
+      defaultValue="hello"
+      onValueChange={(_next, details) => details.cancel()}
+    >
+      <AutocompleteInput />
+      <AutocompleteContent>
+        <AutocompleteList />
+      </AutocompleteContent>
+    </Autocomplete>,
+  );
+  try {
+    const input = view.root.querySelector<HTMLInputElement>('input[role="combobox"]')!;
+    const win = input.ownerDocument.defaultView!;
+    input.focus();
+    input.setSelectionRange(2, 2);
+    input.dispatchEvent(new win.InputEvent("beforeinput", { bubbles: true }) as unknown as Event);
+    input.value = "heXllo";
+    input.dispatchEvent(new win.InputEvent("input", { bubbles: true }) as unknown as Event);
+    expect(input.value).toBe("hello");
+    expect(input.selectionStart).toBe(2);
   } finally {
     await view.unmount();
   }

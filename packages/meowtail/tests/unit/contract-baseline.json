@@ -117,6 +117,51 @@
       "source": "src/components/autocomplete.tsx"
     },
     {
+      "name": "autocomplete-content",
+      "symbol": "AutocompleteContent",
+      "source": "src/components/autocomplete.tsx"
+    },
+    {
+      "name": "autocomplete-empty",
+      "symbol": "AutocompleteEmpty",
+      "source": "src/components/autocomplete.tsx"
+    },
+    {
+      "name": "autocomplete-input",
+      "symbol": "AutocompleteInput",
+      "source": "src/components/autocomplete.tsx"
+    },
+    {
+      "name": "autocomplete-item",
+      "symbol": "AutocompleteItem",
+      "source": "src/components/autocomplete.tsx"
+    },
+    {
+      "name": "autocomplete-item-description",
+      "symbol": "AutocompleteItemDescription",
+      "source": "src/components/autocomplete.tsx"
+    },
+    {
+      "name": "autocomplete-item-label",
+      "symbol": "AutocompleteItemLabel",
+      "source": "src/components/autocomplete.tsx"
+    },
+    {
+      "name": "autocomplete-list",
+      "symbol": "AutocompleteList",
+      "source": "src/components/autocomplete.tsx"
+    },
+    {
+      "name": "autocomplete-status",
+      "symbol": "AutocompleteStatus",
+      "source": "src/components/autocomplete.tsx"
+    },
+    {
+      "name": "autocomplete-trigger",
+      "symbol": "AutocompleteTrigger",
+      "source": "src/components/autocomplete.tsx"
+    },
+    {
       "name": "avatar",
       "symbol": "Avatar",
       "source": "src/components/avatar.tsx"
@@ -285,6 +330,56 @@
       "name": "code-block",
       "symbol": "CodeBlock",
       "source": "src/components/code-block.tsx"
+    },
+    {
+      "name": "combobox",
+      "symbol": "Combobox",
+      "source": "src/components/combobox.tsx"
+    },
+    {
+      "name": "combobox-content",
+      "symbol": "ComboboxContent",
+      "source": "src/components/combobox.tsx"
+    },
+    {
+      "name": "combobox-empty",
+      "symbol": "ComboboxEmpty",
+      "source": "src/components/combobox.tsx"
+    },
+    {
+      "name": "combobox-input",
+      "symbol": "ComboboxInput",
+      "source": "src/components/combobox.tsx"
+    },
+    {
+      "name": "combobox-item",
+      "symbol": "ComboboxItem",
+      "source": "src/components/combobox.tsx"
+    },
+    {
+      "name": "combobox-item-description",
+      "symbol": "ComboboxItemDescription",
+      "source": "src/components/combobox.tsx"
+    },
+    {
+      "name": "combobox-item-label",
+      "symbol": "ComboboxItemLabel",
+      "source": "src/components/combobox.tsx"
+    },
+    {
+      "name": "combobox-list",
+      "symbol": "ComboboxList",
+      "source": "src/components/combobox.tsx"
+    },
+    {
+      "name": "combobox-status",
+      "symbol": "ComboboxStatus",
+      "source": "src/components/combobox.tsx"
+    },
+    {
+      "name": "combobox-trigger",
+      "symbol": "ComboboxTrigger",
+      "source": "src/components/combobox.tsx"
     },
     {
       "name": "command-palette",
@@ -1259,9 +1354,9 @@
       "detail": "data-state"
     },
     {
-      "component": "autocomplete",
-      "kind": "change-details",
-      "detail": "onValueChange"
+      "component": "autocomplete-item",
+      "kind": "liveness",
+      "detail": "value"
     },
     {
       "component": "chart",
@@ -1277,6 +1372,11 @@
       "component": "chat-reasoning",
       "kind": "legacy-state",
       "detail": "data-state"
+    },
+    {
+      "component": "combobox-item",
+      "kind": "liveness",
+      "detail": "value"
     },
     {
       "component": "command-palette",

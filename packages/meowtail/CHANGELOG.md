@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Compose Autocomplete from input, content, list and item parts. Hosts supply filtered `items`,
+  and value and open changes use cancelable details while native forms and IME composition work.
+- Add Combobox for editable constrained selections, with a script-free native select fallback and
+  form validation that excludes unconfirmed or unavailable items.
+- Let Field labels follow the actual id of a composite control's input or trigger part.
+
 - Compose menus from trigger, content and item parts. Menus share positioning,
   keyboard focus and dismissal with context menus and submenus.
 - Use shared popup positioning and hover behavior in Tooltip and HoverCard, with

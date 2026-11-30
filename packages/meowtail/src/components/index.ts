@@ -289,7 +289,57 @@ export {
 } from "./command-palette";
 export { TreeView, treeViewLevel, type TreeViewProps, type TreeViewItem } from "./tree-view";
 export { TokenField, type TokenFieldProps, type TokenFieldToken } from "./token-field";
-export { Autocomplete, type AutocompleteProps, type AutocompleteSuggestion } from "./autocomplete";
+export {
+  Autocomplete,
+  AutocompleteInput,
+  AutocompleteTrigger,
+  AutocompleteContent,
+  AutocompleteList,
+  AutocompleteItem,
+  AutocompleteItemLabel,
+  AutocompleteItemDescription,
+  AutocompleteEmpty,
+  AutocompleteStatus,
+  createAutocompleteController,
+  type AutocompleteProps,
+  type AutocompletePartProps,
+  type AutocompleteItemProps,
+  type AutocompleteItemPartProps,
+  type AutocompleteContentProps,
+  type AutocompleteItemData,
+  type AutocompleteState,
+  type AutocompleteItemState,
+  type AutocompleteController,
+  type AutocompleteResult,
+  type AutocompleteValueChangeReason,
+  type AutocompleteOpenChangeReason,
+} from "./autocomplete";
+export {
+  Combobox,
+  ComboboxInput,
+  ComboboxTrigger,
+  ComboboxContent,
+  ComboboxList,
+  ComboboxItem,
+  ComboboxItemLabel,
+  ComboboxItemDescription,
+  ComboboxEmpty,
+  ComboboxStatus,
+  createComboboxController,
+  type ComboboxProps,
+  type ComboboxPartProps,
+  type ComboboxItemProps,
+  type ComboboxItemPartProps,
+  type ComboboxContentProps,
+  type ComboboxItemData,
+  type ComboboxState,
+  type ComboboxItemState,
+  type ComboboxController,
+  type ComboboxResult,
+  type ComboboxValueChangeReason,
+  type ComboboxInputValueChangeReason,
+  type ComboboxOpenChangeReason,
+} from "./combobox";
 export { Alert, type AlertProps, alertOptions } from "./alert";
 export { Skeleton, type SkeletonProps, skeletonOptions } from "./skeleton";
 export { Spinner, type SpinnerProps } from "./spinner";

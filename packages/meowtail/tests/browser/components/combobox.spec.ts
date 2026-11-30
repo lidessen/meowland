@@ -1,0 +1,113 @@
+import { expect, test } from "@playwright/test";
+import { createRuntime, h } from "meowjsx";
+import { createWebRenderer } from "meowjsx/web";
+import { Combobox, ComboboxInput, ComboboxContent, ComboboxList, createMeowtail } from "meowtail";
+
+test("only a confirmed available choice participates in native form validation", async ({
+  page,
+}) => {
+  await page.goto("/canvas.html?story=combobox");
+  await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+  const input = page.getByRole("combobox", { name: "Environment" });
+  await page.getByText("Environment", { exact: true }).click();
+  await expect(input).toBeFocused();
+  const form = page.locator("#combobox-form");
+  const status = () =>
+    form.evaluate((node: HTMLFormElement) => ({
+      valid: node.checkValidity(),
+      value: new FormData(node).get("environment"),
+      has: new FormData(node).has("environment"),
+    }));
+  expect(await status()).toEqual({ valid: false, value: null, has: false });
+  await input.fill("draft");
+  expect(await status()).toEqual({ valid: false, value: null, has: false });
+  await page.getByRole("option", { name: "Default environment" }).click();
+  await expect(input).toHaveValue("Default environment");
+  expect(await status()).toEqual({ valid: true, value: "", has: true });
+  await input.fill("unconfirmed");
+  expect(await status()).toEqual({ valid: false, value: null, has: false });
+  await page.getByRole("option", { name: "Development" }).click();
+  await expect.poll(status).toEqual({ valid: true, value: "dev", has: true });
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(input).toHaveValue("Development");
+  await expect.poll(status).toEqual({ valid: true, value: "dev", has: true });
+  await page.getByRole("button", { name: "Remove development" }).click();
+  await expect(input).toHaveValue("Development");
+  await expect(input).toHaveAttribute("aria-invalid", "true");
+  await expect.poll(status).toEqual({ valid: false, value: null, has: false });
+});
+
+test("static output gives a native fallback without scripts, including an empty key", async ({
+  browser,
+}) => {
+  const runtime = createRuntime();
+  runtime.use(createMeowtail());
+  const html = createWebRenderer(runtime).renderToHtml(
+    h(Combobox, {
+      id: "choice",
+      name: "choice",
+      required: true,
+      items: [
+        { value: "", label: "Empty key" },
+        { value: "one", label: "First" },
+      ],
+      children: [h(ComboboxInput, {}), h(ComboboxContent, { children: h(ComboboxList, {}) })],
+    }),
+  );
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.setContent(`<form><label for="choice">Choice</label>${html}</form>`);
+    const select = page.getByLabel("Choice");
+    await expect(select).toBeVisible();
+    await expect(select).toHaveJSProperty("tagName", "SELECT");
+    const form = page.locator("form");
+    expect(
+      await form.evaluate((node: HTMLFormElement) => ({
+        valid: node.checkValidity(),
+        has: new FormData(node).has("choice"),
+      })),
+    ).toEqual({ valid: false, has: false });
+    await select.evaluate((node: HTMLSelectElement) => {
+      node.selectedIndex = 1;
+    });
+    expect(
+      await form.evaluate((node: HTMLFormElement) => ({
+        valid: node.checkValidity(),
+        value: new FormData(node).get("choice"),
+      })),
+    ).toEqual({ valid: true, value: "" });
+  } finally {
+    await context.close();
+  }
+});
+
+test("a readonly static fallback submits its confirmed value without accepting edits", async ({
+  browser,
+}) => {
+  const runtime = createRuntime();
+  runtime.use(createMeowtail());
+  const html = createWebRenderer(runtime).renderToHtml(
+    h(Combobox, {
+      id: "choice",
+      name: "choice",
+      readOnly: true,
+      defaultValue: "one",
+      items: [{ value: "one", label: "First" }],
+      children: [h(ComboboxInput, {}), h(ComboboxContent, { children: h(ComboboxList, {}) })],
+    }),
+  );
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.setContent(`<form><label for="choice">Choice</label>${html}</form>`);
+    await expect(page.getByLabel("Choice")).toBeDisabled();
+    expect(
+      await page
+        .locator("form")
+        .evaluate((node: HTMLFormElement) => new FormData(node).get("choice")),
+    ).toBe("one");
+  } finally {
+    await context.close();
+  }
+});

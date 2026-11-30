@@ -53,6 +53,7 @@ export const MeowtailComponent = {
   TreeView: "tree-view",
   TokenField: "token-field",
   Autocomplete: "autocomplete",
+  Combobox: "combobox",
   Alert: "alert",
   Skeleton: "skeleton",
   SkeletonBoundary: "skeleton-boundary",
@@ -228,6 +229,7 @@ export const meowtailComponents = [
   Components.TreeView,
   Components.TokenField,
   Components.Autocomplete,
+  Components.Combobox,
   Components.Alert,
   Components.Skeleton,
   Components.SkeletonBoundary,
@@ -412,6 +414,9 @@ declare module "meowjsx" {
     "token-field": { parts: ComponentParts<typeof import("../components/token-field").TokenField> };
     autocomplete: {
       parts: ComponentParts<typeof import("../components/autocomplete").Autocomplete>;
+    };
+    combobox: {
+      parts: ComponentParts<typeof import("../components/combobox").Combobox>;
     };
     alert: { parts: ComponentParts<typeof import("../components/alert").Alert> };
     skeleton: { parts: ComponentParts<typeof import("../components/skeleton").Skeleton> };

@@ -3,15 +3,20 @@ import { mapSignal, signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import {
   Autocomplete,
+  AutocompleteInput,
+  AutocompleteContent,
+  AutocompleteList,
+  AutocompleteStatus,
+  AutocompleteEmpty,
   Field,
   FieldControl,
   FieldDescription,
   FieldLabel,
-  type AutocompleteSuggestion,
+  type AutocompleteItemData,
 } from "meowtail";
 import { Measure, Note, Specimen, Specimens } from "./specimen";
 
-const paths: readonly AutocompleteSuggestion[] = [
+const paths: readonly AutocompleteItemData[] = [
   { value: "src/components/", description: "Directory" },
   { value: "src/components/button.tsx", description: "TypeScript" },
   { value: "src/components/autocomplete.tsx", description: "TypeScript" },
@@ -42,7 +47,7 @@ export const AutocompleteStory = defineStory({
 
     const variable = signal("");
     const loading = signal(false);
-    const found = signal<readonly AutocompleteSuggestion[]>([]);
+    const found = signal<readonly AutocompleteItemData[]>([]);
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     return (
@@ -57,14 +62,17 @@ export const AutocompleteStory = defineStory({
                   name="path"
                   placeholder="src/…"
                   value={path}
-                  onValueChange={(next) => {
+                  onValueChange={(next, details) => {
                     path.value = next;
+                    if (details.reason === "item-press") accepted.value = next;
                   }}
-                  suggestions={pathSuggestions}
-                  onAccept={(item) => {
-                    accepted.value = item.value;
-                  }}
-                />
+                  items={pathSuggestions}
+                >
+                  <AutocompleteInput />
+                  <AutocompleteContent>
+                    <AutocompleteList />
+                  </AutocompleteContent>
+                </Autocomplete>
               </FieldControl>
             </Field>
             <Note role="status">
@@ -93,10 +101,16 @@ export const AutocompleteStory = defineStory({
                       loading.value = false;
                     }, 400);
                   }}
-                  suggestions={found}
+                  items={found}
                   loading={loading}
-                  emptyMessage="No matching variables"
-                />
+                >
+                  <AutocompleteInput />
+                  <AutocompleteContent>
+                    <AutocompleteList />
+                    <AutocompleteStatus />
+                    <AutocompleteEmpty>No matching variables</AutocompleteEmpty>
+                  </AutocompleteContent>
+                </Autocomplete>
               </FieldControl>
             </Field>
           </Measure>
@@ -106,7 +120,12 @@ export const AutocompleteStory = defineStory({
             <Field>
               <FieldLabel>Locked path</FieldLabel>
               <FieldControl>
-                <Autocomplete defaultValue="src/" suggestions={[]} disabled />
+                <Autocomplete defaultValue="src/" items={[]} disabled>
+                  <AutocompleteInput />
+                  <AutocompleteContent>
+                    <AutocompleteList />
+                  </AutocompleteContent>
+                </Autocomplete>
               </FieldControl>
             </Field>
           </Measure>

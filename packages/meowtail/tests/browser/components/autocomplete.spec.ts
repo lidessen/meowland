@@ -58,3 +58,23 @@ test("autocomplete reports loading and an empty result beside the list", async (
   await input.fill("nothing");
   await expect(page.getByText("No matching variables")).toBeVisible();
 });
+
+test("IME composition preserves the in-progress draft until it commits", async ({ page }) => {
+  await page.goto("/canvas.html?story=autocomplete");
+  const input = page.getByRole("combobox", { name: "Path", exact: true });
+  await input.focus();
+  await input.evaluate((node: HTMLInputElement) => {
+    node.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+    node.value = "src";
+    node.dispatchEvent(new InputEvent("input", { bubbles: true, isComposing: true }));
+  });
+  await expect(input).toHaveValue("src");
+  await expect(input).toHaveAttribute("aria-expanded", "false");
+  await input.evaluate((node: HTMLInputElement) => {
+    node.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
+    node.dispatchEvent(new InputEvent("input", { bubbles: true }));
+  });
+  await expect(input).toHaveValue("src");
+  await expect(input).toHaveAttribute("aria-expanded", "true");
+  await expect(page.getByRole("option", { name: /button\.tsx/ })).toBeVisible();
+});

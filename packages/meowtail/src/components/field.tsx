@@ -11,6 +11,7 @@ import {
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
 import { elementId } from "../shared/element-id";
+import { fieldControlContext } from "../internal/field-control-context";
 
 export interface FieldState {
   readonly invalid: ReadableSignal<boolean | undefined>;
@@ -151,15 +152,17 @@ export function FieldControl({ render, ref, children, ...props }: FieldPartProps
   if (!isVNode(control)) throw new Error("FieldControl requires one control element");
   let generated: string | undefined;
   const authoredId = control.props.id as MaybeSignal<string | undefined>;
-  const id = derived(
+  const injectedId = derived(
     () =>
       unwrap(authoredId) ??
       (scope.labelCount.value ? (generated ??= elementId("field")) : undefined),
   );
+  const registeredId = signal<ReadableSignal<string | undefined> | undefined>(undefined);
+  const id = derived(() => registeredId.value?.value ?? injectedId.value);
   const release = scope.addControl(id);
   const next: Props = {
     ...control.props,
-    id: typeof authoredId === "string" ? authoredId : deferStaticAttribute(id),
+    id: typeof authoredId === "string" ? authoredId : deferStaticAttribute(injectedId),
     "aria-describedby": deferStaticAttribute(
       derived(() => {
         const existing = unwrap(control.props["aria-describedby"]);
@@ -185,7 +188,21 @@ export function FieldControl({ render, ref, children, ...props }: FieldPartProps
   };
   const bindings: Props = {
     ...props,
-    children: { ...control, props: next },
+    children: (
+      <fieldControlContext.Provider
+        value={{
+          registerId(actual) {
+            if (registeredId.value) throw new Error("A FieldControl can register one control part");
+            registeredId.value = actual;
+            return () => {
+              if (registeredId.value === actual) registeredId.value = undefined;
+            };
+          },
+        }}
+      >
+        {{ ...control, props: next }}
+      </fieldControlContext.Provider>
+    ),
     ref: [composePartRef(scope.parts.control), () => release, ref],
   };
   return render ? render(bindings, scope.state) : <div {...bindings} />;

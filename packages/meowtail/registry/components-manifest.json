@@ -682,85 +682,81 @@
   {
     "name": "autocomplete",
     "symbol": "Autocomplete",
-    "description": "A text field that offers host suggestions without constraining the text. Focus stays in the input; the list is a popup listbox driven by the arrow keys.",
+    "description": "A free-text input with host-provided suggestions.",
     "status": "Beta",
-    "parts": ["root", "input", "list", "option", "label", "description", "status"],
+    "parts": [
+      "root",
+      "input",
+      "trigger",
+      "content",
+      "list",
+      "item",
+      "itemLabel",
+      "itemDescription",
+      "empty",
+      "status"
+    ],
+    "agentActions": ["setValue", "setOpen", "focus"],
     "options": {},
     "props": [
       {
         "name": "id",
         "type": "MaybeSignal<string | undefined>",
         "optional": true,
-        "description": "Id of the text input. A default is generated when omitted.",
+        "liveness": "signal"
+      },
+      {
+        "name": "items",
+        "type": "MaybeSignal<readonly AutocompleteItemData[]>",
+        "optional": false,
         "liveness": "signal"
       },
       {
         "name": "value",
         "type": "MaybeSignal<string>",
         "optional": true,
-        "description": "Controlled text. Omit it to keep a local draft that starts at defaultValue.",
         "liveness": "signal"
       },
       {
         "name": "defaultValue",
         "type": "string",
         "optional": true,
-        "default": "\"\"",
         "liveness": "unknown"
       },
       {
         "name": "onValueChange",
-        "type": "(value: string) => void",
+        "type": "(value: string, details: ChangeDetails<AutocompleteValueChangeReason>) => void",
         "optional": true,
-        "description": "Called for every edit and for an accepted suggestion.",
         "liveness": "unknown"
       },
       {
-        "name": "suggestions",
-        "type": "MaybeSignal<readonly AutocompleteSuggestion[]>",
-        "optional": false,
-        "description": "Host-filtered suggestions for the current text; the component never filters or fetches.",
-        "liveness": "signal"
-      },
-      {
-        "name": "onAccept",
-        "type": "(suggestion: AutocompleteSuggestion) => void",
-        "optional": true,
-        "description": "Called after an accepted suggestion's value is written to the text.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "loading",
+        "name": "open",
         "type": "MaybeSignal<boolean>",
         "optional": true,
-        "description": "The host is looking up suggestions. Pass it (also as false) to enable the empty message.",
         "liveness": "signal"
       },
       {
-        "name": "loadingMessage",
-        "type": "string",
+        "name": "defaultOpen",
+        "type": "boolean",
         "optional": true,
-        "default": "\"Loading suggestions\"",
         "liveness": "unknown"
       },
       {
-        "name": "listLabel",
-        "type": "string",
+        "name": "onOpenChange",
+        "type": "(open: boolean, details: ChangeDetails<AutocompleteOpenChangeReason>) => void",
         "optional": true,
-        "description": "Accessible name of the suggestion list.",
-        "default": "\"Suggestions\"",
         "liveness": "unknown"
       },
       {
-        "name": "emptyMessage",
-        "type": "string",
+        "name": "dismissible",
+        "type": "MaybeSignal<boolean>",
         "optional": true,
-        "description": "Shown when `loading` is given and false, the text is not empty and there are no suggestions.",
-        "liveness": "unknown"
+        "default": "true",
+        "liveness": "signal"
       },
       {
-        "name": "name",
-        "type": "string",
+        "name": "onDismissAttempt",
+        "type": "(attempt: { reason: AutocompleteOpenChangeReason; event: Event }) => void",
         "optional": true,
         "liveness": "unknown"
       },
@@ -772,27 +768,53 @@
         "liveness": "signal"
       },
       {
-        "name": "required",
-        "type": "boolean",
+        "name": "readOnly",
+        "type": "MaybeSignal<boolean>",
         "optional": true,
         "default": "false",
-        "liveness": "unknown"
+        "liveness": "signal"
       },
       {
-        "name": "placeholder",
+        "name": "required",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "loading",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "name",
         "type": "string",
         "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "form",
+        "type": "string",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "controller",
+        "type": "AutocompleteController",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props, state: AutocompleteState) => Child",
         "optional": true,
         "liveness": "unknown"
       }
     ],
     "extends": ["Props"],
-    "behaviors": ["createListbox"],
+    "behaviors": ["createListbox", "uniqueListboxItems"],
     "examples": ["autocomplete"]
   },
   {
@@ -2378,6 +2400,151 @@
     "extends": ["Props", "ThemedProps<typeof codeBlockOptions>"],
     "behaviors": [],
     "examples": ["code-block", "code-block-header", "code-block-annotated"]
+  },
+  {
+    "name": "combobox",
+    "symbol": "Combobox",
+    "description": "An editable, single-choice picker with a native form fallback.",
+    "status": "Experimental",
+    "parts": [
+      "root",
+      "native",
+      "input",
+      "trigger",
+      "content",
+      "list",
+      "item",
+      "itemLabel",
+      "itemDescription",
+      "empty",
+      "status"
+    ],
+    "agentActions": ["setValue", "setOpen", "focus"],
+    "options": {},
+    "props": [
+      {
+        "name": "id",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "items",
+        "type": "MaybeSignal<readonly ComboboxItemData[]>",
+        "optional": false,
+        "liveness": "signal"
+      },
+      {
+        "name": "value",
+        "type": "MaybeSignal<string | null>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | null",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string | null, details: ChangeDetails<ComboboxValueChangeReason>) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "onInputValueChange",
+        "type": "( value: string, details: ChangeDetails<ComboboxInputValueChangeReason>, ) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "open",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean, details: ChangeDetails<ComboboxOpenChangeReason>) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "dismissible",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "true",
+        "liveness": "signal"
+      },
+      {
+        "name": "onDismissAttempt",
+        "type": "(attempt: { reason: ComboboxOpenChangeReason; event: Event }) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "disabled",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "readOnly",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "required",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "loading",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "form",
+        "type": "string",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "controller",
+        "type": "ComboboxController",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props, state: ComboboxState) => Child",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": ["createListbox", "uniqueListboxItems"],
+    "examples": ["combobox"]
   },
   {
     "name": "command-palette",

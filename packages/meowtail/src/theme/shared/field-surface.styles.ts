@@ -3,6 +3,7 @@ import { uiTokens } from "../tokens";
 import { selectorForPart } from "../selectors";
 
 import type { Autocomplete } from "../../components/autocomplete";
+import type { Combobox } from "../../components/combobox";
 import type { Select } from "../../components/select";
 import type { Input } from "../../components/input";
 import type { NumberInput } from "../../components/number-input";
@@ -11,6 +12,7 @@ import type { NativeSelect } from "../../components/native-select";
 import type { Textarea } from "../../components/textarea";
 import type { TokenField } from "../../components/token-field";
 const autocompletePartRefs = parts<typeof Autocomplete>("autocomplete");
+const comboboxPartRefs = parts<typeof Combobox>("combobox");
 const choiceSelectPartRefs = parts<typeof Select>("select");
 const inputPartRefs = parts<typeof Input>("input");
 const numberInputPartRefs = parts<typeof NumberInput>("number-input");
@@ -32,7 +34,7 @@ const select = selectorForPart(selectPartRefs.root);
 const choice = selectorForPart(choiceSelectPartRefs.trigger);
 const search = selectorForPart(searchInputPartRefs.root);
 const number = selectorForPart(numberInputPartRefs.root);
-const suggest = selectorForPart(autocompletePartRefs.input);
+const suggest = `:is(${selectorForPart(autocompletePartRefs.input)}, ${selectorForPart(comboboxPartRefs.input)}, ${selectorForPart(comboboxPartRefs.native)})`;
 const tokens = selectorForPart(tokenFieldPartRefs.control);
 
 const surfaces = `:where(${input}, ${textarea}, ${select}, ${choice}, ${search}, ${number}, ${suggest}, ${tokens})`;

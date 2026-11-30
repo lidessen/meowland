@@ -1,167 +1,357 @@
-import { h, keyed, type Context, type Props } from "meowjsx";
-import { derived, isSignal, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import {
-  LegacyPopup as Popover,
-  type LegacyPopupTriggerBindings as PopoverTriggerBindings,
-} from "../internal/legacy-popup";
+  composePartRef,
+  createContext,
+  h,
+  keyed,
+  useContext,
+  type Child,
+  type Context,
+  type Props,
+} from "meowjsx";
 import { deferStaticAttribute } from "meowjsx/web";
-import { createListbox } from "../behaviors";
-import { elementByIdInRoot } from "../shared/dom-root";
+import {
+  derived,
+  isSignal,
+  signal,
+  unwrap,
+  type MaybeSignal,
+  type ReadableSignal,
+} from "meowjsx/signal";
+import { createListbox, uniqueListboxItems } from "../behaviors";
+import { bindAgentActions } from "../internal/agent-actions";
+import { createPopup, type PopupEngineOptions } from "../internal/popup";
+import { activeElementInRoot } from "../shared/dom-root";
+import { registerFieldControlId } from "../internal/field-control-context";
+import {
+  createChangeDetails,
+  type ChangeDetails,
+  type InputChangeReason,
+  type PopupChangeReason,
+  type SelectionChangeReason,
+} from "../shared/change-details";
 import { elementId } from "../shared/element-id";
 
-export interface AutocompleteSuggestion {
-  /** The text written into the field when the suggestion is accepted; unique in the list. */
+export interface AutocompleteItemData {
   value: string;
-  /** Shown instead of the value when given. */
   label?: string;
   description?: string;
+  disabled?: boolean;
 }
-
+export type AutocompleteValueChangeReason = InputChangeReason | SelectionChangeReason;
+export type AutocompleteOpenChangeReason =
+  | PopupChangeReason
+  | "input-edit"
+  | "item-press"
+  | "arrow-key";
+export interface AutocompleteState {
+  readonly value: ReadableSignal<string>;
+  readonly open: ReadableSignal<boolean>;
+  readonly disabled: ReadableSignal<boolean>;
+  readonly readOnly: ReadableSignal<boolean>;
+}
+export interface AutocompleteItemState extends AutocompleteState {
+  readonly highlighted: ReadableSignal<boolean>;
+  readonly itemDisabled: ReadableSignal<boolean>;
+}
+export interface AutocompleteResult {
+  reason: AutocompleteOpenChangeReason | "abort" | "unmount";
+  source: ChangeDetails<AutocompleteOpenChangeReason>["source"];
+  value: string;
+}
+export interface AutocompleteController {
+  getValue(): string;
+  isOpen(): boolean;
+  setValue(
+    value: string,
+    options?: { reason?: AutocompleteValueChangeReason; event?: Event },
+  ): boolean;
+  setOpen(
+    open: boolean,
+    options?: { reason?: AutocompleteOpenChangeReason; event?: Event },
+  ): boolean;
+  open(options?: { signal?: AbortSignal }): Promise<AutocompleteResult>;
+  close(): boolean;
+  focus(): boolean;
+}
+const controllers = new WeakMap<AutocompleteController, AutocompleteController>();
+export function createAutocompleteController(): AutocompleteController {
+  const controller: AutocompleteController = {
+    getValue: () => controllers.get(controller)?.getValue() ?? "",
+    isOpen: () => controllers.get(controller)?.isOpen() ?? false,
+    setValue: (next, options) => controllers.get(controller)?.setValue(next, options) ?? false,
+    setOpen: (next, options) => controllers.get(controller)?.setOpen(next, options) ?? false,
+    open: (options) =>
+      controllers.get(controller)?.open(options) ??
+      Promise.resolve({ reason: "unmount", source: "programmatic", value: "" }),
+    close: () => controllers.get(controller)?.close() ?? false,
+    focus: () => controllers.get(controller)?.focus() ?? false,
+  };
+  return controller;
+}
 export interface AutocompleteProps extends Props {
-  /** Id of the text input. A default is generated when omitted. */
   id?: MaybeSignal<string | undefined>;
-  /** Controlled text. Omit it to keep a local draft that starts at defaultValue. */
+  items: MaybeSignal<readonly AutocompleteItemData[]>;
+  suggestions?: never;
+  onAccept?: never;
+  loadingMessage?: never;
+  listLabel?: never;
+  emptyMessage?: never;
   value?: MaybeSignal<string>;
   defaultValue?: string;
-  /** Called for every edit and for an accepted suggestion. */
-  onValueChange?: (value: string) => void;
-  /** Host-filtered suggestions for the current text; the component never filters or fetches. */
-  suggestions: MaybeSignal<readonly AutocompleteSuggestion[]>;
-  /** Called after an accepted suggestion's value is written to the text. */
-  onAccept?: (suggestion: AutocompleteSuggestion) => void;
-  /** The host is looking up suggestions. Pass it (also as false) to enable the empty message. */
-  loading?: MaybeSignal<boolean>;
-  loadingMessage?: string;
-  /** Accessible name of the suggestion list. */
-  listLabel?: string;
-  /**
-   * Shown when `loading` is given and false, the text is not empty and there are no suggestions.
-   */
-  emptyMessage?: string;
-  name?: string;
+  onValueChange?: (value: string, details: ChangeDetails<AutocompleteValueChangeReason>) => void;
+  open?: MaybeSignal<boolean>;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean, details: ChangeDetails<AutocompleteOpenChangeReason>) => void;
+  dismissible?: MaybeSignal<boolean>;
+  onDismissAttempt?: (attempt: { reason: AutocompleteOpenChangeReason; event: Event }) => void;
   disabled?: MaybeSignal<boolean>;
-  required?: boolean;
-  placeholder?: string;
-  className?: Props["className"];
+  readOnly?: MaybeSignal<boolean>;
+  required?: MaybeSignal<boolean>;
+  loading?: MaybeSignal<boolean>;
+  name?: string;
+  form?: string;
+  controller?: AutocompleteController;
+  render?: (props: Props, state: AutocompleteState) => Child;
 }
+export interface AutocompletePartProps extends Props {
+  render?: (props: Props, state: AutocompleteState) => Child;
+}
+export interface AutocompleteItemProps extends Props {
+  value: string;
+  render?: (props: Props, state: AutocompleteItemState) => Child;
+}
+export interface AutocompleteItemPartProps extends Props {
+  render?: (props: Props, state: AutocompleteItemState) => Child;
+}
+interface Scope {
+  parts: Context<typeof Autocomplete>["parts"];
+  state: AutocompleteState;
+  base: string;
+  inputId: ReadableSignal<string>;
+  inputIdInput: ReturnType<typeof signal<MaybeSignal<string | undefined>>>;
+  listId: ReturnType<typeof signal<string>>;
+  rootProps: Props;
+  name?: string;
+  form?: string;
+  required: MaybeSignal<boolean>;
+  loading: MaybeSignal<boolean>;
+  hasEmpty: ReturnType<typeof signal<boolean>>;
+  records: ReadableSignal<readonly AutocompleteItemData[]>;
+  active: ReturnType<typeof signal<string | null>>;
+  input: HTMLInputElement | null;
+  requestValue(
+    value: string,
+    reason: AutocompleteValueChangeReason,
+    event?: Event,
+    source?: "agent",
+  ): boolean;
+  reset(): void;
+  requestOpen(
+    open: boolean,
+    reason: AutocompleteOpenChangeReason,
+    event?: Event,
+    source?: "agent",
+  ): boolean;
+  accept(value: string, event?: Event): void;
+  keydown(event: KeyboardEvent): void;
+  activeId(): string | undefined;
+  idForKey(value: string): string;
+  register(value: string, element: HTMLElement): () => void;
+  attach(element: HTMLElement, settings: Partial<PopupEngineOptions>): () => void;
+}
+interface ItemScope {
+  scope: Scope;
+  item: ReadableSignal<AutocompleteItemData | undefined>;
+  state: AutocompleteItemState;
+}
+const context = createContext<Scope | null>(null);
+const itemContext = createContext<ItemScope | null>(null);
+function useAutocomplete() {
+  const scope = useContext(context);
+  if (!scope) throw new Error("Autocomplete parts require an Autocomplete");
+  return scope;
+}
+function useItem() {
+  const scope = useContext(itemContext);
+  if (!scope) throw new Error("Autocomplete item parts require an AutocompleteItem");
+  return scope;
+}
+const development =
+  (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !==
+  "production";
 
-/**
- * A text field that offers host suggestions without constraining the text. Focus stays in the
- * input; the list is a popup listbox driven by the arrow keys.
- */
+/** A free-text input with host-provided suggestions. */
 export function Autocomplete(
   {
-    id: authoredId,
+    id: providedId,
+    items,
+    suggestions: _suggestions,
+    onAccept: _onAccept,
+    loadingMessage: _loadingMessage,
+    listLabel: _listLabel,
+    emptyMessage: _emptyMessage,
     value,
-    defaultValue = "",
+    defaultValue: authoredDefaultValue,
     onValueChange,
-    suggestions,
-    onAccept,
-    loading,
-    loadingMessage = "Loading suggestions",
-    listLabel = "Suggestions",
-    emptyMessage,
-    name,
+    open,
+    defaultOpen: authoredDefaultOpen,
+    onOpenChange,
+    dismissible = true,
+    onDismissAttempt,
     disabled = false,
+    readOnly = false,
     required = false,
-    placeholder,
-    className,
+    loading = false,
+    name,
+    form,
+    controller,
+    render,
+    children,
     ref,
     ...props
   }: AutocompleteProps,
-  context: Context<typeof Autocomplete>,
+  component: Context<typeof Autocomplete>,
 ) {
-  const local = signal(defaultValue);
-  const current = value !== undefined ? value : local;
-  const id = typeof authoredId === "string" ? authoredId : elementId("autocomplete");
-  const controlId = isSignal(authoredId)
-    ? deferStaticAttribute(derived(() => authoredId.value ?? id))
-    : id;
-  const listId = `${id}-list`;
-  // The reader asked for the list; it shows only when there is something to show.
-  const wanted = signal(false);
+  if (development && value !== undefined && authoredDefaultValue !== undefined)
+    console.warn("Autocomplete received both value and defaultValue; value owns the state.");
+  if (development && open !== undefined && authoredDefaultOpen !== undefined)
+    console.warn("Autocomplete received both open and defaultOpen; open owns the state.");
+  const defaultValue = authoredDefaultValue ?? "";
+  const defaultOpen = authoredDefaultOpen ?? false;
+  const base = typeof providedId === "string" ? providedId : elementId("autocomplete");
+  const inputIdInput = signal<MaybeSignal<string | undefined>>(providedId ?? base);
+  const localValue = signal(defaultValue);
+  const localOpen = signal(defaultOpen);
+  const hasEmpty = signal(false);
+  const requested = open === undefined ? localOpen : open;
   const active = signal<string | null>(null);
-  let input: HTMLInputElement | undefined;
-  let alive = true;
-  context.onCleanup(() => {
-    alive = false;
+  const warned = new Set<string>();
+  const warn = (key: string, message: string) => {
+    if (development && !warned.has(key)) {
+      warned.add(key);
+      console.warn(message);
+    }
+  };
+  const records = derived(() => {
+    const data = uniqueListboxItems(unwrap(items), (item) => item.value);
+    for (const key of data.duplicates)
+      warn(
+        `duplicate:${key}`,
+        `Autocomplete ${base}: duplicate item value ${JSON.stringify(key)} cannot be selected.`,
+      );
+    return data.items;
   });
-
-  const list = () => unwrap(suggestions);
+  const state: AutocompleteState = {
+    value: derived(() => unwrap(value === undefined ? localValue : value)),
+    open: derived(
+      () =>
+        !!unwrap(requested) &&
+        !unwrap(disabled) &&
+        !unwrap(readOnly) &&
+        (records.value.length > 0 ||
+          !!unwrap(loading) ||
+          (hasEmpty.value &&
+            (value === undefined ? localValue.value : unwrap(value)).trim() !== "")),
+    ),
+    disabled: derived(() => !!unwrap(disabled)),
+    readOnly: derived(() => !!unwrap(readOnly)),
+  };
+  let alive = true;
+  let pending: ((result: AutocompleteResult) => void) | undefined;
+  let pendingCleanup = () => {};
+  let closeResult: AutocompleteResult | undefined;
+  const finish = (result: AutocompleteResult) => {
+    const resolve = pending;
+    pending = undefined;
+    pendingCleanup();
+    pendingCleanup = () => {};
+    resolve?.(result);
+  };
+  const elements = new Map<string, Set<HTMLElement>>();
+  const elementRevision = signal(0);
+  const elementFor = (key: string) => {
+    const found = elements.get(key);
+    return found?.size === 1 ? [...found][0] : undefined;
+  };
   const listbox = createListbox({
-    id,
+    id: base,
     focus: "virtual",
     loop: true,
     highlighted: active,
     get controller() {
-      return input;
+      return scope.input ?? undefined;
     },
     items: () =>
-      list().flatMap((item) => {
-        const el =
-          input && elementByIdInRoot(input, `${id}-option-${encodeURIComponent(item.value)}`);
-        return el ? [{ key: item.value, label: item.label ?? item.value, el }] : [];
+      records.value.flatMap((item) => {
+        const el = elementFor(item.value);
+        return el
+          ? [{ key: item.value, label: item.label ?? item.value, disabled: item.disabled, el }]
+          : [];
       }),
   });
-  if (isSignal(suggestions)) {
-    const unsubscribe = suggestions.subscribe(() => {
-      if (active.value !== null && !list().some((item) => item.value === active.value))
-        active.value = null;
-    });
-    context.onCleanup(unsubscribe);
-  }
-  context.onCleanup(listbox.dispose);
-  const showEmpty = derived(
-    () =>
-      emptyMessage !== undefined &&
-      loading !== undefined &&
-      !unwrap(loading) &&
-      list().length === 0 &&
-      unwrap(current).trim() !== "",
-  );
-  const open = derived(
-    () =>
-      wanted.value &&
-      !unwrap(disabled) &&
-      (list().length > 0 || Boolean(unwrap(loading)) || showEmpty.value),
-  );
-  // An active value that left the list is no longer active.
-  const activeValue = derived(() =>
-    open.value && list().some((item) => item.value === active.value) ? active.value : undefined,
-  );
-
-  const write = (text: string) => {
-    if (value === undefined) local.value = text;
-    onValueChange?.(text);
+  const canWrite = () =>
+    !state.disabled.value && !state.readOnly.value && !scope.input?.matches(":disabled");
+  const requestValue = (
+    next: string,
+    reason: AutocompleteValueChangeReason,
+    event?: Event,
+    source?: "agent",
+  ) => {
+    if (!canWrite() || next === state.value.value || (value !== undefined && !onValueChange))
+      return false;
+    const details = createChangeDetails(reason, event, source);
+    onValueChange?.(next, details);
+    if (details.canceled) return false;
+    if (value === undefined) localValue.value = next;
+    return true;
   };
-  const close = () => {
-    wanted.value = false;
-    active.value = null;
+  const requestOpen = (
+    next: boolean,
+    reason: AutocompleteOpenChangeReason,
+    event?: Event,
+    source?: "agent",
+  ) => {
+    if (
+      (next && !canWrite()) ||
+      next === !!unwrap(requested) ||
+      (open !== undefined && !onOpenChange)
+    )
+      return false;
+    if (
+      !next &&
+      (reason === "escape-key" || reason === "outside-press" || reason === "focus-out")
+    ) {
+      if (event) onDismissAttempt?.({ reason, event });
+      if (!unwrap(dismissible)) return false;
+    }
+    const details = createChangeDetails(reason, event, source);
+    onOpenChange?.(next, details);
+    if (details.canceled) return false;
+    if (!next) closeResult = { reason, source: details.source, value: state.value.value };
+    if (open === undefined) localOpen.value = next;
+    if (!next) active.value = null;
+    popup.sync();
+    if (!next && !state.open.value && pending) {
+      finish(closeResult!);
+      closeResult = undefined;
+    }
+    return true;
   };
-  const accept = (suggestion: AutocompleteSuggestion) => {
-    write(suggestion.value);
-    // A controlled host that ignores the change still sees the input match its own value.
-    if (input) input.value = unwrap(current);
-    close();
-    onAccept?.(suggestion);
-  };
-  const reveal = (key: string) => {
+  const reveal = (key: string) =>
     queueMicrotask(() => {
-      if (!alive || !input) return;
-      elementByIdInRoot(input, listbox.idForKey(key))?.scrollIntoView?.({ block: "nearest" });
+      if (alive) elementFor(key)?.scrollIntoView?.({ block: "nearest" });
     });
-  };
   const keydown = (event: KeyboardEvent) => {
-    if (event.isComposing || unwrap(disabled)) return;
+    if (!canWrite() || event.isComposing) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      if (!open.value) {
-        wanted.value = true;
+      if (!state.open.value) {
+        requestOpen(true, "arrow-key", event);
         event.preventDefault();
         if (!event.altKey && !event.ctrlKey && !event.metaKey) {
           const key = event.key;
           queueMicrotask(() => {
-            if (!alive || !open.value || !input) return;
-            const Keyboard = input.ownerDocument.defaultView!.KeyboardEvent;
+            if (!alive || !state.open.value || !scope.input) return;
+            const Keyboard = scope.input.ownerDocument.defaultView!.KeyboardEvent;
             if (
               listbox.keydown(new Keyboard("keydown", { key, cancelable: true })) &&
               active.value !== null
@@ -171,130 +361,519 @@ export function Autocomplete(
         }
         return;
       }
-      active.value = activeValue.value ?? null;
       if (listbox.keydown(event) && active.value !== null) reveal(active.value);
-    } else if ((event.key === "Home" || event.key === "End") && activeValue.value !== undefined) {
+    } else if ((event.key === "Home" || event.key === "End") && active.value !== null) {
       if (listbox.keydown(event) && active.value !== null) reveal(active.value);
     } else if (event.key === "Enter") {
-      const chosen = list().find((item) => item.value === activeValue.value);
-      // Without an active option Enter belongs to the form.
-      if (!chosen) return;
+      if (!state.open.value || active.value === null || !elementFor(active.value)) return;
       event.preventDefault();
-      accept(chosen);
-    } else if (event.key === "Escape") {
-      if (!open.value) return;
+      scope.accept(active.value, event);
+    } else if (event.key === "Escape" && state.open.value) {
       event.preventDefault();
-      close();
-    } else if (event.key === "Tab") {
-      close();
-    }
+      requestOpen(false, "escape-key", event);
+    } else if (event.key === "Tab" && state.open.value) requestOpen(false, "focus-out", event);
   };
-
-  return (
-    <div className={className} ref={[context.parts.root]}>
-      {h(Popover, {
-        id: `${id}-popup`,
-        triggerId: id,
-        open,
-        onOpenChange: (next: boolean) => {
-          if (!next) close();
-        },
-        matchTriggerWidth: true,
-        trigger: (_bindings: PopoverTriggerBindings) => (
-          <input
-            {...props}
-            id={controlId}
-            type="text"
-            role="combobox"
-            name={name}
-            required={required}
-            disabled={disabled}
-            placeholder={placeholder}
-            autoComplete="off"
-            aria-autocomplete="list"
-            aria-haspopup="listbox"
-            aria-expanded={derived(() => String(open.value))}
-            aria-controls={listId}
-            aria-activedescendant={derived(() =>
-              activeValue.value === undefined ? undefined : listbox.activeId(activeValue.value),
-            )}
-            value={current}
-            onInput={(event: Event) => {
-              write((event.currentTarget as HTMLInputElement).value);
-              active.value = null;
-              wanted.value = true;
-            }}
-            onKeyDown={keydown}
-            onBlur={() => close()}
-            ref={[
-              context.parts.input,
-              ref,
-              (element: HTMLInputElement) => {
-                input = element;
-                const form = element.form;
-                if (!form) return;
-                let timer: ReturnType<typeof setTimeout> | undefined;
-                // Native reset restores the attribute default; the owner signal follows it.
-                const reset = (event: Event) => {
-                  clearTimeout(timer);
-                  timer = setTimeout(() => {
-                    if (!alive || event.defaultPrevented) return;
-                    // A controlled host learns about the reset through the usual callback.
-                    write(defaultValue);
-                    element.value = unwrap(current);
-                    close();
-                  }, 0);
-                };
-                form.addEventListener("reset", reset);
-                return () => {
-                  clearTimeout(timer);
-                  form.removeEventListener("reset", reset);
-                };
-              },
-            ]}
-          />
-        ),
-        children: [
-          <div id={listId} role="listbox" aria-label={listLabel} ref={context.parts.list}>
-            {keyed(
-              suggestions,
-              (item) => item.value,
-              (item) => (
-                <div
-                  id={listbox.idForKey(item.value.value)}
-                  role="option"
-                  aria-selected={derived(() => String(activeValue.value === item.value.value))}
-                  // Keep focus in the input; a pointer choice does not blur it.
-                  onMouseDown={(event: MouseEvent) => event.preventDefault()}
-                  onClick={() => accept(item.value)}
-                  ref={context.parts.option}
-                >
-                  <span ref={context.parts.label}>
-                    {derived(() => item.value.label ?? item.value.value)}
-                  </span>
-                  <span
-                    hidden={derived(() => !item.value.description)}
-                    ref={context.parts.description}
-                  >
-                    {derived(() => item.value.description ?? "")}
-                  </span>
-                </div>
-              ),
-            )}
-          </div>,
-          <p
-            role="status"
-            hidden={derived(() => !unwrap(loading) && !showEmpty.value)}
-            ref={context.parts.status}
-          >
-            {derived(() => (unwrap(loading) ? loadingMessage : (emptyMessage ?? "")))}
-          </p>,
-        ],
-      })}
-    </div>
-  );
+  const popup = createPopup({
+    getOpen: () => state.open.value,
+    anchor: () => scope.input,
+    requestClose: (reason, event) => requestOpen(false, reason, event),
+  });
+  const scope: Scope = {
+    parts: component.parts,
+    state,
+    base,
+    inputId: derived(() => unwrap(inputIdInput.value) ?? base),
+    inputIdInput,
+    listId: signal(`${base}-list`),
+    rootProps: props,
+    name,
+    form,
+    required,
+    loading,
+    records,
+    active,
+    input: null,
+    requestValue,
+    requestOpen,
+    keydown,
+    hasEmpty,
+    reset() {
+      if (value === undefined) localValue.value = defaultValue;
+    },
+    activeId: () => {
+      void elementRevision.value;
+      return state.open.value ? listbox.activeId() : undefined;
+    },
+    idForKey: listbox.idForKey,
+    register(key, element) {
+      let entries = elements.get(key);
+      if (!entries) elements.set(key, (entries = new Set()));
+      entries.add(element);
+      elementRevision.value++;
+      if (entries.size > 1)
+        warn(
+          `rendered:${key}`,
+          `Autocomplete ${base}: multiple rendered items use value ${JSON.stringify(key)}.`,
+        );
+      if (!records.value.some((item) => item.value === key))
+        warn(
+          `missing:${key}`,
+          `Autocomplete ${base}: no unique item has value ${JSON.stringify(key)}.`,
+        );
+      return () => {
+        entries!.delete(element);
+        if (!entries!.size) elements.delete(key);
+        elementRevision.value++;
+      };
+    },
+    accept(key, event) {
+      const item = records.value.find((item) => item.value === key && !item.disabled);
+      if (!item || !elementFor(key)) return;
+      const accepted =
+        item.value === state.value.value || requestValue(item.value, "item-press", event);
+      if (scope.input) scope.input.value = state.value.value;
+      if (accepted) requestOpen(false, "item-press", event);
+    },
+    attach(element, settings) {
+      popup.configure(settings);
+      return popup.attach(element);
+    },
+  };
+  const offOpen = state.open.subscribe((next) => {
+    popup.sync();
+    if (!next && pending && !unwrap(requested)) {
+      finish(
+        closeResult ?? { reason: "imperative", source: "programmatic", value: state.value.value },
+      );
+      closeResult = undefined;
+    }
+  });
+  const offItems = isSignal(items)
+    ? items.subscribe(() => {
+        if (
+          active.value !== null &&
+          !records.value.some((item) => item.value === active.value && !item.disabled)
+        )
+          active.value = null;
+      })
+    : () => {};
+  const focus = () => {
+    const input = scope.input;
+    if (
+      !input?.isConnected ||
+      state.disabled.value ||
+      input.matches(":disabled") ||
+      activeElementInRoot(input) === input
+    )
+      return false;
+    input.focus();
+    return activeElementInRoot(input) === input;
+  };
+  if (controller) {
+    if (controllers.has(controller))
+      throw new Error("An Autocomplete controller can control one mounted Autocomplete");
+    controllers.set(controller, {
+      getValue: () => state.value.value,
+      isOpen: () => state.open.value,
+      setValue: (next, options) =>
+        requestValue(next, options?.reason ?? "imperative", options?.event),
+      setOpen: (next, options) =>
+        requestOpen(next, options?.reason ?? "imperative", options?.event),
+      close: () => requestOpen(false, "imperative"),
+      focus,
+      open(options) {
+        if (pending) finish({ reason: "abort", source: "programmatic", value: state.value.value });
+        if (options?.signal?.aborted)
+          return Promise.resolve({
+            reason: "abort",
+            source: "programmatic",
+            value: state.value.value,
+          });
+        return new Promise((resolve) => {
+          pending = resolve;
+          const abort = () => {
+            finish({ reason: "abort", source: "programmatic", value: state.value.value });
+            requestOpen(false, "imperative");
+          };
+          options?.signal?.addEventListener("abort", abort, { once: true });
+          pendingCleanup = () => options?.signal?.removeEventListener("abort", abort);
+          if (!unwrap(requested) && !requestOpen(true, "imperative"))
+            finish({ reason: "imperative", source: "programmatic", value: state.value.value });
+          else focus();
+        });
+      },
+    });
+  }
+  component.onCleanup(() => {
+    alive = false;
+    offOpen();
+    offItems();
+    listbox.dispose();
+    finish({ reason: "unmount", source: "programmatic", value: state.value.value });
+    if (controller) controllers.delete(controller);
+  });
+  const bindings: Props = {
+    "data-disabled": state.disabled,
+    "data-readonly": state.readOnly,
+    "data-open": state.open,
+    ref: [
+      composePartRef(component.parts.root),
+      ref,
+      (element: HTMLElement) =>
+        bindAgentActions(element, component.parts.root, {
+          setValue: (next) =>
+            typeof next === "string" && requestValue(next, "imperative", undefined, "agent"),
+          setOpen: (next) =>
+            typeof next === "boolean" && requestOpen(next, "imperative", undefined, "agent"),
+          focus,
+        }),
+    ],
+    children: <context.Provider value={scope}>{children}</context.Provider>,
+  };
+  return render ? render(bindings, state) : <div {...bindings} />;
 }
 Autocomplete.meta = {
   name: "autocomplete",
-  parts: ["root", "input", "list", "option", "label", "description", "status"],
+  parts: [
+    "root",
+    "input",
+    "trigger",
+    "content",
+    "list",
+    "item",
+    "itemLabel",
+    "itemDescription",
+    "empty",
+    "status",
+  ],
+  agent: ["setValue", "setOpen", "focus"],
 } as const;
+export function AutocompleteInput({ render, ref, ...props }: AutocompletePartProps) {
+  const scope = useAutocomplete();
+  if (props.id !== undefined)
+    scope.inputIdInput.value = props.id as MaybeSignal<string | undefined>;
+  const releaseFieldId = registerFieldControlId(scope.inputId);
+  let composing = false;
+  const composingState = signal(false);
+  const compositionValue = signal(scope.state.value.value);
+  const displayedValue = derived(() =>
+    composingState.value ? compositionValue.value : scope.state.value.value,
+  );
+  let compositionFinished = false;
+  let previousSelection:
+    | {
+        start: number | null;
+        end: number | null;
+        direction: "forward" | "backward" | "none" | null;
+      }
+    | undefined;
+  let keyboard: KeyboardEvent | undefined;
+  const applyInput = (event: Event) => {
+    const input = event.currentTarget as HTMLInputElement;
+    if (!event.defaultPrevented)
+      scope.requestValue(
+        input.value,
+        "input-edit",
+        keyboard && event.timeStamp - keyboard.timeStamp < 750 ? keyboard : event,
+      );
+    keyboard = undefined;
+    if (input.value !== scope.state.value.value) {
+      input.value = scope.state.value.value;
+      if (
+        previousSelection?.start !== null &&
+        previousSelection?.start !== undefined &&
+        previousSelection.end !== null
+      )
+        input.setSelectionRange(
+          previousSelection.start,
+          previousSelection.end,
+          previousSelection.direction ?? undefined,
+        );
+    }
+    previousSelection = undefined;
+    scope.active.value = null;
+    scope.requestOpen(true, "input-edit", event);
+  };
+  const bindings: Props = {
+    ...scope.rootProps,
+    ...props,
+    id: deferStaticAttribute(scope.inputId),
+    type: "text",
+    autoComplete: props.autoComplete ?? scope.rootProps.autoComplete ?? "off",
+    role: "combobox",
+    name: scope.name,
+    form: scope.form,
+    required: scope.required,
+    disabled: scope.state.disabled,
+    readOnly: scope.state.readOnly,
+    "data-required": derived(() => !!unwrap(scope.required)),
+    "data-disabled": scope.state.disabled,
+    "data-readonly": scope.state.readOnly,
+    "data-invalid": derived(() => {
+      const invalid = unwrap(props["aria-invalid"] ?? scope.rootProps["aria-invalid"]);
+      return invalid === true || invalid === "true";
+    }),
+    "aria-autocomplete": "list",
+    "aria-haspopup": "listbox",
+    "aria-expanded": derived(() => String(scope.state.open.value)),
+    "aria-controls": deferStaticAttribute(scope.listId),
+    "aria-activedescendant": derived(() => scope.activeId()),
+    "aria-describedby": props["aria-describedby"] ?? scope.rootProps["aria-describedby"],
+    "aria-invalid": props["aria-invalid"] ?? scope.rootProps["aria-invalid"],
+    value: displayedValue,
+    onBeforeInput(event: InputEvent) {
+      if (typeof props.onBeforeInput === "function") props.onBeforeInput(event);
+      const input = event.currentTarget as HTMLInputElement;
+      if (!composing || !previousSelection)
+        previousSelection = {
+          start: input.selectionStart,
+          end: input.selectionEnd,
+          direction: input.selectionDirection,
+        };
+    },
+    onInput(event: Event) {
+      if (typeof props.onInput === "function") props.onInput(event);
+      if (composing || (event as InputEvent).isComposing) return;
+      if (compositionFinished) {
+        compositionFinished = false;
+        if ((event.currentTarget as HTMLInputElement).value === scope.state.value.value) return;
+      }
+      applyInput(event);
+    },
+    onCompositionStart(event: CompositionEvent) {
+      compositionValue.value = (event.currentTarget as HTMLInputElement).value;
+      composing = true;
+      composingState.value = true;
+      if (typeof props.onCompositionStart === "function") props.onCompositionStart(event);
+    },
+    onCompositionEnd(event: CompositionEvent) {
+      composing = false;
+      if (typeof props.onCompositionEnd === "function") props.onCompositionEnd(event);
+      applyInput(event);
+      composingState.value = false;
+      compositionFinished = true;
+    },
+    onKeyDown(event: KeyboardEvent) {
+      if (typeof props.onKeyDown === "function") props.onKeyDown(event);
+      keyboard = event.defaultPrevented ? undefined : event;
+      if (!event.defaultPrevented && !composing) scope.keydown(event);
+    },
+    ref: [
+      composePartRef(scope.parts.input),
+      () => releaseFieldId,
+      ref,
+      (element: HTMLInputElement) => {
+        scope.input = element;
+        let active = true;
+        let owner: HTMLFormElement | null = null;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        element.defaultValue = scope.state.value.value;
+        const reset = (event: Event) => {
+          clearTimeout(timer);
+          timer = setTimeout(() => {
+            if (!active || event.defaultPrevented) return;
+            scope.reset();
+            element.value = scope.state.value.value;
+            scope.requestOpen(false, "imperative");
+          }, 0);
+        };
+        queueMicrotask(() => {
+          if (active) {
+            owner = element.form;
+            owner?.addEventListener("reset", reset);
+          }
+        });
+        return () => {
+          active = false;
+          clearTimeout(timer);
+          owner?.removeEventListener("reset", reset);
+          if (scope.input === element) scope.input = null;
+        };
+      },
+    ],
+  };
+  return render ? render(bindings, scope.state) : <input {...bindings} />;
+}
+export function AutocompleteTrigger({ render, ref, children, ...props }: AutocompletePartProps) {
+  const scope = useAutocomplete();
+  const bindings: Props = {
+    ...props,
+    type: "button",
+    disabled: derived(() => scope.state.disabled.value || scope.state.readOnly.value),
+    tabIndex: -1,
+    "aria-label": props["aria-label"] ?? "Show suggestions",
+    "aria-expanded": derived(() => String(scope.state.open.value)),
+    onMouseDown: (event: MouseEvent) => event.preventDefault(),
+    onClick: (event: MouseEvent) => {
+      if (typeof props.onClick === "function") props.onClick(event);
+      if (!event.defaultPrevented) {
+        scope.requestOpen(!scope.state.open.value, "trigger-press", event);
+        scope.input?.focus();
+      }
+    },
+    ref: [composePartRef(scope.parts.trigger), ref],
+    children,
+  };
+  return render ? render(bindings, scope.state) : <button {...bindings} />;
+}
+export interface AutocompleteContentProps extends AutocompletePartProps {
+  side?: "top" | "bottom" | "left" | "right";
+  align?: "start" | "center" | "end";
+  sideOffset?: number;
+  alignOffset?: number;
+  collisionPadding?: number;
+}
+export function AutocompleteContent({
+  side = "bottom",
+  align = "start",
+  sideOffset,
+  alignOffset,
+  collisionPadding,
+  render,
+  ref,
+  ...props
+}: AutocompleteContentProps) {
+  const scope = useAutocomplete();
+  const bindings: Props = {
+    ...props,
+    popover: "manual",
+    "data-open": scope.state.open,
+    ref: [
+      composePartRef(scope.parts.content),
+      ref,
+      (element: HTMLElement) =>
+        scope.attach(element, { side, align, sideOffset, alignOffset, collisionPadding }),
+    ],
+  };
+  return render ? render(bindings, scope.state) : <div {...bindings} />;
+}
+export function AutocompleteList({ render, ref, children, ...props }: AutocompletePartProps) {
+  const scope = useAutocomplete();
+  scope.listId.value = typeof props.id === "string" ? props.id : `${scope.base}-list`;
+  const bindings: Props = {
+    ...props,
+    id: scope.listId,
+    role: "listbox",
+    "aria-label": props["aria-label"] ?? "Suggestions",
+    ref: [composePartRef(scope.parts.list), ref],
+    children:
+      children ??
+      keyed(
+        scope.records,
+        (item) => item.value,
+        (item) => (
+          <AutocompleteItem value={item.value.value}>
+            <AutocompleteItemLabel />
+            <AutocompleteItemDescription />
+          </AutocompleteItem>
+        ),
+      ),
+  };
+  return render ? render(bindings, scope.state) : <div {...bindings} />;
+}
+export function AutocompleteItem({
+  value,
+  render,
+  ref,
+  children,
+  ...props
+}: AutocompleteItemProps) {
+  const scope = useAutocomplete();
+  const item = derived(() => scope.records.value.find((item) => item.value === value));
+  const state: AutocompleteItemState = {
+    ...scope.state,
+    highlighted: derived(() => scope.active.value === value),
+    itemDisabled: derived(() => scope.state.disabled.value || !item.value || !!item.value.disabled),
+  };
+  const bindings: Props = {
+    ...props,
+    id: scope.idForKey(value),
+    role: "option",
+    "aria-selected": derived(() => String(state.highlighted.value)),
+    "aria-disabled": derived(() => (state.itemDisabled.value ? "true" : undefined)),
+    "data-highlighted": state.highlighted,
+    "data-disabled": state.itemDisabled,
+    hidden: derived(() => !item.value),
+    onMouseDown: (event: MouseEvent) => {
+      if (typeof props.onMouseDown === "function") props.onMouseDown(event);
+      if (!event.defaultPrevented) event.preventDefault();
+    },
+    onClick: (event: MouseEvent) => {
+      if (typeof props.onClick === "function") props.onClick(event);
+      if (!event.defaultPrevented) scope.accept(value, event);
+    },
+    ref: [
+      composePartRef(scope.parts.item),
+      ref,
+      (element: HTMLElement) => scope.register(value, element),
+    ],
+    children: (
+      <itemContext.Provider value={{ scope, item, state }}>
+        {children ?? [<AutocompleteItemLabel />, <AutocompleteItemDescription />]}
+      </itemContext.Provider>
+    ),
+  };
+  return render ? render(bindings, state) : <div {...bindings} />;
+}
+export function AutocompleteItemLabel({
+  render,
+  ref,
+  children,
+  ...props
+}: AutocompleteItemPartProps) {
+  const item = useItem();
+  const bindings: Props = {
+    ...props,
+    ref: [composePartRef(item.scope.parts.itemLabel), ref],
+    children: children ?? derived(() => item.item.value?.label ?? item.item.value?.value ?? ""),
+  };
+  return render ? render(bindings, item.state) : <span {...bindings} />;
+}
+export function AutocompleteItemDescription({
+  render,
+  ref,
+  children,
+  ...props
+}: AutocompleteItemPartProps) {
+  const item = useItem();
+  const bindings: Props = {
+    ...props,
+    hidden: derived(() => children === undefined && !item.item.value?.description),
+    ref: [composePartRef(item.scope.parts.itemDescription), ref],
+    children: children ?? derived(() => item.item.value?.description ?? ""),
+  };
+  return render ? render(bindings, item.state) : <span {...bindings} />;
+}
+export function AutocompleteEmpty({ render, ref, children, ...props }: AutocompletePartProps) {
+  const scope = useAutocomplete();
+  scope.hasEmpty.value = true;
+  const bindings: Props = {
+    ...props,
+    hidden: derived(
+      () =>
+        !!unwrap(scope.loading) ||
+        scope.records.value.length > 0 ||
+        !scope.state.value.value.trim(),
+    ),
+    ref: [
+      composePartRef(scope.parts.empty),
+      ref,
+      () => () => {
+        scope.hasEmpty.value = false;
+      },
+    ],
+    children: children ?? "No matching suggestions",
+  };
+  return render ? render(bindings, scope.state) : <p {...bindings} />;
+}
+export function AutocompleteStatus({ render, ref, children, ...props }: AutocompletePartProps) {
+  const scope = useAutocomplete();
+  const bindings: Props = {
+    ...props,
+    role: "status",
+    hidden: derived(() => !unwrap(scope.loading)),
+    ref: [composePartRef(scope.parts.status), ref],
+    children: children ?? "Loading suggestions",
+  };
+  return render ? render(bindings, scope.state) : <p {...bindings} />;
+}

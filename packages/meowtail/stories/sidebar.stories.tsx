@@ -1,15 +1,7 @@
+import { NavigationData } from "../registry/blocks/navigation-data";
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import {
-  CommandTrigger,
-  Icon,
-  IconButton,
-  Inline,
-  NavList,
-  Sidebar,
-  StatusDot,
-  Text,
-} from "meowtail";
+import { CommandTrigger, Icon, IconButton, Inline, Sidebar, StatusDot, Text } from "meowtail";
 
 export const SidebarStory = defineStory({
   id: "sidebar",
@@ -48,7 +40,7 @@ export const SidebarStory = defineStory({
           </Inline>
         }
       >
-        <NavList
+        <NavigationData
           label="Workspace"
           activeId="tasks"
           groups={[

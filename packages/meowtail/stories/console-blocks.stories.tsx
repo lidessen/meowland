@@ -1,3 +1,7 @@
+import type {
+  BlockNavigationGroup as NavListGroup,
+  BlockNavigationItem as NavListItem,
+} from "../registry/blocks/navigation-data";
 import { h, type Child } from "meowjsx";
 import { derived, mapSignal, signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
@@ -15,8 +19,6 @@ import {
   Tag,
   Text,
   TextShimmer,
-  type NavListGroup,
-  type NavListItem,
 } from "meowtail";
 import {
   SegmentedControlLabel,

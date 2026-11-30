@@ -3,8 +3,11 @@ import { Window } from "happy-dom";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { createMeowtail } from "../../../src/registry";
-import { NavList, type NavListItem } from "../../../src/components/nav-list";
+import { createMeowtail } from "meowtail";
+import {
+  NavigationData as NavList,
+  type BlockNavigationItem as NavListItem,
+} from "../../../registry/blocks/navigation-data";
 
 const dom = new Window() as unknown as Record<string, unknown>;
 for (const key of [
@@ -97,7 +100,7 @@ test("NavList renders a labelled nav landmark with groups and item slots", () =>
   expect(html).toContain('<h2 data-slot="nav-list-group-title">Overview</h2>');
   expect([...html.matchAll(/data-slot="nav-list-group-title"/g)]).toHaveLength(2);
   expect([...html.matchAll(/data-slot="nav-list-item"/g)]).toHaveLength(3);
-  expect(html).toContain('<a href="#home"');
+  expect(html).toMatch(/<a(?=[^>]*href="#home")/);
   expect(html).toContain('type="button"');
   expect(html.indexOf('data-slot="nav-list-group-title"')).toBeLessThan(
     html.indexOf('data-slot="nav-list-list"'),
@@ -118,13 +121,13 @@ test("activeId marks exactly one item as the current page", () => {
     <NavList label="Components" activeId="section" groups={navGroups(items)} />,
   );
   expect([...link.matchAll(/aria-current="page"/g)]).toHaveLength(1);
-  expect(link).toMatch(/href="#section"[^>]*aria-current="page"/);
+  expect(link).toMatch(/<a(?=[^>]*href="#section")(?=[^>]*aria-current="page")/);
 
   const button = renderer().renderToHtml(
     <NavList label="Actions" activeId="palette" groups={navGroups(items, "Actions")} />,
   );
   expect([...button.matchAll(/aria-current="page"/g)]).toHaveLength(1);
-  expect(button).toMatch(/<button type="button"[^>]*aria-current="page"/);
+  expect(button).toMatch(/<button(?=[^>]*type="button")(?=[^>]*aria-current="page")/);
 });
 
 test("activeId accepts a Signal and keeps aria-current live without rebuilding the rows", async () => {
@@ -261,6 +264,8 @@ test("NavList layout is a live style option on the root", async () => {
   await Promise.resolve();
   expect(root.getAttribute("data-option-nav-list-layout")).toBe("bar");
   // A compact layout keeps the label as the item's accessible name.
-  expect(host.querySelector("a")!.getAttribute("aria-label")).toBe("Alpha");
+  const labelledBy = host.querySelector("a")!.getAttribute("aria-labelledby");
+  expect(labelledBy).not.toBeNull();
+  expect(host.querySelector(`#${labelledBy}`)?.textContent).toBe("Alpha");
   unmount();
 });

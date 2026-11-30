@@ -366,6 +366,26 @@ Name a `Toolbar` with `aria-label` or `aria-labelledby`. `ToolbarGroup` groups a
 `ToolbarSeparator` divides them, and `ToolbarItem` reuses Button; its `render` can forward
 the bindings to a native link. Ordinary native buttons and links also work as children.
 
+`NavList` composes navigation landmarks from groups and lists. Each `NavListItem` uses
+the same behavior as a standalone `NavItem`: it is a button by default and can forward its
+bindings through `render` to a native link. `NavListItemLabel` supplies its accessible name,
+including in the compact rail layout. Use `current` for the current page, or set
+`aria-current="location"` explicitly for an in-page location. The `list`, `rail`, and `bar`
+layouts retain the same destinations; the bar scrolls horizontally when needed.
+
+```tsx
+<NavList aria-label="Documentation" layout="list">
+  <NavListGroup>
+    <NavListGroupTitle>Getting started</NavListGroupTitle>
+    <NavListList>
+      <NavListItem current render={(props) => <a {...props} href="/guide" />}>
+        <NavListItemLabel>Guide</NavListItemLabel>
+      </NavListItem>
+    </NavListList>
+  </NavListGroup>
+</NavList>
+```
+
 `Toolbar` is horizontal by default and allows wrapping; `orientation="vertical"` arranges it vertically; orientation is fixed for the mount. It provides one Tab stop for its own buttons and for the action set of native input-like buttons and links with href; arrow keys, Home / End move within the current set, and horizontal orientation respects RTL. Native Input, Textarea, NativeSelect, and composite controls that manage their own keyboard keep independent Tab stops and editing keys; nested Toolbars do not consume them twice. Entries that are hidden, disabled, inert, or explicitly set to `tabIndex=-1` by the author are excluded from the action set, and dynamic membership changes do not steal focus. Enter / Space still activate along native control behavior, and complex inputs are not automatically folded into an overflow menu; unmounting restores the tabindex values this component managed and preserves the caller's subsequent valid attributes.
 
 `LayoutItem` controls space allocation for direct children: `grow` defaults to false, `shrink` to true,

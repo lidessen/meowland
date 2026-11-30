@@ -4628,39 +4628,28 @@
   {
     "name": "nav-item",
     "symbol": "NavItem",
-    "description": "One navigation entry: an icon, a label and an optional badge, marked when it is the current location.",
+    "description": "A native action or rendered link identifying the host's current location.",
     "status": "Beta",
-    "parts": ["root", "icon", "label", "badge"],
+    "parts": ["root", "icon", "label", "description", "badge", "meta"],
     "options": {},
     "props": [
       {
-        "name": "label",
-        "type": "Child",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "icon",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "badge",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "active",
+        "name": "current",
         "type": "MaybeSignal<boolean>",
         "optional": true,
         "default": "false",
         "liveness": "signal"
       },
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "disabled",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props, state: NavItemState) => Child",
         "optional": true,
         "liveness": "unknown"
       }
@@ -4672,7 +4661,7 @@
   {
     "name": "nav-list",
     "symbol": "NavList",
-    "description": "Data-first site navigation: labelled groups of links and actions that own the grouping, the active location and the link/button semantics. The host owns routing, search filtering and what an item points at.",
+    "description": "A navigation landmark composed from groups and native links or actions.",
     "status": "Beta",
     "parts": [
       "root",
@@ -4694,36 +4683,8 @@
     },
     "props": [
       {
-        "name": "label",
-        "type": "string",
-        "optional": false,
-        "description": "The navigation landmark name, rendered as the nav element's `aria-label`.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "groups",
-        "type": "readonly NavListGroup[]",
-        "optional": false,
-        "description": "The groups and items to render. Fixed for the mount: the list is built once and a later array change is ignored. The host owns filtering and rebuilding.",
-        "liveness": "fixed"
-      },
-      {
-        "name": "activeId",
-        "type": "MaybeSignal<string>",
-        "optional": true,
-        "description": "The active item id. Pass a Signal to keep `aria-current=\"page\"` live.",
-        "liveness": "signal"
-      },
-      {
-        "name": "onSelect",
-        "type": "(item: NavListItem) => void",
-        "optional": true,
-        "description": "Called with the item when an item without `href` is activated. Items with `href` navigate through their anchor; routing and search filtering stay with the host.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props) => Child",
         "optional": true,
         "liveness": "unknown"
       }

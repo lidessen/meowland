@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { format } from "oxfmt";
-import { readComponentProps, type PropDoc } from "../apps/docs/props";
+import { componentAliases, readComponentProps, type PropDoc } from "../apps/docs/props";
 
 export interface Finding {
   component: string;
@@ -138,15 +138,21 @@ export async function audit(readSource = read): Promise<Audit> {
     if (!name) throw new Error(`Cannot resolve metadata for ${entry}`);
     components.push({ name, symbol, source: source.path });
 
-    const start = source.text.search(new RegExp(`export\\s+function\\s+${symbol}\\s*\\(`));
-    const metaEnd = source.text.search(new RegExp(`\\b${symbol}\\.meta\\s*=`));
-    const nextFunction = source.text.slice(start + 1).search(/export\s+function\s+\w+\s*\(/);
+    const declaration = new Map(componentAliases(source.text)).get(symbol) ?? symbol;
+    const declarationPattern = new RegExp(`export\\s+function\\s+${declaration}\\s*\\(`);
+    const implementations =
+      declaration === symbol ? [source] : files.filter(({ text }) => declarationPattern.test(text));
+    if (implementations.length !== 1) throw new Error(`Cannot resolve implementation for ${entry}`);
+    const implementation = implementations[0]!.text;
+    const start = implementation.search(declarationPattern);
+    const metaEnd = implementation.search(new RegExp(`\\b${declaration}\\.meta\\s*=`));
+    const nextFunction = implementation.slice(start + 1).search(/export\s+function\s+\w+\s*\(/);
     const ends = [metaEnd, nextFunction < 0 ? -1 : start + 1 + nextFunction].filter(
       (end) => end > start,
     );
-    const end = ends.length ? Math.min(...ends) : source.text.length;
+    const end = ends.length ? Math.min(...ends) : implementation.length;
     if (start < 0 || end < start) throw new Error(`Cannot inspect function for ${entry}`);
-    const body = source.text.slice(start, end);
+    const body = implementation.slice(start, end);
     const documented = props.get(symbol);
     if (!documented && !hasOnlyNativeProps(body))
       violations.push({ component: name, kind: "props-uninspected", detail: symbol });

@@ -11,7 +11,12 @@ import {
   NavList,
   SearchInput,
   tabsIndex,
-  type NavListGroup,
+  NavListGroup,
+  NavListGroupTitle,
+  NavListList,
+  NavListItem,
+  NavListItemIcon,
+  NavListItemLabel,
 } from "meowtail";
 import { Icon, IconSource, type IconSourceProps } from "meowtail/icons";
 import { focusModalityScript } from "meowtail/web";
@@ -690,8 +695,13 @@ function groupTitle(label: string, current: boolean): Child {
   );
 }
 
+interface SidebarGroup {
+  label: Child;
+  items: readonly { id: string; href: string; label: Child; icon?: Child }[];
+}
+
 /** The sidebar groups, in the order the rail shows them. The home item id is the empty path. */
-function sidebarGroups(catalog: Catalog, packages: DocsPackage[], path: string): NavListGroup[] {
+function sidebarGroups(catalog: Catalog, packages: DocsPackage[], path: string): SidebarGroup[] {
   const groups: NavigationGroup[] = catalog.navigation;
   return [
     {
@@ -839,11 +849,24 @@ function Sidebar({
         </kbd>
       </div>
       <div className="docs-catalog" id="docs-catalog">
-        <NavList
-          label="Documentation"
-          activeId={path}
-          groups={sidebarGroups(catalog, packages, path)}
-        />
+        <NavList aria-label="Documentation">
+          {sidebarGroups(catalog, packages, path).map((group) => (
+            <NavListGroup>
+              <NavListGroupTitle>{group.label}</NavListGroupTitle>
+              <NavListList>
+                {group.items.map((item) => (
+                  <NavListItem
+                    current={path === item.id}
+                    render={(bindings) => <a {...bindings} href={item.href} />}
+                  >
+                    {item.icon ? <NavListItemIcon>{item.icon}</NavListItemIcon> : null}
+                    <NavListItemLabel>{item.label}</NavListItemLabel>
+                  </NavListItem>
+                ))}
+              </NavListList>
+            </NavListGroup>
+          ))}
+        </NavList>
         <p className="docs-catalog-empty" id="docs-catalog-empty" hidden>
           No navigation entries match that filter.
         </p>

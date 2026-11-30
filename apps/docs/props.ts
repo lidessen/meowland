@@ -114,6 +114,13 @@ export function patternDefaults(pattern: string): Map<string, string> {
   return defaults;
 }
 
+export function componentAliases(source: string): [string, string][] {
+  return Array.from(
+    source.matchAll(/^export const ([A-Z]\w*)\s*=\s*([A-Z]\w*);/gm),
+    ([, name, target]) => [name!, target!],
+  );
+}
+
 /** Read the props interfaces and component defaults of one source file. */
 export function readPropsSource(
   source: string,
@@ -193,8 +200,11 @@ async function sourceFiles(directory: string): Promise<string[]> {
 export async function readComponentProps(directory: string): Promise<Map<string, ComponentProps>> {
   const interfaces = new Map<string, InterfaceDoc>();
   const components = new Map<string, ComponentDoc>();
+  const aliases = new Map<string, string>();
   for (const file of await sourceFiles(directory)) {
-    readPropsSource(await readFile(file, "utf8"), interfaces, components);
+    const source = await readFile(file, "utf8");
+    readPropsSource(source, interfaces, components);
+    for (const [name, target] of componentAliases(source)) aliases.set(name, target);
   }
   /** Members of an interface with those of the local props interfaces it extends; own ones win. */
   const resolve = (name: string, seen: Set<string>): InterfaceDoc | undefined => {
@@ -243,6 +253,10 @@ export async function readComponentProps(directory: string): Promise<Map<string,
       extends: declared.extends,
       ...(component?.summary ? { summary: component.summary } : {}),
     });
+  }
+  for (const [name, target] of aliases) {
+    const shared = result.get(target);
+    if (shared) result.set(name, shared);
   }
   return result;
 }

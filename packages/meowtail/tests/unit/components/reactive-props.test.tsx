@@ -24,7 +24,7 @@ import {
 } from "../../../src/components/select";
 import { CodeBlock } from "../../../src/components/code-block";
 import { MetaRow } from "../../../src/components/meta-row";
-import { NavItem } from "../../../src/components/nav-item";
+import { NavItem, NavItemLabel } from "../../../src/components/nav-item";
 import { NumberInput } from "../../../src/components/number-input";
 import { Pill } from "../../../src/components/pill";
 import { Popover, PopoverTrigger, PopoverContent } from "../../../src/components/popover";
@@ -189,7 +189,9 @@ test("segmented control, navigation, and shimmer follow later signal values", as
           </SegmentedControlItem>
         </SegmentedControlList>
       </SegmentedControl>
-      <NavItem label="Inbox" active={active} />
+      <NavItem current={active}>
+        <NavItemLabel>Inbox</NavItemLabel>
+      </NavItem>
       <TextShimmer active={active}>Working</TextShimmer>
       <RadioGroup value={selected}>
         <RadioGroupLabel>Mode</RadioGroupLabel>

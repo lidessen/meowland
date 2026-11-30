@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Compose navigation lists with labelled native links and buttons. Preserve each
+  layout's visual behavior and the library and docs catalog filtering hooks.
+
 - Compose CommandPalette with the native dialog and listbox. Support cancelable
   command activation and keep feedback visible when an asynchronous command fails.
 

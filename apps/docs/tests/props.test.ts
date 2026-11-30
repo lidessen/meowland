@@ -66,6 +66,14 @@ describe("the props reader", () => {
     expect(props.get("EntryLink")?.props.map(({ name }) => name)).toContain("render");
   });
 
+  test("reads a named part alias from its shared implementation", async () => {
+    const props = await readComponentProps(
+      resolve(import.meta.dir, "../../../packages/meowtail/src"),
+    );
+    expect(props.get("NavListItemBadge")).toEqual(props.get("NavItemBadge"));
+    expect(props.get("NavListItemBadge")?.props.map(({ name }) => name)).toContain("tone");
+  });
+
   test("pairs an ordinary function declaration with its props interface and setup defaults", () => {
     const interfaces = new Map();
     const components = new Map();

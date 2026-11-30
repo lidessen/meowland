@@ -1,3 +1,8 @@
+import {
+  NavigationData,
+  type BlockNavigationGroup as NavListGroup,
+  type BlockNavigationItem as NavListItem,
+} from "./navigation-data";
 import { h, type Child } from "meowjsx";
 import type { MaybeSignal } from "meowjsx/signal";
 import {
@@ -5,12 +10,9 @@ import {
   DetailSection,
   Grid,
   MetaRow,
-  NavList,
   SearchInput,
   Stack,
   type MetaItem,
-  type NavListGroup,
-  type NavListItem,
 } from "meowtail";
 
 export interface ListAndDetailProps {
@@ -38,7 +40,7 @@ export function ListAndDetail(props: ListAndDetailProps) {
           value={props.searchValue}
           onInput={props.onSearchInput}
         />
-        <NavList
+        <NavigationData
           label={props.listLabel}
           groups={props.groups}
           activeId={props.activeId}

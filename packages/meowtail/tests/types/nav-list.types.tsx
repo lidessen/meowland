@@ -1,51 +1,40 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
-import { NavList, type NavListGroup, type NavListItem } from "../../src/components";
-
-const items: readonly NavListItem[] = [
-  {
-    id: "page",
-    label: "Page",
-    href: "/components/page",
-    icon: "P",
-    badge: "New",
-    meta: "12",
-    description: "The content page composition.",
-  },
-  { id: "palette", label: "Open command palette" },
-  { id: "blocked", label: "Blocked workspace", href: "/blocked", disabled: true },
-];
-
-const groups: readonly NavListGroup[] = [
-  { id: "components", label: "Components", items },
-  { items: [{ id: "home", label: "Home", href: "/" }] },
-];
-
-const navList: JSX.Element = (
-  <NavList
-    label="Documentation"
-    groups={groups}
-    activeId="page"
-    onSelect={(item) => {
-      const id: string = item.id;
-      void id;
-    }}
-  />
+import {
+  NavList,
+  NavListGroup,
+  NavListGroupTitle,
+  NavListList,
+  NavListItem,
+  NavListItemLabel,
+  NavListItemBadge,
+  NavListItemIcon,
+} from "../../src/components";
+const current = signal(true);
+const composed = (
+  <NavList aria-label="Documentation" layout="rail">
+    <NavListGroup>
+      <NavListGroupTitle>Components</NavListGroupTitle>
+      <NavListList>
+        <NavListItem current={current} render={(props) => <a {...props} href="/page" />}>
+          <NavListItemIcon>P</NavListItemIcon>
+          <NavListItemLabel>Page</NavListItemLabel>
+          <NavListItemBadge>New</NavListItemBadge>
+        </NavListItem>
+        <NavListItem onClick={() => {}}>
+          <NavListItemLabel>Open command palette</NavListItemLabel>
+        </NavListItem>
+      </NavListList>
+    </NavListGroup>
+  </NavList>
 );
-const liveActive: JSX.Element = (
-  <NavList label="Documentation" groups={groups} activeId={signal("page")} />
+void composed;
+const oldHref = (
+  // @ts-expect-error Navigation items render native links explicitly.
+  <NavListItem href="/page">
+    <NavListItemLabel>Page</NavListItemLabel>
+  </NavListItem>
 );
-void navList;
-void liveActive;
-
-// @ts-expect-error The navigation landmark needs its accessible name.
-const missingLabel: JSX.Element = <NavList groups={groups} />;
-void missingLabel;
-
-// @ts-expect-error Groups are required; an empty array is a valid value.
-const missingGroups: JSX.Element = <NavList label="Navigation" />;
-void missingGroups;
-
-// @ts-expect-error Every item needs an id for activeId and onSelect to match.
-const missingItemId: NavListItem = { label: "Home", href: "/" };
-void missingItemId;
+// @ts-expect-error Navigation groups are composed as children.
+const oldGroups = <NavList label="Docs" groups={[]} />;
+void [oldHref, oldGroups];

@@ -1,6 +1,6 @@
 # Component contract status
 
-This table is generated from the v2 static audit: 309 component entries and 22 findings (change-details: 10, liveness: 8, props-uninspected: 3, retired-prop: 1). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
+This table is generated from the v2 static audit: 323 component entries and 22 findings (change-details: 10, liveness: 8, props-uninspected: 3, retired-prop: 1). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
 
 The audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness and owned JSX state. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).
 
@@ -184,7 +184,21 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `meta-row`                         | Beta         | None detected by these rules                                                                          |
 | `native-select`                    | Beta         | None detected by these rules                                                                          |
 | `nav-item`                         | Beta         | None detected by these rules                                                                          |
+| `nav-item-badge`                   | Experimental | None detected by these rules                                                                          |
+| `nav-item-description`             | Experimental | None detected by these rules                                                                          |
+| `nav-item-icon`                    | Experimental | None detected by these rules                                                                          |
+| `nav-item-label`                   | Experimental | None detected by these rules                                                                          |
+| `nav-item-meta`                    | Experimental | None detected by these rules                                                                          |
 | `nav-list`                         | Beta         | None detected by these rules                                                                          |
+| `nav-list-group`                   | Experimental | None detected by these rules                                                                          |
+| `nav-list-group-title`             | Experimental | None detected by these rules                                                                          |
+| `nav-list-item`                    | Experimental | None detected by these rules                                                                          |
+| `nav-list-item-badge`              | Experimental | None detected by these rules                                                                          |
+| `nav-list-item-description`        | Experimental | None detected by these rules                                                                          |
+| `nav-list-item-icon`               | Experimental | None detected by these rules                                                                          |
+| `nav-list-item-label`              | Experimental | None detected by these rules                                                                          |
+| `nav-list-item-meta`               | Experimental | None detected by these rules                                                                          |
+| `nav-list-list`                    | Experimental | None detected by these rules                                                                          |
 | `navigation-rail`                  | Beta         | None detected by these rules                                                                          |
 | `navigation-rail-brand`            | Experimental | None detected by these rules                                                                          |
 | `navigation-rail-drawer`           | Experimental | None detected by these rules                                                                          |

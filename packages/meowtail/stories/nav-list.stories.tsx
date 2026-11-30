@@ -1,7 +1,8 @@
+import { NavigationData } from "../registry/blocks/navigation-data";
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Badge, Icon, NavList, Stack } from "meowtail";
+import { Badge, Icon, Stack } from "meowtail";
 import { Measure } from "./specimen";
 
 export const NavListStory = defineStory({
@@ -27,7 +28,7 @@ export const NavListStory = defineStory({
     return (
       <Measure width="page">
         <Stack style={{ width: "min(100%, 280px)" }} gap="section">
-          <NavList
+          <NavigationData
             label="Documentation"
             activeId="section"
             onSelect={(item) => {
@@ -152,7 +153,7 @@ export const NavListLongLabelStory = defineStory({
     return (
       <Measure width="page">
         <Stack style={{ width: "min(100%, 220px)" }} gap="section">
-          <NavList
+          <NavigationData
             label="Component workspaces"
             activeId="long"
             groups={[

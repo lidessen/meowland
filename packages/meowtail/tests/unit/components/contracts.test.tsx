@@ -51,6 +51,7 @@ import {
   Textarea,
   Toolbar,
 } from "../../../src/components";
+import { NavItemIcon, NavItemLabel, NavItemBadge } from "../../../src/components";
 
 function web() {
   const result = createRuntime();
@@ -138,7 +139,11 @@ test("unthemed base components preserve caller classes and native semantics", ()
         </Field>
         <Textarea name="copy">Draft</Textarea>
         <Separator orientation="vertical" />
-        <NavItem label="Notes" active icon="N" badge="2" />
+        <NavItem current>
+          <NavItemIcon>{"N"}</NavItemIcon>
+          <NavItemLabel>{"Notes"}</NavItemLabel>
+          <NavItemBadge>{"2"}</NavItemBadge>
+        </NavItem>
         <IconButton label="Close" type="submit" disabled>
           ×
         </IconButton>
@@ -211,7 +216,11 @@ test("registered components expose stable parts without a visual plugin", () => 
     [<Toolbar aria-label="Edit tools" />, ["toolbar"]],
     [<Separator />, ["separator"]],
     [
-      <NavItem label="Notes" active icon="N" badge="2" />,
+      <NavItem current>
+        <NavItemIcon>{"N"}</NavItemIcon>
+        <NavItemLabel>{"Notes"}</NavItemLabel>
+        <NavItemBadge>{"2"}</NavItemBadge>
+      </NavItem>,
       ["nav-item", "nav-item-icon", "nav-item-label", "nav-item-badge"],
     ],
     [
@@ -279,18 +288,31 @@ test("theme sees original visual props while native elements do not", () => {
   ]);
   expect(html).toContain('class="host custom-warning"');
   expect(html).toContain('data-option-badge-tone="warning"');
-  const nav = app.renderToHtml(<NavItem label="Notes" active className="host" />);
+  const nav = app.renderToHtml(
+    <NavItem className="host" current>
+      <NavItemLabel>{"Notes"}</NavItemLabel>
+    </NavItem>,
+  );
   expect(nav).toContain('class="host" aria-current="page"');
 });
 
 test("navigation retains zero as meaningful badge content", () => {
   const app = web();
-  expect(app.renderToHtml(<NavItem label="Waiting for review" badge={0} />)).toContain(
-    '<span data-slot="nav-item-badge">0</span>',
-  );
-  expect(app.renderToHtml(<NavItem label="Waiting for review" badge={false} />)).not.toContain(
-    'data-slot="nav-item-badge"',
-  );
+  expect(
+    app.renderToHtml(
+      <NavItem>
+        <NavItemLabel>{"Waiting for review"}</NavItemLabel>
+        <NavItemBadge>{0}</NavItemBadge>
+      </NavItem>,
+    ),
+  ).toContain('<span data-slot="nav-item-badge">0</span>');
+  expect(
+    app.renderToHtml(
+      <NavItem>
+        <NavItemLabel>{"Waiting for review"}</NavItemLabel>
+      </NavItem>,
+    ),
+  ).not.toContain('data-slot="nav-item-badge"');
 });
 
 test("empty states preserve caller status semantics and identity", () => {

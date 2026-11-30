@@ -2,6 +2,7 @@ import { h } from "meowjsx";
 import { signal, mapSignal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import { Badge, Icon, NavItem, Stack } from "meowtail";
+import { NavItemIcon, NavItemLabel, NavItemBadge } from "meowtail";
 
 export const NavigationItemsStory = defineStory({
   id: "navigation-cards",
@@ -17,25 +18,32 @@ export const NavigationItemsStory = defineStory({
       <Stack>
         {mapSignal(active, (value) => (
           <NavItem
-            label="Sample item"
-            icon={<Icon name="file" />}
-            badge={<Badge size="small">3</Badge>}
-            active={value === "first"}
             onClick={() => {
               active.value = "first";
             }}
-          />
+            current={value === "first"}
+          >
+            <NavItemIcon>{<Icon name="file" />}</NavItemIcon>
+            <NavItemLabel>{"Sample item"}</NavItemLabel>
+            <NavItemBadge>{<Badge size="small">3</Badge>}</NavItemBadge>
+          </NavItem>
         ))}
         {mapSignal(active, (value) => (
           <NavItem
-            label="A longer navigation item label to observe wrapping behavior"
-            active={value === "second"}
             onClick={() => {
               active.value = "second";
             }}
-          />
+            current={value === "second"}
+          >
+            <NavItemLabel>
+              {"A longer navigation item label to observe wrapping behavior"}
+            </NavItemLabel>
+          </NavItem>
         ))}
-        <NavItem label="Disabled item" icon={<Icon name="folder" />} disabled />
+        <NavItem disabled>
+          <NavItemIcon>{<Icon name="folder" />}</NavItemIcon>
+          <NavItemLabel>{"Disabled item"}</NavItemLabel>
+        </NavItem>
       </Stack>
     );
   },
@@ -55,28 +63,33 @@ export const FileNavigationStory = defineStory({
     return (
       <Stack style={{ width: "min(100%, 240px)" }} gap="group">
         <NavItem
-          label="long-component-layout-review-and-source-reference.test.tsx"
-          icon={<Icon name="file" />}
-          badge="24.5 KB"
-          active={mapSignal(selected, (value) => value === "long")}
           onClick={() => {
             selected.value = "long";
           }}
-        />
+          current={mapSignal(selected, (value) => value === "long")}
+        >
+          <NavItemIcon>{<Icon name="file" />}</NavItemIcon>
+          <NavItemLabel>
+            {"long-component-layout-review-and-source-reference.test.tsx"}
+          </NavItemLabel>
+          <NavItemBadge>{"24.5 KB"}</NavItemBadge>
+        </NavItem>
         <NavItem
-          label="README.md"
-          icon={<Icon name="file" />}
-          badge="1.2 KB"
-          active={mapSignal(selected, (value) => value === "readme")}
           onClick={() => {
             selected.value = "readme";
           }}
-        />
-        <NavItem
-          label="unreadable-long-name-sample-file-with-unavailable-content.txt"
-          badge="Unknown"
-          disabled
-        />
+          current={mapSignal(selected, (value) => value === "readme")}
+        >
+          <NavItemIcon>{<Icon name="file" />}</NavItemIcon>
+          <NavItemLabel>{"README.md"}</NavItemLabel>
+          <NavItemBadge>{"1.2 KB"}</NavItemBadge>
+        </NavItem>
+        <NavItem disabled>
+          <NavItemLabel>
+            {"unreadable-long-name-sample-file-with-unavailable-content.txt"}
+          </NavItemLabel>
+          <NavItemBadge>{"Unknown"}</NavItemBadge>
+        </NavItem>
       </Stack>
     );
   },

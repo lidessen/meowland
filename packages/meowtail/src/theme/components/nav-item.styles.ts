@@ -27,17 +27,17 @@ export const navItemStyles = css`
     text-decoration: none;
     cursor: pointer;
   }
-  :where(${navItemPartRefs.root}[aria-current="page"]) {
+  :where(${navItemPartRefs.root}:is([aria-current="page"], [aria-current="location"], [aria-current="true"])) {
     color: ${uiTokens.ink.primary};
     background: ${uiTokens.accent.selected};
     font-weight: ${uiTokens.type.weight.medium};
   }
   @media (hover: hover) {
-    ${navItemPartRefs.root}:hover:not(:disabled):not([aria-current="page"]) {
+    ${navItemPartRefs.root}:hover:not(:disabled):not([aria-disabled="true"]):not(:is([aria-current="page"], [aria-current="location"], [aria-current="true"])) {
       background: ${uiTokens.state.hover};
     }
   }
-  ${navItemPartRefs.root}:disabled {
+  ${navItemPartRefs.root}:is(:disabled, [aria-disabled="true"]) {
     color: ${uiTokens.ink.tertiary};
     cursor: not-allowed;
   }

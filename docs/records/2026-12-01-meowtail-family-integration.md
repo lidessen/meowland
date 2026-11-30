@@ -189,3 +189,15 @@ short-screen scrolling, keyboard and touch operation, focus return, and state
 updates when an item's id is unchanged. The full `meowtail/components` entry grew
 from 564,980 to 565,499 gzip bytes. Its limit moves to 566,000 bytes for the new
 command actions and public parts. The Button-only limit stays at 9,800 bytes.
+
+## Navigation lists and catalog search
+
+NavItem and NavList share one navigation behavior. A host supplies an actual
+link or button, and sets the current location independently of activation. The
+collapsed rail preserves accessible names for rich labels. Meowbook and the
+docs catalog continue to filter through the composed slots.
+
+The integrated browser sets passed nine tests in Chromium and nine in WebKit.
+The docs build produced 196 pages. In the isolated delivery check, all four
+affected registry blocks installed and typechecked. The shared navigation file
+was installed once, and DocsShell rendered from the installed sources.

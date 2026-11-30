@@ -1,14 +1,11 @@
+import {
+  NavigationData,
+  type BlockNavigationGroup as NavListGroup,
+  type BlockNavigationItem as NavListItem,
+} from "./navigation-data";
 import { h, type Child } from "meowjsx";
 import type { MaybeSignal } from "meowjsx/signal";
-import {
-  AppBar,
-  Grid,
-  NavList,
-  PageFrame,
-  Toolbar,
-  type NavListGroup,
-  type NavListItem,
-} from "meowtail";
+import { AppBar, Grid, PageFrame, Toolbar } from "meowtail";
 
 export interface WorkbenchShellProps {
   title: Child;
@@ -37,7 +34,7 @@ export function WorkbenchShell(props: WorkbenchShellProps) {
       }
     >
       <Grid minColumnWidth="compact">
-        <NavList
+        <NavigationData
           label={props.navigationLabel}
           groups={props.navigation}
           activeId={props.activeId}

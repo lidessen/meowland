@@ -31,6 +31,7 @@ import {
   IconButton,
   Grid,
 } from "meowtail";
+import { NavItemLabel } from "meowtail";
 import { standardTheme, uiTokens } from "meowtail/theme";
 import { applyTheme } from "meowcss/web";
 
@@ -95,13 +96,14 @@ export const RegionLayoutStory = defineStory({
                 <Stack gap="group">
                   {Array.from({ length: 35 }, (_, i) => (
                     <NavItem
-                      label={`Conversation ${i + 1}`}
-                      active={mapSignal(selected, (value) => value === i)}
                       onClick={() => {
                         selected.value = i;
                         surface.showGroup("detail");
                       }}
-                    />
+                      current={mapSignal(selected, (value) => value === i)}
+                    >
+                      <NavItemLabel>{`Conversation ${i + 1}`}</NavItemLabel>
+                    </NavItem>
                   ))}
                 </Stack>,
                 surface.regions.list!,
@@ -413,12 +415,13 @@ export const NavigationRegionStory = defineStory({
                 <Grid minColumnWidth="compact" gap="group">
                   {Array.from({ length: 5 }, (_, i) => (
                     <NavItem
-                      label={`Category ${i + 1}`}
-                      active={mapSignal(selected, (value) => value === i)}
                       onClick={() => {
                         selected.value = i;
                       }}
-                    />
+                      current={mapSignal(selected, (value) => value === i)}
+                    >
+                      <NavItemLabel>{`Category ${i + 1}`}</NavItemLabel>
+                    </NavItem>
                   ))}
                 </Grid>,
                 surface.regions.navigation!,

@@ -12,7 +12,11 @@ import {
   PopoverTrigger,
   PopoverContent,
   Toolbar,
-  type NavListGroup,
+  NavListGroup,
+  NavListGroupTitle,
+  NavListList,
+  NavListItem,
+  NavListItemLabel,
 } from "meowtail";
 import { Icon, IconSource } from "meowtail/icons";
 import { BookOpen, Monitor, Moon, Sun, Type } from "meowtail/icons/lucide";
@@ -21,6 +25,11 @@ import { installFocusModality } from "meowtail/web";
 import { applyTheme } from "meowcss/web";
 import type { GallerySettings, StoryEntry } from "../types";
 import { chromeThemeAttribute } from "./gallery.styles";
+
+interface GalleryNavGroup {
+  label: string;
+  items: readonly { id: string; label: string; href: string }[];
+}
 
 type StoryInfo = StoryEntry & {
   id: string;
@@ -107,7 +116,7 @@ function catalogView(
   }
   const names = [...new Set(matches.map((story) => story.group))];
   names.sort((a, b) => (groupOrders.get(a) ?? Infinity) - (groupOrders.get(b) ?? Infinity));
-  const groups: NavListGroup[] = names.map((group) => {
+  const groups: GalleryNavGroup[] = names.map((group) => {
     const entries = [...components.values()].filter((items) => items[0]!.group === group);
     entries.sort((a, b) => rowName(a[0]!, settings).localeCompare(rowName(b[0]!, settings)));
     return {
@@ -596,12 +605,23 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
               const { groups, activeId, empty } = view.value ?? {};
               if (!groups) return <p className="catalog-empty">Loading samples…</p>;
               return groups.length ? (
-                <NavList
-                  className="workshop-catalog"
-                  label="Component samples"
-                  groups={groups}
-                  activeId={activeId}
-                />
+                <NavList className="workshop-catalog" aria-label="Component samples">
+                  {groups.map((group) => (
+                    <NavListGroup>
+                      <NavListGroupTitle>{group.label}</NavListGroupTitle>
+                      <NavListList>
+                        {group.items.map((item) => (
+                          <NavListItem
+                            current={activeId === item.id}
+                            render={(bindings) => <a {...bindings} href={item.href} />}
+                          >
+                            <NavListItemLabel>{item.label}</NavListItemLabel>
+                          </NavListItem>
+                        ))}
+                      </NavListList>
+                    </NavListGroup>
+                  ))}
+                </NavList>
               ) : (
                 <p className="catalog-empty">{empty}</p>
               );

@@ -1,14 +1,11 @@
+import {
+  NavigationData,
+  type BlockNavigationGroup as NavListGroup,
+  type BlockNavigationItem as NavListItem,
+} from "./navigation-data";
 import { h, type Child } from "meowjsx";
 import type { MaybeSignal } from "meowjsx/signal";
-import {
-  AppBar,
-  Grid,
-  NavList,
-  Page,
-  Section,
-  type NavListGroup,
-  type NavListItem,
-} from "meowtail";
+import { AppBar, Grid, Page, Section } from "meowtail";
 
 export interface DocsShellProps {
   siteTitle: Child;
@@ -33,7 +30,7 @@ export function DocsShell(props: DocsShellProps) {
     <div>
       <AppBar title={props.siteTitle} actions={props.siteActions} />
       <Grid minColumnWidth="compact">
-        <NavList
+        <NavigationData
           label={props.navigationLabel}
           groups={props.navigation}
           activeId={props.activeId}
@@ -45,7 +42,7 @@ export function DocsShell(props: DocsShellProps) {
           </Page>
         </main>
         {props.outline ? (
-          <NavList label={props.outlineLabel ?? "On this page"} groups={props.outline} />
+          <NavigationData label={props.outlineLabel ?? "On this page"} groups={props.outline} />
         ) : null}
       </Grid>
     </div>

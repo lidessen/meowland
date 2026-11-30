@@ -15,16 +15,16 @@ import {
   ItemDescription,
   ItemContent,
   ItemTrailing,
-  NavList,
   PageFrame,
   Stack,
   StatusDot,
   Tag,
 } from "meowtail";
 import { ui } from "meowtail/theme";
+import { NavigationData } from "../registry/blocks/navigation-data";
 
 const sidebar = (
-  <NavList
+  <NavigationData
     label="Console"
     activeId="tasks"
     groups={[

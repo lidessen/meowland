@@ -13,6 +13,9 @@ import {
   Icon,
   IconButton,
   NavItem,
+  NavItemIcon,
+  NavItemLabel,
+  NavItemBadge,
   Stack,
   StatusDot,
 } from "meowtail";
@@ -44,12 +47,13 @@ export const InitiallyOpenDrawerStory = defineStory({
               header={<DialogHeader title="Navigation" />}
             >
               <NavItem
-                label="Current workspace"
-                active
                 onClick={() => {
                   open.value = false;
                 }}
-              />
+                current
+              >
+                <NavItemLabel>{"Current workspace"}</NavItemLabel>
+              </NavItem>
             </PageFrame>
           </DrawerContent>
         </Drawer>
@@ -107,65 +111,74 @@ export const DrawerStory = defineStory({
             >
               <Stack gap="group">
                 <NavItem
-                  label="Chat"
-                  icon={<Icon name="message-square" />}
-                  active
                   onClick={() => {
                     open.value = false;
                   }}
-                />
+                  current
+                >
+                  <NavItemIcon>{<Icon name="message-square" />}</NavItemIcon>
+                  <NavItemLabel>{"Chat"}</NavItemLabel>
+                </NavItem>
                 <NavItem
-                  label="Memory and knowledge"
-                  icon={<Icon name="file-text" />}
                   onClick={() => {
                     open.value = false;
                   }}
-                />
+                >
+                  <NavItemIcon>{<Icon name="file-text" />}</NavItemIcon>
+                  <NavItemLabel>{"Memory and knowledge"}</NavItemLabel>
+                </NavItem>
                 <NavItem
-                  label="Services"
-                  icon={<Icon name="network" />}
                   onClick={() => {
                     open.value = false;
                   }}
-                />
+                >
+                  <NavItemIcon>{<Icon name="network" />}</NavItemIcon>
+                  <NavItemLabel>{"Services"}</NavItemLabel>
+                </NavItem>
                 <NavItem
-                  label="Messaging"
-                  icon={<Icon name="message-square" />}
                   onClick={() => {
                     open.value = false;
                   }}
-                />
+                >
+                  <NavItemIcon>{<Icon name="message-square" />}</NavItemIcon>
+                  <NavItemLabel>{"Messaging"}</NavItemLabel>
+                </NavItem>
                 <NavItem
-                  label="Reminders"
-                  icon={<Icon name="list-checks" />}
-                  badge={
-                    <Badge size="small" tone="warning">
-                      1
-                    </Badge>
-                  }
                   onClick={() => {
                     open.value = false;
                   }}
-                />
+                >
+                  <NavItemIcon>{<Icon name="list-checks" />}</NavItemIcon>
+                  <NavItemLabel>{"Reminders"}</NavItemLabel>
+                  <NavItemBadge>
+                    {
+                      <Badge size="small" tone="warning">
+                        1
+                      </Badge>
+                    }
+                  </NavItemBadge>
+                </NavItem>
                 {Array.from({ length: 8 }, (_, i) => (
                   <NavItem
-                    label={`Authorized sample extension ${i + 1}`}
-                    icon={<Icon name="file-text" />}
                     onClick={() => {
                       open.value = false;
                     }}
-                  />
+                  >
+                    <NavItemIcon>{<Icon name="file-text" />}</NavItemIcon>
+                    <NavItemLabel>{`Authorized sample extension ${i + 1}`}</NavItemLabel>
+                  </NavItem>
                 ))}
                 <span>
                   <StatusDot status="success" /> Runtime connected
                 </span>
                 <NavItem
-                  label="Settings"
-                  icon={<Icon name="settings" />}
                   onClick={() => {
                     open.value = false;
                   }}
-                />
+                >
+                  <NavItemIcon>{<Icon name="settings" />}</NavItemIcon>
+                  <NavItemLabel>{"Settings"}</NavItemLabel>
+                </NavItem>
               </Stack>
             </PageFrame>
           </DrawerContent>

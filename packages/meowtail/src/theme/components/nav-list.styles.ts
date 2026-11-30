@@ -76,13 +76,13 @@ export const navListStyles = css`
   ${list("item")}:focus-visible {
     ${ui.focus.ring}
   }
-  ${list("item")}[aria-current="page"] {
+  ${list("item")}:is([aria-current="page"], [aria-current="location"], [aria-current="true"]) {
     color: ${uiTokens.ink.primary};
     background: ${uiTokens.accent.selected};
     font-weight: ${uiTokens.type.weight.medium};
   }
   @media (hover: hover) {
-    ${list("item")}:hover:not(:disabled):not([aria-disabled="true"]):not([aria-current="page"]) {
+    ${list("item")}:hover:not(:disabled):not([aria-disabled="true"]):not(:is([aria-current="page"], [aria-current="location"], [aria-current="true"])) {
       background: ${uiTokens.state.hover};
     }
   }
@@ -197,7 +197,12 @@ export const navListStyles = css`
     }
   }
   ${list("root")}[${layout}="rail"] ${list("label")} {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
   ${list("root")}[${layout}="rail"] ${list("list")} > li {
     justify-items: center;
@@ -247,7 +252,7 @@ export const navListStyles = css`
     white-space: nowrap;
     overflow-wrap: normal;
   }
-  ${list("root")}[${layout}="bar"] ${list("item")}[aria-current="page"] ${list("label")} {
+  ${list("root")}[${layout}="bar"] ${list("item")}:is([aria-current="page"], [aria-current="location"], [aria-current="true"]) ${list("label")} {
     color: ${uiTokens.ink.primary};
   }
 `;

@@ -161,3 +161,31 @@ const repositoryRegistry = join(repo, "packages/meowtail/registry/registry.json"
 test.skipIf(!existsSync(repositoryRegistry))("validates the repository registry", async () => {
   expect((await validateRegistry(repositoryRegistry)).items.length).toBeGreaterThan(0);
 });
+
+test.skipIf(!existsSync(repositoryRegistry))(
+  "navigation blocks include one shared source helper",
+  async () => {
+    const app = await mkdtemp(join(tmpdir(), "meowland-navigation-blocks-"));
+    try {
+      const first = await installRegistryItem({
+        itemName: "docs-shell",
+        targetDir: app,
+        registryPath: repositoryRegistry,
+      });
+      expect(first.files.some((file) => file.endsWith("blocks/navigation-data.tsx"))).toBe(true);
+      for (const itemName of ["console-shell", "workbench-shell", "list-and-detail"]) {
+        const result = await installRegistryItem({
+          itemName,
+          targetDir: app,
+          registryPath: repositoryRegistry,
+        });
+        expect(result.files.some((file) => file.endsWith("blocks/navigation-data.tsx"))).toBe(
+          false,
+        );
+      }
+      await access(join(app, "blocks/navigation-data.tsx"));
+    } finally {
+      await rm(app, { recursive: true, force: true });
+    }
+  },
+);

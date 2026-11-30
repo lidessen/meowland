@@ -140,7 +140,7 @@ describe("the page document", () => {
 
   test("the current page is marked in the rail", () => {
     const html = document("components/button");
-    expect(html).toContain('href="/components/button/" aria-current="page"');
+    expect(html).toMatch(/<a(?=[^>]*href="\/components\/button\/")(?=[^>]*aria-current="page")/);
     const navStart = html.indexOf('data-slot="nav-list"');
     const nav = html.slice(navStart, html.indexOf("</nav>", navStart));
     expect([...nav.matchAll(/aria-current="page"/g)]).toHaveLength(1);

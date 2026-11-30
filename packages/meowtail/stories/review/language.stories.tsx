@@ -35,6 +35,7 @@ import {
   Status,
   Toolbar,
 } from "meowtail";
+import { NavItemIcon, NavItemLabel, NavItemBadge } from "meowtail";
 import { Note } from "../specimen";
 import { Icon } from "meowtail/icons";
 import { chatTokens, uiTokens } from "meowtail/theme";
@@ -314,13 +315,15 @@ export const DesignLanguageStory = defineStory({
               Navigation and feedback <small>Navigation & feedback</small>
             </h3>
             <div className="workshop-navigation">
-              <NavItem
-                label="Design component language"
-                icon={<Icon name="folder" />}
-                active
-                badge={<Badge>3</Badge>}
-              />
-              <NavItem label="Review today's changes" icon={<Icon name="file" />} />
+              <NavItem current>
+                <NavItemIcon>{<Icon name="folder" />}</NavItemIcon>
+                <NavItemLabel>{"Design component language"}</NavItemLabel>
+                <NavItemBadge>{<Badge>3</Badge>}</NavItemBadge>
+              </NavItem>
+              <NavItem>
+                <NavItemIcon>{<Icon name="file" />}</NavItemIcon>
+                <NavItemLabel>{"Review today's changes"}</NavItemLabel>
+              </NavItem>
             </div>
             <Separator />
             <div className="workshop-row">

@@ -892,8 +892,78 @@
       "source": "src/components/nav-item.tsx"
     },
     {
+      "name": "nav-item-badge",
+      "symbol": "NavItemBadge",
+      "source": "src/components/nav-item.tsx"
+    },
+    {
+      "name": "nav-item-description",
+      "symbol": "NavItemDescription",
+      "source": "src/components/nav-item.tsx"
+    },
+    {
+      "name": "nav-item-icon",
+      "symbol": "NavItemIcon",
+      "source": "src/components/nav-item.tsx"
+    },
+    {
+      "name": "nav-item-label",
+      "symbol": "NavItemLabel",
+      "source": "src/components/nav-item.tsx"
+    },
+    {
+      "name": "nav-item-meta",
+      "symbol": "NavItemMeta",
+      "source": "src/components/nav-item.tsx"
+    },
+    {
       "name": "nav-list",
       "symbol": "NavList",
+      "source": "src/components/nav-list.tsx"
+    },
+    {
+      "name": "nav-list-group",
+      "symbol": "NavListGroup",
+      "source": "src/components/nav-list.tsx"
+    },
+    {
+      "name": "nav-list-group-title",
+      "symbol": "NavListGroupTitle",
+      "source": "src/components/nav-list.tsx"
+    },
+    {
+      "name": "nav-list-item",
+      "symbol": "NavListItem",
+      "source": "src/components/nav-list.tsx"
+    },
+    {
+      "name": "nav-list-item-badge",
+      "symbol": "NavListItemBadge",
+      "source": "src/components/nav-list.tsx"
+    },
+    {
+      "name": "nav-list-item-description",
+      "symbol": "NavListItemDescription",
+      "source": "src/components/nav-list.tsx"
+    },
+    {
+      "name": "nav-list-item-icon",
+      "symbol": "NavListItemIcon",
+      "source": "src/components/nav-list.tsx"
+    },
+    {
+      "name": "nav-list-item-label",
+      "symbol": "NavListItemLabel",
+      "source": "src/components/nav-list.tsx"
+    },
+    {
+      "name": "nav-list-item-meta",
+      "symbol": "NavListItemMeta",
+      "source": "src/components/nav-list.tsx"
+    },
+    {
+      "name": "nav-list-list",
+      "symbol": "NavListList",
       "source": "src/components/nav-list.tsx"
     },
     {

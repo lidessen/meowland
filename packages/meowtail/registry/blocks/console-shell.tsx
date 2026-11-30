@@ -1,3 +1,8 @@
+import {
+  NavigationData,
+  type BlockNavigationGroup as NavListGroup,
+  type BlockNavigationItem as NavListItem,
+} from "./navigation-data";
 import { h, type Child, type ComponentRenderContext } from "meowjsx";
 import { isSignal, mapSignal, signal, type MaybeSignal } from "meowjsx/signal";
 import {
@@ -8,12 +13,9 @@ import {
   Icon,
   IconButton,
   Inline,
-  NavList,
   PageFrame,
   Sidebar,
   Text,
-  type NavListGroup,
-  type NavListItem,
 } from "meowtail";
 
 export interface ConsoleShellProps {
@@ -102,7 +104,7 @@ export function ConsoleShell(props: ConsoleShellProps, context: ComponentRenderC
         ) : undefined
       }
     >
-      <NavList
+      <NavigationData
         label={props.navigationLabel}
         groups={props.navigation}
         activeId={props.activeId}
@@ -144,7 +146,7 @@ export function ConsoleShell(props: ConsoleShellProps, context: ComponentRenderC
       </div>
       <div style={{ flex: "1 1 0", minWidth: 0, minHeight: 0 }}>{panel}</div>
       <div style={{ display: when("none", "block"), flex: "none" }}>
-        <NavList
+        <NavigationData
           label={props.navigationLabel}
           layout="bar"
           groups={[{ items: props.tabs }]}

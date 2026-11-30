@@ -14,6 +14,11 @@ export {
   OverlayHost,
   type OverlayHostController,
   type OverlayHostProps,
+  type OverlayHostOptions,
+  type ConfirmOptions,
+  type ConfirmResult,
+  type ToastOptions,
+  type ToastHandle,
 } from "./internal/overlay-host";
 /** CodeBlock's highlighter, for hosts that render code ahead of time (a static site build). */
 export { highlightCode, highlightLanguage, type HighlightSpan } from "./syntax-highlight";

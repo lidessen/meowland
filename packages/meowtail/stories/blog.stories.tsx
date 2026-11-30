@@ -12,6 +12,8 @@ import {
   Entry,
   EntryList,
   Field,
+  FieldControl,
+  FieldLabel,
   Inline,
   Input,
   MetaRow,
@@ -97,8 +99,11 @@ applyTheme(document.documentElement, journalTheme);`}</code>
             </CardHeader>
             <CardContent>
               <Inline gap="group" align="end">
-                <Field label="Email">
-                  <Input type="email" placeholder="you@example.com" />
+                <Field>
+                  <FieldLabel>Email</FieldLabel>
+                  <FieldControl>
+                    <Input type="email" placeholder="you@example.com" />
+                  </FieldControl>
                 </Field>
                 <Button>Subscribe</Button>
               </Inline>

@@ -86,7 +86,7 @@ describe("the component catalog", () => {
 
   test("a component without stories borrows the stories that draw it most", () => {
     const sources: Record<string, string> = {
-      form: '<Field label="Name"><Switch checked /><Switch /></Field>',
+      form: "<Fieldset><FieldsetLegend>Name</FieldsetLegend><Switch checked /><Switch /></Fieldset>",
       settings: "h(Switch, { checked: true })",
       scene: "<Switch />",
       other: "<SwitchGroup />",

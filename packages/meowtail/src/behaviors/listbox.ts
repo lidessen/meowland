@@ -17,6 +17,22 @@ export interface ListboxOptions<T extends string = string> {
   pageSize?: number;
 }
 
+/** Duplicate keys cannot identify one selection; exclude every conflicting record. */
+export function uniqueListboxItems<T>(
+  items: readonly T[],
+  keyOf: (item: T) => string,
+): { items: T[]; duplicates: string[] } {
+  const counts = new Map<string, number>();
+  for (const item of items) {
+    const key = keyOf(item);
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  return {
+    items: items.filter((item) => counts.get(keyOf(item)) === 1),
+    duplicates: [...counts].filter(([, count]) => count > 1).map(([key]) => key),
+  };
+}
+
 /** Set each virtual option element's id to idForKey(key), and bind activeId() to the controller. */
 export function createListbox<T extends string = string>(options: ListboxOptions<T>) {
   const highlighted = options.highlighted ?? signal<T | null>(null);

@@ -1,6 +1,7 @@
 import { h, type Context } from "meowjsx";
 import { bindElementPart, render } from "meowjsx/web";
 import { uiTokens } from "../theme/tokens";
+import { attachExistingScrollArea } from "../internal/existing-scroll-area";
 import { validateRegionLayout, type RegionLayoutDescription } from "./region-layout-types";
 
 export type RegionRoots = Readonly<Record<string, HTMLElement>>;
@@ -129,7 +130,14 @@ export function RegionLayoutShell(
                   }
                   target.append(content);
                   capture.roots[name] = content;
-                  return releasePart;
+                  const releaseScroll =
+                    description.scrollOwner === "content"
+                      ? undefined
+                      : attachExistingScrollArea(content);
+                  return () => {
+                    releaseScroll?.();
+                    releasePart();
+                  };
                 },
               ]}
             ></div>

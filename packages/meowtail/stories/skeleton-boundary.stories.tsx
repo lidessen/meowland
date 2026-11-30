@@ -9,6 +9,8 @@ import {
   CardHeader,
   CardTitle,
   Field,
+  FieldControl,
+  FieldLabel,
   Icon,
   Inline,
   Input,
@@ -80,8 +82,11 @@ export const SkeletonBoundaryStory = defineStory({
                         <span>{copy.note}</span>
                       </Stack>
                     </Inline>
-                    <Field label={copy.name} htmlFor={`${id}-name`}>
-                      <Input id={`${id}-name`} defaultValue={copy.project} />
+                    <Field>
+                      <FieldLabel>{copy.name}</FieldLabel>
+                      <FieldControl>
+                        <Input id={`${id}-name`} defaultValue={copy.project} />
+                      </FieldControl>
                     </Field>
                     {mapSignal(appended, (value) =>
                       value ? <p data-testid={`${id}-extra`}>{copy.extra}</p> : null,

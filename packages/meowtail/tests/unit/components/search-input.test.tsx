@@ -1,7 +1,15 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { Field, SearchInput, createMeowtail } from "../../../src/index";
+import {
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  SearchInput,
+  createMeowtail,
+} from "../../../src/index";
 
 test("SearchInput keeps native input semantics and Field associations without a runtime visual plugin", () => {
   const runtime = createRuntime();
@@ -16,16 +24,21 @@ test("SearchInput keeps native input semantics and Field associations without a 
   });
   const web = createWebRenderer(runtime);
   const view = (
-    <Field label="Search" htmlFor="query" description="Local results" error="Invalid query">
-      <SearchInput
-        id="query"
-        label="Search"
-        name="q"
-        value="Theme"
-        disabled
-        readOnly
-        onInput={onInput}
-      />
+    <Field>
+      <FieldLabel>Search</FieldLabel>
+      <FieldDescription id="query-description">Local results</FieldDescription>
+      <FieldControl>
+        <SearchInput
+          id="query"
+          label="Search"
+          name="q"
+          value="Theme"
+          disabled
+          readOnly
+          onInput={onInput}
+        />
+      </FieldControl>
+      <FieldError id="query-error">Invalid query</FieldError>
     </Field>
   );
   const html = web.renderToHtml(view);
@@ -38,9 +51,9 @@ test("SearchInput keeps native input semantics and Field associations without a 
     onInput,
     type: "search",
     "aria-label": "Search",
-    "aria-invalid": "true",
-    "aria-describedby": "query-description query-error",
   });
   expect(html).toContain('data-slot="search-input"');
   expect(html).toContain('data-slot="search-input-control"');
+  expect(html).toContain('aria-invalid="true"');
+  expect(html).toContain('aria-describedby="query-description query-error"');
 });

@@ -11,6 +11,7 @@ import {
   createScrollAreaController,
 } from "../components/scroll-area";
 import { configureScrollAreaForChat } from "../internal/scroll-area";
+import { attachExistingScrollArea } from "../internal/existing-scroll-area";
 import { Button } from "../components/button";
 import { WorkCard } from "../components/work-card";
 import { StatusDot } from "../components/status-dot";
@@ -316,6 +317,7 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
             (element: HTMLElement) => {
               historyList = element;
             },
+            attachExistingScrollArea,
           ]}
           data-state={derived(() => (historyOpen.value ? "open" : "closed"))}
           inert={derived(() => !historyOpen.value)}
@@ -351,7 +353,7 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
     </ScrollArea>
   );
   const activityList = (
-    <div hidden={bodyHidden} ref={parts.activityBody}>
+    <div hidden={bodyHidden} ref={[parts.activityBody, attachExistingScrollArea]}>
       <section ref={parts.section}>
         <h3>{derived(() => assistantCopy.value.current)}</h3>
         <p ref={parts.status}>
@@ -446,7 +448,7 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
           </Button>
         </header>
         {activityList}
-        <div hidden={detailHidden} ref={parts.workDetail}>
+        <div hidden={detailHidden} ref={[parts.workDetail, attachExistingScrollArea]}>
           <AssistantWorkDetail value={selectedWork} options={options} />
         </div>
       </DialogContent>
@@ -531,6 +533,7 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
                           queueMicrotask(() => {
                             if (disposed) return;
                             const items = historyList?.querySelectorAll<HTMLElement>("button");
+                            if (historyList) historyList.scrollTop = historyList.scrollHeight;
                             items?.[items.length - 1]?.focus({ preventScroll: true });
                           });
                       }}

@@ -10,6 +10,8 @@ import {
   DialogHeader,
   DialogActions,
   Field,
+  FieldControl,
+  FieldLabel,
   Icon,
   IconButton,
   Input,
@@ -64,14 +66,17 @@ export const DialogFormStory = defineStory({
                 />
               }
             />
-            <Field label="Description title" htmlFor="edit-name">
-              <Input
-                id="edit-name"
-                name="title"
-                defaultValue="Calibrate component proportions and theme boundaries"
-                required
-                autofocus
-              />
+            <Field>
+              <FieldLabel>Description title</FieldLabel>
+              <FieldControl>
+                <Input
+                  id="edit-name"
+                  name="title"
+                  defaultValue="Calibrate component proportions and theme boundaries"
+                  required
+                  autofocus
+                />
+              </FieldControl>
             </Field>
             <section className="workshop-document" aria-label="Sample delivery notes">
               {[

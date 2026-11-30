@@ -3,7 +3,14 @@ import { derived, signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import {
   Badge,
-  ChoiceSelect,
+  Select,
+  SelectContent,
+  SelectEmpty,
+  SelectIndicator,
+  SelectList,
+  SelectSearch,
+  SelectTrigger,
+  SelectValue,
   ComposerPanel,
   IconButton,
   Icon,
@@ -44,8 +51,8 @@ export const ComposerExtensionsStory = defineStory({
   covers: [
     "ChatComposer triggers",
     "ChatComposer submitOn",
-    "ChoiceSelect description",
-    "ChoiceSelect live disabled",
+    "Select description",
+    "Select live disabled",
   ],
   render: () => {
     const draft = signal("");
@@ -159,29 +166,48 @@ export const ComposerExtensionsStory = defineStory({
               ) : null,
             )}
             trailing={[
-              <ChoiceSelect
+              <Select
                 aria-label="Project"
-                options={projects}
+                items={projects}
                 value={project}
-                onValueChange={(value: string) => {
-                  project.value = value;
+                onValueChange={(next) => {
+                  if (next !== null)
+                    ((value: string) => {
+                      project.value = value;
+                    })(next);
                 }}
-                searchable
                 disabled={pending}
-                placement="bottom"
-                matchTriggerWidth={false}
-              />,
-              <ChoiceSelect
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                  <SelectIndicator />
+                </SelectTrigger>
+                <SelectContent side="bottom" style={{ width: "max-content" }}>
+                  <SelectSearch />
+                  <SelectList />
+                  <SelectEmpty />
+                </SelectContent>
+              </Select>,
+              <Select
                 aria-label="Model"
-                options={models}
+                items={models}
                 value={model}
-                onValueChange={(value: string) => {
-                  model.value = value;
+                onValueChange={(next) => {
+                  if (next !== null)
+                    ((value: string) => {
+                      model.value = value;
+                    })(next);
                 }}
                 disabled={pending}
-                placement="bottom"
-                matchTriggerWidth={false}
-              />,
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                  <SelectIndicator />
+                </SelectTrigger>
+                <SelectContent side="bottom" style={{ width: "max-content" }}>
+                  <SelectList />
+                </SelectContent>
+              </Select>,
               <MenuButton
                 variant="quiet"
                 size="small"

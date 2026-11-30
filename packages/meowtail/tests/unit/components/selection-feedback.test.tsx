@@ -4,7 +4,15 @@ import { unwrap, signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { SegmentedControl } from "../../../src/components/segmented-control";
 import { TextShimmer } from "../../../src/components/text-shimmer";
-import { RiskConfirmation } from "../../../src/components/risk-confirmation";
+import {
+  RiskConfirmation,
+  RiskConfirmationAction,
+} from "../../../src/components/risk-confirmation";
+import {
+  AlertDialogContent,
+  AlertDialogTitle,
+  AlertDialogDescription,
+} from "../../../src/components/alert-dialog";
 test("segmented choices are radios and refuse disabled or unchanged requests", () => {
   const runtime = createRuntime();
   const inputs: Props[] = [];
@@ -89,22 +97,19 @@ test("confirmation only reports confirm after host acknowledgement and while ena
     },
   });
   createWebRenderer(runtime).renderToHtml(
-    <RiskConfirmation
-      id="risk"
-      open={false}
-      title="Confirm"
-      description="Description"
-      acknowledgeLabel="Understood"
-      cancelLabel="Cancel"
-      confirmLabel="Continue"
-      acknowledged={acknowledged}
-      disabled={disabled}
-      onAcknowledgedChange={() => {}}
-      onCancel={() => {}}
-      onConfirm={() => {
-        confirmed++;
-      }}
-    />,
+    <RiskConfirmation id="risk" open={false} acknowledged={acknowledged} disabled={disabled}>
+      <AlertDialogContent keepMounted>
+        <AlertDialogTitle>Confirm</AlertDialogTitle>
+        <AlertDialogDescription>Description</AlertDialogDescription>
+        <RiskConfirmationAction
+          onClick={() => {
+            confirmed++;
+          }}
+        >
+          Continue
+        </RiskConfirmationAction>
+      </AlertDialogContent>
+    </RiskConfirmation>,
   );
   const confirm = buttons.at(-1)!;
   const click = () =>

@@ -4,6 +4,8 @@ import { defineStory } from "meowbook";
 import {
   Button,
   Field,
+  FieldControl,
+  FieldLabel,
   Input,
   Dialog,
   DialogContent,
@@ -58,8 +60,11 @@ export const ModalStory = defineStory({
                 />
               }
             >
-              <Field label="Workspace name" htmlFor="modal-workspace-name">
-                <Input id="modal-workspace-name" defaultValue="Meowland workspace" />
+              <Field>
+                <FieldLabel>Workspace name</FieldLabel>
+                <FieldControl>
+                  <Input id="modal-workspace-name" defaultValue="Meowland workspace" />
+                </FieldControl>
               </Field>
               <DialogActions>
                 {[

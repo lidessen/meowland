@@ -1,6 +1,6 @@
 # Component contract status
 
-This table is generated from the v2 static audit: 173 component entries and 59 findings (change-details: 23, legacy-state: 9, props-uninspected: 3, retired-component: 4, retired-prop: 20). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
+This table is generated from the v2 static audit: 207 component entries and 59 findings (change-details: 20, legacy-state: 9, liveness: 5, props-uninspected: 7, retired-component: 3, retired-prop: 15). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
 
 The audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness and owned JSX state. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).
 
@@ -10,6 +10,13 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `action-rail`                  | Beta         | None detected by these rules                                                                                                                  |
 | `action-row`                   | Beta         | None detected by these rules                                                                                                                  |
 | `alert`                        | Beta         | None detected by these rules                                                                                                                  |
+| `alert-dialog`                 | Experimental | None detected by these rules                                                                                                                  |
+| `alert-dialog-action`          | Experimental | liveness: `value`                                                                                                                             |
+| `alert-dialog-cancel`          | Experimental | liveness: `value`                                                                                                                             |
+| `alert-dialog-content`         | Experimental | None detected by these rules                                                                                                                  |
+| `alert-dialog-description`     | Experimental | props-uninspected: `AlertDialogDescription`                                                                                                   |
+| `alert-dialog-title`           | Experimental | props-uninspected: `AlertDialogTitle`                                                                                                         |
+| `alert-dialog-trigger`         | Experimental | None detected by these rules                                                                                                                  |
 | `app-bar`                      | Beta         | None detected by these rules                                                                                                                  |
 | `aspect-ratio`                 | Beta         | None detected by these rules                                                                                                                  |
 | `assistant-composer`           | Beta         | props-uninspected: `AssistantComposer`                                                                                                        |
@@ -51,7 +58,6 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `chat-task`                    | Beta         | None detected by these rules                                                                                                                  |
 | `chat-tool-call`               | Beta         | None detected by these rules                                                                                                                  |
 | `checkbox`                     | Beta         | None detected by these rules                                                                                                                  |
-| `choice-select`                | Beta         | change-details: `onValueChange`; retired-component: `ChoiceSelect`; retired-prop: `matchTriggerWidth`; retired-prop: `placement`              |
 | `code-block`                   | Beta         | None detected by these rules                                                                                                                  |
 | `command-palette`              | Beta         | change-details: `onOpenChange`                                                                                                                |
 | `command-trigger`              | Experimental | None detected by these rules                                                                                                                  |
@@ -77,7 +83,11 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `empty-state`                  | Beta         | None detected by these rules                                                                                                                  |
 | `entry`                        | Beta         | retired-prop: `href`                                                                                                                          |
 | `entry-list`                   | Beta         | None detected by these rules                                                                                                                  |
-| `field`                        | Beta         | retired-prop: `descriptionId`; retired-prop: `errorId`; retired-prop: `htmlFor`                                                               |
+| `field`                        | Beta         | None detected by these rules                                                                                                                  |
+| `field-control`                | Experimental | None detected by these rules                                                                                                                  |
+| `field-description`            | Experimental | None detected by these rules                                                                                                                  |
+| `field-error`                  | Experimental | None detected by these rules                                                                                                                  |
+| `field-label`                  | Experimental | None detected by these rules                                                                                                                  |
 | `fieldset`                     | Experimental | None detected by these rules                                                                                                                  |
 | `fieldset-content`             | Experimental | None detected by these rules                                                                                                                  |
 | `fieldset-description`         | Experimental | None detected by these rules                                                                                                                  |
@@ -137,7 +147,8 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `region-layout`                | Beta         | None detected by these rules                                                                                                                  |
 | `resource-card`                | Beta         | None detected by these rules                                                                                                                  |
 | `resource-link`                | Beta         | retired-prop: `href`                                                                                                                          |
-| `risk-confirmation`            | Beta         | change-details: `onAcknowledgedChange`                                                                                                        |
+| `risk-confirmation`            | Beta         | None detected by these rules                                                                                                                  |
+| `risk-confirmation-action`     | Experimental | liveness: `value`                                                                                                                             |
 | `scroll-area`                  | Experimental | None detected by these rules                                                                                                                  |
 | `scroll-area-content`          | Experimental | None detected by these rules                                                                                                                  |
 | `scroll-area-corner`           | Experimental | None detected by these rules                                                                                                                  |
@@ -149,6 +160,20 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `search-input`                 | Beta         | None detected by these rules                                                                                                                  |
 | `section`                      | Beta         | None detected by these rules                                                                                                                  |
 | `segmented-control`            | Beta         | change-details: `onValueChange`                                                                                                               |
+| `select`                       | Beta         | None detected by these rules                                                                                                                  |
+| `select-content`               | Experimental | None detected by these rules                                                                                                                  |
+| `select-empty`                 | Experimental | None detected by these rules                                                                                                                  |
+| `select-group`                 | Experimental | None detected by these rules                                                                                                                  |
+| `select-group-label`           | Experimental | None detected by these rules                                                                                                                  |
+| `select-icon`                  | Experimental | None detected by these rules                                                                                                                  |
+| `select-indicator`             | Experimental | None detected by these rules                                                                                                                  |
+| `select-item`                  | Experimental | None detected by these rules                                                                                                                  |
+| `select-item-description`      | Experimental | None detected by these rules                                                                                                                  |
+| `select-item-label`            | Experimental | None detected by these rules                                                                                                                  |
+| `select-list`                  | Experimental | None detected by these rules                                                                                                                  |
+| `select-search`                | Experimental | None detected by these rules                                                                                                                  |
+| `select-trigger`               | Experimental | None detected by these rules                                                                                                                  |
+| `select-value`                 | Experimental | None detected by these rules                                                                                                                  |
 | `separator`                    | Beta         | None detected by these rules                                                                                                                  |
 | `sidebar`                      | Experimental | None detected by these rules                                                                                                                  |
 | `skeleton`                     | Beta         | None detected by these rules                                                                                                                  |
@@ -162,7 +187,11 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `status-dot`                   | Beta         | None detected by these rules                                                                                                                  |
 | `switch`                       | Beta         | None detected by these rules                                                                                                                  |
 | `table`                        | Beta         | change-details: `onSelectedChange`; change-details: `onSortChange`                                                                            |
-| `tabs`                         | Beta         | change-details: `onValueChange`                                                                                                               |
+| `tabs`                         | Beta         | None detected by these rules                                                                                                                  |
+| `tabs-indicator`               | Experimental | None detected by these rules                                                                                                                  |
+| `tabs-list`                    | Experimental | None detected by these rules                                                                                                                  |
+| `tabs-panel`                   | Experimental | liveness: `value`                                                                                                                             |
+| `tabs-tab`                     | Experimental | liveness: `value`                                                                                                                             |
 | `tag`                          | Beta         | None detected by these rules                                                                                                                  |
 | `task-list`                    | Beta         | None detected by these rules                                                                                                                  |
 | `terminal-block`               | Beta         | None detected by these rules                                                                                                                  |
@@ -172,6 +201,11 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `timeline`                     | Beta         | None detected by these rules                                                                                                                  |
 | `timeline-item`                | Beta         | legacy-state: `data-state`                                                                                                                    |
 | `toast`                        | Beta         | None detected by these rules                                                                                                                  |
+| `toast-action`                 | Experimental | None detected by these rules                                                                                                                  |
+| `toast-close`                  | Experimental | None detected by these rules                                                                                                                  |
+| `toast-description`            | Experimental | props-uninspected: `ToastDescription`                                                                                                         |
+| `toast-region`                 | Experimental | None detected by these rules                                                                                                                  |
+| `toast-title`                  | Experimental | props-uninspected: `ToastTitle`                                                                                                               |
 | `token-field`                  | Beta         | None detected by these rules                                                                                                                  |
 | `toolbar`                      | Beta         | None detected by these rules                                                                                                                  |
 | `tooltip`                      | Beta         | retired-prop: `trigger`                                                                                                                       |

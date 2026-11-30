@@ -6,6 +6,10 @@ import {
   Checkbox,
   Container,
   Field,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
   Fieldset,
   FieldsetContent,
   FieldsetDescription,
@@ -77,17 +81,20 @@ function deliveryPreferences() {
                 Your name appears on the project updates you share with teammates.
               </FieldsetDescription>
               <FieldsetContent>
-                <Field label="Full name" htmlFor="delivery-name">
-                  <Input
-                    id="delivery-name"
-                    name="displayName"
-                    autoComplete="name"
-                    value={displayName}
-                    onInput={(event: Event) => {
-                      displayName.value = (event.currentTarget as HTMLInputElement).value;
-                      edited();
-                    }}
-                  />
+                <Field>
+                  <FieldLabel>Full name</FieldLabel>
+                  <FieldControl>
+                    <Input
+                      id="delivery-name"
+                      name="displayName"
+                      autoComplete="name"
+                      value={displayName}
+                      onInput={(event: Event) => {
+                        displayName.value = (event.currentTarget as HTMLInputElement).value;
+                        edited();
+                      }}
+                    />
+                  </FieldControl>
                 </Field>
               </FieldsetContent>
             </Fieldset>
@@ -98,48 +105,52 @@ function deliveryPreferences() {
                 Send project updates to the inbox you check during your working day.
               </FieldsetDescription>
               <FieldsetContent>
-                <Field
-                  label="Email address"
-                  htmlFor="delivery-email"
-                  description="Used for project updates and your scheduled digest."
-                  error={emailError}
-                >
-                  <Input
-                    id="delivery-email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    value={email}
-                    ref={(input: HTMLInputElement) => {
-                      emailInput = input;
-                    }}
-                    onInput={(event: Event) => {
-                      const input = event.currentTarget as HTMLInputElement;
-                      email.value = input.value;
-                      if (input.validity.valid) emailError.value = undefined;
-                      edited();
-                    }}
-                  />
+                <Field>
+                  <FieldLabel>Email address</FieldLabel>
+                  <FieldDescription>
+                    Used for project updates and your scheduled digest.
+                  </FieldDescription>
+                  <FieldControl>
+                    <Input
+                      id="delivery-email"
+                      name="email"
+                      type="email"
+                      autoComplete="email"
+                      required
+                      value={email}
+                      ref={(input: HTMLInputElement) => {
+                        emailInput = input;
+                      }}
+                      onInput={(event: Event) => {
+                        const input = event.currentTarget as HTMLInputElement;
+                        email.value = input.value;
+                        if (input.validity.valid) emailError.value = undefined;
+                        edited();
+                      }}
+                    />
+                  </FieldControl>
+                  <FieldError>{emailError}</FieldError>
                 </Field>
-                <Field
-                  label="Project digest"
-                  htmlFor="delivery-frequency"
-                  description="A summary of progress, decisions, and upcoming milestones."
-                >
-                  <NativeSelect
-                    id="delivery-frequency"
-                    name="frequency"
-                    value={frequency}
-                    onChange={(event: Event) => {
-                      frequency.value = (event.currentTarget as HTMLSelectElement).value;
-                      edited();
-                    }}
-                  >
-                    <option value="daily">Every weekday at 9:00 AM</option>
-                    <option value="weekly">Every Monday at 9:00 AM</option>
-                    <option value="off">Do not send a project digest</option>
-                  </NativeSelect>
+                <Field>
+                  <FieldLabel>Project digest</FieldLabel>
+                  <FieldDescription>
+                    A summary of progress, decisions, and upcoming milestones.
+                  </FieldDescription>
+                  <FieldControl>
+                    <NativeSelect
+                      id="delivery-frequency"
+                      name="frequency"
+                      value={frequency}
+                      onChange={(event: Event) => {
+                        frequency.value = (event.currentTarget as HTMLSelectElement).value;
+                        edited();
+                      }}
+                    >
+                      <option value="daily">Every weekday at 9:00 AM</option>
+                      <option value="weekly">Every Monday at 9:00 AM</option>
+                      <option value="off">Do not send a project digest</option>
+                    </NativeSelect>
+                  </FieldControl>
                 </Field>
               </FieldsetContent>
             </Fieldset>

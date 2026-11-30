@@ -6,6 +6,8 @@ import {
   Button,
   Container,
   Field,
+  FieldControl,
+  FieldLabel,
   Grid,
   Inline,
   Input,
@@ -227,11 +229,14 @@ export const NaturalPageContainerStory = defineStory({
           title="Check page whitespace and reading order"
           description="This is an isolated natural page composition; it reads no data and saves no settings."
         />
-        <Field label="Page draft" htmlFor="container-page-draft">
-          <Input
-            id="container-page-draft"
-            placeholder="Keep the current input and continue checking the page"
-          />
+        <Field>
+          <FieldLabel>Page draft</FieldLabel>
+          <FieldControl>
+            <Input
+              id="container-page-draft"
+              placeholder="Keep the current input and continue checking the page"
+            />
+          </FieldControl>
         </Field>
         <Stack gap="group">
           {Array.from({ length: 24 }, (_, index) => (
@@ -293,11 +298,14 @@ export const NestedLayoutScrollStory = defineStory({
               <LayoutItem grow basis="0%" style={{ display: "flex" }} data-percent-basis>
                 <Stack gap="group" style={{ flex: 1 }}>
                   <LayoutItem shrink={false}>
-                    <Field label="Review draft" htmlFor="nested-layout-draft">
-                      <Input
-                        id="nested-layout-draft"
-                        placeholder="Keep editing after the window changes"
-                      />
+                    <Field>
+                      <FieldLabel>Review draft</FieldLabel>
+                      <FieldControl>
+                        <Input
+                          id="nested-layout-draft"
+                          placeholder="Keep editing after the window changes"
+                        />
+                      </FieldControl>
                     </Field>
                   </LayoutItem>
                   <LayoutItem grow basis={0} style={{ display: "flex" }}>

@@ -1,7 +1,15 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Button, Field, Input } from "meowtail";
+import {
+  Button,
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  Input,
+} from "meowtail";
 import { Specimen, Specimens } from "./specimen";
 
 export const FieldStory = defineStory({
@@ -18,8 +26,13 @@ export const FieldStory = defineStory({
     return (
       <Specimens>
         <Specimen label="Description and live error" width="narrow">
-          <Field label="Project name" description="Choose a name for the workspace." error={error}>
-            <Input placeholder="Enter a name" />
+          <Field>
+            <FieldLabel>Project name</FieldLabel>
+            <FieldDescription>Choose a name for the workspace.</FieldDescription>
+            <FieldControl>
+              <Input placeholder="Enter a name" />
+            </FieldControl>
+            <FieldError>{error}</FieldError>
           </Field>
           <Button
             variant="outline"
@@ -31,8 +44,12 @@ export const FieldStory = defineStory({
           </Button>
         </Specimen>
         <Specimen label="Unavailable" width="narrow">
-          <Field label="Workspace ID" htmlFor="field-disabled" description="Assigned by the host.">
-            <Input id="field-disabled" value="workspace-42" disabled />
+          <Field>
+            <FieldLabel>Workspace ID</FieldLabel>
+            <FieldDescription>Assigned by the host.</FieldDescription>
+            <FieldControl>
+              <Input id="field-disabled" value="workspace-42" disabled />
+            </FieldControl>
           </Field>
         </Specimen>
       </Specimens>

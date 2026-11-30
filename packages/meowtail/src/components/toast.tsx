@@ -1,36 +1,124 @@
-import { h, type Child, type Context, type Props } from "meowjsx";
+import {
+  composePartRef,
+  createContext,
+  h,
+  useContext,
+  type Child,
+  type Context,
+  type Props,
+} from "meowjsx";
+import { derived, signal, unwrap, type MaybeSignal, type Signal } from "meowjsx/signal";
+import { Button, type ButtonProps, type ButtonState } from "./button";
 
-export interface ToastProps extends Props {
-  message: Child;
-  icon?: Child;
-  actions?: Child;
-  role?: "status" | "alert";
-  className?: Props["className"];
+export type ToastPriority = "normal" | "high";
+export interface ToastState {
+  readonly priority: Signal<ToastPriority>;
 }
-/**
- * A short notice that appears over the page. Host owns visibility, lifetime and placement; mounting
- * does not schedule timers.
- */
+export type ToastTitleState = ToastState;
+export type ToastDescriptionState = ToastState;
+export type ToastCloseState = ToastState;
+export type ToastActionState = ButtonState;
+export interface ToastProps extends Props {
+  priority?: MaybeSignal<ToastPriority>;
+  render?: (props: Props, state: ToastState) => Child;
+  message?: never;
+  icon?: never;
+  actions?: never;
+  role?: never;
+}
+interface ToastScope {
+  parts: Context<typeof Toast>["parts"];
+  state: ToastState;
+}
+const toastContext = createContext<ToastScope | undefined>(undefined);
+function useToast() {
+  const scope = useContext(toastContext);
+  if (!scope) throw new Error("Toast parts must be inside Toast");
+  return scope;
+}
+
+/** A notification surface; the host owns its lifetime and announcement. */
 export function Toast(
-  { message, icon, actions, role = "status", className, ref, ...props }: ToastProps,
+  { priority = "normal", render, children, ref, ...props }: ToastProps,
   context: Context<typeof Toast>,
 ) {
-  return (
-    <div
-      {...props}
-      role={role}
-      aria-atomic="true"
-      className={className}
-      ref={[context.parts.root, ref]}
-    >
-      {icon ? (
-        <span aria-hidden="true" ref={context.parts.icon}>
-          {icon}
-        </span>
-      ) : null}
-      <div ref={context.parts.message}>{message}</div>
-      {actions ? <div ref={context.parts.actions}>{actions}</div> : null}
-    </div>
+  const state: ToastState = { priority: derived(() => unwrap(priority)) };
+  const scope: ToastScope = { parts: context.parts, state };
+  const bindings: Props = {
+    ...props,
+    "data-priority": state.priority,
+    ref: [composePartRef(context.parts.root), ref],
+    children: <toastContext.Provider value={scope}>{children}</toastContext.Provider>,
+  };
+  return render ? render(bindings, state) : <div {...bindings} />;
+}
+Toast.meta = { name: "toast", parts: ["root", "title", "description", "action", "close"] } as const;
+export interface ToastPartProps extends Props {
+  render?: (props: Props, state: ToastState) => Child;
+}
+function textPart(name: "title" | "description", props: ToastPartProps) {
+  const scope = useToast();
+  const { children, render, ref, ...rest } = props;
+  const bindings: Props = { ...rest, ref: [composePartRef(scope.parts[name]), ref] };
+  return render ? render(bindings, scope.state) : <div {...bindings}>{children}</div>;
+}
+export function ToastTitle(props: ToastPartProps) {
+  return textPart("title", props);
+}
+export function ToastDescription(props: ToastPartProps) {
+  return textPart("description", props);
+}
+export function ToastClose({ render, children, ref, ...props }: ToastPartProps) {
+  const scope = useToast();
+  const bindings: Props = {
+    ...props,
+    type: "button",
+    ref: [composePartRef(scope.parts.close), ref],
+  };
+  return render ? (
+    render(bindings, scope.state)
+  ) : (
+    <button {...bindings}>{children ?? "Close"}</button>
   );
 }
-Toast.meta = { name: "toast", parts: ["root", "icon", "message", "actions"] } as const;
+export function ToastAction({ render, children, ref, ...props }: ButtonProps) {
+  const scope = useToast();
+  return (
+    <Button
+      {...props}
+      variant={props.variant ?? "quiet"}
+      ref={[composePartRef(scope.parts.action), ref]}
+      render={render}
+    >
+      {children}
+    </Button>
+  );
+}
+
+export interface ToastRegionProps extends Props {
+  side?: "top" | "bottom";
+  align?: "start" | "center" | "end";
+  "aria-label"?: string;
+  render?: (props: Props, state: ToastRegionState) => Child;
+}
+export interface ToastRegionState {
+  readonly side: Signal<"top" | "bottom">;
+  readonly align: Signal<"start" | "center" | "end">;
+}
+/** The positioned region for one host's visible notifications. */
+export function ToastRegion(
+  { side = "bottom", align = "end", render, children, ref, ...props }: ToastRegionProps,
+  context: Context<typeof ToastRegion>,
+) {
+  const state: ToastRegionState = { side: signal(side), align: signal(align) };
+  const bindings: Props = {
+    "aria-label": "Notifications",
+    ...props,
+    "data-side": state.side,
+    "data-align": state.align,
+    ref: [composePartRef(context.parts.root), ref],
+    children,
+  };
+  return render ? render(bindings, state) : <section {...bindings} />;
+}
+ToastRegion.meta = { name: "toast-region", parts: ["root"] } as const;

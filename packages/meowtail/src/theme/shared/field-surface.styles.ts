@@ -3,7 +3,7 @@ import { uiTokens } from "../tokens";
 import { selectorForPart } from "../selectors";
 
 import type { Autocomplete } from "../../components/autocomplete";
-import type { ChoiceSelect } from "../../components/choice-select";
+import type { Select } from "../../components/select";
 import type { Input } from "../../components/input";
 import type { NumberInput } from "../../components/number-input";
 import type { SearchInput } from "../../components/search-input";
@@ -11,7 +11,7 @@ import type { NativeSelect } from "../../components/native-select";
 import type { Textarea } from "../../components/textarea";
 import type { TokenField } from "../../components/token-field";
 const autocompletePartRefs = parts<typeof Autocomplete>("autocomplete");
-const choiceSelectPartRefs = parts<typeof ChoiceSelect>("choice-select");
+const choiceSelectPartRefs = parts<typeof Select>("select");
 const inputPartRefs = parts<typeof Input>("input");
 const numberInputPartRefs = parts<typeof NumberInput>("number-input");
 const searchInputPartRefs = parts<typeof SearchInput>("search-input");

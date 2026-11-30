@@ -269,6 +269,15 @@ export function createScrollAreaEngine(options: {
             element.style.getPropertyPriority(name),
           ] as const,
       );
+      const stateNames = [
+        "data-at-x-start",
+        "data-at-x-end",
+        "data-at-y-start",
+        "data-at-y-end",
+        "data-scrolling",
+        "data-sticking",
+      ];
+      const previousStates = stateNames.map((name) => [name, element.getAttribute(name)] as const);
       element.addEventListener("pointerenter", enter);
       element.addEventListener("pointerleave", leave);
       update();
@@ -278,6 +287,10 @@ export function createScrollAreaEngine(options: {
         for (const [name, value, priority] of previous) {
           if (value) element.style.setProperty(name, value, priority);
           else element.style.removeProperty(name);
+        }
+        for (const [name, value] of previousStates) {
+          if (value === null) element.removeAttribute(name);
+          else element.setAttribute(name, value);
         }
         if (root === element) root = undefined;
       };
@@ -375,6 +388,7 @@ export function createScrollAreaEngine(options: {
       thumb.addEventListener("pointercancel", stop);
     },
     scrollToEnd: binding.scrollToEnd,
+    refresh: resize,
     dispose() {
       clearTimeout(timer);
       observer?.disconnect();

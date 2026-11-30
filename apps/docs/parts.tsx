@@ -1,5 +1,19 @@
 import { Fragment, h, type Child } from "meowjsx";
-import { Badge, Card, CodeBlock, IconButton, Inline, Link, Stack, Table, Tabs } from "meowtail";
+import {
+  Badge,
+  Card,
+  CodeBlock,
+  IconButton,
+  Inline,
+  Link,
+  Stack,
+  Table,
+  Tabs,
+  TabsIndicator,
+  TabsList,
+  TabsPanel,
+  TabsTab,
+} from "meowtail";
 import { Icon } from "meowtail/icons";
 import { styleAxes, type CatalogStyleProps } from "./catalog";
 import { splitTopLevel } from "./code";
@@ -97,18 +111,17 @@ export function StoryExample({
         </Link>
       </div>
       {source ? (
-        <Tabs
-          label={`${title}: preview or code`}
-          data-docs-tabs=""
-          items={[
-            { value: "preview", label: "Preview", content: preview },
-            {
-              value: "code",
-              label: "Code",
-              content: <CodeSample source={source} file={file} line={line} />,
-            },
-          ]}
-        />
+        <Tabs data-docs-tabs="">
+          <TabsList aria-label={`${title}: preview or code`}>
+            <TabsIndicator />
+            <TabsTab value="preview">Preview</TabsTab>
+            <TabsTab value="code">Code</TabsTab>
+          </TabsList>
+          <TabsPanel value="preview">{preview}</TabsPanel>
+          <TabsPanel value="code">
+            <CodeSample source={source} file={file} line={line} />
+          </TabsPanel>
+        </Tabs>
       ) : (
         preview
       )}

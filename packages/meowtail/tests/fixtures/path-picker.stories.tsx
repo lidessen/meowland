@@ -1,7 +1,7 @@
 import { h } from "meowjsx";
 import { mapSignal, signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Button, Field, PathPicker, Stack } from "meowtail";
+import { Button, Field, FieldControl, FieldLabel, PathPicker, Stack } from "meowtail";
 
 export const PathPickerLifecycle = defineStory({
   id: "path-picker-lifecycle",
@@ -17,24 +17,27 @@ export const PathPickerLifecycle = defineStory({
       <Stack>
         {mapSignal(visible, (show) =>
           show ? (
-            <Field label="Directory" htmlFor="path">
-              <PathPicker
-                id="path"
-                label="Directory"
-                kind="directory"
-                value={value}
-                disabled={disabled}
-                readOnly={readOnly}
-                onValueChange={(next) => {
-                  value.value = next;
-                }}
-                onChoose={() =>
-                  new Promise((yes, no) => {
-                    resolve = yes;
-                    reject = no;
-                  })
-                }
-              />
+            <Field>
+              <FieldLabel>Directory</FieldLabel>
+              <FieldControl>
+                <PathPicker
+                  id="path"
+                  label="Directory"
+                  kind="directory"
+                  value={value}
+                  disabled={disabled}
+                  readOnly={readOnly}
+                  onValueChange={(next) => {
+                    value.value = next;
+                  }}
+                  onChoose={() =>
+                    new Promise((yes, no) => {
+                      resolve = yes;
+                      reject = no;
+                    })
+                  }
+                />
+              </FieldControl>
             </Field>
           ) : null,
         )}

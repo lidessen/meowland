@@ -7,6 +7,8 @@ import {
   EmptyStack,
   ExternalArrowIcon,
   Field,
+  FieldControl,
+  FieldLabel,
   GithubIcon,
   Icon,
   IconButton,
@@ -35,12 +37,15 @@ export const IconsStory = defineStory({
   covers: ["Icon", "iconNames", "all functional icons", "search", "selection", "keyboard"],
   render: () => (
     <Stack gap="section">
-      <Field htmlFor="icon-search" label="Find an icon" className="workshop-constrained">
-        <SearchInput
-          id="icon-search"
-          label="Find an icon"
-          placeholder="For example: search, file, arrow…"
-        />
+      <Field className="workshop-constrained">
+        <FieldLabel>Find an icon</FieldLabel>
+        <FieldControl>
+          <SearchInput
+            id="icon-search"
+            label="Find an icon"
+            placeholder="For example: search, file, arrow…"
+          />
+        </FieldControl>
       </Field>
       <Note role="status" data-icon-feedback>
         {iconNames.length} icons · select one to see its name

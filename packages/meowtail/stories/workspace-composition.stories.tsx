@@ -7,6 +7,9 @@ import {
   CardContent,
   Container,
   Field,
+  FieldControl,
+  FieldDescription,
+  FieldLabel,
   Icon,
   IconButton,
   Inline,
@@ -64,19 +67,21 @@ export const WorkspaceCompositionStory = defineStory({
             <Stack gap="panel">
               <Card>
                 <CardContent>
-                  <Field
-                    label="Composition draft"
-                    htmlFor="workspace-composition-draft"
-                    description="The same input node stays mounted when the window or grid changes."
-                  >
-                    <Input
-                      id="workspace-composition-draft"
-                      value={draft}
-                      placeholder="Write the current composition draft"
-                      onInput={(event: Event) => {
-                        draft.value = (event.currentTarget as HTMLInputElement).value;
-                      }}
-                    />
+                  <Field>
+                    <FieldLabel>Composition draft</FieldLabel>
+                    <FieldDescription>
+                      The same input node stays mounted when the window or grid changes.
+                    </FieldDescription>
+                    <FieldControl>
+                      <Input
+                        id="workspace-composition-draft"
+                        value={draft}
+                        placeholder="Write the current composition draft"
+                        onInput={(event: Event) => {
+                          draft.value = (event.currentTarget as HTMLInputElement).value;
+                        }}
+                      />
+                    </FieldControl>
                   </Field>
                 </CardContent>
               </Card>

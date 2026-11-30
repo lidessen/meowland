@@ -22,6 +22,41 @@
       "source": "src/components/alert.tsx"
     },
     {
+      "name": "alert-dialog",
+      "symbol": "AlertDialog",
+      "source": "src/components/alert-dialog.tsx"
+    },
+    {
+      "name": "alert-dialog-action",
+      "symbol": "AlertDialogAction",
+      "source": "src/components/alert-dialog.tsx"
+    },
+    {
+      "name": "alert-dialog-cancel",
+      "symbol": "AlertDialogCancel",
+      "source": "src/components/alert-dialog.tsx"
+    },
+    {
+      "name": "alert-dialog-content",
+      "symbol": "AlertDialogContent",
+      "source": "src/components/alert-dialog.tsx"
+    },
+    {
+      "name": "alert-dialog-description",
+      "symbol": "AlertDialogDescription",
+      "source": "src/components/alert-dialog.tsx"
+    },
+    {
+      "name": "alert-dialog-title",
+      "symbol": "AlertDialogTitle",
+      "source": "src/components/alert-dialog.tsx"
+    },
+    {
+      "name": "alert-dialog-trigger",
+      "symbol": "AlertDialogTrigger",
+      "source": "src/components/alert-dialog.tsx"
+    },
+    {
       "name": "app-bar",
       "symbol": "AppBar",
       "source": "src/components/app-bar.tsx"
@@ -227,11 +262,6 @@
       "source": "src/components/checkbox.tsx"
     },
     {
-      "name": "choice-select",
-      "symbol": "ChoiceSelect",
-      "source": "src/components/choice-select.tsx"
-    },
-    {
       "name": "code-block",
       "symbol": "CodeBlock",
       "source": "src/components/code-block.tsx"
@@ -359,6 +389,26 @@
     {
       "name": "field",
       "symbol": "Field",
+      "source": "src/components/field.tsx"
+    },
+    {
+      "name": "field-control",
+      "symbol": "FieldControl",
+      "source": "src/components/field.tsx"
+    },
+    {
+      "name": "field-description",
+      "symbol": "FieldDescription",
+      "source": "src/components/field.tsx"
+    },
+    {
+      "name": "field-error",
+      "symbol": "FieldError",
+      "source": "src/components/field.tsx"
+    },
+    {
+      "name": "field-label",
+      "symbol": "FieldLabel",
       "source": "src/components/field.tsx"
     },
     {
@@ -662,6 +712,11 @@
       "source": "src/components/risk-confirmation.tsx"
     },
     {
+      "name": "risk-confirmation-action",
+      "symbol": "RiskConfirmationAction",
+      "source": "src/components/risk-confirmation.tsx"
+    },
+    {
       "name": "scroll-area",
       "symbol": "ScrollArea",
       "source": "src/components/scroll-area.tsx"
@@ -715,6 +770,76 @@
       "name": "segmented-control",
       "symbol": "SegmentedControl",
       "source": "src/components/segmented-control.tsx"
+    },
+    {
+      "name": "select",
+      "symbol": "Select",
+      "source": "src/components/select.tsx"
+    },
+    {
+      "name": "select-content",
+      "symbol": "SelectContent",
+      "source": "src/components/select.tsx"
+    },
+    {
+      "name": "select-empty",
+      "symbol": "SelectEmpty",
+      "source": "src/components/select.tsx"
+    },
+    {
+      "name": "select-group",
+      "symbol": "SelectGroup",
+      "source": "src/components/select.tsx"
+    },
+    {
+      "name": "select-group-label",
+      "symbol": "SelectGroupLabel",
+      "source": "src/components/select.tsx"
+    },
+    {
+      "name": "select-icon",
+      "symbol": "SelectIcon",
+      "source": "src/components/select.tsx"
+    },
+    {
+      "name": "select-indicator",
+      "symbol": "SelectIndicator",
+      "source": "src/components/select.tsx"
+    },
+    {
+      "name": "select-item",
+      "symbol": "SelectItem",
+      "source": "src/components/select.tsx"
+    },
+    {
+      "name": "select-item-description",
+      "symbol": "SelectItemDescription",
+      "source": "src/components/select.tsx"
+    },
+    {
+      "name": "select-item-label",
+      "symbol": "SelectItemLabel",
+      "source": "src/components/select.tsx"
+    },
+    {
+      "name": "select-list",
+      "symbol": "SelectList",
+      "source": "src/components/select.tsx"
+    },
+    {
+      "name": "select-search",
+      "symbol": "SelectSearch",
+      "source": "src/components/select.tsx"
+    },
+    {
+      "name": "select-trigger",
+      "symbol": "SelectTrigger",
+      "source": "src/components/select.tsx"
+    },
+    {
+      "name": "select-value",
+      "symbol": "SelectValue",
+      "source": "src/components/select.tsx"
     },
     {
       "name": "separator",
@@ -787,6 +912,26 @@
       "source": "src/components/tabs.tsx"
     },
     {
+      "name": "tabs-indicator",
+      "symbol": "TabsIndicator",
+      "source": "src/components/tabs.tsx"
+    },
+    {
+      "name": "tabs-list",
+      "symbol": "TabsList",
+      "source": "src/components/tabs.tsx"
+    },
+    {
+      "name": "tabs-panel",
+      "symbol": "TabsPanel",
+      "source": "src/components/tabs.tsx"
+    },
+    {
+      "name": "tabs-tab",
+      "symbol": "TabsTab",
+      "source": "src/components/tabs.tsx"
+    },
+    {
       "name": "tag",
       "symbol": "Tag",
       "source": "src/components/tag.tsx"
@@ -832,6 +977,31 @@
       "source": "src/components/toast.tsx"
     },
     {
+      "name": "toast-action",
+      "symbol": "ToastAction",
+      "source": "src/components/toast.tsx"
+    },
+    {
+      "name": "toast-close",
+      "symbol": "ToastClose",
+      "source": "src/components/toast.tsx"
+    },
+    {
+      "name": "toast-description",
+      "symbol": "ToastDescription",
+      "source": "src/components/toast.tsx"
+    },
+    {
+      "name": "toast-region",
+      "symbol": "ToastRegion",
+      "source": "src/components/toast.tsx"
+    },
+    {
+      "name": "toast-title",
+      "symbol": "ToastTitle",
+      "source": "src/components/toast.tsx"
+    },
+    {
       "name": "token-field",
       "symbol": "TokenField",
       "source": "src/components/token-field.tsx"
@@ -872,6 +1042,26 @@
       "component": "accordion",
       "kind": "change-details",
       "detail": "onValueChange"
+    },
+    {
+      "component": "alert-dialog-action",
+      "kind": "liveness",
+      "detail": "value"
+    },
+    {
+      "component": "alert-dialog-cancel",
+      "kind": "liveness",
+      "detail": "value"
+    },
+    {
+      "component": "alert-dialog-description",
+      "kind": "props-uninspected",
+      "detail": "AlertDialogDescription"
+    },
+    {
+      "component": "alert-dialog-title",
+      "kind": "props-uninspected",
+      "detail": "AlertDialogTitle"
     },
     {
       "component": "assistant-composer",
@@ -929,26 +1119,6 @@
       "detail": "data-state"
     },
     {
-      "component": "choice-select",
-      "kind": "change-details",
-      "detail": "onValueChange"
-    },
-    {
-      "component": "choice-select",
-      "kind": "retired-component",
-      "detail": "ChoiceSelect"
-    },
-    {
-      "component": "choice-select",
-      "kind": "retired-prop",
-      "detail": "matchTriggerWidth"
-    },
-    {
-      "component": "choice-select",
-      "kind": "retired-prop",
-      "detail": "placement"
-    },
-    {
       "component": "command-palette",
       "kind": "change-details",
       "detail": "onOpenChange"
@@ -977,21 +1147,6 @@
       "component": "entry",
       "kind": "retired-prop",
       "detail": "href"
-    },
-    {
-      "component": "field",
-      "kind": "retired-prop",
-      "detail": "descriptionId"
-    },
-    {
-      "component": "field",
-      "kind": "retired-prop",
-      "detail": "errorId"
-    },
-    {
-      "component": "field",
-      "kind": "retired-prop",
-      "detail": "htmlFor"
     },
     {
       "component": "hover-card",
@@ -1099,9 +1254,9 @@
       "detail": "href"
     },
     {
-      "component": "risk-confirmation",
-      "kind": "change-details",
-      "detail": "onAcknowledgedChange"
+      "component": "risk-confirmation-action",
+      "kind": "liveness",
+      "detail": "value"
     },
     {
       "component": "segmented-control",
@@ -1129,9 +1284,14 @@
       "detail": "onSortChange"
     },
     {
-      "component": "tabs",
-      "kind": "change-details",
-      "detail": "onValueChange"
+      "component": "tabs-panel",
+      "kind": "liveness",
+      "detail": "value"
+    },
+    {
+      "component": "tabs-tab",
+      "kind": "liveness",
+      "detail": "value"
     },
     {
       "component": "text-shimmer",
@@ -1142,6 +1302,16 @@
       "component": "timeline-item",
       "kind": "legacy-state",
       "detail": "data-state"
+    },
+    {
+      "component": "toast-description",
+      "kind": "props-uninspected",
+      "detail": "ToastDescription"
+    },
+    {
+      "component": "toast-title",
+      "kind": "props-uninspected",
+      "detail": "ToastTitle"
     },
     {
       "component": "tooltip",

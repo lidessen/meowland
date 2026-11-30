@@ -200,8 +200,7 @@ The same idea uses the same name in every component:
 | Data carried by a popup between opens      | `payload`                                                        |
 | Keyboard shortcut on a trigger or item     | `shortcut="mod+k"`, through the shared shortcut layer            |
 
-Collection data is `items`, not `options` or `entries` (today `ChoiceSelect`, `SegmentedControl`
-and `ChoiceGroup` take `options`). Structural terms that are not data keep their names, such as a
+Collection data uses `items`. Structural terms keep their names, such as a
 grid's `rows` and `columns` tracks. There is no `placement`, `anchorRect`, `anchorElement` or
 `matchTriggerWidth`: a theme or application sizes content with `--anchor-width`. There is no `dir`
 prop; direction is read from the DOM. No boolean traps: three or more modes are a string union.
@@ -274,8 +273,9 @@ Form controls are native elements or form-associated, so forms submit as plain H
 from static output, without script. Every control takes `name`, `form`, `required`, `readOnly`
 and `disabled`, writes `data-required`, `data-readonly`, `data-disabled` and `data-invalid`,
 handles form reset and a disabled `fieldset`, and keeps native validity. `Field` provides
-`FieldLabel`, `FieldDescription` and `FieldError` parts that wire to the control inside it;
-`invalid` is `true`, `false` or left out for the browser to decide.
+`FieldLabel`, `FieldDescription`, `FieldControl` and `FieldError` parts. `FieldControl`
+wraps one control that forwards its native attributes. Use a native `Fieldset` for
+a group of controls. `invalid` is `true`, `false` or left out for the browser to decide.
 
 ## Component declaration
 

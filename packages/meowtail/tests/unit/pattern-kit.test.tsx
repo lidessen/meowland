@@ -5,7 +5,7 @@ import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { Button } from "../../src/components/button";
 import { SegmentedControl } from "../../src/components/segmented-control";
-import { Tabs } from "../../src/components/tabs";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "../../src/components/tabs";
 import { Toolbar } from "../../src/components/toolbar";
 import { checkDirection, checkPattern, checkSsrPurity } from "./pattern-kit";
 
@@ -14,7 +14,18 @@ const items = ["One", "Two", "Three"].map((label, index) => ({
   label,
   content: label,
 }));
-const tabs = () => <Tabs id="views" label="Views" items={items} />;
+const tabs = () => (
+  <Tabs id="views">
+    <TabsList aria-label="Views">
+      {items.map((item) => (
+        <TabsTab value={item.value}>{item.label}</TabsTab>
+      ))}
+    </TabsList>
+    {items.map((item) => (
+      <TabsPanel value={item.value}>{item.content}</TabsPanel>
+    ))}
+  </Tabs>
+);
 const toolbar = () => (
   <Toolbar label="Actions">
     <button>One</button>

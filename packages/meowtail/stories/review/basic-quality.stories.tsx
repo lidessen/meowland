@@ -5,7 +5,12 @@ import {
   Button,
   ChatComposer,
   Checkbox,
-  ChoiceSelect,
+  Select,
+  SelectContent,
+  SelectIndicator,
+  SelectList,
+  SelectTrigger,
+  SelectValue,
   Icon,
   IconButton,
   Inline,
@@ -35,7 +40,7 @@ export const BasicQualityControlsStory = defineStory({
     "single-line field padding symmetry",
     "button text/icon center",
     "IconButton center",
-    "ChoiceSelect trigger center",
+    "Select trigger center",
     "inline composer center",
     "mixed single-line row height",
   ],
@@ -56,19 +61,30 @@ export const BasicQualityControlsStory = defineStory({
             <option value="current">Current workspace</option>
             <option value="new">New workspace</option>
           </NativeSelect>
-          <ChoiceSelect
+          <Select
             id="basic-quality-choice"
             aria-label="Select model"
             value={choice}
-            onValueChange={(value) => {
-              choice.value = value;
+            onValueChange={(next) => {
+              if (next !== null)
+                ((value) => {
+                  choice.value = value;
+                })(next);
             }}
             data-batch1="choice-select"
-            options={[
+            items={[
               { value: "current", label: "DeepSeek-V4-Pro" },
               { value: "fast", label: "DeepSeek-V4-Fast" },
             ]}
-          />
+          >
+            <SelectTrigger>
+              <SelectValue />
+              <SelectIndicator />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectList />
+            </SelectContent>
+          </Select>
         </Specimen>
 
         <Specimen label="One row of every single-line control" align="start">
@@ -79,18 +95,29 @@ export const BasicQualityControlsStory = defineStory({
             <NativeSelect aria-label="Status">
               <option>Any status</option>
             </NativeSelect>
-            <ChoiceSelect
+            <Select
               id="basic-quality-row-choice"
               aria-label="Owner"
               value={rowChoice}
-              onValueChange={(value) => {
-                rowChoice.value = value;
+              onValueChange={(next) => {
+                if (next !== null)
+                  ((value) => {
+                    rowChoice.value = value;
+                  })(next);
               }}
-              options={[
+              items={[
                 { value: "current", label: "Anyone" },
                 { value: "me", label: "Me" },
               ]}
-            />
+            >
+              <SelectTrigger>
+                <SelectValue />
+                <SelectIndicator />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectList />
+              </SelectContent>
+            </Select>
             <NumberInput defaultValue={10} aria-label="Limit" />
             <SegmentedControl
               id="basic-quality-row-view"

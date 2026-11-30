@@ -1,17 +1,15 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
-import type { ChoiceSelect } from "../../components/choice-select";
-import type { LegacyPopup as Popover } from "../../internal/legacy-popup";
-const choiceSelectPartRefs = parts<typeof ChoiceSelect>("choice-select");
-const popoverPartRefs = parts<typeof Popover>("legacy-popup");
-export const choiceSelectStyles = css`
-  ${choiceSelectPartRefs.root} {
+import type { Select } from "../../components/select";
+const selectPartRefs = parts<typeof Select>("select");
+export const selectStyles = css`
+  ${selectPartRefs.root} {
     position: relative;
     min-width: 0;
   }
   /* Surface, height and states come from the shared field surface. */
-  ${choiceSelectPartRefs.trigger} {
+  ${selectPartRefs.trigger} {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -21,38 +19,44 @@ export const choiceSelectStyles = css`
     text-align: start;
     cursor: pointer;
   }
-  ${choiceSelectPartRefs.value} {
+  ${selectPartRefs.value} {
     flex: 1;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  ${choiceSelectPartRefs.icon} {
+  ${selectPartRefs.icon} {
     display: flex;
     flex: none;
     color: ${uiTokens.ink.secondary};
   }
-  ${choiceSelectPartRefs.icon} svg {
+  ${selectPartRefs.icon} svg {
     width: ${uiTokens.icon.small};
     height: ${uiTokens.icon.small};
   }
-  ${choiceSelectPartRefs.indicator} {
+  ${selectPartRefs.indicator} {
     display: flex;
     color: ${uiTokens.ink.secondary};
   }
-  ${choiceSelectPartRefs.indicator} svg {
+  ${selectPartRefs.indicator} svg {
     width: ${uiTokens.icon.small};
     height: ${uiTokens.icon.small};
   }
-  ${popoverPartRefs.panel}:has(> ${choiceSelectPartRefs.list}) {
+  ${selectPartRefs.content} {
     padding: 6px;
+    width: min(var(--anchor-width), var(--available-width));
+    border: 1px solid ${uiTokens.line.edge};
+    border-radius: ${uiTokens.radius.overlay};
+    background: ${uiTokens.surface.overlay};
+    color: ${uiTokens.ink.primary};
+    box-shadow: ${uiTokens.shadow.float};
   }
-  ${choiceSelectPartRefs.list} {
+  ${selectPartRefs.list} {
     display: grid;
     gap: 0;
   }
-  ${choiceSelectPartRefs.search} {
+  ${selectPartRefs.search} {
     box-sizing: border-box;
     width: 100%;
     min-height: 32px;
@@ -64,25 +68,25 @@ export const choiceSelectStyles = css`
     color: ${uiTokens.ink.primary};
     font: ${uiTokens.type.body} / ${uiTokens.type.line.body} ${uiTokens.type.sans};
   }
-  ${choiceSelectPartRefs.search}:focus-visible {
+  ${selectPartRefs.search}:focus-visible {
     border-color: ${uiTokens.state.focus};
     outline: none;
   }
-  ${choiceSelectPartRefs.search}::placeholder {
+  ${selectPartRefs.search}::placeholder {
     color: ${uiTokens.ink.secondary};
   }
-  ${choiceSelectPartRefs.empty} {
+  ${selectPartRefs.empty} {
     margin: 0;
     padding: ${uiTokens.space.section} ${uiTokens.control.inset};
     color: ${uiTokens.ink.secondary};
   }
-  ${choiceSelectPartRefs.option}[hidden],
-  ${choiceSelectPartRefs.group}[hidden],
-  ${choiceSelectPartRefs.empty}[hidden] {
+  ${selectPartRefs.item}[hidden],
+  ${selectPartRefs.groupLabel}[hidden],
+  ${selectPartRefs.empty}[hidden] {
     display: none;
   }
   /* Group labels and separators match Menu: small uppercase heading, full-bleed band. */
-  ${choiceSelectPartRefs.group} {
+  ${selectPartRefs.groupLabel} {
     padding: 8px 10px 4px;
     color: ${uiTokens.ink.tertiary};
     font-size: ${uiTokens.type.micro};
@@ -90,13 +94,13 @@ export const choiceSelectStyles = css`
     letter-spacing: ${uiTokens.type.trackingCaps};
     text-transform: uppercase;
   }
-  ${choiceSelectPartRefs.group}:not(:first-child) {
+  ${selectPartRefs.groupLabel}:not(:first-child) {
     border-top: 1px solid ${uiTokens.line.divider};
     margin: 4px -6px 0;
     padding-inline: 16px;
   }
   /* Label above an optional description, with the selection mark in its own column. */
-  ${choiceSelectPartRefs.option} {
+  ${selectPartRefs.item} {
     box-sizing: border-box;
     display: grid;
     grid-template-columns: minmax(0, 1fr) 12px;
@@ -114,40 +118,40 @@ export const choiceSelectStyles = css`
     cursor: pointer;
     overflow-wrap: anywhere;
   }
-  ${choiceSelectPartRefs.option}::after {
+  ${selectPartRefs.item}::after {
     content: "";
     grid-column: 2;
     grid-row: 1 / span 2;
     width: 12px;
   }
-  ${choiceSelectPartRefs.optionLabel} {
+  ${selectPartRefs.itemLabel} {
     grid-column: 1;
     min-width: 0;
   }
-  ${choiceSelectPartRefs.description} {
+  ${selectPartRefs.itemDescription} {
     grid-column: 1;
     color: ${uiTokens.ink.secondary};
     font-size: ${uiTokens.type.caption};
     line-height: ${uiTokens.type.line.caption};
   }
-  ${choiceSelectPartRefs.description}[hidden] {
+  ${selectPartRefs.itemDescription}[hidden] {
     display: none;
   }
-  ${choiceSelectPartRefs.option}[aria-selected="true"]::after {
+  ${selectPartRefs.item}[aria-selected="true"]::after {
     content: "✓";
   }
-  ${choiceSelectPartRefs.option}[aria-selected="true"] {
+  ${selectPartRefs.item}[aria-selected="true"] {
     font-weight: ${uiTokens.type.weight.regular};
   }
-  ${choiceSelectPartRefs.option}:focus {
+  ${selectPartRefs.item}:focus {
     background: ${uiTokens.state.hover};
     outline: none;
   }
-  ${choiceSelectPartRefs.option}:disabled {
+  ${selectPartRefs.item}:disabled {
     color: ${uiTokens.ink.tertiary};
     cursor: not-allowed;
   }
-  ${choiceSelectPartRefs.native} {
+  ${selectPartRefs.native} {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -157,33 +161,33 @@ export const choiceSelectStyles = css`
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  ${choiceSelectPartRefs.validation} {
+  ${selectPartRefs.validation} {
     display: block;
     margin-top: ${uiTokens.space.group};
     color: ${uiTokens.status.danger};
     font-size: ${uiTokens.type.caption};
   }
-  ${choiceSelectPartRefs.validation}:empty {
+  ${selectPartRefs.validation}:empty {
     display: none;
   }
   @media (hover: hover) {
-    ${choiceSelectPartRefs.trigger}:hover:not(:disabled):not([aria-invalid="true"]) {
+    ${selectPartRefs.trigger}:hover:not(:disabled):not([aria-invalid="true"]) {
       border-color: ${uiTokens.ink.secondary};
     }
-    ${choiceSelectPartRefs.option}:hover:not(:disabled) {
+    ${selectPartRefs.item}:hover:not(:disabled) {
       background: ${uiTokens.state.hover};
     }
   }
   @media (pointer: coarse) {
-    ${choiceSelectPartRefs.trigger},
-    ${choiceSelectPartRefs.search},
-    ${choiceSelectPartRefs.option} {
+    ${selectPartRefs.trigger},
+    ${selectPartRefs.search},
+    ${selectPartRefs.item} {
       min-height: 44px;
       font-size: ${uiTokens.type.touchField};
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    ${choiceSelectPartRefs.trigger} {
+    ${selectPartRefs.trigger} {
       transition: none;
     }
   }

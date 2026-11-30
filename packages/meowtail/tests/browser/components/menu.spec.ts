@@ -136,11 +136,8 @@ test("Toast remains until its owner closes it", async ({ page }) => {
   await page.goto("/canvas.html?story=toast-feedback");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   await page.getByRole("button", { name: "Show toast" }).click();
-  await expect(
-    page.getByRole("status").filter({ hasText: "Saved the local sample." }),
-  ).toBeVisible();
+  const toast = page.locator('[data-slot="toast"]').filter({ hasText: "Saved the local sample." });
+  await expect(toast).toBeVisible();
   await page.getByRole("button", { name: "Dismiss toast" }).click();
-  await expect(page.getByRole("status").filter({ hasText: "Saved the local sample." })).toHaveCount(
-    0,
-  );
+  await expect(toast).toHaveCount(0);
 });

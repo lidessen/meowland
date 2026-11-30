@@ -1,6 +1,13 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { Field, SearchInput } from "meowtail";
+import {
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  SearchInput,
+} from "meowtail";
 import { Note } from "./specimen";
 
 export const SearchStory = defineStory({
@@ -15,17 +22,19 @@ export const SearchStory = defineStory({
   covers: ["SearchInput", "Field", "filter", "disabled", "readonly", "invalid", "native search"],
   render: () => (
     <div className="workshop-stack workshop-constrained">
-      <Field
-        label="Search in the current project"
-        htmlFor="sample-search"
-        description="Try searching for theme or component. Results come only from the three local items below."
-      >
-        <SearchInput
-          id="sample-search"
-          name="query"
-          label="Search in the current project"
-          placeholder="Enter a word from the title…"
-        />
+      <Field>
+        <FieldLabel>Search in the current project</FieldLabel>
+        <FieldDescription>
+          Try searching for theme or component. Results come only from the three local items below.
+        </FieldDescription>
+        <FieldControl>
+          <SearchInput
+            id="sample-search"
+            name="query"
+            label="Search in the current project"
+            placeholder="Enter a word from the title…"
+          />
+        </FieldControl>
       </Field>
       <section aria-label="Search results" className="workshop-search-results">
         {[
@@ -46,27 +55,37 @@ export const SearchStory = defineStory({
         3 local results
       </Note>
       <section className="workshop-stack" aria-label="Other search states">
-        <Field
-          label="Scope locked"
-          htmlFor="locked-query"
-          description="Read-only text can still be selected and copied."
-        >
-          <SearchInput id="locked-query" label="Scope locked" value="packages/meowtail" readOnly />
+        <Field>
+          <FieldLabel>Scope locked</FieldLabel>
+          <FieldDescription>Read-only text can still be selected and copied.</FieldDescription>
+          <FieldControl>
+            <SearchInput
+              id="locked-query"
+              label="Scope locked"
+              value="packages/meowtail"
+              readOnly
+            />
+          </FieldControl>
         </Field>
-        <Field label="Waiting for index" htmlFor="pending-query">
-          <SearchInput
-            id="pending-query"
-            label="Waiting for index"
-            placeholder="Search becomes available after indexing"
-            disabled
-          />
+        <Field>
+          <FieldLabel>Waiting for index</FieldLabel>
+          <FieldControl>
+            <SearchInput
+              id="pending-query"
+              label="Waiting for index"
+              placeholder="Search becomes available after indexing"
+              disabled
+            />
+          </FieldControl>
         </Field>
-        <Field
-          label="Query format"
-          htmlFor="invalid-query"
-          error="This sample accepts title text only; remove the filter expression."
-        >
-          <SearchInput id="invalid-query" label="Query format" value="type:" />
+        <Field>
+          <FieldLabel>Query format</FieldLabel>
+          <FieldControl>
+            <SearchInput id="invalid-query" label="Query format" value="type:" />
+          </FieldControl>
+          <FieldError>
+            This sample accepts title text only; remove the filter expression.
+          </FieldError>
         </Field>
       </section>
     </div>

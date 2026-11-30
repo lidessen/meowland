@@ -6,7 +6,14 @@ import { Fragment } from "meowjsx";
 import { ChatComposer } from "./composer";
 import { ChatAttachments } from "./attachments";
 import { IconButton } from "../components/icon-button";
-import { ChoiceSelect } from "../components/choice-select";
+import {
+  Select,
+  SelectContent,
+  SelectIndicator,
+  SelectList,
+  SelectTrigger,
+  SelectValue,
+} from "../components/select";
 import { Icon } from "../icons/icon";
 import { consumeAssistantDraft, snapshotAssistantDraft } from "./assistant-draft";
 import {
@@ -118,32 +125,46 @@ export function AssistantComposer(
   const choices = (
     <div ref={context.parts.choices}>
       {modelsLive ? (
-        <ChoiceSelect
+        <Select
           hidden={derived(() => unwrap(options.models ?? []).length === 0)}
-          options={derived(() => unwrap(options.models ?? []))}
+          items={derived(() => unwrap(options.models ?? []))}
           value={options.model ?? localModel}
           aria-label={derived(() => assistantCopy.value.model)}
-          onValueChange={(value: string) => {
+          onValueChange={(value) => {
+            if (value === null) return;
             if (options.model === undefined) localModel.value = value;
             options.onModelChange?.(value);
           }}
-          placement="top"
-          matchTriggerWidth={false}
-        />
+        >
+          <SelectTrigger>
+            <SelectValue />
+            <SelectIndicator />
+          </SelectTrigger>
+          <SelectContent side="top" style={{ width: "max-content" }}>
+            <SelectList />
+          </SelectContent>
+        </Select>
       ) : null}
       {reasoningLive ? (
-        <ChoiceSelect
+        <Select
           hidden={derived(() => unwrap(options.reasoningOptions ?? []).length === 0)}
-          options={derived(() => unwrap(options.reasoningOptions ?? []))}
+          items={derived(() => unwrap(options.reasoningOptions ?? []))}
           value={options.reasoning ?? localReasoning}
           aria-label={derived(() => assistantCopy.value.reasoning)}
-          onValueChange={(value: string) => {
+          onValueChange={(value) => {
+            if (value === null) return;
             if (options.reasoning === undefined) localReasoning.value = value;
             options.onReasoningChange?.(value);
           }}
-          placement="top"
-          matchTriggerWidth={false}
-        />
+        >
+          <SelectTrigger>
+            <SelectValue />
+            <SelectIndicator />
+          </SelectTrigger>
+          <SelectContent side="top" style={{ width: "max-content" }}>
+            <SelectList />
+          </SelectContent>
+        </Select>
       ) : null}
       {options.composerTrailing}
       {trailing}

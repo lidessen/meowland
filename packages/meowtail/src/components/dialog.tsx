@@ -25,6 +25,7 @@ import {
   type PopupChangeReason,
 } from "../shared/change-details";
 import { elementId } from "../shared/element-id";
+import { activeElementInRoot } from "../shared/dom-root";
 import { sectionLevelContext } from "./heading-level";
 
 export type DialogOpenChangeReason = PopupChangeReason;
@@ -39,7 +40,10 @@ export interface DialogController {
     anchor?: HTMLElement;
     signal?: AbortSignal;
   }): Promise<DialogResult>;
-  close(returnValue?: unknown): boolean;
+  close(
+    returnValue?: unknown,
+    options?: { reason?: DialogOpenChangeReason; event?: Event },
+  ): boolean;
   toggle(): boolean;
   setOpen(value: boolean, options?: { reason?: DialogOpenChangeReason; event?: Event }): boolean;
   isOpen(): boolean;
@@ -63,7 +67,7 @@ export function createDialogController(): DialogController {
     open: (options) =>
       bindings.get(controller)?.open(options) ??
       Promise.resolve({ reason: "unmount", source: "programmatic" }),
-    close: (value) => bindings.get(controller)?.setOpen(false, undefined, value) ?? false,
+    close: (value, options) => bindings.get(controller)?.setOpen(false, options, value) ?? false,
     toggle: () => {
       const bound = bindings.get(controller);
       return bound ? bound.setOpen(!bound.isOpen()) : false;
@@ -160,7 +164,7 @@ export function Dialog(
   };
   const rememberOpener = () => {
     const root = scope.root;
-    const focused = root?.ownerDocument.activeElement;
+    const focused = root ? activeElementInRoot(root) : null;
     if (
       root &&
       focused instanceof root.ownerDocument.defaultView!.HTMLElement &&
@@ -210,6 +214,7 @@ export function Dialog(
     },
     attach(element) {
       scope.surface = element;
+      if (unwrap(current) && !scope.opener) rememberOpener();
       const detach = popup.attach(element);
       return () => {
         detach();

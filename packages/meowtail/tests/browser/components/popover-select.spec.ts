@@ -220,18 +220,21 @@ test("short choices retain exact trigger matching without splitting short option
     await option.evaluate((node) => {
       const range = document.createRange();
       // Reactive labels include comment anchors; measure the rendered label contents.
-      range.selectNodeContents(node.querySelector('[data-slot="choice-select-option-label"]')!);
+      range.selectNodeContents(node.querySelector('[data-slot="select-item-label"]')!);
       return range.getClientRects().length;
     }),
   ).toBe(1);
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
   const natural = page.locator("#natural-choice");
+  const naturalPanel = page.locator("#natural-choice-panel");
   await natural.click();
-  const naturalWidth = (await page.locator("#natural-choice-panel").boundingBox())!.width;
+  expect(await naturalPanel.evaluate((node: HTMLElement) => node.style.width)).toBe("max-content");
+  const naturalWidth = (await naturalPanel.boundingBox())!.width;
   expect(naturalWidth).toBeGreaterThan((await natural.boundingBox())!.width);
   await page.keyboard.press("Escape");
   await expect(natural).toBeFocused();
+  expect(await naturalPanel.evaluate((node: HTMLElement) => node.style.width)).toBe("max-content");
 });
 
 test("choice sizing keeps a quickly focused last option visible after opening and viewport changes", async ({

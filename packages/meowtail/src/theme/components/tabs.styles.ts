@@ -39,6 +39,17 @@ export const tabsStyles = css`
   ${tabsPartRefs.indicator}:dir(rtl) {
     transform: translateX(calc(${tabsIndex} * -100%));
   }
+  ${tabsPartRefs.list}[data-orientation="vertical"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(${tabsCount}, minmax(0, 1fr));
+  }
+  ${tabsPartRefs.list}[data-orientation="vertical"] > ${tabsPartRefs.indicator} {
+    inset-inline: ${uiTokens.control.trackInset};
+    inset-block: ${uiTokens.control.trackInset} auto;
+    width: auto;
+    height: calc((100% - 2 * ${uiTokens.control.trackInset}) / ${tabsCount});
+    transform: translateY(calc(${tabsIndex} * 100%));
+  }
   ${tabsPartRefs.indicator}[hidden] {
     display: none;
   }

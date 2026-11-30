@@ -1,173 +1,233 @@
-import { type Child, type Props, type VNode, type Context, h } from "meowjsx";
-import { derived, isSignal, mapSignal, unwrap, type MaybeSignal } from "meowjsx/signal";
+import {
+  composePartRef,
+  createContext,
+  h,
+  useContext,
+  type Child,
+  type Context,
+  type Props,
+  type VNode,
+} from "meowjsx";
+import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
+import { deferStaticAttribute } from "meowjsx/web";
 import { elementId } from "../shared/element-id";
 
-export interface FieldProps extends Props {
-  label: Child;
-  description?: Child;
-  error?: Child;
-  /**
-   * Id of the labelled control. When omitted, Field uses the single child control's own `id`,
-   * or generates one and gives it to that control.
-   */
-  htmlFor?: string;
-  descriptionId?: string;
-  errorId?: string;
-  /** Explicit state takes precedence over the live error message. */
-  invalid?: MaybeSignal<boolean>;
-  className?: Props["className"];
+export interface FieldState {
+  readonly invalid: ReadableSignal<boolean | undefined>;
 }
 
-/** A labelled form control with optional help text and an error message. */
+export interface FieldProps extends Props {
+  label?: never;
+  description?: never;
+  error?: never;
+  htmlFor?: never;
+  descriptionId?: never;
+  errorId?: never;
+  /** Overrides the error state. Leave undefined to use the native validity and visible errors. */
+  invalid?: MaybeSignal<boolean | undefined>;
+  render?: (props: Props, state: FieldState) => Child;
+}
+
+export interface FieldPartProps extends Props {
+  render?: (props: Props, state: FieldState) => Child;
+}
+
+export interface FieldLabelProps extends FieldPartProps {
+  htmlFor?: never;
+}
+
+interface Message {
+  readonly id: ReadableSignal<string>;
+  readonly visible: ReadableSignal<boolean>;
+  readonly error: boolean;
+}
+
+interface FieldScope {
+  readonly parts: Context<typeof Field>["parts"];
+  readonly state: FieldState;
+  readonly labelCount: ReadableSignal<number>;
+  readonly controlId: ReadableSignal<string | undefined>;
+  readonly messages: ReadableSignal<readonly Message[]>;
+  addLabel(): () => void;
+  addControl(id: ReadableSignal<string | undefined>): () => void;
+  addMessage(message: Message): () => void;
+}
+
+const fieldScope = createContext<FieldScope | null>(null);
+
+function useField() {
+  const scope = useContext(fieldScope);
+  if (!scope) throw new Error("Field parts require a Field");
+  return scope;
+}
+
+/** Coordinates a label, one control and its messages. */
 export function Field(
   {
-    label,
-    description,
-    error,
-    htmlFor,
-    descriptionId,
-    errorId,
+    label: _label,
+    description: _description,
+    error: _error,
+    htmlFor: _htmlFor,
+    descriptionId: _descriptionId,
+    errorId: _errorId,
     invalid,
+    render,
     children,
-    className,
     ref,
     ...props
   }: FieldProps,
   context: Context<typeof Field>,
 ) {
-  // Field takes over the control id only when the host supplies none; a live id stays the host's.
-  const ownControl = htmlFor === undefined ? soleControl(children) : undefined;
-  const ownControlId = ownControl?.props.id;
-  const generatedId = ownControl && ownControlId === undefined ? elementId("field") : undefined;
-  const controlId = htmlFor ?? (typeof ownControlId === "string" ? ownControlId : generatedId);
-  const hasDescription = isSignal(description)
-    ? mapSignal(description, hasMessage)
-    : hasMessage(description);
-  const hasError = isSignal(error) ? mapSignal(error, hasMessage) : hasMessage(error);
-  const mountDescription = isSignal(description) || hasDescription;
-  const mountError = isSignal(error) || hasError;
-  const resolvedDescriptionId = mountDescription
-    ? (descriptionId ?? (controlId ? `${controlId}-description` : undefined))
-    : undefined;
-  const resolvedErrorId = mountError
-    ? (errorId ?? (controlId ? `${controlId}-error` : undefined))
-    : undefined;
-  const readDescribedBy = () =>
-    [
-      unwrap(hasDescription) ? resolvedDescriptionId : undefined,
-      unwrap(hasError) ? resolvedErrorId : undefined,
-    ]
-      .filter(Boolean)
-      .join(" ");
-  const describedBy =
-    isSignal(hasDescription) || isSignal(hasError) ? derived(readDescribedBy) : readDescribedBy();
-  const invalidState = invalid ?? hasError;
-  const control = enhanceControl(children, {
-    describedBy,
-    invalid: invalidState,
-    setInvalid: invalid !== undefined || error !== undefined,
-    id: generatedId,
-  });
-
-  return (
-    <div
-      {...props}
-      className={className}
-      data-invalid={
-        isSignal(invalidState)
-          ? mapSignal(invalidState, (value) => (value ? "true" : undefined))
-          : invalidState
-            ? "true"
-            : undefined
-      }
-      ref={[context.parts.root, ref]}
-    >
-      <label htmlFor={controlId} ref={context.parts.label}>
-        {label}
-      </label>
-      {mountDescription ? (
-        <span
-          id={resolvedDescriptionId}
-          hidden={
-            isSignal(hasDescription)
-              ? mapSignal(hasDescription, (value) => !value)
-              : !hasDescription
-          }
-          ref={context.parts.description}
-        >
-          {description}
-        </span>
-      ) : null}
-      <div ref={context.parts.control}>{control}</div>
-      {mountError ? (
-        <span
-          id={resolvedErrorId}
-          hidden={isSignal(hasError) ? mapSignal(hasError, (value) => !value) : !hasError}
-          ref={context.parts.error}
-        >
-          {error}
-        </span>
-      ) : null}
-    </div>
-  );
+  const labelCount = signal(0);
+  const control = signal<ReadableSignal<string | undefined> | undefined>(undefined);
+  const messages = signal<readonly Message[]>([]);
+  const state = {
+    invalid: derived(() => {
+      const explicit = unwrap(invalid);
+      if (explicit !== undefined) return explicit;
+      const errors = messages.value.filter((entry) => entry.error);
+      return errors.length ? errors.some((entry) => entry.visible.value) : undefined;
+    }),
+  };
+  const scope: FieldScope = {
+    parts: context.parts,
+    state,
+    labelCount,
+    controlId: derived(() => control.value?.value),
+    messages,
+    addLabel() {
+      labelCount.value++;
+      return () => {
+        labelCount.value--;
+      };
+    },
+    addControl(id) {
+      if (control.value) throw new Error("A Field can associate one control");
+      control.value = id;
+      return () => {
+        if (control.value === id) control.value = undefined;
+      };
+    },
+    addMessage(message) {
+      messages.value = [...messages.value, message];
+      return () => {
+        messages.value = messages.value.filter((entry) => entry !== message);
+      };
+    },
+  };
+  const bindings: Props = {
+    ...props,
+    "data-invalid": deferStaticAttribute(derived(() => (state.invalid.value ? "true" : undefined))),
+    ref: [composePartRef(context.parts.root), ref],
+    children: <fieldScope.Provider value={scope}>{children}</fieldScope.Provider>,
+  };
+  return render ? render(bindings, state) : <div {...bindings} />;
 }
 Field.meta = {
   name: "field",
   parts: ["root", "label", "description", "error", "control"],
 } as const;
 
-function enhanceControl(
-  children: Child | undefined,
-  options: {
-    describedBy: MaybeSignal<string>;
-    invalid: MaybeSignal<boolean>;
-    setInvalid: boolean;
-    /** Set only when Field generated the control id. */
-    id?: string;
-  },
-): Child {
-  if (!children || Array.isArray(children) || !isVNode(children)) return children;
-
-  const existingDescribedBy = children.props["aria-describedby"];
-  const readDescribedBy = () => {
-    const existing = unwrap(existingDescribedBy);
-    const own = unwrap(options.describedBy);
-    if (!own) return existing;
-    return typeof existing === "string"
-      ? [...new Set(`${existing} ${own}`.split(/\s+/).filter(Boolean))].join(" ")
-      : own;
+/** Labels the native element bound by FieldControl. */
+export function FieldLabel({ htmlFor: _htmlFor, render, ref, ...props }: FieldLabelProps) {
+  const scope = useField();
+  const release = scope.addLabel();
+  const bindings: Props = {
+    ...props,
+    htmlFor: deferStaticAttribute(scope.controlId),
+    ref: [composePartRef(scope.parts.label), () => release, ref],
   };
-  const describedBy =
-    isSignal(existingDescribedBy) || isSignal(options.describedBy)
-      ? derived(readDescribedBy)
-      : readDescribedBy();
-  const props: Props = { ...children.props };
-  if (options.id !== undefined) props.id = options.id;
-  if (describedBy) props["aria-describedby"] = describedBy;
-  if (options.setInvalid)
-    props["aria-invalid"] = isSignal(options.invalid)
-      ? mapSignal(options.invalid, (value) => (value ? "true" : "false"))
-      : options.invalid
-        ? "true"
-        : "false";
-
-  return { ...children, props };
+  return render ? render(bindings, scope.state) : <label {...bindings} />;
 }
 
-function soleControl(children: Child | undefined): VNode | undefined {
-  return children && !Array.isArray(children) && isVNode(children) ? children : undefined;
+function isVNode(value: Child | undefined): value is VNode {
+  return typeof value === "object" && value !== null && "type" in value && "props" in value;
 }
 
-function hasMessage(value: unknown): boolean {
-  return value !== undefined && value !== null && value !== false && value !== "";
-}
-
-function isVNode(value: Child): value is VNode {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    !Array.isArray(value) &&
-    "type" in value &&
-    "props" in value
+/** Wraps and wires one native control or a component that forwards native control attributes. */
+export function FieldControl({ render, ref, children, ...props }: FieldPartProps) {
+  const scope = useField();
+  const control = Array.isArray(children) && children.length === 1 ? children[0] : children;
+  if (!isVNode(control)) throw new Error("FieldControl requires one control element");
+  let generated: string | undefined;
+  const authoredId = control.props.id as MaybeSignal<string | undefined>;
+  const id = derived(
+    () =>
+      unwrap(authoredId) ??
+      (scope.labelCount.value ? (generated ??= elementId("field")) : undefined),
   );
+  const release = scope.addControl(id);
+  const next: Props = {
+    ...control.props,
+    id: typeof authoredId === "string" ? authoredId : deferStaticAttribute(id),
+    "aria-describedby": deferStaticAttribute(
+      derived(() => {
+        const existing = unwrap(control.props["aria-describedby"]);
+        const authored =
+          typeof existing === "string" ? existing.trim().split(/\s+/).filter(Boolean) : [];
+        const messages = scope.messages.value.filter((message) => message.visible.value);
+        const ids = messages
+          .sort((left, right) => Number(left.error) - Number(right.error))
+          .map((message) => message.id.value);
+        return [...new Set([...authored, ...ids])].join(" ") || undefined;
+      }),
+    ),
+    "aria-invalid": deferStaticAttribute(
+      derived(() => {
+        const invalid = scope.state.invalid.value;
+        return invalid === undefined
+          ? unwrap(control.props["aria-invalid"])
+          : invalid
+            ? "true"
+            : "false";
+      }),
+    ),
+  };
+  const bindings: Props = {
+    ...props,
+    children: { ...control, props: next },
+    ref: [composePartRef(scope.parts.control), () => release, ref],
+  };
+  return render ? render(bindings, scope.state) : <div {...bindings} />;
+}
+
+function fieldMessage(
+  { render, id, hidden, children, ref, ...props }: FieldPartProps,
+  error: boolean,
+) {
+  const scope = useField();
+  const kind = error ? "error" : "description";
+  let generated: string | undefined;
+  const resolvedId = derived(
+    () => (unwrap(id) as string | undefined) ?? (generated ??= elementId(`field-${kind}`)),
+  );
+  const visible = derived(() => {
+    const message = unwrap(children);
+    return (
+      !unwrap(hidden) &&
+      message !== undefined &&
+      message !== null &&
+      message !== false &&
+      message !== ""
+    );
+  });
+  const release = scope.addMessage({ id: resolvedId, visible, error });
+  const bindings: Props = {
+    ...props,
+    id: deferStaticAttribute(resolvedId),
+    children,
+    hidden: derived(() => !visible.value),
+    ref: [composePartRef(scope.parts[kind]), () => release, ref],
+  };
+  return render ? render(bindings, scope.state) : <span {...bindings} />;
+}
+
+/** Associates visible help text with the control. */
+export function FieldDescription(props: FieldPartProps) {
+  return fieldMessage(props, false);
+}
+
+/** Associates a visible error with the control and provides its default invalid state. */
+export function FieldError(props: FieldPartProps) {
+  return fieldMessage(props, true);
 }

@@ -1,40 +1,61 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { ChoiceSelect, Field } from "meowtail";
+import {
+  Select,
+  SelectContent,
+  SelectIndicator,
+  SelectList,
+  SelectTrigger,
+  SelectValue,
+  Field,
+  FieldControl,
+  FieldLabel,
+} from "meowtail";
 import { Specimen, Specimens } from "./specimen";
 
 export const GroupedChoiceSelectStory = defineStory({
   id: "choice-select-grouped",
-  title: "Choice Select · Grouped options",
+  title: "Select · Grouped options",
   group: "Forms and selection",
   groupOrder: 40,
-  component: "ChoiceSelect",
+  component: "Select",
   render() {
     const value = signal("deepseek-flash");
     return (
-      <ChoiceSelect
+      <Select
         aria-label="Provider and model"
         value={value}
         onValueChange={(next) => {
-          value.value = next;
+          if (next !== null)
+            ((next) => {
+              value.value = next;
+            })(next);
         }}
-        options={[
+        items={[
           { value: "deepseek-flash", label: "DeepSeek-V41-Flash", group: "DeepSeek" },
           { value: "deepseek-pro", label: "DeepSeek-V4-Pro", group: "DeepSeek" },
           { value: "anthropic", label: "Claude", group: "Anthropic" },
         ]}
-      />
+      >
+        <SelectTrigger>
+          <SelectValue />
+          <SelectIndicator />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectList />
+        </SelectContent>
+      </Select>
     );
   },
 });
 
 export const ChoiceWidthStory = defineStory({
   id: "choice-select-width",
-  title: "Choice Select · Short trigger and long options",
+  title: "Select · Short trigger and long options",
   group: "Forms and selection",
   groupOrder: 40,
-  component: "ChoiceSelect",
+  component: "Select",
   description:
     "A matching trigger keeps its exact width; the natural popover and wide form follow their existing contracts.",
   render() {
@@ -45,40 +66,66 @@ export const ChoiceWidthStory = defineStory({
           note="The first list matches its trigger; the second takes its natural width."
           align="start"
         >
-          <ChoiceSelect
+          <Select
             id="short-choice"
             aria-label="Short trigger choice"
-            options={[
+            items={[
               { value: "one", label: "First option" },
               { value: "two", label: "Second option" },
             ]}
-          />
-          <ChoiceSelect
+          >
+            <SelectTrigger>
+              <SelectValue />
+              <SelectIndicator />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectList />
+            </SelectContent>
+          </Select>
+          <Select
             id="natural-choice"
             aria-label="Natural width choice"
-            matchTriggerWidth={false}
-            options={[
+            items={[
               { value: "one", label: "First option" },
-              { value: "two", label: "Second option" },
+              { value: "two", label: "A longer second option" },
             ]}
-          />
+          >
+            <SelectTrigger>
+              <SelectValue />
+              <SelectIndicator />
+            </SelectTrigger>
+            <SelectContent style={{ width: "max-content" }}>
+              <SelectList />
+            </SelectContent>
+          </Select>
         </Specimen>
         <Specimen label="Long option names" width="narrow">
-          <Field label="Full option name" htmlFor="long-choice">
-            <ChoiceSelect
-              id="long-choice"
-              defaultValue="long"
-              options={[
-                {
-                  value: "long",
-                  label: "The project owner reviews the full change and verification record",
-                },
-                {
-                  value: "path",
-                  label: "workspace-very-long-source-reference-for-a-readable-selection",
-                },
-              ]}
-            />
+          <Field>
+            <FieldLabel>Full option name</FieldLabel>
+            <FieldControl>
+              <Select
+                id="long-choice"
+                defaultValue="long"
+                items={[
+                  {
+                    value: "long",
+                    label: "The project owner reviews the full change and verification record",
+                  },
+                  {
+                    value: "path",
+                    label: "workspace-very-long-source-reference-for-a-readable-selection",
+                  },
+                ]}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                  <SelectIndicator />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectList />
+                </SelectContent>
+              </Select>
+            </FieldControl>
           </Field>
         </Specimen>
       </Specimens>

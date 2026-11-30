@@ -1,8 +1,16 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h, type Props } from "meowjsx";
-import { signal } from "meowjsx/signal";
+import { signal, unwrap } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Field, PathPicker, createMeowtail, type PathPickerProps } from "../../../src/index";
+import {
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldLabel,
+  PathPicker,
+  createMeowtail,
+  type PathPickerProps,
+} from "../../../src/index";
 
 function fixture(options: Partial<PathPickerProps> = {}) {
   const runtime = createRuntime();
@@ -23,16 +31,20 @@ function fixture(options: Partial<PathPickerProps> = {}) {
   });
   const value = signal("/original");
   const html = createWebRenderer(runtime).renderToHtml(
-    <Field label="Directory" htmlFor="directory" description="Local path">
-      <PathPicker
-        id="directory"
-        label="Directory"
-        value={value}
-        onValueChange={(next) => {
-          value.value = next;
-        }}
-        {...options}
-      />
+    <Field>
+      <FieldLabel>Directory</FieldLabel>
+      <FieldDescription id="directory-description">Local path</FieldDescription>
+      <FieldControl>
+        <PathPicker
+          id="directory"
+          label="Directory"
+          value={value}
+          onValueChange={(next) => {
+            value.value = next;
+          }}
+          {...options}
+        />
+      </FieldControl>
     </Field>,
   );
   return { input, button, html, value, status };
@@ -41,7 +53,9 @@ function fixture(options: Partial<PathPickerProps> = {}) {
 test("manual path editing retains Field associations without a chooser", () => {
   const view = fixture();
   expect(view.html).not.toContain("<button");
-  expect(view.input["aria-describedby"]).toBe("directory-description directory-picker-status");
+  expect(unwrap(view.input["aria-describedby"])).toBe(
+    "directory-description directory-picker-status",
+  );
   const input = new Event("input");
   Object.defineProperty(input, "currentTarget", { value: { value: "/manual" } });
   (view.input.onInput as (event: Event) => void)(input);

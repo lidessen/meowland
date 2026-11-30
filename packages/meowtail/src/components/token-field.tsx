@@ -1,5 +1,6 @@
 import { h, keyed, type Context, type Props } from "meowjsx";
-import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
+import { deferStaticAttribute } from "meowjsx/web";
+import { derived, isSignal, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Icon } from "../icons/icon";
 import { elementId } from "../shared/element-id";
 
@@ -12,8 +13,8 @@ export interface TokenFieldToken {
 }
 
 export interface TokenFieldProps extends Props {
-  /** Id of the draft input; also the base for the token ids. Generated when omitted. */
-  id?: string;
+  /** Id of the draft input. A default is generated when omitted. */
+  id?: MaybeSignal<string | undefined>;
   /** The host owns the tokens; a Signal keeps them live. */
   tokens: MaybeSignal<readonly TokenFieldToken[]>;
   /**
@@ -43,7 +44,7 @@ export interface TokenFieldProps extends Props {
 /** Several values entered as text: tokens the host resolves, removable while the reader types. */
 export function TokenField(
   {
-    id = elementId("token-field"),
+    id: authoredId,
     tokens,
     onAdd,
     onRemove,
@@ -62,6 +63,10 @@ export function TokenField(
   }: TokenFieldProps,
   context: Context<typeof TokenField>,
 ) {
+  const id = typeof authoredId === "string" ? authoredId : elementId("token-field");
+  const controlId = isSignal(authoredId)
+    ? deferStaticAttribute(derived(() => authoredId.value ?? id))
+    : id;
   const list = () => unwrap(tokens);
   let input: HTMLInputElement | undefined;
   const buttons = new Map<string, HTMLButtonElement>();
@@ -234,7 +239,7 @@ export function TokenField(
         </ul>
         <input
           {...props}
-          id={id}
+          id={controlId}
           type="text"
           placeholder={placeholder}
           disabled={disabled}

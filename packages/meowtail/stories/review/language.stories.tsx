@@ -24,6 +24,9 @@ import {
   ChatStatus,
   ChatToolCall,
   Field,
+  FieldControl,
+  FieldError,
+  FieldLabel,
   IconButton,
   Input,
   NavItem,
@@ -274,26 +277,35 @@ export const DesignLanguageStory = defineStory({
               Inputs <small>Inputs</small>
             </h3>
             <div className="language-samples">
-              <Field label="Project name" htmlFor="theme-project">
-                <Input id="theme-project" defaultValue="Meowland" />
+              <Field>
+                <FieldLabel>Project name</FieldLabel>
+                <FieldControl>
+                  <Input id="theme-project" defaultValue="Meowland" />
+                </FieldControl>
               </Field>
               <div className="language-input-pair">
-                <Field label="Visibility" htmlFor="language-visibility">
-                  <NativeSelect id="language-visibility">
-                    <option>Only me</option>
-                    <option>Project members</option>
-                  </NativeSelect>
+                <Field>
+                  <FieldLabel>Visibility</FieldLabel>
+                  <FieldControl>
+                    <NativeSelect id="language-visibility">
+                      <option>Only me</option>
+                      <option>Project members</option>
+                    </NativeSelect>
+                  </FieldControl>
                 </Field>
-                <Field label="Read-only example" htmlFor="language-disabled">
-                  <Input id="language-disabled" value="Managed by the organization" disabled />
+                <Field>
+                  <FieldLabel>Read-only example</FieldLabel>
+                  <FieldControl>
+                    <Input id="language-disabled" value="Managed by the organization" disabled />
+                  </FieldControl>
                 </Field>
               </div>
-              <Field
-                label="Project address"
-                htmlFor="language-invalid"
-                error="Use letters, numbers or hyphens."
-              >
-                <Input id="language-invalid" defaultValue="my project" />
+              <Field>
+                <FieldLabel>Project address</FieldLabel>
+                <FieldControl>
+                  <Input id="language-invalid" defaultValue="my project" />
+                </FieldControl>
+                <FieldError>Use letters, numbers or hyphens.</FieldError>
               </Field>
             </div>
           </section>

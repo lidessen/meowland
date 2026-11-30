@@ -3,7 +3,16 @@ import { Window } from "happy-dom";
 import { createRuntime, h, type Props } from "meowjsx";
 import { unwrap, signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Tabs } from "../../../src/components/tabs";
+import {
+  createTabsController,
+  Tabs,
+  TabsIndicator,
+  TabsList,
+  TabsPanel,
+  TabsTab,
+  type TabsProps,
+} from "../../../src/components/tabs";
+import { mountComponent } from "./mount";
 import { checkDirection, checkPattern, checkSsrPurity } from "../pattern-kit";
 
 const patternItems = ["One", "Two", "Three"].map((label) => ({
@@ -11,6 +20,34 @@ const patternItems = ["One", "Two", "Three"].map((label) => ({
   label,
   content: label,
 }));
+
+function Views({
+  items = patternItems,
+  ...props
+}: Omit<TabsProps, "items"> & {
+  items?: readonly {
+    value: string;
+    label: string;
+    content: string;
+    disabled?: boolean;
+  }[];
+}) {
+  return (
+    <Tabs {...props}>
+      <TabsList aria-label="Views">
+        <TabsIndicator />
+        {items.map((item) => (
+          <TabsTab value={item.value} disabled={item.disabled}>
+            {item.label}
+          </TabsTab>
+        ))}
+      </TabsList>
+      {items.map((item) => (
+        <TabsPanel value={item.value}>{item.content}</TabsPanel>
+      ))}
+    </Tabs>
+  );
+}
 
 function mountTabs(
   orientation: "horizontal" | "vertical" = "horizontal",
@@ -35,9 +72,9 @@ function mountTabs(
   const root = dom.document.createElement("div");
   dom.document.body.append(root);
   const rendered = createWebRenderer(createRuntime()).render(
-    <Tabs
+    <Views
       id="pattern-tabs"
-      label="Views"
+
       items={patternItems}
       orientation={orientation}
       activation={activation}
@@ -60,6 +97,7 @@ function mountTabs(
 test("tabs satisfy the composite pattern and mirror horizontal direction", async () => {
   const instance = mountTabs();
   try {
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
     await checkPattern(instance.root, "tabs");
   } finally {
     instance.unmount();
@@ -70,6 +108,7 @@ test("tabs satisfy the composite pattern and mirror horizontal direction", async
 test("vertical manual tabs move focus without selecting until activated", async () => {
   const instance = mountTabs("vertical", "manual");
   try {
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
     const tabs = [...instance.root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
     tabs[0]!.focus();
     const view = instance.root.ownerDocument.defaultView!;
@@ -90,7 +129,7 @@ test("tabs render on the server without impure global calls", () => {
   expect(
     checkSsrPurity(() =>
       createWebRenderer(createRuntime()).renderToHtml(
-        <Tabs id="server-tabs" label="Views" items={patternItems} />,
+        <Views id="server-tabs" items={patternItems} />,
       ),
     ),
   ).toContain('role="tablist"');
@@ -110,11 +149,11 @@ test("tabs keep panels mounted while controlled selection remains caller-owned",
   const selected = signal("first");
   const requested: string[] = [];
   const html = createWebRenderer(runtime).renderToHtml(
-    <Tabs
+    <Views
       id="test-tabs"
-      label="Views"
+
       value={selected}
-      onValueChange={(value) => requested.push(value)}
+      onValueChange={(value: string) => requested.push(value)}
       items={[
         { value: "first", label: "First", content: "First content" },
         { value: "second", label: "Second", content: "Second content" },
@@ -124,7 +163,7 @@ test("tabs keep panels mounted while controlled selection remains caller-owned",
   expect(html).toContain('aria-hidden="true"');
   expect(html).toContain("First content");
   expect(html).toContain("Second content");
-  (buttons[1]!.onClick as () => void)();
+  (buttons[1]!.onClick as (event: Event) => void)(new Event("click"));
   expect(requested).toEqual(["second"]);
   expect(unwrap(buttons[0]!["aria-selected"])).toBe("true");
   expect(unwrap(panels[1]!.hidden)).toBe(true);
@@ -145,11 +184,11 @@ test("tabs connect panels to their tabs and ignore disabled selection", () => {
     const value = signal("two");
     const changes: string[] = [];
     createWebRenderer(runtime).renderToHtml(
-      <Tabs
+      <Views
         id="views"
-        label="Views"
+
         value={controlled ? value : undefined}
-        onValueChange={(next) => changes.push(next)}
+        onValueChange={(next: string) => changes.push(next)}
         items={[
           { value: "one", label: "One", content: "First page" },
           { value: "two", label: "Two", content: "Second page" },
@@ -157,12 +196,12 @@ test("tabs connect panels to their tabs and ignore disabled selection", () => {
         ]}
       />,
     );
-    expect(tabs[1]!["aria-controls"]).toBe(panels[1]!.id);
-    expect(panels[1]!["aria-labelledby"]).toBe(tabs[1]!.id);
+    expect(unwrap(tabs[1]!["aria-controls"])).toBe(unwrap(panels[1]!.id));
+    expect(unwrap(panels[1]!["aria-labelledby"])).toBe(unwrap(tabs[1]!.id));
     expect(unwrap(tabs[1]!["aria-selected"])).toBe(controlled ? "true" : "false");
     expect(unwrap(panels[1]!.hidden)).toBe(!controlled);
     expect(unwrap(tabs[controlled ? 1 : 0]!.tabIndex)).toBe(0);
-    (tabs[2]!.onClick as () => void)();
+    (tabs[2]!.onClick as (event: Event) => void)(new Event("click"));
     expect(changes).toEqual([]);
   }
 });
@@ -183,13 +222,62 @@ test("tabs without an id generate distinct, connected ARIA references", () => {
     { value: "second", label: "Second", content: "Second content" },
   ];
   const renderer = createWebRenderer(runtime);
-  renderer.renderToHtml(<Tabs label="Views" items={items} />);
-  renderer.renderToHtml(<Tabs label="Views" items={items} />);
+  renderer.renderToHtml(<Views items={items} />);
+  renderer.renderToHtml(<Views items={items} />);
 
   expect(tabs).toHaveLength(4);
   for (const [index, tab] of tabs.entries()) {
-    expect(tab["aria-controls"]).toBe(panels[index]!.id);
-    expect(panels[index]!["aria-labelledby"]).toBe(tab.id);
+    expect(unwrap(tab["aria-controls"])).toBe(unwrap(panels[index]!.id));
+    expect(unwrap(panels[index]!["aria-labelledby"])).toBe(unwrap(tab.id));
   }
-  expect(tabs[0]!.id).not.toBe(tabs[2]!.id);
+  expect(unwrap(tabs[0]!.id)).not.toBe(unwrap(tabs[2]!.id));
+});
+
+test("an authored id connects parts in reverse order and rejected changes leave state alone", async () => {
+  const unavailable = signal(true);
+  const held = signal("first");
+  const controller = createTabsController();
+  const reasons: string[] = [];
+  const mounted = mountComponent(
+    <Tabs
+      value={held}
+      controller={controller}
+      onValueChange={(next, details) => {
+        reasons.push(details.reason);
+        if (next === "second") details.cancel();
+      }}
+    >
+      <TabsPanel value="first" id="author-panel">
+        First content
+      </TabsPanel>
+      <TabsPanel value="second">Second content</TabsPanel>
+      <TabsList aria-label="Views">
+        <TabsTab value="first" id="author-tab">
+          First
+        </TabsTab>
+        <TabsTab value="second" disabled={unavailable}>
+          Second
+        </TabsTab>
+      </TabsList>
+    </Tabs>,
+  );
+  try {
+    await Promise.resolve();
+    const first = mounted.host.querySelector("#author-tab")!;
+    expect(first.getAttribute("aria-controls")).toBe("author-panel");
+    expect(mounted.host.querySelector("#author-panel")?.getAttribute("aria-labelledby")).toBe(
+      "author-tab",
+    );
+    expect(controller.setValue("second")).toBe(false);
+    expect(reasons).toEqual([]);
+    unavailable.value = false;
+    await Promise.resolve();
+    expect(controller.setValue("second")).toBe(false);
+    expect(reasons).toEqual(["imperative"]);
+    expect(controller.getValue()).toBe("first");
+    expect(first.getAttribute("aria-selected")).toBe("true");
+  } finally {
+    mounted.unmount();
+  }
+  expect(controller.focus("first")).toBe(false);
 });

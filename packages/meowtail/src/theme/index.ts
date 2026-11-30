@@ -16,6 +16,7 @@ import { pathLabelStyles } from "./components/path-label.styles";
 import { hoverCardStyles } from "./components/hover-card.styles";
 import { menuStyles } from "./components/menu.styles";
 import { toastStyles } from "./components/toast.styles";
+import { alertDialogStyles } from "./components/alert-dialog.styles";
 import { standardOptions, uiTokens, chatTokens, alertTokens } from "./tokens";
 import { journalUiTokens } from "./journal.tokens";
 import { ottrUiTokens } from "./ottr.tokens";
@@ -24,7 +25,7 @@ import { pineUiTokens } from "./pine.tokens";
 import { irisUiTokens } from "./iris.tokens";
 import { meowUiTokens } from "./meow.tokens";
 import { utilityStyles } from "./utilities";
-import { choiceSelectStyles } from "./components/choice-select.styles";
+import { selectStyles } from "./components/select.styles";
 import { tooltipStyles } from "./components/tooltip.styles";
 import { alertStyles } from "./components/alert.styles";
 import { toolbarStyles } from "./components/toolbar.styles";
@@ -202,12 +203,13 @@ export const standardThemeStyles = [
   pathLabelStyles,
   hoverCardStyles,
   menuStyles,
-  toastStyles,
   outputBlockStyles,
   buttonStyles,
+  toastStyles,
   actionRailStyles,
   metaRowStyles,
   dialogStyles,
+  alertDialogStyles,
   nativeInputStyles,
   fieldStyles,
   badgeStyles,
@@ -245,7 +247,7 @@ export const standardThemeStyles = [
   fieldsetStyles,
   radioGroupStyles,
   tooltipStyles,
-  choiceSelectStyles,
+  selectStyles,
   chatHeaderStyles,
   chatStatusStyles,
   chatFrameStyles,

@@ -3,7 +3,7 @@ import { chatTokens, uiTokens } from "../tokens";
 import type { ChatAttachments } from "../../chat/attachments";
 import type { ChatComposer } from "../../chat/composer";
 import type { ChatFrame } from "../../chat/frame";
-import type { ChoiceSelect } from "../../components/choice-select";
+import type { Select } from "../../components/select";
 import type { IconButton } from "../../components/icon-button";
 import type { LegacyPopup as Popover } from "../../internal/legacy-popup";
 import type { NativeSelect } from "../../components/native-select";
@@ -12,7 +12,7 @@ import { ui } from "../utilities";
 const chatAttachmentsPartRefs = parts<typeof ChatAttachments>("chat-attachments");
 const chatComposerPartRefs = parts<typeof ChatComposer>("chat-composer");
 const chatFramePartRefs = parts<typeof ChatFrame>("chat-frame");
-const choiceSelectPartRefs = parts<typeof ChoiceSelect>("choice-select");
+const choiceSelectPartRefs = parts<typeof Select>("select");
 const iconButtonPartRefs = parts<typeof IconButton>("icon-button");
 const popoverPartRefs = parts<typeof Popover>("legacy-popup");
 const selectPartRefs = parts<typeof NativeSelect>("native-select");
@@ -65,12 +65,12 @@ export const chatComposerStyles = css`
     width: 248px;
   }
 
-  ${chatComposerPartRefs.trailing} ${choiceSelectPartRefs.group}:not(:first-child) {
+  ${chatComposerPartRefs.trailing} ${choiceSelectPartRefs.groupLabel}:not(:first-child) {
     border: 0;
     margin-top: 0;
   }
 
-  ${chatComposerPartRefs.trailing} ${choiceSelectPartRefs.option} {
+  ${chatComposerPartRefs.trailing} ${choiceSelectPartRefs.item} {
     padding: 6px;
     font-size: ${uiTokens.type.body};
     line-height: ${uiTokens.type.line.body};

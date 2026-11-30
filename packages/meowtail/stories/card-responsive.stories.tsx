@@ -9,6 +9,8 @@ import {
   CardHeader,
   CardTitle,
   Field,
+  FieldControl,
+  FieldLabel,
   Inline,
   Input,
   Stack,
@@ -49,8 +51,11 @@ export const CardResponsiveHeaderStory = defineStory({
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <Field label="Kept draft" htmlFor="card-responsive-draft">
-                  <Input id="card-responsive-draft" />
+                <Field>
+                  <FieldLabel>Kept draft</FieldLabel>
+                  <FieldControl>
+                    <Input id="card-responsive-draft" />
+                  </FieldControl>
                 </Field>
               </CardContent>
             </Card>

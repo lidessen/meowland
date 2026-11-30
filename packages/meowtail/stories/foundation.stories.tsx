@@ -15,6 +15,10 @@ import {
   DialogPanel,
   EmptyState,
   Field,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
   Grid,
   Icon,
   IconButton,
@@ -178,32 +182,36 @@ export const FieldsStory = defineStory({
     const delivery = signal("review");
     return (
       <form className="workshop-stack workshop-constrained" data-project-form novalidate>
-        <Field
-          label="Project name"
-          htmlFor="workshop-project"
-          description="Local demo only; nothing is saved to a service."
-        >
-          <Input id="workshop-project" name="project" defaultValue="Meowland" required />
+        <Field>
+          <FieldLabel>Project name</FieldLabel>
+          <FieldDescription id="workshop-project-description">
+            Local demo only; nothing is saved to a service.
+          </FieldDescription>
+          <FieldControl>
+            <Input id="workshop-project" name="project" defaultValue="Meowland" required />
+          </FieldControl>
         </Field>
-        <Field
-          label="Delivery method"
-          htmlFor="workshop-delivery"
-          description="Review the diff first, then decide whether to submit."
-        >
-          <NativeSelect
-            id="workshop-delivery"
-            name="delivery"
-            aria-describedby="workshop-delivery-description"
-            value={delivery}
-            required
-            onChange={(event) => {
-              delivery.value = (event.currentTarget as HTMLSelectElement).value;
-            }}
-          >
-            <option value="draft">Keep draft</option>
-            <option value="review">Review the diff first</option>
-            <option value="export">Export results</option>
-          </NativeSelect>
+        <Field>
+          <FieldLabel>Delivery method</FieldLabel>
+          <FieldDescription id="workshop-delivery-description">
+            Review the diff first, then decide whether to submit.
+          </FieldDescription>
+          <FieldControl>
+            <NativeSelect
+              id="workshop-delivery"
+              name="delivery"
+              aria-describedby="workshop-delivery-description"
+              value={delivery}
+              required
+              onChange={(event) => {
+                delivery.value = (event.currentTarget as HTMLSelectElement).value;
+              }}
+            >
+              <option value="draft">Keep draft</option>
+              <option value="review">Review the diff first</option>
+              <option value="export">Export results</option>
+            </NativeSelect>
+          </FieldControl>
           <div className="workshop-foundation-field-action">
             <span>Not sure which to pick?</span>
             <Button
@@ -217,15 +225,17 @@ export const FieldsStory = defineStory({
             </Button>
           </div>
         </Field>
-        <Field
-          label="Add constraints this work must follow and how you want the results checked when done"
-          htmlFor="workshop-notes"
-        >
-          <Textarea
-            id="workshop-notes"
-            rows={4}
-            placeholder="Write down constraints, or paste longer content…"
-          />
+        <Field>
+          <FieldLabel>
+            Add constraints this work must follow and how you want the results checked when done
+          </FieldLabel>
+          <FieldControl>
+            <Textarea
+              id="workshop-notes"
+              rows={4}
+              placeholder="Write down constraints, or paste longer content…"
+            />
+          </FieldControl>
         </Field>
         <div className="workshop-row">
           <Button type="submit">Save project</Button>
@@ -285,37 +295,39 @@ export const FieldErrorsStory = defineStory({
   covers: ["Field error", "aria-invalid", "aria-describedby", "Input disabled", "Textarea error"],
   render: () => (
     <div className="workshop-stack workshop-constrained">
-      <Field
-        label="Project name"
-        htmlFor="workshop-invalid"
-        error="Enter a project name; spaces alone are not enough."
-      >
-        <Input id="workshop-invalid" defaultValue="" />
+      <Field>
+        <FieldLabel>Project name</FieldLabel>
+        <FieldControl>
+          <Input id="workshop-invalid" defaultValue="" />
+        </FieldControl>
+        <FieldError>Enter a project name; spaces alone are not enough.</FieldError>
       </Field>
-      <Field
-        label="Working directory"
-        htmlFor="workshop-disabled"
-        description="The directory cannot be changed while running."
-      >
-        <Input id="workshop-disabled" value="/workspace/meowland" disabled />
+      <Field>
+        <FieldLabel>Working directory</FieldLabel>
+        <FieldDescription>The directory cannot be changed while running.</FieldDescription>
+        <FieldControl>
+          <Input id="workshop-disabled" value="/workspace/meowland" disabled />
+        </FieldControl>
       </Field>
-      <Field
-        label="Runtime environment"
-        htmlFor="workshop-disabled-select"
-        description="Cannot be switched while work is in progress."
-      >
-        <NativeSelect id="workshop-disabled-select" disabled>
-          <option>Local workspace</option>
-        </NativeSelect>
+      <Field>
+        <FieldLabel>Runtime environment</FieldLabel>
+        <FieldDescription>Cannot be switched while work is in progress.</FieldDescription>
+        <FieldControl>
+          <NativeSelect id="workshop-disabled-select" disabled>
+            <option>Local workspace</option>
+          </NativeSelect>
+        </FieldControl>
       </Field>
-      <Field
-        label="Additional notes"
-        htmlFor="workshop-invalid-notes"
-        error="The description exceeds the length allowed by this sample; shorten it and continue."
-      >
-        <Textarea id="workshop-invalid-notes" rows={3}>
-          A longer description that needs to be added.
-        </Textarea>
+      <Field>
+        <FieldLabel>Additional notes</FieldLabel>
+        <FieldControl>
+          <Textarea id="workshop-invalid-notes" rows={3}>
+            A longer description that needs to be added.
+          </Textarea>
+        </FieldControl>
+        <FieldError>
+          The description exceeds the length allowed by this sample; shorten it and continue.
+        </FieldError>
       </Field>
     </div>
   ),
@@ -440,8 +452,11 @@ export const CompactEmptyStateStory = defineStory({
     "Page-level and local empty states share one structure; local descriptions keep a reading scale, and actions sit next to the corresponding empty area.",
   render: () => (
     <Stack>
-      <Field label="Directory filter" htmlFor="compact-empty-filter">
-        <Input id="compact-empty-filter" placeholder="Enter a file name" />
+      <Field>
+        <FieldLabel>Directory filter</FieldLabel>
+        <FieldControl>
+          <Input id="compact-empty-filter" placeholder="Enter a file name" />
+        </FieldControl>
       </Field>
       <Grid minColumnWidth="normal">
         <Card>

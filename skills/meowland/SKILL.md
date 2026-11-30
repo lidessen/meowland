@@ -111,7 +111,7 @@ Writing a `<div>` structure for something the library has is the most common mis
    `https://meowland.dev/components.md` (newest source). Start with the complete composition for
    the task; use its parts only when it cannot express the task.
 2. Read the component's page before first use: `https://meowland.dev/components/<kebab-name>.md`
-   (for example `/components/choice-select.md`). It has the import line, every prop with its type
+   (for example `/components/select.md`). It has the import line, every prop with its type
    and default, the DOM parts and the code of each example. Offline, read the declaration in
    `node_modules/meowtail/dist/src/components/<kebab-name>.d.ts` (chat parts under
    `dist/src/chat/`).

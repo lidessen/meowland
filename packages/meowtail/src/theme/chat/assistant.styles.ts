@@ -228,7 +228,7 @@ export const assistantStyles = css`
     z-index: 1;
     display: flex;
     flex-direction: column;
-    justify-content: flex-end;
+    justify-content: safe flex-end;
     box-sizing: border-box;
     padding: ${uiTokens.space.section} ${uiTokens.space.panel};
     overflow-y: auto;

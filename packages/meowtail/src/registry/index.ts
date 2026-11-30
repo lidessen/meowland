@@ -19,6 +19,7 @@ export const MeowtailComponent = {
   SegmentedControl: "segmented-control",
   TextShimmer: "text-shimmer",
   RiskConfirmation: "risk-confirmation",
+  AlertDialog: "alert-dialog",
   WebBlock: "web-block",
   JsonTree: "json-tree",
   JsonBlock: "json-block",
@@ -29,6 +30,7 @@ export const MeowtailComponent = {
   Menu: "menu",
   ContextMenu: "context-menu",
   Toast: "toast",
+  ToastRegion: "toast-region",
   TerminalBlock: "terminal-block",
   ReadBlock: "read-block",
   DiffBlock: "diff-block",
@@ -91,7 +93,7 @@ export const MeowtailComponent = {
   TaskList: "task-list",
   ChatReasoning: "chat-reasoning",
   NativeSelect: "native-select",
-  ChoiceSelect: "choice-select",
+  Select: "select",
   RadioGroup: "radio-group",
   Popover: "popover",
   SearchInput: "search-input",
@@ -166,6 +168,7 @@ export const meowtailComponents = [
   Components.SegmentedControl,
   Components.TextShimmer,
   Components.RiskConfirmation,
+  Components.AlertDialog,
   Components.WebBlock,
   Components.JsonTree,
   Components.JsonBlock,
@@ -176,6 +179,7 @@ export const meowtailComponents = [
   Components.Menu,
   Components.ContextMenu,
   Components.Toast,
+  Components.ToastRegion,
   OutputBlock,
   Components.TerminalBlock,
   Components.ReadBlock,
@@ -244,7 +248,7 @@ export const meowtailComponents = [
   Components.Badge,
   Components.Input,
   Components.NativeSelect,
-  Components.ChoiceSelect,
+  Components.Select,
   Components.Popover,
   Components.SearchInput,
   Components.PathPicker,
@@ -334,6 +338,9 @@ declare module "meowjsx" {
     "risk-confirmation": {
       parts: ComponentParts<typeof import("../components/risk-confirmation").RiskConfirmation>;
     };
+    "alert-dialog": {
+      parts: ComponentParts<typeof import("../components/alert-dialog").AlertDialog>;
+    };
     "web-block": { parts: ComponentParts<typeof import("../components/web-block").WebBlock> };
     "json-tree": { parts: ComponentParts<typeof import("../components/json-tree").JsonTree> };
     "json-block": { parts: ComponentParts<typeof import("../components/json-block").JsonBlock> };
@@ -350,6 +357,7 @@ declare module "meowjsx" {
       parts: ComponentParts<typeof import("../components/context-menu").ContextMenu>;
     };
     toast: { parts: ComponentParts<typeof import("../components/toast").Toast> };
+    "toast-region": { parts: ComponentParts<typeof import("../components/toast").ToastRegion> };
     "output-block": {
       parts: ComponentParts<typeof import("../components/output-block").OutputBlock>;
     };
@@ -435,9 +443,7 @@ declare module "meowjsx" {
     "native-select": {
       parts: ComponentParts<typeof import("../components/native-select").NativeSelect>;
     };
-    "choice-select": {
-      parts: ComponentParts<typeof import("../components/choice-select").ChoiceSelect>;
-    };
+    select: { parts: ComponentParts<typeof import("../components/select").Select> };
     "radio-group": {
       parts: ComponentParts<typeof import("../components/radio-group").RadioGroup>;
     };

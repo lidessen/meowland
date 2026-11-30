@@ -233,6 +233,7 @@ export function createPopup(options: PopupEngineOptions) {
       const hadFocus = surface.contains(activeElementInRoot(surface));
       stopPosition();
       stopPosition = () => {};
+      restoreWidth();
       stack.splice(index, 1);
       if (!isDialog) updateModal(surface, false);
       const returnFocus = restore;
@@ -247,8 +248,27 @@ export function createPopup(options: PopupEngineOptions) {
     }
   };
 
+  let restoreWidth = () => {};
   const attach = (element: HTMLElement) => {
     panel = element;
+    let savedWidth: { value: string; priority: string } | undefined;
+    let engineWidth: string | undefined;
+    const setWidth = (width: string) => {
+      const current = element.style.getPropertyValue("width");
+      if (!savedWidth || current !== engineWidth)
+        savedWidth = { value: current, priority: element.style.getPropertyPriority("width") };
+      element.style.setProperty("width", width);
+      engineWidth = element.style.getPropertyValue("width");
+    };
+    restoreWidth = () => {
+      if (savedWidth && element.style.getPropertyValue("width") === engineWidth) {
+        if (savedWidth.value)
+          element.style.setProperty("width", savedWidth.value, savedWidth.priority);
+        else element.style.removeProperty("width");
+      }
+      savedWidth = undefined;
+      engineWidth = undefined;
+    };
     alive = true;
     dismissers.set(element, () => {
       restore = false;
@@ -297,10 +317,10 @@ export function createPopup(options: PopupEngineOptions) {
           right: "0",
           top: "auto",
           bottom: "0",
-          width: "100%",
           maxWidth: "100%",
           maxHeight: "90dvh",
         });
+        setWidth("100%");
         element.dataset.side = "bottom";
         element.dataset.align = "center";
         element.style.setProperty("--transform-origin", "50% 100%");
@@ -308,7 +328,7 @@ export function createPopup(options: PopupEngineOptions) {
       }
       element.style.right = "auto";
       element.style.bottom = "auto";
-      if (!options.matchTriggerWidth) element.style.width = "";
+      if (!options.matchTriggerWidth) restoreWidth();
       const reference = referenceFor(anchor);
       const align = options.align ?? "start";
       const side = options.side ?? "bottom";
@@ -334,7 +354,7 @@ export function createPopup(options: PopupEngineOptions) {
                 `${Math.max(0, Math.floor(availableHeight))}px`,
               );
               if (options.matchTriggerWidth)
-                element.style.width = `${Math.min(Math.floor(rects.reference.width), width)}px`;
+                setWidth(`${Math.min(Math.floor(rects.reference.width), width)}px`);
             },
           }),
         ],
@@ -511,6 +531,7 @@ export function createPopup(options: PopupEngineOptions) {
       if (alive && element.isConnected) sync();
     });
     return () => {
+      restoreWidth();
       alive = false;
       positionVersion++;
       observer.disconnect();

@@ -4,11 +4,21 @@ import { defineStory } from "meowbook";
 import {
   Button,
   Field,
+  FieldControl,
+  FieldDescription,
+  FieldLabel,
   Input,
   Popover,
   PopoverTrigger,
   PopoverContent,
-  ChoiceSelect,
+  Select,
+  SelectContent,
+  SelectEmpty,
+  SelectIndicator,
+  SelectList,
+  SelectSearch,
+  SelectTrigger,
+  SelectValue,
   Dialog,
   DialogContent,
   DialogPanel,
@@ -84,8 +94,11 @@ export const PopoverEscapeStory = defineStory({
                     }}
                   >
                     <Stack gap="section">
-                      <Field label="Local draft">
-                        <Input aria-label="Local draft" />
+                      <Field>
+                        <FieldLabel>Local draft</FieldLabel>
+                        <FieldControl>
+                          <Input aria-label="Local draft" />
+                        </FieldControl>
                       </Field>
                       {mapSignal(mounted, (shown) =>
                         shown ? (
@@ -200,8 +213,11 @@ export const PopoverStory = defineStory({
                   <h2 id="display-title">Display settings</h2>
                   <p>Affects only the current preview.</p>
                 </header>
-                <Field label="Display name" htmlFor="popover-name">
-                  <Input id="popover-name" defaultValue="Work view" />
+                <Field>
+                  <FieldLabel>Display name</FieldLabel>
+                  <FieldControl>
+                    <Input id="popover-name" defaultValue="Work view" />
+                  </FieldControl>
                 </Field>
                 <Popover id="nested-popover">
                   <PopoverTrigger
@@ -348,14 +364,14 @@ export const PopoverStory = defineStory({
 
 export const ChoiceSelectStory = defineStory({
   id: "choice-select",
-  title: "Choice Select · Custom popup and keyboard",
+  title: "Select · Custom popup and keyboard",
   group: "Forms and selection",
   groupOrder: 40,
-  component: "ChoiceSelect",
+  component: "Select",
   variant: "Keyboard and forms",
   description:
     "A popover carries single selection; arrow keys, character navigation, and native form validation stay continuous.",
-  covers: ["ChoiceSelect", "Popover", "keyboard", "required", "form reset"],
+  covers: ["Select", "Popover", "keyboard", "required", "form reset"],
   render() {
     const feedback = signal("Configuration is only demoed locally; no content is published.");
     const controlled = signal("draft");
@@ -372,84 +388,123 @@ export const ChoiceSelectStory = defineStory({
           <h2>Prepare delivery</h2>
           <p>Options expand in place, and long names remain fully readable.</p>
         </header>
-        <Field
-          label="Delivery target"
-          htmlFor="custom-delivery"
-          description="Arrow keys move, Enter confirms, Escape returns."
-        >
-          <ChoiceSelect
-            id="custom-delivery"
-            name="delivery"
-            defaultValue="review"
-            options={[
-              { value: "draft", label: "Keep as a local draft", group: "Current project" },
-              {
-                value: "review",
-                label:
-                  "Hand to the project owner to review all changes and the verification record",
-                group: "Current project",
-              },
-              {
-                value: "remote",
-                label: "Remote project · not connected",
-                group: "Other locations",
-                disabled: true,
-              },
-              {
-                value: "archived",
-                label: "File into the project archive",
-                group: "Other locations",
-              },
-            ]}
-          />
+        <Field>
+          <FieldLabel>Delivery target</FieldLabel>
+          <FieldDescription>Arrow keys move, Enter confirms, Escape returns.</FieldDescription>
+          <FieldControl>
+            <Select
+              id="custom-delivery"
+              name="delivery"
+              defaultValue="review"
+              items={[
+                { value: "draft", label: "Keep as a local draft", group: "Current project" },
+                {
+                  value: "review",
+                  label:
+                    "Hand to the project owner to review all changes and the verification record",
+                  group: "Current project",
+                },
+                {
+                  value: "remote",
+                  label: "Remote project · not connected",
+                  group: "Other locations",
+                  disabled: true,
+                },
+                {
+                  value: "archived",
+                  label: "File into the project archive",
+                  group: "Other locations",
+                },
+              ]}
+            >
+              <SelectTrigger>
+                <SelectValue />
+                <SelectIndicator />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectList />
+              </SelectContent>
+            </Select>
+          </FieldControl>
         </Field>
-        <Field
-          label="Release environment"
-          htmlFor="custom-environment"
-          description="Required; native form validation applies on submit."
-        >
-          <ChoiceSelect
-            id="custom-environment"
-            name="environment"
-            required
-            placeholder="Select an environment…"
-            options={[
-              { value: "local", label: "Local preview only" },
-              { value: "staging", label: "Staging environment" },
-            ]}
-          />
+        <Field>
+          <FieldLabel>Release environment</FieldLabel>
+          <FieldDescription>Required; native form validation applies on submit.</FieldDescription>
+          <FieldControl>
+            <Select
+              id="custom-environment"
+              name="environment"
+              required
+              items={[
+                { value: "local", label: "Local preview only" },
+                { value: "staging", label: "Staging environment" },
+              ]}
+              labels={{ placeholder: "Select an environment…" }}
+            >
+              <SelectTrigger>
+                <SelectValue />
+                <SelectIndicator />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectList />
+              </SelectContent>
+            </Select>
+          </FieldControl>
         </Field>
-        <Field label="Searchable model" htmlFor="searchable-model">
-          <ChoiceSelect
-            id="searchable-model"
-            searchable
-            searchPlaceholder="Search by model name or ID"
-            defaultValue=""
-            options={[
-              { value: "", label: "Follow the runner default" },
-              { value: "gpt-6-astra", label: "GPT-6-Astra · gpt-6-astra" },
-              { value: "gpt-6-sol", label: "GPT-6-Sol · gpt-6-sol" },
-              { value: "gpt-6-luna", label: "GPT-6-Luna · gpt-6-luna" },
-            ]}
-          />
+        <Field>
+          <FieldLabel>Searchable model</FieldLabel>
+          <FieldControl>
+            <Select
+              id="searchable-model"
+              defaultValue=""
+              items={[
+                { value: "", label: "Follow the runner default" },
+                { value: "gpt-6-astra", label: "GPT-6-Astra · gpt-6-astra" },
+                { value: "gpt-6-sol", label: "GPT-6-Sol · gpt-6-sol" },
+                { value: "gpt-6-luna", label: "GPT-6-Luna · gpt-6-luna" },
+              ]}
+              labels={{ search: "Search by model name or ID" }}
+            >
+              <SelectTrigger>
+                <SelectValue />
+                <SelectIndicator />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectSearch />
+                <SelectList />
+                <SelectEmpty />
+              </SelectContent>
+            </Select>
+          </FieldControl>
         </Field>
-        <Field
-          label="Controlled select"
-          htmlFor="custom-controlled"
-          description="A form reset keeps the caller's current selection."
-        >
-          <ChoiceSelect
-            id="custom-controlled"
-            name="controlled"
-            value={controlled}
-            onValueChange={(next) => {
-              controlled.value = next;
-            }}
-            options={[
-              { value: "draft", label: "Keep draft" },
-              { value: "review", label: "Submit for review" },
-            ]}
-          />
+        <Field>
+          <FieldLabel>Controlled select</FieldLabel>
+          <FieldDescription>A form reset keeps the caller's current selection.</FieldDescription>
+          <FieldControl>
+            <Select
+              id="custom-controlled"
+              name="controlled"
+              value={controlled}
+              onValueChange={(next) => {
+                if (next !== null)
+                  ((next) => {
+                    controlled.value = next;
+                  })(next);
+              }}
+              items={[
+                { value: "draft", label: "Keep draft" },
+                { value: "review", label: "Submit for review" },
+              ]}
+            >
+              <SelectTrigger>
+                <SelectValue />
+                <SelectIndicator />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectList />
+              </SelectContent>
+            </Select>
+          </FieldControl>
         </Field>
         <div className="workshop-actions">
           <Button type="submit">Submit configuration</Button>

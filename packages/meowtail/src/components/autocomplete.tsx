@@ -4,6 +4,7 @@ import {
   LegacyPopup as Popover,
   type LegacyPopupTriggerBindings as PopoverTriggerBindings,
 } from "../internal/legacy-popup";
+import { deferStaticAttribute } from "meowjsx/web";
 import { createListbox } from "../behaviors";
 import { elementByIdInRoot } from "../shared/dom-root";
 import { elementId } from "../shared/element-id";
@@ -17,8 +18,8 @@ export interface AutocompleteSuggestion {
 }
 
 export interface AutocompleteProps extends Props {
-  /** Id of the text input; also the base for the list ids. Generated when omitted. */
-  id?: string;
+  /** Id of the text input. A default is generated when omitted. */
+  id?: MaybeSignal<string | undefined>;
   /** Controlled text. Omit it to keep a local draft that starts at defaultValue. */
   value?: MaybeSignal<string>;
   defaultValue?: string;
@@ -50,7 +51,7 @@ export interface AutocompleteProps extends Props {
  */
 export function Autocomplete(
   {
-    id = elementId("autocomplete"),
+    id: authoredId,
     value,
     defaultValue = "",
     onValueChange,
@@ -72,6 +73,10 @@ export function Autocomplete(
 ) {
   const local = signal(defaultValue);
   const current = value !== undefined ? value : local;
+  const id = typeof authoredId === "string" ? authoredId : elementId("autocomplete");
+  const controlId = isSignal(authoredId)
+    ? deferStaticAttribute(derived(() => authoredId.value ?? id))
+    : id;
   const listId = `${id}-list`;
   // The reader asked for the list; it shows only when there is something to show.
   const wanted = signal(false);
@@ -195,10 +200,10 @@ export function Autocomplete(
           if (!next) close();
         },
         matchTriggerWidth: true,
-        trigger: (bindings: PopoverTriggerBindings) => (
+        trigger: (_bindings: PopoverTriggerBindings) => (
           <input
             {...props}
-            id={bindings.id}
+            id={controlId}
             type="text"
             role="combobox"
             name={name}

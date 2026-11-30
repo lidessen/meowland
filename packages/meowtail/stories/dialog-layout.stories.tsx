@@ -10,6 +10,8 @@ import {
   DialogHeader,
   DialogPanel,
   Field,
+  FieldControl,
+  FieldLabel,
   Icon,
   IconButton,
   Input,
@@ -90,13 +92,16 @@ export const DialogLayoutStory = defineStory({
                     }
                   >
                     <Stack gap="group">
-                      <Field label={`${name} draft`} htmlFor={`${kind}-draft`}>
-                        <Input
-                          id={`${kind}-draft`}
-                          name="draft"
-                          defaultValue="Keep the current input"
-                          required
-                        />
+                      <Field>
+                        <FieldLabel>{`${name} draft`}</FieldLabel>
+                        <FieldControl>
+                          <Input
+                            id={`${kind}-draft`}
+                            name="draft"
+                            defaultValue="Keep the current input"
+                            required
+                          />
+                        </FieldControl>
                       </Field>
                       {kind !== "short" ? (
                         Array.from({ length: 24 }, (_, i) => (

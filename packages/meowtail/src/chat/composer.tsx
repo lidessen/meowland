@@ -32,7 +32,7 @@ export interface ChatComposerProps extends Props {
   attachments?: Child;
   /**
    * Choices the draft is submitted with (model, project, priority) beside the send action, usually
-   * host-controlled ChoiceSelects; options and state belong to the host.
+   * host-controlled Selects; options and state belong to the host.
    */
   trailing?: Child;
   /** Supporting instructions below the writing surface, associated through hintId. */

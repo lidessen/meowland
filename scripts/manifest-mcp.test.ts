@@ -33,7 +33,7 @@ describe("component manifest", () => {
     const web = entries.find((entry) => entry.name === "web-block")!;
     expect(web.props.find((prop) => prop.name === "kind")?.type).toBe('"search" | "fetch"');
     expect(web.props.find((prop) => prop.name === "url")?.optional).toBe(true);
-    const choice = entries.find((entry) => entry.name === "choice-select")!;
+    const choice = entries.find((entry) => entry.name === "select")!;
     expect(choice.behaviors).toContain("createListbox");
     expect(choice.props.find((prop) => prop.name === "value")?.liveness).toBe("signal");
     expect(choice.examples).toContain("choice-select-grouped");

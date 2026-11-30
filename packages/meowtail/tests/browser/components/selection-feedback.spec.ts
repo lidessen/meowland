@@ -59,7 +59,7 @@ test("segmented radio keyboard skips disabled choice and confirmation requires a
   expect(await originalRadio!.evaluate((node) => node.isConnected)).toBe(true);
   const trigger = page.getByRole("button", { name: "Remove example", exact: true });
   await trigger.click();
-  const dialog = page.getByRole("dialog", { name: "Remove example" });
+  const dialog = page.getByRole("alertdialog", { name: "Remove example" });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole("button", { name: "Confirm removal" })).toBeDisabled();
   await dialog.getByRole("checkbox").focus();

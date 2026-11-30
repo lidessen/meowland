@@ -1,7 +1,17 @@
 import { h } from "meowjsx";
 import { mapSignal, signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { ActionRow, Button, Field, Stack, TokenField, type TokenFieldToken } from "meowtail";
+import {
+  ActionRow,
+  Button,
+  Field,
+  FieldControl,
+  FieldError,
+  FieldLabel,
+  Stack,
+  TokenField,
+  type TokenFieldToken,
+} from "meowtail";
 import { Measure, Note, Specimen, Specimens } from "./specimen";
 
 const people = new Map([
@@ -42,30 +52,34 @@ export const TokenFieldStory = defineStory({
               }}
             >
               <Stack>
-                <Field label="To" error={message}>
-                  <TokenField
-                    name="to"
-                    required
-                    placeholder="Add a person"
-                    tokens={recipients}
-                    onAdd={(text) => {
-                      const id = text.toLowerCase();
-                      if (recipients.value.some((item) => item.id === id)) {
-                        message.value = `${text} is already added.`;
-                        return false;
-                      }
-                      const label = people.get(id);
-                      recipients.value = [
-                        ...recipients.value,
-                        label ? { id, label } : { id, label: text, invalid: true },
-                      ];
-                      message.value = label ? "" : `${text} is not in this workspace.`;
-                    }}
-                    onRemove={(id) => {
-                      recipients.value = recipients.value.filter((item) => item.id !== id);
-                      if (!recipients.value.some((item) => item.invalid)) message.value = "";
-                    }}
-                  />
+                <Field>
+                  <FieldLabel>To</FieldLabel>
+                  <FieldControl>
+                    <TokenField
+                      name="to"
+                      required
+                      placeholder="Add a person"
+                      tokens={recipients}
+                      onAdd={(text) => {
+                        const id = text.toLowerCase();
+                        if (recipients.value.some((item) => item.id === id)) {
+                          message.value = `${text} is already added.`;
+                          return false;
+                        }
+                        const label = people.get(id);
+                        recipients.value = [
+                          ...recipients.value,
+                          label ? { id, label } : { id, label: text, invalid: true },
+                        ];
+                        message.value = label ? "" : `${text} is not in this workspace.`;
+                      }}
+                      onRemove={(id) => {
+                        recipients.value = recipients.value.filter((item) => item.id !== id);
+                        if (!recipients.value.some((item) => item.invalid)) message.value = "";
+                      }}
+                    />
+                  </FieldControl>
+                  <FieldError>{message}</FieldError>
                 </Field>
                 <ActionRow>
                   <Button type="submit">Send</Button>
@@ -77,30 +91,36 @@ export const TokenFieldStory = defineStory({
         </Specimen>
         <Specimen label="Free labels">
           <Measure width="narrow">
-            <Field label="Labels">
-              <TokenField
-                tokens={labels}
-                onAdd={(text) => {
-                  if (labels.value.some((item) => item.id === text)) return false;
-                  labels.value = [...labels.value, { id: text, label: text }];
-                }}
-                onRemove={(id) => {
-                  labels.value = labels.value.filter((item) => item.id !== id);
-                }}
-              />
+            <Field>
+              <FieldLabel>Labels</FieldLabel>
+              <FieldControl>
+                <TokenField
+                  tokens={labels}
+                  onAdd={(text) => {
+                    if (labels.value.some((item) => item.id === text)) return false;
+                    labels.value = [...labels.value, { id: text, label: text }];
+                  }}
+                  onRemove={(id) => {
+                    labels.value = labels.value.filter((item) => item.id !== id);
+                  }}
+                />
+              </FieldControl>
             </Field>
             <Note>{mapSignal(labels, (items) => `${items.length} labels.`)}</Note>
           </Measure>
         </Specimen>
         <Specimen label="Disabled">
           <Measure width="narrow">
-            <Field label="Watchers">
-              <TokenField
-                tokens={[{ id: "ada", label: "Ada Lovelace" }]}
-                onAdd={() => {}}
-                onRemove={() => {}}
-                disabled
-              />
+            <Field>
+              <FieldLabel>Watchers</FieldLabel>
+              <FieldControl>
+                <TokenField
+                  tokens={[{ id: "ada", label: "Ada Lovelace" }]}
+                  onAdd={() => {}}
+                  onRemove={() => {}}
+                  disabled
+                />
+              </FieldControl>
             </Field>
           </Measure>
         </Specimen>

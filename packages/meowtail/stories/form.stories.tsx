@@ -1,7 +1,21 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { ChoiceSelect, Field, Form, Input, Switch } from "meowtail";
+import {
+  Select,
+  SelectContent,
+  SelectIndicator,
+  SelectList,
+  SelectTrigger,
+  SelectValue,
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldLabel,
+  Form,
+  Input,
+  Switch,
+} from "meowtail";
 import { Measure, Note, Specimen, Specimens } from "./specimen";
 
 export const FormStory = defineStory({
@@ -47,21 +61,39 @@ export const FormStory = defineStory({
                 }, 700);
               }}
             >
-              <Field label="Connection name">
-                <Input name="name" required defaultValue="Production" />
+              <Field>
+                <FieldLabel>Connection name</FieldLabel>
+                <FieldControl>
+                  <Input name="name" required defaultValue="Production" />
+                </FieldControl>
               </Field>
-              <Field label="Host" description="Including the scheme, for example https://…">
-                <Input name="host" type="url" required placeholder="https://api.example.com" />
+              <Field>
+                <FieldLabel>Host</FieldLabel>
+                <FieldDescription>Including the scheme, for example https://…</FieldDescription>
+                <FieldControl>
+                  <Input name="host" type="url" required placeholder="https://api.example.com" />
+                </FieldControl>
               </Field>
-              <Field label="Region">
-                <ChoiceSelect
-                  name="region"
-                  required
-                  options={[
-                    { value: "eu", label: "Europe" },
-                    { value: "us", label: "United States" },
-                  ]}
-                />
+              <Field>
+                <FieldLabel>Region</FieldLabel>
+                <FieldControl>
+                  <Select
+                    name="region"
+                    required
+                    items={[
+                      { value: "eu", label: "Europe" },
+                      { value: "us", label: "United States" },
+                    ]}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                      <SelectIndicator />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectList />
+                    </SelectContent>
+                  </Select>
+                </FieldControl>
               </Field>
               <Switch name="verify" label="Verify certificates" defaultChecked />
             </Form>

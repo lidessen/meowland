@@ -6,7 +6,12 @@ import {
   ChatAttachments,
   ChatComposer,
   ChatStatus,
-  ChoiceSelect,
+  Select,
+  SelectContent,
+  SelectIndicator,
+  SelectList,
+  SelectTrigger,
+  SelectValue,
   Icon,
   IconButton,
   Inline,
@@ -60,18 +65,25 @@ export const ComposerFooterStory = defineStory({
               variant="quiet"
               onClick={() => {
                 trailing.value = (
-                  <ChoiceSelect
+                  <Select
                     aria-label="Model"
                     defaultValue="long"
-                    options={[
+                    items={[
                       {
                         value: "long",
                         label:
                           "AnUnbrokenProviderAndModelIdentifierThatStillNeedsAReachableSelector",
                       },
                     ]}
-                    placement="top"
-                  />
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                      <SelectIndicator />
+                    </SelectTrigger>
+                    <SelectContent side="top">
+                      <SelectList />
+                    </SelectContent>
+                  </Select>
                 );
               }}
             >

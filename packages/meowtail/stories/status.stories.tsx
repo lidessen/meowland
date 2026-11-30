@@ -3,6 +3,8 @@ import { defineStory } from "meowbook";
 import {
   Button,
   Field,
+  FieldControl,
+  FieldLabel,
   Inline,
   Input,
   ListGroup,
@@ -63,8 +65,11 @@ export const StatusStory = defineStory({
             state="danger"
             label="Connection failed for development-workspace-with-a-long-identifier; retry after checking its configuration."
           />
-          <Field label="Connection name" htmlFor={`status-connection-${scheme}`}>
-            <Input id={`status-connection-${scheme}`} defaultValue="Development workspace" />
+          <Field>
+            <FieldLabel>Connection name</FieldLabel>
+            <FieldControl>
+              <Input id={`status-connection-${scheme}`} defaultValue="Development workspace" />
+            </FieldControl>
           </Field>
         </Stack>
       )}

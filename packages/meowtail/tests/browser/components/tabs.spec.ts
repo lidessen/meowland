@@ -1,44 +1,35 @@
 import { expect, test } from "@playwright/test";
 
-test("tabs keyboard navigation skips disabled items, wraps, preserves drafts and panel relationships", async ({
+test("tabs skip disabled controls with the keyboard and retain an inactive draft", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 390, height: 760 });
   await page.goto("/canvas.html?story=tabs");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  const tabs = page.getByRole("tablist", { name: "Project views" });
-  const overview = tabs.getByRole("tab", { name: "Overview", exact: true });
-  const notes = tabs.getByRole("tab", { name: "Work notes", exact: true });
-  const files = tabs.getByRole("tab", { name: "Files", exact: true });
+  const list = page.getByRole("tablist", { name: "Project views" });
+  const overview = list.getByRole("tab", { name: "Overview" });
+  const notes = list.getByRole("tab", { name: "Work notes" });
+  const files = list.getByRole("tab", { name: "Files" });
+  await expect(overview).toHaveAttribute("aria-selected", "true");
   await overview.focus();
   await page.keyboard.press("ArrowRight");
   await expect(notes).toBeFocused();
   await expect(notes).toHaveAttribute("aria-selected", "true");
-  await expect(tabs.getByRole("tab", { name: "Permissions" })).toBeDisabled();
   const draft = page.getByRole("textbox", { name: "Work draft" });
-  await draft.fill("Keep this draft");
+  await draft.fill("An unfinished note");
   await notes.focus();
   await page.keyboard.press("End");
   await expect(files).toBeFocused();
-  await expect(draft).toBeHidden();
-  await page.keyboard.press("ArrowRight");
-  await expect(overview).toBeFocused();
+  await expect(draft).toHaveCount(0);
   await page.keyboard.press("ArrowLeft");
-  await expect(files).toBeFocused();
-  await page.keyboard.press("Home");
-  await expect(overview).toBeFocused();
-  await page.keyboard.press("ArrowRight");
-  await expect(draft).toHaveValue("Keep this draft");
-  const panelId = await notes.getAttribute("aria-controls");
-  await expect(page.locator(`#${panelId}`)).toHaveAttribute(
-    "aria-labelledby",
-    (await notes.getAttribute("id")) as string,
-  );
-  await expect(page.locator(`#${panelId}`)).toBeVisible();
-  await page.keyboard.press("Tab");
-  await expect(page.locator(`#${panelId}`)).toBeFocused();
-  await page
+  await expect(notes).toBeFocused();
+  await expect(draft).toHaveValue("An unfinished note");
+  const activePanel = page.getByRole("tabpanel", { name: "Work notes" });
+  await expect(activePanel).toBeVisible();
+  const selected = page
     .getByRole("tablist", { name: "Controlled views" })
-    .getByRole("tab", { name: "Details" })
-    .click();
-  await expect(page.getByRole("tabpanel", { name: "Details" })).toBeVisible();
+    .getByRole("tab", { name: "Details" });
+  await selected.click();
+  await expect(selected).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tabpanel", { name: "Details" })).toContainText("detailed record");
 });

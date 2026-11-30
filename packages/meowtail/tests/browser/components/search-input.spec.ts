@@ -24,8 +24,7 @@ test("search supports filtering, clearing and native field states across appeara
     "aria-invalid",
     "true",
   );
-  await expect(page.getByRole("searchbox", { name: "Query format" })).toHaveAttribute(
-    "aria-describedby",
-    "invalid-query-error",
+  await expect(page.getByRole("searchbox", { name: "Query format" })).toHaveAccessibleDescription(
+    "This sample accepts title text only; remove the filter expression.",
   );
 });

@@ -66,7 +66,17 @@ export {
   type DialogOpenChangeReason,
 } from "./dialog";
 export { EmptyState, type EmptyStateProps, emptyStateOptions } from "./empty-state";
-export { Field, type FieldProps } from "./field";
+export {
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  type FieldLabelProps,
+  type FieldPartProps,
+  type FieldProps,
+  type FieldState,
+} from "./field";
 export { CredentialSource, type CredentialSourceProps } from "./credential-source";
 export { IconButton, type IconButtonProps, iconButtonOptions } from "./icon-button";
 export { Toolbar, type ToolbarProps } from "./toolbar";
@@ -103,7 +113,36 @@ export {
 } from "./task-list";
 export { Switch, type SwitchProps } from "./switch";
 export { NativeSelect, type NativeSelectProps } from "./native-select";
-export { ChoiceSelect, type ChoiceSelectProps, type ChoiceOption } from "./choice-select";
+export {
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectIcon,
+  SelectIndicator,
+  SelectContent,
+  SelectList,
+  SelectItem,
+  SelectItemLabel,
+  SelectItemDescription,
+  SelectGroup,
+  SelectGroupLabel,
+  SelectSearch,
+  SelectEmpty,
+  createSelectController,
+  type SelectProps,
+  type SelectItemProps,
+  type SelectItemData,
+  type SelectLabels,
+  type SelectPartProps,
+  type SelectContentProps,
+  type SelectItemPartProps,
+  type SelectState,
+  type SelectItemState,
+  type SelectController,
+  type SelectResult,
+  type SelectValueChangeReason,
+  type SelectOpenChangeReason,
+} from "./select";
 export {
   Popover,
   PopoverTrigger,
@@ -174,7 +213,27 @@ export type { LayoutAlign, LayoutJustify, LayoutGap } from "./layout-types";
 export { Inline, type InlineProps } from "./inline";
 export { Grid, type GridProps, gridOptions } from "./grid";
 export { Container, type ContainerProps, containerOptions } from "./container";
-export { Tabs, type TabsProps, type TabItem, tabsCount, tabsIndex } from "./tabs";
+export {
+  Tabs,
+  TabsIndicator,
+  TabsList,
+  TabsPanel,
+  TabsTab,
+  createTabsController,
+  tabsCount,
+  tabsIndex,
+  type TabsActivation,
+  type TabsChangeReason,
+  type TabsController,
+  type TabsOrientation,
+  type TabsPanelProps,
+  type TabsPanelState,
+  type TabsPartProps,
+  type TabsProps,
+  type TabsState,
+  type TabsTabProps,
+  type TabsTabState,
+} from "./tabs";
 export { Breadcrumb, type BreadcrumbProps, type BreadcrumbItem } from "./breadcrumb";
 export {
   Pagination,
@@ -250,7 +309,33 @@ export {
   type SegmentedControlOption,
 } from "./segmented-control";
 export { TextShimmer, type TextShimmerProps } from "./text-shimmer";
-export { RiskConfirmation, type RiskConfirmationProps } from "./risk-confirmation";
+export {
+  RiskConfirmation,
+  RiskConfirmationAction,
+  createRiskConfirmationController,
+  type RiskConfirmationProps,
+  type RiskConfirmationController,
+} from "./risk-confirmation";
+export {
+  AlertDialog,
+  AlertDialogTrigger,
+  AlertDialogContent,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogCancel,
+  AlertDialogAction,
+  createAlertDialogController,
+  type AlertDialogProps,
+  type AlertDialogActionProps,
+  type AlertDialogCancelProps,
+  type AlertDialogController,
+  type AlertDialogTriggerState,
+  type AlertDialogContentState,
+  type AlertDialogTitleState,
+  type AlertDialogDescriptionState,
+  type AlertDialogCancelState,
+  type AlertDialogActionState,
+} from "./alert-dialog";
 export { WebBlock, type WebBlockProps, type WebSourceView } from "./web-block";
 export { JsonTree, type JsonTreeProps, type JsonValue } from "./json-tree";
 export { JsonBlock, type JsonBlockProps } from "./json-block";
@@ -267,7 +352,24 @@ export {
 } from "./menu";
 export { MenuButton, type MenuButtonProps } from "./menu-button";
 export { ContextMenu, type ContextMenuProps } from "./context-menu";
-export { Toast, type ToastProps } from "./toast";
+export {
+  Toast,
+  ToastTitle,
+  ToastDescription,
+  ToastAction,
+  ToastClose,
+  ToastRegion,
+  type ToastProps,
+  type ToastPartProps,
+  type ToastState,
+  type ToastPriority,
+  type ToastRegionProps,
+  type ToastRegionState,
+  type ToastTitleState,
+  type ToastDescriptionState,
+  type ToastCloseState,
+  type ToastActionState,
+} from "./toast";
 export { TerminalBlock, type TerminalBlockProps } from "./terminal-block";
 export { ReadBlock, type ReadBlockProps, type ReadBlockLine } from "./read-block";
 export {

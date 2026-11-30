@@ -8,6 +8,8 @@ import {
   CardTitle,
   Container,
   Field,
+  FieldControl,
+  FieldLabel,
   Grid,
   Inline,
   Input,
@@ -39,8 +41,11 @@ export const ThemeWorkbench = defineStory({
               <CardTitle>Survey draft</CardTitle>
             </CardHeader>
             <CardContent>
-              <Field label="Survey title" htmlFor="workbench-title">
-                <Input id="workbench-title" defaultValue="Getting started" />
+              <Field>
+                <FieldLabel>Survey title</FieldLabel>
+                <FieldControl>
+                  <Input id="workbench-title" defaultValue="Getting started" />
+                </FieldControl>
               </Field>
               <Inline wrap>
                 <Button>Save draft</Button>

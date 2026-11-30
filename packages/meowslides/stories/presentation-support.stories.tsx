@@ -9,6 +9,8 @@ import {
   CardHeader,
   CardTitle,
   Field,
+  FieldControl,
+  FieldLabel,
   Grid,
   Input,
   Stack,
@@ -104,17 +106,20 @@ export const PresentationSupportStory = defineStory({
                     <CardDescription>{"WORKSPACEIDENTIFIER".repeat(8)}</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <Field label="Supporting draft" htmlFor="presentation-support-draft">
-                      <Input
-                        id="presentation-support-draft"
-                        value={draft}
-                        onInput={(event: Event) => {
-                          draft.value = (event.currentTarget as HTMLInputElement).value;
-                        }}
-                        ref={(element: HTMLInputElement) => {
-                          element.dataset.supportMount = String(++mounts);
-                        }}
-                      />
+                    <Field>
+                      <FieldLabel>Supporting draft</FieldLabel>
+                      <FieldControl>
+                        <Input
+                          id="presentation-support-draft"
+                          value={draft}
+                          onInput={(event: Event) => {
+                            draft.value = (event.currentTarget as HTMLInputElement).value;
+                          }}
+                          ref={(element: HTMLInputElement) => {
+                            element.dataset.supportMount = String(++mounts);
+                          }}
+                        />
+                      </FieldControl>
                     </Field>
                     <ActivityStatus name="controlled" />
                     <Reveal when={nested} transition="fade" data-support-nested>

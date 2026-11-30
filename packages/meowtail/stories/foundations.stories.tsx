@@ -7,6 +7,8 @@ import {
   FieldsetDescription,
   FieldsetLegend,
   Field,
+  FieldControl,
+  FieldLabel,
   Input,
   NativeSelect,
   AspectRatio,
@@ -39,14 +41,20 @@ export const Fieldsets = defineStory({
               Choose how to receive alerts when work completes.
             </FieldsetDescription>
             <FieldsetContent>
-              <Field label="Delivery address" htmlFor="notification-email">
-                <Input id="notification-email" type="email" placeholder="you@example.com" />
+              <Field>
+                <FieldLabel>Delivery address</FieldLabel>
+                <FieldControl>
+                  <Input id="notification-email" type="email" placeholder="you@example.com" />
+                </FieldControl>
               </Field>
-              <Field label="Alert frequency" htmlFor="notification-frequency">
-                <NativeSelect id="notification-frequency">
-                  <option>Only when attention is needed</option>
-                  <option>Every time work completes</option>
-                </NativeSelect>
+              <Field>
+                <FieldLabel>Alert frequency</FieldLabel>
+                <FieldControl>
+                  <NativeSelect id="notification-frequency">
+                    <option>Only when attention is needed</option>
+                    <option>Every time work completes</option>
+                  </NativeSelect>
+                </FieldControl>
               </Field>
             </FieldsetContent>
           </Fieldset>
@@ -57,13 +65,19 @@ export const Fieldsets = defineStory({
               The organization manages this group; it cannot be changed now.
             </FieldsetDescription>
             <FieldsetContent>
-              <Field label="Organization name" htmlFor="managed-name">
-                <Input id="managed-name" defaultValue="Meowland" />
+              <Field>
+                <FieldLabel>Organization name</FieldLabel>
+                <FieldControl>
+                  <Input id="managed-name" defaultValue="Meowland" />
+                </FieldControl>
               </Field>
-              <Field label="Visibility" htmlFor="managed-visibility">
-                <NativeSelect id="managed-visibility">
-                  <option>Project members only</option>
-                </NativeSelect>
+              <Field>
+                <FieldLabel>Visibility</FieldLabel>
+                <FieldControl>
+                  <NativeSelect id="managed-visibility">
+                    <option>Project members only</option>
+                  </NativeSelect>
+                </FieldControl>
               </Field>
             </FieldsetContent>
           </Fieldset>

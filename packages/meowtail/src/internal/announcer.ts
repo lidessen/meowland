@@ -1,7 +1,7 @@
 import type { Runtime } from "meowjsx";
 
 type Priority = "polite" | "assertive";
-type Root = Document | ShadowRoot;
+type Root = Document | ShadowRoot | HTMLDialogElement;
 
 interface Region {
   node: HTMLElement;
@@ -18,7 +18,17 @@ const runtimes = new WeakMap<Runtime, WeakMap<Root, Announcer>>();
 
 function acquire(runtime: Runtime, element: Element) {
   const document = element.ownerDocument;
-  const root = element.getRootNode() as Root;
+  let current: Element | null = element;
+  let dialog: HTMLDialogElement | undefined;
+  while (current) {
+    if (current.localName === "dialog") {
+      dialog = current as HTMLDialogElement;
+      break;
+    }
+    const tree = current.getRootNode();
+    current = current.parentElement ?? ("host" in tree ? (tree as ShadowRoot).host : null);
+  }
+  const root = dialog ?? (element.getRootNode() as Document | ShadowRoot);
   let roots = runtimes.get(runtime);
   if (!roots) runtimes.set(runtime, (roots = new WeakMap()));
   let announcer = roots.get(root);

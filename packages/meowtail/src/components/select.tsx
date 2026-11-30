@@ -1,0 +1,1050 @@
+import {
+  composePartRef,
+  createContext,
+  h,
+  keyed,
+  useContext,
+  type Child,
+  type Context,
+  type Props,
+} from "meowjsx";
+import { deferStaticAttribute } from "meowjsx/web";
+import {
+  derived,
+  isSignal,
+  signal,
+  unwrap,
+  type MaybeSignal,
+  type ReadableSignal,
+} from "meowjsx/signal";
+import { createListbox, isTypeaheadKey, uniqueListboxItems } from "../behaviors";
+import { bindAgentActions } from "../internal/agent-actions";
+import { createPopup, type PopupEngineOptions } from "../internal/popup";
+import {
+  createChangeDetails,
+  type ChangeDetails,
+  type PopupChangeReason,
+  type SelectionChangeReason,
+} from "../shared/change-details";
+import { elementId } from "../shared/element-id";
+import { activeElementInRoot } from "../shared/dom-root";
+import { Icon } from "../icons/icon";
+
+export interface SelectItemData {
+  value: string;
+  label: string;
+  description?: string;
+  disabled?: boolean;
+  group?: string;
+}
+export type SelectValueChangeReason = SelectionChangeReason;
+export type SelectOpenChangeReason = PopupChangeReason | "item-press";
+export interface SelectResult {
+  reason: SelectOpenChangeReason | "abort" | "unmount";
+  source: ChangeDetails<SelectOpenChangeReason>["source"];
+  value: string | null;
+}
+export interface SelectController {
+  getValue(): string | null;
+  isOpen(): boolean;
+  setValue(
+    value: string | null,
+    options?: { reason?: SelectValueChangeReason; event?: Event },
+  ): boolean;
+  setOpen(open: boolean, options?: { reason?: SelectOpenChangeReason; event?: Event }): boolean;
+  open(options?: { signal?: AbortSignal }): Promise<SelectResult>;
+  close(): boolean;
+  focus(): boolean;
+}
+const controllers = new WeakMap<SelectController, SelectController>();
+export function createSelectController(): SelectController {
+  const controller: SelectController = {
+    getValue: () => controllers.get(controller)?.getValue() ?? null,
+    isOpen: () => controllers.get(controller)?.isOpen() ?? false,
+    setValue: (value, options) => controllers.get(controller)?.setValue(value, options) ?? false,
+    setOpen: (open, options) => controllers.get(controller)?.setOpen(open, options) ?? false,
+    open: (options) =>
+      controllers.get(controller)?.open(options) ??
+      Promise.resolve({ reason: "unmount", source: "programmatic", value: null }),
+    close: () => controllers.get(controller)?.close() ?? false,
+    focus: () => controllers.get(controller)?.focus() ?? false,
+  };
+  return controller;
+}
+
+export interface SelectState {
+  readonly value: ReadableSignal<string | null>;
+  readonly open: ReadableSignal<boolean>;
+  readonly disabled: ReadableSignal<boolean>;
+}
+export interface SelectItemState extends SelectState {
+  readonly selected: ReadableSignal<boolean>;
+  readonly highlighted: ReadableSignal<boolean>;
+  readonly itemDisabled: ReadableSignal<boolean>;
+}
+export interface SelectProps extends Props {
+  /** Item values are unique; a Signal updates an open list in place. */
+  items: MaybeSignal<readonly SelectItemData[]>;
+  value?: MaybeSignal<string | null>;
+  defaultValue?: string | null;
+  onValueChange?: (value: string | null, details: ChangeDetails<SelectValueChangeReason>) => void;
+  open?: MaybeSignal<boolean>;
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean, details: ChangeDetails<SelectOpenChangeReason>) => void;
+  dismissible?: MaybeSignal<boolean>;
+  onDismissAttempt?: (attempt: { reason: SelectOpenChangeReason; event: Event }) => void;
+  disabled?: MaybeSignal<boolean>;
+  required?: MaybeSignal<boolean>;
+  name?: string;
+  form?: string;
+  id?: MaybeSignal<string>;
+  labels?: MaybeSignal<SelectLabels>;
+  controller?: SelectController;
+  render?: (props: Props, state: SelectState) => Child;
+}
+export interface SelectLabels {
+  placeholder?: string;
+  search?: string;
+  empty?: string;
+}
+export interface SelectPartProps extends Props {
+  render?: (props: Props, state: SelectState) => Child;
+}
+export interface SelectContentProps extends SelectPartProps {
+  side?: "top" | "bottom" | "left" | "right";
+  align?: "start" | "center" | "end";
+  sideOffset?: number;
+  alignOffset?: number;
+  collisionPadding?: number;
+}
+export interface SelectItemProps extends Props {
+  /** Fixed for this item's mount; it must identify exactly one root item. */
+  value: string;
+  render?: (props: Props, state: SelectItemState) => Child;
+}
+export interface SelectItemPartProps extends Props {
+  render?: (props: Props, state: SelectItemState) => Child;
+}
+
+interface SelectScope {
+  parts: Context<typeof Select>["parts"];
+  state: SelectState;
+  id: string;
+  triggerId: ReadableSignal<string>;
+  triggerIdInput: ReturnType<typeof signal<MaybeSignal<string>>>;
+  contentId: ReturnType<typeof signal<string>>;
+  listId: ReturnType<typeof signal<string>>;
+  valueId: ReturnType<typeof signal<string>>;
+  hasValuePart: ReturnType<typeof signal<boolean>>;
+  required: MaybeSignal<boolean>;
+  triggerProps: Props;
+  labels: ReadableSignal<Required<SelectLabels>>;
+  records: ReadableSignal<readonly SelectItemData[]>;
+  query: ReturnType<typeof signal<string>>;
+  highlighted: ReturnType<typeof signal<string | null>>;
+  searching: ReturnType<typeof signal<boolean>>;
+  invalid: ReturnType<typeof signal<boolean>>;
+  validation: ReturnType<typeof signal<string>>;
+  trigger: HTMLElement | null;
+  search: HTMLInputElement | null;
+  native: HTMLSelectElement | null;
+  register(value: string, element: HTMLElement): () => void;
+  requestValue(
+    value: string | null,
+    reason: SelectValueChangeReason,
+    event?: Event,
+    source?: "agent",
+  ): boolean;
+  requestOpen(
+    open: boolean,
+    reason: SelectOpenChangeReason,
+    event?: Event,
+    source?: "agent",
+  ): boolean;
+  choose(value: string, event?: Event): void;
+  keydown(event: KeyboardEvent): void;
+  focusInitial(typeahead?: string): void;
+  attachContent(element: HTMLElement, settings: Partial<PopupEngineOptions>): () => void;
+}
+interface ItemScope {
+  group: SelectScope;
+  item: ReadableSignal<SelectItemData | undefined>;
+  state: SelectItemState;
+}
+const selectContext = createContext<SelectScope | null>(null);
+const itemContext = createContext<ItemScope | null>(null);
+const groupContext = createContext<{
+  labelId: ReturnType<typeof signal<string | undefined>>;
+} | null>(null);
+function useSelect() {
+  const scope = useContext(selectContext);
+  if (!scope) throw new Error("Select parts require a Select");
+  return scope;
+}
+function useItem() {
+  const scope = useContext(itemContext);
+  if (!scope) throw new Error("Select item parts require a SelectItem");
+  return scope;
+}
+const development =
+  (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !==
+  "production";
+
+/** A button-triggered single selection with composable popup and native form participation. */
+export function Select(
+  {
+    items,
+    value,
+    defaultValue = null,
+    onValueChange,
+    open,
+    defaultOpen = false,
+    onOpenChange,
+    dismissible = true,
+    onDismissAttempt,
+    disabled = false,
+    required = false,
+    name,
+    form,
+    id: providedId,
+    labels,
+    controller,
+    render,
+    children,
+    ref,
+    ...props
+  }: SelectProps,
+  context: Context<typeof Select>,
+) {
+  const id = typeof providedId === "string" ? providedId : elementId("select");
+  const triggerIdInput = signal<MaybeSignal<string>>(providedId ?? id);
+  const localValue = signal<string | null>(defaultValue);
+  const localOpen = signal(defaultOpen);
+  const current = value === undefined ? localValue : value;
+  const currentOpen = open === undefined ? localOpen : open;
+  const state: SelectState = {
+    value: derived(() => unwrap(current)),
+    open: derived(() => !!unwrap(currentOpen)),
+    disabled: derived(() => !!unwrap(disabled)),
+  };
+  const warned = new Set<string>();
+  const warn = (key: string, message: string) => {
+    if (development && !warned.has(key)) {
+      warned.add(key);
+      console.warn(message);
+    }
+  };
+  const records = derived(() => {
+    const unique = uniqueListboxItems(unwrap(items), (item) => item.value);
+    for (const key of unique.duplicates)
+      warn(
+        `duplicate:${key}`,
+        `Select ${id}: duplicate item value ${JSON.stringify(key)} cannot be selected.`,
+      );
+    return unique.items;
+  });
+  const emptyCode = derived(() => {
+    let code = "\u0001";
+    while (records.value.some((item) => item.value === code)) code += "\u0001";
+    return code;
+  });
+  const nativeValue = () =>
+    state.value.value === null
+      ? ""
+      : state.value.value === ""
+        ? emptyCode.value
+        : state.value.value;
+  const query = signal("");
+  const highlighted = signal<string | null>(null);
+  const searching = signal(false);
+  const invalid = signal(false);
+  const validation = signal("");
+  const elements = new Map<string, Set<HTMLElement>>();
+  let disposed = false;
+  let pending: ((result: SelectResult) => void) | undefined;
+  let pendingCleanup = () => {};
+  let requestedClose: SelectResult | undefined;
+  let pendingOpenFocus = false;
+  const finish = (result: SelectResult) => {
+    const resolve = pending;
+    pending = undefined;
+    pendingCleanup();
+    pendingCleanup = () => {};
+    resolve?.(result);
+  };
+  const matches = (item: SelectItemData) =>
+    `${item.label} ${item.value}`
+      .toLocaleLowerCase()
+      .includes(query.value.trim().toLocaleLowerCase());
+  const itemElement = (key: string) => {
+    const found = elements.get(key);
+    return found?.size === 1 ? [...found][0] : undefined;
+  };
+  const listbox = createListbox({
+    id,
+    focus: "real",
+    loop: true,
+    highlighted,
+    items: () =>
+      records.value.flatMap((item) => {
+        const el = itemElement(item.value);
+        return el && matches(item)
+          ? [{ key: item.value, label: item.label, disabled: item.disabled, el }]
+          : [];
+      }),
+  });
+  const requestValue = (
+    next: string | null,
+    reason: SelectValueChangeReason,
+    event?: Event,
+    source?: "agent",
+  ) => {
+    if (
+      state.disabled.value ||
+      scope.trigger?.matches(":disabled") ||
+      scope.native?.matches(":disabled") ||
+      next === state.value.value ||
+      (value !== undefined && !onValueChange)
+    )
+      return false;
+    if (next !== null && !records.value.some((item) => item.value === next && !item.disabled))
+      return false;
+    const details = createChangeDetails(reason, event, source);
+    onValueChange?.(next, details);
+    if (details.canceled) return false;
+    if (value === undefined) localValue.value = next;
+    invalid.value = false;
+    validation.value = "";
+    if (scope.native) scope.native.value = nativeValue();
+    return true;
+  };
+  const requestOpen = (
+    next: boolean,
+    reason: SelectOpenChangeReason,
+    event?: Event,
+    source?: "agent",
+  ) => {
+    if (
+      ((state.disabled.value ||
+        scope.trigger?.matches(":disabled") ||
+        scope.native?.matches(":disabled")) &&
+        next) ||
+      next === state.open.value ||
+      (open !== undefined && !onOpenChange)
+    )
+      return false;
+    if (
+      !next &&
+      (reason === "escape-key" || reason === "outside-press" || reason === "focus-out")
+    ) {
+      if (event) onDismissAttempt?.({ reason, event });
+      if (!unwrap(dismissible)) return false;
+    }
+    const details = createChangeDetails(reason, event, source);
+    onOpenChange?.(next, details);
+    if (details.canceled) return false;
+    if (!next) requestedClose = { reason, source: details.source, value: state.value.value };
+    if (open === undefined) localOpen.value = next;
+    if (next) {
+      query.value = "";
+      highlighted.value = state.value.value;
+      pendingOpenFocus = !state.open.value;
+    } else {
+      pendingOpenFocus = false;
+    }
+    popup.sync();
+    if (!next && !state.open.value && pending) {
+      finish(requestedClose!);
+      requestedClose = undefined;
+    }
+    return true;
+  };
+  const focusInitial = (typeahead?: string) =>
+    queueMicrotask(() => {
+      if (disposed || !state.open.value) return;
+      if (searching.value && scope.search) scope.search.focus();
+      else {
+        const available = records.value.filter((item) => !item.disabled && matches(item));
+        const key = available.some((item) => item.value === highlighted.value)
+          ? highlighted.value
+          : (available[0]?.value ?? null);
+        if (typeahead && scope.trigger) {
+          highlighted.value = null;
+          const Keyboard = scope.trigger.ownerDocument.defaultView!.KeyboardEvent;
+          if (
+            !listbox.keydown(new Keyboard("keydown", { key: typeahead, cancelable: true })) &&
+            key !== null
+          )
+            listbox.highlight(key);
+        } else if (key !== null) listbox.highlight(key);
+      }
+    });
+  const keydown = (event: KeyboardEvent) => {
+    if (state.disabled.value || event.isComposing || event.altKey || event.ctrlKey || event.metaKey)
+      return;
+    const inSearch = event.target === scope.search;
+    if (event.key === "Tab" && state.open.value) {
+      requestOpen(false, "focus-out", event);
+      return;
+    }
+    if (event.key === "Escape" && state.open.value) {
+      event.preventDefault();
+      requestOpen(false, "escape-key", event);
+      return;
+    }
+    if (!state.open.value) {
+      if (
+        ["ArrowDown", "ArrowUp", "Home", "End", "Enter", " "].includes(event.key) ||
+        isTypeaheadKey(event)
+      ) {
+        const typeahead = isTypeaheadKey(event) && event.key !== " " ? event.key : undefined;
+        event.preventDefault();
+        if (requestOpen(true, "trigger-press", event)) {
+          const available = records.value.filter((item) => !item.disabled);
+          if (event.key === "Home") highlighted.value = available[0]?.value ?? null;
+          else if (event.key === "End" || (event.key === "ArrowUp" && state.value.value === null))
+            highlighted.value = available.at(-1)?.value ?? null;
+          if (typeahead && searching.value) query.value = typeahead;
+          focusInitial(typeahead);
+        }
+      }
+      return;
+    }
+    if (inSearch && !["ArrowDown", "ArrowUp", "Enter"].includes(event.key)) return;
+    if (event.key === "Enter" || (event.key === " " && !inSearch)) {
+      const selected =
+        highlighted.value ?? records.value.find((item) => !item.disabled && matches(item))?.value;
+      if (selected !== undefined) {
+        event.preventDefault();
+        scope.choose(selected, event);
+      }
+      return;
+    }
+    if (inSearch && (event.key === "ArrowDown" || event.key === "ArrowUp"))
+      highlighted.value = null;
+    listbox.keydown(event);
+  };
+  const popup = createPopup({
+    getOpen: () => state.open.value,
+    anchor: () => scope.trigger,
+    requestClose: (reason, event) => requestOpen(false, reason, event),
+  });
+  const scope: SelectScope = {
+    parts: context.parts,
+    state,
+    id,
+    triggerId: derived(() => unwrap(triggerIdInput.value)),
+    triggerIdInput,
+    contentId: signal(`${id}-panel`),
+    listId: signal(`${id}-list`),
+    valueId: signal(`${id}-value`),
+    hasValuePart: signal(false),
+    required,
+    triggerProps: props,
+    labels: derived(() => ({
+      placeholder: unwrap(labels)?.placeholder ?? "Select an option",
+      search: unwrap(labels)?.search ?? "Search options",
+      empty: unwrap(labels)?.empty ?? "No matching options",
+    })),
+    records,
+    query,
+    highlighted,
+    searching,
+    invalid,
+    validation,
+    trigger: null,
+    search: null,
+    native: null,
+    register(key, element) {
+      let entries = elements.get(key);
+      if (!entries) elements.set(key, (entries = new Set()));
+      entries.add(element);
+      if (entries.size > 1)
+        warn(
+          `rendered:${key}`,
+          `Select ${id}: multiple rendered items use value ${JSON.stringify(key)}.`,
+        );
+      if (!records.value.some((item) => item.value === key))
+        warn(
+          `missing:${key}`,
+          `Select ${id}: rendered item ${JSON.stringify(key)} is not a unique record in items.`,
+        );
+      return () => {
+        entries!.delete(element);
+        if (!entries!.size) elements.delete(key);
+      };
+    },
+    requestValue,
+    requestOpen,
+    keydown,
+    focusInitial,
+    choose(key, event) {
+      if (!itemElement(key)) return;
+      const accepted = key === state.value.value || requestValue(key, "item-press", event);
+      if (accepted) requestOpen(false, "item-press", event);
+    },
+    attachContent(element, settings) {
+      popup.configure(settings);
+      return popup.attach(element);
+    },
+  };
+  const unsubscribeOpen = state.open.subscribe((next) => {
+    popup.sync();
+    if (next && pendingOpenFocus) {
+      pendingOpenFocus = false;
+      focusInitial();
+    }
+    if (!next && pending) {
+      finish(
+        requestedClose ?? {
+          reason: "imperative",
+          source: "programmatic",
+          value: state.value.value,
+        },
+      );
+      requestedClose = undefined;
+    }
+  });
+  const unsubscribeItems = isSignal(items)
+    ? items.subscribe(() => {
+        if (
+          highlighted.value !== null &&
+          !records.value.some((item) => item.value === highlighted.value && !item.disabled)
+        )
+          highlighted.value = null;
+        if (state.open.value)
+          queueMicrotask(() => {
+            if (!disposed) listbox.reconcile();
+          });
+      })
+    : () => {};
+  const unsubscribeDisabled = isSignal(disabled)
+    ? disabled.subscribe((next) => {
+        if (next && state.open.value) requestOpen(false, "imperative");
+      })
+    : () => {};
+  const focus = () => {
+    if (
+      !scope.trigger?.isConnected ||
+      state.disabled.value ||
+      scope.trigger.matches(":disabled") ||
+      scope.trigger === activeElementInRoot(scope.trigger)
+    )
+      return false;
+    scope.trigger.focus();
+    return scope.trigger === activeElementInRoot(scope.trigger);
+  };
+  if (controller) {
+    if (controllers.has(controller))
+      throw new Error("A Select controller can control one mounted Select");
+    controllers.set(controller, {
+      getValue: () => state.value.value,
+      isOpen: () => state.open.value,
+      setValue: (next, options) =>
+        requestValue(next, options?.reason ?? "imperative", options?.event),
+      setOpen: (next, options) =>
+        requestOpen(next, options?.reason ?? "imperative", options?.event),
+      close: () => requestOpen(false, "imperative"),
+      focus,
+      open(options) {
+        if (pending) finish({ reason: "abort", source: "programmatic", value: state.value.value });
+        if (options?.signal?.aborted)
+          return Promise.resolve({
+            reason: "abort",
+            source: "programmatic",
+            value: state.value.value,
+          });
+        return new Promise((resolve) => {
+          pending = resolve;
+          const abort = () => {
+            finish({ reason: "abort", source: "programmatic", value: state.value.value });
+            requestOpen(false, "imperative");
+          };
+          options?.signal?.addEventListener("abort", abort, { once: true });
+          pendingCleanup = () => options?.signal?.removeEventListener("abort", abort);
+          if (!state.open.value && !requestOpen(true, "imperative"))
+            finish({ reason: "imperative", source: "programmatic", value: state.value.value });
+          else focusInitial();
+        });
+      },
+    });
+  }
+  context.onCleanup(() => {
+    disposed = true;
+    unsubscribeOpen();
+    unsubscribeItems();
+    unsubscribeDisabled();
+    listbox.dispose();
+    finish({ reason: "unmount", source: "programmatic", value: state.value.value });
+    if (controller) controllers.delete(controller);
+  });
+  const nativeRef = (element: HTMLSelectElement) => {
+    scope.native = element;
+    let active = true;
+    let owner: HTMLFormElement | null = null;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const reset = (event: Event) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (!active || event.defaultPrevented) return;
+        if (value === undefined) localValue.value = defaultValue;
+        element.value = nativeValue();
+        invalid.value = false;
+        validation.value = "";
+        requestOpen(false, "imperative");
+      }, 0);
+    };
+    queueMicrotask(() => {
+      if (active && element.isConnected) {
+        element.value = nativeValue();
+        owner = element.form;
+        owner?.addEventListener("reset", reset);
+      }
+    });
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      owner?.removeEventListener("reset", reset);
+      if (scope.native === element) scope.native = null;
+    };
+  };
+  const bindings: Props = {
+    hidden: props.hidden,
+    "data-open": state.open,
+    "data-disabled": state.disabled,
+    ref: [
+      composePartRef(context.parts.root),
+      ref,
+      (element: HTMLElement) =>
+        bindAgentActions(element, context.parts.root, {
+          setValue: (next) =>
+            (typeof next === "string" || next === null) &&
+            requestValue(next, "imperative", undefined, "agent"),
+          setOpen: (next) =>
+            typeof next === "boolean" && requestOpen(next, "imperative", undefined, "agent"),
+        }),
+    ],
+    children: (
+      <selectContext.Provider value={scope}>
+        {children}
+        <input
+          type="hidden"
+          name={name}
+          form={form}
+          value={derived(() => state.value.value ?? "")}
+          disabled={state.disabled}
+        />
+        <select
+          id={`${id}-native`}
+          form={form}
+          value={derived(nativeValue)}
+          required={required}
+          disabled={state.disabled}
+          tabIndex={-1}
+          aria-hidden="true"
+          aria-labelledby={deferStaticAttribute(derived(() => scope.triggerId.value))}
+          onChange={(event: Event) => {
+            const raw = (event.currentTarget as HTMLSelectElement).value;
+            requestValue(
+              raw === emptyCode.value ? "" : raw === "" ? null : raw,
+              "item-press",
+              event,
+            );
+            if (scope.native) scope.native.value = nativeValue();
+          }}
+          onInvalid={(event: Event) => {
+            event.preventDefault();
+            invalid.value = true;
+            validation.value = (event.currentTarget as HTMLSelectElement).validationMessage;
+            scope.trigger?.focus();
+          }}
+          ref={[context.parts.native, nativeRef]}
+        >
+          <option value="" defaultSelected={defaultValue === null}>
+            {derived(() => scope.labels.value.placeholder)}
+          </option>
+          {keyed(
+            records,
+            (item) => item.value,
+            (item) => (
+              <option
+                value={derived(() =>
+                  item.value.value === "" ? emptyCode.value : item.value.value,
+                )}
+                disabled={derived(() => !!item.value.disabled)}
+                defaultSelected={item.value.value === defaultValue}
+              >
+                {derived(() => item.value.label)}
+              </option>
+            ),
+          )}
+        </select>
+        <span id={`${id}-validation`} role="alert" ref={context.parts.validation}>
+          {validation}
+        </span>
+      </selectContext.Provider>
+    ),
+  };
+  return render ? render(bindings, state) : <div {...bindings} />;
+}
+Select.meta = {
+  name: "select",
+  parts: [
+    "root",
+    "trigger",
+    "value",
+    "icon",
+    "indicator",
+    "content",
+    "list",
+    "item",
+    "itemLabel",
+    "itemDescription",
+    "group",
+    "groupLabel",
+    "search",
+    "empty",
+    "native",
+    "validation",
+  ],
+  agent: ["setValue", "setOpen"],
+} as const;
+
+/** Opens the selection list; author ARIA names and ids are forwarded. */
+export function SelectTrigger({ render, ref, children, ...props }: SelectPartProps) {
+  const scope = useSelect();
+  if (props.id !== undefined) scope.triggerIdInput.value = props.id as MaybeSignal<string>;
+  const bindings: Props = {
+    ...scope.triggerProps,
+    ...props,
+    id: deferStaticAttribute(scope.triggerId),
+    type: "button",
+    disabled: scope.state.disabled,
+    "aria-disabled": render
+      ? derived(() => (scope.state.disabled.value ? "true" : unwrap(props["aria-disabled"])))
+      : props["aria-disabled"],
+    tabIndex: render
+      ? derived(() => (scope.state.disabled.value ? -1 : (unwrap(props.tabIndex) ?? 0)))
+      : props.tabIndex,
+    "aria-required": derived(() => (unwrap(scope.required) ? "true" : undefined)),
+    "aria-haspopup": deferStaticAttribute(
+      derived(() => (scope.searching.value ? "dialog" : "listbox")),
+    ),
+    "aria-expanded": derived(() => String(scope.state.open.value)),
+    "aria-controls": deferStaticAttribute(
+      derived(() => (scope.searching.value ? scope.contentId.value : scope.listId.value)),
+    ),
+    "aria-invalid": derived(
+      () =>
+        unwrap(props["aria-invalid"] ?? scope.triggerProps["aria-invalid"]) ??
+        (scope.invalid.value ? "true" : undefined),
+    ),
+    "aria-describedby": deferStaticAttribute(
+      derived(() =>
+        [
+          unwrap(props["aria-describedby"] ?? scope.triggerProps["aria-describedby"]),
+          scope.hasValuePart.value ? scope.valueId.value : undefined,
+          `${scope.id}-validation`,
+        ]
+          .filter(Boolean)
+          .join(" "),
+      ),
+    ),
+    onClick: (event: MouseEvent) => {
+      if (scope.state.disabled.value || scope.trigger?.matches(":disabled")) {
+        event.preventDefault();
+        return;
+      }
+      if (typeof props.onClick === "function") props.onClick(event);
+      if (
+        !event.defaultPrevented &&
+        scope.requestOpen(!scope.state.open.value, "trigger-press", event) &&
+        scope.state.open.value
+      )
+        scope.focusInitial();
+    },
+    onKeyDown: (event: KeyboardEvent) => {
+      if (typeof props.onKeyDown === "function") props.onKeyDown(event);
+      if (!event.defaultPrevented) scope.keydown(event);
+    },
+    ref: [
+      composePartRef(scope.parts.trigger),
+      ref,
+      (element: HTMLElement) => {
+        scope.trigger = element;
+        return () => {
+          if (scope.trigger === element) scope.trigger = null;
+        };
+      },
+    ],
+    children,
+  };
+  return render ? render(bindings, scope.state) : <button {...bindings} />;
+}
+export function SelectValue({ render, ref, children, ...props }: SelectPartProps) {
+  const scope = useSelect();
+  scope.valueId.value = typeof props.id === "string" ? props.id : `${scope.id}-value`;
+  scope.hasValuePart.value = true;
+  const caption = derived(
+    () =>
+      scope.records.value.find((item) => item.value === scope.state.value.value)?.label ??
+      scope.labels.value.placeholder,
+  );
+  const bindings: Props = {
+    ...props,
+    id: scope.valueId,
+    ref: [
+      composePartRef(scope.parts.value),
+      ref,
+      () => () => {
+        scope.hasValuePart.value = false;
+      },
+    ],
+    children: children ?? caption,
+  };
+  return render ? render(bindings, scope.state) : <span {...bindings} />;
+}
+export function SelectIndicator({ render, ref, children, ...props }: SelectPartProps) {
+  const scope = useSelect();
+  const bindings: Props = {
+    ...props,
+    "aria-hidden": "true",
+    ref: [composePartRef(scope.parts.indicator), ref],
+    children: children ?? <Icon name="chevron-down" />,
+  };
+  return render ? render(bindings, scope.state) : <span {...bindings} />;
+}
+export function SelectIcon({ render, ref, ...props }: SelectPartProps) {
+  const scope = useSelect();
+  const bindings: Props = {
+    ...props,
+    "aria-hidden": "true",
+    ref: [composePartRef(scope.parts.icon), ref],
+  };
+  return render ? render(bindings, scope.state) : <span {...bindings} />;
+}
+export function SelectContent({
+  side = "bottom",
+  align = "start",
+  sideOffset,
+  alignOffset,
+  collisionPadding,
+  render,
+  ref,
+  children,
+  ...props
+}: SelectContentProps) {
+  const scope = useSelect();
+  scope.contentId.value = typeof props.id === "string" ? props.id : `${scope.id}-panel`;
+  const bindings: Props = {
+    ...props,
+    id: scope.contentId,
+    popover: "manual",
+    role: deferStaticAttribute(derived(() => (scope.searching.value ? "dialog" : undefined))),
+    "aria-labelledby":
+      props["aria-labelledby"] ??
+      deferStaticAttribute(
+        derived(() => (scope.searching.value ? scope.triggerId.value : undefined)),
+      ),
+    "data-open": scope.state.open,
+    onKeyDown: (event: KeyboardEvent) => {
+      if (typeof props.onKeyDown === "function") props.onKeyDown(event);
+      if (!event.defaultPrevented) scope.keydown(event);
+    },
+    ref: [
+      composePartRef(scope.parts.content),
+      ref,
+      (element: HTMLElement) =>
+        scope.attachContent(element, { side, align, sideOffset, alignOffset, collisionPadding }),
+    ],
+    children,
+  };
+  return render ? render(bindings, scope.state) : <div {...bindings} />;
+}
+type SelectRow = { key: string; group: string } | { key: string; value: string };
+export function SelectList({ render, ref, children, ...props }: SelectPartProps) {
+  const scope = useSelect();
+  scope.listId.value = typeof props.id === "string" ? props.id : `${scope.id}-list`;
+  const rows = derived<readonly SelectRow[]>(() => {
+    const result: SelectRow[] = [];
+    scope.records.value.forEach((item, index) => {
+      if (item.group && item.group !== scope.records.value[index - 1]?.group)
+        result.push({ key: `group:${item.group}:${index}`, group: item.group });
+      result.push({ key: `item:${item.value}`, value: item.value });
+    });
+    return result;
+  });
+  const content =
+    children ??
+    keyed(
+      rows,
+      (row) => row.key,
+      (row) =>
+        "group" in row.value ? (
+          <SelectGroupLabel>{row.value.group}</SelectGroupLabel>
+        ) : (
+          <SelectItem value={row.value.value} />
+        ),
+    );
+  const bindings: Props = {
+    ...props,
+    id: scope.listId,
+    role: "listbox",
+    "aria-labelledby":
+      props["aria-labelledby"] ??
+      (props["aria-label"]
+        ? undefined
+        : deferStaticAttribute(derived(() => scope.triggerId.value))),
+    ref: [composePartRef(scope.parts.list), ref],
+    children: content,
+  };
+  return render ? render(bindings, scope.state) : <div {...bindings} />;
+}
+export function SelectItem({ value, render, ref, children, ...props }: SelectItemProps) {
+  const group = useSelect();
+  const item = derived(() => group.records.value.find((entry) => entry.value === value));
+  const state: SelectItemState = {
+    ...group.state,
+    selected: derived(() => group.state.value.value === value),
+    highlighted: derived(() => group.highlighted.value === value),
+    itemDisabled: derived(() => group.state.disabled.value || !item.value || !!item.value.disabled),
+  };
+  const itemScope = { group, item, state };
+  const bindings: Props = {
+    ...props,
+    type: "button",
+    role: "option",
+    "aria-selected": derived(() => String(state.selected.value)),
+    "aria-disabled": derived(() => (state.itemDisabled.value ? "true" : undefined)),
+    disabled: state.itemDisabled,
+    "data-selected": state.selected,
+    "data-highlighted": state.highlighted,
+    "data-disabled": state.itemDisabled,
+    hidden: derived(
+      () =>
+        !item.value ||
+        !`${item.value.label} ${item.value.value}`
+          .toLocaleLowerCase()
+          .includes(group.query.value.trim().toLocaleLowerCase()),
+    ),
+    tabIndex: derived(() => (group.state.open.value && state.highlighted.value ? 0 : -1)),
+    onFocus: (event: FocusEvent) => {
+      if (typeof props.onFocus === "function") props.onFocus(event);
+      if (!event.defaultPrevented && !state.itemDisabled.value) group.highlighted.value = value;
+    },
+    onClick: (event: MouseEvent) => {
+      if (typeof props.onClick === "function") props.onClick(event);
+      if (!event.defaultPrevented) group.choose(value, event);
+    },
+    ref: [
+      composePartRef(group.parts.item),
+      ref,
+      (element: HTMLElement) => group.register(value, element),
+    ],
+    children: (
+      <itemContext.Provider value={itemScope}>
+        {children ?? [<SelectItemLabel />, <SelectItemDescription />]}
+      </itemContext.Provider>
+    ),
+  };
+  return render ? render(bindings, state) : <button {...bindings} />;
+}
+export function SelectItemLabel({ render, ref, children, ...props }: SelectItemPartProps) {
+  const item = useItem();
+  const bindings: Props = {
+    ...props,
+    ref: [composePartRef(item.group.parts.itemLabel), ref],
+    children: children ?? derived(() => item.item.value?.label ?? ""),
+  };
+  return render ? render(bindings, item.state) : <span {...bindings} />;
+}
+export function SelectItemDescription({ render, ref, children, ...props }: SelectItemPartProps) {
+  const item = useItem();
+  const bindings: Props = {
+    ...props,
+    hidden: derived(() => children === undefined && !item.item.value?.description),
+    ref: [composePartRef(item.group.parts.itemDescription), ref],
+    children: children ?? derived(() => item.item.value?.description ?? ""),
+  };
+  return render ? render(bindings, item.state) : <span {...bindings} />;
+}
+export function SelectGroup({ render, ref, children, ...props }: SelectPartProps) {
+  const scope = useSelect();
+  const group = { labelId: signal<string | undefined>(undefined) };
+  const bindings: Props = {
+    ...props,
+    role: "group",
+    "aria-labelledby":
+      props["aria-labelledby"] ??
+      (props["aria-label"] ? undefined : deferStaticAttribute(group.labelId)),
+    ref: [composePartRef(scope.parts.group), ref],
+    children: <groupContext.Provider value={group}>{children}</groupContext.Provider>,
+  };
+  return render ? render(bindings, scope.state) : <div {...bindings} />;
+}
+export function SelectGroupLabel({ render, ref, ...props }: SelectPartProps) {
+  const scope = useSelect();
+  const group = useContext(groupContext);
+  const id = typeof props.id === "string" ? props.id : elementId("select-group-label");
+  if (group) group.labelId.value = id;
+  const bindings: Props = {
+    ...props,
+    id: group ? id : props.id,
+    role: "presentation",
+    ref: [composePartRef(scope.parts.groupLabel), ref],
+  };
+  return render ? render(bindings, scope.state) : <div {...bindings} />;
+}
+export function SelectSearch({ render, ref, ...props }: SelectPartProps) {
+  const scope = useSelect();
+  scope.searching.value = true;
+  const bindings: Props = {
+    ...props,
+    type: "search",
+    value: scope.query,
+    placeholder: props.placeholder ?? derived(() => scope.labels.value.search),
+    "aria-label": props["aria-label"] ?? derived(() => scope.labels.value.search),
+    "aria-controls": deferStaticAttribute(derived(() => scope.listId.value)),
+    onInput: (event: Event) => {
+      if (typeof props.onInput === "function") props.onInput(event);
+      if (!event.defaultPrevented) {
+        scope.query.value = (event.currentTarget as HTMLInputElement).value;
+        const query = scope.query.value.trim().toLocaleLowerCase();
+        scope.highlighted.value =
+          scope.records.value.find(
+            (item) =>
+              !item.disabled && `${item.label} ${item.value}`.toLocaleLowerCase().includes(query),
+          )?.value ?? null;
+      }
+    },
+    ref: [
+      composePartRef(scope.parts.search),
+      ref,
+      (element: HTMLInputElement) => {
+        scope.search = element;
+        return () => {
+          scope.searching.value = false;
+          if (scope.search === element) scope.search = null;
+        };
+      },
+    ],
+  };
+  return render ? render(bindings, scope.state) : <input {...bindings} />;
+}
+export function SelectEmpty({ render, ref, children, ...props }: SelectPartProps) {
+  const scope = useSelect();
+  const bindings: Props = {
+    ...props,
+    role: "status",
+    hidden: derived(() =>
+      scope.records.value.some((item) =>
+        `${item.label} ${item.value}`
+          .toLocaleLowerCase()
+          .includes(scope.query.value.trim().toLocaleLowerCase()),
+      ),
+    ),
+    ref: [composePartRef(scope.parts.empty), ref],
+    children: children ?? derived(() => scope.labels.value.empty),
+  };
+  return render ? render(bindings, scope.state) : <p {...bindings} />;
+}

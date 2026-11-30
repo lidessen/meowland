@@ -1095,7 +1095,7 @@ export const ConsoleComposerBlockStory = defineStory({
   variant: "Starting agent work from one prompt",
   description:
     "TaskComposer inside the console shell: a heading for where the task goes, the composer with context chips for its parent and references, project, runner and model choices in its bottom row, more ways to submit behind a menu, and starter prompts while the draft is empty.",
-  covers: ["TaskComposer", "ComposerPanel", "ChoiceSelect", "context chips", "starter prompts"],
+  covers: ["TaskComposer", "ComposerPanel", "Select", "context chips", "starter prompts"],
   render: () => (
     <Frame>
       <ConsoleShell

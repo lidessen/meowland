@@ -68,7 +68,7 @@ export function Form(
         (element) => !(element as HTMLInputElement).validity?.valid,
       ) as HTMLElement | undefined;
       if (invalid) {
-        // A hidden native carrier (such as ChoiceSelect's select) names its visible control.
+        // A hidden native carrier (such as Select's select) names its visible control.
         const visible =
           invalid.getAttribute("aria-hidden") === "true"
             ? form.ownerDocument.getElementById(invalid.getAttribute("aria-labelledby") ?? "")

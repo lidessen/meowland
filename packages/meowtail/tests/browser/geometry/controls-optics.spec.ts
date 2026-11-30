@@ -66,7 +66,7 @@ test("basic controls keep single-line content on the control center", async ({ p
     // ChoiceSelect spreads host props onto its native trigger, which is the
     // element carrying data-batch1; the value span is inside it.
     const choice = document.querySelector<HTMLElement>('[data-batch1="choice-select"]');
-    const choiceValue = choice?.querySelector<HTMLElement>('[data-slot="choice-select-value"]');
+    const choiceValue = choice?.querySelector<HTMLElement>('[data-slot="select-value"]');
     const choiceMeasurement =
       choice && choiceValue
         ? {

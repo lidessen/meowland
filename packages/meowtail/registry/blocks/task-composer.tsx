@@ -2,7 +2,15 @@ import { h, keyed, type Child } from "meowjsx";
 import { derived, isSignal, mapSignal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import {
   Button,
-  ChoiceSelect,
+  Select,
+  SelectTrigger,
+  SelectValue,
+  SelectIcon,
+  SelectIndicator,
+  SelectContent,
+  SelectSearch,
+  SelectList,
+  SelectEmpty,
   ComposerPanel,
   Icon,
   IconButton,
@@ -18,7 +26,7 @@ import {
   Stack,
   Tag,
   Text,
-  type ChoiceOption,
+  type SelectItemData,
   type ComposerTrigger,
   type MenuEntry,
 } from "meowtail";
@@ -32,7 +40,7 @@ export interface ComposerChoice {
   label: string;
   /** A glyph before the value that says what is chosen, such as a folder for a project. */
   icon?: Child;
-  options: MaybeSignal<readonly ChoiceOption[]>;
+  options: MaybeSignal<readonly SelectItemData[]>;
   value: MaybeSignal<string>;
   onValueChange: (value: string) => void;
   searchable?: boolean;
@@ -185,14 +193,25 @@ function ComposerOptions(props: {
                     onValueChange={choice.onValueChange}
                   />
                 ) : (
-                  <ChoiceSelect
+                  <Select
                     aria-label={choice.label}
-                    options={choice.options}
+                    items={choice.options}
                     value={choice.value}
-                    searchable={choice.searchable}
-                    searchPlaceholder={choice.searchPlaceholder}
-                    onValueChange={choice.onValueChange}
-                  />
+                    labels={{ search: choice.searchPlaceholder }}
+                    onValueChange={(value) => {
+                      if (value !== null) choice.onValueChange(value);
+                    }}
+                  >
+                    <SelectTrigger>
+                      <SelectValue />
+                      <SelectIndicator />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {choice.searchable ? <SelectSearch /> : null}
+                      <SelectList />
+                      {choice.searchable ? <SelectEmpty /> : null}
+                    </SelectContent>
+                  </Select>
                 )}
               </Stack>
             );
@@ -297,19 +316,28 @@ export function TaskComposer(props: TaskComposerProps) {
               </IconButton>
             ) : null}
             {inlineChoices.map((choice) => (
-              <ChoiceSelect
+              <Select
                 aria-label={choice.label}
                 title={choice.label}
-                icon={choice.icon}
-                options={choice.options}
+                items={choice.options}
                 value={choice.value}
-                searchable={choice.searchable}
-                searchPlaceholder={choice.searchPlaceholder}
-                placement="bottom"
-                matchTriggerWidth={false}
+                labels={{ search: choice.searchPlaceholder }}
                 disabled={busy}
-                onValueChange={choice.onValueChange}
-              />
+                onValueChange={(value) => {
+                  if (value !== null) choice.onValueChange(value);
+                }}
+              >
+                <SelectTrigger>
+                  {choice.icon ? <SelectIcon>{choice.icon}</SelectIcon> : null}
+                  <SelectValue />
+                  <SelectIndicator />
+                </SelectTrigger>
+                <SelectContent style={{ width: "max-content" }}>
+                  {choice.searchable ? <SelectSearch /> : null}
+                  <SelectList />
+                  {choice.searchable ? <SelectEmpty /> : null}
+                </SelectContent>
+              </Select>
             ))}
             {panelChoices.length ? (
               <ComposerOptions

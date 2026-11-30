@@ -1,7 +1,7 @@
 import { h } from "meowjsx";
 import { unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Button } from "./button";
-import { Field } from "./field";
+import { Field, FieldControl, FieldDescription, FieldLabel } from "./field";
 import { Input } from "./input";
 import { ListGroup, ListRow } from "./list-group";
 import { NativeSelect } from "./native-select";
@@ -33,38 +33,44 @@ export function CredentialSource(props: CredentialSourceProps) {
   const { id = elementId("credential-source"), disabled } = props;
   return (
     <Stack gap="group">
-      <Field label="API Key source" htmlFor={`${id}-source`}>
-        <NativeSelect
-          id={`${id}-source`}
-          value={props.source}
-          disabled={disabled}
-          onChange={(event: Event) => {
-            if (!unwrap(disabled))
-              props.onSourceChange(
-                (event.target as HTMLSelectElement).value as "stored" | "environment",
-              );
-          }}
-        >
-          <option value="stored">Enter an API key</option>
-          <option value="environment">Use an environment variable</option>
-        </NativeSelect>
+      <Field>
+        <FieldLabel>API Key source</FieldLabel>
+        <FieldControl>
+          <NativeSelect
+            id={`${id}-source`}
+            value={props.source}
+            disabled={disabled}
+            onChange={(event: Event) => {
+              if (!unwrap(disabled))
+                props.onSourceChange(
+                  (event.target as HTMLSelectElement).value as "stored" | "environment",
+                );
+            }}
+          >
+            <option value="stored">Enter an API key</option>
+            <option value="environment">Use an environment variable</option>
+          </NativeSelect>
+        </FieldControl>
       </Field>
       {props.source === "environment" ? (
         <Stack gap="group">
-          <Field
-            label="Environment variable name"
-            htmlFor={`${id}-environment`}
-            description="Stores only the variable name reference; never copies the key. Reads the service runtime environment, independent of the browser machine."
-          >
-            <Input
-              id={`${id}-environment`}
-              value={props.environmentName}
-              disabled={disabled}
-              autoComplete="off"
-              list={`${id}-variables`}
-              placeholder="For example, KIMI_API_KEY"
-              onValueChange={props.onEnvironmentChange}
-            />
+          <Field>
+            <FieldLabel>Environment variable name</FieldLabel>
+            <FieldDescription>
+              Stores only the variable name reference; never copies the key. Reads the service
+              runtime environment, independent of the browser machine.
+            </FieldDescription>
+            <FieldControl>
+              <Input
+                id={`${id}-environment`}
+                value={props.environmentName}
+                disabled={disabled}
+                autoComplete="off"
+                list={`${id}-variables`}
+                placeholder="For example, KIMI_API_KEY"
+                onValueChange={props.onEnvironmentChange}
+              />
+            </FieldControl>
           </Field>
           <datalist id={`${id}-variables`}>
             {props.variables?.map((variable) => (
@@ -127,19 +133,21 @@ export function CredentialSource(props: CredentialSourceProps) {
           }
         />
       ) : (
-        <Field
-          label="API Key"
-          htmlFor={`${id}-key`}
-          description="Saved to the credential store; never shown again after saving."
-        >
-          <Input
-            id={`${id}-key`}
-            type="password"
-            value={props.apiKey}
-            disabled={disabled}
-            autoComplete="new-password"
-            onValueChange={props.onKeyChange}
-          />
+        <Field>
+          <FieldLabel>API Key</FieldLabel>
+          <FieldDescription>
+            Saved to the credential store; never shown again after saving.
+          </FieldDescription>
+          <FieldControl>
+            <Input
+              id={`${id}-key`}
+              type="password"
+              value={props.apiKey}
+              disabled={disabled}
+              autoComplete="new-password"
+              onValueChange={props.onKeyChange}
+            />
+          </FieldControl>
           {props.hasStored && props.onKeep ? (
             <Button
               type="button"

@@ -1,9 +1,21 @@
 import { expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { createRuntime, h, type Child } from "meowjsx";
-import { signal } from "meowjsx/signal";
+import { mapSignal, signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Field, Input, createMeowtail } from "../../../src/index";
+import {
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+  Fieldset,
+  FieldsetContent,
+  FieldsetDescription,
+  FieldsetLegend,
+  Input,
+  createMeowtail,
+} from "../../../src/index";
 
 const dom = new Window() as unknown as Record<string, unknown>;
 for (const key of ["document", "HTMLElement", "HTMLInputElement", "Element", "Node"]) {
@@ -34,8 +46,13 @@ test("live messages appear, change and clear without replacing the control or it
   const error = signal<Child>(undefined);
   const hostDescription = signal<string | undefined>("host-help");
   const view = mount(
-    <Field label="Title" htmlFor="title" description={description} error={error}>
-      <Input id="title" aria-describedby={hostDescription} />
+    <Field>
+      <FieldLabel>Title</FieldLabel>
+      <FieldDescription id="title-description">{description}</FieldDescription>
+      <FieldControl>
+        <Input id="title" aria-describedby={hostDescription} />
+      </FieldControl>
+      <FieldError id="title-error">{error}</FieldError>
     </Field>,
   );
   try {
@@ -103,14 +120,25 @@ test("explicit invalid state wins and an omitted Field state preserves the host 
   const hostInvalid = signal("grammar");
   const view = mount(
     <div>
-      <Field label="Explicit false" invalid={false} error={error}>
-        <Input id="explicit" aria-invalid="true" />
+      <Field invalid={false}>
+        <FieldLabel>Explicit false</FieldLabel>
+        <FieldControl>
+          <Input id="explicit" aria-invalid="true" />
+        </FieldControl>
+        <FieldError>{error}</FieldError>
       </Field>
-      <Field label="Controlled" invalid={invalid} error={error}>
-        <Input id="controlled" />
+      <Field invalid={invalid}>
+        <FieldLabel>Controlled</FieldLabel>
+        <FieldControl>
+          <Input id="controlled" />
+        </FieldControl>
+        <FieldError>{error}</FieldError>
       </Field>
-      <Field label="Host state">
-        <Input id="host-state" aria-invalid={hostInvalid} />
+      <Field>
+        <FieldLabel>Host state</FieldLabel>
+        <FieldControl>
+          <Input id="host-state" aria-invalid={hostInvalid} />
+        </FieldControl>
       </Field>
     </div>,
   );
@@ -139,14 +167,13 @@ test("explicit invalid state wins and an omitted Field state preserves the host 
 test("empty top-level messages hide and remove their ids while zero remains content", async () => {
   const message = signal<Child>(0);
   const view = mount(
-    <Field
-      label="Count"
-      description={message}
-      descriptionId="count-help"
-      error={message}
-      errorId="count-error"
-    >
-      <input />
+    <Field>
+      <FieldLabel>Count</FieldLabel>
+      <FieldDescription id="count-help">{message}</FieldDescription>
+      <FieldControl>
+        <input />
+      </FieldControl>
+      <FieldError id="count-error">{message}</FieldError>
     </Field>,
   );
   try {
@@ -154,6 +181,7 @@ test("empty top-level messages hide and remove their ids while zero remains cont
     const hint = view.host.querySelector<HTMLElement>("#count-help")!;
     expect(hint.hidden).toBe(false);
     expect(hint.textContent).toBe("0");
+    await Promise.resolve();
     expect(input.getAttribute("aria-describedby")).toBe("count-help count-error");
     for (const value of [null, undefined, false, ""]) {
       message.value = value;
@@ -175,10 +203,14 @@ test("empty top-level messages hide and remove their ids while zero remains cont
 test("multiple controls keep the caller's manual associations", async () => {
   const error = signal<Child>(undefined);
   const view = mount(
-    <Field label="Range" error={error} errorId="range-error">
-      <input id="start" aria-describedby="range-error" aria-invalid="grammar" />
-      <input id="end" aria-describedby="range-error" />
-    </Field>,
+    <Fieldset>
+      <FieldsetLegend>Range</FieldsetLegend>
+      <FieldsetContent>
+        <input id="start" aria-describedby="range-error" aria-invalid="grammar" />
+        <input id="end" aria-describedby="range-error" />
+      </FieldsetContent>
+      <FieldsetDescription id="range-error">{error}</FieldsetDescription>
+    </Fieldset>,
   );
   try {
     error.value = "End must follow start";
@@ -192,40 +224,56 @@ test("multiple controls keep the caller's manual associations", async () => {
   }
 });
 
-test("a field without htmlFor labels and describes its single control by a generated id", () => {
+test("Field generates unique ids for the control and its messages", async () => {
   const view = mount(
-    <Field label="Email" description="Used for receipts" error="Enter an email">
-      <Input />
+    <Field>
+      <FieldLabel>Email</FieldLabel>
+      <FieldDescription>Used for receipts</FieldDescription>
+      <FieldControl>
+        <Input />
+      </FieldControl>
+      <FieldError>Enter an email</FieldError>
     </Field>,
   );
   try {
     const input = view.host.querySelector("input")!;
+    await Promise.resolve();
     expect(input.id).toMatch(/^field-\d+$/);
     expect(view.host.querySelector("label")!.htmlFor).toBe(input.id);
-    expect(input.getAttribute("aria-describedby")).toBe(
-      `${input.id}-description ${input.id}-error`,
-    );
-    expect(view.host.querySelector(`#${input.id}-error`)!.textContent).toBe("Enter an email");
+    const hint = view.host.querySelector<HTMLElement>("[data-slot=field-description]")!;
+    const feedback = view.host.querySelector<HTMLElement>("[data-slot=field-error]")!;
+    expect(input.getAttribute("aria-describedby")).toBe(`${hint.id} ${feedback.id}`);
+    expect(feedback.textContent).toBe("Enter an email");
   } finally {
     view.unmount();
   }
 });
 
-test("a field without htmlFor keeps the control's own id, and two fields never share one", () => {
+test("Field keeps the control's own id, and two fields never share one", async () => {
   const view = mount(
     <div>
-      <Field label="Name">
-        <Input id="host-name" />
+      <Field>
+        <FieldLabel>Name</FieldLabel>
+        <FieldControl>
+          <Input id="host-name" />
+        </FieldControl>
       </Field>
-      <Field label="First">
-        <Input />
+      <Field>
+        <FieldLabel>First</FieldLabel>
+        <FieldControl>
+          <Input />
+        </FieldControl>
       </Field>
-      <Field label="Second">
-        <Input />
+      <Field>
+        <FieldLabel>Second</FieldLabel>
+        <FieldControl>
+          <Input />
+        </FieldControl>
       </Field>
     </div>,
   );
   try {
+    await Promise.resolve();
     const [named, first, second] = [...view.host.querySelectorAll("input")];
     const labels = [...view.host.querySelectorAll("label")];
     expect(named!.id).toBe("host-name");
@@ -233,6 +281,57 @@ test("a field without htmlFor keeps the control's own id, and two fields never s
     expect(first!.id).not.toBe(second!.id);
     expect(labels[1]!.htmlFor).toBe(first!.id);
     expect(labels[2]!.htmlFor).toBe(second!.id);
+  } finally {
+    view.unmount();
+  }
+});
+
+test("static Field wiring resolves authored ids regardless of part order", () => {
+  const web = createWebRenderer(createRuntime());
+  const html = web.renderToHtml(
+    <Field>
+      <FieldControl>
+        <input id={signal("customer")} aria-label="Customer account" aria-describedby="host-help" />
+      </FieldControl>
+      <FieldError id="customer-error">Choose another account</FieldError>
+      <FieldLabel>Customer</FieldLabel>
+      <FieldDescription id="customer-help">This account will appear on receipts</FieldDescription>
+    </Field>,
+  );
+  expect(html).toContain('id="customer"');
+  expect(html).toContain('for="customer"');
+  expect(html).toContain('aria-label="Customer account"');
+  expect(html).toContain('aria-describedby="host-help customer-help customer-error"');
+  expect(html).toContain('aria-invalid="true"');
+  expect(html).toContain('data-invalid="true"');
+});
+
+test("changing an authored control id updates its label without replacing the node", async () => {
+  const id = signal("initial-id");
+  const show = signal(true);
+  const view = mount(
+    <Field>
+      <FieldControl>
+        <input id={id} />
+      </FieldControl>
+      <FieldLabel>Name</FieldLabel>
+      {mapSignal(show, (visible) =>
+        visible ? <FieldDescription id="hint">Public name</FieldDescription> : null,
+      )}
+    </Field>,
+  );
+  try {
+    await Promise.resolve();
+    const control = view.host.querySelector("input")!;
+    expect(view.host.querySelector("label")?.htmlFor).toBe("initial-id");
+    expect(control.getAttribute("aria-describedby")).toBe("hint");
+    id.value = "new-id";
+    show.value = false;
+    await Promise.resolve();
+    expect(view.host.querySelector("input")).toBe(control);
+    expect(control.id).toBe("new-id");
+    expect(view.host.querySelector("label")?.htmlFor).toBe("new-id");
+    expect(control.hasAttribute("aria-describedby")).toBe(false);
   } finally {
     view.unmount();
   }

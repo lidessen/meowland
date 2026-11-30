@@ -2,7 +2,12 @@ import { h } from "meowjsx";
 import { defineStory } from "meowbook";
 import {
   Button,
-  ChoiceSelect,
+  Select,
+  SelectContent,
+  SelectIndicator,
+  SelectList,
+  SelectTrigger,
+  SelectValue,
   Icon,
   IconButton,
   Input,
@@ -84,15 +89,23 @@ export const ToolbarStory = defineStory({
             <option value="controls">Control sizes</option>
             <option value="spacing">Spacing layout</option>
           </NativeSelect>
-          <ChoiceSelect
+          <Select
             id="toolbar-appearance"
             aria-label="Preview appearance"
-            options={[
+            items={[
               { value: "light", label: "Light" },
               { value: "dark", label: "Dark" },
             ]}
             defaultValue="light"
-          />
+          >
+            <SelectTrigger>
+              <SelectValue />
+              <SelectIndicator />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectList />
+            </SelectContent>
+          </Select>
           <Button variant="quiet" size="small">
             Restore default preview
           </Button>

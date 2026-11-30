@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Give Field label, description, control and error parts. IDs and live messages follow
+  the native control in static HTML and mounted forms.
+- Compose Tabs from list, tab and panel parts. Author IDs follow their matching parts, and
+  controller and keyboard changes share the cancelable value event.
+- Compose the listbox Select from trigger, value, content and option parts. It replaces
+  ChoiceSelect, shares listbox keyboard navigation, and keeps native form participation.
+- Compose risk confirmations with AlertDialog and route application confirmations and
+  notifications through an OverlayHost instance.
+- Use the shared scroll engine for the scroll-owning PageFrame and RegionLayout surfaces
+  and for the Assistant history, activity, and work panes.
 - Put count labels in Badge. Badge separates variants from tones, and Tag uses
   the `label` and `path` variants.
 - Change the host element of layout, typography, Card, and DialogPanel parts through their

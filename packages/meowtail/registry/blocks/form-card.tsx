@@ -1,4 +1,4 @@
-import { h, type Child } from "meowjsx";
+import { h, type Child, type Props } from "meowjsx";
 import { isSignal, mapSignal, signal, type MaybeSignal } from "meowjsx/signal";
 import {
   Button,
@@ -9,6 +9,9 @@ import {
   CardHeader,
   CardTitle,
   Field,
+  FieldControl,
+  FieldDescription,
+  FieldLabel,
   Grid,
   Inline,
   Input,
@@ -54,12 +57,18 @@ export interface FormCardProps {
   note?: Child;
 }
 
-function Control({ field, id }: { field: FormCardField; id: string }) {
+function Control({ field, ...bindings }: Props & { field: FormCardField }) {
   const change = (event: Event) =>
     field.onChange?.((event.target as HTMLInputElement | HTMLSelectElement).value);
   if (field.kind === "select")
     return (
-      <NativeSelect id={id} name={field.name} value={field.value} onChange={change}>
+      <NativeSelect
+        {...bindings}
+        name={field.name}
+        required={field.required}
+        value={field.value}
+        onChange={change}
+      >
         {mapSignal(
           isSignal(field.options) ? field.options : signal(field.options ?? []),
           (options) =>
@@ -70,7 +79,7 @@ function Control({ field, id }: { field: FormCardField; id: string }) {
   if (field.kind === "textarea")
     return (
       <Textarea
-        id={id}
+        {...bindings}
         name={field.name}
         rows={field.rows ?? 4}
         required={field.required}
@@ -80,7 +89,7 @@ function Control({ field, id }: { field: FormCardField; id: string }) {
     );
   return (
     <Input
-      id={id}
+      {...bindings}
       name={field.name}
       required={field.required}
       placeholder={field.placeholder}
@@ -90,11 +99,14 @@ function Control({ field, id }: { field: FormCardField; id: string }) {
 }
 
 function FieldView({ field, base }: { field: FormCardField; base: string }) {
-  // Field labels a control it can see directly; Control is a component, so the pair shares an id.
   const id = `${base}-${field.name}`;
   const view = (
-    <Field label={field.label} description={field.hint} htmlFor={id}>
-      <Control field={field} id={id} />
+    <Field>
+      <FieldLabel>{field.label}</FieldLabel>
+      <FieldDescription>{field.hint}</FieldDescription>
+      <FieldControl>
+        <Control field={field} id={id} />
+      </FieldControl>
     </Field>
   );
   if (field.hidden === undefined) return view;

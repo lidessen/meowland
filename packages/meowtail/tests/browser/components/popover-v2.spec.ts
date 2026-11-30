@@ -152,13 +152,19 @@ test("live presentation and modal signals update one open surface", async ({ pag
   await input.fill("Retained on option changes");
   await panel.evaluate((node) => {
     (node as HTMLElement).dataset.originalNode = "yes";
+    (node as HTMLElement).style.setProperty("width", "260px", "important");
   });
   await page.getByRole("button", { name: "Use sheet" }).click();
   await expect(panel).toHaveAttribute("data-presentation", "sheet");
+  await expect.poll(() => panel.evaluate((node: HTMLElement) => node.style.width)).toBe("100%");
   await expect(input).toHaveValue("Retained on option changes");
   await expect(panel).toHaveAttribute("data-original-node", "yes");
   await page.getByRole("button", { name: "Use popup" }).click();
   await expect(panel).toHaveAttribute("data-presentation", "popup");
+  await expect.poll(() => panel.evaluate((node: HTMLElement) => node.style.width)).toBe("260px");
+  expect(await panel.evaluate((node: HTMLElement) => node.style.getPropertyPriority("width"))).toBe(
+    "important",
+  );
   await page.getByRole("button", { name: "Enable modal" }).click();
   await expect(panel).toHaveAttribute("aria-modal", "true");
   expect(await page.evaluate(() => document.body.style.overflow)).toBe("hidden");

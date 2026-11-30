@@ -1,5 +1,6 @@
 import { h, type Props, type Context } from "meowjsx";
 import { batch, derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
+import { deferStaticAttribute } from "meowjsx/web";
 import { Button } from "./button";
 import { Input } from "./input";
 
@@ -82,9 +83,17 @@ export function PathPicker(
       }
     }
   };
-  const feedbackId = typeof props.id === "string" ? `${props.id}-picker-status` : undefined;
-  const describedBy =
-    [props["aria-describedby"], feedbackId].filter(Boolean).join(" ") || undefined;
+  const feedbackId = derived(() => {
+    const id = unwrap(props.id);
+    return typeof id === "string" ? `${id}-picker-status` : undefined;
+  });
+  const describedBy = deferStaticAttribute(
+    derived(
+      () =>
+        [unwrap(props["aria-describedby"]), feedbackId.value].filter(Boolean).join(" ") ||
+        undefined,
+    ),
+  );
   return (
     <div className={className} ref={[context.parts.root]}>
       {[
@@ -125,7 +134,12 @@ export function PathPicker(
             ) : null,
           ]}
         </div>,
-        <span id={feedbackId} role={"status"} aria-live={"polite"} ref={[context.parts.feedback]}>
+        <span
+          id={deferStaticAttribute(feedbackId)}
+          role={"status"}
+          aria-live={"polite"}
+          ref={[context.parts.feedback]}
+        >
           {feedback}
         </span>,
       ]}

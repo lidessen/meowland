@@ -1,9 +1,41 @@
 import { css, parts } from "meowcss/meowjsx";
 
 import { uiTokens } from "../tokens";
-import type { Toast } from "../../components/toast";
+import type { Toast, ToastRegion } from "../../components/toast";
 const toastPartRefs = parts<typeof Toast>("toast");
+const regionPartRefs = parts<typeof ToastRegion>("toast-region");
 export const toastStyles = css`
+  ${regionPartRefs.root} {
+    position: fixed;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: ${uiTokens.space.group};
+    max-width: calc(100vw - 32px);
+    pointer-events: none;
+  }
+  ${regionPartRefs.root}[hidden] {
+    display: none;
+  }
+  ${regionPartRefs.root}[data-side="top"] {
+    top: ${uiTokens.space.panel};
+  }
+  ${regionPartRefs.root}[data-side="bottom"] {
+    bottom: ${uiTokens.space.panel};
+  }
+  ${regionPartRefs.root}[data-align="start"] {
+    inset-inline-start: ${uiTokens.space.panel};
+    align-items: flex-start;
+  }
+  ${regionPartRefs.root}[data-align="end"] {
+    inset-inline-end: ${uiTokens.space.panel};
+    align-items: flex-end;
+  }
+  ${regionPartRefs.root}[data-align="center"] {
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    align-items: center;
+  }
   ${toastPartRefs.root} {
     display: flex;
     align-items: center;
@@ -18,6 +50,7 @@ export const toastStyles = css`
     box-shadow: ${uiTokens.shadow.float};
     font: ${uiTokens.type.body} / ${uiTokens.type.line.body} ${uiTokens.type.sans};
     animation: ui-toast-enter ${uiTokens.motion.draw} ${uiTokens.motion.enter};
+    pointer-events: auto;
   }
   /* A toast rises into place once, when the host mounts it. */
   @keyframes ui-toast-enter {
@@ -31,21 +64,11 @@ export const toastStyles = css`
       animation: none;
     }
   }
-  ${toastPartRefs.message} {
+  :where(${toastPartRefs.title}, ${toastPartRefs.description}) {
     min-width: 0;
     overflow-wrap: anywhere;
   }
-  ${toastPartRefs.icon} {
-    display: flex;
-    flex: none;
-  }
-  ${toastPartRefs.actions} {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  ${toastPartRefs.actions} :is(button, a) {
+  :where(${toastPartRefs.action}, ${toastPartRefs.close}) {
     min-height: 0;
     padding: 0;
     margin-inline: 4px;
@@ -56,7 +79,7 @@ export const toastStyles = css`
     text-decoration: none;
     cursor: pointer;
   }
-  ${toastPartRefs.actions} :is(button, a):hover:not(:disabled) {
+  :where(${toastPartRefs.action}, ${toastPartRefs.close}):hover:not(:disabled) {
     background: transparent;
     opacity: 0.8;
   }

@@ -20,7 +20,7 @@ describe("meowland discovery", () => {
     expect(block.stdout).toContain("[block] form-card");
     const component = await run("search", "createListbox");
     expect(component.exitCode).toBe(0);
-    expect(component.stdout).toContain("[component] choice-select");
+    expect(component.stdout).toContain("[component] select");
     expect((await run("search", "workbench", "frame")).stdout).toContain("[block] workbench-shell");
     expect((await run("search", "theme")).stdout).toContain("[theme] ottr");
   });
@@ -32,14 +32,14 @@ describe("meowland discovery", () => {
     expect(block.stdout).toContain("Categories: workbench, tasks");
     expect(block.stdout).toContain("Registry dependencies: console-parts");
     expect(block.stdout).toContain("blocks/task-workbench.tsx");
-    const component = await run("view", "ChoiceSelect");
+    const component = await run("view", "Select");
     expect(component.exitCode).toBe(0);
-    expect(component.stdout).toContain("Symbol: ChoiceSelect");
+    expect(component.stdout).toContain("Symbol: Select");
     expect(component.stdout).toContain("Parts:");
     expect(component.stdout).toContain("Options:");
     expect(component.stdout).toContain("Props:");
     expect(component.stdout).toContain("Example: choice-select");
-    expect((await run("view", "choice-select")).stdout).toContain("Symbol: ChoiceSelect");
+    expect((await run("view", "select")).stdout).toContain("Symbol: Select");
     expect((await run("view", "missing")).exitCode).toBe(1);
   });
 });

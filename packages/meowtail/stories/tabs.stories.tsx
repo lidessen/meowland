@@ -1,7 +1,7 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Tabs, Input, Stack } from "meowtail";
+import { Tabs, TabsIndicator, TabsList, TabsTab, TabsPanel, Input, Stack } from "meowtail";
 import { Measure } from "./specimen";
 
 export const ProjectTabs = defineStory({
@@ -19,48 +19,46 @@ export const ProjectTabs = defineStory({
     return (
       <Measure width="content">
         <Stack gap="panel">
-          <Tabs
-            id="project-tabs"
-            label="Project views"
-            items={[
-              {
-                value: "overview",
-                label: "Overview",
-                content: <p>Website redesign · Organizing the pages to deliver this week.</p>,
-              },
-              { value: "locked", label: "Permissions", disabled: true, content: "Admins only" },
-              {
-                value: "notes",
-                label: "Work notes",
-                content: <Input aria-label="Work draft" placeholder="Write down what to do next" />,
-              },
-              {
-                value: "files",
-                label: "Files",
-                content: <p>design-notes.md · Local example file</p>,
-              },
-            ]}
-          />
+          <Tabs id="project-tabs">
+            <TabsList aria-label="Project views">
+              <TabsIndicator />
+              <TabsTab value="overview">Overview</TabsTab>
+              <TabsTab value="locked" disabled>
+                Permissions
+              </TabsTab>
+              <TabsTab value="notes">Work notes</TabsTab>
+              <TabsTab value="files">Files</TabsTab>
+            </TabsList>
+            <TabsPanel value="overview">
+              <p>Website redesign · Organizing the pages to deliver this week.</p>
+            </TabsPanel>
+            <TabsPanel value="locked">Admins only</TabsPanel>
+            <TabsPanel value="notes">
+              <Input aria-label="Work draft" placeholder="Write down what to do next" />
+            </TabsPanel>
+            <TabsPanel value="files">
+              <p>design-notes.md · Local example file</p>
+            </TabsPanel>
+          </Tabs>
           <Tabs
             id="controlled-tabs"
-            label="Controlled views"
             value={selected}
-            onValueChange={(value) => {
+            onValueChange={(value: string) => {
               selected.value = value;
             }}
-            items={[
-              {
-                value: "overview",
-                label: "Summary",
-                content: <p>The caller stores the selection.</p>,
-              },
-              {
-                value: "details",
-                label: "Details",
-                content: <p>Switched to the detailed record.</p>,
-              },
-            ]}
-          />
+          >
+            <TabsList aria-label="Controlled views">
+              <TabsIndicator />
+              <TabsTab value="overview">Summary</TabsTab>
+              <TabsTab value="details">Details</TabsTab>
+            </TabsList>
+            <TabsPanel value="overview">
+              <p>The caller stores the selection.</p>
+            </TabsPanel>
+            <TabsPanel value="details">
+              <p>Switched to the detailed record.</p>
+            </TabsPanel>
+          </Tabs>
         </Stack>
       </Measure>
     );

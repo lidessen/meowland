@@ -114,7 +114,7 @@ test("components paint with the shape roles where one fits", () => {
   painted("overlay", "popover-content");
   painted("dialog", "dialog-content");
   painted("controlSmall", "tabs-tab");
-  painted("field", "choice-select-search");
+  painted("field", "select-search");
   expect(text).toContain(`border-radius: ${String(uiTokens.radius.control)}`);
   expect(text).toContain(`border-radius: ${String(uiTokens.radius.field)}`);
 });

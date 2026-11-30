@@ -1,10 +1,19 @@
 import { expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { checkSsrPurity } from "../pattern-kit";
-import { createRuntime, h, type Props } from "meowjsx";
-import { unwrap, signal } from "meowjsx/signal";
+import { createRuntime, h } from "meowjsx";
+import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { ChoiceSelect } from "../../../src/components/choice-select";
+import {
+  Select,
+  SelectContent,
+  SelectEmpty,
+  SelectIndicator,
+  SelectList,
+  SelectSearch,
+  SelectTrigger,
+  SelectValue,
+} from "../../../src/components/select";
 
 const options = [
   { value: "draft", label: "Keep draft", group: "Local" },
@@ -12,18 +21,51 @@ const options = [
   { value: "locked", label: "Currently unavailable", disabled: true },
 ];
 
+test("controlled opening can complete asynchronously and focus its selected item", async () => {
+  const open = signal(false);
+  const view = mount(
+    <Select items={options} defaultValue="review" open={open} onOpenChange={() => {}}>
+      <SelectTrigger>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectList />
+      </SelectContent>
+    </Select>,
+  );
+  try {
+    view.root.querySelector<HTMLButtonElement>('[data-slot="select-trigger"]')!.click();
+    await Promise.resolve();
+    expect(open.value).toBe(false);
+    open.value = true;
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(view.active()?.textContent).toContain("Submit for review");
+  } finally {
+    await view.unmount();
+  }
+});
+
 test("unthemed choices retain native form validation and caller labelling", () => {
   const web = createWebRenderer(createRuntime());
   const html = web.renderToHtml(
-    <ChoiceSelect
+    <Select
       id="delivery"
       name="delivery"
-      options={options}
+      items={options}
       defaultValue="review"
       required
       aria-labelledby="delivery-label"
       aria-describedby="delivery-help"
-    />,
+    >
+      <SelectTrigger>
+        <SelectValue />
+        <SelectIndicator />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectList />
+      </SelectContent>
+    </Select>,
   );
   expect(html).toContain('name="delivery"');
   expect(html).toContain('value="review" required');
@@ -33,37 +75,42 @@ test("unthemed choices retain native form validation and caller labelling", () =
   expect(html).toContain('<option value="locked" disabled>');
 });
 
-test("uncontrolled selection updates the form value while controlled selection remains caller-owned", () => {
+test("uncontrolled selection updates the form value while controlled selection remains caller-owned", async () => {
   for (const controlled of [false, true]) {
-    const runtime = createRuntime();
-    const clicked = new Map<string, () => void>();
-    let native: Props = {};
-    const changes: string[] = [];
-    runtime.use({
-      render({ vnode }, next) {
-        if (vnode.type === "select") native = vnode.props;
-        if (vnode.props.role === "option")
-          clicked.set(
-            String(unwrap(vnode.props["data-choice-index"])),
-            vnode.props.onClick as () => void,
-          );
-        return next(vnode);
-      },
-    });
-    const value = signal("draft");
-    createWebRenderer(runtime).renderToHtml(
-      <ChoiceSelect
-        options={options}
+    const value = signal<string | null>("draft");
+    const changes: (string | null)[] = [];
+    const view = mount(
+      <Select
+        items={options}
         defaultValue="draft"
         value={controlled ? value : undefined}
         onValueChange={(next) => changes.push(next)}
-      />,
+      >
+        <SelectTrigger>
+          <SelectValue />
+          <SelectIndicator />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectList />
+        </SelectContent>
+      </Select>,
     );
-    clicked.get("1")!();
-    expect(changes).toEqual(["review"]);
-    expect(unwrap(native.value)).toBe(controlled ? "draft" : "review");
-    clicked.get("2")!();
-    expect(changes).toEqual(["review"]);
+    try {
+      const trigger = view.root.querySelector<HTMLButtonElement>('[data-slot="select-trigger"]')!;
+      trigger.click();
+      await Promise.resolve();
+      const choices = view.root.querySelectorAll<HTMLButtonElement>('[role="option"]');
+      choices[1]!.click();
+      await Promise.resolve();
+      expect(changes).toEqual(["review"]);
+      expect(view.root.querySelector<HTMLSelectElement>('select[aria-hidden="true"]')!.value).toBe(
+        controlled ? "draft" : "review",
+      );
+      choices[2]!.click();
+      expect(changes).toEqual(["review"]);
+    } finally {
+      await view.unmount();
+    }
   }
 });
 
@@ -162,7 +209,15 @@ test("renders without browser globals or nondeterminism", () => {
   expect(
     checkSsrPurity(() =>
       createWebRenderer(createRuntime()).renderToHtml(
-        <ChoiceSelect id="choices" options={options} />,
+        <Select id="choices" items={options}>
+          <SelectTrigger>
+            <SelectValue />
+            <SelectIndicator />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectList />
+          </SelectContent>
+        </Select>,
       ),
     ),
   ).toContain('role="listbox"');
@@ -171,7 +226,15 @@ test("renders without browser globals or nondeterminism", () => {
 for (const shadow of [false, true]) {
   test(`keeps a single open listbox tab stop in ${shadow ? "shadow root" : "document"}`, async () => {
     const view = mount(
-      <ChoiceSelect id="choices" options={options} defaultValue="review" />,
+      <Select id="choices" items={options} defaultValue="review">
+        <SelectTrigger>
+          <SelectValue />
+          <SelectIndicator />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectList />
+        </SelectContent>
+      </Select>,
       shadow,
     );
     try {
@@ -209,7 +272,19 @@ for (const shadow of [false, true]) {
 }
 
 test("search input filters and enters the list without taking its tab stop", async () => {
-  const view = mount(<ChoiceSelect id="search-choice" options={options} searchable />);
+  const view = mount(
+    <Select id="search-choice" items={options}>
+      <SelectTrigger>
+        <SelectValue />
+        <SelectIndicator />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectSearch />
+        <SelectList />
+        <SelectEmpty />
+      </SelectContent>
+    </Select>,
+  );
   try {
     const trigger = view.root.querySelector<HTMLButtonElement>("#search-choice")!;
     trigger.click();
@@ -230,7 +305,17 @@ test("search input filters and enters the list without taking its tab stop", asy
 });
 
 test("typeahead opens at the first matching option and Shift-Tab closes", async () => {
-  const view = mount(<ChoiceSelect id="typeahead" options={options} defaultValue="review" />);
+  const view = mount(
+    <Select id="typeahead" items={options} defaultValue="review">
+      <SelectTrigger>
+        <SelectValue />
+        <SelectIndicator />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectList />
+      </SelectContent>
+    </Select>,
+  );
   try {
     const trigger = view.root.querySelector<HTMLButtonElement>("#typeahead")!;
     trigger.focus();
@@ -242,6 +327,56 @@ test("typeahead opens at the first matching option and Shift-Tab closes", async 
     await Promise.resolve();
     expect(buttons.every((button) => button.tabIndex === -1)).toBe(true);
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("an open list follows changed items without selecting stale or duplicate records", async () => {
+  const rows = signal([
+    { value: "one", label: "One" },
+    { value: "two", label: "Two" },
+  ]);
+  const changes: (string | null)[] = [];
+  const view = mount(
+    <Select id="live" items={rows} defaultValue="one" onValueChange={(next) => changes.push(next)}>
+      <SelectTrigger>
+        <SelectValue />
+        <SelectIndicator />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectList />
+      </SelectContent>
+    </Select>,
+  );
+  try {
+    const trigger = view.root.querySelector<HTMLButtonElement>("#live")!;
+    trigger.click();
+    await Promise.resolve();
+    const one = view.root.querySelector<HTMLButtonElement>('[role="option"]')!;
+    rows.value = [
+      { value: "one", label: "One updated" },
+      { value: "three", label: "Three" },
+    ];
+    await Promise.resolve();
+    await Promise.resolve();
+    const updated = [...view.root.querySelectorAll<HTMLButtonElement>('[role="option"]')];
+    expect(updated).toHaveLength(2);
+    expect(updated[0]).toBe(one);
+    expect(updated[0]!.textContent).toContain("One updated");
+    expect(view.root.textContent).not.toContain("Two");
+    updated[1]!.click();
+    await Promise.resolve();
+    expect(changes).toEqual(["three"]);
+    trigger.click();
+    rows.value = [
+      { value: "three", label: "Duplicate A" },
+      { value: "three", label: "Duplicate B" },
+    ];
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(view.root.querySelectorAll('[role="option"]')).toHaveLength(0);
+    expect(changes).toEqual(["three"]);
   } finally {
     await view.unmount();
   }

@@ -1,6 +1,14 @@
 import { h, type Context, type Props, type Runtime } from "meowjsx";
 import { signal, type MaybeSignal } from "meowjsx/signal";
-import { Button, Field, Input, NativeSelect, createMeowtail } from "meowtail";
+import {
+  Button,
+  Field,
+  FieldControl,
+  FieldLabel,
+  Input,
+  NativeSelect,
+  createMeowtail,
+} from "meowtail";
 import { standardTheme, standardOptions } from "meowtail/theme";
 import { defineTokens, themeAttributes, type Selection } from "meowcss";
 import { css, defineStyleProps, defineTheme, parts, type ThemedProps } from "meowcss/meowjsx";
@@ -312,8 +320,11 @@ export function PrototypeDemo(_props: Props) {
               <option>Second row</option>
             </NativeSelect>
           </div>
-          <Field label="Standard Field" htmlFor="reference-input">
-            <Input id="reference-input" />
+          <Field>
+            <FieldLabel>Standard Field</FieldLabel>
+            <FieldControl>
+              <Input id="reference-input" />
+            </FieldControl>
           </Field>
         </section>
       </div>

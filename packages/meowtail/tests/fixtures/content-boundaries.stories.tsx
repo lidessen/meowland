@@ -10,6 +10,10 @@ import {
   CardHeader,
   CardTitle,
   Field,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
   Icon,
   IconButton,
   Input,
@@ -32,8 +36,13 @@ export const ContentBoundariesStory = defineStory({
     const expanded = signal(false);
     return (
       <Stack style="width:min(100%,280px)" data-content-boundaries>
-        <Field label={identity} description={identity} error={identity} htmlFor="boundary-draft">
-          <Input id="boundary-draft" defaultValue="Draft remains editable" />
+        <Field>
+          <FieldLabel>{identity}</FieldLabel>
+          <FieldDescription>{identity}</FieldDescription>
+          <FieldControl>
+            <Input id="boundary-draft" defaultValue="Draft remains editable" />
+          </FieldControl>
+          <FieldError>{identity}</FieldError>
         </Field>
         <Card data-boundary-card>
           <CardHeader>

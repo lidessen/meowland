@@ -172,6 +172,67 @@
     "examples": ["alert"]
   },
   {
+    "name": "alert-dialog",
+    "symbol": "AlertDialog",
+    "description": "A modal dialog requiring a response to an important message.",
+    "status": "Experimental",
+    "parts": ["root", "trigger", "content", "title", "description", "cancel", "action"],
+    "options": {},
+    "props": [
+      {
+        "name": "id",
+        "type": "string",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "open",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean, details: ChangeDetails<DialogOpenChangeReason>) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "dismissible",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "onDismissAttempt",
+        "type": "(attempt: { reason: DialogOpenChangeReason; event: Event }) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "controller",
+        "type": "DialogController",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props, state: DialogPartState) => Child",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "examples": []
+  },
+  {
     "name": "app-bar",
     "symbol": "AppBar",
     "description": "Compact application chrome: one title, one optional status line, and the actions that belong to the whole screen. The page body keeps its own scroll.",
@@ -626,11 +687,10 @@
     "props": [
       {
         "name": "id",
-        "type": "string",
+        "type": "MaybeSignal<string | undefined>",
         "optional": true,
-        "description": "Id of the text input; also the base for the list ids. Generated when omitted.",
-        "default": "elementId(\"autocomplete\")",
-        "liveness": "unknown"
+        "description": "Id of the text input. A default is generated when omitted.",
+        "liveness": "signal"
       },
       {
         "name": "value",
@@ -1317,7 +1377,7 @@
         "name": "trailing",
         "type": "Child",
         "optional": true,
-        "description": "Choices the draft is submitted with (model, project, priority) beside the send action, usually host-controlled ChoiceSelects; options and state belong to the host.",
+        "description": "Choices the draft is submitted with (model, project, priority) beside the send action, usually host-controlled Selects; options and state belong to the host.",
         "liveness": "unknown"
       },
       {
@@ -2203,156 +2263,6 @@
     "examples": ["toggles"]
   },
   {
-    "name": "choice-select",
-    "symbol": "ChoiceSelect",
-    "description": "Single-choice listbox. Form participation remains native; data fetching belongs to callers.",
-    "status": "Beta",
-    "parts": [
-      "root",
-      "trigger",
-      "icon",
-      "value",
-      "indicator",
-      "list",
-      "group",
-      "option",
-      "optionLabel",
-      "description",
-      "native",
-      "validation",
-      "search",
-      "empty"
-    ],
-    "options": {},
-    "props": [
-      {
-        "name": "options",
-        "type": "MaybeSignal<readonly ChoiceOption[]>",
-        "optional": false,
-        "description": "Plain arrays are fixed for the mount. A signal keeps the open list mounted.",
-        "liveness": "signal"
-      },
-      {
-        "name": "hidden",
-        "type": "MaybeSignal<boolean>",
-        "optional": true,
-        "liveness": "signal"
-      },
-      {
-        "name": "value",
-        "type": "MaybeSignal<string>",
-        "optional": true,
-        "liveness": "signal"
-      },
-      {
-        "name": "defaultValue",
-        "type": "string",
-        "optional": true,
-        "default": "\"\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "onValueChange",
-        "type": "(value: string) => void",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "name",
-        "type": "string",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "id",
-        "type": "string",
-        "optional": true,
-        "default": "elementId(\"choice\")",
-        "liveness": "unknown"
-      },
-      {
-        "name": "disabled",
-        "type": "MaybeSignal<boolean>",
-        "optional": true,
-        "description": "A Signal stays live, so a choice can follow a pending submit.",
-        "default": "false",
-        "liveness": "signal"
-      },
-      {
-        "name": "required",
-        "type": "boolean",
-        "optional": true,
-        "default": "false",
-        "liveness": "unknown"
-      },
-      {
-        "name": "placeholder",
-        "type": "string",
-        "optional": true,
-        "default": "\"Select an option\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "searchable",
-        "type": "boolean",
-        "optional": true,
-        "default": "false",
-        "liveness": "unknown"
-      },
-      {
-        "name": "searchPlaceholder",
-        "type": "string",
-        "optional": true,
-        "default": "\"Search options\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "emptyMessage",
-        "type": "string",
-        "optional": true,
-        "default": "\"No matching options\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "placement",
-        "type": "\"top\" | \"bottom\"",
-        "optional": true,
-        "default": "\"bottom\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "align",
-        "type": "\"start\" | \"end\"",
-        "optional": true,
-        "default": "\"start\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "matchTriggerWidth",
-        "type": "boolean",
-        "optional": true,
-        "default": "true",
-        "liveness": "unknown"
-      },
-      {
-        "name": "icon",
-        "type": "Child",
-        "optional": true,
-        "description": "A glyph before the value that says what is being chosen, such as a folder for a project.",
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": ["createListbox", "isTypeaheadKey"],
-    "examples": ["choice-select-grouped", "choice-select-width", "choice-select"]
-  },
-  {
     "name": "code-block",
     "symbol": "CodeBlock",
     "description": "A block of code with its language, an optional title, line annotations, soft wrap and copy.",
@@ -2646,7 +2556,7 @@
         "name": "trailing",
         "type": "Child",
         "optional": true,
-        "description": "Choices the draft is submitted with (model, project, priority) beside the send action, usually host-controlled ChoiceSelects; options and state belong to the host.",
+        "description": "Choices the draft is submitted with (model, project, priority) beside the send action, usually host-controlled Selects; options and state belong to the host.",
         "liveness": "unknown"
       },
       {
@@ -3345,58 +3255,21 @@
   {
     "name": "field",
     "symbol": "Field",
-    "description": "A labelled form control with optional help text and an error message.",
+    "description": "Coordinates a label, one control and its messages.",
     "status": "Beta",
     "parts": ["root", "label", "description", "error", "control"],
     "options": {},
     "props": [
       {
-        "name": "label",
-        "type": "Child",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "description",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "error",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "htmlFor",
-        "type": "string",
-        "optional": true,
-        "description": "Id of the labelled control. When omitted, Field uses the single child control's own `id`, or generates one and gives it to that control.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "descriptionId",
-        "type": "string",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "errorId",
-        "type": "string",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
         "name": "invalid",
-        "type": "MaybeSignal<boolean>",
+        "type": "MaybeSignal<boolean | undefined>",
         "optional": true,
-        "description": "Explicit state takes precedence over the live error message.",
+        "description": "Overrides the error state. Leave undefined to use the native validity and visible errors.",
         "liveness": "signal"
       },
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props, state: FieldState) => Child",
         "optional": true,
         "liveness": "unknown"
       }
@@ -6041,59 +5914,64 @@
   {
     "name": "risk-confirmation",
     "symbol": "RiskConfirmation",
-    "description": "One host-requested acknowledgement; it never decides which actions need confirmation.",
+    "description": "An alert dialog whose confirm action waits for the host's acknowledgement.",
     "status": "Beta",
-    "parts": ["root"],
+    "parts": ["root", "action"],
     "options": {},
     "props": [
       {
         "name": "id",
         "type": "string",
         "optional": true,
-        "description": "Base id for the ARIA references this component wires; generated when omitted.",
-        "default": "elementId(\"risk-confirmation\")",
         "liveness": "unknown"
       },
       {
         "name": "open",
         "type": "MaybeSignal<boolean>",
-        "optional": false,
+        "optional": true,
         "liveness": "signal"
       },
       {
-        "name": "title",
-        "type": "string",
-        "optional": false,
+        "name": "defaultOpen",
+        "type": "boolean",
+        "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "description",
-        "type": "string",
-        "optional": false,
+        "name": "onOpenChange",
+        "type": "(open: boolean, details: ChangeDetails<DialogOpenChangeReason>) => void",
+        "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "acknowledgeLabel",
-        "type": "string",
-        "optional": false,
+        "name": "dismissible",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "onDismissAttempt",
+        "type": "(attempt: { reason: DialogOpenChangeReason; event: Event }) => void",
+        "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "cancelLabel",
-        "type": "string",
-        "optional": false,
+        "name": "controller",
+        "type": "DialogController",
+        "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "confirmLabel",
-        "type": "string",
-        "optional": false,
+        "name": "render",
+        "type": "(props: Props, state: DialogPartState) => Child",
+        "optional": true,
         "liveness": "unknown"
       },
       {
         "name": "acknowledged",
         "type": "MaybeSignal<boolean>",
         "optional": false,
+        "description": "Host-owned acknowledgement, shared with the checkbox rendered in the dialog.",
         "liveness": "signal"
       },
       {
@@ -6102,30 +5980,6 @@
         "optional": true,
         "default": "false",
         "liveness": "signal"
-      },
-      {
-        "name": "onAcknowledgedChange",
-        "type": "(value: boolean) => void",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "onCancel",
-        "type": "() => void",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "onConfirm",
-        "type": "() => void",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
-        "optional": true,
-        "liveness": "unknown"
       }
     ],
     "extends": ["Props"],
@@ -6404,6 +6258,145 @@
     "extends": ["Props"],
     "behaviors": [],
     "examples": ["segmented-forms", "selection-feedback"]
+  },
+  {
+    "name": "select",
+    "symbol": "Select",
+    "description": "A button-triggered single selection with composable popup and native form participation.",
+    "status": "Beta",
+    "parts": [
+      "root",
+      "trigger",
+      "value",
+      "icon",
+      "indicator",
+      "content",
+      "list",
+      "item",
+      "itemLabel",
+      "itemDescription",
+      "group",
+      "groupLabel",
+      "search",
+      "empty",
+      "native",
+      "validation"
+    ],
+    "agentActions": ["setValue", "setOpen"],
+    "options": {},
+    "props": [
+      {
+        "name": "items",
+        "type": "MaybeSignal<readonly SelectItemData[]>",
+        "optional": false,
+        "description": "Item values are unique; a Signal updates an open list in place.",
+        "liveness": "signal"
+      },
+      {
+        "name": "value",
+        "type": "MaybeSignal<string | null>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | null",
+        "optional": true,
+        "default": "null",
+        "liveness": "unknown"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string | null, details: ChangeDetails<SelectValueChangeReason>) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "open",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "optional": true,
+        "default": "false",
+        "liveness": "unknown"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean, details: ChangeDetails<SelectOpenChangeReason>) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "dismissible",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "true",
+        "liveness": "signal"
+      },
+      {
+        "name": "onDismissAttempt",
+        "type": "(attempt: { reason: SelectOpenChangeReason; event: Event }) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "disabled",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "required",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "form",
+        "type": "string",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "id",
+        "type": "MaybeSignal<string>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "labels",
+        "type": "MaybeSignal<SelectLabels>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "controller",
+        "type": "SelectController",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props, state: SelectState) => Child",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": ["createListbox", "isTypeaheadKey", "uniqueListboxItems"],
+    "examples": ["choice-select-grouped", "choice-select-width", "choice-select"]
   },
   {
     "name": "separator",
@@ -6999,34 +6992,15 @@
   {
     "name": "tabs",
     "symbol": "Tabs",
-    "description": "Items are fixed for the mount, and panels stay mounted to preserve drafts.",
+    "description": "Composes a tab list and its panels. Switching tabs preserves panel state.",
     "status": "Beta",
     "parts": ["root", "list", "indicator", "tab", "panel"],
+    "agentActions": ["setValue"],
     "options": {},
     "props": [
       {
-        "name": "id",
-        "type": "string",
-        "optional": true,
-        "description": "Base id for the ARIA references this component wires; generated when omitted.",
-        "default": "elementId(\"tabs\")",
-        "liveness": "unknown"
-      },
-      {
-        "name": "label",
-        "type": "string",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "items",
-        "type": "readonly TabItem[]",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
         "name": "value",
-        "type": "MaybeSignal<string>",
+        "type": "MaybeSignal<string | null>",
         "optional": true,
         "liveness": "signal"
       },
@@ -7038,27 +7012,33 @@
       },
       {
         "name": "onValueChange",
-        "type": "(value: string) => void",
+        "type": "(value: string, details: ChangeDetails<TabsChangeReason>) => void",
         "optional": true,
         "liveness": "unknown"
       },
       {
         "name": "orientation",
-        "type": "\"horizontal\" | \"vertical\"",
+        "type": "MaybeSignal<TabsOrientation>",
         "optional": true,
         "default": "\"horizontal\"",
-        "liveness": "unknown"
+        "liveness": "signal"
       },
       {
         "name": "activation",
-        "type": "\"automatic\" | \"manual\"",
+        "type": "MaybeSignal<TabsActivation>",
         "optional": true,
         "default": "\"automatic\"",
+        "liveness": "signal"
+      },
+      {
+        "name": "controller",
+        "type": "TabsController",
+        "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props, state: TabsState) => Child",
         "optional": true,
         "liveness": "unknown"
       }
@@ -7412,39 +7392,21 @@
   {
     "name": "toast",
     "symbol": "Toast",
-    "description": "A short notice that appears over the page. Host owns visibility, lifetime and placement; mounting does not schedule timers.",
+    "description": "A notification surface; the host owns its lifetime and announcement.",
     "status": "Beta",
-    "parts": ["root", "icon", "message", "actions"],
+    "parts": ["root", "title", "description", "action", "close"],
     "options": {},
     "props": [
       {
-        "name": "message",
-        "type": "Child",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "icon",
-        "type": "Child",
+        "name": "priority",
+        "type": "MaybeSignal<ToastPriority>",
         "optional": true,
-        "liveness": "unknown"
+        "default": "\"normal\"",
+        "liveness": "signal"
       },
       {
-        "name": "actions",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "role",
-        "type": "\"status\" | \"alert\"",
-        "optional": true,
-        "default": "\"status\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props, state: ToastState) => Child",
         "optional": true,
         "liveness": "unknown"
       }
@@ -7452,6 +7414,45 @@
     "extends": ["Props"],
     "behaviors": [],
     "examples": ["toast-feedback"]
+  },
+  {
+    "name": "toast-region",
+    "symbol": "ToastRegion",
+    "description": "The positioned region for one host's visible notifications.",
+    "status": "Experimental",
+    "parts": ["root"],
+    "options": {},
+    "props": [
+      {
+        "name": "side",
+        "type": "\"top\" | \"bottom\"",
+        "optional": true,
+        "default": "\"bottom\"",
+        "liveness": "unknown"
+      },
+      {
+        "name": "align",
+        "type": "\"start\" | \"center\" | \"end\"",
+        "optional": true,
+        "default": "\"end\"",
+        "liveness": "unknown"
+      },
+      {
+        "name": "aria-label",
+        "type": "string",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props, state: ToastRegionState) => Child",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "examples": ["overlay-host"]
   },
   {
     "name": "token-field",
@@ -7463,11 +7464,10 @@
     "props": [
       {
         "name": "id",
-        "type": "string",
+        "type": "MaybeSignal<string | undefined>",
         "optional": true,
-        "description": "Id of the draft input; also the base for the token ids. Generated when omitted.",
-        "default": "elementId(\"token-field\")",
-        "liveness": "unknown"
+        "description": "Id of the draft input. A default is generated when omitted.",
+        "liveness": "signal"
       },
       {
         "name": "tokens",

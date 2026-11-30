@@ -6,7 +6,7 @@ describe("the Markdown copies", () => {
   test("a page's Markdown sits next to its route", () => {
     expect(markdownUrl("")).toBe("/index.md");
     expect(markdownUrl("components")).toBe("/components.md");
-    expect(markdownUrl("components/choice-select")).toBe("/components/choice-select.md");
+    expect(markdownUrl("components/select")).toBe("/components/select.md");
   });
 
   test("the props table keeps a union in one cell and lists style axes first", () => {

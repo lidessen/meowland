@@ -30,7 +30,7 @@ export const navListStyles = css`
     min-width: 0;
     padding-inline: ${uiTokens.space.group};
     /* A navigation heading reads in sentence case: a reader scans and returns to it, so it is
-       not the small-caps label Menu and ChoiceSelect use for their short group notes. */
+       not the small-caps label Menu and Select use for their short group notes. */
     color: ${uiTokens.ink.primary};
     font-size: ${uiTokens.type.caption};
     font-weight: ${uiTokens.type.weight.semibold};

@@ -14,14 +14,29 @@ import {
   RadioGroupItemLabel,
   RadioGroupLabel,
 } from "../../../src/components/radio-group";
-import { ChoiceSelect } from "../../../src/components/choice-select";
+import {
+  Select,
+  SelectContent,
+  SelectIndicator,
+  SelectList,
+  SelectTrigger,
+  SelectValue,
+} from "../../../src/components/select";
 import { CodeBlock } from "../../../src/components/code-block";
 import { MetaRow } from "../../../src/components/meta-row";
 import { NavItem } from "../../../src/components/nav-item";
 import { NumberInput } from "../../../src/components/number-input";
 import { Pill } from "../../../src/components/pill";
 import { Popover, PopoverTrigger, PopoverContent } from "../../../src/components/popover";
-import { RiskConfirmation } from "../../../src/components/risk-confirmation";
+import {
+  RiskConfirmation,
+  RiskConfirmationAction,
+} from "../../../src/components/risk-confirmation";
+import {
+  AlertDialogContent,
+  AlertDialogTitle,
+  AlertDialogDescription,
+} from "../../../src/components/alert-dialog";
 import { SegmentedControl } from "../../../src/components/segmented-control";
 import { Slider } from "../../../src/components/slider";
 import { TextShimmer } from "../../../src/components/text-shimmer";
@@ -79,28 +94,30 @@ test("controlled false, zero, and empty string stay live after mount", async () 
       </Popover>
       <Slider label="Amount" value={sliderValue} />
       <NumberInput value={numberValue} />
-      <ChoiceSelect
-        options={[
+      <Select
+        items={[
           { value: "", label: "None" },
           { value: "alpha", label: "Alpha" },
         ]}
         value={choice}
-      />
+      >
+        <SelectTrigger>
+          <SelectValue />
+          <SelectIndicator />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectList />
+        </SelectContent>
+      </Select>
       <MetaRow items={[{ label: "Ready" }]} progress={progress} />
       <Checkbox label="Save" checked={checked} defaultChecked />
-      <RiskConfirmation
-        id="reactive-risk"
-        open={false}
-        title="Confirm"
-        description="This cannot be undone."
-        acknowledgeLabel="I understand"
-        cancelLabel="Cancel"
-        confirmLabel="Continue"
-        acknowledged={acknowledged}
-        onAcknowledgedChange={() => {}}
-        onCancel={() => {}}
-        onConfirm={() => {}}
-      />
+      <RiskConfirmation id="reactive-risk" open={false} acknowledged={acknowledged}>
+        <AlertDialogContent keepMounted>
+          <AlertDialogTitle>Confirm</AlertDialogTitle>
+          <AlertDialogDescription>This cannot be undone.</AlertDialogDescription>
+          <RiskConfirmationAction>Continue</RiskConfirmationAction>
+        </AlertDialogContent>
+      </RiskConfirmation>
     </div>,
   );
 
@@ -108,7 +125,7 @@ test("controlled false, zero, and empty string stay live after mount", async () 
   const trigger = view.host.querySelector("#reactive-popover-trigger")!;
   const range = view.host.querySelector<HTMLInputElement>("input[type='range']")!;
   const number = view.host.querySelector<HTMLInputElement>("[data-slot='number-input-control']")!;
-  const caption = view.host.querySelector("[data-slot='choice-select-value']")!;
+  const caption = view.host.querySelector("[data-slot='select-value']")!;
   const checkbox = view.host.querySelector<HTMLInputElement>("[data-slot='checkbox-input']")!;
   const confirm = [...view.host.querySelectorAll("button")].find(
     (button) => button.textContent === "Continue",

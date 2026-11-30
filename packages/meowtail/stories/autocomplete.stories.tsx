@@ -1,7 +1,14 @@
 import { h } from "meowjsx";
 import { mapSignal, signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Autocomplete, Field, type AutocompleteSuggestion } from "meowtail";
+import {
+  Autocomplete,
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldLabel,
+  type AutocompleteSuggestion,
+} from "meowtail";
 import { Measure, Note, Specimen, Specimens } from "./specimen";
 
 const paths: readonly AutocompleteSuggestion[] = [
@@ -42,19 +49,23 @@ export const AutocompleteStory = defineStory({
       <Specimens>
         <Specimen label="Host-filtered suggestions" note="Type “src” or “ts”.">
           <Measure width="narrow">
-            <Field label="Path" description="Any path is valid; suggestions are a shortcut.">
-              <Autocomplete
-                name="path"
-                placeholder="src/…"
-                value={path}
-                onValueChange={(next) => {
-                  path.value = next;
-                }}
-                suggestions={pathSuggestions}
-                onAccept={(item) => {
-                  accepted.value = item.value;
-                }}
-              />
+            <Field>
+              <FieldLabel>Path</FieldLabel>
+              <FieldDescription>Any path is valid; suggestions are a shortcut.</FieldDescription>
+              <FieldControl>
+                <Autocomplete
+                  name="path"
+                  placeholder="src/…"
+                  value={path}
+                  onValueChange={(next) => {
+                    path.value = next;
+                  }}
+                  suggestions={pathSuggestions}
+                  onAccept={(item) => {
+                    accepted.value = item.value;
+                  }}
+                />
+              </FieldControl>
             </Field>
             <Note role="status">
               {mapSignal(accepted, (value) => (value ? `Accepted ${value}.` : "Nothing accepted."))}
@@ -63,34 +74,40 @@ export const AutocompleteStory = defineStory({
         </Specimen>
         <Specimen label="Loaded suggestions" note="The host looks names up after a short delay.">
           <Measure width="narrow">
-            <Field label="Environment variable">
-              <Autocomplete
-                value={variable}
-                onValueChange={(next) => {
-                  variable.value = next;
-                  loading.value = true;
-                  clearTimeout(timer);
-                  timer = setTimeout(() => {
-                    const query = next.trim().toUpperCase();
-                    found.value = query
-                      ? variables
-                          .filter((name) => name.includes(query))
-                          .map((name) => ({ value: name }))
-                      : [];
-                    loading.value = false;
-                  }, 400);
-                }}
-                suggestions={found}
-                loading={loading}
-                emptyMessage="No matching variables"
-              />
+            <Field>
+              <FieldLabel>Environment variable</FieldLabel>
+              <FieldControl>
+                <Autocomplete
+                  value={variable}
+                  onValueChange={(next) => {
+                    variable.value = next;
+                    loading.value = true;
+                    clearTimeout(timer);
+                    timer = setTimeout(() => {
+                      const query = next.trim().toUpperCase();
+                      found.value = query
+                        ? variables
+                            .filter((name) => name.includes(query))
+                            .map((name) => ({ value: name }))
+                        : [];
+                      loading.value = false;
+                    }, 400);
+                  }}
+                  suggestions={found}
+                  loading={loading}
+                  emptyMessage="No matching variables"
+                />
+              </FieldControl>
             </Field>
           </Measure>
         </Specimen>
         <Specimen label="Disabled">
           <Measure width="narrow">
-            <Field label="Locked path">
-              <Autocomplete defaultValue="src/" suggestions={[]} disabled />
+            <Field>
+              <FieldLabel>Locked path</FieldLabel>
+              <FieldControl>
+                <Autocomplete defaultValue="src/" suggestions={[]} disabled />
+              </FieldControl>
             </Field>
           </Measure>
         </Specimen>

@@ -285,7 +285,7 @@ export const standardUiTokenValues = {
     control: uiRole("radius", "lg"),
     /** Buttons and segmented controls at the small size. */
     controlSmall: uiRole("radius", "md"),
-    /** Input, Textarea, NativeSelect, ChoiceSelect, SearchInput, NumberInput. */
+    /** Input, Textarea, NativeSelect, Select, SearchInput, NumberInput. */
     field: uiRole("radius", "lg"),
     /** A selectable or linked row: Item and navigation items. */
     row: uiRole("radius", "lg"),

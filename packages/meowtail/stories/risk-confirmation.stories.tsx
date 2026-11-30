@@ -1,7 +1,16 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Button, RiskConfirmation } from "meowtail";
+import {
+  Button,
+  Checkbox,
+  RiskConfirmation,
+  RiskConfirmationAction,
+  AlertDialogContent,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogCancel,
+} from "meowtail";
 import { Note, Specimen, Specimens } from "./specimen";
 
 export const RiskConfirmationStory = defineStory({
@@ -31,24 +40,40 @@ export const RiskConfirmationStory = defineStory({
           <RiskConfirmation
             id="story-risk-confirmation"
             open={open}
-            title="Remove example"
-            description="This action removes the local example from this demonstration."
-            acknowledgeLabel="I understand the example will be removed."
-            cancelLabel="Cancel"
-            confirmLabel="Remove example"
             acknowledged={acknowledged}
-            onAcknowledgedChange={(next) => {
-              acknowledged.value = next;
+            onOpenChange={(next, details) => {
+              open.value = next;
+              if (!next && details.reason === "escape-key") feedback.value = "Removal cancelled.";
             }}
-            onCancel={() => {
-              open.value = false;
-              feedback.value = "Removal cancelled.";
-            }}
-            onConfirm={() => {
-              open.value = false;
-              feedback.value = "Local example removed.";
-            }}
-          />
+          >
+            <AlertDialogContent keepMounted>
+              <AlertDialogTitle>Remove example</AlertDialogTitle>
+              <AlertDialogDescription>
+                This action removes the local example from this demonstration.
+              </AlertDialogDescription>
+              <Checkbox
+                label="I understand the example will be removed."
+                checked={acknowledged}
+                onChange={(event) => {
+                  acknowledged.value = (event.currentTarget as HTMLInputElement).checked;
+                }}
+              />
+              <AlertDialogCancel
+                onClick={() => {
+                  feedback.value = "Removal cancelled.";
+                }}
+              >
+                Cancel
+              </AlertDialogCancel>
+              <RiskConfirmationAction
+                onClick={() => {
+                  feedback.value = "Local example removed.";
+                }}
+              >
+                Remove example
+              </RiskConfirmationAction>
+            </AlertDialogContent>
+          </RiskConfirmation>
           <Note role="status">{feedback}</Note>
         </Specimen>
       </Specimens>

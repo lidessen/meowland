@@ -1,7 +1,19 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Button, Stack, SegmentedControl, TextShimmer, RiskConfirmation } from "meowtail";
+import {
+  Button,
+  Stack,
+  SegmentedControl,
+  TextShimmer,
+  RiskConfirmation,
+  RiskConfirmationAction,
+  AlertDialogContent,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogCancel,
+  Checkbox,
+} from "meowtail";
 import { Note } from "./specimen";
 
 export const SegmentedFormStory = defineStory({
@@ -125,23 +137,33 @@ export const SelectionFeedbackStory = defineStory({
         <RiskConfirmation
           id="remove-sample"
           open={open}
-          title="Remove example"
-          description="This is a local component example; it does not delete real files."
-          acknowledgeLabel="I understand this action only affects the example."
-          cancelLabel="Cancel"
-          confirmLabel="Confirm removal"
           acknowledged={acknowledged}
-          onAcknowledgedChange={(next) => {
-            acknowledged.value = next;
+          onOpenChange={(next) => {
+            open.value = next;
           }}
-          onCancel={() => {
-            open.value = false;
-          }}
-          onConfirm={() => {
-            open.value = false;
-            feedback.value = "Removed the local example.";
-          }}
-        />
+        >
+          <AlertDialogContent keepMounted>
+            <AlertDialogTitle>Remove example</AlertDialogTitle>
+            <AlertDialogDescription>
+              This is a local component example; it does not delete real files.
+            </AlertDialogDescription>
+            <Checkbox
+              label="I understand this action only affects the example."
+              checked={acknowledged}
+              onChange={(event) => {
+                acknowledged.value = (event.currentTarget as HTMLInputElement).checked;
+              }}
+            />
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <RiskConfirmationAction
+              onClick={() => {
+                feedback.value = "Removed the local example.";
+              }}
+            >
+              Confirm removal
+            </RiskConfirmationAction>
+          </AlertDialogContent>
+        </RiskConfirmation>
         <Note role="status">{feedback}</Note>
       </Stack>
     );

@@ -11,6 +11,9 @@ import {
   Alert,
   EmptyState,
   Field,
+  FieldControl,
+  FieldDescription,
+  FieldLabel,
   IconButton,
   Input,
   Inline,
@@ -70,8 +73,12 @@ const inlineSlot: JSX.Element = (
 void inlineSlot;
 const badge: JSX.Element = <Badge tone="accent">Demo</Badge>;
 const field: JSX.Element = (
-  <Field label="Name" description="Optional description">
-    <Input name="name" />
+  <Field>
+    <FieldLabel>Name</FieldLabel>
+    <FieldDescription>Optional description</FieldDescription>
+    <FieldControl>
+      <Input name="name" />
+    </FieldControl>
   </Field>
 );
 const progress: JSX.Element = <Progress label="Copying" value={1} max={4} />;

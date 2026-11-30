@@ -91,7 +91,7 @@ test("the bar composer keeps its trailing choices on one row beside send", async
     const geometry = await page
       .locator('[data-slot="chat-composer-trailing"]')
       .evaluate((trailing) => {
-        const model = trailing.querySelector('[data-slot="choice-select-trigger"]')!;
+        const model = trailing.querySelector('[data-slot="select-trigger"]')!;
         const history = trailing.querySelector('[data-slot="icon-button"]')!;
         const center = (element: Element) => {
           const bounds = element.getBoundingClientRect();

@@ -27,9 +27,7 @@ async function expectAllocated(composer: Locator) {
       hintFits: hint.scrollWidth <= hint.clientWidth + 1,
       controls: [
         part("input"),
-        part("trailing").querySelector(
-          '[data-slot="chat-status"], [data-slot="choice-select-trigger"]',
-        )!,
+        part("trailing").querySelector('[data-slot="chat-status"], [data-slot="select-trigger"]')!,
         part("submit"),
         element.querySelector('[aria-label="Attach files"]')!,
       ].map(rect),

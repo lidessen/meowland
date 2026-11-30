@@ -1,111 +1,89 @@
-import { h, type Props, type Context } from "meowjsx";
-import { derived, isSignal, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { LegacyDialog as Dialog } from "../internal/legacy-dialog";
-import { DialogPanel } from "./dialog-panel";
-import { DialogHeader } from "./dialog-header";
-import { DialogActions } from "./dialog-actions";
-import { Checkbox } from "./checkbox";
-import { Button } from "./button";
-import { elementId } from "../shared/element-id";
+import { composePartRef, createContext, h, useContext, type Context } from "meowjsx";
+import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  createAlertDialogController,
+  type AlertDialogController,
+  type AlertDialogProps,
+  type AlertDialogActionProps,
+} from "./alert-dialog";
 
-export interface RiskConfirmationProps extends Props {
-  /** Base id for the ARIA references this component wires; generated when omitted. */
-  id?: string;
-  open: MaybeSignal<boolean>;
-  title: string;
-  description: string;
-  acknowledgeLabel: string;
-  cancelLabel: string;
-  confirmLabel: string;
+export type RiskConfirmationController = AlertDialogController;
+export function createRiskConfirmationController(): RiskConfirmationController {
+  return createAlertDialogController();
+}
+
+export interface RiskConfirmationProps extends AlertDialogProps {
+  title?: never;
+  description?: never;
+  acknowledgeLabel?: never;
+  cancelLabel?: never;
+  confirmLabel?: never;
+  onAcknowledgedChange?: never;
+  onCancel?: never;
+  onConfirm?: never;
+  /** Host-owned acknowledgement, shared with the checkbox rendered in the dialog. */
   acknowledged: MaybeSignal<boolean>;
   disabled?: MaybeSignal<boolean>;
-  onAcknowledgedChange: (value: boolean) => void;
-  onCancel: () => void;
-  onConfirm: () => void;
-  className?: Props["className"];
 }
-/** One host-requested acknowledgement; it never decides which actions need confirmation. */
+interface RiskScope {
+  blocked: ReturnType<typeof derived<boolean>>;
+  parts: Context<typeof RiskConfirmation>["parts"];
+}
+const riskContext = createContext<RiskScope | undefined>(undefined);
+
+/** An alert dialog whose confirm action waits for the host's acknowledgement. */
 export function RiskConfirmation(
-  {
-    id = elementId("risk-confirmation"),
-    open,
-    title,
-    description,
-    acknowledgeLabel,
-    cancelLabel,
-    confirmLabel,
-    acknowledged,
-    disabled = false,
-    onAcknowledgedChange,
-    onCancel,
-    onConfirm,
-    className,
-  }: RiskConfirmationProps,
+  { acknowledged, disabled = false, children, render, ref, ...props }: RiskConfirmationProps,
   context: Context<typeof RiskConfirmation>,
 ) {
-  const blocked = derived(() => unwrap(disabled) || !unwrap(acknowledged));
+  const scope: RiskScope = {
+    blocked: derived(() => unwrap(disabled) || !unwrap(acknowledged)),
+    parts: context.parts,
+  };
   return (
-    <div className={className} ref={[context.parts.root]}>
-      {
-        <Dialog
-          labelledBy={`${id}-title`}
-          describedBy={`${id}-description`}
-          onCancel={(event: Event) => {
-            event.preventDefault();
-            onCancel();
-          }}
-          ref={(dialog: HTMLDialogElement) => {
-            let alive = true;
-            const sync = () => {
-              if (!alive || !dialog.isConnected) return;
-              if (unwrap(open) && !dialog.open) dialog.showModal();
-              else if (!unwrap(open) && dialog.open) dialog.close();
-            };
-            const stop = isSignal(open) ? open.subscribe(sync) : () => {};
-            queueMicrotask(sync);
-            return () => {
-              alive = false;
-              stop();
-              if (dialog.open) dialog.close();
-            };
-          }}
-        >
-          <DialogPanel
-            header={
-              <DialogHeader
-                title={title}
-                titleId={`${id}-title`}
-                description={description}
-                descriptionId={`${id}-description`}
-              />
-            }
-          >
-            <Checkbox
-              label={acknowledgeLabel}
-              checked={acknowledged}
-              disabled={disabled}
-              autofocus
-              onChange={(event) =>
-                onAcknowledgedChange((event.currentTarget as HTMLInputElement).checked)
-              }
-            />
-            <DialogActions>
-              <Button variant="outline" onClick={onCancel}>
-                {cancelLabel}
-              </Button>
-              <Button
-                disabled={blocked}
-                onClick={() => {
-                  if (!unwrap(disabled) && unwrap(acknowledged)) onConfirm();
-                }}
-              >
-                {confirmLabel}
-              </Button>
-            </DialogActions>
-          </DialogPanel>
-        </Dialog>
-      }
-    </div>
+    <AlertDialog
+      {...props}
+      render={(bindings, state) => {
+        const root = { ...bindings, ref: [bindings.ref, composePartRef(context.parts.root), ref] };
+        return render ? render(root, state) : <div {...root} />;
+      }}
+    >
+      <riskContext.Provider value={scope}>{children}</riskContext.Provider>
+    </AlertDialog>
   );
 }
-RiskConfirmation.meta = { name: "risk-confirmation", parts: ["root"] } as const;
+RiskConfirmation.meta = { name: "risk-confirmation", parts: ["root", "action"] } as const;
+
+export function RiskConfirmationAction({
+  render,
+  children,
+  ref,
+  ...props
+}: AlertDialogActionProps) {
+  const scope = useContext(riskContext);
+  if (!scope) throw new Error("RiskConfirmationAction must be rendered inside RiskConfirmation");
+  return (
+    <AlertDialogAction
+      {...props}
+      disabled={scope.blocked}
+      onClick={(event: MouseEvent) => {
+        if (scope.blocked.value) event.preventDefault();
+        else if (typeof props.onClick === "function") props.onClick(event);
+      }}
+      render={(bindings, state) => {
+        const action = {
+          ...bindings,
+          disabled: scope.blocked,
+          ref: [bindings.ref, composePartRef(scope.parts.action), ref],
+        };
+        return render ? (
+          render(action, state)
+        ) : (
+          <button {...action}>{children ?? "Confirm"}</button>
+        );
+      }}
+    />
+  );
+}

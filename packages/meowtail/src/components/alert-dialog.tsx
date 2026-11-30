@@ -1,0 +1,232 @@
+import {
+  composePartRef,
+  createContext,
+  h,
+  useContext,
+  type Child,
+  type Context,
+  type LifecycleScope,
+  type Props,
+} from "meowjsx";
+import {
+  Dialog,
+  DialogContent,
+  DialogTrigger,
+  DialogTitle,
+  DialogDescription,
+  DialogClose,
+  createDialogController,
+  type DialogController,
+  type DialogProps,
+  type DialogContentProps,
+  type DialogPartProps,
+  type DialogPartState,
+} from "./dialog";
+import { Button, type ButtonProps, type ButtonState } from "./button";
+import type { Signal } from "meowjsx/signal";
+
+export interface AlertDialogProps extends DialogProps {
+  modal?: never;
+}
+export type AlertDialogController = DialogController;
+export function createAlertDialogController(): AlertDialogController {
+  return createDialogController();
+}
+export type AlertDialogTriggerState = DialogPartState;
+export type AlertDialogContentState = DialogPartState;
+export type AlertDialogTitleState = DialogPartState;
+export type AlertDialogDescriptionState = DialogPartState;
+export type AlertDialogCancelState = DialogPartState;
+export type AlertDialogActionState = ButtonState;
+interface AlertScope {
+  parts: Context<typeof AlertDialog>["parts"];
+  cancel: HTMLElement | null;
+  controller: DialogController;
+  open?: Signal<boolean>;
+  generation: number;
+}
+const alertContext = createContext<AlertScope | undefined>(undefined);
+function useAlert(): AlertScope {
+  const scope = useContext(alertContext);
+  if (!scope) throw new Error("AlertDialog parts must be rendered inside AlertDialog");
+  return scope;
+}
+
+/** A modal dialog requiring a response to an important message. */
+export function AlertDialog(
+  { children, render, ref, onOpenChange, controller, ...props }: AlertDialogProps,
+  context: Context<typeof AlertDialog>,
+) {
+  const scope: AlertScope = {
+    parts: context.parts,
+    cancel: null,
+    controller: controller ?? createDialogController(),
+    generation: 0,
+  };
+  let stopOpen = () => {};
+  context.onCleanup(() => stopOpen());
+  return (
+    <Dialog
+      {...props}
+      controller={scope.controller}
+      modal={true}
+      onOpenChange={(next, details) => {
+        if (!next && details.reason === "outside-press") {
+          details.cancel();
+          return;
+        }
+        onOpenChange?.(next, details);
+      }}
+      render={(bindings, state) => {
+        scope.open = state.open;
+        stopOpen = state.open.subscribe(() => {
+          scope.generation++;
+        });
+        const root = { ...bindings, ref: [bindings.ref, composePartRef(scope.parts.root), ref] };
+        return render ? render(root, state) : <div {...root} />;
+      }}
+    >
+      <alertContext.Provider value={scope}>{children}</alertContext.Provider>
+    </Dialog>
+  );
+}
+AlertDialog.meta = {
+  name: "alert-dialog",
+  parts: ["root", "trigger", "content", "title", "description", "cancel", "action"],
+} as const;
+
+function project(
+  bindings: Props,
+  part: Context<typeof AlertDialog>["parts"][keyof Context<typeof AlertDialog>["parts"]],
+  ref?: Props["ref"],
+): Props {
+  return { ...bindings, ref: [bindings.ref, composePartRef(part), ref] };
+}
+export function AlertDialogTrigger({ render, children, ref, ...props }: DialogPartProps) {
+  const scope = useAlert();
+  return (
+    <DialogTrigger
+      {...props}
+      render={(bindings, state) => {
+        const value = project(bindings, scope.parts.trigger, ref);
+        return render ? (
+          render(value, state)
+        ) : (
+          <button {...value} type="button">
+            {children}
+          </button>
+        );
+      }}
+    />
+  );
+}
+export function AlertDialogContent({
+  render,
+  children,
+  ref,
+  initialFocus,
+  ...props
+}: DialogContentProps) {
+  const scope = useAlert();
+  return (
+    <DialogContent
+      {...props}
+      initialFocus={initialFocus ?? (() => scope.cancel)}
+      render={(bindings, state) => {
+        const value = { ...project(bindings, scope.parts.content, ref), role: "alertdialog" };
+        return render ? render(value, state) : <dialog {...value}>{children}</dialog>;
+      }}
+    />
+  );
+}
+function textPart(
+  Part: typeof DialogTitle,
+  name: "title" | "description",
+  props: DialogPartProps,
+  scope: AlertScope,
+): Child {
+  const { render, children, ref, ...rest } = props;
+  return (
+    <Part
+      {...rest}
+      render={(bindings: Props, state: DialogPartState) => {
+        const value = project(bindings, scope.parts[name], ref);
+        return render ? (
+          render(value, state)
+        ) : name === "title" ? (
+          <h2 {...value}>{children}</h2>
+        ) : (
+          <p {...value}>{children}</p>
+        );
+      }}
+    />
+  );
+}
+export function AlertDialogTitle(props: DialogPartProps) {
+  return textPart(DialogTitle, "title", props, useAlert());
+}
+export function AlertDialogDescription(props: DialogPartProps) {
+  return textPart(DialogDescription, "description", props, useAlert());
+}
+export interface AlertDialogCancelProps extends DialogPartProps {
+  value?: string;
+}
+export interface AlertDialogActionProps extends ButtonProps {
+  value?: string;
+}
+export function AlertDialogCancel({ render, children, ref, ...props }: AlertDialogCancelProps) {
+  const scope = useAlert();
+  return (
+    <DialogClose
+      {...props}
+      value={props.value ?? "cancel"}
+      render={(bindings, state) => {
+        const value = project(bindings, scope.parts.cancel, [
+          ref,
+          (element: HTMLElement) => {
+            scope.cancel = element;
+            return () => {
+              if (scope.cancel === element) scope.cancel = null;
+            };
+          },
+        ]);
+        return render ? render(value, state) : <button {...value}>{children ?? "Cancel"}</button>;
+      }}
+    />
+  );
+}
+export function AlertDialogAction(
+  { render, children, ref, onAction, ...props }: AlertDialogActionProps,
+  context: LifecycleScope,
+) {
+  const scope = useAlert();
+  let alive = true;
+  context.onCleanup(() => {
+    alive = false;
+  });
+  return (
+    <Button
+      {...props}
+      ref={[composePartRef(scope.parts.action), ref]}
+      onAction={(details) => {
+        const generation = scope.generation;
+        const result = onAction?.(details);
+        if (details.canceled) return;
+        const close = () =>
+          scope.controller.close(props.value ?? "confirm", {
+            reason: "close-press",
+            event: details.event,
+          });
+        if (result)
+          return result.then(() => {
+            if (alive && !details.canceled && scope.open?.value && scope.generation === generation)
+              close();
+          });
+        close();
+      }}
+      render={render}
+    >
+      {children ?? "Confirm"}
+    </Button>
+  );
+}

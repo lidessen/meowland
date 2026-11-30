@@ -10,6 +10,10 @@ import {
   RadioGroupItemLabel,
   RadioGroupItemDescription,
   Field,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
   Inline,
   NativeSelect,
   Stack,
@@ -47,72 +51,82 @@ export const SelectStatesStory = defineStory({
             choosing only updates the local receipt and does not publish the delivery.
           </p>
         </header>
-        <Field
-          label="Delivery target"
-          htmlFor="select-grouped"
-          description="Grouped single selection; use the arrow keys to choose and Enter to confirm."
-        >
-          <NativeSelect id="select-grouped" value="review" onChange={changed}>
-            <optgroup label="Current project">
-              <option value="draft">Keep as a local draft</option>
-              <option value="review">
-                Send to the project owner to review the full change and verification record
+        <Field>
+          <FieldLabel>Delivery target</FieldLabel>
+          <FieldDescription>
+            Grouped single selection; use the arrow keys to choose and Enter to confirm.
+          </FieldDescription>
+          <FieldControl>
+            <NativeSelect id="select-grouped" value="review" onChange={changed}>
+              <optgroup label="Current project">
+                <option value="draft">Keep as a local draft</option>
+                <option value="review">
+                  Send to the project owner to review the full change and verification record
+                </option>
+              </optgroup>
+              <optgroup label="External targets">
+                <option disabled>No remote connected yet</option>
+              </optgroup>
+            </NativeSelect>
+          </FieldControl>
+        </Field>
+        <Field invalid>
+          <FieldLabel>Release environment</FieldLabel>
+          <FieldDescription id="select-invalid-description">
+            Required validation example; choosing a value clears the error.
+          </FieldDescription>
+          <FieldControl>
+            <NativeSelect
+              id="select-invalid"
+              value=""
+              required
+              onChange={(event) => {
+                changed(event);
+                const select = event.currentTarget as HTMLSelectElement;
+                const invalid = !select.value;
+                select.setAttribute("aria-invalid", String(invalid));
+                select.setAttribute(
+                  "aria-describedby",
+                  invalid
+                    ? "select-invalid-description select-invalid-error"
+                    : "select-invalid-description",
+                );
+                select
+                  .closest('[data-slot="field"]')
+                  ?.setAttribute("data-invalid", String(invalid));
+                const error = select.ownerDocument.getElementById("select-invalid-error");
+                if (error) error.hidden = !invalid;
+              }}
+            >
+              <option value="">Select an environment</option>
+              <option value="local">Local preview only</option>
+              <option value="staging">Staging environment</option>
+            </NativeSelect>
+          </FieldControl>
+          <FieldError id="select-invalid-error">Select an environment to continue.</FieldError>
+        </Field>
+        <Field>
+          <FieldLabel>Included outcomes</FieldLabel>
+          <FieldDescription>
+            Hold ⌘ / Ctrl to add selections; use Shift for a range.
+          </FieldDescription>
+          <FieldControl>
+            <NativeSelect id="select-multiple" multiple size={3} onChange={changed}>
+              <option value="source" selected>
+                Source code changes
               </option>
-            </optgroup>
-            <optgroup label="External targets">
-              <option disabled>No remote connected yet</option>
-            </optgroup>
-          </NativeSelect>
+              <option value="tests">Verification record</option>
+              <option value="design">Design notes</option>
+            </NativeSelect>
+          </FieldControl>
         </Field>
-        <Field
-          label="Release environment"
-          htmlFor="select-invalid"
-          description="Required validation example; choosing a value clears the error."
-          invalid
-          error="Select an environment to continue."
-        >
-          <NativeSelect
-            id="select-invalid"
-            value=""
-            required
-            onChange={(event) => {
-              changed(event);
-              const select = event.currentTarget as HTMLSelectElement;
-              const invalid = !select.value;
-              select.setAttribute("aria-invalid", String(invalid));
-              select.setAttribute(
-                "aria-describedby",
-                invalid
-                  ? "select-invalid-description select-invalid-error"
-                  : "select-invalid-description",
-              );
-              select.closest('[data-slot="field"]')?.setAttribute("data-invalid", String(invalid));
-              const error = select.ownerDocument.getElementById("select-invalid-error");
-              if (error) error.hidden = !invalid;
-            }}
-          >
-            <option value="">Select an environment</option>
-            <option value="local">Local preview only</option>
-            <option value="staging">Staging environment</option>
-          </NativeSelect>
-        </Field>
-        <Field
-          label="Included outcomes"
-          htmlFor="select-multiple"
-          description="Hold ⌘ / Ctrl to add selections; use Shift for a range."
-        >
-          <NativeSelect id="select-multiple" multiple size={3} onChange={changed}>
-            <option value="source" selected>
-              Source code changes
-            </option>
-            <option value="tests">Verification record</option>
-            <option value="design">Design notes</option>
-          </NativeSelect>
-        </Field>
-        <Field label="Locked target" htmlFor="select-disabled">
-          <NativeSelect id="select-disabled" disabled>
-            <option>This task uses the local workspace</option>
-          </NativeSelect>
+        <Field>
+          <FieldLabel>Locked target</FieldLabel>
+          <FieldControl>
+            <NativeSelect id="select-disabled" disabled>
+              <option>This task uses the local workspace</option>
+            </NativeSelect>
+          </FieldControl>
         </Field>
         <p role="status" className="workshop-feedback">
           {feedback}

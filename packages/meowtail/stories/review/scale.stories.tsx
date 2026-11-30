@@ -14,8 +14,15 @@ import {
   RadioGroupItem,
   RadioGroupItemLabel,
   RadioGroupItemDescription,
-  ChoiceSelect,
+  Select,
+  SelectContent,
+  SelectIndicator,
+  SelectList,
+  SelectTrigger,
+  SelectValue,
   Field,
+  FieldControl,
+  FieldLabel,
   Inline,
   Input,
   NativeSelect,
@@ -56,15 +63,23 @@ export const ScaleStory = defineStory({
               <option value="current">Current workspace</option>
               <option value="new">New workspace</option>
             </NativeSelect>
-            <ChoiceSelect
+            <Select
               id="scale-select"
               aria-label="Custom select"
               defaultValue="current"
-              options={[
+              items={[
                 { value: "current", label: "Current workspace" },
                 { value: "new", label: "New workspace" },
               ]}
-            />
+            >
+              <SelectTrigger>
+                <SelectValue />
+                <SelectIndicator />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectList />
+              </SelectContent>
+            </Select>
           </Inline>
         </Stack>
         <Card>
@@ -75,8 +90,11 @@ export const ScaleStory = defineStory({
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Field label="Display name" htmlFor="scale-name">
-              <Input id="scale-name" defaultValue="My workspace" />
+            <Field>
+              <FieldLabel>Display name</FieldLabel>
+              <FieldControl>
+                <Input id="scale-name" defaultValue="My workspace" />
+              </FieldControl>
             </Field>
           </CardContent>
           <CardFooter>

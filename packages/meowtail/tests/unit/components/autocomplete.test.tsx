@@ -4,7 +4,14 @@ import { checkPattern, checkSsrPurity } from "../pattern-kit";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Autocomplete, Field, createMeowtail } from "../../../src/index";
+import {
+  Autocomplete,
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldLabel,
+  createMeowtail,
+} from "../../../src/index";
 
 function html(view: unknown) {
   const runtime = createRuntime();
@@ -37,14 +44,21 @@ test("the input is a closed list combobox that keeps native form participation",
 
 test("Field labels and describes the text input itself", () => {
   const output = html(
-    <Field label="Path" description="Any path is valid">
-      <Autocomplete suggestions={[]} />
+    <Field>
+      <FieldLabel>Path</FieldLabel>
+      <FieldDescription>Any path is valid</FieldDescription>
+      <FieldControl>
+        <Autocomplete suggestions={[]} />
+      </FieldControl>
     </Field>,
   );
   const id = /<label for="([^"]+)"/.exec(output)![1]!;
   const input = /<input [^>]*>/.exec(output)![0];
   expect(input).toContain(`id="${id}"`);
-  expect(input).toContain(`aria-describedby="${id}-description"`);
+  const descriptionId = output.match(/id="([^"]+)" data-slot="field-description"/)?.[1];
+  expect(descriptionId).toBeDefined();
+  expect(input).toContain(`aria-describedby="${descriptionId}"`);
+  expect(input).not.toContain("[object Object]");
 });
 
 function mount(view: unknown, shadow = false) {

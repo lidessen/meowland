@@ -12,7 +12,12 @@ import {
   mountRegionLayout,
   Button,
   Menu,
-  ChoiceSelect,
+  Select,
+  SelectContent,
+  SelectIndicator,
+  SelectList,
+  SelectTrigger,
+  SelectValue,
   ChatFrame,
   ChatComposer,
   Inline,
@@ -144,7 +149,7 @@ export const IsolatedRegionStory = defineStory({
   variant: "Native popovers inside isolated content",
   description:
     "Content only enters leaf regions; the shared menu, choices and focus still use real components.",
-  covers: ["shadow leaf", "Menu keyboard", "nested menu", "ChoiceSelect", "focus return"],
+  covers: ["shadow leaf", "Menu keyboard", "nested menu", "Select", "focus return"],
   render: () => (
     <div
       style={{ height: "320px" }}
@@ -196,13 +201,21 @@ export const IsolatedRegionStory = defineStory({
                 },
               ]}
             />
-            <ChoiceSelect
+            <Select
               id="isolated-choice"
-              options={[
+              items={[
                 { value: "one", label: "First option" },
                 { value: "two", label: "Second option" },
               ]}
-            />
+            >
+              <SelectTrigger>
+                <SelectValue />
+                <SelectIndicator />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectList />
+              </SelectContent>
+            </Select>
             <span role="status">{selected}</span>
           </Stack>,
           content,
@@ -318,18 +331,23 @@ export const WorkspaceRegionStory = defineStory({
                   }}
                   onSubmit={(event: Event) => event.preventDefault()}
                   trailing={
-                    <ChoiceSelect
+                    <Select
                       id="workspace-model"
                       label="Example model"
                       value="one"
-                      placement="top"
-                      align="end"
-                      matchTriggerWidth={false}
-                      options={[
+                      items={[
                         { value: "one", label: "Local example model" },
                         { value: "two", label: "Another example model" },
                       ]}
-                    />
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                        <SelectIndicator />
+                      </SelectTrigger>
+                      <SelectContent side="top" align="end" style={{ width: "max-content" }}>
+                        <SelectList />
+                      </SelectContent>
+                    </Select>
                   }
                   submitLabel="Send"
                 >

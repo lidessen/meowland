@@ -396,13 +396,9 @@ Outside press and Escape target the topmost layer; a nested control can consume 
 refusal or a deliberate external focus change. `createPopoverController()` provides programmatic
 open, close and toggle; `open({ payload, anchor, signal })` resolves once on close, abort or unmount.
 
-`ChoiceSelect` implements custom single selection on Popover; `NativeSelect` continues to serve system pickers and multiple selection.
-`options` is `{ value, label, disabled?, group? }[]`; it supports `defaultValue` or a controlled `value` Signal,
-and `onValueChange` receives selections. Arrow keys, Home/End, character search, Enter/Space, Escape, and Tab work.
-`id` is used for Field association; `name/required/disabled/form` connect to a native form control, and a required failure blocks submission and focuses the
-trigger. Error messages use the browser's native validation copy. Reset restores the uncontrolled default value, and a controlled value still belongs to the caller.
-The theme visually hides the native form carrier; a hidden input is not used to fake required validation. It provides no custom multiple selection or asynchronous search.
-The parts are `root/trigger/value/indicator/list/group/option/native/validation`.
+`Select` is the button-triggered single-choice picker; `NativeSelect` keeps native pickers and multiple selection. Give `Select` unique `items` and compose `SelectTrigger`, `SelectValue`, `SelectIndicator`, `SelectContent` and `SelectList`. Add `SelectSearch` and `SelectEmpty` inside the content to enable filtering. An explicit `SelectItem` refers to an existing item's `value`; its label and description come from that record.
+
+`value` and `open` accept Signals and their change callbacks receive cancelable details. `null` means no selection; an empty string remains a valid item value. The native validation carrier and submitted value track the selected item, and reset restores an uncontrolled default while a controlled value remains owned by its caller. The host owns the item data.
 
 `Autocomplete suggestions value onValueChange` keeps focus in a real text input (`role="combobox"`) while the arrow keys move through the host's suggestions; Enter accepts the active one without submitting the form, and any other text stays valid. The host filters and loads; `loading` and `emptyMessage` sit in a status region beside the list. Native `name`, `required` and reset keep working, and a reset reaches a controlled host through `onValueChange`.
 `TokenField tokens onAdd onRemove` enters several values: Enter, a separator or a paste calls `onAdd` with the trimmed text (return `false` to keep the draft), and the host resolves, deduplicates and updates `tokens`. Tokens are a labelled list with one tab stop; the first Backspace on an empty draft moves to the last token and the next removes it, and focus moves only after the host has removed it. `name` submits one value per token, and `required` uses the draft's custom validity.
@@ -431,28 +427,54 @@ Components that wire ARIA references (`Tabs`, `Popover`, `Menu`, `MenuButton`, `
 `SegmentedControl`, `RiskConfirmation`, `CredentialSource`) take an optional `id` as the base of those references and
 generate a document-unique one when it is omitted; pass `id` when the host must address the element.
 
-`Field` associates its label through `htmlFor`. Without `htmlFor`, a single control child is labelled by its own
-string `id`, or Field generates one and gives it to that child; a Signal `id` stays the host's and is not wired.
-For a single control child, it merges visible description and error ids from that control id, `descriptionId`, or `errorId`
-with the child's original `aria-describedby`, including a host Signal. It manages only its own ids.
-Multiple control children and custom compositions require the caller to pass association attributes explicitly.
-Top-level `description` and `error` Signals keep their message parts mounted and update content, `hidden`, and
-associations without remounting the control, preserving drafts and focus. `null`, `undefined`, `false`, and `""`
-are empty messages; `0` is content. Field does not inspect arbitrary VNodes, Promises, or nested Signals for DOM visibility.
+Compose `FieldLabel`, `FieldDescription`, `FieldControl` and `FieldError` inside
+`Field`. Put one form element in `FieldControl`, or a component that forwards its
+`id`, `aria-describedby` and `aria-invalid` to the actual control. The label follows
+the control's id, including an authored Signal, and Field generates an id when the
+label needs one. A native `Fieldset` groups multiple inputs.
 
-`Form onSubmit` wraps the fields in a native form: constraint validation runs first and focuses the first invalid control (a hidden carrier such as ChoiceSelect's select hands focus to its visible control), then `onSubmit(data, event)` receives the `FormData` with the submitter. `busy` sets `aria-busy` and ignores further submits, `error` shows a danger alert and `status` a polite receipt; nothing is reset. Field and the host own `aria-invalid`. `onCancel` adds a `type="button"` Cancel, and `actions` replaces the row.
-Explicit `invalid`, including `false` or a boolean Signal, takes precedence; otherwise a provided error derives the
-live invalid state, clearing `aria-invalid` to `"false"` when the message empties. Without either input, the child's
-original `aria-invalid` is preserved. Field supplies no validation, submission, focus management, or automatic announcement.
+Visible descriptions and errors extend the control's authored `aria-describedby`.
+An explicit `invalid` value overrides the presence of a visible error. With neither,
+the control keeps its own invalid state. Message parts accept Signals, keep their
+DOM position, and disappear from the accessible description when empty. Use
+`id` on a message part when other markup must reference it.
 
+```tsx
+<Field>
+  <FieldLabel>Project title</FieldLabel>
+  <FieldDescription>Shown on the project page.</FieldDescription>
+  <FieldControl>
+    <Input name="title" required />
+  </FieldControl>
+  <FieldError>{message}</FieldError>
+</Field>
+```
+
+`Form onSubmit` wraps the fields in a native form: constraint validation runs first and focuses the first invalid control (a hidden carrier such as Select's select hands focus to its visible control), then `onSubmit(data, event)` receives the `FormData` with the submitter. `busy` sets `aria-busy` and ignores further submits, `error` shows a danger alert and `status` a polite receipt; nothing is reset. Field and the host own `aria-invalid`. `onCancel` adds a `type="button"` Cancel, and `actions` replaces the row.
 `Dialog` composes a native `<dialog>` from `DialogTrigger`, `DialogContent`, `DialogTitle`,
 `DialogDescription` and `DialogClose`. It opens modally by default, owns Escape and focus return,
 and accepts the controlled `open` / `onOpenChange` pair or `defaultOpen`. A changing `modal`
 Signal switches the same surface between native modal and non-modal behavior. Content can keep
 its children mounted with `keepMounted`; native `method="dialog"` forms return their submitter
 value. A controller provides imperative opening and returns the result on close or abort.
-`DialogPanel`, `DialogHeader` and `DialogActions` remain available for existing interiors while
-the confirmation family migrates; `DialogPanel as="form"` uses the shared scrolling PageFrame.
+`DialogPanel`, `DialogHeader` and `DialogActions` remain available for existing interiors;
+`DialogPanel as="form"` uses the shared scrolling PageFrame.
+
+`AlertDialog` uses the same native modal layer for a message that requires a response. Compose
+`AlertDialogContent`, `AlertDialogTitle`, `AlertDialogDescription`, `AlertDialogCancel`
+and `AlertDialogAction`; the title and description name and describe the alert dialog, Escape
+cancels, and pressing the backdrop does not decide the action. `RiskConfirmation` composes
+these parts and disables `RiskConfirmationAction` until the host's `acknowledged` Signal is
+true; the host renders and controls the acknowledgement input.
+
+`createOverlayHost()` makes an independent host for one runtime. Render `<OverlayHost host={host} />`
+once, then use `await host.confirm({ title, description })` for a queued decision or
+`host.toast({ title, description, priority, duration, action })` for a notification. Confirmations
+are presented in order and return an action; aborting or unmounting settles pending decisions.
+Toasts are persistent unless a duration is supplied, and the visible limit, side and alignment are
+configured on the host. A timer starts only when its toast is shown and pauses on hover or focus.
+When a modal makes the host inaccessible, notifications wait until it closes. The host provides
+polite and assertive live regions; actual spoken output depends on assistive technology.
 
 `EmptyState size="compact"` is for a local empty list or an unselected content region, keeping the title, description, and actions while removing decorative artwork.
 The default `size="default"` keeps the full-page empty state; loading and failure still use their existing feedback and do not become empty states.
@@ -492,7 +514,7 @@ share one keyboard order and one place for state. The design record is
   goes through the form's submit button, so a `submitDisabled` composer swallows it, and IME
   composition never submits. State the key in `hint`.
 - **Choices** are values the whole draft is sent with: model, reasoning, project, priority. Put
-  host-controlled `ChoiceSelect`s in `trailing`, `searchable` when the list can grow; option
+  host-controlled `Select`s in `trailing`, with a `SelectSearch` part when the list can grow; option
   `description` carries a supporting line and `disabled` accepts a Signal for a pending send.
   One-off actions (save as draft) are a `MenuButton` beside them.
 - **Triggers** are characters that turn into text: `@` mentions, `/` commands, `#` paths. Each
@@ -524,7 +546,26 @@ share one keyboard order and one place for state. The design record is
       onAccept: (suggestion) => (refs.value = [...refs.value, suggestion.id]),
     },
   ]}
-  trailing={<ChoiceSelect aria-label="Model" options={models} value={model} searchable />}
+  trailing={
+    <Select
+      aria-label="Model"
+      items={models}
+      value={model}
+      onValueChange={(next) => {
+        if (next !== null) model.value = next;
+      }}
+    >
+      <SelectTrigger>
+        <SelectValue />
+        <SelectIndicator />
+      </SelectTrigger>
+      <SelectContent side="top">
+        <SelectSearch />
+        <SelectList />
+        <SelectEmpty />
+      </SelectContent>
+    </Select>
+  }
   onSubmit={send}
 />
 ```
@@ -533,7 +574,7 @@ share one keyboard order and one place for state. The design record is
 `submitOn` path.
 `layout="inline"` puts short drafts and actions on the same row, and long drafts keep growing; its external hint appears on focus. The default `stacked` keeps the tool row at the bottom of the writing surface. On narrow screens, attach/input/send share the writing row and model selection sits below it; the supporting hint remains outside the surface and wraps. The `hero` hint retains its visually hidden presentation.
 `layout="hero"` uses the input height of the desktop master blank conversation. `trailing` composes selection entry points such as provider and model to the left of the send button;
-a controlled `ChoiceSelect` can be passed, expanding grouped options upward with `placement="top"`, `align="end"`, and `matchTriggerWidth={false}`.
+a controlled `Select` can be passed, placing its content upward with `side="top"` and `align="end"`.
 Option sources, current values, and the actual switching of runtime configuration are still the host's responsibility.
 
 `ChatMessage` handles identity, arrangement, and state, wrapping `ChatBubble` around content by default and keeping the original call style.

@@ -30,6 +30,10 @@ import {
   DialogPanel,
   EmptyState,
   Field,
+  FieldControl,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
   IconButton,
   Input,
   Link,
@@ -118,8 +122,13 @@ test("unthemed base components preserve caller classes and native semantics", ()
         <Badge tone="accent" size="small" className="host-badge">
           Demo
         </Badge>
-        <Field label="Title" htmlFor="title" description="Required" error="Missing">
-          <Input id="title" name="title" required />
+        <Field>
+          <FieldLabel>Title</FieldLabel>
+          <FieldDescription id="title-description">Required</FieldDescription>
+          <FieldControl>
+            <Input id="title" name="title" required />
+          </FieldControl>
+          <FieldError id="title-error">Missing</FieldError>
         </Field>
         <Textarea name="copy">Draft</Textarea>
         <Separator orientation="vertical" />
@@ -198,8 +207,13 @@ test("registered components expose stable parts without a visual plugin", () => 
       ["nav-item", "nav-item-icon", "nav-item-label", "nav-item-badge"],
     ],
     [
-      <Field label="Title" description="Required" error="Missing">
-        <Input />
+      <Field>
+        <FieldLabel>Title</FieldLabel>
+        <FieldDescription>Required</FieldDescription>
+        <FieldControl>
+          <Input />
+        </FieldControl>
+        <FieldError>Missing</FieldError>
       </Field>,
       ["field", "field-label", "field-description", "field-control", "field-error"],
     ],

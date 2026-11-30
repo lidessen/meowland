@@ -4,7 +4,7 @@ import type { Child, Props } from "meowjsx";
 import type { MaybeSignal } from "meowjsx/signal";
 import type { ChatAttachmentItem } from "./attachments";
 import type { ChatMessageRole, ChatMessageStatus } from "./message";
-import type { StatusDotState } from "../components/status-dot";
+import type { LegacyStatusTone } from "../shared/legacy-status";
 import type { ChatExecutionState } from "../shared/execution-state";
 
 export interface AssistantAttachment extends Omit<ChatAttachmentItem, "onRemove"> {
@@ -22,7 +22,7 @@ export interface AssistantProcessStep {
   title: string;
   description?: string;
   statusText?: string;
-  tone?: StatusDotState;
+  tone?: LegacyStatusTone;
 }
 
 /** Serializable tool data. Actions only notify the host; they never execute the tool. */
@@ -94,7 +94,7 @@ export interface AssistantMessage {
 export interface AssistantActivity {
   title: string;
   statusText: string;
-  tone?: StatusDotState;
+  tone?: LegacyStatusTone;
   description?: string;
   steps?: readonly AssistantProcessStep[];
 }
@@ -105,7 +105,7 @@ export interface AssistantWork {
   title: string;
   summary?: string;
   statusText: string;
-  tone?: StatusDotState;
+  tone?: LegacyStatusTone;
   executionText?: string;
   replyText?: string;
   detail?: string;

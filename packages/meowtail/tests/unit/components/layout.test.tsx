@@ -6,7 +6,12 @@ import { Stack } from "../../../src/components/stack";
 import { Inline } from "../../../src/components/inline";
 import { Grid } from "../../../src/components/grid";
 import { AspectRatio } from "../../../src/components/aspect-ratio";
-import { FieldGroup } from "../../../src/components/field-group";
+import {
+  Fieldset,
+  FieldsetContent,
+  FieldsetDescription,
+  FieldsetLegend,
+} from "../../../src/components/fieldset";
 import { LayoutItem } from "../../../src/components/layout-item";
 import { createMeowtail } from "../../../src/registry";
 
@@ -76,20 +81,19 @@ test("aspect ratio rejects invalid geometry and preserves the requested ratio", 
 
 test("field group associates supplementary text and retains native disabled semantics", () => {
   const html = createWebRenderer(createRuntime()).renderToHtml(
-    <FieldGroup
-      legend="Managed settings"
-      description="Managed by your organization"
-      disabled
-      aria-describedby="other-help"
-    >
-      <input name="organization" value="Studio" />
-    </FieldGroup>,
+    <Fieldset disabled aria-describedby="other-help">
+      <FieldsetLegend>Managed settings</FieldsetLegend>
+      <FieldsetDescription id="managed-help">Managed by your organization</FieldsetDescription>
+      <FieldsetContent>
+        <input name="organization" value="Studio" />
+      </FieldsetContent>
+    </Fieldset>,
   );
   const descriptionId = html.match(/<p[^>]*id="([^"]+)"/)?.[1];
-  expect(descriptionId).toBeTruthy();
+  expect(descriptionId).toBe("managed-help");
   expect(html).toContain(`aria-describedby="other-help ${descriptionId}"`);
-  expect(html).toMatch(/<fieldset[^>]* disabled data-slot="field-group">/);
-  expect(html).toContain('<legend data-slot="field-group-legend">Managed settings</legend>');
+  expect(html).toMatch(/<fieldset[^>]* disabled data-slot="fieldset">/);
+  expect(html).toContain('<legend data-slot="fieldset-legend">Managed settings</legend>');
   expect(html).not.toContain("<input disabled");
 });
 

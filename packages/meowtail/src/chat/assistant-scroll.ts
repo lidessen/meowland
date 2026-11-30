@@ -2,14 +2,15 @@ interface ReadingAnchor {
   id: string;
   offset: number;
 }
+import { pauseScrollAreaFollowing, type ScrollAreaController } from "../internal/scroll-area";
 
 /** The transcript has exactly one scroll owner. The latest control belongs to this viewport. */
 export function assistantScroll(
   viewport: HTMLElement,
   content: HTMLElement,
+  controller: ScrollAreaController,
   onLatest: (latest: boolean) => void,
 ) {
-  let following = true;
   let anchor: ReadingAnchor | undefined;
   let top = viewport.scrollTop;
   let restoring = false;
@@ -26,8 +27,7 @@ export function assistantScroll(
   const restore = () => {
     if (!viewport.clientHeight) return;
     restoring = true;
-    if (following) viewport.scrollTop = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
-    else {
+    if (!controller.isSticking()) {
       const row = anchor && rows().find((item) => item.dataset.assistantMessageId === anchor!.id);
       viewport.scrollTop =
         row && anchor
@@ -43,15 +43,14 @@ export function assistantScroll(
   };
   const scroll = () => {
     if (restoring) return;
-    following = atLatest();
     capture();
-    onLatest(following);
+    onLatest(atLatest());
   };
   const inspectDisclosure = (event: MouseEvent) => {
     const summary = event.target instanceof Element ? event.target.closest("summary") : null;
     if (!summary || !content.contains(summary)) return;
     // Expanding an earlier process is a reading action, not a request to follow its new height.
-    following = false;
+    pauseScrollAreaFollowing(controller);
     capture();
   };
   viewport.addEventListener("scroll", scroll, { passive: true });
@@ -75,7 +74,7 @@ export function assistantScroll(
     reveal(id: string) {
       const row = rows().find((item) => item.dataset.assistantMessageId === id);
       if (!row) return;
-      following = false;
+      pauseScrollAreaFollowing(controller);
       restoring = true;
       viewport.scrollTop +=
         row.getBoundingClientRect().top -
@@ -87,8 +86,9 @@ export function assistantScroll(
       viewport.focus({ preventScroll: true });
     },
     latest() {
-      following = true;
-      restore();
+      controller.scrollToEnd();
+      capture();
+      onLatest(atLatest());
       viewport.focus({ preventScroll: true });
     },
     dispose() {

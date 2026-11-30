@@ -12,24 +12,11 @@ import { ProcessGroup } from "../../../src/components/process-group";
 import { ProcessStep } from "../../../src/components/process-step";
 import { RailItem } from "../../../src/components/rail-item";
 import { RailSection } from "../../../src/components/rail-section";
-import { StatusDot, statusDotOptions } from "../../../src/components/status-dot";
 import { Tag } from "../../../src/components/tag";
 import { WorkCard } from "../../../src/components/work-card";
-import { createMeowtail } from "../../../src/registry";
+import { createMeowtail } from "../../../src/registry/factory";
 
 defaultRuntime.use(createMeowtail());
-
-test("status dots are decorative and carry exactly one state", () => {
-  for (const state of statusDotOptions.axes.state) {
-    const html = renderToHtml(<StatusDot state={state} />);
-    expect(html).toContain('aria-hidden="true"');
-    expect(html).toContain(`data-option-status-dot-state="${state}"`);
-  }
-  const halo = renderToHtml(<StatusDot state="processing" halo size={10} />);
-  expect(halo).toContain('data-halo="true"');
-  expect(halo).toContain("--status-dot-size");
-  expect(halo).toContain("10px");
-});
 
 test("tags are static spans; count and path are separate kinds", () => {
   const html = renderToHtml(
@@ -67,7 +54,7 @@ test("work card is one native button with a status dot and an open affordance", 
   );
   expect(html.startsWith("<button")).toBe(true);
   expect(html).toContain('type="button"');
-  expect(html).toContain('data-option-status-dot-state="returned"');
+  expect(html).toContain('data-status="returned"');
   expect(html).toContain("1 outcome linked");
   expect(html).toContain("Details");
 });

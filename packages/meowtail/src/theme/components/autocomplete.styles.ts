@@ -1,9 +1,9 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 import type { Autocomplete } from "../../components/autocomplete";
-import type { Popover } from "../../components/popover";
+import type { LegacyPopup as Popover } from "../../internal/legacy-popup";
 const autocomplete = parts<typeof Autocomplete>("autocomplete");
-const popover = parts<typeof Popover>("popover");
+const popover = parts<typeof Popover>("legacy-popup");
 export const autocompleteStyles = css`
   ${autocomplete.root} {
     min-width: 0;

@@ -1,6 +1,7 @@
 import { h, type Child, type Props, type Context } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { copyTextToClipboard } from "../clipboard";
+import { createAnnouncements } from "../internal/announcer";
 
 export interface OutputBlockProps extends Props {
   title: Child;
@@ -37,6 +38,8 @@ export function OutputBlock(
 ) {
   const feedback = signal("");
   const busy = signal(false);
+  const failed = signal(false);
+  const announcements = createAnnouncements(context.runtime);
   let disposed = false;
   context.onCleanup(() => {
     disposed = true;
@@ -44,11 +47,20 @@ export function OutputBlock(
   const copy = async () => {
     if (busy.value) return;
     busy.value = true;
+    failed.value = false;
+    feedback.value = "";
     try {
       await (onCopy ?? copyTextToClipboard)(unwrap(copyText));
-      if (!disposed) feedback.value = "Copied";
+      if (!disposed) {
+        feedback.value = "Copied";
+        announcements.announce(feedback.value);
+      }
     } catch {
-      if (!disposed) feedback.value = "Copy failed; select the text manually.";
+      if (!disposed) {
+        failed.value = true;
+        feedback.value = "Copy failed; select the text manually.";
+        announcements.announce(feedback.value, "assertive");
+      }
     } finally {
       if (!disposed) busy.value = false;
     }
@@ -60,11 +72,18 @@ export function OutputBlock(
     <section
       {...props}
       data-output-wrap={wrap ? "true" : undefined}
-      ref={[context.parts.root, ref]}
+      ref={[context.parts.root, announcements.attach, ref]}
     >
       <div ref={context.parts.header}>
         <div ref={context.parts.title}>{title}</div>
-        <button type="button" disabled={busy} onClick={copy} ref={context.parts.actions}>
+        <button
+          type="button"
+          aria-busy={derived(() => (busy.value ? "true" : undefined))}
+          data-pending={busy}
+          data-error={failed}
+          onClick={copy}
+          ref={context.parts.actions}
+        >
           Copy
         </button>
       </div>
@@ -93,9 +112,7 @@ export function OutputBlock(
           window.value.hidden ? renderRows(unwrap(rows).slice(-window.value.tail)) : null,
         )}
       </div>
-      <span role="status" aria-live="polite" ref={context.parts.feedback}>
-        {feedback}
-      </span>
+      <span ref={context.parts.feedback}>{feedback}</span>
     </section>
   );
 }

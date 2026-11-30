@@ -1,9 +1,6 @@
 import { h, type Props } from "meowjsx";
 import { signal } from "meowjsx/signal";
-import { Alert } from "../../src/components/alert";
-import { Button } from "../../src/components/button";
-import { alertOptions } from "../../src/components/alert.options";
-import { buttonOptions } from "../../src/components/button.options";
+import { Alert, Button, alertOptions, buttonOptions } from "meowtail";
 import { defineOptions, defineTokens, type Selection } from "meowcss";
 import { css, defineTheme, parts } from "meowcss/meowjsx";
 import { Theme } from "meowcss/web";
@@ -60,11 +57,11 @@ const buttonCSS = css`
     background: transparent;
     color: ${ui.text};
     cursor: pointer;
-    ${buttonOptions.when({ variant: "primary" })} {
+    ${buttonOptions.when({ variant: "solid", tone: "neutral" })} {
       background: ${ui.primary};
       color: ${ui.onPrimary};
     }
-    ${buttonOptions.when({ variant: "danger" })} {
+    ${buttonOptions.when({ variant: "solid", tone: "danger" })} {
       background: ${ui.danger};
       color: ${ui.onDanger};
     }
@@ -121,7 +118,7 @@ export const controlsTheme = defineTheme({
   styles: css`
     ${buttonCSS}
     ${alertCSS}
-    .real-controls {
+    :scope.real-controls {
       max-width: 900px;
       margin: auto;
       padding: 24px;
@@ -168,7 +165,7 @@ export const controlsTheme = defineTheme({
       ${buttonTokens.borderWidth.name}: 7px;
     }
     @media (max-width: 480px) {
-      .real-controls {
+      :scope.real-controls {
         padding: 12px;
       }
     }
@@ -178,7 +175,7 @@ export const controlsTheme = defineTheme({
 export function RealControlsDemo(_props: Props) {
   const config = signal<Selection>(controlsOptions.select({}));
   const local = signal<Selection>(controlsOptions.select({}));
-  const variant = signal<"primary" | "quiet" | "outline" | undefined>("outline");
+  const variant = signal<"solid" | "quiet" | "outline" | undefined>("outline");
   const tone = signal<"info" | "danger" | undefined>("danger");
   const submitted = signal(0);
   return (

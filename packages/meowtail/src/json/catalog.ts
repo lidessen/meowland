@@ -191,22 +191,28 @@ const assistant = defineJsonComponent<AssistantViewProps>(AssistantView, {
 });
 
 // Native attributes are intentionally finite here even though the JSX components accept open Props.
-interface JsonButtonProps extends ButtonProps {
-  disabled?: MaybeSignal<boolean>;
-  onClick?: (event: MouseEvent) => void;
-}
 interface JsonInputProps extends InputProps {
   value?: MaybeSignal<string>;
   placeholder?: string;
   disabled?: MaybeSignal<boolean>;
   onInput?: (event: Event) => void;
 }
-const button = defineJsonComponent<JsonButtonProps>(Button, {
-  variant: value(s.enum("primary", "quiet", "danger", "outline", "accent", "stop")),
+const button = defineJsonComponent<ButtonProps>(Button, {
+  variant: value(s.enum("solid", "soft", "outline", "quiet")),
+  tone: value(s.enum("neutral", "accent", "danger")),
   size: value(s.enum("small", "default", "large")),
   className: value(s.string()),
   disabled: binding(s.boolean()),
-  onClick: { kind: "action", args: [], mapArgs: () => [] },
+  onAction: {
+    ...action(
+      s.object({
+        value: s.enum(null),
+        reason: s.enum("action-press", "imperative"),
+        source: s.enum("mouse", "touch", "pen", "keyboard", "virtual", "programmatic", "agent"),
+      }),
+    ),
+    mapArgs: ({ reason, source }) => [{ value: null, reason, source }],
+  },
 });
 const input = defineJsonComponent<JsonInputProps>(Input, {
   type: value(s.string()),

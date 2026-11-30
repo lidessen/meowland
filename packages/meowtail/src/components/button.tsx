@@ -1,66 +1,203 @@
-import { h, type Child, type Props, type Context } from "meowjsx";
-import { isSignal, mapSignal, unwrap } from "meowjsx/signal";
+import { composePartRef, h, type Child, type Props, type Context } from "meowjsx";
+import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
-
+import { createAnnouncements } from "../internal/announcer";
+import {
+  createChangeDetails,
+  type ActionChangeReason,
+  type ChangeDetails,
+} from "../shared/change-details";
+import { activeElementInRoot } from "../shared/dom-root";
 import { buttonOptions } from "./button.options";
-export { buttonOptions } from "./button.options";
 
-export interface ButtonProps extends Props, ThemedProps<typeof buttonOptions> {
-  className?: Props["className"];
-  /** Use a native link for navigation while keeping the shared action appearance. */
-  href?: string;
+export { buttonOptions } from "./button.options";
+export type ButtonActionReason = ActionChangeReason;
+
+export interface ButtonState {
+  readonly disabled: ReadableSignal<boolean>;
+  readonly pending: ReadableSignal<boolean>;
+  readonly error: ReadableSignal<boolean>;
 }
 
-/** Triggers one action, in one of six levels and three sizes. */
+export interface ButtonController {
+  press(): boolean;
+  focus(): boolean;
+  isPending(): boolean;
+}
+
+const controllers = new WeakMap<ButtonController, ButtonController>();
+
+export function createButtonController(): ButtonController {
+  const controller: ButtonController = {
+    press: () => controllers.get(controller)?.press() ?? false,
+    focus: () => controllers.get(controller)?.focus() ?? false,
+    isPending: () => controllers.get(controller)?.isPending() ?? false,
+  };
+  return controller;
+}
+
+export interface ButtonProps extends Props, ThemedProps<typeof buttonOptions> {
+  disabled?: MaybeSignal<boolean>;
+  controller?: ButtonController;
+  labels?: MaybeSignal<{ actionError?: string }>;
+  onAction?: (details: ChangeDetails<ButtonActionReason>) => void | Promise<void>;
+  /** Called once with the bindings and live state. Forward the bindings to the actionable element. */
+  render?: (props: Props, state: ButtonState) => Child;
+}
+
+function errorMessage(labels: ButtonProps["labels"]): string {
+  return unwrap(labels)?.actionError ?? "Action failed.";
+}
+
+/** A native button by default, with independent visual treatment and color. */
 export function Button(
-  { children, className, href, ref, ...props }: ButtonProps,
+  {
+    children,
+    className,
+    disabled = false,
+    controller,
+    labels,
+    onAction,
+    render,
+    ref,
+    variant: _variant,
+    tone: _tone,
+    size: _size,
+    ...props
+  }: ButtonProps,
   context: Context<typeof Button>,
 ) {
-  if (href !== undefined) {
-    const { type: _type, disabled, tabIndex, onClick, ...link } = props;
-    const whenDisabled = <T,>(read: (value: boolean) => T) =>
-      isSignal(disabled)
-        ? mapSignal(disabled, (value) => read(Boolean(value)))
-        : read(Boolean(disabled));
-    return (
-      <a
-        {...link}
-        href={whenDisabled((disabled) => (disabled ? undefined : href))}
-        role={whenDisabled((disabled) => (disabled ? "link" : undefined))}
-        aria-disabled={whenDisabled((disabled) => (disabled ? "true" : undefined))}
-        tabIndex={whenDisabled((disabled) => (disabled ? -1 : tabIndex))}
-        className={className}
-        ref={[context.parts.root, ref]}
-        onClick={(event: MouseEvent) => {
-          if (unwrap(disabled)) {
-            event.preventDefault();
-            event.stopPropagation();
-          } else if (typeof onClick === "function") onClick(event);
-        }}
-      >
-        {children}
-      </a>
+  const pending = signal(false);
+  const error = signal(false);
+  const state = { disabled: derived(() => Boolean(unwrap(disabled))), pending, error };
+  const announcements = onAction ? createAnnouncements(context.runtime) : undefined;
+  let element: HTMLElement | undefined;
+  let alive = true;
+  let invoking = false;
+  let programmatic: { accepted: boolean } | undefined;
+  let lastKey: KeyboardEvent | undefined;
+  const unavailable = () => state.disabled.value || Boolean(element?.matches(":disabled"));
+  const reject = () => {
+    if (!alive) return;
+    error.value = true;
+    announcements?.announce(errorMessage(labels), "assertive");
+  };
+  const onClick = (event: MouseEvent) => {
+    if (unavailable() || pending.value || invoking) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    const request = programmatic;
+    const original =
+      event.detail === 0 && lastKey && event.timeStamp - lastKey.timeStamp < 750 ? lastKey : event;
+    lastKey = undefined;
+    invoking = true;
+    try {
+      if (typeof props.onClick === "function") props.onClick(event);
+      if (event.defaultPrevented) return;
+      if (onAction) {
+        error.value = false;
+        const details = createChangeDetails(
+          request ? "imperative" : "action-press",
+          request ? undefined : original,
+        );
+        let result: void | Promise<void>;
+        try {
+          result = onAction(details);
+        } catch {
+          reject();
+          event.preventDefault();
+          return;
+        }
+        if (result) {
+          pending.value = true;
+          void result.then(undefined, reject).finally(() => {
+            if (alive) pending.value = false;
+          });
+        }
+        if (details.canceled) {
+          event.preventDefault();
+          return;
+        }
+      }
+      if (request) request.accepted = true;
+    } finally {
+      invoking = false;
+    }
+  };
+  if (controller) {
+    if (controllers.has(controller))
+      throw new Error("A Button controller can control one mounted Button");
+    controllers.set(controller, {
+      press() {
+        if (!element?.isConnected || unavailable() || pending.value || invoking || programmatic)
+          return false;
+        const request = { accepted: false };
+        programmatic = request;
+        try {
+          element.click();
+          return request.accepted;
+        } finally {
+          programmatic = undefined;
+        }
+      },
+      focus() {
+        if (!element?.isConnected || unavailable() || activeElementInRoot(element) === element)
+          return false;
+        element.focus();
+        return activeElementInRoot(element) === element;
+      },
+      isPending: () => pending.value,
+    });
+  }
+  context.onCleanup(() => {
+    alive = false;
+    if (controller) controllers.delete(controller);
+  });
+  const bindings: Props = {
+    ...props,
+    className,
+    children,
+    onClick,
+    onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Enter" || event.key === " ") lastKey = event;
+      if (typeof props.onKeyDown === "function") props.onKeyDown(event);
+    },
+    "aria-busy": derived(() => (pending.value ? "true" : unwrap(props["aria-busy"]))),
+    "data-pending": pending,
+    "data-error": error,
+    "data-disabled": state.disabled,
+    ref: [
+      composePartRef(context.parts.root),
+      announcements?.attach,
+      (root: HTMLElement) => {
+        element = root;
+        return () => {
+          if (element === root) element = undefined;
+        };
+      },
+      ref,
+    ],
+  };
+  if (render) {
+    return render(
+      {
+        ...bindings,
+        "aria-disabled": derived(() =>
+          state.disabled.value ? "true" : unwrap(props["aria-disabled"]),
+        ),
+        tabIndex: derived(() => (state.disabled.value ? -1 : unwrap(props.tabIndex))),
+      },
+      state,
     );
   }
-  return (
-    <button
-      {...props}
-      type={props.type ?? "button"}
-      className={className}
-      ref={[context.parts.root, ref]}
-    >
-      {children}
-    </button>
-  );
+  return <button type="button" {...bindings} disabled={state.disabled} />;
 }
 Button.meta = {
   name: "button",
   parts: ["root"],
   style: defineStyleProps(buttonOptions, {
-    defaults: { variant: "primary", size: "default" },
+    defaults: { variant: "solid", tone: "neutral", size: "default" },
   }),
 } as const;
-
-export interface AddButtonProps extends Omit<ButtonProps, "children"> {
-  children?: Child;
-}

@@ -848,13 +848,17 @@
   {
     "name": "button",
     "symbol": "Button",
-    "description": "Triggers one action, in one of six levels and three sizes.",
+    "description": "A native button by default, with independent visual treatment and color.",
     "status": "Beta",
     "parts": ["root"],
     "options": {
       "variant": {
-        "values": ["primary", "quiet", "danger", "outline", "accent", "stop"],
-        "default": "primary"
+        "values": ["solid", "soft", "outline", "quiet"],
+        "default": "solid"
+      },
+      "tone": {
+        "values": ["neutral", "accent", "danger"],
+        "default": "neutral"
       },
       "size": {
         "values": ["small", "default", "large"],
@@ -863,16 +867,35 @@
     },
     "props": [
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "disabled",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "controller",
+        "type": "ButtonController",
         "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "href",
-        "type": "string",
+        "name": "labels",
+        "type": "MaybeSignal<{ actionError?: string }>",
         "optional": true,
-        "description": "Use a native link for navigation while keeping the shared action appearance.",
+        "liveness": "signal"
+      },
+      {
+        "name": "onAction",
+        "type": "(details: ChangeDetails<ButtonActionReason>) => void | Promise<void>",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props, state: ButtonState) => Child",
+        "optional": true,
+        "description": "Called once with the bindings and live state. Forward the bindings to the actionable element.",
         "liveness": "unknown"
       }
     ],
@@ -1412,7 +1435,7 @@
     "symbol": "ChatConversation",
     "description": "A scrolling transcript that follows new messages. Optional scroll owner for append-only transcripts. Give the root a constrained height, or place it in a height-constrained flex column, where it takes the free space. Do not combine with an application-owned scroll controller. Children can use ChatMessageList.",
     "status": "Beta",
-    "parts": ["root", "viewport", "content", "latest"],
+    "parts": ["root", "viewport", "content"],
     "options": {},
     "props": [
       {
@@ -1433,6 +1456,18 @@
     "extends": ["Props"],
     "behaviors": [],
     "examples": ["chat-conversation"]
+  },
+  {
+    "name": "chat-conversation-latest",
+    "symbol": "ChatConversationLatest",
+    "description": "A normal-flow action for hosts that already own transcript scrolling. Place it beside the host viewport in a height-constrained column; the host owns visibility, returning to the end and restoring viewport focus.",
+    "status": "Beta",
+    "parts": ["root"],
+    "options": {},
+    "props": [],
+    "extends": [],
+    "behaviors": [],
+    "examples": []
   },
   {
     "name": "chat-frame",
@@ -1631,7 +1666,7 @@
     "symbol": "ChatMessageList",
     "description": "The ordered messages of a conversation, announced as a log.",
     "status": "Beta",
-    "parts": ["root", "content", "item", "date"],
+    "parts": ["root"],
     "options": {},
     "props": [
       {
@@ -1645,6 +1680,49 @@
     "extends": ["Props"],
     "behaviors": [],
     "examples": ["chat-message-rows"]
+  },
+  {
+    "name": "chat-message-list-content",
+    "symbol": "ChatMessageListContent",
+    "description": "The independently rendered message target inside a ChatMessageList.",
+    "status": "Beta",
+    "parts": ["root"],
+    "options": {},
+    "props": [],
+    "extends": ["Props"],
+    "behaviors": [],
+    "examples": []
+  },
+  {
+    "name": "chat-message-list-date",
+    "symbol": "ChatMessageListDate",
+    "description": "A date separator that keeps its visual treatment in the Chat theme.",
+    "status": "Beta",
+    "parts": ["root"],
+    "options": {},
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "optional": false,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "examples": []
+  },
+  {
+    "name": "chat-message-list-item",
+    "symbol": "ChatMessageListItem",
+    "description": "Hosts one message; the caller determines continuity from its own message identity.",
+    "status": "Beta",
+    "parts": ["root"],
+    "options": {},
+    "props": [],
+    "extends": [],
+    "behaviors": [],
+    "examples": []
   },
   {
     "name": "chat-process",
@@ -2131,98 +2209,6 @@
     "examples": ["toggles"]
   },
   {
-    "name": "choice-group",
-    "symbol": "ChoiceGroup",
-    "description": "Visible single choices with native radio keyboard, validation and form semantics.",
-    "status": "Beta",
-    "parts": ["root", "legend", "options", "option", "input", "content", "label", "description"],
-    "options": {},
-    "props": [
-      {
-        "name": "options",
-        "type": "readonly ChoiceGroupOption[]",
-        "optional": false,
-        "description": "Options are fixed for the mount.",
-        "liveness": "fixed"
-      },
-      {
-        "name": "label",
-        "type": "string",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "hideLabel",
-        "type": "boolean",
-        "optional": true,
-        "default": "false",
-        "liveness": "unknown"
-      },
-      {
-        "name": "id",
-        "type": "string",
-        "optional": true,
-        "default": "elementId(\"choice-group\")",
-        "liveness": "unknown"
-      },
-      {
-        "name": "name",
-        "type": "string",
-        "optional": true,
-        "default": "id",
-        "liveness": "unknown"
-      },
-      {
-        "name": "form",
-        "type": "string",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "value",
-        "type": "MaybeSignal<string>",
-        "optional": true,
-        "liveness": "signal"
-      },
-      {
-        "name": "defaultValue",
-        "type": "string",
-        "optional": true,
-        "default": "\"\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "onValueChange",
-        "type": "(value: string) => void",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "disabled",
-        "type": "MaybeSignal<boolean>",
-        "optional": true,
-        "default": "false",
-        "liveness": "signal"
-      },
-      {
-        "name": "required",
-        "type": "boolean",
-        "optional": true,
-        "default": "false",
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "examples": ["choice-group"]
-  },
-  {
     "name": "choice-select",
     "symbol": "ChoiceSelect",
     "description": "Single-choice listbox. Form participation remains native; data fetching belongs to callers.",
@@ -2588,7 +2574,7 @@
         "name": "shortcut",
         "type": "readonly string[]",
         "optional": true,
-        "description": "The shortcut as the reader should see it, such as `[\"⌘\", \"K\"]` on Apple platforms and `[\"Ctrl\", \"K\"]` elsewhere. The command owner chooses the labels, as for ShortcutKeys.",
+        "description": "The shortcut as the reader should see it, such as `[\"⌘\", \"K\"]` on Apple platforms and `[\"Ctrl\", \"K\"]` elsewhere. The command owner chooses the labels, as for Kbd.",
         "liveness": "unknown"
       },
       {
@@ -3382,40 +3368,23 @@
     "examples": ["field"]
   },
   {
-    "name": "field-group",
-    "symbol": "FieldGroup",
-    "description": "A titled set of related fields, as a native fieldset.",
-    "status": "Beta",
+    "name": "fieldset",
+    "symbol": "Fieldset",
+    "description": "Groups related form controls and applies the browser's disabled and validation semantics.",
+    "status": "Experimental",
     "parts": ["root", "legend", "description", "content"],
     "options": {},
     "props": [
       {
-        "name": "legend",
-        "type": "Child",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "description",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "descriptionId",
-        "type": "string",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
         "name": "disabled",
         "type": "MaybeSignal<boolean>",
         "optional": true,
+        "default": "false",
         "liveness": "signal"
       },
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props, state: FieldsetState) => Child",
         "optional": true,
         "liveness": "unknown"
       }
@@ -4078,6 +4047,38 @@
     "extends": ["Props"],
     "behaviors": [],
     "examples": ["json-tree"]
+  },
+  {
+    "name": "kbd",
+    "symbol": "Kbd",
+    "description": "A keyboard shortcut, shown as keys. Effective key labels belong to the command owner, including platform differences.",
+    "status": "Experimental",
+    "parts": ["root", "key"],
+    "options": {
+      "variant": {
+        "values": ["plain", "tooltip"],
+        "default": "plain"
+      }
+    },
+    "props": [
+      {
+        "name": "keys",
+        "type": "readonly string[]",
+        "optional": false,
+        "description": "Display labels in reading order, fixed for the mount.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props) => Child",
+        "optional": true,
+        "description": "Called once with the part bindings, including the default key labels as children.",
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props", "ThemedProps<typeof kbdOptions>"],
+    "behaviors": [],
+    "examples": ["kbd"]
   },
   {
     "name": "layout-item",
@@ -5289,30 +5290,16 @@
   {
     "name": "popover",
     "symbol": "Popover",
-    "description": "A floating panel anchored to a trigger, in the top layer.",
+    "description": "A non-modal popup by default. State remains mounted when keepMounted is requested.",
     "status": "Beta",
-    "parts": ["root", "panel"],
+    "parts": ["root", "trigger", "content", "title", "description", "close"],
     "options": {},
     "props": [
       {
         "name": "id",
         "type": "string",
         "optional": true,
-        "description": "Base id for the ARIA references this component wires; generated when omitted.",
         "default": "elementId(\"popover\")",
-        "liveness": "unknown"
-      },
-      {
-        "name": "triggerId",
-        "type": "string",
-        "optional": true,
-        "default": "`${id}-trigger`",
-        "liveness": "unknown"
-      },
-      {
-        "name": "trigger",
-        "type": "(bindings: PopoverTriggerBindings) => Child",
-        "optional": false,
         "liveness": "unknown"
       },
       {
@@ -5325,78 +5312,56 @@
         "name": "defaultOpen",
         "type": "boolean",
         "optional": true,
-        "default": "false",
         "liveness": "unknown"
       },
       {
         "name": "onOpenChange",
-        "type": "(open: boolean) => void",
+        "type": "(open: boolean, details: ChangeDetails<PopoverOpenChangeReason>) => void",
         "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "matchTriggerWidth",
-        "type": "boolean",
+        "name": "dismissible",
+        "type": "MaybeSignal<boolean>",
         "optional": true,
-        "default": "false",
-        "liveness": "unknown"
+        "default": "true",
+        "liveness": "signal"
       },
       {
-        "name": "align",
-        "type": "\"start\" | \"end\"",
-        "optional": true,
-        "default": "\"start\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "placement",
-        "type": "\"top\" | \"bottom\" | \"right\"",
-        "optional": true,
-        "default": "\"bottom\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "anchorRect",
-        "type": "() => DOMRect",
+        "name": "onDismissAttempt",
+        "type": "(attempt: { reason: PopoverOpenChangeReason; event: Event }) => void",
         "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "anchorElement",
-        "type": "() => HTMLElement | null",
+        "name": "presentation",
+        "type": "MaybeSignal<PopoverPresentation>",
         "optional": true,
-        "description": "Element whose layout defines a custom rect; observed by the same autoUpdate.",
+        "default": "\"popup\"",
+        "liveness": "signal"
+      },
+      {
+        "name": "modal",
+        "type": "MaybeSignal<boolean | \"trap-focus\">",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "controller",
+        "type": "PopoverController",
+        "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "role",
-        "type": "string",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "labelledBy",
-        "type": "string",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "onKeyDown",
-        "type": "(event: KeyboardEvent) => void",
-        "optional": true,
-        "description": "Prevent default on Escape to leave an inner pane before dismissing the layer.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props, state: PopoverPartState) => Child",
         "optional": true,
         "liveness": "unknown"
       }
     ],
     "extends": ["Props"],
     "behaviors": [],
-    "examples": ["popover-escape", "popover"]
+    "examples": ["popover-container", "popover-live-options", "popover-escape", "popover"]
   },
   {
     "name": "process-group",
@@ -5562,6 +5527,77 @@
     "extends": ["Props", "ThemedProps<typeof proseOptions>"],
     "behaviors": [],
     "examples": ["prose"]
+  },
+  {
+    "name": "radio-group",
+    "symbol": "RadioGroup",
+    "description": "A native single-selection group with composable items and form semantics.",
+    "status": "Experimental",
+    "parts": ["root", "label", "item", "itemContent", "itemLabel", "itemDescription"],
+    "options": {},
+    "props": [
+      {
+        "name": "value",
+        "type": "MaybeSignal<string | null>",
+        "optional": true,
+        "description": "A Signal keeps a controlled value live. Null means no selection.",
+        "liveness": "signal"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | null",
+        "optional": true,
+        "default": "null",
+        "liveness": "unknown"
+      },
+      {
+        "name": "onValueChange",
+        "type": "( value: string | null, details: ChangeDetails<RadioGroupValueChangeReason>, ) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "disabled",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "required",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "form",
+        "type": "string",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "controller",
+        "type": "RadioGroupController",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props, state: RadioGroupState) => Child",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": ["createRovingFocus"],
+    "examples": ["choice-group", "radio-group-controls"]
   },
   {
     "name": "rail-item",
@@ -5993,6 +6029,52 @@
     "examples": ["risk-confirmation"]
   },
   {
+    "name": "scroll-area",
+    "symbol": "ScrollArea",
+    "description": "A native scrolling viewport with optional sticky following and independently painted parts.",
+    "status": "Experimental",
+    "parts": ["root", "viewport", "content", "scrollbar", "thumb", "corner", "scroll-to-end"],
+    "options": {},
+    "props": [
+      {
+        "name": "type",
+        "type": "ScrollAreaVisibility",
+        "optional": true,
+        "default": "\"auto\"",
+        "liveness": "unknown"
+      },
+      {
+        "name": "scrollHideDelay",
+        "type": "number",
+        "optional": true,
+        "default": "600",
+        "liveness": "unknown"
+      },
+      {
+        "name": "stickToEnd",
+        "type": "boolean",
+        "optional": true,
+        "default": "false",
+        "liveness": "unknown"
+      },
+      {
+        "name": "controller",
+        "type": "ScrollAreaController",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props) => Child",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "examples": ["scroll-area"]
+  },
+  {
     "name": "search-block",
     "symbol": "SearchBlock",
     "description": "Search matches grouped by file, with line numbers.",
@@ -6305,38 +6387,6 @@
     "extends": ["Props"],
     "behaviors": [],
     "examples": ["separator"]
-  },
-  {
-    "name": "shortcut-keys",
-    "symbol": "ShortcutKeys",
-    "description": "A keyboard shortcut, shown as keys. Effective key labels belong to the command owner, including platform differences.",
-    "status": "Beta",
-    "parts": ["root", "key"],
-    "options": {},
-    "props": [
-      {
-        "name": "keys",
-        "type": "readonly string[]",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "variant",
-        "type": "\"plain\" | \"tooltip\"",
-        "optional": true,
-        "default": "\"plain\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "examples": ["shortcut-keys"]
   },
   {
     "name": "sidebar",
@@ -6680,45 +6730,6 @@
     "examples": ["stat-group"]
   },
   {
-    "name": "state-dot",
-    "symbol": "StateDot",
-    "description": "Marks execution-step progress, including an ongoing spinner and an optional done checkmark. It is decorative; the owner supplies adjacent accessible status text.",
-    "status": "Beta",
-    "parts": ["root", "motion"],
-    "options": {},
-    "props": [
-      {
-        "name": "state",
-        "type": "StateDotState",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "appearance",
-        "type": "\"dot\" | \"step\"",
-        "optional": true,
-        "default": "\"dot\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "size",
-        "type": "number",
-        "optional": true,
-        "default": "state === \"ongoing\" ? 14 : 10",
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "examples": ["state-dot"]
-  },
-  {
     "name": "status",
     "symbol": "Status",
     "description": "The state badge: a decorative dot and the state in a word or two, on a soft tint of the state's ink. Use as slot content; composed markers remain owned by WorkCard and Timeline.",
@@ -6728,27 +6739,15 @@
     "props": [
       {
         "name": "state",
-        "type": "StatusDotProps[\"state\"]",
+        "type": "MaybeSignal<LegacyStatusTone>",
         "optional": true,
-        "liveness": "unknown"
+        "liveness": "signal"
       },
       {
         "name": "label",
         "type": "Exclude<Child, null | undefined | boolean>",
         "optional": false,
         "description": "Supply visible, non-empty content, including when the Child is dynamic.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "size",
-        "type": "never",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "halo",
-        "type": "never",
-        "optional": true,
         "liveness": "unknown"
       },
       {
@@ -6765,25 +6764,29 @@
   {
     "name": "status-dot",
     "symbol": "StatusDot",
-    "description": "A work or connection status marker, optionally with a halo. It is decorative; the owner supplies adjacent accessible status text.",
+    "description": "A decorative work-status mark; the owner supplies adjacent accessible text.",
     "status": "Beta",
     "parts": ["root"],
     "options": {
-      "state": {
-        "values": ["processing", "success", "returned", "warning", "danger", "unknown", "idle"],
-        "default": "unknown"
-      },
-      "appearance": {
-        "values": ["dot", "glyph"],
+      "variant": {
+        "values": ["dot", "glyph", "step"],
         "default": "dot"
       }
     },
     "props": [
       {
+        "name": "status",
+        "type": "MaybeSignal<WorkStatus>",
+        "optional": true,
+        "description": "A Signal keeps the status live after mount.",
+        "default": "\"unknown\"",
+        "liveness": "signal"
+      },
+      {
         "name": "size",
         "type": "number",
         "optional": true,
-        "description": "Diameter in px; the state shape is drawn inside it.",
+        "description": "Diameter in px for the dot variant.",
         "default": "8",
         "liveness": "unknown"
       },
@@ -6791,20 +6794,14 @@
         "name": "halo",
         "type": "boolean",
         "optional": true,
-        "description": "A soft ring behind the dot, for the one status that leads a surface (header, connection).",
+        "description": "A soft ring behind the leading dot on a surface.",
         "default": "false",
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
-        "optional": true,
         "liveness": "unknown"
       }
     ],
     "extends": ["Props", "ThemedProps<typeof statusDotOptions>"],
     "behaviors": [],
-    "examples": ["status-dot"]
+    "examples": ["state-dot", "status-dot"]
   },
   {
     "name": "switch",
@@ -7333,7 +7330,7 @@
       },
       {
         "name": "state",
-        "type": "StatusDotState",
+        "type": "LegacyStatusTone",
         "optional": true,
         "description": "What the marker says; `stateLabel` stays the source of truth.",
         "default": "\"unknown\"",
@@ -7787,7 +7784,7 @@
       },
       {
         "name": "state",
-        "type": "MaybeSignal<StatusDotState>",
+        "type": "MaybeSignal<LegacyStatusTone>",
         "optional": true,
         "description": "What the dot says; the words in `status` stay the source of truth.",
         "default": "\"unknown\"",

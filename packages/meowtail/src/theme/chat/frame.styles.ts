@@ -3,10 +3,18 @@ import { chatTokens, uiTokens } from "../tokens";
 
 import type { ChatFrame } from "../../chat/frame";
 import type { ChatMessage } from "../../chat/message";
-import type { ChatMessageList } from "../../chat/message-list";
+import type {
+  ChatMessageList,
+  ChatMessageListContent,
+  ChatMessageListDate,
+  ChatMessageListItem,
+} from "../../chat/message-list";
 const chatFramePartRefs = parts<typeof ChatFrame>("chat-frame");
 const chatMessagePartRefs = parts<typeof ChatMessage>("chat-message");
 const chatMessageListPartRefs = parts<typeof ChatMessageList>("chat-message-list");
+const listContent = parts<typeof ChatMessageListContent>("chat-message-list-content").root;
+const listDate = parts<typeof ChatMessageListDate>("chat-message-list-date").root;
+const listItem = parts<typeof ChatMessageListItem>("chat-message-list-item").root;
 /** Space above one list row, declared by the column on that row and read by the item itself. */
 const rowPitch = "--chat-row-pitch";
 
@@ -41,7 +49,7 @@ export const chatFrameStyles = css`
     scrollbar-width: thin;
   }
 
-  ${chatMessageListPartRefs.content} {
+  ${listContent} {
     display: grid;
     align-content: start;
     width: 100%;
@@ -52,12 +60,12 @@ export const chatFrameStyles = css`
   /* Row pitch belongs to the row that follows. The column declares it on each of its own
   children, so a host that mounts rows one at a time may interpose a layout-neutral
   container (display: contents) without hiding the pitch from the item it wraps. */
-  ${chatMessageListPartRefs.content} > :not(:first-child) {
+  ${listContent} > :not(:first-child) {
     ${rowPitch}: ${chatTokens.listGap};
     margin-block-start: var(${rowPitch});
   }
 
-  ${chatMessageListPartRefs.date} {
+  ${listDate} {
     display: flex;
     align-items: center;
     gap: ${uiTokens.space.section};
@@ -70,7 +78,7 @@ export const chatFrameStyles = css`
     margin-bottom: ${uiTokens.space.section};
   }
 
-  ${chatMessageListPartRefs.item} {
+  ${listItem} {
     min-width: 0;
     /* The row carries the pitch its column declared, wrapped or not. The first row stays
     flush: the list's own inset is its leading space. */
@@ -80,12 +88,12 @@ export const chatFrameStyles = css`
   /* A continued reply is still one answer; it does not start a new turn. Its
   pitch plus the previous row's own action placeholder are the separation, so a
   run of short replies does not stack the old assistant 16px margin on top. */
-  ${chatMessageListPartRefs.item}[data-chat-continuation="true"] {
+  ${listItem}[data-chat-continuation="true"] {
     ${rowPitch}: 12px;
   }
 
   /* Rows reporting the work itself stay attached to the answer they belong to. */
-  ${chatMessageListPartRefs.item}:has(
+  ${listItem}:has(
   ${chatMessagePartRefs.root}[data-chat-role="tool"]
   ) {
     ${rowPitch}: 6px;
@@ -102,7 +110,7 @@ export const chatFrameStyles = css`
       padding: ${uiTokens.space.section} ${chatTokens.readingInset} 24px;
     }
 
-    ${chatMessageListPartRefs.content} {
+    ${listContent} {
       max-width: 100%;
     }
   }

@@ -160,13 +160,14 @@ Menu's Tab / Shift+Tab closes the whole menu chain and leaves along the native o
 `TerminalBlock`, `ReadBlock`, `DiffBlock`, `SearchBlock`, `WebBlock`, and `JsonBlock/JsonTree`
 display host-provided output; components do not execute tools or read files. `ReadBlock` accepts `lang`, loads highlighting when it first enters the viewport, and keeps unknown languages as plain text.
 `ImagePreview` unifies image loading, failure, and the preview frame; `ImageLightbox` provides single-image viewing;
-`ShortcutKeys`, `PathLabel`, `StateDot`, and `TextShimmer` provide supporting presentation.
+`Kbd`, `PathLabel`, `StatusDot`, and `TextShimmer` provide supporting presentation.
 
 `Pill` is for compact capsule labels or actions, with selected state provided by the host; static labels use `Badge`, which supports outline, solid, and quiet presentation.
 
 Shared components added by the UI revision (system design draft (historical reference in the original product repository)):
-`StatusDot` expresses state as processing (accent pulse), success, returned (hollow green; an execution return does not mean the goal is complete),
-warning, danger, unknown (hollow gray; do not pretend to know), and idle; the dot itself carries no text.
+`StatusDot` takes a `WorkStatus` in `status` and uses `variant="dot"`, `"glyph"`, or `"step"`.
+Its `returned` status means an execution came back, not that its goal is complete; `unknown`
+does not imply a known result. The marker is decorative, so its owner supplies visible status text.
 `Status` accepts `state` and a required `label`, treating the decorative dot and visible state text as one content unit; the standard theme fixes the dot at 7px
 and exposes no `size` or `halo`. `label` keeps `Child` composition and excludes direct empty values and booleans; callers must ensure
 strings, arrays, and dynamic content are actually non-empty and visible, and use content suitable for inline presentation. `ListRow.status` and
@@ -176,7 +177,10 @@ and are not mechanically replaced with imperative rewrites, per-signal dots, or 
 (neutral, emphasized, orange count, monospace path), while selection and filtering still use `Pill`; `ProcessGroup` and `ProcessStep` are collapsible step records;
 `WorkCard` is a single control in a conversation that points to one piece of work; `IconRail`, `RailItem`, and `RailSection` form a 56px icon rail that expands on hover or keyboard
 focus into a 256px drawer over the content, and a collapsed group folds into one icon that shows the current position of its items with an orange dot.
-`Button`'s `outline` is the secondary level, plus `accent` (a soft background related to current activity) and `stop` (to interrupt running work).
+`Button` combines `variant` (`solid`, `soft`, `outline`, or `quiet`) with `tone` (`neutral`,
+`accent`, or `danger`). It renders a native button by default. To render a link, forward the
+bindings through `render={(props) => <a {...props} href="/guide/" />}`. A promise returned by
+`onAction` keeps the control focused and blocks repeat activations until it settles.
 Details and page structures added in the second stage: `DetailSection` (a block with a hairline; its title is a small label rather than a page title), `Timeline` and
 `TimelineItem` (events threaded on one line, with markers following `StatusDot` semantics), `ResourceLink` (a whole-row reference to an openable object:
 a link when href is present, otherwise a button); `Item` takes the same `href` and marks a selected link `aria-current="page"`, which suits master-detail lists; `Stat` is one summary figure (label, figure, optional fact, optional `href`) for overview strips; `PageHeader` (page name, one-sentence purpose, an optional `leading` mark before the title, and page-level actions; `Page` forwards `leading` into that header), `ListGroup` and `ListRow` (sibling entries share one
@@ -240,7 +244,7 @@ regressions all live in `tests/browser`; the catalog there verifies the actual i
 Meowbook's own tool and standalone fixture tests are still handled by `test:meowbook`.
 A complete UI regression also requires running the Meowbook tests and the browser scenes in this package's `playwright.config.ts`.
 
-`ChoiceGroup` directly displays a small number of single-choice options and reuses native radio keyboard, form, and required validation.
+`RadioGroup` composes a small set of native radio choices from `RadioGroupLabel` and `RadioGroupItem` parts. It participates in form submission, required validation, and reset; `value` can be a Signal, and its controller shares the cancelable change path.
 It supports option descriptions, disabled options, controlled values, and form reset; it does not handle submission.
 `ChatQuestion` lays out the question, supporting description, answer content, feedback, and actions; the meaning of answer modes, asynchronous submission, and cancellation
 is the host's responsibility. The standard theme follows the compact work scale and keeps related actions grouped rather than stretching them to the container edges by default.
@@ -339,7 +343,7 @@ content starts at h3 below its h2 title.
 Ordinary internal groups use the shared surface, standalone items can explicitly use `variant="surface"`, and `variant="embedded"` explicitly blends into the parent surface.
 Nesting does not mean borders and shadows must be repeated. Complex content still uses Stack/Inline/Grid layout; do not turn Card into a universal layout component.
 
-`FieldGroup` organizes fields with native fieldset/legend and supports disabling the whole group; Field continues to handle association for a single field.
+`Fieldset` organizes fields with native fieldset/legend and supports disabling the whole group; Field continues to handle association for a single field.
 `AspectRatio ratio={16/9}` controls layout ratio; the caller chooses media object-fit and clipping.
 `Separator` keeps horizontal/vertical separator semantics.
 
@@ -367,15 +371,28 @@ approach and does not force the component index on. Both approaches keep supplem
 
 The native select control `Select` reuses browser option, keyboard, and form semantics and provides a `root` part; the theme decides visuals. It is used both for the Meowbook tool appearance and for scene theme selection. The control keeps native `size` (row count) semantics and does not reuse it as a visual size.
 
-`Popover` is a non-modal general overlay; it does not set a menu role or trap focus by default. It requires
-`trigger(bindings)`; the trigger button exposes the bindings, and content goes in children. It supports `open` Signal / `defaultOpen`,
-`onOpenChange`, `align`, `matchTriggerWidth`, `role`, and `labelledBy`. `triggerId` can associate with an external Field.
-It uses the browser Popover API's top-layer hosting and depends on browsers that support that API; positioning uses `@floating-ui/dom`'s
-offset/flip/shift/size and autoUpdate while open, cleaned up on close or unmount. An outside click closes the topmost layer,
-and Escape returns to the current layer's entry point; focus moved outside is not reclaimed. Content is reached in ordinary Tab order, and menu keyboard rules are provided by the consumer.
-Local DOM controls handle Escape first; a child's `preventDefault()` means consumed, and when unconsumed only the original topmost calls the existing `onKeyDown` once and tries to close, re-checking the original layer after the callback so the same key cannot close the parent. `stopPropagation()` alone blocks custom dispatch and does not promise to prevent native Dialog default cancellation. Normal focus return still requires a successful close and an available trigger; a controlled refusal to close, an external deliberate focus move, and unmount are not forcibly overridden, and caller exceptions are not swallowed.
-After positioning and height limiting, only the topmost overlay scrolls its currently focused internal item into view, without moving focus or scrolling outer layers.
-The parts are `root/panel`; surface, spacing, and motion belong to the theme.
+`Popover` is a non-modal dialog by default. Compose `PopoverTrigger`, `PopoverContent`,
+`PopoverTitle`, `PopoverDescription`, and `PopoverClose` inside it; the parts connect their ARIA
+references, including caller-supplied IDs. A trigger can use
+`render={(props) => <Button {...props}>Settings</Button>}`. Pass an `open` Signal to control
+visibility, or `defaultOpen` for local state. `onOpenChange(next, details)` receives the reason,
+input source and a synchronous `cancel()` method. `dismissible={false}` refuses outside,
+focus-out and Escape dismissals and reports attempts through `onDismissAttempt`.
+
+`PopoverContent` accepts `side`, `align`, offsets, `collisionPadding`, `anchor`,
+`initialFocus` and `finalFocus`. Use `--anchor-width` when the content should match its anchor.
+Content unmounts when closed unless `keepMounted` is set. The default `presentation="popup"`
+is positioned beside the anchor; `"sheet"` uses a bottom sheet and `"auto"` selects sheet
+at 480 CSS pixels or less in the nearest size container, falling back to the document viewport.
+A sheet traps focus by default. Only `modal={true}` also makes the background inert, locks
+scroll and adds a scrim; `modal={false}` or `"trap-focus"` selects the corresponding behavior.
+Resizing changes the presentation without replacing an open content tree.
+
+The popup uses the browser Popover API and Floating UI's positioning and collision handling.
+Outside press and Escape target the topmost layer; a nested control can consume Escape with
+`preventDefault()`. Closing returns focus when appropriate and does not override a controlled
+refusal or a deliberate external focus change. `createPopoverController()` provides programmatic
+open, close and toggle; `open({ payload, anchor, signal })` resolves once on close, abort or unmount.
 
 `ChoiceSelect` implements custom single selection on Popover; native `Select` continues to serve system pickers and multiple selection.
 `options` is `{ value, label, disabled?, group? }[]`; it supports `defaultValue` or a controlled `value` Signal,
@@ -388,7 +405,7 @@ The parts are `root/trigger/value/indicator/list/group/option/native/validation`
 `Autocomplete suggestions value onValueChange` keeps focus in a real text input (`role="combobox"`) while the arrow keys move through the host's suggestions; Enter accepts the active one without submitting the form, and any other text stays valid. The host filters and loads; `loading` and `emptyMessage` sit in a status region beside the list. Native `name`, `required` and reset keep working, and a reset reaches a controlled host through `onValueChange`.
 `TokenField tokens onAdd onRemove` enters several values: Enter, a separator or a paste calls `onAdd` with the trimmed text (return `false` to keep the draft), and the host resolves, deduplicates and updates `tokens`. Tokens are a labelled list with one tab stop; the first Backspace on an empty draft moves to the last token and the next removes it, and focus moves only after the host has removed it. `name` submits one value per token, and `required` uses the draft's custom validity.
 
-- Basics: Button, AddButton, IconButton, MenuButton, Card, Badge, Avatar, Input, NumberInput,
+- Basics: Button, IconButton, MenuButton, Card, Badge, Avatar, Input, NumberInput,
   Textarea, Select, Field, SearchInput, Slider, Progress, Link, Disclosure, Accordion, Table,
   Separator, NavItem, EmptyState.
 - Dialogs: Dialog, DialogPanel, DialogHeader, DialogActions.
@@ -522,6 +539,48 @@ Option sources, current values, and the actual switching of runtime configuratio
 To show attachments, processes, and text separately, set `surface="none"` and compose `ChatBubble` with other components yourself.
 Bubble's `auto` reads the message role through Context and the theme decides the background; `plain` / `filled` can also be chosen explicitly.
 `header` / `footer` are slots for supplementary material and delivery feedback, and business state still comes from the host.
+
+`ScrollArea` provides a native viewport for a constrained region. Compose its parts and give the
+root a definite height, or allocate that height in a surrounding layout:
+
+```tsx
+import {
+  ScrollArea,
+  ScrollAreaViewport,
+  ScrollAreaContent,
+  ScrollAreaScrollbar,
+  ScrollAreaThumb,
+  ScrollAreaScrollToEnd,
+  createScrollAreaController,
+} from "meowtail";
+
+const controller = createScrollAreaController();
+<ScrollArea stickToEnd controller={controller} style={{ height: "20rem" }}>
+  <ScrollAreaViewport role="region" aria-label="Activity">
+    <ScrollAreaContent>{activity}</ScrollAreaContent>
+  </ScrollAreaViewport>
+  <ScrollAreaScrollbar>
+    <ScrollAreaThumb />
+  </ScrollAreaScrollbar>
+  <ScrollAreaScrollToEnd>Latest</ScrollAreaScrollToEnd>
+</ScrollArea>;
+```
+
+The viewport remains keyboard-scrollable. Add a horizontal `ScrollAreaScrollbar` with
+`orientation="horizontal"` where needed; `ScrollAreaCorner` is available for the intersection.
+`type="auto" | "always" | "scroll" | "hover"` controls when an overflowing scrollbar appears;
+`scrollHideDelay` sets the idle delay in milliseconds. `stickToEnd` starts at the bottom and follows
+content growth until the reader moves away, then resumes at the bottom. The controller provides
+`scrollToStart`, `scrollToEnd`, `isAtStart`, `isAtEnd`, and `isSticking`; it is inactive after
+unmount. The viewport and content both participate in resize observation, so place changing content
+inside `ScrollAreaContent`. Conversation-specific history anchors remain the chat layer's concern.
+
+The root exposes edge, scrolling, and sticking `data-*` states, and each scrollbar exposes
+`data-visible`. The root also exposes the non-inheriting `--scroll-area-overflow-{x,y}-{start,end}`
+lengths and `--scroll-area-progress-{x,y}` numbers. The standard viewport explicitly inherits them
+from the root so its own styles and pseudo-elements can use them; another descendant must opt in
+with an explicit `inherit`. Each part also accepts a `render` function for composing its bindings
+onto a different element.
 
 `ChatConversation` is an optional scroll container, and the host must provide a constrained height.
 It follows appended content when near the bottom, keeps position when scrolled up, and provides a return-to-latest button.
@@ -768,7 +827,7 @@ structure: a nested `Section` title (h3 and below) is a semibold body-size subhe
 headings step down the ramp (`heading`, `title`, then semibold body; one step smaller inside a
 conversation).
 
-The main action uses `Button`'s default `primary` variant: a near-black fill in light mode and a near-white fill in
+The main action uses `Button`'s default `solid` variant and `neutral` tone: a near-black fill in light mode and a near-white fill in
 dark mode, paired with `onPrimary`. Use `outline` for a secondary action and `quiet` for dismissal
 or a less prominent action. Accent marks current activity and location: processing, active navigation,
 and soft selected surfaces. An accent action belongs to that activity rather than replacing the main
@@ -789,7 +848,7 @@ decides which state its evidence supports.
 
 Choose space by relationship and region. `Stack`, `Inline`, and `Grid` map compact/normal/relaxed
 gaps to group/section/panel tokens: 8/20/24px. A `Field` uses the 8px group gap between its label,
-description, control, and error; `FieldGroup` uses 20px between fields. Separate setting groups with
+description, control, and error; `Fieldset` uses 20px between fields. Separate setting groups with
 a relaxed Stack, as in the workflow scene. Page edges have their own scale: `Container width="page"`
 uses 36px block and 48px inline insets, changing to 20px and 16px at widths up to 768px. Do not add
 that inset again inside a shell that already provides it. A narrow Container limits width to 480px
@@ -801,7 +860,7 @@ layout and content roles to make these differences. The standard theme has one t
 it moves body size, control height and panel spacing together and is not a per-component switch.
 
 For settings that are being read, `DescriptionList` aligns terms and values and stacks them when its
-local container narrows. For continuous editing, compose `FieldGroup`, `Field`, native controls,
+local container narrows. For continuous editing, compose `Fieldset`, `Field`, native controls,
 and one explicit save action. In the workflow scene, edits remain in a local draft; an invalid submit
 keeps the draft, focuses the email field, and shows a correction beside it. A valid correction clears
 the error, and a successful local save updates feedback beside the action. The host owns validation,

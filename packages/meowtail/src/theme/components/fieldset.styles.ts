@@ -1,10 +1,10 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
-import type { FieldGroup } from "../../components/field-group";
-const fieldGroupPartRefs = parts<typeof FieldGroup>("field-group");
-export const fieldGroupStyles = css`
-  ${fieldGroupPartRefs.root} {
+import type { Fieldset } from "../../components/fieldset";
+const fieldsetPartRefs = parts<typeof Fieldset>("fieldset");
+export const fieldsetStyles = css`
+  ${fieldsetPartRefs.root} {
     min-inline-size: 0;
     margin: 0;
     padding: 0;
@@ -12,22 +12,22 @@ export const fieldGroupStyles = css`
     color: ${uiTokens.ink.primary};
     font: ${uiTokens.type.body} / ${uiTokens.type.leading} ${uiTokens.type.sans};
   }
-  ${fieldGroupPartRefs.legend} {
+  ${fieldsetPartRefs.legend} {
     padding: 0;
     margin-bottom: ${uiTokens.space.group};
     font-weight: ${uiTokens.type.weight.semibold};
     overflow-wrap: anywhere;
   }
-  ${fieldGroupPartRefs.description} {
+  ${fieldsetPartRefs.description} {
     margin: 0 0 ${uiTokens.space.section};
     color: ${uiTokens.ink.secondary};
   }
-  ${fieldGroupPartRefs.content} {
+  ${fieldsetPartRefs.content} {
     display: grid;
     gap: ${uiTokens.space.section};
     min-width: 0;
   }
-  ${fieldGroupPartRefs.root}:disabled > ${fieldGroupPartRefs.legend} {
+  ${fieldsetPartRefs.root}:disabled > ${fieldsetPartRefs.legend} {
     color: ${uiTokens.ink.tertiary};
   }
 `;

@@ -43,7 +43,7 @@ const sidebar = (
 );
 
 const rows = [
-  ["Reproduce the flaky login test", "Running · 4 of 6 steps", "processing"],
+  ["Reproduce the flaky login test", "Running · 4 of 6 steps", "running"],
   ["Review the migration plan", "Waiting for review · 12 minutes", "warning"],
   ["Update the changelog", "Done · yesterday", "success"],
 ] as const;
@@ -56,7 +56,7 @@ function Records() {
           as="button"
           title={title}
           description={description}
-          leading={<StatusDot state={state} />}
+          leading={<StatusDot status={state} />}
           trailing={<Tag>{state === "warning" ? "Needs you" : "Agent"}</Tag>}
         />
       ))}

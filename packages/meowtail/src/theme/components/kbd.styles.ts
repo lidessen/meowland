@@ -1,10 +1,11 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
-import type { ShortcutKeys } from "../../components/shortcut-keys";
-const shortcutKeysPartRefs = parts<typeof ShortcutKeys>("shortcut-keys");
-export const shortcutKeysStyles = css`
-  ${shortcutKeysPartRefs.root} {
+import type { Kbd } from "../../components/kbd";
+import { kbdOptions } from "../../components/kbd.options";
+const kbdPartRefs = parts<typeof Kbd>("kbd");
+export const kbdStyles = css`
+  ${kbdPartRefs.root} {
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -13,20 +14,20 @@ export const shortcutKeysStyles = css`
     white-space: nowrap;
     flex: none;
   }
-  ${shortcutKeysPartRefs.key} {
+  ${kbdPartRefs.key} {
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font: inherit;
   }
-  ${shortcutKeysPartRefs.root}[data-variant="tooltip"] {
+  ${kbdPartRefs.root}${kbdOptions.when({ variant: "tooltip" })} {
     color: inherit;
     font-size: ${uiTokens.type.micro};
     line-height: ${uiTokens.type.line.micro};
     gap: 2px;
   }
-  ${shortcutKeysPartRefs.root}[data-variant="tooltip"] ${shortcutKeysPartRefs.key}:not([data-separator]) {
+  ${kbdPartRefs.root}${kbdOptions.when({ variant: "tooltip" })} ${kbdPartRefs.key}:not([data-separator]) {
     min-width: 16px;
     height: 16px;
     padding: 0 2px;

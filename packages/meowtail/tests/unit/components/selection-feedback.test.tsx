@@ -107,13 +107,15 @@ test("confirmation only reports confirm after host acknowledgement and while ena
     />,
   );
   const confirm = buttons.at(-1)!;
+  const click = () =>
+    (confirm.onClick as (event: Event) => void)(new Event("click", { cancelable: true }));
   expect(unwrap(confirm.disabled)).toBe(true);
-  (confirm.onClick as () => void)();
+  click();
   expect(confirmed).toBe(0);
   acknowledged.value = true;
-  (confirm.onClick as () => void)();
+  click();
   expect(confirmed).toBe(1);
   disabled.value = true;
-  (confirm.onClick as () => void)();
+  click();
   expect(confirmed).toBe(1);
 });

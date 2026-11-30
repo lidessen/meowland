@@ -1,6 +1,6 @@
 import { h, type Child, type Context, type Props } from "meowjsx";
 import { signal } from "meowjsx/signal";
-import { Popover } from "./popover";
+import { LegacyPopup as Popover } from "../internal/legacy-popup";
 import { elementId } from "../shared/element-id";
 
 export interface TooltipTriggerBindings {

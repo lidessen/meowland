@@ -45,7 +45,7 @@ export const ThemeWorkbench = defineStory({
               <Inline wrap>
                 <Button>Save draft</Button>
                 <Button variant="outline">Preview</Button>
-                <Button variant="danger">Discard</Button>
+                <Button tone="danger">Discard</Button>
               </Inline>
             </CardContent>
           </Card>

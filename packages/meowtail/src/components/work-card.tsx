@@ -1,12 +1,13 @@
 import { h, type Child, type Context, type Props } from "meowjsx";
-import { type MaybeSignal } from "meowjsx/signal";
+import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Icon } from "../icons/icon";
-import { StatusDot, type StatusDotState } from "./status-dot";
+import { StatusDot } from "./status-dot";
+import { legacyStatusToWorkStatus, type LegacyStatusTone } from "../shared/legacy-status";
 
 export interface WorkCardProps extends Props {
   title: Child;
   /** What the dot says; the words in `status` stay the source of truth. */
-  state?: MaybeSignal<StatusDotState>;
+  state?: MaybeSignal<LegacyStatusTone>;
   /** Current status in words, for example "In progress: reviewing the record format". */
   status?: Child;
   /** A quiet extra fact after the status, for example "1 outcome linked". */
@@ -42,7 +43,7 @@ export function WorkCard(
         <strong ref={context.parts.title}>{title}</strong>
         {status !== undefined || detail !== undefined ? (
           <span ref={context.parts.status}>
-            <StatusDot state={state} size={6} />
+            <StatusDot status={derived(() => legacyStatusToWorkStatus(unwrap(state)))} size={6} />
             <span data-work-card-status ref={context.parts.statusText}>
               {status}
             </span>

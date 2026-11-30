@@ -111,7 +111,7 @@ test("components paint with the shape roles where one fits", () => {
   painted("card", "list-group");
   painted("card", "resource-card");
   painted("row", "item");
-  painted("overlay", "popover-panel");
+  painted("overlay", "popover-content");
   painted("dialog", "dialog");
   painted("controlSmall", "tabs-tab");
   painted("field", "choice-select-search");

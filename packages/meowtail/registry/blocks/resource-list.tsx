@@ -49,7 +49,7 @@ const percent = (meter: ResourceMeter) => `${Math.round(share(meter) * 100)}%`;
 /** Above 80% of a limit a meter turns amber; at the limit, red. */
 const tone = (meter: ResourceMeter) =>
   meter.value >= meter.max ? "danger" : share(meter) > 0.8 ? "warning" : "accent";
-const noticeDot = { info: "idle", warning: "warning", danger: "danger" } as const;
+const noticeDot = { info: "idle", warning: "warning", danger: "error" } as const;
 
 function Meter(props: { meter: ResourceMeter }) {
   const { meter } = props;
@@ -96,7 +96,7 @@ function ResourceRow(props: { entry: ResourceEntry }) {
       {entry.facts?.length ? <Text variant="caption">{entry.facts.join(" · ")}</Text> : null}
       {(entry.notices ?? []).map((notice) => (
         <Inline gap="compact" align="center" wrap={false}>
-          <StatusDot state={noticeDot[notice.tone]} />
+          <StatusDot status={noticeDot[notice.tone]} />
           <Text as="span" variant={notice.tone === "info" ? "secondary" : undefined}>
             {notice.content}
           </Text>
@@ -131,7 +131,7 @@ export function ResourceList(props: {
         <Inline gap="normal" align="center">
           {[...counts].map(([stateLabel, { state, count }]) => (
             <Inline gap="compact" align="center" wrap={false}>
-              <StatusDot state={state} />
+              <StatusDot status={state === "danger" ? "error" : state} />
               <Text as="span" variant="secondary">{`${count} ${stateLabel.toLowerCase()}`}</Text>
             </Inline>
           ))}

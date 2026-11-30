@@ -38,8 +38,12 @@ describe("component manifest", () => {
     expect(choice.props.find((prop) => prop.name === "value")?.liveness).toBe("signal");
     expect(choice.examples).toContain("choice-select-grouped");
     expect(entries.find((entry) => entry.name === "button")?.options.variant).toEqual({
-      values: ["primary", "quiet", "danger", "outline", "accent", "stop"],
-      default: "primary",
+      values: ["solid", "soft", "outline", "quiet"],
+      default: "solid",
+    });
+    expect(entries.find((entry) => entry.name === "button")?.options.tone).toEqual({
+      values: ["neutral", "accent", "danger"],
+      default: "neutral",
     });
     const generated = JSON.parse(
       await readFile(join(root, "packages/meowtail/registry/components-manifest.json"), "utf8"),

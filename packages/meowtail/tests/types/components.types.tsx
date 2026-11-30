@@ -1,6 +1,5 @@
 import { h, type Child, type Component } from "meowjsx";
 import {
-  AddButton,
   Badge,
   Button,
   Card,
@@ -32,7 +31,7 @@ import {
 } from "../../src/components";
 
 const button: JSX.Element = (
-  <Button variant="danger" size="small" type="submit">
+  <Button tone="danger" size="small" type="submit">
     Delete
   </Button>
 );
@@ -41,7 +40,7 @@ const iconButton: JSX.Element = (
     ×
   </IconButton>
 );
-const addButton: JSX.Element = <AddButton className="toolbar-add" />;
+const addButton: JSX.Element = <Button className="toolbar-add">Add</Button>;
 const alert: JSX.Element = (
   <Alert tone="neutral" marker="none" layout="bar">
     Kept locally.

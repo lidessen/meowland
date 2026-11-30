@@ -183,7 +183,10 @@ export async function readComponentProps(directory: string): Promise<Map<string,
         if (!omitted.has(member.name)) members.set(member.name, member);
       outside.push(...base.extends.filter((inherited) => !outside.includes(inherited)));
     }
-    for (const member of declared.members) members.set(member.name, member);
+    for (const member of declared.members) {
+      if (member.type === "never") members.delete(member.name);
+      else members.set(member.name, member);
+    }
     return { members: [...members.values()], extends: outside };
   };
   const result = new Map<string, ComponentProps>();

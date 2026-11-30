@@ -2,8 +2,11 @@ import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
 import { ui } from "../utilities";
-import type { ChatConversation } from "../../chat/conversation";
+import type { ChatConversation, ChatConversationLatest } from "../../chat/conversation";
+import type { ChatMessageList } from "../../chat/message-list";
 const chatConversationPartRefs = parts<typeof ChatConversation>("chat-conversation");
+const latest = parts<typeof ChatConversationLatest>("chat-conversation-latest").root;
+const messageList = parts<typeof ChatMessageList>("chat-message-list").root;
 export const chatConversationStyles = css`
   /* Inside a flex parent the transcript takes the free space; the viewport's zero basis would
   otherwise collapse a content-sized root. An explicit height stays the basis. */
@@ -22,6 +25,8 @@ export const chatConversationStyles = css`
   scrolls); in a constrained one it still shrinks and scrolls on its own. */
   ${chatConversationPartRefs.viewport} {
     flex: 1 1 auto;
+    width: auto;
+    height: auto;
     min-height: 0;
     min-width: 0;
     scrollbar-gutter: stable;
@@ -30,7 +35,10 @@ export const chatConversationStyles = css`
   ${chatConversationPartRefs.viewport}:focus-visible {
     ${ui.focus.inset}
   }
-  ${chatConversationPartRefs.latest} {
+  ${chatConversationPartRefs.content} ${messageList} {
+    overflow: visible;
+  }
+  ${latest} {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -57,7 +65,7 @@ export const chatConversationStyles = css`
   }
   /* The owned action floats over the viewport's lower edge, so showing it never resizes the
   transcript. A host's standalone ChatConversationLatest keeps the normal flow above. */
-  ${chatConversationPartRefs.root} > ${chatConversationPartRefs.latest} {
+  ${chatConversationPartRefs.root} > ${latest} {
     position: absolute;
     inset-block-end: ${uiTokens.space.group};
     inset-inline-start: 50%;
@@ -65,19 +73,19 @@ export const chatConversationStyles = css`
     margin: 0;
     translate: -50% 0;
   }
-  ${chatConversationPartRefs.latest}[hidden] {
+  ${latest}[hidden] {
     display: none;
   }
   /* The hover overlay paints on the opaque base, since the owned action floats over text. */
-  ${chatConversationPartRefs.latest}:hover {
+  ${latest}:hover {
     background: linear-gradient(${uiTokens.state.hover}, ${uiTokens.state.hover})
       ${uiTokens.surface.overlay};
   }
-  ${chatConversationPartRefs.latest}:focus-visible {
+  ${latest}:focus-visible {
     ${ui.focus.ring}
   }
   @media (pointer: coarse) {
-    ${chatConversationPartRefs.latest} {
+    ${latest} {
       min-height: ${uiTokens.control.regular};
     }
   }

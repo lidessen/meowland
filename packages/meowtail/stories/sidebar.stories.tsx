@@ -43,7 +43,7 @@ export const SidebarStory = defineStory({
         search={<CommandTrigger label="Search or run a command" shortcut={["⌘", "K"]} />}
         footer={
           <Inline gap="compact" align="center">
-            <StatusDot state="success" halo />
+            <StatusDot status="success" halo />
             <Text variant="caption">2 agents working · daemon up 3h</Text>
           </Inline>
         }

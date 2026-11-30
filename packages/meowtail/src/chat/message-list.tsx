@@ -23,7 +23,7 @@ export function ChatMessageList(
 }
 ChatMessageList.meta = {
   name: "chat-message-list",
-  parts: ["root", "content", "item", "date"],
+  parts: ["root"],
 } as const;
 
 export interface ChatMessageListContentProps extends Props {}
@@ -34,12 +34,12 @@ export function ChatMessageListContent(
   context: Context<typeof ChatMessageListContent>,
 ) {
   return (
-    <div {...props} ref={[context.parts.content, ref]}>
+    <div {...props} ref={[context.parts.root, ref]}>
       {children}
     </div>
   );
 }
-ChatMessageListContent.meta = ChatMessageList.meta;
+ChatMessageListContent.meta = { name: "chat-message-list-content", parts: ["root"] } as const;
 
 export interface ChatMessageListDateProps extends Props {
   label: string;
@@ -55,13 +55,13 @@ export function ChatMessageListDate(
       {...props}
       role="separator"
       aria-label={props["aria-label"] ?? label}
-      ref={[context.parts.date, ref]}
+      ref={[context.parts.root, ref]}
     >
       {children ?? label}
     </div>
   );
 }
-ChatMessageListDate.meta = ChatMessageList.meta;
+ChatMessageListDate.meta = { name: "chat-message-list-date", parts: ["root"] } as const;
 
 /** Hosts one message; the caller determines continuity from its own message identity. */
 export function ChatMessageListItem(
@@ -69,9 +69,9 @@ export function ChatMessageListItem(
   context: Context<typeof ChatMessageListItem>,
 ) {
   return (
-    <div {...props} data-chat-continuation={String(continuation)} ref={[context.parts.item, ref]}>
+    <div {...props} data-chat-continuation={String(continuation)} ref={[context.parts.root, ref]}>
       {children}
     </div>
   );
 }
-ChatMessageListItem.meta = ChatMessageList.meta;
+ChatMessageListItem.meta = { name: "chat-message-list-item", parts: ["root"] } as const;

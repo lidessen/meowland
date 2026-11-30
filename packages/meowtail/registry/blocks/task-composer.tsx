@@ -12,6 +12,8 @@ import {
   Menu,
   PageHeader,
   Popover,
+  PopoverTrigger,
+  PopoverContent,
   SegmentedControl,
   Stack,
   Tag,
@@ -119,95 +121,97 @@ function ComposerOptions(props: {
     return items.length ? items.join(" · ") : props.label;
   });
   return (
-    <Popover
-      align="end"
-      placement="bottom"
-      role="dialog"
-      trigger={(bindings) => (
-        <Button
-          {...bindings}
-          variant="quiet"
-          size="small"
-          disabled={props.busy}
-          aria-label={derived(() => `${props.label}: ${summary.value}`)}
-          title={summary}
-        >
-          <IconSource source={SlidersHorizontal} size={14} />
-          <span
-            style={{
-              maxWidth: "180px",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
-            }}
-          >
-            {summary}
-          </span>
-        </Button>
-      )}
-    >
-      {/* The popover panel is 300px wide; the body scrolls when the settings outgrow the screen. */}
-      <Stack
-        gap="normal"
-        style={{
-          maxHeight: "min(440px, 60vh)",
-          overflowY: "auto",
-          padding: "4px",
-          boxSizing: "border-box",
-        }}
-      >
-        <Text variant="eyebrow">{props.label}</Text>
-        {props.choices.map((choice) => {
-          // A fixed set of two or three short values reads best side by side; live or longer sets
-          // are selects, since their length can change under the reader.
-          const values = unwrap(choice.options);
-          const segmented =
-            !isSignal(choice.options) &&
-            values.length >= 2 &&
-            values.length <= 3 &&
-            values.every((option) => option.label.length <= 8);
-          return (
-            <Stack gap="compact" style={{ flexShrink: 0, paddingBottom: "4px" }}>
-              <Inline gap="compact" align="center" wrap={false}>
-                {choice.icon}
-                <Text variant="label">{choice.label}</Text>
-              </Inline>
-              {choice.description ? <Text variant="caption">{choice.description}</Text> : null}
-              {segmented ? (
-                <SegmentedControl
-                  label={choice.label}
-                  value={choice.value}
-                  options={unwrap(choice.options).map((option) => ({
-                    value: option.value,
-                    label: option.label,
-                  }))}
-                  onValueChange={choice.onValueChange}
-                />
-              ) : (
-                <ChoiceSelect
-                  aria-label={choice.label}
-                  options={choice.options}
-                  value={choice.value}
-                  searchable={choice.searchable}
-                  searchPlaceholder={choice.searchPlaceholder}
-                  onValueChange={choice.onValueChange}
-                />
-              )}
-            </Stack>
-          );
-        })}
-        <div style={{ display: mapSignal(changed, (items) => (items.length ? "block" : "none")) }}>
+    <Popover>
+      <PopoverTrigger
+        render={(bindings) => (
           <Button
+            {...bindings}
             variant="quiet"
             size="small"
-            onClick={() => {
-              for (const choice of changed.value) choice.onValueChange(choice.defaultValue!);
-            }}
+            disabled={props.busy}
+            aria-label={derived(() => `${props.label}: ${summary.value}`)}
+            title={summary}
           >
-            Reset to defaults
+            <IconSource source={SlidersHorizontal} size={14} />
+            <span
+              style={{
+                maxWidth: "180px",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
+              }}
+            >
+              {summary}
+            </span>
           </Button>
-        </div>
-      </Stack>
+        )}
+      />
+      <PopoverContent keepMounted align="end" placement="bottom">
+        {/* The popover panel is 300px wide; the body scrolls when the settings outgrow the screen. */}
+        <Stack
+          gap="normal"
+          style={{
+            maxHeight: "min(440px, 60vh)",
+            overflowY: "auto",
+            padding: "4px",
+            boxSizing: "border-box",
+          }}
+        >
+          <Text variant="eyebrow">{props.label}</Text>
+          {props.choices.map((choice) => {
+            // A fixed set of two or three short values reads best side by side; live or longer sets
+            // are selects, since their length can change under the reader.
+            const values = unwrap(choice.options);
+            const segmented =
+              !isSignal(choice.options) &&
+              values.length >= 2 &&
+              values.length <= 3 &&
+              values.every((option) => option.label.length <= 8);
+            return (
+              <Stack gap="compact" style={{ flexShrink: 0, paddingBottom: "4px" }}>
+                <Inline gap="compact" align="center" wrap={false}>
+                  {choice.icon}
+                  <Text variant="label">{choice.label}</Text>
+                </Inline>
+                {choice.description ? <Text variant="caption">{choice.description}</Text> : null}
+                {segmented ? (
+                  <SegmentedControl
+                    label={choice.label}
+                    value={choice.value}
+                    options={unwrap(choice.options).map((option) => ({
+                      value: option.value,
+                      label: option.label,
+                    }))}
+                    onValueChange={choice.onValueChange}
+                  />
+                ) : (
+                  <ChoiceSelect
+                    aria-label={choice.label}
+                    options={choice.options}
+                    value={choice.value}
+                    searchable={choice.searchable}
+                    searchPlaceholder={choice.searchPlaceholder}
+                    onValueChange={choice.onValueChange}
+                  />
+                )}
+              </Stack>
+            );
+          })}
+          <div
+            style={{ display: mapSignal(changed, (items) => (items.length ? "block" : "none")) }}
+          >
+            <Button
+              variant="quiet"
+              size="small"
+              onClick={() => {
+                for (const choice of changed.value) choice.onValueChange(choice.defaultValue!);
+              }}
+            >
+              Reset to defaults
+            </Button>
+          </div>
+        </Stack>
+      </PopoverContent>
     </Popover>
   );
 }

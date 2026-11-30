@@ -2,9 +2,9 @@ import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
 import type { ChoiceSelect } from "../../components/choice-select";
-import type { Popover } from "../../components/popover";
+import type { LegacyPopup as Popover } from "../../internal/legacy-popup";
 const choiceSelectPartRefs = parts<typeof ChoiceSelect>("choice-select");
-const popoverPartRefs = parts<typeof Popover>("popover");
+const popoverPartRefs = parts<typeof Popover>("legacy-popup");
 export const choiceSelectStyles = css`
   ${choiceSelectPartRefs.root} {
     position: relative;

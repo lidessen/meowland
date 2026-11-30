@@ -1,9 +1,9 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
 import { Button, Inline, Stack } from "meowtail";
-import { ShortcutKeys } from "../src/components/shortcut-keys";
+import { Kbd } from "../src/components/kbd";
 import { PathLabel } from "../src/components/path-label";
-import { StateDot } from "../src/components/state-dot";
+import { StatusDot } from "../src/components/status-dot";
 import { HoverCard } from "../src/components/hover-card";
 import { Specimen, Specimens } from "./specimen";
 
@@ -35,7 +35,7 @@ export const ReferencePrimitivesStory = defineStory({
         <Stack gap="compact">
           {["100%", "220px", "100px"].map((width) => (
             <div style={{ width, maxWidth: "100%" }}>
-              <PathLabel path="packages/meowtail/src/components/shortcut-keys.tsx" />
+              <PathLabel path="packages/meowtail/src/components/kbd.tsx" />
             </div>
           ))}
         </Stack>
@@ -43,18 +43,18 @@ export const ReferencePrimitivesStory = defineStory({
     </Specimens>
   ),
 });
-export const ShortcutKeysStory = defineStory({
-  id: "shortcut-keys",
-  title: "Shortcut Keys · Platform labels",
+export const KbdStory = defineStory({
+  id: "kbd",
+  title: "Kbd · Platform labels",
   group: "Content and inspection",
   groupOrder: 70,
-  component: "ShortcutKeys",
+  component: "Kbd",
   description: "Key labels come from the host; the tooltip variant sits on an inverse surface.",
   render: () => (
     <Specimens>
       <Specimen label="Shortcut keys" align="start">
         <Inline>
-          Save <ShortcutKeys keys={["⌘", "S"]} />
+          Save <Kbd keys={["⌘", "S"]} />
           {/* The tooltip variant is drawn for an inverse surface, so it is shown on one. */}
           <span
             style={{
@@ -67,7 +67,7 @@ export const ShortcutKeysStory = defineStory({
               color: "var(--ui-inverse-ink)",
             }}
           >
-            Save <ShortcutKeys keys={["Ctrl", "+", "S"]} variant="tooltip" />
+            Save <Kbd keys={["Ctrl", "+", "S"]} variant="tooltip" />
           </span>
         </Inline>
       </Specimen>
@@ -76,26 +76,26 @@ export const ShortcutKeysStory = defineStory({
 });
 export const StateDotStory = defineStory({
   id: "state-dot",
-  title: "State Dot · States and steps",
+  title: "Status Dot · States and steps",
   group: "Feedback and labels",
   groupOrder: 80,
-  component: "StateDot",
+  component: "StatusDot",
   description: "A small mark for a run or step state; the label beside it carries the meaning.",
   render: () => (
     <Specimens>
       <Specimen label="State dots" align="start">
         <Inline>
-          {(["done", "warning", "ongoing", "error", "idle"] as const).map((state) => (
+          {(["success", "warning", "running", "error", "idle"] as const).map((state) => (
             <Inline>
-              <StateDot state={state} />
+              <StatusDot status={state} />
               <span>{state}</span>
             </Inline>
           ))}
         </Inline>
         <Inline>
-          <StateDot state="done" appearance="step" />
+          <StatusDot status="success" variant="step" />
           Done
-          <StateDot state="idle" appearance="step" />
+          <StatusDot status="idle" variant="step" />
           Waiting
         </Inline>
       </Specimen>

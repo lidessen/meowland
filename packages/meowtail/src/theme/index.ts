@@ -1,6 +1,7 @@
 import { defineTheme, type CSSFragment, type ScopedTokens } from "meowcss/meowjsx";
 import type { TokenSet } from "meowcss";
 import { assistantStyles } from "./chat/assistant.styles";
+import { scrollAreaStyles } from "./components/scroll-area.styles";
 import { stateBadgeStyles } from "./shared/state-badge.styles";
 import { chatTaskStyles } from "./chat/task.styles";
 import { baseStyles, foundationStyles, cornerShapeStyles } from "./base.styles";
@@ -10,9 +11,8 @@ import { outputBlockStyles } from "./components/output-block.styles";
 import { webBlockStyles } from "./components/web-block.styles";
 import { jsonStyles } from "./components/json.styles";
 import { imageLightboxStyles } from "./components/image-lightbox.styles";
-import { shortcutKeysStyles } from "./components/shortcut-keys.styles";
+import { kbdStyles } from "./components/kbd.styles";
 import { pathLabelStyles } from "./components/path-label.styles";
-import { stateDotStyles } from "./components/state-dot.styles";
 import { hoverCardStyles } from "./components/hover-card.styles";
 import { menuStyles } from "./components/menu.styles";
 import { toastStyles } from "./components/toast.styles";
@@ -29,13 +29,13 @@ import { tooltipStyles } from "./components/tooltip.styles";
 import { alertStyles } from "./components/alert.styles";
 import { toolbarStyles } from "./components/toolbar.styles";
 import { chatAttachmentsStyles } from "./chat/attachments.styles";
-import { fieldGroupStyles } from "./components/field-group.styles";
+import { fieldsetStyles } from "./components/fieldset.styles";
 import { cardStyles } from "./components/card.styles";
 import { actionRailStyles } from "./components/action-rail.styles";
 import { metaRowStyles } from "./components/meta-row.styles";
 import { popoverStyles } from "./components/popover.styles";
 import { tabsStyles } from "./components/tabs.styles";
-import { choiceGroupStyles } from "./components/choice-group.styles";
+import { radioGroupStyles } from "./components/radio-group.styles";
 import { chatConversationStyles } from "./chat/conversation.styles";
 import { disclosureStyles } from "./components/disclosure.styles";
 import { searchInputStyles } from "./components/search-input.styles";
@@ -160,6 +160,7 @@ export const standardThemeStyles = [
   foundationStyles,
   // A global default: every family that rounds a circle overrides it.
   cornerShapeStyles,
+  scrollAreaStyles,
   fieldSurfaceStyles,
   chatTaskStyles,
   statusDotStyles,
@@ -199,9 +200,8 @@ export const standardThemeStyles = [
   jsonStyles,
   imageLightboxStyles,
   popoverStyles,
-  shortcutKeysStyles,
+  kbdStyles,
   pathLabelStyles,
-  stateDotStyles,
   hoverCardStyles,
   menuStyles,
   toastStyles,
@@ -244,8 +244,8 @@ export const standardThemeStyles = [
   appBarStyles,
   regionLayoutStyles,
   cardStyles,
-  fieldGroupStyles,
-  choiceGroupStyles,
+  fieldsetStyles,
+  radioGroupStyles,
   tooltipStyles,
   choiceSelectStyles,
   chatHeaderStyles,

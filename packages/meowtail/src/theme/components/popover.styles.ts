@@ -3,13 +3,15 @@ import { uiTokens } from "../tokens";
 
 import type { Menu } from "../../components/menu";
 import type { Popover } from "../../components/popover";
+import type { LegacyPopup } from "../../internal/legacy-popup";
 const menuPartRefs = parts<typeof Menu>("menu");
 const popoverPartRefs = parts<typeof Popover>("popover");
+const legacy = parts<typeof LegacyPopup>("legacy-popup");
 export const popoverStyles = css`
-  ${popoverPartRefs.root} {
+  :is(${popoverPartRefs.root}, ${legacy.root}) {
     min-width: 0;
   }
-  ${popoverPartRefs.panel} {
+  :is(${popoverPartRefs.content}, ${legacy.panel}) {
     box-sizing: border-box;
     width: 300px;
     padding: 8px;
@@ -22,16 +24,53 @@ export const popoverStyles = css`
     font: ${uiTokens.type.body} / ${uiTokens.type.leading} ${uiTokens.type.sans};
     transform-origin: top center;
   }
-  ${popoverPartRefs.panel}:has(> ${menuPartRefs.root}) {
+  :is(${popoverPartRefs.content}, ${legacy.panel}):has(> ${menuPartRefs.root}) {
     width: max-content;
     min-width: 144px;
     max-width: min(360px, calc(100vw - 24px));
     padding: 6px;
   }
-  ${popoverPartRefs.panel}[data-side="top"] {
+  :is(${popoverPartRefs.content}, ${legacy.panel})[data-side="top"] {
     transform-origin: bottom center;
   }
-  ${popoverPartRefs.panel}:popover-open {
+  ${popoverPartRefs.content}[data-presentation="sheet"] {
+    border-radius: ${uiTokens.radius.overlay} ${uiTokens.radius.overlay} 0 0;
+  }
+  ${popoverPartRefs.content}[data-modal]::backdrop {
+    background: ${uiTokens.surface.scrim};
+  }
+  ${popoverPartRefs.title} {
+    margin: 0;
+    font-size: ${uiTokens.type.body};
+    font-weight: ${uiTokens.type.weight.medium};
+    line-height: ${uiTokens.type.line.body};
+  }
+  ${popoverPartRefs.description} {
+    margin: 4px 0 0;
+    color: ${uiTokens.ink.secondary};
+    font-size: ${uiTokens.type.label};
+    line-height: ${uiTokens.type.line.label};
+  }
+  ${popoverPartRefs.close} {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: ${uiTokens.control.regular};
+    padding: 0 14px;
+    border: 0;
+    border-radius: ${uiTokens.radius.control};
+    background: transparent;
+    color: ${uiTokens.ink.primary};
+    font: ${uiTokens.type.weight.medium} ${uiTokens.type.body} / ${uiTokens.type.line.body}
+      ${uiTokens.type.sans};
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    ${popoverPartRefs.close}:hover {
+      background: ${uiTokens.state.hover};
+    }
+  }
+  :is(${popoverPartRefs.content}, ${legacy.panel}):popover-open {
     animation: ui-popover-enter ${uiTokens.motion.settle} ${uiTokens.motion.enter};
   }
   @keyframes ui-popover-enter {
@@ -45,7 +84,7 @@ export const popoverStyles = css`
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    ${popoverPartRefs.panel}:popover-open {
+    :is(${popoverPartRefs.content}, ${legacy.panel}):popover-open {
       animation: none;
     }
   }

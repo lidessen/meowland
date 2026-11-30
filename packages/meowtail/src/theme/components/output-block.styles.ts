@@ -6,7 +6,6 @@ import type { OutputBlock } from "../../components/output-block";
 import type { ReadBlock } from "../../components/read-block";
 import type { SearchBlock } from "../../components/search-block";
 import type { StatusDot } from "../../components/status-dot";
-import type { StateDot } from "../../components/state-dot";
 import type { TerminalBlock } from "../../components/terminal-block";
 import { ui } from "../utilities";
 const outputBlockPartRefs = parts<typeof OutputBlock>("output-block");
@@ -14,7 +13,6 @@ const diffBlockPartRefs = parts<typeof DiffBlock>("diff-block");
 const readBlockPartRefs = parts<typeof ReadBlock>("read-block");
 const searchBlockPartRefs = parts<typeof SearchBlock>("search-block");
 const statusDotPartRefs = parts<typeof StatusDot>("status-dot");
-const stateDotPartRefs = parts<typeof StateDot>("state-dot");
 const terminalBlockPartRefs = parts<typeof TerminalBlock>("terminal-block");
 export const outputBlockStyles = css`
   ${outputBlockPartRefs.root} {
@@ -166,11 +164,11 @@ export const outputBlockStyles = css`
   ${terminalBlockPartRefs.status}[data-tone="danger"] > ${statusDotPartRefs.root} {
     background: currentColor;
   }
-  ${terminalBlockPartRefs.runState} ${stateDotPartRefs.root}[data-state="done"] {
-    color: ${uiTokens.terminal.success};
+  ${terminalBlockPartRefs.runState} ${statusDotPartRefs.root}[data-status="success"] {
+    background: ${uiTokens.terminal.success};
   }
-  ${terminalBlockPartRefs.runState} ${stateDotPartRefs.root}[data-state="warning"] {
-    color: ${uiTokens.terminal.warning};
+  ${terminalBlockPartRefs.runState} ${statusDotPartRefs.root}[data-status="warning"] {
+    background: ${uiTokens.terminal.warning};
   }
   ${terminalBlockPartRefs.command} {
     color: ${uiTokens.terminal.command};

@@ -246,7 +246,7 @@ test("primitive JSON bindings and actions stay explicit host references", () => 
         },
         {
           component: "Button",
-          props: { variant: "outline", onClick: { $action: "send" } },
+          props: { variant: "outline", onAction: { $action: "send" } },
           children: "Send",
         },
       ],

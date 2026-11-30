@@ -130,7 +130,7 @@ for (const scheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     const draft = await open(page, 390);
     await draft.pressSequentially("@");
-    const panel = page.locator('[data-slot="popover-panel"]:popover-open');
+    const panel = page.locator('[data-slot="legacy-popup-panel"]:popover-open');
     await expect(panel).toBeVisible();
     const surface = page.locator('[data-slot="chat-composer-surface"]');
     // Positioning settles on the next frames; wait for the panel to take the surface's width.

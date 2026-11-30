@@ -11,6 +11,7 @@ import { Button } from "../components/button";
 import { OutputBlock } from "../components/output-block";
 import {
   executionStateLabel,
+  executionStateStatus,
   executionStateTone,
   type ChatExecutionState,
 } from "../shared/execution-state";
@@ -150,8 +151,8 @@ export function ChatToolCall(
           </span>
           <span aria-hidden="true" ref={parts.mark}>
             <StatusDot
-              appearance="glyph"
-              state={derived(() => executionStateTone(unwrap(state)))}
+              variant="glyph"
+              status={derived(() => executionStateStatus(unwrap(state)))}
             />
           </span>
           <strong ref={parts.label}>{label}</strong>
@@ -165,7 +166,7 @@ export function ChatToolCall(
             data-tone={derived(() => executionStateTone(unwrap(state)))}
             ref={parts.status}
           >
-            <StatusDot state={derived(() => executionStateTone(unwrap(state)))} />
+            <StatusDot status={derived(() => executionStateStatus(unwrap(state)))} />
             {stateWord}
           </span>
           {duration !== undefined ? (

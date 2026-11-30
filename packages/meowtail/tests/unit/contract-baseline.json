@@ -17,11 +17,6 @@
       "source": "src/components/action-row.tsx"
     },
     {
-      "name": "add-button",
-      "symbol": "AddButton",
-      "source": "src/components/add-button.tsx"
-    },
-    {
       "name": "alert",
       "symbol": "Alert",
       "source": "src/components/alert.tsx"
@@ -232,11 +227,6 @@
       "source": "src/components/checkbox.tsx"
     },
     {
-      "name": "choice-group",
-      "symbol": "ChoiceGroup",
-      "source": "src/components/choice-group.tsx"
-    },
-    {
       "name": "choice-select",
       "symbol": "ChoiceSelect",
       "source": "src/components/choice-select.tsx"
@@ -347,9 +337,24 @@
       "source": "src/components/field.tsx"
     },
     {
-      "name": "field-group",
-      "symbol": "FieldGroup",
-      "source": "src/components/field-group.tsx"
+      "name": "fieldset",
+      "symbol": "Fieldset",
+      "source": "src/components/fieldset.tsx"
+    },
+    {
+      "name": "fieldset-content",
+      "symbol": "FieldsetContent",
+      "source": "src/components/fieldset.tsx"
+    },
+    {
+      "name": "fieldset-description",
+      "symbol": "FieldsetDescription",
+      "source": "src/components/fieldset.tsx"
+    },
+    {
+      "name": "fieldset-legend",
+      "symbol": "FieldsetLegend",
+      "source": "src/components/fieldset.tsx"
     },
     {
       "name": "form",
@@ -410,6 +415,11 @@
       "name": "json-tree",
       "symbol": "JsonTree",
       "source": "src/components/json-tree.tsx"
+    },
+    {
+      "name": "kbd",
+      "symbol": "Kbd",
+      "source": "src/components/kbd.tsx"
     },
     {
       "name": "layout-item",
@@ -522,6 +532,31 @@
       "source": "src/components/popover.tsx"
     },
     {
+      "name": "popover-close",
+      "symbol": "PopoverClose",
+      "source": "src/components/popover.tsx"
+    },
+    {
+      "name": "popover-content",
+      "symbol": "PopoverContent",
+      "source": "src/components/popover.tsx"
+    },
+    {
+      "name": "popover-description",
+      "symbol": "PopoverDescription",
+      "source": "src/components/popover.tsx"
+    },
+    {
+      "name": "popover-title",
+      "symbol": "PopoverTitle",
+      "source": "src/components/popover.tsx"
+    },
+    {
+      "name": "popover-trigger",
+      "symbol": "PopoverTrigger",
+      "source": "src/components/popover.tsx"
+    },
+    {
       "name": "process-group",
       "symbol": "ProcessGroup",
       "source": "src/components/process-group.tsx"
@@ -540,6 +575,31 @@
       "name": "prose",
       "symbol": "Prose",
       "source": "src/components/prose.tsx"
+    },
+    {
+      "name": "radio-group",
+      "symbol": "RadioGroup",
+      "source": "src/components/radio-group.tsx"
+    },
+    {
+      "name": "radio-group-item",
+      "symbol": "RadioGroupItem",
+      "source": "src/components/radio-group.tsx"
+    },
+    {
+      "name": "radio-group-item-description",
+      "symbol": "RadioGroupItemDescription",
+      "source": "src/components/radio-group.tsx"
+    },
+    {
+      "name": "radio-group-item-label",
+      "symbol": "RadioGroupItemLabel",
+      "source": "src/components/radio-group.tsx"
+    },
+    {
+      "name": "radio-group-label",
+      "symbol": "RadioGroupLabel",
+      "source": "src/components/radio-group.tsx"
     },
     {
       "name": "rail-item",
@@ -577,6 +637,41 @@
       "source": "src/components/risk-confirmation.tsx"
     },
     {
+      "name": "scroll-area",
+      "symbol": "ScrollArea",
+      "source": "src/components/scroll-area.tsx"
+    },
+    {
+      "name": "scroll-area-content",
+      "symbol": "ScrollAreaContent",
+      "source": "src/components/scroll-area.tsx"
+    },
+    {
+      "name": "scroll-area-corner",
+      "symbol": "ScrollAreaCorner",
+      "source": "src/components/scroll-area.tsx"
+    },
+    {
+      "name": "scroll-area-scroll-to-end",
+      "symbol": "ScrollAreaScrollToEnd",
+      "source": "src/components/scroll-area.tsx"
+    },
+    {
+      "name": "scroll-area-scrollbar",
+      "symbol": "ScrollAreaScrollbar",
+      "source": "src/components/scroll-area.tsx"
+    },
+    {
+      "name": "scroll-area-thumb",
+      "symbol": "ScrollAreaThumb",
+      "source": "src/components/scroll-area.tsx"
+    },
+    {
+      "name": "scroll-area-viewport",
+      "symbol": "ScrollAreaViewport",
+      "source": "src/components/scroll-area.tsx"
+    },
+    {
       "name": "search-block",
       "symbol": "SearchBlock",
       "source": "src/components/search-block.tsx"
@@ -605,11 +700,6 @@
       "name": "separator",
       "symbol": "Separator",
       "source": "src/components/separator.tsx"
-    },
-    {
-      "name": "shortcut-keys",
-      "symbol": "ShortcutKeys",
-      "source": "src/components/shortcut-keys.tsx"
     },
     {
       "name": "sidebar",
@@ -650,11 +740,6 @@
       "name": "stat-group",
       "symbol": "StatGroup",
       "source": "src/components/stat-group.tsx"
-    },
-    {
-      "name": "state-dot",
-      "symbol": "StateDot",
-      "source": "src/components/state-dot.tsx"
     },
     {
       "name": "status",
@@ -769,16 +854,6 @@
       "detail": "onValueChange"
     },
     {
-      "component": "add-button",
-      "kind": "retired-component",
-      "detail": "AddButton"
-    },
-    {
-      "component": "add-button",
-      "kind": "retired-prop",
-      "detail": "href"
-    },
-    {
       "component": "assistant-composer",
       "kind": "props-uninspected",
       "detail": "AssistantComposer"
@@ -819,11 +894,6 @@
       "detail": "onValueChange"
     },
     {
-      "component": "button",
-      "kind": "retired-prop",
-      "detail": "href"
-    },
-    {
       "component": "card-title",
       "kind": "retired-prop",
       "detail": "as"
@@ -847,16 +917,6 @@
       "component": "chat-reasoning",
       "kind": "legacy-state",
       "detail": "data-state"
-    },
-    {
-      "component": "choice-group",
-      "kind": "change-details",
-      "detail": "onValueChange"
-    },
-    {
-      "component": "choice-group",
-      "kind": "retired-component",
-      "detail": "ChoiceGroup"
     },
     {
       "component": "choice-select",
@@ -929,16 +989,6 @@
       "detail": "href"
     },
     {
-      "component": "field-group",
-      "kind": "retired-component",
-      "detail": "FieldGroup"
-    },
-    {
-      "component": "field-group",
-      "kind": "retired-prop",
-      "detail": "descriptionId"
-    },
-    {
       "component": "field",
       "kind": "retired-prop",
       "detail": "descriptionId"
@@ -1009,11 +1059,6 @@
       "detail": "onOpenChange"
     },
     {
-      "component": "menu-button",
-      "kind": "retired-prop",
-      "detail": "href"
-    },
-    {
       "component": "menu",
       "kind": "change-details",
       "detail": "onOpenChange"
@@ -1069,46 +1114,6 @@
       "detail": "data-state"
     },
     {
-      "component": "popover",
-      "kind": "change-details",
-      "detail": "onOpenChange"
-    },
-    {
-      "component": "popover",
-      "kind": "retired-prop",
-      "detail": "anchorElement"
-    },
-    {
-      "component": "popover",
-      "kind": "retired-prop",
-      "detail": "anchorRect"
-    },
-    {
-      "component": "popover",
-      "kind": "retired-prop",
-      "detail": "labelledBy"
-    },
-    {
-      "component": "popover",
-      "kind": "retired-prop",
-      "detail": "matchTriggerWidth"
-    },
-    {
-      "component": "popover",
-      "kind": "retired-prop",
-      "detail": "placement"
-    },
-    {
-      "component": "popover",
-      "kind": "retired-prop",
-      "detail": "trigger"
-    },
-    {
-      "component": "popover",
-      "kind": "retired-prop",
-      "detail": "triggerId"
-    },
-    {
       "component": "prose",
       "kind": "retired-prop",
       "detail": "as"
@@ -1149,11 +1154,6 @@
       "detail": "onValueChange"
     },
     {
-      "component": "shortcut-keys",
-      "kind": "retired-component",
-      "detail": "ShortcutKeys"
-    },
-    {
       "component": "slider",
       "kind": "change-details",
       "detail": "onValueChange"
@@ -1167,16 +1167,6 @@
       "component": "stat",
       "kind": "retired-prop",
       "detail": "href"
-    },
-    {
-      "component": "state-dot",
-      "kind": "legacy-state",
-      "detail": "data-state"
-    },
-    {
-      "component": "state-dot",
-      "kind": "retired-component",
-      "detail": "StateDot"
     },
     {
       "component": "table",

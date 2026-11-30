@@ -248,7 +248,7 @@ export const presentationStyles = css`
     background: ${tokens.chromeSurface};
     color: ${tokens.chromeInk};
   }
-  ${part.tools} div${popover.panel} {
+  ${part.tools} div${popover.content} {
     width: max-content;
     min-width: 200px;
     background: ${tokens.chromeSurface};
@@ -256,7 +256,7 @@ export const presentationStyles = css`
     border: 1px solid ${tokens.chromeLine};
     ${ui.p.group}
   }
-  ${part.tools} ${popover.panel} button {
+  ${part.tools} ${popover.content} button {
     justify-content: flex-start;
     ${ui.px.group}
   }

@@ -1,9 +1,9 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
-import type { Popover } from "../../components/popover";
+import type { LegacyPopup as Popover } from "../../internal/legacy-popup";
 import type { Tooltip } from "../../components/tooltip";
-const popoverPartRefs = parts<typeof Popover>("popover");
+const popoverPartRefs = parts<typeof Popover>("legacy-popup");
 const tooltipPartRefs = parts<typeof Tooltip>("tooltip");
 export const tooltipStyles = css`
   ${tooltipPartRefs.root} {

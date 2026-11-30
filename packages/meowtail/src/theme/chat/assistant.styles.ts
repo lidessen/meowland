@@ -82,14 +82,18 @@ export const assistantStyles = css`
   }
   ${viewport} {
     flex: 1 1 0;
+    width: auto;
+    height: auto;
     min-height: 0;
     min-width: 0;
-    overflow-y: auto;
-    overflow-anchor: none;
     overscroll-behavior-y: contain;
     scrollbar-gutter: stable both-edges;
     /* The transcript fades out under the header instead of being cut. */
-    mask-image: linear-gradient(to bottom, transparent, black ${uiTokens.space.section});
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      black min(${uiTokens.space.section}, var(--scroll-area-overflow-y-start))
+    );
     transition:
       filter ${uiTokens.motion.settle} ${uiTokens.motion.ease},
       opacity ${uiTokens.motion.settle} ${uiTokens.motion.ease};

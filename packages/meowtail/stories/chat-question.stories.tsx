@@ -1,6 +1,15 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { Button, ChatQuestion, ChoiceGroup, Textarea } from "meowtail";
+import {
+  Button,
+  ChatQuestion,
+  RadioGroup,
+  RadioGroupLabel,
+  RadioGroupItem,
+  RadioGroupItemLabel,
+  RadioGroupItemDescription,
+  Textarea,
+} from "meowtail";
 import { Note } from "./specimen";
 
 export const ChatQuestionStory = defineStory({
@@ -13,7 +22,7 @@ export const ChatQuestionStory = defineStory({
   description:
     "The question comes first with its options in view. Choosing an option does not send it; the answer goes only when you submit, and switching to a written answer keeps what you typed.",
   covers: [
-    "ChoiceGroup native radio",
+    "RadioGroup native radio",
     "required",
     "keyboard",
     "free text",
@@ -37,13 +46,14 @@ export const ChatQuestionStory = defineStory({
         ]}
       >
         <div data-question-choices>
-          <ChoiceGroup
+          <RadioGroup
             id="restart-choice"
             name="answer"
-            label="Choose an answer"
-            hideLabel
+
             required
-            options={[
+          >
+            <RadioGroupLabel data-hidden="true">Choose an answer</RadioGroupLabel>
+            {[
               {
                 value: "restarted",
                 label: "Already restarted",
@@ -59,8 +69,18 @@ export const ChatQuestionStory = defineStory({
                 label: "Not sure",
                 description: "Help me confirm which version is currently running.",
               },
-            ]}
-          />
+            ].map((option) => (
+              <RadioGroupItem
+                value={option.value}
+                disabled={"disabled" in option && option.disabled === true}
+              >
+                <RadioGroupItemLabel>{option.label}</RadioGroupItemLabel>
+                {"description" in option && typeof option.description === "string" ? (
+                  <RadioGroupItemDescription>{option.description}</RadioGroupItemDescription>
+                ) : null}
+              </RadioGroupItem>
+            ))}
+          </RadioGroup>
         </div>
         <div data-question-text hidden>
           <Textarea
@@ -141,13 +161,14 @@ export const ChatQuestionConflictStory = defineStory({
         </Button>,
       ]}
     >
-      <ChoiceGroup
+      <RadioGroup
         id="long-answer"
         name="longAnswer"
-        label="Your answer"
-        hideLabel
+
         defaultValue="keep"
-        options={[
+      >
+        <RadioGroupLabel data-hidden="true">Your answer</RadioGroupLabel>
+        {[
           {
             value: "keep",
             label:
@@ -158,28 +179,35 @@ export const ChatQuestionConflictStory = defineStory({
             label:
               "Look at the component source and test notes first; handle the service runtime problem later",
           },
-        ]}
-      />
+        ].map((option) => (
+          <RadioGroupItem
+            value={option.value}
+            disabled={"disabled" in option && option.disabled === true}
+          >
+            <RadioGroupItemLabel>{option.label}</RadioGroupItemLabel>
+            {"description" in option && typeof option.description === "string" ? (
+              <RadioGroupItemDescription>{option.description}</RadioGroupItemDescription>
+            ) : null}
+          </RadioGroupItem>
+        ))}
+      </RadioGroup>
     </ChatQuestion>
   ),
 });
 
-export const ChoiceGroupStory = defineStory({
+export const RadioGroupStory = defineStory({
   id: "choice-group",
-  title: "Choice Group · Compare options directly",
+  title: "Radio Group · Compare options directly",
   group: "Forms and selection",
   groupOrder: 40,
-  component: "ChoiceGroup",
+  component: "RadioGroup",
   description:
     "For a small set of options that need direct comparison. Native radios keep arrow keys, Tab, form reset and required validation.",
   render: () => (
     <form className="workshop-stack workshop-constrained">
-      <ChoiceGroup
-        id="startup-choice"
-        name="startup"
-        label="What should open at startup?"
-        defaultValue="last"
-        options={[
+      <RadioGroup id="startup-choice" name="startup" defaultValue="last">
+        <RadioGroupLabel>What should open at startup?</RadioGroupLabel>
+        {[
           {
             value: "last",
             label: "The last work",
@@ -196,8 +224,18 @@ export const ChoiceGroupStory = defineStory({
             description: "The current workspace is not connected to a team.",
             disabled: true,
           },
-        ]}
-      />
+        ].map((option) => (
+          <RadioGroupItem
+            value={option.value}
+            disabled={"disabled" in option && option.disabled === true}
+          >
+            <RadioGroupItemLabel>{option.label}</RadioGroupItemLabel>
+            {"description" in option && typeof option.description === "string" ? (
+              <RadioGroupItemDescription>{option.description}</RadioGroupItemDescription>
+            ) : null}
+          </RadioGroupItem>
+        ))}
+      </RadioGroup>
       <Button type="reset" variant="outline">
         Reset selection
       </Button>

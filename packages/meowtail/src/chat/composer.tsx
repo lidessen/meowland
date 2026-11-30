@@ -2,7 +2,7 @@ import { defineStyleProps } from "meowcss/meowjsx";
 import { h, keyed, type Child, type Context, type Props } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { createListbox } from "../behaviors";
-import { Popover } from "../components/popover";
+import { LegacyPopup as Popover } from "../internal/legacy-popup";
 import { activeElementInRoot, elementByIdInRoot } from "../shared/dom-root";
 import { elementId } from "../shared/element-id";
 import {

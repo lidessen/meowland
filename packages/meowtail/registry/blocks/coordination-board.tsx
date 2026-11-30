@@ -78,6 +78,7 @@ export function GoalProgress(props: {
  * runs, the ranked queue). One column on a phone. An unreadable queue reads as unknown, not empty.
  */
 export function CoordinationBoard(props: CoordinationBoardProps) {
+  const goalsLink = props.goalsLink;
   const offTrack = props.goals.filter((goal) => goal.health.state !== "success");
   return (
     <Stack gap="relaxed">
@@ -107,9 +108,13 @@ export function CoordinationBoard(props: CoordinationBoardProps) {
                 title="Goals needing attention"
                 count={offTrack.length}
                 end={
-                  props.goalsLink ? (
-                    <Button variant="quiet" size="small" href={props.goalsLink.href}>
-                      {props.goalsLink.label}
+                  goalsLink ? (
+                    <Button
+                      variant="quiet"
+                      size="small"
+                      render={(bindings) => <a {...bindings} href={goalsLink.href} />}
+                    >
+                      {goalsLink.label}
                       <Icon name="arrow-right" size={14} />
                     </Button>
                   ) : undefined

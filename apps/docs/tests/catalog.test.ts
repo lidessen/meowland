@@ -179,8 +179,8 @@ describe("the style axes of component metadata", () => {
     const button = catalog.components.find((entry) => entry.title === "Button");
     const axes = styleAxes(button?.meta?.style);
     const variant = axes.find((axis) => axis.axis === "variant");
-    expect(variant?.choices).toContain("primary");
-    expect(variant?.default).toBe("primary");
+    expect(variant?.choices).toContain("solid");
+    expect(variant?.default).toBe("solid");
   });
 
   test("metadata without axes reports none", () => {

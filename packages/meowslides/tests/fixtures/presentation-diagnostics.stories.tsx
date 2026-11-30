@@ -1,7 +1,7 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
 import { Presentation, PresentationLayout, Reveal, type SlideDefinition } from "meowslides";
-import { Button, Popover, Stack } from "meowtail";
+import { Button, Popover, PopoverTrigger, PopoverContent, Stack } from "meowtail";
 
 const slides: readonly SlideDefinition[] = [
   {
@@ -55,13 +55,15 @@ const slides: readonly SlideDefinition[] = [
         <PresentationLayout header={<h3>Inner heading</h3>} footer={<small>Inner source</small>}>
           <Stack>
             <p data-diagnostic-content>Inner body receives only its own remaining space.</p>
-            <Popover
-              id="diagnostic-popover"
-              trigger={(bindings) => <Button {...bindings}>Open teaching tools</Button>}
-            >
-              <p style={{ width: "600px", height: "300px" }}>
-                This native top-layer tool may extend beyond the slide.
-              </p>
+            <Popover id="diagnostic-popover">
+              <PopoverTrigger
+                render={(bindings) => <Button {...bindings}>Open teaching tools</Button>}
+              />
+              <PopoverContent keepMounted>
+                <p style={{ width: "600px", height: "300px" }}>
+                  This native top-layer tool may extend beyond the slide.
+                </p>
+              </PopoverContent>
             </Popover>
           </Stack>
         </PresentationLayout>

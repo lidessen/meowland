@@ -1,9 +1,41 @@
-export { AddButton, type AddButtonProps } from "./add-button";
-export { FieldGroup, type FieldGroupProps } from "./field-group";
+export {
+  ScrollArea,
+  ScrollAreaViewport,
+  ScrollAreaContent,
+  ScrollAreaScrollbar,
+  ScrollAreaThumb,
+  ScrollAreaCorner,
+  ScrollAreaScrollToEnd,
+  createScrollAreaController,
+  type ScrollAreaProps,
+  type ScrollAreaPartProps,
+  type ScrollAreaScrollbarProps,
+  type ScrollAreaAxis,
+  type ScrollAreaController,
+  type ScrollAreaVisibility,
+} from "./scroll-area";
+export {
+  Fieldset,
+  FieldsetContent,
+  FieldsetDescription,
+  FieldsetLegend,
+  type FieldsetProps,
+  type FieldsetPartProps,
+  type FieldsetDescriptionProps,
+  type FieldsetState,
+} from "./fieldset";
 export { AspectRatio, type AspectRatioProps } from "./aspect-ratio";
 export { Tooltip, type TooltipProps, type TooltipTriggerBindings } from "./tooltip";
 export { Badge, type BadgeProps, badgeOptions } from "./badge";
-export { Button, type ButtonProps, buttonOptions } from "./button";
+export {
+  Button,
+  buttonOptions,
+  createButtonController,
+  type ButtonProps,
+  type ButtonState,
+  type ButtonController,
+  type ButtonActionReason,
+} from "./button";
 export { Card, type CardProps, cardOptions } from "./card";
 export { CardHeader, type CardHeaderProps } from "./card-header";
 export { CardTitle, type CardTitleProps } from "./card-title";
@@ -53,7 +85,27 @@ export {
 export { Switch, type SwitchProps } from "./switch";
 export { Select, type SelectProps } from "./select";
 export { ChoiceSelect, type ChoiceSelectProps, type ChoiceOption } from "./choice-select";
-export { Popover, type PopoverProps, type PopoverTriggerBindings } from "./popover";
+export {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+  PopoverTitle,
+  PopoverDescription,
+  PopoverClose,
+  createPopoverController,
+  type PopoverProps,
+  type PopoverTriggerProps,
+  type PopoverContentProps,
+  type PopoverTriggerState,
+  type PopoverContentState,
+  type PopoverOpenChangeReason,
+  type PopoverPartProps,
+  type PopoverPartState,
+  type PopoverPresentation,
+  type PopoverController,
+  type PopoverResult,
+  type PopoverAnchor,
+} from "./popover";
 export { SearchInput, type SearchInputProps } from "./search-input";
 export { PathPicker, type PathPickerProps } from "./path-picker";
 export { Disclosure, type DisclosureProps } from "./disclosure";
@@ -143,7 +195,22 @@ export { Alert, type AlertProps, alertOptions } from "./alert";
 export { Skeleton, type SkeletonProps, skeletonOptions } from "./skeleton";
 export { Spinner, type SpinnerProps } from "./spinner";
 export { Item, type ItemProps, itemOptions } from "./item";
-export { ChoiceGroup, type ChoiceGroupProps, type ChoiceGroupOption } from "./choice-group";
+export {
+  RadioGroup,
+  RadioGroupLabel,
+  RadioGroupItem,
+  RadioGroupItemLabel,
+  RadioGroupItemDescription,
+  createRadioGroupController,
+  type RadioGroupProps,
+  type RadioGroupItemProps,
+  type RadioGroupPartProps,
+  type RadioGroupItemPartProps,
+  type RadioGroupState,
+  type RadioGroupItemState,
+  type RadioGroupController,
+  type RadioGroupValueChangeReason,
+} from "./radio-group";
 export {
   CodeBlock,
   codeBlockOptions,
@@ -169,9 +236,8 @@ export { WebBlock, type WebBlockProps, type WebSourceView } from "./web-block";
 export { JsonTree, type JsonTreeProps, type JsonValue } from "./json-tree";
 export { JsonBlock, type JsonBlockProps } from "./json-block";
 export { ImageLightbox, type ImageLightboxProps } from "./image-lightbox";
-export { ShortcutKeys } from "./shortcut-keys";
+export { Kbd } from "./kbd";
 export { PathLabel } from "./path-label";
-export { StateDot } from "./state-dot";
 export { HoverCard } from "./hover-card";
 export {
   Menu,
@@ -194,12 +260,7 @@ export {
 export { SearchBlock, type SearchBlockProps, type SearchFileGroup } from "./search-block";
 export { Pill, type PillProps } from "./pill";
 export { ImagePreview, type ImagePreviewProps } from "./image-preview";
-export {
-  StatusDot,
-  type StatusDotProps,
-  type StatusDotState,
-  statusDotOptions,
-} from "./status-dot";
+export { StatusDot, type StatusDotProps, type WorkStatus, statusDotOptions } from "./status-dot";
 export { Status, type StatusProps } from "./status";
 export { Tag, type TagProps, tagOptions } from "./tag";
 export { ProcessGroup, type ProcessGroupProps } from "./process-group";

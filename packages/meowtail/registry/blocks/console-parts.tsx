@@ -32,7 +32,7 @@ import {
   type TaskListEntry,
 } from "meowtail";
 
-/** The record states an agent console shows. Each maps to one StatusDot state. */
+/** The record states an agent console shows. Each maps to one work status. */
 export type ConsoleState =
   | "running"
   | "pending"
@@ -43,17 +43,17 @@ export type ConsoleState =
   | "unknown";
 
 const dotStates = {
-  running: "processing",
-  pending: "idle",
-  failed: "danger",
-  blocked: "warning",
+  running: "running",
+  pending: "queued",
+  failed: "error",
+  blocked: "waiting",
   review: "returned",
   done: "success",
   unknown: "unknown",
 } as const;
 
 export function StateMark({ state }: { state: ConsoleState }) {
-  return <StatusDot state={dotStates[state]} appearance="glyph" />;
+  return <StatusDot status={dotStates[state]} variant="glyph" />;
 }
 
 export interface ConsoleRecord {
@@ -230,9 +230,14 @@ export function RecordCard(props: {
   /** Hide the count beside the title, such as for a list that is only a sample. */
   count?: boolean;
 }) {
-  const link = props.link ? (
-    <Button variant="quiet" size="small" href={props.link.href}>
-      {props.link.label}
+  const destination = props.link;
+  const link = destination ? (
+    <Button
+      variant="quiet"
+      size="small"
+      render={(bindings) => <a {...bindings} href={destination.href} />}
+    >
+      {destination.label}
       <Icon name="arrow-right" size={14} />
     </Button>
   ) : (
@@ -257,7 +262,7 @@ export function RecordCard(props: {
           </Stack>
         ) : (
           <Inline gap="compact" align="center" wrap={false}>
-            <StatusDot state="success" appearance="glyph" />
+            <StatusDot status="success" variant="glyph" />
             <Text variant="secondary">{props.empty}</Text>
           </Inline>
         )}

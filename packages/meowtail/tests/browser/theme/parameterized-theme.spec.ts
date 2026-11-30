@@ -93,7 +93,7 @@ test("real Button/Alert use inferred bindings, root defaults and native form sem
   await expect(button).toHaveCSS("border-top-color", "rgba(0, 0, 0, 0)");
   expect(border).not.toBe("rgba(0, 0, 0, 0)");
   await page.getByRole("button", { name: "Restore Button defaults", exact: true }).click();
-  await expect(button).toHaveAttribute("data-option-button-variant", "primary");
+  await expect(button).toHaveAttribute("data-option-button-variant", "solid");
   await expect(page.locator("#real-reset")).toHaveCSS("border-top-width", "1px");
   await page.getByRole("button", { name: "Local compact", exact: true }).click();
   await expect(page.locator("#real-local-button")).toHaveCSS("min-height", "28px");

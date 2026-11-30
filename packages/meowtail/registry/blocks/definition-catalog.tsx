@@ -157,6 +157,7 @@ export function DefinitionDetail(props: {
   /** The definition as stored, shown as JSON. */
   source: unknown;
 }) {
+  const back = props.back;
   return (
     <RecordDocument
       crumbs={props.crumbs}
@@ -164,10 +165,14 @@ export function DefinitionDetail(props: {
       state={props.state}
       stateLabel={props.stateLabel}
       actions={
-        props.back ? (
-          <Button variant="quiet" size="small" href={props.back.href}>
+        back ? (
+          <Button
+            variant="quiet"
+            size="small"
+            render={(bindings) => <a {...bindings} href={back.href} />}
+          >
             <Icon name="arrow-left" size={14} />
-            {props.back.label}
+            {back.label}
           </Button>
         ) : undefined
       }

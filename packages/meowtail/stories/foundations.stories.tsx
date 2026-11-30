@@ -2,7 +2,10 @@ import { uiTokens } from "meowtail/theme";
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
 import {
-  FieldGroup,
+  Fieldset,
+  FieldsetContent,
+  FieldsetDescription,
+  FieldsetLegend,
   Field,
   Input,
   Select,
@@ -16,50 +19,54 @@ import {
 } from "meowtail";
 import { Measure, Specimen, Specimens } from "./specimen";
 
-export const FieldGroups = defineStory({
+export const Fieldsets = defineStory({
   id: "field-group",
-  title: "Field Group · Legend and whole-group disabled",
+  title: "Fieldset · Legend and whole-group disabled",
   group: "Forms and selection",
   groupOrder: 40,
-  component: "FieldGroup",
+  component: "Fieldset",
   variant: "Field relationships",
   description:
     "Uses native fieldset/legend for fields in one group; when the group is unavailable, inputs and selects follow form semantics together.",
-  covers: ["FieldGroup", "Field", "fieldset", "disabled"],
+  covers: ["Fieldset", "Field", "fieldset", "disabled"],
   render: () => (
     <Measure width="narrow">
       <form>
         <Stack gap="relaxed">
-          <FieldGroup
-            legend="Project notifications"
-            description="Choose how to receive alerts when work completes."
-            descriptionId="notification-help"
-          >
-            <Field label="Delivery address" htmlFor="notification-email">
-              <Input id="notification-email" type="email" placeholder="you@example.com" />
-            </Field>
-            <Field label="Alert frequency" htmlFor="notification-frequency">
-              <Select id="notification-frequency">
-                <option>Only when attention is needed</option>
-                <option>Every time work completes</option>
-              </Select>
-            </Field>
-          </FieldGroup>
+          <Fieldset>
+            <FieldsetLegend>Project notifications</FieldsetLegend>
+            <FieldsetDescription id="notification-help">
+              Choose how to receive alerts when work completes.
+            </FieldsetDescription>
+            <FieldsetContent>
+              <Field label="Delivery address" htmlFor="notification-email">
+                <Input id="notification-email" type="email" placeholder="you@example.com" />
+              </Field>
+              <Field label="Alert frequency" htmlFor="notification-frequency">
+                <Select id="notification-frequency">
+                  <option>Only when attention is needed</option>
+                  <option>Every time work completes</option>
+                </Select>
+              </Field>
+            </FieldsetContent>
+          </Fieldset>
           <Separator />
-          <FieldGroup
-            legend="Organization-managed settings"
-            description="The organization manages this group; it cannot be changed now."
-            disabled
-          >
-            <Field label="Organization name" htmlFor="managed-name">
-              <Input id="managed-name" value="Meowland" />
-            </Field>
-            <Field label="Visibility" htmlFor="managed-visibility">
-              <Select id="managed-visibility">
-                <option>Project members only</option>
-              </Select>
-            </Field>
-          </FieldGroup>
+          <Fieldset disabled>
+            <FieldsetLegend>Organization-managed settings</FieldsetLegend>
+            <FieldsetDescription>
+              The organization manages this group; it cannot be changed now.
+            </FieldsetDescription>
+            <FieldsetContent>
+              <Field label="Organization name" htmlFor="managed-name">
+                <Input id="managed-name" value="Meowland" />
+              </Field>
+              <Field label="Visibility" htmlFor="managed-visibility">
+                <Select id="managed-visibility">
+                  <option>Project members only</option>
+                </Select>
+              </Field>
+            </FieldsetContent>
+          </Fieldset>
         </Stack>
       </form>
     </Measure>

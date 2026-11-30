@@ -1,7 +1,19 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Button, Checkbox, ChoiceGroup, Field, Inline, Select, Stack } from "meowtail";
+import {
+  Button,
+  Checkbox,
+  RadioGroup,
+  RadioGroupLabel,
+  RadioGroupItem,
+  RadioGroupItemLabel,
+  RadioGroupItemDescription,
+  Field,
+  Inline,
+  Select,
+  Stack,
+} from "meowtail";
 
 export const SelectStatesStory = defineStory({
   id: "select-states",
@@ -115,7 +127,7 @@ export const DeliveryChoiceStory = defineStory({
   title: "Selection use cases · Prepare a local delivery list",
   group: "Form inputs",
   groupOrder: 20,
-  component: "ChoiceGroup",
+  component: "RadioGroup",
   variant: "On-screen comparison and multiple selection",
   description:
     "Compare a few targets on one screen and add outcomes independently; submitting only generates a list on this page and does not send or publish.",
@@ -144,11 +156,9 @@ export const DeliveryChoiceStory = defineStory({
               appears only on this page.
             </span>
           </Stack>
-          <ChoiceGroup
-            label="Delivery target"
-            name="destination"
-            defaultValue="review"
-            options={[
+          <RadioGroup name="destination" defaultValue="review">
+            <RadioGroupLabel>Delivery target</RadioGroupLabel>
+            {[
               {
                 value: "draft",
                 label: "Keep as a local draft",
@@ -161,8 +171,18 @@ export const DeliveryChoiceStory = defineStory({
                 description: "Put the change and checking materials in one list.",
               },
               { value: "remote", label: "No remote connected yet", disabled: true },
-            ]}
-          />
+            ].map((option) => (
+              <RadioGroupItem
+                value={option.value}
+                disabled={"disabled" in option && option.disabled === true}
+              >
+                <RadioGroupItemLabel>{option.label}</RadioGroupItemLabel>
+                {"description" in option && typeof option.description === "string" ? (
+                  <RadioGroupItemDescription>{option.description}</RadioGroupItemDescription>
+                ) : null}
+              </RadioGroupItem>
+            ))}
+          </RadioGroup>
           <fieldset style={{ border: "0", padding: "0", margin: "0" }}>
             <legend>Included outcomes</legend>
             <Stack gap="compact">

@@ -127,7 +127,7 @@ test("terminal presents one truthful call state and preserves multiline prompt w
     cwd: "/workspace/meowland",
     running: true,
   });
-  expect(running).toContain('data-state="ongoing"');
+  expect(running).toContain('data-status="running"');
   expect(running).toContain('data-terminal-body="false"');
   expect(running).toContain('title="/workspace/meowland"');
   expect(running).toContain('data-slot="terminal-block-cwd">meowland');
@@ -135,12 +135,12 @@ test("terminal presents one truthful call state and preserves multiline prompt w
   expect(running.match(/data-slot="terminal-block-run-state"/g)).toHaveLength(1);
   expect(running.match(/data-slot="terminal-block-prompt-line"/g)).toHaveLength(2);
   const settled = html({ command: "echo done", exitCode: 0, output: "done\n" });
-  expect(settled).toContain('data-state="done"');
+  expect(settled).toContain('data-status="success"');
   const stopped = html({ command: "sleep 30", exitCode: 0, signal: "SIGTERM" });
-  expect(stopped).toContain('data-state="error"');
+  expect(stopped).toContain('data-status="error"');
   expect(stopped).toContain("Signal SIGTERM");
   const unknown = html({ command: "echo result", output: "result\n" });
-  expect(unknown).toContain('data-state="warning"');
+  expect(unknown).toContain('data-status="warning"');
   expect(unknown).toContain("Unknown exit status");
-  expect(unknown).not.toContain('data-state="done"');
+  expect(unknown).not.toContain('data-status="success"');
 });

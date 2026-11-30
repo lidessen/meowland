@@ -69,7 +69,7 @@ test("tool intents remain native buttons outside the disclosure summary", () => 
   expect(summary).not.toContain("<button");
   expect(summary).not.toContain("Try again");
   expect(html).toContain("Try again");
-  expect(html).toContain("hidden disabled");
+  expect(html).toMatch(/<button(?=[^>]*\shidden(?:\s|>))(?=[^>]*\sdisabled(?:\s|>))/);
   expect(html).toContain('data-slot="chat-tool-call-actions"');
 });
 

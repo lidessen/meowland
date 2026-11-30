@@ -69,7 +69,7 @@ export const ButtonsStory = defineStory({
             <Button variant="quiet" disabled>
               Undo
             </Button>
-            <Button variant="danger" disabled>
+            <Button tone="danger" disabled>
               Delete
             </Button>
           </ActionRow>
@@ -93,10 +93,7 @@ export const ButtonsStory = defineStory({
             </Stack>
           </LayoutItem>
           <LayoutItem shrink={false}>
-            <Button
-              variant="danger"
-              data-action="Discarded the draft demo; no real file was deleted."
-            >
+            <Button tone="danger" data-action="Discarded the draft demo; no real file was deleted.">
               Discard local draft
             </Button>
           </LayoutItem>
@@ -496,7 +493,7 @@ export const DialogStory = defineStory({
             <Button variant="quiet" data-close-dialog="cancel" autofocus>
               Cancel
             </Button>
-            <Button variant="danger" data-close-dialog="confirm">
+            <Button tone="danger" data-close-dialog="confirm">
               End work
             </Button>
           </DialogActions>

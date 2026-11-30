@@ -5,12 +5,16 @@ import { createWebRenderer } from "meowjsx/web";
 import { mountComponent } from "./mount";
 import { createMeowtail } from "../../../src/registry";
 import {
-  AddButton,
   Alert,
   Button,
-  ChoiceGroup,
+  RadioGroup,
+  RadioGroupLabel,
+  RadioGroupItem,
+  RadioGroupItemLabel,
   CredentialSource,
-  FieldGroup,
+  Fieldset,
+  FieldsetContent,
+  FieldsetLegend,
   HoverCard,
   Item,
   NumberInput,
@@ -45,7 +49,7 @@ function web() {
 
 test("style option signals update normalized selections and preserve native props", () => {
   const app = web();
-  const variant = signal<"quiet" | "danger" | undefined>("quiet");
+  const variant = signal<"quiet" | "outline" | undefined>("quiet");
   const view = (
     <Button variant={variant} size="small" className="caller" type="submit" disabled>
       Send
@@ -56,12 +60,13 @@ test("style option signals update normalized selections and preserve native prop
   expect(first).toContain('data-slot="button"');
   expect(first).toContain('data-option-button-size="small"');
   expect(first).toContain('data-option-button-variant="quiet"');
-  expect(first).toContain('type="submit" disabled');
+  expect(first).toContain('type="submit"');
+  expect(first).toMatch(/\sdisabled(?:\s|>)/);
   expect(first).not.toMatch(/\s(?:variant|size)="/);
-  variant.value = "danger";
-  expect(app.renderToHtml(view)).toContain('data-option-button-variant="danger"');
+  variant.value = "outline";
+  expect(app.renderToHtml(view)).toContain('data-option-button-variant="outline"');
   variant.value = undefined;
-  expect(app.renderToHtml(view)).toContain('data-option-button-variant="primary"');
+  expect(app.renderToHtml(view)).toContain('data-option-button-variant="solid"');
 });
 
 test("icon and badge selections accept signals and restore per-instance defaults", () => {
@@ -124,7 +129,9 @@ test("unthemed base components preserve caller classes and native semantics", ()
         <Toolbar label="Edit tools">
           <IconButton label="Search">⌕</IconButton>
         </Toolbar>
-        <AddButton variant="quiet" size="small" />
+        <Button variant="quiet" size="small">
+          Add
+        </Button>
         <EmptyState title="Empty" copy="Add a note" action="Create" />
       </Card>
       <Dialog labelledBy="dialog-title" describedBy="dialog-description" open>
@@ -178,7 +185,6 @@ test("registered components expose stable parts without a visual plugin", () => 
     [<Textarea />, ["textarea"]],
     [<IconButton label="Close">×</IconButton>, ["icon-button"]],
     [<Toolbar label="Edit tools" />, ["toolbar"]],
-    [<AddButton />, ["button"]],
     [<Separator />, ["separator"]],
     [
       <NavItem label="Notes" active icon="N" badge="2" />,
@@ -299,15 +305,18 @@ test("input and display signals update mounted components and guard changes", as
   const changes: string[] = [];
   const view = mountComponent(
     <div>
-      <ChoiceGroup
-        label="Choice"
-        options={[{ value: "one", label: "One" }]}
-        disabled={disabled}
-        onValueChange={() => changes.push("choice")}
-      />
-      <FieldGroup legend="Fields" disabled={disabled}>
-        <input />
-      </FieldGroup>
+      <RadioGroup disabled={disabled} onValueChange={() => changes.push("choice")}>
+        <RadioGroupLabel>Choice</RadioGroupLabel>
+        <RadioGroupItem value="one">
+          <RadioGroupItemLabel>One</RadioGroupItemLabel>
+        </RadioGroupItem>
+      </RadioGroup>
+      <Fieldset disabled={disabled}>
+        <FieldsetLegend>Fields</FieldsetLegend>
+        <FieldsetContent>
+          <input />
+        </FieldsetContent>
+      </Fieldset>
       <CredentialSource
         id="credentials"
         source="environment"

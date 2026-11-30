@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- Add Popover trigger, content, title, description, and close parts with cancelable changes,
+  controlled Signals, and a controller. Content can switch between an anchored popup and a
+  container-responsive sheet.
+- Add ScrollArea and use it for the conversation and Assistant transcripts. The shared engine
+  owns scrolling and following, and Assistant retains per-message reading anchors.
+- Replace ChoiceGroup with RadioGroup. Compose choices and their labels as parts while keeping
+  native form submission, constraint validation, and reset.
+- Migrate Button to independent treatment and tone axes. Compose an add icon with Button, and use
+  its render callback for navigation. The controller calls the same cancelable action as the
+  element, and pending actions preserve focus. JSON binds Button actions through `onAction`.
+- Use `Kbd` for visible key combinations and `Fieldset` with its legend, description, and content
+  parts for native form groups.
+- Merge both work markers into `StatusDot` backed by `WorkStatus`. Distinguish `returned` from
+  `success`, and choose `dot`, `glyph`, or `step`.
 - Components describe their parts and style options through their own `meta`. Install the style
   adapter once with `runtime.use(createMeowtail())`. Runtime component replacement names the
   original function explicitly. Tool namespaces share `meta`, and part descriptors expose

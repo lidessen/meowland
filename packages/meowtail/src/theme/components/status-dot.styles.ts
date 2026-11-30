@@ -20,34 +20,34 @@ export const statusDotStyles = css`
     border: 1.5px solid ${uiTokens.status.unknown};
   }
   ${root} {
-    ${statusDotOptions.when({ state: "processing" })} {
+    &[data-status="running"] {
       border: 0;
       background: ${uiTokens.accent.base};
       animation: meow-status-pulse ${uiTokens.motion.loop} infinite ${uiTokens.motion.ease};
     }
-    ${statusDotOptions.when({ state: "success" })} {
+    &[data-status="success"] {
       border: 0;
       background: ${uiTokens.status.success};
     }
-    ${statusDotOptions.when({ state: "returned" })} {
+    &[data-status="returned"] {
       border-color: ${uiTokens.status.success};
     }
-    ${statusDotOptions.when({ state: "warning" })} {
+    &:is([data-status="waiting"], [data-status="warning"]) {
       border: 0;
       background: ${uiTokens.status.warning};
     }
-    ${statusDotOptions.when({ state: "danger" })} {
+    &[data-status="error"] {
       border: 0;
       background: ${uiTokens.status.danger};
     }
-    ${statusDotOptions.when({ state: "idle" })} {
+    &:is([data-status="queued"], [data-status="canceled"], [data-status="idle"]) {
       border: 0;
       background: ${uiTokens.status.unknown};
       opacity: 0.6;
     }
   }
   /* The ring leads a surface: connection or the header's current activity. */
-  ${root}[data-halo="true"][${statusDotOptions.attribute("state")}="processing"]::after {
+  ${root}[data-halo="true"][data-status="running"]::after {
     content: "";
     position: absolute;
     inset: -3px;
@@ -56,10 +56,10 @@ export const statusDotStyles = css`
     background: ${uiTokens.accent.halo};
     animation: meow-status-pulse ${uiTokens.motion.loop} infinite ${uiTokens.motion.ease};
   }
-  ${root}[data-halo="true"][${statusDotOptions.attribute("state")}="processing"] {
+  ${root}[data-halo="true"][data-status="running"] {
     animation: none;
   }
-  ${root}[data-halo="true"][${statusDotOptions.attribute("state")}="success"] {
+  ${root}[data-halo="true"][data-status="success"] {
     box-shadow: 0 0 0 3px color-mix(in srgb, ${uiTokens.status.success} 18%, transparent);
   }
   @keyframes meow-status-pulse {
@@ -68,9 +68,9 @@ export const statusDotStyles = css`
     }
   }
 
-  /* Glyph appearance: the state is a shape, so a list of mixed states reads without color. The
+  /* Glyph and step variants: the state is a shape, so a list of mixed states reads without color. The
      mark inside a filled glyph is cut out in the knockout color. */
-  ${root}[${statusDotOptions.attribute("appearance")}="glyph"] {
+  ${root}:is([${statusDotOptions.attribute("variant")}="glyph"], [${statusDotOptions.attribute("variant")}="step"]) {
     width: 14px;
     height: 14px;
     border: 1.5px solid ${uiTokens.status.unknown};
@@ -78,7 +78,11 @@ export const statusDotStyles = css`
     opacity: 1;
     animation: none;
   }
-  ${root}[${statusDotOptions.attribute("appearance")}="glyph"]::after {
+  ${root}[${statusDotOptions.attribute("variant")}="step"] {
+    width: 12px;
+    height: 12px;
+  }
+  ${root}:is([${statusDotOptions.attribute("variant")}="glyph"], [${statusDotOptions.attribute("variant")}="step"])::after {
     content: "";
     position: absolute;
     inset: 2px;
@@ -86,46 +90,49 @@ export const statusDotStyles = css`
     mask-repeat: no-repeat;
     mask-size: contain;
   }
-  ${root}[${statusDotOptions.attribute("appearance")}="glyph"][${statusDotOptions.attribute("state")}="processing"] {
+  ${root}:is([${statusDotOptions.attribute("variant")}="glyph"], [${statusDotOptions.attribute("variant")}="step"])[data-status="running"] {
     border: 2px solid ${uiTokens.accent.halo};
     border-top-color: ${uiTokens.accent.base};
     animation: meow-status-turn ${uiTokens.motion.loop} linear infinite;
   }
-  ${root}[${statusDotOptions.attribute("appearance")}="glyph"]:is([${statusDotOptions.attribute("state")}="success"], [${statusDotOptions.attribute("state")}="warning"], [${statusDotOptions.attribute("state")}="danger"]) {
+  ${root}:is([${statusDotOptions.attribute("variant")}="glyph"], [${statusDotOptions.attribute("variant")}="step"]):is([data-status="success"], :is([data-status="waiting"], [data-status="warning"]), [data-status="error"]) {
     border: 0;
   }
-  ${root}[${statusDotOptions.attribute("appearance")}="glyph"][${statusDotOptions.attribute("state")}="success"] {
+  ${root}:is([${statusDotOptions.attribute("variant")}="glyph"], [${statusDotOptions.attribute("variant")}="step"])[data-status="success"] {
     background: ${uiTokens.status.success};
   }
-  ${root}[${statusDotOptions.attribute("appearance")}="glyph"][${statusDotOptions.attribute("state")}="success"]::after {
+  ${root}:is([${statusDotOptions.attribute("variant")}="glyph"], [${statusDotOptions.attribute("variant")}="step"])[data-status="success"]::after {
     inset: 2.5px;
     background: ${uiTokens.surface.knockout};
     mask-image: ${uiTokens.glyph.check};
   }
-  ${root}[${statusDotOptions.attribute("appearance")}="glyph"][${statusDotOptions.attribute("state")}="returned"] {
+  ${root}:is([${statusDotOptions.attribute("variant")}="glyph"], [${statusDotOptions.attribute("variant")}="step"])[data-status="returned"] {
     border-color: ${uiTokens.status.success};
   }
-  ${root}[${statusDotOptions.attribute("appearance")}="glyph"][${statusDotOptions.attribute("state")}="returned"]::after {
+  ${root}:is([${statusDotOptions.attribute("variant")}="glyph"], [${statusDotOptions.attribute("variant")}="step"])[data-status="returned"]::after {
     background: ${uiTokens.status.success};
     mask-image: ${uiTokens.glyph.check};
   }
-  ${root}[${statusDotOptions.attribute("appearance")}="glyph"][${statusDotOptions.attribute("state")}="warning"] {
+  ${root}:is([${statusDotOptions.attribute("variant")}="glyph"], [${statusDotOptions.attribute("variant")}="step"]):is([data-status="waiting"], [data-status="warning"]) {
     background: ${uiTokens.status.warning};
   }
-  ${root}[${statusDotOptions.attribute("appearance")}="glyph"][${statusDotOptions.attribute("state")}="warning"]::after {
+  ${root}:is([${statusDotOptions.attribute("variant")}="glyph"], [${statusDotOptions.attribute("variant")}="step"]):is([data-status="waiting"], [data-status="warning"])::after {
     inset: 6px 3.5px;
     border-radius: ${uiTokens.radius.full};
     background: ${uiTokens.surface.knockout};
   }
-  ${root}[${statusDotOptions.attribute("appearance")}="glyph"][${statusDotOptions.attribute("state")}="danger"] {
+  ${root}[${statusDotOptions.attribute("variant")}="step"]:is([data-status="waiting"], [data-status="warning"])::after {
+    inset: 5px 3px;
+  }
+  ${root}:is([${statusDotOptions.attribute("variant")}="glyph"], [${statusDotOptions.attribute("variant")}="step"])[data-status="error"] {
     background: ${uiTokens.status.danger};
   }
-  ${root}[${statusDotOptions.attribute("appearance")}="glyph"][${statusDotOptions.attribute("state")}="danger"]::after {
+  ${root}:is([${statusDotOptions.attribute("variant")}="glyph"], [${statusDotOptions.attribute("variant")}="step"])[data-status="error"]::after {
     inset: 2px;
     background: ${uiTokens.surface.knockout};
     mask-image: ${uiTokens.glyph.cross};
   }
-  ${root}[${statusDotOptions.attribute("appearance")}="glyph"][${statusDotOptions.attribute("state")}="idle"] {
+  ${root}:is([${statusDotOptions.attribute("variant")}="glyph"], [${statusDotOptions.attribute("variant")}="step"]):is([data-status="queued"], [data-status="canceled"], [data-status="idle"]) {
     border-style: dashed;
   }
   @keyframes meow-status-turn {

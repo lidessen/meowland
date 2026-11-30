@@ -1,7 +1,6 @@
 import { h, type Context, type Props } from "meowjsx";
 import { OutputBlock } from "./output-block";
 import { StatusDot } from "./status-dot";
-import { StateDot } from "./state-dot";
 
 export interface TerminalBlockProps extends Props {
   command: string;
@@ -85,7 +84,7 @@ export function TerminalBlock(
           ? `Exit code ${exitCode}`
           : "Unknown exit status";
   const failed = !running && (Boolean(signal) || (typeof exitCode === "number" && exitCode !== 0));
-  const state = running ? "ongoing" : failed ? "error" : exitCode === 0 ? "done" : "warning";
+  const state = running ? "running" : failed ? "error" : exitCode === 0 ? "success" : "warning";
   const rows = output ? terminalSpans(output) : [];
   const hasBody = !running || rows.some((row) => row.some((span) => span.text.trim() !== ""));
   const commandLines = (command.endsWith("\n") ? command.slice(0, -1) : command).split("\n");
@@ -107,7 +106,7 @@ export function TerminalBlock(
                 <div ref={context.parts.promptLine}>
                   {index === 0 ? (
                     <span ref={context.parts.runState}>
-                      <StateDot state={state} />
+                      <StatusDot status={state} variant={running ? "glyph" : "dot"} />
                     </span>
                   ) : null}
                   <span title={index === 0 && cwd ? cwd : undefined} ref={context.parts.cwd}>
@@ -125,7 +124,7 @@ export function TerminalBlock(
                 data-tone={failed ? "danger" : "unknown"}
                 ref={context.parts.status}
               >
-                <StatusDot state={failed ? "danger" : "unknown"} />
+                <StatusDot status={failed ? "error" : "unknown"} />
                 {status}
               </span>
             ) : null}

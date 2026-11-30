@@ -4,6 +4,7 @@ import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { IconButton } from "./icon-button";
 import { Icon } from "../icons/icon";
 import { copyTextToClipboard } from "../clipboard";
+import { createAnnouncements } from "../internal/announcer";
 import { codeBlockOptions } from "./code-block.options";
 export { codeBlockOptions } from "./code-block.options";
 
@@ -181,6 +182,7 @@ export function CodeBlock(
   const copying = signal(false);
   const copied = signal(false);
   const failure = signal("");
+  const announcements = createAnnouncements(context.runtime);
   const spansState = signal<{
     source: string;
     language: string | undefined;
@@ -255,18 +257,22 @@ export function CodeBlock(
       else await copyTextToClipboard(text);
       if (disposed) return;
       copied.value = true;
+      announcements.announce("Copied");
       clearTimeout(copiedTimer);
       copiedTimer = setTimeout(() => {
         if (!disposed) copied.value = false;
       }, 1600);
     } catch {
-      if (!disposed) failure.value = "Copy failed; select the code and copy it manually.";
+      if (!disposed) {
+        failure.value = "Copy failed; select the code and copy it manually.";
+        announcements.announce(failure.value, "assertive");
+      }
     } finally {
       if (!disposed) copying.value = false;
     }
   };
   return (
-    <figure {...props} ref={[context.parts.root, ref]}>
+    <figure {...props} ref={[context.parts.root, announcements.attach, ref]}>
       <figcaption ref={context.parts.header}>
         <span ref={context.parts.heading}>
           {provided(title) ? <span ref={context.parts.title}>{title}</span> : null}
@@ -288,7 +294,9 @@ export function CodeBlock(
           <IconButton
             size="small"
             label={derived(() => (copied.value ? "Copied" : "Copy code"))}
-            disabled={copying}
+            aria-busy={derived(() => (copying.value ? "true" : undefined))}
+            data-pending={copying}
+            data-error={derived(() => Boolean(failure.value))}
             data-copied={derived(() => String(copied.value))}
             onClick={copy}
           >
@@ -313,8 +321,6 @@ export function CodeBlock(
       </pre>
       {/* Success is announced and shown on the button; a failure stays visible until the next try. */}
       <span
-        role="status"
-        aria-live="polite"
         data-failed={derived(() => (failure.value ? "true" : undefined))}
         ref={context.parts.feedback}
       >

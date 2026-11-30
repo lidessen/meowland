@@ -63,8 +63,8 @@ function GoalCard({ goal }: { goal: TrackedGoal }) {
             {goal.milestones.map((milestone) => (
               <Inline gap="compact" align="center" wrap={false} role="listitem">
                 <StatusDot
-                  appearance="glyph"
-                  state={milestone.done ? "success" : milestone === next ? "processing" : "idle"}
+                  variant="glyph"
+                  status={milestone.done ? "success" : milestone === next ? "running" : "idle"}
                 />
                 <LayoutItem grow shrink>
                   <Text variant={milestone.done ? "secondary" : undefined}>{milestone.label}</Text>

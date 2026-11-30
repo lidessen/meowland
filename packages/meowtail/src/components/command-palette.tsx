@@ -4,7 +4,7 @@ import { createListbox } from "../behaviors";
 import { Icon, type IconName } from "../icons/icon";
 import { activeElementInRoot, elementByIdInRoot } from "../shared/dom-root";
 import { elementId } from "../shared/element-id";
-import { ShortcutKeys } from "./shortcut-keys";
+import { Kbd } from "./kbd";
 
 export interface CommandPaletteCommand {
   /** Unique in the list; reported to onRun. */
@@ -312,9 +312,7 @@ export function CommandPalette(
                           <span ref={context.parts.label}>
                             {derived(() => command.value.label)}
                           </span>
-                          {command.value.shortcut ? (
-                            <ShortcutKeys keys={command.value.shortcut} />
-                          ) : null}
+                          {command.value.shortcut ? <Kbd keys={command.value.shortcut} /> : null}
                         </div>
                       );
                     },

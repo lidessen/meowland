@@ -10,6 +10,7 @@ import type { RegisteredComponent } from "meowjsx";
 export { createMeowtail } from "./factory";
 
 export const MeowtailComponent = {
+  ScrollArea: "scroll-area",
   PageFrame: "page-frame",
   AppBar: "app-bar",
   RegionLayout: "region-layout",
@@ -22,9 +23,8 @@ export const MeowtailComponent = {
   JsonTree: "json-tree",
   JsonBlock: "json-block",
   ImageLightbox: "image-lightbox",
-  ShortcutKeys: "shortcut-keys",
+  Kbd: "kbd",
   PathLabel: "path-label",
-  StateDot: "state-dot",
   HoverCard: "hover-card",
   Menu: "menu",
   ContextMenu: "context-menu",
@@ -38,6 +38,7 @@ export const MeowtailComponent = {
   Item: "item",
   ChatBubble: "chat-bubble",
   ChatConversation: "chat-conversation",
+  ChatConversationLatest: "chat-conversation-latest",
   Tabs: "tabs",
   Breadcrumb: "breadcrumb",
   Pagination: "pagination",
@@ -65,7 +66,7 @@ export const MeowtailComponent = {
   CardContent: "card-content",
   CardFooter: "card-footer",
   CardAction: "card-action",
-  FieldGroup: "field-group",
+  Fieldset: "fieldset",
   AspectRatio: "aspect-ratio",
   Tooltip: "tooltip",
   Button: "button",
@@ -91,7 +92,7 @@ export const MeowtailComponent = {
   ChatReasoning: "chat-reasoning",
   Select: "select",
   ChoiceSelect: "choice-select",
-  ChoiceGroup: "choice-group",
+  RadioGroup: "radio-group",
   Popover: "popover",
   SearchInput: "search-input",
   PathPicker: "path-picker",
@@ -117,6 +118,9 @@ export const MeowtailComponent = {
   ChatHeader: "chat-header",
   ChatStatus: "chat-status",
   ChatMessageList: "chat-message-list",
+  ChatMessageListContent: "chat-message-list-content",
+  ChatMessageListDate: "chat-message-list-date",
+  ChatMessageListItem: "chat-message-list-item",
   ChatMessage: "chat-message",
   ChatMessageActions: "chat-message-actions",
   ChatComposer: "chat-composer",
@@ -154,6 +158,7 @@ export const MeowtailComponent = {
 
 /** The full built-in catalog, separated from the selective plugin factory. */
 export const meowtailComponents = [
+  Components.ScrollArea,
   Components.PageFrame,
   Components.AppBar,
   RegionLayoutShell,
@@ -166,9 +171,8 @@ export const meowtailComponents = [
   Components.JsonTree,
   Components.JsonBlock,
   Components.ImageLightbox,
-  Components.ShortcutKeys,
+  Components.Kbd,
   Components.PathLabel,
-  Components.StateDot,
   Components.HoverCard,
   Components.Menu,
   Components.ContextMenu,
@@ -192,11 +196,12 @@ export const meowtailComponents = [
   Components.NumberInput,
   Components.CodeBlock,
   Components.MermaidDiagram,
-  Components.ChoiceGroup,
+  Components.RadioGroup,
   Chat.ChatQuestion,
   Components.Item,
   Chat.ChatBubble,
   Chat.ChatConversation,
+  Chat.ChatConversationLatest,
   Components.Tabs,
   Components.Breadcrumb,
   Components.Pagination,
@@ -226,7 +231,7 @@ export const meowtailComponents = [
   Components.CardContent,
   Components.CardFooter,
   Components.CardAction,
-  Components.FieldGroup,
+  Components.Fieldset,
   Components.AspectRatio,
   Components.Tooltip,
   Components.Button,
@@ -268,6 +273,9 @@ export const meowtailComponents = [
   Chat.ChatHeader,
   Chat.ChatStatus,
   Chat.ChatMessageList,
+  Chat.ChatMessageListContent,
+  Chat.ChatMessageListDate,
+  Chat.ChatMessageListItem,
   Chat.ChatMessage,
   Chat.ChatMessageActions,
   Chat.ChatComposer,
@@ -309,6 +317,7 @@ type ComponentParts<C> = C extends {
 
 declare module "meowjsx" {
   interface ComponentRegistryMap {
+    "scroll-area": { parts: ComponentParts<typeof import("../components/scroll-area").ScrollArea> };
     "page-frame": { parts: ComponentParts<typeof import("../components/page-frame").PageFrame> };
     "app-bar": { parts: ComponentParts<typeof import("../components/app-bar").AppBar> };
     "region-layout": {
@@ -333,11 +342,10 @@ declare module "meowjsx" {
     "image-lightbox": {
       parts: ComponentParts<typeof import("../components/image-lightbox").ImageLightbox>;
     };
-    "shortcut-keys": {
-      parts: ComponentParts<typeof import("../components/shortcut-keys").ShortcutKeys>;
+    kbd: {
+      parts: ComponentParts<typeof import("../components/kbd").Kbd>;
     };
     "path-label": { parts: ComponentParts<typeof import("../components/path-label").PathLabel> };
-    "state-dot": { parts: ComponentParts<typeof import("../components/state-dot").StateDot> };
     "hover-card": { parts: ComponentParts<typeof import("../components/hover-card").HoverCard> };
     menu: { parts: ComponentParts<typeof import("../components/menu").Menu> };
     "context-menu": {
@@ -398,7 +406,7 @@ declare module "meowjsx" {
     };
     "card-footer": { parts: ComponentParts<typeof import("../components/card-footer").CardFooter> };
     "card-action": { parts: ComponentParts<typeof import("../components/card-action").CardAction> };
-    "field-group": { parts: ComponentParts<typeof import("../components/field-group").FieldGroup> };
+    fieldset: { parts: ComponentParts<typeof import("../components/fieldset").Fieldset> };
     "aspect-ratio": {
       parts: ComponentParts<typeof import("../components/aspect-ratio").AspectRatio>;
     };
@@ -430,8 +438,8 @@ declare module "meowjsx" {
     "choice-select": {
       parts: ComponentParts<typeof import("../components/choice-select").ChoiceSelect>;
     };
-    "choice-group": {
-      parts: ComponentParts<typeof import("../components/choice-group").ChoiceGroup>;
+    "radio-group": {
+      parts: ComponentParts<typeof import("../components/radio-group").RadioGroup>;
     };
     popover: { parts: ComponentParts<typeof import("../components/popover").Popover> };
     "search-input": {
@@ -454,6 +462,12 @@ declare module "meowjsx" {
     };
     "nav-item": { parts: ComponentParts<typeof import("../components/nav-item").NavItem> };
     "chat-frame": { parts: ComponentParts<typeof import("../chat/frame").ChatFrame> };
+    "chat-conversation": {
+      parts: ComponentParts<typeof import("../chat/conversation").ChatConversation>;
+    };
+    "chat-conversation-latest": {
+      parts: ComponentParts<typeof import("../chat/conversation").ChatConversationLatest>;
+    };
     "assistant-view": { parts: ComponentParts<typeof import("../chat/assistant").AssistantView> };
     "chat-attachments": {
       parts: ComponentParts<typeof import("../chat/attachments").ChatAttachments>;
@@ -465,6 +479,15 @@ declare module "meowjsx" {
     "chat-status": { parts: ComponentParts<typeof import("../chat/status").ChatStatus> };
     "chat-message-list": {
       parts: ComponentParts<typeof import("../chat/message-list").ChatMessageList>;
+    };
+    "chat-message-list-content": {
+      parts: ComponentParts<typeof import("../chat/message-list").ChatMessageListContent>;
+    };
+    "chat-message-list-date": {
+      parts: ComponentParts<typeof import("../chat/message-list").ChatMessageListDate>;
+    };
+    "chat-message-list-item": {
+      parts: ComponentParts<typeof import("../chat/message-list").ChatMessageListItem>;
     };
     "chat-message": { parts: ComponentParts<typeof import("../chat/message").ChatMessage> };
     "chat-message-actions": {

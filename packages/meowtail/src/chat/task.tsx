@@ -4,6 +4,7 @@ import { Progress } from "../components/progress";
 import { StatusDot } from "../components/status-dot";
 import {
   executionStateLabel,
+  executionStateStatus,
   executionStateTone,
   type ChatExecutionState,
 } from "../shared/execution-state";
@@ -100,7 +101,7 @@ export function ChatTask(
       <div ref={parts.header}>
         <strong ref={parts.title}>{title}</strong>
         <span data-tone={stateTone} ref={parts.status}>
-          <StatusDot state={stateTone} />
+          <StatusDot status={derived(() => executionStateStatus(unwrap(state)))} />
           {derived(() => executionStateLabel(unwrap(state)))}
         </span>
         <span hidden={derived(() => !unwrap(statusLabel))} ref={parts.fact}>

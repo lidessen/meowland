@@ -1,5 +1,6 @@
 import { h, type Child, type Context, type Props } from "meowjsx";
-import { StatusDot, type StatusDotState } from "./status-dot";
+import { StatusDot } from "./status-dot";
+import { legacyStatusToWorkStatus, type LegacyStatusTone } from "../shared/legacy-status";
 
 export interface TimelineProps extends Props {
   className?: Props["className"];
@@ -21,7 +22,7 @@ Timeline.meta = { name: "timeline", parts: ["root"] } as const;
 export interface TimelineItemProps extends Props {
   title: Child;
   /** What the marker says; `stateLabel` stays the source of truth. */
-  state?: StatusDotState;
+  state?: LegacyStatusTone;
   stateLabel?: Child;
   description?: Child;
   /** Controls that belong to this event, for example opening its log. */
@@ -47,7 +48,11 @@ export function TimelineItem(
   return (
     <li {...props} className={className} data-state={state} ref={[context.parts.root, ref]}>
       <span aria-hidden="true" ref={context.parts.marker}>
-        <StatusDot state={state} size={10} halo={state === "processing"} />
+        <StatusDot
+          status={legacyStatusToWorkStatus(state)}
+          size={10}
+          halo={state === "processing"}
+        />
       </span>
       <div ref={context.parts.content}>
         <div ref={context.parts.head}>

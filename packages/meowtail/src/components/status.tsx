@@ -1,8 +1,10 @@
 import { h, type Child, type Props, type Context } from "meowjsx";
-import { StatusDot, type StatusDotProps } from "./status-dot";
+import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
+import { StatusDot } from "./status-dot";
+import { legacyStatusToWorkStatus, type LegacyStatusTone } from "../shared/legacy-status";
 
 export interface StatusProps extends Props {
-  state?: StatusDotProps["state"];
+  state?: MaybeSignal<LegacyStatusTone>;
   /** Supply visible, non-empty content, including when the Child is dynamic. */
   label: Exclude<Child, null | undefined | boolean>;
   size?: never;
@@ -22,7 +24,7 @@ export function Status(
       data-tone={state ?? "unknown"}
       ref={[context.parts.root, props.ref]}
     >
-      {<StatusDot state={state} />}
+      {<StatusDot status={derived(() => legacyStatusToWorkStatus(unwrap(state)))} />}
       {<span ref={[context.parts.label]}>{label}</span>}
     </span>
   );

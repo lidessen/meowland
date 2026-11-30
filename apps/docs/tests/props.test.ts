@@ -1,7 +1,18 @@
 import { describe, expect, test } from "bun:test";
-import { interfaceMembers, patternDefaults, readPropsSource } from "../props";
+import { resolve } from "node:path";
+import { interfaceMembers, patternDefaults, readComponentProps, readPropsSource } from "../props";
 
 describe("the props reader", () => {
+  test("omits props that the component explicitly rejects", async () => {
+    const props = await readComponentProps(
+      resolve(import.meta.dir, "../../../packages/meowtail/src"),
+    );
+    const popover = props.get("Popover")?.props.map(({ name }) => name);
+    expect(popover).toContain("presentation");
+    expect(popover).not.toContain("trigger");
+    expect(popover).not.toContain("role");
+  });
+
   test("reads members with their JSDoc, optional mark and one-line type", () => {
     const members = interfaceMembers(`
       title: Child;

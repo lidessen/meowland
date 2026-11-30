@@ -1,14 +1,10 @@
 import { h, type Context, type Props, type Runtime } from "meowjsx";
 import { signal, type MaybeSignal } from "meowjsx/signal";
-import { Button } from "../../src/components/button";
-import { Field } from "../../src/components/field";
-import { Input } from "../../src/components/input";
-import { Select } from "../../src/components/select";
-import { standardTheme, standardOptions } from "../../src/theme";
+import { Button, Field, Input, Select, createMeowtail } from "meowtail";
+import { standardTheme, standardOptions } from "meowtail/theme";
 import { defineTokens, themeAttributes, type Selection } from "meowcss";
 import { css, defineStyleProps, defineTheme, parts, type ThemedProps } from "meowcss/meowjsx";
 import { Theme } from "meowcss/web";
-import { createMeowtail } from "meowtail";
 import { appOptions, buttonOptions, paneOptions } from "./theme-prototype.options";
 
 export const ui = defineTokens("prototype-ui", {
@@ -76,7 +72,7 @@ export function installPrototype(runtime: Runtime) {
 const button = parts<typeof PrototypeButton>("prototype-button");
 const pane = parts<typeof PrototypePane>("prototype-pane");
 export const prototypeStyles = css`
-  .pt-app {
+  :scope.pt-app {
     font:
       13px/1.55 -apple-system,
       BlinkMacSystemFont,
@@ -191,7 +187,7 @@ export const prototypeStyles = css`
     }
   }
   @media (max-width: 480px) {
-    .pt-app {
+    :scope.pt-app {
       padding: 12px;
     }
   }

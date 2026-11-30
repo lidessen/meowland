@@ -24,7 +24,7 @@ test("utility class values compose on Buttons and retain state rules", async ({ 
   await expect(composedButton).toHaveClass(
     /ui-p-group ui-radius-lg ui-color-primary ui-interactive-flat-shadow ui-bg-fill/,
   );
-  await expect(arrayButton).toHaveAttribute("data-option-button-variant", "primary");
+  await expect(arrayButton).toHaveAttribute("data-option-button-variant", "solid");
   await expect(activeButton).toHaveAttribute("aria-pressed", "false");
   await expect(outlineButton).toHaveAttribute("data-option-button-variant", "outline");
 

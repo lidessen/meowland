@@ -81,8 +81,11 @@ function violations(css: string): string[] {
         for (const raw of selectorList(header)) {
           const selector = unescapeCss(raw).replace(/\s+/g, " ").trim();
           // A negative guard excludes the part itself; it does not target it.
-          const positive = selector.replace(/:not\(\s*\[\s*data-slot\s*\]\s*\)/gi, "");
-          if (/\[\s*data-slot\b/i.test(positive)) {
+          const positive = selector.replace(
+            /:not\(\s*\[\s*data-(?:slot|meowcss-part)\s*\]\s*\)/gi,
+            "",
+          );
+          if (/\[\s*data-(?:slot|meowcss-part)(?=[\s~|^$*=\]])/i.test(positive)) {
             found.push(`part: ${selector}`);
             continue;
           }
@@ -121,7 +124,10 @@ test("the audit checks selector lists, nested rules, escapes and layers", () => 
     violations(`
       /* button {} */ .card, a:hover { color: red; }
       @media (min-width: 1px) { :is(button, input) { color: red; } }
-      @layer reset { button { color: red; } [data-slot="root"] { color: red; } }
+      @layer reset {
+        button { color: red; }
+        [data-slot="root"], [data-meowcss-part~="root"] { color: red; }
+      }
       .host-css-only > a { color: red; }
       .card { & button { color: red; } }
       b\\75 tton { color: red; }
@@ -131,6 +137,7 @@ test("the audit checks selector lists, nested rules, escapes and layers", () => 
     "element: a:hover",
     "element: :is(button, input)",
     "part: [data-slot= ]",
+    "part: [data-meowcss-part~= ]",
     "element: & button",
     "element: button",
   ]);

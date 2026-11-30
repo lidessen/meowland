@@ -7,7 +7,16 @@ import {
   type ReadableSignal,
   type WritableSignal,
 } from "meowjsx/signal";
-import { Button, Inline, LayoutItem, Popover, Stack, Icon } from "meowtail";
+import {
+  Button,
+  Inline,
+  LayoutItem,
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+  Stack,
+  Icon,
+} from "meowtail";
 import {
   PresentationActivity,
   PresentationSlide,
@@ -558,10 +567,9 @@ export function Presentation(
             <div ref={parts.tools}>
               <Popover
                 id={optionsId}
-                role="dialog"
-                labelledBy={`${optionsId}-trigger`}
+
                 open={optionsOpen}
-                align="end"
+
                 onOpenChange={(next) => {
                   optionsOpen.value = next;
                   if (next)
@@ -569,44 +577,48 @@ export function Presentation(
                       if (optionsOpen.value) firstOption?.focus();
                     });
                 }}
-                trigger={(bindings) => (
-                  <Button
-                    {...bindings}
-                    variant="quiet"
-                    aria-label="Presentation options"
-                    aria-haspopup="dialog"
-                    title="Presentation options"
-                  >
-                    <Icon name="settings" aria-hidden="true" />
-                  </Button>
-                )}
               >
-                <Stack gap="compact">
-                  <Button
-                    variant="quiet"
-                    aria-pressed={mapSignal(paused, String)}
-                    ref={(element: HTMLButtonElement) => {
-                      firstOption = element;
-                      return () => {
-                        firstOption = undefined;
-                      };
-                    }}
-                    onClick={() => {
-                      paused.value = !paused.value;
-                    }}
-                  >
-                    {mapSignal(paused, (value) => (value ? "Resume effects" : "Pause effects"))}
-                  </Button>
-                  <Button
-                    variant="quiet"
-                    aria-pressed={mapSignal(actualSize, String)}
-                    onClick={() => {
-                      actualSize.value = !actualSize.value;
-                    }}
-                  >
-                    {mapSignal(actualSize, (value) => (value ? "Fit to window" : "Actual size"))}
-                  </Button>
-                </Stack>
+                <PopoverTrigger
+                  render={(bindings) => (
+                    <Button
+                      {...bindings}
+                      variant="quiet"
+                      aria-label="Presentation options"
+                      aria-haspopup="dialog"
+                      title="Presentation options"
+                    >
+                      <Icon name="settings" aria-hidden="true" />
+                    </Button>
+                  )}
+                />
+                <PopoverContent keepMounted aria-labelledby={`${optionsId}-trigger`} align="end">
+                  <Stack gap="compact">
+                    <Button
+                      variant="quiet"
+                      aria-pressed={mapSignal(paused, String)}
+                      ref={(element: HTMLButtonElement) => {
+                        firstOption = element;
+                        return () => {
+                          firstOption = undefined;
+                        };
+                      }}
+                      onClick={() => {
+                        paused.value = !paused.value;
+                      }}
+                    >
+                      {mapSignal(paused, (value) => (value ? "Resume effects" : "Pause effects"))}
+                    </Button>
+                    <Button
+                      variant="quiet"
+                      aria-pressed={mapSignal(actualSize, String)}
+                      onClick={() => {
+                        actualSize.value = !actualSize.value;
+                      }}
+                    >
+                      {mapSignal(actualSize, (value) => (value ? "Fit to window" : "Actual size"))}
+                    </Button>
+                  </Stack>
+                </PopoverContent>
               </Popover>
             </div>
           </Inline>

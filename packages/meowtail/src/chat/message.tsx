@@ -1,6 +1,7 @@
 import { h, type Child, type Context, type Props } from "meowjsx";
 import { ChatBubble } from "./bubble";
 import { StatusDot } from "../components/status-dot";
+import { legacyStatusToWorkStatus } from "../shared/legacy-status";
 import { messageRoleContext } from "./message-context";
 
 export type ChatMessageRole = "user" | "assistant" | "system" | "tool";
@@ -70,7 +71,7 @@ export function ChatMessage(
               ) : null}
               {status !== "complete" ? (
                 <span data-tone={messageStatusTone(status)} ref={parts.status}>
-                  <StatusDot state={messageStatusTone(status)} />
+                  <StatusDot status={legacyStatusToWorkStatus(messageStatusTone(status))} />
                   {status === "streaming"
                     ? "Generating"
                     : status === "pending"

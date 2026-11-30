@@ -71,10 +71,12 @@ for (const scheme of ["light", "dark"]) {
       .evaluate((element) => Number(getComputedStyle(element).opacity));
     expect(disabledOutlineOpacity).toBeGreaterThan(0);
     expect(disabledOutlineOpacity).toBeLessThan(outlineOpacity);
-    for (const variant of ["primary", "danger"])
+    for (const tone of ["neutral", "danger"])
       await expect(
         page
-          .locator(`[data-slot="button"][data-option-button-variant="${variant}"]:disabled`)
+          .locator(
+            `[data-slot="button"][data-option-button-variant="solid"][data-option-button-tone="${tone}"]:disabled`,
+          )
           .first(),
       ).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   });

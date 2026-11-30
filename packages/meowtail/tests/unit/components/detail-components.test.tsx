@@ -10,7 +10,7 @@ import { PageHeader } from "../../../src/components/page-header";
 import { ResourceCard } from "../../../src/components/resource-card";
 import { ResourceLink } from "../../../src/components/resource-link";
 import { Timeline, TimelineItem } from "../../../src/components/timeline";
-import { createMeowtail } from "../../../src/registry";
+import { createMeowtail } from "../../../src/registry/factory";
 
 defaultRuntime.use(createMeowtail());
 
@@ -43,8 +43,8 @@ test("timeline items are list entries whose marker carries one state", () => {
   );
   expect(html.startsWith("<ol")).toBe(true);
   expect(html.match(/<li/g)?.length).toBe(2);
-  expect(html).toContain('data-option-status-dot-state="processing"');
-  expect(html).toContain('data-option-status-dot-state="returned"');
+  expect(html).toContain('data-status="running"');
+  expect(html).toContain('data-status="returned"');
   expect(html).toContain("View outcome");
 });
 

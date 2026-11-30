@@ -1,7 +1,6 @@
 import { h } from "meowjsx/runtime";
 import { defineStory } from "meowbook";
 import {
-  AddButton,
   Alert,
   Badge,
   Button,
@@ -42,15 +41,7 @@ export const DesignLanguageStory = defineStory({
   variant: "Design overview",
   description:
     "One standard theme: light and dark are explicit schemes; auto follows the system preference. Compare action hierarchy, current activity and readable states without losing input.",
-  covers: [
-    "theme switching",
-    "retained input",
-    "Card",
-    "NavItem",
-    "Separator",
-    "IconButton",
-    "AddButton",
-  ],
+  covers: ["theme switching", "retained input", "Card", "NavItem", "Separator", "IconButton"],
   render: () => (
     <div className="language-board">
       <header className="language-heading">
@@ -221,13 +212,15 @@ export const DesignLanguageStory = defineStory({
               </p>
               <div className="workshop-row">
                 <Button
-                  variant="stop"
+                  variant="quiet"
+                  tone="danger"
                   data-language-action="The example run was stopped; saved work is retained."
                 >
                   Stop run
                 </Button>
                 <Button
-                  variant="accent"
+                  variant="soft"
+                  tone="accent"
                   data-language-action="Showing the current activity in this local example."
                 >
                   View activity
@@ -238,7 +231,7 @@ export const DesignLanguageStory = defineStory({
               </p>
               <div className="workshop-row">
                 <Button
-                  variant="danger"
+                  tone="danger"
                   data-language-action="Deletion confirmed in this local example; no project was removed."
                 >
                   Delete project
@@ -267,9 +260,9 @@ export const DesignLanguageStory = defineStory({
                   <Icon name="file" />
                 </IconButton>
                 <Separator orientation="vertical" style={{ height: "20px" }} />
-                <AddButton variant="quiet" aria-label="Add work">
+                <Button variant="quiet" aria-label="Add work">
                   Add
-                </AddButton>
+                </Button>
               </Toolbar>
             </div>
           </section>
@@ -385,9 +378,9 @@ export const DesignLanguageStory = defineStory({
                 hint="Local example; nothing is sent to a service"
                 hintId="language-hint"
               >
-                <AddButton variant="quiet" aria-label="Add attachment">
+                <Button variant="quiet" aria-label="Add attachment">
                   Attachment
-                </AddButton>
+                </Button>
               </ChatComposer>
             </div>
             <Note role="status" data-feedback>

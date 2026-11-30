@@ -16,6 +16,8 @@ import {
   PageFrame,
   PageHeader,
   Popover,
+  PopoverTrigger,
+  PopoverContent,
   Stack,
   Toolbar,
   Status,
@@ -83,25 +85,27 @@ export const WorkspaceCompositionStory = defineStory({
                 <Inline justify="between" align="center">
                   <strong>Checks</strong>
                   <Toolbar label="Check controls">
-                    <Popover
-                      id="workspace-review-options"
-                      trigger={(bindings) => (
-                        <IconButton {...bindings} label="Check options">
-                          <Icon name="settings" />
-                        </IconButton>
-                      )}
-                    >
-                      <Stack gap="compact" align="start">
-                        <span>Keep checking the current draft after the window changes.</span>
-                        <Button
-                          size="small"
-                          onClick={() => {
-                            feedback.value = "Checked the current local draft.";
-                          }}
-                        >
-                          Check current draft
-                        </Button>
-                      </Stack>
+                    <Popover id="workspace-review-options">
+                      <PopoverTrigger
+                        render={(bindings) => (
+                          <IconButton {...bindings} label="Check options">
+                            <Icon name="settings" />
+                          </IconButton>
+                        )}
+                      />
+                      <PopoverContent keepMounted>
+                        <Stack gap="compact" align="start">
+                          <span>Keep checking the current draft after the window changes.</span>
+                          <Button
+                            size="small"
+                            onClick={() => {
+                              feedback.value = "Checked the current local draft.";
+                            }}
+                          >
+                            Check current draft
+                          </Button>
+                        </Stack>
+                      </PopoverContent>
                     </Popover>
                     <Button
                       variant="quiet"

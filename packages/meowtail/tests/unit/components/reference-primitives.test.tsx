@@ -2,9 +2,10 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { PathLabel } from "../../../src/components/path-label";
-import { ShortcutKeys } from "../../../src/components/shortcut-keys";
-import { StateDot } from "../../../src/components/state-dot";
+import { Kbd } from "../../../src/components/kbd";
+import { StatusDot } from "../../../src/components/status-dot";
 import { HoverCard } from "../../../src/components/hover-card";
+import { createMeowtail } from "../../../src/registry/factory";
 
 test("path label preserves POSIX and Windows names and never creates a link", () => {
   const web = createWebRenderer(createRuntime());
@@ -16,19 +17,23 @@ test("path label preserves POSIX and Windows names and never creates a link", ()
   }
 });
 test("shortcut keys preserve host platform labels and distinguish the separator", () => {
-  const html = createWebRenderer(createRuntime()).renderToHtml(
-    <ShortcutKeys keys={["Ctrl", "+", "S"]} variant="tooltip" />,
+  const html = createWebRenderer(createRuntime({ plugins: [createMeowtail()] })).renderToHtml(
+    <Kbd keys={["Ctrl", "+", "S"]} variant="tooltip" render={(props) => <label {...props} />} />,
   );
+  expect(html).toMatch(/^<label[^>]*data-slot="kbd"/);
+  expect(html).toContain('data-option-kbd-variant="tooltip"');
   expect(html).toContain('data-separator="true"');
   expect(html).toContain(">Ctrl</kbd>");
   expect(html).toContain(">S</kbd>");
 });
 test("state marks remain decorative and distinguish active motion from a completed step", () => {
   const web = createWebRenderer(createRuntime());
-  const ongoing = web.renderToHtml(<StateDot state="ongoing" />);
+  const ongoing = web.renderToHtml(<StatusDot status="running" />);
   expect(ongoing).toContain('aria-hidden="true"');
-  expect(ongoing).toContain('data-state="ongoing"');
-  expect(web.renderToHtml(<StateDot state="done" appearance="step" />)).toContain("<svg");
+  expect(ongoing).toContain('data-status="running"');
+  expect(web.renderToHtml(<StatusDot status="success" variant="step" />)).toContain(
+    'data-status="success"',
+  );
 });
 test("hover card keeps owner content available and its accessible trigger initially closed", () => {
   const html = createWebRenderer(createRuntime()).renderToHtml(

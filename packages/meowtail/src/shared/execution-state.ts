@@ -1,4 +1,5 @@
-import type { StatusDotState } from "../components/status-dot";
+import type { WorkStatus } from "../components/status-dot";
+import type { LegacyStatusTone } from "./legacy-status";
 
 /** Display facts supplied by the host. Completion never implies that a public reply was sent. */
 export type ChatExecutionState =
@@ -31,7 +32,7 @@ export function executionStateLabel(state: ChatExecutionState): string {
   }
 }
 
-export function executionStateTone(state: ChatExecutionState): StatusDotState {
+export function executionStateTone(state: ChatExecutionState): LegacyStatusTone {
   switch (state) {
     case "queued":
     case "cancelled":
@@ -48,4 +49,11 @@ export function executionStateTone(state: ChatExecutionState): StatusDotState {
     default:
       return "unknown";
   }
+}
+
+/** Translate the existing chat carrier until its own work-status migration. */
+export function executionStateStatus(state: ChatExecutionState): WorkStatus {
+  if (state === "complete") return "success";
+  if (state === "cancelled") return "canceled";
+  return state;
 }

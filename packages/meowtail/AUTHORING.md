@@ -14,24 +14,24 @@ Library contributors also follow [AGENTS.md](AGENTS.md).
 Most shadcn components already exist here with the same anatomy. Reach for these before writing
 anything:
 
-| shadcn/ui                                                                         | Meowtail                                                                                              |
-| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| Button                                                                            | `Button` (`primary`, `outline`, `quiet`, `accent`, `danger`, `stop`), `IconButton`                    |
-| Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, CardAction | the same names                                                                                        |
-| Badge                                                                             | `Badge`, `Tag`, `Pill`                                                                                |
-| Alert                                                                             | `Alert`                                                                                               |
-| Dialog, AlertDialog, Sheet                                                        | `Dialog`, `Modal`, `RiskConfirmation`, `Drawer`                                                       |
-| Tabs, ToggleGroup                                                                 | `Tabs`, `SegmentedControl`, `ChoiceGroup`                                                             |
-| Input, Textarea, Select, Checkbox, Switch, Slider, Label + FormField              | `Input`, `Textarea`, `Select` / `ChoiceSelect`, `Checkbox`, `Switch`, `Slider`, `Field`, `FieldGroup` |
-| Tooltip, Popover, HoverCard                                                       | `Tooltip`, `Popover`, `HoverCard`                                                                     |
-| DropdownMenu, ContextMenu                                                         | `MenuButton`, `Menu`, `ContextMenu`                                                                   |
-| Separator, Skeleton, Avatar, Accordion, Table, Breadcrumb, Progress               | the same names                                                                                        |
-| Sonner / Toast                                                                    | `Toast`                                                                                               |
-| Sidebar                                                                           | `NavList`, `IconRail`                                                                                 |
-| Kbd, Spinner, AspectRatio, Empty                                                  | `ShortcutKeys`, `Spinner`, `AspectRatio`, `EmptyState`                                                |
-| `flex gap-*`, `grid grid-cols-*`                                                  | `Stack`, `Inline`, `Grid` with `gap="compact" \| "normal" \| "relaxed"`                               |
-| `<p className="text-muted-foreground text-sm">`                                   | `Text variant="secondary" \| "caption" \| "eyebrow"`                                                  |
-| `prose` (typography plugin)                                                       | `Prose`                                                                                               |
+| shadcn/ui                                                                         | Meowtail                                                                                            |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Button                                                                            | `Button` (`variant`, `tone`, `size`), `IconButton`                                                  |
+| Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, CardAction | the same names                                                                                      |
+| Badge                                                                             | `Badge`, `Tag`, `Pill`                                                                              |
+| Alert                                                                             | `Alert`                                                                                             |
+| Dialog, AlertDialog, Sheet                                                        | `Dialog`, `Modal`, `RiskConfirmation`, `Drawer`                                                     |
+| Tabs, ToggleGroup                                                                 | `Tabs`, `SegmentedControl`, `RadioGroup`                                                            |
+| Input, Textarea, Select, Checkbox, Switch, Slider, Label + FormField              | `Input`, `Textarea`, `Select` / `ChoiceSelect`, `Checkbox`, `Switch`, `Slider`, `Field`, `Fieldset` |
+| Tooltip, Popover, HoverCard                                                       | `Tooltip`, `Popover`, `HoverCard`                                                                   |
+| DropdownMenu, ContextMenu                                                         | `MenuButton`, `Menu`, `ContextMenu`                                                                 |
+| Separator, Skeleton, Avatar, Accordion, Table, Breadcrumb, Progress               | the same names                                                                                      |
+| Sonner / Toast                                                                    | `Toast`                                                                                             |
+| Sidebar                                                                           | `NavList`, `IconRail`                                                                               |
+| Kbd, Spinner, AspectRatio, Empty                                                  | `Kbd`, `Spinner`, `AspectRatio`, `EmptyState`                                                       |
+| `flex gap-*`, `grid grid-cols-*`                                                  | `Stack`, `Inline`, `Grid` with `gap="compact" \| "normal" \| "relaxed"`                             |
+| `<p className="text-muted-foreground text-sm">`                                   | `Text variant="secondary" \| "caption" \| "eyebrow"`                                                |
+| `prose` (typography plugin)                                                       | `Prose`                                                                                             |
 
 Write a component when the library does not have its shape. Business components such as a plan
 badge, a stat card or a settings row belong to the host.

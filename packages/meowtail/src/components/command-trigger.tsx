@@ -1,14 +1,14 @@
 import { h, type Context, type Props } from "meowjsx";
 import type { MaybeSignal } from "meowjsx/signal";
 import { Icon } from "../icons/icon";
-import { ShortcutKeys } from "./shortcut-keys";
+import { Kbd } from "./kbd";
 
 export interface CommandTriggerProps extends Props {
   /** The visible prompt, such as "Search or run a command". It is also the accessible name. */
   label: string;
   /**
    * The shortcut as the reader should see it, such as `["⌘", "K"]` on Apple platforms and
-   * `["Ctrl", "K"]` elsewhere. The command owner chooses the labels, as for ShortcutKeys.
+   * `["Ctrl", "K"]` elsewhere. The command owner chooses the labels, as for Kbd.
    */
   shortcut?: readonly string[];
   /** Opens the host's command surface, usually a CommandPalette. */
@@ -41,7 +41,7 @@ export function CommandTrigger(
       <span ref={[context.parts.label]}>{label}</span>
       {shortcut?.length ? (
         <span ref={[context.parts.shortcut]} aria-hidden="true">
-          <ShortcutKeys keys={shortcut} />
+          <Kbd keys={shortcut} />
         </span>
       ) : null}
     </button>

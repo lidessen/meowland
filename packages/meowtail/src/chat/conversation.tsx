@@ -1,6 +1,12 @@
-import { h, type Context, type Props } from "meowjsx";
+import { composePartRef, h, type Context, type Props } from "meowjsx";
 import { signal } from "meowjsx/signal";
-import { createChatScroll } from "./conversation-scroll";
+import {
+  ScrollArea,
+  ScrollAreaContent,
+  ScrollAreaViewport,
+  createScrollAreaController,
+} from "../components/scroll-area";
+import { configureScrollAreaForChat } from "../internal/scroll-area";
 
 export interface ChatConversationProps extends Props {
   ariaLabel?: string;
@@ -17,7 +23,7 @@ export function ChatConversationLatest(
   context: Context<typeof ChatConversationLatest>,
 ) {
   return (
-    <button type="button" {...props} ref={[context.parts.latest, ref]}>
+    <button type="button" {...props} ref={[context.parts.root, ref]}>
       {children ?? "Back to latest message"}
     </button>
   );
@@ -40,71 +46,53 @@ export function ChatConversation(
   context: Context<typeof ChatConversation>,
 ) {
   const hidden = signal(true);
-  let jump: (() => void) | undefined;
-  const mount = (root: Element) => {
-    let disposed = false;
-    let cleanup: (() => void) | undefined;
-    queueMicrotask(() => {
-      if (disposed || !root.isConnected) return;
-      const viewport = root.children[0] as HTMLElement;
-      const content = viewport.firstElementChild as HTMLElement;
-      const position = createChatScroll(viewport);
-      const update = () => {
-        hidden.value = position.atLatest();
-      };
-      const resize = () => {
-        position.restore();
-        update();
-      };
-      const scroll = () => {
-        position.read();
-        update();
-      };
-      jump = () => {
-        viewport.focus({ preventScroll: true });
-        position.latest();
-        update();
-      };
-      viewport.addEventListener("scroll", scroll, { passive: true });
-      const observer = new ResizeObserver(resize);
-      observer.observe(viewport);
-      observer.observe(content);
-      resize();
-      cleanup = () => {
-        observer.disconnect();
-        viewport.removeEventListener("scroll", scroll);
-        jump = undefined;
-      };
-    });
-    return () => {
-      disposed = true;
-      cleanup?.();
-    };
-  };
+  const controller = createScrollAreaController();
+  configureScrollAreaForChat(controller, () => {
+    hidden.value = controller.isAtEnd();
+  });
+  let viewport: HTMLElement | undefined;
   const parts = context.parts;
   return (
-    <div {...props} ref={[parts.root, mount, ref]}>
-      <div
+    <ScrollArea
+      {...props}
+      stickToEnd
+      controller={controller}
+      ref={[composePartRef(parts.root), ref]}
+    >
+      <ScrollAreaViewport
         role="region"
         aria-label={ariaLabel}
         tabIndex={0}
-        style={{ overflowY: "auto", minHeight: 0, overflowAnchor: "none" }}
-        ref={parts.viewport}
+        ref={[
+          composePartRef(parts.viewport),
+          (element: HTMLElement) => {
+            viewport = element;
+            return () => {
+              if (viewport === element) viewport = undefined;
+            };
+          },
+        ]}
       >
-        <div style={{ display: "flow-root" }} ref={parts.content}>
+        <ScrollAreaContent style={{ display: "flow-root" }} ref={composePartRef(parts.content)}>
           {children}
-        </div>
-      </div>
-      <button type="button" hidden={hidden} onClick={() => jump?.()} ref={parts.latest}>
+        </ScrollAreaContent>
+      </ScrollAreaViewport>
+      <ChatConversationLatest
+        hidden={hidden}
+        onClick={() => {
+          controller.scrollToEnd();
+          viewport?.focus({ preventScroll: true });
+        }}
+      >
         {latestLabel}
-      </button>
-    </div>
+      </ChatConversationLatest>
+    </ScrollArea>
   );
 }
 
 const conversationMeta = {
   name: "chat-conversation",
-  parts: ["root", "viewport", "content", "latest"],
+  parts: ["root", "viewport", "content"],
 } as const;
 ChatConversation.meta = conversationMeta;
-ChatConversationLatest.meta = conversationMeta;
+ChatConversationLatest.meta = { name: "chat-conversation-latest", parts: ["root"] } as const;

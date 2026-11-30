@@ -5,19 +5,16 @@ These choices describe the current exports. [Contract v2](CONTRACT.md) and the
 [design corrections](../../docs/designs/2026-12-01-meowtail-ui-foundations.md#design-corrections)
 change several of them; each section names its v2 target.
 
-## Status markers: keep with distinct jobs
+## Status markers
 
-Use `StatusDot` for a work or connection status, with a halo when it leads a surface. Its
-current states are `processing`, `success`, `returned`, `warning`, `danger`, `unknown`, and
-`idle`. Map concepts such as ready or active to the state that matches the host's facts.
+Use `StatusDot` for work and execution-step markers. Supply `status` from `WorkStatus` and choose
+`variant="dot"`, `"glyph"`, or `"step"`. `returned` records an execution return without claiming
+that the goal is complete. The marker is decorative and needs adjacent accessible status text.
 
-Use `StateDot` for execution-step progress: `done`, `warning`, `ongoing`, `error`, or `idle`.
-`ongoing` shows a spinner; `appearance="step"` gives `done` a checkmark. Both markers are
-decorative and need adjacent accessible status text.
-
-Under contract v2 the two merge into one `StatusDot` with `status` from the shared `WorkStatus`
-vocabulary (which keeps `returned`) and `variant: "dot" | "glyph" | "step"`; the separate
-vocabularies and `StateDot` are removed.
+Existing chat, timeline, work-card and resource carriers still have their earlier state vocabulary;
+their adapters translate it at the dot boundary until those families migrate. For example,
+`processing` maps to `running`, `danger` maps to `error`, and chat `complete` maps to `success`.
+The source component or host remains responsible for the underlying fact.
 
 ## List entries: keep with distinct jobs
 
@@ -40,9 +37,7 @@ attribute with `data-pressed`.
 
 ## Add action: remove
 
-`AddButton` is a thin convenience wrapper that is still exported today. Under
-[contract v2](CONTRACT.md) it is removed outright, with no deprecation period, and its callers
-compose the action directly:
+[Contract v2](CONTRACT.md) removes `AddButton`. Compose an add action directly.
 
 ```tsx
 <Button>

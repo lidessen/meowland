@@ -304,7 +304,7 @@ Capture does not change CSP, iframe sandbox or authentication mechanisms. Remote
 `--focus` can be passed repeatedly with CSS selectors; all matches keep their original pixels, while observable HTML text in other areas becomes light-colored bars, and images, SVG and native controls become same-size placeholders that preserve line breaks, line width and alignment. The page background and geometry stay as they are, and a clean original is also kept.
 
 ```sh
-bunx --no-install meowbook capture --config meowbook.config.ts --story field-group \
+bunx --no-install meowbook capture --config meowbook.config.ts --story fieldset \
   --focus 'fieldset:first-of-type' --json
 bunx --no-install meowbook capture --config meowbook.config.ts --story page-structure \
   --focus '[data-slot="resource-card"]' \

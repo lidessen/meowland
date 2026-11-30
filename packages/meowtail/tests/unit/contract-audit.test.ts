@@ -1,7 +1,12 @@
 import { expect, test } from "bun:test";
 import { format } from "oxfmt";
 import { interfaceMembers } from "../../../../apps/docs/props";
-import { audit, auditComponent, statusMarkdown } from "../../../../scripts/contract-audit";
+import {
+  audit,
+  auditComponent,
+  hasOnlyNativeProps,
+  statusMarkdown,
+} from "../../../../scripts/contract-audit";
 import baseline from "./contract-baseline.json";
 
 test("v2 static findings do not grow beyond the mixed-family baseline", async () => {
@@ -58,6 +63,19 @@ test("the audit permits presence attributes and Link href while identifying reti
   expect(
     auditComponent("example", "Example", 'element.setAttribute("data-state", state)', []),
   ).toEqual([{ component: "example", kind: "legacy-state", detail: "data-state" }]);
+});
+
+test("parts using only shared element Props need no component-props interface", () => {
+  expect(hasOnlyNativeProps("export function Part({ children, ...props }: Props) {")).toBe(true);
+  expect(hasOnlyNativeProps("export function Part(props: Props, context: Context) {")).toBe(true);
+  expect(hasOnlyNativeProps("export function Part(props: PartProps, context: Context) {")).toBe(
+    false,
+  );
+});
+
+test("a documented mount-fixed item identity is not treated as live state", () => {
+  const props = interfaceMembers("/** Fixed for this item's mount. */ value: string;");
+  expect(auditComponent("radio-group-item", "RadioGroupItem", "", props)).toEqual([]);
 });
 
 test("the catalog curation records existing overlapping components", async () => {

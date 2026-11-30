@@ -50,6 +50,13 @@ const retiredProps = new Set([
   "matchTriggerWidth",
 ]);
 
+/** Detect parts that only accept the shared element props and declare no component props. */
+export function hasOnlyNativeProps(body: string): boolean {
+  const end = body.indexOf("context:");
+  const signature = body.slice(0, end < 0 ? body.indexOf(")") + 1 : end);
+  return /(?:\}|\b\w+)\s*:\s*Props\s*[,)]/.test(signature);
+}
+
 /** Inspect a component's declared props and its own rendered source. */
 export function auditComponent(
   component: string,
@@ -61,8 +68,12 @@ export function auditComponent(
   const add = (kind: string, detail: string) =>
     findings.set(`${kind}:${detail}`, { component, kind, detail });
   if (retiredNames.has(symbol)) add("retired-component", symbol);
-  for (const { name, type } of props) {
-    if (mutable.test(name) && !/\b(?:MaybeSignal|ReadableSignal|Signal)\b/.test(type))
+  for (const { name, type, description } of props) {
+    if (
+      mutable.test(name) &&
+      !/\b(?:MaybeSignal|ReadableSignal|Signal)\b/.test(type) &&
+      !/\bfixed\b.*\bmount\b/i.test(description ?? "")
+    )
       add("liveness", name);
     if (retiredProps.has(name) || (name === "href" && symbol !== "Link")) add("retired-prop", name);
     if (/^on[A-Z]\w*Change$/.test(name) && /^\([^,)]*\)\s*=>/.test(type))
@@ -138,9 +149,9 @@ export async function audit(readSource = read): Promise<Audit> {
     if (start < 0 || end < start) throw new Error(`Cannot inspect function for ${entry}`);
     const body = source.text.slice(start, end);
     const documented = props.get(symbol);
-    if (!documented)
+    if (!documented && !hasOnlyNativeProps(body))
       violations.push({ component: name, kind: "props-uninspected", detail: symbol });
-    else violations.push(...auditComponent(name, symbol, body, documented.props));
+    else violations.push(...auditComponent(name, symbol, body, documented?.props ?? []));
   }
   return {
     version: 2,

@@ -151,7 +151,7 @@ export const DrawerStory = defineStory({
               />
             ))}
             <span>
-              <StatusDot state="success" /> Runtime connected
+              <StatusDot status="success" /> Runtime connected
             </span>
             <NavItem
               label="Settings"

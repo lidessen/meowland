@@ -1,6 +1,9 @@
 import { h, keyed, type Context, type Props } from "meowjsx";
 import { derived, isSignal, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { Popover, type PopoverTriggerBindings } from "./popover";
+import {
+  LegacyPopup as Popover,
+  type LegacyPopupTriggerBindings as PopoverTriggerBindings,
+} from "../internal/legacy-popup";
 import { createListbox } from "../behaviors";
 import { elementByIdInRoot } from "../shared/dom-root";
 import { elementId } from "../shared/element-id";

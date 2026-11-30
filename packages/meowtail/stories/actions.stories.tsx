@@ -1,7 +1,7 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { AddButton, Button, Icon, IconButton } from "meowtail";
+import { Button, Icon, IconButton } from "meowtail";
 import { Note, Specimen } from "./specimen";
 
 export const ActionMatrixStory = defineStory({
@@ -12,23 +12,23 @@ export const ActionMatrixStory = defineStory({
   component: "Button",
   variant: "Sizes and levels",
   description:
-    "The same action across three sizes and six levels: primary (black and white), secondary, quiet, accent soft fill (about current activity), stop (interrupting running work) and confirming a dangerous action. Buttons can be triggered from the keyboard; disabled controls skip Tab and produce no receipt.",
+    "The same action across three sizes, four treatments, and neutral, accent, and danger tones. Buttons can be triggered from the keyboard; disabled controls skip Tab and produce no receipt.",
   covers: [
     "Button all variant × size",
     "disabled",
     "IconButton all size",
-    "AddButton default/custom",
+    "Button with an add icon",
     "keyboard activation",
   ],
   render() {
     const feedback = signal("Choose an action; the receipt here only happens locally.");
     const actions = [
-      ["primary", "Save changes"],
-      ["outline", "View diff"],
-      ["quiet", "Handle later"],
-      ["danger", "Discard draft"],
-      ["accent", "View progress"],
-      ["stop", "Stop processing"],
+      ["solid", "neutral", "Save changes"],
+      ["outline", "neutral", "View diff"],
+      ["quiet", "neutral", "Handle later"],
+      ["solid", "danger", "Discard draft"],
+      ["soft", "accent", "View progress"],
+      ["quiet", "danger", "Stop processing"],
     ] as const;
     return (
       <div className="workshop-stack workshop-constrained">
@@ -42,10 +42,11 @@ export const ActionMatrixStory = defineStory({
             align="start"
           >
             <div className="workshop-foundation-action-grid">
-              {actions.map(([variant, label]) => (
+              {actions.map(([variant, tone, label]) => (
                 <Button
                   size={size}
                   variant={variant}
+                  tone={tone}
                   onClick={() => {
                     feedback.value = `Selected: ${label} (${size})`;
                   }}
@@ -64,8 +65,8 @@ export const ActionMatrixStory = defineStory({
               </IconButton>
             </div>
             <div className="workshop-foundation-action-grid">
-              {actions.map(([variant, label]) => (
-                <Button size={size} variant={variant} disabled>
+              {actions.map(([variant, tone, label]) => (
+                <Button size={size} variant={variant} tone={tone} disabled>
                   {label}
                 </Button>
               ))}
@@ -77,23 +78,25 @@ export const ActionMatrixStory = defineStory({
         ))}
         <Specimen label="Add entries" align="start">
           <div className="workshop-row">
-            <AddButton
+            <Button
               onClick={() => {
                 feedback.value = "Selected add";
               }}
-            />
-            <AddButton
+            >
+              <Icon name="plus" /> Add
+            </Button>
+            <Button
               variant="outline"
               size="small"
               onClick={() => {
                 feedback.value = "Selected add attachment";
               }}
             >
-              Add attachment
-            </AddButton>
-            <AddButton variant="quiet" size="large" disabled>
-              Add after the work completes
-            </AddButton>
+              <Icon name="plus" /> Add attachment
+            </Button>
+            <Button variant="quiet" size="large" disabled>
+              <Icon name="plus" /> Add after the work completes
+            </Button>
           </div>
         </Specimen>
         <Note role="status">{feedback}</Note>

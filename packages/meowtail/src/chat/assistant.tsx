@@ -1,12 +1,20 @@
-import { h, keyed, type Child, type Context } from "meowjsx";
+import { composePartRef, h, keyed, type Child, type Context } from "meowjsx";
 import { derived, signal, unwrap, type Signal } from "meowjsx/signal";
 // Fragment is required by the classic JSX transform for header actions.
 // eslint-disable-next-line no-unused-vars
 import { Fragment } from "meowjsx";
 import { PageFrame } from "../components/page-frame";
+import {
+  ScrollArea,
+  ScrollAreaContent,
+  ScrollAreaViewport,
+  createScrollAreaController,
+} from "../components/scroll-area";
+import { configureScrollAreaForChat } from "../internal/scroll-area";
 import { Button } from "../components/button";
 import { WorkCard } from "../components/work-card";
 import { StatusDot } from "../components/status-dot";
+import { legacyStatusToWorkStatus } from "../shared/legacy-status";
 import { Dialog } from "../components/dialog";
 import { ChatHeader } from "./header";
 import { ChatMessageList } from "./message-list";
@@ -91,7 +99,7 @@ function AssistantWorkDetail(
       <div hidden={hidden} ref={parts.facts}>
         <h3>{derived(() => value.value?.title ?? "")}</h3>
         <p>
-          <StatusDot state={derived(() => value.value?.tone ?? "unknown")} />{" "}
+          <StatusDot status={derived(() => legacyStatusToWorkStatus(value.value?.tone))} />{" "}
           {derived(() => value.value?.statusText ?? "")}
         </p>
         <p>{derived(() => value.value?.executionText ?? "")}</p>
@@ -129,6 +137,10 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
   const selected = signal("");
   const selectedWork = derived(() => work.value.find((item) => item.id === selected.value));
   const latestHidden = signal(true);
+  const scrollController = createScrollAreaController();
+  configureScrollAreaForChat(scrollController, () => {
+    latestHidden.value = scrollController.isAtEnd();
+  });
   const historyOpen = signal(false);
   const asked = derived(() =>
     messages.value.flatMap((message) => {
@@ -220,17 +232,22 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
   );
   const parts = context.parts;
   const messagesRegion = (
-    <section ref={parts.messages}>
-      <div
+    <ScrollArea
+      stickToEnd
+      controller={scrollController}
+      ref={composePartRef(parts.messages)}
+      render={(bindings) => <section {...bindings} />}
+    >
+      <ScrollAreaViewport
         role="region"
         aria-label={derived(() => assistantCopy.value.messages)}
         tabIndex={0}
         ref={[
-          parts.viewport,
+          composePartRef(parts.viewport),
           (element: HTMLElement) => {
             queueMicrotask(() => {
               if (disposed || !content) return;
-              scroll = assistantScroll(element, content, (latest) => {
+              scroll = assistantScroll(element, content, scrollController, (latest) => {
                 latestHidden.value = latest;
               });
               let queued = false;
@@ -248,9 +265,9 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
           },
         ]}
       >
-        <div
+        <ScrollAreaContent
           ref={[
-            parts.content,
+            composePartRef(parts.content),
             (element: HTMLElement) => {
               content = element;
             },
@@ -296,8 +313,8 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
           >
             {transcript}
           </ChatMessageList>
-        </div>
-      </div>
+        </ScrollAreaContent>
+      </ScrollAreaViewport>
       <div hidden={latestHidden} ref={parts.latest}>
         <Button variant="outline" size="small" onClick={() => scroll?.latest()}>
           {derived(() => assistantCopy.value.latest)}
@@ -344,14 +361,16 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
           </ol>
         </nav>
       ) : null}
-    </section>
+    </ScrollArea>
   );
   const activityList = (
     <div hidden={bodyHidden} ref={parts.activityBody}>
       <section ref={parts.section}>
         <h3>{derived(() => assistantCopy.value.current)}</h3>
         <p ref={parts.status}>
-          <StatusDot state={derived(() => activity.value?.tone ?? "idle")} />
+          <StatusDot
+            status={derived(() => legacyStatusToWorkStatus(activity.value?.tone ?? "idle"))}
+          />
           {derived(() => activity.value?.statusText ?? assistantCopy.value.noActivity)}
         </p>
         <strong>{derived(() => activity.value?.title ?? "")}</strong>

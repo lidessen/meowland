@@ -6,7 +6,10 @@ import {
   Checkbox,
   Container,
   Field,
-  FieldGroup,
+  Fieldset,
+  FieldsetContent,
+  FieldsetDescription,
+  FieldsetLegend,
   Input,
   PageHeader,
   Select,
@@ -68,96 +71,105 @@ function deliveryPreferences() {
           }}
         >
           <Stack gap="relaxed">
-            <FieldGroup
-              legend="Account"
-              description="Your name appears on the project updates you share with teammates."
-            >
-              <Field label="Full name" htmlFor="delivery-name">
-                <Input
-                  id="delivery-name"
-                  name="displayName"
-                  autoComplete="name"
-                  value={displayName}
-                  onInput={(event: Event) => {
-                    displayName.value = (event.currentTarget as HTMLInputElement).value;
-                    edited();
-                  }}
-                />
-              </Field>
-            </FieldGroup>
+            <Fieldset>
+              <FieldsetLegend>Account</FieldsetLegend>
+              <FieldsetDescription>
+                Your name appears on the project updates you share with teammates.
+              </FieldsetDescription>
+              <FieldsetContent>
+                <Field label="Full name" htmlFor="delivery-name">
+                  <Input
+                    id="delivery-name"
+                    name="displayName"
+                    autoComplete="name"
+                    value={displayName}
+                    onInput={(event: Event) => {
+                      displayName.value = (event.currentTarget as HTMLInputElement).value;
+                      edited();
+                    }}
+                  />
+                </Field>
+              </FieldsetContent>
+            </Fieldset>
 
-            <FieldGroup
-              legend="Delivery"
-              description="Send project updates to the inbox you check during your working day."
-            >
-              <Field
-                label="Email address"
-                htmlFor="delivery-email"
-                description="Used for project updates and your scheduled digest."
-                error={emailError}
-              >
-                <Input
-                  id="delivery-email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  ref={(input: HTMLInputElement) => {
-                    emailInput = input;
-                  }}
-                  onInput={(event: Event) => {
-                    const input = event.currentTarget as HTMLInputElement;
-                    email.value = input.value;
-                    if (input.validity.valid) emailError.value = undefined;
-                    edited();
-                  }}
-                />
-              </Field>
-              <Field
-                label="Project digest"
-                htmlFor="delivery-frequency"
-                description="A summary of progress, decisions, and upcoming milestones."
-              >
-                <Select
-                  id="delivery-frequency"
-                  name="frequency"
-                  value={frequency}
-                  onChange={(event: Event) => {
-                    frequency.value = (event.currentTarget as HTMLSelectElement).value;
-                    edited();
-                  }}
+            <Fieldset>
+              <FieldsetLegend>Delivery</FieldsetLegend>
+              <FieldsetDescription>
+                Send project updates to the inbox you check during your working day.
+              </FieldsetDescription>
+              <FieldsetContent>
+                <Field
+                  label="Email address"
+                  htmlFor="delivery-email"
+                  description="Used for project updates and your scheduled digest."
+                  error={emailError}
                 >
-                  <option value="daily">Every weekday at 9:00 AM</option>
-                  <option value="weekly">Every Monday at 9:00 AM</option>
-                  <option value="off">Do not send a project digest</option>
-                </Select>
-              </Field>
-            </FieldGroup>
+                  <Input
+                    id="delivery-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    required
+                    value={email}
+                    ref={(input: HTMLInputElement) => {
+                      emailInput = input;
+                    }}
+                    onInput={(event: Event) => {
+                      const input = event.currentTarget as HTMLInputElement;
+                      email.value = input.value;
+                      if (input.validity.valid) emailError.value = undefined;
+                      edited();
+                    }}
+                  />
+                </Field>
+                <Field
+                  label="Project digest"
+                  htmlFor="delivery-frequency"
+                  description="A summary of progress, decisions, and upcoming milestones."
+                >
+                  <Select
+                    id="delivery-frequency"
+                    name="frequency"
+                    value={frequency}
+                    onChange={(event: Event) => {
+                      frequency.value = (event.currentTarget as HTMLSelectElement).value;
+                      edited();
+                    }}
+                  >
+                    <option value="daily">Every weekday at 9:00 AM</option>
+                    <option value="weekly">Every Monday at 9:00 AM</option>
+                    <option value="off">Do not send a project digest</option>
+                  </Select>
+                </Field>
+              </FieldsetContent>
+            </Fieldset>
 
-            <FieldGroup
-              legend="Project notifications"
-              description="These updates arrive as they happen, separately from your digest."
-            >
-              <Checkbox
-                name="mentions"
-                label="When someone mentions me or requests my review"
-                checked={mentions}
-                onChange={(event: Event) => {
-                  mentions.value = (event.currentTarget as HTMLInputElement).checked;
-                  edited();
-                }}
-              />
-              <Checkbox
-                name="milestones"
-                label="When a project milestone is completed or its due date changes"
-                checked={milestones}
-                onChange={(event: Event) => {
-                  milestones.value = (event.currentTarget as HTMLInputElement).checked;
-                  edited();
-                }}
-              />
-            </FieldGroup>
+            <Fieldset>
+              <FieldsetLegend>Project notifications</FieldsetLegend>
+              <FieldsetDescription>
+                These updates arrive as they happen, separately from your digest.
+              </FieldsetDescription>
+              <FieldsetContent>
+                <Checkbox
+                  name="mentions"
+                  label="When someone mentions me or requests my review"
+                  checked={mentions}
+                  onChange={(event: Event) => {
+                    mentions.value = (event.currentTarget as HTMLInputElement).checked;
+                    edited();
+                  }}
+                />
+                <Checkbox
+                  name="milestones"
+                  label="When a project milestone is completed or its due date changes"
+                  checked={milestones}
+                  onChange={(event: Event) => {
+                    milestones.value = (event.currentTarget as HTMLInputElement).checked;
+                    edited();
+                  }}
+                />
+              </FieldsetContent>
+            </Fieldset>
 
             <Stack gap="compact" align="start">
               <Button type="submit">Save preferences</Button>
@@ -180,6 +192,6 @@ export const SettingsWorkflowStory = defineStory({
   variant: "Continuous settings workflow",
   description:
     "Edit a local draft, submit an invalid email, correct it, and save. The field error and saved feedback stay next to the controls and action they describe.",
-  covers: ["FieldGroup", "live Field error", "draft editing", "save feedback", "narrow settings"],
+  covers: ["Fieldset", "live Field error", "draft editing", "save feedback", "narrow settings"],
   render: deliveryPreferences,
 });

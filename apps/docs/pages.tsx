@@ -218,7 +218,10 @@ function HomePage({ state }: { state: DocsState }): Child {
               description="Build interfaces with a signal-driven runtime, a shared style system and components that fit together."
             />
             <div className="docs-home-actions">
-              <Button size="large" href="/packages/meowtail/">
+              <Button
+                size="large"
+                render={(bindings) => <a {...bindings} href="/packages/meowtail/" />}
+              >
                 Start with Meowtail
               </Button>
               <Link href="/packages/meowtail/#components">Browse components</Link>

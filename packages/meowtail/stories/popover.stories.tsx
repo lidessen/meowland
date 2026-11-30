@@ -6,6 +6,8 @@ import {
   Field,
   Input,
   Popover,
+  PopoverTrigger,
+  PopoverContent,
   ChoiceSelect,
   Dialog,
   DialogPanel,
@@ -58,70 +60,80 @@ export const PopoverEscapeStory = defineStory({
                 Input controls handle their own Escape first; if it is unhandled, the current
                 popover closes.
               </p>
-              <Popover
-                id="escape-parent"
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") parentKeys.value++;
-                }}
-                trigger={(bindings) => <Button {...bindings}>Open parent popover</Button>}
-              >
-                <Stack gap="normal">
-                  <Field label="Local draft">
-                    <Input aria-label="Local draft" />
-                  </Field>
-                  {mapSignal(mounted, (shown) =>
-                    shown ? (
-                      <Popover
-                        id="escape-child"
-                        open={childOpen}
-                        onOpenChange={(next) => {
-                          childOpen.value = next;
-                        }}
-                        onKeyDown={(event) => {
-                          if (event.key === "Escape") {
-                            childKeys.value++;
-                            if (closeFromCallback) childOpen.value = false;
-                          }
-                        }}
-                        trigger={(bindings) => <Button {...bindings}>Open child popover</Button>}
-                      >
-                        <Stack gap="normal">
-                          <Input aria-label="Child popover draft" />
-                          <Button
-                            onClick={() => {
-                              closeFromCallback = true;
+              <Popover id="escape-parent">
+                <PopoverTrigger
+                  render={(bindings) => <Button {...bindings}>Open parent popover</Button>}
+                />
+                <PopoverContent
+                  keepMounted
+                  onKeyDown={(event) => {
+                    if (event.key === "Escape") parentKeys.value++;
+                  }}
+                >
+                  <Stack gap="normal">
+                    <Field label="Local draft">
+                      <Input aria-label="Local draft" />
+                    </Field>
+                    {mapSignal(mounted, (shown) =>
+                      shown ? (
+                        <Popover
+                          id="escape-child"
+                          open={childOpen}
+                          onOpenChange={(next) => {
+                            childOpen.value = next;
+                          }}
+                        >
+                          <PopoverTrigger
+                            render={(bindings) => <Button {...bindings}>Open child popover</Button>}
+                          />
+                          <PopoverContent
+                            keepMounted
+                            onKeyDown={(event) => {
+                              if (event.key === "Escape") {
+                                childKeys.value++;
+                                if (closeFromCallback) childOpen.value = false;
+                              }
                             }}
                           >
-                            Close child popover via callback
-                          </Button>
-                          <Button
-                            onClick={() => {
-                              childOpen.value = false;
-                            }}
-                          >
-                            Close child popover
-                          </Button>
-                          <Button
-                            onClick={() => {
-                              mounted.value = false;
-                            }}
-                          >
-                            Remove child popover
-                          </Button>
-                        </Stack>
-                      </Popover>
-                    ) : (
-                      <Button
-                        onClick={() => {
-                          childOpen.value = false;
-                          mounted.value = true;
-                        }}
-                      >
-                        Restore child popover
-                      </Button>
-                    ),
-                  )}
-                </Stack>
+                            <Stack gap="normal">
+                              <Input aria-label="Child popover draft" />
+                              <Button
+                                onClick={() => {
+                                  closeFromCallback = true;
+                                }}
+                              >
+                                Close child popover via callback
+                              </Button>
+                              <Button
+                                onClick={() => {
+                                  childOpen.value = false;
+                                }}
+                              >
+                                Close child popover
+                              </Button>
+                              <Button
+                                onClick={() => {
+                                  mounted.value = false;
+                                }}
+                              >
+                                Remove child popover
+                              </Button>
+                            </Stack>
+                          </PopoverContent>
+                        </Popover>
+                      ) : (
+                        <Button
+                          onClick={() => {
+                            childOpen.value = false;
+                            mounted.value = true;
+                          }}
+                        >
+                          Restore child popover
+                        </Button>
+                      ),
+                    )}
+                  </Stack>
+                </PopoverContent>
               </Popover>
               <output id="escape-callbacks">
                 Parent {parentKeys} · Child {childKeys}
@@ -158,44 +170,43 @@ export const PopoverStory = defineStory({
           <p>Change how things are displayed, then return to what you were reading.</p>
         </header>
         <div className="workshop-actions">
-          <Popover
-            id="display-popover"
-            role="dialog"
-            labelledBy="display-title"
-            trigger={(bindings) => (
-              <Button variant="outline" {...bindings}>
-                Display settings
-              </Button>
-            )}
-          >
-            <div className="workshop-section">
-              <header className="workshop-composition-header">
-                <h2 id="display-title">Display settings</h2>
-                <p>Affects only the current preview.</p>
-              </header>
-              <Field label="Display name" htmlFor="popover-name">
-                <Input id="popover-name" value="Work view" />
-              </Field>
-              <Popover
-                id="nested-popover"
-                role="dialog"
-                labelledBy="nested-title"
-                align="end"
-                trigger={(bindings) => (
-                  <Button variant="quiet" {...bindings}>
-                    More settings
-                  </Button>
-                )}
-              >
-                <div className="workshop-section">
-                  <h3 id="nested-title" className="workshop-section-title">
-                    Reading width
-                  </h3>
-                  <Note>Keep space for the body and let supporting actions step aside.</Note>
-                  <Input aria-label="Width note" placeholder="Write down your preference…" />
-                </div>
-              </Popover>
-            </div>
+          <Popover id="display-popover">
+            <PopoverTrigger
+              render={(bindings) => (
+                <Button variant="outline" {...bindings}>
+                  Display settings
+                </Button>
+              )}
+            />
+            <PopoverContent keepMounted aria-labelledby="display-title">
+              <div className="workshop-section">
+                <header className="workshop-composition-header">
+                  <h2 id="display-title">Display settings</h2>
+                  <p>Affects only the current preview.</p>
+                </header>
+                <Field label="Display name" htmlFor="popover-name">
+                  <Input id="popover-name" value="Work view" />
+                </Field>
+                <Popover id="nested-popover">
+                  <PopoverTrigger
+                    render={(bindings) => (
+                      <Button variant="quiet" {...bindings}>
+                        More settings
+                      </Button>
+                    )}
+                  />
+                  <PopoverContent keepMounted aria-labelledby="nested-title" align="end">
+                    <div className="workshop-section">
+                      <h3 id="nested-title" className="workshop-section-title">
+                        Reading width
+                      </h3>
+                      <Note>Keep space for the body and let supporting actions step aside.</Note>
+                      <Input aria-label="Width note" placeholder="Write down your preference…" />
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              </div>
+            </PopoverContent>
           </Popover>
           <Popover
             id="controlled-popover"
@@ -203,27 +214,29 @@ export const PopoverStory = defineStory({
             onOpenChange={(next) => {
               controlled.value = next;
             }}
-            role="dialog"
-            labelledBy="controlled-title"
-            trigger={(bindings) => (
-              <Button variant="quiet" {...bindings}>
-                Open controlled panel
-              </Button>
-            )}
           >
-            <div className="workshop-section">
-              <h3 id="controlled-title" className="workshop-section-title">
-                Open and close managed by the host
-              </h3>
-              <Note>Focus returns to the trigger after closing.</Note>
-              <Button
-                onClick={() => {
-                  controlled.value = false;
-                }}
-              >
-                Close controlled panel
-              </Button>
-            </div>
+            <PopoverTrigger
+              render={(bindings) => (
+                <Button variant="quiet" {...bindings}>
+                  Open controlled panel
+                </Button>
+              )}
+            />
+            <PopoverContent keepMounted aria-labelledby="controlled-title">
+              <div className="workshop-section">
+                <h3 id="controlled-title" className="workshop-section-title">
+                  Open and close managed by the host
+                </h3>
+                <Note>Focus returns to the trigger after closing.</Note>
+                <Button
+                  onClick={() => {
+                    controlled.value = false;
+                  }}
+                >
+                  Close controlled panel
+                </Button>
+              </div>
+            </PopoverContent>
           </Popover>
           <Button
             variant="quiet"
@@ -239,16 +252,18 @@ export const PopoverStory = defineStory({
             onOpenChange={(next) => {
               if (next) retained.value = true;
             }}
-            role="dialog"
-            labelledBy="retained-title"
-            trigger={(bindings) => (
-              <Button variant="quiet" {...bindings}>
-                Keep controlled panel
-              </Button>
-            )}
           >
-            <h3 id="retained-title">Host keeps the current panel</h3>
-            <Input aria-label="Retained panel draft" value="Waiting for the host" />
+            <PopoverTrigger
+              render={(bindings) => (
+                <Button variant="quiet" {...bindings}>
+                  Keep controlled panel
+                </Button>
+              )}
+            />
+            <PopoverContent keepMounted aria-labelledby="retained-title">
+              <h3 id="retained-title">Host keeps the current panel</h3>
+              <Input aria-label="Retained panel draft" value="Waiting for the host" />
+            </PopoverContent>
           </Popover>
           <Popover
             id="redirected-popover"
@@ -257,49 +272,57 @@ export const PopoverStory = defineStory({
               redirected.value = next;
               if (!next) external?.focus();
             }}
-            role="dialog"
-            labelledBy="redirected-title"
-            trigger={(bindings) => (
-              <Button variant="quiet" {...bindings}>
-                Continue external action after closing
-              </Button>
-            )}
           >
-            <h3 id="redirected-title">Host chooses the next focus</h3>
-            <p>Continue to the external action after closing.</p>
+            <PopoverTrigger
+              render={(bindings) => (
+                <Button variant="quiet" {...bindings}>
+                  Continue external action after closing
+                </Button>
+              )}
+            />
+            <PopoverContent keepMounted aria-labelledby="redirected-title">
+              <h3 id="redirected-title">Host chooses the next focus</h3>
+              <p>Continue to the external action after closing.</p>
+            </PopoverContent>
           </Popover>
           <Popover
             id="pane-popover"
-            role="dialog"
-            labelledBy="pane-title"
-            onKeyDown={(event) => {
-              if (event.key === "Escape" && inPane) {
-                event.preventDefault();
-                inPane = false;
-                paneTitle.value = "Choose settings";
-              }
-            }}
+
             onOpenChange={() => {
               inPane = false;
               paneTitle.value = "Choose settings";
             }}
-            trigger={(bindings) => (
-              <Button variant="quiet" {...bindings}>
-                Layered settings
-              </Button>
-            )}
           >
-            <div className="workshop-section">
-              <h3 id="pane-title">{paneTitle}</h3>
-              <Button
-                onClick={() => {
-                  inPane = true;
-                  paneTitle.value = "Settings details";
-                }}
-              >
-                Open details
-              </Button>
-            </div>
+            <PopoverTrigger
+              render={(bindings) => (
+                <Button variant="quiet" {...bindings}>
+                  Layered settings
+                </Button>
+              )}
+            />
+            <PopoverContent
+              keepMounted
+              aria-labelledby="pane-title"
+              onKeyDown={(event) => {
+                if (event.key === "Escape" && inPane) {
+                  event.preventDefault();
+                  inPane = false;
+                  paneTitle.value = "Choose settings";
+                }
+              }}
+            >
+              <div className="workshop-section">
+                <h3 id="pane-title">{paneTitle}</h3>
+                <Button
+                  onClick={() => {
+                    inPane = true;
+                    paneTitle.value = "Settings details";
+                  }}
+                >
+                  Open details
+                </Button>
+              </div>
+            </PopoverContent>
           </Popover>
         </div>
       </div>

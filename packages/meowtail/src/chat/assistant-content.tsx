@@ -12,6 +12,7 @@ import { ProcessGroup } from "../components/process-group";
 import { CodeBlock } from "../components/code-block";
 import { Status } from "../components/status";
 import { StatusDot } from "../components/status-dot";
+import { legacyStatusToWorkStatus } from "../shared/legacy-status";
 import { executionStateLabel, executionStateTone } from "../shared/execution-state";
 import { AssistantMarkdown } from "./assistant-markdown";
 import { ChatMessageActions } from "./message-actions";
@@ -35,7 +36,7 @@ function AssistantStep({
 }) {
   return (
     <li ref={parts.step}>
-      <StatusDot state={derived(() => value.value.tone ?? "unknown")} />
+      <StatusDot status={derived(() => legacyStatusToWorkStatus(value.value.tone))} />
       <div ref={parts.label}>
         <strong>{derived(() => value.value.title)}</strong>
         <p hidden={derived(() => !value.value.description)} ref={parts.description}>

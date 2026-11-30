@@ -52,9 +52,15 @@ test("copy preserves raw code, prevents concurrent requests and exposes failures
       await copy();
       await pending;
       expect(copied).toEqual([code]);
-      expect(view.host.querySelector('[role="status"]')!.textContent).toBe(
-        fail ? "Copy failed; select the code and copy it manually." : "Copied",
+      const message = fail ? "Copy failed; select the code and copy it manually." : "Copied";
+      expect(view.host.querySelector('[data-slot="code-block-feedback"]')!.textContent).toBe(
+        message,
       );
+      expect(
+        view.host.ownerDocument.querySelector(
+          `[data-meowtail-announcer] [role="${fail ? "alert" : "status"}"]`,
+        )?.textContent,
+      ).toBe(message);
       expect(copyButton!.disabled).toBe(false);
     } finally {
       view.unmount();

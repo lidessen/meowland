@@ -9,7 +9,11 @@ import {
   CardContent,
   CardFooter,
   ChatQuestion,
-  ChoiceGroup,
+  RadioGroup,
+  RadioGroupLabel,
+  RadioGroupItem,
+  RadioGroupItemLabel,
+  RadioGroupItemDescription,
   ChoiceSelect,
   Field,
   Inline,
@@ -89,19 +93,27 @@ export const ScaleStory = defineStory({
             <Button variant="quiet">Cancel question</Button>,
           ]}
         >
-          <ChoiceGroup
-            id="scale-choice"
-            label="How to proceed"
-            hideLabel
-            options={[
+          <RadioGroup id="scale-choice">
+            <RadioGroupLabel data-hidden="true">How to proceed</RadioGroupLabel>
+            {[
               { value: "continue", label: "Keep investigating and preserve the existing work" },
               {
                 value: "review",
                 label:
                   "Review the existing results first, then decide whether to continue with the unfinished parts",
               },
-            ]}
-          />
+            ].map((option) => (
+              <RadioGroupItem
+                value={option.value}
+                disabled={"disabled" in option && option.disabled === true}
+              >
+                <RadioGroupItemLabel>{option.label}</RadioGroupItemLabel>
+                {"description" in option && typeof option.description === "string" ? (
+                  <RadioGroupItemDescription>{option.description}</RadioGroupItemDescription>
+                ) : null}
+              </RadioGroupItem>
+            ))}
+          </RadioGroup>
         </ChatQuestion>
       </Stack>
     </Measure>

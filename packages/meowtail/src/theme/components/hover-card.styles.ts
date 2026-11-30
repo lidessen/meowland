@@ -1,10 +1,10 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 import type { HoverCard } from "../../components/hover-card";
-import type { Popover } from "../../components/popover";
+import type { LegacyPopup as Popover } from "../../internal/legacy-popup";
 import { ui } from "../utilities";
 const hoverCardPartRefs = parts<typeof HoverCard>("hover-card");
-const popoverPartRefs = parts<typeof Popover>("popover");
+const popoverPartRefs = parts<typeof Popover>("legacy-popup");
 export const hoverCardStyles = css`
   ${hoverCardPartRefs.root} {
     display: block;

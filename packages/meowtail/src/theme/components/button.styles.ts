@@ -51,7 +51,7 @@ ${iconButtonPartRefs.root} {
   flex-shrink: 0;
 }
 ${buttonPartRefs.root} {
-  ${buttonOptions.when({ variant: "primary" })} {
+  ${buttonOptions.when({ variant: "solid" })} {
     background: ${uiTokens.action.primary};
     color: ${uiTokens.action.onPrimary};
     border: ${uiTokens.button.filledStroke} solid ${uiTokens.line.edge};
@@ -60,61 +60,75 @@ ${buttonPartRefs.root} {
       box-shadow: ${uiTokens.button.filledPressed};
     }
   }
-}
-${buttonPartRefs.root} {
-  ${buttonOptions.when({ variant: "danger" })} {
+  ${buttonOptions.when({ variant: "solid", tone: "accent" })} {
+    background: ${uiTokens.accent.base};
+  }
+  ${buttonOptions.when({ variant: "solid", tone: "danger" })} {
     background: ${uiTokens.action.danger};
     color: ${uiTokens.action.onDanger};
-    border: ${uiTokens.button.filledStroke} solid ${uiTokens.line.edge};
-    box-shadow: ${uiTokens.shadow.filled};
-    &:active:not(:disabled, [aria-disabled="true"]) {
-      box-shadow: ${uiTokens.button.filledPressed};
-    }
   }
-}
-${buttonPartRefs.root} {
+  ${buttonOptions.when({ variant: "soft" })} {
+    background: ${uiTokens.action.soft};
+  }
+  ${buttonOptions.when({ variant: "soft", tone: "accent" })} {
+    background: ${uiTokens.accent.soft};
+    color: ${uiTokens.accent.ink};
+  }
+  ${buttonOptions.when({ variant: "soft", tone: "danger" })} {
+    background: ${uiTokens.status.dangerSoft};
+    color: ${uiTokens.status.danger};
+  }
   ${buttonOptions.when({ variant: "outline" })} {
     border: ${uiTokens.button.outlineStroke} solid ${uiTokens.line.edge};
     background: ${uiTokens.surface.raised};
-    /* A one-pixel drop lifts the outline action off the page without a heavier border. */
     box-shadow: ${uiTokens.shadow.action};
     &:active:not(:disabled, [aria-disabled="true"]) {
       box-shadow: ${uiTokens.button.outlinePressed};
     }
   }
-}
-${buttonPartRefs.root} {
-  ${buttonOptions.when({ variant: "accent" })} {
-    background: ${uiTokens.accent.soft};
-    color: ${uiTokens.accent.ink};
-    font-weight: ${uiTokens.type.weight.medium};
+  ${buttonOptions.when({ variant: "outline", tone: "accent" })} {
+    border-color: ${uiTokens.accent.line};
   }
-}
-${buttonPartRefs.root} {
-  ${buttonOptions.when({ variant: "stop" })} {
+  ${buttonOptions.when({ variant: "outline", tone: "danger" })} {
+    border-color: color-mix(in srgb, ${uiTokens.status.danger} 40%, transparent);
+  }
+  :is(${buttonOptions.when({ variant: "outline", tone: "accent" })}, ${buttonOptions.when({ variant: "quiet", tone: "accent" })}) {
+    color: ${uiTokens.accent.ink};
+  }
+  :is(${buttonOptions.when({ variant: "outline", tone: "danger" })}, ${buttonOptions.when({ variant: "quiet", tone: "danger" })}) {
     color: ${uiTokens.status.danger};
   }
 }
 @media (hover: hover) {
-  :where(
-      ${iconButtonPartRefs.root},
-      ${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="quiet"],
-      ${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="outline"]
-    ):hover:not(:disabled, [aria-disabled="true"]) {
+  ${iconButtonPartRefs.root}:hover:not(:disabled, [aria-disabled="true"]) {
     background: ${uiTokens.state.hover};
     color: ${uiTokens.ink.primary};
   }
-  ${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="primary"]:hover:not(:disabled, [aria-disabled="true"]) {
-    background: ${uiTokens.action.primaryHover};
-  }
-  ${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="danger"]:hover:not(:disabled, [aria-disabled="true"]) {
-    background: color-mix(in srgb, ${uiTokens.action.danger} 88%, ${uiTokens.ink.primary});
-  }
-  ${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="accent"]:hover:not(:disabled, [aria-disabled="true"]) {
-    background: color-mix(in srgb, ${uiTokens.accent.base} 14%, ${uiTokens.accent.soft});
-  }
-  ${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="stop"]:hover:not(:disabled, [aria-disabled="true"]) {
-    background: color-mix(in srgb, ${uiTokens.status.danger} 8%, transparent);
+  ${buttonPartRefs.root} {
+    ${buttonOptions.when({ variant: "solid", tone: "neutral" })}:hover:not(:disabled, [aria-disabled="true"]) {
+      background: ${uiTokens.action.primaryHover};
+    }
+    ${buttonOptions.when({ variant: "solid", tone: "accent" })}:hover:not(:disabled, [aria-disabled="true"]) {
+      background: color-mix(in srgb, ${uiTokens.accent.base} 88%, ${uiTokens.ink.primary});
+    }
+    ${buttonOptions.when({ variant: "solid", tone: "danger" })}:hover:not(:disabled, [aria-disabled="true"]) {
+      background: color-mix(in srgb, ${uiTokens.action.danger} 88%, ${uiTokens.ink.primary});
+    }
+    ${buttonOptions.when({ variant: "soft", tone: "neutral" })}:hover:not(:disabled, [aria-disabled="true"]) {
+      background: color-mix(in srgb, ${uiTokens.action.soft} 92%, ${uiTokens.ink.primary});
+    }
+    ${buttonOptions.when({ variant: "soft", tone: "accent" })}:hover:not(:disabled, [aria-disabled="true"]) {
+      background: color-mix(in srgb, ${uiTokens.accent.base} 14%, ${uiTokens.accent.soft});
+    }
+    ${buttonOptions.when({ variant: "soft", tone: "danger" })}:hover:not(:disabled, [aria-disabled="true"]) {
+      background: color-mix(in srgb, ${uiTokens.status.danger} 10%, ${uiTokens.status.dangerSoft});
+    }
+    :is(${buttonOptions.when({ variant: "quiet" })}, ${buttonOptions.when({ variant: "outline" })}):hover:not(:disabled, [aria-disabled="true"]) {
+      background: ${uiTokens.state.hover};
+    }
+    ${buttonOptions.when({ variant: "quiet", tone: "danger" })}:hover:not(:disabled, [aria-disabled="true"]) {
+      background: color-mix(in srgb, ${uiTokens.status.danger} 8%, transparent);
+    }
   }
 }
 :where(${iconButtonPartRefs.root}, ${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="quiet"], ${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="outline"]):active:not(:disabled, [aria-disabled="true"]) {

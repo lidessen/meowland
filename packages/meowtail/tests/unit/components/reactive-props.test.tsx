@@ -8,14 +8,19 @@ import { AssistantView } from "../../../src/chat/assistant";
 import type { AssistantDraft } from "../../../src/chat/assistant-types";
 import { ChatComposer } from "../../../src/chat/composer";
 import { Checkbox } from "../../../src/components/checkbox";
-import { ChoiceGroup } from "../../../src/components/choice-group";
+import {
+  RadioGroup,
+  RadioGroupItem,
+  RadioGroupItemLabel,
+  RadioGroupLabel,
+} from "../../../src/components/radio-group";
 import { ChoiceSelect } from "../../../src/components/choice-select";
 import { CodeBlock } from "../../../src/components/code-block";
 import { MetaRow } from "../../../src/components/meta-row";
 import { NavItem } from "../../../src/components/nav-item";
 import { NumberInput } from "../../../src/components/number-input";
 import { Pill } from "../../../src/components/pill";
-import { Popover } from "../../../src/components/popover";
+import { Popover, PopoverTrigger, PopoverContent } from "../../../src/components/popover";
 import { RiskConfirmation } from "../../../src/components/risk-confirmation";
 import { SegmentedControl } from "../../../src/components/segmented-control";
 import { Slider } from "../../../src/components/slider";
@@ -68,13 +73,9 @@ test("controlled false, zero, and empty string stay live after mount", async () 
   const view = mount(
     <div>
       <Pill active={active}>Fact</Pill>
-      <Popover
-        id="reactive-popover"
-        open={open}
-        defaultOpen
-        trigger={(bindings) => <button {...bindings}>Open</button>}
-      >
-        Panel
+      <Popover id="reactive-popover" open={open} defaultOpen>
+        <PopoverTrigger render={(bindings) => <button {...bindings}>Open</button>} />
+        <PopoverContent keepMounted>Panel</PopoverContent>
       </Popover>
       <Slider label="Amount" value={sliderValue} />
       <NumberInput value={numberValue} />
@@ -160,14 +161,15 @@ test("segmented control, navigation, and shimmer follow later signal values", as
       />
       <NavItem label="Inbox" active={active} />
       <TextShimmer active={active}>Working</TextShimmer>
-      <ChoiceGroup
-        label="Mode"
-        value={selected}
-        options={[
-          { value: "left", label: "Left" },
-          { value: "right", label: "Right" },
-        ]}
-      />
+      <RadioGroup value={selected}>
+        <RadioGroupLabel>Mode</RadioGroupLabel>
+        <RadioGroupItem value="left">
+          <RadioGroupItemLabel>Left</RadioGroupItemLabel>
+        </RadioGroupItem>
+        <RadioGroupItem value="right">
+          <RadioGroupItemLabel>Right</RadioGroupItemLabel>
+        </RadioGroupItem>
+      </RadioGroup>
     </div>,
   );
   const radios = [...view.host.querySelectorAll<HTMLInputElement>("input[type='radio']")];

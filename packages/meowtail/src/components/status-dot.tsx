@@ -1,25 +1,34 @@
 import { h, type Props, type Context } from "meowjsx";
+import type { MaybeSignal } from "meowjsx/signal";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
-
 import { statusDotOptions } from "./status-dot.options";
 export { statusDotOptions } from "./status-dot.options";
 
-export type StatusDotState = (typeof statusDotOptions.axes.state)[number];
+/** A host-supplied work fact; returned does not imply confirmed completion. */
+export type WorkStatus =
+  | "queued"
+  | "running"
+  | "waiting"
+  | "success"
+  | "returned"
+  | "warning"
+  | "error"
+  | "canceled"
+  | "idle"
+  | "unknown";
 
 export interface StatusDotProps extends Props, ThemedProps<typeof statusDotOptions> {
-  /** Diameter in px; the state shape is drawn inside it. */
+  /** A Signal keeps the status live after mount. */
+  status?: MaybeSignal<WorkStatus>;
+  /** Diameter in px for the dot variant. */
   size?: number;
-  /** A soft ring behind the dot, for the one status that leads a surface (header, connection). */
+  /** A soft ring behind the leading dot on a surface. */
   halo?: boolean;
-  className?: Props["className"];
 }
 
-/**
- * A work or connection status marker, optionally with a halo. It is decorative; the owner
- * supplies adjacent accessible status text.
- */
+/** A decorative work-status mark; the owner supplies adjacent accessible text. */
 export function StatusDot(
-  { size = 8, halo = false, className, style, ref, ...props }: StatusDotProps,
+  { status = "unknown", size = 8, halo = false, className, style, ref, ...props }: StatusDotProps,
   context: Context<typeof StatusDot>,
 ) {
   return (
@@ -27,6 +36,7 @@ export function StatusDot(
       {...props}
       className={className}
       aria-hidden="true"
+      data-status={status}
       data-halo={halo ? "true" : undefined}
       style={{ ...(typeof style === "object" ? style : null), "--status-dot-size": `${size}px` }}
       ref={[context.parts.root, ref]}
@@ -36,5 +46,5 @@ export function StatusDot(
 StatusDot.meta = {
   name: "status-dot",
   parts: ["root"],
-  style: defineStyleProps(statusDotOptions, { defaults: { state: "unknown", appearance: "dot" } }),
+  style: defineStyleProps(statusDotOptions, { defaults: { variant: "dot" } }),
 } as const;

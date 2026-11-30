@@ -207,8 +207,11 @@ grid's `rows` and `columns` tracks. There is no `placement`, `anchorRect`, `anch
 prop; direction is read from the DOM. No boolean traps: three or more modes are a string union.
 Callbacks follow `on<Key>Change`, `on<Key>Commit` and `on<Event>`.
 
-Open: each component's default `presentation` and the `modal` value of each popup preset are
-decided in the pilot family and then written here.
+Popover defaults to `presentation="popup"` and non-modal behavior. Explicit `"auto"` selects a
+sheet at 480px and below, using the nearest size container or the trigger's document viewport.
+The default for a sheet is `modal="trap-focus"`. Only explicit `modal={true}` makes the
+background inert and locks document scrolling. The other popup presets settle these choices as
+each family migrates.
 
 ## DOM state and CSS variables
 

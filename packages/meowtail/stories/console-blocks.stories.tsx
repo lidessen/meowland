@@ -91,7 +91,7 @@ const navigation: NavListGroup[] = [
       id: `project-${name}`,
       label: name,
       href: `#project-${name}`,
-      icon: <StatusDot state="unknown" />,
+      icon: <StatusDot status="unknown" />,
     })),
   },
 ];
@@ -105,7 +105,7 @@ const tabs: NavListItem[] = [
 const agentsNow = (
   <Stack gap="compact">
     <Inline gap="compact" align="center">
-      <StatusDot state="success" halo />
+      <StatusDot status="success" halo />
       <Text variant="label">2 agents working</Text>
     </Inline>
     <TextShimmer text="Running bun test settings…" />
@@ -263,7 +263,7 @@ export const ConsoleTasksBlockStory = defineStory({
           activeId="tasks"
           title="Tasks"
           actions={[
-            <Button size="small" variant="primary">
+            <Button size="small" variant="solid">
               <Icon name="plus" size={14} />
               New task
             </Button>,

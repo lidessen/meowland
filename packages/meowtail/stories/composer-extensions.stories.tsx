@@ -16,7 +16,7 @@ import {
 import { Measure } from "./specimen";
 
 const tasks = [
-  { id: "t-101", label: "Redesign the task workbench", state: "processing" as const },
+  { id: "t-101", label: "Redesign the task workbench", state: "running" as const },
   { id: "t-104", label: "Daemon restarts lose the binding", state: "warning" as const },
   { id: "t-105", label: "Paginate the task list", state: "success" as const },
   { id: "t-106", label: "Add reconnect backoff", state: "idle" as const },
@@ -66,7 +66,7 @@ export const ComposerExtensionsStory = defineStory({
             id: task.id,
             label: task.label,
             meta: task.id,
-            leading: <StatusDot state={task.state} />,
+            leading: <StatusDot status={task.state} />,
           })),
       onAccept: (suggestion) => {
         refs.value = [...refs.value, suggestion.id];

@@ -9,6 +9,8 @@ import {
   Select,
   Disclosure,
   Popover,
+  PopoverTrigger,
+  PopoverContent,
   Toolbar,
   type NavListGroup,
 } from "meowtail";
@@ -672,49 +674,47 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
                 </a>
               ))}
             </nav>
-            <Popover
-              id="appearance"
-              className="workshop-appearance"
-              align="end"
-              role="dialog"
-              labelledBy="appearance-trigger"
-              trigger={(bindings) => (
-                <button
-                  {...bindings}
-                  id="appearance-trigger"
-                  className="workshop-icon-button"
-                  type="button"
-                  aria-label="Appearance"
-                  title="Appearance"
-                  data-appearance={scheme}
-                >
-                  <IconSource source={Monitor} size={16} className="appearance-auto" />
-                  <IconSource source={Sun} size={16} className="appearance-light" />
-                  <IconSource source={Moon} size={16} className="appearance-dark" />
-                </button>
-              )}
-            >
-              <fieldset id="appearance-themes" hidden={themes.length < 2}>
-                <legend>Theme</legend>
-                {themes.map(({ value, label }) =>
-                  radio("gallery-theme", value, <span>{label}</span>),
+            <Popover id="appearance" className="workshop-appearance">
+              <PopoverTrigger
+                render={(bindings) => (
+                  <button
+                    {...bindings}
+                    id="appearance-trigger"
+                    className="workshop-icon-button"
+                    type="button"
+                    aria-label="Appearance"
+                    title="Appearance"
+                    data-appearance={scheme}
+                  >
+                    <IconSource source={Monitor} size={16} className="appearance-auto" />
+                    <IconSource source={Sun} size={16} className="appearance-light" />
+                    <IconSource source={Moon} size={16} className="appearance-dark" />
+                  </button>
                 )}
-              </fieldset>
-              <fieldset id="appearance-schemes">
-                <legend>Appearance</legend>
-                {(
-                  [
-                    ["auto", "System", Monitor],
-                    ["light", "Light", Sun],
-                    ["dark", "Dark", Moon],
-                  ] as const
-                ).map(([value, label, icon]) =>
-                  radio("gallery-scheme", value, [
-                    <IconSource source={icon} size={14} />,
-                    <span>{label}</span>,
-                  ]),
-                )}
-              </fieldset>
+              />
+              <PopoverContent keepMounted align="end" aria-labelledby="appearance-trigger">
+                <fieldset id="appearance-themes" hidden={themes.length < 2}>
+                  <legend>Theme</legend>
+                  {themes.map(({ value, label }) =>
+                    radio("gallery-theme", value, <span>{label}</span>),
+                  )}
+                </fieldset>
+                <fieldset id="appearance-schemes">
+                  <legend>Appearance</legend>
+                  {(
+                    [
+                      ["auto", "System", Monitor],
+                      ["light", "Light", Sun],
+                      ["dark", "Dark", Moon],
+                    ] as const
+                  ).map(([value, label, icon]) =>
+                    radio("gallery-scheme", value, [
+                      <IconSource source={icon} size={14} />,
+                      <span>{label}</span>,
+                    ]),
+                  )}
+                </fieldset>
+              </PopoverContent>
             </Popover>
             <a
               id="standalone"

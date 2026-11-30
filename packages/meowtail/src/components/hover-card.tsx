@@ -1,6 +1,9 @@
 import { h, type Child, type Props, type Context } from "meowjsx";
 import { mapSignal, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { Popover, type PopoverTriggerBindings } from "./popover";
+import {
+  LegacyPopup as Popover,
+  type LegacyPopupTriggerBindings as PopoverTriggerBindings,
+} from "../internal/legacy-popup";
 import { copyTextToClipboard } from "../clipboard";
 import { Icon } from "../icons/icon";
 import { elementId } from "../shared/element-id";

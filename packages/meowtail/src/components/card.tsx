@@ -1,5 +1,13 @@
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
-import { createContext, useContext, h, type Props, type Context } from "meowjsx";
+import {
+  composePartRef,
+  createContext,
+  useContext,
+  h,
+  type Child,
+  type Props,
+  type Context,
+} from "meowjsx";
 
 const CardDepth = createContext(0);
 
@@ -7,27 +15,24 @@ import { cardOptions } from "./card.options";
 export { cardOptions } from "./card.options";
 
 export interface CardProps extends Props, ThemedProps<typeof cardOptions> {
-  as?: "div" | "article" | "section" | "button";
+  as?: never;
+  render?: (props: Props) => Child;
   className?: Props["className"];
 }
 
 /** A bordered surface that groups one object's title, content and actions. */
 export function Card(
-  { as = "div", children, className, ref, ...props }: CardProps,
+  { as: _as, children, render, ref, ...props }: CardProps,
   context: Context<typeof Card>,
 ) {
   const depth = useContext(CardDepth);
-  return h(
-    as,
-    {
-      type: as === "button" ? "button" : undefined,
-      ...props,
-      className,
-      "data-card-depth": depth,
-      ref: [context.parts.root, ref],
-    },
-    <CardDepth.Provider value={depth + 1}>{children}</CardDepth.Provider>,
-  );
+  const bindings: Props = {
+    ...props,
+    "data-card-depth": depth,
+    ref: [composePartRef(context.parts.root), ref],
+    children: <CardDepth.Provider value={depth + 1}>{children}</CardDepth.Provider>,
+  };
+  return render ? render(bindings) : <div {...bindings} />;
 }
 Card.meta = {
   name: "card",

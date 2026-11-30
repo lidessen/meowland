@@ -58,7 +58,7 @@ export const DialogFormStory = defineStory({
           aria-describedby="edit-description"
           style={{ width: "min(560px, calc(100vw - 48px))" }}
         >
-          <DialogPanel as="form" method="dialog">
+          <DialogPanel render={(part) => <form {...part} />} method="dialog">
             <DialogHeader
               eyebrow="Pre-delivery check"
               title="Write a verifiable description for this component design and interaction improvement"

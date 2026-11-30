@@ -535,14 +535,14 @@ export function Presentation(
               </Inline>
             </div>
             <label ref={parts["slide-picker"]}>
-              <Inline as="span" gap="group" wrap={false}>
-                <LayoutItem as="span" shrink={false}>
-                  <Inline as="span" gap="group" wrap={false}>
+              <Inline render={(part) => <span {...part} />} gap="group" wrap={false}>
+                <LayoutItem render={(part) => <span {...part} />} shrink={false}>
+                  <Inline render={(part) => <span {...part} />} gap="group" wrap={false}>
                     <Icon name="list" aria-hidden="true" />
                     <span>Contents</span>
                   </Inline>
                 </LayoutItem>
-                <LayoutItem as="span" grow>
+                <LayoutItem render={(part) => <span {...part} />} grow>
                   <select
                     aria-label="Choose slide"
                     title={mapSignal(

@@ -753,7 +753,7 @@ export function postPage(
         <TranslationNotices item={item} locale={locale} />
         <ReadingMeta item={item} locale={locale} />
         <Prose
-          as="article"
+          render={(part) => <article {...part} />}
           dangerouslySetInnerHTML={{ __html: withoutLeadingHeading(item.html) }}
         />
         <Tags item={item} />
@@ -787,7 +787,7 @@ export function thoughtPage(
           items={[{ label: item.dateKey }, ...(item.timeLabel ? [{ label: item.timeLabel }] : [])]}
         />
         <Prose
-          as="article"
+          render={(part) => <article {...part} />}
           dangerouslySetInnerHTML={{ __html: withoutLeadingHeading(item.html) }}
         />
         <Tags item={item} />
@@ -1413,7 +1413,7 @@ export function skillPage(
               </header>
               {skill.files.map((file, index) => (
                 <Prose
-                  as="article"
+                  render={(part) => <article {...part} />}
                   className={`skill-file-panel${index === 0 ? " active" : ""}`}
                   data-skill-panel={file.path}
                   hidden={index !== 0}

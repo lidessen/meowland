@@ -1,11 +1,12 @@
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
-import { h, type Props, type Context } from "meowjsx";
+import { composePartRef, h, type Child, type Props, type Context } from "meowjsx";
 
 import { proseOptions } from "./prose.options";
 export { proseOptions } from "./prose.options";
 
 export interface ProseProps extends Props, ThemedProps<typeof proseOptions> {
-  as?: "div" | "article" | "section";
+  as?: never;
+  render?: (props: Props) => Child;
   className?: Props["className"];
 }
 
@@ -15,10 +16,11 @@ export interface ProseProps extends Props, ThemedProps<typeof proseOptions> {
  * arranging controls and cards stays with Stack, Inline and Grid.
  */
 export function Prose(
-  { as = "div", className, children, ...props }: ProseProps,
+  { as: _as, render, children, ref, ...props }: ProseProps,
   context: Context<typeof Prose>,
 ) {
-  return h(as, { ...props, className, ref: [context.parts.root, props.ref] }, children);
+  const bindings: Props = { ...props, children, ref: [composePartRef(context.parts.root), ref] };
+  return render ? render(bindings) : <div {...bindings} />;
 }
 Prose.meta = {
   name: "prose",

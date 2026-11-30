@@ -37,7 +37,7 @@ export const TextRolesStory = defineStory({
             <Stack gap="group">
               <Text variant="eyebrow">Workspace · Delivery</Text>
               <Inline gap="group" align="center">
-                <Text as="span">
+                <Text render={(part) => <span {...part} />}>
                   <strong>Weekly digest</strong>
                 </Text>
                 <Status state="success" label="On" />
@@ -210,7 +210,7 @@ export const ProseStory = defineStory({
         title="Release notes"
         description="Prose carries the reading content; Section owns the title and description."
       >
-        <Prose as="article">
+        <Prose render={(part) => <article {...part} />}>
           <p>
             This release groups the theme tokens by role. A component picks one material, one text
             role and one spacing step for each relationship, so screens built from them read as one

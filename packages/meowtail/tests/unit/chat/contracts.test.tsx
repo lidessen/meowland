@@ -36,7 +36,9 @@ test("presentation-only latest action and actionable card keep native button sem
   expect(latest).toContain('type="button"');
   expect(latest).toContain("data-latest-message");
   expect(latest).toContain("hidden");
-  expect(renderToHtml(<Card as="button">Artifact</Card>)).toContain('type="button"');
+  expect(
+    renderToHtml(<Card render={(part) => <button type="button" {...part} />}>Artifact</Card>),
+  ).toContain('type="button"');
 });
 
 test("message list continuity is an explicit string state for theme selectors", () => {

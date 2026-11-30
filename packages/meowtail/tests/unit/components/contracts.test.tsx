@@ -114,7 +114,7 @@ test("Alert binds tone to its own root and title without leaking into nested ins
 test("unthemed base components preserve caller classes and native semantics", () => {
   const html = web().renderToHtml(
     <main>
-      <Card as="article" className="feature-card">
+      <Card render={(part) => <article {...part} />} className="feature-card">
         <Badge tone="accent" size="small" className="host-badge">
           Demo
         </Badge>
@@ -141,7 +141,7 @@ test("unthemed base components preserve caller classes and native semantics", ()
           aria-labelledby="dialog-title"
           aria-describedby="dialog-description"
         >
-          <DialogPanel as="form" method="dialog">
+          <DialogPanel render={(part) => <form {...part} />} method="dialog">
             <DialogHeader
               title="Confirm"
               titleId="dialog-title"

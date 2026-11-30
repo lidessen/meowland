@@ -70,7 +70,7 @@ export const DialogLayoutStory = defineStory({
                   }
                 >
                   <DialogPanel
-                    as="form"
+                    render={(part) => <form {...part} />}
                     method="dialog"
                     header={
                       <DialogHeader

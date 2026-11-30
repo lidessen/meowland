@@ -33,9 +33,14 @@ export function Specimen(props: {
 }): Child {
   const { label, note, width, align, children, ...rest } = props;
   return (
-    <Stack {...rest} as="section" gap="group" style={{ maxWidth: widths[width ?? "fill"] }}>
+    <Stack
+      {...rest}
+      render={(part) => <section {...part} />}
+      gap="group"
+      style={{ maxWidth: widths[width ?? "fill"] }}
+    >
       <Stack gap="none">
-        <Text as="p" variant="eyebrow">
+        <Text render={(part) => <p {...part} />} variant="eyebrow">
           {label}
         </Text>
         {note ? <Text variant="caption">{note}</Text> : null}

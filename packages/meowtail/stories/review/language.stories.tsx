@@ -391,7 +391,7 @@ export const DesignLanguageStory = defineStory({
             </Note>
           </div>
           <aside className="language-context">
-            <Card as="section">
+            <Card render={(part) => <section {...part} />}>
               <div className="language-samples">
                 <span className="language-eyebrow">PROJECT / 001</span>
                 <h3>Let details form a whole</h3>

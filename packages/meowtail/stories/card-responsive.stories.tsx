@@ -71,7 +71,7 @@ export const CardResponsiveHeaderStory = defineStory({
           </Card>
         </div>
         <Inline align="start">
-          <Card as="button" data-card-responsive="button">
+          <Card render={(part) => <button type="button" {...part} />} data-card-responsive="button">
             <CardHeader>
               <CardTitle>Header-only button card</CardTitle>
               <CardDescription>Content decides the natural width.</CardDescription>

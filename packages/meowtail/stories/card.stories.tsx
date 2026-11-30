@@ -35,7 +35,7 @@ export const CardCompositionStory = defineStory({
   render: () => (
     <Measure>
       <Stack gap="panel" data-card-example>
-        <Card as="article" aria-labelledby="card-project-title">
+        <Card render={(part) => <article {...part} />} aria-labelledby="card-project-title">
           <CardHeader>
             <CardTitle id="card-project-title">Component checks before release</CardTitle>
             <CardDescription>
@@ -51,9 +51,9 @@ export const CardCompositionStory = defineStory({
             </CardAction>
           </CardHeader>
           <CardContent>
-            <Card as="section" aria-labelledby="card-reading-title">
+            <Card render={(part) => <section {...part} />} aria-labelledby="card-reading-title">
               <CardHeader>
-                <CardTitle as="h3" id="card-reading-title">
+                <CardTitle render={(part) => <h3 {...part} />} id="card-reading-title">
                   Message reading and long code previews
                 </CardTitle>
                 <CardDescription>
@@ -79,9 +79,9 @@ export const CardCompositionStory = defineStory({
                 </Button>
               </CardFooter>
             </Card>
-            <Card as="section" aria-labelledby="card-recovery-title">
+            <Card render={(part) => <section {...part} />} aria-labelledby="card-recovery-title">
               <CardHeader>
-                <CardTitle as="h3" id="card-recovery-title">
+                <CardTitle render={(part) => <h3 {...part} />} id="card-recovery-title">
                   Draft recovery after continuous input and a failed submit
                 </CardTitle>
                 <CardDescription>
@@ -96,7 +96,9 @@ export const CardCompositionStory = defineStory({
                 </p>
                 <Card variant="surface">
                   <CardHeader>
-                    <CardTitle as="h4">A separate verification environment</CardTitle>
+                    <CardTitle render={(part) => <h4 {...part} />}>
+                      A separate verification environment
+                    </CardTitle>
                     <CardDescription>
                       This resource needs its own boundary, so the surface is explicit.
                     </CardDescription>
@@ -114,7 +116,7 @@ export const CardCompositionStory = defineStory({
             </Button>
           </CardFooter>
         </Card>
-        <Card as="section" aria-labelledby="card-reference-title">
+        <Card render={(part) => <section {...part} />} aria-labelledby="card-reference-title">
           <CardHeader>
             <CardTitle id="card-reference-title">Related references</CardTitle>
             <CardDescription>

@@ -1,6 +1,8 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h, createThemePlugin } from "meowjsx";
-import { createWebRenderer } from "meowjsx/web";
+import { createWebRenderer, getElementPart } from "meowjsx/web";
+import { signal } from "meowjsx/signal";
+import { mountComponent } from "./mount";
 import { Container } from "../../../src/components/container";
 import { Stack } from "../../../src/components/stack";
 import { Inline } from "../../../src/components/inline";
@@ -18,8 +20,14 @@ import { createMeowtail } from "../../../src/registry";
 test("layout items own flex placement without changing content semantics", () => {
   const web = createWebRenderer(createRuntime());
   const html = web.renderToHtml(
-    <Inline as="footer" wrap={false}>
-      <LayoutItem as="section" grow basis="0%" alignSelf="baseline" aria-label="Content">
+    <Inline render={(part) => <footer {...part} />} wrap={false}>
+      <LayoutItem
+        render={(part) => <section {...part} />}
+        grow
+        basis="0%"
+        alignSelf="baseline"
+        aria-label="Content"
+      >
         Long content
       </LayoutItem>
       <LayoutItem shrink={false}>
@@ -36,6 +44,41 @@ test("layout items own flex placement without changing content semantics", () =>
   expect(html).toContain("flex-shrink:0");
   expect(html).not.toContain("alignSelf=");
   expect(html).not.toContain("grow=");
+});
+
+test("a custom layout element receives its slot, ref and children once per mount", async () => {
+  const label = signal("Before");
+  const runtime = createRuntime({ plugins: [createMeowtail()] });
+  let calls = 0;
+  let bound: HTMLElement | undefined;
+  const view = mountComponent(
+    <Stack
+      gap="panel"
+      render={(part) => {
+        calls++;
+        return <section {...part} />;
+      }}
+      ref={(element: HTMLElement) => {
+        bound = element;
+      }}
+    >
+      {label}
+    </Stack>,
+    runtime,
+  );
+  try {
+    const section = view.host.querySelector("section")!;
+    expect(section).toBe(bound!);
+    expect(getElementPart(section)?.component).toBe("stack");
+    expect(section.getAttribute("data-option-layout-gap")).toBe("panel");
+    expect(section.style.flexDirection).toBe("column");
+    label.value = "After";
+    await Promise.resolve();
+    expect(section.textContent).toBe("After");
+    expect(calls).toBe(1);
+  } finally {
+    view.unmount();
+  }
 });
 
 test("layout spacing defaults preserve gap and expose axis overrides through metadata", () => {
@@ -100,9 +143,9 @@ test("field group associates supplementary text and retains native disabled sema
 test("unthemed layouts retain semantic elements and structure without choosing visual spacing", () => {
   const web = createWebRenderer(createRuntime());
   const html = web.renderToHtml(
-    <Container as="main" width="narrow" aria-label="Workspace">
+    <Container render={(part) => <main {...part} />} width="narrow" aria-label="Workspace">
       <Stack gap="panel">
-        <Inline as="nav" wrap={false} align="start" justify="between">
+        <Inline render={(part) => <nav {...part} />} wrap={false} align="start" justify="between">
           Tools
         </Inline>
         <Grid columns={3} gap="group">

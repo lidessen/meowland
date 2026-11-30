@@ -63,8 +63,10 @@ const compactEmptyState: JSX.Element = <EmptyState title="Empty" size="compact" 
 const invalidEmptyState: JSX.Element = <EmptyState title="Empty" size="tiny" />;
 void compactEmptyState;
 void invalidEmptyState;
-const card: JSX.Element = <Card as="article">Content</Card>;
-const inlineSlot: JSX.Element = <Inline as="span">Inline slot content</Inline>;
+const card: JSX.Element = <Card render={(part) => <article {...part} />}>Content</Card>;
+const inlineSlot: JSX.Element = (
+  <Inline render={(part) => <span {...part} />}>Inline slot content</Inline>
+);
 void inlineSlot;
 const badge: JSX.Element = <Badge tone="accent">Demo</Badge>;
 const field: JSX.Element = (
@@ -112,7 +114,7 @@ void invalidAvatar;
 const dialog: JSX.Element = (
   <Dialog>
     <DialogContent aria-labelledby="dialog-title">
-      <DialogPanel as="form" header={<DialogHeader title="Confirm" />}>
+      <DialogPanel render={(part) => <form {...part} />} header={<DialogHeader title="Confirm" />}>
         <Textarea name="reason" />
         <DialogActions>
           <Button variant="quiet">Cancel</Button>

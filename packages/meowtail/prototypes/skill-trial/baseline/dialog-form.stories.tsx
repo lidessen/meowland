@@ -46,7 +46,7 @@ export const DialogFormStory = defineStory({
           The local sample has not been modified yet.
         </p>
         <DialogContent keepMounted aria-labelledby="edit-title" aria-describedby="edit-description">
-          <DialogPanel as="form" method="dialog">
+          <DialogPanel render={(part) => <form {...part} />} method="dialog">
             <DialogHeader
               eyebrow="Pre-delivery check"
               title="Write a verifiable description for this component design and interaction improvement"

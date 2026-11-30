@@ -42,7 +42,7 @@ export const ButtonsStory = defineStory({
   render: () => (
     <Measure width="narrow">
       <Stack data-button-composition>
-        <Stack as="header" gap="group">
+        <Stack render={(part) => <header {...part} />} gap="group">
           <h2 style={{ margin: 0, fontSize: uiTokens.type.title, fontWeight: 600 }}>
             Ready to deliver this change
           </h2>
@@ -60,7 +60,11 @@ export const ButtonsStory = defineStory({
             Continue editing
           </Button>
         </ActionRow>
-        <Stack as="section" gap="group" aria-label="Actions not yet available">
+        <Stack
+          render={(part) => <section {...part} />}
+          gap="group"
+          aria-label="Actions not yet available"
+        >
           <span style={{ color: uiTokens.ink.secondary, fontSize: uiTokens.type.caption }}>
             No submission target selected yet
           </span>
@@ -84,7 +88,11 @@ export const ButtonsStory = defineStory({
         >
           Choose an action to see immediate feedback.
         </span>
-        <Inline as="section" gap="section" aria-label="Discard draft demo">
+        <Inline
+          render={(part) => <section {...part} />}
+          gap="section"
+          aria-label="Discard draft demo"
+        >
           <LayoutItem grow>
             <Stack gap="group">
               <h2 style={{ margin: 0, fontSize: uiTokens.type.body, fontWeight: 600 }}>

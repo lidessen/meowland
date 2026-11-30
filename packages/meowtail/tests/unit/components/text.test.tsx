@@ -15,7 +15,7 @@ test("text is a paragraph in the body role unless the caller picks a role and el
   const html = render(
     <div>
       <Text>Body copy</Text>
-      <Text variant="eyebrow" as="span">
+      <Text variant="eyebrow" render={(part) => <span {...part} />}>
         Group
       </Text>
     </div>,
@@ -35,7 +35,7 @@ test("text roles accept a signal", () => {
 
 test("prose wraps native reading content and caps the measure by default", () => {
   const html = render(
-    <Prose as="article">
+    <Prose render={(part) => <article {...part} />}>
       <h2>Overview</h2>
       <p>Paragraph</p>
     </Prose>,

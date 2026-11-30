@@ -29,7 +29,12 @@ export const LayoutCompositionStory = defineStory({
   render: () => (
     <Measure width="content">
       <Stack gap="panel">
-        <Inline as="header" gap="group" align="baseline" data-layout-summary>
+        <Inline
+          render={(part) => <header {...part} />}
+          gap="group"
+          align="baseline"
+          data-layout-summary
+        >
           <small>Default connection</small>
           <Inline gap="group" align="baseline">
             <strong>Codex</strong>
@@ -49,7 +54,12 @@ export const LayoutCompositionStory = defineStory({
             <Button variant="outline">Edit connection</Button>
           </LayoutItem>
         </Inline>
-        <Inline as="footer" gap="group" rowGap="section" data-layout-actions>
+        <Inline
+          render={(part) => <footer {...part} />}
+          gap="group"
+          rowGap="section"
+          data-layout-actions
+        >
           <Button>Save current configuration</Button>
           <Button variant="outline">Restore default configuration</Button>
           <Button variant="quiet">Check connection availability</Button>
@@ -211,7 +221,7 @@ export const NaturalPageContainerStory = defineStory({
   covers: ["Container page", "page inset tokens", "natural document scroll", "draft continuity"],
   container: (children) => <div data-container-page-scope>{children}</div>,
   render: () => (
-    <Container as="main" width="page" data-container-page>
+    <Container render={(part) => <main {...part} />} width="page" data-container-page>
       <Stack>
         <PageHeader
           title="Check page whitespace and reading order"
@@ -232,7 +242,7 @@ export const NaturalPageContainerStory = defineStory({
             </p>
           ))}
         </Stack>
-        <Inline as="footer">
+        <Inline render={(part) => <footer {...part} />}>
           <Button variant="outline">Check trailing actions</Button>
           <span>
             Trailing actions keep their natural position and never cover the body as a fixed

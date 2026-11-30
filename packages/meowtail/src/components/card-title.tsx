@@ -1,22 +1,20 @@
-import { h, type Props, type Context } from "meowjsx";
+import { composePartRef, h, type Child, type Props, type Context } from "meowjsx";
 import { nestedHeadingLevel } from "./heading-level";
 
 export interface CardTitleProps extends Props {
-  /** Defaults to one level below the surrounding `Page` or `Section` heading (h2 at the top). */
-  as?: "h2" | "h3" | "h4" | "h5" | "h6";
+  as?: never;
+  /** Defaults to one level below the surrounding page or section heading. */
+  render?: (props: Props) => Child;
   className?: Props["className"];
 }
 
 /** The title of a card. */
 export function CardTitle(
-  {
-    as = `h${nestedHeadingLevel()}` as NonNullable<CardTitleProps["as"]>,
-    children,
-    className,
-    ...props
-  }: CardTitleProps,
+  { as: _as, render, children, ref, ...props }: CardTitleProps,
   context: Context<typeof CardTitle>,
 ) {
-  return h(as, { ...props, className, ref: [context.parts.root, props.ref] }, children);
+  const tag = `h${nestedHeadingLevel()}`;
+  const bindings: Props = { ...props, children, ref: [composePartRef(context.parts.root), ref] };
+  return render ? render(bindings) : h(tag, bindings);
 }
 CardTitle.meta = { name: "card-title", parts: ["root"] } as const;

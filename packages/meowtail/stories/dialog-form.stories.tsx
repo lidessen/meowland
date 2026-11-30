@@ -48,7 +48,7 @@ export const DialogFormStory = defineStory({
         </Note>
         <DialogContent keepMounted aria-labelledby="edit-title" aria-describedby="edit-description">
           <DialogPanel
-            as="form"
+            render={(part) => <form {...part} />}
             method="dialog"
             header={
               <DialogHeader

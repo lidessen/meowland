@@ -136,7 +136,7 @@ const layouts: readonly SlideDefinition[] = [
           </small>
         }
       >
-        <Grid as="ol" columns={3} gap="panel">
+        <Grid render={(part) => <ol {...part} />} columns={3} gap="panel">
           <li>
             <Stack>
               <h3>Observe</h3>

@@ -1,39 +1,39 @@
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
-import { h, type Props, type Context } from "meowjsx";
-import type { LayoutAlign, LayoutElement } from "./layout-types";
+import { composePartRef, h, type Props, type Context, type Child } from "meowjsx";
+import type { LayoutAlign } from "./layout-types";
 import { layoutStyle } from "../shared/layout-style";
 import { gridMinColumn, gridOptions } from "./grid.options";
 export { gridMinColumn, gridOptions } from "./grid.options";
 
 export interface GridProps extends Props, ThemedProps<typeof gridOptions> {
-  as?: LayoutElement;
+  as?: never;
+  /** Supplies another host element while retaining the layout bindings. */
+  render?: (props: Props) => Child;
   align?: LayoutAlign;
   className?: Props["className"];
   columns?: "auto" | 1 | 2 | 3 | 4;
 }
 /** Lays out children in responsive columns. */
 export function Grid(
-  { as = "div", align = "stretch", columns = "auto", children, ...props }: GridProps,
+  { as: _as, align = "stretch", columns = "auto", render, children, ref, ...props }: GridProps,
   context: Context<typeof Grid>,
 ) {
-  return h(
-    as,
-    {
-      ...props,
-      ref: [context.parts.root, props.ref],
-      style: layoutStyle(props.style, {
-        display: "grid",
-        gridTemplateColumns:
-          columns === "auto"
-            ? `repeat(auto-fit, minmax(min(100%, var(${gridMinColumn.name}, 100%)), 1fr))`
-            : `repeat(${columns}, minmax(0, 1fr))`,
-        alignItems: align,
-        minWidth: 0,
-        minHeight: 0,
-      }),
-    },
+  const bindings: Props = {
+    ...props,
     children,
-  );
+    ref: [composePartRef(context.parts.root), ref],
+    style: layoutStyle(props.style, {
+      display: "grid",
+      gridTemplateColumns:
+        columns === "auto"
+          ? `repeat(auto-fit, minmax(min(100%, var(${gridMinColumn.name}, 100%)), 1fr))`
+          : `repeat(${columns}, minmax(0, 1fr))`,
+      alignItems: align,
+      minWidth: 0,
+      minHeight: 0,
+    }),
+  };
+  return render ? render(bindings) : <div {...bindings} />;
 }
 Grid.meta = {
   name: "grid",

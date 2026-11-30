@@ -1,27 +1,27 @@
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
-import { h, type Props, type Context } from "meowjsx";
+import { composePartRef, h, type Props, type Context, type Child } from "meowjsx";
 import { layoutStyle } from "../shared/layout-style";
 import { containerOptions } from "./container.options";
 export { containerOptions } from "./container.options";
 
 export interface ContainerProps extends Props, ThemedProps<typeof containerOptions> {
-  as?: "div" | "section" | "main" | "article" | "aside";
+  as?: never;
+  /** Supplies another host element while retaining the layout bindings. */
+  render?: (props: Props) => Child;
   className?: Props["className"];
 }
 /** Centers content at one of the page widths. */
 export function Container(
-  { as = "div", children, ...props }: ContainerProps,
+  { as: _as, render, children, ref, ...props }: ContainerProps,
   context: Context<typeof Container>,
 ) {
-  return h(
-    as,
-    {
-      ...props,
-      ref: [context.parts.root, props.ref],
-      style: layoutStyle(props.style, { width: "100%", minWidth: 0, marginInline: "auto" }),
-    },
+  const bindings: Props = {
+    ...props,
     children,
-  );
+    ref: [composePartRef(context.parts.root), ref],
+    style: layoutStyle(props.style, { width: "100%", minWidth: 0, marginInline: "auto" }),
+  };
+  return render ? render(bindings) : <div {...bindings} />;
 }
 Container.meta = {
   name: "container",

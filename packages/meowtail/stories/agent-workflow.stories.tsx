@@ -308,7 +308,7 @@ export function agentWorkflowDemo(narrow = false): Child {
         >
           Simulate connection loss
         </Button>
-        <Text variant="caption" as="span" role="status">
+        <Text variant="caption" render={(part) => <span {...part} />} role="status">
           {feedback}
         </Text>
       </Inline>

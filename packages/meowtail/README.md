@@ -266,8 +266,7 @@ while content and native semantics are still carried by real components. The pag
 no new serializable recursive layout template or second layout engine was added.
 
 Use this set of layout primitives and do not reimplement direction, alignment, and spacing in applications. Stack/Inline/Grid `rowGap` and
-`columnGap` default to auto (following gap) and can use the same semantic spacing independently. Layouts can use `as="header"` or
-`as="footer"` to keep region semantics; components do not choose business breakpoints, text truncation, or wrapping strategies for the host.
+`columnGap` default to auto (following gap) and can use the same semantic spacing independently. Use the `render` callback to choose a semantic element such as a header or footer and spread the supplied bindings onto it.
 
 `ActionRow` is the row for any set of actions: it stays on one line while it fits, and when it does not, the whole row stacks at once, each text action on a full-width line in DOM order and the icon actions together on one line, so a row never wraps ragged or leaves one action alone. `align` is `start` (default) or `end`. `CardFooter`, `DialogActions` and `ChatQuestion` actions follow the same rule. The fit is measured on the client; server-rendered and static output keeps a plain wrapping row. `ActionRail` is one action row with named `leading`, `trailing`, and `submit` slots. The rail owns start/end anchoring and the rule that the submit action stays visible while flexible leading and trailing actions wrap; callers pass actions rather than layout classes. `MetaRow` is one page-level fact row: `items` carry an optional icon and a short label, separators are generated between facts, `progress` appends one optional progress fact (finite values clamp to 0–100; non-finite values are omitted), and `align`/`progressTone` select the two finite presentations. Neither component owns business state or actions.
 
@@ -298,16 +297,16 @@ height and minimum size. A Stack without a height constraint keeps natural flow,
 </Inline>
 
 // Actions sit close together, with clearer line spacing when they wrap.
-<Inline as="footer" gap="group" rowGap="section">{actions}</Inline>
+<Inline render={(part) => <footer {...part} />} gap="group" rowGap="section">{actions}</Inline>
 ```
 
 Meowbook's "Layout composition · Text baseline and fixed actions" covers these compositions and long model identifiers together.
 
 ### Text and reading content
 
-`Text` is one run of copy in a theme text role: `variant` is `body` (default), `secondary`, `caption`, or `eyebrow` (the small-caps group label used by menus and specimen labels), and `as` is `p` (default), `span`, or `div`. Emphasis and fine print keep their native `strong`, `em` and `small` inside it. Headings stay with `PageHeader`, `Page` and `Section`, field labels with `Field`, and code with the code components; Text has no tone, because state color belongs to `Status`, `Badge` and `Alert`, which carry non-color cues.
+`Text` is one run of copy in a theme text role: `variant` is `body` (default), `secondary`, `caption`, or `eyebrow` (the small-caps group label used by menus and specimen labels), and renders a paragraph by default. Supply a span through `render` for inline text. Emphasis and fine print keep their native `strong`, `em` and `small` inside it. Headings stay with `PageHeader`, `Page` and `Section`, field labels with `Field`, and code with the code components; Text has no tone, because state color belongs to `Status`, `Badge` and `Alert`, which carry non-color cues.
 
-`Prose` holds long-form reading content: native `h2`–`h4`, paragraphs, lists, quotes, `pre`/`code`, rules, tables, links and images inside it take one reading rhythm, shared with chat message content and rendered assistant markdown. `measure="reading"` (default) caps lines at `uiTokens.layout.measure`; `measure="fill"` takes the parent's width; `as` is `div`, `article`, or `section`. Arranging controls and cards stays with Stack, Inline and Grid. Neither component joins the JSON catalog, and Meowslides keeps its own presentation typography.
+`Prose` holds long-form reading content: native `h2`–`h4`, paragraphs, lists, quotes, `pre`/`code`, rules, tables, links and images inside it take one reading rhythm, shared with chat message content and rendered assistant markdown. `measure="reading"` (default) caps lines at `uiTokens.layout.measure`; `measure="fill"` takes the parent's width. The default element is a div. Use `render` for an article or section. Arranging controls and cards stays with Stack, Inline and Grid. Neither component joins the JSON catalog, and Meowslides keeps its own presentation typography.
 
 `DescriptionList` / `DescriptionItem term={...}` organize related labels and values with native `dl` / `dt` / `dd`.
 Labels in the same group take their natural width up to a cap, and values share a column start; when the local container is too narrow, each item stacks label above value

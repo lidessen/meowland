@@ -918,10 +918,9 @@
     },
     "props": [
       {
-        "name": "as",
-        "type": "\"div\" | \"article\" | \"section\" | \"button\"",
+        "name": "render",
+        "type": "(props: Props) => Child",
         "optional": true,
-        "default": "\"div\"",
         "liveness": "unknown"
       },
       {
@@ -1039,11 +1038,10 @@
     "options": {},
     "props": [
       {
-        "name": "as",
-        "type": "\"h2\" | \"h3\" | \"h4\" | \"h5\" | \"h6\"",
+        "name": "render",
+        "type": "(props: Props) => Child",
         "optional": true,
-        "description": "Defaults to one level below the surrounding `Page` or `Section` heading (h2 at the top).",
-        "default": "`h${nestedHeadingLevel()}` as NonNullable<CardTitleProps[\"as\"]>",
+        "description": "Defaults to one level below the surrounding page or section heading.",
         "liveness": "unknown"
       },
       {
@@ -2767,10 +2765,10 @@
     },
     "props": [
       {
-        "name": "as",
-        "type": "\"div\" | \"section\" | \"main\" | \"article\" | \"aside\"",
+        "name": "render",
+        "type": "(props: Props) => Child",
         "optional": true,
-        "default": "\"div\"",
+        "description": "Supplies another host element while retaining the layout bindings.",
         "liveness": "unknown"
       },
       {
@@ -3075,10 +3073,9 @@
     "options": {},
     "props": [
       {
-        "name": "as",
-        "type": "\"div\" | \"form\"",
+        "name": "render",
+        "type": "(props: Props) => Child",
         "optional": true,
-        "default": "\"div\"",
         "liveness": "unknown"
       },
       {
@@ -3548,10 +3545,10 @@
     },
     "props": [
       {
-        "name": "as",
-        "type": "LayoutElement",
+        "name": "render",
+        "type": "(props: Props) => Child",
         "optional": true,
-        "default": "\"div\"",
+        "description": "Supplies another host element while retaining the layout bindings.",
         "liveness": "unknown"
       },
       {
@@ -3873,10 +3870,10 @@
     },
     "props": [
       {
-        "name": "as",
-        "type": "LayoutElement",
+        "name": "render",
+        "type": "(props: Props) => Child",
         "optional": true,
-        "default": "\"div\"",
+        "description": "Supplies another host element while retaining the layout bindings.",
         "liveness": "unknown"
       },
       {
@@ -4182,10 +4179,10 @@
     "options": {},
     "props": [
       {
-        "name": "as",
-        "type": "LayoutElement",
+        "name": "render",
+        "type": "(props: Props) => Child",
         "optional": true,
-        "default": "\"div\"",
+        "description": "Supplies another host element while retaining the layout bindings.",
         "liveness": "unknown"
       },
       {
@@ -5624,10 +5621,9 @@
     },
     "props": [
       {
-        "name": "as",
-        "type": "\"div\" | \"article\" | \"section\"",
+        "name": "render",
+        "type": "(props: Props) => Child",
         "optional": true,
-        "default": "\"div\"",
         "liveness": "unknown"
       },
       {
@@ -6678,10 +6674,10 @@
     },
     "props": [
       {
-        "name": "as",
-        "type": "LayoutElement",
+        "name": "render",
+        "type": "(props: Props) => Child",
         "optional": true,
-        "default": "\"div\"",
+        "description": "Supplies another host element while retaining the layout bindings.",
         "liveness": "unknown"
       },
       {
@@ -7266,11 +7262,10 @@
     },
     "props": [
       {
-        "name": "as",
-        "type": "\"p\" | \"span\" | \"div\"",
+        "name": "render",
+        "type": "(props: Props) => Child",
         "optional": true,
-        "description": "A paragraph by default; `span` for a run inside a line, `div` for a block that holds other blocks.",
-        "default": "\"p\"",
+        "description": "A paragraph by default. Use a span for a run inside a line.",
         "liveness": "unknown"
       },
       {

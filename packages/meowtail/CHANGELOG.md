@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Change the host element of layout, typography, Card, and DialogPanel parts through their
+  `render` callback. Forward the supplied props to keep the part bindings and geometry.
 - Use `none`, `group`, `section`, and `panel` for layout gaps, including serialized
   RegionLayout descriptions. The spacing tokens and default geometry are unchanged.
 - Use a native `Dialog` with trigger, content, title, description, and close parts. It replaces

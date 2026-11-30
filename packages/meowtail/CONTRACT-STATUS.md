@@ -1,6 +1,6 @@
 # Component contract status
 
-This table is generated from the v2 static audit: 173 component entries and 69 findings (change-details: 23, legacy-state: 9, props-uninspected: 3, retired-component: 4, retired-prop: 30). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
+This table is generated from the v2 static audit: 173 component entries and 59 findings (change-details: 23, legacy-state: 9, props-uninspected: 3, retired-component: 4, retired-prop: 20). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
 
 The audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness and owned JSX state. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).
 
@@ -22,13 +22,13 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `badge`                        | Beta         | None detected by these rules                                                                                                                  |
 | `breadcrumb`                   | Beta         | None detected by these rules                                                                                                                  |
 | `button`                       | Beta         | None detected by these rules                                                                                                                  |
-| `card`                         | Beta         | retired-prop: `as`                                                                                                                            |
+| `card`                         | Beta         | None detected by these rules                                                                                                                  |
 | `card-action`                  | Beta         | None detected by these rules                                                                                                                  |
 | `card-content`                 | Beta         | None detected by these rules                                                                                                                  |
 | `card-description`             | Beta         | None detected by these rules                                                                                                                  |
 | `card-footer`                  | Beta         | None detected by these rules                                                                                                                  |
 | `card-header`                  | Beta         | None detected by these rules                                                                                                                  |
-| `card-title`                   | Beta         | retired-prop: `as`                                                                                                                            |
+| `card-title`                   | Beta         | None detected by these rules                                                                                                                  |
 | `chart`                        | Beta         | legacy-state: `data-state`                                                                                                                    |
 | `chat-attachments`             | Beta         | None detected by these rules                                                                                                                  |
 | `chat-bubble`                  | Beta         | None detected by these rules                                                                                                                  |
@@ -56,7 +56,7 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `command-palette`              | Beta         | change-details: `onOpenChange`                                                                                                                |
 | `command-trigger`              | Experimental | None detected by these rules                                                                                                                  |
 | `composer-panel`               | Beta         | change-details: `onValueChange`                                                                                                               |
-| `container`                    | Beta         | retired-prop: `as`                                                                                                                            |
+| `container`                    | Beta         | None detected by these rules                                                                                                                  |
 | `context-menu`                 | Beta         | change-details: `onOpenChange`                                                                                                                |
 | `credential-source`            | Beta         | None detected by these rules                                                                                                                  |
 | `description-item`             | Beta         | None detected by these rules                                                                                                                  |
@@ -68,7 +68,7 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `dialog-content`               | Experimental | None detected by these rules                                                                                                                  |
 | `dialog-description`           | Experimental | None detected by these rules                                                                                                                  |
 | `dialog-header`                | Beta         | retired-prop: `descriptionId`                                                                                                                 |
-| `dialog-panel`                 | Beta         | retired-prop: `as`                                                                                                                            |
+| `dialog-panel`                 | Beta         | None detected by these rules                                                                                                                  |
 | `dialog-title`                 | Experimental | None detected by these rules                                                                                                                  |
 | `dialog-trigger`               | Experimental | None detected by these rules                                                                                                                  |
 | `diff-block`                   | Beta         | None detected by these rules                                                                                                                  |
@@ -83,19 +83,19 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `fieldset-description`         | Experimental | None detected by these rules                                                                                                                  |
 | `fieldset-legend`              | Experimental | None detected by these rules                                                                                                                  |
 | `form`                         | Beta         | None detected by these rules                                                                                                                  |
-| `grid`                         | Beta         | retired-prop: `as`                                                                                                                            |
+| `grid`                         | Beta         | None detected by these rules                                                                                                                  |
 | `hover-card`                   | Beta         | retired-prop: `trigger`                                                                                                                       |
 | `icon-button`                  | Beta         | None detected by these rules                                                                                                                  |
 | `icon-rail`                    | Beta         | legacy-state: `data-state`; retired-component: `IconRail`                                                                                     |
 | `image-lightbox`               | Beta         | retired-prop: `trigger`                                                                                                                       |
 | `image-preview`                | Beta         | None detected by these rules                                                                                                                  |
-| `inline`                       | Beta         | retired-prop: `as`                                                                                                                            |
+| `inline`                       | Beta         | None detected by these rules                                                                                                                  |
 | `input`                        | Beta         | None detected by these rules                                                                                                                  |
 | `item`                         | Beta         | retired-prop: `as`; retired-prop: `href`                                                                                                      |
 | `json-block`                   | Beta         | None detected by these rules                                                                                                                  |
 | `json-tree`                    | Beta         | None detected by these rules                                                                                                                  |
 | `kbd`                          | Experimental | None detected by these rules                                                                                                                  |
-| `layout-item`                  | Beta         | retired-prop: `as`                                                                                                                            |
+| `layout-item`                  | Beta         | None detected by these rules                                                                                                                  |
 | `link`                         | Beta         | None detected by these rules                                                                                                                  |
 | `list-group`                   | Beta         | None detected by these rules                                                                                                                  |
 | `list-row`                     | Beta         | legacy-state: `data-state`                                                                                                                    |
@@ -125,7 +125,7 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `process-group`                | Beta         | None detected by these rules                                                                                                                  |
 | `process-step`                 | Beta         | None detected by these rules                                                                                                                  |
 | `progress`                     | Beta         | None detected by these rules                                                                                                                  |
-| `prose`                        | Beta         | retired-prop: `as`                                                                                                                            |
+| `prose`                        | Beta         | None detected by these rules                                                                                                                  |
 | `radio-group`                  | Experimental | None detected by these rules                                                                                                                  |
 | `radio-group-item`             | Experimental | None detected by these rules                                                                                                                  |
 | `radio-group-item-description` | Experimental | None detected by these rules                                                                                                                  |
@@ -155,7 +155,7 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `skeleton-boundary`            | Beta         | None detected by these rules                                                                                                                  |
 | `slider`                       | Beta         | change-details: `onValueChange`                                                                                                               |
 | `spinner`                      | Beta         | None detected by these rules                                                                                                                  |
-| `stack`                        | Beta         | retired-prop: `as`                                                                                                                            |
+| `stack`                        | Beta         | None detected by these rules                                                                                                                  |
 | `stat`                         | Beta         | retired-prop: `href`                                                                                                                          |
 | `stat-group`                   | Experimental | None detected by these rules                                                                                                                  |
 | `status`                       | Beta         | None detected by these rules                                                                                                                  |
@@ -166,7 +166,7 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `tag`                          | Beta         | None detected by these rules                                                                                                                  |
 | `task-list`                    | Beta         | None detected by these rules                                                                                                                  |
 | `terminal-block`               | Beta         | None detected by these rules                                                                                                                  |
-| `text`                         | Beta         | retired-prop: `as`                                                                                                                            |
+| `text`                         | Beta         | None detected by these rules                                                                                                                  |
 | `text-shimmer`                 | Beta         | legacy-state: `data-state`                                                                                                                    |
 | `textarea`                     | Beta         | None detected by these rules                                                                                                                  |
 | `timeline`                     | Beta         | None detected by these rules                                                                                                                  |

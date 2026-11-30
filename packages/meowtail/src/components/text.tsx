@@ -1,5 +1,5 @@
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
-import { h, type Context, type Props } from "meowjsx";
+import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
 
 /**
  * The text roles a host places between components. Each role is one the theme
@@ -12,8 +12,9 @@ import { textOptions } from "./text.options";
 export { textOptions } from "./text.options";
 
 export interface TextProps extends Props, ThemedProps<typeof textOptions> {
-  /** A paragraph by default; `span` for a run inside a line, `div` for a block that holds other blocks. */
-  as?: "p" | "span" | "div";
+  as?: never;
+  /** A paragraph by default. Use a span for a run inside a line. */
+  render?: (props: Props) => Child;
   className?: Props["className"];
 }
 
@@ -22,15 +23,11 @@ export interface TextProps extends Props, ThemedProps<typeof textOptions> {
  * native elements (`strong`, `em`, `small`) inside it.
  */
 export function Text(
-  { as = "p", className, children, ref, ...props }: TextProps,
+  { as: _as, render, children, ref, ...props }: TextProps,
   context: Context<typeof Text>,
 ) {
-  const Tag = as;
-  return (
-    <Tag {...props} className={className} ref={[context.parts.root, ref]}>
-      {children}
-    </Tag>
-  );
+  const bindings: Props = { ...props, children, ref: [composePartRef(context.parts.root), ref] };
+  return render ? render(bindings) : <p {...bindings} />;
 }
 Text.meta = {
   name: "text",

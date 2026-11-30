@@ -18,7 +18,7 @@ test("composed cards retain heading hierarchy, host semantics and actions withou
   runtime.use(createMeowtail());
   const web = createWebRenderer(runtime);
   const view = (
-    <Card as="article" aria-labelledby="project-title" className="host">
+    <Card render={(part) => <article {...part} />} aria-labelledby="project-title" className="host">
       <CardHeader>
         <CardTitle id="project-title">Project record</CardTitle>
         <CardDescription>Changes to confirm</CardDescription>
@@ -27,9 +27,13 @@ test("composed cards retain heading hierarchy, host semantics and actions withou
         </CardAction>
       </CardHeader>
       <CardContent>
-        <Card as="section" variant="embedded" aria-labelledby="task-title">
+        <Card
+          render={(part) => <section {...part} />}
+          variant="embedded"
+          aria-labelledby="task-title"
+        >
           <CardHeader>
-            <CardTitle as="h3" id="task-title">
+            <CardTitle render={(part) => <h3 {...part} />} id="task-title">
               Embedded task
             </CardTitle>
           </CardHeader>

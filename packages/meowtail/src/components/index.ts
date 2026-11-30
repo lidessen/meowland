@@ -170,7 +170,7 @@ export {
   type DescriptionItemProps,
   descriptionListOptions,
 } from "./description-list";
-export type { LayoutAlign, LayoutJustify, LayoutGap, LayoutElement } from "./layout-types";
+export type { LayoutAlign, LayoutJustify, LayoutGap } from "./layout-types";
 export { Inline, type InlineProps } from "./inline";
 export { Grid, type GridProps, gridOptions } from "./grid";
 export { Container, type ContainerProps, containerOptions } from "./container";

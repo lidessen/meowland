@@ -73,7 +73,7 @@ function ResourceRow(props: { entry: ResourceEntry }) {
       <Inline gap="group" align="center" justify="between">
         <LayoutItem grow shrink>
           <Inline gap="group" align="center">
-            <Text as="span">
+            <Text render={(part) => <span {...part} />}>
               <strong>{entry.name}</strong>
             </Text>
             {(entry.tags ?? []).map((tag) => (
@@ -97,7 +97,10 @@ function ResourceRow(props: { entry: ResourceEntry }) {
       {(entry.notices ?? []).map((notice) => (
         <Inline gap="group" align="center" wrap={false}>
           <StatusDot status={noticeDot[notice.tone]} />
-          <Text as="span" variant={notice.tone === "info" ? "secondary" : undefined}>
+          <Text
+            render={(part) => <span {...part} />}
+            variant={notice.tone === "info" ? "secondary" : undefined}
+          >
             {notice.content}
           </Text>
         </Inline>
@@ -132,7 +135,10 @@ export function ResourceList(props: {
           {[...counts].map(([stateLabel, { state, count }]) => (
             <Inline gap="group" align="center" wrap={false}>
               <StatusDot status={state === "danger" ? "error" : state} />
-              <Text as="span" variant="secondary">{`${count} ${stateLabel.toLowerCase()}`}</Text>
+              <Text
+                render={(part) => <span {...part} />}
+                variant="secondary"
+              >{`${count} ${stateLabel.toLowerCase()}`}</Text>
             </Inline>
           ))}
         </Inline>

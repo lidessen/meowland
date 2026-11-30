@@ -43,7 +43,7 @@ function deliveryPreferences() {
   };
 
   return (
-    <Container width="narrow" as="main">
+    <Container width="narrow" render={(part) => <main {...part} />}>
       <Stack gap="panel">
         <PageHeader
           title="Delivery preferences"

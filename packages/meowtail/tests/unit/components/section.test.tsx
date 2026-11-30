@@ -214,9 +214,12 @@ test("card titles, detail sections and resource cards take the next level below 
   expect(headingOf(html, "Monthly")).toBe("h4");
   expect(headingOf(html, "Channel")).toBe("h3");
   expect(headingOf(html, "Top card")).toBe("h2");
-  expect(headingOf(web().renderToHtml(<CardTitle as="h5">Explicit</CardTitle>), "Explicit")).toBe(
-    "h5",
-  );
+  expect(
+    headingOf(
+      web().renderToHtml(<CardTitle render={(part) => <h5 {...part} />}>Explicit</CardTitle>),
+      "Explicit",
+    ),
+  ).toBe("h5");
 });
 
 test("content inside a dialog starts below the dialog's h2 title", () => {

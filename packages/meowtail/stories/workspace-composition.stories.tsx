@@ -134,7 +134,7 @@ export const WorkspaceCompositionStory = defineStory({
                 </ListGroup>
               </Stack>
 
-              <Inline as="footer">
+              <Inline render={(part) => <footer {...part} />}>
                 <Button
                   onClick={() => {
                     feedback.value = "Checked the current local draft.";

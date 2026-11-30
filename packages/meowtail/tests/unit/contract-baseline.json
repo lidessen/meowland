@@ -914,16 +914,6 @@
       "detail": "onValueChange"
     },
     {
-      "component": "card-title",
-      "kind": "retired-prop",
-      "detail": "as"
-    },
-    {
-      "component": "card",
-      "kind": "retired-prop",
-      "detail": "as"
-    },
-    {
       "component": "chart",
       "kind": "legacy-state",
       "detail": "data-state"
@@ -969,11 +959,6 @@
       "detail": "onValueChange"
     },
     {
-      "component": "container",
-      "kind": "retired-prop",
-      "detail": "as"
-    },
-    {
       "component": "context-menu",
       "kind": "change-details",
       "detail": "onOpenChange"
@@ -982,11 +967,6 @@
       "component": "dialog-header",
       "kind": "retired-prop",
       "detail": "descriptionId"
-    },
-    {
-      "component": "dialog-panel",
-      "kind": "retired-prop",
-      "detail": "as"
     },
     {
       "component": "drawer",
@@ -1014,11 +994,6 @@
       "detail": "htmlFor"
     },
     {
-      "component": "grid",
-      "kind": "retired-prop",
-      "detail": "as"
-    },
-    {
       "component": "hover-card",
       "kind": "retired-prop",
       "detail": "trigger"
@@ -1039,11 +1014,6 @@
       "detail": "trigger"
     },
     {
-      "component": "inline",
-      "kind": "retired-prop",
-      "detail": "as"
-    },
-    {
       "component": "item",
       "kind": "retired-prop",
       "detail": "as"
@@ -1052,11 +1022,6 @@
       "component": "item",
       "kind": "retired-prop",
       "detail": "href"
-    },
-    {
-      "component": "layout-item",
-      "kind": "retired-prop",
-      "detail": "as"
     },
     {
       "component": "list-row",
@@ -1109,11 +1074,6 @@
       "detail": "onPageChange"
     },
     {
-      "component": "prose",
-      "kind": "retired-prop",
-      "detail": "as"
-    },
-    {
       "component": "rail-item",
       "kind": "retired-component",
       "detail": "RailItem"
@@ -1154,11 +1114,6 @@
       "detail": "onValueChange"
     },
     {
-      "component": "stack",
-      "kind": "retired-prop",
-      "detail": "as"
-    },
-    {
       "component": "stat",
       "kind": "retired-prop",
       "detail": "href"
@@ -1182,11 +1137,6 @@
       "component": "text-shimmer",
       "kind": "legacy-state",
       "detail": "data-state"
-    },
-    {
-      "component": "text",
-      "kind": "retired-prop",
-      "detail": "as"
     },
     {
       "component": "timeline-item",

@@ -7,6 +7,9 @@ import {
   Button,
   Card,
   Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogClose,
   DialogActions,
   DialogHeader,
   DialogPanel,
@@ -19,7 +22,7 @@ import {
   Input,
   LayoutItem,
   Section,
-  Select,
+  NativeSelect,
   Stack,
   Textarea,
 } from "meowtail";
@@ -162,7 +165,7 @@ export const FieldsStory = defineStory({
   variant: "Labels and descriptions",
   description:
     "Native input behavior and Field label association; long labels, helper descriptions, and multi-line content are shown together.",
-  covers: ["Field", "Input", "Textarea", "Select", "label association", "long text"],
+  covers: ["Field", "Input", "Textarea", "NativeSelect", "label association", "long text"],
   render: () => {
     const delivery = signal("review");
     return (
@@ -172,14 +175,14 @@ export const FieldsStory = defineStory({
           htmlFor="workshop-project"
           description="Local demo only; nothing is saved to a service."
         >
-          <Input id="workshop-project" name="project" value="Meowland" required />
+          <Input id="workshop-project" name="project" defaultValue="Meowland" required />
         </Field>
         <Field
           label="Delivery method"
           htmlFor="workshop-delivery"
           description="Review the diff first, then decide whether to submit."
         >
-          <Select
+          <NativeSelect
             id="workshop-delivery"
             name="delivery"
             aria-describedby="workshop-delivery-description"
@@ -192,7 +195,7 @@ export const FieldsStory = defineStory({
             <option value="draft">Keep draft</option>
             <option value="review">Review the diff first</option>
             <option value="export">Export results</option>
-          </Select>
+          </NativeSelect>
           <div className="workshop-foundation-field-action">
             <span>Not sure which to pick?</span>
             <Button
@@ -279,7 +282,7 @@ export const FieldErrorsStory = defineStory({
         htmlFor="workshop-invalid"
         error="Enter a project name; spaces alone are not enough."
       >
-        <Input id="workshop-invalid" value="" />
+        <Input id="workshop-invalid" defaultValue="" />
       </Field>
       <Field
         label="Working directory"
@@ -293,9 +296,9 @@ export const FieldErrorsStory = defineStory({
         htmlFor="workshop-disabled-select"
         description="Cannot be switched while work is in progress."
       >
-        <Select id="workshop-disabled-select" disabled>
+        <NativeSelect id="workshop-disabled-select" disabled>
           <option>Local workspace</option>
-        </Select>
+        </NativeSelect>
       </Field>
       <Field
         label="Additional notes"
@@ -474,30 +477,52 @@ export const DialogStory = defineStory({
         title="One confirmation before finishing"
         description="Use Escape or cancel to return; the dangerous action keeps explicit text."
       />
-      <Button data-open-dialog>Open confirmation dialog</Button>
-      <Note data-feedback role="status">
-        The current work is still in progress.
-      </Note>
-      <Dialog labelledBy="workshop-dialog-title" describedBy="workshop-dialog-description">
-        <DialogPanel
-          header={
-            <DialogHeader
-              title="End the current work?"
-              titleId="workshop-dialog-title"
-              description="This is a local demo and does not affect real tasks. You can cancel and keep reviewing components."
-              descriptionId="workshop-dialog-description"
-            />
-          }
+      <Dialog>
+        <DialogTrigger
+          render={(props) => (
+            <Button {...props} data-open-dialog>
+              Open confirmation dialog
+            </Button>
+          )}
+        />
+        <Note data-feedback role="status">
+          The current work is still in progress.
+        </Note>
+        <DialogContent
+          keepMounted
+          aria-labelledby="workshop-dialog-title"
+          aria-describedby="workshop-dialog-description"
         >
-          <DialogActions>
-            <Button variant="quiet" data-close-dialog="cancel" autofocus>
-              Cancel
-            </Button>
-            <Button tone="danger" data-close-dialog="confirm">
-              End work
-            </Button>
-          </DialogActions>
-        </DialogPanel>
+          <DialogPanel
+            header={
+              <DialogHeader
+                title="End the current work?"
+                titleId="workshop-dialog-title"
+                description="This is a local demo and does not affect real tasks. You can cancel and keep reviewing components."
+                descriptionId="workshop-dialog-description"
+              />
+            }
+          >
+            <DialogActions>
+              <DialogClose
+                value="cancel"
+                render={(props) => (
+                  <Button {...props} variant="quiet" autofocus>
+                    Cancel
+                  </Button>
+                )}
+              />
+              <DialogClose
+                value="confirm"
+                render={(props) => (
+                  <Button {...props} tone="danger">
+                    End work
+                  </Button>
+                )}
+              />
+            </DialogActions>
+          </DialogPanel>
+        </DialogContent>
       </Dialog>
     </div>
   ),
@@ -506,13 +531,7 @@ export const DialogStory = defineStory({
     const dialog = root.querySelector<HTMLDialogElement>("dialog");
     if (!trigger || !dialog) return;
     const open = () => {
-      dialog.returnValue = "";
-      dialog.showModal();
       report("Dialog opened");
-    };
-    const click = (event: Event) => {
-      const target = (event.target as Element).closest<HTMLElement>("[data-close-dialog]");
-      if (target) dialog.close(target.dataset.closeDialog);
     };
     const close = () => {
       trigger.focus();
@@ -524,13 +543,10 @@ export const DialogStory = defineStory({
       report(message);
     };
     trigger.addEventListener("click", open);
-    dialog.addEventListener("click", click);
     dialog.addEventListener("close", close);
     onCleanup(() => {
       trigger.removeEventListener("click", open);
-      dialog.removeEventListener("click", click);
       dialog.removeEventListener("close", close);
-      if (dialog.open) dialog.close();
     });
   },
 });

@@ -6,7 +6,7 @@ import {
   Button,
   NavList,
   SearchInput,
-  Select,
+  NativeSelect,
   Disclosure,
   Popover,
   PopoverTrigger,
@@ -807,7 +807,7 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
             })}
           </span>
           <div className="workshop-tools">
-            <Select
+            <NativeSelect
               id="measure-mode"
               aria-label="Annotation category"
               value={measureMode}
@@ -822,7 +822,7 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
               <option value="text">Text typography</option>
               <option value="spacing">Spacing layout</option>
               <option value="structure">Structure outlines</option>
-            </Select>
+            </NativeSelect>
             <Button
               id="text-placeholder"
               variant="quiet"

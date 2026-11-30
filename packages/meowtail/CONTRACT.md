@@ -353,12 +353,19 @@ reference needs them. Apply the ARIA pattern and keyboard behavior, and pass the
 Each component declares the controller methods an agent may call (`agent: ["open", "select"]`).
 The agent bridge reports nodes that carry a Meowtail part descriptor, with their parts, state and
 declared actions, and acts by calling those methods with `source: "agent"`, so an agent's change
-passes the same `cancel()` path as any other change. `data-agent-confirm`, `data-agent-hidden` and
-`data-agent-secret` mark parts that need confirmation, are not reported, or report no value.
-DOM-level clicks remain a fallback for host markup only.
+passes the same `cancel()` path as any other change. `data-agent-confirm` requires host
+approval, `data-agent-hidden` removes the subtree from snapshots, and `data-agent-secret`
+redacts the subtree's values and accessible names.
+Use `createAgentBridge({ root, authorize })` on the host side. The optional
+`authorize({ action, target })` may approve synchronously or asynchronously. Mark a target with
+`data-agent-confirm` to require explicit host approval. The bridge checks availability and
+the target snapshot and chosen action again after approval. A successful receipt identifies the target and action
+without including the submitted value.
 
-Open: the permission hook's signature and owner are decided when the bridge moves to declared
-actions, and then written here.
+Snapshots expose each mounted target's `actions`. Call one of those names as the `type` in
+`bridge.act({ targetRef, type, value })`. A Meowtail part invokes only declared controller
+actions. Host markup without a bound part supports the appropriate DOM actions for its
+element. Password inputs redact their values automatically.
 
 ## Styling boundary
 

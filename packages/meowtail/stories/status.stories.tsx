@@ -64,7 +64,7 @@ export const StatusStory = defineStory({
             label="Connection failed for development-workspace-with-a-long-identifier; retry after checking its configuration."
           />
           <Field label="Connection name" htmlFor={`status-connection-${scheme}`}>
-            <Input id={`status-connection-${scheme}`} value="Development workspace" />
+            <Input id={`status-connection-${scheme}`} defaultValue="Development workspace" />
           </Field>
         </Stack>
       )}

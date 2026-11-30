@@ -1,6 +1,9 @@
 import { h, type Props, type Context } from "meowjsx";
 import { derived, isSignal, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { Dialog, DialogPanel, DialogHeader, DialogActions } from "./dialog";
+import { LegacyDialog as Dialog } from "../internal/legacy-dialog";
+import { DialogPanel } from "./dialog-panel";
+import { DialogHeader } from "./dialog-header";
+import { DialogActions } from "./dialog-actions";
 import { Checkbox } from "./checkbox";
 import { Button } from "./button";
 import { elementId } from "../shared/element-id";

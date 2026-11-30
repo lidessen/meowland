@@ -242,7 +242,7 @@ test("primitive JSON bindings and actions stay explicit host references", () => 
       children: [
         {
           component: "Input",
-          props: { value: { $binding: "draft" }, onInput: { $action: "draft.change" } },
+          props: { value: { $binding: "draft" }, onValueChange: { $action: "draft.change" } },
         },
         {
           component: "Button",
@@ -260,8 +260,8 @@ test("primitive JSON bindings and actions stay explicit host references", () => 
     actions: new Map([
       [
         "draft.change",
-        (next: string) => {
-          value.value = next;
+        (next: { value: string }) => {
+          value.value = next.value;
         },
       ],
       ["send", () => invoked++],

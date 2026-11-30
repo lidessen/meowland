@@ -7,7 +7,7 @@ import {
   IconButton,
   Input,
   Link,
-  Select,
+  NativeSelect,
   Stack,
   Toolbar,
 } from "meowtail";
@@ -77,13 +77,13 @@ export const ToolbarStory = defineStory({
             placeholder="Enter filter text"
             style={{ width: "18ch" }}
           />
-          <Select aria-label="Preview annotations" style={{ width: "auto" }}>
+          <NativeSelect aria-label="Preview annotations" style={{ width: "auto" }}>
             <option value="off" selected>
               Annotations off
             </option>
             <option value="controls">Control sizes</option>
             <option value="spacing">Spacing layout</option>
-          </Select>
+          </NativeSelect>
           <ChoiceSelect
             id="toolbar-appearance"
             aria-label="Preview appearance"

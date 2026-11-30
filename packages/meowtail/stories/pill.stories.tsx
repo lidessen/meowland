@@ -11,23 +11,20 @@ export const PillStory = defineStory({
   component: "Pill",
   description: "24px pill buttons and 20px read-only tags; the caller owns the selection state.",
   render() {
-    const active = signal(true);
-    const pressed = signal("true");
+    const pressed = signal(true);
     return (
       <Stack>
         <Inline align="center">
           <Pill
-            active={active}
-            aria-pressed={pressed}
-            onClick={() => {
-              active.value = !active.value;
-              pressed.value = String(active.value);
+            pressed={pressed}
+            onPressedChange={(value: boolean) => {
+              pressed.value = value;
             }}
           >
             Show running only
           </Pill>
           <Pill>Exit code 1</Pill>
-          <Pill onClick={() => {}} disabled>
+          <Pill defaultPressed={false} disabled>
             Unavailable filter
           </Pill>
           <Button size="small">Refresh</Button>

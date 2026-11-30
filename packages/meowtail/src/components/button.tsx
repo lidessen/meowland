@@ -1,8 +1,10 @@
 import { composePartRef, h, type Child, type Props, type Context } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
+import { bindAgentActions } from "../internal/agent-actions";
 import { createAnnouncements } from "../internal/announcer";
 import {
+  createActivationOrigin,
   createChangeDetails,
   type ActionChangeReason,
   type ChangeDetails,
@@ -74,8 +76,8 @@ export function Button(
   let element: HTMLElement | undefined;
   let alive = true;
   let invoking = false;
-  let programmatic: { accepted: boolean } | undefined;
-  let lastKey: KeyboardEvent | undefined;
+  let programmatic: { accepted: boolean; source?: "agent" } | undefined;
+  const origin = createActivationOrigin();
   const unavailable = () => state.disabled.value || Boolean(element?.matches(":disabled"));
   const reject = () => {
     if (!alive) return;
@@ -89,9 +91,7 @@ export function Button(
       return;
     }
     const request = programmatic;
-    const original =
-      event.detail === 0 && lastKey && event.timeStamp - lastKey.timeStamp < 750 ? lastKey : event;
-    lastKey = undefined;
+    const original = origin.take(event);
     invoking = true;
     try {
       if (typeof props.onClick === "function") props.onClick(event);
@@ -101,6 +101,7 @@ export function Button(
         const details = createChangeDetails(
           request ? "imperative" : "action-press",
           request ? undefined : original,
+          request?.source,
         );
         let result: void | Promise<void>;
         try {
@@ -126,30 +127,28 @@ export function Button(
       invoking = false;
     }
   };
+  const press = (source?: "agent") => {
+    if (!element?.isConnected || unavailable() || pending.value || invoking || programmatic)
+      return false;
+    const request = { accepted: false, source };
+    programmatic = request;
+    try {
+      element.click();
+      return request.accepted;
+    } finally {
+      programmatic = undefined;
+    }
+  };
+  const focus = () => {
+    if (!element?.isConnected || unavailable() || activeElementInRoot(element) === element)
+      return false;
+    element.focus();
+    return activeElementInRoot(element) === element;
+  };
   if (controller) {
     if (controllers.has(controller))
       throw new Error("A Button controller can control one mounted Button");
-    controllers.set(controller, {
-      press() {
-        if (!element?.isConnected || unavailable() || pending.value || invoking || programmatic)
-          return false;
-        const request = { accepted: false };
-        programmatic = request;
-        try {
-          element.click();
-          return request.accepted;
-        } finally {
-          programmatic = undefined;
-        }
-      },
-      focus() {
-        if (!element?.isConnected || unavailable() || activeElementInRoot(element) === element)
-          return false;
-        element.focus();
-        return activeElementInRoot(element) === element;
-      },
-      isPending: () => pending.value,
-    });
+    controllers.set(controller, { press, focus, isPending: () => pending.value });
   }
   context.onCleanup(() => {
     alive = false;
@@ -161,7 +160,7 @@ export function Button(
     children,
     onClick,
     onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Enter" || event.key === " ") lastKey = event;
+      origin.remember(event);
       if (typeof props.onKeyDown === "function") props.onKeyDown(event);
     },
     "aria-busy": derived(() => (pending.value ? "true" : unwrap(props["aria-busy"]))),
@@ -173,7 +172,12 @@ export function Button(
       announcements?.attach,
       (root: HTMLElement) => {
         element = root;
+        const revoke = bindAgentActions(root, context.parts.root, {
+          press: () => press("agent"),
+          focus,
+        });
         return () => {
+          revoke?.();
           if (element === root) element = undefined;
         };
       },
@@ -197,6 +201,7 @@ export function Button(
 Button.meta = {
   name: "button",
   parts: ["root"],
+  agent: ["press", "focus"],
   style: defineStyleProps(buttonOptions, {
     defaults: { variant: "solid", tone: "neutral", size: "default" },
   }),

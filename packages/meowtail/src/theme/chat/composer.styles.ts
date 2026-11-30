@@ -6,7 +6,7 @@ import type { ChatFrame } from "../../chat/frame";
 import type { ChoiceSelect } from "../../components/choice-select";
 import type { IconButton } from "../../components/icon-button";
 import type { LegacyPopup as Popover } from "../../internal/legacy-popup";
-import type { Select } from "../../components/select";
+import type { NativeSelect } from "../../components/native-select";
 import { chatComposerOptions } from "../../chat/composer.options";
 import { ui } from "../utilities";
 const chatAttachmentsPartRefs = parts<typeof ChatAttachments>("chat-attachments");
@@ -15,7 +15,7 @@ const chatFramePartRefs = parts<typeof ChatFrame>("chat-frame");
 const choiceSelectPartRefs = parts<typeof ChoiceSelect>("choice-select");
 const iconButtonPartRefs = parts<typeof IconButton>("icon-button");
 const popoverPartRefs = parts<typeof Popover>("legacy-popup");
-const selectPartRefs = parts<typeof Select>("select");
+const selectPartRefs = parts<typeof NativeSelect>("native-select");
 export const chatComposerStyles = css`
   /* Trailing choices wrap onto another line instead of shrinking under their neighbors: a host
   with several choices (project, runner, model, a menu) never paints one over another or over send.

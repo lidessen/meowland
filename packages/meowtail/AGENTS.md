@@ -164,7 +164,7 @@ palette `dialog`); each role defaults to `var(--ui-radius-<step>)`, so a theme t
 ladder keeps its look and a theme that wants pills sets `control`, `controlSmall` and `field` to
 `full`. Marks, tracks, thumbs and parts inside another part's geometry keep the ladder.
 
-Field surfaces (Input, Textarea, Select, ChoiceSelect, SearchInput, NumberInput) take their box and
+Field surfaces (Input, Textarea, NativeSelect, ChoiceSelect, SearchInput, NumberInput) take their box and
 their hover, focus, read-only, invalid and disabled states from
 `src/theme/shared/field-surface.styles.ts`; a field family's own file adds layout only.
 
@@ -180,7 +180,7 @@ sits on by one cue: a fill step or an edge. A new component picks a rung; it nev
 | `raised`  | #fff / #1a1a1a    | `line.edge`; `shadow.raised` (none in light)         | Card, ListGroup, Table, TaskList, ChatQuestion                |
 | `overlay` | #fff / #202020    | `shadow.float` (ring + drop)                         | Dialog, Modal, Popover, Menu, HoverCard, Toast                |
 | `fill`    | #f2f2f2 / #242424 | none (the composer is the exception: it is operated) | code, chips, tracks, avatars, bubbles, ProcessGroup, composer |
-| `field`   | #fff / #161616    | `line.control`, `line.controlHover` on hover         | Input, Select, ChoiceSelect, SearchInput                      |
+| `field`   | #fff / #161616    | `line.control`, `line.controlHover` on hover         | Input, NativeSelect, ChoiceSelect, SearchInput                |
 
 Dark lightness steps up with elevation (canvas < raised < overlay); a field is recessed, so in dark
 it is darker than raised. Do not "fix" that. `surface.knockout` is the color behind a halo, mix or

@@ -4,6 +4,7 @@ import { registerShortcut } from "./shortcuts";
 
 /** A popup surface and its anchor, shared by migrated and unmigrated families. */
 export interface PopupEngineOptions {
+  target?: "popover" | "dialog";
   getOpen(): boolean;
   requestClose(reason: "escape-key" | "outside-press" | "focus-out", event: Event): boolean | void;
   onKeyDown?(event: KeyboardEvent): void;
@@ -22,11 +23,29 @@ export interface PopupEngineOptions {
   finalFocus?(): HTMLElement | null;
   exitDuration?(panel: HTMLElement): number;
   onExitComplete?(): void;
+  onNativeClose?(event: Event, returnValue: string): void;
+  onNativeSubmit?(event: SubmitEvent, returnValue: string): void;
 }
 
 const layers = new WeakMap<Document, HTMLElement[]>();
 const dismissers = new WeakMap<HTMLElement, () => void>();
 const dismissedEvents = new WeakSet<Event>();
+const scrollLocks = new WeakMap<Document, { count: number; overflow: string }>();
+function lockScroll(document: Document): () => void {
+  let lock = scrollLocks.get(document);
+  if (!lock) {
+    lock = { count: 0, overflow: document.body.style.overflow };
+    scrollLocks.set(document, lock);
+  }
+  lock.count++;
+  document.body.style.overflow = "hidden";
+  return () => {
+    if (--lock!.count === 0) {
+      document.body.style.overflow = lock!.overflow;
+      scrollLocks.delete(document);
+    }
+  };
+}
 
 export function createPopup(options: PopupEngineOptions) {
   let panel: HTMLElement | undefined;
@@ -37,6 +56,18 @@ export function createPopup(options: PopupEngineOptions) {
   let positionVersion = 0;
   let restoreModal: (() => void) | undefined;
   let cancelExit: (() => void) | undefined;
+  let suppressedNativeClose = 0;
+  let nativeModal = false;
+  let releaseNativeScroll: (() => void) | undefined;
+  const isDialog = options.target === "dialog";
+  const isShown = (surface: HTMLElement) =>
+    isDialog ? (surface as HTMLDialogElement).open : surface.matches(":popover-open");
+  const closeDialog = (surface: HTMLElement) => {
+    const dialog = surface as HTMLDialogElement;
+    if (!dialog.open) return;
+    suppressedNativeClose++;
+    dialog.close();
+  };
 
   const focusInside = (surface: HTMLElement) => {
     (
@@ -68,12 +99,10 @@ export function createPopup(options: PopupEngineOptions) {
       }
       current = parent instanceof view.ShadowRoot ? parent.host : parent;
     }
-    const body = surface.ownerDocument.body;
-    const overflow = body.style.overflow;
-    body.style.overflow = "hidden";
+    const releaseScroll = lockScroll(surface.ownerDocument);
     restoreModal = () => {
       for (const [sibling, inert] of previous) sibling.inert = inert;
-      body.style.overflow = overflow;
+      releaseScroll();
     };
   };
 
@@ -114,7 +143,8 @@ export function createPopup(options: PopupEngineOptions) {
 
   const exit = (surface: HTMLElement) => {
     const complete = () => {
-      if (surface.matches(":popover-open")) surface.hidePopover();
+      if (isDialog) closeDialog(surface);
+      else if (surface.matches(":popover-open")) surface.hidePopover();
       options.onExitComplete?.();
     };
     if (!options.exitDuration) {
@@ -150,32 +180,52 @@ export function createPopup(options: PopupEngineOptions) {
     if (!surface?.isConnected) return;
     const anchor = options.anchor();
     const next = options.getOpen();
-    const shown = surface.matches(":popover-open");
+    const shown = isShown(surface);
     const stack = layers.get(surface.ownerDocument) ?? [];
     layers.set(surface.ownerDocument, stack);
     const index = stack.indexOf(surface);
     if (next && anchor) {
       const entering = !shown || index < 0;
       if (entering) {
-        if (typeof surface.showPopover !== "function")
+        if (!isDialog && typeof surface.showPopover !== "function")
           throw new Error("Popover requires the browser Popover API");
         cancelExit?.();
         for (const existing of stack.slice()) {
           if (existing !== surface && !existing.contains(anchor)) dismissers.get(existing)?.();
         }
-        if (!shown) surface.showPopover();
+        if (!shown) {
+          if (isDialog) {
+            const dialog = surface as HTMLDialogElement;
+            nativeModal = options.modal?.() === true;
+            if (nativeModal) {
+              dialog.showModal();
+              releaseNativeScroll = lockScroll(dialog.ownerDocument);
+            } else dialog.show();
+          } else surface.showPopover();
+        }
         if (index < 0) stack.push(surface);
-        reanchor();
+        if (!isDialog) reanchor();
       } else {
-        position();
+        if (isDialog && nativeModal !== (options.modal?.() === true)) {
+          const focused = activeElementInRoot(surface);
+          const keepFocus = focused && surface.contains(focused) ? (focused as HTMLElement) : null;
+          closeDialog(surface);
+          releaseNativeScroll?.();
+          releaseNativeScroll = undefined;
+          nativeModal = options.modal?.() === true;
+          if (nativeModal) {
+            (surface as HTMLDialogElement).showModal();
+            releaseNativeScroll = lockScroll(surface.ownerDocument);
+          } else (surface as HTMLDialogElement).show();
+          if (keepFocus?.isConnected) keepFocus.focus({ preventScroll: true });
+        } else if (!isDialog) position();
       }
       const modal = options.modal?.() ?? false;
-      updateModal(surface, modal === true);
+      if (!isDialog) updateModal(surface, modal === true);
       const needsFocus = modal && !surface.contains(activeElementInRoot(surface));
       if ((entering && options.initialFocus) || needsFocus)
         queueMicrotask(() => {
-          if (panel === surface && options.getOpen() && surface.matches(":popover-open"))
-            focusInside(surface);
+          if (panel === surface && options.getOpen() && isShown(surface)) focusInside(surface);
         });
       restore = true;
     } else if (!next && index >= 0) {
@@ -184,10 +234,15 @@ export function createPopup(options: PopupEngineOptions) {
       stopPosition();
       stopPosition = () => {};
       stack.splice(index, 1);
-      updateModal(surface, false);
+      if (!isDialog) updateModal(surface, false);
       const returnFocus = restore;
       restore = true;
-      exit(surface);
+      if (isDialog) {
+        closeDialog(surface);
+        releaseNativeScroll?.();
+        releaseNativeScroll = undefined;
+        options.onExitComplete?.();
+      } else exit(surface);
       if (returnFocus && hadFocus) (options.finalFocus?.() ?? anchor)?.focus();
     }
   };
@@ -204,11 +259,30 @@ export function createPopup(options: PopupEngineOptions) {
     });
     const doc = element.ownerDocument;
     const win = doc.defaultView!;
-    const topmost = () => layers.get(doc)?.at(-1) === element;
+    const topmost = () => {
+      if (layers.get(doc)?.at(-1) !== element) return false;
+      // Native modal dialogs outside this managed stack can still be above this surface.
+      let active: Element | null = doc.activeElement;
+      while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+      let modal: Element | null = active;
+      while (modal) {
+        if (modal instanceof win.HTMLDialogElement && modal.matches(":modal")) break;
+        const root = modal.getRootNode();
+        modal = modal.parentElement ?? (root instanceof win.ShadowRoot ? root.host : null);
+      }
+      if (!modal) return true;
+      let ancestor: Element | null = element;
+      while (ancestor) {
+        if (ancestor === modal) return true;
+        const root = ancestor.getRootNode();
+        ancestor = ancestor.parentElement ?? (root instanceof win.ShadowRoot ? root.host : null);
+      }
+      return false;
+    };
     position = () => {
       const version = ++positionVersion;
       const anchor = options.anchor();
-      if (!anchor || !options.getOpen() || !element.matches(":popover-open")) return;
+      if (isDialog || !anchor || !options.getOpen() || !element.matches(":popover-open")) return;
       element.style.maxHeight = "";
       Object.assign(element.style, {
         position: "fixed",
@@ -301,10 +375,19 @@ export function createPopup(options: PopupEngineOptions) {
     };
     const outside = (event: PointerEvent) => {
       const anchor = options.anchor();
+      const bounds = element.getBoundingClientRect();
+      const backdrop =
+        isDialog &&
+        event.target === element &&
+        options.modal?.() === true &&
+        (event.clientX < bounds.left ||
+          event.clientX > bounds.right ||
+          event.clientY < bounds.top ||
+          event.clientY > bounds.bottom);
       if (
         !dismissedEvents.has(event) &&
         topmost() &&
-        !event.composedPath().includes(element) &&
+        (backdrop || (!isDialog && !event.composedPath().includes(element))) &&
         (!anchor || !event.composedPath().includes(anchor))
       ) {
         dismissedEvents.add(event);
@@ -320,15 +403,14 @@ export function createPopup(options: PopupEngineOptions) {
         releaseComplete();
         win.clearTimeout(cleanup);
         if (event.defaultPrevented) return;
-        if (!alive || !element.isConnected || !element.matches(":popover-open") || !topmost()) {
+        if (!alive || !element.isConnected || !isShown(element) || !topmost()) {
           event.preventDefault();
           return;
         }
         options.onKeyDown?.(event);
         if (event.defaultPrevented) return;
         event.preventDefault();
-        if (!alive || !element.isConnected || !element.matches(":popover-open") || !topmost())
-          return;
+        if (!alive || !element.isConnected || !isShown(element) || !topmost()) return;
         event.stopImmediatePropagation();
         const before = activeElementInRoot(element);
         options.requestClose("escape-key", event);
@@ -350,7 +432,12 @@ export function createPopup(options: PopupEngineOptions) {
       const path = event.composedPath();
       if (topmost() && !path.includes(element) && options.modal?.()) {
         focusInside(element);
-      } else if (topmost() && !path.includes(element) && (!anchor || !path.includes(anchor))) {
+      } else if (
+        !isDialog &&
+        topmost() &&
+        !path.includes(element) &&
+        (!anchor || !path.includes(anchor))
+      ) {
         restore = false;
         if (options.requestClose("focus-out", event) === false) restore = true;
       }
@@ -386,6 +473,36 @@ export function createPopup(options: PopupEngineOptions) {
       capture: true,
       priority: () => (topmost() ? 1 : -1),
     });
+    const cancel = (event: Event) => {
+      if (!isDialog || !topmost()) return;
+      event.preventDefault();
+      options.requestClose("escape-key", event);
+    };
+    const close = (event: Event) => {
+      if (!isDialog) return;
+      if (suppressedNativeClose) {
+        suppressedNativeClose--;
+        return;
+      }
+      releaseNativeScroll?.();
+      releaseNativeScroll = undefined;
+      if (options.getOpen()) {
+        options.onNativeClose?.(event, (element as HTMLDialogElement).returnValue);
+        queueMicrotask(sync);
+      }
+    };
+    const submit = (event: Event) => {
+      if (!isDialog || event.defaultPrevented) return;
+      const form = event.target;
+      if (!(form instanceof win.HTMLFormElement) || form.method.toLowerCase() !== "dialog") return;
+      const submitEvent = event as SubmitEvent;
+      const submitter = submitEvent.submitter as HTMLButtonElement | HTMLInputElement | null;
+      event.preventDefault();
+      options.onNativeSubmit?.(submitEvent, submitter?.value ?? "");
+    };
+    element.addEventListener("cancel", cancel);
+    element.addEventListener("close", close);
+    element.addEventListener("submit", submit);
     const observer = new win.MutationObserver(position);
     observer.observe(element, { childList: true, subtree: true, characterData: true });
     win.visualViewport?.addEventListener("resize", position);
@@ -404,12 +521,18 @@ export function createPopup(options: PopupEngineOptions) {
       releaseEscape();
       doc.removeEventListener("focusin", focus);
       releaseTrap();
+      element.removeEventListener("cancel", cancel);
+      element.removeEventListener("close", close);
+      element.removeEventListener("submit", submit);
       win.visualViewport?.removeEventListener("resize", position);
       win.visualViewport?.removeEventListener("scroll", position);
       const stack = layers.get(doc);
       const index = stack?.indexOf(element) ?? -1;
       if (index >= 0) stack!.splice(index, 1);
-      if (element.matches(":popover-open")) element.hidePopover();
+      releaseNativeScroll?.();
+      releaseNativeScroll = undefined;
+      if (isDialog) closeDialog(element);
+      else if (element.matches(":popover-open")) element.hidePopover();
       panel = undefined;
     };
   };

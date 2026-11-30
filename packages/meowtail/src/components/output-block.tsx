@@ -1,7 +1,8 @@
-import { h, type Child, type Props, type Context } from "meowjsx";
+import { composePartRef, h, type Child, type Props, type Context } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { copyTextToClipboard } from "../clipboard";
 import { createAnnouncements } from "../internal/announcer";
+import { ScrollArea, ScrollAreaContent, ScrollAreaViewport } from "./scroll-area";
 
 export interface OutputBlockProps extends Props {
   title: Child;
@@ -12,6 +13,10 @@ export interface OutputBlockProps extends Props {
   wrap?: boolean;
   emptyText?: string;
   onCopy?: (text: string) => Promise<void>;
+  /** Follow appended log output until the reader scrolls away. */
+  stickToEnd?: boolean;
+  /** A long command header can scroll independently of the output body. */
+  scrollHeader?: boolean;
 }
 
 /** A display cap hides only the middle; copying always uses the complete payload. */
@@ -31,6 +36,8 @@ export function OutputBlock(
     wrap = false,
     emptyText = "No content",
     onCopy,
+    stickToEnd = false,
+    scrollHeader = false,
     ref,
     ...props
   }: OutputBlockProps,
@@ -68,52 +75,70 @@ export function OutputBlock(
   const window = derived(() => outputWindow(unwrap(rows).length, maxLines));
   const renderRows = (items: readonly Child[]) =>
     items.map((row) => <div ref={context.parts.line}>{row}</div>);
+  const headerContents = [
+    <div ref={context.parts.title}>{title}</div>,
+    <button
+      type="button"
+      aria-busy={derived(() => (busy.value ? "true" : undefined))}
+      data-pending={busy}
+      data-error={failed}
+      onClick={copy}
+      ref={context.parts.actions}
+    >
+      Copy
+    </button>,
+  ];
+  const header = scrollHeader ? (
+    <ScrollArea>
+      <ScrollAreaViewport ref={composePartRef(context.parts.header)}>
+        <ScrollAreaContent>{headerContents}</ScrollAreaContent>
+      </ScrollAreaViewport>
+    </ScrollArea>
+  ) : (
+    <div ref={context.parts.header}>{headerContents}</div>
+  );
   return (
-    <section
+    <ScrollArea
       {...props}
       data-output-wrap={wrap ? "true" : undefined}
-      ref={[context.parts.root, announcements.attach, ref]}
+      stickToEnd={stickToEnd}
+      render={(bindings) => <section {...bindings} />}
+      ref={[composePartRef(context.parts.root), announcements.attach, ref]}
     >
-      <div ref={context.parts.header}>
-        <div ref={context.parts.title}>{title}</div>
-        <button
-          type="button"
-          aria-busy={derived(() => (busy.value ? "true" : undefined))}
-          data-pending={busy}
-          data-error={failed}
-          onClick={copy}
-          ref={context.parts.actions}
-        >
-          Copy
-        </button>
-      </div>
-      <div tabIndex={0} aria-label="Output content" ref={context.parts.body}>
-        {derived(() => {
-          const values = unwrap(rows);
-          return values.length === 0
-            ? emptyText
-            : renderRows(window.value.hidden ? values.slice(0, window.value.head) : values);
-        })}
-        <details hidden={derived(() => window.value.hidden === 0)} ref={context.parts.fold}>
-          <summary ref={context.parts.toggle}>
-            <span data-fold-closed>
-              {derived(() => `Show the ${window.value.hidden} hidden middle lines`)}
-            </span>
-            <span data-fold-open>Hide the middle lines</span>
-          </summary>
+      {header}
+      <ScrollAreaViewport
+        tabIndex={0}
+        aria-label="Output content"
+        ref={composePartRef(context.parts.body)}
+      >
+        <ScrollAreaContent>
           {derived(() => {
             const values = unwrap(rows);
-            return window.value.hidden
-              ? renderRows(values.slice(window.value.head, values.length - window.value.tail))
-              : null;
+            return values.length === 0
+              ? emptyText
+              : renderRows(window.value.hidden ? values.slice(0, window.value.head) : values);
           })}
-        </details>
-        {derived(() =>
-          window.value.hidden ? renderRows(unwrap(rows).slice(-window.value.tail)) : null,
-        )}
-      </div>
+          <details hidden={derived(() => window.value.hidden === 0)} ref={context.parts.fold}>
+            <summary ref={context.parts.toggle}>
+              <span data-fold-closed>
+                {derived(() => `Show the ${window.value.hidden} hidden middle lines`)}
+              </span>
+              <span data-fold-open>Hide the middle lines</span>
+            </summary>
+            {derived(() => {
+              const values = unwrap(rows);
+              return window.value.hidden
+                ? renderRows(values.slice(window.value.head, values.length - window.value.tail))
+                : null;
+            })}
+          </details>
+          {derived(() =>
+            window.value.hidden ? renderRows(unwrap(rows).slice(-window.value.tail)) : null,
+          )}
+        </ScrollAreaContent>
+      </ScrollAreaViewport>
       <span ref={context.parts.feedback}>{feedback}</span>
-    </section>
+    </ScrollArea>
   );
 }
 OutputBlock.meta = {

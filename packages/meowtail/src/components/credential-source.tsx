@@ -4,7 +4,7 @@ import { Button } from "./button";
 import { Field } from "./field";
 import { Input } from "./input";
 import { ListGroup, ListRow } from "./list-group";
-import { Select } from "./select";
+import { NativeSelect } from "./native-select";
 import { Stack } from "./stack";
 import { Status } from "./status";
 import { elementId } from "../shared/element-id";
@@ -13,8 +13,8 @@ export interface CredentialSourceProps {
   /** Base id for the ARIA references this component wires; generated when omitted. */
   id?: string;
   source: "stored" | "environment";
-  environmentName: string;
-  apiKey: string;
+  environmentName: MaybeSignal<string>;
+  apiKey: MaybeSignal<string>;
   keepStored: boolean;
   hasStored: boolean;
   disabled?: MaybeSignal<boolean>;
@@ -34,7 +34,7 @@ export function CredentialSource(props: CredentialSourceProps) {
   return (
     <Stack gap="compact">
       <Field label="API Key source" htmlFor={`${id}-source`}>
-        <Select
+        <NativeSelect
           id={`${id}-source`}
           value={props.source}
           disabled={disabled}
@@ -47,7 +47,7 @@ export function CredentialSource(props: CredentialSourceProps) {
         >
           <option value="stored">Enter an API key</option>
           <option value="environment">Use an environment variable</option>
-        </Select>
+        </NativeSelect>
       </Field>
       {props.source === "environment" ? (
         <Stack gap="compact">
@@ -63,10 +63,7 @@ export function CredentialSource(props: CredentialSourceProps) {
               autoComplete="off"
               list={`${id}-variables`}
               placeholder="For example, KIMI_API_KEY"
-              onInput={(event: Event) => {
-                if (!unwrap(disabled))
-                  props.onEnvironmentChange((event.target as HTMLInputElement).value);
-              }}
+              onValueChange={props.onEnvironmentChange}
             />
           </Field>
           <datalist id={`${id}-variables`}>
@@ -141,9 +138,7 @@ export function CredentialSource(props: CredentialSourceProps) {
             value={props.apiKey}
             disabled={disabled}
             autoComplete="new-password"
-            onInput={(event: Event) => {
-              if (!unwrap(disabled)) props.onKeyChange((event.target as HTMLInputElement).value);
-            }}
+            onValueChange={props.onKeyChange}
           />
           {props.hasStored && props.onKeep ? (
             <Button

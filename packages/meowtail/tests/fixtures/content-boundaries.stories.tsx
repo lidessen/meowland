@@ -33,7 +33,7 @@ export const ContentBoundariesStory = defineStory({
     return (
       <Stack style="width:min(100%,280px)" data-content-boundaries>
         <Field label={identity} description={identity} error={identity} htmlFor="boundary-draft">
-          <Input id="boundary-draft" value="Draft remains editable" />
+          <Input id="boundary-draft" defaultValue="Draft remains editable" />
         </Field>
         <Card data-boundary-card>
           <CardHeader>

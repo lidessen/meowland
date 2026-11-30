@@ -42,6 +42,8 @@ test("manual path editing retains Field associations without a chooser", () => {
   const view = fixture();
   expect(view.html).not.toContain("<button");
   expect(view.input["aria-describedby"]).toBe("directory-description directory-picker-status");
-  (view.input.onInput as (event: unknown) => void)({ target: { value: "/manual" } });
+  const input = new Event("input");
+  Object.defineProperty(input, "currentTarget", { value: { value: "/manual" } });
+  (view.input.onInput as (event: Event) => void)(input);
   expect(view.value.value).toBe("/manual");
 });

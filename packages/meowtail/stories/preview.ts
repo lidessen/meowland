@@ -3,7 +3,7 @@ import { languageStyles } from "./language.styles";
 import { doodleFontFaces, irisFontFaces, journalFontFaces, pineFontFaces } from "./journal-fonts";
 import { defaultRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { createMeowtail, Select } from "meowtail";
+import { createMeowtail, NativeSelect } from "meowtail";
 import { compileTokens, type TokenSet } from "meowcss";
 import {
   doodleTheme,
@@ -205,7 +205,7 @@ const preview: PreviewEnvironment = ({ root, onCleanup }) => {
     controls.push(
       createWebRenderer(defaultRuntime).render(
         h(
-          Select,
+          NativeSelect,
           { value: selected, onChange },
           ...choices.map(([value, text]) => h("option", { value }, text)),
         ),
@@ -219,7 +219,7 @@ const preview: PreviewEnvironment = ({ root, onCleanup }) => {
   controls.push(
     createWebRenderer(defaultRuntime).render(
       h(
-        Select,
+        NativeSelect,
         {
           value: themeKey,
           onChange: (event: Event) => {

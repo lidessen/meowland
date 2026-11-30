@@ -16,7 +16,7 @@ export const PathPickerStory = defineStory({
     return (
       <Stack gap="normal" className="workshop-constrained">
         <Field label="Project name" htmlFor="picker-name">
-          <Input id="picker-name" value="Personal website" />
+          <Input id="picker-name" defaultValue="Personal website" />
         </Field>
         <Field
           label="Local directory"

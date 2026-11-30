@@ -1,9 +1,16 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { Field, Select, createMeowtail } from "../../../src/index";
+import * as publicComponents from "../../../src/index";
+import { Field, NativeSelect, createMeowtail } from "../../../src/index";
 
-test("Select preserves native form semantics and change callback without a runtime visual plugin", () => {
+test("the native selector has one public name during the family migration", () => {
+  expect(publicComponents.NativeSelect).toBe(NativeSelect);
+  expect("Select" in publicComponents).toBe(false);
+  expect(publicComponents.ChoiceSelect).toBeDefined();
+});
+
+test("NativeSelect preserves native form semantics and change callback without a runtime visual plugin", () => {
   const runtime = createRuntime();
   runtime.use(createMeowtail());
   const onChange = (_event: Event) => {};
@@ -17,10 +24,17 @@ test("Select preserves native form semantics and change callback without a runti
   const web = createWebRenderer(runtime);
   const view = (
     <Field label="Delivery method" htmlFor="delivery" description="Review first">
-      <Select id="delivery" name="delivery" value="review" required disabled onChange={onChange}>
+      <NativeSelect
+        id="delivery"
+        name="delivery"
+        value="review"
+        required
+        disabled
+        onChange={onChange}
+      >
         <option value="draft">Draft</option>
         <option value="review">Review</option>
-      </Select>
+      </NativeSelect>
     </Field>
   );
   const html = web.renderToHtml(view);
@@ -29,5 +43,5 @@ test("Select preserves native form semantics and change callback without a runti
   expect(html).toContain('value="review"');
   expect(html).toContain("required disabled");
   expect(html).toContain('aria-describedby="delivery-description"');
-  expect(html).toContain('data-slot="select"');
+  expect(html).toContain('data-slot="native-select"');
 });

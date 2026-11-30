@@ -1,6 +1,8 @@
 import { partSlot } from "meowjsx";
+import { cloneJsonValue, type JsonValue } from "meowjsx/json";
 import { getElementPart } from "meowjsx/web";
-import { elementByIdInRoot } from "../shared/dom-root";
+import { getAgentActions } from "../internal/agent-actions";
+import { activeElementInRoot, elementByIdInRoot } from "../shared/dom-root";
 
 export interface AgentNode {
   ref: string;
@@ -9,14 +11,15 @@ export interface AgentNode {
   label: string;
   value: string | null;
   state: Record<string, string>;
+  actions: readonly string[];
   disabled: boolean;
   confirm: boolean;
 }
 
 export interface AgentAction {
   targetRef: string;
-  type: "click" | "input" | "select" | "focus";
-  value?: string;
+  type: string;
+  value?: JsonValue;
 }
 
 export interface AgentActionReceipt {
@@ -26,9 +29,14 @@ export interface AgentActionReceipt {
   part: string | null;
 }
 
+export interface AgentAuthorization {
+  readonly action: Readonly<AgentAction>;
+  readonly target: AgentNode;
+}
+
 export interface AgentBridgeOptions {
   root: Element;
-  confirm?: (action: AgentAction, node: AgentNode) => boolean | Promise<boolean>;
+  authorize?: (request: AgentAuthorization) => boolean | Promise<boolean>;
   onAction?: (receipt: AgentActionReceipt) => void;
 }
 
@@ -41,6 +49,36 @@ export interface AgentQuery {
 const actionable =
   "button, input, select, textarea, a[href], [role], [contenteditable], [tabindex]";
 const candidates = `[data-slot], ${actionable}`;
+const visibleState = new Set([
+  "data-state",
+  "data-open",
+  "data-closed",
+  "data-checked",
+  "data-unchecked",
+  "data-indeterminate",
+  "data-pressed",
+  "data-selected",
+  "data-current",
+  "data-highlighted",
+  "data-disabled",
+  "data-readonly",
+  "data-required",
+  "data-invalid",
+  "data-pending",
+  "data-error",
+  "data-status",
+  "data-presence",
+  "data-orientation",
+  "data-side",
+  "data-align",
+  "data-modality",
+  "aria-checked",
+  "aria-selected",
+  "aria-expanded",
+  "aria-pressed",
+  "aria-invalid",
+  "aria-busy",
+]);
 
 function parent(element: Element): Element | null {
   if (element.parentElement) return element.parentElement;
@@ -93,6 +131,7 @@ function visibleText(element: Element): string {
 }
 
 function label(element: Element): string {
+  if (hasAncestor(element, "[data-agent-secret]")) return "[REDACTED]";
   const explicit = element.getAttribute("aria-label");
   if (explicit) return explicit;
   const labelledBy = element.getAttribute("aria-labelledby");
@@ -140,6 +179,67 @@ function role(element: Element): string | null {
   }
 }
 
+function hostActions(element: Element): string[] {
+  const capabilities: string[] = [];
+  if (
+    typeof (element as HTMLElement).click === "function" &&
+    element.matches(
+      "button, a[href], input, [role=button], [role=link], [role=menuitem], [role=tab]",
+    )
+  )
+    capabilities.push("click");
+  if (
+    element.matches(
+      "input:not([type]), input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=reset], [type=file]), textarea, [contenteditable]",
+    )
+  )
+    capabilities.push("input");
+  if (element.localName === "select") capabilities.push("select");
+  if (
+    typeof (element as HTMLElement).focus === "function" &&
+    element.matches("button, a[href], input, select, textarea, [tabindex], [contenteditable]")
+  )
+    capabilities.push("focus");
+  return capabilities;
+}
+
+function actOnHost(element: HTMLElement, action: Readonly<AgentAction>): boolean {
+  if (action.type === "click") {
+    element.click();
+    return true;
+  }
+  if (action.type === "focus") {
+    if (activeElementInRoot(element) === element) return false;
+    element.focus();
+    return activeElementInRoot(element) === element;
+  }
+  if (typeof action.value !== "string") throw new Error("Agent host input requires a string");
+  if (element.matches("[readonly], [aria-readonly=true]")) return false;
+  if (action.type === "select") {
+    const select = element as HTMLSelectElement;
+    if (
+      !Array.from(select.options).some(
+        (option) =>
+          option.value === action.value &&
+          !option.disabled &&
+          !option.closest("optgroup[disabled]"),
+      )
+    )
+      return false;
+  }
+  const field = element as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+  const editable = element.hasAttribute("contenteditable");
+  const before = editable ? element.textContent : field.value;
+  if (before === action.value) return false;
+  const view = element.ownerDocument.defaultView;
+  if (!view) throw new Error("Agent target has no DOM window");
+  if (editable) element.textContent = action.value;
+  else field.value = action.value;
+  element.dispatchEvent(new view.Event("input", { bubbles: true, composed: true }));
+  element.dispatchEvent(new view.Event("change", { bubbles: true, composed: true }));
+  return true;
+}
+
 /** Inspect and operate only the mounted subtree provided by the host. */
 export function createAgentBridge(options: AgentBridgeOptions) {
   const refs = new WeakMap<Element, string>();
@@ -155,25 +255,18 @@ export function createAgentBridge(options: AgentBridgeOptions) {
     elements.set(ref, element);
     const state: Record<string, string> = {};
     for (const attribute of element.attributes) {
-      if (
-        attribute.name === "data-state" ||
-        (attribute.name.startsWith("aria-") &&
-          ["checked", "selected", "expanded", "pressed", "invalid"].includes(
-            attribute.name.slice(5),
-          ))
-      ) {
-        state[attribute.name] = attribute.value;
-      }
+      if (visibleState.has(attribute.name)) state[attribute.name] = attribute.value;
     }
     if ("checked" in element && typeof (element as HTMLInputElement).checked === "boolean")
       state.checked = String((element as HTMLInputElement).checked);
-    const value = hasAncestor(element, "[data-agent-secret]")
-      ? "[REDACTED]"
-      : "value" in element && typeof (element as HTMLInputElement).value === "string"
-        ? (element as HTMLInputElement).value
-        : element.hasAttribute("contenteditable")
-          ? element.textContent
-          : null;
+    const value =
+      element.matches("input[type=password]") || hasAncestor(element, "[data-agent-secret]")
+        ? "[REDACTED]"
+        : "value" in element && typeof (element as HTMLInputElement).value === "string"
+          ? (element as HTMLInputElement).value
+          : element.hasAttribute("contenteditable")
+            ? element.textContent
+            : null;
     const part = getElementPart(element);
     return {
       ref,
@@ -182,12 +275,14 @@ export function createAgentBridge(options: AgentBridgeOptions) {
       label: label(element),
       value,
       state,
+      actions: part ? [...(getAgentActions(element)?.keys() ?? [])] : hostActions(element),
       disabled: disabled(element),
       confirm: hasAncestor(element, "[data-agent-confirm]"),
     };
   }
 
   function snapshot(): AgentNode[] {
+    elements.clear();
     const found = [...options.root.querySelectorAll(candidates)];
     if (options.root.matches(candidates)) found.unshift(options.root);
     return found
@@ -210,7 +305,12 @@ export function createAgentBridge(options: AgentBridgeOptions) {
   }
 
   async function act(action: AgentAction): Promise<AgentActionReceipt> {
-    const element = elements.get(action.targetRef);
+    const request: Readonly<AgentAction> = Object.freeze({
+      targetRef: action.targetRef,
+      type: action.type,
+      ...(action.value === undefined ? {} : { value: cloneJsonValue(action.value) }),
+    });
+    const element = elements.get(request.targetRef) as HTMLElement | undefined;
     const check = () => {
       if (
         !element ||
@@ -219,51 +319,36 @@ export function createAgentBridge(options: AgentBridgeOptions) {
         disabled(element)
       )
         throw new Error("Agent target is unavailable or disabled");
-      return describe(element);
+      const target = describe(element);
+      if (!target.actions.includes(request.type)) throw new Error("Unsupported agent action");
+      return target;
     };
-    const node = check();
-    if (node.confirm || options.confirm) {
-      if (!options.confirm || !(await options.confirm(action, node)))
+    let target = check();
+    const authorizedPart = getElementPart(element!);
+    const authorizedAction = getAgentActions(element!)?.get(request.type);
+    if (target.confirm || options.authorize) {
+      const authorizedTarget = JSON.stringify(target);
+      const wasSecret = hasAncestor(element!, "[data-agent-secret]");
+      if (!options.authorize || !(await options.authorize({ action: request, target })))
         throw new Error("Agent permission denied");
-      check();
+      target = check();
+      if (
+        authorizedPart !== getElementPart(element!) ||
+        authorizedAction !== getAgentActions(element!)?.get(request.type) ||
+        authorizedTarget !== JSON.stringify(target) ||
+        wasSecret !== hasAncestor(element!, "[data-agent-secret]")
+      )
+        throw new Error("Agent target changed during authorization");
     }
-    const target = element as HTMLElement;
-    const view = target.ownerDocument.defaultView;
-    if (!view) throw new Error("Agent target has no DOM window");
-    switch (action.type) {
-      case "click":
-        target.click();
-        break;
-      case "focus":
-        target.focus();
-        break;
-      case "input":
-      case "select": {
-        if (action.value === undefined) throw new Error("Agent action requires a value");
-        if (action.type === "select" && target.localName !== "select")
-          throw new Error("Agent select requires a select element");
-        if (
-          action.type === "input" &&
-          !["input", "textarea"].includes(target.localName) &&
-          !target.hasAttribute("contenteditable")
-        )
-          throw new Error("Agent input requires an editable element");
-        if (target.hasAttribute("contenteditable")) target.textContent = action.value;
-        else
-          (target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement).value =
-            action.value;
-        target.dispatchEvent(new view.Event("input", { bubbles: true, composed: true }));
-        target.dispatchEvent(new view.Event("change", { bubbles: true, composed: true }));
-        break;
-      }
-      default:
-        throw new Error("Unsupported agent action");
-    }
+    const accepted = authorizedPart
+      ? authorizedAction?.(request.value)
+      : actOnHost(element!, request);
+    if (!accepted) throw new Error("Agent action was refused or made no change");
     const receipt: AgentActionReceipt = {
       source: "agent",
-      type: action.type,
-      targetRef: action.targetRef,
-      part: node.part,
+      type: request.type,
+      targetRef: request.targetRef,
+      part: target.part,
     };
     options.onAction?.(receipt);
     return receipt;

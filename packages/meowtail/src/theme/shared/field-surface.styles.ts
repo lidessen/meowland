@@ -7,7 +7,7 @@ import type { ChoiceSelect } from "../../components/choice-select";
 import type { Input } from "../../components/input";
 import type { NumberInput } from "../../components/number-input";
 import type { SearchInput } from "../../components/search-input";
-import type { Select } from "../../components/select";
+import type { NativeSelect } from "../../components/native-select";
 import type { Textarea } from "../../components/textarea";
 import type { TokenField } from "../../components/token-field";
 const autocompletePartRefs = parts<typeof Autocomplete>("autocomplete");
@@ -15,7 +15,7 @@ const choiceSelectPartRefs = parts<typeof ChoiceSelect>("choice-select");
 const inputPartRefs = parts<typeof Input>("input");
 const numberInputPartRefs = parts<typeof NumberInput>("number-input");
 const searchInputPartRefs = parts<typeof SearchInput>("search-input");
-const selectPartRefs = parts<typeof Select>("select");
+const selectPartRefs = parts<typeof NativeSelect>("native-select");
 const textareaPartRefs = parts<typeof Textarea>("textarea");
 const tokenFieldPartRefs = parts<typeof TokenField>("token-field");
 /*

@@ -12,6 +12,7 @@ export interface CatalogStyleProps {
 export interface CatalogMeta {
   readonly name: string;
   readonly parts: readonly string[];
+  readonly agent?: readonly string[];
   readonly style?: CatalogStyleProps;
 }
 

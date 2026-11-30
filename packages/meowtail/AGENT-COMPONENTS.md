@@ -4,6 +4,24 @@ Meowtail is a component library, not an Agent execution framework. Tool calls, d
 
 This round fills two high-frequency joints: extending the existing `ChatToolCall` state, lazy input/output, and resume intent; and adding `ChatTask` to present execution, public reply, and grounded progress separately. Messages, activity, questions, attachments, sources, code, and the composer continue to use existing components. No Agent-specific layout language, OpenUI runtime, streaming protocol, or other design scale was introduced.
 
+## Operating a mounted view
+
+Use `createAgentBridge` from `meowtail/agent` with the app element as its root. The snapshot
+lists each target's ID, part, label, state, and mounted actions. For example, an Input exposes
+`setValue` and a Button exposes `press`.
+
+```ts
+const input = bridge.query({ part: "input", label: "Task title" })[0];
+if (input?.actions.includes("setValue")) {
+  await bridge.act({ targetRef: input.ref, type: "setValue", value: "Review release notes" });
+}
+```
+
+The action follows the component's change callback with `details.source === "agent"`.
+A canceled change produces a refusal. Add `data-agent-confirm` on controls that require host
+approval and supply `authorize({ action, target })` on the bridge. Refresh the snapshot after
+navigation or a component remount. [Component contract](CONTRACT.md#agent-operability)
+
 ## Capability matrix
 
 "Existing" means the current repository already implements it, not that this round reworked it; "Added this round" means new or extended in this round; "Host / later" describes the current finite boundary.

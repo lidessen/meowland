@@ -2,11 +2,11 @@ import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
 import type { Input } from "../../components/input";
-import type { Select } from "../../components/select";
+import type { NativeSelect } from "../../components/native-select";
 import type { Textarea } from "../../components/textarea";
 import { selectorForPart } from "../selectors";
 const inputPartRefs = parts<typeof Input>("input");
-const selectPartRefs = parts<typeof Select>("select");
+const selectPartRefs = parts<typeof NativeSelect>("native-select");
 const textareaPartRefs = parts<typeof Textarea>("textarea");
 const input = selectorForPart(inputPartRefs.root);
 const select = selectorForPart(selectPartRefs.root);

@@ -18,7 +18,7 @@ import {
   Field,
   Inline,
   Input,
-  Select,
+  NativeSelect,
   Stack,
 } from "meowtail";
 import { Measure } from "../specimen";
@@ -52,10 +52,10 @@ export const ScaleStory = defineStory({
             <Button variant="quiet">Cancel</Button>
           </Inline>
           <Inline gap="compact">
-            <Select aria-label="Native select" value="current">
+            <NativeSelect aria-label="Native select" value="current">
               <option value="current">Current workspace</option>
               <option value="new">New workspace</option>
-            </Select>
+            </NativeSelect>
             <ChoiceSelect
               id="scale-select"
               aria-label="Custom select"
@@ -76,7 +76,7 @@ export const ScaleStory = defineStory({
           </CardHeader>
           <CardContent>
             <Field label="Display name" htmlFor="scale-name">
-              <Input id="scale-name" value="My workspace" />
+              <Input id="scale-name" defaultValue="My workspace" />
             </Field>
           </CardContent>
           <CardFooter>

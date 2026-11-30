@@ -851,6 +851,7 @@
     "description": "A native button by default, with independent visual treatment and color.",
     "status": "Beta",
     "parts": ["root"],
+    "agentActions": ["press", "focus"],
     "options": {
       "variant": {
         "values": ["solid", "soft", "outline", "quiet"],
@@ -2918,33 +2919,78 @@
   {
     "name": "dialog",
     "symbol": "Dialog",
-    "description": "The native dialog element, themed; Modal builds a complete dialog on top of it. Its title is an h2 (`DialogHeader`), so sections and card titles inside it start at h3.",
+    "description": "A native dialog with a modal default and controlled or local visibility.",
     "status": "Beta",
-    "parts": ["root"],
+    "parts": ["root", "trigger", "content", "title", "description", "close"],
     "options": {},
     "props": [
       {
-        "name": "labelledBy",
+        "name": "id",
         "type": "string",
         "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "describedBy",
-        "type": "string",
+        "name": "open",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
         "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "onOpenChange",
+        "type": "(open: boolean, details: ChangeDetails<DialogOpenChangeReason>) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "dismissible",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "true",
+        "liveness": "signal"
+      },
+      {
+        "name": "onDismissAttempt",
+        "type": "(attempt: { reason: DialogOpenChangeReason; event: Event }) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "modal",
+        "type": "MaybeSignal<boolean | \"trap-focus\">",
+        "optional": true,
+        "default": "true",
+        "liveness": "signal"
+      },
+      {
+        "name": "controller",
+        "type": "DialogController",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props, state: DialogPartState) => Child",
         "optional": true,
         "liveness": "unknown"
       }
     ],
     "extends": ["Props"],
     "behaviors": [],
-    "examples": ["dialog-form", "dialog"]
+    "examples": [
+      "dialog-form",
+      "dialog-v2",
+      "dialog",
+      "modal",
+      "modal-long-body",
+      "modal-non-dismissible"
+    ]
   },
   {
     "name": "dialog-actions",
@@ -3862,9 +3908,10 @@
   {
     "name": "input",
     "symbol": "Input",
-    "description": "A single-line text input.",
+    "description": "A native single-line input with a cancelable value change path.",
     "status": "Beta",
     "parts": ["root"],
+    "agentActions": ["setValue", "clear", "focus"],
     "options": {},
     "props": [
       {
@@ -3875,8 +3922,54 @@
         "liveness": "unknown"
       },
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "placeholder",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "value",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "description": "A supplied value is owned by the caller.",
+        "liveness": "signal"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "optional": true,
+        "description": "The initial value for an uncontrolled input.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "disabled",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "readOnly",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string, details: ChangeDetails<InputValueChangeReason>) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "controller",
+        "type": "InputController",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props, state: InputState) => Child",
         "optional": true,
         "liveness": "unknown"
       }
@@ -4509,87 +4602,65 @@
     "examples": ["meta-row"]
   },
   {
-    "name": "modal",
-    "symbol": "Modal",
-    "description": "A complete native modal dialog over the `Dialog` primitives: the host owns the `open` state and every business action, while the Modal owns the native `showModal`/`close` mechanics, Escape and backdrop dismissal, focus return and the generated title/description ids.",
+    "name": "native-select",
+    "symbol": "NativeSelect",
+    "description": "A native select menu, themed.",
     "status": "Beta",
     "parts": ["root"],
     "options": {},
     "props": [
       {
-        "name": "open",
-        "type": "MaybeSignal<boolean>",
-        "optional": false,
-        "description": "Required; the host owns the state. A Signal keeps the dialog in sync after mount.",
+        "name": "value",
+        "type": "MaybeSignal<string>",
+        "optional": true,
         "liveness": "signal"
       },
       {
-        "name": "onOpenChange",
-        "type": "(open: boolean) => void",
-        "optional": false,
-        "description": "Called with `false` when the reader dismisses the dialog (Escape, backdrop, header close entry, or a native close). The owner decides whether `open` changes; a controlled host that ignores the call keeps the dialog open.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "title",
-        "type": "Child",
-        "optional": false,
-        "description": "The dialog heading and accessible name.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "description",
-        "type": "Child",
+        "name": "name",
+        "type": "string",
         "optional": true,
-        "description": "Optional supporting line under the heading; it is wired to the dialog description.",
         "liveness": "unknown"
       },
       {
-        "name": "actions",
-        "type": "Child",
+        "name": "disabled",
+        "type": "MaybeSignal<boolean>",
         "optional": true,
-        "description": "Optional bottom action row; omit it for a body-only dialog.",
-        "liveness": "unknown"
+        "liveness": "signal"
       },
       {
-        "name": "dismissible",
+        "name": "required",
         "type": "boolean",
         "optional": true,
-        "description": "Default true; false removes the header close entry and Escape/backdrop dismissal.",
-        "default": "true",
         "liveness": "unknown"
       },
       {
-        "name": "closeLabel",
-        "type": "string",
+        "name": "multiple",
+        "type": "boolean",
         "optional": true,
-        "description": "Accessible name of the header close entry; default \"Close\".",
-        "default": "\"Close\"",
         "liveness": "unknown"
       },
       {
-        "name": "id",
-        "type": "string",
+        "name": "size",
+        "type": "number",
         "optional": true,
-        "description": "Id of the transparent wrapper and base for the generated title/description ids. A generated base is used when omitted. Fixed for the mount.",
-        "liveness": "fixed"
+        "liveness": "unknown"
+      },
+      {
+        "name": "onChange",
+        "type": "(event: Event) => void",
+        "optional": true,
+        "liveness": "unknown"
       },
       {
         "name": "className",
         "type": "Props[\"className\"]",
         "optional": true,
         "liveness": "unknown"
-      },
-      {
-        "name": "children",
-        "type": "Child",
-        "optional": false,
-        "liveness": "unknown"
       }
     ],
     "extends": ["Props"],
     "behaviors": [],
-    "examples": ["modal", "modal-long-body", "modal-non-dismissible"]
+    "examples": ["select-states"]
   },
   {
     "name": "nav-item",
@@ -4860,6 +4931,22 @@
         "name": "onCopy",
         "type": "(text: string) => Promise<void>",
         "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "stickToEnd",
+        "type": "boolean",
+        "optional": true,
+        "description": "Follow appended log output until the reader scrolls away.",
+        "default": "false",
+        "liveness": "unknown"
+      },
+      {
+        "name": "scrollHeader",
+        "type": "boolean",
+        "optional": true,
+        "description": "A long command header can scroll independently of the output body.",
+        "default": "false",
         "liveness": "unknown"
       }
     ],
@@ -5264,21 +5351,46 @@
   {
     "name": "pill",
     "symbol": "Pill",
-    "description": "A toggle or filter chip when supplied an action; the caller owns its active state.",
+    "description": "A compact label or a toggle control with a pressed state.",
     "status": "Beta",
     "parts": ["root"],
+    "agentActions": ["setPressed", "toggle", "focus"],
     "options": {},
     "props": [
       {
-        "name": "active",
+        "name": "pressed",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "defaultPressed",
+        "type": "boolean",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "onPressedChange",
+        "type": "(pressed: boolean, details: ChangeDetails<PillPressedChangeReason>) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "disabled",
         "type": "MaybeSignal<boolean>",
         "optional": true,
         "default": "false",
         "liveness": "signal"
       },
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "controller",
+        "type": "PillController",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props, state: PillState) => Child",
         "optional": true,
         "liveness": "unknown"
       }
@@ -5293,6 +5405,7 @@
     "description": "A non-modal popup by default. State remains mounted when keepMounted is requested.",
     "status": "Beta",
     "parts": ["root", "trigger", "content", "title", "description", "close"],
+    "agentActions": ["open", "close", "setOpen"],
     "options": {},
     "props": [
       {
@@ -6302,67 +6415,6 @@
     "examples": ["segmented-forms", "selection-feedback"]
   },
   {
-    "name": "select",
-    "symbol": "Select",
-    "description": "A native select menu, themed.",
-    "status": "Beta",
-    "parts": ["root"],
-    "options": {},
-    "props": [
-      {
-        "name": "value",
-        "type": "MaybeSignal<string>",
-        "optional": true,
-        "liveness": "signal"
-      },
-      {
-        "name": "name",
-        "type": "string",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "disabled",
-        "type": "MaybeSignal<boolean>",
-        "optional": true,
-        "liveness": "signal"
-      },
-      {
-        "name": "required",
-        "type": "boolean",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "multiple",
-        "type": "boolean",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "size",
-        "type": "number",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "onChange",
-        "type": "(event: Event) => void",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "examples": ["select-states"]
-  },
-  {
     "name": "separator",
     "symbol": "Separator",
     "description": "A thin rule that divides groups of content or tools.",
@@ -7152,10 +7204,11 @@
       },
       {
         "name": "output",
-        "type": "string",
+        "type": "MaybeSignal<string>",
         "optional": true,
+        "description": "A Signal streams new output without remounting the terminal.",
         "default": "\"\"",
-        "liveness": "unknown"
+        "liveness": "signal"
       },
       {
         "name": "running",

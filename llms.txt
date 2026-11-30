@@ -112,7 +112,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - DescriptionItem (description-item): A native description group; its value can compose text and existing layout components. Parts: root, term, value. Options: none.
 - DescriptionList (description-list): Related terms and values share a natural label column within the available width. Parts: root. Options: layout=auto|properties (default auto).
 - DetailSection (detail-section): One titled block inside a detail surface (a side panel or a full-screen reader). Blocks are separated by a hairline; the heading is a small label, not a page title. Its level sits one below the surrounding `Page` or `Section` heading, and nested sections continue from it. Parts: root, header, title, aside, body. Options: none.
-- Dialog (dialog): The native dialog element, themed; Modal builds a complete dialog on top of it. Its title is an h2 (`DialogHeader`), so sections and card titles inside it start at h3. Parts: root. Options: none. Replaces: dialog markup.
+- Dialog (dialog): A native dialog with a modal default and controlled or local visibility. Parts: root, trigger, content, title, description, close. Options: none. Replaces: dialog markup.
 - DialogActions (dialog-actions): The row of buttons that ends a dialog; it stacks whole when it does not fit, like ActionRow. Parts: root. Options: none.
 - DialogHeader (dialog-header): The title block of a dialog: an optional eyebrow, the title, a description and actions. Parts: root, identity, eyebrow, title, description, actions. Options: none.
 - DialogPanel (dialog-panel): The body of a dialog, with an optional header that stays in place while the body scrolls. Parts: root. Options: none.
@@ -132,7 +132,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - ImageLightbox (image-lightbox): A full-screen viewer for one image. Native modal top layer keeps the preview independent of transformed ancestors. Parts: root, trigger, dialog, image, caption, close. Options: none.
 - ImagePreview (image-preview): Passive media display; navigation, preview activation and URL authorization belong to the host. Parts: root, image, status. Options: none.
 - Inline (inline): Lays out children in a row that wraps, with a gap from the spacing scale. Parts: root. Options: gap=none|compact|normal|relaxed (default normal); rowGap=auto|none|compact|normal|relaxed (default auto); columnGap=auto|none|compact|normal|relaxed (default auto).
-- Input (input): A single-line text input. Parts: root. Options: none. Replaces: <input>.
+- Input (input): A native single-line input with a cancelable value change path. Parts: root. Options: none. Replaces: <input>.
 - Item (item): A selectable or navigable list item. Button and link content must not contain nested controls. Parts: root, leading, content, meta, title, description, trailing. Options: size=compact|small|medium (default medium); variant=plain|outline (default plain).
 - JsonBlock (json-block): A collapsible block that shows a JSON value as a tree. Serialization and rendering wait for expansion. Invalid text remains verbatim. Parts: root, summary, body, error. Options: none. Replaces: JSON in <pre>.
 - JsonTree (json-tree): A JSON value as an expandable tree. Children are materialized only when their branch is first expanded. Parts: root, summary, children, property, punctuation, expander, value, copy, feedback. Options: none.
@@ -145,7 +145,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - Menu (menu): A list of actions in a popover, with keyboard navigation and nested submenus. Parts: root, item, icon, label, shortcut, group, heading, separator, branch. Options: none.
 - MermaidDiagram (mermaid-diagram): A Mermaid diagram drawn as themed SVG by Pele, with an optional title and a Copy source action. Before the client mounts it, and when the source cannot be drawn, it shows the source itself; links, images and icons inside diagrams are off, so untrusted text draws safely. Parts: root, header, title, caption, actions, feedback, canvas, source, error. Options: none.
 - MetaRow (meta-row): A page-level fact row. Items keep separators, wrap instead of clipping, and carry facts as text; the optional progress segment is one more fact. Parts: root, item, icon, label, separator, progress. Options: align=start|center (default start); progressTone=neutral|accent (default neutral).
-- Modal (modal): A complete native modal dialog over the `Dialog` primitives: the host owns the `open` state and every business action, while the Modal owns the native `showModal`/`close` mechanics, Escape and backdrop dismissal, focus return and the generated title/description ids. Parts: root. Options: none. Replaces: modal dialog markup.
+- NativeSelect (native-select): A native select menu, themed. Parts: root. Options: none. Replaces: <select>.
 - NavItem (nav-item): One navigation entry: an icon, a label and an optional badge, marked when it is the current location. Parts: root, icon, label, badge. Options: none.
 - NavList (nav-list): Data-first site navigation: labelled groups of links and actions that own the grouping, the active location and the link/button semantics. The host owns routing, search filtering and what an item points at. Parts: root, group, groupTitle, list, item, icon, label, badge, meta, description. Options: layout=list|rail|bar (default list). Replaces: navigation list markup.
 - NumberInput (number-input): A number the user can type or step. Clamping and formatting happen on commit. Parts: root, decrement, control, increment. Options: none. Replaces: <input type="number">.
@@ -156,7 +156,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - Pagination (pagination): Moves through pages of a host-owned record set, with a known or unknown total. Parts: root, previous, list, item, page, gap, status, next. Options: none.
 - PathLabel (path-label): A file path that keeps the file name visible when space runs out. Text only: never resolves a path, grants access or opens a file. Parts: root, text, directory, name. Options: none.
 - PathPicker (path-picker): Controlled path editing with an optional host-owned chooser. Parts: root, row, control, trigger, feedback. Options: none.
-- Pill (pill): A toggle or filter chip when supplied an action; the caller owns its active state. Parts: root. Options: none.
+- Pill (pill): A compact label or a toggle control with a pressed state. Parts: root. Options: none.
 - Popover (popover): A non-modal popup by default. State remains mounted when keepMounted is requested. Parts: root, trigger, content, title, description, close. Options: none.
 - ProcessGroup (process-group): Collapsible record of what the assistant did; native details owns expansion and keyboard. Parts: root, summary, chevron, title, status, trailing, body. Options: none.
 - ProcessStep (process-step): One row of a ProcessGroup: icon, a single truncated line, a quiet fact. Parts: root, icon, label, meta. Options: none.
@@ -175,7 +175,6 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - SearchInput (search-input): A text input for search, with a search icon. Native search editing and form semantics; filtering belongs to the consumer. Parts: root, icon, control. Options: none. Replaces: <input type="search">.
 - Section (section): One titled region inside a page or a card surface. Slots are fixed for the mount: presence decides whether the header or footer renders, while a Signal passed as slot content still updates the text it carries. Parts: root, header, title, description, actions, content, footer. Options: none.
 - SegmentedControl (segmented-control): A single choice, using native radio keyboard semantics; tabs remain a separate component. Parts: root, legend, options, option, input, label, count. Options: none.
-- Select (select): A native select menu, themed. Parts: root. Options: none. Replaces: <select>.
 - Separator (separator): A thin rule that divides groups of content or tools. Parts: root. Options: none. Replaces: <hr>.
 - Sidebar (sidebar): An application sidebar on the canvas: a header, an optional search entry, a scrolling body (usually a NavList) and a pinned footer. Navigation, routing and the narrow-screen layout (rail or tab bar) stay with the host. Parts: root, header, search, body, footer. Options: none.
 - Skeleton (skeleton): Decorative placeholder; the caller owns loading text and aria-busy on the content region. Parts: root. Options: shape=line|circle|block (default line).

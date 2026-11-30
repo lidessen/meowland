@@ -1,4 +1,3 @@
-import type { MaybeSignal } from "meowjsx/signal";
 import {
   defineJsonComponent,
   jsonSchema as s,
@@ -190,13 +189,15 @@ const assistant = defineJsonComponent<AssistantViewProps>(AssistantView, {
   className: value(s.string()),
 });
 
-// Native attributes are intentionally finite here even though the JSX components accept open Props.
-interface JsonInputProps extends InputProps {
-  value?: MaybeSignal<string>;
-  placeholder?: string;
-  disabled?: MaybeSignal<boolean>;
-  onInput?: (event: Event) => void;
-}
+const changeSource = s.enum(
+  "mouse",
+  "touch",
+  "pen",
+  "keyboard",
+  "virtual",
+  "programmatic",
+  "agent",
+);
 const button = defineJsonComponent<ButtonProps>(Button, {
   variant: value(s.enum("solid", "soft", "outline", "quiet")),
   tone: value(s.enum("neutral", "accent", "danger")),
@@ -208,22 +209,29 @@ const button = defineJsonComponent<ButtonProps>(Button, {
       s.object({
         value: s.enum(null),
         reason: s.enum("action-press", "imperative"),
-        source: s.enum("mouse", "touch", "pen", "keyboard", "virtual", "programmatic", "agent"),
+        source: changeSource,
       }),
     ),
     mapArgs: ({ reason, source }) => [{ value: null, reason, source }],
   },
 });
-const input = defineJsonComponent<JsonInputProps>(Input, {
+const input = defineJsonComponent<InputProps>(Input, {
   type: value(s.string()),
   className: value(s.string()),
   value: binding(s.string()),
+  defaultValue: value(s.string()),
   placeholder: value(s.string()),
   disabled: binding(s.boolean()),
-  onInput: {
-    kind: "action",
-    args: [s.string()],
-    mapArgs: (event: Event) => [(event.currentTarget as HTMLInputElement | null)?.value],
+  readOnly: binding(s.boolean()),
+  onValueChange: {
+    ...action(
+      s.object({
+        value: s.string(),
+        reason: s.enum("input-edit", "imperative"),
+        source: changeSource,
+      }),
+    ),
+    mapArgs: (next, { reason, source }) => [{ value: next, reason, source }],
   },
 });
 const stack = defineJsonComponent(Stack, {

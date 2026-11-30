@@ -1,4 +1,10 @@
-export { jsonSchema, JsonViewError, describeJsonSchema, validateJsonValue } from "./schema";
+export {
+  cloneJsonValue,
+  jsonSchema,
+  JsonViewError,
+  describeJsonSchema,
+  validateJsonValue,
+} from "./schema";
 export type { JsonSchema, JsonValue, JsonPrimitive } from "./schema";
 export { defineJsonComponent, parseJsonView, createJsonView, describeJsonCatalog } from "./view";
 export type {

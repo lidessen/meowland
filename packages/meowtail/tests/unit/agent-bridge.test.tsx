@@ -5,6 +5,8 @@ import { createWebRenderer } from "meowjsx/web";
 import { createMeowtail } from "../../src/registry";
 import { Button } from "../../src/components/button";
 import { Input } from "../../src/components/input";
+import { Popover, PopoverTrigger } from "../../src/components/popover";
+import { RadioGroup, RadioGroupItem } from "../../src/components/radio-group";
 import { createAgentBridge, type AgentActionReceipt } from "../../src/agent";
 
 function setup(shadow = false) {
@@ -31,13 +33,19 @@ for (const shadow of [false, true]) {
   test(`snapshot filters and labels nodes in ${shadow ? "shadow root" : "document"}`, () => {
     const { root, host } = setup(shadow);
     root.innerHTML =
-      '<span id="name">Task title</span><input data-slot="input" aria-labelledby="name" value="Hello"><div data-agent-secret><input aria-label="Token" value="private"><div contenteditable>private text</div></div><div data-agent-hidden><button>Hidden task</button></div><div hidden><button>Hidden button</button></div><div inert><button>Inert button</button></div>';
+      '<span id="name">Task title</span><input data-slot="input" aria-labelledby="name" value="Hello"><div data-agent-secret><input aria-label="private label" value="private"><div contenteditable>private text</div><span id="secret">private reference</span><input placeholder="private hint"></div><input aria-labelledby="secret" value="Public"><div data-agent-hidden><button>Hidden task</button></div><div hidden><button>Hidden button</button></div><div inert><button>Inert button</button></div>';
     const bridge = createAgentBridge({ root });
     expect(bridge.query({ role: "textbox", label: "Task title" })[0]).toMatchObject({
       part: null,
       value: "Hello",
+      actions: expect.arrayContaining(["input"]),
     });
-    expect(bridge.query({ label: "Token" })[0]?.value).toBe("[REDACTED]");
+    expect(bridge.query({ label: "[REDACTED]" }).map((node) => node.value)).toEqual([
+      "[REDACTED]",
+      "[REDACTED]",
+      "[REDACTED]",
+      "Public",
+    ]);
     expect(JSON.stringify(bridge.snapshot())).not.toContain("private");
     expect(bridge.snapshot().map((node) => node.label)).not.toContain("Hidden task");
     expect(bridge.query({ role: "button" })).toHaveLength(0);
@@ -56,7 +64,7 @@ test("permission hooks guard mutations and receipts record approved actions", as
   let approved = false;
   const bridge = createAgentBridge({
     root,
-    confirm: () => approved,
+    authorize: () => approved,
     onAction: (receipt) => receipts.push(receipt),
   });
   const title = bridge.query({ label: "Title" })[0]!;
@@ -84,13 +92,42 @@ test("permission hooks guard mutations and receipts record approved actions", as
   host.remove();
 });
 
+test("Popover actions go through its cancelable change with agent origin", async () => {
+  const { root, host } = setup();
+  const reasons: string[] = [];
+  const mount = createWebRenderer(createRuntime()).render(
+    <Popover
+      onOpenChange={(next, details) => {
+        reasons.push(`${next}:${details.reason}:${details.source}`);
+        details.cancel();
+      }}
+    >
+      <PopoverTrigger>Details</PopoverTrigger>
+    </Popover>,
+    root,
+  );
+  try {
+    const bridge = createAgentBridge({ root });
+    const popover = bridge.query({ part: "popover" })[0]!;
+    expect(popover.actions).toEqual(["open", "close", "setOpen"]);
+    await expect(bridge.act({ targetRef: popover.ref, type: "open" })).rejects.toThrow("refused");
+    expect(reasons).toEqual(["true:imperative:agent"]);
+    expect(root.querySelector('[data-slot="popover-trigger"]')?.getAttribute("aria-expanded")).toBe(
+      "false",
+    );
+  } finally {
+    mount.unmount();
+    host.remove();
+  }
+});
+
 test("rechecks the target after asynchronous permission", async () => {
   const { root, host } = setup();
   root.innerHTML = '<input aria-label="Title">';
   let finish!: (allowed: boolean) => void;
   const bridge = createAgentBridge({
     root,
-    confirm: () =>
+    authorize: () =>
       new Promise<boolean>((resolve) => {
         finish = resolve;
       }),
@@ -104,6 +141,49 @@ test("rechecks the target after asynchronous permission", async () => {
   host.remove();
 });
 
+test("async authorization applies to the target as described when requested", async () => {
+  const { root, host } = setup();
+  root.innerHTML = "<button>View</button>";
+  const button = root.querySelector("button")!;
+  let clicks = 0;
+  button.addEventListener("click", () => clicks++);
+  let approve!: (allowed: boolean) => void;
+  const bridge = createAgentBridge({
+    root,
+    authorize: () =>
+      new Promise<boolean>((resolve) => {
+        approve = resolve;
+      }),
+  });
+  const target = bridge.query({ label: "View" })[0]!;
+  const pending = bridge.act({ targetRef: target.ref, type: "click" });
+  button.textContent = "Delete";
+  approve(true);
+  await expect(pending).rejects.toThrow("changed during authorization");
+  expect(clicks).toBe(0);
+  host.remove();
+});
+
+test("component-owned native controls cannot take the host DOM action path", async () => {
+  const { root, host } = setup();
+  const mount = createWebRenderer(createRuntime()).render(
+    <RadioGroup name="queue">
+      <RadioGroupItem value="local" aria-label="Local" />
+      <button>Host action</button>
+    </RadioGroup>,
+    root,
+  );
+  try {
+    expect(root.querySelector("input[type=radio]")).not.toBeNull();
+    const bridge = createAgentBridge({ root });
+    expect(bridge.query({ role: "radio" })).toEqual([]);
+    expect(bridge.query({ label: "Host action", role: "button" })[0]?.actions).toContain("click");
+  } finally {
+    mount.unmount();
+    host.remove();
+  }
+});
+
 test("creates and dispatches a task through mounted components", async () => {
   const { root, host } = setup();
   const events: string[] = [];
@@ -115,11 +195,11 @@ test("creates and dispatches a task through mounted components", async () => {
     <div>
       <Input
         aria-label="Task title"
-        onInput={(event: Event) => {
-          title = (event.currentTarget as HTMLInputElement).value;
-          events.push("input");
+        onValueChange={(next, details) => {
+          title = next;
+          events.push(`value:${details.source}`);
+          if (next === "Rejected") details.cancel();
         }}
-        onChange={() => events.push("change")}
       />
       <select
         aria-label="Queue"
@@ -130,7 +210,13 @@ test("creates and dispatches a task through mounted components", async () => {
         <option value="local">Local</option>
         <option value="remote">Remote</option>
       </select>
-      <Button data-agent-confirm="" onClick={() => tasks.push({ title, queue })}>
+      <Button
+        data-agent-confirm=""
+        onAction={(details) => {
+          events.push(`press:${details.source}`);
+          tasks.push({ title, queue });
+        }}
+      >
         Dispatch
       </Button>
     </div>,
@@ -139,13 +225,21 @@ test("creates and dispatches a task through mounted components", async () => {
   const receipts: AgentActionReceipt[] = [];
   const bridge = createAgentBridge({
     root,
-    confirm: () => true,
+    authorize: () => true,
     onAction: (receipt) => receipts.push(receipt),
   });
   const input = bridge.query({ part: "input", label: "Task title" })[0]!;
   await bridge.act({ targetRef: input.ref, type: "focus" });
   expect(root.ownerDocument.activeElement).toBe(root.querySelector("input"));
-  await bridge.act({ targetRef: input.ref, type: "input", value: "Review task" });
+  expect(input.actions).toEqual(["setValue", "clear", "focus"]);
+  await expect(
+    bridge.act({ targetRef: input.ref, type: "input", value: "Bypass" }),
+  ).rejects.toThrow("Unsupported");
+  await expect(
+    bridge.act({ targetRef: input.ref, type: "setValue", value: "Rejected" }),
+  ).rejects.toThrow("refused");
+  expect(root.querySelector("input")!.value).toBe("");
+  await bridge.act({ targetRef: input.ref, type: "setValue", value: "Review task" });
   await bridge.act({
     targetRef: bridge.query({ role: "combobox", label: "Queue" })[0]!.ref,
     type: "select",
@@ -153,10 +247,10 @@ test("creates and dispatches a task through mounted components", async () => {
   });
   await bridge.act({
     targetRef: bridge.query({ part: "button", label: "Dispatch" })[0]!.ref,
-    type: "click",
+    type: "press",
   });
   expect(tasks).toEqual([{ title: "Review task", queue: "remote" }]);
-  expect(events).toEqual(["input", "change"]);
+  expect(events).toEqual(["value:agent", "value:agent", "press:agent"]);
   expect(receipts.map((receipt) => receipt.source)).toEqual(["agent", "agent", "agent", "agent"]);
   mounted.unmount();
   host.remove();

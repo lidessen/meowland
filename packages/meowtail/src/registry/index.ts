@@ -90,7 +90,7 @@ export const MeowtailComponent = {
   Prose: "prose",
   TaskList: "task-list",
   ChatReasoning: "chat-reasoning",
-  Select: "select",
+  NativeSelect: "native-select",
   ChoiceSelect: "choice-select",
   RadioGroup: "radio-group",
   Popover: "popover",
@@ -148,7 +148,6 @@ export const MeowtailComponent = {
   PageHeader: "page-header",
   Section: "section",
   NavList: "nav-list",
-  Modal: "modal",
   WindowTitleBar: "window-title-bar",
   ListGroup: "list-group",
   ListRow: "list-row",
@@ -244,7 +243,7 @@ export const meowtailComponents = [
   Components.Card,
   Components.Badge,
   Components.Input,
-  Components.Select,
+  Components.NativeSelect,
   Components.ChoiceSelect,
   Components.Popover,
   Components.SearchInput,
@@ -301,7 +300,6 @@ export const meowtailComponents = [
   Components.PageHeader,
   Components.Section,
   Components.NavList,
-  Components.Modal,
   Components.WindowTitleBar,
   Components.ListGroup,
   Components.ListRow,
@@ -434,7 +432,9 @@ declare module "meowjsx" {
     prose: { parts: ComponentParts<typeof import("../components/prose").Prose> };
     "task-list": { parts: ComponentParts<typeof import("../components/task-list").TaskList> };
     "chat-reasoning": { parts: ComponentParts<typeof import("../chat/reasoning").ChatReasoning> };
-    select: { parts: ComponentParts<typeof import("../components/select").Select> };
+    "native-select": {
+      parts: ComponentParts<typeof import("../components/native-select").NativeSelect>;
+    };
     "choice-select": {
       parts: ComponentParts<typeof import("../components/choice-select").ChoiceSelect>;
     };
@@ -536,7 +536,6 @@ declare module "meowjsx" {
     "page-header": { parts: ComponentParts<typeof import("../components/page-header").PageHeader> };
     section: { parts: ComponentParts<typeof import("../components/section").Section> };
     "nav-list": { parts: ComponentParts<typeof import("../components/nav-list").NavList> };
-    modal: { parts: ComponentParts<typeof import("../components/modal").Modal> };
     "window-title-bar": {
       parts: ComponentParts<typeof import("../components/window-title-bar").WindowTitleBar>;
     };

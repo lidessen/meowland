@@ -100,6 +100,8 @@ export const codeBlockStyles = css`
   }
   ${codeBlock.root} ${codeBlock.content} {
     margin: 0;
+    width: auto;
+    height: auto;
     padding: 6px 16px 16px;
     overflow: auto;
     border: 0;

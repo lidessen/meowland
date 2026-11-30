@@ -12,7 +12,7 @@ import {
   FieldsetLegend,
   Input,
   PageHeader,
-  Select,
+  NativeSelect,
   Stack,
 } from "meowtail";
 
@@ -127,7 +127,7 @@ function deliveryPreferences() {
                   htmlFor="delivery-frequency"
                   description="A summary of progress, decisions, and upcoming milestones."
                 >
-                  <Select
+                  <NativeSelect
                     id="delivery-frequency"
                     name="frequency"
                     value={frequency}
@@ -139,7 +139,7 @@ function deliveryPreferences() {
                     <option value="daily">Every weekday at 9:00 AM</option>
                     <option value="weekly">Every Monday at 9:00 AM</option>
                     <option value="off">Do not send a project digest</option>
-                  </Select>
+                  </NativeSelect>
                 </Field>
               </FieldsetContent>
             </Fieldset>

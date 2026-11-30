@@ -15,7 +15,7 @@ import { Button } from "../components/button";
 import { WorkCard } from "../components/work-card";
 import { StatusDot } from "../components/status-dot";
 import { legacyStatusToWorkStatus } from "../shared/legacy-status";
-import { Dialog } from "../components/dialog";
+import { Dialog, DialogContent } from "../components/dialog";
 import { ChatHeader } from "./header";
 import { ChatMessageList } from "./message-list";
 import { AssistantComposer } from "./assistant-composer";
@@ -176,7 +176,7 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
   let root: HTMLElement | undefined;
   let activityTrigger: HTMLElement | undefined;
   let detailOpener: HTMLElement | undefined;
-  let compact = false;
+  const compact = signal(false);
   let disposed = false;
   const close = () => {
     panelOpen.value = false;
@@ -194,27 +194,14 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
     });
   };
   const syncDialog = () => {
-    const opened = panelOpen.value;
-    if (!dialog?.isConnected) return;
-    const nextCompact = !!root && root.clientWidth < 760;
-    const active = dialog.ownerDocument.activeElement;
-    if (dialog.open && (!opened || nextCompact !== compact)) dialog.close();
-    compact = nextCompact;
-    if (opened && !dialog.open) {
-      if (compact) dialog.showModal();
-      else dialog.show();
-      if (active instanceof HTMLElement && dialog.contains(active))
-        active.focus({ preventScroll: true });
-    }
+    compact.value = !!root && root.clientWidth < 760;
   };
-  context.effect(syncDialog);
   context.effect(() => {
     if (selected.value && !selectedWork.value) selected.value = "";
   });
   context.onCleanup(() => {
     disposed = true;
     scroll?.dispose();
-    if (dialog?.open) dialog.close();
   });
 
   const transcript = keyed(
@@ -420,48 +407,49 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
   );
   const activityPanel = (
     <Dialog
-      labelledBy={undefined}
-      aria-label={derived(() => assistantCopy.value.activity)}
-      data-assistant-panel
-      ref={(element: HTMLDialogElement) => {
-        dialog = element;
-        queueMicrotask(syncDialog);
-      }}
-      onCancel={(event: Event) => {
-        event.preventDefault();
-        close();
-      }}
-      onKeyDown={(event: KeyboardEvent) => {
-        if (event.key === "Escape" && !compact && !event.defaultPrevented) {
-          event.preventDefault();
-          close();
-        }
+      data-assistant-dialog
+      open={panelOpen}
+      modal={compact}
+      onOpenChange={(next) => {
+        if (!next) close();
       }}
     >
-      <header ref={parts.activityHeader}>
-        <Button
-          variant="quiet"
-          size="small"
-          data-assistant-back
-          hidden={detailHidden}
-          onClick={back}
-        >
-          {derived(() => assistantCopy.value.back)}
-        </Button>
-        <h2>{derived(() => assistantCopy.value.activity)}</h2>
-        <Button
-          variant="quiet"
-          size="small"
-          onClick={close}
-          aria-label={derived(() => assistantCopy.value.close)}
-        >
-          ×
-        </Button>
-      </header>
-      {activityList}
-      <div hidden={detailHidden} ref={parts.workDetail}>
-        <AssistantWorkDetail value={selectedWork} options={options} />
-      </div>
+      <DialogContent
+        keepMounted
+        aria-label={derived(() => assistantCopy.value.activity)}
+        data-assistant-panel
+        ref={(element: HTMLDialogElement) => {
+          dialog = element;
+          return () => {
+            if (dialog === element) dialog = undefined;
+          };
+        }}
+      >
+        <header ref={parts.activityHeader}>
+          <Button
+            variant="quiet"
+            size="small"
+            data-assistant-back
+            hidden={detailHidden}
+            onClick={back}
+          >
+            {derived(() => assistantCopy.value.back)}
+          </Button>
+          <h2>{derived(() => assistantCopy.value.activity)}</h2>
+          <Button
+            variant="quiet"
+            size="small"
+            onClick={close}
+            aria-label={derived(() => assistantCopy.value.close)}
+          >
+            ×
+          </Button>
+        </header>
+        {activityList}
+        <div hidden={detailHidden} ref={parts.workDetail}>
+          <AssistantWorkDetail value={selectedWork} options={options} />
+        </div>
+      </DialogContent>
     </Dialog>
   );
   const rootRef = (element: HTMLElement) => {

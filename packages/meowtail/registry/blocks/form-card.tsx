@@ -12,7 +12,7 @@ import {
   Grid,
   Inline,
   Input,
-  Select,
+  NativeSelect,
   Stack,
   Text,
   Textarea,
@@ -59,13 +59,13 @@ function Control({ field, id }: { field: FormCardField; id: string }) {
     field.onChange?.((event.target as HTMLInputElement | HTMLSelectElement).value);
   if (field.kind === "select")
     return (
-      <Select id={id} name={field.name} value={field.value} onChange={change}>
+      <NativeSelect id={id} name={field.name} value={field.value} onChange={change}>
         {mapSignal(
           isSignal(field.options) ? field.options : signal(field.options ?? []),
           (options) =>
             options.map((option) => <option value={option.value}>{option.label}</option>),
         )}
-      </Select>
+      </NativeSelect>
     );
   if (field.kind === "textarea")
     return (

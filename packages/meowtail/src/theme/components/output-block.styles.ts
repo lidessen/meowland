@@ -7,6 +7,7 @@ import type { ReadBlock } from "../../components/read-block";
 import type { SearchBlock } from "../../components/search-block";
 import type { StatusDot } from "../../components/status-dot";
 import type { TerminalBlock } from "../../components/terminal-block";
+import type { ScrollArea } from "../../components/scroll-area";
 import { ui } from "../utilities";
 const outputBlockPartRefs = parts<typeof OutputBlock>("output-block");
 const diffBlockPartRefs = parts<typeof DiffBlock>("diff-block");
@@ -14,6 +15,7 @@ const readBlockPartRefs = parts<typeof ReadBlock>("read-block");
 const searchBlockPartRefs = parts<typeof SearchBlock>("search-block");
 const statusDotPartRefs = parts<typeof StatusDot>("status-dot");
 const terminalBlockPartRefs = parts<typeof TerminalBlock>("terminal-block");
+const scrollAreaPartRefs = parts<typeof ScrollArea>("scroll-area");
 export const outputBlockStyles = css`
   ${outputBlockPartRefs.root} {
     min-width: 0;
@@ -44,6 +46,8 @@ export const outputBlockStyles = css`
     padding: 0;
   }
   ${outputBlockPartRefs.body} {
+    width: auto;
+    height: auto;
     padding: 12px 14px;
     overflow: auto;
     font: ${uiTokens.type.code} / ${uiTokens.type.line.body} ${uiTokens.type.mono};
@@ -180,10 +184,18 @@ export const outputBlockStyles = css`
     font: ${uiTokens.type.code} / ${uiTokens.type.line.body} ${uiTokens.type.mono};
   }
   ${terminalBlockPartRefs.root} ${outputBlockPartRefs.header} {
+    width: auto;
+    height: auto;
     padding-inline-start: 30px;
     max-height: 150px;
     overflow-y: auto;
     background: ${uiTokens.terminal.surface};
+  }
+  ${terminalBlockPartRefs.root} ${outputBlockPartRefs.header} > ${scrollAreaPartRefs.content} {
+    display: flex;
+    align-items: start;
+    gap: 12px;
+    width: 100%;
   }
   ${terminalBlockPartRefs.root} ${outputBlockPartRefs.title} > div {
     display: flex;

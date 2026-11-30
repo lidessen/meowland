@@ -1,14 +1,25 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Button, Field, Input, Modal, Stack } from "meowtail";
+import {
+  Button,
+  Field,
+  Input,
+  Dialog,
+  DialogContent,
+  DialogClose,
+  DialogPanel,
+  DialogHeader,
+  DialogActions,
+  Stack,
+} from "meowtail";
 
 export const ModalStory = defineStory({
   id: "modal",
-  title: "Modal · Title, body, actions, and focus return",
+  title: "Dialog · Title, body, actions, and focus return",
   group: "Overlays and disclosure",
   groupOrder: 50,
-  component: "Modal",
+  component: "Dialog",
   variant: "Controlled open state",
   description:
     "The host owns the open signal: the trigger opens a native modal, Escape, the backdrop and the header close entry ask the host to close it, and focus returns to the trigger.",
@@ -25,35 +36,53 @@ export const ModalStory = defineStory({
           Rename workspace
         </Button>
         <p>The dialog edits one name and keeps its draft until the review is done.</p>
-        <Modal
+        <Dialog
           open={open}
           onOpenChange={(next) => {
             open.value = next;
           }}
-          title="Rename workspace"
-          description="The name appears in the sidebar, shared links and browser titles."
-          actions={[
-            <Button
-              variant="quiet"
-              onClick={() => {
-                open.value = false;
-              }}
-            >
-              Cancel
-            </Button>,
-            <Button
-              onClick={() => {
-                open.value = false;
-              }}
-            >
-              Save name
-            </Button>,
-          ]}
         >
-          <Field label="Workspace name" htmlFor="modal-workspace-name">
-            <Input id="modal-workspace-name" value="Meowland workspace" />
-          </Field>
-        </Modal>
+          <DialogContent
+            keepMounted
+            aria-labelledby="modal-title-1"
+            aria-describedby="modal-description-1"
+          >
+            <DialogPanel
+              header={
+                <DialogHeader
+                  titleId="modal-title-1"
+                  descriptionId="modal-description-1"
+                  title="Rename workspace"
+                  description="The name appears in the sidebar, shared links and browser titles."
+                  actions={<DialogClose aria-label="Close">×</DialogClose>}
+                />
+              }
+            >
+              <Field label="Workspace name" htmlFor="modal-workspace-name">
+                <Input id="modal-workspace-name" defaultValue="Meowland workspace" />
+              </Field>
+              <DialogActions>
+                {[
+                  <Button
+                    variant="quiet"
+                    onClick={() => {
+                      open.value = false;
+                    }}
+                  >
+                    Cancel
+                  </Button>,
+                  <Button
+                    onClick={() => {
+                      open.value = false;
+                    }}
+                  >
+                    Save name
+                  </Button>,
+                ]}
+              </DialogActions>
+            </DialogPanel>
+          </DialogContent>
+        </Dialog>
       </Stack>
     );
   },
@@ -61,10 +90,10 @@ export const ModalStory = defineStory({
 
 export const ModalLongBodyStory = defineStory({
   id: "modal-long-body",
-  title: "Modal · Long body scrolling",
+  title: "Dialog · Long body scrolling",
   group: "Overlays and disclosure",
   groupOrder: 50,
-  component: "Modal",
+  component: "Dialog",
   variant: "Fixed header and scrolling body",
   description:
     "The title and close entry stay in the panel header while a long generated review scrolls in the body; the action row sits after the content.",
@@ -80,40 +109,58 @@ export const ModalLongBodyStory = defineStory({
         >
           Review long summary
         </Button>
-        <Modal
+        <Dialog
           open={open}
           onOpenChange={(next) => {
             open.value = next;
           }}
-          title="Review generated summary"
-          description="The source order and the operator comments stay together in the review."
-          actions={[
-            <Button
-              variant="quiet"
-              onClick={() => {
-                open.value = false;
-              }}
-            >
-              Close review
-            </Button>,
-            <Button
-              onClick={() => {
-                open.value = false;
-              }}
-            >
-              Accept summary
-            </Button>,
-          ]}
         >
-          <Stack gap="compact">
-            {Array.from({ length: 24 }, (_, index) => (
-              <p>
-                Item {index + 1}: The generated summary keeps the source order, notes which files
-                changed, and leaves the operator's comments beside the matching paragraph.
-              </p>
-            ))}
-          </Stack>
-        </Modal>
+          <DialogContent
+            keepMounted
+            aria-labelledby="modal-title-2"
+            aria-describedby="modal-description-2"
+          >
+            <DialogPanel
+              header={
+                <DialogHeader
+                  titleId="modal-title-2"
+                  descriptionId="modal-description-2"
+                  title="Review generated summary"
+                  description="The source order and the operator comments stay together in the review."
+                  actions={<DialogClose aria-label="Close">×</DialogClose>}
+                />
+              }
+            >
+              <Stack gap="compact">
+                {Array.from({ length: 24 }, (_, index) => (
+                  <p>
+                    Item {index + 1}: The generated summary keeps the source order, notes which
+                    files changed, and leaves the operator's comments beside the matching paragraph.
+                  </p>
+                ))}
+              </Stack>
+              <DialogActions>
+                {[
+                  <Button
+                    variant="quiet"
+                    onClick={() => {
+                      open.value = false;
+                    }}
+                  >
+                    Close review
+                  </Button>,
+                  <Button
+                    onClick={() => {
+                      open.value = false;
+                    }}
+                  >
+                    Accept summary
+                  </Button>,
+                ]}
+              </DialogActions>
+            </DialogPanel>
+          </DialogContent>
+        </Dialog>
       </Stack>
     );
   },
@@ -121,10 +168,10 @@ export const ModalLongBodyStory = defineStory({
 
 export const ModalNonDismissibleStory = defineStory({
   id: "modal-non-dismissible",
-  title: "Modal · Explicit close only",
+  title: "Dialog · Explicit close only",
   group: "Overlays and disclosure",
   groupOrder: 50,
-  component: "Modal",
+  component: "Dialog",
   variant: "Non-dismissible review",
   description:
     "dismissible={false} removes the header close entry and ignores Escape and backdrop clicks, so only the host action can finish the review.",
@@ -140,29 +187,46 @@ export const ModalNonDismissibleStory = defineStory({
         >
           Start final review
         </Button>
-        <Modal
+        <Dialog
           open={open}
           onOpenChange={(next) => {
             open.value = next;
           }}
-          title="Final review in progress"
-          description="Escape and the backdrop are disabled until the review completes."
           dismissible={false}
-          actions={
-            <Button
-              onClick={() => {
-                open.value = false;
-              }}
-            >
-              Mark review complete
-            </Button>
-          }
         >
-          <p>
-            Finishing the review records the current summary. The dialog closes only from the
-            explicit action so an accidental Escape does not lose the review.
-          </p>
-        </Modal>
+          <DialogContent
+            keepMounted
+            aria-labelledby="modal-title-3"
+            aria-describedby="modal-description-3"
+          >
+            <DialogPanel
+              header={
+                <DialogHeader
+                  titleId="modal-title-3"
+                  descriptionId="modal-description-3"
+                  title="Final review in progress"
+                  description="Escape and the backdrop are disabled until the review completes."
+                />
+              }
+            >
+              <p>
+                Finishing the review records the current summary. The dialog closes only from the
+                explicit action so an accidental Escape does not lose the review.
+              </p>
+              <DialogActions>
+                {
+                  <Button
+                    onClick={() => {
+                      open.value = false;
+                    }}
+                  >
+                    Mark review complete
+                  </Button>
+                }
+              </DialogActions>
+            </DialogPanel>
+          </DialogContent>
+        </Dialog>
       </Stack>
     );
   },

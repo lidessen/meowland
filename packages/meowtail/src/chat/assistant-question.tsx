@@ -5,7 +5,7 @@ import { derived, signal, unwrap, type MaybeSignal, type Signal } from "meowjsx/
 import { Fragment } from "meowjsx";
 import { ChatQuestion } from "./question";
 import { Button } from "../components/button";
-import { Select } from "../components/select";
+import { NativeSelect } from "../components/native-select";
 import {
   assistantCopy as defaultAssistantCopy,
   type AssistantLabels,
@@ -92,7 +92,7 @@ export function AssistantQuestionView(
         }
       >
         <div hidden={derived(() => !value.value.options?.length)} ref={parts.options}>
-          <Select
+          <NativeSelect
             value={answer}
             disabled={disabled}
             aria-label={derived(() => value.value.title)}
@@ -110,7 +110,7 @@ export function AssistantQuestionView(
                 </option>
               ),
             )}
-          </Select>
+          </NativeSelect>
         </div>
         <textarea
           value={answer}

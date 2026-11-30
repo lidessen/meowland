@@ -68,6 +68,9 @@ export const assistantStyles = css`
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr) auto;
   }
+  ${root} [data-assistant-dialog] {
+    display: contents;
+  }
   ${root}[data-activity-open="true"] ${layout} {
     grid-template-areas: "messages activity" "composer activity";
     grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);

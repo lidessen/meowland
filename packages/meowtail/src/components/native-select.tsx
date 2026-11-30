@@ -2,7 +2,7 @@ import { h, type Props, type Context } from "meowjsx";
 import { type MaybeSignal } from "meowjsx/signal";
 
 /** Native options, selection, keyboard interaction and form behavior. */
-export interface SelectProps extends Props {
+export interface NativeSelectProps extends Props {
   value?: MaybeSignal<string>;
   name?: string;
   disabled?: MaybeSignal<boolean>;
@@ -14,11 +14,14 @@ export interface SelectProps extends Props {
 }
 
 /** A native select menu, themed. */
-export function Select({ children, ...props }: SelectProps, context: Context<typeof Select>) {
+export function NativeSelect(
+  { children, ...props }: NativeSelectProps,
+  context: Context<typeof NativeSelect>,
+) {
   return (
     <select {...props} ref={[context.parts.root, props.ref]}>
       {children}
     </select>
   );
 }
-Select.meta = { name: "select", parts: ["root"] } as const;
+NativeSelect.meta = { name: "native-select", parts: ["root"] } as const;

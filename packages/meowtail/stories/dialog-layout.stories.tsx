@@ -4,6 +4,9 @@ import { defineStory } from "meowbook";
 import {
   Button,
   Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogClose,
   DialogHeader,
   DialogPanel,
   Field,
@@ -36,7 +39,6 @@ export const DialogLayoutStory = defineStory({
       >
         <Inline gap="compact">
           {(["short", "long", "limited", "workspace"] as const).map((kind) => {
-            let dialog: HTMLDialogElement | undefined;
             const name = {
               short: "Short form",
               long: "Long body",
@@ -44,18 +46,21 @@ export const DialogLayoutStory = defineStory({
               workspace: "Full workspace",
             }[kind];
             return (
-              <div>
-                <Button
-                  variant="outline"
-                  size={kind === "limited" ? "small" : "default"}
-                  onClick={() => {
-                    dialog?.showModal();
-                  }}
-                >
-                  Open {name}
-                </Button>
-                <Dialog
-                  labelledBy={`${kind}-title`}
+              <Dialog>
+                <DialogTrigger
+                  render={(props) => (
+                    <Button
+                      {...props}
+                      variant="outline"
+                      size={kind === "limited" ? "small" : "default"}
+                    >
+                      Open {name}
+                    </Button>
+                  )}
+                />
+                <DialogContent
+                  keepMounted
+                  aria-labelledby={`${kind}-title`}
                   style={
                     kind === "limited"
                       ? { maxHeight: "40svh" }
@@ -63,9 +68,6 @@ export const DialogLayoutStory = defineStory({
                         ? { height: "100dvh", maxHeight: "none" }
                         : undefined
                   }
-                  ref={(element: HTMLDialogElement) => {
-                    dialog = element;
-                  }}
                 >
                   <DialogPanel
                     as="form"
@@ -75,14 +77,14 @@ export const DialogLayoutStory = defineStory({
                         title={`${name} · Current item and close action`}
                         titleId={`${kind}-title`}
                         actions={
-                          <IconButton
-                            label={`Close ${name}`}
-                            onClick={() => {
-                              dialog?.close("cancel");
-                            }}
-                          >
-                            <Icon name="x" />
-                          </IconButton>
+                          <DialogClose
+                            value="cancel"
+                            render={(props) => (
+                              <IconButton {...props} label={`Close ${name}`}>
+                                <Icon name="x" />
+                              </IconButton>
+                            )}
+                          />
                         }
                       />
                     }
@@ -92,7 +94,7 @@ export const DialogLayoutStory = defineStory({
                         <Input
                           id={`${kind}-draft`}
                           name="draft"
-                          value="Keep the current input"
+                          defaultValue="Keep the current input"
                           required
                         />
                       </Field>
@@ -116,8 +118,8 @@ export const DialogLayoutStory = defineStory({
                       Save {name}
                     </Button>
                   </DialogPanel>
-                </Dialog>
-              </div>
+                </DialogContent>
+              </Dialog>
             );
           })}
         </Inline>

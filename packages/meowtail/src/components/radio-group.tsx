@@ -304,6 +304,7 @@ export function RadioGroupItem({
   const input = (
     <input
       type="radio"
+      data-agent-hidden=""
       name={group.name}
       form={group.form}
       value={value}

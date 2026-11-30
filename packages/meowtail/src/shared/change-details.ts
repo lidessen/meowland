@@ -15,12 +15,15 @@ export type PopupChangeReason =
   | "escape-key"
   | "outside-press"
   | "focus-out"
+  | "form-submit"
+  | "native-close"
   | "imperative";
 
 /** Reasons for selecting one item from a collection. */
 export type SelectionChangeReason = "item-press" | "arrow-key" | "imperative";
 
 export type ActionChangeReason = "action-press" | "imperative";
+export type InputChangeReason = "input-edit" | "imperative";
 
 export interface ChangeDetails<Reason extends string> {
   readonly reason: Reason;
@@ -28,6 +31,22 @@ export interface ChangeDetails<Reason extends string> {
   readonly event?: Event;
   cancel(): void;
   readonly canceled: boolean;
+}
+
+/** Preserve the keyboard origin of a native activation click. */
+export function createActivationOrigin() {
+  let key: KeyboardEvent | undefined;
+  return {
+    remember(event: KeyboardEvent) {
+      if (event.key === "Enter" || event.key === " ") key = event;
+    },
+    take(event: MouseEvent): Event {
+      const origin =
+        event.detail === 0 && key && event.timeStamp - key.timeStamp < 750 ? key : event;
+      key = undefined;
+      return origin;
+    },
+  };
 }
 
 /** Whether a reason represents an attempt to dismiss an open layer. */
@@ -55,7 +74,8 @@ export function createChangeDetails<Reason extends string>(
       input = pointer.pointerType;
     else if (event.type.startsWith("key")) input = "keyboard";
     else if (event.type.startsWith("touch")) input = "touch";
-    else if (event.type === "click" && pointer.detail === 0) input = "virtual";
+    else if (event.type === "input" || (event.type === "click" && pointer.detail === 0))
+      input = "virtual";
     else input = "mouse";
   }
   return {

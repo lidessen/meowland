@@ -1,20 +1,20 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Field, Select } from "meowtail";
+import { Field, NativeSelect } from "meowtail";
 import { Note } from "./specimen";
 
 export const SelectStatesStory = defineStory({
   id: "select-states",
-  title: "Select · Groups, errors and multiple selection",
+  title: "Native Select · Groups, errors and multiple selection",
   group: "Forms and selection",
   groupOrder: 40,
-  component: "Select",
+  component: "NativeSelect",
   variant: "Groups and multiple selection",
   description:
     "Keeps native options and keyboard behavior. size is the number of visible rows; multiple selection uses the platform modifier keys.",
   covers: [
-    "Select required/invalid/disabled",
+    "NativeSelect required/invalid/disabled",
     "optgroup/disabled option",
     "multiple/size",
     "long option",
@@ -36,7 +36,7 @@ export const SelectStatesStory = defineStory({
           htmlFor="select-grouped"
           description="Use the arrow keys to choose and Enter to confirm."
         >
-          <Select id="select-grouped" value="review" onChange={changed}>
+          <NativeSelect id="select-grouped" value="review" onChange={changed}>
             <optgroup label="Current project">
               <option value="draft">Keep as a local draft</option>
               <option value="review">
@@ -46,7 +46,7 @@ export const SelectStatesStory = defineStory({
             <optgroup label="External targets">
               <option disabled>No remote connected yet</option>
             </optgroup>
-          </Select>
+          </NativeSelect>
         </Field>
         <Field
           label="Release environment"
@@ -54,7 +54,7 @@ export const SelectStatesStory = defineStory({
           invalid
           error="Select an environment to continue."
         >
-          <Select
+          <NativeSelect
             id="select-invalid"
             value=""
             required
@@ -73,25 +73,25 @@ export const SelectStatesStory = defineStory({
             <option value="">Select an environment</option>
             <option value="local">Local preview only</option>
             <option value="staging">Staging environment</option>
-          </Select>
+          </NativeSelect>
         </Field>
         <Field
           label="Included outcomes"
           htmlFor="select-multiple"
           description="Hold ⌘ / Ctrl to add selections; use Shift for a range."
         >
-          <Select id="select-multiple" multiple size={3} onChange={changed}>
+          <NativeSelect id="select-multiple" multiple size={3} onChange={changed}>
             <option value="source" selected>
               Source code changes
             </option>
             <option value="tests">Verification record</option>
             <option value="design">Design notes</option>
-          </Select>
+          </NativeSelect>
         </Field>
         <Field label="Locked target" htmlFor="select-disabled">
-          <Select id="select-disabled" disabled>
+          <NativeSelect id="select-disabled" disabled>
             <option>This task uses the local workspace</option>
-          </Select>
+          </NativeSelect>
         </Field>
         <Note role="status">{feedback}</Note>
       </div>

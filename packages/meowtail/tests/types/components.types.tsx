@@ -4,6 +4,7 @@ import {
   Button,
   Card,
   Dialog,
+  DialogContent,
   DialogActions,
   DialogHeader,
   DialogPanel,
@@ -109,13 +110,15 @@ void contextMenu;
 const invalidAvatar: JSX.Element = <Avatar name="Ada" size="tiny" />;
 void invalidAvatar;
 const dialog: JSX.Element = (
-  <Dialog labelledBy="dialog-title">
-    <DialogPanel as="form" header={<DialogHeader title="Confirm" />}>
-      <Textarea name="reason" />
-      <DialogActions>
-        <Button variant="quiet">Cancel</Button>
-      </DialogActions>
-    </DialogPanel>
+  <Dialog>
+    <DialogContent aria-labelledby="dialog-title">
+      <DialogPanel as="form" header={<DialogHeader title="Confirm" />}>
+        <Textarea name="reason" />
+        <DialogActions>
+          <Button variant="quiet">Cancel</Button>
+        </DialogActions>
+      </DialogPanel>
+    </DialogContent>
   </Dialog>
 );
 const framedBody: JSX.Element = (

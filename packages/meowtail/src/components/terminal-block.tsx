@@ -1,11 +1,13 @@
 import { h, type Context, type Props } from "meowjsx";
+import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { OutputBlock } from "./output-block";
 import { StatusDot } from "./status-dot";
 
 export interface TerminalBlockProps extends Props {
   command: string;
   cwd?: string;
-  output?: string;
+  /** A Signal streams new output without remounting the terminal. */
+  output?: MaybeSignal<string>;
   running?: boolean;
   exitCode?: number | null;
   signal?: string;
@@ -85,8 +87,13 @@ export function TerminalBlock(
           : "Unknown exit status";
   const failed = !running && (Boolean(signal) || (typeof exitCode === "number" && exitCode !== 0));
   const state = running ? "running" : failed ? "error" : exitCode === 0 ? "success" : "warning";
-  const rows = output ? terminalSpans(output) : [];
-  const hasBody = !running || rows.some((row) => row.some((span) => span.text.trim() !== ""));
+  const rows = derived(() => {
+    const current = unwrap(output);
+    return current ? terminalSpans(current) : [];
+  });
+  const hasBody = derived(
+    () => !running || rows.value.some((row) => row.some((span) => span.text.trim() !== "")),
+  );
   const commandLines = (command.endsWith("\n") ? command.slice(0, -1) : command).split("\n");
   const directory =
     cwd
@@ -96,7 +103,11 @@ export function TerminalBlock(
     cwd ||
     "$";
   return (
-    <div {...props} data-terminal-body={hasBody ? "true" : "false"} ref={[context.parts.root, ref]}>
+    <div
+      {...props}
+      data-terminal-body={derived(() => (hasBody.value ? "true" : "false"))}
+      ref={[context.parts.root, ref]}
+    >
       <OutputBlock
         title={
           <div>
@@ -131,12 +142,14 @@ export function TerminalBlock(
           </div>
         }
         copyText={copyText ?? output}
+        stickToEnd
+        scrollHeader
         maxLines={maxLines}
         onCopy={onCopy}
         emptyText={running ? "Waiting for output" : "No output"}
-        rows={
-          rows.length
-            ? rows.map((row) =>
+        rows={derived(() =>
+          rows.value.length
+            ? rows.value.map((row) =>
                 row.map((span) => (
                   <span
                     data-ansi-color={span.color}
@@ -147,8 +160,8 @@ export function TerminalBlock(
                   </span>
                 )),
               )
-            : []
-        }
+            : [],
+        )}
       />
     </div>
   );

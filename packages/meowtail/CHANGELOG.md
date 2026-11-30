@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Use a native `Dialog` with trigger, content, title, description, and close parts. It replaces
+  `Modal` and preserves field state when a mounted dialog switches between modal and nonmodal.
+- Rename the native form select to `NativeSelect`, reserving `Select` for the composable listbox.
+- Share scroll handling across terminal, code, and tool output, including terminal tail following
+  and preserving the Assistant reading position during panel resize.
+- Add Input controllers and cancelable value changes while keeping native form reset. The agent
+  bridge invokes declared component actions and leaves the permission decision
+  with the host's `authorize` callback.
+- Give Pill a cancelable pressed-state API and a controller for filters.
 - Add Popover trigger, content, title, description, and close parts with cancelable changes,
   controlled Signals, and a controller. Content can switch between an anchored popup and a
   container-responsive sheet.

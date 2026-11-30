@@ -2,19 +2,21 @@ import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
 import type { Dialog, DialogActions, DialogHeader, DialogPanel } from "../../components/dialog";
+import type { LegacyDialog } from "../../internal/legacy-dialog";
 import type { PageFrame } from "../../components/page-frame";
 const dialogActionsPartRefs = parts<typeof DialogActions>("dialog-actions");
 const dialogPartRefs = parts<typeof Dialog>("dialog");
+const legacyDialogParts = parts<typeof LegacyDialog>("legacy-dialog");
 const dialogHeaderPartRefs = parts<typeof DialogHeader>("dialog-header");
 const dialogPanelPartRefs = parts<typeof DialogPanel>("dialog-panel");
 const pageFramePartRefs = parts<typeof PageFrame>("page-frame");
 export const dialogStyles = css`
-  :where(${dialogPartRefs.root}) {
+  :where(:is(${dialogPartRefs.content}, ${legacyDialogParts.root})) {
     box-sizing: border-box;
     color: ${uiTokens.ink.primary};
     font: ${uiTokens.type.body} / ${uiTokens.type.leading} ${uiTokens.type.sans};
   }
-  ${dialogPartRefs.root} {
+  :is(${dialogPartRefs.content}, ${legacyDialogParts.root}) {
     background: ${uiTokens.surface.overlay};
     border: 0;
     border-radius: ${uiTokens.radius.dialog};
@@ -48,21 +50,21 @@ export const dialogStyles = css`
   ${dialogPanelPartRefs.root} > ${pageFramePartRefs.root} > ${pageFramePartRefs.header} + ${pageFramePartRefs.body} {
     padding-top: calc(${uiTokens.space.section} - ${uiTokens.space.group});
   }
-  ${dialogPartRefs.root} {
+  :is(${dialogPartRefs.content}, ${legacyDialogParts.root}) {
     width: min(380px, calc(100vw - 48px));
     max-height: calc(100dvh - 48px);
     padding: 0;
     overflow: hidden;
     box-shadow: ${uiTokens.shadow.float};
   }
-  ${dialogPartRefs.root}::backdrop {
+  :is(${dialogPartRefs.content}, ${legacyDialogParts.root})::backdrop {
     background: ${uiTokens.surface.scrim};
   }
   /* A modal arrives: the scrim fades in and the panel rises out of a slight scale. */
-  ${dialogPartRefs.root}[open] {
+  :is(${dialogPartRefs.content}, ${legacyDialogParts.root})[open] {
     animation: ui-dialog-enter ${uiTokens.motion.draw} ${uiTokens.motion.enter};
   }
-  ${dialogPartRefs.root}[open]::backdrop {
+  :is(${dialogPartRefs.content}, ${legacyDialogParts.root})[open]::backdrop {
     animation: ui-scrim-enter ${uiTokens.motion.settle} ${uiTokens.motion.ease};
   }
   @keyframes ui-dialog-enter {
@@ -77,8 +79,8 @@ export const dialogStyles = css`
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    ${dialogPartRefs.root}[open],
-    ${dialogPartRefs.root}[open]::backdrop {
+    :is(${dialogPartRefs.content}, ${legacyDialogParts.root})[open],
+    :is(${dialogPartRefs.content}, ${legacyDialogParts.root})[open]::backdrop {
       animation: none;
     }
   }

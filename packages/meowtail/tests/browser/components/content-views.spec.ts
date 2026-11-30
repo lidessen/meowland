@@ -14,7 +14,8 @@ test("code highlighting loads asynchronously without changing source or copy", a
   expect(await code.textContent()).toBe(original);
   const copy = block.getByRole("button", { name: "Copy code", exact: true });
   await copy.click();
-  await expect(block.getByRole("status")).toHaveText("Copied");
+  const announcement = page.locator("[data-meowtail-announcer]").getByRole("status");
+  await expect(announcement).toHaveText("Copied");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(original);
   // Success shows on the button itself: a check and the name "Copied", then back to copy.
   const copied = block.getByRole("button", { name: "Copied", exact: true });
@@ -23,7 +24,7 @@ test("code highlighting loads asynchronously without changing source or copy", a
   await expect(copy).toBeVisible({ timeout: 4000 });
   // The success text is announced, not drawn as an extra line.
   expect(
-    await block.getByRole("status").evaluate((element) => element.getBoundingClientRect().height),
+    await announcement.evaluate((element) => element.parentElement!.getBoundingClientRect().height),
   ).toBeLessThanOrEqual(1);
 
   // Header text and code share one start edge.
@@ -44,7 +45,7 @@ test("output folds preserve terminal tail and copy full raw payload", async ({ p
   await fold.locator("summary").click();
   await expect(fold).toHaveJSProperty("open", true);
   await terminal.getByRole("button", { name: "Copy", exact: true }).click();
-  await expect(terminal.getByRole("status")).toHaveText("Copied");
+  await expect(page.locator("[data-meowtail-announcer]").getByRole("status")).toHaveText("Copied");
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied).toContain("\u001b[32mPASS\u001b[0m");
   expect(copied).toContain("case 24: passed");

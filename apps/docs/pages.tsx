@@ -533,7 +533,16 @@ function ComponentPage({
         </Stack>
       ),
     },
-    { id: "anatomy", title: "Anatomy", children: <PartList meta={component.meta} /> },
+    {
+      id: "anatomy",
+      title: "Anatomy",
+      children: [
+        <PartList meta={component.meta} />,
+        component.meta?.agent?.length ? (
+          <p>Agent actions include {component.meta.agent.join(", ")}.</p>
+        ) : null,
+      ],
+    },
     {
       id: "usage",
       title: "Usage",
@@ -625,8 +634,8 @@ function ComponentPage({
             {component.meta ? (
               <Note>
                 The component's static <code>meta</code> declares the name{" "}
-                <code>{component.meta.name}</code>. Register its function with{" "}
-                <code>createMeowtail()</code> on the runtime that renders it.
+                <code>{component.meta.name}</code>. Install <code>createMeowtail()</code> to bind
+                its style options.
               </Note>
             ) : (
               <Note>This entry has no registry metadata.</Note>

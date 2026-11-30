@@ -81,7 +81,7 @@ export const SkeletonBoundaryStory = defineStory({
                       </Stack>
                     </Inline>
                     <Field label={copy.name} htmlFor={`${id}-name`}>
-                      <Input id={`${id}-name`} value={copy.project} />
+                      <Input id={`${id}-name`} defaultValue={copy.project} />
                     </Field>
                     {mapSignal(appended, (value) =>
                       value ? <p data-testid={`${id}-extra`}>{copy.extra}</p> : null,

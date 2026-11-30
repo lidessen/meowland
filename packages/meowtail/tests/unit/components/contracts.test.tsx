@@ -24,6 +24,7 @@ import {
   Badge,
   Card,
   Dialog,
+  DialogContent,
   DialogActions,
   DialogHeader,
   DialogPanel,
@@ -134,18 +135,24 @@ test("unthemed base components preserve caller classes and native semantics", ()
         </Button>
         <EmptyState title="Empty" copy="Add a note" action="Create" />
       </Card>
-      <Dialog labelledBy="dialog-title" describedBy="dialog-description" open>
-        <DialogPanel as="form" method="dialog">
-          <DialogHeader
-            title="Confirm"
-            titleId="dialog-title"
-            eyebrow="Note"
-            description="Review"
-            descriptionId="dialog-description"
-            actions="Close"
-          />
-          <DialogActions>Actions</DialogActions>
-        </DialogPanel>
+      <Dialog open>
+        <DialogContent
+          keepMounted
+          aria-labelledby="dialog-title"
+          aria-describedby="dialog-description"
+        >
+          <DialogPanel as="form" method="dialog">
+            <DialogHeader
+              title="Confirm"
+              titleId="dialog-title"
+              eyebrow="Note"
+              description="Review"
+              descriptionId="dialog-description"
+              actions="Close"
+            />
+            <DialogActions>Actions</DialogActions>
+          </DialogPanel>
+        </DialogContent>
       </Dialog>
     </main>,
   );

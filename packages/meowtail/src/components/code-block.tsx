@@ -1,10 +1,11 @@
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
-import { h, type Child, type Props, type Context } from "meowjsx";
+import { composePartRef, h, type Child, type Props, type Context } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { IconButton } from "./icon-button";
 import { Icon } from "../icons/icon";
 import { copyTextToClipboard } from "../clipboard";
 import { createAnnouncements } from "../internal/announcer";
+import { ScrollArea, ScrollAreaContent, ScrollAreaViewport } from "./scroll-area";
 import { codeBlockOptions } from "./code-block.options";
 export { codeBlockOptions } from "./code-block.options";
 
@@ -272,7 +273,11 @@ export function CodeBlock(
     }
   };
   return (
-    <figure {...props} ref={[context.parts.root, announcements.attach, ref]}>
+    <ScrollArea
+      {...props}
+      render={(bindings) => <figure {...bindings} />}
+      ref={[composePartRef(context.parts.root), announcements.attach, ref]}
+    >
       <figcaption ref={context.parts.header}>
         <span ref={context.parts.heading}>
           {provided(title) ? <span ref={context.parts.title}>{title}</span> : null}
@@ -309,16 +314,22 @@ export function CodeBlock(
           </IconButton>
         </div>
       </figcaption>
-      <pre
+      <ScrollAreaViewport
         tabIndex={0}
         aria-label="Code content"
         data-wrap={wrap}
         data-line-numbers={derived(() => (unwrap(showLineNumbers) ? "true" : undefined))}
         data-decorated={derived(() => (hasLineDecoration.value ? "true" : undefined))}
-        ref={context.parts.content}
+        render={(bindings) => <pre {...bindings} />}
+        ref={composePartRef(context.parts.content)}
       >
-        <code ref={context.parts.code}>{renderedCode}</code>
-      </pre>
+        <ScrollAreaContent
+          render={(bindings) => <code {...bindings} />}
+          ref={composePartRef(context.parts.code)}
+        >
+          {renderedCode}
+        </ScrollAreaContent>
+      </ScrollAreaViewport>
       {/* Success is announced and shown on the button; a failure stays visible until the next try. */}
       <span
         data-failed={derived(() => (failure.value ? "true" : undefined))}
@@ -326,7 +337,7 @@ export function CodeBlock(
       >
         {derived(() => failure.value || (copied.value ? "Copied" : ""))}
       </span>
-    </figure>
+    </ScrollArea>
   );
 }
 CodeBlock.meta = {

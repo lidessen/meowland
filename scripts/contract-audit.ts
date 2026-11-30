@@ -33,7 +33,6 @@ const retiredNames = new Set([
   "RailSection",
   "ShortcutKeys",
   "StateDot",
-  "Modal",
 ]);
 const retiredProps = new Set([
   "as",

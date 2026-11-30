@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("Select states recover from an empty choice and retain multi-selection across appearances", async ({
+test("NativeSelect states recover from an empty choice and retain multi-selection across appearances", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -24,13 +24,13 @@ test("Select states recover from an empty choice and retain multi-selection acro
   await expect(page.getByRole("combobox", { name: "Locked target", exact: true })).toBeDisabled();
 });
 
-test("shared native Select keeps initial, reactive and user selection across appearances", async ({
+test("shared NativeSelect keeps initial, reactive and user selection across appearances", async ({
   page,
 }) => {
   await page.goto("/canvas.html?story=fields");
   const delivery = page.getByRole("combobox", { name: "Delivery method", exact: true });
   await expect(delivery).toHaveValue("review");
-  await expect(delivery).toHaveAttribute("data-slot", "select");
+  await expect(delivery).toHaveAttribute("data-slot", "native-select");
   await expect(delivery).toHaveAttribute("required", "");
   await delivery.selectOption("draft");
   await expect(delivery).toHaveValue("draft");

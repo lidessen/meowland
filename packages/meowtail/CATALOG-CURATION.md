@@ -29,11 +29,9 @@ status carrier, never a `Badge`. Use `Tag` for a categorical or
 metadata label; under contract v2 counts belong to `Badge` and `Tag` drops `kind: "count"`. A removable tag needs a separate host-provided removal action; `Tag` does not
 currently expose an `onRemove` prop.
 
-Use `Pill` for an interactive toggle or filter chip. Pass `onClick` for a button and control
-its selection with `active`; the component exposes `data-state="active"` or `"inactive"`.
-Without an action it renders a non-interactive span. Under [contract v2](CONTRACT.md) its
-migration replaces `active` with `pressed` / `defaultPressed` / `onPressedChange` and the state
-attribute with `data-pressed`.
+Use `Pill` for a compact toggle or filter chip. A pressed-state prop or change callback gives
+it a button. `pressed`, `defaultPressed`, and `onPressedChange` own the behavior, and
+`data-pressed` exposes the current state to the theme. A plain Pill renders as a span.
 
 ## Add action: remove
 

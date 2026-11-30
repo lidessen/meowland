@@ -45,6 +45,11 @@ describe("component manifest", () => {
       values: ["neutral", "accent", "danger"],
       default: "neutral",
     });
+    expect(entries.find((entry) => entry.name === "button")?.agentActions).toEqual([
+      "press",
+      "focus",
+    ]);
+    expect(entries.find((entry) => entry.name === "input")?.agentActions).toContain("setValue");
     const generated = JSON.parse(
       await readFile(join(root, "packages/meowtail/registry/components-manifest.json"), "utf8"),
     );

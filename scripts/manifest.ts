@@ -20,6 +20,7 @@ export interface ComponentEntry {
   description: string;
   status: string;
   parts: string[];
+  agentActions?: string[];
   options: Record<string, { values: string[]; default?: string }>;
   props: ManifestProp[];
   extends: string[];
@@ -124,6 +125,7 @@ export async function buildComponentManifest(rootDir: string): Promise<Component
     if (!meta) throw new Error(`Missing metadata for ${symbol}`);
     const name = /\bname\s*:\s*["']([^"']+)["']/.exec(meta.value)?.[1];
     const parts = /\bparts\s*:\s*\[([^\]]*)\]/.exec(meta.value)?.[1];
+    const agentActions = /\bagent\s*:\s*\[([^\]]*)\]/.exec(meta.value)?.[1];
     if (!name || parts === undefined || !statuses.has(name))
       throw new Error(`Missing name, parts or status for ${symbol}`);
     const options: ComponentEntry["options"] = {};
@@ -215,6 +217,7 @@ export async function buildComponentManifest(rootDir: string): Promise<Component
       description: doc?.summary ?? "",
       status: statuses.get(name)!,
       parts: strings(parts),
+      ...(agentActions === undefined ? {} : { agentActions: strings(agentActions) }),
       options,
       props: props.map((prop) => ({
         ...prop,

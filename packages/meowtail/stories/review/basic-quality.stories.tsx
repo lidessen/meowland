@@ -13,7 +13,7 @@ import {
   NumberInput,
   SearchInput,
   SegmentedControl,
-  Select,
+  NativeSelect,
   Switch,
 } from "meowtail";
 import { Specimen } from "../specimen";
@@ -46,16 +46,16 @@ export const BasicQualityControlsStory = defineStory({
     return (
       <div className="workshop-stack" data-basic-quality-scene>
         <Specimen label="Single-line inputs and selects" align="start">
-          <Input aria-label="Project name" value="Workspace" data-batch1="input" />
+          <Input aria-label="Project name" defaultValue="Workspace" data-batch1="input" />
           <Input
             aria-label="Project name placeholder"
             placeholder="Project name"
             data-batch1="input-placeholder"
           />
-          <Select aria-label="Current workspace" value="current" data-batch1="select">
+          <NativeSelect aria-label="Current workspace" value="current" data-batch1="select">
             <option value="current">Current workspace</option>
             <option value="new">New workspace</option>
-          </Select>
+          </NativeSelect>
           <ChoiceSelect
             id="basic-quality-choice"
             aria-label="Select model"
@@ -76,9 +76,9 @@ export const BasicQualityControlsStory = defineStory({
           <Inline gap="compact" align="start" data-mixed-row>
             <Input aria-label="Filter name" placeholder="Name" />
             <SearchInput label="Search files" placeholder="Search" />
-            <Select aria-label="Status">
+            <NativeSelect aria-label="Status">
               <option>Any status</option>
-            </Select>
+            </NativeSelect>
             <ChoiceSelect
               id="basic-quality-row-choice"
               aria-label="Owner"

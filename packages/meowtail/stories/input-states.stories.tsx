@@ -28,7 +28,7 @@ export const InputStatesStory = defineStory({
         >
           <Input
             id="readonly-path"
-            readonly
+            readOnly
             value="/workspace/meowland/packages/meowtail/components/long-project-reference"
           />
         </Field>
@@ -41,7 +41,7 @@ export const InputStatesStory = defineStory({
           invalid
           error="Enter a complete email address."
         >
-          <Input id="invalid-email" type="email" value="meow@" />
+          <Input id="invalid-email" type="email" defaultValue="meow@" />
         </Field>
         <Field label="Access passphrase (disabled)" htmlFor="disabled-password">
           <Input id="disabled-password" type="password" value="demo-only" disabled />
@@ -58,7 +58,7 @@ export const InputStatesStory = defineStory({
                 aria-label="Start line"
                 aria-describedby="range-description"
                 type="number"
-                value="1"
+                defaultValue="1"
                 min="1"
               />
             </label>
@@ -68,7 +68,7 @@ export const InputStatesStory = defineStory({
                 aria-label="End line"
                 aria-describedby="range-description"
                 type="number"
-                value="80"
+                defaultValue="80"
                 min="1"
               />
             </label>

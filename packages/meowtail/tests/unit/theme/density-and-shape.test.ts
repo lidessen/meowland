@@ -112,14 +112,14 @@ test("components paint with the shape roles where one fits", () => {
   painted("card", "resource-card");
   painted("row", "item");
   painted("overlay", "popover-content");
-  painted("dialog", "dialog");
+  painted("dialog", "dialog-content");
   painted("controlSmall", "tabs-tab");
   painted("field", "choice-select-search");
   expect(text).toContain(`border-radius: ${String(uiTokens.radius.control)}`);
   expect(text).toContain(`border-radius: ${String(uiTokens.radius.field)}`);
 });
 
-test("a growing field is not a capsule: Textarea, list Select and TokenField take the row shape", () => {
+test("a growing field is not a capsule: Textarea, list NativeSelect and TokenField take the row shape", () => {
   const text = standardThemeStyles.map((style) => style.text).join("\n");
   const at = text.indexOf('[data-slot="textarea"]', text.indexOf("A box that grows"));
   expect(at).toBeGreaterThan(-1);

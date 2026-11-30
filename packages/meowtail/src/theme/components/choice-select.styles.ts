@@ -16,7 +16,7 @@ export const choiceSelectStyles = css`
     align-items: center;
     gap: 6px;
     width: 100%;
-    /* The chevron sits where the native Select draws its own. */
+    /* The chevron sits where the NativeSelect draws its own. */
     padding: 0 10px 0 ${uiTokens.control.fieldInset};
     text-align: start;
     cursor: pointer;

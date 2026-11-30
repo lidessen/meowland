@@ -87,6 +87,7 @@ export function createScrollAreaEngine(options: {
   let oldAnchorPriority = "";
   let observedHeight = 0;
   let observedClientHeight = 0;
+  let observedTop = 0;
   const bars = new Map<ScrollAreaAxis, HTMLElement>();
   const thumbs = new Map<ScrollAreaAxis, HTMLElement>();
   const activeDrags = new Map<ScrollAreaAxis, () => void>();
@@ -152,9 +153,17 @@ export function createScrollAreaEngine(options: {
   };
   const resize = () => {
     if (!viewport) return;
+    if (initialized && options.stickToEnd && sticking && !jumpingToEnd) {
+      // A resize can arrive before a pending scroll event. Preserve the reader's actual movement,
+      // while treating a browser clamp caused by a smaller scroll range as layout, not input.
+      const max = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
+      const clamped = Math.max(0, Math.min(observedTop, max));
+      if (Math.abs(viewport.scrollTop - clamped) > 1) sticking = atEnd();
+    }
     if (options.stickToEnd && sticking) viewport.scrollTop = viewport.scrollHeight;
     observedHeight = viewport.scrollHeight;
     observedClientHeight = viewport.clientHeight;
+    observedTop = viewport.scrollTop;
     initialized = true;
     update();
   };
@@ -181,6 +190,7 @@ export function createScrollAreaEngine(options: {
       if (!jumpingToEnd) sticking = atEnd();
       else if (atEnd()) jumpingToEnd = false;
     }
+    observedTop = viewport.scrollTop;
     scrolling = true;
     clearTimeout(timer);
     timer = setTimeout(() => {
@@ -210,6 +220,7 @@ export function createScrollAreaEngine(options: {
       sticking = options.stickToEnd;
       jumpingToEnd = options.stickToEnd;
       viewport.scrollTo({ ...settings, top: viewport.scrollHeight });
+      observedTop = viewport.scrollTop;
       update();
       return true;
     },
@@ -220,6 +231,7 @@ export function createScrollAreaEngine(options: {
       sticking = false;
       jumpingToEnd = false;
       viewport.scrollTo({ ...settings, top: 0 });
+      observedTop = viewport.scrollTop;
       update();
       return true;
     },

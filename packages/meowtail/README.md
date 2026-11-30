@@ -159,10 +159,13 @@ A `Checkbox` can be `indeterminate` for a parent of mixed children; assistive te
 Menu's Tab / Shift+Tab closes the whole menu chain and leaves along the native order without activating menu items; Escape closes one layer at a time and returns to that layer's entry point.
 `TerminalBlock`, `ReadBlock`, `DiffBlock`, `SearchBlock`, `WebBlock`, and `JsonBlock/JsonTree`
 display host-provided output; components do not execute tools or read files. `ReadBlock` accepts `lang`, loads highlighting when it first enters the viewport, and keeps unknown languages as plain text.
+`TerminalBlock` accepts a Signal for `output`; its viewport follows new output until the reader scrolls away and resumes at the end. Copy always receives the complete current output, including lines hidden by the display cap.
 `ImagePreview` unifies image loading, failure, and the preview frame; `ImageLightbox` provides single-image viewing;
 `Kbd`, `PathLabel`, `StatusDot`, and `TextShimmer` provide supporting presentation.
 
-`Pill` is for compact capsule labels or actions, with selected state provided by the host; static labels use `Badge`, which supports outline, solid, and quiet presentation.
+`Pill` is a compact label by default. Use `pressed` with `onPressedChange` for a host-owned
+filter, or `defaultPressed` for a filter that owns its state. Buttons expose `aria-pressed` and
+controller writes use the same cancelable change.
 
 Shared components added by the UI revision (system design draft (historical reference in the original product repository)):
 `StatusDot` takes a `WorkStatus` in `status` and uses `variant="dot"`, `"glyph"`, or `"step"`.
@@ -268,7 +271,7 @@ Use this set of layout primitives and do not reimplement direction, alignment, a
 
 `ActionRow` is the row for any set of actions: it stays on one line while it fits, and when it does not, the whole row stacks at once, each text action on a full-width line in DOM order and the icon actions together on one line, so a row never wraps ragged or leaves one action alone. `align` is `start` (default) or `end`. `CardFooter`, `DialogActions` and `ChatQuestion` actions follow the same rule. The fit is measured on the client; server-rendered and static output keeps a plain wrapping row. `ActionRail` is one action row with named `leading`, `trailing`, and `submit` slots. The rail owns start/end anchoring and the rule that the submit action stays visible while flexible leading and trailing actions wrap; callers pass actions rather than layout classes. `MetaRow` is one page-level fact row: `items` carry an optional icon and a short label, separators are generated between facts, `progress` appends one optional progress fact (finite values clamp to 0–100; non-finite values are omitted), and `align`/`progressTone` select the two finite presentations. Neither component owns business state or actions.
 
-`Toolbar` is horizontal by default and allows wrapping; `orientation="vertical"` arranges it vertically. It provides one Tab stop for its own buttons and for the action set of native input-like buttons and links with href; arrow keys, Home / End move within the current set, and horizontal orientation respects RTL. Native Input, Textarea, Select, and composite controls that manage their own keyboard keep independent Tab stops and editing keys; nested Toolbars do not consume them twice. Entries that are hidden, disabled, inert, or explicitly set to `tabIndex=-1` by the author are excluded from the action set, and dynamic membership changes do not steal focus. Enter / Space still activate along native control behavior, and complex inputs are not automatically folded into an overflow menu; unmounting restores the tabindex values this component managed and preserves the caller's subsequent valid attributes.
+`Toolbar` is horizontal by default and allows wrapping; `orientation="vertical"` arranges it vertically. It provides one Tab stop for its own buttons and for the action set of native input-like buttons and links with href; arrow keys, Home / End move within the current set, and horizontal orientation respects RTL. Native Input, Textarea, NativeSelect, and composite controls that manage their own keyboard keep independent Tab stops and editing keys; nested Toolbars do not consume them twice. Entries that are hidden, disabled, inert, or explicitly set to `tabIndex=-1` by the author are excluded from the action set, and dynamic membership changes do not steal focus. Enter / Space still activate along native control behavior, and complex inputs are not automatically folded into an overflow menu; unmounting restores the tabindex values this component managed and preserves the caller's subsequent valid attributes.
 
 `LayoutItem` controls space allocation for direct children: `grow` defaults to false, `shrink` to true,
 `basis` to auto, and `alignSelf` to auto. Its root with Stack/Inline/Grid keeps min-width:0 and min-height:0
@@ -369,7 +372,7 @@ component subtree; nested boundaries are located by contract and node ownership,
 approach and does not force the component index on. Both approaches keep supplementary listeners for external DOM and theme changes.
 `Spinner label` provides a readable loading state and does not claim real progress.
 
-The native select control `Select` reuses browser option, keyboard, and form semantics and provides a `root` part; the theme decides visuals. It is used both for the Meowbook tool appearance and for scene theme selection. The control keeps native `size` (row count) semantics and does not reuse it as a visual size.
+The native select control `NativeSelect` reuses browser option, keyboard, and form semantics and provides a `root` part; the theme decides visuals. It is used both for the Meowbook tool appearance and for scene theme selection. The control keeps native `size` (row count) semantics and does not reuse it as a visual size.
 
 `Popover` is a non-modal dialog by default. Compose `PopoverTrigger`, `PopoverContent`,
 `PopoverTitle`, `PopoverDescription`, and `PopoverClose` inside it; the parts connect their ARIA
@@ -394,7 +397,7 @@ Outside press and Escape target the topmost layer; a nested control can consume 
 refusal or a deliberate external focus change. `createPopoverController()` provides programmatic
 open, close and toggle; `open({ payload, anchor, signal })` resolves once on close, abort or unmount.
 
-`ChoiceSelect` implements custom single selection on Popover; native `Select` continues to serve system pickers and multiple selection.
+`ChoiceSelect` implements custom single selection on Popover; `NativeSelect` continues to serve system pickers and multiple selection.
 `options` is `{ value, label, disabled?, group? }[]`; it supports `defaultValue` or a controlled `value` Signal,
 and `onValueChange` receives selections. Arrow keys, Home/End, character search, Enter/Space, Escape, and Tab work.
 `id` is used for Field association; `name/required/disabled/form` connect to a native form control, and a required failure blocks submission and focuses the
@@ -406,9 +409,9 @@ The parts are `root/trigger/value/indicator/list/group/option/native/validation`
 `TokenField tokens onAdd onRemove` enters several values: Enter, a separator or a paste calls `onAdd` with the trimmed text (return `false` to keep the draft), and the host resolves, deduplicates and updates `tokens`. Tokens are a labelled list with one tab stop; the first Backspace on an empty draft moves to the last token and the next removes it, and focus moves only after the host has removed it. `name` submits one value per token, and `required` uses the draft's custom validity.
 
 - Basics: Button, IconButton, MenuButton, Card, Badge, Avatar, Input, NumberInput,
-  Textarea, Select, Field, SearchInput, Slider, Progress, Link, Disclosure, Accordion, Table,
+  Textarea, NativeSelect, Field, SearchInput, Slider, Progress, Link, Disclosure, Accordion, Table,
   Separator, NavItem, EmptyState.
-- Dialogs: Dialog, DialogPanel, DialogHeader, DialogActions.
+- Dialogs: Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose.
 - Chat: ChatFrame, ChatHeader, ChatStatus, ChatConversation, ChatMessageList, ChatMessage, ChatBubble,
   ChatMessageActions, ChatComposer, ChatToolCall, ChatAttachments, ChatProcess, ChatSources.
 - Icons: the finite semantic set `Icon` and `iconNames` sourced from the pinned Lucide dependency, caller-supplied `IconSource` and `IconNode`, and the `meowtail/icons/lucide` pass-through for application icons, plus MeowlandMark, AssistantMark, EmptyStack, NotesIcon, TasksIcon, SearchIcon, PlusIcon, GithubIcon, ExternalArrowIcon.
@@ -443,15 +446,14 @@ Explicit `invalid`, including `false` or a boolean Signal, takes precedence; oth
 live invalid state, clearing `aria-invalid` to `"false"` when the message empties. Without either input, the child's
 original `aria-invalid` is preserved. Field supplies no validation, submission, focus management, or automatic announcement.
 
-`Dialog` handles only the native `<dialog>` structure, label association, and panel/header/actions partitioning; opening, closing,
-Escape, focus return, and submission results are still controlled by the application. It has no Radix-like context, portal, or focus trap;
-do not assume the component already provides those behaviors.
-`DialogPanel header={...}` and `Drawer header={...}` explicitly compose the shared `PageFrame`, with the title and close
-sharing a fixed header and the body as the only main scroll region. `DialogPanel as="form"` keeps native form ownership and submission;
-short content takes its natural height, and long content inherits the host dialog's maximum height. It does not scan children to guess a title or compute the header height twice.
-Consumers put `DialogHeader` into the header prop and put the body and existing trailing actions into children; the native window,
-cancellation, drafts, and opening method still belong to the host. The body scroll reference is obtained through the public `page-frame/body` part.
-DialogPanel distributes standard whitespace inside its direct header and body, ensuring that focus outlines of the first and last body controls stay within its scroll viewport; an arbitrary Child header separates with the same `spaceSection`, and without a header the body takes panel whitespace on all four sides. The existing DialogHeader composition keeps its original content geometry, and a stable total height is not promised for arbitrary custom headers; no new gap prop was added. The fixed title, exit, and single body scroll remain separate, and it is not promised that any extremely small height is enough to read. Native Dialog opening, cancellation, and caller focus premises are unchanged; the theme whitespace fix does not mean all pointer/system focus paths have been verified.
+`Dialog` composes a native `<dialog>` from `DialogTrigger`, `DialogContent`, `DialogTitle`,
+`DialogDescription` and `DialogClose`. It opens modally by default, owns Escape and focus return,
+and accepts the controlled `open` / `onOpenChange` pair or `defaultOpen`. A changing `modal`
+Signal switches the same surface between native modal and non-modal behavior. Content can keep
+its children mounted with `keepMounted`; native `method="dialog"` forms return their submitter
+value. A controller provides imperative opening and returns the result on close or abort.
+`DialogPanel`, `DialogHeader` and `DialogActions` remain available for existing interiors while
+the confirmation family migrates; `DialogPanel as="form"` uses the shared scrolling PageFrame.
 
 `EmptyState size="compact"` is for a local empty list or an unselected content region, keeping the title, description, and actions while removing decorative artwork.
 The default `size="default"` keeps the full-page empty state; loading and failure still use their existing feedback and do not become empty states.

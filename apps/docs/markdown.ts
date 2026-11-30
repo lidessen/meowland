@@ -204,7 +204,7 @@ export function componentMarkdown(component: CatalogComponent, state: DocsState)
   if (component.meta) {
     lines.push(
       "",
-      `Register \`${component.title}\` on the runtime that renders it: \`createMeowtail()\`, or pass the complete \`meowtailComponents\` list. Its registry name is \`${component.meta.name}\`.`,
+      `The component declares its own metadata as \`${component.meta.name}\`. Install \`createMeowtail()\` once to bind style options in the rendering runtime.`,
     );
   }
   lines.push(
@@ -219,6 +219,12 @@ export function componentMarkdown(component: CatalogComponent, state: DocsState)
       ? `${component.meta.parts.map((part) => `\`${part}\``).join(", ")}. A theme rule addresses them with \`parts<typeof ${component.title}>("${component.meta.name}")\` from \`meowcss/meowjsx\`; a host passes \`className\` for an instance.`
       : "This component has no registry metadata.",
   );
+  if (component.meta?.agent?.length) {
+    lines.push(
+      "",
+      `The root exposes ${component.meta.agent.map((action) => `\`${action}\``).join(", ")} through the agent bridge.`,
+    );
+  }
   if (stories.length) {
     lines.push(
       "",

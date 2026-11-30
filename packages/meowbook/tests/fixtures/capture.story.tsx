@@ -5,6 +5,9 @@ import { readCaptureFacts } from "../../src/web/capture-facts";
 import {
   Button,
   Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogClose,
   DialogPanel,
   DialogHeader,
   Menu,
@@ -131,30 +134,28 @@ export const HiddenImages = defineStory({
 });
 
 function InspectorApp() {
-  let dialog: HTMLDialogElement | undefined;
   const rows = Array.from({ length: 30 }, (_, index) => <p>Reading row {index + 1}</p>);
   return (
     <div>
-      <Button onClick={() => dialog?.showModal()}>Open short dialog</Button>
-      <Dialog
-        labelledBy="inspector-dialog-title"
-        ref={(node: HTMLDialogElement) => {
-          dialog = node;
-        }}
-      >
-        <DialogPanel
-          style={{ height: "220px", width: "400px" }}
-          header={
-            <DialogHeader
-              title="Inspector reading"
-              titleId="inspector-dialog-title"
-              actions={<Button onClick={() => dialog?.close()}>Close dialog</Button>}
-            />
-          }
-        >
-          {rows}
-          <input aria-label="Inspector draft" />
-        </DialogPanel>
+      <Dialog>
+        <DialogTrigger render={(props) => <Button {...props}>Open short dialog</Button>} />
+        <DialogContent keepMounted aria-labelledby="inspector-dialog-title">
+          <DialogPanel
+            style={{ height: "220px", width: "400px" }}
+            header={
+              <DialogHeader
+                title="Inspector reading"
+                titleId="inspector-dialog-title"
+                actions={
+                  <DialogClose render={(props) => <Button {...props}>Close dialog</Button>} />
+                }
+              />
+            }
+          >
+            {rows}
+            <input aria-label="Inspector draft" />
+          </DialogPanel>
+        </DialogContent>
       </Dialog>
       <PageFrame scrollOwner="content" style={{ height: "200px", width: "400px" }}>
         <div style="overflow:auto" data-inspector-scroll>

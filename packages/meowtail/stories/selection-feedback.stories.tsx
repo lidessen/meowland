@@ -1,11 +1,8 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Button, Stack } from "meowtail";
+import { Button, Stack, SegmentedControl, TextShimmer, RiskConfirmation } from "meowtail";
 import { Note } from "./specimen";
-import { SegmentedControl } from "../src/components/segmented-control";
-import { TextShimmer } from "../src/components/text-shimmer";
-import { RiskConfirmation } from "../src/components/risk-confirmation";
 
 export const SegmentedFormStory = defineStory({
   id: "segmented-forms",

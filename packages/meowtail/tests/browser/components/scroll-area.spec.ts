@@ -109,6 +109,40 @@ test("always does not show a scrollbar when there is no overflow", async ({ page
   await expect(bar).not.toHaveAttribute("data-visible", "");
 });
 
+test("a resize does not override a reader's scroll before the scroll event is delivered", async ({
+  page,
+}) => {
+  await mount(page);
+  const viewport = page.locator("#viewport");
+  const root = page.locator("#area");
+  await expect.poll(() => viewport.evaluate((element) => element.scrollTop)).toBeGreaterThan(100);
+  await viewport.evaluate((element) => {
+    element.scrollTop = 100;
+    (element.querySelector("#content") as HTMLElement).style.height = "900px";
+  });
+  await expect(root).not.toHaveAttribute("data-sticking", "");
+  await expect.poll(() => viewport.evaluate((element) => element.scrollTop)).toBe(100);
+});
+
+test("a browser clamp after content shrinks keeps following the end", async ({ page }) => {
+  await mount(page);
+  const viewport = page.locator("#viewport");
+  const root = page.locator("#area");
+  await expect.poll(() => viewport.evaluate((element) => element.scrollTop)).toBeGreaterThan(100);
+  await page.locator("#content > div").evaluate((element) => {
+    (element as HTMLElement).style.height = "300px";
+  });
+  await expect(root).toHaveAttribute("data-at-y-end", "");
+  await expect(root).toHaveAttribute("data-sticking", "");
+  await expect
+    .poll(() =>
+      viewport.evaluate(
+        (element) => element.scrollHeight - element.clientHeight - element.scrollTop,
+      ),
+    )
+    .toBeLessThanOrEqual(1);
+});
+
 test("horizontal overflow reports progress and a draggable thumb", async ({ page }) => {
   await mount(page);
   await page.locator("#content").evaluate((element) => {

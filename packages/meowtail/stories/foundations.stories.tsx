@@ -8,7 +8,7 @@ import {
   FieldsetLegend,
   Field,
   Input,
-  Select,
+  NativeSelect,
   AspectRatio,
   Separator,
   Text,
@@ -43,10 +43,10 @@ export const Fieldsets = defineStory({
                 <Input id="notification-email" type="email" placeholder="you@example.com" />
               </Field>
               <Field label="Alert frequency" htmlFor="notification-frequency">
-                <Select id="notification-frequency">
+                <NativeSelect id="notification-frequency">
                   <option>Only when attention is needed</option>
                   <option>Every time work completes</option>
-                </Select>
+                </NativeSelect>
               </Field>
             </FieldsetContent>
           </Fieldset>
@@ -58,12 +58,12 @@ export const Fieldsets = defineStory({
             </FieldsetDescription>
             <FieldsetContent>
               <Field label="Organization name" htmlFor="managed-name">
-                <Input id="managed-name" value="Meowland" />
+                <Input id="managed-name" defaultValue="Meowland" />
               </Field>
               <Field label="Visibility" htmlFor="managed-visibility">
-                <Select id="managed-visibility">
+                <NativeSelect id="managed-visibility">
                   <option>Project members only</option>
-                </Select>
+                </NativeSelect>
               </Field>
             </FieldsetContent>
           </Fieldset>

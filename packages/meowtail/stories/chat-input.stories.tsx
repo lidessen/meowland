@@ -7,6 +7,8 @@ import {
   ChatAttachments,
   ChatComposer,
   Dialog,
+  DialogContent,
+  DialogClose,
   DialogHeader,
   DialogPanel,
   Icon,
@@ -74,7 +76,7 @@ export const ComposerAttachments = defineStory({
     const submitted = signal("Not submitted yet.");
     const attachments = signal<Child>(null);
     let files = [...sampleFiles];
-    let preview: HTMLDialogElement | undefined;
+    const previewOpen = signal(false);
     const previewName = signal("");
     const previewContent = signal<Child>(null);
     const show = (file: (typeof sampleFiles)[number]) => {
@@ -87,7 +89,7 @@ export const ComposerAttachments = defineStory({
           built-in review record; no local file is read.
         </p>
       );
-      preview?.showModal();
+      previewOpen.value = true;
     };
     const refresh = () => {
       attachments.value = files.length ? (
@@ -176,29 +178,35 @@ export const ComposerAttachments = defineStory({
             <Note role="status">{feedback}</Note>
           </Stack>
           <Dialog
-            ref={(element: HTMLDialogElement) => {
-              preview = element;
+            open={previewOpen}
+            onOpenChange={(next) => {
+              previewOpen.value = next;
             }}
-            labelledBy="input-preview-title"
           >
-            <DialogPanel
-              header={
-                <DialogHeader
-                  title={previewName}
-                  titleId="input-preview-title"
-                  description="Built-in material preview"
-                />
-              }
-            >
-              <Stack gap="normal">
-                {previewContent}
-                <Inline justify="end">
-                  <Button variant="outline" onClick={() => preview?.close()}>
-                    Back to draft
-                  </Button>
-                </Inline>
-              </Stack>
-            </DialogPanel>
+            <DialogContent keepMounted aria-labelledby="input-preview-title">
+              <DialogPanel
+                header={
+                  <DialogHeader
+                    title={previewName}
+                    titleId="input-preview-title"
+                    description="Built-in material preview"
+                  />
+                }
+              >
+                <Stack gap="normal">
+                  {previewContent}
+                  <Inline justify="end">
+                    <DialogClose
+                      render={(props) => (
+                        <Button {...props} variant="outline">
+                          Back to draft
+                        </Button>
+                      )}
+                    />
+                  </Inline>
+                </Stack>
+              </DialogPanel>
+            </DialogContent>
           </Dialog>
         </Stack>
       </Measure>

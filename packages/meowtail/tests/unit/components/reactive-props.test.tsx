@@ -72,7 +72,7 @@ test("controlled false, zero, and empty string stay live after mount", async () 
   const acknowledged = signal(false);
   const view = mount(
     <div>
-      <Pill active={active}>Fact</Pill>
+      <Pill pressed={active}>Filter</Pill>
       <Popover id="reactive-popover" open={open} defaultOpen>
         <PopoverTrigger render={(bindings) => <button {...bindings}>Open</button>} />
         <PopoverContent keepMounted>Panel</PopoverContent>
@@ -114,7 +114,7 @@ test("controlled false, zero, and empty string stay live after mount", async () 
     (button) => button.textContent === "Continue",
   )!;
 
-  expect(pill.getAttribute("data-state")).toBe("inactive");
+  expect(pill.hasAttribute("data-pressed")).toBe(false);
   expect(trigger.getAttribute("aria-expanded")).toBe("false");
   expect(range.value).toBe("0");
   expect(view.host.querySelector("[data-slot='slider-value']")!.textContent).toBe("0");
@@ -133,7 +133,7 @@ test("controlled false, zero, and empty string stay live after mount", async () 
   acknowledged.value = true;
   await Promise.resolve();
 
-  expect(pill.getAttribute("data-state")).toBe("active");
+  expect(pill.hasAttribute("data-pressed")).toBe(true);
   expect(range.value).toBe("25");
   expect(view.host.querySelector("[data-slot='slider-value']")!.textContent).toBe("25");
   expect(number.value).toBe("");

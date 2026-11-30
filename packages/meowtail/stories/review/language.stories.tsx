@@ -6,6 +6,9 @@ import {
   Button,
   Card,
   Dialog,
+  DialogContent,
+  DialogClose,
+  createDialogController,
   DialogPanel,
   DialogHeader,
   DialogActions,
@@ -24,7 +27,7 @@ import {
   IconButton,
   Input,
   NavItem,
-  Select,
+  NativeSelect,
   Separator,
   Status,
   Toolbar,
@@ -272,14 +275,14 @@ export const DesignLanguageStory = defineStory({
             </h3>
             <div className="language-samples">
               <Field label="Project name" htmlFor="theme-project">
-                <Input id="theme-project" value="Meowland" />
+                <Input id="theme-project" defaultValue="Meowland" />
               </Field>
               <div className="language-input-pair">
                 <Field label="Visibility" htmlFor="language-visibility">
-                  <Select id="language-visibility">
+                  <NativeSelect id="language-visibility">
                     <option>Only me</option>
                     <option>Project members</option>
-                  </Select>
+                  </NativeSelect>
                 </Field>
                 <Field label="Read-only example" htmlFor="language-disabled">
                   <Input id="language-disabled" value="Managed by the organization" disabled />
@@ -290,7 +293,7 @@ export const DesignLanguageStory = defineStory({
                 htmlFor="language-invalid"
                 error="Use letters, numbers or hyphens."
               >
-                <Input id="language-invalid" value="my project" />
+                <Input id="language-invalid" defaultValue="my project" />
               </Field>
             </div>
           </section>
@@ -462,97 +465,95 @@ export const ContentCarriersStory = defineStory({
     "running / waiting / error",
     "long names",
   ],
-  render: () => (
-    <div className="workshop-composition">
-      <ChatAttachments
-        items={[
-          {
-            id: "image",
-            name: "layout-sketch.svg",
-            mediaType: "image/svg+xml",
-            url:
-              "data:image/svg+xml," +
-              encodeURIComponent(
-                '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef2ff"/><stop offset="1" stop-color="#fdf2f8"/></linearGradient></defs><rect width="320" height="180" fill="url(#bg)"/><rect x="20" y="20" width="280" height="172" rx="12" fill="#ffffff" stroke="#e4e4e7"/><circle cx="34" cy="34" r="3.5" fill="#fca5a5"/><circle cx="46" cy="34" r="3.5" fill="#fcd34d"/><circle cx="58" cy="34" r="3.5" fill="#86efac"/><rect x="36" y="56" width="62" height="8" rx="4" fill="#e4e4e7"/><rect x="36" y="72" width="46" height="8" rx="4" fill="#f4f4f5"/><rect x="36" y="88" width="53" height="8" rx="4" fill="#f4f4f5"/><rect x="114" y="52" width="170" height="61" rx="8" fill="#6366f1" fill-opacity="0.14"/><rect x="114" y="125" width="136" height="8" rx="4" fill="#e4e4e7"/><rect x="114" y="141" width="94" height="8" rx="4" fill="#f4f4f5"/></svg>',
-              ),
-          },
-          {
-            id: "file",
-            name: "component-design-language-and-interaction-states.md",
-            mediaType: "text/markdown",
-            sizeBytes: 2468,
-            url: "data:text/plain,Meowtail%20design%20sample",
-            onPreview: () =>
-              (document.getElementById("attachment-preview") as HTMLDialogElement).showModal(),
-          },
-        ]}
-      />
-      <Dialog
-        id="attachment-preview"
-        labelledBy="attachment-title"
-        describedBy="attachment-description"
-      >
-        <DialogPanel
-          header={
-            <DialogHeader
-              title="component-design-language-and-interaction-states.md"
-              titleId="attachment-title"
-              description="Built-in Markdown example · No local file was read"
-              descriptionId="attachment-description"
-            />
-          }
+  render() {
+    const controller = createDialogController();
+    return (
+      <div className="workshop-composition">
+        <ChatAttachments
+          items={[
+            {
+              id: "image",
+              name: "layout-sketch.svg",
+              mediaType: "image/svg+xml",
+              url:
+                "data:image/svg+xml," +
+                encodeURIComponent(
+                  '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef2ff"/><stop offset="1" stop-color="#fdf2f8"/></linearGradient></defs><rect width="320" height="180" fill="url(#bg)"/><rect x="20" y="20" width="280" height="172" rx="12" fill="#ffffff" stroke="#e4e4e7"/><circle cx="34" cy="34" r="3.5" fill="#fca5a5"/><circle cx="46" cy="34" r="3.5" fill="#fcd34d"/><circle cx="58" cy="34" r="3.5" fill="#86efac"/><rect x="36" y="56" width="62" height="8" rx="4" fill="#e4e4e7"/><rect x="36" y="72" width="46" height="8" rx="4" fill="#f4f4f5"/><rect x="36" y="88" width="53" height="8" rx="4" fill="#f4f4f5"/><rect x="114" y="52" width="170" height="61" rx="8" fill="#6366f1" fill-opacity="0.14"/><rect x="114" y="125" width="136" height="8" rx="4" fill="#e4e4e7"/><rect x="114" y="141" width="94" height="8" rx="4" fill="#f4f4f5"/></svg>',
+                ),
+            },
+            {
+              id: "file",
+              name: "component-design-language-and-interaction-states.md",
+              mediaType: "text/markdown",
+              sizeBytes: 2468,
+              url: "data:text/plain,Meowtail%20design%20sample",
+              onPreview: () => {
+                void controller.open();
+              },
+            },
+          ]}
+        />
+        <Dialog id="attachment-preview" controller={controller}>
+          <DialogContent
+            keepMounted
+            aria-labelledby="attachment-title"
+            aria-describedby="attachment-description"
+          >
+            <DialogPanel
+              header={
+                <DialogHeader
+                  title="component-design-language-and-interaction-states.md"
+                  titleId="attachment-title"
+                  description="Built-in Markdown example · No local file was read"
+                  descriptionId="attachment-description"
+                />
+              }
+            >
+              <article className="workshop-document">
+                <h3>Keep content in the foreground</h3>
+                <p>
+                  Components own semantics and actions; themes organize size, color and feedback.
+                </p>
+                <p>When changing scheme, work in progress stays in place.</p>
+              </article>
+              <DialogActions>
+                <DialogClose render={(props) => <Button {...props}>Back to attachments</Button>} />
+              </DialogActions>
+            </DialogPanel>
+          </DialogContent>
+        </Dialog>
+        <ChatToolCall
+          icon={<Icon name="file-text" />}
+          label="Check component states"
+          state="running"
+          detail="This is a fixed-state example; no background task runs."
+        />
+        <ChatToolCall
+          icon={<Icon name="file-text" />}
+          label="Waiting to confirm the change scope"
+          state="waiting"
+          collapsible
         >
-          <article className="workshop-document">
-            <h3>Keep content in the foreground</h3>
-            <p>Components own semantics and actions; themes organize size, color and feedback.</p>
-            <p>When changing scheme, work in progress stays in place.</p>
-          </article>
-          <DialogActions>
-            <Button data-close-preview>Back to attachments</Button>
-          </DialogActions>
-        </DialogPanel>
-      </Dialog>
-      <ChatToolCall
-        icon={<Icon name="file-text" />}
-        label="Check component states"
-        state="running"
-        detail="This is a fixed-state example; no background task runs."
-      />
-      <ChatToolCall
-        icon={<Icon name="file-text" />}
-        label="Waiting to confirm the change scope"
-        state="waiting"
-        collapsible
-      >
-        <p>The component contract stays stable, and themes can evolve independently.</p>
-      </ChatToolCall>
-      <ChatToolCall
-        icon={<Icon name="network" />}
-        label="Example connection lost"
-        state="error"
-        detail="Input is kept; retry once the connection returns."
-      />
-      <ChatSources
-        items={[
-          {
-            title: "Apple Human Interface Guidelines",
-            url: "https://developer.apple.com/design/human-interface-guidelines/typography",
-            description:
-              "Desktop type role reference; the Web parameters are this project's adaptation.",
-          },
-        ]}
-      />
-    </div>
-  ),
-  setup({ root, onCleanup }) {
-    const dialog = root.querySelector<HTMLDialogElement>("#attachment-preview")!;
-    const close = () => dialog.close();
-    const button = root.querySelector<HTMLButtonElement>("[data-close-preview]")!;
-    button.addEventListener("click", close);
-    onCleanup(() => {
-      button.removeEventListener("click", close);
-      if (dialog.open) dialog.close();
-    });
+          <p>The component contract stays stable, and themes can evolve independently.</p>
+        </ChatToolCall>
+        <ChatToolCall
+          icon={<Icon name="network" />}
+          label="Example connection lost"
+          state="error"
+          detail="Input is kept; retry once the connection returns."
+        />
+        <ChatSources
+          items={[
+            {
+              title: "Apple Human Interface Guidelines",
+              url: "https://developer.apple.com/design/human-interface-guidelines/typography",
+              description:
+                "Desktop type role reference; the Web parameters are this project's adaptation.",
+            },
+          ]}
+        />
+      </div>
+    );
   },
 });
 

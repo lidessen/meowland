@@ -18,6 +18,7 @@ import {
   type WritableSignal,
 } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
+import { bindAgentActions } from "../internal/agent-actions";
 import { createPopup } from "../internal/popup";
 import {
   createChangeDetails,
@@ -138,6 +139,7 @@ interface PopoverScope {
     reason: PopoverOpenChangeReason,
     event?: Event,
     returnValue?: unknown,
+    source?: "agent",
   ): boolean;
   attach(element: HTMLElement): () => void;
   configure(settings: {
@@ -247,7 +249,7 @@ export function Popover(
     contentId: signal(id),
     titleId: signal<string | undefined>(undefined),
     descriptionId: signal<string | undefined>(undefined),
-    request(next, reason, event, result) {
+    request(next, reason, event, result, source) {
       if (next === unwrap(current)) return false;
       if (next && reason === "trigger-press") scope.imperativeAnchor = undefined;
       if (
@@ -257,7 +259,8 @@ export function Popover(
         if (event) onDismissAttempt?.({ reason, event });
         if (!unwrap(dismissible)) return false;
       }
-      const details = createChangeDetails(reason, event);
+      if (open !== undefined && !onOpenChange) return false;
+      const details = createChangeDetails(reason, event, source);
       onOpenChange?.(next, details);
       if (details.canceled) return false;
       returnValue = result;
@@ -421,12 +424,25 @@ export function Popover(
   });
   const bindings: Props = {
     ...props,
+    "data-open": state,
     ref: [
       composePartRef(context.parts.root),
       ref,
       (element: HTMLElement) => {
         scope.root = element;
+        const revoke = bindAgentActions(element, context.parts.root, {
+          open(value) {
+            if (!scope.request(true, "imperative", undefined, undefined, "agent")) return false;
+            payload.value = value;
+            return true;
+          },
+          close: (value) => scope.request(false, "imperative", undefined, value, "agent"),
+          setOpen: (value) =>
+            typeof value === "boolean" &&
+            scope.request(value, "imperative", undefined, undefined, "agent"),
+        });
         return () => {
+          revoke?.();
           if (scope.root === element) scope.root = null;
         };
       },
@@ -438,6 +454,7 @@ export function Popover(
 Popover.meta = {
   name: "popover",
   parts: ["root", "trigger", "content", "title", "description", "close"],
+  agent: ["open", "close", "setOpen"],
 } as const;
 
 export interface PopoverTriggerProps extends Props {

@@ -1,6 +1,6 @@
 # Component contract status
 
-This table is generated from the v2 static audit: 169 component entries and 74 findings (change-details: 24, legacy-state: 10, props-uninspected: 3, retired-component: 5, retired-prop: 32). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
+This table is generated from the v2 static audit: 173 component entries and 69 findings (change-details: 23, legacy-state: 9, props-uninspected: 3, retired-component: 4, retired-prop: 30). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
 
 The audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness and owned JSX state. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).
 
@@ -62,10 +62,15 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `description-item`             | Beta         | None detected by these rules                                                                                                                  |
 | `description-list`             | Beta         | None detected by these rules                                                                                                                  |
 | `detail-section`               | Beta         | None detected by these rules                                                                                                                  |
-| `dialog`                       | Beta         | retired-prop: `describedBy`; retired-prop: `labelledBy`                                                                                       |
+| `dialog`                       | Beta         | None detected by these rules                                                                                                                  |
 | `dialog-actions`               | Beta         | None detected by these rules                                                                                                                  |
+| `dialog-close`                 | Experimental | None detected by these rules                                                                                                                  |
+| `dialog-content`               | Experimental | None detected by these rules                                                                                                                  |
+| `dialog-description`           | Experimental | None detected by these rules                                                                                                                  |
 | `dialog-header`                | Beta         | retired-prop: `descriptionId`                                                                                                                 |
 | `dialog-panel`                 | Beta         | retired-prop: `as`                                                                                                                            |
+| `dialog-title`                 | Experimental | None detected by these rules                                                                                                                  |
+| `dialog-trigger`               | Experimental | None detected by these rules                                                                                                                  |
 | `diff-block`                   | Beta         | None detected by these rules                                                                                                                  |
 | `disclosure`                   | Beta         | None detected by these rules                                                                                                                  |
 | `drawer`                       | Beta         | change-details: `onOpenChange`                                                                                                                |
@@ -99,7 +104,7 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `menu-button`                  | Beta         | change-details: `onOpenChange`                                                                                                                |
 | `mermaid-diagram`              | Beta         | legacy-state: `data-state`                                                                                                                    |
 | `meta-row`                     | Beta         | None detected by these rules                                                                                                                  |
-| `modal`                        | Beta         | change-details: `onOpenChange`; retired-component: `Modal`                                                                                    |
+| `native-select`                | Beta         | None detected by these rules                                                                                                                  |
 | `nav-item`                     | Beta         | None detected by these rules                                                                                                                  |
 | `nav-list`                     | Beta         | None detected by these rules                                                                                                                  |
 | `number-input`                 | Beta         | change-details: `onValueChange`                                                                                                               |
@@ -110,7 +115,7 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `pagination`                   | Beta         | change-details: `onPageChange`                                                                                                                |
 | `path-label`                   | Beta         | None detected by these rules                                                                                                                  |
 | `path-picker`                  | Beta         | None detected by these rules                                                                                                                  |
-| `pill`                         | Beta         | legacy-state: `data-state`                                                                                                                    |
+| `pill`                         | Beta         | None detected by these rules                                                                                                                  |
 | `popover`                      | Beta         | None detected by these rules                                                                                                                  |
 | `popover-close`                | Experimental | None detected by these rules                                                                                                                  |
 | `popover-content`              | Experimental | None detected by these rules                                                                                                                  |
@@ -144,7 +149,6 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `search-input`                 | Beta         | None detected by these rules                                                                                                                  |
 | `section`                      | Beta         | None detected by these rules                                                                                                                  |
 | `segmented-control`            | Beta         | change-details: `onValueChange`                                                                                                               |
-| `select`                       | Beta         | None detected by these rules                                                                                                                  |
 | `separator`                    | Beta         | None detected by these rules                                                                                                                  |
 | `sidebar`                      | Experimental | None detected by these rules                                                                                                                  |
 | `skeleton`                     | Beta         | None detected by these rules                                                                                                                  |

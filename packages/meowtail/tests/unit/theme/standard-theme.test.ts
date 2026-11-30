@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { css, parts } from "meowcss/meowjsx";
-import type { Select } from "../../../src/components/select";
+import type { NativeSelect } from "../../../src/components/native-select";
 import { selectorForPart } from "../../../src/theme/selectors";
 import {
   standardTheme,
@@ -29,7 +29,7 @@ test("standard theme is generated from token definitions and typed part descript
 });
 
 test("serialized part selectors retain adjacent native state conditions", () => {
-  const root = selectorForPart(parts<typeof Select>("select").root);
+  const root = selectorForPart(parts<typeof NativeSelect>("native-select").root);
   expect(root).toBe(root.trim());
   expect(standardTheme.cssText).toContain(
     `${root}:not([multiple]):is(:not([size]), [size="0"], [size="1"])`,

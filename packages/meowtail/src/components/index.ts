@@ -45,6 +45,12 @@ export { CardFooter, type CardFooterProps } from "./card-footer";
 export { CardAction, type CardActionProps } from "./card-action";
 export {
   Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+  DialogClose,
+  createDialogController,
   DialogActions,
   DialogHeader,
   DialogPanel,
@@ -52,6 +58,12 @@ export {
   type DialogHeaderProps,
   type DialogPanelProps,
   type DialogProps,
+  type DialogContentProps,
+  type DialogPartProps,
+  type DialogPartState,
+  type DialogController,
+  type DialogResult,
+  type DialogOpenChangeReason,
 } from "./dialog";
 export { EmptyState, type EmptyStateProps, emptyStateOptions } from "./empty-state";
 export { Field, type FieldProps } from "./field";
@@ -61,7 +73,14 @@ export { Toolbar, type ToolbarProps } from "./toolbar";
 export { ActionRail, type ActionRailProps } from "./action-rail";
 export { ActionRow, type ActionRowProps, actionRowOptions } from "./action-row";
 export { MetaRow, type MetaItem, type MetaRowProps, metaRowOptions } from "./meta-row";
-export { Input, type InputProps } from "./input";
+export {
+  Input,
+  createInputController,
+  type InputProps,
+  type InputController,
+  type InputState,
+  type InputValueChangeReason,
+} from "./input";
 export {
   NumberInput,
   type NumberInputProps,
@@ -83,7 +102,7 @@ export {
   type TaskListProgress,
 } from "./task-list";
 export { Switch, type SwitchProps } from "./switch";
-export { Select, type SelectProps } from "./select";
+export { NativeSelect, type NativeSelectProps } from "./native-select";
 export { ChoiceSelect, type ChoiceSelectProps, type ChoiceOption } from "./choice-select";
 export {
   Popover,
@@ -258,7 +277,14 @@ export {
   type DiffBlockLine,
 } from "./diff-block";
 export { SearchBlock, type SearchBlockProps, type SearchFileGroup } from "./search-block";
-export { Pill, type PillProps } from "./pill";
+export {
+  Pill,
+  createPillController,
+  type PillProps,
+  type PillController,
+  type PillState,
+  type PillPressedChangeReason,
+} from "./pill";
 export { ImagePreview, type ImagePreviewProps } from "./image-preview";
 export { StatusDot, type StatusDotProps, type WorkStatus, statusDotOptions } from "./status-dot";
 export { Status, type StatusProps } from "./status";
@@ -287,7 +313,6 @@ export {
   type NavListProps,
   navListOptions,
 } from "./nav-list";
-export { Modal, type ModalProps } from "./modal";
 export { WindowTitleBar, type WindowTitleBarProps } from "./window-title-bar";
 export { ListGroup, type ListGroupProps } from "./list-group";
 export { ListRow, type ListRowProps } from "./list-group";

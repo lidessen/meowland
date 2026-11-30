@@ -292,6 +292,21 @@
       "source": "src/components/dialog-actions.tsx"
     },
     {
+      "name": "dialog-close",
+      "symbol": "DialogClose",
+      "source": "src/components/dialog.tsx"
+    },
+    {
+      "name": "dialog-content",
+      "symbol": "DialogContent",
+      "source": "src/components/dialog.tsx"
+    },
+    {
+      "name": "dialog-description",
+      "symbol": "DialogDescription",
+      "source": "src/components/dialog.tsx"
+    },
+    {
       "name": "dialog-header",
       "symbol": "DialogHeader",
       "source": "src/components/dialog-header.tsx"
@@ -300,6 +315,16 @@
       "name": "dialog-panel",
       "symbol": "DialogPanel",
       "source": "src/components/dialog-panel.tsx"
+    },
+    {
+      "name": "dialog-title",
+      "symbol": "DialogTitle",
+      "source": "src/components/dialog.tsx"
+    },
+    {
+      "name": "dialog-trigger",
+      "symbol": "DialogTrigger",
+      "source": "src/components/dialog.tsx"
     },
     {
       "name": "diff-block",
@@ -467,9 +492,9 @@
       "source": "src/components/meta-row.tsx"
     },
     {
-      "name": "modal",
-      "symbol": "Modal",
-      "source": "src/components/modal.tsx"
+      "name": "native-select",
+      "symbol": "NativeSelect",
+      "source": "src/components/native-select.tsx"
     },
     {
       "name": "nav-item",
@@ -690,11 +715,6 @@
       "name": "segmented-control",
       "symbol": "SegmentedControl",
       "source": "src/components/segmented-control.tsx"
-    },
-    {
-      "name": "select",
-      "symbol": "Select",
-      "source": "src/components/select.tsx"
     },
     {
       "name": "separator",
@@ -969,16 +989,6 @@
       "detail": "as"
     },
     {
-      "component": "dialog",
-      "kind": "retired-prop",
-      "detail": "describedBy"
-    },
-    {
-      "component": "dialog",
-      "kind": "retired-prop",
-      "detail": "labelledBy"
-    },
-    {
       "component": "drawer",
       "kind": "change-details",
       "detail": "onOpenChange"
@@ -1089,16 +1099,6 @@
       "detail": "data-state"
     },
     {
-      "component": "modal",
-      "kind": "change-details",
-      "detail": "onOpenChange"
-    },
-    {
-      "component": "modal",
-      "kind": "retired-component",
-      "detail": "Modal"
-    },
-    {
       "component": "number-input",
       "kind": "change-details",
       "detail": "onValueChange"
@@ -1107,11 +1107,6 @@
       "component": "pagination",
       "kind": "change-details",
       "detail": "onPageChange"
-    },
-    {
-      "component": "pill",
-      "kind": "legacy-state",
-      "detail": "data-state"
     },
     {
       "component": "prose",

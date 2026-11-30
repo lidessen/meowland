@@ -10,6 +10,7 @@ import {
   PopoverContent,
   ChoiceSelect,
   Dialog,
+  DialogContent,
   DialogPanel,
   DialogHeader,
   Stack,
@@ -24,7 +25,7 @@ export const PopoverEscapeStory = defineStory({
   component: "Popover",
   covers: ["Popover", "child DOM Escape", "Dialog", "unmount"],
   render() {
-    let dialog: HTMLDialogElement | undefined;
+    const dialogOpen = signal(false);
     const childOpen = signal(false);
     const mounted = signal(true);
     const parentKeys = signal(0);
@@ -33,113 +34,128 @@ export const PopoverEscapeStory = defineStory({
     return (
       <Stack gap="normal">
         <div>
-          <Button onClick={() => dialog?.showModal()}>Open popover dialog</Button>
+          <Button
+            onClick={() => {
+              dialogOpen.value = true;
+            }}
+          >
+            Open popover dialog
+          </Button>
         </div>
         <Dialog
           id="escape-dialog"
-          labelledBy="escape-title"
-          ref={(node: HTMLDialogElement) => {
-            dialog = node;
+          open={dialogOpen}
+          onOpenChange={(next) => {
+            dialogOpen.value = next;
           }}
         >
-          <DialogPanel
-            header={
-              <DialogHeader
-                title="Local editing and returning"
-                titleId="escape-title"
-                actions={
-                  <Button variant="quiet" onClick={() => dialog?.close()}>
-                    Close dialog
-                  </Button>
-                }
-              />
-            }
-          >
-            <Stack gap="normal">
-              <p>
-                Input controls handle their own Escape first; if it is unhandled, the current
-                popover closes.
-              </p>
-              <Popover id="escape-parent">
-                <PopoverTrigger
-                  render={(bindings) => <Button {...bindings}>Open parent popover</Button>}
+          <DialogContent keepMounted aria-labelledby="escape-title">
+            <DialogPanel
+              header={
+                <DialogHeader
+                  title="Local editing and returning"
+                  titleId="escape-title"
+                  actions={
+                    <Button
+                      variant="quiet"
+                      onClick={() => {
+                        dialogOpen.value = false;
+                      }}
+                    >
+                      Close dialog
+                    </Button>
+                  }
                 />
-                <PopoverContent
-                  keepMounted
-                  onKeyDown={(event) => {
-                    if (event.key === "Escape") parentKeys.value++;
-                  }}
-                >
-                  <Stack gap="normal">
-                    <Field label="Local draft">
-                      <Input aria-label="Local draft" />
-                    </Field>
-                    {mapSignal(mounted, (shown) =>
-                      shown ? (
-                        <Popover
-                          id="escape-child"
-                          open={childOpen}
-                          onOpenChange={(next) => {
-                            childOpen.value = next;
-                          }}
-                        >
-                          <PopoverTrigger
-                            render={(bindings) => <Button {...bindings}>Open child popover</Button>}
-                          />
-                          <PopoverContent
-                            keepMounted
-                            onKeyDown={(event) => {
-                              if (event.key === "Escape") {
-                                childKeys.value++;
-                                if (closeFromCallback) childOpen.value = false;
-                              }
+              }
+            >
+              <Stack gap="normal">
+                <p>
+                  Input controls handle their own Escape first; if it is unhandled, the current
+                  popover closes.
+                </p>
+                <Popover id="escape-parent">
+                  <PopoverTrigger
+                    render={(bindings) => <Button {...bindings}>Open parent popover</Button>}
+                  />
+                  <PopoverContent
+                    keepMounted
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") parentKeys.value++;
+                    }}
+                  >
+                    <Stack gap="normal">
+                      <Field label="Local draft">
+                        <Input aria-label="Local draft" />
+                      </Field>
+                      {mapSignal(mounted, (shown) =>
+                        shown ? (
+                          <Popover
+                            id="escape-child"
+                            open={childOpen}
+                            onOpenChange={(next) => {
+                              childOpen.value = next;
                             }}
                           >
-                            <Stack gap="normal">
-                              <Input aria-label="Child popover draft" />
-                              <Button
-                                onClick={() => {
-                                  closeFromCallback = true;
-                                }}
-                              >
-                                Close child popover via callback
-                              </Button>
-                              <Button
-                                onClick={() => {
-                                  childOpen.value = false;
-                                }}
-                              >
-                                Close child popover
-                              </Button>
-                              <Button
-                                onClick={() => {
-                                  mounted.value = false;
-                                }}
-                              >
-                                Remove child popover
-                              </Button>
-                            </Stack>
-                          </PopoverContent>
-                        </Popover>
-                      ) : (
-                        <Button
-                          onClick={() => {
-                            childOpen.value = false;
-                            mounted.value = true;
-                          }}
-                        >
-                          Restore child popover
-                        </Button>
-                      ),
-                    )}
-                  </Stack>
-                </PopoverContent>
-              </Popover>
-              <output id="escape-callbacks">
-                Parent {parentKeys} · Child {childKeys}
-              </output>
-            </Stack>
-          </DialogPanel>
+                            <PopoverTrigger
+                              render={(bindings) => (
+                                <Button {...bindings}>Open child popover</Button>
+                              )}
+                            />
+                            <PopoverContent
+                              keepMounted
+                              onKeyDown={(event) => {
+                                if (event.key === "Escape") {
+                                  childKeys.value++;
+                                  if (closeFromCallback) childOpen.value = false;
+                                }
+                              }}
+                            >
+                              <Stack gap="normal">
+                                <Input aria-label="Child popover draft" />
+                                <Button
+                                  onClick={() => {
+                                    closeFromCallback = true;
+                                  }}
+                                >
+                                  Close child popover via callback
+                                </Button>
+                                <Button
+                                  onClick={() => {
+                                    childOpen.value = false;
+                                  }}
+                                >
+                                  Close child popover
+                                </Button>
+                                <Button
+                                  onClick={() => {
+                                    mounted.value = false;
+                                  }}
+                                >
+                                  Remove child popover
+                                </Button>
+                              </Stack>
+                            </PopoverContent>
+                          </Popover>
+                        ) : (
+                          <Button
+                            onClick={() => {
+                              childOpen.value = false;
+                              mounted.value = true;
+                            }}
+                          >
+                            Restore child popover
+                          </Button>
+                        ),
+                      )}
+                    </Stack>
+                  </PopoverContent>
+                </Popover>
+                <output id="escape-callbacks">
+                  Parent {parentKeys} · Child {childKeys}
+                </output>
+              </Stack>
+            </DialogPanel>
+          </DialogContent>
         </Dialog>
       </Stack>
     );
@@ -185,7 +201,7 @@ export const PopoverStory = defineStory({
                   <p>Affects only the current preview.</p>
                 </header>
                 <Field label="Display name" htmlFor="popover-name">
-                  <Input id="popover-name" value="Work view" />
+                  <Input id="popover-name" defaultValue="Work view" />
                 </Field>
                 <Popover id="nested-popover">
                   <PopoverTrigger
@@ -262,7 +278,7 @@ export const PopoverStory = defineStory({
             />
             <PopoverContent keepMounted aria-labelledby="retained-title">
               <h3 id="retained-title">Host keeps the current panel</h3>
-              <Input aria-label="Retained panel draft" value="Waiting for the host" />
+              <Input aria-label="Retained panel draft" defaultValue="Waiting for the host" />
             </PopoverContent>
           </Popover>
           <Popover

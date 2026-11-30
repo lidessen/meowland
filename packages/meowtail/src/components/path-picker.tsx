@@ -99,10 +99,9 @@ export function PathPicker(
                   readOnly={locked}
                   aria-label={label}
                   aria-describedby={describedBy}
-                  onInput={(event: Event) => {
-                    if (unwrap(disabled) || locked.value) return;
+                  onValueChange={(next: string) => {
                     feedback.value = "";
-                    onValueChange((event.target as HTMLInputElement).value);
+                    onValueChange(next);
                   }}
                 />
               }

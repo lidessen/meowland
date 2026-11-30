@@ -203,15 +203,15 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - WindowTitleBar (window-title-bar): The title bar of a window whose native title bar is hidden but whose window controls remain (a desktop shell). The shell reports the room it needs as `--mygo-titlebar-height`, `--mygo-titlebar-inset-left` (traffic lights) and `--mygo-titlebar-inset-right`; the bar keeps clear of that room and marks itself as the window's drag area with `--app-region: drag`, while buttons, links and fields inside it opt out. Double-click zooming is the shell's job. The component does not detect the platform: the host renders it only where the shell exists, and in a browser tab the variables fall back to a plain bar. Parts: root, leading, title, trailing. Options: none.
 - WorkCard (work-card): A work reference inside a conversation: one control that opens the work's details. Parts: root, icon, copy, title, status, statusText, detail, action. Options: none.
 
-## Tailwind & shadcn Semantic Styling (Default in createMeowUITheme)
+## Tailwind utilities (compiled at runtime by createMeowUITheme)
 
-Write standard Tailwind/shadcn class strings directly in `className` and compose them with `cn` from `meowtail/theme`. `createMeowUITheme({ theme })` enables runtime Tailwind scanning (`tailwind: true`) by default, resolving tokens strictly to `uiTokens` (pass `tailwind: false` to opt out).
+Order of preference: components and their props (Card, Stack gap, Text variant) first, then `ui` values, then Tailwind classes as glue (layout, one-off spacing/width, shadcn colors); never rebuild a component from utilities. No CSS files are needed.
 
-- Layout: `flex`, `inline-flex`, `flex-col`, `flex-row`, `flex-wrap`, `flex-1`, `grid`, `grid-cols-1..4`, `items-center`, `justify-between`, `min-w-0`, `w-full` (or use `Stack`, `Inline`, `Grid` components).
-- Spacing (mapped to `uiTokens.space`): `p-0..8`, `px-*`, `py-*`, `pt/pb/pl/pr-*`, `m-*`, `gap-0..8`, `gap-x-*`, `gap-y-*`.
-- Surfaces: `bg-background`, `bg-card`, `bg-popover`, `bg-muted`, `bg-glass`, `bg-primary`, `bg-secondary`.
-- Text & Typography: `text-foreground`, `text-muted-foreground`, `text-subtle`, `text-primary`, `text-primary-foreground`, `text-xs|sm|base|lg|xl`, `font-medium|semibold|mono`, `tabular-nums`, `truncate`.
-- Borders & Radius: `border`, `border-t|b|l|r`, `border-border`, `border-input`, `ring-ring`, `rounded-none|sm|md|lg|full`.
-- Modifiers: `sm:`, `md:`, `lg:`, `dark:`, `hover:`, `focus-visible:`, `disabled:` (e.g. `md:grid-cols-2 hover:bg-muted`).
+Write ordinary Tailwind/shadcn class strings in `className` and join them with `cn` from `meowtail/theme` (clsx + tailwind-merge; it also accepts `ui` values and returns a string). `createMeowUITheme({ theme })` compiles the classes elements render with through Tailwind's own JavaScript compiler (`tailwindcss` package, no build step); `await theme.ready` before the first render. Pass `tailwind: false` to opt out.
 
-See packages/meowtail/src/theme/tailwind.ts and packages/meowtail/AUTHORING.md for the full token vocabulary.
+- shadcn color names resolve to Meowland tokens: `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive` (each with `-foreground`), `border`, `input`, `ring`. They follow the theme, density and color scheme without `dark:`.
+- `text-xs|sm|base|xl|2xl` use the Meowland type ramp (caption, body, title, heading, page title); `rounded-xs..2xl`, `font-sans|mono`, `shadow-xs|sm` use Meowland tokens. Spacing, sizing, layout, the palette and arbitrary values are Tailwind defaults.
+- Variants work as written: `sm:`/`md:`/`lg:`, `hover:`, `focus-visible:`, `disabled:`, `dark:` (matches the theme's dark scheme). Utilities beat component part rules, so `p-4` on a Button replaces its padding.
+- Meowland's preflight applies inside a theme root: no browser margins, bare lists, headings in the surrounding type, `border` draws a 1px edge in the theme's line color. Use `Text` for copy and `Prose` for long-form reading.
+
+See packages/meowtail/AUTHORING.md#tailwind-utilities for the full mapping.

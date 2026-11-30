@@ -3,14 +3,18 @@ import type { MaybeSignal } from "meowjsx/signal";
 import type { Selection, ThemeDefinition } from "meowcss";
 import { applyTheme, mountStyles } from "meowcss/web";
 import { installFocusModality } from "./focus-modality";
-import { createTailwind } from "./scanner-plugin";
+import { createTailwind } from "./tailwind";
 import { pageAttribute } from "../shared/page-attribute";
 
 export interface MeowUIThemeOptions {
   /** The theme every Web mount delivers, such as `standardTheme` from `meowtail/theme`. */
   readonly theme: ThemeDefinition;
-  /** Enable runtime Tailwind utility scanning for this theme's mounts. Defaults to true. */
-  readonly tailwind?: boolean | { onUnknownClass?: "ignore" | "warn" | "throw" };
+  /**
+   * Whether Tailwind utility classes on rendered elements get their CSS, compiled at runtime by
+   * Tailwind's own compiler with Meowland tokens under shadcn's names. Defaults to true; await
+   * the plugin's `ready` before the first render to avoid a flash of unstyled utilities.
+   */
+  readonly tailwind?: boolean;
   /** The root selection, such as `standardOptions.select({ scheme: "dark" })`; a Signal stays live. */
   readonly config?: MaybeSignal<Selection>;
   /**
@@ -20,6 +24,9 @@ export interface MeowUIThemeOptions {
    */
   readonly page?: boolean;
 }
+
+/** The theme plugin; `ready` settles once utility CSS can be built (at once without Tailwind). */
+export type MeowUIThemePlugin = RuntimePlugin & { readonly ready: Promise<void> };
 
 /** The documents whose page a theme plugin paints, with the number of mounts holding it. */
 const pages = new WeakMap<Document, { count: number; release: Cleanup }>();
@@ -101,26 +108,25 @@ function prepare(
  * The runtime plugin that makes each Web mount render styled: it puts the theme's stylesheet in
  * the container's document (shared with any other holder of the same text), binds the theme
  * attributes to the container, paints the page with the theme's canvas and color scheme (unless
- * `page: false`) and tracks focus modality. Install it next to `createMeowUI`:
+ * `page: false`) and tracks focus modality. It also gives Tailwind utility classes their CSS
+ * (see `tailwind`). Install it next to `createMeowUI`:
  *
  * ```ts
- * createRuntime({
- *   plugins: [
- *     createMeowUI({ components: meowUIComponents }),
- *     createMeowUITheme({ theme: standardTheme }),
- *   ],
+ * const theme = createMeowUITheme({ theme: standardTheme });
+ * const runtime = createRuntime({
+ *   plugins: [createMeowUI({ components: meowUIComponents }), theme],
  * });
+ * await theme.ready;
  * ```
  *
- * Static output does not run it; deliver CSS at build time and use `themeAttributes` there.
+ * Static output does not mount it; deliver the theme CSS at build time, use `themeAttributes`
+ * there, and build utility CSS with `createTailwind().cssText()` after its `ready`.
  */
-export function createMeowUITheme(options: MeowUIThemeOptions): RuntimePlugin {
-  const tailwindOption = options.tailwind ?? true;
-  const scanner = tailwindOption
-    ? createTailwind(typeof tailwindOption === "object" ? tailwindOption : undefined)
-    : undefined;
+export function createMeowUITheme(options: MeowUIThemeOptions): MeowUIThemePlugin {
+  const scanner = options.tailwind === false ? undefined : createTailwind();
   return {
     name: "meow-ui-theme",
+    ready: scanner?.ready ?? Promise.resolve(),
     render: scanner?.render,
     prepareContainer(context) {
       const releaseTheme = prepare(options, context);

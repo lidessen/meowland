@@ -4,6 +4,6 @@ export {
   installFocusModality,
   type FocusModality,
 } from "./focus-modality";
-export { createMeowUITheme, type MeowUIThemeOptions } from "./theme-plugin";
+export { createMeowUITheme, type MeowUIThemeOptions, type MeowUIThemePlugin } from "./theme-plugin";
 
-export { createTailwind } from "./scanner-plugin";
+export { createTailwind, tailwindEngine, tailwindInput, tailwindTokens } from "./tailwind";

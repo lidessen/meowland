@@ -1,0 +1,68 @@
+// Class strings in the style models write with shadcn/ui + Tailwind (typical dashboard, form, list, dialog code).
+export const corpus: Record<string, string[]> = {
+  "dashboard card": [
+    "rounded-xl border bg-card text-card-foreground shadow",
+    "flex flex-row items-center justify-between space-y-0 pb-2",
+    "text-sm font-medium",
+    "h-4 w-4 text-muted-foreground",
+    "text-2xl font-bold",
+    "text-xs text-muted-foreground",
+    "grid gap-4 md:grid-cols-2 lg:grid-cols-4",
+  ],
+  "page header": [
+    "flex-1 space-y-4 p-8 pt-6",
+    "flex items-center justify-between space-y-2",
+    "text-3xl font-bold tracking-tight",
+    "flex items-center space-x-2",
+  ],
+  "settings form": [
+    "space-y-6",
+    "space-y-2",
+    "text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70",
+    "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+    "text-[0.8rem] text-muted-foreground",
+    "text-[0.8rem] font-medium text-destructive",
+    "flex flex-col gap-2 sm:flex-row sm:justify-end",
+  ],
+  "button (shadcn)": [
+    "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50",
+    "bg-primary text-primary-foreground shadow hover:bg-primary/90",
+    "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",
+    "hover:bg-accent hover:text-accent-foreground",
+    "h-9 px-4 py-2",
+    "h-8 rounded-md px-3 text-xs",
+    "h-9 w-9",
+  ],
+  "list row": [
+    "flex items-center gap-4 rounded-lg border p-4 hover:bg-muted/50",
+    "relative flex h-9 w-9 shrink-0 overflow-hidden rounded-full",
+    "grid gap-1",
+    "text-sm font-medium leading-none",
+    "ml-auto font-medium",
+    "truncate text-sm text-muted-foreground",
+  ],
+  badge: [
+    "inline-flex items-center rounded-md border px-2.5 py-0.5 text-xs font-semibold transition-colors",
+    "border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80",
+    "border-transparent bg-destructive text-destructive-foreground",
+  ],
+  "dialog / sheet": [
+    "fixed inset-0 z-50 bg-black/80",
+    "fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-background p-6 shadow-lg sm:rounded-lg",
+    "flex flex-col space-y-1.5 text-center sm:text-left",
+    "text-lg font-semibold leading-none tracking-tight",
+  ],
+  "sidebar item": [
+    "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent",
+    "bg-accent text-accent-foreground font-medium",
+    "ml-auto text-xs tabular-nums text-muted-foreground",
+    "hidden md:flex",
+    "sticky top-0 h-screen w-64 border-r",
+  ],
+  "empty state": [
+    "flex min-h-[400px] flex-col items-center justify-center rounded-md border border-dashed p-8 text-center",
+    "mx-auto flex max-w-[420px] flex-col items-center justify-center text-center",
+    "mt-4 text-lg font-semibold",
+    "mb-4 mt-2 text-sm text-muted-foreground",
+  ],
+};

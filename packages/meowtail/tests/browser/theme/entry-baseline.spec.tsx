@@ -66,14 +66,20 @@ for (const placement of ["document", "embedded"]) {
   });
 }
 
-test("an entry theme remains easy to override without a global reset", async ({ page }) => {
+test("the preflight resets elements and any host rule still overrides it", async ({ page }) => {
   await page.setContent(`<!doctype html><style>${standardTheme.cssText}
     .host {font:20px/1.8 serif;color:rgb(80,40,20)}
-    </style><main ${attributes} class="host"><p id="copy">Author typography</p></main>`);
+    .spaced {margin-top:12px}
+    </style><main ${attributes} class="host"><p id="copy">Author typography</p>
+    <h2 id="heading">Plain heading</h2><ul id="list"><li>Item</li></ul>
+    <p id="spaced" class="spaced">Spaced</p><div id="edge" style="border-width:1px"></div></main>`);
   await expect(page.locator("#copy")).toHaveCSS("font-size", "20px");
   await expect(page.locator("#copy")).toHaveCSS("line-height", "36px");
   await expect(page.locator("#copy")).toHaveCSS("color", "rgb(80, 40, 20)");
-  expect(
-    await page.locator("#copy").evaluate((element) => getComputedStyle(element).marginTop),
-  ).not.toBe("0px");
+  await expect(page.locator("#copy")).toHaveCSS("margin-top", "0px");
+  await expect(page.locator("#heading")).toHaveCSS("font-size", "20px");
+  await expect(page.locator("#list")).toHaveCSS("list-style-type", "none");
+  await expect(page.locator("#list")).toHaveCSS("padding-left", "0px");
+  await expect(page.locator("#spaced")).toHaveCSS("margin-top", "12px");
+  await expect(page.locator("#edge")).toHaveCSS("border-top-style", "solid");
 });

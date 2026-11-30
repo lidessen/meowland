@@ -108,11 +108,13 @@ test("dynamic exclusion and caller opt-out leave a reachable entry without steal
   const toolbar = page.getByRole("toolbar", { name: "Preview actions", exact: true });
   const desktop = toolbar.getByRole("button", { name: "Desktop", exact: true });
   const mobile = toolbar.getByRole("button", { name: "Mobile", exact: true });
-  const reset = toolbar.getByRole("button", { name: "Reset preview" });
+  // The foundation makes [hidden] hide even a styled button, so keep finding it while hidden.
+  const reset = toolbar.getByRole("button", { name: "Reset preview", includeHidden: true });
   const outside = page.getByRole("textbox", { name: "Filter preview" });
   await reset.focus();
   await outside.focus();
   await reset.evaluate((element) => element.setAttribute("hidden", ""));
+  await expect(reset).toBeHidden();
   await expect(desktop).toHaveAttribute("tabindex", "0");
   await expect(outside).toBeFocused();
   await desktop.evaluate((element) => element.setAttribute("disabled", ""));

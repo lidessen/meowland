@@ -42,7 +42,7 @@ export const proseStyles = css`
     gap: ${uiTokens.space.prose};
   }
 
-  ${scope} > :where(p, ul, ol, pre, blockquote, h2, h3, h4, hr, table, figure) {
+  ${scope} > :where(p, ul, ol, pre, blockquote, h1, h2, h3, h4, h5, h6, hr, table, figure) {
     margin: 0;
   }
   /* Chat bubbles are not grids, so their blocks space by margin. */
@@ -52,23 +52,27 @@ export const proseStyles = css`
   /* Headings step down the type ramp. Inside a conversation they stay compact: h2 is a title,
      h3 and h4 are semibold body. Standalone Prose is a reading page, so h2 is a heading and h3 a
      title. */
-  ${scope} > :where(h2, h3, h4) {
+  ${scope} > :where(h1, h2, h3, h4, h5, h6) {
     margin-top: ${uiTokens.space.group};
     font-weight: ${uiTokens.type.weight.semibold};
     letter-spacing: ${uiTokens.type.trackingTight};
   }
-  ${scope} > :where(h2) {
+  ${scope} > :where(h1, h2) {
     font-size: ${uiTokens.type.title};
     line-height: ${uiTokens.type.line.title};
   }
-  ${scope} > :where(h3, h4) {
+  ${scope} > :where(h3, h4, h5, h6) {
     font-size: ${uiTokens.type.body};
     line-height: ${uiTokens.type.line.body};
   }
-  ${prose} > :where(h2, h3, h4) {
+  ${prose} > :where(h1, h2, h3, h4, h5, h6) {
     color: ${uiTokens.ink.primary};
     font-family: ${uiTokens.type.display};
     font-weight: ${uiTokens.type.weight.display};
+  }
+  ${prose} > :where(h1) {
+    font-size: ${uiTokens.type.pageTitle};
+    line-height: ${uiTokens.type.line.pageTitle};
   }
   ${prose} > :where(h2) {
     font-size: ${uiTokens.type.heading};
@@ -78,11 +82,20 @@ export const proseStyles = css`
     font-size: ${uiTokens.type.title};
     line-height: ${uiTokens.type.line.title};
   }
-  ${scope} > :where(h2, h3, h4):first-child {
+  ${scope} > :where(h1, h2, h3, h4, h5, h6):first-child {
     margin-top: 0;
   }
-  ${scope} > :where(ul, ol) {
-    padding-inline-start: 1.3em;
+  ${scope} :where(ul) {
+    list-style: disc;
+  }
+  ${scope} :where(ol) {
+    list-style: decimal;
+  }
+  ${scope} :where(li ul) {
+    list-style: circle;
+  }
+  ${scope} :where(strong, b) {
+    font-weight: ${uiTokens.type.weight.semibold};
   }
   ${scope} :where(li + li) {
     margin-top: 6px;

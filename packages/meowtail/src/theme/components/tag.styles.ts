@@ -29,9 +29,11 @@ export const tagStyles = css`
       color: ${uiTokens.accent.ink};
       font-weight: ${uiTokens.type.weight.semibold};
     }
+    /* Amber is the lightest status hue, so its ink leans 15% toward the primary ink: darker on a
+       light surface, lighter on a dark one, and at least 4.5:1 on its own tint in every theme. */
     ${tagOptions.when({ tone: "warning" })} {
-      background: ${uiTokens.status.warning};
-      color: ${uiTokens.action.onPrimary};
+      background: ${uiTokens.status.warningSoft};
+      color: color-mix(in srgb, ${uiTokens.status.warning} 85%, ${uiTokens.ink.primary});
       font-weight: ${uiTokens.type.weight.semibold};
     }
     ${tagOptions.when({ tone: "success" })} {

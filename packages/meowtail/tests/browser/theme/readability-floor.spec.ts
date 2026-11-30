@@ -69,8 +69,23 @@ test("metadata and warning text keep the normal-text contrast floor in both sche
       .locator('[data-meowui-part="tag/root"][data-option-tag-tone="warning"]')
       .first()
       .evaluate((element) => {
-        const style = getComputedStyle(element);
-        return { color: style.color, background: style.backgroundColor };
+        // A soft tag's fill is a translucent tint: measure it composited over the opaque surface
+        // beneath, which is what the reader sees.
+        const parse = (value: string) => value.match(/[\d.]+/g)!.map(Number);
+        let below = [255, 255, 255];
+        for (let node = element.parentElement; node; node = node.parentElement) {
+          const fill = parse(getComputedStyle(node).backgroundColor);
+          if (fill.length === 3 || fill[3] === 1) {
+            below = fill.slice(0, 3);
+            break;
+          }
+        }
+        const own = parse(getComputedStyle(element).backgroundColor);
+        const alpha = own.length === 4 ? own[3]! : 1;
+        const mixed = own
+          .slice(0, 3)
+          .map((channel, index) => channel * alpha + below[index]! * (1 - alpha));
+        return { color: getComputedStyle(element).color, background: `rgb(${mixed.join(", ")})` };
       });
     expect(warning.background).toBeTruthy();
     expect(

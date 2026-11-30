@@ -69,7 +69,7 @@ export const irisUiTokenValues = {
     primaryHover: ["#34343b", "#ffffff"],
     onPrimary: ["#ffffff", "#111114"],
     soft: ["#ececef", "#222227"],
-    danger: ["#c23a31", "#f0716a"],
+    danger: ["#bd3129", "#f0716a"],
     onDanger: ["#ffffff", "#111114"],
   },
   control: {
@@ -86,15 +86,17 @@ export const irisUiTokenValues = {
     halo: ["rgb(91 91 214 / 26%)", "rgb(142 143 247 / 30%)"],
   },
   status: {
-    info: ["#2f6bd3", "#7aa7f5"],
-    success: ["#177a4a", "#45c98a"],
-    warning: ["#965a05", "#e6a748"],
-    danger: ["#c23a31", "#f0716a"],
+    /* Light inks keep 4.5:1 on white, the canvas and their own 10% tint, so a caption-size chip
+       stays legible; the amber leans orange so it never reads as brown. */
+    info: ["#2a62c9", "#7aa7f5"],
+    success: ["#147245", "#3dd68c"],
+    warning: ["#a34e00", "#f0a43c"],
+    danger: ["#bd3129", "#f0716a"],
     unknown: ["#a3a3ad", "#6c6c76"],
-    infoSoft: ["rgb(47 107 211 / 7%)", "rgb(122 167 245 / 12%)"],
-    successSoft: ["rgb(23 122 74 / 8%)", "rgb(69 201 138 / 12%)"],
-    warningSoft: ["rgb(150 90 5 / 8%)", "rgb(230 167 72 / 12%)"],
-    dangerSoft: ["rgb(194 58 49 / 7%)", "rgb(240 113 106 / 12%)"],
+    infoSoft: ["rgb(42 98 201 / 10%)", "rgb(122 167 245 / 14%)"],
+    successSoft: ["rgb(20 114 69 / 10%)", "rgb(61 214 140 / 14%)"],
+    warningSoft: ["rgb(163 78 0 / 10%)", "rgb(240 164 60 / 14%)"],
+    dangerSoft: ["rgb(189 49 41 / 10%)", "rgb(240 113 106 / 14%)"],
   },
   type: {
     ...standardUiTokenValues.type,

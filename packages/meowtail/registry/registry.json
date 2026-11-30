@@ -88,6 +88,20 @@
       ]
     },
     {
+      "name": "console-parts",
+      "type": "registry:block",
+      "title": "Console Parts",
+      "description": "Shared parts of the agent console blocks: record list, state mark, acceptance plan, agent run, follow-up bar, properties panel and record document.",
+      "dependencies": ["meowjsx", "meowtail"],
+      "files": [
+        {
+          "path": "blocks/console-parts.tsx",
+          "type": "registry:block",
+          "target": "blocks/console-parts.tsx"
+        }
+      ]
+    },
+    {
       "name": "console-shell",
       "type": "registry:block",
       "title": "Console Shell",
@@ -112,13 +126,9 @@
           "path": "blocks/task-workbench.tsx",
           "type": "registry:block",
           "target": "blocks/task-workbench.tsx"
-        },
-        {
-          "path": "blocks/console-parts.tsx",
-          "type": "registry:block",
-          "target": "blocks/console-parts.tsx"
         }
-      ]
+      ],
+      "registryDependencies": ["console-parts"]
     },
     {
       "name": "run-detail",
@@ -131,13 +141,9 @@
           "path": "blocks/run-detail.tsx",
           "type": "registry:block",
           "target": "blocks/run-detail.tsx"
-        },
-        {
-          "path": "blocks/console-parts.tsx",
-          "type": "registry:block",
-          "target": "blocks/console-parts.tsx"
         }
-      ]
+      ],
+      "registryDependencies": ["console-parts"]
     },
     {
       "name": "resource-grid",
@@ -164,13 +170,9 @@
           "path": "blocks/agent-chat.tsx",
           "type": "registry:block",
           "target": "blocks/agent-chat.tsx"
-        },
-        {
-          "path": "blocks/console-parts.tsx",
-          "type": "registry:block",
-          "target": "blocks/console-parts.tsx"
         }
-      ]
+      ],
+      "registryDependencies": ["console-parts"]
     }
   ]
 }

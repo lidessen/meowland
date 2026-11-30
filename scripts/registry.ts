@@ -217,14 +217,23 @@ export async function installRegistryItem({
     })),
   );
   const targets = new Set<string>();
-  for (const { target } of copies) {
+  // A file another item already installed, unchanged, is left as it is: blocks share files such
+  // as their common parts. A target that differs from its source is never overwritten.
+  const unchanged = new Set<string>();
+  for (const { source, target } of copies) {
     if (targets.has(target)) throw new Error(`Duplicate target: ${target}`);
     targets.add(target);
     let current = target;
     while (inside(targetRoot, current)) {
       try {
         const info = await lstat(current);
-        if (current === target || info.isSymbolicLink() || !info.isDirectory())
+        if (
+          current === target &&
+          info.isFile() &&
+          (await readFile(target)).equals(await readFile(source))
+        ) {
+          unchanged.add(target);
+        } else if (current === target || info.isSymbolicLink() || !info.isDirectory())
           throw new Error(`Target already exists or is unsafe: ${current}`);
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
@@ -233,8 +242,12 @@ export async function installRegistryItem({
     }
   }
   for (const { source, target } of copies) {
+    if (unchanged.has(target)) continue;
     await mkdir(dirname(target), { recursive: true });
     await copyFile(source, target, 1);
   }
-  return { installed, files: copies.map(({ target }) => target) };
+  return {
+    installed,
+    files: copies.map(({ target }) => target).filter((target) => !unchanged.has(target)),
+  };
 }

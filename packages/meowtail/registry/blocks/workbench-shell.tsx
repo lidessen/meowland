@@ -31,7 +31,9 @@ export function WorkbenchShell(props: WorkbenchShellProps) {
       variant="workspace"
       header={<AppBar title={props.title} status={props.status} actions={props.actions} />}
       toolbar={
-        props.toolbar ? <Toolbar label={props.toolbarLabel}>{props.toolbar}</Toolbar> : undefined
+        props.toolbar ? (
+          <Toolbar aria-label={props.toolbarLabel}>{props.toolbar}</Toolbar>
+        ) : undefined
       }
     >
       <Grid minColumnWidth="compact">

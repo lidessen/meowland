@@ -21,6 +21,12 @@ import {
   PageHeader,
   SegmentedControl,
 } from "meowtail";
+import {
+  SegmentedControlLabel,
+  SegmentedControlList,
+  SegmentedControlItem,
+  SegmentedControlItemLabel,
+} from "meowtail";
 import { Specimen } from "./specimen";
 
 export const DialogLayoutStory = defineStory({
@@ -157,17 +163,26 @@ export const CatalogFrameStory = defineStory({
               />
               <SegmentedControl
                 id="catalog-kind"
-                label="Catalog categories"
                 value={selected}
                 onValueChange={(value) => {
-                  selected.value = value;
+                  if (value !== null) {
+                    selected.value = value;
+                  }
                 }}
-                options={[
-                  { value: "all", label: "All" },
-                  { value: "local", label: "Local" },
-                  { value: "enabled", label: "Enabled" },
-                ]}
-              />
+              >
+                <SegmentedControlLabel>{"Catalog categories"}</SegmentedControlLabel>
+                <SegmentedControlList>
+                  <SegmentedControlItem value="all">
+                    <SegmentedControlItemLabel>{"All"}</SegmentedControlItemLabel>
+                  </SegmentedControlItem>
+                  <SegmentedControlItem value="local">
+                    <SegmentedControlItemLabel>{"Local"}</SegmentedControlItemLabel>
+                  </SegmentedControlItem>
+                  <SegmentedControlItem value="enabled">
+                    <SegmentedControlItemLabel>{"Enabled"}</SegmentedControlItemLabel>
+                  </SegmentedControlItem>
+                </SegmentedControlList>
+              </SegmentedControl>
             </Stack>
           }
         >

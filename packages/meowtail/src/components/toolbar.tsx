@@ -1,12 +1,39 @@
-import { h, type Context, type Props } from "meowjsx";
+import {
+  composePartRef,
+  createContext,
+  h,
+  useContext,
+  type Child,
+  type Context,
+  type Props,
+} from "meowjsx";
+import { Button, type ButtonProps } from "./button";
 import { createRovingFocus } from "../behaviors";
 import { activeElementInRoot } from "../shared/dom-root";
 
 export interface ToolbarProps extends Props {
-  /** Every toolbar needs an accessible name, even when its controls are icon-only. */
-  label: string;
+  /** Supply the name with aria-label or aria-labelledby. */
+  label?: never;
+  /** Fixed for the mount. */
   orientation?: "horizontal" | "vertical";
-  className?: Props["className"];
+  render?: (props: Props) => Child;
+}
+export interface ToolbarPartProps extends Props {
+  render?: (props: Props) => Child;
+}
+export interface ToolbarItemProps extends ButtonProps {
+  href?: never;
+  as?: never;
+}
+interface ToolbarScope {
+  parts: Context<typeof Toolbar>["parts"];
+  orientation: "horizontal" | "vertical";
+}
+const toolbarContext = createContext<ToolbarScope | null>(null);
+function useToolbar() {
+  const scope = useContext(toolbarContext);
+  if (!scope) throw new Error("Toolbar parts require a Toolbar");
+  return scope;
 }
 
 const actionSelector =
@@ -151,21 +178,49 @@ function mountToolbar(root: HTMLElement, orientation: "horizontal" | "vertical")
 
 /** A group of related controls that shares one Tab stop; the arrow keys move between them. */
 export function Toolbar(
-  { children, label, orientation = "horizontal", className, ref, ...props }: ToolbarProps,
+  { children, orientation = "horizontal", render, ref, ...props }: ToolbarProps,
   context: Context<typeof Toolbar>,
 ) {
-  return (
-    <div
-      {...props}
-      className={className}
-      role="toolbar"
-      aria-label={label}
-      aria-orientation={orientation}
-      data-orientation={orientation}
-      ref={[context.parts.root, ref, (root: HTMLElement) => mountToolbar(root, orientation)]}
-    >
-      {children}
-    </div>
-  );
+  const scope = { parts: context.parts, orientation };
+  const bindings: Props = {
+    ...props,
+    role: "toolbar",
+    "aria-orientation": orientation,
+    "data-orientation": orientation,
+    ref: [
+      composePartRef(context.parts.root),
+      ref,
+      (root: HTMLElement) => mountToolbar(root, orientation),
+    ],
+    children: <toolbarContext.Provider value={scope}>{children}</toolbarContext.Provider>,
+  };
+  return render ? render(bindings) : <div {...bindings} />;
 }
-Toolbar.meta = { name: "toolbar", parts: ["root"] } as const;
+Toolbar.meta = { name: "toolbar", parts: ["root", "group", "separator", "item"] } as const;
+
+/** Groups related toolbar actions without claiming their keyboard events. */
+export function ToolbarGroup({ render, ref, ...props }: ToolbarPartProps) {
+  const scope = useToolbar();
+  const bindings: Props = {
+    ...props,
+    role: "group",
+    ref: [composePartRef(scope.parts.group), ref],
+  };
+  return render ? render(bindings) : <div {...bindings} />;
+}
+/** A non-focusable divider across the toolbar's action axis. */
+export function ToolbarSeparator({ render, ref, ...props }: ToolbarPartProps) {
+  const scope = useToolbar();
+  const bindings: Props = {
+    ...props,
+    role: "separator",
+    "aria-orientation": scope.orientation === "horizontal" ? "vertical" : "horizontal",
+    ref: [composePartRef(scope.parts.separator), ref],
+  };
+  return render ? render(bindings) : <span {...bindings} />;
+}
+/** A Button in the toolbar; render may forward its bindings to a native link. */
+export function ToolbarItem({ ref, ...props }: ToolbarItemProps) {
+  const scope = useToolbar();
+  return <Button {...props} ref={[composePartRef(scope.parts.item), ref]} />;
+}

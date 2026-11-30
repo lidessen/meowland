@@ -177,6 +177,31 @@
       "source": "src/components/breadcrumb.tsx"
     },
     {
+      "name": "breadcrumb-current",
+      "symbol": "BreadcrumbCurrent",
+      "source": "src/components/breadcrumb.tsx"
+    },
+    {
+      "name": "breadcrumb-item",
+      "symbol": "BreadcrumbItem",
+      "source": "src/components/breadcrumb.tsx"
+    },
+    {
+      "name": "breadcrumb-link",
+      "symbol": "BreadcrumbLink",
+      "source": "src/components/breadcrumb.tsx"
+    },
+    {
+      "name": "breadcrumb-list",
+      "symbol": "BreadcrumbList",
+      "source": "src/components/breadcrumb.tsx"
+    },
+    {
+      "name": "breadcrumb-separator",
+      "symbol": "BreadcrumbSeparator",
+      "source": "src/components/breadcrumb.tsx"
+    },
+    {
       "name": "button",
       "symbol": "Button",
       "source": "src/components/button.tsx"
@@ -1082,6 +1107,31 @@
       "source": "src/components/segmented-control.tsx"
     },
     {
+      "name": "segmented-control-item",
+      "symbol": "SegmentedControlItem",
+      "source": "src/components/segmented-control.tsx"
+    },
+    {
+      "name": "segmented-control-item-count",
+      "symbol": "SegmentedControlItemCount",
+      "source": "src/components/segmented-control.tsx"
+    },
+    {
+      "name": "segmented-control-item-label",
+      "symbol": "SegmentedControlItemLabel",
+      "source": "src/components/segmented-control.tsx"
+    },
+    {
+      "name": "segmented-control-label",
+      "symbol": "SegmentedControlLabel",
+      "source": "src/components/segmented-control.tsx"
+    },
+    {
+      "name": "segmented-control-list",
+      "symbol": "SegmentedControlList",
+      "source": "src/components/segmented-control.tsx"
+    },
+    {
       "name": "select",
       "symbol": "Select",
       "source": "src/components/select.tsx"
@@ -1342,6 +1392,21 @@
       "source": "src/components/toolbar.tsx"
     },
     {
+      "name": "toolbar-group",
+      "symbol": "ToolbarGroup",
+      "source": "src/components/toolbar.tsx"
+    },
+    {
+      "name": "toolbar-item",
+      "symbol": "ToolbarItem",
+      "source": "src/components/toolbar.tsx"
+    },
+    {
+      "name": "toolbar-separator",
+      "symbol": "ToolbarSeparator",
+      "source": "src/components/toolbar.tsx"
+    },
+    {
       "name": "tooltip",
       "symbol": "Tooltip",
       "source": "src/components/tooltip.tsx"
@@ -1497,11 +1562,6 @@
       "component": "risk-confirmation-action",
       "kind": "liveness",
       "detail": "value"
-    },
-    {
-      "component": "segmented-control",
-      "kind": "change-details",
-      "detail": "onValueChange"
     },
     {
       "component": "slider",

@@ -89,7 +89,7 @@ export const WorkspaceCompositionStory = defineStory({
               <Stack gap="group" data-workspace-composition-content>
                 <Inline justify="between" align="center">
                   <strong>Checks</strong>
-                  <Toolbar label="Check controls">
+                  <Toolbar aria-label="Check controls">
                     <Popover id="workspace-review-options">
                       <PopoverTrigger
                         render={(bindings) => (

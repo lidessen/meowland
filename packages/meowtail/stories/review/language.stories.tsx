@@ -258,7 +258,7 @@ export const DesignLanguageStory = defineStory({
                   Large
                 </Button>
               </div>
-              <Toolbar label="Board tools">
+              <Toolbar aria-label="Board tools">
                 <IconButton label="Search">
                   <Icon name="search" />
                 </IconButton>

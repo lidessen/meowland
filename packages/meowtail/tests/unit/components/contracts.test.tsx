@@ -138,7 +138,7 @@ test("unthemed base components preserve caller classes and native semantics", ()
         <IconButton label="Close" type="submit" disabled>
           ×
         </IconButton>
-        <Toolbar label="Edit tools">
+        <Toolbar aria-label="Edit tools">
           <IconButton label="Search">⌕</IconButton>
         </Toolbar>
         <Button variant="quiet" size="small">
@@ -180,7 +180,9 @@ test("unthemed base components preserve caller classes and native semantics", ()
   expect(html).toContain('role="separator" aria-orientation="vertical"');
   expect(html).toContain('aria-current="page"');
   expect(html).toContain('type="submit" disabled aria-label="Close"');
-  expect(html).toContain('role="toolbar" aria-label="Edit tools" aria-orientation="horizontal"');
+  expect(html).toMatch(
+    /<div(?=[^>]*aria-label="Edit tools")(?=[^>]*role="toolbar")(?=[^>]*aria-orientation="horizontal")/,
+  );
   expect(html).toContain('aria-labelledby="dialog-title" aria-describedby="dialog-description"');
   expect(html).toContain('<h2 id="dialog-title" data-slot="dialog-header-title">Confirm</h2>');
   expect(html).toContain(
@@ -202,7 +204,7 @@ test("registered components expose stable parts without a visual plugin", () => 
     [<Prose />, ["prose"]],
     [<Textarea />, ["textarea"]],
     [<IconButton label="Close">×</IconButton>, ["icon-button"]],
-    [<Toolbar label="Edit tools" />, ["toolbar"]],
+    [<Toolbar aria-label="Edit tools" />, ["toolbar"]],
     [<Separator />, ["separator"]],
     [
       <NavItem label="Notes" active icon="N" badge="2" />,

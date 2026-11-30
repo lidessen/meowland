@@ -23,6 +23,24 @@ export const toolbarStyles = css`
     flex: 0 0 auto;
   }
 
+  ${toolbarPartRefs.group} {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: ${uiTokens.space.group};
+  }
+  ${toolbarPartRefs.separator} {
+    flex: 0 0 auto;
+    align-self: stretch;
+    width: 1px;
+    min-height: 20px;
+    background: ${uiTokens.line.edge};
+  }
+  ${toolbarPartRefs.separator}[aria-orientation="horizontal"] {
+    width: auto;
+    height: 1px;
+    min-height: 0;
+  }
   @media (pointer: coarse) {
     ${toolbarPartRefs.root}[data-slot] button {
       min-width: 44px;

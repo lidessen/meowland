@@ -771,7 +771,7 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
             )}
           </nav>
         </section>
-        <Toolbar className="workshop-toolbar" label="Preview tools" inert={covered}>
+        <Toolbar className="workshop-toolbar" aria-label="Preview tools" inert={covered}>
           <div
             id="viewport"
             className="workshop-viewport"

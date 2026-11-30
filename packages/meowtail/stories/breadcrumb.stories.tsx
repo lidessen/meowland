@@ -1,6 +1,15 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { Breadcrumb, Section, Stack } from "meowtail";
+import {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbCurrent,
+  BreadcrumbSeparator,
+  Section,
+  Stack,
+} from "meowtail";
 export const Breadcrumbs = defineStory({
   id: "breadcrumb",
   title: "Breadcrumb · Current location",
@@ -13,13 +22,25 @@ export const Breadcrumbs = defineStory({
   covers: ["Breadcrumb", "navigation", "long-label"],
   render: () => (
     <Stack gap="panel">
-      <Breadcrumb
-        items={[
-          { label: "Workspace", href: "#breadcrumb-workspace" },
-          { label: "Website redesign", href: "#breadcrumb-project" },
-          { label: "Stage one component and interaction design notes" },
-        ]}
-      />
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink render={(props) => <a {...props} href="#breadcrumb-workspace" />}>
+              Workspace
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbLink render={(props) => <a {...props} href="#breadcrumb-project" />}>
+              Website redesign
+            </BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbCurrent>Stage one component and interaction design notes</BreadcrumbCurrent>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
       <Section id="breadcrumb-workspace" title="Workspace">
         <p id="breadcrumb-project">Website redesign · Stage one</p>
       </Section>

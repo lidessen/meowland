@@ -241,7 +241,7 @@ void invalidFrame;
 const navItem: JSX.Element = <NavItem label="Event stream" active badge="3" />;
 const separator: JSX.Element = <Separator orientation="vertical" />;
 const toolbar: JSX.Element = (
-  <Toolbar label="Edit tools" orientation="vertical">
+  <Toolbar aria-label="Edit tools" orientation="vertical">
     {iconButton}
   </Toolbar>
 );

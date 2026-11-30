@@ -1,6 +1,6 @@
 # Component contract status
 
-This table is generated from the v2 static audit: 275 component entries and 33 findings (change-details: 12, liveness: 8, props-uninspected: 7, retired-prop: 6). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
+This table is generated from the v2 static audit: 288 component entries and 32 findings (change-details: 11, liveness: 8, props-uninspected: 7, retired-prop: 6). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
 
 The audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness and owned JSX state. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).
 
@@ -41,6 +41,11 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `avatar`                           | Beta         | None detected by these rules                                                                          |
 | `badge`                            | Beta         | None detected by these rules                                                                          |
 | `breadcrumb`                       | Beta         | None detected by these rules                                                                          |
+| `breadcrumb-current`               | Experimental | None detected by these rules                                                                          |
+| `breadcrumb-item`                  | Experimental | None detected by these rules                                                                          |
+| `breadcrumb-link`                  | Experimental | None detected by these rules                                                                          |
+| `breadcrumb-list`                  | Experimental | None detected by these rules                                                                          |
+| `breadcrumb-separator`             | Experimental | None detected by these rules                                                                          |
 | `button`                           | Beta         | None detected by these rules                                                                          |
 | `card`                             | Beta         | None detected by these rules                                                                          |
 | `card-action`                      | Beta         | None detected by these rules                                                                          |
@@ -221,7 +226,12 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `search-block`                     | Beta         | None detected by these rules                                                                          |
 | `search-input`                     | Beta         | None detected by these rules                                                                          |
 | `section`                          | Beta         | None detected by these rules                                                                          |
-| `segmented-control`                | Beta         | change-details: `onValueChange`                                                                       |
+| `segmented-control`                | Beta         | None detected by these rules                                                                          |
+| `segmented-control-item`           | Experimental | None detected by these rules                                                                          |
+| `segmented-control-item-count`     | Experimental | None detected by these rules                                                                          |
+| `segmented-control-item-label`     | Experimental | None detected by these rules                                                                          |
+| `segmented-control-label`          | Experimental | None detected by these rules                                                                          |
+| `segmented-control-list`           | Experimental | None detected by these rules                                                                          |
 | `select`                           | Beta         | None detected by these rules                                                                          |
 | `select-content`                   | Experimental | None detected by these rules                                                                          |
 | `select-empty`                     | Experimental | None detected by these rules                                                                          |
@@ -274,6 +284,9 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `toast-title`                      | Experimental | props-uninspected: `ToastTitle`                                                                       |
 | `token-field`                      | Beta         | None detected by these rules                                                                          |
 | `toolbar`                          | Beta         | None detected by these rules                                                                          |
+| `toolbar-group`                    | Experimental | None detected by these rules                                                                          |
+| `toolbar-item`                     | Experimental | None detected by these rules                                                                          |
+| `toolbar-separator`                | Experimental | None detected by these rules                                                                          |
 | `tooltip`                          | Beta         | None detected by these rules                                                                          |
 | `tooltip-content`                  | Experimental | None detected by these rules                                                                          |
 | `tooltip-trigger`                  | Experimental | None detected by these rules                                                                          |

@@ -16,6 +16,13 @@ import {
   Tag,
   Text,
 } from "meowtail";
+import {
+  SegmentedControlLabel,
+  SegmentedControlList,
+  SegmentedControlItem,
+  SegmentedControlItemLabel,
+  SegmentedControlItemCount,
+} from "meowtail";
 
 export interface TrackedGoal {
   id: string;
@@ -96,17 +103,35 @@ export function GoalTracker(props: {
     <Stack gap="panel">
       <Inline gap="section" align="center" justify="between" wrap>
         <SegmentedControl
-          label="Filter goals"
           value={filter}
           onValueChange={(value) => {
-            filter.value = value;
+            if (value !== null) {
+              filter.value = value;
+            }
           }}
-          options={[
-            { value: "all", label: "All", count: props.goals.length },
-            { value: "active", label: "Active", count: count("active") },
-            { value: "done", label: "Done", count: count("done") },
-          ]}
-        />
+        >
+          <SegmentedControlLabel>{"Filter goals"}</SegmentedControlLabel>
+          <SegmentedControlList>
+            <SegmentedControlItem value="all">
+              <SegmentedControlItemLabel>
+                {"All"}
+                <SegmentedControlItemCount>{props.goals.length}</SegmentedControlItemCount>
+              </SegmentedControlItemLabel>
+            </SegmentedControlItem>
+            <SegmentedControlItem value="active">
+              <SegmentedControlItemLabel>
+                {"Active"}
+                <SegmentedControlItemCount>{count("active")}</SegmentedControlItemCount>
+              </SegmentedControlItemLabel>
+            </SegmentedControlItem>
+            <SegmentedControlItem value="done">
+              <SegmentedControlItemLabel>
+                {"Done"}
+                <SegmentedControlItemCount>{count("done")}</SegmentedControlItemCount>
+              </SegmentedControlItemLabel>
+            </SegmentedControlItem>
+          </SegmentedControlList>
+        </SegmentedControl>
         {milestones.length ? (
           <Inline gap="group" align="center" wrap={false}>
             <div style={{ width: "160px" }}>

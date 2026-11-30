@@ -34,7 +34,9 @@ export const breadcrumbStyles = css`
   ${breadcrumbPartRefs.link}:focus-visible {
     ${ui.focus.ring}
   }
-  ${breadcrumbPartRefs.current} {
+  ${breadcrumbPartRefs.current},
+  ${breadcrumbPartRefs.link}[aria-current="page"],
+  ${breadcrumbPartRefs.link}[aria-current="location"] {
     color: ${uiTokens.ink.primary};
     font-weight: ${uiTokens.type.weight.medium};
   }

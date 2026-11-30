@@ -5,6 +5,12 @@ import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { Button } from "../../src/components/button";
 import { SegmentedControl } from "../../src/components/segmented-control";
+import {
+  SegmentedControlLabel,
+  SegmentedControlList,
+  SegmentedControlItem,
+  SegmentedControlItemLabel,
+} from "../../src/components/segmented-control";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "../../src/components/tabs";
 import { Toolbar } from "../../src/components/toolbar";
 import { checkDirection, checkPattern, checkSsrPurity } from "./pattern-kit";
@@ -27,14 +33,23 @@ const tabs = () => (
   </Tabs>
 );
 const toolbar = () => (
-  <Toolbar label="Actions">
+  <Toolbar aria-label="Actions">
     <button>One</button>
     <button>Two</button>
     <button>Three</button>
   </Toolbar>
 );
 const segmented = () => (
-  <SegmentedControl label="Views" value={signal("0")} options={items} onValueChange={() => {}} />
+  <SegmentedControl value={signal("0")} onValueChange={() => {}}>
+    <SegmentedControlLabel>{"Views"}</SegmentedControlLabel>
+    <SegmentedControlList>
+      {items.map((option) => (
+        <SegmentedControlItem value={option.value}>
+          <SegmentedControlItemLabel>{option.label}</SegmentedControlItemLabel>
+        </SegmentedControlItem>
+      ))}
+    </SegmentedControlList>
+  </SegmentedControl>
 );
 
 function mount(node: Child, shadow = false) {

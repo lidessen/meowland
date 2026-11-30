@@ -20,6 +20,10 @@ import {
   NumberInput,
   SearchInput,
   SegmentedControl,
+  SegmentedControlLabel,
+  SegmentedControlList,
+  SegmentedControlItem,
+  SegmentedControlItemLabel,
   NativeSelect,
   Switch,
   SwitchInput,
@@ -127,16 +131,23 @@ export const BasicQualityControlsStory = defineStory({
             <NumberInput defaultValue={10} aria-label="Limit" />
             <SegmentedControl
               id="basic-quality-row-view"
-              label="View"
               value={view}
               onValueChange={(value) => {
-                view.value = value;
+                if (value !== null) {
+                  view.value = value;
+                }
               }}
-              options={[
-                { value: "list", label: "List" },
-                { value: "grid", label: "Grid" },
-              ]}
-            />
+            >
+              <SegmentedControlLabel>{"View"}</SegmentedControlLabel>
+              <SegmentedControlList>
+                <SegmentedControlItem value="list">
+                  <SegmentedControlItemLabel>{"List"}</SegmentedControlItemLabel>
+                </SegmentedControlItem>
+                <SegmentedControlItem value="grid">
+                  <SegmentedControlItemLabel>{"Grid"}</SegmentedControlItemLabel>
+                </SegmentedControlItem>
+              </SegmentedControlList>
+            </SegmentedControl>
             <Button variant="outline">Reset</Button>
             <Button>Apply</Button>
             <IconButton label="Refresh">

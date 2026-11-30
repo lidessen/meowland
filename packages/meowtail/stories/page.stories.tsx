@@ -44,7 +44,7 @@ export const PageStory = defineStory({
           <Button variant="quiet">Edit this page</Button>,
         ]}
         toolbar={
-          <Toolbar label="Page tools">
+          <Toolbar aria-label="Page tools">
             <Button variant="quiet" size="small">
               <Icon name="list-checks" />
               Filters
@@ -183,7 +183,7 @@ export const PageLongContentStory = defineStory({
           <Button variant="quiet">{longPageCopy.actionB}</Button>,
         ]}
         toolbar={
-          <Toolbar label="Page view tools">
+          <Toolbar aria-label="Page view tools">
             <Button variant="quiet" size="small">
               <Icon name="list" />
               Reading width: content

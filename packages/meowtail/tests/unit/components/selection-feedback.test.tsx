@@ -3,6 +3,12 @@ import { createRuntime, h, type Props } from "meowjsx";
 import { unwrap, signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { SegmentedControl } from "../../../src/components/segmented-control";
+import {
+  SegmentedControlLabel,
+  SegmentedControlList,
+  SegmentedControlItem,
+  SegmentedControlItemLabel,
+} from "../../../src/components/segmented-control";
 import { TextShimmer } from "../../../src/components/text-shimmer";
 import {
   RiskConfirmation,
@@ -26,20 +32,32 @@ test("segmented choices are radios and refuse disabled or unchanged requests", (
   const html = createWebRenderer(runtime).renderToHtml(
     <SegmentedControl
       id="choice"
-      label="Mode"
       value="a"
-      onValueChange={(value) => values.push(value)}
-      options={[
-        { value: "a", label: "A" },
-        { value: "b", label: "B", disabled: true },
-        { value: "c", label: "C" },
-      ]}
-    />,
+      onValueChange={(value) => {
+        if (value !== null) {
+          values.push(value);
+        }
+      }}
+    >
+      <SegmentedControlLabel>{"Mode"}</SegmentedControlLabel>
+      <SegmentedControlList>
+        <SegmentedControlItem value="a">
+          <SegmentedControlItemLabel>{"A"}</SegmentedControlItemLabel>
+        </SegmentedControlItem>
+        <SegmentedControlItem value="b" disabled={true}>
+          <SegmentedControlItemLabel>{"B"}</SegmentedControlItemLabel>
+        </SegmentedControlItem>
+        <SegmentedControlItem value="c">
+          <SegmentedControlItemLabel>{"C"}</SegmentedControlItemLabel>
+        </SegmentedControlItem>
+      </SegmentedControlList>
+    </SegmentedControl>,
   );
   expect(html).not.toContain('role="tab"');
   expect(html).toContain("Mode");
   for (const input of inputs)
     (input.onChange as (event: Event) => void)({
+      type: "change",
       currentTarget: { checked: true },
     } as unknown as Event);
   expect(values).toEqual(["c"]);
@@ -56,18 +74,17 @@ test("shimmer keeps its accessible text and marks the copy inert", () => {
 
 test("external form and field name reach every segmented radio", () => {
   const html = createWebRenderer(createRuntime()).renderToHtml(
-    <SegmentedControl
-      id="display"
-      name="mode"
-      form="owner"
-      label="Mode"
-      value="a"
-      onValueChange={() => {}}
-      options={[
-        { value: "a", label: "A" },
-        { value: "b", label: "B" },
-      ]}
-    />,
+    <SegmentedControl id="display" name="mode" form="owner" value="a" onValueChange={() => {}}>
+      <SegmentedControlLabel>{"Mode"}</SegmentedControlLabel>
+      <SegmentedControlList>
+        <SegmentedControlItem value="a">
+          <SegmentedControlItemLabel>{"A"}</SegmentedControlItemLabel>
+        </SegmentedControlItem>
+        <SegmentedControlItem value="b">
+          <SegmentedControlItemLabel>{"B"}</SegmentedControlItemLabel>
+        </SegmentedControlItem>
+      </SegmentedControlList>
+    </SegmentedControl>,
   );
   expect(html.match(/form="owner"/g)?.length).toBe(3);
   expect(html.match(/name="mode"/g)?.length).toBe(2);

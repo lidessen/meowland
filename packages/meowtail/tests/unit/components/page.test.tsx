@@ -21,7 +21,7 @@ test("Page arranges the identity block, toolbar, notice and content column", () 
       actions={<Button>Copy page link</Button>}
       leading={<span data-mark>M</span>}
       toolbar={
-        <Toolbar label="Page tools">
+        <Toolbar aria-label="Page tools">
           <Button size="small" variant="quiet">
             Filter
           </Button>

@@ -18,6 +18,13 @@ import {
   type NavListGroup,
   type NavListItem,
 } from "meowtail";
+import {
+  SegmentedControlLabel,
+  SegmentedControlList,
+  SegmentedControlItem,
+  SegmentedControlItemLabel,
+  SegmentedControlItemCount,
+} from "meowtail";
 import { ConsoleShell } from "../registry/blocks/console-shell";
 import { TaskWorkbench } from "../registry/blocks/task-workbench";
 import { RunDetail } from "../registry/blocks/run-detail";
@@ -223,13 +230,27 @@ function Filters(props: { options: readonly [string, string, number][]; value: s
   const value = signal(props.value);
   return (
     <SegmentedControl
-      label="Filter"
       value={value}
-      onValueChange={(next: string) => {
-        value.value = next;
+      onValueChange={(next) => {
+        if (next !== null) {
+          value.value = next;
+        }
       }}
-      options={props.options.map(([id, label, n]) => ({ value: id, label, count: n }))}
-    />
+    >
+      <SegmentedControlLabel>{"Filter"}</SegmentedControlLabel>
+      <SegmentedControlList>
+        {props.options
+          .map(([id, label, n]) => ({ value: id, label, count: n }))
+          .map((option) => (
+            <SegmentedControlItem value={option.value}>
+              <SegmentedControlItemLabel>
+                {option.label}
+                <SegmentedControlItemCount>{option.count}</SegmentedControlItemCount>
+              </SegmentedControlItemLabel>
+            </SegmentedControlItem>
+          ))}
+      </SegmentedControlList>
+    </SegmentedControl>
   );
 }
 

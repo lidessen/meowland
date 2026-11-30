@@ -895,27 +895,14 @@
   {
     "name": "breadcrumb",
     "symbol": "Breadcrumb",
-    "description": "The trail of pages from the top of a site to the current one.",
+    "description": "An explicitly named path to the current location.",
     "status": "Beta",
     "parts": ["root", "list", "item", "link", "current", "separator"],
     "options": {},
     "props": [
       {
-        "name": "items",
-        "type": "readonly BreadcrumbItem[]",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "label",
-        "type": "string",
-        "optional": true,
-        "default": "\"Current location\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props) => Child",
         "optional": true,
         "liveness": "unknown"
       }
@@ -6596,54 +6583,37 @@
   {
     "name": "segmented-control",
     "symbol": "SegmentedControl",
-    "description": "A single choice, using native radio keyboard semantics; tabs remain a separate component.",
+    "description": "A compact native radio group; the host supplies its choices as parts.",
     "status": "Beta",
-    "parts": ["root", "legend", "options", "option", "input", "label", "count"],
+    "parts": [
+      "root",
+      "label",
+      "options",
+      "item",
+      "itemContent",
+      "itemLabel",
+      "itemDescription",
+      "count"
+    ],
     "options": {},
     "props": [
       {
-        "name": "id",
-        "type": "string",
-        "optional": true,
-        "description": "Base id for the ARIA references this component wires; generated when omitted.",
-        "default": "elementId(\"segmented-control\")",
-        "liveness": "unknown"
-      },
-      {
-        "name": "name",
-        "type": "string",
-        "optional": true,
-        "default": "id",
-        "liveness": "unknown"
-      },
-      {
-        "name": "form",
-        "type": "string",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "label",
-        "type": "string",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
         "name": "value",
-        "type": "MaybeSignal<string>",
-        "optional": false,
+        "type": "MaybeSignal<string | null>",
+        "optional": true,
+        "description": "A Signal keeps a controlled value live. Null means no selection.",
         "liveness": "signal"
       },
       {
-        "name": "options",
-        "type": "readonly SegmentedControlOption[]",
-        "optional": false,
+        "name": "defaultValue",
+        "type": "string | null",
+        "optional": true,
         "liveness": "unknown"
       },
       {
         "name": "onValueChange",
-        "type": "(value: string) => void",
-        "optional": false,
+        "type": "( value: string | null, details: ChangeDetails<RadioGroupValueChangeReason>, ) => void",
+        "optional": true,
         "liveness": "unknown"
       },
       {
@@ -6653,8 +6623,32 @@
         "liveness": "signal"
       },
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "required",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "form",
+        "type": "string",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "controller",
+        "type": "RadioGroupController",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props, state: RadioGroupState) => Child",
         "optional": true,
         "liveness": "unknown"
       }
@@ -8006,26 +8000,20 @@
     "symbol": "Toolbar",
     "description": "A group of related controls that shares one Tab stop; the arrow keys move between them.",
     "status": "Beta",
-    "parts": ["root"],
+    "parts": ["root", "group", "separator", "item"],
     "options": {},
     "props": [
-      {
-        "name": "label",
-        "type": "string",
-        "optional": false,
-        "description": "Every toolbar needs an accessible name, even when its controls are icon-only.",
-        "liveness": "unknown"
-      },
       {
         "name": "orientation",
         "type": "\"horizontal\" | \"vertical\"",
         "optional": true,
+        "description": "Fixed for the mount.",
         "default": "\"horizontal\"",
-        "liveness": "unknown"
+        "liveness": "fixed"
       },
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props) => Child",
         "optional": true,
         "liveness": "unknown"
       }

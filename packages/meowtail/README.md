@@ -325,7 +325,35 @@ Use this set of layout primitives and do not reimplement direction, alignment, a
 
 `ActionRow` is the row for any set of actions: it stays on one line while it fits, and when it does not, the whole row stacks at once, each text action on a full-width line in DOM order and the icon actions together on one line, so a row never wraps ragged or leaves one action alone. `align` is `start` (default) or `end`. `CardFooter`, `DialogActions` and `ChatQuestion` actions follow the same rule. The fit is measured on the client; server-rendered and static output keeps a plain wrapping row. `ActionRail` is one action row with named `leading`, `trailing`, and `submit` slots. The rail owns start/end anchoring and the rule that the submit action stays visible while flexible leading and trailing actions wrap; callers pass actions rather than layout classes. `MetaRow` is one page-level fact row: `items` carry an optional icon and a short label, separators are generated between facts, `progress` appends one optional progress fact (finite values clamp to 0–100; non-finite values are omitted), and `align`/`progressTone` select the two finite presentations. Neither component owns business state or actions.
 
-`Toolbar` is horizontal by default and allows wrapping; `orientation="vertical"` arranges it vertically. It provides one Tab stop for its own buttons and for the action set of native input-like buttons and links with href; arrow keys, Home / End move within the current set, and horizontal orientation respects RTL. Native Input, Textarea, NativeSelect, and composite controls that manage their own keyboard keep independent Tab stops and editing keys; nested Toolbars do not consume them twice. Entries that are hidden, disabled, inert, or explicitly set to `tabIndex=-1` by the author are excluded from the action set, and dynamic membership changes do not steal focus. Enter / Space still activate along native control behavior, and complex inputs are not automatically folded into an overflow menu; unmounting restores the tabindex values this component managed and preserves the caller's subsequent valid attributes.
+`SegmentedControl` composes the same native radio behavior as `RadioGroup`. Use a
+`SegmentedControlLabel` for the group name, `SegmentedControlList` for the track, and an
+`Item` with an `ItemLabel` for each choice. The label is visually hidden by the default theme;
+you can instead supply `aria-label` or `aria-labelledby` on the root. Optional
+`SegmentedControlItemCount` is included in the radio's accessible name. `value` and
+`defaultValue`, cancelable `onValueChange`, `name`, `form`, `required`, and `disabled`
+work as they do on `RadioGroup`; the native inputs submit and reset with their form.
+
+```tsx
+<SegmentedControl name="view" defaultValue="list">
+  <SegmentedControlLabel>View mode</SegmentedControlLabel>
+  <SegmentedControlList>
+    <SegmentedControlItem value="list">
+      <SegmentedControlItemLabel>
+        List <SegmentedControlItemCount>2</SegmentedControlItemCount>
+      </SegmentedControlItemLabel>
+    </SegmentedControlItem>
+    <SegmentedControlItem value="grid">
+      <SegmentedControlItemLabel>Grid</SegmentedControlItemLabel>
+    </SegmentedControlItem>
+  </SegmentedControlList>
+</SegmentedControl>
+```
+
+Name a `Toolbar` with `aria-label` or `aria-labelledby`. `ToolbarGroup` groups actions,
+`ToolbarSeparator` divides them, and `ToolbarItem` reuses Button; its `render` can forward
+the bindings to a native link. Ordinary native buttons and links also work as children.
+
+`Toolbar` is horizontal by default and allows wrapping; `orientation="vertical"` arranges it vertically; orientation is fixed for the mount. It provides one Tab stop for its own buttons and for the action set of native input-like buttons and links with href; arrow keys, Home / End move within the current set, and horizontal orientation respects RTL. Native Input, Textarea, NativeSelect, and composite controls that manage their own keyboard keep independent Tab stops and editing keys; nested Toolbars do not consume them twice. Entries that are hidden, disabled, inert, or explicitly set to `tabIndex=-1` by the author are excluded from the action set, and dynamic membership changes do not steal focus. Enter / Space still activate along native control behavior, and complex inputs are not automatically folded into an overflow menu; unmounting restores the tabindex values this component managed and preserves the caller's subsequent valid attributes.
 
 `LayoutItem` controls space allocation for direct children: `grow` defaults to false, `shrink` to true,
 `basis` to auto, and `alignSelf` to auto. Its root with Stack/Inline/Grid keeps min-width:0 and min-height:0
@@ -486,7 +514,7 @@ Before adding a component, confirm it can be reused in more than two application
 here just to "extract" them.
 
 Components that wire ARIA references (`Tabs`, `Popover`, `Menu`, `ContextMenu`, `HoverCard`, `Tooltip`,
-`SegmentedControl`, `RiskConfirmation`, `CredentialSource`) take an optional `id` as the base of those references and
+`RiskConfirmation`, `CredentialSource`) take an optional `id` as the base of those references and
 generate a document-unique one when it is omitted; pass `id` when the host must address the element.
 
 Compose `FieldLabel`, `FieldDescription`, `FieldControl` and `FieldError` inside

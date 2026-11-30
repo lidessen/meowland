@@ -37,7 +37,13 @@ import {
   AlertDialogTitle,
   AlertDialogDescription,
 } from "../../../src/components/alert-dialog";
-import { SegmentedControl } from "../../../src/components/segmented-control";
+import {
+  SegmentedControl,
+  SegmentedControlLabel,
+  SegmentedControlList,
+  SegmentedControlItem,
+  SegmentedControlItemLabel,
+} from "../../../src/components/segmented-control";
 import { Slider } from "../../../src/components/slider";
 import { TextShimmer } from "../../../src/components/text-shimmer";
 import { WorkCard } from "../../../src/components/work-card";
@@ -172,16 +178,17 @@ test("segmented control, navigation, and shimmer follow later signal values", as
   const active = signal(false);
   const view = mount(
     <div>
-      <SegmentedControl
-        id="reactive-segment"
-        label="Side"
-        value={selected}
-        options={[
-          { value: "left", label: "Left" },
-          { value: "right", label: "Right" },
-        ]}
-        onValueChange={() => {}}
-      />
+      <SegmentedControl id="reactive-segment" value={selected} onValueChange={() => {}}>
+        <SegmentedControlLabel>{"Side"}</SegmentedControlLabel>
+        <SegmentedControlList>
+          <SegmentedControlItem value="left">
+            <SegmentedControlItemLabel>{"Left"}</SegmentedControlItemLabel>
+          </SegmentedControlItem>
+          <SegmentedControlItem value="right">
+            <SegmentedControlItemLabel>{"Right"}</SegmentedControlItemLabel>
+          </SegmentedControlItem>
+        </SegmentedControlList>
+      </SegmentedControl>
       <NavItem label="Inbox" active={active} />
       <TextShimmer active={active}>Working</TextShimmer>
       <RadioGroup value={selected}>

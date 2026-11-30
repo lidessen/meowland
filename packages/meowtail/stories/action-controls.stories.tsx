@@ -30,7 +30,7 @@ export const IconButtonStory = defineStory({
   covers: ["IconButton", "label", "small / default", "disabled"],
   render: () => (
     <Stack gap="panel" className="workshop-constrained">
-      <Toolbar label="Attachment and view actions">
+      <Toolbar aria-label="Attachment and view actions">
         <IconButton size="small" label="Add attachment">
           <Icon name="paperclip" />
         </IconButton>
@@ -64,7 +64,7 @@ export const ToolbarStory = defineStory({
   render: () => (
     <Stack gap="panel" className="workshop-constrained">
       <Specimen label="Preview actions" align="start">
-        <Toolbar label="Preview actions">
+        <Toolbar aria-label="Preview actions">
           <Button size="small">Desktop</Button>
           <Button variant="quiet" size="small">
             Mobile
@@ -75,7 +75,7 @@ export const ToolbarStory = defineStory({
         </Toolbar>
       </Specimen>
       <Specimen label="Filter and preview" align="start">
-        <Toolbar label="Filter and preview">
+        <Toolbar aria-label="Filter and preview">
           <Button size="small">Update preview</Button>
           <Input
             aria-label="Filter preview"
@@ -116,12 +116,12 @@ export const ToolbarStory = defineStory({
         </Note>
       </Specimen>
       <Specimen label="Standalone action group" align="start">
-        <Toolbar label="Editing and canvas">
+        <Toolbar aria-label="Editing and canvas">
           <Button size="small">Save layout</Button>
           <Button size="small" variant="outline" tabIndex={-1}>
             Programmatic entry point
           </Button>
-          <Toolbar label="Canvas zoom">
+          <Toolbar aria-label="Canvas zoom">
             <IconButton size="small" label="Zoom out preview">
               <Icon name="minus" />
             </IconButton>
@@ -135,7 +135,7 @@ export const ToolbarStory = defineStory({
         </Toolbar>
       </Specimen>
       <Specimen label="Vertical toolbar" align="start">
-        <Toolbar label="Canvas actions" orientation="vertical">
+        <Toolbar aria-label="Canvas actions" orientation="vertical">
           <IconButton size="small" label="Zoom out canvas">
             <Icon name="minus" />
           </IconButton>

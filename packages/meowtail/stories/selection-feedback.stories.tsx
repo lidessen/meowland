@@ -5,6 +5,10 @@ import {
   Button,
   Stack,
   SegmentedControl,
+  SegmentedControlLabel,
+  SegmentedControlList,
+  SegmentedControlItem,
+  SegmentedControlItemLabel,
   TextShimmer,
   RiskConfirmation,
   RiskConfirmationAction,
@@ -41,13 +45,22 @@ export const SegmentedFormStory = defineStory({
             <SegmentedControl
               id="inside-choice"
               name="mode"
-              label="Inner choice"
               value={inside}
-              options={options}
               onValueChange={(value) => {
-                inside.value = value;
+                if (value !== null) {
+                  inside.value = value;
+                }
               }}
-            />
+            >
+              <SegmentedControlLabel>{"Inner choice"}</SegmentedControlLabel>
+              <SegmentedControlList>
+                {options.map((option) => (
+                  <SegmentedControlItem value={option.value}>
+                    <SegmentedControlItemLabel>{option.label}</SegmentedControlItemLabel>
+                  </SegmentedControlItem>
+                ))}
+              </SegmentedControlList>
+            </SegmentedControl>
             <Button type="reset" variant="outline" size="small">
               Reset inner form
             </Button>
@@ -58,13 +71,22 @@ export const SegmentedFormStory = defineStory({
             id="outside-choice"
             name="mode"
             form="segmented-outside"
-            label="Outer choice"
             value={outside}
-            options={options}
             onValueChange={(value) => {
-              outside.value = value;
+              if (value !== null) {
+                outside.value = value;
+              }
             }}
-          />
+          >
+            <SegmentedControlLabel>{"Outer choice"}</SegmentedControlLabel>
+            <SegmentedControlList>
+              {options.map((option) => (
+                <SegmentedControlItem value={option.value}>
+                  <SegmentedControlItemLabel>{option.label}</SegmentedControlItemLabel>
+                </SegmentedControlItem>
+              ))}
+            </SegmentedControlList>
+          </SegmentedControl>
           <form id="segmented-outside">
             <Button type="reset" variant="outline" size="small">
               Reset outer form
@@ -94,18 +116,27 @@ export const SelectionFeedbackStory = defineStory({
       <Stack align="start">
         <SegmentedControl
           id="reading-mode"
-          label="Reading spacing"
           value={mode}
           disabled={locked}
           onValueChange={(next) => {
-            mode.value = next;
+            if (next !== null) {
+              mode.value = next;
+            }
           }}
-          options={[
-            { value: "comfortable", label: "Comfortable" },
-            { value: "locked", label: "Automatic", disabled: true },
-            { value: "compact", label: "Compact" },
-          ]}
-        />
+        >
+          <SegmentedControlLabel>{"Reading spacing"}</SegmentedControlLabel>
+          <SegmentedControlList>
+            <SegmentedControlItem value="comfortable">
+              <SegmentedControlItemLabel>{"Comfortable"}</SegmentedControlItemLabel>
+            </SegmentedControlItem>
+            <SegmentedControlItem value="locked" disabled={true}>
+              <SegmentedControlItemLabel>{"Automatic"}</SegmentedControlItemLabel>
+            </SegmentedControlItem>
+            <SegmentedControlItem value="compact">
+              <SegmentedControlItemLabel>{"Compact"}</SegmentedControlItemLabel>
+            </SegmentedControlItem>
+          </SegmentedControlList>
+        </SegmentedControl>
         <Button
           variant="quiet"
           onClick={() => {

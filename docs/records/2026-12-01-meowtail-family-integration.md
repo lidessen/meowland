@@ -147,3 +147,17 @@ behavior through its own event path.
 The integrated suites passed 19 tests in Chromium and 6 in WebKit, including
 keyboard activation, the label and FormData, controlled refusal, readonly,
 disabled fieldsets, reset, and confirmation behavior.
+
+## Toolbar, segmented selection, and breadcrumbs
+
+`Toolbar` discovers mounted native actions and gives them one tab stop while
+allowing nested editing and choice controls to handle their own keys. `SegmentedControl`
+composes the native RadioGroup, including validation and reset against the input's
+current form owner. The two themes keep their own parts and leave the radio
+state and browser behavior shared. Breadcrumbs use explicitly composed destinations
+and mark the current location even when it remains an anchor.
+
+The integrated related suites passed 28 tests in Chromium and 7 in WebKit.
+They exercised native anchors, RTL and disabled radios, late form ownership,
+and the combined toolbar and segmented keyboard path. The docs build produced
+196 pages.

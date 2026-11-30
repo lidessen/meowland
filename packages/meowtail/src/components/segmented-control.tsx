@@ -1,129 +1,98 @@
-import { type Props, type Context, h } from "meowjsx";
-import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { elementId } from "../shared/element-id";
-export interface SegmentedControlOption {
-  value: string;
-  label: string;
-  /** A quiet number after the label, such as how many records the choice shows. */
-  count?: number | string;
-  disabled?: boolean;
-  title?: string;
+import {
+  composePartRef,
+  createContext,
+  h,
+  useContext,
+  type Child,
+  type Context,
+  type Props,
+} from "meowjsx";
+import {
+  RadioGroup,
+  RadioGroupItem,
+  RadioGroupItemLabel,
+  RadioGroupLabel,
+  radioGroupPresentation,
+  type RadioGroupProps,
+  type RadioGroupItemProps,
+  type RadioGroupItemPartProps,
+  type RadioGroupPartProps,
+} from "./radio-group";
+
+export interface SegmentedControlProps extends RadioGroupProps {
+  label?: never;
+  options?: never;
 }
-export interface SegmentedControlProps extends Props {
-  /** Base id for the ARIA references this component wires; generated when omitted. */
-  id?: string;
-  name?: string;
-  form?: string;
-  label: string;
-  value: MaybeSignal<string>;
-  options: readonly SegmentedControlOption[];
-  onValueChange: (value: string) => void;
-  disabled?: MaybeSignal<boolean>;
-  className?: Props["className"];
+export type SegmentedControlItemProps = RadioGroupItemProps;
+export type SegmentedControlLabelProps = RadioGroupPartProps;
+export type SegmentedControlItemLabelProps = RadioGroupItemPartProps;
+export interface SegmentedControlPartProps extends Props {
+  render?: (props: Props) => Child;
 }
 
-/** A single choice, using native radio keyboard semantics; tabs remain a separate component. */
+const segmentedParts = createContext<Context<typeof SegmentedControl>["parts"] | null>(null);
+function useParts() {
+  const parts = useContext(segmentedParts);
+  if (!parts) throw new Error("SegmentedControl parts require a SegmentedControl");
+  return parts;
+}
+
+/** A compact native radio group; the host supplies its choices as parts. */
 export function SegmentedControl(
-  {
-    id = elementId("segmented-control"),
-    name = id,
-    form,
-    label,
-    value,
-    options,
-    onValueChange,
-    disabled,
-    className,
-  }: SegmentedControlProps,
+  props: SegmentedControlProps,
   context: Context<typeof SegmentedControl>,
 ) {
-  const inputs = new Map<string, HTMLInputElement>();
-  // Form reset and a rejected change flip the native radio before the signal does.
-  const reconcile = () => {
-    const selected = unwrap(value);
-    for (const [key, input] of inputs) input.checked = selected === key;
-  };
   return (
-    <fieldset
-      id={id}
-      form={form}
-      className={className}
-      disabled={disabled}
-      ref={[
-        context.parts.root,
-        (root: HTMLFieldSetElement) => {
-          let disposed = false;
-          let timer: ReturnType<typeof setTimeout> | undefined;
-          const reset = (event: Event) => {
-            // Read live native owners: an external form attribute may change after mount.
-            if (![...inputs.values()].some((input) => input.form === event.target)) return;
-            clearTimeout(timer);
-            timer = setTimeout(() => {
-              if (!disposed && !event.defaultPrevented) reconcile();
-            }, 0);
-          };
-          root.ownerDocument.addEventListener("reset", reset, true);
-          return () => {
-            disposed = true;
-            clearTimeout(timer);
-            root.ownerDocument.removeEventListener("reset", reset, true);
-          };
-        },
-      ]}
-    >
-      {<legend ref={[context.parts.legend]}>{label}</legend>}
-      {
-        <div ref={[context.parts.options]}>
-          {options.map((option) => (
-            <label title={option.title} ref={[context.parts.option]}>
-              {
-                <input
-                  type={"radio"}
-                  name={name}
-                  form={form}
-                  value={option.value}
-                  checked={derived(() => unwrap(value) === option.value)}
-                  disabled={option.disabled}
-                  onChange={(event: Event) => {
-                    if (
-                      !unwrap(disabled) &&
-                      !option.disabled &&
-                      (event.currentTarget as HTMLInputElement).checked &&
-                      unwrap(value) !== option.value
-                    )
-                      onValueChange(option.value);
-                    reconcile();
-                  }}
-                  ref={[
-                    context.parts.input,
-                    (input: HTMLInputElement) => {
-                      inputs.set(option.value, input);
-                      reconcile();
-                      return () => {
-                        inputs.delete(option.value);
-                      };
-                    },
-                  ]}
-                />
-              }
-              {
-                <span ref={[context.parts.label]}>
-                  {option.label}
-                  {/* A real space keeps the label and the count apart in the accessible name. */}
-                  {option.count !== undefined ? " " : null}
-                  {option.count !== undefined ? (
-                    <span ref={[context.parts.count]}>{String(option.count)}</span>
-                  ) : null}
-                </span>
-              }
-            </label>
-          ))}
-        </div>
-      }
-    </fieldset>
+    <segmentedParts.Provider value={context.parts}>
+      <radioGroupPresentation.Provider value={context.parts}>
+        <RadioGroup {...props} />
+      </radioGroupPresentation.Provider>
+    </segmentedParts.Provider>
   );
 }
 SegmentedControl.meta = {
   name: "segmented-control",
-  parts: ["root", "legend", "options", "option", "input", "label", "count"],
+  parts: [
+    "root",
+    "label",
+    "options",
+    "item",
+    "itemContent",
+    "itemLabel",
+    "itemDescription",
+    "count",
+  ],
 } as const;
+
+/** The native group name. The default theme hides it visually. */
+export function SegmentedControlLabel(props: SegmentedControlLabelProps) {
+  return <RadioGroupLabel {...props} />;
+}
+/** A track holding the choices in reading order. */
+export function SegmentedControlList({ render, ref, ...props }: SegmentedControlPartProps) {
+  const parts = useParts();
+  const bindings: Props = { ...props, ref: [composePartRef(parts.options), ref] };
+  return render ? render(bindings) : <div {...bindings} />;
+}
+/** One selectable native radio with an author-supplied item label. */
+export function SegmentedControlItem(props: SegmentedControlItemProps) {
+  return <RadioGroupItem {...props} />;
+}
+export function SegmentedControlItemLabel(props: SegmentedControlItemLabelProps) {
+  return <RadioGroupItemLabel {...props} />;
+}
+/** An optional count kept in the native radio's accessible label. */
+export function SegmentedControlItemCount({
+  children,
+  render,
+  ref,
+  ...props
+}: SegmentedControlPartProps) {
+  const parts = useParts();
+  const bindings: Props = {
+    ...props,
+    ref: [composePartRef(parts.count), ref],
+    children: [" ", children],
+  };
+  return render ? render(bindings) : <span {...bindings} />;
+}

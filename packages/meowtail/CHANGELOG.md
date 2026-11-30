@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Compose Toolbar groups, items and separators, Breadcrumb destinations, and the
+  native radio parts in SegmentedControl.
+
 - Compose Checkbox and Switch from native input and label parts. Checkbox represents mixed
   selection in its checked value. Both accept cancelable checked changes and controllers.
 

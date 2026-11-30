@@ -1,7 +1,18 @@
 import { themeAttributes, type ThemeDefinition } from "meowcss";
 import { h, type Child } from "meowjsx";
 import { renderToHtml } from "./runtime";
-import { Breadcrumb, NavList, SearchInput, tabsIndex, type NavListGroup } from "meowtail";
+import {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbCurrent,
+  BreadcrumbSeparator,
+  NavList,
+  SearchInput,
+  tabsIndex,
+  type NavListGroup,
+} from "meowtail";
 import { Icon, IconSource, type IconSourceProps } from "meowtail/icons";
 import { focusModalityScript } from "meowtail/web";
 import {
@@ -909,7 +920,27 @@ function Document({
           <Sidebar catalog={catalog} packages={packages} path={path} />
           <div className="docs-main">
             <header className="docs-header">
-              <Breadcrumb items={trail} label="Breadcrumb" />
+              <Breadcrumb aria-label="Breadcrumb">
+                <BreadcrumbList>
+                  {trail.map((item, index) => (
+                    <BreadcrumbItem>
+                      {index > 0 ? <BreadcrumbSeparator /> : null}
+                      {item.href ? (
+                        <BreadcrumbLink
+                          current={index === trail.length - 1}
+                          render={(props) => <a {...props} href={item.href} />}
+                        >
+                          {item.label}
+                        </BreadcrumbLink>
+                      ) : index === trail.length - 1 ? (
+                        <BreadcrumbCurrent>{item.label}</BreadcrumbCurrent>
+                      ) : (
+                        <span>{item.label}</span>
+                      )}
+                    </BreadcrumbItem>
+                  ))}
+                </BreadcrumbList>
+              </Breadcrumb>
               <button className="docs-search-open" id="docs-search-open" type="button" hidden>
                 <Icon name="search" size={14} />
                 <span>Search</span>

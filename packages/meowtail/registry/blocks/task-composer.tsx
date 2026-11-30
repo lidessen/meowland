@@ -31,6 +31,12 @@ import {
   type SelectItemData,
   type ComposerTrigger,
 } from "meowtail";
+import {
+  SegmentedControlLabel,
+  SegmentedControlList,
+  SegmentedControlItem,
+  SegmentedControlItemLabel,
+} from "meowtail";
 import { IconSource } from "meowtail/icons";
 import { AtSign, Ellipsis, SlidersHorizontal } from "meowtail/icons/lucide";
 
@@ -185,14 +191,20 @@ function ComposerOptions(props: {
                 {choice.description ? <Text variant="caption">{choice.description}</Text> : null}
                 {segmented ? (
                   <SegmentedControl
-                    label={choice.label}
                     value={choice.value}
-                    options={unwrap(choice.options).map((option) => ({
-                      value: option.value,
-                      label: option.label,
-                    }))}
-                    onValueChange={choice.onValueChange}
-                  />
+                    onValueChange={(next) => {
+                      if (next !== null) choice.onValueChange(next);
+                    }}
+                  >
+                    <SegmentedControlLabel>{choice.label}</SegmentedControlLabel>
+                    <SegmentedControlList>
+                      {unwrap(choice.options).map((option) => (
+                        <SegmentedControlItem value={option.value}>
+                          <SegmentedControlItemLabel>{option.label}</SegmentedControlItemLabel>
+                        </SegmentedControlItem>
+                      ))}
+                    </SegmentedControlList>
+                  </SegmentedControl>
                 ) : (
                   <Select
                     aria-label={choice.label}

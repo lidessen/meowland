@@ -90,7 +90,15 @@ export {
 } from "./field";
 export { CredentialSource, type CredentialSourceProps } from "./credential-source";
 export { IconButton, type IconButtonProps, iconButtonOptions } from "./icon-button";
-export { Toolbar, type ToolbarProps } from "./toolbar";
+export {
+  Toolbar,
+  ToolbarGroup,
+  ToolbarItem,
+  ToolbarSeparator,
+  type ToolbarProps,
+  type ToolbarPartProps,
+  type ToolbarItemProps,
+} from "./toolbar";
 export { ActionRail, type ActionRailProps } from "./action-rail";
 export { ActionRow, type ActionRowProps, actionRowOptions } from "./action-row";
 export { MetaRow, type MetaItem, type MetaRowProps, metaRowOptions } from "./meta-row";
@@ -278,7 +286,17 @@ export {
   type TabsTabProps,
   type TabsTabState,
 } from "./tabs";
-export { Breadcrumb, type BreadcrumbProps, type BreadcrumbItem } from "./breadcrumb";
+export {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbCurrent,
+  BreadcrumbSeparator,
+  type BreadcrumbProps,
+  type BreadcrumbPartProps,
+  type BreadcrumbLinkProps,
+} from "./breadcrumb";
 export {
   Pagination,
   paginationEntries,
@@ -410,8 +428,16 @@ export {
 export { layoutOptions } from "./layout-types";
 export {
   SegmentedControl,
+  SegmentedControlLabel,
+  SegmentedControlList,
+  SegmentedControlItem,
+  SegmentedControlItemLabel,
+  SegmentedControlItemCount,
   type SegmentedControlProps,
-  type SegmentedControlOption,
+  type SegmentedControlLabelProps,
+  type SegmentedControlItemProps,
+  type SegmentedControlItemLabelProps,
+  type SegmentedControlPartProps,
 } from "./segmented-control";
 export { TextShimmer, type TextShimmerProps } from "./text-shimmer";
 export {

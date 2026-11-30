@@ -6,6 +6,7 @@ import {
   type Child,
   type Context,
   type Props,
+  type PartDescriptor,
 } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
@@ -81,8 +82,11 @@ interface RegisteredItem {
   disabled: MaybeSignal<boolean>;
   input?: HTMLInputElement;
 }
+type RadioGroupParts = {
+  [K in keyof Context<typeof RadioGroup>["parts"]]: PartDescriptor<string, K>;
+};
 interface RadioGroupScope {
-  parts: Context<typeof RadioGroup>["parts"];
+  parts: RadioGroupParts;
   state: RadioGroupState;
   required: MaybeSignal<boolean>;
   name: string;
@@ -101,6 +105,8 @@ interface RadioItemScope {
   addLabel(id: string): () => void;
   addDescription(id: string): () => void;
 }
+// Internal presentation hook: another composition may reuse this native radio owner with its own parts.
+export const radioGroupPresentation = createContext<RadioGroupParts | null>(null);
 const groupContext = createContext<RadioGroupScope | null>(null);
 const itemContext = createContext<RadioItemScope | null>(null);
 function useGroup(): RadioGroupScope {
@@ -132,6 +138,7 @@ export function RadioGroup(
   }: RadioGroupProps,
   context: Context<typeof RadioGroup>,
 ) {
+  const parts = useContext(radioGroupPresentation) ?? context.parts;
   const local = signal<string | null>(defaultValue);
   const current = value === undefined ? local : value;
   const state: RadioGroupState = {
@@ -162,7 +169,7 @@ export function RadioGroup(
     return true;
   };
   const scope: RadioGroupScope = {
-    parts: context.parts,
+    parts,
     state,
     required,
     name: name ?? elementId("radio-group"),
@@ -206,8 +213,13 @@ export function RadioGroup(
   const rootRef = (root: HTMLFieldSetElement) => {
     let active = true;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    let owner: HTMLFormElement | null = null;
     const reset = (event: Event) => {
+      // The form owner can change after mount, including an external form attribute.
+      if (
+        root.form !== event.target &&
+        ![...items.values()].some((item) => item.input?.form === event.target)
+      )
+        return;
       clearTimeout(timer);
       timer = setTimeout(() => {
         if (!active || event.defaultPrevented) return;
@@ -215,16 +227,11 @@ export function RadioGroup(
         reconcile();
       }, 0);
     };
-    queueMicrotask(() => {
-      if (active && root.isConnected) {
-        owner = root.form;
-        owner?.addEventListener("reset", reset);
-      }
-    });
+    root.ownerDocument.addEventListener("reset", reset, true);
     return () => {
       active = false;
       clearTimeout(timer);
-      owner?.removeEventListener("reset", reset);
+      root.ownerDocument.removeEventListener("reset", reset, true);
     };
   };
   const bindings: Props = {
@@ -232,8 +239,12 @@ export function RadioGroup(
     form,
     disabled: state.disabled,
     "data-disabled": derived(() => (state.disabled.value ? "" : undefined)),
-    ref: [composePartRef(context.parts.root), rootRef, ref],
-    children: <groupContext.Provider value={scope}>{children}</groupContext.Provider>,
+    ref: [composePartRef(parts.root), rootRef, ref],
+    children: (
+      <radioGroupPresentation.Provider value={null}>
+        <groupContext.Provider value={scope}>{children}</groupContext.Provider>
+      </radioGroupPresentation.Provider>
+    ),
   };
   return render ? render(bindings, state) : <fieldset {...bindings} />;
 }

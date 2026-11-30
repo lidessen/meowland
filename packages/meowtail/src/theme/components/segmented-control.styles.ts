@@ -2,10 +2,9 @@ import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 import type { SegmentedControl } from "../../components/segmented-control";
 import { ui } from "../utilities";
-const segmentedControlPartRefs = parts<typeof SegmentedControl>("segmented-control");
+const part = parts<typeof SegmentedControl>("segmented-control");
 export const segmentedControlStyles = css`
-  ${segmentedControlPartRefs.root} {
-    /* A fieldset fills its block; the track hugs its choices like any other control. */
+  ${part.root} {
     width: fit-content;
     max-width: 100%;
     min-width: 0;
@@ -13,30 +12,27 @@ export const segmentedControlStyles = css`
     padding: 0;
     border: 0;
   }
-  ${segmentedControlPartRefs.legend} {
+  ${part.label} {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
   }
-  ${segmentedControlPartRefs.options} {
+  ${part.options} {
     display: flex;
     gap: 2px;
-    /* Same track as Tabs: one control height, concentric radii. */
     padding: ${uiTokens.control.trackInset};
     border-radius: calc(${uiTokens.radius.controlSmall} + ${uiTokens.control.trackInset});
     background: ${uiTokens.surface.fill};
   }
-  ${segmentedControlPartRefs.option} {
+  ${part.item} {
     position: relative;
-    /* Grow from each label's own width so a long label keeps its padding;
-       min-width 0 still lets a narrow container wrap the text. */
     flex: 1 1 auto;
     min-width: 0;
     cursor: pointer;
   }
-  ${segmentedControlPartRefs.input} {
+  ${part.item} > input {
     position: absolute;
     opacity: 0;
     width: 100%;
@@ -44,7 +40,7 @@ export const segmentedControlStyles = css`
     margin: 0;
     cursor: inherit;
   }
-  ${segmentedControlPartRefs.label} {
+  ${part.itemContent} {
     display: block;
     box-sizing: border-box;
     min-height: calc(${uiTokens.control.regular} - 2 * ${uiTokens.control.trackInset});
@@ -55,20 +51,19 @@ export const segmentedControlStyles = css`
       ${uiTokens.type.sans};
     color: ${uiTokens.ink.secondary};
   }
-  ${segmentedControlPartRefs.input}:checked + ${segmentedControlPartRefs.label} {
+  ${part.item}[data-checked] > ${part.itemContent} {
     background: ${uiTokens.control.thumb};
     color: ${uiTokens.ink.primary};
     box-shadow: ${uiTokens.shadow.thumb};
   }
-  ${segmentedControlPartRefs.input}:focus-visible + ${segmentedControlPartRefs.label} {
+  ${part.item}:has(> input:focus-visible) > ${part.itemContent} {
     ${ui.focus.inset}
   }
-  ${segmentedControlPartRefs.input}:disabled + ${segmentedControlPartRefs.label} {
+  ${part.item}[data-disabled] > ${part.itemContent} {
     opacity: 0.4;
     cursor: not-allowed;
   }
-  ${segmentedControlPartRefs.count} {
-    margin-inline-start: 2px;
+  ${part.count} {
     color: ${uiTokens.ink.tertiary};
     font-variant-numeric: tabular-nums;
     font-weight: ${uiTokens.type.weight.regular};

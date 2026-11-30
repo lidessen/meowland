@@ -256,6 +256,27 @@ child it collapsed to zero until the block gave it `flex: 1 1 0`. A later change
 a flex parent by default. On a phone a claim chip narrows a long criterion; the chip could wrap
 under the label there.
 
+### Adoption in Workcells (2026-11-30)
+
+Workcells rebuilt its web console on these blocks against the local packages (shell, Inbox, Tasks,
+Runs, Cells; Board, Goals, Actions and System on plain components). Real data and real routing
+found gaps the fixtures did not:
+
+| Found                                                                                                               | Change                                                                         |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Subtasks had no place in a flat record group                                                                        | `ConsoleRecord.depth` indents a record under the parent listed above it        |
+| On a phone, a wide-screen placeholder detail (the composer) hid the list                                            | `TaskWorkbench.empty` fills the detail column only on a wide screen            |
+| Static `groups` remounted the workbench on every keystroke, so search lost focus                                    | `groups` takes a signal; only the list re-renders                              |
+| The list search had no visible hint                                                                                 | The search placeholder repeats its label                                       |
+| Workcells records no run log; `RunDetail` required one                                                              | `log` is optional and the steps take the full width; children follow the steps |
+| A stale-allowance warning disappeared whenever meters existed, and long facts pushed the state chip under the title | The note shows under the meters; the card header no longer wraps               |
+| Board and Goals are not phone tabs, so no tab looked current                                                        | `ConsoleShell.overflowTabId` marks the More tab for them                       |
+
+The app's selective component list also has to name what the blocks render internally
+(`ShortcutKeys` in the command trigger, `TextShimmer` in TaskList, `ChatComposer` in
+ComposerPanel); Workcells' catalog-parity test caught each one. No host CSS selector on Meowtail
+parts remains in Workcells; its stylesheet sets the page height and the facts separator only.
+
 ## Necessary infrastructure changes
 
 1. **Shape roles and density** in the token tree and `standardOptions`, with every family migrated to

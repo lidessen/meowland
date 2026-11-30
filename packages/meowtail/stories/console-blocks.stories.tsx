@@ -138,7 +138,8 @@ const taskGroups: ConsoleRecordGroup[] = [
         id: "t-102",
         title: "Split the sidebar into a reusable component",
         state: "pending",
-        facts: ["t-102", "web", "subtask"],
+        facts: ["t-102", "web"],
+        depth: 1,
         age: "20m",
       },
       {

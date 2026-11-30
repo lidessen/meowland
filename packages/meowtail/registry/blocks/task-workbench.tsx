@@ -1,5 +1,5 @@
 import { h, type Child, type ComponentRenderContext } from "meowjsx";
-import { mapSignal, signal, type MaybeSignal } from "meowjsx/signal";
+import { isSignal, mapSignal, signal, type MaybeSignal } from "meowjsx/signal";
 import { Button, Icon, Inline, LayoutItem, SearchInput, Stack } from "meowtail";
 import { RecordList, type ConsoleRecord, type ConsoleRecordGroup } from "./console-parts";
 
@@ -8,13 +8,16 @@ export interface TaskWorkbenchProps {
   searchLabel: string;
   searchValue?: MaybeSignal<string>;
   onSearchInput?: (event: Event) => void;
-  groups: readonly ConsoleRecordGroup[];
+  /** A signal keeps the workbench mounted while the records change, so search keeps its focus. */
+  groups: MaybeSignal<readonly ConsoleRecordGroup[]>;
   selectedId?: MaybeSignal<string>;
   onSelect?: (record: ConsoleRecord) => void;
   /** Filters above the list, such as a SegmentedControl. */
   filters?: Child;
   /** The selected record's document. */
   detail?: Child;
+  /** Shown in the detail column on a wide screen while nothing is selected; a narrow screen shows the list. */
+  empty?: Child;
   /** Facts about the selected record, shown beside the document on a wide screen. */
   properties?: Child;
   backLabel?: string;
@@ -39,16 +42,28 @@ export function TaskWorkbench(props: TaskWorkbenchProps, context: ComponentRende
     <Stack gap="normal">
       <SearchInput
         label={props.searchLabel}
+        placeholder={`${props.searchLabel}…`}
         value={props.searchValue}
         onInput={props.onSearchInput}
       />
       {props.filters}
-      <RecordList
-        label={props.listLabel}
-        groups={props.groups}
-        selectedId={props.selectedId}
-        onSelect={props.onSelect}
-      />
+      {isSignal(props.groups) ? (
+        mapSignal(props.groups, (groups) => (
+          <RecordList
+            label={props.listLabel}
+            groups={groups}
+            selectedId={props.selectedId}
+            onSelect={props.onSelect}
+          />
+        ))
+      ) : (
+        <RecordList
+          label={props.listLabel}
+          groups={props.groups}
+          selectedId={props.selectedId}
+          onSelect={props.onSelect}
+        />
+      )}
     </Stack>
   );
   return mapSignal(compact, (narrow) =>
@@ -73,7 +88,7 @@ export function TaskWorkbench(props: TaskWorkbenchProps, context: ComponentRende
           {list}
         </LayoutItem>
         <LayoutItem grow shrink>
-          {props.detail}
+          {props.detail ?? props.empty}
         </LayoutItem>
         {props.properties ? (
           <LayoutItem basis={232} shrink={false}>

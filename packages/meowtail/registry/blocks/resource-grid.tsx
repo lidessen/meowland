@@ -30,7 +30,7 @@ export interface ResourceEntry {
   state: "success" | "warning" | "danger" | "idle";
   stateLabel: string;
   meters?: readonly ResourceMeter[];
-  /** A note shown in place of meters, such as how to sign in. */
+  /** A note under the meters, or in their place: how to sign in, why the figures are stale. */
   note?: Child;
   actions?: Child;
 }
@@ -52,53 +52,56 @@ export function ResourceGrid(props: {
         {props.entries.map((entry) => (
           <Card>
             <CardHeader>
-              <Inline gap="compact" align="center" justify="between">
-                <Inline gap="compact" align="center">
-                  <Icon name="terminal" size={16} />
-                  <Stack gap="none">
-                    <CardTitle>{entry.name}</CardTitle>
-                    <Text variant="caption">{entry.facts}</Text>
-                  </Stack>
-                </Inline>
+              <Inline gap="compact" align="start" justify="between" wrap={false}>
+                <LayoutItem grow shrink>
+                  <Inline gap="compact" align="start" wrap={false}>
+                    <Icon name="terminal" size={16} />
+                    <Stack gap="none">
+                      <CardTitle>{entry.name}</CardTitle>
+                      <Text variant="caption">{entry.facts}</Text>
+                    </Stack>
+                  </Inline>
+                </LayoutItem>
                 <Status state={entry.state} label={entry.stateLabel} />
               </Inline>
             </CardHeader>
             <CardContent>
-              {entry.meters?.length ? (
-                <Inline gap="normal" align="center" wrap={false}>
-                  <Progress
-                    shape="ring"
-                    tone={tone(entry.meters[0]!)}
-                    label={entry.meters[0]!.label}
-                    value={entry.meters[0]!.value}
-                    max={entry.meters[0]!.max}
-                  >
-                    {percent(entry.meters[0]!)}
-                  </Progress>
-                  <LayoutItem grow shrink>
-                    <Stack gap="compact">
-                      {entry.meters.map((meter) => (
-                        <Stack gap="none">
-                          <Inline justify="between" wrap={false}>
-                            <Text variant="caption">{meter.label}</Text>
-                            <Text variant="caption">
-                              {`${percent(meter)}${meter.detail ? ` · ${meter.detail}` : ""}`}
-                            </Text>
-                          </Inline>
-                          <Progress
-                            tone={tone(meter)}
-                            label={meter.label}
-                            value={meter.value}
-                            max={meter.max}
-                          />
-                        </Stack>
-                      ))}
-                    </Stack>
-                  </LayoutItem>
-                </Inline>
-              ) : entry.note ? (
-                <Alert tone="warning">{entry.note}</Alert>
-              ) : null}
+              <Stack gap="compact">
+                {entry.meters?.length ? (
+                  <Inline gap="normal" align="center" wrap={false}>
+                    <Progress
+                      shape="ring"
+                      tone={tone(entry.meters[0]!)}
+                      label={entry.meters[0]!.label}
+                      value={entry.meters[0]!.value}
+                      max={entry.meters[0]!.max}
+                    >
+                      {percent(entry.meters[0]!)}
+                    </Progress>
+                    <LayoutItem grow shrink>
+                      <Stack gap="compact">
+                        {entry.meters.map((meter) => (
+                          <Stack gap="none">
+                            <Inline justify="between" wrap={false}>
+                              <Text variant="caption">{meter.label}</Text>
+                              <Text variant="caption">
+                                {`${percent(meter)}${meter.detail ? ` · ${meter.detail}` : ""}`}
+                              </Text>
+                            </Inline>
+                            <Progress
+                              tone={tone(meter)}
+                              label={meter.label}
+                              value={meter.value}
+                              max={meter.max}
+                            />
+                          </Stack>
+                        ))}
+                      </Stack>
+                    </LayoutItem>
+                  </Inline>
+                ) : null}
+                {entry.note ? <Alert tone="warning">{entry.note}</Alert> : null}
+              </Stack>
             </CardContent>
             {entry.actions ? <CardFooter>{entry.actions}</CardFooter> : null}
           </Card>

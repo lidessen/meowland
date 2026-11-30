@@ -21,6 +21,7 @@ import {
   Item,
   LayoutItem,
   PageHeader,
+  Section,
   Stack,
   StatusDot,
   Tag,
@@ -70,6 +71,8 @@ export interface ConsoleRecord {
   };
   /** Nesting level under a parent record listed just above it, such as a subtask; 0 by default. */
   depth?: number;
+  /** A position in an ordered list, such as a queue, shown in place of the state mark. */
+  rank?: number;
 }
 
 export interface ConsoleRecordGroup {
@@ -154,6 +157,67 @@ export function RecordList(props: {
         },
       )}
     </Stack>
+  );
+}
+
+/** One record as a static row: state mark (or rank), title, facts, tag and age. */
+export function RecordRow({ record }: { record: ConsoleRecord }) {
+  return (
+    <div role="listitem">
+      <Item
+        href={record.href}
+        size="compact"
+        leading={
+          record.rank !== undefined ? (
+            <Tag kind="count">{String(record.rank)}</Tag>
+          ) : (
+            <StateMark state={record.state} />
+          )
+        }
+        title={record.title}
+        description={record.facts.length ? record.facts.join(" · ") : undefined}
+        trailing={
+          record.tag || record.age ? (
+            <Inline gap="compact" align="center">
+              {record.tag ? <Tag tone={record.tag.tone}>{record.tag.label}</Tag> : null}
+              {record.age ? <span>{record.age}</span> : null}
+            </Inline>
+          ) : undefined
+        }
+      />
+    </div>
+  );
+}
+
+/**
+ * A titled card holding a short list of records, with a quiet line when it is empty and one link
+ * to the full list. The building piece of boards and overviews.
+ */
+export function RecordCard(props: {
+  title: string;
+  description?: string;
+  /** One link or button in the header, such as "View all". */
+  action?: Child;
+  records: readonly ConsoleRecord[];
+  empty: string;
+}) {
+  return (
+    <Section
+      variant="card"
+      title={props.title}
+      description={props.description}
+      actions={props.action}
+    >
+      {props.records.length ? (
+        <Stack gap="none" role="list" aria-label={props.title}>
+          {props.records.map((record) => (
+            <RecordRow record={record} />
+          ))}
+        </Stack>
+      ) : (
+        <Text variant="secondary">{props.empty}</Text>
+      )}
+    </Section>
   );
 }
 

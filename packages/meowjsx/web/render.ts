@@ -40,7 +40,8 @@ export function createWebRenderer(
       // A native select cannot resolve its value until its options exist.
       // The normal property subscription still handles subsequent Signal updates.
       if (vnode.type === "select") {
-        if (Object.hasOwn(vnode.props, "value"))
+        // An explicit `value={undefined}` means no value, like an absent prop: select the first option.
+        if (Object.hasOwn(vnode.props, "value") && vnode.props.value !== undefined)
           setDOMProperty(node as Element, "value", vnode.props.value);
         else resetSelectedness(node as unknown as HTMLSelectElement);
       }

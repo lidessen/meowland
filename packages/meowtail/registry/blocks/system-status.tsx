@@ -1,0 +1,133 @@
+import { h, type Child } from "meowjsx";
+import {
+  Alert,
+  EmptyState,
+  Grid,
+  Section,
+  Stack,
+  Stat,
+  StatGroup,
+  Status,
+  Table,
+  Text,
+} from "meowtail";
+import { RecordCard, type ConsoleRecord } from "./console-parts";
+
+export interface StatusFigure {
+  label: string;
+  /** The figure, or "unknown" when it cannot be read; a Status works for a state. */
+  value: Child;
+  detail?: string;
+  href?: string;
+}
+
+export interface ComponentInstance {
+  id: string;
+  name: string;
+  /** Whether it is configured to run; leave it out when that cannot be read. */
+  enabled?: boolean;
+  state: "success" | "warning" | "danger" | "idle" | "unknown";
+  stateLabel: string;
+}
+
+/**
+ * The host at a glance: headline figures, what waits on the reader beside what ran recently, and
+ * every component instance with whether it is enabled and running.
+ */
+export function SystemStatus(props: {
+  figures: readonly StatusFigure[];
+  attention: readonly ConsoleRecord[];
+  attentionAction?: Child;
+  recent: readonly ConsoleRecord[];
+  recentAction?: Child;
+  components: readonly ComponentInstance[];
+  componentsTitle?: string;
+  /** Why the component list cannot be read; shown in its place. */
+  componentsUnavailable?: string;
+}) {
+  const title = props.componentsTitle ?? "Plugin instances";
+  return (
+    <Stack gap="relaxed">
+      <StatGroup label="System summary">
+        {props.figures.map((figure) => (
+          <Stat
+            label={figure.label}
+            value={figure.value}
+            detail={figure.detail}
+            href={figure.href}
+          />
+        ))}
+      </StatGroup>
+      <Grid columns="auto" minColumnWidth="wide" gap="normal" align="start">
+        <RecordCard
+          title="Needs you"
+          description="Results to review, blocked and failed tasks."
+          action={props.attentionAction}
+          records={props.attention}
+          empty="Nothing is waiting on you"
+        />
+        <RecordCard
+          title="Recent runs"
+          description="Newest first."
+          action={props.recentAction}
+          records={props.recent}
+          empty="No runs yet"
+        />
+      </Grid>
+      <Section variant="card" title={title}>
+        {props.componentsUnavailable ? (
+          <Alert tone="warning" title="Unavailable">
+            {props.componentsUnavailable}
+          </Alert>
+        ) : props.components.length ? (
+          <Table
+            label={title}
+            columns={[
+              { id: "instance", header: "Instance" },
+              { id: "enabled", header: "Enabled", width: 96 },
+              { id: "state", header: "State", width: 128 },
+            ]}
+            rows={props.components.map((component) => ({
+              id: component.id,
+              cells: [
+                component.name,
+                component.enabled === undefined ? "unknown" : component.enabled ? "Yes" : "No",
+                <Status state={component.state} label={component.stateLabel} />,
+              ],
+            }))}
+          />
+        ) : (
+          <Text variant="secondary">None</Text>
+        )}
+      </Section>
+    </Stack>
+  );
+}
+
+/**
+ * What a list's detail column shows while nothing is selected: how much waits, how to move
+ * through the list, and a few live figures.
+ */
+export function WorkSummary(props: {
+  icon?: Child;
+  title: string;
+  copy?: string;
+  figures: readonly StatusFigure[];
+}) {
+  return (
+    <Stack gap="relaxed">
+      <EmptyState illustration={props.icon ?? null} title={props.title} copy={props.copy} />
+      <StatGroup label="Now">
+        {props.figures.map((figure) => (
+          <Stat
+            size="compact"
+            label={figure.label}
+            value={figure.value}
+            detail={figure.detail}
+            href={figure.href}
+          />
+        ))}
+      </StatGroup>
+    </Stack>
+  );
+}

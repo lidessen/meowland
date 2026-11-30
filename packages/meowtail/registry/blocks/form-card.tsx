@@ -1,0 +1,130 @@
+import { h, type Child } from "meowjsx";
+import { isSignal, mapSignal, signal, type MaybeSignal } from "meowjsx/signal";
+import { Button, Field, Grid, Inline, Input, Section, Select, Stack, Textarea } from "meowtail";
+
+export interface FormCardField {
+  /** The form value's name; a host can also find the control by it. */
+  name: string;
+  label: string;
+  kind?: "text" | "select" | "textarea";
+  /** A signal keeps the options live, such as the cells a runner can pick from. */
+  options?: MaybeSignal<readonly { value: string; label: string }[]>;
+  placeholder?: string;
+  required?: boolean;
+  /** Takes a whole row, such as a path or a prompt; short fields share rows. */
+  wide?: boolean;
+  rows?: number;
+  value?: MaybeSignal<string>;
+  onChange?: (value: string) => void;
+  /** Leaves the field out while true, such as a provider reference outside provider mode. */
+  hidden?: MaybeSignal<boolean>;
+}
+
+export interface FormCardProps {
+  title: string;
+  description?: string;
+  /** The form's id, so a host can fill it from elsewhere ("Use in runner"). */
+  id?: string;
+  fields: readonly FormCardField[];
+  submitLabel: string;
+  busy?: MaybeSignal<boolean>;
+  /** Receives the filled values, trimmed; empty optional fields are left out. */
+  onSubmit: (values: Record<string, string>) => void;
+  cancelLabel?: string;
+  onCancel?: () => void;
+}
+
+function Control({ field }: { field: FormCardField }) {
+  const change = (event: Event) =>
+    field.onChange?.((event.target as HTMLInputElement | HTMLSelectElement).value);
+  if (field.kind === "select")
+    return (
+      <Select name={field.name} value={field.value} onChange={change}>
+        {mapSignal(
+          isSignal(field.options) ? field.options : signal(field.options ?? []),
+          (options) =>
+            options.map((option) => <option value={option.value}>{option.label}</option>),
+        )}
+      </Select>
+    );
+  if (field.kind === "textarea")
+    return (
+      <Textarea
+        name={field.name}
+        rows={field.rows ?? 4}
+        required={field.required}
+        placeholder={field.placeholder}
+        onInput={change}
+      />
+    );
+  return (
+    <Input
+      name={field.name}
+      required={field.required}
+      placeholder={field.placeholder}
+      onInput={change}
+    />
+  );
+}
+
+function FieldView({ field }: { field: FormCardField }) {
+  const view = (
+    <Field label={field.label}>
+      <Control field={field} />
+    </Field>
+  );
+  if (field.hidden === undefined) return view;
+  return isSignal(field.hidden)
+    ? mapSignal(field.hidden, (hidden) => (hidden ? null : view))
+    : field.hidden
+      ? null
+      : view;
+}
+
+/**
+ * A short operational form in a card: short fields share rows, long ones take a row each, and the
+ * actions end the card. It submits trimmed values and leaves empty optional fields out.
+ */
+export function FormCard(props: FormCardProps): Child {
+  const short = props.fields.filter((field) => !field.wide);
+  const wide = props.fields.filter((field) => field.wide);
+  return (
+    <Section variant="card" title={props.title} description={props.description}>
+      <form
+        id={props.id}
+        onSubmit={(event: SubmitEvent) => {
+          event.preventDefault();
+          const values = Object.fromEntries(
+            [...new FormData(event.currentTarget as HTMLFormElement)]
+              .map(([key, value]) => [key, String(value).trim()])
+              .filter(([, value]) => value),
+          ) as Record<string, string>;
+          props.onSubmit(values);
+        }}
+      >
+        <Stack gap="normal">
+          {short.length ? (
+            <Grid columns="auto" minColumnWidth="compact" gap="compact">
+              {short.map((field) => (
+                <FieldView field={field} />
+              ))}
+            </Grid>
+          ) : null}
+          {wide.map((field) => (
+            <FieldView field={field} />
+          ))}
+          <Inline gap="compact" justify="end">
+            {props.onCancel ? (
+              <Button variant="quiet" size="small" onClick={props.onCancel}>
+                {props.cancelLabel ?? "Cancel"}
+              </Button>
+            ) : null}
+            <Button type="submit" size="small" disabled={props.busy}>
+              {props.submitLabel}
+            </Button>
+          </Inline>
+        </Stack>
+      </form>
+    </Section>
+  );
+}

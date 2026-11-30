@@ -1,5 +1,5 @@
 import { h, keyed, type Child } from "meowjsx";
-import { derived, mapSignal, unwrap, type MaybeSignal } from "meowjsx/signal";
+import { derived, isSignal, mapSignal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import {
   Button,
   ChoiceSelect,
@@ -158,10 +158,14 @@ function ComposerOptions(props: {
       >
         <Text variant="eyebrow">{props.label}</Text>
         {props.choices.map((choice) => {
-          // A few short values read best side by side; anything longer is a select.
+          // A fixed set of two or three short values reads best side by side; live or longer sets
+          // are selects, since their length can change under the reader.
           const values = unwrap(choice.options);
           const segmented =
-            values.length <= 3 && values.every((option) => option.label.length <= 8);
+            !isSignal(choice.options) &&
+            values.length >= 2 &&
+            values.length <= 3 &&
+            values.every((option) => option.label.length <= 8);
           return (
             <Stack gap="compact" style={{ flexShrink: 0, paddingBottom: "4px" }}>
               <Inline gap="compact" align="center" wrap={false}>

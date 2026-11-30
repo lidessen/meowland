@@ -156,16 +156,16 @@
       "categories": ["logs", "runs"]
     },
     {
-      "name": "resource-grid",
+      "name": "resource-list",
       "type": "registry:block",
-      "title": "Resource Grid",
-      "description": "Cards for capacity-limited resources such as agent cells: state, meters and actions.",
+      "title": "Resource List",
+      "description": "Capacity-limited resources such as agent cells as one list: a count by state beside host actions, then a row per resource with its tags, state, actions, a bar per limit, facts and toned notices.",
       "dependencies": ["meowjsx", "meowtail"],
       "files": [
         {
-          "path": "blocks/resource-grid.tsx",
+          "path": "blocks/resource-list.tsx",
           "type": "registry:block",
-          "target": "blocks/resource-grid.tsx"
+          "target": "blocks/resource-list.tsx"
         }
       ],
       "categories": ["dashboard", "resources"]

@@ -20,7 +20,7 @@ import {
 import { ConsoleShell } from "../registry/blocks/console-shell";
 import { TaskWorkbench } from "../registry/blocks/task-workbench";
 import { RunDetail } from "../registry/blocks/run-detail";
-import { ResourceGrid } from "../registry/blocks/resource-grid";
+import { ResourceList } from "../registry/blocks/resource-list";
 import { AgentChat } from "../registry/blocks/agent-chat";
 import { TaskComposer, type ComposerChip } from "../registry/blocks/task-composer";
 import { CoordinationBoard } from "../registry/blocks/coordination-board";
@@ -556,8 +556,8 @@ export const ConsoleCellsBlockStory = defineStory({
   groupOrder: 110,
   variant: "Agent cells with allowance meters",
   description:
-    "ResourceGrid inside the console shell: each cell with its state, allowance meters or a sign-in note, and its actions.",
-  covers: ["ConsoleShell", "ResourceGrid", "Status", "Progress", "Alert"],
+    "ResourceList inside the console shell: cells counted by state beside the page actions, then one row per cell with its tags, state, actions, a bar per allowance window, its facts and what needs doing.",
+  covers: ["ConsoleShell", "ResourceList", "Status", "StatusDot", "Progress", "Tag", "Separator"],
   render: () => (
     <Frame>
       <ConsoleShell
@@ -569,74 +569,73 @@ export const ConsoleCellsBlockStory = defineStory({
         activeId="cells"
         title="Cells"
         footer={agentsNow}
-        actions={[
-          <Button size="small" variant="quiet">
-            Refresh allowance
-          </Button>,
-          <Button size="small">Add Cell</Button>,
-        ]}
       >
-        <ResourceGrid
+        <ResourceList
           label="Cells"
+          actions={[
+            <Button size="small" variant="quiet">
+              Refresh all
+            </Button>,
+            <Button size="small" variant="outline">
+              Add Cell
+            </Button>,
+          ]}
           entries={[
             {
               id: "c1",
               name: "cell-claude-1",
-              facts: "claude · subscription · max",
+              tags: ["claude", "subscription"],
               state: "success",
-              stateLabel: "ready",
+              stateLabel: "Ready",
               meters: [
                 { label: "5-hour window", value: 42, max: 100, detail: "resets 18:00" },
                 { label: "Weekly", value: 63, max: 100, detail: "resets Mon" },
               ],
+              facts: ["Plan max", "Synced 3m ago"],
               actions: [
                 <Button size="small" variant="outline">
-                  Use in runner
-                </Button>,
-                <Button size="small" variant="quiet">
-                  Refresh
+                  Run here
                 </Button>,
               ],
             },
             {
               id: "c2",
               name: "cell-codex-1",
-              facts: "codex · subscription",
+              tags: ["codex", "subscription"],
               state: "warning",
-              stateLabel: "needs login",
-              note: "Sign in on this machine: workcells auth login --id cell-codex-1",
+              stateLabel: "Needs login",
+              facts: ["Personal account"],
+              notices: [
+                {
+                  tone: "warning",
+                  content: "Sign in on this machine: workcells auth login --id cell-codex-1",
+                },
+              ],
               actions: [
                 <Button size="small" variant="outline">
-                  Copy command
-                </Button>,
-                <Button size="small" variant="quiet">
-                  Mark ready
+                  Run here
                 </Button>,
               ],
             },
             {
               id: "c3",
               name: "cell-pi",
-              facts: "pi · provider crabbro · $12.40",
+              tags: ["pi", "provider"],
               state: "warning",
-              stateLabel: "cooling 58m",
-              meters: [{ label: "5-hour window", value: 91, max: 100 }],
+              stateLabel: "Cooldown",
+              meters: [{ label: "5-hour window", value: 91, max: 100, detail: "resets in 58m" }],
+              facts: ["Provider crabbro", "Balance $12.40"],
+              notices: [
+                { tone: "info", content: "Cooling down until 15:23" },
+                { tone: "danger", content: "Rate limited by provider" },
+              ],
               actions: [
                 <Button size="small" variant="outline">
-                  Use in runner
-                </Button>,
-                <Button size="small" variant="quiet">
-                  Refresh
+                  Run here
                 </Button>,
               ],
             },
           ]}
-          footer={
-            <FollowUp
-              placeholder="Run a prompt on cell-claude-1 in ~/work/web…"
-              agent="cell-claude-1"
-            />
-          }
         />
       </ConsoleShell>
     </Frame>

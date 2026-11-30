@@ -76,7 +76,7 @@ const categories: Record<string, string> = {
   "task-workbench": "Lists and detail",
   "run-detail": "Lists and detail",
   "definition-catalog": "Lists and detail",
-  "resource-grid": "Dashboards and status",
+  "resource-list": "Dashboards and status",
   "coordination-board": "Dashboards and status",
   "goal-tracker": "Dashboards and status",
   "system-status": "Dashboards and status",

@@ -593,8 +593,8 @@ export const ConsoleCellsBlockStory = defineStory({
               ],
               facts: ["Plan max", "Synced 3m ago"],
               actions: [
-                <Button size="small" variant="outline">
-                  Run here
+                <Button size="small" variant="quiet">
+                  Refresh
                 </Button>,
               ],
             },
@@ -612,8 +612,8 @@ export const ConsoleCellsBlockStory = defineStory({
                 },
               ],
               actions: [
-                <Button size="small" variant="outline">
-                  Run here
+                <Button size="small" variant="quiet">
+                  Refresh
                 </Button>,
               ],
             },
@@ -630,8 +630,8 @@ export const ConsoleCellsBlockStory = defineStory({
                 { tone: "danger", content: "Rate limited by provider" },
               ],
               actions: [
-                <Button size="small" variant="outline">
-                  Run here
+                <Button size="small" variant="quiet">
+                  Refresh
                 </Button>,
               ],
             },

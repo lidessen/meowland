@@ -89,30 +89,14 @@ Four layers, each depending only on the ones below it:
    block catalog: whole screens such as a workbench shell, a list-and-detail view or a settings page,
    built only from public exports and installable as source.
 
-## The component contract (v1)
+## The component contract
 
-One document, checked by tests, that every exported component follows:
-
-- **Values**: `value` / `defaultValue` / `onValueChange` for the main value; `open` /
-  `defaultOpen` / `onOpenChange` for visibility; `checked`, `pressed`, `selected` and `expanded`
-  follow the same triple. A passed prop is controlled for the mount; omitted, a local Signal owns
-  it (the ownership rule the component model already states).
-- **Liveness**: every prop that a host may change (`disabled`, `readOnly`, `open`, `value`, labels)
-  is `MaybeSignal`; structural props (`items`, `triggers`, `columns`) are documented as fixed or
-  accept a Signal and render with `keyed`.
-- **State in the DOM**: one vocabulary on the carrier part: `data-state` (`open` / `closed`,
-  `checked` / `unchecked` / `indeterminate`, `active` / `inactive`), plus `data-disabled`,
-  `data-highlighted`, `data-selected`, `data-orientation` and `data-side`. Options stay
-  `data-option-*`. Old names are removed in the same change that migrates a family.
-- **Elements**: one polymorphism rule for actionable components: `href` renders a link, otherwise
-  a button; containers take `as` from a fixed list. No other component grows its own `href`.
-- **Copy**: user-visible strings come from one `labels` object per component with English
-  defaults, ready for `meowjsx/i18n`.
-- **Ids and ARIA**: generated ids only where an ARIA reference needs them; accessible names never
-  depend on visible-only content.
-- **Styling boundary**: theme rules stay zero-specificity, so host CSS must not reach library parts
-  with element selectors. The docs and gallery follow a written host-CSS rule and an audit catches
-  host selectors that match `[data-meowui-part]`.
+The contract now lives in [packages/meowtail/CONTRACT.md](../../packages/meowtail/CONTRACT.md).
+Version 2 replaced the v1 sketch that used to be here. It adopts UI SDK's conventions as the design
+basis: change details with `reason`, `source` and `cancel()`; controllers; boolean presence state
+attributes instead of `data-state`; `render` on every part instead of `as` and per-component
+`href`; features as parts; one component per ARIA pattern; and a shared name table. The reasons are
+in the [UI foundations proposal](2026-12-01-meowtail-ui-foundations.md#what-meowtail-takes-from-ui-sdk).
 
 A contract test walks `meowUIComponents`, renders each component's stories and checks prop types
 (through the generated API data), state attributes and ARIA patterns. Violations become a tracked
@@ -210,8 +194,9 @@ next to this plan before Phase 1 continues, and the spike branch is discarded.
 
 - **Use `@ui-sdk/core` or write behaviors in Meowtail?** Decided by the validation below, which
   opens Phase 1; no behavior is extracted before its result is recorded.
-- **How breaking can Phase 2 be?** All packages are alpha; the plan assumes breaking changes with
-  changelog entries and no compatibility shims, matching the repository's practice.
+- **How breaking can Phase 2 be?** Decided on 2026-12-01: fully breaking. Each migration replaces
+  the old API, attributes and design in one change with no compatibility layer, aliases or
+  deprecation period, and records the break in the changelog.
 - **Where blocks live**: in `meowtail` as a registry folder, or a separate `meowland-blocks`
   package. Decide in Phase 5 with the first two real blocks in hand.
 

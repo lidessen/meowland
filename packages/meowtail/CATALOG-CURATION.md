@@ -27,12 +27,15 @@ currently expose an `onRemove` prop.
 
 Use `Pill` for an interactive toggle or filter chip. Pass `onClick` for a button and control
 its selection with `active`; the component exposes `data-state="active"` or `"inactive"`.
-Without an action it renders a non-interactive span.
+Without an action it renders a non-interactive span. Under [contract v2](CONTRACT.md) its
+migration replaces `active` with `pressed` / `defaultPressed` / `onPressedChange` and the state
+attribute with `data-pressed`.
 
-## Add action: retire (deprecated)
+## Add action: remove
 
-`AddButton` is a thin convenience wrapper and remains exported for existing callers. New
-callers should compose the action directly:
+`AddButton` is a thin convenience wrapper that is still exported today. Under
+[contract v2](CONTRACT.md) it is removed outright, with no deprecation period, and its callers
+compose the action directly:
 
 ```tsx
 <Button>

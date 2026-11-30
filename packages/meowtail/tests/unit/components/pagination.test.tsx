@@ -1,7 +1,12 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
-import { Pagination, createMeowtail, paginationEntries } from "../../../src/index";
+import {
+  Pagination,
+  createMeowtail,
+  createPaginationController,
+  paginationEntries,
+} from "../../../src/index";
 import { mountComponent } from "./mount";
 
 function runtime() {
@@ -39,7 +44,7 @@ test("invalid page facts are rejected rather than guessed", () => {
 
 test("known total renders a labeled landmark with the current page marked", () => {
   const mounted = mountComponent(
-    <Pagination label="Run pages" page={1} pageCount={3} onPageChange={() => {}} />,
+    <Pagination aria-label="Run pages" page={1} pageCount={3} onPageChange={() => {}} />,
     runtime(),
   );
   const nav = mounted.host.querySelector("nav")!;
@@ -111,7 +116,7 @@ test("an unknown total shows the page fact and lets the host say whether a later
     <Pagination
       page={page}
       hasNext={hasNext}
-      pageStatus={(value, total) => `Page ${value} of ${total ?? "many"}`}
+      labels={{ status: (value, total) => `Page ${value} of ${total ?? "many"}` }}
       onPageChange={(next) => {
         calls.push(next);
       }}
@@ -133,4 +138,46 @@ test("an unknown total shows the page fact and lets the host say whether a later
   part("next")!.click();
   expect(calls).toEqual([3, 1]);
   mounted.unmount();
+});
+
+test("pagination shares cancellation, bounds and live copy with its controller", async () => {
+  const page = signal(4);
+  const count = signal(8);
+  const labels = signal({ next: "Forward" });
+  const controller = createPaginationController();
+  const calls: [number, string, string][] = [];
+  const { host, unmount } = mountComponent(
+    <Pagination
+      page={page}
+      pageCount={count}
+      labels={labels}
+      controller={controller}
+      onPageChange={(target, details) => {
+        calls.push([target, details.reason, details.source]);
+        if (target === 5) details.cancel();
+        else page.value = target;
+      }}
+      render={(bindings) => <nav {...bindings} data-testid="pages" />}
+    />,
+    runtime(),
+  );
+  const next = host.querySelector<HTMLButtonElement>('[data-slot="pagination-next"]')!;
+  expect(next.textContent).toBe("Forward");
+  expect(controller.setPage(5)).toBe(false);
+  expect(controller.setPage(9)).toBe(false);
+  next.click();
+  expect(page.value).toBe(4);
+  expect(calls).toEqual([
+    [5, "imperative", "programmatic"],
+    [5, "next-press", "virtual"],
+  ]);
+  count.value = 2;
+  labels.value = { next: "Continue" };
+  await Promise.resolve();
+  expect(page.value).toBe(4);
+  expect(host.querySelector('[aria-current="page"]')?.textContent).toBe("2");
+  expect(next.textContent).toBe("Continue");
+  expect(controller.setPage(2)).toBe(true);
+  unmount();
+  expect(controller.setPage(1)).toBe(false);
 });

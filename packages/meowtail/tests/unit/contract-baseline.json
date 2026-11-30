@@ -1694,11 +1694,6 @@
       "detail": "onValueChange"
     },
     {
-      "component": "pagination",
-      "kind": "change-details",
-      "detail": "onPageChange"
-    },
-    {
       "component": "risk-confirmation-action",
       "kind": "liveness",
       "detail": "value"

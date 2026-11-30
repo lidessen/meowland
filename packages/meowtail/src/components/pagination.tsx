@@ -1,13 +1,43 @@
-import { h, keyed, type Context, type Props } from "meowjsx";
+import { composePartRef, h, keyed, type Child, type Context, type Props } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Icon } from "../icons/icon";
+import { bindAgentActions } from "../internal/agent-actions";
+import {
+  createActivationOrigin,
+  createChangeDetails,
+  type ChangeDetails,
+} from "../shared/change-details";
 
 export type PaginationEntry =
   | { kind: "page"; page: number }
   | { kind: "gap"; side: "start" | "end" };
 
+export type PaginationChangeReason = "previous-press" | "next-press" | "page-press" | "imperative";
+
+export interface PaginationController {
+  /** Request a valid page while mounted. Returns false when the request is rejected. */
+  setPage(page: number): boolean;
+}
+
+const pageControllers = new WeakMap<PaginationController, PaginationController["setPage"]>();
+
+export function createPaginationController(): PaginationController {
+  const controller: PaginationController = {
+    setPage: (page) => pageControllers.get(controller)?.(page) ?? false,
+  };
+  return controller;
+}
+
+export interface PaginationLabels {
+  previous?: string;
+  next?: string;
+  page?: (page: number) => string;
+  /** The page fact replaces numbered pages when there are none or the bar is narrow. */
+  status?: (page: number, pageCount: number | undefined) => string;
+}
+
 export interface PaginationProps extends Props {
-  /** The current 1-based page. The host owns it: a click only calls onPageChange. */
+  /** The current 1-based page. The host commits it after accepting a change request. */
   page: MaybeSignal<number>;
   /**
    * Total pages when the host knows it; numbered pages are shown. Omit it for an unknown total:
@@ -16,23 +46,21 @@ export interface PaginationProps extends Props {
   pageCount?: MaybeSignal<number>;
   /** Whether a later page exists when pageCount is omitted. Ignored when pageCount is given. */
   hasNext?: MaybeSignal<boolean>;
-  onPageChange: (page: number) => void;
+  onPageChange: (page: number, details: ChangeDetails<PaginationChangeReason>) => void;
   /** The host is loading a page: controls keep focus and place but do not act. */
   busy?: MaybeSignal<boolean>;
   disabled?: MaybeSignal<boolean>;
   /** Pages kept on each side of the current one. Fixed for the mount. */
   siblings?: number;
-  /** Accessible name of the navigation landmark. */
-  label?: string;
-  previousLabel?: string;
-  nextLabel?: string;
-  /** Accessible name of a numbered page. */
-  pageLabel?: (page: number) => string;
-  /**
-   * The page fact: shown for an unknown total, and in place of the numbered pages when the bar is
-   * too narrow for them. pageCount is undefined when the total is unknown.
-   */
-  pageStatus?: (page: number, pageCount: number | undefined) => string;
+  /** Visible button labels, accessible page labels, and the page status text. */
+  labels?: MaybeSignal<PaginationLabels>;
+  controller?: PaginationController;
+  render?: (bindings: Props) => Child;
+  label?: never;
+  previousLabel?: never;
+  nextLabel?: never;
+  pageLabel?: never;
+  pageStatus?: never;
   className?: Props["className"];
 }
 
@@ -100,12 +128,9 @@ export function Pagination(
     busy = false,
     disabled = false,
     siblings = 1,
-    label = "Pagination",
-    previousLabel = "Previous",
-    nextLabel = "Next",
-    pageLabel = (value) => `Page ${value}`,
-    pageStatus = (value, total) =>
-      total === undefined ? `Page ${value}` : `Page ${value} of ${total}`,
+    labels,
+    controller,
+    render,
     className,
     ref,
     ...props
@@ -115,89 +140,137 @@ export function Pagination(
   const known = pageCount !== undefined;
   const current = derived(() => checkPage(unwrap(page)));
   const count = derived(() => (known ? checkPageCount(unwrap(pageCount)) : undefined));
+  const displayedPage = derived(() =>
+    Math.max(1, Math.min(current.value, count.value ?? Infinity)),
+  );
   const inert = derived(() => unwrap(busy) || unwrap(disabled));
-  const canPrevious = derived(() => current.value > 1);
+  const previousPage = derived(() => Math.min(current.value - 1, count.value ?? Infinity));
+  const canPrevious = derived(() => previousPage.value >= 1);
   const canNext = derived(() =>
     count.value === undefined ? unwrap(hasNext) : current.value < count.value,
   );
   // aria-disabled keeps focus on a control that reaches a boundary or waits for the host.
   const blocked = (available: { value: boolean }) =>
     derived(() => (inert.value || !available.value ? "true" : undefined));
-  const go = (target: number, available: boolean) => {
-    if (unwrap(busy) || unwrap(disabled) || !available || target === current.value) return;
-    onPageChange(target);
+  const go = (target: number, reason: PaginationChangeReason, event?: Event, source?: "agent") => {
+    if (inert.value || !Number.isInteger(target) || target < 1 || target === current.value)
+      return false;
+    const total = count.value;
+    const available =
+      total === undefined
+        ? target === previousPage.value || (target === current.value + 1 && canNext.value)
+        : target <= total;
+    if (!available) return false;
+    const details = createChangeDetails(reason, event, source);
+    onPageChange(target, details);
+    return !details.canceled;
+  };
+  if (controller) {
+    if (pageControllers.has(controller))
+      throw new Error("Pagination controller is already mounted");
+    pageControllers.set(controller, (page) => go(page, "imperative"));
+    context.onCleanup(() => pageControllers.delete(controller));
+  }
+  const controlEvents = (target: () => number, reason: PaginationChangeReason): Props => {
+    const origin = createActivationOrigin();
+    return {
+      onKeyDown: (event: KeyboardEvent) => origin.remember(event),
+      onClick: (event: MouseEvent) => go(target(), reason, origin.take(event)),
+    };
   };
   const entries = derived(() =>
     count.value === undefined ? [] : paginationEntries(current.value, count.value, siblings),
   );
 
-  return (
-    <nav
-      {...props}
-      className={className}
-      aria-label={label}
-      aria-busy={derived(() => (unwrap(busy) ? "true" : undefined))}
-      ref={[context.parts.root, ref]}
+  const content = [
+    <button
+      type="button"
+      aria-disabled={blocked(canPrevious)}
+      {...controlEvents(() => previousPage.value, "previous-press")}
+      ref={context.parts.previous}
     >
-      <button
-        type="button"
-        aria-disabled={blocked(canPrevious)}
-        onClick={() => go(current.value - 1, canPrevious.value)}
-        ref={context.parts.previous}
-      >
-        <Icon name="chevron-left" />
-        <span>{previousLabel}</span>
-      </button>
-      {known ? (
-        <ul ref={context.parts.list}>
-          {keyed(
-            entries,
-            (entry) => (entry.kind === "page" ? entry.page : `gap-${entry.side}`),
-            (entry) => {
-              const value = entry.value;
-              if (value.kind === "gap")
-                return (
-                  <li ref={context.parts.item}>
-                    <span aria-hidden="true" ref={context.parts.gap}>
-                      {"…"}
-                    </span>
-                  </li>
-                );
-              const isCurrent = derived(() => current.value === value.page);
+      <Icon name="chevron-left" />
+      <span>{derived(() => unwrap(labels)?.previous ?? "Previous")}</span>
+    </button>,
+    known ? (
+      <ul ref={context.parts.list}>
+        {keyed(
+          entries,
+          (entry) => (entry.kind === "page" ? entry.page : `gap-${entry.side}`),
+          (entry) => {
+            const value = entry.value;
+            if (value.kind === "gap")
               return (
                 <li ref={context.parts.item}>
-                  <button
-                    type="button"
-                    aria-label={pageLabel(value.page)}
-                    aria-current={derived(() => (isCurrent.value ? "page" : undefined))}
-                    aria-disabled={derived(() => (inert.value ? "true" : undefined))}
-                    onClick={() => go(value.page, true)}
-                    ref={context.parts.page}
-                  >
-                    {String(value.page)}
-                  </button>
+                  <span aria-hidden="true" ref={context.parts.gap}>
+                    {"…"}
+                  </span>
                 </li>
               );
-            },
-          )}
-        </ul>
-      ) : null}
-      <span ref={context.parts.status}>
-        {derived(() => pageStatus(current.value, count.value))}
-      </span>
-      <button
-        type="button"
-        aria-disabled={blocked(canNext)}
-        onClick={() => go(current.value + 1, canNext.value)}
-        ref={context.parts.next}
-      >
-        <span>{nextLabel}</span>
-        <Icon name="chevron-right" />
-      </button>
-    </nav>
-  );
+            const isCurrent = derived(() => displayedPage.value === value.page);
+            return (
+              <li ref={context.parts.item}>
+                <button
+                  type="button"
+                  aria-label={derived(
+                    () => unwrap(labels)?.page?.(value.page) ?? `Page ${value.page}`,
+                  )}
+                  aria-current={derived(() => (isCurrent.value ? "page" : undefined))}
+                  aria-disabled={derived(() => (inert.value ? "true" : undefined))}
+                  {...controlEvents(() => value.page, "page-press")}
+                  ref={context.parts.page}
+                >
+                  {String(value.page)}
+                </button>
+              </li>
+            );
+          },
+        )}
+      </ul>
+    ) : null,
+    <span ref={context.parts.status}>
+      {derived(() => {
+        const page = displayedPage.value;
+        const total = count.value;
+        const status =
+          total === 0
+            ? "No pages"
+            : total === undefined
+              ? `Page ${page}`
+              : `Page ${page} of ${total}`;
+        return unwrap(labels)?.status?.(page, total) ?? status;
+      })}
+    </span>,
+    <button
+      type="button"
+      aria-disabled={blocked(canNext)}
+      {...controlEvents(() => current.value + 1, "next-press")}
+      ref={context.parts.next}
+    >
+      <span>{derived(() => unwrap(labels)?.next ?? "Next")}</span>
+      <Icon name="chevron-right" />
+    </button>,
+  ];
+  const bindings: Props = {
+    ...props,
+    className,
+    "aria-label":
+      props["aria-label"] ?? (props["aria-labelledby"] === undefined ? "Pagination" : undefined),
+    "aria-busy": derived(() => (unwrap(busy) ? "true" : undefined)),
+    ref: [
+      composePartRef(context.parts.root),
+      (element: HTMLElement) =>
+        bindAgentActions(element, context.parts.root, {
+          setPage: (page) => typeof page === "number" && go(page, "imperative", undefined, "agent"),
+        }),
+      ref,
+    ],
+    children: content,
+  };
+  return render ? render(bindings) : <nav {...bindings} />;
 }
 Pagination.meta = {
   name: "pagination",
   parts: ["root", "previous", "list", "item", "page", "gap", "status", "next"],
+  agent: ["setPage"],
 } as const;

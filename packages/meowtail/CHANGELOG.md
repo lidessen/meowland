@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Route pagination buttons and programmatic controls through the same cancelable
+  page request.
+
 - Compose navigation lists with labelled native links and buttons. Preserve each
   layout's visual behavior and the library and docs catalog filtering hooks.
 

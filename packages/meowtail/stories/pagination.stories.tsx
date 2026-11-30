@@ -55,7 +55,7 @@ export const PaginationStory = defineStory({
             rows={mapSignal(page, rowsFor)}
           />
           <Pagination
-            label="Build run pages"
+            aria-label="Build run pages"
             page={page}
             pageCount={pageCount}
             onPageChange={(next) => {
@@ -76,7 +76,7 @@ export const PaginationStory = defineStory({
           align="start"
         >
           <Pagination
-            label="Activity pages"
+            aria-label="Activity pages"
             page={cursorPage}
             hasNext={mapSignal(cursorPage, (value) => value < cursorPages)}
             busy={loading}

@@ -201,3 +201,13 @@ The integrated browser sets passed nine tests in Chromium and nine in WebKit.
 The docs build produced 196 pages. In the isolated delivery check, all four
 affected registry blocks installed and typechecked. The shared navigation file
 was installed once, and DocsShell rendered from the installed sources.
+
+## Pagination requests
+
+Pagination now sends button, controller and authorized agent requests through
+one cancelable change callback. A cursor-based result only accepts adjacent
+pages. Reducing a known total changes the displayed window without updating
+the host's page. The preceding navigation and pagination additions bring
+`meowtail/components` to 566,216 gzip bytes against a 566,500-byte limit. All three
+pagination browser tests passed in both Chromium and WebKit. The full test suite
+passed 1,252 tests.

@@ -27,7 +27,7 @@ test("pagination keeps focus through a boundary and while the host loads", async
   const activity = page.getByRole("navigation", { name: "Activity pages" });
   const activityNext = activity.getByRole("button", { name: "Next" });
   await expect(activity.getByText("Page 1")).toBeVisible();
-  await activityNext.click();
+  await activityNext.press("Enter");
   await expect(activity).toHaveAttribute("aria-busy", "true");
   await expect(activityNext).toBeFocused();
   await expect(activity).not.toHaveAttribute("aria-busy", "true");

@@ -318,9 +318,13 @@ export {
 } from "./breadcrumb";
 export {
   Pagination,
+  createPaginationController,
   paginationEntries,
   type PaginationProps,
   type PaginationEntry,
+  type PaginationLabels,
+  type PaginationController,
+  type PaginationChangeReason,
 } from "./pagination";
 export {
   Markdown,

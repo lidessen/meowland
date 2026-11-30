@@ -5389,13 +5389,14 @@
     "description": "Moves through pages of a host-owned record set, with a known or unknown total.",
     "status": "Beta",
     "parts": ["root", "previous", "list", "item", "page", "gap", "status", "next"],
+    "agentActions": ["setPage"],
     "options": {},
     "props": [
       {
         "name": "page",
         "type": "MaybeSignal<number>",
         "optional": false,
-        "description": "The current 1-based page. The host owns it: a click only calls onPageChange.",
+        "description": "The current 1-based page. The host commits it after accepting a change request.",
         "liveness": "signal"
       },
       {
@@ -5415,7 +5416,7 @@
       },
       {
         "name": "onPageChange",
-        "type": "(page: number) => void",
+        "type": "(page: number, details: ChangeDetails<PaginationChangeReason>) => void",
         "optional": false,
         "liveness": "unknown"
       },
@@ -5443,41 +5444,22 @@
         "liveness": "fixed"
       },
       {
-        "name": "label",
-        "type": "string",
+        "name": "labels",
+        "type": "MaybeSignal<PaginationLabels>",
         "optional": true,
-        "description": "Accessible name of the navigation landmark.",
-        "default": "\"Pagination\"",
+        "description": "Visible button labels, accessible page labels, and the page status text.",
+        "liveness": "signal"
+      },
+      {
+        "name": "controller",
+        "type": "PaginationController",
+        "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "previousLabel",
-        "type": "string",
+        "name": "render",
+        "type": "(bindings: Props) => Child",
         "optional": true,
-        "default": "\"Previous\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "nextLabel",
-        "type": "string",
-        "optional": true,
-        "default": "\"Next\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "pageLabel",
-        "type": "(page: number) => string",
-        "optional": true,
-        "description": "Accessible name of a numbered page.",
-        "default": "(value) => `Page ${value}`",
-        "liveness": "unknown"
-      },
-      {
-        "name": "pageStatus",
-        "type": "(page: number, pageCount: number | undefined) => string",
-        "optional": true,
-        "description": "The page fact: shown for an unknown total, and in place of the numbered pages when the bar is too narrow for them. pageCount is undefined when the total is unknown.",
-        "default": "(value, total) => total === undefined ? `Page ${value}` : `Page ${value} of ${total}`",
         "liveness": "unknown"
       },
       {

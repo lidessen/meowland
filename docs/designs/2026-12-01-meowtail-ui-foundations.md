@@ -45,6 +45,7 @@ guide](https://github.com/vercel-labs/ui/blob/6965fac689a248d9385d23afae296f30ed
 | Every `on<Key>Change` gets `{ reason, source, event, cancel }`, with one reason vocabulary.                 | Adopt. Today callbacks report only the value (`onValueChange?: (value) => void` in `accordion.tsx` and `autocomplete.tsx`), so a host cannot tell Escape from an outside press or an agent from a user, and cannot refuse a change. Adds `source: "agent"`. |
 | `create<Name>Controller()` drives a mounted component; writes return `boolean`; popups return a result.     | Adopt. Signals cover controlled values but not verbs such as `scrollToEnd`, `focus` or "open and await the answer".                                                                                                                                         |
 | State is boolean presence attributes (`data-open`, `data-checked`, `data-highlighted`); no `data-state`.    | Adopt, replacing v1's `data-state`. Several states can hold at once, Tailwind's `data-open:` variants work without a plugin, and the docs can list attributes from source. Domain status moves to a valued `data-status`.                                   |
+| Every part carries `data-slot="<component>-<part>"`.                                                        | Adopt, replacing `data-meowui-part` and its `component/part` values.                                                                                                                                                                                        |
 | Every part changes its element through `render`; no `as`.                                                   | Adopt, replacing v1's `href` polymorphism and fixed `as` lists. One rule covers every part instead of two rules for two kinds of component.                                                                                                                 |
 | A feature that needs its own element is a part; one component per ARIA pattern.                             | Adopt. This decides the open `Combobox` question and gives the catalog a rule for retiring boolean feature props.                                                                                                                                           |
 | One name per idea (`loop`, `activation`, `presentation`, `modal`, `side`, `align`, `keepMounted`).          | Adopt the table into the contract.                                                                                                                                                                                                                          |
@@ -55,11 +56,15 @@ guide](https://github.com/vercel-labs/ui/blob/6965fac689a248d9385d23afae296f30ed
 | Docs tables for attributes, CSS variables, state and reasons are generated from source; a props test.       | Adopt in the docs site and the definition of done.                                                                                                                                                                                                          |
 | Per-entry size budget in CI.                                                                                | Adopt a `size-budget.json` for Meowtail's public entries.                                                                                                                                                                                                   |
 
-Meowtail keeps three things of its own. MeowJSX Signals remain the state model, because setup runs
+Meowtail keeps two things of its own. MeowJSX Signals remain the state model, because setup runs
 once per mount and a behavior can own Signals and return bindings without a store or hook layer.
-`data-meowui-part` remains the part identity, because the theme assembly and the host-CSS audit key
-on it and `data-slot` would add no capability. The theme, tokens and style options remain
-Meowtail's, because UI SDK deliberately ships no look.
+The theme, tokens and style options remain Meowtail's, because UI SDK deliberately ships no look.
+Part identity does not stay Meowtail's: `data-meowui-part="scroll-area/viewport"` becomes
+`data-slot="scroll-area-viewport"`, the attribute UI SDK and shadcn/ui both use, so a reader meets
+one fewer invented name. Because shadcn/ui writes the same attribute with overlapping values, theme
+selectors stay scoped under the theme root, and a page that mixes both libraries is a test case.
+The theme plumbing attributes (`data-meowui-theme-root`, `data-meowui-scope`,
+`data-meowui-color-scheme`) are not part identity and keep their names.
 
 ## Ownership from behavior to page
 
@@ -239,9 +244,12 @@ whether it fits their application, and take the source it actually installs.
 
 1. **Settle contract v2.** Run the bounded challenger review on
    [contract v2](../../packages/meowtail/CONTRACT.md) and this proposal. Rewrite the contract audit
-   to v2: it reports `data-state`, `as`, component-specific `href`, change callbacks without
-   details, stateful components without a controller, and boolean feature props. Regenerate the
-   baseline and the [status matrix](../../packages/meowtail/CONTRACT-STATUS.md).
+   to v2: it reports `data-state`, `data-meowui-part`, `as`, component-specific `href`, change
+   callbacks without details, stateful components without a controller, and boolean feature
+   props. Regenerate the baseline and the [status matrix](../../packages/meowtail/CONTRACT-STATUS.md).
+   Switch part identity to `data-slot` in one change across the MeowCSS part binding and theme
+   selectors, Meowtail, Meowslides, the agent bridge, the [host CSS rule](2026-11-27-host-css-rule.md)
+   and its audit, tests, stories and docs.
 2. **Build the shared engines.** The `change()` helper and reason vocabulary, the controller
    factory, `render` on parts, presence-attribute helpers, the popup engine and `ScrollArea`, each
    with unit tests, pattern checks and the UI SDK cases that apply. Add the per-entry size budget.

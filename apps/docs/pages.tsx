@@ -68,9 +68,20 @@ const TALL_TITLES = ["complete", "matrix", "panorama"];
  * so a composed scene needs more room than a single control.
  */
 export function isTallStory(story: StoryEntry): boolean {
+  if (story.id.startsWith("console-block-")) return true;
   if (story.group && TALL_GROUPS.has(story.group)) return true;
   const label = `${story.id} ${story.title}`.toLowerCase();
   return TALL_TITLES.some((marker) => label.includes(marker));
+}
+
+function isWideStory(story: StoryEntry): boolean {
+  return (
+    story.id.startsWith("console-block-") ||
+    (isTallStory(story) &&
+      (story.group === "Composition examples" ||
+        story.id.includes("app-shell") ||
+        story.id.includes("workspace-composition")))
+  );
 }
 
 /** The label of a story, without the component prefix the story title carries. */
@@ -537,6 +548,8 @@ function ComponentPage({
               title={storyLabel(story)}
               description={component.summary === story.description ? undefined : story.description}
               tall={isTallStory(story)}
+              wide={isWideStory(story)}
+              theme={story.id.startsWith("console-block-") ? "iris" : "standard"}
               {...sourceFor(state, story)}
             />
           ))}
@@ -657,7 +670,15 @@ function ExamplePage({ example, state }: { example: CatalogExample; state: DocsS
             description: example.name === example.title ? undefined : storyLabel(example.story),
             // The same framed specimen as a component page. An example is a whole page that
             // sizes itself from its viewport, so it takes the tall frame.
-            children: <Preview storyId={example.story.id} title={example.title} tall />,
+            children: (
+              <Preview
+                storyId={example.story.id}
+                title={example.title}
+                tall
+                wide={isWideStory(example.story)}
+                theme={example.story.id.startsWith("console-block-") ? "iris" : "standard"}
+              />
+            ),
           },
           {
             id: "code",

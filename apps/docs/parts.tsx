@@ -18,16 +18,20 @@ export function Preview({
   storyId,
   title,
   tall = false,
+  theme = "standard",
+  wide = false,
 }: {
   storyId: string;
   title: string;
   tall?: boolean;
+  theme?: string;
+  wide?: boolean;
 }): Child {
   return (
-    <Card variant="surface" className="docs-preview">
+    <Card variant="surface" className={wide ? "docs-preview docs-preview-wide" : "docs-preview"}>
       <iframe
         className={tall ? "docs-preview-frame docs-preview-frame-tall" : "docs-preview-frame"}
-        src={`/gallery/canvas.html?story=${encodeURIComponent(storyId)}&embedded=1&theme=standard&liveTheme=1`}
+        src={`/gallery/canvas.html?story=${encodeURIComponent(storyId)}&embedded=1&theme=${encodeURIComponent(theme)}&liveTheme=1`}
         loading="lazy"
         title={title}
       />
@@ -67,6 +71,8 @@ export function StoryExample({
   file,
   line,
   tall = false,
+  theme = "standard",
+  wide = false,
 }: {
   storyId: string;
   title: string;
@@ -75,8 +81,10 @@ export function StoryExample({
   file?: string;
   line?: number;
   tall?: boolean;
+  theme?: string;
+  wide?: boolean;
 }): Child {
-  const preview = <Preview storyId={storyId} title={title} tall={tall} />;
+  const preview = <Preview storyId={storyId} title={title} tall={tall} theme={theme} wide={wide} />;
   return (
     <Stack gap="compact" className="docs-example">
       <div className="docs-example-bar">

@@ -1271,6 +1271,31 @@ export const docsStyles = css`
       max-width: 928px;
     }
   }
+  @media (min-width: 1024px) {
+    .docs-article:has(.docs-preview-wide) {
+      max-width: 1200px;
+    }
+    .docs-article:has(.docs-preview-wide) .docs-reading-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .docs-article:has(.docs-preview-wide) .docs-sections,
+    .docs-article:has(.docs-preview-wide) .docs-toc {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .docs-article:has(.docs-preview-wide) .docs-toc {
+      position: static;
+    }
+    .docs-article:has(.docs-preview-wide) .docs-toc-desktop {
+      display: none;
+    }
+    .docs-article:has(.docs-preview-wide) .docs-toc-disclosure {
+      display: block;
+    }
+    .docs-preview-wide .docs-preview-frame-tall {
+      height: 680px;
+    }
+  }
   @media (max-width: 1100px) {
     .docs-home-hero {
       grid-template-columns: minmax(0, 1fr);

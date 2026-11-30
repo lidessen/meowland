@@ -41,7 +41,7 @@ Equivalents describe intent, not exact pixels: gaps and surfaces depend on the s
 
 ### Dashboards and status
 
-- resource-grid — Resource Grid: Cards for capacity-limited resources such as agent cells: state, meters and actions. Dependencies: meowjsx, meowtail; registry dependencies: none. Install: bun run meowland add resource-grid
+- resource-list — Resource List: Capacity-limited resources such as agent cells as one list: a count by state beside host actions, then a row per resource with its tags, state, actions, a bar per limit, facts and toned notices. Dependencies: meowjsx, meowtail; registry dependencies: none. Install: bun run meowland add resource-list
 - coordination-board — Coordination Board: A coordinator's board: goals off track and open findings beside active runs and the priority queue. Dependencies: meowjsx, meowtail; registry dependencies: console-parts. Install: bun run meowland add coordination-board
 - goal-tracker — Goal Tracker: Goals as cards with their milestones checked off, filtered by status, with the milestone total. Dependencies: meowjsx, meowtail; registry dependencies: coordination-board. Install: bun run meowland add goal-tracker
 - system-status — System Status: The host at a glance: figures, what waits beside what ran, component instances; and a summary for an empty detail column. Dependencies: meowjsx, meowtail; registry dependencies: console-parts. Install: bun run meowland add system-status

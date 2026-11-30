@@ -82,4 +82,16 @@ test("the preflight resets elements and any host rule still overrides it", async
   await expect(page.locator("#list")).toHaveCSS("padding-left", "0px");
   await expect(page.locator("#spaced")).toHaveCSS("margin-top", "12px");
   await expect(page.locator("#edge")).toHaveCSS("border-top-style", "solid");
+  // The reset keeps the browser's centering of a modal dialog.
+  await page.evaluate(() => {
+    const dialog = document.createElement("dialog");
+    dialog.id = "dialog";
+    dialog.style.width = "200px";
+    dialog.textContent = "Centered";
+    document.querySelector("main")!.append(dialog);
+    dialog.showModal();
+  });
+  const box = (await page.locator("#dialog").boundingBox())!;
+  const width = page.viewportSize()!.width;
+  expect(Math.abs(box.x + box.width / 2 - width / 2)).toBeLessThan(2);
 });

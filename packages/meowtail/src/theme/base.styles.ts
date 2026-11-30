@@ -56,6 +56,10 @@ export const foundationStyles = css`
     padding: 0;
     border: 0 solid ${uiTokens.line.edge};
   }
+  /* Browsers center a dialog with auto margins; the reset above must not pin it to a corner. */
+  :where([data-meowui-theme-root="meowui"] dialog) {
+    margin: auto;
+  }
   :where([data-meowui-theme-root="meowui"] :is(h1, h2, h3, h4, h5, h6)) {
     font-size: inherit;
     font-weight: inherit;

@@ -6,4 +6,4 @@ export {
 } from "./focus-modality";
 export { createMeowUITheme, type MeowUIThemeOptions } from "./theme-plugin";
 
-export { createMeowUtilityScanner } from "./scanner-plugin";
+export { createTailwind, createMeowUtilityScanner } from "./scanner-plugin";

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Compose NumberInput and Slider around native form controls. Share cancelable
+  values, commits, and controllers across pointer, keyboard, and agent requests.
+
 - Route pagination buttons and programmatic controls through the same cancelable
   page request.
 

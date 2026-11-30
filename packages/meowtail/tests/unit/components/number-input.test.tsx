@@ -1,58 +1,294 @@
 import { expect, test } from "bun:test";
-import { createRuntime, h, type Props } from "meowjsx";
+import { createRuntime, h } from "meowjsx";
+// eslint-disable-next-line no-unused-vars
+import { Fragment } from "meowjsx";
+import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import {
   NumberInput,
-  clampNumber,
-  formatNumber,
-  numberPrecision,
+  NumberInputControl,
+  NumberInputDecrement,
+  NumberInputIncrement,
+  Field,
+  FieldControl,
+  FieldLabel,
   createMeowtail,
+  createNumberInputController,
 } from "../../../src/index";
+import { createAgentBridge } from "../../../src/agent/bridge";
+import { mountComponent } from "./mount";
 
-test("step precision and clamping format a committed number", () => {
-  expect(numberPrecision(0.1)).toBe(1);
-  expect(formatNumber(1.26, 1)).toBe("1.3");
-  expect(clampNumber(12, 1, 10, 1, 1)).toBe(10);
-  expect(clampNumber(0.24, 0, 1, 0.1, 0)).toBe(0.2);
-});
+const parts = (
+  <>
+    <NumberInputDecrement />
+    <NumberInputControl />
+    <NumberInputIncrement />
+  </>
+);
 
-test("number input names its steppers and shows a committed default", () => {
+test("static number control has native form and range constraints", () => {
   const runtime = createRuntime();
   runtime.use(createMeowtail());
   const html = createWebRenderer(runtime).renderToHtml(
-    <NumberInput id="copies" name="copies" defaultValue={2} min={1} max={12} />,
+    <Field>
+      <FieldControl>
+        <NumberInput id="copies" name="copies" defaultValue={2} min={1} max={12} step={1} required>
+          {parts}
+        </NumberInput>
+      </FieldControl>
+      <FieldLabel>Copies</FieldLabel>
+    </Field>,
   );
-  expect(html).toContain('id="copies"');
+  expect(html).toContain('type="number"');
   expect(html).toContain('name="copies"');
-  expect(html).toContain('aria-label="Decrease"');
-  expect(html).toContain('aria-label="Increase"');
-  expect(html).toContain('data-icon="minus"');
-  expect(html).toContain('data-icon="plus"');
-  expect(html).toContain('d="M5 12h14"');
-  expect(html).toContain('d="M12 5v14"');
+  expect(html).toContain('min="1"');
+  expect(html).toContain('max="12"');
   expect(html).toContain('value="2"');
+  expect(html).toContain('<label for="copies"');
+  expect(html).toContain('aria-label="Increase"');
+  expect(html).toContain('aria-label="Decrease"');
 });
 
-test("steppers notify the caller and clamp at the bounds", () => {
-  const runtime = createRuntime();
-  const buttons: Props[] = [];
-  runtime.use({
-    render({ vnode }, next) {
-      if (vnode.type === "button") buttons.push(vnode.props);
-      return next(vnode);
-    },
-  });
-  const seen: Array<number | undefined> = [];
-  createWebRenderer(runtime).renderToHtml(
+test("typing preserves a draft and commits a normalized value once", async () => {
+  const changed: (number | null)[] = [];
+  const committed: (number | null)[] = [];
+  const view = mountComponent(
     <NumberInput
-      defaultValue={10}
+      aria-label="Number"
+      defaultValue={2}
       min={0}
       max={10}
       step={1}
-      onValueChange={(next) => seen.push(next)}
-    />,
+      onValueChange={(next) => changed.push(next)}
+      onValueCommit={(next) => committed.push(next)}
+    >
+      {parts}
+    </NumberInput>,
   );
-  (buttons[1]!.onClick as () => void)();
-  (buttons[0]!.onClick as () => void)();
-  expect(seen).toEqual([10, 9]);
+  try {
+    const input = view.host.querySelector<HTMLInputElement>('input[type="number"]')!;
+    const win = input.ownerDocument.defaultView!;
+    input.value = "8.7";
+    input.dispatchEvent(new win.Event("input", { bubbles: true }));
+    expect(input.value).toBe("8.7");
+    expect(changed).toEqual([]);
+    input.dispatchEvent(new win.FocusEvent("blur", { bubbles: false }));
+    await Promise.resolve();
+    expect(changed).toEqual([9]);
+    expect(committed).toEqual([9]);
+    expect(input.value).toBe("9");
+    input.dispatchEvent(new win.FocusEvent("blur"));
+    expect(committed).toEqual([9]);
+  } finally {
+    view.unmount();
+  }
+});
+
+test("controlled refusal and cancellation keep the owner's value", () => {
+  const value = signal<number | null>(2);
+  const controller = createNumberInputController();
+  let calls = 0;
+  const view = mountComponent(
+    <NumberInput
+      aria-label="Number"
+      value={value}
+      controller={controller}
+      onValueChange={(_next, details) => {
+        calls++;
+        details.cancel();
+      }}
+    >
+      {parts}
+    </NumberInput>,
+  );
+  try {
+    expect(controller.setValue(8)).toBe(false);
+    expect(calls).toBe(1);
+    expect(view.host.querySelector("input")!.value).toBe("2");
+    expect(controller.getValue()).toBe(2);
+  } finally {
+    view.unmount();
+  }
+});
+
+test("number reset restores the uncontrolled default but not a controlled owner", async () => {
+  for (const controlled of [false, true]) {
+    const value = signal<number | null>(3);
+    const view = mountComponent(
+      <form>
+        <NumberInput
+          aria-label="Number"
+          name="n"
+          value={controlled ? value : undefined}
+          defaultValue={controlled ? undefined : 1}
+          onValueChange={(next) => {
+            value.value = next;
+          }}
+        >
+          {parts}
+        </NumberInput>
+      </form>,
+    );
+    try {
+      const input = view.host.querySelector<HTMLInputElement>("input")!;
+      const form = input.form!;
+      if (controlled) value.value = 4;
+      else {
+        input.value = "5";
+        input.dispatchEvent(new input.ownerDocument.defaultView!.Event("input", { bubbles: true }));
+        input.dispatchEvent(new input.ownerDocument.defaultView!.FocusEvent("blur"));
+      }
+      await Promise.resolve();
+      form.reset();
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      expect(input.value).toBe(controlled ? "4" : "1");
+    } finally {
+      view.unmount();
+    }
+  }
+});
+
+test("declared number agent changes can be cancelled", async () => {
+  const seen: string[] = [];
+  const view = mountComponent(
+    <NumberInput
+      aria-label="Number"
+      defaultValue={1}
+      onValueChange={(_value, details) => {
+        seen.push(details.source);
+        details.cancel();
+      }}
+    >
+      {parts}
+    </NumberInput>,
+  );
+  try {
+    const bridge = createAgentBridge({ root: view.host });
+    const target = bridge.snapshot().find((node) => node.part === "number-input")!;
+    await expect(bridge.act({ targetRef: target.ref, type: "setValue", value: 2 })).rejects.toThrow(
+      "refused",
+    );
+    expect(seen).toEqual(["agent"]);
+  } finally {
+    view.unmount();
+  }
+});
+
+test("a completed draft emits one commit even when rounding preserves the value", () => {
+  const changes: (number | null)[] = [];
+  const commits: (number | null)[] = [];
+  const view = mountComponent(
+    <NumberInput
+      aria-label="Number"
+      defaultValue={2}
+      step={1}
+      onValueChange={(next) => changes.push(next)}
+      onValueCommit={(next) => commits.push(next)}
+    >
+      {parts}
+    </NumberInput>,
+  );
+  try {
+    const input = view.host.querySelector<HTMLInputElement>('input[type="number"]')!;
+    const win = input.ownerDocument.defaultView!;
+    input.value = "2.2";
+    input.dispatchEvent(new win.Event("input", { bubbles: true }));
+    input.dispatchEvent(new win.FocusEvent("blur"));
+    input.dispatchEvent(new win.FocusEvent("blur"));
+    expect(changes).toEqual([]);
+    expect(commits).toEqual([2]);
+    expect(input.value).toBe("2");
+  } finally {
+    view.unmount();
+  }
+});
+
+test("a cancelled native reset keeps an edited value", async () => {
+  const view = mountComponent(
+    <form>
+      <NumberInput aria-label="Number" defaultValue={1}>
+        {parts}
+      </NumberInput>
+    </form>,
+  );
+  try {
+    const input = view.host.querySelector<HTMLInputElement>('input[type="number"]')!;
+    const form = input.form!;
+    const win = input.ownerDocument.defaultView!;
+    input.value = "4";
+    input.dispatchEvent(new win.Event("input", { bubbles: true }));
+    input.dispatchEvent(new win.FocusEvent("blur"));
+    form.addEventListener("reset", (event) => event.preventDefault(), { once: true });
+    form.reset();
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(input.value).toBe("4");
+  } finally {
+    view.unmount();
+  }
+});
+
+test("disabling an edited field restores its owned value and releases the draft", async () => {
+  const disabled = signal(false);
+  const value = signal<number | null>(2);
+  const view = mountComponent(
+    <NumberInput aria-label="Number" value={value} disabled={disabled}>
+      {parts}
+    </NumberInput>,
+  );
+  try {
+    const input = view.host.querySelector<HTMLInputElement>('input[type="number"]')!;
+    input.value = "7";
+    input.dispatchEvent(new input.ownerDocument.defaultView!.Event("input", { bubbles: true }));
+    disabled.value = true;
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(input.value).toBe("2");
+    value.value = 4;
+    await Promise.resolve();
+    expect(input.value).toBe("4");
+  } finally {
+    view.unmount();
+  }
+});
+
+test("decimal steps commit without floating-point tails", () => {
+  const view = mountComponent(
+    <NumberInput aria-label="Number" min={0} max={1} step={0.1} defaultValue={0}>
+      {parts}
+    </NumberInput>,
+  );
+  try {
+    const input = view.host.querySelector<HTMLInputElement>('input[type="number"]')!;
+    const win = input.ownerDocument.defaultView!;
+    input.value = "0.24";
+    input.dispatchEvent(new win.Event("input", { bubbles: true }));
+    input.dispatchEvent(new win.FocusEvent("blur"));
+    expect(input.value).toBe("0.2");
+    expect(input.validity.stepMismatch).toBe(false);
+  } finally {
+    view.unmount();
+  }
+});
+
+test("a later controller change is not overwritten by deferred reset", async () => {
+  const controller = createNumberInputController();
+  const view = mountComponent(
+    <form>
+      <NumberInput aria-label="Number" defaultValue={1} controller={controller}>
+        {parts}
+      </NumberInput>
+    </form>,
+  );
+  try {
+    const form = view.host.querySelector("form")!;
+    controller.setValue(5);
+    form.reset();
+    controller.setValue(7);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(controller.getValue()).toBe(7);
+    expect(view.host.querySelector<HTMLInputElement>('input[type="number"]')!.value).toBe("7");
+  } finally {
+    view.unmount();
+  }
 });

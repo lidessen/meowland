@@ -63,6 +63,19 @@ export const sliderStyles = css`
     box-shadow: ${uiTokens.shadow.knob};
     transition: box-shadow ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
+  ${root}:dir(rtl) ${track} {
+    background: linear-gradient(
+      to left,
+      ${uiTokens.accent.base} 0%,
+      ${uiTokens.accent.base} var(--slider-fill, 0%),
+      ${uiTokens.surface.fill} var(--slider-fill, 0%),
+      ${uiTokens.surface.fill} 100%
+    );
+  }
+  ${root}:dir(rtl) ${thumb} {
+    left: auto;
+    right: clamp(0px, calc(var(--slider-fill, 0%) - 8px), calc(100% - 16px));
+  }
   ${control}:focus-visible {
     outline: none;
   }
@@ -92,6 +105,15 @@ export const sliderStyles = css`
   }
   ${root}:has(${control}:disabled) ${track} {
     background: ${mutedFill};
+  }
+  ${root}:dir(rtl):has(${control}:disabled) ${track} {
+    background: linear-gradient(
+      to left,
+      ${uiTokens.ink.secondary} 0%,
+      ${uiTokens.ink.secondary} var(--slider-fill, 0%),
+      ${uiTokens.surface.fill} var(--slider-fill, 0%),
+      ${uiTokens.surface.fill} 100%
+    );
   }
   ${root}:has(${control}:disabled) ${thumb} {
     box-shadow: none;

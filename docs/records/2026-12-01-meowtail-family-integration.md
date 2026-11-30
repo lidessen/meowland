@@ -211,3 +211,17 @@ the host's page. The preceding navigation and pagination additions bring
 `meowtail/components` to 566,216 gzip bytes against a 566,500-byte limit. All three
 pagination browser tests passed in both Chromium and WebKit. The full test suite
 passed 1,252 tests.
+
+## Native numeric controls
+
+NumberInput uses an actual number field. The browser keeps incomplete input
+while editing and validates the native form. The spinner preserves the native
+step base and synchronizes reset without overwriting a newer edit. Slider uses a
+native range input. The track and arrow keys use the same direction in RTL, and
+WebKit touch release commits once even when the browser emits no change event.
+The integrated browser suite passed 15 tests in Chromium and 10 in WebKit.
+
+Compared with the pagination baseline, numeric controls add 2,347 gzip bytes
+to the full entry and 2,309 bytes to the components entry. Their ceilings move
+to 593,000 and 569,500 bytes respectively. The dedicated Button, chat, registry
+and theme ceilings hold.

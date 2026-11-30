@@ -18,6 +18,9 @@ import {
   Inline,
   Input,
   NumberInput,
+  NumberInputDecrement,
+  NumberInputControl,
+  NumberInputIncrement,
   SearchInput,
   SegmentedControl,
   SegmentedControlLabel,
@@ -128,7 +131,11 @@ export const BasicQualityControlsStory = defineStory({
                 <SelectList />
               </SelectContent>
             </Select>
-            <NumberInput defaultValue={10} aria-label="Limit" />
+            <NumberInput defaultValue={10} aria-label="Limit">
+              <NumberInputDecrement />
+              <NumberInputControl />
+              <NumberInputIncrement />
+            </NumberInput>
             <SegmentedControl
               id="basic-quality-row-view"
               value={view}

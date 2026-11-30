@@ -112,10 +112,17 @@ export {
 } from "./input";
 export {
   NumberInput,
+  NumberInputControl,
+  NumberInputDecrement,
+  NumberInputIncrement,
+  NumberInputValue,
+  createNumberInputController,
   type NumberInputProps,
-  clampNumber,
-  formatNumber,
-  numberPrecision,
+  type NumberInputPartProps,
+  type NumberInputState,
+  type NumberInputController,
+  type NumberInputValueChangeReason,
+  type NumberInputValueCommitReason,
 } from "./number-input";
 export {
   Checkbox,
@@ -129,7 +136,20 @@ export {
   type CheckboxController,
   type CheckboxCheckedChangeReason,
 } from "./checkbox";
-export { Slider, type SliderProps } from "./slider";
+export {
+  Slider,
+  SliderControl,
+  SliderTrack,
+  SliderThumb,
+  SliderValue,
+  createSliderController,
+  type SliderProps,
+  type SliderPartProps,
+  type SliderState,
+  type SliderController,
+  type SliderValueChangeReason,
+  type SliderValueCommitReason,
+} from "./slider";
 export { Progress, type ProgressProps, progressOptions } from "./progress";
 export { Avatar, type AvatarProps, avatarOptions, initialsFromName } from "./avatar";
 export { Link, type LinkProps } from "./link";

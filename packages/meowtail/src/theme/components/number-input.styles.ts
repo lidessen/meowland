@@ -19,6 +19,7 @@ export const numberInputStyles = css`
     padding: 0 3px;
   }
   ${control} {
+    appearance: textfield;
     box-sizing: border-box;
     flex: 0 0 auto;
     width: 4.5rem;
@@ -32,6 +33,11 @@ export const numberInputStyles = css`
     font-variant-numeric: tabular-nums;
     text-align: center;
     outline: none;
+  }
+  ${control}::-webkit-inner-spin-button,
+  ${control}::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
   }
   ${stepper} {
     appearance: none;

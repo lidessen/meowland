@@ -25,7 +25,12 @@ import {
 import { CodeBlock } from "../../../src/components/code-block";
 import { MetaRow } from "../../../src/components/meta-row";
 import { NavItem, NavItemLabel } from "../../../src/components/nav-item";
-import { NumberInput } from "../../../src/components/number-input";
+import {
+  NumberInput,
+  NumberInputDecrement,
+  NumberInputControl,
+  NumberInputIncrement,
+} from "../../../src/components/number-input";
 import { Pill } from "../../../src/components/pill";
 import { Popover, PopoverTrigger, PopoverContent } from "../../../src/components/popover";
 import {
@@ -44,7 +49,13 @@ import {
   SegmentedControlItem,
   SegmentedControlItemLabel,
 } from "../../../src/components/segmented-control";
-import { Slider } from "../../../src/components/slider";
+import {
+  Slider,
+  SliderControl,
+  SliderTrack,
+  SliderThumb,
+  SliderValue,
+} from "../../../src/components/slider";
 import { TextShimmer } from "../../../src/components/text-shimmer";
 import { WorkCard } from "../../../src/components/work-card";
 import { Timeline, TimelineItem } from "../../../src/components/timeline";
@@ -89,7 +100,7 @@ test("controlled false, zero, and empty string stay live after mount", async () 
   const active = signal(false);
   const open = signal(false);
   const sliderValue = signal(0);
-  const numberValue = signal<number | undefined>(0);
+  const numberValue = signal<number | null>(0);
   const choice = signal("");
   const progress = signal<number | undefined>(0);
   const checked = signal(false);
@@ -101,8 +112,18 @@ test("controlled false, zero, and empty string stay live after mount", async () 
         <PopoverTrigger render={(bindings) => <button {...bindings}>Open</button>} />
         <PopoverContent keepMounted>Panel</PopoverContent>
       </Popover>
-      <Slider label="Amount" value={sliderValue} />
-      <NumberInput value={numberValue} />
+      <Slider aria-label="Amount" value={sliderValue}>
+        <SliderControl />
+        <SliderTrack>
+          <SliderThumb />
+        </SliderTrack>
+        <SliderValue />
+      </Slider>
+      <NumberInput aria-label="Number" value={numberValue}>
+        <NumberInputDecrement />
+        <NumberInputControl />
+        <NumberInputIncrement />
+      </NumberInput>
       <Select
         items={[
           { value: "", label: "None" },
@@ -155,7 +176,7 @@ test("controlled false, zero, and empty string stay live after mount", async () 
 
   active.value = true;
   sliderValue.value = 25;
-  numberValue.value = undefined;
+  numberValue.value = null;
   choice.value = "alpha";
   progress.value = undefined;
   checked.value = true;

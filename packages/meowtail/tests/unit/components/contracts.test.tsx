@@ -22,8 +22,15 @@ import {
   ItemTitle,
   ItemContent,
   NumberInput,
+  NumberInputDecrement,
+  NumberInputControl,
+  NumberInputIncrement,
   SearchInput,
   Slider,
+  SliderControl,
+  SliderTrack,
+  SliderThumb,
+  SliderValue,
   Stat,
   StatLabel,
   StatValue,
@@ -383,17 +390,28 @@ test("input and display signals update mounted components and guard changes", as
         onCheck={() => changes.push("check")}
       />
       <NumberInput
+        aria-label="Number"
         disabled={disabled}
         readOnly={readOnly}
         onValueChange={() => changes.push("number")}
-      />
+      >
+        <NumberInputDecrement />
+        <NumberInputControl />
+        <NumberInputIncrement />
+      </NumberInput>
       <SearchInput
         label="Search"
         disabled={disabled}
         readOnly={readOnly}
         onInput={() => changes.push("search")}
       />
-      <Slider label="Volume" disabled={disabled} onValueChange={() => changes.push("slider")} />
+      <Slider aria-label="Volume" disabled={disabled} onValueChange={() => changes.push("slider")}>
+        <SliderControl />
+        <SliderTrack>
+          <SliderThumb />
+        </SliderTrack>
+        <SliderValue />
+      </Slider>
       <Item render={(part) => <a {...part} href="#one" />} current={selected}>
         <ItemContent>
           <ItemTitle>{"One"}</ItemTitle>
@@ -414,7 +432,7 @@ test("input and display signals update mounted components and guard changes", as
     const check = Array.from(view.host.querySelectorAll("button")).find((button) =>
       button.textContent?.includes("Check environment"),
     )!;
-    const number = view.host.querySelector<HTMLInputElement>('[role="spinbutton"]')!;
+    const number = view.host.querySelector<HTMLInputElement>('input[type="number"]')!;
     const steps = view.host.querySelectorAll<HTMLButtonElement>(
       '[aria-label="Decrease"], [aria-label="Increase"]',
     );

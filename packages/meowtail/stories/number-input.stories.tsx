@@ -1,7 +1,17 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Field, FieldControl, FieldDescription, FieldLabel, NumberInput, Stack } from "meowtail";
+import {
+  Field,
+  FieldControl,
+  FieldDescription,
+  FieldLabel,
+  NumberInput,
+  NumberInputDecrement,
+  NumberInputControl,
+  NumberInputIncrement,
+  Stack,
+} from "meowtail";
 
 export const NumberInputStory = defineStory({
   id: "number-input",
@@ -9,11 +19,10 @@ export const NumberInputStory = defineStory({
   group: "Forms and selection",
   groupOrder: 40,
   component: "NumberInput",
-  description:
-    "Type a number or use the stepper. Values clamp to min, max and step on commit, and the committed figure uses the decimal places of the step.",
-  covers: ["NumberInput stepper", "min/max/step", "formatting", "disabled"],
+  description: "Type a number or use the stepper. Values clamp to min, max and step on commit.",
+  covers: ["NumberInput stepper", "min/max/step", "disabled"],
   render: () => {
-    const quantity = signal<number | undefined>(2);
+    const quantity = signal<number | null>(2);
     return (
       <Stack align="start">
         <Field>
@@ -29,19 +38,31 @@ export const NumberInputStory = defineStory({
               onValueChange={(next) => {
                 quantity.value = next;
               }}
-            />
+            >
+              <NumberInputDecrement />
+              <NumberInputControl />
+              <NumberInputIncrement />
+            </NumberInput>
           </FieldControl>
         </Field>
         <Field>
           <FieldLabel>Line height</FieldLabel>
           <FieldControl>
-            <NumberInput id="story-leading" defaultValue={1.5} min={1} max={2} step={0.1} />
+            <NumberInput id="story-leading" defaultValue={1.5} min={1} max={2} step={0.1}>
+              <NumberInputDecrement />
+              <NumberInputControl />
+              <NumberInputIncrement />
+            </NumberInput>
           </FieldControl>
         </Field>
         <Field>
           <FieldLabel>Unavailable</FieldLabel>
           <FieldControl>
-            <NumberInput id="story-locked" defaultValue={3} disabled />
+            <NumberInput id="story-locked" defaultValue={3} disabled>
+              <NumberInputDecrement />
+              <NumberInputControl />
+              <NumberInputIncrement />
+            </NumberInput>
           </FieldControl>
         </Field>
       </Stack>

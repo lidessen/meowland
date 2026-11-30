@@ -1,7 +1,16 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Field, FieldControl, FieldLabel, Slider } from "meowtail";
+import {
+  Field,
+  FieldControl,
+  FieldLabel,
+  Slider,
+  SliderControl,
+  SliderTrack,
+  SliderThumb,
+  SliderValue,
+} from "meowtail";
 import { Specimen, Specimens } from "./specimen";
 
 export const SliderStory = defineStory({
@@ -23,7 +32,7 @@ export const SliderStory = defineStory({
             <FieldControl>
               <Slider
                 id="story-volume"
-                label="Volume"
+
                 min={0}
                 max={100}
                 step={5}
@@ -31,12 +40,24 @@ export const SliderStory = defineStory({
                 onValueChange={(next) => {
                   volume.value = next;
                 }}
-              />
+              >
+                <SliderControl />
+                <SliderTrack>
+                  <SliderThumb />
+                </SliderTrack>
+                <SliderValue />
+              </Slider>
             </FieldControl>
           </Field>
         </Specimen>
         <Specimen label="Disabled" align="start">
-          <Slider label="Unavailable" defaultValue={20} disabled />
+          <Slider aria-label="Unavailable" defaultValue={20} disabled>
+            <SliderControl />
+            <SliderTrack>
+              <SliderThumb />
+            </SliderTrack>
+            <SliderValue />
+          </Slider>
         </Specimen>
       </Specimens>
     );

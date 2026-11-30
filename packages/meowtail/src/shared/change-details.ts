@@ -28,6 +28,19 @@ export type ExpansionChangeReason = "toggle-press" | "arrow-key" | "asterisk-key
 export type ActionChangeReason = "action-press" | "imperative";
 export type InputChangeReason = "input-edit" | "imperative";
 export type ToggleChangeReason = "input-press" | "imperative";
+export type NumericChangeReason =
+  | "input-edit"
+  | "increment-press"
+  | "decrement-press"
+  | "arrow-key"
+  | "imperative";
+export type NumericCommitReason =
+  | "focus-out"
+  | "enter-key"
+  | "increment-press"
+  | "decrement-press"
+  | "control-commit"
+  | "imperative";
 
 export interface ChangeDetails<Reason extends string> {
   readonly reason: Reason;

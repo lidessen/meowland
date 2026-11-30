@@ -1042,6 +1042,26 @@
       "source": "src/components/number-input.tsx"
     },
     {
+      "name": "number-input-control",
+      "symbol": "NumberInputControl",
+      "source": "src/components/number-input.tsx"
+    },
+    {
+      "name": "number-input-decrement",
+      "symbol": "NumberInputDecrement",
+      "source": "src/components/number-input.tsx"
+    },
+    {
+      "name": "number-input-increment",
+      "symbol": "NumberInputIncrement",
+      "source": "src/components/number-input.tsx"
+    },
+    {
+      "name": "number-input-value",
+      "symbol": "NumberInputValue",
+      "source": "src/components/number-input.tsx"
+    },
+    {
       "name": "output-block",
       "symbol": "OutputBlock",
       "source": "src/components/output-block.tsx"
@@ -1387,6 +1407,26 @@
       "source": "src/components/slider.tsx"
     },
     {
+      "name": "slider-control",
+      "symbol": "SliderControl",
+      "source": "src/components/slider.tsx"
+    },
+    {
+      "name": "slider-thumb",
+      "symbol": "SliderThumb",
+      "source": "src/components/slider.tsx"
+    },
+    {
+      "name": "slider-track",
+      "symbol": "SliderTrack",
+      "source": "src/components/slider.tsx"
+    },
+    {
+      "name": "slider-value",
+      "symbol": "SliderValue",
+      "source": "src/components/slider.tsx"
+    },
+    {
       "name": "spinner",
       "symbol": "Spinner",
       "source": "src/components/spinner.tsx"
@@ -1689,19 +1729,9 @@
       "detail": "descriptionId"
     },
     {
-      "component": "number-input",
-      "kind": "change-details",
-      "detail": "onValueChange"
-    },
-    {
       "component": "risk-confirmation-action",
       "kind": "liveness",
       "detail": "value"
-    },
-    {
-      "component": "slider",
-      "kind": "change-details",
-      "detail": "onValueChange"
     },
     {
       "component": "table",

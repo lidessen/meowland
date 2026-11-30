@@ -1,6 +1,6 @@
 # Component contract status
 
-This table is generated from the v2 static audit: 323 component entries and 21 findings (change-details: 9, liveness: 8, props-uninspected: 3, retired-prop: 1). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
+This table is generated from the v2 static audit: 331 component entries and 19 findings (change-details: 7, liveness: 8, props-uninspected: 3, retired-prop: 1). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
 
 The audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness and owned JSX state. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).
 
@@ -213,7 +213,11 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `navigation-rail-section-items`    | Experimental | None detected by these rules                                                                          |
 | `navigation-rail-section-label`    | Experimental | None detected by these rules                                                                          |
 | `navigation-rail-section-shortcut` | Experimental | None detected by these rules                                                                          |
-| `number-input`                     | Beta         | change-details: `onValueChange`                                                                       |
+| `number-input`                     | Beta         | None detected by these rules                                                                          |
+| `number-input-control`             | Experimental | None detected by these rules                                                                          |
+| `number-input-decrement`           | Experimental | None detected by these rules                                                                          |
+| `number-input-increment`           | Experimental | None detected by these rules                                                                          |
+| `number-input-value`               | Experimental | None detected by these rules                                                                          |
 | `output-block`                     | Beta         | None detected by these rules                                                                          |
 | `page`                             | Beta         | None detected by these rules                                                                          |
 | `page-frame`                       | Beta         | None detected by these rules                                                                          |
@@ -282,7 +286,11 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `sidebar`                          | Experimental | None detected by these rules                                                                          |
 | `skeleton`                         | Beta         | None detected by these rules                                                                          |
 | `skeleton-boundary`                | Beta         | None detected by these rules                                                                          |
-| `slider`                           | Beta         | change-details: `onValueChange`                                                                       |
+| `slider`                           | Beta         | None detected by these rules                                                                          |
+| `slider-control`                   | Experimental | None detected by these rules                                                                          |
+| `slider-thumb`                     | Experimental | None detected by these rules                                                                          |
+| `slider-track`                     | Experimental | None detected by these rules                                                                          |
+| `slider-value`                     | Experimental | None detected by these rules                                                                          |
 | `spinner`                          | Beta         | None detected by these rules                                                                          |
 | `stack`                            | Beta         | None detected by these rules                                                                          |
 | `stat`                             | Beta         | None detected by these rules                                                                          |

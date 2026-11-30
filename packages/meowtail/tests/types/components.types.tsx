@@ -19,8 +19,15 @@ import {
   Inline,
   Link,
   NumberInput,
+  NumberInputDecrement,
+  NumberInputControl,
+  NumberInputIncrement,
   Progress,
   Slider,
+  SliderControl,
+  SliderTrack,
+  SliderThumb,
+  SliderValue,
   Avatar,
   Accordion,
   AccordionItem,
@@ -131,8 +138,42 @@ const field: JSX.Element = (
 const progress: JSX.Element = <Progress label="Copying" value={1} max={4} />;
 const avatar: JSX.Element = <Avatar name="Ada Lovelace" size="small" />;
 const link: JSX.Element = <Link href="#docs">Docs</Link>;
-const slider: JSX.Element = <Slider label="Volume" defaultValue={40} />;
-const numberInput: JSX.Element = <NumberInput defaultValue={2} min={1} max={12} />;
+const slider: JSX.Element = (
+  <Slider aria-label="Volume" defaultValue={40}>
+    <SliderControl />
+    <SliderTrack>
+      <SliderThumb />
+    </SliderTrack>
+    <SliderValue />
+  </Slider>
+);
+const numberInput: JSX.Element = (
+  <NumberInput defaultValue={2} min={1} max={12}>
+    <NumberInputDecrement />
+    <NumberInputControl />
+    <NumberInputIncrement />
+  </NumberInput>
+);
+const emptyNumber: JSX.Element = (
+  <NumberInput value={null}>
+    <NumberInputControl />
+  </NumberInput>
+);
+const invalidSlider: JSX.Element = (
+  // @ts-expect-error A native range always has a numeric value.
+  <Slider value={null}>
+    <SliderControl />
+  </Slider>
+);
+const oldSliderLabel: JSX.Element = (
+  // @ts-expect-error Name a slider with FieldLabel or aria-label.
+  <Slider label="Volume">
+    <SliderControl />
+  </Slider>
+);
+void emptyNumber;
+void invalidSlider;
+void oldSliderLabel;
 const accordion: JSX.Element = (
   <Accordion>
     <AccordionItem value="general">

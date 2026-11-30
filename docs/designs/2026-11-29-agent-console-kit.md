@@ -252,9 +252,9 @@ shell: each agent turn composes ChatReasoning, ChatToolCall rows with the runnin
 a TaskList plan with claims and the reply; a bar composer is bound to the agent, and the task's
 properties sit beside it on a wide screen. Assembling it found one friction: ChatConversation
 needs a constrained height from its host ("give the root a constrained height"), and as a flex
-child it collapsed to zero until the block gave it `flex: 1 1 0`. A later change could let it fill
-a flex parent by default. On a phone a claim chip narrows a long criterion; the chip could wrap
-under the label there.
+child it collapsed to zero until the block gave it `flex: 1 1 0`. ChatConversation now fills
+a flex parent by default (2026-11-30). On a list narrower than 400px a claim chip now moves under
+its step instead of narrowing a long criterion.
 
 ### Adoption in Workcells (2026-11-30)
 

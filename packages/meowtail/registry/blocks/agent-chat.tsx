@@ -69,7 +69,7 @@ export function AgentChat(props: AgentChatProps, context: ComponentRenderContext
   const conversation = (
     <Stack gap="normal" style={{ height: "100%" }}>
       <LayoutItem grow shrink style={{ display: "flex", flexDirection: "column", minHeight: 0 }}>
-        <ChatConversation ariaLabel={props.label} style={{ flex: "1 1 0" }}>
+        <ChatConversation ariaLabel={props.label}>
           <ChatMessageList ariaLabel={props.label}>
             {props.dateLabel ? <ChatMessageListDate label={props.dateLabel} /> : null}
             {props.turns.map((turn) => (

@@ -17,8 +17,12 @@
   (new part `duration`) and the state word stays for assistive technology only. The default
   `auto` density is unchanged apart from showing `duration` when given.
 
+- `ChatConversation` fills a height-constrained flex column by default instead of collapsing to
+  zero; a block parent still sets its height.
+
 - `TaskListEntry.claim`: what the agent reports for a step, shown as a soft accent chip beside the
-  label (new part `claim`). It never changes the step's verified `state`.
+  label (new part `claim`). It never changes the step's verified `state`. On a list narrower than
+  400px the chip moves under its step, aligned with the label.
 
 - `Progress` takes `shape: "ring"` (a 56px ring that shows its children in the middle) and
   `tone` (`accent`, `warning`, `danger`) for amounts near or past a limit, on the ring and the bar.

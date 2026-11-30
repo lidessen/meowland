@@ -1410,7 +1410,7 @@
   {
     "name": "chat-conversation",
     "symbol": "ChatConversation",
-    "description": "A scrolling transcript that follows new messages. Optional scroll owner for append-only transcripts. Give the root a constrained height. Do not combine with an application-owned scroll controller. Children can use ChatMessageList.",
+    "description": "A scrolling transcript that follows new messages. Optional scroll owner for append-only transcripts. Give the root a constrained height, or place it in a height-constrained flex column, where it takes the free space. Do not combine with an application-owned scroll controller. Children can use ChatMessageList.",
     "status": "Beta",
     "parts": ["root", "viewport", "content", "latest"],
     "options": {},

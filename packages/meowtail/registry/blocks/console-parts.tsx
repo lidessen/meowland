@@ -52,6 +52,8 @@ export interface ConsoleRecord {
   state: ConsoleState;
   /** One line of facts under the title: id, project, reason. */
   facts: readonly string[];
+  /** Makes the row a link to the record; the host's router handles the click. */
+  href?: string;
   /** Short age such as "3m". */
   age?: string;
   tag?: { label: string; tone?: "neutral" | "accent" | "warning" | "success" | "danger" };
@@ -82,11 +84,20 @@ export function RecordList(props: {
           </Inline>
           {group.records.map((record) => (
             <Item
-              as="button"
+              as={record.href ? undefined : "button"}
+              href={record.href}
               size="compact"
               role="listitem"
               selected={selected(record.id)}
-              onClick={() => props.onSelect?.(record)}
+              onClick={
+                props.onSelect
+                  ? (event: MouseEvent) => {
+                      if (record.href && (event.metaKey || event.ctrlKey || event.shiftKey)) return;
+                      if (record.href) event.preventDefault();
+                      props.onSelect?.(record);
+                    }
+                  : undefined
+              }
               leading={<StateMark state={record.state} />}
               title={record.title}
               description={record.facts.join(" · ")}

@@ -193,25 +193,44 @@ their meaning. DOM-level actions remain only for host markup that is not a Meowt
 manifest records each component's agent actions, so the docs and the agent guide read them from
 the same source.
 
-## Catalog changes
+## Design corrections
 
-Start with the change-details helper, controllers, the popup engine and `ScrollArea`, since every
-later migration uses them. Keep adjustable split panes as a candidate for a workspace whose users
-need to resize panes; that use case must establish minimum widths, keyboard behavior, and who owns
-the saved proportions. Apply "one component per ARIA pattern": `Select` stays the native select,
-`ChoiceSelect` becomes the button-triggered listbox select, `Autocomplete` stays free text with
-suggestions, and an editable constrained choice is a new `Combobox`. Boolean feature props such as
-`searchable` or `clearable` become parts. [Component catalog](../../packages/meowtail/COMPONENTS.md)
+The migration is the chance to fix every design that contract v2 rules out, not only the ones
+UI SDK names. A source survey at `ce4f9c6` found the following. Each row is removed or replaced in
+its family's migration; nothing survives in its old form.
+
+| Area                   | Current design                                                                                                                                                                                                                                          | Correction                                                                                                                                                                                                                                       |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Overlay triggers       | `Popover`, `Menu` and `Tooltip` take `trigger: (bindings) => Child`.                                                                                                                                                                                    | `PopoverTrigger`, `MenuTrigger`, `TooltipTrigger` parts wrapping the application's element through `render`.                                                                                                                                     |
+| Positioning            | `placement` (`top`, `bottom`, `right`) beside `align` (`start`, `end`); `anchorRect` and `anchorElement`; `matchTriggerWidth`. Menu has `align` without a side.                                                                                         | `side`, `align` (with `center`), offsets and `collisionPadding` on every positioned `Content`; one `anchor`; `--anchor-width` for width matching. One `position()` engine.                                                                       |
+| Dialogs                | `Dialog` is a bare themed `<dialog>` without open state; `Modal` is a separate controlled-only widget with `title`, `description`, `actions` and `closeLabel` props.                                                                                    | One `Dialog` on the popup engine: `Dialog`, `DialogTrigger`, `DialogContent`, `DialogTitle`, `DialogDescription`, `DialogClose`, the full `open` triple and a controller. `Modal` is removed.                                                    |
+| Confirmations          | `RiskConfirmation` reports `onCancel` and `onConfirm`; `ImageLightbox` reports `onClose`.                                                                                                                                                               | `onOpenChange` with a reason; the chosen action is the popup result. `confirm()` from the overlay host for confirmations opened from code.                                                                                                       |
+| Toasts                 | `Toast` is one presentational element with `message`, `icon`, `actions` and a free `role`.                                                                                                                                                              | `ToastRegion` with a queue, `toast()` from code, parts for title, description, action and close, and `priority` instead of `role`.                                                                                                               |
+| ID wiring              | `labelledBy`, `describedBy`, `triggerId`, `htmlFor`, `descriptionId` and `errorId` props.                                                                                                                                                               | `Title`, `Description`, `Label` and `Error` parts wire references themselves; author ids win.                                                                                                                                                    |
+| Accessible names       | 40 component files declare a `label` field, often a required string used only as the accessible name (`Tabs`, `Toolbar`, `TreeView`, `Accordion`); `Checkbox` adds `labelHidden`.                                                                       | Names from content, a `Label` part, `aria-label` or `aria-labelledby`, with a development warning when missing.                                                                                                                                  |
+| Markup props           | `title`, `description`, `actions`, `icon`, `message` or `error` props typed `Child` in 33 component files, including Field, Modal, Toast, Alert, PageHeader, Section and WorkCard.                                                                      | Parts. A ready-made styled composition stays available only as a composition of the same public parts.                                                                                                                                           |
+| Data versus parts      | `Tabs`, `Accordion`, `Toolbar`, `Breadcrumb`, `NavList` and `MetaRow` are driven only by `items`; `ChoiceSelect` calls its data `options`.                                                                                                              | Composition parts first (`Tabs`, `TabsList`, `TabsTab`, `TabsPanel`). `items` stays only where the component must know items before rendering (menus, selects, command palette, tree), always named `items`.                                     |
+| Features as booleans   | `ChoiceSelect` has `searchable`, `searchPlaceholder` and `emptyMessage`.                                                                                                                                                                                | `SelectSearch` and `SelectEmpty` parts; built-in copy through `labels`.                                                                                                                                                                          |
+| Select family          | `Select`, `ChoiceSelect` and `Autocomplete` overlap, and an editable constrained choice has no home.                                                                                                                                                    | One component per ARIA pattern: `NativeSelect` (the native element), `Select` (button-triggered listbox, today's `ChoiceSelect`), `Combobox` (editable, constrained) and `Autocomplete` (free text).                                             |
+| Tree state             | `selected?: string \| undefined` and `onSelectedChange`; nothing selected is `undefined`.                                                                                                                                                               | `value` with `mode` and `null` for nothing selected; `expanded` keeps its name with change details.                                                                                                                                              |
+| Domain status          | Three vocabularies: StatusDot (`processing`, `returned`, `danger`, …), StateDot (`done`, `ongoing`, …) and `ChatExecutionState` (`queued`, `running`, …, plus a compatibility spelling `complete`). StatusDot's status is a style option named `state`. | One `WorkStatus` vocabulary and `data-status`. `StatusDot` and `StateDot` merge into one `StatusDot` with `variant: "dot" \| "step"`. `complete` is removed. Host facts such as Workcells' `returned` map to a status and supply their own word. |
+| Style option names     | `kind`, `progressTone`, `state` and other one-off axis names next to `variant`, `tone` and `size`.                                                                                                                                                      | The fixed axis names in the contract; a status or state is never an option.                                                                                                                                                                      |
+| Actionable elements    | `href` on ten components besides `Link`, including `Button`, `Item`, `Stat`, `ResourceLink` and the rail items; `as` on containers.                                                                                                                     | `render` on every part.                                                                                                                                                                                                                          |
+| Part identity          | `data-meowui-part="component/part"`.                                                                                                                                                                                                                    | `data-slot="component-part"`.                                                                                                                                                                                                                    |
+| Public surface sources | Props, parts and JSON schemas are written separately: `meta` lists parts, `json/catalog.ts` hand-writes JSON schemas, the manifest and docs read other sources.                                                                                         | `meta` declares the whole public surface; the JSON entry, the manifest, the docs tables and the audit are generated from it.                                                                                                                     |
+| Catalog duplicates     | `AddButton` wraps `Button`; `Badge` is documented both for status and for categories.                                                                                                                                                                   | `AddButton` is removed. `Badge` shows counts and categories; status always goes through a status carrier.                                                                                                                                        |
+
+The table records what the survey found, not every instance; each family's migration searches its
+own files for the same patterns. `Item`, `ListRow` and `ResourceLink` keep their distinct jobs, and
+`Tag` and `Pill` keep theirs, with `Pill` moving to the `pressed` triple. Adjustable split panes
+stay a candidate for a workspace whose users need to resize panes; that use case must establish
+minimum widths, keyboard behavior, and who owns the saved proportions.
 
 `TaskWorkbench` uses its available width and shares region rules with other embedded layouts. The
 generic `WorkbenchShell` and `ListAndDetail` examples and their Workcells-oriented counterparts use
 the same basis for space and scrolling, while keeping the selection and navigation choices each
-example demonstrates.
-
-Finish the catalog decisions in the same pass. Remove `AddButton` and migrate its callers to
-`Button` with an icon. Keep `Badge` for status and counts, `Tag` for metadata, and `Pill` for
-interactive filters. Show `console-parts` as a shared dependency of its blocks in the public
-catalog. [Catalog curation](../../packages/meowtail/CATALOG-CURATION.md)
+example demonstrates. Show `console-parts` as a shared dependency of its blocks in the public
+catalog. [Component catalog](../../packages/meowtail/COMPONENTS.md) · [Catalog curation](../../packages/meowtail/CATALOG-CURATION.md)
 
 ## A dedicated Blocks catalog
 
@@ -250,12 +269,17 @@ whether it fits their application, and take the source it actually installs.
    Switch part identity to `data-slot` in one change across the MeowCSS part binding and theme
    selectors, Meowtail, Meowslides, the agent bridge, the [host CSS rule](2026-11-27-host-css-rule.md)
    and its audit, tests, stories and docs.
-2. **Build the shared engines.** The `change()` helper and reason vocabulary, the controller
-   factory, `render` on parts, presence-attribute helpers, the popup engine and `ScrollArea`, each
-   with unit tests, pattern checks and the UI SDK cases that apply. Add the per-entry size budget.
-3. **Migrate family by family, breaking.** Overlays onto the popup engine first, then lists and
+2. **Build the shared engines and the declaration.** The `meta` declaration and the generators
+   that read it, the `change()` helper and reason vocabulary, the controller factory, `render` on
+   parts, automatic reference wiring, presence-attribute helpers, `WorkStatus`, positioning,
+   presence, the popup engine, the overlay host and `ScrollArea`. Rewrite the canonical examples
+   in [Meowtail's AGENTS file](../../packages/meowtail/AGENTS.md) to v2 in the same change. Each
+   comes with unit tests, pattern checks and the UI SDK cases that apply. Add the per-entry size budget.
+3. **Migrate family by family, breaking.** Overlays onto the popup engine first (Popover, Menu,
+   ContextMenu, Tooltip, HoverCard, Dialog, Drawer, toasts and the overlay host), then lists and
    selects, roving-focus families, scrolling regions (logs, conversation, `AssistantView`), forms
-   and the rest. Each change moves one family completely to v2, updates its theme rules, stories,
+   and `Field`, status carriers, and the rest. Each family applies every row of
+   [design corrections](#design-corrections) that touches it. Each change moves one family completely to v2, updates its theme rules, stories,
    docs, registry blocks, showcase and callers, and adds a changelog entry. Make the composition
    contract observable first with the `assistant-complete`, `console-block-tasks`,
    `console-block-run` and `console-block-chat` scenes: record panel and reading edges, which

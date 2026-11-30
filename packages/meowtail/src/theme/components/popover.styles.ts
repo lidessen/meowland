@@ -2,14 +2,14 @@ import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
 import type { Popover } from "../../components/popover";
-import type { LegacyPopup } from "../../internal/legacy-popup";
+import type { ChatComposer } from "../../chat/composer";
 const popoverPartRefs = parts<typeof Popover>("popover");
-const legacy = parts<typeof LegacyPopup>("legacy-popup");
+const composer = parts<typeof ChatComposer>("chat-composer");
 export const popoverStyles = css`
-  :is(${popoverPartRefs.root}, ${legacy.root}) {
+  ${popoverPartRefs.root} {
     min-width: 0;
   }
-  :is(${popoverPartRefs.content}, ${legacy.panel}) {
+  :is(${popoverPartRefs.content}, ${composer.suggestions}) {
     box-sizing: border-box;
     width: 300px;
     padding: 8px;
@@ -22,7 +22,7 @@ export const popoverStyles = css`
     font: ${uiTokens.type.body} / ${uiTokens.type.leading} ${uiTokens.type.sans};
     transform-origin: top center;
   }
-  :is(${popoverPartRefs.content}, ${legacy.panel})[data-side="top"] {
+  :is(${popoverPartRefs.content}, ${composer.suggestions})[data-side="top"] {
     transform-origin: bottom center;
   }
   ${popoverPartRefs.content}[data-presentation="sheet"] {
@@ -62,7 +62,7 @@ export const popoverStyles = css`
       background: ${uiTokens.state.hover};
     }
   }
-  :is(${popoverPartRefs.content}, ${legacy.panel}):popover-open {
+  :is(${popoverPartRefs.content}, ${composer.suggestions}):popover-open {
     animation: ui-popover-enter ${uiTokens.motion.settle} ${uiTokens.motion.enter};
   }
   @keyframes ui-popover-enter {
@@ -76,7 +76,7 @@ export const popoverStyles = css`
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    :is(${popoverPartRefs.content}, ${legacy.panel}):popover-open {
+    :is(${popoverPartRefs.content}, ${composer.suggestions}):popover-open {
       animation: none;
     }
   }

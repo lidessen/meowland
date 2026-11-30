@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Build Drawer and ImageLightbox on the native Dialog. Composer suggestions now
+  bind directly to the shared popup engine and CSS anchor width.
+
 - Give TreeView single and multiple selection, cancelable changes and a controller.
   Replace the remaining `data-state` attributes with presence attributes.
 

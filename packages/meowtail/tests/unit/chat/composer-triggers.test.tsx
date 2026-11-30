@@ -88,11 +88,11 @@ test("a composer with triggers wires list semantics only while the list is open"
   expect(html).not.toContain("aria-controls");
   expect(html).not.toContain("aria-activedescendant");
   expect(html).toMatch(/role="status" aria-live="polite"/);
-  expect(html).toMatch(/<div id="chat-composer-\d+-surface"/);
+  expect(html).toMatch(/<div[^>]+popover="manual"[^>]+data-slot="chat-composer-suggestions"/);
   const plain = web.renderToHtml(<ChatComposer inputLabel="Plain" />);
   expect(plain).not.toContain("aria-autocomplete");
   expect(plain).not.toContain('role="listbox"');
-  expect(plain).not.toMatch(/id="chat-composer-\d+-surface"/);
+  expect(plain).not.toContain('data-slot="chat-composer-suggestions"');
 });
 
 function mount(view: unknown, shadow = false) {

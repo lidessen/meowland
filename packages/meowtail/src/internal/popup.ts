@@ -407,11 +407,15 @@ export function createPopup(options: PopupEngineOptions) {
       if (
         !dismissedEvents.has(event) &&
         topmost() &&
-        (backdrop || (!isDialog && !event.composedPath().includes(element))) &&
-        (!anchor || !event.composedPath().includes(anchor))
+        (backdrop ||
+          (!isDialog &&
+            !event.composedPath().includes(element) &&
+            (!anchor || !event.composedPath().includes(anchor))))
       ) {
         dismissedEvents.add(event);
-        restore = false;
+        // A native modal backdrop cannot transfer focus to the inert page beneath it.
+        restore = backdrop;
+        if (backdrop) event.preventDefault();
         if (options.requestClose("outside-press", event) === false) restore = true;
       }
     };

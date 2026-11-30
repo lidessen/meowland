@@ -67,6 +67,7 @@ export function RiskConfirmationAction({
   return (
     <AlertDialogAction
       {...props}
+      children={children ?? "Confirm"}
       disabled={scope.blocked}
       onClick={(event: MouseEvent) => {
         if (scope.blocked.value) event.preventDefault();

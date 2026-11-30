@@ -1,6 +1,6 @@
 # Component contract status
 
-This table is generated from the v2 static audit: 258 component entries and 35 findings (change-details: 13, liveness: 8, props-uninspected: 7, retired-prop: 7). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
+This table is generated from the v2 static audit: 269 component entries and 33 findings (change-details: 12, liveness: 8, props-uninspected: 7, retired-prop: 6). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
 
 The audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness and owned JSX state. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).
 
@@ -103,7 +103,12 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `dialog-trigger`                   | Experimental | None detected by these rules                                                                          |
 | `diff-block`                       | Beta         | None detected by these rules                                                                          |
 | `disclosure`                       | Beta         | None detected by these rules                                                                          |
-| `drawer`                           | Beta         | change-details: `onOpenChange`                                                                        |
+| `drawer`                           | Beta         | None detected by these rules                                                                          |
+| `drawer-close`                     | Experimental | None detected by these rules                                                                          |
+| `drawer-content`                   | Experimental | None detected by these rules                                                                          |
+| `drawer-description`               | Experimental | None detected by these rules                                                                          |
+| `drawer-title`                     | Experimental | None detected by these rules                                                                          |
+| `drawer-trigger`                   | Experimental | None detected by these rules                                                                          |
 | `empty-state`                      | Beta         | None detected by these rules                                                                          |
 | `entry`                            | Beta         | retired-prop: `href`                                                                                  |
 | `entry-list`                       | Beta         | None detected by these rules                                                                          |
@@ -123,7 +128,13 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `hover-card-copy`                  | Experimental | None detected by these rules                                                                          |
 | `hover-card-trigger`               | Experimental | None detected by these rules                                                                          |
 | `icon-button`                      | Beta         | None detected by these rules                                                                          |
-| `image-lightbox`                   | Beta         | retired-prop: `trigger`                                                                               |
+| `image-lightbox`                   | Beta         | None detected by these rules                                                                          |
+| `image-lightbox-caption`           | Experimental | None detected by these rules                                                                          |
+| `image-lightbox-close`             | Experimental | None detected by these rules                                                                          |
+| `image-lightbox-content`           | Experimental | None detected by these rules                                                                          |
+| `image-lightbox-image`             | Experimental | None detected by these rules                                                                          |
+| `image-lightbox-title`             | Experimental | None detected by these rules                                                                          |
+| `image-lightbox-trigger`           | Experimental | None detected by these rules                                                                          |
 | `image-preview`                    | Beta         | None detected by these rules                                                                          |
 | `inline`                           | Beta         | None detected by these rules                                                                          |
 | `input`                            | Beta         | None detected by these rules                                                                          |

@@ -4,7 +4,14 @@ import { createWebRenderer } from "meowjsx/web";
 import { WebBlock, webSourceHref } from "../../../src/components/web-block";
 import { JsonTree } from "../../../src/components/json-tree";
 import { JsonBlock } from "../../../src/components/json-block";
-import { ImageLightbox } from "../../../src/components/image-lightbox";
+import {
+  ImageLightbox,
+  ImageLightboxTrigger,
+  ImageLightboxContent,
+  ImageLightboxImage,
+  ImageLightboxCaption,
+  ImageLightboxClose,
+} from "../../../src/components/image-lightbox";
 
 test("web source links allow only retrieval URLs and preserve citation identity", () => {
   for (const url of ["javascript:alert(1)", "data:text/html,test", "file:///tmp/file", "not a url"])
@@ -40,7 +47,14 @@ test("JSON creates only the expanded branch and invalid input remains visible", 
 });
 test("lightbox uses a closed native dialog with accessible image and trigger", () => {
   const html = createWebRenderer(createRuntime()).renderToHtml(
-    <ImageLightbox src="/sample.png" alt="sample" caption="caption" />,
+    <ImageLightbox>
+      <ImageLightboxTrigger>Preview image</ImageLightboxTrigger>
+      <ImageLightboxContent keepMounted aria-label="sample">
+        <ImageLightboxClose />
+        <ImageLightboxImage src="/sample.png" alt="sample" />
+        <ImageLightboxCaption>caption</ImageLightboxCaption>
+      </ImageLightboxContent>
+    </ImageLightbox>,
   );
   expect(html).toContain("<dialog");
   expect(html).not.toContain(" open");

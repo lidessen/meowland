@@ -1,7 +1,14 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { ImageLightbox } from "meowtail";
+import {
+  ImageLightbox,
+  ImageLightboxTrigger,
+  ImageLightboxContent,
+  ImageLightboxImage,
+  ImageLightboxCaption,
+  ImageLightboxClose,
+} from "meowtail";
 import { Note, Specimen, Specimens } from "./specimen";
 
 const sample =
@@ -24,22 +31,27 @@ export const ImageLightboxStory = defineStory({
       <Specimens>
         <Specimen label="Image with caption" align="start">
           <ImageLightbox
-            src={sample}
-            alt="Blue circle on a pale background"
-            caption="A simple graphic for inspection."
-            trigger="Open graphic"
-            onClose={() => {
-              status.value = "Preview closed.";
+            onOpenChange={(open) => {
+              if (!open) status.value = "Preview closed.";
             }}
-          />
+          >
+            <ImageLightboxTrigger>Open graphic</ImageLightboxTrigger>
+            <ImageLightboxContent aria-label="Blue circle on a pale background">
+              <ImageLightboxClose />
+              <ImageLightboxImage src={sample} alt="Blue circle on a pale background" />
+              <ImageLightboxCaption>A simple graphic for inspection.</ImageLightboxCaption>
+            </ImageLightboxContent>
+          </ImageLightbox>
           <Note>{status}</Note>
         </Specimen>
         <Specimen label="Unavailable image" align="start">
-          <ImageLightbox
-            src="data:image/png,invalid"
-            alt="Unavailable image"
-            trigger="Open unavailable image"
-          />
+          <ImageLightbox>
+            <ImageLightboxTrigger>Open unavailable image</ImageLightboxTrigger>
+            <ImageLightboxContent aria-label="Unavailable image">
+              <ImageLightboxClose />
+              <ImageLightboxImage src="data:image/png,invalid" alt="Unavailable image" />
+            </ImageLightboxContent>
+          </ImageLightbox>
         </Specimen>
       </Specimens>
     );

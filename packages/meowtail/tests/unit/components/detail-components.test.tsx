@@ -4,7 +4,7 @@ import { signal } from "meowjsx/signal";
 import { renderToHtml } from "meowjsx/web";
 import { mountComponent } from "./mount";
 import { DetailSection } from "../../../src/components/detail-section";
-import { Drawer } from "../../../src/components/drawer";
+import { Drawer, DrawerContent } from "../../../src/components/drawer";
 import { ListGroup, ListRow } from "../../../src/components/list-group";
 import { PageHeader } from "../../../src/components/page-header";
 import { ResourceCard } from "../../../src/components/resource-card";
@@ -152,11 +152,13 @@ test("resource cards mark a muted capability and keep identity separate", () => 
 
 test("a drawer is a labelled native dialog around its panel", () => {
   const html = renderToHtml(
-    <Drawer label="Main navigation" open={false} onOpenChange={() => {}}>
-      <nav>Navigation</nav>
+    <Drawer open={false} onOpenChange={() => {}}>
+      <DrawerContent keepMounted aria-label="Main navigation">
+        <nav>Navigation</nav>
+      </DrawerContent>
     </Drawer>,
   );
-  expect(html.startsWith("<dialog")).toBe(true);
+  expect(html).toContain("<dialog");
   expect(html).toContain('aria-label="Main navigation"');
   expect(html).not.toContain(" open");
   expect(html).toContain("Navigation");

@@ -116,3 +116,22 @@ write a presence attribute for each state. The affected Chromium suites passed
 11 tests. The isolated TreeView suite passed in both engines. The integrated
 WebKit run found a related confirmation focus return issue addressed in the
 native Dialog preset work.
+
+## Native dialog presets and composer suggestions
+
+`Drawer` and `ImageLightbox` compose the native Dialog's presence, focus and
+modal dismissal. Host and authorized agent requests share the cancelable path.
+Backdrop clicks restore the trigger in both browsers, even when the browser does
+not focus that button on pointer activation. ImageLightbox replaces the image
+preview when its source changes while keeping the dialog and its focus intact.
+Conversation attachment preview stays with the host.
+
+Composer suggestions use the shared popup engine directly and size to the writing
+surface with the anchor width variable. The listbox keeps virtual focus in the
+draft and shares dismissal with the other positioned overlays. The old adapter
+and its style selectors have been removed.
+
+The integrated suites passed 54 tests in Chromium and 43 in WebKit. The WebKit
+set covers the real confirmation trigger, backdrop dismissal at wide and narrow
+viewports, nested Escape and dynamic images. It excludes the four clipboard tests
+whose Playwright permission setup is unsupported in WebKit.

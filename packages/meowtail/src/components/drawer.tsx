@@ -1,74 +1,134 @@
-import { h, type Child, type Props, type Context } from "meowjsx";
-import { unwrap, type MaybeSignal } from "meowjsx/signal";
-import { PageFrame } from "./page-frame";
+import { createContext, h, useContext, type Context } from "meowjsx";
+import { dialogAgentOwner } from "../internal/dialog-agent";
+import { projectDialogPart } from "../internal/dialog-preset";
+import {
+  Dialog,
+  createDialogController,
+  type DialogController,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+  type DialogProps,
+  type DialogPartProps,
+  type DialogContentProps,
+} from "./dialog";
 
-export interface DrawerProps extends Props {
-  /** Accessible name of the drawer. */
-  label: string;
-  open: MaybeSignal<boolean>;
-  /** Called when the reader dismisses the drawer (scrim, Escape); the owner updates `open`. */
-  onOpenChange: (open: boolean) => void;
-  header?: Child;
-  className?: Props["className"];
+export type DrawerController = DialogController;
+export function createDrawerController(): DrawerController {
+  return createDialogController();
 }
-
-/**
- * A modal panel that slides in from the start edge over a scrim, for navigation on narrow
- * screens. The native dialog supplies focus containment and Escape; the scrim dismisses.
- */
+export interface DrawerProps extends DialogProps {
+  modal?: never;
+  label?: never;
+  header?: never;
+}
+const drawerContext = createContext<Context<typeof Drawer>["parts"] | undefined>(undefined);
+function useDrawer() {
+  const parts = useContext(drawerContext);
+  if (!parts) throw new Error("Drawer parts must be rendered inside Drawer");
+  return parts;
+}
+/** Modal navigation at the start edge, sharing Dialog's native lifecycle. */
 export function Drawer(
-  { label, open, onOpenChange, header, className, children, ref, ...props }: DrawerProps,
+  { children, render, ref, ...props }: DrawerProps,
   context: Context<typeof Drawer>,
 ) {
-  let dialog: HTMLDialogElement | undefined;
-  const sync = () => {
-    // Read first: the effect must subscribe to `open` even before the dialog is mounted.
-    const next = unwrap(open);
-    if (!dialog?.isConnected) return;
-    if (next && !dialog.open) dialog.showModal();
-    else if (!next && dialog.open) dialog.close();
-  };
-  context.effect(sync);
   return (
-    <dialog
-      {...props}
-      className={className}
-      aria-label={label}
-      ref={[
-        context.parts.root,
-        ref,
-        (element: HTMLDialogElement) => {
-          dialog = element;
-          queueMicrotask(sync);
-          const dismiss = (event: Event) => {
-            event.preventDefault();
-            onOpenChange(false);
-          };
-          const closed = () => {
-            if (unwrap(open)) onOpenChange(false);
-          };
-          const scrim = (event: MouseEvent) => {
-            if (event.target === element) onOpenChange(false);
-          };
-          element.addEventListener("cancel", dismiss);
-          element.addEventListener("close", closed);
-          element.addEventListener("click", scrim);
-          return () => {
-            element.removeEventListener("cancel", dismiss);
-            element.removeEventListener("close", closed);
-            element.removeEventListener("click", scrim);
-            if (element.open) element.close();
-            dialog = undefined;
-          };
-        },
-      ]}
-    >
-      <div ref={context.parts.panel}>
-        <PageFrame variant="workspace" scrollOwner="layout" header={header}>
-          {children}
-        </PageFrame>
-      </div>
-    </dialog>
+    <dialogAgentOwner.Provider value={context.parts.root}>
+      <Dialog
+        {...props}
+        modal={true}
+        render={(bindings, state) => {
+          const value = projectDialogPart(bindings, context.parts.root, ref);
+          return render ? render(value, state) : <div {...value} />;
+        }}
+      >
+        <drawerContext.Provider value={context.parts}>{children}</drawerContext.Provider>
+      </Dialog>
+    </dialogAgentOwner.Provider>
   );
 }
-Drawer.meta = { name: "drawer", parts: ["root", "panel"] } as const;
+Drawer.meta = {
+  name: "drawer",
+  parts: ["root", "trigger", "content", "title", "description", "close"],
+  agent: ["open", "close", "setOpen"],
+} as const;
+
+export interface DrawerTriggerProps extends DialogPartProps {}
+export function DrawerTrigger({ children, render, ref, ...props }: DrawerTriggerProps) {
+  const parts = useDrawer();
+  return (
+    <DialogTrigger
+      {...props}
+      children={children}
+      render={(bindings, state) => {
+        const value = projectDialogPart(bindings, parts.trigger, ref);
+        return render ? (
+          render(value, state)
+        ) : (
+          <button type="button" {...value}>
+            {children}
+          </button>
+        );
+      }}
+    />
+  );
+}
+export interface DrawerContentProps extends DialogContentProps {}
+export function DrawerContent({ children, render, ref, ...props }: DrawerContentProps) {
+  const parts = useDrawer();
+  return (
+    <DialogContent
+      {...props}
+      children={children}
+      render={(bindings, state) => {
+        const value = projectDialogPart(bindings, parts.content, ref);
+        return render ? render(value, state) : <dialog {...value}>{children}</dialog>;
+      }}
+    />
+  );
+}
+export interface DrawerTitleProps extends DialogPartProps {}
+export function DrawerTitle({ children, render, ref, ...props }: DrawerTitleProps) {
+  const parts = useDrawer();
+  return (
+    <DialogTitle
+      {...props}
+      children={children}
+      render={(bindings, state) => {
+        const value = projectDialogPart(bindings, parts.title, ref);
+        return render ? render(value, state) : <h2 {...value}>{children}</h2>;
+      }}
+    />
+  );
+}
+export interface DrawerDescriptionProps extends DialogPartProps {}
+export function DrawerDescription({ children, render, ref, ...props }: DrawerDescriptionProps) {
+  const parts = useDrawer();
+  return (
+    <DialogDescription
+      {...props}
+      children={children}
+      render={(bindings, state) => {
+        const value = projectDialogPart(bindings, parts.description, ref);
+        return render ? render(value, state) : <p {...value}>{children}</p>;
+      }}
+    />
+  );
+}
+export interface DrawerCloseProps extends DialogPartProps {}
+export function DrawerClose({ children, render, ref, ...props }: DrawerCloseProps) {
+  const parts = useDrawer();
+  return (
+    <DialogClose
+      {...props}
+      children={children}
+      render={(bindings, state) => {
+        const value = projectDialogPart(bindings, parts.close, ref);
+        return render ? render(value, state) : <button {...value}>{children ?? "Close"}</button>;
+      }}
+    />
+  );
+}

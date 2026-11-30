@@ -1470,7 +1470,7 @@
         "liveness": "fixed"
       },
       {
-        "name": "suggestionPlacement",
+        "name": "suggestionSide",
         "type": "\"top\" | \"bottom\"",
         "optional": true,
         "description": "Where the suggestion list opens relative to the writing surface; it flips when there is no room.",
@@ -2803,7 +2803,7 @@
         "liveness": "fixed"
       },
       {
-        "name": "suggestionPlacement",
+        "name": "suggestionSide",
         "type": "\"top\" | \"bottom\"",
         "optional": true,
         "description": "Where the suggestion list opens relative to the writing surface; it flips when there is no room.",
@@ -3013,6 +3013,7 @@
     "description": "A native dialog with a modal default and controlled or local visibility.",
     "status": "Beta",
     "parts": ["root", "trigger", "content", "title", "description", "close"],
+    "agentActions": ["open", "close", "setOpen"],
     "options": {},
     "props": [
       {
@@ -3271,40 +3272,57 @@
   {
     "name": "drawer",
     "symbol": "Drawer",
-    "description": "A modal panel that slides in from the start edge over a scrim, for navigation on narrow screens. The native dialog supplies focus containment and Escape; the scrim dismisses.",
+    "description": "Modal navigation at the start edge, sharing Dialog's native lifecycle.",
     "status": "Beta",
-    "parts": ["root", "panel"],
+    "parts": ["root", "trigger", "content", "title", "description", "close"],
+    "agentActions": ["open", "close", "setOpen"],
     "options": {},
     "props": [
       {
-        "name": "label",
+        "name": "id",
         "type": "string",
-        "optional": false,
-        "description": "Accessible name of the drawer.",
+        "optional": true,
         "liveness": "unknown"
       },
       {
         "name": "open",
         "type": "MaybeSignal<boolean>",
-        "optional": false,
+        "optional": true,
         "liveness": "signal"
       },
       {
-        "name": "onOpenChange",
-        "type": "(open: boolean) => void",
-        "optional": false,
-        "description": "Called when the reader dismisses the drawer (scrim, Escape); the owner updates `open`.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "header",
-        "type": "Child",
+        "name": "defaultOpen",
+        "type": "boolean",
         "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "onOpenChange",
+        "type": "(open: boolean, details: ChangeDetails<DialogOpenChangeReason>) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "dismissible",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "onDismissAttempt",
+        "type": "(attempt: { reason: DialogOpenChangeReason; event: Event }) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "controller",
+        "type": "DialogController",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props, state: DialogPartState) => Child",
         "optional": true,
         "liveness": "unknown"
       }
@@ -3747,39 +3765,57 @@
   {
     "name": "image-lightbox",
     "symbol": "ImageLightbox",
-    "description": "A full-screen viewer for one image. Native modal top layer keeps the preview independent of transformed ancestors.",
+    "description": "A modal image viewer using the shared native Dialog lifecycle.",
     "status": "Beta",
-    "parts": ["root", "trigger", "dialog", "image", "caption", "close"],
+    "parts": ["root", "trigger", "content", "title", "image", "caption", "close"],
+    "agentActions": ["open", "close", "setOpen"],
     "options": {},
     "props": [
       {
-        "name": "src",
-        "type": "string",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "alt",
-        "type": "string",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "caption",
+        "name": "id",
         "type": "string",
         "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "trigger",
-        "type": "Child",
+        "name": "open",
+        "type": "MaybeSignal<boolean>",
         "optional": true,
-        "default": "\"Preview image\"",
+        "liveness": "signal"
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "onClose",
-        "type": "() => void",
+        "name": "onOpenChange",
+        "type": "(open: boolean, details: ChangeDetails<DialogOpenChangeReason>) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "dismissible",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "onDismissAttempt",
+        "type": "(attempt: { reason: DialogOpenChangeReason; event: Event }) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "controller",
+        "type": "DialogController",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props, state: DialogPartState) => Child",
         "optional": true,
         "liveness": "unknown"
       }
@@ -3804,9 +3840,9 @@
       },
       {
         "name": "alt",
-        "type": "string",
+        "type": "MaybeSignal<string>",
         "optional": false,
-        "liveness": "unknown"
+        "liveness": "signal"
       },
       {
         "name": "loading",

@@ -182,7 +182,7 @@ layer at a time and returns focus to its trigger.
 `TerminalBlock`, `ReadBlock`, `DiffBlock`, `SearchBlock`, `WebBlock`, and `JsonBlock/JsonTree`
 display host-provided output; components do not execute tools or read files. `ReadBlock` accepts `lang`, loads highlighting when it first enters the viewport, and keeps unknown languages as plain text.
 `TerminalBlock` accepts a Signal for `output`; its viewport follows new output until the reader scrolls away and resumes at the end. Copy always receives the complete current output, including lines hidden by the display cap.
-`ImagePreview` unifies image loading, failure, and the preview frame; `ImageLightbox` provides single-image viewing;
+`ImagePreview` displays an image and its loading or failure state. `ImageLightbox` composes a modal viewer from `ImageLightboxTrigger`, `ImageLightboxContent`, `ImageLightboxImage`, `ImageLightboxCaption`, and `ImageLightboxClose`. Give the content an accessible name. Image source and alternative text accept Signals; changing the source resets the preview while the dialog stays open. The host supplies and authorizes image URLs.
 `Kbd`, `PathLabel`, `StatusDot`, and `TextShimmer` provide supporting presentation.
 
 `Pill` is a compact label by default. Use `pressed` with `onPressedChange` for a host-owned
@@ -243,7 +243,7 @@ Details and page structures added in the second stage: `DetailSection` (a block 
 `TimelineItem` (events threaded on one line, with markers following `StatusDot` semantics), `ResourceLink` (a whole-row reference to an openable object:
 a link when href is present, otherwise a button); `Item` takes the same `href` and marks a selected link `aria-current="page"`, which suits master-detail lists; `Stat` is one summary figure (label, figure, optional fact, optional `href`) for overview strips; `PageHeader` (page name, one-sentence purpose, an optional `leading` mark before the title, and page-level actions; `Page` forwards `leading` into that header), `ListGroup` and `ListRow` (sibling entries share one
 outline, an editing area can expand below a row, and a standalone row with `tone="accent"` is a summary row), `ResourceCard` (a capability on an overview page, with a dashed
-low-contrast disabled state); `Drawer` is a narrow-screen native modal panel that slides in from the start edge, with backdrop clicks and Escape handed to the host to update `open`. `SegmentedControl`
+low-contrast disabled state); `Drawer` is a native modal panel that slides in from the start edge. Compose its trigger, content and close parts; a `PageFrame` inside the content can keep its header fixed while its body scrolls. It supports local or controlled `open`, and reports backdrop and Escape dismissal through `onOpenChange`. `SegmentedControl`
 tightens its track and selected state to match the design draft. The narrow-screen `ChatComposer` stacked layout puts "add, input, send" on one row and keeps model selection below.
 Every color, size, radius, shadow and duration is a role in one tree, `uiTokens` in `theme/tokens.ts` (surface, inverse, line, ink, state, action, control, accent, status, type, space, icon, radius, shadow, motion, layout, glyph; CSS names `--ui-<group>-<key>`). Accent expresses only "happening now" and "where you are", while the main action stays black and white. The rules for each group are in [AGENTS.md](AGENTS.md#design-system).
 

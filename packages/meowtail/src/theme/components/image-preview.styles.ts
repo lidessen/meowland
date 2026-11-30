@@ -97,7 +97,7 @@ export const imagePreviewStyles = css`
     }
   }
   ${imageLightboxPartRefs.image} > ${imagePreviewPartRefs.root} {
-    width: min(1600px, calc(100vw - 80px));
+    width: 100%;
     height: calc(100dvh - 140px);
     background: transparent;
   }

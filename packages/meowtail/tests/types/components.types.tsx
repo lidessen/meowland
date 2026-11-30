@@ -45,6 +45,7 @@ import {
   createTreeViewController,
   PageFrame,
   Drawer,
+  DrawerContent,
 } from "../../src/components";
 
 const button: JSX.Element = (
@@ -189,13 +190,16 @@ const framedBody: JSX.Element = (
   </PageFrame>
 );
 const drawer: JSX.Element = (
-  <Drawer
-    label="Navigation"
-    open={false}
-    onOpenChange={() => {}}
-    header={<DialogHeader title="Navigation" />}
-  >
-    Content
+  <Drawer open={false} onOpenChange={() => {}}>
+    <DrawerContent aria-label="Navigation">
+      <PageFrame
+        variant="workspace"
+        scrollOwner="layout"
+        header={<DialogHeader title="Navigation" />}
+      >
+        Content
+      </PageFrame>
+    </DrawerContent>
   </Drawer>
 );
 // @ts-expect-error Main body scrolling retains finite ownership choices.

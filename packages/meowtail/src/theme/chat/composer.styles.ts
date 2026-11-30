@@ -5,7 +5,6 @@ import type { ChatComposer } from "../../chat/composer";
 import type { ChatFrame } from "../../chat/frame";
 import type { Select } from "../../components/select";
 import type { IconButton } from "../../components/icon-button";
-import type { LegacyPopup as Popover } from "../../internal/legacy-popup";
 import type { NativeSelect } from "../../components/native-select";
 import { chatComposerOptions } from "../../chat/composer.options";
 import { ui } from "../utilities";
@@ -14,7 +13,6 @@ const chatComposerPartRefs = parts<typeof ChatComposer>("chat-composer");
 const chatFramePartRefs = parts<typeof ChatFrame>("chat-frame");
 const choiceSelectPartRefs = parts<typeof Select>("select");
 const iconButtonPartRefs = parts<typeof IconButton>("icon-button");
-const popoverPartRefs = parts<typeof Popover>("legacy-popup");
 const selectPartRefs = parts<typeof NativeSelect>("native-select");
 export const chatComposerStyles = css`
   /* Trailing choices wrap onto another line instead of shrinking under their neighbors: a host
@@ -59,10 +57,6 @@ export const chatComposerStyles = css`
   ${chatComposerPartRefs.trailing} ${choiceSelectPartRefs.trigger}[aria-expanded="true"]:not(:disabled) {
     background: ${uiTokens.state.active};
     color: ${uiTokens.ink.primary};
-  }
-
-  ${chatComposerPartRefs.trailing} ${popoverPartRefs.panel} {
-    width: 248px;
   }
 
   ${chatComposerPartRefs.trailing} ${choiceSelectPartRefs.groupLabel}:not(:first-child) {
@@ -670,10 +664,6 @@ export const chatComposerStyles = css`
 
   /* Suggestions add no box of their own: the panel lives in the top layer, the announcement is
      read but not shown, and the root grid keeps its rows. */
-  ${chatComposerPartRefs.suggestions},
-  ${chatComposerPartRefs.suggestions} > ${popoverPartRefs.root} {
-    display: contents;
-  }
   ${chatComposerPartRefs.announcement} {
     position: absolute;
     width: 1px;
@@ -682,7 +672,8 @@ export const chatComposerStyles = css`
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  ${popoverPartRefs.panel}:has(> ${chatComposerPartRefs.suggestionList}) {
+  ${chatComposerPartRefs.suggestions} {
+    width: var(--anchor-width);
     padding: 6px;
   }
   ${chatComposerPartRefs.suggestionList} {

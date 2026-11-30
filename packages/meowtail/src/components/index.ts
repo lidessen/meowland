@@ -421,7 +421,24 @@ export {
 export { WebBlock, type WebBlockProps, type WebSourceView } from "./web-block";
 export { JsonTree, type JsonTreeProps, type JsonValue } from "./json-tree";
 export { JsonBlock, type JsonBlockProps } from "./json-block";
-export { ImageLightbox, type ImageLightboxProps } from "./image-lightbox";
+export {
+  ImageLightbox,
+  createImageLightboxController,
+  type ImageLightboxController,
+  ImageLightboxTrigger,
+  ImageLightboxContent,
+  ImageLightboxTitle,
+  ImageLightboxImage,
+  ImageLightboxCaption,
+  ImageLightboxClose,
+  type ImageLightboxProps,
+  type ImageLightboxTriggerProps,
+  type ImageLightboxContentProps,
+  type ImageLightboxTitleProps,
+  type ImageLightboxImageProps,
+  type ImageLightboxCaptionProps,
+  type ImageLightboxCloseProps,
+} from "./image-lightbox";
 export { Kbd } from "./kbd";
 export { PathLabel } from "./path-label";
 export {
@@ -562,5 +579,20 @@ export { WindowTitleBar, type WindowTitleBarProps } from "./window-title-bar";
 export { ListGroup, type ListGroupProps } from "./list-group";
 export { ListRow, type ListRowProps } from "./list-group";
 export { ResourceCard, type ResourceCardProps } from "./resource-card";
-export { Drawer, type DrawerProps } from "./drawer";
+export {
+  Drawer,
+  createDrawerController,
+  type DrawerController,
+  DrawerTrigger,
+  DrawerContent,
+  DrawerTitle,
+  DrawerDescription,
+  DrawerClose,
+  type DrawerProps,
+  type DrawerTriggerProps,
+  type DrawerContentProps,
+  type DrawerTitleProps,
+  type DrawerDescriptionProps,
+  type DrawerCloseProps,
+} from "./drawer";
 export { SkeletonBoundary, type SkeletonBoundaryProps } from "./skeleton-boundary";

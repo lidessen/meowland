@@ -157,7 +157,7 @@ export const ComposerExtensionsStory = defineStory({
             submitLabel="Send draft"
             submitOn="enter"
             submitDisabled={derived(() => pending.value || !draft.value.trim())}
-            suggestionPlacement="bottom"
+            suggestionSide="bottom"
             triggers={[mention, commands, paths]}
             attachments={derived(() =>
               visibleRefs.value.length ? (

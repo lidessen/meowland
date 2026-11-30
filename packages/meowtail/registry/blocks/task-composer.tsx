@@ -278,7 +278,7 @@ export function TaskComposer(props: TaskComposerProps) {
         submitOn="enter"
         submitDisabled={derived(() => busy.value || empty.value)}
         triggers={props.triggers}
-        suggestionPlacement="bottom"
+        suggestionSide="bottom"
         hint={props.hint}
         onSubmit={(event: SubmitEvent) => {
           event.preventDefault();

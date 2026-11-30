@@ -19,6 +19,8 @@ import {
 } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
 import { createPopup } from "../internal/popup";
+import { bindAgentActions } from "../internal/agent-actions";
+import { dialogAgentOwner } from "../internal/dialog-agent";
 import {
   createChangeDetails,
   type ChangeDetails,
@@ -108,7 +110,14 @@ interface DialogScope {
   trigger: HTMLElement | null;
   opener: HTMLElement | null;
   surface: HTMLDialogElement | null;
-  request(next: boolean, reason: DialogOpenChangeReason, event?: Event, result?: unknown): boolean;
+  request(
+    next: boolean,
+    reason: DialogOpenChangeReason,
+    event?: Event,
+    result?: unknown,
+    source?: "agent",
+    preserveOpener?: boolean,
+  ): boolean;
   attach(element: HTMLDialogElement): () => void;
   configure(settings: {
     initialFocus?: () => HTMLElement | null;
@@ -141,6 +150,7 @@ export function Dialog(
   }: DialogProps,
   context: Context<typeof Dialog>,
 ) {
+  const agentOwner = useContext(dialogAgentOwner) ?? context.parts.root;
   const environment = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
     ?.NODE_ENV;
   if (environment !== "production" && open !== undefined && defaultOpen !== undefined)
@@ -168,6 +178,8 @@ export function Dialog(
     if (
       root &&
       focused instanceof root.ownerDocument.defaultView!.HTMLElement &&
+      focused !== root.ownerDocument.body &&
+      focused !== root.ownerDocument.documentElement &&
       !scope.surface?.contains(focused)
     )
       scope.opener = focused as HTMLElement;
@@ -186,17 +198,19 @@ export function Dialog(
     trigger: null,
     opener: null,
     surface: null,
-    request(next, reason, event, value) {
+    request(next, reason, event, value, source, preserveOpener) {
       if (next === unwrap(current)) return false;
       if (!next && (reason === "escape-key" || reason === "outside-press")) {
         if (event) onDismissAttempt?.({ reason, event });
         if (!unwrap(dismissible)) return false;
       }
-      const details = createChangeDetails(reason, event);
+      if (open !== undefined && !onOpenChange) return false;
+      const details = createChangeDetails(reason, event, source);
       onOpenChange?.(next, details);
       if (details.canceled) return false;
       if (next) {
-        rememberOpener();
+        if (reason === "trigger-press" && scope.trigger) scope.opener = scope.trigger;
+        else if (!preserveOpener) rememberOpener();
         if (scope.surface) scope.surface.returnValue = "";
       } else {
         requestedClose = { reason, source: details.source, returnValue: value };
@@ -237,10 +251,11 @@ export function Dialog(
   });
   const stopOpen = state.subscribe((value) => {
     if (value) {
-      rememberOpener();
+      if (!scope.opener) rememberOpener();
       present.value = true;
     } else if (!scope.surface?.isConnected) present.value = false;
     popup.sync();
+    if (!value) scope.opener = null;
     if (!value && pending) {
       finish(requestedClose ?? { reason: "imperative", source: "programmatic" });
       requestedClose = undefined;
@@ -266,8 +281,20 @@ export function Dialog(
           };
           options?.signal?.addEventListener("abort", abort, { once: true });
           cleanupPending = () => options?.signal?.removeEventListener("abort", abort);
-          if (!unwrap(current) && !scope.request(true, "imperative"))
+          if (
+            !unwrap(current) &&
+            !scope.request(
+              true,
+              "imperative",
+              undefined,
+              undefined,
+              undefined,
+              Boolean(options?.anchor),
+            )
+          ) {
+            if (options?.anchor && scope.opener === options.anchor) scope.opener = null;
             finish({ reason: "imperative", source: "programmatic" });
+          }
         });
       },
     });
@@ -284,15 +311,29 @@ export function Dialog(
       ref,
       (element: HTMLElement) => {
         scope.root = element;
+        const revoke = bindAgentActions(element, agentOwner, {
+          open(value) {
+            if (!scope.request(true, "imperative", undefined, undefined, "agent")) return false;
+            payload.value = value;
+            return true;
+          },
+          close: (value) => scope.request(false, "imperative", undefined, value, "agent"),
+          setOpen: (value) =>
+            typeof value === "boolean" &&
+            scope.request(value, "imperative", undefined, undefined, "agent"),
+        });
         return () => {
+          revoke?.();
           if (scope.root === element) scope.root = null;
         };
       },
     ],
     children: (
-      <contextValue.Provider value={scope}>
-        <sectionLevelContext.Provider value={2}>{children}</sectionLevelContext.Provider>
-      </contextValue.Provider>
+      <dialogAgentOwner.Provider value={undefined}>
+        <contextValue.Provider value={scope}>
+          <sectionLevelContext.Provider value={2}>{children}</sectionLevelContext.Provider>
+        </contextValue.Provider>
+      </dialogAgentOwner.Provider>
     ),
   };
   return render ? render(root, { open: state }) : <div {...root} />;
@@ -300,6 +341,7 @@ export function Dialog(
 Dialog.meta = {
   name: "dialog",
   parts: ["root", "trigger", "content", "title", "description", "close"],
+  agent: ["open", "close", "setOpen"],
 } as const;
 export interface DialogPartProps extends Props {
   render?: (props: Props, state: DialogPartState) => Child;
@@ -309,6 +351,7 @@ export function DialogTrigger({ render, children, ref, ...props }: DialogPartPro
   scope.contentId.value ??= scope.getId();
   const root: Props = {
     ...props,
+    children,
     "aria-controls": deferStaticAttribute(scope.contentId),
     "aria-haspopup": "dialog",
     "aria-expanded": mapSignal(scope.state, String),
@@ -371,6 +414,7 @@ export function DialogContent({
       "aria-labelledby": deferStaticAttribute(scope.titleId),
       "aria-describedby": deferStaticAttribute(scope.descriptionId),
       ...props,
+      children,
       id: deferStaticAttribute(scope.contentId),
       "aria-modal": mapSignal(scope.modal, (value) => (value === true ? "true" : undefined)),
       "data-open": mapSignal(scope.state, (value) => (value ? "" : undefined)),
@@ -395,6 +439,7 @@ export function DialogTitle({ render, children, ref, ...props }: DialogPartProps
   const bindings: Props = {
     ...props,
     id,
+    children,
     ref: [
       composePartRef(scope.parts.title),
       ref,
@@ -412,6 +457,7 @@ export function DialogDescription({ render, children, ref, ...props }: DialogPar
   const bindings: Props = {
     ...props,
     id,
+    children,
     ref: [
       composePartRef(scope.parts.description),
       ref,
@@ -427,6 +473,7 @@ export function DialogClose({ render, children, ref, ...props }: DialogPartProps
   const bindings: Props = {
     ...props,
     type: "button",
+    children: children ?? "Close",
     ref: [composePartRef(scope.parts.close), ref],
     onClick: (event: MouseEvent) => {
       if (typeof props.onClick === "function") props.onClick(event);
@@ -446,7 +493,6 @@ export function DialogClose({ render, children, ref, ...props }: DialogPartProps
   );
 }
 
-// Transitional structure is still used by the not-yet-migrated confirmation family.
 export { DialogPanel, type DialogPanelProps } from "./dialog-panel";
 export { DialogHeader, type DialogHeaderProps } from "./dialog-header";
 export { DialogActions, type DialogActionsProps } from "./dialog-actions";

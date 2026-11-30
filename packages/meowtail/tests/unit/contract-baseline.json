@@ -492,6 +492,31 @@
       "source": "src/components/drawer.tsx"
     },
     {
+      "name": "drawer-close",
+      "symbol": "DrawerClose",
+      "source": "src/components/drawer.tsx"
+    },
+    {
+      "name": "drawer-content",
+      "symbol": "DrawerContent",
+      "source": "src/components/drawer.tsx"
+    },
+    {
+      "name": "drawer-description",
+      "symbol": "DrawerDescription",
+      "source": "src/components/drawer.tsx"
+    },
+    {
+      "name": "drawer-title",
+      "symbol": "DrawerTitle",
+      "source": "src/components/drawer.tsx"
+    },
+    {
+      "name": "drawer-trigger",
+      "symbol": "DrawerTrigger",
+      "source": "src/components/drawer.tsx"
+    },
+    {
       "name": "empty-state",
       "symbol": "EmptyState",
       "source": "src/components/empty-state.tsx"
@@ -589,6 +614,36 @@
     {
       "name": "image-lightbox",
       "symbol": "ImageLightbox",
+      "source": "src/components/image-lightbox.tsx"
+    },
+    {
+      "name": "image-lightbox-caption",
+      "symbol": "ImageLightboxCaption",
+      "source": "src/components/image-lightbox.tsx"
+    },
+    {
+      "name": "image-lightbox-close",
+      "symbol": "ImageLightboxClose",
+      "source": "src/components/image-lightbox.tsx"
+    },
+    {
+      "name": "image-lightbox-content",
+      "symbol": "ImageLightboxContent",
+      "source": "src/components/image-lightbox.tsx"
+    },
+    {
+      "name": "image-lightbox-image",
+      "symbol": "ImageLightboxImage",
+      "source": "src/components/image-lightbox.tsx"
+    },
+    {
+      "name": "image-lightbox-title",
+      "symbol": "ImageLightboxTitle",
+      "source": "src/components/image-lightbox.tsx"
+    },
+    {
+      "name": "image-lightbox-trigger",
+      "symbol": "ImageLightboxTrigger",
       "source": "src/components/image-lightbox.tsx"
     },
     {
@@ -1379,19 +1434,9 @@
       "detail": "descriptionId"
     },
     {
-      "component": "drawer",
-      "kind": "change-details",
-      "detail": "onOpenChange"
-    },
-    {
       "component": "entry",
       "kind": "retired-prop",
       "detail": "href"
-    },
-    {
-      "component": "image-lightbox",
-      "kind": "retired-prop",
-      "detail": "trigger"
     },
     {
       "component": "item",

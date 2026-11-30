@@ -13,31 +13,31 @@ export const imageLightboxStyles = css`
     font: ${uiTokens.type.body} / ${uiTokens.type.line.body} ${uiTokens.type.sans};
     cursor: pointer;
   }
-  ${imageLightboxPartRefs.dialog} {
-    border: 0;
-    padding: 40px;
-    max-width: 100vw;
-    max-height: 100dvh;
-    width: 100vw;
-    height: 100dvh;
+  ${imageLightboxPartRefs.content} {
+    width: min(1600px, calc(100vw - 80px));
+    max-width: none;
+    max-height: calc(100dvh - 80px);
     box-sizing: border-box;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
     background: transparent;
     color: ${uiTokens.inverse.ink};
-    margin: 0;
+    box-shadow: none;
   }
-  ${imageLightboxPartRefs.dialog}[open] {
+  ${imageLightboxPartRefs.content}[open] {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
   }
-  ${imageLightboxPartRefs.dialog}::backdrop {
+  ${imageLightboxPartRefs.content}::backdrop {
     background: ${uiTokens.surface.scrim};
   }
   ${imageLightboxPartRefs.image} {
-    max-width: min(100%, 1600px);
+    width: 100%;
     max-height: calc(100dvh - 140px);
-    object-fit: contain;
     border-radius: ${uiTokens.radius.xl};
     background: ${uiTokens.surface.raised};
     box-shadow: ${uiTokens.shadow.float};
@@ -47,7 +47,7 @@ export const imageLightboxStyles = css`
     text-align: center;
   }
   ${imageLightboxPartRefs.close} {
-    position: absolute;
+    position: fixed;
     right: 20px;
     top: 20px;
     display: grid;

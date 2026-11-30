@@ -4,7 +4,14 @@ import { Stack } from "../../src/components/stack";
 import { WebBlock } from "../../src/components/web-block";
 import { JsonBlock } from "../../src/components/json-block";
 import { JsonTree } from "../../src/components/json-tree";
-import { ImageLightbox } from "../../src/components/image-lightbox";
+import {
+  ImageLightbox,
+  ImageLightboxTrigger,
+  ImageLightboxContent,
+  ImageLightboxImage,
+  ImageLightboxCaption,
+  ImageLightboxClose,
+} from "../../src/components/image-lightbox";
 
 const sampleImage =
   "data:image/svg+xml," +
@@ -30,11 +37,16 @@ export const ContentViewsStory = defineStory({
         data={{ name: "Meowland", options: { theme: "DeepSeek", enabled: true }, items: [1, 2, 3] }}
       />
       <JsonBlock text={'{"broken":'} />
-      <ImageLightbox
-        src={sampleImage}
-        alt="Blue circle example"
-        caption="Image preview · Escape returns to the original button"
-      />
+      <ImageLightbox>
+        <ImageLightboxTrigger>Preview image</ImageLightboxTrigger>
+        <ImageLightboxContent aria-label="Blue circle example">
+          <ImageLightboxClose />
+          <ImageLightboxImage src={sampleImage} alt="Blue circle example" />
+          <ImageLightboxCaption>
+            Image preview · Escape returns to the original button
+          </ImageLightboxCaption>
+        </ImageLightboxContent>
+      </ImageLightbox>
     </Stack>
   ),
 });

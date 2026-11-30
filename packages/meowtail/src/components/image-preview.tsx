@@ -1,10 +1,10 @@
 import { h, type Props, type Context } from "meowjsx";
-import { mapSignal, signal } from "meowjsx/signal";
+import { mapSignal, signal, type MaybeSignal } from "meowjsx/signal";
 import { Icon } from "../icons/icon";
 
 export interface ImagePreviewProps extends Props {
   src: string;
-  alt: string;
+  alt: MaybeSignal<string>;
   loading?: "lazy" | "eager";
   loadingLabel?: string;
   failedLabel?: string;

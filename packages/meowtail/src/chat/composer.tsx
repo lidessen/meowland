@@ -1,8 +1,8 @@
 import { defineStyleProps } from "meowcss/meowjsx";
-import { h, keyed, type Child, type Context, type Props } from "meowjsx";
+import { Fragment, h, keyed, type Child, type Context, type Props } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { createListbox } from "../behaviors";
-import { LegacyPopup as Popover } from "../internal/legacy-popup";
+import { createPopup } from "../internal/popup";
 import { activeElementInRoot, elementByIdInRoot } from "../shared/dom-root";
 import { elementId } from "../shared/element-id";
 import {
@@ -54,7 +54,8 @@ export interface ChatComposerProps extends Props {
   /** Characters that open host suggestions while writing. Fixed for the mount; use `disabled` on one. */
   triggers?: readonly ComposerTrigger[];
   /** Where the suggestion list opens relative to the writing surface; it flips when there is no room. */
-  suggestionPlacement?: "top" | "bottom";
+  suggestionSide?: "top" | "bottom";
+  suggestionPlacement?: never;
   /** Status shown while a trigger's lookup is pending. */
   loadingMessage?: string;
   onSubmit?: ChatComposerSubmit;
@@ -87,7 +88,8 @@ export function ChatComposer(
     submitDisabled = false,
     submitOn = "none",
     triggers = [],
-    suggestionPlacement = "top",
+    suggestionSide = "top",
+    suggestionPlacement: _suggestionPlacement,
     loadingMessage = "Loading suggestions",
     onSubmit,
     onInput,
@@ -111,8 +113,8 @@ export function ChatComposer(
   const hasTriggers = triggers.length > 0;
   // Ids only exist where the suggestion list needs them, so plain composers render as before.
   const baseId = hasTriggers ? elementId("chat-composer") : "";
-  const surfaceId = `${baseId}-surface`;
   const listId = `${baseId}-suggestions`;
+  let surface: HTMLElement | undefined;
   let field: HTMLTextAreaElement | undefined;
   let submitButton: HTMLButtonElement | undefined;
   let alive = true;
@@ -245,6 +247,16 @@ export function ChatComposer(
       });
     });
   }
+  const popup = hasTriggers
+    ? createPopup({
+        getOpen: () => open.value,
+        anchor: () => surface ?? null,
+        side: suggestionSide,
+        align: "start",
+        requestClose: close,
+      })
+    : undefined;
+  if (popup) context.onCleanup(open.subscribe(() => popup.sync()));
   const announcement = derived(() => {
     if (!open.value) return "";
     if (loading.value) return loadingMessage;
@@ -360,7 +372,17 @@ export function ChatComposer(
   };
   return (
     <form {...props} className={className} onSubmit={onSubmit} ref={[parts.root, ref]}>
-      <div id={hasTriggers ? surfaceId : undefined} ref={parts.surface}>
+      <div
+        ref={[
+          parts.surface,
+          (element: HTMLElement) => {
+            surface = element;
+            return () => {
+              if (surface === element) surface = undefined;
+            };
+          },
+        ]}
+      >
         {attachments ? <div ref={parts.attachments}>{attachments}</div> : null}
         <div ref={parts.field}>
           <textarea
@@ -433,71 +455,65 @@ export function ChatComposer(
         </div>
       </div>
       {hasTriggers ? (
-        <div ref={parts.suggestions}>
-          {h(Popover, {
-            id: `${baseId}-popup`,
-            triggerId: surfaceId,
-            open,
-            onOpenChange: (next: boolean) => {
-              if (!next) close();
-            },
-            matchTriggerWidth: true,
-            placement: suggestionPlacement,
-            trigger: () => null,
-            children: [
-              <div
-                id={listId}
-                role="listbox"
-                aria-label={derived(() => match.value?.trigger.label ?? "Suggestions")}
-                ref={parts.suggestionList}
-              >
-                {keyed(
-                  items,
-                  (item) => item.id,
-                  (item) => (
-                    <div
-                      id={listbox!.idForKey(item.value.id)}
-                      role="option"
-                      aria-selected={derived(() => String(activeId.value === item.value.id))}
-                      aria-disabled={derived(() => (item.value.disabled ? "true" : undefined))}
-                      // Keep focus in the textarea; a pointer choice does not blur it.
-                      onMouseDown={(event: MouseEvent) => event.preventDefault()}
-                      onClick={() => accept(item.value)}
-                      ref={parts.suggestion}
-                    >
-                      {derived(() =>
-                        item.value.leading !== undefined && item.value.leading !== null ? (
-                          <span ref={parts.suggestionLeading}>{item.value.leading}</span>
-                        ) : null,
-                      )}
-                      <span ref={parts.suggestionCopy}>
-                        <span ref={parts.suggestionLabel}>{derived(() => item.value.label)}</span>
-                        <span
-                          hidden={derived(() => !item.value.description)}
-                          ref={parts.suggestionDescription}
-                        >
-                          {derived(() => item.value.description ?? "")}
-                        </span>
+        <Fragment>
+          <div
+            popover="manual"
+            data-open={derived(() => (open.value ? "" : undefined))}
+            data-closed={derived(() => (open.value ? undefined : ""))}
+            ref={[parts.suggestions, popup!.attach]}
+          >
+            <div
+              id={listId}
+              role="listbox"
+              aria-label={derived(() => match.value?.trigger.label ?? "Suggestions")}
+              ref={parts.suggestionList}
+            >
+              {keyed(
+                items,
+                (item) => item.id,
+                (item) => (
+                  <div
+                    id={listbox!.idForKey(item.value.id)}
+                    role="option"
+                    aria-selected={derived(() => String(activeId.value === item.value.id))}
+                    aria-disabled={derived(() => (item.value.disabled ? "true" : undefined))}
+                    // Keep focus in the textarea; a pointer choice does not blur it.
+                    onMouseDown={(event: MouseEvent) => event.preventDefault()}
+                    onClick={() => accept(item.value)}
+                    ref={parts.suggestion}
+                  >
+                    {derived(() =>
+                      item.value.leading !== undefined && item.value.leading !== null ? (
+                        <span ref={parts.suggestionLeading}>{item.value.leading}</span>
+                      ) : null,
+                    )}
+                    <span ref={parts.suggestionCopy}>
+                      <span ref={parts.suggestionLabel}>{derived(() => item.value.label)}</span>
+                      <span
+                        hidden={derived(() => !item.value.description)}
+                        ref={parts.suggestionDescription}
+                      >
+                        {derived(() => item.value.description ?? "")}
                       </span>
-                      <span hidden={derived(() => !item.value.meta)} ref={parts.suggestionMeta}>
-                        {derived(() => item.value.meta ?? "")}
-                      </span>
-                    </div>
-                  ),
-                )}
-              </div>,
-              <p
-                hidden={derived(() => !loading.value && !showEmpty.value)}
-                ref={parts.suggestionStatus}
-              >
-                {derived(() => (loading.value ? loadingMessage : (emptyMessage.value ?? "")))}
-              </p>,
-            ],
-          })}
+                    </span>
+                    <span hidden={derived(() => !item.value.meta)} ref={parts.suggestionMeta}>
+                      {derived(() => item.value.meta ?? "")}
+                    </span>
+                  </div>
+                ),
+              )}
+            </div>
+            <p
+              hidden={derived(() => !loading.value && !showEmpty.value)}
+              ref={parts.suggestionStatus}
+            >
+              {derived(() => (loading.value ? loadingMessage : (emptyMessage.value ?? "")))}
+            </p>
+          </div>
           <span role="status" aria-live="polite" ref={parts.announcement}>
             {announcement}
           </span>
-        </div>
+        </Fragment>
       ) : null}
       {hint ? (
         <span id={hintId} ref={parts.hint}>

@@ -107,6 +107,7 @@ export function AlertDialogTrigger({ render, children, ref, ...props }: DialogPa
   return (
     <DialogTrigger
       {...props}
+      children={children}
       render={(bindings, state) => {
         const value = project(bindings, scope.parts.trigger, ref);
         return render ? (
@@ -131,6 +132,7 @@ export function AlertDialogContent({
   return (
     <DialogContent
       {...props}
+      children={children}
       initialFocus={initialFocus ?? (() => scope.cancel)}
       render={(bindings, state) => {
         const value = { ...project(bindings, scope.parts.content, ref), role: "alertdialog" };
@@ -149,6 +151,7 @@ function textPart(
   return (
     <Part
       {...rest}
+      children={children}
       render={(bindings: Props, state: DialogPartState) => {
         const value = project(bindings, scope.parts[name], ref);
         return render ? (
@@ -179,6 +182,7 @@ export function AlertDialogCancel({ render, children, ref, ...props }: AlertDial
   return (
     <DialogClose
       {...props}
+      children={children ?? "Cancel"}
       value={props.value ?? "cancel"}
       render={(bindings, state) => {
         const value = project(bindings, scope.parts.cancel, [

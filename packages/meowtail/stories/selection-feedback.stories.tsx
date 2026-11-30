@@ -9,6 +9,7 @@ import {
   RiskConfirmation,
   RiskConfirmationAction,
   AlertDialogContent,
+  AlertDialogTrigger,
   AlertDialogTitle,
   AlertDialogDescription,
   AlertDialogCancel,
@@ -125,23 +126,18 @@ export const SelectionFeedbackStory = defineStory({
         >
           Toggle active state
         </Button>
-        <Button
-          variant="outline"
-          onClick={() => {
-            acknowledged.value = false;
-            open.value = true;
-          }}
-        >
-          Remove example
-        </Button>
         <RiskConfirmation
           id="remove-sample"
           open={open}
           acknowledged={acknowledged}
           onOpenChange={(next) => {
+            if (next) acknowledged.value = false;
             open.value = next;
           }}
         >
+          <AlertDialogTrigger render={(bindings) => <Button {...bindings} variant="outline" />}>
+            Remove example
+          </AlertDialogTrigger>
           <AlertDialogContent keepMounted>
             <AlertDialogTitle>Remove example</AlertDialogTitle>
             <AlertDialogDescription>

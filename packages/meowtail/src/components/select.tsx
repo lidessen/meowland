@@ -19,7 +19,7 @@ import {
 } from "meowjsx/signal";
 import { createListbox, isTypeaheadKey, uniqueListboxItems } from "../behaviors";
 import { bindAgentActions } from "../internal/agent-actions";
-import { createPopup, type PopupEngineOptions } from "../internal/popup";
+import { createPopup, type PopupEngineOptions, type PopupAnchor } from "../internal/popup";
 import {
   createChangeDetails,
   type ChangeDetails,
@@ -117,6 +117,7 @@ export interface SelectContentProps extends SelectPartProps {
   sideOffset?: number;
   alignOffset?: number;
   collisionPadding?: number;
+  anchor?: PopupAnchor;
 }
 export interface SelectItemProps extends Props {
   /** Fixed for this item's mount; it must identify exactly one root item. */
@@ -832,6 +833,7 @@ export function SelectContent({
   sideOffset,
   alignOffset,
   collisionPadding,
+  anchor,
   render,
   ref,
   children,
@@ -858,7 +860,14 @@ export function SelectContent({
       composePartRef(scope.parts.content),
       ref,
       (element: HTMLElement) =>
-        scope.attachContent(element, { side, align, sideOffset, alignOffset, collisionPadding }),
+        scope.attachContent(element, {
+          side,
+          align,
+          sideOffset,
+          alignOffset,
+          collisionPadding,
+          positionAnchor: anchor,
+        }),
     ],
     children,
   };

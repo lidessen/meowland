@@ -16,6 +16,7 @@ import {
   type HoverPopupChangeReason,
   type HoverPopupController,
 } from "../internal/hover-popup";
+import type { PopupAnchor } from "../internal/popup";
 import type { ChangeDetails } from "../shared/change-details";
 import { elementId } from "../shared/element-id";
 
@@ -53,6 +54,7 @@ export interface TooltipContentProps extends TooltipPartProps {
   sideOffset?: number;
   alignOffset?: number;
   collisionPadding?: number;
+  anchor?: PopupAnchor;
 }
 
 const tooltipScope = createContext<{
@@ -164,6 +166,7 @@ export function TooltipContent({
   sideOffset,
   alignOffset,
   collisionPadding,
+  anchor,
   render,
   ref,
   ...props
@@ -172,7 +175,14 @@ export function TooltipContent({
   if (contentId.value) throw new Error("A Tooltip can have one content part");
   const current = derived(() => (unwrap(id) as string | undefined) ?? defaultId());
   contentId.value = current;
-  popup.configure({ side, align, sideOffset, alignOffset, collisionPadding });
+  popup.configure({
+    side,
+    align,
+    sideOffset,
+    alignOffset,
+    collisionPadding,
+    positionAnchor: anchor,
+  });
   const bindings: Props = {
     ...props,
     id: current,

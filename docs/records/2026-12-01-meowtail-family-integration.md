@@ -269,3 +269,11 @@ keyboard and selection behavior. Table notifies the host before sorting or
 changing selection, including the mixed select-all state. WorkCard exposes
 renderable content and status parts while keeping the canonical WorkStatus
 available in the card's structure.
+
+## Positioning references
+
+Positioned content uses a single popup anchor contract for an element, a DOM
+rectangle, a point, or a virtual reference supplied directly or by a getter.
+The popup engine resolves geometry and observes the reference for placement
+without changing the trigger used for dismissal, semantics, or focus. Context
+menus still position at the opening pointer when one is present.

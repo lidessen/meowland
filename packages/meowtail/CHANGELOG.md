@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Accept the same alternate anchor on every positioned popup content. Keep
+  trigger semantics and focus independent of the positioning reference.
+
 - Compose WorkCard content with named parts, including its visible status label.
   Share native text control changes between Input and Textarea, and let table
   selection and sorting cancel their proposed values before commit.

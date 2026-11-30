@@ -20,6 +20,7 @@ import {
   type HoverPopupChangeReason,
   type HoverPopupController,
 } from "../internal/hover-popup";
+import type { PopupAnchor, PopupVirtualAnchor } from "../internal/popup";
 import type { ChangeDetails } from "../shared/change-details";
 import { elementId } from "../shared/element-id";
 
@@ -54,11 +55,7 @@ export interface HoverCardProps extends Props, ThemedProps<typeof hoverCardOptio
 export interface HoverCardPartProps extends Props {
   render?: (props: Props, state: HoverCardState) => Child;
 }
-export interface HoverCardVirtualAnchor {
-  getBoundingClientRect(): DOMRect;
-  contextElement?: HTMLElement;
-}
-type Anchor = Element | DOMRect | HoverCardVirtualAnchor | { x: number; y: number };
+export type HoverCardVirtualAnchor = PopupVirtualAnchor;
 export interface HoverCardContentProps extends HoverCardPartProps {
   role?: never;
   side?: "top" | "bottom" | "left" | "right";
@@ -66,7 +63,7 @@ export interface HoverCardContentProps extends HoverCardPartProps {
   sideOffset?: number;
   alignOffset?: number;
   collisionPadding?: number;
-  anchor?: Anchor | (() => Anchor | null);
+  anchor?: PopupAnchor;
 }
 export interface HoverCardCopyLabels {
   copy: string;
@@ -220,31 +217,13 @@ export function HoverCardContent({
   if (contentId.value) throw new Error("A HoverCard can have one content part");
   const current = derived(() => (unwrap(id) as string | undefined) ?? defaultId("content"));
   contentId.value = current;
-  const readAnchor = () => (typeof anchor === "function" ? anchor() : anchor);
   popup.configure({
     side,
     align,
     sideOffset,
     alignOffset,
     collisionPadding,
-    anchorRect: anchor
-      ? () => {
-          const value = readAnchor();
-          if (value && "getBoundingClientRect" in value) return value.getBoundingClientRect();
-          const element = popup.anchor()!;
-          if (!value) return element.getBoundingClientRect();
-          return element.ownerDocument.defaultView!.DOMRect.fromRect(value);
-        }
-      : undefined,
-    anchorElement: anchor
-      ? () => {
-          const value = readAnchor();
-          if (value && "contextElement" in value && value.contextElement)
-            return value.contextElement;
-          if (value && "nodeType" in value) return value as HTMLElement;
-          return popup.anchor();
-        }
-      : undefined,
+    positionAnchor: anchor,
   });
   const bindings: Props = {
     ...props,

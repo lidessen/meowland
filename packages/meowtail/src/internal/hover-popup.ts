@@ -159,7 +159,6 @@ export function createHoverPopup(options: HoverPopupOptions) {
   });
   return {
     state: { open, disabled },
-    anchor: () => trigger ?? root,
     request,
     rootEvents,
     configure: popup.configure,

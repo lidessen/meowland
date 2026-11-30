@@ -19,7 +19,7 @@ import {
 } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
 import { bindAgentActions } from "../internal/agent-actions";
-import { createPopup } from "../internal/popup";
+import { createPopup, readPopupAnchor, type PopupAnchor } from "../internal/popup";
 import {
   createChangeDetails,
   type ChangeDetails,
@@ -29,11 +29,7 @@ import { elementId } from "../shared/element-id";
 
 export type PopoverOpenChangeReason = PopupChangeReason;
 export type PopoverPresentation = "popup" | "sheet" | "auto";
-export type PopoverAnchor =
-  | Element
-  | DOMRect
-  | { x: number; y: number }
-  | (() => Element | DOMRect | { x: number; y: number } | null);
+export type PopoverAnchor = PopupAnchor;
 export interface PopoverResult {
   reason: PopoverOpenChangeReason | "abort" | "unmount";
   source: ChangeDetails<PopoverOpenChangeReason>["source"];
@@ -149,8 +145,7 @@ interface PopoverScope {
     alignOffset?: number;
     collisionPadding?: number;
     onKeyDown?: (event: KeyboardEvent) => void;
-    anchorRect?: () => DOMRect;
-    anchorElement?: () => HTMLElement | null;
+    positionAnchor?: PopoverAnchor;
     initialFocus?: () => HTMLElement | null;
     finalFocus?: () => HTMLElement | null;
   }): void;
@@ -532,31 +527,13 @@ export function PopoverContent({
   const scope = usePopover();
   const contentId = typeof props.id === "string" ? props.id : scope.id;
   scope.contentId.value = contentId;
-  const readAnchor = () => {
-    const selected = scope.imperativeAnchor ?? anchor;
-    return typeof selected === "function" ? selected() : selected;
-  };
   scope.configure({
     side,
     align,
     sideOffset,
     alignOffset,
     collisionPadding,
-    anchorRect: () => {
-      const value = readAnchor();
-      if (value && "getBoundingClientRect" in value) return value.getBoundingClientRect();
-      if (!value && (scope.anchor ?? scope.root))
-        return (scope.anchor ?? scope.root)!.getBoundingClientRect();
-      const view = scope.root?.ownerDocument.defaultView;
-      if (!view) throw new Error("Popover anchor is not attached to a document");
-      return view.DOMRect.fromRect(value ?? {});
-    },
-    anchorElement: () => {
-      const value = readAnchor();
-      return value && "getBoundingClientRect" in value
-        ? (value as HTMLElement)
-        : (scope.anchor ?? scope.root);
-    },
+    positionAnchor: () => readPopupAnchor(scope.imperativeAnchor ?? anchor),
     initialFocus:
       initialFocus === undefined
         ? undefined

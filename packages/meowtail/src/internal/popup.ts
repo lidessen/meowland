@@ -2,6 +2,17 @@ import { autoUpdate, computePosition, offset, flip, shift, size } from "@floatin
 import { activeElementInRoot } from "../shared/dom-root";
 import { registerShortcut } from "./shortcuts";
 
+export interface PopupVirtualAnchor {
+  getBoundingClientRect(): DOMRect;
+  contextElement?: Element;
+}
+type PopupAnchorValue = Element | DOMRect | PopupVirtualAnchor | { x: number; y: number };
+export type PopupAnchor = PopupAnchorValue | (() => PopupAnchorValue | null | undefined);
+
+export function readPopupAnchor(anchor: PopupAnchor | undefined) {
+  return typeof anchor === "function" ? anchor() : anchor;
+}
+
 /** A popup surface and its anchor, shared by migrated and unmigrated families. */
 export interface PopupEngineOptions {
   target?: "popover" | "dialog";
@@ -9,8 +20,7 @@ export interface PopupEngineOptions {
   requestClose(reason: "escape-key" | "outside-press" | "focus-out", event: Event): boolean | void;
   onKeyDown?(event: KeyboardEvent): void;
   anchor(): HTMLElement | null;
-  anchorRect?(): DOMRect;
-  anchorElement?(): HTMLElement | null;
+  positionAnchor?: PopupAnchor;
   side?: "top" | "bottom" | "left" | "right";
   align?: "start" | "center" | "end";
   sideOffset?: number;
@@ -106,13 +116,21 @@ export function createPopup(options: PopupEngineOptions) {
     };
   };
 
-  const referenceFor = (anchor: HTMLElement) =>
-    options.anchorRect
-      ? {
-          getBoundingClientRect: options.anchorRect,
-          contextElement: options.anchorElement?.() ?? anchor,
-        }
-      : anchor;
+  const referenceFor = (anchor: HTMLElement) => {
+    const reference = readPopupAnchor(options.positionAnchor);
+    if (!reference) return anchor;
+    if ("nodeType" in reference) return reference;
+    if ("getBoundingClientRect" in reference) {
+      return {
+        getBoundingClientRect: () => reference.getBoundingClientRect(),
+        contextElement: reference.contextElement ?? anchor,
+      };
+    }
+    return {
+      getBoundingClientRect: () => anchor.ownerDocument.defaultView!.DOMRect.fromRect(reference),
+      contextElement: anchor,
+    };
+  };
 
   const reanchor = () => {
     const surface = panel;
@@ -120,7 +138,8 @@ export function createPopup(options: PopupEngineOptions) {
     if (!surface?.isConnected || !anchor || !options.getOpen() || !surface.matches(":popover-open"))
       return;
     stopPosition();
-    const stopAuto = autoUpdate(referenceFor(anchor), surface, position, { elementResize: false });
+    const reference = referenceFor(anchor);
+    const stopAuto = autoUpdate(reference, surface, position, { elementResize: false });
     const view = surface.ownerDocument.defaultView;
     let frame = 0;
     const resized = view?.ResizeObserver
@@ -133,7 +152,7 @@ export function createPopup(options: PopupEngineOptions) {
         })
       : undefined;
     resized?.observe(surface);
-    resized?.observe(options.anchorElement?.() ?? anchor);
+    resized?.observe("nodeType" in reference ? reference : reference.contextElement);
     stopPosition = () => {
       stopAuto();
       resized?.disconnect();

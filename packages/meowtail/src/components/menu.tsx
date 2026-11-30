@@ -12,7 +12,7 @@ import { deferStaticAttribute } from "meowjsx/web";
 import { createTypeahead, isTypeaheadKey } from "../behaviors";
 import { bindAgentActions } from "../internal/agent-actions";
 import { createAnnouncements } from "../internal/announcer";
-import { createPopup } from "../internal/popup";
+import { createPopup, readPopupAnchor } from "../internal/popup";
 import {
   createActivationOrigin,
   createChangeDetails,
@@ -317,28 +317,13 @@ export function MenuContent({
   const search = createTypeahead(500);
   const id = typeof props.id === "string" ? props.id : scope.id;
   scope.contentId.value = id;
-  const readAnchor = () => (typeof anchor === "function" ? anchor() : anchor);
   scope.configure({
     side: side ?? (scope.parent ? "right" : "bottom"),
     align,
     sideOffset,
     alignOffset,
     collisionPadding,
-    anchorRect: () => {
-      const value = scope.point ?? readAnchor();
-      if (value && "getBoundingClientRect" in value) return value.getBoundingClientRect();
-      if (!value && (scope.trigger ?? scope.root))
-        return (scope.trigger ?? scope.root)!.getBoundingClientRect();
-      const view = scope.root?.ownerDocument.defaultView;
-      if (!view) throw new Error("Menu anchor is not attached to a document");
-      return view.DOMRect.fromRect(value ?? {});
-    },
-    anchorElement: () => {
-      const value = readAnchor();
-      return value && "getBoundingClientRect" in value
-        ? (value as HTMLElement)
-        : (scope.trigger ?? scope.root);
-    },
+    positionAnchor: () => scope.point ?? readPopupAnchor(anchor),
   });
   const bindings: Props = {
     "aria-labelledby": deferStaticAttribute(scope.triggerId),

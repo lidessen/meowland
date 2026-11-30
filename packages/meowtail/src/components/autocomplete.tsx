@@ -19,7 +19,7 @@ import {
 } from "meowjsx/signal";
 import { createListbox, uniqueListboxItems } from "../behaviors";
 import { bindAgentActions } from "../internal/agent-actions";
-import { createPopup, type PopupEngineOptions } from "../internal/popup";
+import { createPopup, type PopupEngineOptions, type PopupAnchor } from "../internal/popup";
 import { activeElementInRoot } from "../shared/dom-root";
 import { registerFieldControlId } from "../internal/field-control-context";
 import {
@@ -722,6 +722,7 @@ export interface AutocompleteContentProps extends AutocompletePartProps {
   sideOffset?: number;
   alignOffset?: number;
   collisionPadding?: number;
+  anchor?: PopupAnchor;
 }
 export function AutocompleteContent({
   side = "bottom",
@@ -729,6 +730,7 @@ export function AutocompleteContent({
   sideOffset,
   alignOffset,
   collisionPadding,
+  anchor,
   render,
   ref,
   ...props
@@ -742,7 +744,14 @@ export function AutocompleteContent({
       composePartRef(scope.parts.content),
       ref,
       (element: HTMLElement) =>
-        scope.attach(element, { side, align, sideOffset, alignOffset, collisionPadding }),
+        scope.attach(element, {
+          side,
+          align,
+          sideOffset,
+          alignOffset,
+          collisionPadding,
+          positionAnchor: anchor,
+        }),
     ],
   };
   return render ? render(bindings, scope.state) : <div {...bindings} />;

@@ -54,12 +54,12 @@ export interface FormCardProps {
   note?: Child;
 }
 
-function Control({ field }: { field: FormCardField }) {
+function Control({ field, id }: { field: FormCardField; id: string }) {
   const change = (event: Event) =>
     field.onChange?.((event.target as HTMLInputElement | HTMLSelectElement).value);
   if (field.kind === "select")
     return (
-      <Select name={field.name} value={field.value} onChange={change}>
+      <Select id={id} name={field.name} value={field.value} onChange={change}>
         {mapSignal(
           isSignal(field.options) ? field.options : signal(field.options ?? []),
           (options) =>
@@ -70,6 +70,7 @@ function Control({ field }: { field: FormCardField }) {
   if (field.kind === "textarea")
     return (
       <Textarea
+        id={id}
         name={field.name}
         rows={field.rows ?? 4}
         required={field.required}
@@ -79,6 +80,7 @@ function Control({ field }: { field: FormCardField }) {
     );
   return (
     <Input
+      id={id}
       name={field.name}
       required={field.required}
       placeholder={field.placeholder}
@@ -87,10 +89,12 @@ function Control({ field }: { field: FormCardField }) {
   );
 }
 
-function FieldView({ field }: { field: FormCardField }) {
+function FieldView({ field, base }: { field: FormCardField; base: string }) {
+  // Field labels a control it can see directly; Control is a component, so the pair shares an id.
+  const id = `${base}-${field.name}`;
   const view = (
-    <Field label={field.label} description={field.hint}>
-      <Control field={field} />
+    <Field label={field.label} description={field.hint} htmlFor={id}>
+      <Control field={field} id={id} />
     </Field>
   );
   if (field.hidden === undefined) return view;
@@ -101,11 +105,14 @@ function FieldView({ field }: { field: FormCardField }) {
       : view;
 }
 
+let formCards = 0;
+
 /**
  * A short operational form in a card: short fields share rows, long ones take a row each, and the
  * actions end the card. It submits trimmed values and leaves empty optional fields out.
  */
 export function FormCard(props: FormCardProps): Child {
+  const base = props.id ?? `form-card-${++formCards}`;
   const short = props.fields.filter((field) => !field.wide);
   const wide = props.fields.filter((field) => field.wide);
   return (
@@ -132,12 +139,12 @@ export function FormCard(props: FormCardProps): Child {
             {short.length ? (
               <Grid columns="auto" minColumnWidth="compact" gap="compact">
                 {short.map((field) => (
-                  <FieldView field={field} />
+                  <FieldView field={field} base={base} />
                 ))}
               </Grid>
             ) : null}
             {wide.map((field) => (
-              <FieldView field={field} />
+              <FieldView field={field} base={base} />
             ))}
           </Stack>
         </CardContent>

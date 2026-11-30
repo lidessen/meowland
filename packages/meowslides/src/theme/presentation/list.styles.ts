@@ -10,10 +10,15 @@ export const presentationListStyles = css`
     min-width: 0;
     margin: 0;
     padding-inline-start: 1.35em;
+    /* Markers belong to the list, not to the browser's defaults the theme's preflight resets. */
+    list-style: disc outside;
     color: inherit;
     font-size: ${tokens.fontBody};
     line-height: ${tokens.lineHeight};
     overflow-wrap: anywhere;
+  }
+  ${root}:is(ol) {
+    list-style-type: decimal;
   }
   ${item} {
     padding-inline-start: 0.15em;

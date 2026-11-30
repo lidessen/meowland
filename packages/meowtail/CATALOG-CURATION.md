@@ -16,7 +16,8 @@ Use `StateDot` for execution-step progress: `done`, `warning`, `ongoing`, `error
 decorative and need adjacent accessible status text.
 
 Under contract v2 the two merge into one `StatusDot` with `status` from the shared `WorkStatus`
-vocabulary and `variant: "dot" | "step"`; the separate vocabularies and `StateDot` are removed.
+vocabulary (which keeps `returned`) and `variant: "dot" | "glyph" | "step"`; the separate
+vocabularies and `StateDot` are removed.
 
 ## List entries: keep with distinct jobs
 
@@ -26,9 +27,9 @@ Use `ResourceLink` for an actionable reference to an openable file, record, or a
 
 ## Labels and filters: keep with distinct jobs
 
-Use `Badge` for a non-interactive count or category; under contract v2 a status always goes
-through a status carrier, never a `Badge`. Use `Tag` for a categorical or
-metadata label. A removable tag needs a separate host-provided removal action; `Tag` does not
+Use `Badge` for a non-interactive count; under contract v2 a status always goes through a
+status carrier, never a `Badge`. Use `Tag` for a categorical or
+metadata label; under contract v2 counts belong to `Badge` and `Tag` drops `kind: "count"`. A removable tag needs a separate host-provided removal action; `Tag` does not
 currently expose an `onRemove` prop.
 
 Use `Pill` for an interactive toggle or filter chip. Pass `onClick` for a button and control

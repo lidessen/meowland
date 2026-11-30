@@ -1,5 +1,6 @@
 import { h, type Child } from "meowjsx";
 import { Badge, Button, ComposerPanel, Icon, IconButton, MetaRow } from "meowtail";
+import { MetaRowItem, MetaRowLabel, MetaRowIcon, MetaRowProgress } from "meowtail";
 
 /**
  * Author scene: the page is a ComposerPanel with slots. No style/className is
@@ -27,25 +28,21 @@ export function ComposerPage(): Child {
         </IconButton>,
       ]}
       meta={
-        <MetaRow
-          items={[
-            {
-              icon: <Icon name="gauge" />,
-              label: "7 turns 162 steps",
-            },
-            {
-              icon: <Icon name="timer" />,
-              label: "219 tok/s",
-            },
-            {
-              icon: <Icon name="database" />,
-              label: "Cache hit 99.5%",
-            },
-          ]}
-          progress={45}
-          progressLabel="Cache progress"
-          align="center"
-        />
+        <MetaRow align="center">
+          <MetaRowItem>
+            <MetaRowIcon>{<Icon name="gauge" />}</MetaRowIcon>
+            <MetaRowLabel>{"7 turns 162 steps"}</MetaRowLabel>
+          </MetaRowItem>
+          <MetaRowItem>
+            <MetaRowIcon>{<Icon name="timer" />}</MetaRowIcon>
+            <MetaRowLabel>{"219 tok/s"}</MetaRowLabel>
+          </MetaRowItem>
+          <MetaRowItem>
+            <MetaRowIcon>{<Icon name="database" />}</MetaRowIcon>
+            <MetaRowLabel>{"Cache hit 99.5%"}</MetaRowLabel>
+          </MetaRowItem>
+          <MetaRowProgress value={45} aria-label={"Cache progress"} />
+        </MetaRow>
       }
     >
       <IconButton label="Add attachment">

@@ -2,6 +2,7 @@ import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import { Button, MetaRow } from "meowtail";
+import { MetaRowItem, MetaRowLabel, MetaRowProgress } from "meowtail";
 import { Specimen, Specimens } from "./specimen";
 
 export const MetaRowStory = defineStory({
@@ -17,14 +18,15 @@ export const MetaRowStory = defineStory({
     return (
       <Specimens>
         <Specimen label="Live progress" width="narrow">
-          <MetaRow
-            items={[
-              { label: "Draft" },
-              { label: "A long project name that can wrap in a narrow space" },
-            ]}
-            progress={progress}
-            progressLabel="Review progress"
-          />
+          <MetaRow>
+            <MetaRowItem>
+              <MetaRowLabel>{"Draft"}</MetaRowLabel>
+            </MetaRowItem>
+            <MetaRowItem>
+              <MetaRowLabel>{"A long project name that can wrap in a narrow space"}</MetaRowLabel>
+            </MetaRowItem>
+            <MetaRowProgress value={progress} aria-label={"Review progress"} />
+          </MetaRow>
           <Button
             variant="outline"
             onClick={() => {
@@ -35,10 +37,12 @@ export const MetaRowStory = defineStory({
           </Button>
         </Specimen>
         <Specimen label="Progress without facts">
-          <MetaRow items={[]} progress={60} progressLabel="Upload progress" />
+          <MetaRow>
+            <MetaRowProgress value={60} aria-label={"Upload progress"} />
+          </MetaRow>
         </Specimen>
         <Specimen label="No facts or progress">
-          <MetaRow items={[]} aria-label="Empty metadata" />
+          <MetaRow aria-label="Empty metadata"></MetaRow>
         </Specimen>
       </Specimens>
     );

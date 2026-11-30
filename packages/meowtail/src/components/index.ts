@@ -101,7 +101,19 @@ export {
 } from "./toolbar";
 export { ActionRail, type ActionRailProps } from "./action-rail";
 export { ActionRow, type ActionRowProps, actionRowOptions } from "./action-row";
-export { MetaRow, type MetaItem, type MetaRowProps, metaRowOptions } from "./meta-row";
+export {
+  MetaRow,
+  MetaRowItem,
+  MetaRowIcon,
+  MetaRowLabel,
+  MetaRowProgress,
+  metaRowOptions,
+  metaRowProgressOptions,
+  type MetaRowProps,
+  type MetaRowPartProps,
+  type MetaRowProgressProps,
+  type MetaRowProgressState,
+} from "./meta-row";
 export {
   Input,
   createInputController,

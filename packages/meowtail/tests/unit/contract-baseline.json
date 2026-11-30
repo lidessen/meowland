@@ -882,6 +882,26 @@
       "source": "src/components/meta-row.tsx"
     },
     {
+      "name": "meta-row-icon",
+      "symbol": "MetaRowIcon",
+      "source": "src/components/meta-row.tsx"
+    },
+    {
+      "name": "meta-row-item",
+      "symbol": "MetaRowItem",
+      "source": "src/components/meta-row.tsx"
+    },
+    {
+      "name": "meta-row-label",
+      "symbol": "MetaRowLabel",
+      "source": "src/components/meta-row.tsx"
+    },
+    {
+      "name": "meta-row-progress",
+      "symbol": "MetaRowProgress",
+      "source": "src/components/meta-row.tsx"
+    },
+    {
       "name": "native-select",
       "symbol": "NativeSelect",
       "source": "src/components/native-select.tsx"

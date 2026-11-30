@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { ActionRail, Button, Icon, IconButton, MetaRow, createMeowtail } from "meowtail";
+import { MetaRowItem, MetaRowLabel, MetaRowIcon, MetaRowProgress } from "meowtail";
 
 function web() {
   const runtime = createRuntime();
@@ -36,16 +37,19 @@ test("ActionRail keeps leading, trailing and submit in named parts", () => {
   expect(html.indexOf("action-rail-trailing")).toBeLessThan(html.indexOf("action-rail-submit"));
 });
 
-test("MetaRow separates facts, exposes progress semantics and omits a separator on progress-only rows", () => {
+test("MetaRow exposes facts, progress semantics and decorative separators", () => {
   const app = web();
   const html = app.renderToHtml(
-    <MetaRow
-      align="center"
-      progressTone="accent"
-      items={[{ icon: <Icon name="refresh-cw" />, label: "7 turns" }, { label: "219 tok/s" }]}
-      progress={45}
-      progressLabel="Cache progress"
-    />,
+    <MetaRow align="center">
+      <MetaRowItem>
+        <MetaRowIcon>{<Icon name="refresh-cw" />}</MetaRowIcon>
+        <MetaRowLabel>{"7 turns"}</MetaRowLabel>
+      </MetaRowItem>
+      <MetaRowItem>
+        <MetaRowLabel>{"219 tok/s"}</MetaRowLabel>
+      </MetaRowItem>
+      <MetaRowProgress value={45} aria-label={"Cache progress"} tone={"accent"} />
+    </MetaRow>,
   );
   expect(html).toContain('data-slot="meta-row"');
   expect(html).toContain("7 turns");
@@ -55,23 +59,35 @@ test("MetaRow separates facts, exposes progress semantics and omits a separator 
   expect(html).toContain('role="progressbar"');
   expect(html).toContain('aria-valuenow="45"');
   expect(html).toContain('aria-label="Cache progress"');
-  expect((html.match(/data-slot="meta-row-separator"/g) ?? []).length).toBe(2);
+  expect(html).not.toContain("·");
+  expect((html.match(/data-slot="meta-row-separator"/g) ?? []).length).toBe(3);
 });
 
-test("MetaRow with only progress adds no separator", () => {
-  const html = web().renderToHtml(<MetaRow items={[]} progress={72} progressLabel="Budget" />);
+test("MetaRow with only progress has a decorative leading separator", () => {
+  const html = web().renderToHtml(
+    <MetaRow>
+      <MetaRowProgress value={72} aria-label={"Budget"} />
+    </MetaRow>,
+  );
   expect(html).toContain('role="progressbar"');
   expect(html).toContain('aria-valuenow="72"');
-  expect(html).not.toContain('data-slot="meta-row-separator"');
+  expect(html).toContain('aria-hidden="true" data-slot="meta-row-separator"');
 });
 
-test("MetaRow omits non-finite progress without hiding facts or adding a separator", () => {
+test("MetaRow omits non-finite progress without hiding facts", () => {
   for (const progress of [NaN, Infinity, -Infinity]) {
-    const html = web().renderToHtml(<MetaRow items={[{ label: "Ready" }]} progress={progress} />);
+    const html = web().renderToHtml(
+      <MetaRow>
+        <MetaRowItem>
+          <MetaRowLabel>{"Ready"}</MetaRowLabel>
+        </MetaRowItem>
+        <MetaRowProgress value={progress} />
+      </MetaRow>,
+    );
     expect(html).toContain("Ready");
     expect(html).not.toContain('role="progressbar"');
     expect(html).not.toContain("--meta-progress");
-    expect(html).not.toContain('data-slot="meta-row-separator"');
+    expect((html.match(/data-slot="meta-row-separator"/g) ?? []).length).toBe(1);
   }
 });
 
@@ -81,7 +97,11 @@ test("MetaRow rounds finite progress and clamps it to the accessible range", () 
     [45.6, 46],
     [101, 100],
   ]) {
-    const html = web().renderToHtml(<MetaRow items={[]} progress={progress} />);
+    const html = web().renderToHtml(
+      <MetaRow>
+        <MetaRowProgress value={progress} />
+      </MetaRow>,
+    );
     expect(html).toContain(`aria-valuenow="${expected}"`);
     expect(html).toContain(`--meta-progress:${expected}%`);
   }

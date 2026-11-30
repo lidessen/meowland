@@ -28,6 +28,7 @@ import {
   Stack,
   Tag,
 } from "meowtail";
+import { MetaRowItem, MetaRowLabel, MetaRowIcon } from "meowtail";
 
 const byline = [
   { icon: <Avatar name="Mira Okafor" size="small" />, label: "Mira Okafor" },
@@ -52,7 +53,14 @@ export const BlogArticleStory = defineStory({
         description="Why a component library should keep what a screen says apart from how it looks."
       >
         <Stack gap="panel">
-          <MetaRow items={byline} />
+          <MetaRow>
+            {byline.map((item) => (
+              <MetaRowItem>
+                {item.icon ? <MetaRowIcon>{item.icon}</MetaRowIcon> : null}
+                <MetaRowLabel>{item.label}</MetaRowLabel>
+              </MetaRowItem>
+            ))}
+          </MetaRow>
           <Prose>
             <p>
               Every interface carries two messages at once. One is what the screen means: this is a
@@ -174,7 +182,19 @@ export const BlogIndexStory = defineStory({
             </EntryLink>
           </EntryTitle>
           <EntryDescription>{posts[0]!.description}</EntryDescription>
-          <EntryMeta>{<MetaRow items={[author, { label: posts[0]!.readingTime }]} />}</EntryMeta>
+          <EntryMeta>
+            {
+              <MetaRow>
+                <MetaRowItem>
+                  <MetaRowIcon>{author.icon}</MetaRowIcon>
+                  <MetaRowLabel>{author.label}</MetaRowLabel>
+                </MetaRowItem>
+                <MetaRowItem>
+                  <MetaRowLabel>{posts[0]!.readingTime}</MetaRowLabel>
+                </MetaRowItem>
+              </MetaRow>
+            }
+          </EntryMeta>
         </Entry>
         <Section title="Archive">
           <EntryList>
@@ -189,7 +209,19 @@ export const BlogIndexStory = defineStory({
                 {post.description != null ? (
                   <EntryDescription>{post.description}</EntryDescription>
                 ) : null}
-                <EntryMeta>{<MetaRow items={[author, { label: post.readingTime }]} />}</EntryMeta>
+                <EntryMeta>
+                  {
+                    <MetaRow>
+                      <MetaRowItem>
+                        <MetaRowIcon>{author.icon}</MetaRowIcon>
+                        <MetaRowLabel>{author.label}</MetaRowLabel>
+                      </MetaRowItem>
+                      <MetaRowItem>
+                        <MetaRowLabel>{post.readingTime}</MetaRowLabel>
+                      </MetaRowItem>
+                    </MetaRow>
+                  }
+                </EntryMeta>
               </Entry>
             ))}
           </EntryList>

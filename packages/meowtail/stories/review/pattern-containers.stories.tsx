@@ -1,6 +1,7 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
 import { ActionRail, Button, Icon, IconButton, MetaRow, Stack } from "meowtail";
+import { MetaRowItem, MetaRowLabel, MetaRowIcon, MetaRowProgress } from "meowtail";
 import { Measure } from "../specimen";
 
 export const PatternContainersStory = defineStory({
@@ -80,33 +81,33 @@ export const PatternContainersStory = defineStory({
             not add a leading separator when the row has no items.
           </span>
         </Stack>
-        <MetaRow
-          aria-label="Run facts"
-          items={[
-            { icon: <Icon name="refresh-cw" />, label: "7 turns 162 steps" },
-            { label: "219 tok/s" },
-            { icon: <Icon name="list-checks" />, label: "Cache hit 99.5%" },
-          ]}
-          progress={45}
-          progressLabel="Cache progress"
-        />
-        <MetaRow
-          aria-label="Centered run facts"
-          align="center"
-          progressTone="accent"
-          items={[
-            { icon: <Icon name="folder" />, label: "46.9M tokens" },
-            { label: "Session budget" },
-          ]}
-          progress={72}
-          progressLabel="Session budget"
-        />
-        <MetaRow
-          aria-label="Progress only"
-          items={[]}
-          progress={72}
-          progressLabel="Session budget"
-        />
+        <MetaRow aria-label="Run facts">
+          <MetaRowItem>
+            <MetaRowIcon>{<Icon name="refresh-cw" />}</MetaRowIcon>
+            <MetaRowLabel>{"7 turns 162 steps"}</MetaRowLabel>
+          </MetaRowItem>
+          <MetaRowItem>
+            <MetaRowLabel>{"219 tok/s"}</MetaRowLabel>
+          </MetaRowItem>
+          <MetaRowItem>
+            <MetaRowIcon>{<Icon name="list-checks" />}</MetaRowIcon>
+            <MetaRowLabel>{"Cache hit 99.5%"}</MetaRowLabel>
+          </MetaRowItem>
+          <MetaRowProgress value={45} aria-label={"Cache progress"} />
+        </MetaRow>
+        <MetaRow aria-label="Centered run facts" align="center">
+          <MetaRowItem>
+            <MetaRowIcon>{<Icon name="folder" />}</MetaRowIcon>
+            <MetaRowLabel>{"46.9M tokens"}</MetaRowLabel>
+          </MetaRowItem>
+          <MetaRowItem>
+            <MetaRowLabel>{"Session budget"}</MetaRowLabel>
+          </MetaRowItem>
+          <MetaRowProgress value={72} aria-label={"Session budget"} tone={"accent"} />
+        </MetaRow>
+        <MetaRow aria-label="Progress only">
+          <MetaRowProgress value={72} aria-label={"Session budget"} />
+        </MetaRow>
       </Stack>
     </Measure>
   ),

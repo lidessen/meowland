@@ -1,6 +1,7 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
 import { Badge, Button, ComposerPanel, Icon, IconButton, MetaRow, Stack } from "meowtail";
+import { MetaRowItem, MetaRowLabel, MetaRowIcon, MetaRowProgress } from "meowtail";
 import { Measure } from "./specimen";
 
 export const ComposerPanelStory = defineStory({
@@ -40,15 +41,16 @@ export const ComposerPanelStory = defineStory({
             </Button>,
           ]}
           meta={
-            <MetaRow
-              items={[
-                { icon: <Icon name="refresh-cw" />, label: "7 turns 162 steps" },
-                { label: "219 tok/s" },
-              ]}
-              progress={45}
-              progressLabel="Cache progress"
-              align="center"
-            />
+            <MetaRow align="center">
+              <MetaRowItem>
+                <MetaRowIcon>{<Icon name="refresh-cw" />}</MetaRowIcon>
+                <MetaRowLabel>{"7 turns 162 steps"}</MetaRowLabel>
+              </MetaRowItem>
+              <MetaRowItem>
+                <MetaRowLabel>{"219 tok/s"}</MetaRowLabel>
+              </MetaRowItem>
+              <MetaRowProgress value={45} aria-label={"Cache progress"} />
+            </MetaRow>
           }
         >
           <IconButton label="Add">

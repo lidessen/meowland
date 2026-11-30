@@ -238,3 +238,11 @@ frames on unmount.
 The repeated composition and composer checks passed 22 tests in Chromium. The
 repeated composition checks passed eight in WebKit, including widening with a
 focused row and preserving the search value.
+
+## Composed metadata rows
+
+MetaRow now composes facts and an optional progress part. A fact wraps with its
+own separator, while the first visible fact suppresses the separator. Decorative
+points come from the theme, so unstyled HTML contains no leading marker. A
+progress part carries its own color and only renders for a finite value. The
+registry host still owns changing metadata and retains its item nodes on update.

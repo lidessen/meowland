@@ -1,9 +1,10 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
-import type { MetaRow } from "../../components/meta-row";
-import { metaRowOptions } from "../../components/meta-row.options";
+import type { MetaRow, MetaRowProgress } from "../../components/meta-row";
+import { metaRowOptions, metaRowProgressOptions } from "../../components/meta-row.options";
 const metaRowPartRefs = parts<typeof MetaRow>("meta-row");
+const metaRowProgressPartRefs = parts<typeof MetaRowProgress>("meta-row-progress");
 export const metaRowStyles = css`
   ${metaRowPartRefs.root} {
     display: flex;
@@ -39,15 +40,22 @@ export const metaRowStyles = css`
   }
   ${metaRowPartRefs.separator} {
     color: ${uiTokens.line.control};
+    margin-inline-end: calc(${uiTokens.space.group} - 4px);
   }
-  ${metaRowPartRefs.progress} {
+  ${metaRowPartRefs.separator}::before { content: "·"; }
+  :is(${metaRowPartRefs.item}, ${metaRowProgressPartRefs.root}):first-child > ${metaRowPartRefs.separator} {
+    display: none;
+  }
+  ${metaRowProgressPartRefs.root} {
     display: inline-flex;
     align-items: center;
     gap: 4px;
     flex: none;
     font-variant-numeric: tabular-nums;
   }
-  ${metaRowPartRefs.progress}::before {
+  ${metaRowProgressPartRefs.root} > ${metaRowPartRefs.separator} { order: -2; }
+  ${metaRowProgressPartRefs.root}::before {
+    order: -1;
     content: "";
     width: 14px;
     height: 14px;
@@ -60,7 +68,7 @@ export const metaRowStyles = css`
     -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), black 0);
     mask: radial-gradient(farthest-side, transparent calc(100% - 3px), black 0);
   }
-  ${metaRowPartRefs.root}[${metaRowOptions.attribute("progressTone")}="accent"] ${metaRowPartRefs.progress}::before {
+  ${metaRowProgressPartRefs.root}[${metaRowProgressOptions.attribute("tone")}="accent"]::before {
     background: conic-gradient(
       ${uiTokens.status.info} var(--meta-progress, 0%),
       ${uiTokens.line.control} var(--meta-progress, 0%)

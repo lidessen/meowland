@@ -1,6 +1,6 @@
 # Component contract status
 
-This table is generated from the v2 static audit: 331 component entries and 19 findings (change-details: 7, liveness: 8, props-uninspected: 3, retired-prop: 1). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
+This table is generated from the v2 static audit: 335 component entries and 19 findings (change-details: 7, liveness: 8, props-uninspected: 3, retired-prop: 1). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
 
 The audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness and owned JSX state. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).
 
@@ -182,6 +182,10 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `menu-trigger`                     | Experimental | None detected by these rules                                                                          |
 | `mermaid-diagram`                  | Beta         | None detected by these rules                                                                          |
 | `meta-row`                         | Beta         | None detected by these rules                                                                          |
+| `meta-row-icon`                    | Experimental | None detected by these rules                                                                          |
+| `meta-row-item`                    | Experimental | None detected by these rules                                                                          |
+| `meta-row-label`                   | Experimental | None detected by these rules                                                                          |
+| `meta-row-progress`                | Experimental | None detected by these rules                                                                          |
 | `native-select`                    | Beta         | None detected by these rules                                                                          |
 | `nav-item`                         | Beta         | None detected by these rules                                                                          |
 | `nav-item-badge`                   | Experimental | None detected by these rules                                                                          |

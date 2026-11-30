@@ -23,7 +23,12 @@ import {
   SelectValue,
 } from "../../../src/components/select";
 import { CodeBlock } from "../../../src/components/code-block";
-import { MetaRow } from "../../../src/components/meta-row";
+import {
+  MetaRow,
+  MetaRowItem,
+  MetaRowLabel,
+  MetaRowProgress,
+} from "../../../src/components/meta-row";
 import { NavItem, NavItemLabel } from "../../../src/components/nav-item";
 import {
   NumberInput,
@@ -139,7 +144,12 @@ test("controlled false, zero, and empty string stay live after mount", async () 
           <SelectList />
         </SelectContent>
       </Select>
-      <MetaRow items={[{ label: "Ready" }]} progress={progress} />
+      <MetaRow>
+        <MetaRowItem>
+          <MetaRowLabel>Ready</MetaRowLabel>
+        </MetaRowItem>
+        <MetaRowProgress value={progress} />
+      </MetaRow>
       <Checkbox checked={checked} defaultChecked>
         <CheckboxInput />
         <CheckboxLabel>Save</CheckboxLabel>

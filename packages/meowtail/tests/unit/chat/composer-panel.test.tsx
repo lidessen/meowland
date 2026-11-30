@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { Button, ComposerPanel, MetaRow, createMeowtail } from "meowtail";
+import { MetaRowItem, MetaRowLabel, MetaRowProgress } from "meowtail";
 
 function web() {
   const runtime = createRuntime();
@@ -16,7 +17,14 @@ test("ComposerPanel keeps one ChatComposer surface with supporting hint and meta
       placeholder="Type a message"
       inputLabel="Message"
       hint="Use Send to submit"
-      meta={<MetaRow items={[{ label: "45%" }]} progress={45} />}
+      meta={
+        <MetaRow>
+          <MetaRowItem>
+            <MetaRowLabel>{"45%"}</MetaRowLabel>
+          </MetaRowItem>
+          <MetaRowProgress value={45} />
+        </MetaRow>
+      }
     >
       <Button>Add</Button>
     </ComposerPanel>,

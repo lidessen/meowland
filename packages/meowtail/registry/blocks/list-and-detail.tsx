@@ -3,18 +3,15 @@ import {
   type BlockNavigationGroup as NavListGroup,
   type BlockNavigationItem as NavListItem,
 } from "./navigation-data";
-import { h, type Child } from "meowjsx";
-import type { MaybeSignal } from "meowjsx/signal";
-import {
-  ActionRow,
-  DetailSection,
-  Grid,
-  MetaRow,
-  SearchInput,
-  Stack,
-  type MetaItem,
-} from "meowtail";
+import { h, keyed, type Child } from "meowjsx";
+import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
+import { ActionRow, DetailSection, Grid, MetaRow, SearchInput, Stack } from "meowtail";
+import { MetaRowItem, MetaRowLabel, MetaRowIcon } from "meowtail";
 
+export interface BlockMetaItem {
+  icon?: Child;
+  label: Child;
+}
 export interface ListAndDetailProps {
   searchLabel: string;
   searchValue?: MaybeSignal<string>;
@@ -25,13 +22,26 @@ export interface ListAndDetailProps {
   activeId?: MaybeSignal<string>;
   onSelect?: (item: NavListItem) => void;
   detailTitle: Child;
-  metadata: MaybeSignal<readonly MetaItem[]>;
+  metadata: MaybeSignal<readonly BlockMetaItem[]>;
   actions?: Child;
   children?: Child;
 }
 
 /** A searchable master list alongside a host-provided detail. */
 export function ListAndDetail(props: ListAndDetailProps) {
+  const metadata = keyed(
+    derived(() => unwrap(props.metadata).map((item, index) => ({ item, index }))),
+    (entry) => entry.index,
+    (entry) => (
+      <MetaRowItem>
+        {derived(() => {
+          const icon = entry.value.item.icon;
+          return icon === undefined || icon === null ? null : <MetaRowIcon>{icon}</MetaRowIcon>;
+        })}
+        <MetaRowLabel>{derived(() => entry.value.item.label)}</MetaRowLabel>
+      </MetaRowItem>
+    ),
+  );
   return (
     <Grid minColumnWidth="compact">
       <Stack>
@@ -49,7 +59,7 @@ export function ListAndDetail(props: ListAndDetailProps) {
       </Stack>
       <DetailSection title={props.detailTitle}>
         <Stack>
-          <MetaRow items={props.metadata} />
+          <MetaRow>{metadata}</MetaRow>
           {props.children}
           {props.actions ? <ActionRow>{props.actions}</ActionRow> : null}
         </Stack>

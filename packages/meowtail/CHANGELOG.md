@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Compose MetaRow from fact and progress parts. Keep each separator with its
+  fact when wrapping, and omit progress for an unavailable value.
+
 - Compose NumberInput and Slider around native form controls. Share cancelable
   values, commits, and controllers across pointer, keyboard, and agent requests.
 

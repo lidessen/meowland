@@ -22,6 +22,7 @@ import {
   Text,
   createMeowtail,
 } from "meowtail";
+import { MetaRowItem, MetaRowLabel } from "meowtail";
 import { GithubIcon, Icon } from "meowtail/icons";
 import { blogTheme } from "./theme";
 import { translationRecord, withoutLeadingHeading, type ContentItem } from "./content";
@@ -378,13 +379,21 @@ function ThoughtCard({
 
 function ReadingMeta({ item, locale }: { item: ContentItem; locale: PageLocale }): Child {
   return (
-    <MetaRow
-      items={[
-        { label: item.dateKey },
-        { label: text(locale, M.minRead, { minutes: count(item.readingMinutes) }) },
-        { label: text(locale, M.characters, { count: count(item.characterCount) }) },
-      ]}
-    />
+    <MetaRow>
+      <MetaRowItem>
+        <MetaRowLabel>{item.dateKey}</MetaRowLabel>
+      </MetaRowItem>
+      <MetaRowItem>
+        <MetaRowLabel>
+          {text(locale, M.minRead, { minutes: count(item.readingMinutes) })}
+        </MetaRowLabel>
+      </MetaRowItem>
+      <MetaRowItem>
+        <MetaRowLabel>
+          {text(locale, M.characters, { count: count(item.characterCount) })}
+        </MetaRowLabel>
+      </MetaRowItem>
+    </MetaRow>
   );
 }
 
@@ -802,9 +811,16 @@ export function thoughtPage(
     children: (
       <Page title={item.title} eyebrow={text(locale, M.thought)}>
         <TranslationNotices item={item} locale={locale} />
-        <MetaRow
-          items={[{ label: item.dateKey }, ...(item.timeLabel ? [{ label: item.timeLabel }] : [])]}
-        />
+        <MetaRow>
+          <MetaRowItem>
+            <MetaRowLabel>{item.dateKey}</MetaRowLabel>
+          </MetaRowItem>
+          {item.timeLabel ? (
+            <MetaRowItem>
+              <MetaRowLabel>{item.timeLabel}</MetaRowLabel>
+            </MetaRowItem>
+          ) : null}
+        </MetaRow>
         <Prose
           render={(part) => <article {...part} />}
           dangerouslySetInnerHTML={{ __html: withoutLeadingHeading(item.html) }}
@@ -924,12 +940,18 @@ function SkillCard({
       </EntryDescription>
       <EntryMeta>
         {
-          <MetaRow
-            items={[
-              { label: text(locale, M.markdownFiles, { count: count(skill.files.length) }) },
-              { label: text(locale, M.references, { count: count(skill.relations.length) }) },
-            ]}
-          />
+          <MetaRow>
+            <MetaRowItem>
+              <MetaRowLabel>
+                {text(locale, M.markdownFiles, { count: count(skill.files.length) })}
+              </MetaRowLabel>
+            </MetaRowItem>
+            <MetaRowItem>
+              <MetaRowLabel>
+                {text(locale, M.references, { count: count(skill.relations.length) })}
+              </MetaRowLabel>
+            </MetaRowItem>
+          </MetaRow>
         }
       </EntryMeta>
       <Text variant="caption">

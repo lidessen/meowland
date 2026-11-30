@@ -1,110 +1,128 @@
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
-import { h, keyed, type Child, type Props, type Context } from "meowjsx";
-import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
-
-import { metaRowOptions } from "./meta-row.options";
-export { metaRowOptions } from "./meta-row.options";
-
-export interface MetaItem {
-  /** Decorative glyph that helps identify the fact. */
-  icon?: Child;
-  /** Short, scannable fact text. */
-  label: Child;
-}
+import {
+  composePartRef,
+  createContext,
+  h,
+  useContext,
+  type Child,
+  type Context,
+  type Props,
+} from "meowjsx";
+import { derived, mapSignal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
+import { metaRowOptions, metaRowProgressOptions } from "./meta-row.options";
+export { metaRowOptions, metaRowProgressOptions } from "./meta-row.options";
 
 export interface MetaRowProps extends Props, ThemedProps<typeof metaRowOptions> {
-  /** Plain arrays are fixed for the mount. A signal keeps the row live. */
-  items: MaybeSignal<readonly MetaItem[]>;
-  /** Finite values clamp to 0–100; non-finite values omit the progress segment. A signal stays live. */
-  progress?: MaybeSignal<number | undefined>;
-  /** Accessible name for the progress segment. */
-  progressLabel?: string;
-  className?: Props["className"];
+  items?: never;
+  progress?: never;
+  progressLabel?: never;
+  progressTone?: never;
+  render?: (props: Props) => Child;
 }
-
-/**
- * A page-level fact row. Items keep separators, wrap instead of clipping, and
- * carry facts as text; the optional progress segment is one more fact.
- */
+export interface MetaRowPartProps extends Props {
+  render?: (props: Props) => Child;
+}
+export interface MetaRowProgressState {
+  readonly value: ReadableSignal<number | undefined>;
+}
+export interface MetaRowProgressProps extends Props, ThemedProps<typeof metaRowProgressOptions> {
+  value?: MaybeSignal<number | undefined>;
+  render?: (props: Props, state: MetaRowProgressState) => Child;
+}
+const metaRowContext = createContext<Context<typeof MetaRow>["parts"] | null>(null);
+function useParts() {
+  const parts = useContext(metaRowContext);
+  if (!parts) throw new Error("MetaRow parts require a MetaRow");
+  return parts;
+}
+function separator(parts: Context<typeof MetaRow>["parts"]) {
+  return <span aria-hidden="true" ref={parts.separator} />;
+}
+/** A wrapping line of host-supplied facts and optional progress. */
 export function MetaRow(
-  {
-    items,
-    progress,
-    progressLabel = "Progress",
-    children: hostChildren,
-    className,
-    ...props
-  }: MetaRowProps,
+  { children, render, ref, align: _align, ...props }: MetaRowProps,
   context: Context<typeof MetaRow>,
 ) {
-  void hostChildren;
-  const entries = derived(() => unwrap(items).map((item, index) => ({ item, key: index })));
-  const percent = derived(() => {
-    const next = unwrap(progress);
-    if (next === undefined || !Number.isFinite(next)) return undefined;
-    return Math.max(0, Math.min(100, Math.round(next)));
-  });
-  const rows = keyed(
-    entries,
-    (entry) => entry.key,
-    (entry) => {
-      const item = (
-        <span ref={[context.parts.item]}>
-          {derived(() => {
-            const icon = entry.value.item.icon;
-            if (icon === undefined || icon === null) return null;
-            return <span ref={[context.parts.icon]}>{icon}</span>;
-          })}
-          <span ref={[context.parts.label]}>{derived(() => entry.value.item.label)}</span>
-        </span>
-      );
-      // Index keys stay with their position, so the first row never owns a separator.
-      if (entry.value.key === 0) return item;
-      return [
-        <span aria-hidden="true" ref={[context.parts.separator]}>
-          ·
-        </span>,
-        item,
-      ] as unknown as Child;
-    },
-  );
-  // The segment is omitted until progress is finite, matching the static contract.
-  const progressSegment = derived(() => {
-    const value = percent.value;
-    if (value === undefined) return null;
-    const bar = (
-      <span
-        role="progressbar"
-        aria-label={progressLabel}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={value}
-        style={{ "--meta-progress": `${value}%` }}
-        ref={[context.parts.progress]}
-      >
-        {h("span", { "aria-hidden": "true" }, `${value}%`)}
-      </span>
-    );
-    return unwrap(items).length > 0
-      ? [
-          <span aria-hidden="true" ref={[context.parts.separator]}>
-            ·
-          </span>,
-          bar,
-        ]
-      : bar;
-  });
-  return (
-    <div {...props} className={className} ref={[context.parts.root, props.ref]}>
-      {rows}
-      {progressSegment}
-    </div>
-  );
+  const bindings: Props = {
+    ...props,
+    ref: [composePartRef(context.parts.root), ref],
+    children: <metaRowContext.Provider value={context.parts}>{children}</metaRowContext.Provider>,
+  };
+  return render ? render(bindings) : <div {...bindings} />;
 }
 MetaRow.meta = {
   name: "meta-row",
-  parts: ["root", "item", "icon", "label", "separator", "progress"],
-  style: defineStyleProps(metaRowOptions, {
-    defaults: { align: "start", progressTone: "neutral" },
-  }),
+  parts: ["root", "item", "icon", "label", "separator"],
+  style: defineStyleProps(metaRowOptions, { defaults: { align: "start" } }),
+} as const;
+export function MetaRowItem({ children, render, ref, ...props }: MetaRowPartProps) {
+  const parts = useParts();
+  const bindings: Props = {
+    ...props,
+    ref: [composePartRef(parts.item), ref],
+    children: [separator(parts), children],
+  };
+  return render ? render(bindings) : <span {...bindings} />;
+}
+export function MetaRowIcon({ render, ref, ...props }: MetaRowPartProps) {
+  const parts = useParts();
+  const bindings: Props = {
+    ...props,
+    "aria-hidden": "true",
+    ref: [composePartRef(parts.icon), ref],
+  };
+  return render ? render(bindings) : <span {...bindings} />;
+}
+export function MetaRowLabel({ render, ref, ...props }: MetaRowPartProps) {
+  const parts = useParts();
+  const bindings: Props = { ...props, ref: [composePartRef(parts.label), ref] };
+  return render ? render(bindings) : <span {...bindings} />;
+}
+/** Shows only an explicit finite percentage; out-of-range values clamp to 0–100. */
+export function MetaRowProgress(
+  { value, render, ref, tone: _tone, ...props }: MetaRowProgressProps,
+  context: Context<typeof MetaRowProgress>,
+) {
+  const parts = useParts();
+  const percent = derived(() => {
+    const next = unwrap(value);
+    return next === undefined || !Number.isFinite(next)
+      ? undefined
+      : Math.max(0, Math.min(100, Math.round(next)));
+  });
+  const state = { value: percent };
+  return mapSignal(
+    derived(() => percent.value !== undefined),
+    (present) => {
+      if (!present) return null;
+      const bindings: Props = {
+        ...props,
+        role: "progressbar",
+        "aria-label": props["aria-label"] ?? "Progress",
+        "aria-valuemin": 0,
+        "aria-valuemax": 100,
+        "aria-valuenow": percent,
+        style: derived(() => {
+          const supplied = unwrap(props.style);
+          return typeof supplied === "string"
+            ? `${supplied};--meta-progress:${percent.value}%`
+            : {
+                ...(typeof supplied === "object" ? supplied : null),
+                "--meta-progress": `${percent.value}%`,
+              };
+        }),
+        ref: [composePartRef(context.parts.root), ref],
+        children: [
+          separator(parts),
+          <span aria-hidden="true">{derived(() => `${percent.value}%`)}</span>,
+        ],
+      };
+      return render ? render(bindings, state) : <span {...bindings} />;
+    },
+  );
+}
+MetaRowProgress.meta = {
+  name: "meta-row-progress",
+  parts: ["root"],
+  style: defineStyleProps(metaRowProgressOptions, { defaults: { tone: "neutral" } }),
 } as const;

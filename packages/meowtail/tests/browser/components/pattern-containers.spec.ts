@@ -42,7 +42,10 @@ test("action rails anchor groups and keep submit visible; meta rows keep facts a
     expect(values).toEqual(["45", "72", "72"]);
     const separators = await metaRows.evaluateAll((elements) =>
       elements.map(
-        (element) => element.querySelectorAll('[data-slot="meta-row-separator"]').length,
+        (element) =>
+          [...element.querySelectorAll('[data-slot="meta-row-separator"]')].filter(
+            (separator) => separator.getClientRects().length > 0,
+          ).length,
       ),
     );
     expect(separators).toEqual([3, 2, 0]);

@@ -24,6 +24,7 @@ import { pineUiTokens } from "./pine.tokens";
 import { irisUiTokens } from "./iris.tokens";
 import { meowUiTokens } from "./meow.tokens";
 import { utilityStyles } from "./utilities";
+import { twStyles } from "./tailwind";
 import { choiceSelectStyles } from "./components/choice-select.styles";
 import { tooltipStyles } from "./components/tooltip.styles";
 import { alertStyles } from "./components/alert.styles";
@@ -144,6 +145,7 @@ export { doodleFonts, doodleUiTokenValues, doodleUiTokens } from "./doodle.token
 export { pineFonts, pineUiTokenValues, pineUiTokens } from "./pine.tokens";
 export { irisFonts, irisUiTokenValues, irisUiTokens } from "./iris.tokens";
 export { ui, utilityStyles } from "./utilities";
+export { tw, twStyles } from "./tailwind";
 export { chartTokens } from "./shared/chart.tokens";
 
 export const standardThemeTokens = [
@@ -273,6 +275,7 @@ export const standardThemeStyles = [
   assistantStyles,
   baseStyles,
   // The utility catalog follows every component rule so explicit className values remain overridable.
+  twStyles,
   utilityStyles,
 ] as const;
 
@@ -410,8 +413,9 @@ export function extendStandardTheme(extension: {
     defaults: { scheme: "auto", density: "comfortable" },
     tokens: [...standardThemeTokens, ...(extension.tokens ?? [])],
     styles: [
-      ...standardThemeStyles.filter((style) => style !== utilityStyles),
+      ...standardThemeStyles.filter((style) => style !== utilityStyles && style !== twStyles),
       ...(extension.styles ?? []),
+      twStyles,
       utilityStyles,
     ],
   });

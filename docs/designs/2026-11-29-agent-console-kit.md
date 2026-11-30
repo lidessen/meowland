@@ -245,6 +245,17 @@ was seen in those screens; it is the list the later phases close, not a fix made
 | Live output                             | The running step's `output` under its row, through the existing OutputBlock.                                                                                             | A public OutputBlock (it stays a registered part). Tail-follow while output streams is deferred until a host streams real output.                                                                     |
 | Not built                               | Progress `segments` (a bar per step was not needed once steps carry durations); Avatar `kind: agent` (the `terminal` icon already serves as the one neutral agent mark). | Revisit with a real consumer.                                                                                                                                                                         |
 
+### Agent chat block (2026-11-30)
+
+`agent-chat` (story `console-block-chat`) is a conversation with a coding agent inside the console
+shell: each agent turn composes ChatReasoning, ChatToolCall rows with the running step's output,
+a TaskList plan with claims and the reply; a bar composer is bound to the agent, and the task's
+properties sit beside it on a wide screen. Assembling it found one friction: ChatConversation
+needs a constrained height from its host ("give the root a constrained height"), and as a flex
+child it collapsed to zero until the block gave it `flex: 1 1 0`. A later change could let it fill
+a flex parent by default. On a phone a claim chip narrows a long criterion; the chip could wrap
+under the label there.
+
 ## Necessary infrastructure changes
 
 1. **Shape roles and density** in the token tree and `standardOptions`, with every family migrated to

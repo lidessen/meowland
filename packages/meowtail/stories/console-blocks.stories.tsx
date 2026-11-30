@@ -20,6 +20,7 @@ import { ConsoleShell } from "../registry/blocks/console-shell";
 import { TaskWorkbench } from "../registry/blocks/task-workbench";
 import { RunDetail } from "../registry/blocks/run-detail";
 import { ResourceGrid } from "../registry/blocks/resource-grid";
+import { AgentChat } from "../registry/blocks/agent-chat";
 import {
   AcceptancePlan,
   AgentRun,
@@ -622,6 +623,146 @@ export const ConsoleCellsBlockStory = defineStory({
               agent="cell-claude-1"
             />
           }
+        />
+      </ConsoleShell>
+    </Frame>
+  ),
+});
+
+export const ConsoleChatBlockStory = defineStory({
+  id: "console-block-chat",
+  title: "Console Blocks · Agent chat",
+  group: "Composition examples",
+  groupOrder: 110,
+  variant: "A conversation with a working agent",
+  description:
+    "AgentChat inside the console shell: the agent's reasoning, its tool calls one line each with the running step's output, the acceptance plan with its claims, the reply, and a composer bound to the agent. The task's properties sit beside it on a wide screen.",
+  covers: [
+    "AgentChat",
+    "ChatReasoning",
+    "ChatToolCall row",
+    "TaskList claims",
+    "ComposerPanel bar",
+    "context panel",
+  ],
+  render: () => (
+    <Frame>
+      <ConsoleShell
+        workspace="Workcells"
+        navigationLabel="Console"
+        navigation={navigation}
+        tabs={tabs}
+        activeId="tasks"
+        title="t-101 · Redesign the settings page layout"
+        actions={[
+          <Button size="small" variant="outline">
+            Open task
+          </Button>,
+        ]}
+        footer={agentsNow}
+      >
+        <AgentChat
+          label="Conversation with claude"
+          dateLabel="Today 11:38"
+          agent="claude"
+          turns={[
+            {
+              id: "u1",
+              role: "user",
+              author: "You",
+              timestamp: "11:38",
+              body: (
+                <p>
+                  Group the settings into sections with a sticky sidebar. Keyboard navigation has to
+                  keep working, and dark mode must match the shared theme.
+                </p>
+              ),
+            },
+            {
+              id: "a1",
+              role: "assistant",
+              author: "claude",
+              timestamp: "11:39",
+              reasoning: {
+                label: "Thought for 12s",
+                text: "The settings page renders one long form. Grouping it means a section per concern, a sticky list of anchors, and focus order that follows the sections.",
+              },
+              steps: [
+                {
+                  id: "s1",
+                  label: "task.get",
+                  summary: "t-101",
+                  state: "success",
+                  duration: "0.4s",
+                },
+                {
+                  id: "s2",
+                  label: "read",
+                  summary: "src/settings/layout.tsx",
+                  state: "success",
+                  duration: "0.2s",
+                },
+                {
+                  id: "s3",
+                  label: "edit",
+                  summary: "src/settings/layout.tsx",
+                  state: "success",
+                  duration: "1.6s",
+                },
+                {
+                  id: "s4",
+                  label: "bash",
+                  summary: "bun test settings",
+                  state: "running",
+                  duration: "38s",
+                },
+              ],
+              live: ["✓ 11 passed", "running keyboard navigation (1 of 1)…"],
+              plan: {
+                title: "Done when",
+                items: [
+                  {
+                    id: "c1",
+                    label: "Sections are grouped by concern",
+                    state: "queued",
+                    claim: "done",
+                  },
+                  {
+                    id: "c2",
+                    label: "Keyboard navigation reaches every control",
+                    state: "running",
+                  },
+                  { id: "c3", label: "Dark mode matches the shared theme", state: "queued" },
+                ],
+              },
+              body: (
+                <p>
+                  The page now has four sections (Account, Workspace, Agents, Appearance) with a
+                  sticky list beside them. I am running the settings tests before I check keyboard
+                  focus.
+                </p>
+              ),
+            },
+          ]}
+          context={properties([
+            [
+              "Status",
+              <Inline gap="compact" align="center">
+                <StateMark state="running" />
+                In progress
+              </Inline>,
+            ],
+            [
+              "Agent",
+              <Inline gap="compact" align="center">
+                <Icon name="terminal" size={14} />
+                claude
+              </Inline>,
+            ],
+            ["Run", "run-7f3a"],
+            ["Project", "web"],
+            ["Updated", "just now"],
+          ])}
         />
       </ConsoleShell>
     </Frame>

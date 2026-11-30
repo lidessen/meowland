@@ -28,6 +28,15 @@ export const choiceSelectStyles = css`
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  ${choiceSelectPartRefs.icon} {
+    display: flex;
+    flex: none;
+    color: ${uiTokens.ink.secondary};
+  }
+  ${choiceSelectPartRefs.icon} svg {
+    width: ${uiTokens.icon.small};
+    height: ${uiTokens.icon.small};
+  }
   ${choiceSelectPartRefs.indicator} {
     display: flex;
     color: ${uiTokens.ink.secondary};

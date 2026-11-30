@@ -367,4 +367,14 @@ export const chatMessageStyles = css`
   ${chatMessagePartRefs.root}[data-chat-role="user"] ${chatMessagePartRefs.time} {
     color: ${uiTokens.ink.tertiary};
   }
+  /* In a narrow list the avatar gutter would take a sixth of the line; the author line already
+  names who speaks, so the body takes the full width. */
+  @container chat-message-list (max-width: 400px) {
+    ${chatMessagePartRefs.root}:has(> ${chatMessagePartRefs.avatar}) {
+      display: block;
+    }
+    ${chatMessagePartRefs.avatar} {
+      display: none;
+    }
+  }
 `;

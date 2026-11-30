@@ -22,7 +22,9 @@ export const chatFrameStyles = css`
     font: ${uiTokens.type.body} / ${uiTokens.type.leading} ${uiTokens.type.sans};
   }
 
+  /* The list is the container its messages query, so a narrow column drops avatar gutters. */
   ${chatMessageListPartRefs.root} {
+    container: chat-message-list / inline-size;
     flex: 1 1 auto;
     display: grid;
     align-content: start;
@@ -108,6 +110,12 @@ export const chatFrameStyles = css`
   @media (max-width: 360px) and (max-height: 700px) {
     ${chatMessageListPartRefs.root} {
       padding: ${uiTokens.space.group} ${uiTokens.space.section} ${uiTokens.space.panel};
+    }
+  }
+  /* A phone-width transcript keeps a slim inset so cards and code keep their line length. */
+  @container chat-conversation (max-width: 480px) {
+    ${chatMessageListPartRefs.root} {
+      padding-inline: 4px;
     }
   }
 `;

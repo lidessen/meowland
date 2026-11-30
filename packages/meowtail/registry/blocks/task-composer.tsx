@@ -1,12 +1,13 @@
 import { h, keyed, type Child } from "meowjsx";
 import { derived, mapSignal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import {
-  Button,
   ChoiceSelect,
   ComposerPanel,
   Icon,
   IconButton,
+  Grid,
   Inline,
+  Item,
   Menu,
   PageHeader,
   Stack,
@@ -17,13 +18,15 @@ import {
   type MenuEntry,
 } from "meowtail";
 import { IconSource } from "meowtail/icons";
-import { Ellipsis } from "meowtail/icons/lucide";
+import { AtSign, Ellipsis } from "meowtail/icons/lucide";
 
 /** One execution choice in the composer's bottom row, such as the project, runner or model. */
 export interface ComposerChoice {
   id: string;
-  /** A short visible word before the control: "Project", "Runner". */
+  /** What is being chosen, as the control's accessible name and its tooltip: "Project". */
   label: string;
+  /** A glyph before the value that says what is chosen, such as a folder for a project. */
+  icon?: Child;
   options: MaybeSignal<readonly ChoiceOption[]>;
   value: MaybeSignal<string>;
   onValueChange: (value: string) => void;
@@ -43,6 +46,8 @@ export interface ComposerChip {
 /** A prompt to start from while the draft is empty; choosing it fills the draft. */
 export interface ComposerStarter {
   label: string;
+  /** One line under the label, such as what the prompt asks the agent to do. */
+  description?: string;
   text: string;
 }
 
@@ -79,6 +84,21 @@ export interface TaskComposerProps {
 export function TaskComposer(props: TaskComposerProps) {
   const empty = derived(() => !String(unwrap(props.value) ?? "").trim());
   const busy = derived(() => Boolean(unwrap(props.busy)));
+  // The @ button writes the trigger character at the end of the draft and puts the caret after it,
+  // so the composer opens the same suggestions typing would.
+  const mention = props.triggers?.find((trigger) => trigger.char === "@");
+  let composerRoot: HTMLElement | undefined;
+  const openMention = () => {
+    const draft = String(unwrap(props.value) ?? "");
+    const next = `${draft}${draft && !/\s$/.test(draft) ? " " : ""}@`;
+    props.onValueChange(next);
+    requestAnimationFrame(() => {
+      const input = composerRoot?.querySelector("textarea");
+      if (!input) return;
+      input.setSelectionRange(next.length, next.length);
+      input.focus();
+    });
+  };
   return (
     <Stack gap="normal" style={{ maxWidth: "640px", width: "100%", marginInline: "auto" }}>
       <Stack gap="compact">
@@ -86,6 +106,9 @@ export function TaskComposer(props: TaskComposerProps) {
         {props.lead ? <Text variant="secondary">{props.lead}</Text> : null}
       </Stack>
       <ComposerPanel
+        ref={(element: HTMLElement) => {
+          composerRoot = element;
+        }}
         value={props.value}
         onValueChange={props.onValueChange}
         inputLabel={props.inputLabel}
@@ -107,16 +130,13 @@ export function TaskComposer(props: TaskComposerProps) {
                 props.chips,
                 (chip) => chip.id,
                 (chip) => (
-                  <Inline gap="none" align="center" wrap={false}>
-                    <Tag tone="accent">{derived(() => chip.value.label)}</Tag>
-                    <IconButton
-                      size="small"
-                      label={derived(() => chip.value.removeLabel)}
-                      onClick={() => chip.value.onRemove()}
-                    >
-                      <Icon name="x" size={12} />
-                    </IconButton>
-                  </Inline>
+                  <Tag
+                    tone="accent"
+                    removeLabel={chip.value.removeLabel}
+                    onRemove={() => chip.value.onRemove()}
+                  >
+                    {derived(() => chip.value.label)}
+                  </Tag>
                 ),
               )}
             </Inline>
@@ -124,21 +144,31 @@ export function TaskComposer(props: TaskComposerProps) {
         }
         trailing={
           <Inline gap="compact" align="center" wrap>
+            {/* With the choices, not beside the text: a narrow composer keeps the whole row for writing. */}
+            {mention ? (
+              <IconButton
+                size="small"
+                label={mention.label ? `Reference ${mention.label.toLowerCase()}` : "Reference"}
+                disabled={busy}
+                onClick={openMention}
+              >
+                <IconSource source={AtSign} size={16} />
+              </IconButton>
+            ) : null}
             {(props.choices ?? []).map((choice) => (
-              <Inline gap="none" align="center" wrap={false}>
-                <Text variant="caption">{choice.label}</Text>
-                <ChoiceSelect
-                  aria-label={choice.label}
-                  options={choice.options}
-                  value={choice.value}
-                  searchable={choice.searchable}
-                  searchPlaceholder={choice.searchPlaceholder}
-                  placement="bottom"
-                  matchTriggerWidth={false}
-                  disabled={busy}
-                  onValueChange={choice.onValueChange}
-                />
-              </Inline>
+              <ChoiceSelect
+                aria-label={choice.label}
+                title={choice.label}
+                icon={choice.icon}
+                options={choice.options}
+                value={choice.value}
+                searchable={choice.searchable}
+                searchPlaceholder={choice.searchPlaceholder}
+                placement="bottom"
+                matchTriggerWidth={false}
+                disabled={busy}
+                onValueChange={choice.onValueChange}
+              />
             ))}
             {props.more ? (
               <Menu
@@ -161,17 +191,18 @@ export function TaskComposer(props: TaskComposerProps) {
         <div style={{ display: mapSignal(empty, (value) => (value ? "block" : "none")) }}>
           <Stack gap="compact" aria-label="Starter prompts" role="group">
             <Text variant="eyebrow">Start from</Text>
-            <Inline gap="compact" wrap>
+            <Grid columns="auto" minColumnWidth="compact" gap="compact">
               {props.starters.map((starter) => (
-                <Button
-                  variant="outline"
-                  size="small"
+                <Item
+                  as="button"
+                  size="compact"
+                  leading={<Icon name="arrow-up-right" size={14} />}
+                  title={starter.label}
+                  description={starter.description}
                   onClick={() => props.onValueChange(starter.text)}
-                >
-                  {starter.label}
-                </Button>
+                />
               ))}
-            </Inline>
+            </Grid>
           </Stack>
         </div>
       ) : null}

@@ -1,4 +1,4 @@
-import { h, keyed, type Props, type Context } from "meowjsx";
+import { h, keyed, type Child, type Props, type Context } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Popover, type PopoverTriggerBindings } from "./popover";
 import { createListbox, isTypeaheadKey } from "../behaviors";
@@ -35,6 +35,8 @@ export interface ChoiceSelectProps extends Props {
   placement?: "top" | "bottom";
   align?: "start" | "end";
   matchTriggerWidth?: boolean;
+  /** A glyph before the value that says what is being chosen, such as a folder for a project. */
+  icon?: Child;
 }
 
 /** Single-choice listbox. Form participation remains native; data fetching belongs to callers. */
@@ -57,6 +59,7 @@ export function ChoiceSelect(
     placement = "bottom",
     align = "start",
     matchTriggerWidth = true,
+    icon,
     ...props
   }: ChoiceSelectProps,
   context: Context<typeof ChoiceSelect>,
@@ -326,6 +329,11 @@ export function ChoiceSelect(
                 },
               ]}
             >
+              {icon ? (
+                <span aria-hidden={"true"} ref={[context.parts.icon]}>
+                  {icon}
+                </span>
+              ) : null}
               {
                 <span id={`${id}-value`} ref={[context.parts.value]}>
                   {caption}
@@ -497,6 +505,7 @@ ChoiceSelect.meta = {
   parts: [
     "root",
     "trigger",
+    "icon",
     "value",
     "indicator",
     "list",

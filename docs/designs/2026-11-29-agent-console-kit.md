@@ -266,6 +266,25 @@ host owns the draft, so it can read references and clear it after creating. Asse
 that a Stack's own `display` wins over a host style, so the starter prompts toggle on a plain
 wrapper. Workcells now renders its composer through the block.
 
+### Conversation and composer redesign (2026-11-30)
+
+The composer and the agent conversation were redesigned together. In the composer, context
+chips are removable Tags, and the project, runner and model choices are icon-led ChoiceSelects
+without captions. A `@` button opens the reference picker, and starter prompts are small cards. In
+the conversation, each agent turn folds how it worked under one ChatProcess line ("Worked for 2m
+41s · 5 steps", or "Working · bun test settings" kept open while it runs). The plan, the reply
+and a ChatTask record of the submitted result follow it, so the result stays apart from both the
+reply and acceptance. A person's turns carry what they reference, and a live line above the
+composer says what the agent is doing. Workcells builds this thread only from what it records: the
+description and follow-ups are the person's messages, runs are agent turns, and candidates are
+results. Assembling it found three gaps, now fixed:
+
+- Whether ChatConversation collapsed or filled depended on its parent's flex basis. The viewport
+  now has an auto basis.
+- The avatar gutter took a sixth of a phone line. It drops below 400px.
+- A live conversation rebuilt itself on every snapshot and lost its draft. Turns are now keyed by
+  id and version.
+
 ### Adoption in Workcells (2026-11-30)
 
 Workcells rebuilt its web console on these blocks against the local packages (shell, Inbox, Tasks,

@@ -1,4 +1,5 @@
 import { h, type Context, type Props } from "meowjsx";
+import { Icon } from "../icons/icon";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 
 import { tagOptions } from "./tag.options";
@@ -6,21 +7,40 @@ export { tagOptions } from "./tag.options";
 
 export interface TagProps extends Props, ThemedProps<typeof tagOptions> {
   className?: Props["className"];
+  /** Makes the tag removable, such as context attached to a draft; the host removes it. */
+  onRemove?: () => void;
+  /** Accessible name of the remove control, naming what goes: "Remove reference t-101". */
+  removeLabel?: string;
 }
 
 /** A categorical or metadata label; use Pill for interactive filters. */
 export function Tag(
-  { children, className, ref, ...props }: TagProps,
+  { children, className, ref, onRemove, removeLabel, ...props }: TagProps,
   context: Context<typeof Tag>,
 ) {
   return (
-    <span {...props} className={className} ref={[context.parts.root, ref]}>
+    <span
+      {...props}
+      className={className}
+      data-removable={onRemove ? "true" : undefined}
+      ref={[context.parts.root, ref]}
+    >
       {children}
+      {onRemove ? (
+        <button
+          type="button"
+          aria-label={removeLabel ?? "Remove"}
+          onClick={() => onRemove()}
+          ref={context.parts.remove}
+        >
+          <Icon name="x" />
+        </button>
+      ) : null}
     </span>
   );
 }
 Tag.meta = {
   name: "tag",
-  parts: ["root"],
+  parts: ["root", "remove"],
   style: defineStyleProps(tagOptions, { defaults: { tone: "neutral", kind: "label" } }),
 } as const;

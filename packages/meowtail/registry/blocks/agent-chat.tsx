@@ -1,58 +1,177 @@
-import { h, type Child, type ComponentRenderContext } from "meowjsx";
-import { mapSignal, signal } from "meowjsx/signal";
+import { h, keyed, type Child, type ComponentRenderContext } from "meowjsx";
+import { derived, mapSignal, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import {
   ChatConversation,
   ChatMessage,
   ChatMessageList,
   ChatMessageListDate,
+  ChatProcess,
   ChatReasoning,
+  ChatTask,
   ChatToolCall,
   ComposerPanel,
   Icon,
   Inline,
   LayoutItem,
   Stack,
+  Tag,
   TaskList,
   Text,
+  TextShimmer,
+  type ChatExecutionState,
   type TaskListEntry,
 } from "meowtail";
 import type { RunStep } from "./console-parts";
 
+/** How the agent worked during one turn: its thinking and its tool calls, under one summary line. */
+export interface AgentProcess {
+  /** The summary line: "Working · bun test settings", "Worked for 3m 12s · 4 steps". */
+  label: string;
+  /** Still working: the summary shimmers and the steps stay open. */
+  active?: boolean;
+  reasoning?: { label: string; text: string; active?: boolean };
+  steps: readonly RunStep[];
+  /** Latest output of the running step, shown under it. */
+  live?: readonly string[];
+}
+
+/** What the agent submitted for review: a claim, kept apart from its reply and from acceptance. */
+export interface AgentResult {
+  title: string;
+  summary: string;
+  /** Leave it out for a result whose outcome nobody decided, such as an earlier one that was superseded. */
+  state?: ChatExecutionState;
+  /** Who or what the result waits on: "Waiting for your review". */
+  statusLabel: string;
+  /** Ordinary buttons or links, such as accept and send back. */
+  actions?: Child;
+}
+
 export interface AgentTurn {
   id: string;
+  /** Changes whenever the turn's content changes, so a live list re-renders only that turn. */
+  version?: string;
   role: "user" | "assistant";
   author: string;
   timestamp?: string;
-  /** What the agent thought before acting; `active` while it is still thinking. */
-  reasoning?: { label: string; text: string; active?: boolean };
-  /** The tool calls of this turn, one line each. */
-  steps?: readonly RunStep[];
-  /** Latest output of the running step, shown under it. */
-  live?: readonly string[];
+  /** For a person's message: what it references, shown under it. */
+  context?: readonly string[];
+  process?: AgentProcess;
   /** A plan the agent works through, with its own claims kept apart from verified state. */
   plan?: { title: string; items: readonly TaskListEntry[] };
   /** The reply itself: paragraphs, lists or a code block. */
   body?: Child;
+  result?: AgentResult;
 }
 
 export interface AgentChatProps {
   label: string;
   /** A day or session divider above the first turn. */
   dateLabel?: string;
-  turns: readonly AgentTurn[];
+  /** As a signal the conversation stays mounted, keyed by turn id and version, keeping the draft. */
+  turns: MaybeSignal<readonly AgentTurn[]>;
   /** The agent the composer talks to, shown in the composer. */
-  agent: string;
+  agent: MaybeSignal<string>;
   placeholder?: string;
-  onSend?: (text: string) => void;
+  /** What the agent is doing right now, shown above the composer while it works. */
+  activity?: MaybeSignal<string | undefined>;
+  /** How a message reaches the agent, under the composer: "Read at the agent's next start". */
+  composerHint?: string;
+  /**
+   * Sends a message. Return a promise to keep the composer busy until it settles; resolving to
+   * `false` keeps the draft, so a failed send is not lost.
+   */
+  onSend?: (text: string) => void | Promise<boolean | void>;
+  /** Shown above the composer, such as why the last message was not sent. */
+  notice?: Child;
   /** Context beside the conversation on a wide screen, such as the task's properties. */
   context?: Child;
   /** Width at or below which the context panel is left out. */
   compactBelow?: number;
 }
 
+function ProcessView({ process }: { process: AgentProcess }) {
+  return (
+    <ChatProcess
+      label={process.label}
+      open={process.active ?? false}
+      icon={
+        process.active ? <Icon name="loader-circle" size={14} /> : <Icon name="check" size={14} />
+      }
+    >
+      <Stack gap="compact">
+        {process.reasoning ? (
+          <ChatReasoning
+            label={process.reasoning.label}
+            text={process.reasoning.text}
+            active={process.reasoning.active ?? false}
+          />
+        ) : null}
+        {process.steps.map((step) => (
+          <ChatToolCall
+            density="row"
+            label={step.label}
+            summary={step.summary}
+            duration={step.duration}
+            state={step.state}
+            output={
+              step.state === "running" && process.live?.length ? process.live.join("\n") : undefined
+            }
+            maxLines={6}
+          />
+        ))}
+      </Stack>
+    </ChatProcess>
+  );
+}
+
+function TurnView({ turn }: { turn: AgentTurn }) {
+  if (turn.role === "user")
+    return (
+      <ChatMessage role="user" author={turn.author} timestamp={turn.timestamp}>
+        {turn.body}
+        {turn.context?.length ? (
+          <Inline gap="compact" wrap justify="end">
+            {turn.context.map((item) => (
+              <Tag>{item}</Tag>
+            ))}
+          </Inline>
+        ) : null}
+      </ChatMessage>
+    );
+  return (
+    <ChatMessage
+      role="assistant"
+      author={turn.author}
+      timestamp={turn.timestamp}
+      surface="none"
+      avatar={<Icon name="terminal" size={14} />}
+    >
+      <Stack gap="normal">
+        {turn.process ? <ProcessView process={turn.process} /> : null}
+        {turn.plan ? (
+          <TaskList title={turn.plan.title} items={turn.plan.items} defaultOpen />
+        ) : null}
+        {turn.body}
+        {turn.result ? (
+          <ChatTask
+            title={turn.result.title}
+            state={turn.result.state}
+            statusLabel={turn.result.statusLabel}
+            replyText={turn.result.summary}
+            footer={turn.result.actions}
+          />
+        ) : null}
+      </Stack>
+    </ChatMessage>
+  );
+}
+
 /**
- * A conversation with a coding agent: turns that show reasoning, one-line tool calls, the plan
- * with the agent's claims and the reply, a composer under them, and the task's context beside it.
+ * A conversation with a coding agent. Each agent turn shows how it worked under one collapsible
+ * line (its thinking and tool calls), then its plan, its reply and any result it submitted for
+ * review; a person's turns carry what they reference. While the agent works, a live line sits
+ * above the composer; the task's context sits beside it on a wide screen.
  */
 export function AgentChat(props: AgentChatProps, context: ComponentRenderContext) {
   const compact = signal(false);
@@ -65,70 +184,83 @@ export function AgentChat(props: AgentChatProps, context: ComponentRenderContext
     query.addEventListener("change", sync);
     context.onCleanup(() => query.removeEventListener("change", sync));
   }
+  // The composer's name is fixed for the mount; the visible agent follows the signal.
+  const agentName = unwrap(props.agent);
   const draft = signal("");
+  const sending = signal(false);
+  const send = () => {
+    const text = draft.value;
+    if (!text.trim() || sending.value) return;
+    const result = props.onSend?.(text);
+    if (!(result instanceof Promise)) {
+      draft.value = "";
+      return;
+    }
+    sending.value = true;
+    void result
+      .then((sent) => {
+        if (sent !== false) draft.value = "";
+      })
+      .finally(() => {
+        sending.value = false;
+      });
+  };
   const conversation = (
     <Stack gap="normal" style={{ height: "100%" }}>
       <LayoutItem grow shrink style={{ display: "flex", flexDirection: "column", minHeight: 0 }}>
         <ChatConversation ariaLabel={props.label}>
           <ChatMessageList ariaLabel={props.label}>
             {props.dateLabel ? <ChatMessageListDate label={props.dateLabel} /> : null}
-            {props.turns.map((turn) => (
-              <ChatMessage role={turn.role} author={turn.author} timestamp={turn.timestamp}>
-                <Stack gap="compact">
-                  {turn.reasoning ? (
-                    <ChatReasoning
-                      label={turn.reasoning.label}
-                      text={turn.reasoning.text}
-                      active={turn.reasoning.active ?? false}
-                    />
-                  ) : null}
-                  {turn.steps?.map((step) => (
-                    <ChatToolCall
-                      density="row"
-                      label={step.label}
-                      summary={step.summary}
-                      duration={step.duration}
-                      state={step.state}
-                      output={
-                        step.state === "running" && turn.live?.length
-                          ? turn.live.join("\n")
-                          : undefined
-                      }
-                      maxLines={6}
-                    />
-                  ))}
-                  {turn.plan ? (
-                    <TaskList title={turn.plan.title} items={turn.plan.items} defaultOpen />
-                  ) : null}
-                  {turn.body}
-                </Stack>
-              </ChatMessage>
-            ))}
+            {keyed(
+              props.turns,
+              (turn) => `${turn.id}:${turn.version ?? ""}`,
+              (turn) => (
+                <TurnView turn={turn.value} />
+              ),
+            )}
           </ChatMessageList>
         </ChatConversation>
       </LayoutItem>
-      <ComposerPanel
-        layout="bar"
-        inputLabel={`Message ${props.agent}`}
-        placeholder={props.placeholder ?? `Message ${props.agent}…`}
-        value={draft}
-        onValueChange={(value: string) => {
-          draft.value = value;
-        }}
-        submitLabel="Send"
-        trailing={
-          <Inline gap="compact" align="center">
-            <Icon name="terminal" size={14} />
-            <Text variant="caption">{props.agent}</Text>
-          </Inline>
-        }
-        onSubmit={(event: SubmitEvent) => {
-          event.preventDefault();
-          if (!draft.value.trim()) return;
-          props.onSend?.(draft.value);
-          draft.value = "";
-        }}
-      />
+      <Stack gap="compact">
+        {props.notice}
+        <div role="status" aria-live="polite">
+          {mapSignal(
+            derived(() => unwrap(props.activity)),
+            (activity) =>
+              activity ? (
+                <Inline gap="compact" align="center">
+                  <Icon name="loader-circle" size={14} />
+                  <Text variant="caption">
+                    <TextShimmer text={activity} />
+                  </Text>
+                </Inline>
+              ) : null,
+          )}
+        </div>
+        <ComposerPanel
+          layout="bar"
+          inputLabel={`Message ${agentName}`}
+          placeholder={props.placeholder ?? `Message ${agentName}…`}
+          value={draft}
+          onValueChange={(value: string) => {
+            draft.value = value;
+          }}
+          submitLabel="Send"
+          submitOn="enter"
+          submitDisabled={sending}
+          hint={props.composerHint}
+          trailing={
+            <Inline gap="compact" align="center">
+              <Icon name="terminal" size={14} />
+              <Text variant="caption">{derived(() => unwrap(props.agent))}</Text>
+            </Inline>
+          }
+          onSubmit={(event: SubmitEvent) => {
+            event.preventDefault();
+            send();
+          }}
+        />
+      </Stack>
     </Stack>
   );
   // The conversation mounts once; a narrow screen only hides the context, so the draft and the

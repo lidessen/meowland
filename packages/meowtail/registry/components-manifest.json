@@ -2230,6 +2230,7 @@
     "parts": [
       "root",
       "trigger",
+      "icon",
       "value",
       "indicator",
       "list",
@@ -2357,6 +2358,13 @@
         "type": "boolean",
         "optional": true,
         "default": "true",
+        "liveness": "unknown"
+      },
+      {
+        "name": "icon",
+        "type": "Child",
+        "optional": true,
+        "description": "A glyph before the value that says what is being chosen, such as a folder for a project.",
         "liveness": "unknown"
       }
     ],
@@ -7024,7 +7032,7 @@
     "symbol": "Tag",
     "description": "A categorical or metadata label; use Pill for interactive filters.",
     "status": "Beta",
-    "parts": ["root"],
+    "parts": ["root", "remove"],
     "options": {
       "tone": {
         "values": ["neutral", "accent", "warning", "success", "danger"],
@@ -7040,6 +7048,20 @@
         "name": "className",
         "type": "Props[\"className\"]",
         "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "onRemove",
+        "type": "() => void",
+        "optional": true,
+        "description": "Makes the tag removable, such as context attached to a draft; the host removes it.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "removeLabel",
+        "type": "string",
+        "optional": true,
+        "description": "Accessible name of the remove control, naming what goes: \"Remove reference t-101\".",
         "liveness": "unknown"
       }
     ],

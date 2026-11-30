@@ -153,7 +153,7 @@ A `Checkbox` can be `indeterminate` for a parent of mixed children; assistive te
 `Avatar` shows a picture or initials; `ChatMessage` still takes any avatar child in its identity column, because that slot already hosts icons and other artwork.
 `Link` is a themed inline text link. It is not `ResourceLink`, which remains the whole-row reference to an openable object.
 `Table` shows host rows in columns that the user can sort, resize, and multi-select; row order and records stay with the caller.
-`Accordion` groups `Disclosure` sections in single- or multiple-open mode.
+`Accordion` composes native details sections in single- or multiple-open mode.
 `Menu`, `MenuButton`, `ContextMenu`, `HoverCard`, `Toast`, and `RiskConfirmation` provide menus, previews, and feedback, while business actions and display lifetimes are the host's responsibility.
 `MenuButton` is a button that opens the existing `Menu`; `ContextMenu` opens that same `Menu` from a right-click or Shift+F10, including nested items.
 Menu's Tab / Shift+Tab closes the whole menu chain and leaves along the native order without activating menu items; Escape closes one layer at a time and returns to that layer's entry point.
@@ -177,9 +177,42 @@ strings, arrays, and dynamic content are actually non-empty and visible, and use
 `ResourceCard.status` still accept `Child` and can take `Status`; `WorkCard`, `Timeline`, and similar components keep their internal markers
 and are not mechanically replaced with imperative rewrites, per-signal dots, or decorative dot matrices without per-dot text. The caller still reviews the non-empty semantics of status text.
 `Tag` is a static fact next to content
-(neutral, emphasized, orange count, monospace path), while selection and filtering still use `Pill`; `ProcessGroup` and `ProcessStep` are collapsible step records;
-`WorkCard` is a single control in a conversation that points to one piece of work; `IconRail`, `RailItem`, and `RailSection` form a 56px icon rail that expands on hover or keyboard
-focus into a 256px drawer over the content, and a collapsed group folds into one icon that shows the current position of its items with an orange dot.
+(neutral, emphasized, or monospace path). `Badge` shows counts and `Pill` handles filtering; `ProcessGroup` and `ProcessStep` are collapsible step records;
+`WorkCard` is a single control in a conversation that points to one piece of work. `NavigationRail`
+keeps a 56px place in the layout while its drawer expands on hover or keyboard focus. A section
+can provide one shortcut in the collapsed rail and its destinations in the expanded drawer.
+The shortcut reflects a current destination or attention dot visually; only the actual current
+destination receives `aria-current`.
+
+```tsx
+import {
+  Icon,
+  NavigationRail,
+  NavigationRailDrawer,
+  NavigationRailItems,
+  NavigationRailItem,
+  NavigationRailItemIcon,
+  NavigationRailItemLabel,
+} from "meowtail";
+
+<NavigationRail aria-label="Project navigation">
+  <NavigationRailDrawer>
+    <NavigationRailItems>
+      <NavigationRailItem current render={(props) => <a {...props} href="/project" />}>
+        <NavigationRailItemIcon>
+          <Icon name="folder" />
+        </NavigationRailItemIcon>
+        <NavigationRailItemLabel>Project</NavigationRailItemLabel>
+      </NavigationRailItem>
+    </NavigationRailItems>
+  </NavigationRailDrawer>
+</NavigationRail>;
+```
+
+An item is a native button by default. Use `render` and forward its bindings to render a link;
+`current` and `expanded` accept Signals. `NavigationRailSectionLabel` names its section, while
+`NavigationRailSectionShortcut` and `NavigationRailSectionItems` contain the collapsed shortcut
+and expanded destinations. Each part also accepts `render` to choose its element.
 `Button` combines `variant` (`solid`, `soft`, `outline`, or `quiet`) with `tone` (`neutral`,
 `accent`, or `danger`). It renders a native button by default. To render a link, forward the
 bindings through `render={(props) => <a {...props} href="/guide/" />}`. A promise returned by
@@ -672,8 +705,10 @@ Choosing only fills in the path; it does not read files, upload files, or grant 
 
 `Disclosure` uses native details/summary, accepts `summary: Child` and content children, and supports
 `open/name/onToggle` and other native attributes. `summaryClassName` and `contentClassName` are for host layout;
-the parts are `root/summary/icon/content`. `Accordion` groups several Disclosures, with `type="single"` or
-`type="multiple"`, and still does not own business content.
+the parts are `root/summary/icon/content`. Compose Accordion with `AccordionItem`, `AccordionTrigger`,
+`AccordionIndicator` and `AccordionContent`. Use `mode="single"` or `mode="multiple"`
+and a controlled or default selection. `createAccordionController()` changes the
+selection through the same cancelable event as the trigger.
 
 ## Standard theme (meowtail/theme)
 

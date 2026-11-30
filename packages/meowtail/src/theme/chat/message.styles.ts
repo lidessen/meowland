@@ -207,7 +207,7 @@ export const chatMessageStyles = css`
     grid-row: 3;
   }
 
-  ${chatMessagePartRefs.root}[data-chat-status="error"] ${chatMessagePartRefs.status} {
+  ${chatMessagePartRefs.root}[data-error] ${chatMessagePartRefs.status} {
     color: ${uiTokens.status.danger};
   }
 

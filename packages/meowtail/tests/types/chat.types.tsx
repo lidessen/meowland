@@ -18,7 +18,7 @@ const chat: JSX.Element = (
     <ChatHeader
       title="Assistant"
       description="Optional description"
-      status={<ChatStatus label="Online" tone="online" />}
+      status={<ChatStatus presence="online">Online</ChatStatus>}
       actions={<button type="button">Run</button>}
     />
     <ChatMessageList>
@@ -47,7 +47,7 @@ const chat: JSX.Element = (
 // @ts-expect-error ChatHeader needs a title.
 const missingTitle = <ChatHeader />;
 
-// @ts-expect-error ChatStatus needs a label.
+// @ts-expect-error ChatStatus requires visible content.
 const missingStatusLabel = <ChatStatus />;
 
 // @ts-expect-error ChatMessage needs a role and an author.

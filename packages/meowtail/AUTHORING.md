@@ -27,7 +27,7 @@ anything:
 | DropdownMenu, ContextMenu                                                         | `MenuButton`, `Menu`, `ContextMenu`                                                                 |
 | Separator, Skeleton, Avatar, Accordion, Table, Breadcrumb, Progress               | the same names                                                                                      |
 | Sonner / Toast                                                                    | `Toast`                                                                                             |
-| Sidebar                                                                           | `NavList`, `IconRail`                                                                               |
+| Sidebar                                                                           | `NavList`, `NavigationRail`                                                                         |
 | Kbd, Spinner, AspectRatio, Empty                                                  | `Kbd`, `Spinner`, `AspectRatio`, `EmptyState`                                                       |
 | `flex gap-*`, `grid grid-cols-*`                                                  | `Stack`, `Inline`, `Grid` with `gap="group" \| "section" \| "panel"`                                |
 | `<p className="text-muted-foreground text-sm">`                                   | `Text variant="secondary" \| "caption" \| "eyebrow"`                                                |

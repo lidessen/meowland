@@ -169,9 +169,19 @@ export { PathPicker, type PathPickerProps } from "./path-picker";
 export { Disclosure, type DisclosureProps } from "./disclosure";
 export {
   Accordion,
+  AccordionContent,
+  AccordionIndicator,
+  AccordionItem,
+  AccordionTrigger,
+  createAccordionController,
+  type AccordionChangeReason,
+  type AccordionController,
+  type AccordionItemProps,
+  type AccordionItemState,
+  type AccordionMode,
+  type AccordionPartProps,
   type AccordionProps,
-  type AccordionItem,
-  type AccordionType,
+  type AccordionState,
   type AccordionValue,
 } from "./accordion";
 export {
@@ -394,9 +404,30 @@ export { Tag, type TagProps, tagOptions } from "./tag";
 export { ProcessGroup, type ProcessGroupProps } from "./process-group";
 export { ProcessStep, type ProcessStepProps } from "./process-step";
 export { WorkCard, type WorkCardProps } from "./work-card";
-export { IconRail, type IconRailProps } from "./icon-rail";
-export { RailItem, type RailItemProps } from "./rail-item";
-export { RailSection, type RailSectionProps } from "./rail-section";
+export {
+  NavigationRail,
+  NavigationRailDrawer,
+  NavigationRailBrand,
+  NavigationRailItems,
+  NavigationRailFooter,
+  NavigationRailItem,
+  NavigationRailItemIcon,
+  NavigationRailItemLabel,
+  NavigationRailItemMeta,
+  NavigationRailItemIndicator,
+  NavigationRailSection,
+  NavigationRailSectionLabel,
+  NavigationRailSectionShortcut,
+  NavigationRailSectionItems,
+  type NavigationRailProps,
+  type NavigationRailDrawerProps,
+  type NavigationRailPartProps,
+  type NavigationRailItemProps,
+  type NavigationRailItemMetaProps,
+  type NavigationRailSectionLabelProps,
+  type NavigationRailState,
+  type NavigationRailItemState,
+} from "./navigation-rail";
 export { DetailSection, type DetailSectionProps } from "./detail-section";
 export { Timeline, type TimelineProps } from "./timeline";
 export { TimelineItem, type TimelineItemProps } from "./timeline";

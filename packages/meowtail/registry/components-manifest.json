@@ -2,22 +2,16 @@
   {
     "name": "accordion",
     "symbol": "Accordion",
-    "description": "Grouped disclosures. Items are fixed for the mount. Expansion is handed to the caller when `value` is set.",
+    "description": "A group of native disclosures with one controlled or uncontrolled selection.",
     "status": "Beta",
-    "parts": ["root", "item"],
+    "parts": ["root", "item", "trigger", "indicator", "content"],
+    "agentActions": ["setValue"],
     "options": {},
     "props": [
       {
-        "name": "items",
-        "type": "readonly AccordionItem[]",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "type",
-        "type": "AccordionType",
+        "name": "mode",
+        "type": "AccordionMode",
         "optional": true,
-        "description": "`single` keeps one section open; `multiple` lets several stay open.",
         "default": "\"single\"",
         "liveness": "unknown"
       },
@@ -34,26 +28,34 @@
         "liveness": "unknown"
       },
       {
+        "name": "deselectable",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "description": "Whether a single open item can be closed by activating it again.",
+        "default": "true",
+        "liveness": "signal"
+      },
+      {
         "name": "onValueChange",
-        "type": "(value: AccordionValue) => void",
+        "type": "(value: AccordionValue, details: ChangeDetails<AccordionChangeReason>) => void",
         "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "label",
-        "type": "string",
+        "name": "controller",
+        "type": "AccordionController",
         "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props, state: AccordionState) => Child",
         "optional": true,
         "liveness": "unknown"
       }
     ],
     "extends": ["Props"],
-    "behaviors": [],
+    "behaviors": ["createRovingFocus"],
     "examples": ["accordion"]
   },
   {
@@ -1646,10 +1648,16 @@
       },
       {
         "name": "status",
-        "type": "ChatMessageStatus",
+        "type": "MaybeSignal<ChatMessageStatus>",
         "optional": true,
         "default": "\"complete\"",
-        "liveness": "unknown"
+        "liveness": "signal"
+      },
+      {
+        "name": "labels",
+        "type": "MaybeSignal<Partial<ChatMessageLabels>>",
+        "optional": true,
+        "liveness": "signal"
       },
       {
         "name": "avatar",
@@ -1929,24 +1937,33 @@
   {
     "name": "chat-status",
     "symbol": "ChatStatus",
-    "description": "The connection or activity state of a conversation, as a dot and a word.",
+    "description": "Shows the connection or activity state of a conversation as a mark and a word.",
     "status": "Beta",
     "parts": ["root", "dot", "label"],
-    "options": {
-      "tone": {
-        "values": ["online", "busy", "waiting", "error", "idle"],
-        "default": "idle"
-      }
-    },
+    "options": {},
     "props": [
       {
-        "name": "label",
-        "type": "string",
+        "name": "children",
+        "type": "Exclude<Child, undefined | null | boolean>",
         "optional": false,
+        "description": "Visible text that names the presence state.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "presence",
+        "type": "MaybeSignal<PresenceStatus>",
+        "optional": true,
+        "default": "\"idle\"",
+        "liveness": "signal"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props, state: ChatStatusState) => Child",
+        "optional": true,
         "liveness": "unknown"
       }
     ],
-    "extends": ["Props", "ThemedProps<typeof chatStatusOptions>"],
+    "extends": ["Props"],
     "behaviors": [],
     "examples": ["chat-status"]
   },
@@ -3568,53 +3585,6 @@
     "examples": ["icon-button"]
   },
   {
-    "name": "icon-rail",
-    "symbol": "IconRail",
-    "description": "A narrow icon column that expands into a labelled drawer over the page. The column keeps its width in the layout, so expanding never reflows the content beside it.",
-    "status": "Beta",
-    "parts": ["root", "drawer", "brand", "items", "footer"],
-    "options": {},
-    "props": [
-      {
-        "name": "label",
-        "type": "string",
-        "optional": false,
-        "description": "Accessible name of the navigation.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "brand",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "footer",
-        "type": "Child",
-        "optional": true,
-        "description": "Pinned to the bottom, for example settings.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "expanded",
-        "type": "MaybeSignal<boolean>",
-        "optional": true,
-        "description": "Keep the drawer open; by default it expands over the page on hover or keyboard focus.",
-        "default": "false",
-        "liveness": "signal"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "examples": ["icon-rail"]
-  },
-  {
     "name": "image-lightbox",
     "symbol": "ImageLightbox",
     "description": "A full-screen viewer for one image. Native modal top layer keeps the preview independent of transformed ancestors.",
@@ -4635,6 +4605,315 @@
     "examples": ["nav-list", "nav-list-long-labels"]
   },
   {
+    "name": "navigation-rail",
+    "symbol": "NavigationRail",
+    "description": "A fixed-width application navigation rail whose drawer expands over adjacent content.",
+    "status": "Beta",
+    "parts": ["root"],
+    "options": {},
+    "props": [
+      {
+        "name": "expanded",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "description": "Pins the drawer open; changes to a Signal remain live.",
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "render",
+        "type": "PartRender<NavigationRailState>",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "examples": ["icon-rail"]
+  },
+  {
+    "name": "navigation-rail-brand",
+    "symbol": "NavigationRailBrand",
+    "description": "",
+    "status": "Experimental",
+    "parts": ["root"],
+    "options": {},
+    "props": [
+      {
+        "name": "render",
+        "type": "PartRender",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "examples": []
+  },
+  {
+    "name": "navigation-rail-drawer",
+    "symbol": "NavigationRailDrawer",
+    "description": "",
+    "status": "Experimental",
+    "parts": ["root"],
+    "options": {},
+    "props": [
+      {
+        "name": "render",
+        "type": "PartRender<NavigationRailState>",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "examples": []
+  },
+  {
+    "name": "navigation-rail-footer",
+    "symbol": "NavigationRailFooter",
+    "description": "",
+    "status": "Experimental",
+    "parts": ["root"],
+    "options": {},
+    "props": [
+      {
+        "name": "render",
+        "type": "PartRender",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "examples": []
+  },
+  {
+    "name": "navigation-rail-item",
+    "symbol": "NavigationRailItem",
+    "description": "A native button by default. Use render to supply a link or router element.",
+    "status": "Beta",
+    "parts": ["root"],
+    "options": {},
+    "props": [
+      {
+        "name": "current",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "description": "Current page or location, not a selection in a collection.",
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "dot",
+        "type": "MaybeSignal<\"warning\" | \"accent\" | undefined>",
+        "optional": true,
+        "description": "An attention marker shown in the compact rail.",
+        "liveness": "signal"
+      },
+      {
+        "name": "indicator",
+        "type": "Child",
+        "optional": true,
+        "description": "Replaces the default decorative indicator; this structural slot is fixed for the mount.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "render",
+        "type": "PartRender<NavigationRailItemState>",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "examples": []
+  },
+  {
+    "name": "navigation-rail-item-icon",
+    "symbol": "NavigationRailItemIcon",
+    "description": "",
+    "status": "Experimental",
+    "parts": ["root"],
+    "options": {},
+    "props": [
+      {
+        "name": "render",
+        "type": "PartRender",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "examples": []
+  },
+  {
+    "name": "navigation-rail-item-indicator",
+    "symbol": "NavigationRailItemIndicator",
+    "description": "",
+    "status": "Experimental",
+    "parts": ["root"],
+    "options": {},
+    "props": [
+      {
+        "name": "render",
+        "type": "PartRender",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "examples": []
+  },
+  {
+    "name": "navigation-rail-item-label",
+    "symbol": "NavigationRailItemLabel",
+    "description": "",
+    "status": "Experimental",
+    "parts": ["root"],
+    "options": {},
+    "props": [
+      {
+        "name": "render",
+        "type": "PartRender",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "examples": []
+  },
+  {
+    "name": "navigation-rail-item-meta",
+    "symbol": "NavigationRailItemMeta",
+    "description": "",
+    "status": "Experimental",
+    "parts": ["root"],
+    "options": {},
+    "props": [
+      {
+        "name": "render",
+        "type": "PartRender",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "tone",
+        "type": "\"accent\"",
+        "optional": true,
+        "description": "Accent marks an activity in progress; omitted metadata stays quiet.",
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "examples": []
+  },
+  {
+    "name": "navigation-rail-items",
+    "symbol": "NavigationRailItems",
+    "description": "",
+    "status": "Experimental",
+    "parts": ["root"],
+    "options": {},
+    "props": [
+      {
+        "name": "render",
+        "type": "PartRender",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "examples": []
+  },
+  {
+    "name": "navigation-rail-section",
+    "symbol": "NavigationRailSection",
+    "description": "A group of related destinations, with a compact shortcut supplied by its author.",
+    "status": "Beta",
+    "parts": ["root"],
+    "options": {},
+    "props": [
+      {
+        "name": "render",
+        "type": "PartRender",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "examples": []
+  },
+  {
+    "name": "navigation-rail-section-items",
+    "symbol": "NavigationRailSectionItems",
+    "description": "",
+    "status": "Experimental",
+    "parts": ["root"],
+    "options": {},
+    "props": [
+      {
+        "name": "render",
+        "type": "PartRender",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "examples": []
+  },
+  {
+    "name": "navigation-rail-section-label",
+    "symbol": "NavigationRailSectionLabel",
+    "description": "",
+    "status": "Experimental",
+    "parts": ["root"],
+    "options": {},
+    "props": [
+      {
+        "name": "render",
+        "type": "PartRender",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "id",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "liveness": "signal"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "examples": []
+  },
+  {
+    "name": "navigation-rail-section-shortcut",
+    "symbol": "NavigationRailSectionShortcut",
+    "description": "",
+    "status": "Experimental",
+    "parts": ["root"],
+    "options": {},
+    "props": [
+      {
+        "name": "render",
+        "type": "PartRender",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "examples": []
+  },
+  {
     "name": "number-input",
     "symbol": "NumberInput",
     "description": "A number the user can type or step. Clamping and formatting happen on commit.",
@@ -5575,112 +5854,6 @@
     "extends": ["Props"],
     "behaviors": ["createRovingFocus"],
     "examples": ["choice-group", "radio-group-controls"]
-  },
-  {
-    "name": "rail-item",
-    "symbol": "RailItem",
-    "description": "One destination in an IconRail: an icon alone when collapsed, icon and label when expanded.",
-    "status": "Beta",
-    "parts": ["root", "icon", "dot", "label", "meta"],
-    "options": {},
-    "props": [
-      {
-        "name": "label",
-        "type": "Child",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "icon",
-        "type": "Child",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "current",
-        "type": "boolean",
-        "optional": true,
-        "description": "The current location. Sets aria-current; the accent mark and fill follow it.",
-        "default": "false",
-        "liveness": "unknown"
-      },
-      {
-        "name": "dot",
-        "type": "\"warning\" | \"accent\"",
-        "optional": true,
-        "description": "Quiet marker on the icon, visible while the rail is collapsed. It is the `data-dot` attribute on the item, so a host can set or clear it at runtime without re-rendering.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "meta",
-        "type": "Child",
-        "optional": true,
-        "description": "Text or count at the end, visible while the rail is expanded: a count, \"In progress\".",
-        "liveness": "unknown"
-      },
-      {
-        "name": "metaTone",
-        "type": "\"accent\"",
-        "optional": true,
-        "description": "\"accent\" marks activity happening now, such as \"In progress\"; otherwise the meta is a quiet fact.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "href",
-        "type": "string",
-        "optional": true,
-        "description": "A route renders an anchor; an action renders a button.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "examples": []
-  },
-  {
-    "name": "rail-section",
-    "symbol": "RailSection",
-    "description": "A group of related destinations that folds into one shortcut icon when the rail is collapsed. The shortcut shows the current location and the attention dot of whichever child has them.",
-    "status": "Beta",
-    "parts": ["root", "heading", "items", "shortcut"],
-    "options": {},
-    "props": [
-      {
-        "name": "label",
-        "type": "string",
-        "optional": false,
-        "description": "Eyebrow shown while the rail is expanded, for example \"Expanded\".",
-        "liveness": "unknown"
-      },
-      {
-        "name": "icon",
-        "type": "Child",
-        "optional": false,
-        "description": "While collapsed, the whole section is this one icon, pointing at `href`.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "href",
-        "type": "string",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "examples": []
   },
   {
     "name": "read-block",

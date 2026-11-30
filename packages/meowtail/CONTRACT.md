@@ -244,7 +244,7 @@ Three kinds of status exist, and each has one exported vocabulary with no altern
 - **Message lifecycle** is a chat message's own state, not a work status: `data-pending`,
   `data-streaming` and `data-error` on the message, with no attribute once it is complete.
 - **Presence**, `PresenceStatus`: `online`, `busy`, `waiting`, `error` and `idle`, written as
-  `data-presence` by the chat `Status` component.
+  `data-presence` by `ChatStatus`.
 
 A status is never a style option. A host maps its own facts to one of these values and supplies
 its own word for it.

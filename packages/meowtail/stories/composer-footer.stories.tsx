@@ -31,7 +31,7 @@ export const ComposerFooterStory = defineStory({
   covers: ["stacked hint with trailing", "long model and status", "draft and focus", "attachments"],
   render() {
     const draft = signal("");
-    const trailing = signal<Child>(<ChatStatus label="No model connected" tone="idle" />);
+    const trailing = signal<Child>(<ChatStatus presence="idle">No model connected</ChatStatus>);
     const attachmentsHidden = signal(true);
     const helpCount = signal(0);
     const sentCount = signal(0);
@@ -43,7 +43,7 @@ export const ComposerFooterStory = defineStory({
             <Button
               variant="quiet"
               onClick={() => {
-                trailing.value = <ChatStatus label="No model connected" tone="idle" />;
+                trailing.value = <ChatStatus presence="idle">No model connected</ChatStatus>;
               }}
             >
               Disconnected model
@@ -52,10 +52,10 @@ export const ComposerFooterStory = defineStory({
               variant="quiet"
               onClick={() => {
                 trailing.value = (
-                  <ChatStatus
-                    label="No model connection is available for the currently selected workspace and provider profile"
-                    tone="waiting"
-                  />
+                  <ChatStatus presence="waiting">
+                    No model connection is available for the currently selected workspace and
+                    provider profile
+                  </ChatStatus>
                 );
               }}
             >

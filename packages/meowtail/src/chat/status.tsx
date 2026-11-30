@@ -1,31 +1,50 @@
-import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
-import { h, type Context, type Props } from "meowjsx";
-import { chatStatusOptions } from "./status.options";
+import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
+import { derived, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 
-export type ChatStatusTone = (typeof chatStatusOptions.axes.tone)[number];
+export type PresenceStatus = "online" | "busy" | "waiting" | "error" | "idle";
 
-export interface ChatStatusProps extends Props, ThemedProps<typeof chatStatusOptions> {
-  label: string;
+export interface ChatStatusState {
+  readonly presence: ReadableSignal<PresenceStatus>;
+}
+export interface ChatStatusProps extends Props {
+  label?: never;
+  tone?: never;
+  role?: never;
+  /** Visible text that names the presence state. */
+  children: Exclude<Child, undefined | null | boolean>;
+  presence?: MaybeSignal<PresenceStatus>;
+  render?: (props: Props, state: ChatStatusState) => Child;
 }
 
-/** The connection or activity state of a conversation, as a dot and a word. */
+/** Shows the connection or activity state of a conversation as a mark and a word. */
 export function ChatStatus(
-  { label, tone, ref, ...props }: ChatStatusProps,
+  {
+    label: _label,
+    tone: _tone,
+    role: _role,
+    children,
+    presence = "idle",
+    render,
+    ref,
+    ...props
+  }: ChatStatusProps,
   context: Context<typeof ChatStatus>,
 ) {
   const parts = context.parts;
-  return (
-    <span {...props} tone={tone} role="status" data-tone={tone ?? "idle"} ref={[parts.root, ref]}>
-      <i aria-hidden="true" ref={parts.dot} />
+  const state = { presence: derived(() => unwrap(presence)) };
+  const bindings: Props = {
+    ...props,
+    role: "status",
+    "data-presence": state.presence,
+    ref: [composePartRef(parts.root), ref],
+    children: [
+      <i aria-hidden="true" ref={parts.dot} />,
       <span data-chat-status-label ref={parts.label}>
-        {label}
-      </span>
-    </span>
-  );
+        {children}
+      </span>,
+    ],
+  };
+  return render ? render(bindings, state) : <span {...bindings} />;
 }
 
-ChatStatus.meta = {
-  name: "chat-status",
-  parts: ["root", "dot", "label"],
-  style: defineStyleProps(chatStatusOptions, { defaults: { tone: "idle" } }),
-} as const;
+ChatStatus.meta = { name: "chat-status", parts: ["root", "dot", "label"] } as const;

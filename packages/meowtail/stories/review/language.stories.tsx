@@ -357,7 +357,7 @@ export const DesignLanguageStory = defineStory({
               <ChatHeader
                 title="Organize the component design language"
                 description="meowtail · Local demo"
-                status={<ChatStatus label="Ready" tone="online" />}
+                status={<ChatStatus presence="online">Ready</ChatStatus>}
               />
               <ChatMessageList>
                 <ChatMessage role="user" author="You">
@@ -586,11 +586,11 @@ export const ConversationStatesStory = defineStory({
   render: () => (
     <div className="workshop-composition">
       <div className="workshop-row">
-        <ChatStatus label="Ready" tone="online" />
-        <ChatStatus label="In progress" tone="busy" />
-        <ChatStatus label="Waiting for confirmation" tone="waiting" />
-        <ChatStatus label="Connection lost" tone="error" />
-        <ChatStatus label="Not started" tone="idle" />
+        <ChatStatus presence="online">Ready</ChatStatus>
+        <ChatStatus presence="busy">In progress</ChatStatus>
+        <ChatStatus presence="waiting">Waiting for confirmation</ChatStatus>
+        <ChatStatus presence="error">Connection lost</ChatStatus>
+        <ChatStatus presence="idle">Not started</ChatStatus>
       </div>
       <ChatFrame>
         <ChatMessageList>

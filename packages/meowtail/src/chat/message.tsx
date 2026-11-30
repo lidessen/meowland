@@ -1,18 +1,30 @@
 import { h, type Child, type Context, type Props } from "meowjsx";
+import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { ChatBubble } from "./bubble";
 import { StatusDot } from "../components/status-dot";
-import { legacyStatusToWorkStatus } from "../shared/legacy-status";
 import { messageRoleContext } from "./message-context";
 
 export type ChatMessageRole = "user" | "assistant" | "system" | "tool";
 export type ChatMessageStatus = "complete" | "streaming" | "error" | "pending";
+export interface ChatMessageLabels {
+  pending: string;
+  streaming: string;
+  error: string;
+}
+
+const defaultLabels: ChatMessageLabels = {
+  pending: "Waiting",
+  streaming: "Generating",
+  error: "Incomplete",
+};
 
 export interface ChatMessageProps extends Props {
   role: ChatMessageRole;
   author: string;
   timestamp?: string;
   dateTime?: string;
-  status?: ChatMessageStatus;
+  status?: MaybeSignal<ChatMessageStatus>;
+  labels?: MaybeSignal<Partial<ChatMessageLabels>>;
   avatar?: Child;
   actions?: Child;
   header?: Child;
@@ -36,6 +48,7 @@ export function ChatMessage(
     timestamp,
     dateTime,
     status = "complete",
+    labels,
     avatar,
     actions,
     header,
@@ -48,12 +61,27 @@ export function ChatMessage(
   context: Context<typeof ChatMessage>,
 ) {
   const parts = context.parts;
+  const lifecycle = derived(() => unwrap(status));
+  const badge = derived(() => {
+    const state = lifecycle.value;
+    if (state === "complete") return null;
+    const marker = state === "streaming" ? "running" : state === "error" ? "error" : "queued";
+    const label = unwrap(labels)?.[state] ?? defaultLabels[state];
+    return (
+      <span data-tone={messageStatusTone(state)} ref={parts.status}>
+        <StatusDot status={marker} />
+        {label}
+      </span>
+    );
+  });
   return (
     <messageRoleContext.Provider value={role}>
       <article
         {...props}
         data-chat-role={role}
-        data-chat-status={status}
+        data-pending={derived(() => (lifecycle.value === "pending" ? "" : undefined))}
+        data-streaming={derived(() => (lifecycle.value === "streaming" ? "" : undefined))}
+        data-error={derived(() => (lifecycle.value === "error" ? "" : undefined))}
         data-chat-continuation={continuation}
         ref={[parts.root, ref]}
       >
@@ -69,16 +97,7 @@ export function ChatMessage(
                   {timestamp}
                 </time>
               ) : null}
-              {status !== "complete" ? (
-                <span data-tone={messageStatusTone(status)} ref={parts.status}>
-                  <StatusDot status={legacyStatusToWorkStatus(messageStatusTone(status))} />
-                  {status === "streaming"
-                    ? "Generating"
-                    : status === "pending"
-                      ? "Waiting"
-                      : "Incomplete"}
-                </span>
-              ) : null}
+              {badge}
             </div>
           )}
           <div ref={parts.content}>

@@ -89,6 +89,7 @@ for (const viewport of [
 ]) {
   test(`stacked footer allocates hint, model and send at ${viewport.width}px`, async ({
     page,
+    browserName,
   }, info) => {
     await page.setViewportSize(viewport);
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -131,11 +132,12 @@ for (const viewport of [
     await page.screenshot({ path: info.outputPath("footer-empty.png"), fullPage: true });
     await input.focus();
     await page.screenshot({ path: info.outputPath("footer-focused.png"), fullPage: true });
-    await page.keyboard.press("Tab");
+    const focusNextControl = browserName === "webkit" ? "Alt+Tab" : "Tab";
+    await page.keyboard.press(focusNextControl);
     await expect(page.getByRole("button", { name: "Attach files", exact: true })).toBeFocused();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(focusNextControl);
     await expect(page.getByRole("button", { name: "Send draft", exact: true })).toBeFocused();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(focusNextControl);
     await expect(page.getByRole("link", { name: "Keyboard help" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page.locator("#footer-help")).toHaveText("Help opened: 1. Submissions: 0.");

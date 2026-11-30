@@ -18,7 +18,7 @@ export const ChatHeaderStory = defineStory({
         eyebrow="Current project"
         title="Review the component's text, icons, dark surfaces, and narrow-screen interactions"
         description="Keeps the work context; status and actions wrap naturally on narrow screens."
-        status={<ChatStatus tone="busy" label="Processing" />}
+        status={<ChatStatus presence="busy">Processing</ChatStatus>}
         actions={
           <Button variant="outline" size="small">
             Stop
@@ -27,7 +27,7 @@ export const ChatHeaderStory = defineStory({
       />
       <ChatHeader
         title="Waiting for your decision"
-        status={<ChatStatus tone="waiting" label="Waiting for confirmation" />}
+        status={<ChatStatus presence="waiting">Waiting for confirmation</ChatStatus>}
         actions={<Button size="small">View request</Button>}
       />
     </Stack>

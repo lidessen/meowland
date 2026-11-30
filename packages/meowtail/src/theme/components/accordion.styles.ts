@@ -2,15 +2,11 @@ import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
 import type { Accordion } from "../../components/accordion";
-import type { Disclosure } from "../../components/disclosure";
+import { ui } from "../utilities";
 const accordionPartRefs = parts<typeof Accordion>("accordion");
-const disclosurePartRefs = parts<typeof Disclosure>("disclosure");
 const root = accordionPartRefs.root;
 const item = accordionPartRefs.item;
-const disclosure = disclosurePartRefs.root;
-const summary = disclosurePartRefs.summary;
-const icon = disclosurePartRefs.icon;
-const content = disclosurePartRefs.content;
+const { trigger, indicator, content } = accordionPartRefs;
 
 export const accordionStyles = css`
   ${root} {
@@ -26,10 +22,16 @@ export const accordionStyles = css`
   ${item} + ${item} {
     border-top: ${uiTokens.line.width} solid ${uiTokens.line.divider};
   }
-  ${root} ${disclosure} {
+  ${item} {
     font-size: ${uiTokens.type.body};
   }
-  ${root} ${summary} {
+  ${trigger} {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    gap: ${uiTokens.space.group};
+    list-style: none;
+    cursor: pointer;
     /* A card-level header: the large control height, the compact inline inset. */
     min-height: ${uiTokens.control.large};
     padding: 10px ${uiTokens.space.insetInline};
@@ -40,28 +42,51 @@ export const accordionStyles = css`
       color ${uiTokens.motion.response} ${uiTokens.motion.ease},
       background-color ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
-  ${root} ${icon} {
+  ${trigger}::-webkit-details-marker {
+    display: none;
+  }
+  ${trigger}:focus-visible {
+    ${ui.focus.inset}
+  }
+  ${trigger}[aria-disabled="true"] {
+    color: ${uiTokens.ink.tertiary};
+    cursor: default;
+  }
+  ${indicator} {
+    flex: none;
+    display: inline-flex;
     color: ${uiTokens.ink.secondary};
+    transition: transform ${uiTokens.motion.response} ${uiTokens.motion.ease};
+  }
+  ${indicator}:dir(rtl) {
+    transform: rotate(180deg);
+  }
+  ${indicator} > svg {
+    width: ${uiTokens.icon.size};
+    height: ${uiTokens.icon.size};
+  }
+  ${item}[data-open] > ${trigger} > ${indicator} {
+    transform: rotate(90deg);
   }
   @media (hover: hover) {
-    ${root} ${summary}:hover {
+    ${trigger}:hover:not([aria-disabled="true"]) {
       background: ${uiTokens.state.hover};
       color: ${uiTokens.ink.primary};
     }
   }
-  ${root} ${content} {
+  ${content} {
     padding: 0 ${uiTokens.space.insetInline} ${uiTokens.space.insetInline} 38px;
     color: ${uiTokens.ink.secondary};
     line-height: ${uiTokens.type.leading};
   }
-  ${root} ${content} > :first-child {
+  ${content} > :first-child {
     margin-block-start: 0;
   }
-  ${root} ${content} > :last-child {
+  ${content} > :last-child {
     margin-block-end: 0;
   }
   @media (prefers-reduced-motion: reduce) {
-    ${root} ${summary} {
+    ${trigger}, ${indicator} {
       transition: none;
     }
   }

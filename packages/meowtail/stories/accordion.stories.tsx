@@ -1,7 +1,16 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Accordion, Stack } from "meowtail";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionIndicator,
+  AccordionItem,
+  AccordionTrigger,
+  Input,
+  Stack,
+  type AccordionValue,
+} from "meowtail";
 
 export const AccordionStory = defineStory({
   id: "accordion",
@@ -9,66 +18,68 @@ export const AccordionStory = defineStory({
   group: "Overlays and disclosure",
   groupOrder: 50,
   component: "Accordion",
-  description:
-    "Sections that open and close. Single mode keeps one open; multiple mode lets several stay open. Each section reuses Disclosure.",
-  covers: ["Accordion single", "Accordion multiple", "Disclosure composition"],
+  description: "Single mode keeps one section open. Multiple mode keeps independent sections open.",
+  covers: ["Accordion single", "Accordion multiple", "Native details", "Retained drafts"],
   render: () => {
-    const section = signal<string>("general");
+    const section = signal<AccordionValue>("general");
     return (
       <Stack>
         <Accordion
           id="settings"
-          label="Settings sections"
+          aria-label="Settings sections"
           value={section}
-          onValueChange={(next) => {
-            section.value = typeof next === "string" ? next : (next[0] ?? "");
+          onValueChange={(next: AccordionValue) => {
+            section.value = next;
           }}
-          items={[
-            {
-              id: "general",
-              summary: "General",
-              content: (
-                <p>Language and appearance stay with the host. This section only expands.</p>
-              ),
-            },
-            {
-              id: "privacy",
-              summary: "Privacy",
-              content: <p>Whether a log is kept is a host fact, not a library setting.</p>,
-            },
-            {
-              id: "advanced",
-              summary: "Advanced",
-              content: (
-                <p>Developer options belong on their own page when they grow past a few lines.</p>
-              ),
-            },
-          ]}
-        />
-        <Accordion
-          type="multiple"
-          label="Release notes"
-          defaultValue={["added"]}
-          items={[
-            {
-              id: "added",
-              summary: "Added in this batch",
-              content: (
-                <p>Progress, Avatar, Link, Table, Slider, NumberInput, Accordion, and menus.</p>
-              ),
-            },
-            {
-              id: "unchanged",
-              summary: "Left as they were",
-              content: (
-                <p>
-                  ChatMessage still takes any avatar child. ResourceLink stays the whole-row
-                  control.
-                </p>
-              ),
-            },
-          ]}
-        />
+        >
+          <AccordionItem value="general">
+            <AccordionTrigger>
+              <AccordionIndicator />
+              General
+            </AccordionTrigger>
+            <AccordionContent>
+              <p>Language and appearance stay with the host.</p>
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="privacy">
+            <AccordionTrigger>
+              <AccordionIndicator />
+              Privacy
+            </AccordionTrigger>
+            <AccordionContent>
+              <Input aria-label="Policy draft" />
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="advanced" disabled>
+            <AccordionTrigger>
+              <AccordionIndicator />
+              Advanced
+            </AccordionTrigger>
+            <AccordionContent>
+              <p>Developer settings require access.</p>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+        <Accordion mode="multiple" aria-label="Release notes" defaultValue={["added"]}>
+          <AccordionItem value="added">
+            <AccordionTrigger>
+              <AccordionIndicator />
+              Added in this batch
+            </AccordionTrigger>
+            <AccordionContent>
+              <p>New disclosure parts and controller.</p>
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="unchanged">
+            <AccordionTrigger>
+              <AccordionIndicator />
+              Left as they were
+            </AccordionTrigger>
+            <AccordionContent>
+              <p>Expanded sections retain their content.</p>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
       </Stack>
     );
   },

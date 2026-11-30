@@ -20,8 +20,7 @@ const terminalBlockPartRefs = parts<typeof TerminalBlock>("terminal-block");
  * One state badge for every place a state sits on a title line: Status, a tool row, a task
  * header. A dot is the state mark and a word names it, on a soft tint of the state's ink; the
  * badge is the only color in its row. A longer account of the state is the host's fact line
- * beneath the title, never a longer badge. Each carrier writes data-tone with the StatusDot
- * state it shows.
+ * beneath the title. Work and message carriers set their own state; ChatStatus paints presence.
  */
 const badges = `:where(${[
   selectorForPart(statusPartRefs.root),
@@ -33,6 +32,7 @@ const badges = `:where(${[
 ].join(", ")})`;
 const dot = statusDotPartRefs.root;
 const tone = (name: string) => `:where(${badges}[data-tone="${name}"])`;
+const presence = (name: string) => `:where(${chatStatusPartRefs.root}[data-presence="${name}"])`;
 
 export const stateBadgeStyles = css`
   ${badges} {
@@ -63,27 +63,27 @@ export const stateBadgeStyles = css`
     margin-top: 5px;
   }
   ${tone("processing")},
-  ${tone("busy")} {
+  ${presence("busy")} {
     background: ${uiTokens.accent.soft};
     color: ${uiTokens.accent.ink};
   }
   ${tone("success")},
   ${tone("returned")},
-  ${tone("online")} {
+  ${presence("online")} {
     background: color-mix(in srgb, ${uiTokens.status.success} 10%, transparent);
     color: ${uiTokens.status.success};
   }
   ${tone("warning")},
-  ${tone("waiting")} {
+  ${presence("waiting")} {
     background: color-mix(in srgb, ${uiTokens.status.warning} 12%, transparent);
     color: ${uiTokens.status.warning};
   }
   ${tone("danger")},
-  ${tone("error")} {
+  ${presence("error")} {
     background: color-mix(in srgb, ${uiTokens.status.danger} 10%, transparent);
     color: ${uiTokens.status.danger};
   }
-  ${tone("idle")} {
+  ${tone("idle")}, ${presence("idle")} {
     color: ${uiTokens.ink.tertiary};
   }
 `;

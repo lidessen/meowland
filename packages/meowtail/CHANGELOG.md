@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Give ChatStatus a live presence value and expose pending, streaming and error
+  separately on the message root.
+- Compose NavigationRail from one family of parts. Native navigation links and
+  collapsed section shortcuts retain keyboard focus as the rail expands.
+- Compose Accordion from native details, trigger, indicator and content parts.
+  Selection uses the same cancelable event for user, controller and agent changes.
 - Give Field label, description, control and error parts. IDs and live messages follow
   the native control in static HTML and mounted forms.
 - Compose Tabs from list, tab and panel parts. Author IDs follow their matching parts, and

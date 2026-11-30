@@ -13,7 +13,7 @@ test("PageFrame puts notice and footer in named parts around the body", () => {
   const html = web().renderToHtml(
     <PageFrame
       variant="workspace"
-      header={<AppBar title="Studio" status={<ChatStatus label="Offline" />} />}
+      header={<AppBar title="Studio" status={<ChatStatus>Offline</ChatStatus>} />}
       notice={<Alert tone="warning">Saved</Alert>}
       footer={<ComposerPanel placeholder="Message" />}
     >
@@ -43,7 +43,7 @@ test("AppBar exposes title, status and actions", () => {
   const html = web().renderToHtml(
     <AppBar
       title="Studio MacBook"
-      status={<ChatStatus label="Offline" />}
+      status={<ChatStatus>Offline</ChatStatus>}
       actions={<button>Reconnect</button>}
     />,
   );

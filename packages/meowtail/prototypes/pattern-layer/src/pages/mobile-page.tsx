@@ -25,7 +25,7 @@ export function MobilePage(): Child {
       header={
         <AppBar
           title="Studio MacBook"
-          status={<ChatStatus label="Offline · Draft saved" tone="waiting" />}
+          status={<ChatStatus presence="waiting">Offline · Draft saved</ChatStatus>}
           actions={[
             <Button variant="quiet" size="small">
               Reconnect

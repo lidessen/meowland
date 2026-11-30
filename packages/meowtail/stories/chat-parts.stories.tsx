@@ -30,7 +30,7 @@ export const ChatFrameStory = defineStory({
         <ChatFrame>
           <ChatHeader
             title="Release checklist"
-            status={<ChatStatus tone="online" label="Connected" />}
+            status={<ChatStatus presence="online">Connected</ChatStatus>}
           />
           <ChatMessageList ariaLabel="Release checklist conversation">
             <ChatMessage role="user" author="You">
@@ -150,17 +150,17 @@ export const ChatStatusStory = defineStory({
     <Specimens>
       <Specimen label="Tones">
         <Inline gap="group">
-          <ChatStatus tone="online" label="Connected" />
-          <ChatStatus tone="busy" label="Working" />
-          <ChatStatus tone="waiting" label="Waiting for your answer" />
-          <ChatStatus tone="error" label="Connection lost" />
-          <ChatStatus tone="idle" label="Idle" />
+          <ChatStatus presence="online">Connected</ChatStatus>
+          <ChatStatus presence="busy">Working</ChatStatus>
+          <ChatStatus presence="waiting">Waiting for your answer</ChatStatus>
+          <ChatStatus presence="error">Connection lost</ChatStatus>
+          <ChatStatus presence="idle">Idle</ChatStatus>
         </Inline>
       </Specimen>
       <Specimen label="In a header" width="content">
         <ChatHeader
           title="Data import"
-          status={<ChatStatus tone="busy" label="Importing 3 of 12 files" />}
+          status={<ChatStatus presence="busy">Importing 3 of 12 files</ChatStatus>}
         />
       </Specimen>
     </Specimens>

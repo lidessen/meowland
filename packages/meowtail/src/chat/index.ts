@@ -41,6 +41,7 @@ export {
   type ChatMessageProps,
   type ChatMessageRole,
   type ChatMessageStatus,
+  type ChatMessageLabels,
 } from "./message";
 export { ChatMessageActions, type ChatMessageActionsProps } from "./message-actions";
 export {
@@ -52,8 +53,12 @@ export {
   type ChatMessageListDateProps,
   type ChatMessageListProps,
 } from "./message-list";
-export { ChatStatus, type ChatStatusProps, type ChatStatusTone } from "./status";
-export { chatStatusOptions } from "./status.options";
+export {
+  ChatStatus,
+  type ChatStatusProps,
+  type ChatStatusState,
+  type PresenceStatus,
+} from "./status";
 export {
   ChatToolCall,
   chatToolCallOptions,

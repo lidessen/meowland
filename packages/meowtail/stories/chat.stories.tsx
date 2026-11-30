@@ -42,7 +42,7 @@ export const MessagePartsStory = defineStory({
           eyebrow="Current project"
           title="Review the component's text, icons, dark surfaces, and narrow-screen interactions"
           description="The title and description wrap when space runs out without hiding the work context."
-          status={<ChatStatus label="Waiting for review" tone="waiting" />}
+          status={<ChatStatus presence="waiting">Waiting for review</ChatStatus>}
           actions={
             <IconButton label="View conversation information" data-message-info>
               <Icon name="eye" />

@@ -34,3 +34,18 @@ The native Dialog closes immediately. A separate browser probe found that an
 `allow-discrete` CSS transition can retain the outgoing visual surface in
 Chromium while WebKit hides it immediately. Actual assistive-technology
 announcements and real phone keyboard behavior remain unverified.
+
+## Navigation, grouped disclosures, and presence
+
+`NavigationRail` replaces the old rail family with composed parts. It keeps its
+layout width, gives current-page semantics to the actual destination, and holds
+keyboard expansion while focus moves between a shortcut and the revealed links.
+`Accordion` uses native details and keeps closed panels mounted. Its selection
+changes use the same cancelable event for controller, agent, and trigger actions.
+`ChatStatus` writes `data-presence`. `ChatMessage` exposes its pending, streaming,
+or error state on the message root and removes the marker on completion.
+
+The integrated build passed public type checks, lint, format, bundle budgets,
+and 1,221 Bun tests. The related browser suites passed 21 tests in Chromium and
+8 in WebKit. The isolated NavigationRail candidate was also installed from local
+tarballs and rendered through the public entry point in a separate application.

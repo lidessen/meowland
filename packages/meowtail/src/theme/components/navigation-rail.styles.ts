@@ -1,24 +1,58 @@
 import { css, parts } from "meowcss/meowjsx";
-
 import { uiTokens } from "../tokens";
-import type { IconRail } from "../../components/icon-rail";
-import type { RailItem } from "../../components/rail-item";
-import type { RailSection } from "../../components/rail-section";
 import { ui } from "../utilities";
 import { selectorForPart } from "../selectors";
-
-const iconRailPartRefs = parts<typeof IconRail>("icon-rail");
-const railItemPartRefs = parts<typeof RailItem>("rail-item");
-const railSectionPartRefs = parts<typeof RailSection>("rail-section");
-const rail = (part: keyof typeof iconRailPartRefs) => selectorForPart(iconRailPartRefs[part]);
-const item = (part: keyof typeof railItemPartRefs) => selectorForPart(railItemPartRefs[part]);
-const section = (part: keyof typeof railSectionPartRefs) =>
-  selectorForPart(railSectionPartRefs[part]);
-// Expanded while hovered, while keyboard focus is inside, or when the host pins it.
-const open = `${rail("root")}:is(:hover, :has(:focus-visible)) ${rail("drawer")}, ${rail("drawer")}[data-state="open"]`;
+import type {
+  NavigationRail,
+  NavigationRailDrawer,
+  NavigationRailBrand,
+  NavigationRailItems,
+  NavigationRailFooter,
+  NavigationRailItem,
+  NavigationRailItemIcon,
+  NavigationRailItemLabel,
+  NavigationRailItemMeta,
+  NavigationRailItemIndicator,
+  NavigationRailSection,
+  NavigationRailSectionLabel,
+  NavigationRailSectionShortcut,
+  NavigationRailSectionItems,
+} from "../../components/navigation-rail";
+const railParts = {
+  root: selectorForPart(parts<typeof NavigationRail>("navigation-rail").root),
+  drawer: selectorForPart(parts<typeof NavigationRailDrawer>("navigation-rail-drawer").root),
+  brand: selectorForPart(parts<typeof NavigationRailBrand>("navigation-rail-brand").root),
+  items: selectorForPart(parts<typeof NavigationRailItems>("navigation-rail-items").root),
+  footer: selectorForPart(parts<typeof NavigationRailFooter>("navigation-rail-footer").root),
+};
+const itemParts = {
+  root: selectorForPart(parts<typeof NavigationRailItem>("navigation-rail-item").root),
+  icon: selectorForPart(parts<typeof NavigationRailItemIcon>("navigation-rail-item-icon").root),
+  label: selectorForPart(parts<typeof NavigationRailItemLabel>("navigation-rail-item-label").root),
+  meta: selectorForPart(parts<typeof NavigationRailItemMeta>("navigation-rail-item-meta").root),
+  dot: selectorForPart(
+    parts<typeof NavigationRailItemIndicator>("navigation-rail-item-indicator").root,
+  ),
+};
+const sectionParts = {
+  root: selectorForPart(parts<typeof NavigationRailSection>("navigation-rail-section").root),
+  heading: selectorForPart(
+    parts<typeof NavigationRailSectionLabel>("navigation-rail-section-label").root,
+  ),
+  shortcut: selectorForPart(
+    parts<typeof NavigationRailSectionShortcut>("navigation-rail-section-shortcut").root,
+  ),
+  items: selectorForPart(
+    parts<typeof NavigationRailSectionItems>("navigation-rail-section-items").root,
+  ),
+};
+const rail = (part: keyof typeof railParts) => railParts[part];
+const item = (part: keyof typeof itemParts) => itemParts[part];
+const section = (part: keyof typeof sectionParts) => sectionParts[part];
+const open = `${rail("root")}:is(:hover, :has(:focus-visible)) ${rail("drawer")}, ${rail("drawer")}[data-open]`;
 const openWithin = (nestedSelector: string) =>
-  `${rail("root")}:is(:hover, :has(:focus-visible)) ${rail("drawer")} ${nestedSelector}, ${rail("drawer")}[data-state="open"] ${nestedSelector}`;
-export const iconRailStyles = css`
+  `${rail("root")}:is(:hover, :has(:focus-visible)) ${rail("drawer")} ${nestedSelector}, ${rail("drawer")}[data-open] ${nestedSelector}`;
+export const navigationRailStyles = css`
   ${rail("root")} {
     position: relative;
     z-index: 5;
@@ -109,14 +143,14 @@ export const iconRailStyles = css`
   ${item("root")}:focus-visible {
     ${ui.focus.inset}
   }
-  ${item("root")}[aria-current="page"],
-  ${section("root")}:has(${section("items")} ${item("root")}[aria-current="page"]) ${section("shortcut")} ${item("root")} {
+  ${item("root")}[data-current],
+  ${section("root")}:has(${section("items")} ${item("root")}[data-current]) ${section("shortcut")} ${item("root")} {
     background: ${uiTokens.accent.selected};
     color: ${uiTokens.accent.base};
   }
   /* The accent bar marks the current location while only icons are visible. */
-  ${item("root")}[aria-current="page"]::before,
-  ${section("root")}:has(${section("items")} ${item("root")}[aria-current="page"]) ${section("shortcut")} ${item("root")}::before {
+  ${item("root")}[data-current]::before,
+  ${section("root")}:has(${section("items")} ${item("root")}[data-current]) ${section("shortcut")} ${item("root")}::before {
     content: "";
     position: absolute;
     left: -8px;
@@ -126,14 +160,14 @@ export const iconRailStyles = css`
     border-radius: ${uiTokens.radius.xs};
     background: ${uiTokens.accent.base};
   }
-  ${openWithin(`${item("root")}[aria-current="page"]::before`)} {
+  ${openWithin(`${item("root")}[data-current]::before`)} {
     display: none;
   }
-  ${openWithin(`${item("root")}[aria-current="page"]`)} {
+  ${openWithin(`${item("root")}[data-current]`)} {
     color: ${uiTokens.ink.primary};
     font-weight: ${uiTokens.type.weight.medium};
   }
-  ${openWithin(`${item("root")}[aria-current="page"] ${item("icon")}`)} {
+  ${openWithin(`${item("root")}[data-current] ${item("icon")}`)} {
     color: ${uiTokens.accent.base};
   }
   ${item("icon")} {
@@ -188,7 +222,7 @@ export const iconRailStyles = css`
     opacity: 0;
     transition: opacity ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
-  ${item("root")}[data-meta-tone="accent"] ${item("meta")} {
+  ${item("meta")}[data-tone="accent"] {
     color: ${uiTokens.accent.base};
     font-size: ${uiTokens.type.micro};
     font-weight: ${uiTokens.type.weight.semibold};
@@ -231,6 +265,10 @@ export const iconRailStyles = css`
   }
   ${openWithin(section("shortcut").toString())} {
     display: none;
+  }
+  /* Do not hide the shortcut that caused keyboard expansion until focus leaves it. */
+  ${openWithin(`${section("shortcut")}:has(:focus-visible)`)} {
+    display: grid;
   }
   @media (prefers-reduced-motion: reduce) {
     ${rail("drawer")},

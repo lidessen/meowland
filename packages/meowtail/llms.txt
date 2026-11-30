@@ -57,7 +57,7 @@ Equivalents describe intent, not exact pixels: gaps and surfaces depend on the s
 Use the component when its behavior fits; semantic native HTML remains valid. Parts are theme slots, not necessarily child components.
 
 - FormCard is the form-card registry block (bun run meowland add form-card); combine Form and Field for form semantics instead of building a raw <form> and field markup by hand.
-- Accordion (accordion): Grouped disclosures. Items are fixed for the mount. Expansion is handed to the caller when `value` is set. Parts: root, item. Options: none.
+- Accordion (accordion): A group of native disclosures with one controlled or uncontrolled selection. Parts: root, item, trigger, indicator, content. Options: none.
 - ActionRail (action-rail): An action row with wrapping groups. The rail owns order, start/end anchoring, the gap between groups and the rule that the submit action stays visible; callers pass actions. Parts: root, leading, trailing, submit. Options: none.
 - ActionRow (action-row): A row of actions that stays on one line while it fits and stacks whole when it does not: text actions become full-width lines in DOM order and icon actions stay together, so a row never ends ragged or leaves one action alone. Keep the primary action last. Parts: root. Options: align=start|end (default start).
 - Alert (alert): A message about the page or a task, in one of the status tones. Urgency is explicit, independent of the visual tone. Parts: root, title, body, actions. Options: tone=neutral|info|success|warning|danger (default info); layout=block|bar (default block); marker=dot|none (default dot).
@@ -99,7 +99,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - ChatQuestion (chat-question): A question the assistant asks the user, with choices and a written answer. Presentation only: submission, cancellation and question lifetime belong to the host. Parts: root, eyebrow, title, description, content, feedback, actions. Options: none.
 - ChatReasoning (chat-reasoning): A model's visible reasoning before it answers. While active it stays open and shows the newest lines under a fading edge; when the host marks it inactive it folds to one disclosure row like ChatProcess. Unrelated to the composer's reasoning-effort picker (`reasoningOptions`), which chooses how much to reason. Parts: root, summary, icon, label, body, text. Options: none.
 - ChatSources (chat-sources): The sources an answer cites, as a collapsible list of links. Parts: root, summary, icon, list, item, link, description. Options: none.
-- ChatStatus (chat-status): The connection or activity state of a conversation, as a dot and a word. Parts: root, dot, label. Options: tone=online|busy|waiting|error|idle (default idle).
+- ChatStatus (chat-status): Shows the connection or activity state of a conversation as a mark and a word. Parts: root, dot, label. Options: none.
 - ChatTask (chat-task): A task record, not an executable task or a whole-card control. Parts: root, header, title, status, fact, description, execution, reply, progress, progressLabel, progressBar, body, footer. Options: none.
 - ChatToolCall (chat-tool-call): One tool call in an assistant's work: what ran, on what, and how it ended. Parts: root, header, icon, mark, label, summary, status, duration, fact, chevron, detail, body, input, output, outputSummary, actions. Options: density=auto|row (default auto).
 - Checkbox (checkbox): A native checkbox with its label, including the mixed state. Parts: root, input, label. Options: none. Replaces: <input type="checkbox">.
@@ -128,7 +128,6 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - Grid (grid): Lays out children in responsive columns. Parts: root. Options: gap=none|group|section|panel (default section); rowGap=auto|none|group|section|panel (default auto); columnGap=auto|none|group|section|panel (default auto); minColumnWidth=compact|normal|wide (default normal).
 - HoverCard (hover-card): A preview card that opens while a trigger is hovered or focused; its text stays selectable. Popover owns positioning, Escape, outside dismissal and focus. Parts: root, content, body, hint, feedback. Options: none.
 - IconButton (icon-button): A button that shows only an icon and carries its name for assistive technology. Parts: root. Options: size=small|default|large (default default). Replaces: icon-only <button>.
-- IconRail (icon-rail): A narrow icon column that expands into a labelled drawer over the page. The column keeps its width in the layout, so expanding never reflows the content beside it. Parts: root, drawer, brand, items, footer. Options: none.
 - ImageLightbox (image-lightbox): A full-screen viewer for one image. Native modal top layer keeps the preview independent of transformed ancestors. Parts: root, trigger, dialog, image, caption, close. Options: none.
 - ImagePreview (image-preview): Passive media display; navigation, preview activation and URL authorization belong to the host. Parts: root, image, status. Options: none.
 - Inline (inline): Lays out children in a row that wraps, with a gap from the spacing scale. Parts: root. Options: gap=none|group|section|panel (default section); rowGap=auto|none|group|section|panel (default auto); columnGap=auto|none|group|section|panel (default auto).
@@ -148,6 +147,20 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - NativeSelect (native-select): A native select menu, themed. Parts: root. Options: none. Replaces: <select>.
 - NavItem (nav-item): One navigation entry: an icon, a label and an optional badge, marked when it is the current location. Parts: root, icon, label, badge. Options: none.
 - NavList (nav-list): Data-first site navigation: labelled groups of links and actions that own the grouping, the active location and the link/button semantics. The host owns routing, search filtering and what an item points at. Parts: root, group, groupTitle, list, item, icon, label, badge, meta, description. Options: layout=list|rail|bar (default list). Replaces: navigation list markup.
+- NavigationRail (navigation-rail): A fixed-width application navigation rail whose drawer expands over adjacent content. Parts: root. Options: none.
+- NavigationRailBrand (navigation-rail-brand):  Parts: root. Options: none.
+- NavigationRailDrawer (navigation-rail-drawer):  Parts: root. Options: none.
+- NavigationRailFooter (navigation-rail-footer):  Parts: root. Options: none.
+- NavigationRailItem (navigation-rail-item): A native button by default. Use render to supply a link or router element. Parts: root. Options: none.
+- NavigationRailItemIcon (navigation-rail-item-icon):  Parts: root. Options: none.
+- NavigationRailItemIndicator (navigation-rail-item-indicator):  Parts: root. Options: none.
+- NavigationRailItemLabel (navigation-rail-item-label):  Parts: root. Options: none.
+- NavigationRailItemMeta (navigation-rail-item-meta):  Parts: root. Options: none.
+- NavigationRailItems (navigation-rail-items):  Parts: root. Options: none.
+- NavigationRailSection (navigation-rail-section): A group of related destinations, with a compact shortcut supplied by its author. Parts: root. Options: none.
+- NavigationRailSectionItems (navigation-rail-section-items):  Parts: root. Options: none.
+- NavigationRailSectionLabel (navigation-rail-section-label):  Parts: root. Options: none.
+- NavigationRailSectionShortcut (navigation-rail-section-shortcut):  Parts: root. Options: none.
 - NumberInput (number-input): A number the user can type or step. Clamping and formatting happen on commit. Parts: root, decrement, control, increment. Options: none. Replaces: <input type="number">.
 - OutputBlock (output-block):  Parts: root, header, title, actions, body, line, fold, toggle, feedback. Options: none.
 - Page (page): A content page inside an existing host region: it arranges the identity block, an optional toolbar and notice, and the page content column. It creates no viewport and owns no scrolling; `PageFrame` stays the frame primitive for shells and dialogs. The identity block needs a `title` or a `header`; without either the page is only its toolbar, notice and content. Slots are fixed for the mount: presence decides whether a region renders, while a Signal passed as slot content still updates its text. Parts: root, heading, eyebrow, toolbar, notice, content. Options: none.
@@ -163,8 +176,6 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - Progress (progress): Native progress: a known amount, or an indeterminate bar when value is omitted. Parts: root, bar, center. Options: shape=bar|ring (default bar); tone=accent|warning|danger (default accent). Replaces: <progress>.
 - Prose (prose): Long-form reading content. Native headings, paragraphs, lists, quotes, code, rules and tables inside it take the same reading rhythm as chat markdown; arranging controls and cards stays with Stack, Inline and Grid. Parts: root. Options: measure=reading|fill (default reading).
 - RadioGroup (radio-group): A native single-selection group with composable items and form semantics. Parts: root, label, item, itemContent, itemLabel, itemDescription. Options: none.
-- RailItem (rail-item): One destination in an IconRail: an icon alone when collapsed, icon and label when expanded. Parts: root, icon, dot, label, meta. Options: none.
-- RailSection (rail-section): A group of related destinations that folds into one shortcut icon when the rail is collapsed. The shortcut shows the current location and the attention dot of whichever child has them. Parts: root, heading, items, shortcut. Options: none.
 - ReadBlock (read-block): Displays a supplied file window; never opens the named path. Parts: root, number, text. Options: none.
 - RegionLayoutShell (region-layout):  Parts: root, back, grid, region, content. Options: none.
 - ResourceCard (resource-card): One prepared capability on an overview page: what it is, whether it runs, what to do next. The title sits one heading level below the surrounding `Page` or `Section`. Parts: root, head, icon, copy, title, subtitle, status, description, actions, identity. Options: none.

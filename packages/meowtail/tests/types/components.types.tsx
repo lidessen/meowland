@@ -23,6 +23,9 @@ import {
   Slider,
   Avatar,
   Accordion,
+  AccordionItem,
+  AccordionTrigger,
+  AccordionContent,
   Table,
   MenuButton,
   ContextMenu,
@@ -87,7 +90,12 @@ const link: JSX.Element = <Link href="#docs">Docs</Link>;
 const slider: JSX.Element = <Slider label="Volume" defaultValue={40} />;
 const numberInput: JSX.Element = <NumberInput defaultValue={2} min={1} max={12} />;
 const accordion: JSX.Element = (
-  <Accordion items={[{ id: "general", summary: "General", content: "Body" }]} />
+  <Accordion>
+    <AccordionItem value="general">
+      <AccordionTrigger>General</AccordionTrigger>
+      <AccordionContent>Body</AccordionContent>
+    </AccordionItem>
+  </Accordion>
 );
 const table: JSX.Element = (
   <Table

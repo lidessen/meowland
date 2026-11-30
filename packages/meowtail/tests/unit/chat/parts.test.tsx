@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
 import { createRuntime, createThemePlugin, h } from "meowjsx";
+import { signal } from "meowjsx/signal";
+import { mountComponent } from "../components/mount";
 import { createWebRenderer } from "meowjsx/web";
 import {
   ChatAttachments,
@@ -11,6 +13,8 @@ import {
   ChatMessageList,
   ChatStatus,
   ChatToolCall,
+  type ChatMessageStatus,
+  type PresenceStatus,
   createMeowtail,
 } from "meowtail";
 
@@ -24,7 +28,7 @@ test("real chat parts expose stable selectors while retaining caller markup", ()
         eyebrow="Chat"
         title="Assistant"
         description="Description"
-        status={<ChatStatus label="Online" />}
+        status={<ChatStatus>Online</ChatStatus>}
         actions={<button>Settings</button>}
       />
       <ChatMessageList>
@@ -119,11 +123,11 @@ test("theme variants use original props while components retain semantic state",
   for (const role of ["user", "assistant", "system", "tool"] as const) {
     const html = web.renderToHtml(<ChatMessage role={role} author="Author" />);
     expect(html).toContain('data-chat-role="' + role + '"');
-    expect(html).toContain('data-chat-status="complete"');
+    expect(html).not.toMatch(/\bdata-(pending|streaming|error)\b/);
   }
-  for (const tone of ["online", "busy", "waiting", "error", "idle"] as const) {
-    const html = web.renderToHtml(<ChatStatus label="Status" tone={tone} />);
-    expect(html).toContain('data-option-chat-status-tone="' + tone + '"');
+  for (const presence of ["online", "busy", "waiting", "error", "idle"] as const) {
+    const html = web.renderToHtml(<ChatStatus presence={presence}>Status</ChatStatus>);
+    expect(html).toContain('data-presence="' + presence + '"');
   }
   for (const [state, label] of [
     ["running", "Running"],
@@ -161,4 +165,46 @@ test("individual metadata parts can be themed without touching nested caller con
   );
   expect(html).toContain('<time data-slot="chat-message-time">12:00</time>');
   expect(html).toContain("<strong>Nested content</strong>");
+});
+
+test("presence and message lifecycle change without replacing the message", async () => {
+  const presence = signal<PresenceStatus>("idle");
+  const status = signal<ChatMessageStatus>("pending");
+  const view = mountComponent(
+    <div>
+      <ChatStatus presence={presence}>Assistant</ChatStatus>
+      <ChatMessage
+        role="assistant"
+        author="Assistant"
+        status={status}
+        labels={{ error: "Interrupted" }}
+      >
+        Retained content
+      </ChatMessage>
+    </div>,
+    createRuntime(),
+  );
+  try {
+    const article = view.host.querySelector("article")!;
+    const connection = view.host.querySelector("[data-presence]")!;
+    expect(connection.getAttribute("data-presence")).toBe("idle");
+    expect(article.hasAttribute("data-pending")).toBe(true);
+    presence.value = "busy";
+    status.value = "streaming";
+    await Promise.resolve();
+    expect(connection.getAttribute("data-presence")).toBe("busy");
+    expect(article.hasAttribute("data-pending")).toBe(false);
+    expect(article.hasAttribute("data-streaming")).toBe(true);
+    status.value = "error";
+    await Promise.resolve();
+    expect(article.hasAttribute("data-error")).toBe(true);
+    expect(article.textContent).toContain("Interrupted");
+    status.value = "complete";
+    await Promise.resolve();
+    expect(view.host.querySelector("article")).toBe(article);
+    expect(article.hasAttribute("data-error")).toBe(false);
+    expect(article.textContent).toContain("Retained content");
+  } finally {
+    view.unmount();
+  }
 });

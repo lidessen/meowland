@@ -116,7 +116,7 @@ export function createPandaLesson(options: LessonOptions = {}) {
   );
   const footer = (id: TaskId, texts: Record<SupportKind, string>) => (
     <footer className="panda-support">
-      <Inline gap="compact" wrap>
+      <Inline gap="group" wrap>
         {(
           [
             ["hint", "Hint"],
@@ -208,7 +208,7 @@ export function createPandaLesson(options: LessonOptions = {}) {
             </p>
           }
         >
-          <Stack gap="normal" justify="center">
+          <Stack gap="section" justify="center">
             <p className="panda-kicker">Wild animals / Reading</p>
             <h1>
               <PresentationText effect="editorial">
@@ -229,7 +229,7 @@ export function createPandaLesson(options: LessonOptions = {}) {
               </p>
             </Reveal>
           </Stack>
-          <Stack justify="center" gap="compact">
+          <Stack justify="center" gap="group">
             <ImagePreview
               className="panda-hero"
               src={pandaMedia.adult}
@@ -261,7 +261,7 @@ export function createPandaLesson(options: LessonOptions = {}) {
             "Compare colour, eyes and posture. What can you see? What can’t you know yet?",
           )}
           footer={
-            <Stack gap="compact">
+            <Stack gap="group">
               <p className="panda-question">
                 Describe one visible detail. Then use G1–G3 on the next page to tell Xiwang’s story.
               </p>
@@ -347,7 +347,7 @@ export function createPandaLesson(options: LessonOptions = {}) {
             </p>
           }
         >
-          <Stack gap="compact">
+          <Stack gap="group">
             <PresentationVideo
               src={pandaMedia.clip}
               poster={pandaMedia.poster}
@@ -463,7 +463,7 @@ export function createPandaLesson(options: LessonOptions = {}) {
           "Why is protection still needed? Choose an idea and explain.",
           [
             reading("meaning", "M"),
-            <Stack gap="normal">
+            <Stack gap="section">
               <div className="panda-options" role="group" aria-label="Ideas to discuss">
                 {choiceCard(
                   "Discuss idea: Care solves every problem",
@@ -504,7 +504,7 @@ export function createPandaLesson(options: LessonOptions = {}) {
           "Make it specific. Make it yours.",
           "What could you do? Connect one possible action to a problem from the reading.",
           [
-            <Stack gap="normal">
+            <Stack gap="section">
               <div className="panda-options" role="group" aria-label="Action starting points">
                 {[
                   "Share reliable information",
@@ -518,7 +518,7 @@ export function createPandaLesson(options: LessonOptions = {}) {
                 Teacher-created starting points. Other thoughtful actions are welcome.
               </p>
             </Stack>,
-            <Stack gap="normal">
+            <Stack gap="section">
               <div>
                 <label className="panda-label" htmlFor={`${prefix}-pledge`}>
                   My action and reason

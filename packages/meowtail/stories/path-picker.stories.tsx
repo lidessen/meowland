@@ -14,7 +14,7 @@ export const PathPickerStory = defineStory({
     const value = signal("/Users/demo/Projects/my-project");
     let result: "selected" | "cancelled" | "failed" = "selected";
     return (
-      <Stack gap="normal" className="workshop-constrained">
+      <Stack gap="section" className="workshop-constrained">
         <Field label="Project name" htmlFor="picker-name">
           <Input id="picker-name" defaultValue="Personal website" />
         </Field>
@@ -38,7 +38,7 @@ export const PathPickerStory = defineStory({
             }}
           />
         </Field>
-        <Stack gap="compact" align="start">
+        <Stack gap="group" align="start">
           <Button
             variant="quiet"
             onClick={() => {

@@ -20,7 +20,7 @@ const layouts: readonly SlideDefinition[] = [
       <PresentationLayout
         footer={<small>Composition example · Content provided by the author</small>}
       >
-        <Stack justify="center" gap="relaxed">
+        <Stack justify="center" gap="panel">
           <small>Clarify one thing first</small>
           <h1>
             Organize the presentation by region relationships, giving the title, evidence and
@@ -136,7 +136,7 @@ const layouts: readonly SlideDefinition[] = [
           </small>
         }
       >
-        <Grid as="ol" columns={3} gap="relaxed">
+        <Grid as="ol" columns={3} gap="panel">
           <li>
             <Stack>
               <h3>Observe</h3>
@@ -170,7 +170,7 @@ const layouts: readonly SlideDefinition[] = [
           <small>Author example text; it does not pretend to be an external quotation.</small>
         }
       >
-        <Stack justify="center" gap="relaxed">
+        <Stack justify="center" gap="panel">
           <blockquote>
             <p>"First make the point clear, then decide how visuals help it."</p>
           </blockquote>

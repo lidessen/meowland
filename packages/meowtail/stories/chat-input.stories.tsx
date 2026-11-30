@@ -110,8 +110,8 @@ export const ComposerAttachments = defineStory({
     refresh();
     return (
       <Measure width="content">
-        <Stack gap="relaxed">
-          <Stack gap="compact">
+        <Stack gap="panel">
+          <Stack gap="group">
             <strong>Check the reading order in the workspace</strong>
             <span>Confirm the attached materials first, then write down what to move forward.</span>
           </Stack>
@@ -147,7 +147,7 @@ export const ComposerAttachments = defineStory({
               Restore sample attachments
             </Button>
           </ChatComposer>
-          <Stack gap="compact">
+          <Stack gap="group">
             <p data-submitted-snapshot>{submitted}</p>
             <ActionRow>
               <Button
@@ -193,7 +193,7 @@ export const ComposerAttachments = defineStory({
                   />
                 }
               >
-                <Stack gap="normal">
+                <Stack gap="section">
                   {previewContent}
                   <Inline justify="end">
                     <DialogClose
@@ -225,7 +225,7 @@ export const SentAttachments = defineStory({
     "Images and files in a sent message: open an image to see it whole, or download a file. Nothing can be removed once it is sent.",
   render: () => (
     <Measure width="content">
-      <Stack gap="compact">
+      <Stack gap="group">
         <strong>Workspace reading order</strong>
         <p>
           The attachments are the basis for this discussion. Open the image to see its original

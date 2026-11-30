@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Use `none`, `group`, `section`, and `panel` for layout gaps, including serialized
+  RegionLayout descriptions. The spacing tokens and default geometry are unchanged.
 - Use a native `Dialog` with trigger, content, title, description, and close parts. It replaces
   `Modal` and preserves field state when a mounted dialog switches between modal and nonmodal.
 - Rename the native form select to `NativeSelect`, reserving `Select` for the composable listbox.

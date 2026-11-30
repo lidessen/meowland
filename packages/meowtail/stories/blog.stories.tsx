@@ -44,7 +44,7 @@ export const BlogArticleStory = defineStory({
         title="Write the meaning once, paint it many ways"
         description="Why a component library should keep what a screen says apart from how it looks."
       >
-        <Stack gap="relaxed">
+        <Stack gap="panel">
           <MetaRow items={byline} />
           <Prose>
             <p>
@@ -83,7 +83,7 @@ applyTheme(document.documentElement, journalTheme);`}</code>
               knows which one it got.
             </p>
           </Prose>
-          <Inline gap="compact">
+          <Inline gap="group">
             <Tag>Design systems</Tag>
             <Tag>Theming</Tag>
             <Tag>Accessibility</Tag>
@@ -96,7 +96,7 @@ applyTheme(document.documentElement, journalTheme);`}</code>
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <Inline gap="compact" align="end">
+              <Inline gap="group" align="end">
                 <Field label="Email">
                   <Input type="email" placeholder="you@example.com" />
                 </Field>

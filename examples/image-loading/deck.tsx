@@ -41,10 +41,10 @@ export function createImageLoadingDeck(options: ImageLoadingOptions = {}) {
       render: () => (
         <Grid
           columns={2}
-          gap="relaxed"
+          gap="panel"
           style={{ gridTemplateColumns: "1.3fr 1fr", alignItems: "center", height: "100%" }}
         >
-          <Stack gap="relaxed">
+          <Stack gap="panel">
             <p className="eyebrow">A small experiment · 3–5 minutes</p>
             <h1 className="talk-title">
               The same image.
@@ -82,12 +82,12 @@ export function createImageLoadingDeck(options: ImageLoadingOptions = {}) {
       title: "Same dimensions. Fewer bytes.",
       steps: 1,
       render: () => (
-        <Stack gap="relaxed">
+        <Stack gap="panel">
           <header>
             <p className="eyebrow">01 / Look closely</p>
             <h2 className="talk-heading">Same dimensions. Fewer bytes.</h2>
           </header>
-          <Grid columns={2} gap="relaxed">
+          <Grid columns={2} gap="panel">
             <figure>
               <ImagePreview
                 className="coast-image"
@@ -129,13 +129,13 @@ export function createImageLoadingDeck(options: ImageLoadingOptions = {}) {
       title: "Give the connection a speed.",
       steps: 3,
       render: () => (
-        <Stack gap="relaxed">
+        <Stack gap="panel">
           <header>
             <p className="eyebrow">02 / Try the tradeoff</p>
             <h2 className="talk-heading">Give the connection a speed.</h2>
           </header>
-          <Grid columns={2} gap="relaxed" style={{ gridTemplateColumns: ".9fr 1.1fr" }}>
-            <Stack className="experiment-panel" gap="compact">
+          <Grid columns={2} gap="panel" style={{ gridTemplateColumns: ".9fr 1.1fr" }}>
+            <Stack className="experiment-panel" gap="group">
               <label className="speed-label" htmlFor="network-speed">
                 Network speed <span>(Mbit/s)</span>
               </label>
@@ -168,7 +168,7 @@ export function createImageLoadingDeck(options: ImageLoadingOptions = {}) {
                   {originalTime} / {deliveryTime}
                 </output>
               </div>
-              <Inline className="talk-actions" gap="compact">
+              <Inline className="talk-actions" gap="group">
                 <Button variant="outline" onClick={() => go("evidence")}>
                   Open evidence
                 </Button>
@@ -182,7 +182,7 @@ export function createImageLoadingDeck(options: ImageLoadingOptions = {}) {
                 </Button>
               </Inline>
             </Stack>
-            <Stack gap="normal">
+            <Stack gap="section">
               <Reveal at={1}>
                 <p className="formula">seconds ≈ bytes × 8 ÷ (Mbit/s × 1,000,000)</p>
               </Reveal>
@@ -206,13 +206,13 @@ export function createImageLoadingDeck(options: ImageLoadingOptions = {}) {
       title: "A controlled load, not a benchmark.",
       steps: 1,
       render: () => (
-        <Stack gap="normal">
+        <Stack gap="section">
           <header>
             <p className="eyebrow">03 / Check the evidence</p>
             <h2 className="talk-heading">A controlled load, not a benchmark.</h2>
           </header>
-          <Grid columns={2} gap="relaxed" style={{ gridTemplateColumns: "1.3fr 1fr" }}>
-            <Stack gap="compact">
+          <Grid columns={2} gap="panel" style={{ gridTemplateColumns: "1.3fr 1fr" }}>
+            <Stack gap="group">
               <PresentationVideo
                 className="evidence-video"
                 label="Local image transfer recording"
@@ -246,7 +246,7 @@ export function createImageLoadingDeck(options: ImageLoadingOptions = {}) {
                 transfer, not public-network performance. Silent video with captions.
               </p>
             </Stack>
-            <Stack gap="normal">
+            <Stack gap="section">
               <p className="talk-copy">
                 The browser really requests and decodes both local files. The server controls the
                 wait.
@@ -274,7 +274,7 @@ export function createImageLoadingDeck(options: ImageLoadingOptions = {}) {
       title: "Choose detail. Then send fewer bytes.",
       steps: 1,
       render: () => (
-        <Stack gap="relaxed">
+        <Stack gap="panel">
           <header>
             <p className="eyebrow">04 / Take it with you</p>
             <h2 className="talk-heading">Choose detail. Then send fewer bytes.</h2>
@@ -292,7 +292,7 @@ export function createImageLoadingDeck(options: ImageLoadingOptions = {}) {
               <li>Measure the real experience; use the estimate to ask better questions.</li>
             </ul>
           </Reveal>
-          <Inline className="talk-actions" gap="normal">
+          <Inline className="talk-actions" gap="section">
             <Button onClick={() => go("experiment", 3)}>Revisit your experiment</Button>
             <Button variant="outline" onClick={() => go("evidence", 1)}>
               Check evidence

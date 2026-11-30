@@ -103,8 +103,8 @@ const tabs: NavListItem[] = [
   { id: "cells", label: "Cells", href: "#cells", icon: <Icon name="terminal" /> },
 ];
 const agentsNow = (
-  <Stack gap="compact">
-    <Inline gap="compact" align="center">
+  <Stack gap="group">
+    <Inline gap="group" align="center">
       <StatusDot status="success" halo />
       <Text variant="label">2 agents working</Text>
     </Inline>
@@ -348,7 +348,7 @@ export const ConsoleTasksBlockStory = defineStory({
                 ? properties([
                     [
                       "Status",
-                      <Inline gap="compact" align="center">
+                      <Inline gap="group" align="center">
                         <StateMark state="running" />
                         In progress
                       </Inline>,
@@ -357,7 +357,7 @@ export const ConsoleTasksBlockStory = defineStory({
                     ["Project", "web"],
                     [
                       "Agent",
-                      <Inline gap="compact" align="center">
+                      <Inline gap="group" align="center">
                         <Icon name="terminal" size={14} />
                         claude
                       </Inline>,
@@ -365,7 +365,7 @@ export const ConsoleTasksBlockStory = defineStory({
                     ["Run", "run-7f3a"],
                     [
                       "Labels",
-                      <Inline gap="compact">
+                      <Inline gap="group">
                         <Tag>ui</Tag>
                         <Tag>design</Tag>
                       </Inline>,
@@ -491,7 +491,7 @@ export const ConsoleInboxBlockStory = defineStory({
           properties={properties([
             [
               "Status",
-              <Inline gap="compact" align="center">
+              <Inline gap="group" align="center">
                 <StateMark state="failed" />
                 Failed
               </Inline>,
@@ -500,7 +500,7 @@ export const ConsoleInboxBlockStory = defineStory({
             ["Project", "cli"],
             [
               "Agent",
-              <Inline gap="compact" align="center">
+              <Inline gap="group" align="center">
                 <Icon name="terminal" size={14} />
                 codex
               </Inline>,
@@ -549,7 +549,7 @@ export const ConsoleRunBlockStory = defineStory({
             {
               label: "Status",
               value: (
-                <Inline gap="compact" align="center">
+                <Inline gap="group" align="center">
                   <StateMark state="running" />
                   Running
                 </Inline>
@@ -851,14 +851,14 @@ export const ConsoleChatBlockStory = defineStory({
           context={properties([
             [
               "Status",
-              <Inline gap="compact" align="center">
+              <Inline gap="group" align="center">
                 <StateMark state="running" />
                 In progress
               </Inline>,
             ],
             [
               "Agent",
-              <Inline gap="compact" align="center">
+              <Inline gap="group" align="center">
                 <Icon name="terminal" size={14} />
                 claude
               </Inline>,
@@ -1269,7 +1269,7 @@ export const ConsoleDefinitionsBlockStory = defineStory({
     shell(
       "cells",
       "Actions",
-      <Stack gap="relaxed">
+      <Stack gap="panel">
         <DefinitionCatalog
           title="Action definitions"
           description="Actions start runs when their trigger fires."
@@ -1342,7 +1342,7 @@ export const ConsoleSystemBlockStory = defineStory({
     shell(
       "inbox",
       "System",
-      <Stack gap="relaxed">
+      <Stack gap="panel">
         <SystemStatus
           figures={[
             {
@@ -1423,7 +1423,7 @@ export const ConsoleFormBlockStory = defineStory({
     return shell(
       "cells",
       "Cells",
-      <Stack gap="relaxed">
+      <Stack gap="panel">
         <FormCard
           title="Add a cell"
           fields={[

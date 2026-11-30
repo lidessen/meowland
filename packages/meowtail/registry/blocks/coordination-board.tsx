@@ -63,7 +63,7 @@ export function GoalProgress(props: {
     ? `${props.done} of ${props.total} milestones`
     : "Milestones unknown";
   return (
-    <Stack gap="compact">
+    <Stack gap="group">
       {known(props.done, props.total) ? (
         <Progress label="Milestones" value={props.done!} max={props.total!} tone={props.tone} />
       ) : null}
@@ -81,7 +81,7 @@ export function CoordinationBoard(props: CoordinationBoardProps) {
   const goalsLink = props.goalsLink;
   const offTrack = props.goals.filter((goal) => goal.health.state !== "success");
   return (
-    <Stack gap="relaxed">
+    <Stack gap="panel">
       {props.notices}
       <StatGroup label="Board summary">
         <Stat
@@ -100,8 +100,8 @@ export function CoordinationBoard(props: CoordinationBoardProps) {
         />
         <Stat size="compact" label="Open findings" value={String(props.findings.length)} />
       </StatGroup>
-      <Grid columns="auto" minColumnWidth="wide" gap="normal" align="start">
-        <Stack gap="normal">
+      <Grid columns="auto" minColumnWidth="wide" gap="section" align="start">
+        <Stack gap="section">
           <Card>
             <CardHeader>
               <CardRow
@@ -123,10 +123,10 @@ export function CoordinationBoard(props: CoordinationBoardProps) {
             </CardHeader>
             <CardContent>
               {props.goals.length ? (
-                <Stack gap="relaxed">
+                <Stack gap="panel">
                   {props.goals.map((goal) => (
-                    <Stack gap="compact">
-                      <Inline gap="compact" align="center" justify="between" wrap={false}>
+                    <Stack gap="group">
+                      <Inline gap="group" align="center" justify="between" wrap={false}>
                         <Text variant="label">{goal.title}</Text>
                         <Status state={goal.health.state} label={goal.health.label} />
                       </Inline>
@@ -146,7 +146,7 @@ export function CoordinationBoard(props: CoordinationBoardProps) {
           </Card>
           <RecordCard title="Open findings" records={props.findings} empty="No open findings" />
         </Stack>
-        <Stack gap="normal">
+        <Stack gap="section">
           <RecordCard
             title="Active runs"
             link={props.runsLink}

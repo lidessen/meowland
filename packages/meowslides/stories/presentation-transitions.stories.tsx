@@ -14,7 +14,7 @@ function transitionExample(effect: PresentationTransitionEffect) {
       id: "opening",
       title: "New-page entrance",
       render: () => (
-        <Stack gap="normal" justify="center" style={{ height: "100%" }}>
+        <Stack gap="section" justify="center" style={{ height: "100%" }}>
           <small>Presentation · {effect}</small>
           <h1>Keep the narrative moving.</h1>
           <p>Next enters a new page. Previous reverses the slide movement.</p>
@@ -27,9 +27,9 @@ function transitionExample(effect: PresentationTransitionEffect) {
       title: "Step-by-step appearance",
       steps: 3,
       render: () => (
-        <Stack gap="normal" justify="center" style={{ height: "100%" }}>
+        <Stack gap="section" justify="center" style={{ height: "100%" }}>
           <h2>Three beats, one page.</h2>
-          <Inline gap="normal">
+          <Inline gap="section">
             <Reveal at={1} transition="fade">
               <p>Fade into view.</p>
             </Reveal>
@@ -48,7 +48,7 @@ function transitionExample(effect: PresentationTransitionEffect) {
       id: "closing",
       title: "Interrupt and navigate",
       render: () => (
-        <Stack gap="normal" justify="center" style={{ height: "100%" }}>
+        <Stack gap="section" justify="center" style={{ height: "100%" }}>
           <h2>The controls stay yours.</h2>
           <p>Try rapid Previous / Next or jump in Contents during an entrance.</p>
           <small>Pause effects and reduced motion show the final state without replay.</small>

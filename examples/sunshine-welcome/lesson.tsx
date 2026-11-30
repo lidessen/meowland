@@ -34,9 +34,9 @@ export function createSunshineLesson(options: LessonOptions = {}) {
     position.value = { slideId, step };
   };
   const wordCards = (start: number, end: number) => (
-    <Grid columns={3} gap="relaxed">
+    <Grid columns={3} gap="panel">
       {vocabulary.slice(start, end).map((item) => (
-        <Stack className="word-card" gap="normal" align="center">
+        <Stack className="word-card" gap="section" align="center">
           <img src={item.image} alt={item.label} width="150" height="130" />
           <h3>{item.word}</h3>
           <Reveal at={1}>
@@ -57,10 +57,10 @@ export function createSunshineLesson(options: LessonOptions = {}) {
       render: () => (
         <Grid
           columns={2}
-          gap="relaxed"
+          gap="panel"
           style={{ height: "100%", alignItems: "center", gridTemplateColumns: "1.35fr 1fr" }}
         >
-          <Stack gap="relaxed">
+          <Stack gap="panel">
             <p className="kicker">English 8B · Unit 6 · Welcome to the unit</p>
             <h1 className="lesson-title">
               Sunshine
@@ -91,18 +91,18 @@ export function createSunshineLesson(options: LessonOptions = {}) {
       title: "Start with a question",
       steps: 2,
       render: () => (
-        <Stack gap="relaxed">
+        <Stack gap="panel">
           <header>
             <p className="kicker">01 / Notice & think</p>
             <h2 className="lesson-heading">Start with a question.</h2>
           </header>
-          <Grid columns={2} gap="relaxed" style={{ alignItems: "center" }}>
+          <Grid columns={2} gap="panel" style={{ alignItems: "center" }}>
             <img
               src={community}
               alt="Neighbours sharing a sunny public space"
               style={{ width: "100%", height: "330px", objectFit: "cover", borderRadius: "18px" }}
             />
-            <Stack gap="relaxed">
+            <Stack gap="panel">
               <p className="lead">
                 What makes a place
                 <br />
@@ -134,7 +134,7 @@ export function createSunshineLesson(options: LessonOptions = {}) {
       title: "Words for people",
       steps: 2,
       render: () => (
-        <Stack gap="relaxed">
+        <Stack gap="panel">
           <header>
             <p className="kicker">02 / Six useful words · 1 of 2</p>
             <h2 className="lesson-heading">Different people. Equal respect.</h2>
@@ -156,7 +156,7 @@ export function createSunshineLesson(options: LessonOptions = {}) {
       title: "Different situations",
       steps: 2,
       render: () => (
-        <Stack gap="relaxed">
+        <Stack gap="panel">
           <header>
             <p className="kicker">02 / Six useful words · 2 of 2</p>
             <h2 className="lesson-heading">Different situations. Shared dignity.</h2>
@@ -178,12 +178,12 @@ export function createSunshineLesson(options: LessonOptions = {}) {
       title: "Find the word",
       steps: 2,
       render: ({ step }) => (
-        <Stack gap="normal">
+        <Stack gap="section">
           <header>
             <p className="kicker">03 / Think & match</p>
             <h2 className="lesson-heading">Match the clue. Use each word once.</h2>
           </header>
-          <Grid columns={3} gap="normal">
+          <Grid columns={3} gap="section">
             {clues.map((item, index) => (
               <div className="match-card">
                 <label htmlFor={`clue-${index}`}>
@@ -227,7 +227,7 @@ export function createSunshineLesson(options: LessonOptions = {}) {
               ),
             )}
           </Reveal>
-          <Inline gap="normal">
+          <Inline gap="section">
             <Button
               variant="quiet"
               onClick={() => {
@@ -252,12 +252,12 @@ export function createSunshineLesson(options: LessonOptions = {}) {
       title: "Read, then talk",
       steps: 2,
       render: ({ step }) => (
-        <Stack gap="normal">
+        <Stack gap="section">
           <header>
             <p className="kicker">04 / Welcome Part B · teacher adaptation</p>
             <h2 className="lesson-heading">A meal — and a safe place to stay.</h2>
           </header>
-          <Grid columns={2} gap="relaxed" style={{ gridTemplateColumns: "1.1fr 1fr" }}>
+          <Grid columns={2} gap="panel" style={{ gridTemplateColumns: "1.1fr 1fr" }}>
             <div className="dialogue">
               <p>
                 <strong>Lia</strong> How can we help people without a home?
@@ -272,7 +272,7 @@ export function createSunshineLesson(options: LessonOptions = {}) {
                 <strong>Ben</strong> We could write to the local government for help.
               </p>
             </div>
-            <Stack gap="normal">
+            <Stack gap="section">
               <p className="lead" style={{ fontSize: "25px" }}>
                 What help do they suggest?
                 <br />
@@ -326,7 +326,7 @@ export function createSunshineLesson(options: LessonOptions = {}) {
       title: "What could you say first?",
       steps: 3,
       render: ({ step }) => (
-        <Stack gap="normal">
+        <Stack gap="section">
           <header>
             <p className="kicker">05 / Choose & explain</p>
             <h2 className="lesson-heading">What could you say first?</h2>
@@ -334,8 +334,8 @@ export function createSunshineLesson(options: LessonOptions = {}) {
           <p className="lead" style={{ fontSize: "24px" }}>
             A classmate who is blind is near a busy crossing.
           </p>
-          <Grid columns={2} gap="relaxed" style={{ gridTemplateColumns: "1.15fr 1fr" }}>
-            <Stack gap="normal">
+          <Grid columns={2} gap="panel" style={{ gridTemplateColumns: "1.15fr 1fr" }}>
+            <Stack gap="section">
               {[
                 ["A", "Let me pull you across."],
                 ["B", "Would you like some help?"],
@@ -355,7 +355,7 @@ export function createSunshineLesson(options: LessonOptions = {}) {
                 </button>
               ))}
             </Stack>
-            <Stack gap="normal">
+            <Stack gap="section">
               <div className="task-card">
                 <label className="reason-label" htmlFor="choice-reason">
                   Give a reason
@@ -398,7 +398,7 @@ export function createSunshineLesson(options: LessonOptions = {}) {
               </Reveal>
             </Stack>
           </Grid>
-          <Inline gap="normal">
+          <Inline gap="section">
             <Button variant="outline" onClick={() => go("notice", 2)}>
               Revisit the idea
             </Button>
@@ -424,13 +424,13 @@ export function createSunshineLesson(options: LessonOptions = {}) {
       title: "Make a helpful offer",
       steps: 1,
       render: () => (
-        <Stack gap="relaxed">
+        <Stack gap="panel">
           <header>
             <p className="kicker">06 / Work with a partner</p>
             <h2 className="lesson-heading">Make a helpful offer.</h2>
           </header>
-          <Grid columns={2} gap="relaxed">
-            <Stack className="task-card" gap="normal">
+          <Grid columns={2} gap="panel">
+            <Stack className="task-card" gap="section">
               <label className="reason-label" htmlFor="pair-group">
                 Choose who to talk about
               </label>
@@ -468,7 +468,7 @@ export function createSunshineLesson(options: LessonOptions = {}) {
                 More than one kind of help may fit.
               </p>
             </Stack>
-            <Stack gap="normal">
+            <Stack gap="section">
               <ol className="talk-steps">
                 <li>Ask: “Would you like some help?”</li>
                 <li>Suggest: “We could…”</li>
@@ -496,13 +496,13 @@ export function createSunshineLesson(options: LessonOptions = {}) {
       title: "A little sunshine from us",
       steps: 1,
       render: () => (
-        <Stack gap="relaxed">
+        <Stack gap="panel">
           <header>
             <p className="kicker">07 / Exit ticket</p>
             <h2 className="lesson-heading">A little sunshine from us.</h2>
           </header>
-          <Grid columns={2} gap="relaxed">
-            <Stack className="task-card" gap="normal">
+          <Grid columns={2} gap="panel">
+            <Stack className="task-card" gap="section">
               <label className="reason-label" htmlFor="exit-word">
                 One word I can use
               </label>
@@ -535,7 +535,7 @@ export function createSunshineLesson(options: LessonOptions = {}) {
                 }}
               />
             </Stack>
-            <Stack gap="relaxed">
+            <Stack gap="panel">
               <p className="lead">
                 Ask. Listen.
                 <br />
@@ -559,7 +559,7 @@ export function createSunshineLesson(options: LessonOptions = {}) {
                   and explain your choice?
                 </p>
               </Reveal>
-              <Inline gap="normal">
+              <Inline gap="section">
                 <Button variant="outline" onClick={() => go("choose", 0)}>
                   Revisit my choice
                 </Button>

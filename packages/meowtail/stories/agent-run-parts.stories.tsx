@@ -15,7 +15,7 @@ export const ProgressRingStory = defineStory({
   covers: ["shape ring", "tone accent", "tone warning", "tone danger", "bar tones"],
   render: () => (
     <Stack>
-      <Inline gap="relaxed" align="center">
+      <Inline gap="panel" align="center">
         <Progress shape="ring" label="5-hour window" value={42} max={100}>
           42%
         </Progress>
@@ -27,7 +27,7 @@ export const ProgressRingStory = defineStory({
         </Progress>
       </Inline>
       <Measure width="narrow">
-        <Stack gap="compact">
+        <Stack gap="group">
           <Text variant="caption">Weekly · 63%</Text>
           <Progress label="Weekly" value={63} max={100} />
           <Text variant="caption">5-hour window · 91%</Text>
@@ -50,7 +50,7 @@ export const ToolCallRowStory = defineStory({
   covers: ["density row", "duration", "state glyph", "running output", "narrow host"],
   render: () => (
     <Measure width="narrow">
-      <Stack gap="compact">
+      <Stack gap="group">
         <ChatToolCall
           density="row"
           label="task.get"

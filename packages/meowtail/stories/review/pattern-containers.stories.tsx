@@ -20,8 +20,8 @@ export const PatternContainersStory = defineStory({
   ],
   render: () => (
     <Measure width="content">
-      <Stack gap="relaxed">
-        <Stack gap="compact">
+      <Stack gap="panel">
+        <Stack gap="group">
           <strong>Action rail</strong>
           <span>
             Leading actions stay at the start; trailing actions and the submit action stay at the
@@ -73,7 +73,7 @@ export const PatternContainersStory = defineStory({
           }
         />
 
-        <Stack gap="compact">
+        <Stack gap="group">
           <strong>Meta row</strong>
           <span>
             Facts keep separators and wrap instead of clipping. Progress is one more fact and does

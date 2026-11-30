@@ -218,7 +218,7 @@ export function agentWorkflowDemo(narrow = false): Child {
       </ChatTask>
     ),
     "index-tools": () => (
-      <Stack gap="compact">
+      <Stack gap="group">
         <ChatToolCall
           icon={<Icon name="database" />}
           label="Read local index"
@@ -258,7 +258,7 @@ export function agentWorkflowDemo(narrow = false): Child {
               path: "layout-example.tsx",
               lines: [
                 { kind: "removed", text: '<div className="custom-row">' },
-                { kind: "added", text: '<Inline gap="compact" align="baseline">' },
+                { kind: "added", text: '<Inline gap="group" align="baseline">' },
                 { kind: "context", text: "  Keep content and actions on one reading axis." },
               ],
             },
@@ -270,7 +270,7 @@ export function agentWorkflowDemo(narrow = false): Child {
   const draft = signal<AssistantDraft>({ text: "", attachments: [] });
   return (
     <Stack
-      gap="compact"
+      gap="group"
       style={{
         height: "min(900px, calc(100dvh - 104px))",
         minHeight: "480px",
@@ -282,7 +282,7 @@ export function agentWorkflowDemo(narrow = false): Child {
         timers.forEach(clearTimeout);
       }}
     >
-      <Inline gap="compact">
+      <Inline gap="group">
         <Button
           variant="outline"
           size="small"
@@ -547,7 +547,7 @@ export function agentAssistantDemo(): Child {
         }}
         renderPart={(part) =>
           part.id === "references" ? (
-            <Stack gap="compact">
+            <Stack gap="group">
               <ResourceLink
                 title="Component review artifact"
                 detail="Example entry point · Uses a local anchor only"

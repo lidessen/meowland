@@ -10,7 +10,7 @@ const layout = {
   regions: {
     list: { group: "browse", compactRow: "content" },
     body: { group: "detail", scrollOwner: "content" },
-    actions: { group: "detail", direction: "inline", gap: "compact" },
+    actions: { group: "detail", direction: "inline", gap: "group" },
   },
 } as const satisfies RegionLayoutDescription;
 void layout;

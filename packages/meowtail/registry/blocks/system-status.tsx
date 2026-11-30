@@ -50,7 +50,7 @@ export function SystemStatus(props: {
 }) {
   const title = props.componentsTitle ?? "Plugin instances";
   return (
-    <Stack gap="relaxed">
+    <Stack gap="panel">
       <StatGroup label="System summary">
         {props.figures.map((figure) => (
           <Stat
@@ -61,7 +61,7 @@ export function SystemStatus(props: {
           />
         ))}
       </StatGroup>
-      <Grid columns="auto" minColumnWidth="wide" gap="normal" align="start">
+      <Grid columns="auto" minColumnWidth="wide" gap="section" align="start">
         <RecordCard
           title="Needs you"
           description="Results to review, blocked and failed tasks."
@@ -129,10 +129,10 @@ export function WorkSummary(props: {
   figures: readonly StatusFigure[];
 }) {
   return (
-    <Stack gap="normal">
+    <Stack gap="section">
       <Card>
         <CardContent>
-          <Inline gap="normal" align="start" wrap={false}>
+          <Inline gap="section" align="start" wrap={false}>
             {props.icon ? (
               <div style={{ flex: "none", paddingTop: "2px" }}>{props.icon}</div>
             ) : null}

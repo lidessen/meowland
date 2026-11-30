@@ -39,19 +39,19 @@ export const ScaleStory = defineStory({
   ],
   render: () => (
     <Measure width="content">
-      <Stack gap="relaxed">
-        <Stack gap="compact">
+      <Stack gap="panel">
+        <Stack gap="group">
           <strong>Start with the basic controls, then check the composed scale</strong>
           <span>
             Related content stays close while separate regions get space. Text wraps when long and
             buttons stay recognizable.
           </span>
-          <Inline gap="compact">
+          <Inline gap="group">
             <Input aria-label="Project name" placeholder="Project name" />
             <Button>Save</Button>
             <Button variant="quiet">Cancel</Button>
           </Inline>
-          <Inline gap="compact">
+          <Inline gap="group">
             <NativeSelect aria-label="Native select" value="current">
               <option value="current">Current workspace</option>
               <option value="new">New workspace</option>

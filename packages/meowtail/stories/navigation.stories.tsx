@@ -53,7 +53,7 @@ export const FileNavigationStory = defineStory({
   render() {
     const selected = signal("long");
     return (
-      <Stack style={{ width: "min(100%, 240px)" }} gap="compact">
+      <Stack style={{ width: "min(100%, 240px)" }} gap="group">
         <NavItem
           label="long-component-layout-review-and-source-reference.test.tsx"
           icon={<Icon name="file" />}

@@ -35,7 +35,7 @@ export const UtilityClassesStory = defineStory({
           label="Theme values as class arrays"
           note="Button keeps its default primary variant."
         >
-          <Stack gap="compact" align="start">
+          <Stack gap="group" align="start">
             <Button
               data-utility-classes-array
               className={[
@@ -56,7 +56,7 @@ export const UtilityClassesStory = defineStory({
           label="Reusable cx composition"
           note="Toggle the state, then compare the outlined instance."
         >
-          <Stack gap="compact" align="start">
+          <Stack gap="group" align="start">
             <Button
               data-utility-classes-cx
               data-utility-classes-active={active}

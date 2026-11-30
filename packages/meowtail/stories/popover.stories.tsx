@@ -32,7 +32,7 @@ export const PopoverEscapeStory = defineStory({
     const childKeys = signal(0);
     let closeFromCallback = false;
     return (
-      <Stack gap="normal">
+      <Stack gap="section">
         <div>
           <Button
             onClick={() => {
@@ -68,7 +68,7 @@ export const PopoverEscapeStory = defineStory({
                 />
               }
             >
-              <Stack gap="normal">
+              <Stack gap="section">
                 <p>
                   Input controls handle their own Escape first; if it is unhandled, the current
                   popover closes.
@@ -83,7 +83,7 @@ export const PopoverEscapeStory = defineStory({
                       if (event.key === "Escape") parentKeys.value++;
                     }}
                   >
-                    <Stack gap="normal">
+                    <Stack gap="section">
                       <Field label="Local draft">
                         <Input aria-label="Local draft" />
                       </Field>
@@ -110,7 +110,7 @@ export const PopoverEscapeStory = defineStory({
                                 }
                               }}
                             >
-                              <Stack gap="normal">
+                              <Stack gap="section">
                                 <Input aria-label="Child popover draft" />
                                 <Button
                                   onClick={() => {

@@ -15,7 +15,7 @@
       ],
       "columns": ["compact", "fill"],
       "rows": ["content", "fill", "content"],
-      "gap": "compact",
+      "gap": "group",
       "regions": {
         "list": { "group": "browse" },
         "thread": { "direction": "inline", "align": "baseline", "group": "detail" },
@@ -34,10 +34,10 @@
       ],
       "columns": ["content", "content", "fill"],
       "rows": ["fill", "fill"],
-      "gap": "relaxed",
+      "gap": "panel",
       "regions": {
-        "first": { "align": "start", "gap": "normal", "scrollOwner": "layout" },
-        "second": { "align": "center", "gap": "relaxed" },
+        "first": { "align": "start", "gap": "section", "scrollOwner": "layout" },
+        "second": { "align": "center", "gap": "panel" },
         "third": { "align": "end" }
       }
     }
@@ -63,6 +63,11 @@
     "name": "invalid compact row enum",
     "valid": false,
     "layout": { "areas": [["a"]], "regions": { "a": { "compactRow": "compact" } } }
+  },
+  {
+    "name": "retired layout gap value",
+    "valid": false,
+    "layout": { "areas": [["a"]], "gap": "compact", "regions": { "a": {} } }
   },
   { "name": "missing layout", "valid": false },
   { "name": "null layout", "valid": false, "layout": null },

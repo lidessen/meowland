@@ -134,7 +134,7 @@ export const ComposerExtensionsStory = defineStory({
     const visibleRefs = derived(() => refs.value.filter((id) => draft.value.includes(`@${id}`)));
     return (
       <Measure width="content">
-        <Stack gap="relaxed">
+        <Stack gap="panel">
           <ComposerPanel
             value={draft}
             onValueChange={(text: string) => {

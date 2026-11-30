@@ -9,7 +9,7 @@ import { uiTokens } from "meowtail/theme";
  */
 export function Specimens(props: { children?: Child; className?: string }): Child {
   return (
-    <Stack gap="relaxed" className={props.className} style={{ rowGap: "32px" }}>
+    <Stack gap="panel" className={props.className} style={{ rowGap: "32px" }}>
       {props.children}
     </Stack>
   );
@@ -33,14 +33,14 @@ export function Specimen(props: {
 }): Child {
   const { label, note, width, align, children, ...rest } = props;
   return (
-    <Stack {...rest} as="section" gap="compact" style={{ maxWidth: widths[width ?? "fill"] }}>
+    <Stack {...rest} as="section" gap="group" style={{ maxWidth: widths[width ?? "fill"] }}>
       <Stack gap="none">
         <Text as="p" variant="eyebrow">
           {label}
         </Text>
         {note ? <Text variant="caption">{note}</Text> : null}
       </Stack>
-      <Stack gap="normal" align={align ?? "stretch"} style={{ paddingTop: "4px" }}>
+      <Stack gap="section" align={align ?? "stretch"} style={{ paddingTop: "4px" }}>
         {children}
       </Stack>
     </Stack>

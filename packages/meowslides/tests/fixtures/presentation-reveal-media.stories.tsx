@@ -22,7 +22,7 @@ export const ControlledRevealMediaFixture = defineStory({
               id: "media",
               title: "Retained media",
               render: () => (
-                <Stack gap="normal" align="start">
+                <Stack gap="section" align="start">
                   <Button onClick={() => (active.value = !active.value)}>
                     Toggle media permission
                   </Button>

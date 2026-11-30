@@ -238,7 +238,7 @@ test("primitive JSON bindings and actions stay explicit host references", () => 
   const view = parseJsonView(
     {
       component: "Stack",
-      props: { gap: "compact" },
+      props: { gap: "group" },
       children: [
         {
           component: "Input",

@@ -235,9 +235,9 @@ const input = defineJsonComponent<InputProps>(Input, {
   },
 });
 const stack = defineJsonComponent(Stack, {
-  gap: value(s.enum("none", "compact", "normal", "relaxed")),
-  rowGap: value(s.enum("auto", "none", "compact", "normal", "relaxed")),
-  columnGap: value(s.enum("auto", "none", "compact", "normal", "relaxed")),
+  gap: value(s.enum("none", "group", "section", "panel")),
+  rowGap: value(s.enum("auto", "none", "group", "section", "panel")),
+  columnGap: value(s.enum("auto", "none", "group", "section", "panel")),
   align: value(s.enum("start", "center", "end", "stretch", "baseline")),
   justify: value(s.enum("start", "center", "end", "between")),
   className: value(s.string()),

@@ -39,6 +39,6 @@ Grid.meta = {
   name: "grid",
   parts: ["root"],
   style: defineStyleProps(gridOptions, {
-    defaults: { gap: "normal", rowGap: "auto", columnGap: "auto", minColumnWidth: "normal" },
+    defaults: { gap: "section", rowGap: "auto", columnGap: "auto", minColumnWidth: "normal" },
   }),
 } as const;

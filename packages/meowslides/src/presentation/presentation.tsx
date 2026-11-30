@@ -490,7 +490,7 @@ export function Presentation(
           Content exceeds the slide or an allocated layout region. Check the content and layout.
         </p>
         <nav ref={parts.controls} aria-label="Presentation controls">
-          <Inline gap="compact">
+          <Inline gap="group">
             <div ref={parts.navigation} role="group" aria-label="Presentation navigation">
               <Inline gap="none" wrap={false}>
                 <Button
@@ -535,9 +535,9 @@ export function Presentation(
               </Inline>
             </div>
             <label ref={parts["slide-picker"]}>
-              <Inline as="span" gap="compact" wrap={false}>
+              <Inline as="span" gap="group" wrap={false}>
                 <LayoutItem as="span" shrink={false}>
-                  <Inline as="span" gap="compact" wrap={false}>
+                  <Inline as="span" gap="group" wrap={false}>
                     <Icon name="list" aria-hidden="true" />
                     <span>Contents</span>
                   </Inline>
@@ -592,7 +592,7 @@ export function Presentation(
                   )}
                 />
                 <PopoverContent keepMounted aria-labelledby={`${optionsId}-trigger`} align="end">
-                  <Stack gap="compact">
+                  <Stack gap="group">
                     <Button
                       variant="quiet"
                       aria-pressed={mapSignal(paused, String)}

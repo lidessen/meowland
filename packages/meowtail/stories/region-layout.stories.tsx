@@ -81,7 +81,7 @@ export const RegionLayoutStory = defineStory({
             const selected = signal(-1);
             const mounts = [
               render(
-                <Stack gap="compact">
+                <Stack gap="group">
                   {Array.from({ length: 35 }, (_, i) => (
                     <NavItem
                       label={`Conversation ${i + 1}`}
@@ -232,7 +232,7 @@ export const WorkspaceRegionStory = defineStory({
       <PageFrame
         variant="workspace"
         toolbar={
-          <Inline gap="compact" style={{ position: "relative", zIndex: 2 }}>
+          <Inline gap="group" style={{ position: "relative", zIndex: 2 }}>
             <strong>Assistant</strong>
             {/* A host's own inline expansion: a quiet trigger and a floating panel over the content. */}
             <details style={{ position: "relative" }}>
@@ -371,7 +371,7 @@ export const NavigationRegionStory = defineStory({
               {
                 areas: [["navigation", "content"]],
                 columns: ["compact", "fill"],
-                gap: "compact",
+                gap: "group",
                 regions: {
                   navigation: { compactRow: "content" },
                   content: { compactRow: "fill" },
@@ -388,7 +388,7 @@ export const NavigationRegionStory = defineStory({
             const draft = signal("");
             const mounts = [
               render(
-                <Grid minColumnWidth="compact" gap="compact">
+                <Grid minColumnWidth="compact" gap="group">
                   {Array.from({ length: 5 }, (_, i) => (
                     <NavItem
                       label={`Category ${i + 1}`}
@@ -402,7 +402,7 @@ export const NavigationRegionStory = defineStory({
                 surface.regions.navigation!,
               ),
               render(
-                <Stack gap="compact">
+                <Stack gap="group">
                   <strong>{mapSignal(selected, (value) => `Current category ${value + 1}`)}</strong>
                   <Input
                     aria-label="Category draft"

@@ -29,8 +29,8 @@ export const StatusStory = defineStory({
   render: () => (
     <SchemePair>
       {(scheme) => (
-        <Stack gap="relaxed">
-          <Inline gap="normal">
+        <Stack gap="panel">
+          <Inline gap="section">
             <Status state="processing" label="In progress" />
             <Status state="returned" label="Run returned" />
             <Status state="warning" label="Waiting for answer" />

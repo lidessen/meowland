@@ -14,17 +14,17 @@ export const LayoutCompositionStory = defineStory({
   covers: ["LayoutItem grow/shrink", "Inline baseline", "rowGap", "columnGap", "long content"],
   render: () => (
     <Container width="content">
-      <Stack gap="relaxed">
-        <Inline as="header" gap="compact" align="baseline" data-layout-summary>
+      <Stack gap="panel">
+        <Inline as="header" gap="group" align="baseline" data-layout-summary>
           <small>Default connection</small>
-          <Inline gap="compact" align="baseline">
+          <Inline gap="group" align="baseline">
             <strong>Codex</strong>
             <small>gpt-6-luna</small>
           </Inline>
         </Inline>
         <Inline wrap={false} align="center" data-layout-fixed>
           <LayoutItem grow>
-            <Stack gap="compact">
+            <Stack gap="group">
               <strong>Default model connection shared by the team</strong>
               <span style={{ overflowWrap: "anywhere" }}>
                 organization/research-model-with-a-very-long-unbroken-identifier-2026
@@ -35,12 +35,12 @@ export const LayoutCompositionStory = defineStory({
             <Button variant="outline">Edit connection</Button>
           </LayoutItem>
         </Inline>
-        <Inline as="footer" gap="compact" rowGap="normal" data-layout-actions>
+        <Inline as="footer" gap="group" rowGap="section" data-layout-actions>
           <Button>Save current configuration</Button>
           <Button variant="outline">Restore default configuration</Button>
           <Button variant="quiet">Check connection availability</Button>
         </Inline>
-        <Grid columns={2} gap="relaxed" rowGap="compact" data-layout-grid-gaps>
+        <Grid columns={2} gap="panel" rowGap="group" data-layout-grid-gaps>
           <span>Connection name</span>
           <span>Current model</span>
           <strong>Codex</strong>
@@ -63,15 +63,15 @@ export const StackStory = defineStory({
   covers: ["Stack", "semantic gap", "Inline wrap"],
   render: () => (
     <Container width="content">
-      <Stack gap="relaxed">
-        <Stack gap="compact">
+      <Stack gap="panel">
+        <Stack gap="group">
           <strong>Check the update order of search results</strong>
           <span>
             Keep the current input and check whether older requests overwrite newer results. Long
             descriptions wrap naturally and the order stays continuous.
           </span>
         </Stack>
-        <Inline gap="compact">
+        <Inline gap="group">
           <Badge tone="success">Check completed</Badge>
           <span>2 changes awaiting review</span>
         </Inline>
@@ -96,19 +96,19 @@ export const InlineStory = defineStory({
   covers: ["Inline", "wrap", "align", "justify"],
   render: () => (
     <Container width="content">
-      <Stack gap="relaxed">
+      <Stack gap="panel">
         <Inline justify="between" align="baseline">
           <strong>Work awaiting review</strong>
           <small>3 items · last updated at 10:24</small>
         </Inline>
-        <Inline gap="compact">
+        <Inline gap="group">
           <Button>Review all changes</Button>
           <Button variant="outline">View the full verification record</Button>
           <Button variant="quiet">Keep the current results for now</Button>
         </Inline>
         <Inline align="start">
           <Badge tone="warning">Needs confirmation</Badge>
-          <Stack gap="compact">
+          <Stack gap="group">
             <strong>Check the change scope</strong>
             <span>Confirm that no files outside the current task are included.</span>
           </Stack>
@@ -130,14 +130,14 @@ export const GridStory = defineStory({
   covers: ["Grid", "auto columns", "Container", "long content"],
   render: () => (
     <Container width="wide">
-      <Grid gap="relaxed">
-        <Stack gap="compact" align="start">
+      <Grid gap="panel">
+        <Stack gap="group" align="start">
           <Badge tone="success">Completed</Badge>
           <strong>Search result order and stale request handling</strong>
           <span>Keep newer results and ignore older ones that arrive late.</span>
           <Button variant="outline">View changes</Button>
         </Stack>
-        <Stack gap="compact" align="start">
+        <Stack gap="group" align="start">
           <Badge tone="warning">Needs confirmation</Badge>
           <strong>Code reading and source checks in narrow-screen conversations</strong>
           <span>Code scrolls locally while the body stays readable.</span>
@@ -159,10 +159,10 @@ export const ContainerStory = defineStory({
     "Content width comes from the theme; the same structure can fit compact tools and reading scenarios.",
   covers: ["Container narrow/content/wide/full"],
   render: () => (
-    <Stack gap="relaxed">
+    <Stack gap="panel">
       {(["narrow", "content", "wide", "full"] as const).map((width) => (
         <Container width={width}>
-          <Stack gap="compact">
+          <Stack gap="group">
             <strong>
               {
                 {

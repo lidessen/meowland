@@ -41,12 +41,12 @@ export const DescriptionListStory = defineStory({
   ],
   render: () => (
     <Measure width="content">
-      <Stack gap="relaxed">
+      <Stack gap="panel">
         <span>{copy.purpose}</span>
         <DescriptionList aria-label="Work information" data-description-wide>
           <DescriptionItem term={copy.version}>{copy.versionValue}</DescriptionItem>
           <DescriptionItem term={copy.identity}>
-            <Inline wrap={false} gap="compact" align="start">
+            <Inline wrap={false} gap="group" align="start">
               <LayoutItem grow>
                 <code>{copy.identityValue}</code>
               </LayoutItem>
@@ -62,7 +62,7 @@ export const DescriptionListStory = defineStory({
           </DescriptionItem>
         </DescriptionList>
         <div style={{ width: "100%", maxWidth: "20rem" }} data-description-narrow>
-          <Stack gap="compact">
+          <Stack gap="group">
             <strong>{copy.narrow}</strong>
             <DescriptionList aria-label="Narrow region information">
               <DescriptionItem term={copy.version}>{copy.versionValue}</DescriptionItem>

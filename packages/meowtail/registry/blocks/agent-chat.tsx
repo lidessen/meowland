@@ -99,7 +99,7 @@ function ProcessView({ process }: { process: AgentProcess }) {
         process.active ? <Icon name="loader-circle" size={14} /> : <Icon name="check" size={14} />
       }
     >
-      <Stack gap="compact">
+      <Stack gap="group">
         {process.reasoning ? (
           <ChatReasoning
             label={process.reasoning.label}
@@ -131,7 +131,7 @@ function TurnView({ turn }: { turn: AgentTurn }) {
       <ChatMessage role="user" author={turn.author} timestamp={turn.timestamp}>
         {turn.body}
         {turn.context?.length ? (
-          <Inline gap="compact" wrap justify="end">
+          <Inline gap="group" wrap justify="end">
             {turn.context.map((item) => (
               <Tag>{item}</Tag>
             ))}
@@ -147,7 +147,7 @@ function TurnView({ turn }: { turn: AgentTurn }) {
       surface="none"
       avatar={<Icon name="terminal" size={14} />}
     >
-      <Stack gap="normal">
+      <Stack gap="section">
         {turn.process ? <ProcessView process={turn.process} /> : null}
         {turn.plan ? (
           <TaskList title={turn.plan.title} items={turn.plan.items} defaultOpen />
@@ -206,7 +206,7 @@ export function AgentChat(props: AgentChatProps, context: ComponentRenderContext
       });
   };
   const conversation = (
-    <Stack gap="normal" style={{ height: "100%" }}>
+    <Stack gap="section" style={{ height: "100%" }}>
       <LayoutItem grow shrink style={{ display: "flex", flexDirection: "column", minHeight: 0 }}>
         <ChatConversation ariaLabel={props.label}>
           <ChatMessageList ariaLabel={props.label}>
@@ -223,14 +223,14 @@ export function AgentChat(props: AgentChatProps, context: ComponentRenderContext
       </LayoutItem>
       {/* Without a way to send, a read-only transcript shows no composer. */}
       {props.onSend ? (
-        <Stack gap="compact">
+        <Stack gap="group">
           {props.notice}
           <div role="status" aria-live="polite">
             {mapSignal(
               derived(() => unwrap(props.activity)),
               (activity) =>
                 activity ? (
-                  <Inline gap="compact" align="center">
+                  <Inline gap="group" align="center">
                     <Icon name="loader-circle" size={14} />
                     <Text variant="caption">
                       <TextShimmer text={activity} />
@@ -252,7 +252,7 @@ export function AgentChat(props: AgentChatProps, context: ComponentRenderContext
             submitDisabled={sending}
             hint={props.composerHint}
             trailing={
-              <Inline gap="compact" align="center">
+              <Inline gap="group" align="center">
                 <Icon name="terminal" size={14} />
                 <Text variant="caption">{derived(() => unwrap(props.agent))}</Text>
               </Inline>
@@ -269,7 +269,7 @@ export function AgentChat(props: AgentChatProps, context: ComponentRenderContext
   // The conversation mounts once; a narrow screen only hides the context, so the draft and the
   // scroll position survive a resize.
   return props.context ? (
-    <Inline gap="relaxed" align="stretch" wrap={false} style={{ height: "100%" }}>
+    <Inline gap="panel" align="stretch" wrap={false} style={{ height: "100%" }}>
       <LayoutItem grow shrink>
         {conversation}
       </LayoutItem>

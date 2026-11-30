@@ -55,7 +55,7 @@ function Meter(props: { meter: ResourceMeter }) {
   const { meter } = props;
   return (
     <Stack gap="none">
-      <Inline justify="between" gap="compact" wrap={false}>
+      <Inline justify="between" gap="group" wrap={false}>
         <Text variant="caption">{meter.label}</Text>
         <Text variant="caption">
           {meter.detail ? `${percent(meter)} · ${meter.detail}` : percent(meter)}
@@ -69,10 +69,10 @@ function Meter(props: { meter: ResourceMeter }) {
 function ResourceRow(props: { entry: ResourceEntry }) {
   const { entry } = props;
   return (
-    <Stack gap="compact" role="listitem" aria-label={entry.name}>
-      <Inline gap="compact" align="center" justify="between">
+    <Stack gap="group" role="listitem" aria-label={entry.name}>
+      <Inline gap="group" align="center" justify="between">
         <LayoutItem grow shrink>
-          <Inline gap="compact" align="center">
+          <Inline gap="group" align="center">
             <Text as="span">
               <strong>{entry.name}</strong>
             </Text>
@@ -81,13 +81,13 @@ function ResourceRow(props: { entry: ResourceEntry }) {
             ))}
           </Inline>
         </LayoutItem>
-        <Inline gap="compact" align="center" wrap={false}>
+        <Inline gap="group" align="center" wrap={false}>
           <Status state={entry.state} label={entry.stateLabel} />
           {entry.actions}
         </Inline>
       </Inline>
       {entry.meters?.length ? (
-        <Grid columns="auto" minColumnWidth="compact" gap="normal">
+        <Grid columns="auto" minColumnWidth="compact" gap="section">
           {entry.meters.map((meter) => (
             <Meter meter={meter} />
           ))}
@@ -95,7 +95,7 @@ function ResourceRow(props: { entry: ResourceEntry }) {
       ) : null}
       {entry.facts?.length ? <Text variant="caption">{entry.facts.join(" · ")}</Text> : null}
       {(entry.notices ?? []).map((notice) => (
-        <Inline gap="compact" align="center" wrap={false}>
+        <Inline gap="group" align="center" wrap={false}>
           <StatusDot status={noticeDot[notice.tone]} />
           <Text as="span" variant={notice.tone === "info" ? "secondary" : undefined}>
             {notice.content}
@@ -126,18 +126,18 @@ export function ResourceList(props: {
     else counts.set(entry.stateLabel, { state: entry.state, count: 1 });
   }
   return (
-    <Stack gap="normal">
-      <Inline gap="compact" align="center" justify="between">
-        <Inline gap="normal" align="center">
+    <Stack gap="section">
+      <Inline gap="group" align="center" justify="between">
+        <Inline gap="section" align="center">
           {[...counts].map(([stateLabel, { state, count }]) => (
-            <Inline gap="compact" align="center" wrap={false}>
+            <Inline gap="group" align="center" wrap={false}>
               <StatusDot status={state === "danger" ? "error" : state} />
               <Text as="span" variant="secondary">{`${count} ${stateLabel.toLowerCase()}`}</Text>
             </Inline>
           ))}
         </Inline>
         {props.actions ? (
-          <Inline gap="compact" align="center">
+          <Inline gap="group" align="center">
             {props.actions}
           </Inline>
         ) : null}
@@ -145,7 +145,7 @@ export function ResourceList(props: {
       {props.entries.length ? (
         <Card>
           <CardContent>
-            <Stack gap="normal" role="list" aria-label={props.label}>
+            <Stack gap="section" role="list" aria-label={props.label}>
               {props.entries.map((entry, index) => [
                 index ? <Separator /> : null,
                 <ResourceRow entry={entry} />,

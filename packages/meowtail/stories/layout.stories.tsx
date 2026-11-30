@@ -28,17 +28,17 @@ export const LayoutCompositionStory = defineStory({
   covers: ["LayoutItem grow/shrink", "Inline baseline", "rowGap", "columnGap", "long content"],
   render: () => (
     <Measure width="content">
-      <Stack gap="relaxed">
-        <Inline as="header" gap="compact" align="baseline" data-layout-summary>
+      <Stack gap="panel">
+        <Inline as="header" gap="group" align="baseline" data-layout-summary>
           <small>Default connection</small>
-          <Inline gap="compact" align="baseline">
+          <Inline gap="group" align="baseline">
             <strong>Codex</strong>
             <small>gpt-6-luna</small>
           </Inline>
         </Inline>
         <Inline wrap={false} align="center" data-layout-fixed>
           <LayoutItem grow>
-            <Stack gap="compact">
+            <Stack gap="group">
               <strong>Default model connection shared by the team</strong>
               <span style={{ overflowWrap: "anywhere" }}>
                 organization/research-model-with-a-very-long-unbroken-identifier-2026
@@ -49,12 +49,12 @@ export const LayoutCompositionStory = defineStory({
             <Button variant="outline">Edit connection</Button>
           </LayoutItem>
         </Inline>
-        <Inline as="footer" gap="compact" rowGap="normal" data-layout-actions>
+        <Inline as="footer" gap="group" rowGap="section" data-layout-actions>
           <Button>Save current configuration</Button>
           <Button variant="outline">Restore default configuration</Button>
           <Button variant="quiet">Check connection availability</Button>
         </Inline>
-        <Grid columns={2} gap="relaxed" rowGap="compact" data-layout-grid-gaps>
+        <Grid columns={2} gap="panel" rowGap="group" data-layout-grid-gaps>
           <span>Connection name</span>
           <span>Current model</span>
           <strong>Codex</strong>
@@ -77,15 +77,15 @@ export const StackStory = defineStory({
   covers: ["Stack", "semantic gap", "Inline wrap"],
   render: () => (
     <Measure width="content">
-      <Stack gap="relaxed">
-        <Stack gap="compact">
+      <Stack gap="panel">
+        <Stack gap="group">
           <strong>Check the update order of search results</strong>
           <span>
             Keep the current input and check whether older requests overwrite newer results. Long
             descriptions wrap naturally and the order stays continuous.
           </span>
         </Stack>
-        <Inline gap="compact">
+        <Inline gap="group">
           <Status state="success" label="Checked" />
           <span>2 changes awaiting review</span>
         </Inline>
@@ -110,19 +110,19 @@ export const InlineStory = defineStory({
   covers: ["Inline", "wrap", "align", "justify"],
   render: () => (
     <Measure width="content">
-      <Stack gap="relaxed">
+      <Stack gap="panel">
         <Inline justify="between" align="baseline">
           <strong>Work awaiting review</strong>
           <small>3 items · last updated at 10:24</small>
         </Inline>
-        <Inline gap="compact">
+        <Inline gap="group">
           <Button>Review all changes</Button>
           <Button variant="outline">View the full verification record</Button>
           <Button variant="quiet">Keep the current results for now</Button>
         </Inline>
         <Inline align="start">
           <Status state="warning" label="Needs review" />
-          <Stack gap="compact">
+          <Stack gap="group">
             <strong>Check the change scope</strong>
             <span>Confirm that no files outside the current task are included.</span>
           </Stack>
@@ -144,14 +144,14 @@ export const GridStory = defineStory({
   covers: ["Grid", "auto columns", "Container", "long content"],
   render: () => (
     <Measure width="wide">
-      <Grid gap="relaxed">
-        <Stack gap="compact" align="start">
+      <Grid gap="panel">
+        <Stack gap="group" align="start">
           <Status state="success" label="Completed" />
           <strong>Search result order and stale request handling</strong>
           <span>Keep newer results and ignore older ones that arrive late.</span>
           <Button variant="outline">View changes</Button>
         </Stack>
-        <Stack gap="compact" align="start">
+        <Stack gap="group" align="start">
           <Status state="warning" label="Needs review" />
           <strong>Code reading and source checks in narrow-screen conversations</strong>
           <span>Code scrolls locally while the body stays readable.</span>
@@ -173,10 +173,10 @@ export const ContainerStory = defineStory({
     "Content width comes from the theme; the same structure can fit compact tools and reading scenarios.",
   covers: ["Container narrow/content/wide/page/full"],
   render: () => (
-    <Stack gap="relaxed">
+    <Stack gap="panel">
       {(["narrow", "content", "wide", "page", "full"] as const).map((width) => (
         <Container width={width}>
-          <Stack gap="compact">
+          <Stack gap="group">
             <strong>
               {
                 {
@@ -223,7 +223,7 @@ export const NaturalPageContainerStory = defineStory({
             placeholder="Keep the current input and continue checking the page"
           />
         </Field>
-        <Stack gap="compact">
+        <Stack gap="group">
           {Array.from({ length: 24 }, (_, index) => (
             <p>
               Reading paragraph {index + 1}: The title, input, and trailing actions line up in the
@@ -259,12 +259,12 @@ export const NestedLayoutScrollStory = defineStory({
     return (
       <Measure width="wide">
         <Stack
-          gap="compact"
+          gap="group"
           style={{ height: "clamp(240px, calc(100dvh - 170px), 540px)" }}
           data-nested-layout
         >
           <LayoutItem shrink={false} data-nested-fixed="header">
-            <Inline gap="compact" justify="between">
+            <Inline gap="group" justify="between">
               <strong>Check dynamic content and available space</strong>
               <Button size="small" variant="outline" onClick={() => (count.value += 12)}>
                 Append content
@@ -272,16 +272,16 @@ export const NestedLayoutScrollStory = defineStory({
             </Inline>
           </LayoutItem>
           <LayoutItem grow basis={0} style={{ display: "flex" }} data-nested-body>
-            <Inline wrap={false} align="stretch" gap="compact" style={{ flex: 1 }}>
+            <Inline wrap={false} align="stretch" gap="group" style={{ flex: 1 }}>
               <LayoutItem basis={120} shrink={false} style="color:inherit" data-numeric-basis>
-                <Stack gap="compact">
+                <Stack gap="group">
                   <strong>Current scope</strong>
                   <span>Layout basis</span>
                   <Badge>Local check</Badge>
                 </Stack>
               </LayoutItem>
               <LayoutItem grow basis="0%" style={{ display: "flex" }} data-percent-basis>
-                <Stack gap="compact" style={{ flex: 1 }}>
+                <Stack gap="group" style={{ flex: 1 }}>
                   <LayoutItem shrink={false}>
                     <Field label="Review draft" htmlFor="nested-layout-draft">
                       <Input
@@ -293,7 +293,7 @@ export const NestedLayoutScrollStory = defineStory({
                   <LayoutItem grow basis={0} style={{ display: "flex" }}>
                     <Grid columns={1} gap="none" style={{ flex: 1 }}>
                       <Stack
-                        gap="compact"
+                        gap="group"
                         role="region"
                         aria-label="Nested layout reading area"
                         tabIndex={0}
@@ -317,7 +317,7 @@ export const NestedLayoutScrollStory = defineStory({
             </Inline>
           </LayoutItem>
           <LayoutItem shrink={false} data-nested-fixed="footer">
-            <Inline gap="compact">
+            <Inline gap="group">
               <Button>Finish check</Button>
               <span>Fixed actions do not scroll with the reading area.</span>
             </Inline>

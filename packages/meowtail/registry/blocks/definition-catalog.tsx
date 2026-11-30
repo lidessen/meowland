@@ -63,7 +63,7 @@ export function DefinitionCatalog(props: {
     ? "Enabled count unknown."
     : `${enabled} of ${props.definitions.length} enabled.`;
   return (
-    <Stack gap="relaxed">
+    <Stack gap="panel">
       {props.complete === false ? (
         <Alert tone="warning" layout="bar">
           {`${props.title} are incomplete; some sources could not be read.`}
@@ -106,7 +106,7 @@ export function DefinitionCatalog(props: {
               rows={props.definitions.map((definition) => ({
                 id: definition.id,
                 cells: [
-                  <Inline gap="compact" align="center" wrap={false}>
+                  <Inline gap="group" align="center" wrap={false}>
                     <StateMark
                       state={
                         definition.enabled === undefined
@@ -177,7 +177,7 @@ export function DefinitionDetail(props: {
         ) : undefined
       }
     >
-      <Grid columns="auto" minColumnWidth="normal" gap="normal" align="start">
+      <Grid columns="auto" minColumnWidth="normal" gap="section" align="start">
         <Card>
           <CardHeader>
             <CardTitle>How it fires</CardTitle>

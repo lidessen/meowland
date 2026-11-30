@@ -131,7 +131,7 @@ export const ModalLongBodyStory = defineStory({
                 />
               }
             >
-              <Stack gap="compact">
+              <Stack gap="group">
                 {Array.from({ length: 24 }, (_, index) => (
                   <p>
                     Item {index + 1}: The generated summary keeps the source order, notes which

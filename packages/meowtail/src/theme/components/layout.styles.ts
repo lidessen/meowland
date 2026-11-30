@@ -28,37 +28,37 @@ export const layoutStyles = css`
 :where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}):is([${layoutOptions.attribute("gap")}="none"], [${gridOptions.attribute("gap")}="none"]) {
   gap: 0;
 }
-:where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}):is([${layoutOptions.attribute("gap")}="compact"], [${gridOptions.attribute("gap")}="compact"]) {
+:where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}):is([${layoutOptions.attribute("gap")}="group"], [${gridOptions.attribute("gap")}="group"]) {
   gap: ${uiTokens.space.group};
 }
-:where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}):is([${layoutOptions.attribute("gap")}="normal"], [${gridOptions.attribute("gap")}="normal"]) {
+:where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}):is([${layoutOptions.attribute("gap")}="section"], [${gridOptions.attribute("gap")}="section"]) {
   gap: ${uiTokens.space.section};
 }
-:where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}):is([${layoutOptions.attribute("gap")}="relaxed"], [${gridOptions.attribute("gap")}="relaxed"]) {
+:where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}):is([${layoutOptions.attribute("gap")}="panel"], [${gridOptions.attribute("gap")}="panel"]) {
   gap: ${uiTokens.space.panel};
 }
 :where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}):is([${layoutOptions.attribute("rowGap")}="none"], [${gridOptions.attribute("rowGap")}="none"]) {
   row-gap: 0;
 }
-:where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}):is([${layoutOptions.attribute("rowGap")}="compact"], [${gridOptions.attribute("rowGap")}="compact"]) {
+:where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}):is([${layoutOptions.attribute("rowGap")}="group"], [${gridOptions.attribute("rowGap")}="group"]) {
   row-gap: ${uiTokens.space.group};
 }
-:where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}):is([${layoutOptions.attribute("rowGap")}="normal"], [${gridOptions.attribute("rowGap")}="normal"]) {
+:where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}):is([${layoutOptions.attribute("rowGap")}="section"], [${gridOptions.attribute("rowGap")}="section"]) {
   row-gap: ${uiTokens.space.section};
 }
-:where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}):is([${layoutOptions.attribute("rowGap")}="relaxed"], [${gridOptions.attribute("rowGap")}="relaxed"]) {
+:where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}):is([${layoutOptions.attribute("rowGap")}="panel"], [${gridOptions.attribute("rowGap")}="panel"]) {
   row-gap: ${uiTokens.space.panel};
 }
 :where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}):is([${layoutOptions.attribute("columnGap")}="none"], [${gridOptions.attribute("columnGap")}="none"]) {
   column-gap: 0;
 }
-:where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}):is([${layoutOptions.attribute("columnGap")}="compact"], [${gridOptions.attribute("columnGap")}="compact"]) {
+:where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}):is([${layoutOptions.attribute("columnGap")}="group"], [${gridOptions.attribute("columnGap")}="group"]) {
   column-gap: ${uiTokens.space.group};
 }
-:where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}):is([${layoutOptions.attribute("columnGap")}="normal"], [${gridOptions.attribute("columnGap")}="normal"]) {
+:where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}):is([${layoutOptions.attribute("columnGap")}="section"], [${gridOptions.attribute("columnGap")}="section"]) {
   column-gap: ${uiTokens.space.section};
 }
-:where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}):is([${layoutOptions.attribute("columnGap")}="relaxed"], [${gridOptions.attribute("columnGap")}="relaxed"]) {
+:where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}):is([${layoutOptions.attribute("columnGap")}="panel"], [${gridOptions.attribute("columnGap")}="panel"]) {
   column-gap: ${uiTokens.space.panel};
 }
 ${gridPartRefs.root} {

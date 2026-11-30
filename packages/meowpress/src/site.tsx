@@ -222,7 +222,7 @@ function SiteFooter({ site, locale }: { site: SiteIdentity; locale: PageLocale }
           name: site.name,
         })}
       </Text>
-      <Inline gap="compact">
+      <Inline gap="group">
         <a href={indexHref(locale, "llm.txt")}>llm.txt</a>
         <a href={indexHref(locale, "agents.md")}>agents.md</a>
       </Inline>
@@ -334,7 +334,7 @@ function entryLang(item: ContentItem, locale: PageLocale): string | undefined {
 
 function Tags({ item }: { item: ContentItem }): Child {
   return item.tags.length ? (
-    <Inline gap="compact">
+    <Inline gap="group">
       {item.tags.map((tag) => (
         <Tag>{tag}</Tag>
       ))}
@@ -459,7 +459,7 @@ function Filter({
   return (
     <Inline
       className="feed-filter"
-      gap="compact"
+      gap="group"
       data-filter-group="feed"
       role="group"
       aria-label={text(locale, M.filterHome)}
@@ -615,7 +615,7 @@ export function notFoundPage(
         </Prose>
         {localeLinks.length ? (
           <nav aria-label={text(locale, M.languages)}>
-            <Inline gap="compact">
+            <Inline gap="group">
               {localeLinks.map((link) => (
                 <a href={link.href} lang={link.tag} hreflang={link.tag}>
                   {link.label}

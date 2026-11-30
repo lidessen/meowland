@@ -37,7 +37,7 @@ export const DialogLayoutStory = defineStory({
         label="Open a dialog"
         note="Each dialog keeps its title and close action fixed while the body scrolls."
       >
-        <Inline gap="compact">
+        <Inline gap="group">
           {(["short", "long", "limited", "workspace"] as const).map((kind) => {
             const name = {
               short: "Short form",
@@ -89,7 +89,7 @@ export const DialogLayoutStory = defineStory({
                       />
                     }
                   >
-                    <Stack gap="compact">
+                    <Stack gap="group">
                       <Field label={`${name} draft`} htmlFor={`${kind}-draft`}>
                         <Input
                           id={`${kind}-draft`}
@@ -144,7 +144,7 @@ export const CatalogFrameStory = defineStory({
         <PageFrame
           scrollOwner="layout"
           header={
-            <Stack gap="compact">
+            <Stack gap="group">
               <PageHeader
                 title="Extension catalog"
                 description="Browse authorized capabilities and pages; categories do not change the identity of the content."

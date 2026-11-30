@@ -1,9 +1,9 @@
 import { defineOptions, tokenRef } from "meowcss";
 
 export const gridOptions = defineOptions("grid", {
-  gap: ["none", "compact", "normal", "relaxed"],
-  rowGap: ["auto", "none", "compact", "normal", "relaxed"],
-  columnGap: ["auto", "none", "compact", "normal", "relaxed"],
+  gap: ["none", "group", "section", "panel"],
+  rowGap: ["auto", "none", "group", "section", "panel"],
+  columnGap: ["auto", "none", "group", "section", "panel"],
   minColumnWidth: ["compact", "normal", "wide"],
 });
 

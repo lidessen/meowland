@@ -38,7 +38,7 @@ function GoalCard({ goal }: { goal: TrackedGoal }) {
   return (
     <Card>
       <CardHeader>
-        <Inline gap="normal" align="center" wrap={false}>
+        <Inline gap="section" align="center" wrap={false}>
           {total ? (
             <Progress shape="ring" label={`${goal.title} milestones`} value={done} max={total}>
               {percent(done, total)}
@@ -59,9 +59,9 @@ function GoalCard({ goal }: { goal: TrackedGoal }) {
       </CardHeader>
       {total ? (
         <CardContent>
-          <Stack gap="compact" role="list" aria-label={`${goal.title} milestones`}>
+          <Stack gap="group" role="list" aria-label={`${goal.title} milestones`}>
             {goal.milestones.map((milestone) => (
-              <Inline gap="compact" align="center" wrap={false} role="listitem">
+              <Inline gap="group" align="center" wrap={false} role="listitem">
                 <StatusDot
                   variant="glyph"
                   status={milestone.done ? "success" : milestone === next ? "running" : "idle"}
@@ -93,8 +93,8 @@ export function GoalTracker(props: {
   const milestones = props.goals.flatMap((goal) => goal.milestones);
   const done = milestones.filter((milestone) => milestone.done).length;
   return (
-    <Stack gap="relaxed">
-      <Inline gap="normal" align="center" justify="between" wrap>
+    <Stack gap="panel">
+      <Inline gap="section" align="center" justify="between" wrap>
         <SegmentedControl
           label="Filter goals"
           value={filter}
@@ -108,7 +108,7 @@ export function GoalTracker(props: {
           ]}
         />
         {milestones.length ? (
-          <Inline gap="compact" align="center" wrap={false}>
+          <Inline gap="group" align="center" wrap={false}>
             <div style={{ width: "160px" }}>
               <Progress label="Milestones across goals" value={done} max={milestones.length} />
             </div>
@@ -127,7 +127,7 @@ export function GoalTracker(props: {
             </Text>
           );
         return (
-          <Grid columns="auto" minColumnWidth="wide" gap="normal">
+          <Grid columns="auto" minColumnWidth="wide" gap="section">
             {visible.map((goal) => (
               <GoalCard goal={goal} />
             ))}

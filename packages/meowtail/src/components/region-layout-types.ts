@@ -1,4 +1,5 @@
 import type { LayoutAlign, LayoutGap } from "./layout-types";
+import { layoutOptions } from "./layout.options";
 
 export interface RegionDescription {
   direction?: "block" | "inline";
@@ -19,7 +20,7 @@ export interface RegionLayoutDescription {
 }
 
 const logicalName = /^[a-z][a-z0-9-]{0,63}$/;
-const gaps = ["none", "compact", "normal", "relaxed"];
+const gaps = layoutOptions.axes.gap;
 function record(
   value: unknown,
   keys?: readonly string[],

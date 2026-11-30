@@ -43,12 +43,12 @@ test("layout spacing defaults preserve gap and expose axis overrides through met
   runtime.use(createMeowtail());
   const web = createWebRenderer(runtime);
   const html = web.renderToHtml(
-    <Inline gap="relaxed" rowGap="compact">
+    <Inline gap="panel" rowGap="group">
       <span>Content</span>
     </Inline>,
   );
-  expect(html).toContain('data-option-layout-gap="relaxed"');
-  expect(html).toContain('data-option-layout-row-gap="compact"');
+  expect(html).toContain('data-option-layout-gap="panel"');
+  expect(html).toContain('data-option-layout-row-gap="group"');
   expect(html).toContain('data-option-layout-column-gap="auto"');
   expect(html).not.toContain("rowGap=");
 });
@@ -101,11 +101,11 @@ test("unthemed layouts retain semantic elements and structure without choosing v
   const web = createWebRenderer(createRuntime());
   const html = web.renderToHtml(
     <Container as="main" width="narrow" aria-label="Workspace">
-      <Stack gap="relaxed">
+      <Stack gap="panel">
         <Inline as="nav" wrap={false} align="start" justify="between">
           Tools
         </Inline>
-        <Grid columns={3} gap="compact">
+        <Grid columns={3} gap="group">
           Content
         </Grid>
       </Stack>
@@ -124,7 +124,7 @@ test("layout themes can change spacing independently from structure and uninstal
   const runtime = createRuntime();
   const web = createWebRenderer(runtime);
   const view = (
-    <Grid minColumnWidth="compact" gap="relaxed">
+    <Grid minColumnWidth="compact" gap="panel">
       <span>Long content</span>
     </Grid>
   );

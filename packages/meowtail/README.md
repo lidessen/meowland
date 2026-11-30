@@ -45,7 +45,7 @@ const runtime = createRuntime({
 const mounted = createWebRenderer(runtime).render(
   <Stack align="start">
     <strong>Connection settings</strong>
-    <Inline gap="compact">
+    <Inline gap="group">
       <Button>Save</Button>
       <Button variant="quiet">Cancel</Button>
     </Inline>
@@ -254,7 +254,7 @@ is the host's responsibility. The standard theme follows the compact work scale 
 
 ### Layout and content composition
 
-`Stack` arranges vertically; `Inline` arranges horizontally and allows wrapping by default. Both provide `gap` (none/compact/normal/relaxed),
+`Stack` arranges vertically; `Inline` arranges horizontally and allows wrapping by default. Both provide `gap` (`none`, `group`, `section`, `panel`),
 `align`, and `justify`; `Inline wrap={false}` explicitly keeps a single line. Components keep direction and arrangement structure, and the theme decides semantic spacing.
 `Grid` arranges automatically by container width by default, with `minColumnWidth` set to compact/normal/wide; `columns={1|2|3|4}` can also be specified.
 A fixed column count does not silently become a responsive count. `Container width` is narrow/content/wide/page/full, and the theme controls the maximum content width.
@@ -285,7 +285,7 @@ height and minimum size. A Stack without a height constraint keeps natural flow,
 
 ```tsx
 // Label and value belong to one group; mixed font sizes align along the text baseline.
-<Inline gap="compact" align="baseline">
+<Inline gap="group" align="baseline">
   <small>Default connection</small>
   <strong>Codex</strong>
   <small>gpt-6-luna</small>
@@ -293,12 +293,12 @@ height and minimum size. A Stack without a height constraint keeps natural flow,
 
 // The body uses the remaining width; the action keeps its natural size.
 <Inline wrap={false}>
-  <LayoutItem grow><Stack gap="compact">{title}{description}</Stack></LayoutItem>
+  <LayoutItem grow><Stack gap="group">{title}{description}</Stack></LayoutItem>
   <LayoutItem shrink={false}><Button>Edit connection</Button></LayoutItem>
 </Inline>
 
 // Actions sit close together, with clearer line spacing when they wrap.
-<Inline as="footer" gap="compact" rowGap="normal">{actions}</Inline>
+<Inline as="footer" gap="group" rowGap="section">{actions}</Inline>
 ```
 
 Meowbook's "Layout composition · Text baseline and fixed actions" covers these compositions and long model identifiers together.
@@ -320,7 +320,7 @@ The public parts are `description-list/root` and `description-item/root/term/val
 ```tsx
 <DescriptionList>
   <DescriptionItem term="Working directory">
-    <Inline wrap={false} gap="compact" align="start">
+    <Inline wrap={false} gap="group" align="start">
       <LayoutItem grow>
         <code>{workspacePath}</code>
       </LayoutItem>
@@ -848,10 +848,10 @@ decides which state its evidence supports.
 | `unknown`            | Hollow gray        | Current state has not been verified                               |
 | `idle`               | Quiet solid gray   | Known to be standing by                                           |
 
-Choose space by relationship and region. `Stack`, `Inline`, and `Grid` map compact/normal/relaxed
-gaps to group/section/panel tokens: 8/20/24px. A `Field` uses the 8px group gap between its label,
+Choose space by relationship and region. `Stack`, `Inline`, and `Grid` use the
+`group`, `section`, and `panel` spacing tokens, which are 8px, 20px, and 24px in the standard theme. A `Field` uses the 8px group gap between its label,
 description, control, and error; `Fieldset` uses 20px between fields. Separate setting groups with
-a relaxed Stack, as in the workflow scene. Page edges have their own scale: `Container width="page"`
+a Stack with `gap="panel"`, as in the workflow scene. Page edges have their own scale: `Container width="page"`
 uses 36px block and 48px inline insets, changing to 20px and 16px at widths up to 768px. Do not add
 that inset again inside a shell that already provides it. A narrow Container limits width to 480px
 without supplying page gutters.

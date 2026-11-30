@@ -3530,15 +3530,15 @@
     "parts": ["root"],
     "options": {
       "gap": {
-        "values": ["none", "compact", "normal", "relaxed"],
-        "default": "normal"
+        "values": ["none", "group", "section", "panel"],
+        "default": "section"
       },
       "rowGap": {
-        "values": ["auto", "none", "compact", "normal", "relaxed"],
+        "values": ["auto", "none", "group", "section", "panel"],
         "default": "auto"
       },
       "columnGap": {
-        "values": ["auto", "none", "compact", "normal", "relaxed"],
+        "values": ["auto", "none", "group", "section", "panel"],
         "default": "auto"
       },
       "minColumnWidth": {
@@ -3859,15 +3859,15 @@
     "parts": ["root"],
     "options": {
       "gap": {
-        "values": ["none", "compact", "normal", "relaxed"],
-        "default": "normal"
+        "values": ["none", "group", "section", "panel"],
+        "default": "section"
       },
       "rowGap": {
-        "values": ["auto", "none", "compact", "normal", "relaxed"],
+        "values": ["auto", "none", "group", "section", "panel"],
         "default": "auto"
       },
       "columnGap": {
-        "values": ["auto", "none", "compact", "normal", "relaxed"],
+        "values": ["auto", "none", "group", "section", "panel"],
         "default": "auto"
       }
     },
@@ -6664,15 +6664,15 @@
     "parts": ["root"],
     "options": {
       "gap": {
-        "values": ["none", "compact", "normal", "relaxed"],
-        "default": "normal"
+        "values": ["none", "group", "section", "panel"],
+        "default": "section"
       },
       "rowGap": {
-        "values": ["auto", "none", "compact", "normal", "relaxed"],
+        "values": ["auto", "none", "group", "section", "panel"],
         "default": "auto"
       },
       "columnGap": {
-        "values": ["auto", "none", "compact", "normal", "relaxed"],
+        "values": ["auto", "none", "group", "section", "panel"],
         "default": "auto"
       }
     },

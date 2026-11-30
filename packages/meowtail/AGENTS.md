@@ -263,8 +263,8 @@ extended and presentation assembly. Host-facing guidance lives in [AUTHORING.md]
 
 Do not use `light-dark()`: it follows CSS `color-scheme`, not the theme's own scheme boundary.
 
-Arrange siblings with `Stack`, `Inline`, or `Grid` and a `gap` of `none`, `compact`,
-`normal`, or `relaxed` (0, group, section, panel). Judgment for departing from that scale is in
+Arrange siblings with `Stack`, `Inline`, or `Grid` and a `gap` of `none`, `group`,
+`section`, or `panel`. Judgment for departing from that scale is in
 [Default scale and composition](#default-scale-and-composition).
 
 | Do                                                                                                                                                                                                          | Don't                                                                                                                                                                        |

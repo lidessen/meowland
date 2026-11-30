@@ -33,6 +33,6 @@ Inline.meta = {
   name: "inline",
   parts: ["root"],
   style: defineStyleProps(layoutOptions, {
-    defaults: { gap: "normal", rowGap: "auto", columnGap: "auto" },
+    defaults: { gap: "section", rowGap: "auto", columnGap: "auto" },
   }),
 } as const;

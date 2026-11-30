@@ -17,7 +17,7 @@ export const TextRolesStory = defineStory({
   render: () => (
     <Specimens>
       <Specimen label="Roles" width="content">
-        <Stack gap="compact">
+        <Stack gap="group">
           <Text variant="eyebrow">Eyebrow · labels a group</Text>
           <Text>Body · the default reading copy for a sentence or two.</Text>
           <Text variant="secondary">
@@ -33,10 +33,10 @@ export const TextRolesStory = defineStory({
         width="content"
       >
         <Card>
-          <Stack gap="normal">
-            <Stack gap="compact">
+          <Stack gap="section">
+            <Stack gap="group">
               <Text variant="eyebrow">Workspace · Delivery</Text>
-              <Inline gap="compact" align="center">
+              <Inline gap="group" align="center">
                 <Text as="span">
                   <strong>Weekly digest</strong>
                 </Text>
@@ -165,9 +165,9 @@ export const TypeRampStory = defineStory({
   render: () => (
     <Specimens>
       <Specimen label="Styles" width="content">
-        <Stack gap="normal">
+        <Stack gap="section">
           {ramp.map((style) => (
-            <Stack gap="compact">
+            <Stack gap="group">
               <span
                 style={{
                   color: "var(--ui-ink-primary)",

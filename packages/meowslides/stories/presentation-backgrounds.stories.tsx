@@ -51,7 +51,7 @@ export const PresentationBackgroundsStory = defineStory({
               <small>The gradient is the deck default; the next page can fully override it.</small>
             }
           >
-            <Stack justify="center" gap="relaxed">
+            <Stack justify="center" gap="panel">
               <small>Leave reading space for the point</small>
               <h1>The background sets the mood; the content stays the lead</h1>
               <p>Decide the text light/dark and position first, then choose the background.</p>
@@ -78,7 +78,7 @@ export const PresentationBackgroundsStory = defineStory({
               </small>
             }
           >
-            <Stack justify="center" gap="relaxed">
+            <Stack justify="center" gap="panel">
               <small>The image fills the canvas while the reading area keeps a dark overlay</small>
               <h1>
                 Let text and scenery
@@ -109,7 +109,7 @@ export const PresentationBackgroundsStory = defineStory({
               </small>
             }
           >
-            <Stack justify="center" gap="relaxed">
+            <Stack justify="center" gap="panel">
               <h2>Keep the complete image first, then arrange the reading area</h2>
               <p>
                 The background is decoration; charts the audience needs to check still stay in the
@@ -126,7 +126,7 @@ export const PresentationBackgroundsStory = defineStory({
         background: "theme",
         render: () => (
           <PresentationLayout>
-            <Stack justify="center" gap="relaxed">
+            <Stack justify="center" gap="panel">
               <small>This page returns to the standard theme</small>
               <h1>
                 Pause the visual change,
@@ -151,7 +151,7 @@ export const PresentationBackgroundsStory = defineStory({
               </small>
             }
           >
-            <Stack justify="center" gap="relaxed">
+            <Stack justify="center" gap="panel">
               <small>One pause</small>
               <h1>
                 Color only changes the picture,
@@ -181,7 +181,7 @@ export const PresentationBackgroundsStory = defineStory({
               </small>
             }
           >
-            <Stack justify="center" gap="relaxed">
+            <Stack justify="center" gap="panel">
               <small>State when the image is unavailable</small>
               <h1>
                 Without the image,
@@ -210,7 +210,7 @@ export const PresentationBackgroundsStory = defineStory({
                 </small>
               }
             >
-              <Stack justify="center" gap="relaxed" data-background-content-mount={dynamicMounts}>
+              <Stack justify="center" gap="panel" data-background-content-mount={dynamicMounts}>
                 <h2>The picture can change; the draft stays here</h2>
                 <p>
                   Type first, then switch the base color with the button; content, input and focus

@@ -15,8 +15,8 @@ export const ComposerPanelStory = defineStory({
   covers: ["ComposerPanel default", "ComposerPanel external hint", "ComposerPanel meta row"],
   render: () => (
     <Measure width="content">
-      <Stack gap="relaxed">
-        <Stack gap="compact">
+      <Stack gap="panel">
+        <Stack gap="group">
           <strong>Default panel</strong>
           <span>
             Draft and actions share one writing surface. Supporting instructions and page facts stay

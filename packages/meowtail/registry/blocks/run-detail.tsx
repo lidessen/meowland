@@ -21,7 +21,7 @@ export interface RunDetailProps {
 /** One run: summary figures, a progress strip, its steps and the selected step's log. */
 export function RunDetail(props: RunDetailProps) {
   return (
-    <Stack gap="normal">
+    <Stack gap="section">
       <StatGroup label="Run summary">
         {props.stats.map((stat) => (
           <Stat size="compact" label={stat.label} value={stat.value} detail={stat.detail} />
@@ -33,7 +33,7 @@ export function RunDetail(props: RunDetailProps) {
         max={props.progress.max}
         tone={props.progress.tone}
       />
-      <Inline gap="normal" align="start" wrap>
+      <Inline gap="section" align="start" wrap>
         <LayoutItem basis={320} grow shrink>
           <AgentRun title={props.runTitle} facts={props.runFacts} steps={props.steps} />
         </LayoutItem>

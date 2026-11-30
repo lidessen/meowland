@@ -50,7 +50,7 @@ const rows = [
 
 function Records() {
   return (
-    <Stack gap="compact">
+    <Stack gap="group">
       {rows.map(([title, description, state]) => (
         <Item
           as="button"
@@ -109,7 +109,7 @@ export const PageFrameInsetStory = defineStory({
             />
           }
         >
-          <Stack gap="normal" style={{ padding: "16px" }}>
+          <Stack gap="section" style={{ padding: "16px" }}>
             <Records />
             {Array.from({ length: 8 }, (_, index) => (
               <p>Panel content {index + 1}: the panel scrolls under its rounded edge.</p>
@@ -130,7 +130,7 @@ function Region(props: { density: "comfortable" | "compact" }) {
       className={String(ui.surface.raised)}
       style={{ padding: "16px", flex: "1 1 320px", minWidth: 0 }}
     >
-      <Stack gap="normal">
+      <Stack gap="section">
         <strong>{props.density === "compact" ? "Compact" : "Comfortable"}</strong>
         <Input aria-label={`${props.density} search`} placeholder="Search tasks" />
         <Records />

@@ -34,7 +34,7 @@ export const IconsStory = defineStory({
     "Find and choose a semantic icon. Names are the stable call keys used by components and JSON; application-only icons use IconSource with the pinned Lucide pass-through.",
   covers: ["Icon", "iconNames", "all functional icons", "search", "selection", "keyboard"],
   render: () => (
-    <Stack gap="normal">
+    <Stack gap="section">
       <Field htmlFor="icon-search" label="Find an icon" className="workshop-constrained">
         <SearchInput
           id="icon-search"
@@ -155,7 +155,7 @@ export const IconSizesStory = defineStory({
         aria-label="Standalone graphic names"
         align="start"
       >
-        <Inline gap="compact" align="center">
+        <Inline gap="group" align="center">
           <Icon name="folder" size={24} label="Project folder" />
           <span className="workshop-note">
             Standalone graphics can be named; decorative icons inside a button take their action
@@ -228,7 +228,7 @@ export const BrandIconsStory = defineStory({
         aria-label="Meowland brand at small sizes"
         align="start"
       >
-        <Inline gap="compact" align="center">
+        <Inline gap="group" align="center">
           {[16, 24, 32].map((size) => (
             <span className="workshop-row">
               <span style={`display:inline-flex;width:${size}px;height:${size}px`}>
@@ -294,7 +294,7 @@ export const IconSourceStory = defineStory({
         </div>
       </Specimen>
       <Specimen label="Named standalone icon" aria-label="Named standalone icon" align="start">
-        <Inline gap="compact" align="center">
+        <Inline gap="group" align="center">
           <IconSource source={Bell} size={24} label="Notifications" />
           <span className="workshop-note">
             Pass label when the icon carries meaning on its own; otherwise it stays decorative.

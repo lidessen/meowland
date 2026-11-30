@@ -20,9 +20,9 @@ function gapValue(gap: string | undefined) {
   return gap === "none"
     ? "0px"
     : String(
-        gap === "compact"
+        gap === "group"
           ? uiTokens.space.group
-          : gap === "relaxed"
+          : gap === "panel"
             ? uiTokens.space.panel
             : uiTokens.space.section,
       );
@@ -266,9 +266,9 @@ export function mountRegionLayout(
       layout.gap === "none"
         ? 0
         : dimension(
-            layout.gap === "compact"
+            layout.gap === "group"
               ? uiTokens.space.group.name
-              : layout.gap === "relaxed"
+              : layout.gap === "panel"
                 ? uiTokens.space.panel.name
                 : uiTokens.space.section.name,
             20,

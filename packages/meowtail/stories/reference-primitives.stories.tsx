@@ -32,7 +32,7 @@ export const ReferencePrimitivesStory = defineStory({
         note="Each slot keeps the file name and extension; the directory gives way from its start."
         align="start"
       >
-        <Stack gap="compact">
+        <Stack gap="group">
           {["100%", "220px", "100px"].map((width) => (
             <div style={{ width, maxWidth: "100%" }}>
               <PathLabel path="packages/meowtail/src/components/kbd.tsx" />

@@ -16,7 +16,7 @@ export const CommandTriggerStory = defineStory({
   render: () => {
     const open = signal(false);
     return (
-      <Stack gap="normal" style={{ width: "min(100%, 320px)" }}>
+      <Stack gap="section" style={{ width: "min(100%, 320px)" }}>
         <CommandTrigger
           label="Search or run a command"
           shortcut={["⌘", "K"]}

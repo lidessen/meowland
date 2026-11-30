@@ -149,7 +149,7 @@ export const ChatStatusStory = defineStory({
   render: () => (
     <Specimens>
       <Specimen label="Tones">
-        <Inline gap="compact">
+        <Inline gap="group">
           <ChatStatus tone="online" label="Connected" />
           <ChatStatus tone="busy" label="Working" />
           <ChatStatus tone="waiting" label="Waiting for your answer" />

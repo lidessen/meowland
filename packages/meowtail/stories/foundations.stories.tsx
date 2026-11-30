@@ -32,7 +32,7 @@ export const Fieldsets = defineStory({
   render: () => (
     <Measure width="narrow">
       <form>
-        <Stack gap="relaxed">
+        <Stack gap="panel">
           <Fieldset>
             <FieldsetLegend>Project notifications</FieldsetLegend>
             <FieldsetDescription id="notification-help">
@@ -83,7 +83,7 @@ export const MediaRatio = defineStory({
     "The ratio controls the media placeholder and images choose their own cropping; the width follows the parent container.",
   render: () => (
     <Measure>
-      <Stack gap="relaxed">
+      <Stack gap="panel">
         {[16 / 9, 1].map((ratio) => (
           <AspectRatio ratio={ratio} style={{ maxWidth: ratio === 1 ? "240px" : "100%" }}>
             <div
@@ -116,7 +116,7 @@ export const Separators = defineStory({
   render: () => (
     <Specimens>
       <Specimen label="Between content groups" width="narrow">
-        <Stack gap="compact">
+        <Stack gap="group">
           <Text>
             <strong>Work record</strong>
           </Text>
@@ -126,7 +126,7 @@ export const Separators = defineStory({
         <Text variant="secondary">Follow-up actions start below the rule.</Text>
       </Specimen>
       <Specimen label="Between tools" align="start">
-        <Inline gap="compact" align="center" wrap={false}>
+        <Inline gap="group" align="center" wrap={false}>
           <Button variant="quiet">View changes</Button>
           <Separator orientation="vertical" style={{ height: "20px" }} />
           <Button variant="quiet">Copy link</Button>
@@ -146,7 +146,7 @@ export const Tooltips = defineStory({
     "Hovering briefly adds a description and keyboard focus shows it immediately; Escape closes it and keeps focus. Necessary information always stays on the page.",
   render: () => (
     <Measure width="narrow">
-      <Stack gap="relaxed" align="start">
+      <Stack gap="panel" align="start">
         <p>The standalone preview keeps the current work page.</p>
         <Tooltip
           id="preview-help"

@@ -32,7 +32,7 @@ export interface CredentialSourceProps {
 export function CredentialSource(props: CredentialSourceProps) {
   const { id = elementId("credential-source"), disabled } = props;
   return (
-    <Stack gap="compact">
+    <Stack gap="group">
       <Field label="API Key source" htmlFor={`${id}-source`}>
         <NativeSelect
           id={`${id}-source`}
@@ -50,7 +50,7 @@ export function CredentialSource(props: CredentialSourceProps) {
         </NativeSelect>
       </Field>
       {props.source === "environment" ? (
-        <Stack gap="compact">
+        <Stack gap="group">
           <Field
             label="Environment variable name"
             htmlFor={`${id}-environment`}

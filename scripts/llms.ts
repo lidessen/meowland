@@ -37,7 +37,7 @@ const equivalents: Record<string, string> = {
   Page: "page identity, toolbar, notice and bounded content; roughly a centered container",
   Sidebar: "labelled aside with a scrolling body and pinned footer",
   Grid: "columns={2} roughly grid grid-cols-2 gap-4; auto fits responsive columns",
-  Stack: 'gap="normal" roughly flex flex-col gap-3',
+  Stack: 'gap="section" roughly flex flex-col gap-3',
   Inline: 'align="center" roughly flex flex-wrap items-center gap-2',
   LayoutItem: "grow, shrink, basis and alignSelf correspond to flex item utilities",
   Section: "semantic section with heading, actions and optional card surface",

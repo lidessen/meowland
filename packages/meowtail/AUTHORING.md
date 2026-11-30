@@ -29,7 +29,7 @@ anything:
 | Sonner / Toast                                                                    | `Toast`                                                                                                   |
 | Sidebar                                                                           | `NavList`, `IconRail`                                                                                     |
 | Kbd, Spinner, AspectRatio, Empty                                                  | `Kbd`, `Spinner`, `AspectRatio`, `EmptyState`                                                             |
-| `flex gap-*`, `grid grid-cols-*`                                                  | `Stack`, `Inline`, `Grid` with `gap="compact" \| "normal" \| "relaxed"`                                   |
+| `flex gap-*`, `grid grid-cols-*`                                                  | `Stack`, `Inline`, `Grid` with `gap="group" \| "section" \| "panel"`                                      |
 | `<p className="text-muted-foreground text-sm">`                                   | `Text variant="secondary" \| "caption" \| "eyebrow"`                                                      |
 | `prose` (typography plugin)                                                       | `Prose`                                                                                                   |
 
@@ -126,7 +126,7 @@ retain their ordinary specificity. Class order in `cx` does not override stylesh
 
 Styling needs no CSS file. Reach for each layer only when the one before it does not say it:
 
-1. A component and its props: `Card`, `Stack gap="normal"`, `Text variant="secondary"`,
+1. A component and its props: `Card`, `Stack gap="section"`, `Text variant="secondary"`,
    `Button variant="outline"`. They carry the theme's materials, states and density.
 2. `ui` values for a typed theme role on an element: `className={ui.p.panel}`.
 3. Tailwind classes as glue between components and for one-off adjustments: layout

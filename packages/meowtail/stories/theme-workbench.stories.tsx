@@ -28,7 +28,7 @@ export const ThemeWorkbench = defineStory({
   covers: ["button variants", "card surfaces", "decorative marker roles", "progress"],
   render: () => (
     <Container width="wide">
-      <Stack gap="relaxed">
+      <Stack gap="panel">
         <PageHeader
           title="Project workspace"
           description="Set up a form or inspect the latest activity."
@@ -62,7 +62,7 @@ export const ThemeWorkbench = defineStory({
             </CardContent>
           </Card>
         </Grid>
-        <Inline gap="compact" aria-hidden="true">
+        <Inline gap="group" aria-hidden="true">
           {[uiTokens.marker.blue, uiTokens.marker.ochre, uiTokens.marker.coral].map((color) => (
             <span
               style={{
@@ -89,7 +89,7 @@ export const DeveloperTerminalTheme = defineStory({
   covers: ["terminal palette", "ANSI spans", "exit status", "clipboard"],
   render: () => (
     <Container width="content">
-      <Stack gap="relaxed">
+      <Stack gap="panel">
         <PageHeader
           title="Developer setup"
           description="Install the local tools, then check the project configuration."

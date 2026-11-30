@@ -63,7 +63,7 @@ export const PresentationSupportStory = defineStory({
             footer={<small>Visibility, navigation and host activity remain separate inputs.</small>}
           >
             <Grid columns={2} align="start" data-support-grid>
-              <Stack align="start" gap="normal">
+              <Stack align="start" gap="section">
                 <p>Show supporting detail, edit a draft, then hide and restore the same region.</p>
                 <Button
                   data-support-toggle
@@ -118,7 +118,7 @@ export const PresentationSupportStory = defineStory({
                     </Field>
                     <ActivityStatus name="controlled" />
                     <Reveal when={nested} transition="fade" data-support-nested>
-                      <Stack gap="compact" align="start">
+                      <Stack gap="group" align="start">
                         <Button>Nested detail action</Button>
                         <ActivityStatus name="nested" />
                         <Reveal at={0} data-support-step-zero>

@@ -174,7 +174,7 @@ test("auto grid responds to its container while layout gaps follow the theme", a
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.goto("/canvas.html?story=layout-stack");
   const stack = page
-    .locator('#story-root [data-slot="stack"][data-option-layout-gap="relaxed"]')
+    .locator('#story-root [data-slot="stack"][data-option-layout-gap="panel"]')
     .first();
   for (const scheme of ["light", "dark"]) {
     await page.getByRole("combobox", { name: "Appearance", exact: true }).selectOption(scheme);

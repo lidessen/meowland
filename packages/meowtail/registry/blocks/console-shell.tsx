@@ -72,8 +72,8 @@ export function ConsoleShell(props: ConsoleShellProps, context: ComponentRenderC
     <Sidebar
       label={props.workspace}
       header={
-        <Inline gap="compact" align="center" justify="between" style={{ flex: "1" }}>
-          <Inline gap="compact" align="center">
+        <Inline gap="group" align="center" justify="between" style={{ flex: "1" }}>
+          <Inline gap="group" align="center">
             <Icon name="box" size={18} />
             <Text variant="label">{props.workspace}</Text>
           </Inline>

@@ -15,7 +15,7 @@ agent takes in a host application. It does not cover developing the Meowland rep
 | shadcn `Button`, `Card`, `Dialog`… | The same names from `meowtail`, already styled by the standard theme      |
 | `npx shadcn add button`            | Nothing to copy: import it from `meowtail` and register it on the runtime |
 | React state and hooks              | `signal`, `derived`, `mapSignal` from `meowjsx/signal`; setup runs once   |
-| `flex gap-4`, `grid grid-cols-3`   | `Stack`, `Inline`, `Grid` with `gap="compact" \| "normal" \| "relaxed"`   |
+| `flex gap-4`, `grid grid-cols-3`   | `Stack`, `Inline`, `Grid` with `gap="group" \| "section" \| "panel"`      |
 | `text-sm text-muted-foreground`    | `Text variant="secondary" \| "caption" \| "eyebrow"`                      |
 | Tailwind utilities on an element   | `ui` class values from `meowtail/theme`, joined with `cx` from `meowcss`  |
 | `tailwind.config` colors and scale | `uiTokens` roles; light and dark values travel together                   |
@@ -136,7 +136,7 @@ export function Counter({ step = 1 }: { step?: number }) {
   const count = signal(0); // created once, in setup
   const label = derived(() => `Clicked ${count.value} times`);
   return (
-    <Inline gap="compact">
+    <Inline gap="group">
       <Button onClick={() => (count.value += step)}>Increment</Button>
       <Text variant="secondary">{label}</Text>
     </Inline>

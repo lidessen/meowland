@@ -138,7 +138,7 @@ export function TaskWorkbench(props: TaskWorkbenchProps, context: ComponentRende
         }}
         style={{ display: shown(listVisible), flex: when("0 0 340px", "none"), minWidth: 0 }}
       >
-        <Stack gap="normal">
+        <Stack gap="section">
           <SearchInput
             label={props.searchLabel}
             placeholder={`${props.searchLabel}…`}
@@ -155,7 +155,7 @@ export function TaskWorkbench(props: TaskWorkbenchProps, context: ComponentRende
         </Stack>
       </div>
       <div style={{ display: shown(detailVisible), flex: when("1 1 0", "none"), minWidth: 0 }}>
-        <Stack gap="normal">
+        <Stack gap="section">
           <div style={{ display: when("none", "block") }}>
             <Button
               variant="quiet"

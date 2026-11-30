@@ -125,7 +125,7 @@ export function RecordList(props: {
           title={field((value) => value.title)}
           description={field((value) => value.facts.join(" · "))}
           trailing={
-            <Inline gap="compact" align="center">
+            <Inline gap="group" align="center">
               {mapSignal(
                 field((value) => value.tag),
                 (tag) => (tag ? <Tag tone={tag.tone}>{tag.label}</Tag> : null),
@@ -138,7 +138,7 @@ export function RecordList(props: {
     );
   };
   return (
-    <Stack gap="compact" role="group" aria-label={props.label}>
+    <Stack gap="group" role="group" aria-label={props.label}>
       {keyed(
         props.groups,
         (group) => group.label,
@@ -146,7 +146,7 @@ export function RecordList(props: {
           const records = derived(() => group.value.records);
           return (
             <Stack gap="none">
-              <Inline gap="compact" align="center">
+              <Inline gap="group" align="center">
                 <Text variant="eyebrow">{derived(() => group.value.label)}</Text>
                 <Tag kind="count">{derived(() => String(group.value.records.length))}</Tag>
               </Inline>
@@ -179,7 +179,7 @@ export function RecordRow({ record }: { record: ConsoleRecord }) {
         description={record.facts.length ? record.facts.join(" · ") : undefined}
         trailing={
           record.tag || record.age ? (
-            <Inline gap="compact" align="center">
+            <Inline gap="group" align="center">
               {record.tag ? <Tag tone={record.tag.tone}>{record.tag.label}</Tag> : null}
               {record.age ? <span>{record.age}</span> : null}
             </Inline>
@@ -196,9 +196,9 @@ export function RecordRow({ record }: { record: ConsoleRecord }) {
  */
 export function CardRow(props: { title: Child; count?: number; end?: Child }) {
   return (
-    <Inline gap="compact" align="center" justify="between" wrap={false}>
+    <Inline gap="group" align="center" justify="between" wrap={false}>
       <LayoutItem grow shrink>
-        <Inline gap="compact" align="center" wrap={false}>
+        <Inline gap="group" align="center" wrap={false}>
           <CardTitle>{props.title}</CardTitle>
           {props.count ? <Tag kind="count">{String(props.count)}</Tag> : null}
         </Inline>
@@ -261,7 +261,7 @@ export function RecordCard(props: {
             ))}
           </Stack>
         ) : (
-          <Inline gap="compact" align="center" wrap={false}>
+          <Inline gap="group" align="center" wrap={false}>
             <StatusDot status="success" variant="glyph" />
             <Text variant="secondary">{props.empty}</Text>
           </Inline>
@@ -277,7 +277,7 @@ export function PropertiesPanel(props: {
   rows: readonly (readonly [string, Child])[];
 }) {
   return (
-    <Stack gap="compact" aria-label={props.label}>
+    <Stack gap="group" aria-label={props.label}>
       <Text variant="caption">{props.label}</Text>
       <DescriptionList layout="properties">
         {props.rows.map(([term, value]) => (
@@ -336,7 +336,7 @@ export function AgentRun(props: {
   return (
     <Card>
       <CardHeader>
-        <Inline gap="compact" align="center" justify="between" wrap={false}>
+        <Inline gap="group" align="center" justify="between" wrap={false}>
           <LayoutItem grow shrink>
             <Stack gap="none">
               <CardTitle>{props.title}</CardTitle>
@@ -347,7 +347,7 @@ export function AgentRun(props: {
         </Inline>
       </CardHeader>
       <CardContent>
-        <Stack gap="compact">
+        <Stack gap="group">
           {props.steps.map((step) => (
             <ChatToolCall
               density="row"
@@ -387,7 +387,7 @@ export function FollowUp(props: {
       submitLabel="Send follow-up"
       trailing={
         props.agent ? (
-          <Inline gap="compact" align="center">
+          <Inline gap="group" align="center">
             <Icon name="terminal" size={14} />
             <Text variant="caption">{props.agent}</Text>
           </Inline>
@@ -416,11 +416,11 @@ export function RecordDocument(props: {
   footer?: Child;
 }) {
   return (
-    <Stack gap="normal">
+    <Stack gap="section">
       {/* Where the record sits and what state it is in share one quiet line above the title. */}
-      <Inline gap="compact" align="center" justify="between" wrap={false}>
+      <Inline gap="group" align="center" justify="between" wrap={false}>
         <Text variant="caption">{props.crumbs.join(" / ")}</Text>
-        <Inline gap="compact" align="center" wrap={false}>
+        <Inline gap="group" align="center" wrap={false}>
           <StateMark state={props.state} />
           <Text variant="label">{props.stateLabel}</Text>
         </Inline>
@@ -428,7 +428,7 @@ export function RecordDocument(props: {
       <PageHeader title={props.title} description={props.lead} />
       {props.notice}
       {props.actions ? (
-        <Inline gap="compact" wrap>
+        <Inline gap="group" wrap>
           {props.actions}
         </Inline>
       ) : null}

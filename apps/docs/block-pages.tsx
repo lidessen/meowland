@@ -31,7 +31,7 @@ export function BlocksIndex({ blocks }: { blocks: readonly BlockEntry[] }): Chil
       description="Explore complete interfaces built from Meowtail components."
       width="full"
     >
-      <Stack gap="relaxed">
+      <Stack gap="panel">
         {featured ? (
           <Section title={featured.title} description={featured.description}>
             <BlockPreview block={featured} />
@@ -104,7 +104,7 @@ export function BlockPage({ block }: { block: BlockEntry }): Child {
       description={block.description}
       width="full"
     >
-      <Stack gap="relaxed">
+      <Stack gap="panel">
         <Section id="preview" title="Preview">
           <BlockPreview block={block} />
         </Section>
@@ -118,7 +118,7 @@ export function BlockPage({ block }: { block: BlockEntry }): Child {
           </p>
         </Section>
         <Section id="source" title="Source">
-          <Stack gap="normal">
+          <Stack gap="section">
             {ownFiles.map((file) => (
               <CodeSample source={file.source} file={file.path} />
             ))}

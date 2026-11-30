@@ -74,7 +74,7 @@ export const DialogV2Story = defineStory({
               };
             }}
           >
-            <Stack gap="compact">
+            <Stack gap="group">
               <DialogTitle>Review draft</DialogTitle>
               <DialogDescription>Keep the draft when presentation changes.</DialogDescription>
               <input aria-label="Dialog draft" />

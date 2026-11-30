@@ -23,7 +23,7 @@ export const DialogContentInsetsStory = defineStory({
               <DialogPanel
                 header={kind === "custom-header" ? <strong>Custom header</strong> : undefined}
               >
-                <Stack gap="normal">
+                <Stack gap="section">
                   <Button>First action</Button>
                   {kind !== "headerless-short"
                     ? Array.from({ length: 20 }, (_, index) => (

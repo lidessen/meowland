@@ -75,7 +75,7 @@ export const MermaidDiagramStory = defineStory({
             source={release}
           />
         </Specimen>
-        <Grid columns={2} gap="relaxed">
+        <Grid columns={2} gap="panel">
           <Specimen label="Sequence">
             <MermaidDiagram data-diagram="sequence" title="Review handshake" source={review} />
           </Specimen>
@@ -83,7 +83,7 @@ export const MermaidDiagramStory = defineStory({
             <MermaidDiagram data-diagram="state" title="Change lifecycle" source={lifecycle} />
           </Specimen>
         </Grid>
-        <Grid columns={2} gap="relaxed">
+        <Grid columns={2} gap="panel">
           <Specimen label="Pie" note="Slices take the shared chart series in order.">
             <MermaidDiagram data-diagram="pie" source={usage} />
           </Specimen>

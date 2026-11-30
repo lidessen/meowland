@@ -34,7 +34,7 @@ export const CardCompositionStory = defineStory({
   ],
   render: () => (
     <Measure>
-      <Stack gap="relaxed" data-card-example>
+      <Stack gap="panel" data-card-example>
         <Card as="article" aria-labelledby="card-project-title">
           <CardHeader>
             <CardTitle id="card-project-title">Component checks before release</CardTitle>

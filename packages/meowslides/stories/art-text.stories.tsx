@@ -18,7 +18,7 @@ export const ArtTextStory = defineStory({
       title: effect,
       steps: 0,
       render: () => (
-        <Stack gap="relaxed" justify="center" style={{ height: "100%", maxWidth: "1000px" }}>
+        <Stack gap="panel" justify="center" style={{ height: "100%", maxWidth: "1000px" }}>
           <small>{`FIELD NOTES / 0${index + 1} · ${effect}`}</small>
           <PresentationText as="h1" effect={effect}>
             Explain the complex clearly. <br />
@@ -33,7 +33,7 @@ export const ArtTextStory = defineStory({
       title: "Long titles and real text",
       steps: 0,
       render: () => (
-        <Stack gap="relaxed">
+        <Stack gap="panel">
           <small>LONG FORM / Long titles and multiple lines</small>
           <PresentationText as="h1" effect="editorial">
             Carry growing ideas and real long titles with a clearer structure
@@ -52,7 +52,7 @@ export const ArtTextStory = defineStory({
       title: "Native text seam",
       steps: 0,
       render: () => (
-        <Stack gap="relaxed">
+        <Stack gap="panel">
           <small>NATIVE TEXT / Selection and editing</small>
           <PresentationText
             as="h1"

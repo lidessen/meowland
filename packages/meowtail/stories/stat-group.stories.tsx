@@ -18,7 +18,7 @@ export const StatGroupStory = defineStory({
         size="compact"
         label="Status"
         value={
-          <Inline gap="compact" align="center">
+          <Inline gap="group" align="center">
             <StatusDot status="running" variant="glyph" />
             Running
           </Inline>

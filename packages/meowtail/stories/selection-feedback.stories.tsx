@@ -20,9 +20,9 @@ export const SegmentedFormStory = defineStory({
     const inside = signal("a");
     const outside = signal("a");
     return (
-      <Stack gap="relaxed" align="start">
+      <Stack gap="panel" align="start">
         <form id="segmented-inside">
-          <Stack gap="compact" align="start">
+          <Stack gap="group" align="start">
             <SegmentedControl
               id="inside-choice"
               name="mode"
@@ -38,7 +38,7 @@ export const SegmentedFormStory = defineStory({
             </Button>
           </Stack>
         </form>
-        <Stack gap="compact" align="start">
+        <Stack gap="group" align="start">
           <SegmentedControl
             id="outside-choice"
             name="mode"

@@ -12,7 +12,7 @@ export const Breadcrumbs = defineStory({
     "Earlier levels keep their links and the last item marks the current location; narrow screens may wrap long paths. These links jump to the example levels on this page.",
   covers: ["Breadcrumb", "navigation", "long-label"],
   render: () => (
-    <Stack gap="relaxed">
+    <Stack gap="panel">
       <Breadcrumb
         items={[
           { label: "Workspace", href: "#breadcrumb-workspace" },

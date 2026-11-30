@@ -26,7 +26,7 @@ export const CardResponsiveHeaderStory = defineStory({
   covers: ["narrow card", "sidebar", "intrinsic card", "action first", "optional description"],
   render: () => (
     <Measure width="wide">
-      <Stack gap="relaxed">
+      <Stack gap="panel">
         <Card data-card-responsive="wide">
           <CardHeader>
             <CardTitle>

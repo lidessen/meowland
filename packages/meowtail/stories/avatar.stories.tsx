@@ -21,14 +21,14 @@ export const AvatarStory = defineStory({
   render: () => (
     <Specimens>
       <Specimen label="Image and initials" note="Initials remain when no picture is given.">
-        <Inline gap="compact" align="center">
+        <Inline gap="group" align="center">
           <Avatar name="Ada Lovelace" src={portrait} />
           <Avatar name="Ada Lovelace" />
           <Avatar name="Grace Hopper" />
         </Inline>
       </Specimen>
       <Specimen label="Sizes" note="Small, default and large.">
-        <Inline gap="compact" align="center">
+        <Inline gap="group" align="center">
           <Avatar name="Ada Lovelace" size="small" />
           <Avatar name="Ada Lovelace" />
           <Avatar name="Ada Lovelace" size="large" />

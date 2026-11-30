@@ -44,7 +44,7 @@ function deliveryPreferences() {
 
   return (
     <Container width="narrow" as="main">
-      <Stack gap="relaxed">
+      <Stack gap="panel">
         <PageHeader
           title="Delivery preferences"
           description="Choose where project updates arrive and which ones deserve your attention."
@@ -70,7 +70,7 @@ function deliveryPreferences() {
             feedback.value = "Delivery preferences saved for this preview.";
           }}
         >
-          <Stack gap="relaxed">
+          <Stack gap="panel">
             <Fieldset>
               <FieldsetLegend>Account</FieldsetLegend>
               <FieldsetDescription>
@@ -171,7 +171,7 @@ function deliveryPreferences() {
               </FieldsetContent>
             </Fieldset>
 
-            <Stack gap="compact" align="start">
+            <Stack gap="group" align="start">
               <Button type="submit">Save preferences</Button>
               <span role="status" aria-live="polite" aria-atomic="true">
                 {status}

@@ -23,7 +23,7 @@ export const TagStory = defineStory({
       <SchemePair>
         {() => (
           <div style={{ display: "grid", gap: "16px" }}>
-            <Inline gap="compact" align="center">
+            <Inline gap="group" align="center">
               <Tag>Neutral tag</Tag>
               <Tag>2 completion conditions</Tag>
               <Tag tone="accent">Default</Tag>
@@ -35,7 +35,7 @@ export const TagStory = defineStory({
                 3
               </Tag>
             </Inline>
-            <Inline gap="compact" align="center">
+            <Inline gap="group" align="center">
               <Tag kind="path">docs/records/x.md</Tag>
               <Tag kind="path">deepseek-v4.1-flash</Tag>
               <Tag kind="path">v0.1.0</Tag>

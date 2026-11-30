@@ -22,7 +22,7 @@ export const SectionStory = defineStory({
   render: () => (
     <Container width="page">
       <Container width="content">
-        <Stack gap="normal">
+        <Stack gap="section">
           <Section
             title="Notifications"
             description="Choose how the project reaches you."
@@ -101,7 +101,7 @@ export const SectionLongContentStory = defineStory({
   render: () => (
     <Container width="page">
       <Container width="content">
-        <Stack gap="normal">
+        <Stack gap="section">
           <Section
             title={longSectionCopy.title}
             description={longSectionCopy.description}

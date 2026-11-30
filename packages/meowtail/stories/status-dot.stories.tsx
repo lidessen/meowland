@@ -49,14 +49,14 @@ export const StatusDotStory = defineStory({
                 </div>
               ))}
             </div>
-            <Inline align="center" gap="compact">
+            <Inline align="center" gap="group">
               <span style={{ fontSize: "12.5px", color: "var(--ui-ink-secondary)" }}>
                 With halo (the only leading status on a page)
               </span>
               <StatusDot status="running" halo />
               <StatusDot status="success" size={7} halo />
             </Inline>
-            <Inline align="center" gap="compact">
+            <Inline align="center" gap="group">
               <span style={{ fontSize: "12.5px", color: "var(--ui-ink-secondary)" }}>
                 Sizes 6 / 8 / 10
               </span>

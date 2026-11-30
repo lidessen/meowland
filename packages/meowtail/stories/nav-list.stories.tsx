@@ -26,7 +26,7 @@ export const NavListStory = defineStory({
     const feedback = signal("Action rows report their selection here.");
     return (
       <Measure width="page">
-        <Stack style={{ width: "min(100%, 280px)" }} gap="normal">
+        <Stack style={{ width: "min(100%, 280px)" }} gap="section">
           <NavList
             label="Documentation"
             activeId="section"
@@ -151,7 +151,7 @@ export const NavListLongLabelStory = defineStory({
   render() {
     return (
       <Measure width="page">
-        <Stack style={{ width: "min(100%, 220px)" }} gap="normal">
+        <Stack style={{ width: "min(100%, 220px)" }} gap="section">
           <NavList
             label="Component workspaces"
             activeId="long"

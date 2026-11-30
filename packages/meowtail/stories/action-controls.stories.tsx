@@ -24,7 +24,7 @@ export const IconButtonStory = defineStory({
     "Icon buttons keep an explicit accessible name; by default they carry one compact action and do not stuff text into an icon.",
   covers: ["IconButton", "label", "small / default", "disabled"],
   render: () => (
-    <Stack gap="relaxed" className="workshop-constrained">
+    <Stack gap="panel" className="workshop-constrained">
       <Toolbar label="Attachment and view actions">
         <IconButton size="small" label="Add attachment">
           <Icon name="paperclip" />
@@ -57,7 +57,7 @@ export const ToolbarStory = defineStory({
     "Actions move with the arrow keys; inputs and selects keep their own keyboard rules, and the toolbar wraps naturally when space runs out.",
   covers: ["Toolbar", "role=toolbar", "horizontal", "vertical", "mixed controls", "roving actions"],
   render: () => (
-    <Stack gap="relaxed" className="workshop-constrained">
+    <Stack gap="panel" className="workshop-constrained">
       <Specimen label="Preview actions" align="start">
         <Toolbar label="Preview actions">
           <Button size="small">Desktop</Button>

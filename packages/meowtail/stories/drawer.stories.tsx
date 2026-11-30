@@ -99,7 +99,7 @@ export const DrawerStory = defineStory({
             />
           }
         >
-          <Stack gap="compact">
+          <Stack gap="group">
             <NavItem
               label="Chat"
               icon={<Icon name="message-square" />}

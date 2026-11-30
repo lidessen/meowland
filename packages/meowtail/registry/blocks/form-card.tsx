@@ -135,9 +135,9 @@ export function FormCard(props: FormCardProps): Child {
           {props.description ? <CardDescription>{props.description}</CardDescription> : null}
         </CardHeader>
         <CardContent>
-          <Stack gap="normal">
+          <Stack gap="section">
             {short.length ? (
-              <Grid columns="auto" minColumnWidth="compact" gap="compact">
+              <Grid columns="auto" minColumnWidth="compact" gap="group">
                 {short.map((field) => (
                   <FieldView field={field} base={base} />
                 ))}
@@ -149,9 +149,9 @@ export function FormCard(props: FormCardProps): Child {
           </Stack>
         </CardContent>
         <CardFooter>
-          <Inline gap="compact" align="center" justify="between" wrap style={{ flex: "1" }}>
+          <Inline gap="group" align="center" justify="between" wrap style={{ flex: "1" }}>
             {props.note ? <Text variant="caption">{props.note}</Text> : <span />}
-            <Inline gap="compact" align="center">
+            <Inline gap="group" align="center">
               {props.onCancel ? (
                 <Button variant="quiet" size="small" onClick={props.onCancel}>
                   {props.cancelLabel ?? "Cancel"}

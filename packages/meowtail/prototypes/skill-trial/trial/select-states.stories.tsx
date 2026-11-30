@@ -148,8 +148,8 @@ export const DeliveryChoiceStory = defineStory({
           feedback.value = `Local list generated: ${destination}; ${contents}. After changing your choices, generate it again.`;
         }}
       >
-        <Stack gap="relaxed">
-          <Stack gap="compact">
+        <Stack gap="panel">
+          <Stack gap="group">
             <strong>Prepare a local delivery list</strong>
             <span style={{ textWrap: "balance" }}>
               First choose the delivery target, then select the outcomes to include. The list
@@ -185,7 +185,7 @@ export const DeliveryChoiceStory = defineStory({
           </RadioGroup>
           <fieldset style={{ border: "0", padding: "0", margin: "0" }}>
             <legend>Included outcomes</legend>
-            <Stack gap="compact">
+            <Stack gap="group">
               <Checkbox
                 name="contents"
                 value="Source code changes"

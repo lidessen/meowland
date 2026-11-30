@@ -18,7 +18,7 @@ export const ProjectTabs = defineStory({
     const selected = signal("overview");
     return (
       <Measure width="content">
-        <Stack gap="relaxed">
+        <Stack gap="panel">
           <Tabs
             id="project-tabs"
             label="Project views"

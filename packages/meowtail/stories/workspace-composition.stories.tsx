@@ -61,7 +61,7 @@ export const WorkspaceCompositionStory = defineStory({
           }
         >
           <Container width="content">
-            <Stack gap="relaxed">
+            <Stack gap="panel">
               <Card>
                 <CardContent>
                   <Field
@@ -81,7 +81,7 @@ export const WorkspaceCompositionStory = defineStory({
                 </CardContent>
               </Card>
 
-              <Stack gap="compact" data-workspace-composition-content>
+              <Stack gap="group" data-workspace-composition-content>
                 <Inline justify="between" align="center">
                   <strong>Checks</strong>
                   <Toolbar label="Check controls">
@@ -94,7 +94,7 @@ export const WorkspaceCompositionStory = defineStory({
                         )}
                       />
                       <PopoverContent keepMounted>
-                        <Stack gap="compact" align="start">
+                        <Stack gap="group" align="start">
                           <span>Keep checking the current draft after the window changes.</span>
                           <Button
                             size="small"

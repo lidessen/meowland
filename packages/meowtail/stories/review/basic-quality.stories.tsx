@@ -73,7 +73,7 @@ export const BasicQualityControlsStory = defineStory({
 
         <Specimen label="One row of every single-line control" align="start">
           {/* Top-aligned on purpose: the row only lines up if every height agrees. */}
-          <Inline gap="compact" align="start" data-mixed-row>
+          <Inline gap="group" align="start" data-mixed-row>
             <Input aria-label="Filter name" placeholder="Name" />
             <SearchInput label="Search files" placeholder="Search" />
             <NativeSelect aria-label="Status">

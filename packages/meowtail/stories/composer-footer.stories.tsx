@@ -32,9 +32,9 @@ export const ComposerFooterStory = defineStory({
     const sentCount = signal(0);
     return (
       <Measure width="content">
-        <Stack gap="relaxed">
+        <Stack gap="panel">
           <h2>Stacked composer footer</h2>
-          <Inline wrap gap="compact">
+          <Inline wrap gap="group">
             <Button
               variant="quiet"
               onClick={() => {

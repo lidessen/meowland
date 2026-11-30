@@ -46,7 +46,7 @@ export const PopoverContainerStory = defineStory({
           >
             <PopoverTrigger render={(props) => <Button {...props}>Edit settings</Button>} />
             <PopoverContent keepMounted>
-              <Stack gap="compact">
+              <Stack gap="group">
                 <div>
                   <PopoverTitle>Settings</PopoverTitle>
                   <PopoverDescription>Change the current draft.</PopoverDescription>
@@ -102,7 +102,7 @@ export const PopoverContainerStory = defineStory({
         <Popover id="modal-popover" modal>
           <PopoverTrigger render={(props) => <Button {...props}>Open modal settings</Button>} />
           <PopoverContent keepMounted>
-            <Stack gap="compact">
+            <Stack gap="group">
               <PopoverTitle>Modal settings</PopoverTitle>
               <Input aria-label="Modal draft" />
               <PopoverClose>Close modal settings</PopoverClose>
@@ -212,7 +212,7 @@ export const PopoverLiveOptionsStory = defineStory({
         >
           <PopoverTrigger render={(props) => <Button {...props}>Open live options</Button>} />
           <PopoverContent>
-            <Stack gap="compact">
+            <Stack gap="group">
               <PopoverTitle>Live options</PopoverTitle>
               <Input aria-label="Live draft" />
               <Button

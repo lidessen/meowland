@@ -68,7 +68,7 @@ export const TreeViewStory = defineStory({
       <Specimens>
         <Specimen label="Files" note="Local expansion; the host records the selection.">
           <Measure width="narrow">
-            <Stack gap="compact">
+            <Stack gap="group">
               <TreeView
                 label="Project files"
                 items={files}

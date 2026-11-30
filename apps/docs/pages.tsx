@@ -355,7 +355,7 @@ function summaryFor(state: DocsState, path: string): string | undefined {
 /** The component index: names and one-line summaries in two columns, without per-row icons. */
 function ComponentList({ state }: { state: DocsState }): Child {
   return (
-    <Stack gap="relaxed">
+    <Stack gap="panel">
       <CoverageSummary catalog={state.catalog} />
       {state.catalog.navigation.map((group) => (
         <div className="docs-index" id={kebabCase(group.label)}>
@@ -439,7 +439,7 @@ function PackagePage({
       id: "installation",
       title: "Installation",
       children: (
-        <Stack gap="compact">
+        <Stack gap="group">
           <InstallLine command={entry.install} />
           <Note>
             This guide follows the workspace source. The version badge comes from its package
@@ -473,7 +473,7 @@ function PackagePage({
       id: "playground",
       title: slides ? "Presentation playground" : "Playground",
       children: (
-        <Stack gap="compact">
+        <Stack gap="group">
           <Link href={slides ? "/gallery/slides/" : "/gallery/"}>
             {slides ? "Open the presentation playground" : "Open the component playground"}
           </Link>
@@ -521,7 +521,7 @@ function ComponentPage({
       id: "overview",
       title: "Overview",
       children: (
-        <Stack gap="relaxed">
+        <Stack gap="panel">
           <Badge tone="outline" size="small">
             {component.status}
           </Badge>
@@ -563,7 +563,7 @@ function ComponentPage({
           ? `These borrowed stories show ${displayName(component.title)} within another component or scene.`
           : undefined,
       children: stories.length ? (
-        <Stack gap="relaxed">
+        <Stack gap="panel">
           {stories.map((story) => (
             <StoryExample
               storyId={story.id}
@@ -623,7 +623,7 @@ function ComponentPage({
       id: "api",
       title: "API",
       children: (
-        <Stack gap="relaxed">
+        <Stack gap="panel">
           {notesFor(state.props?.get(component.title))}
           <div>
             <h3 className="docs-example-title">Props</h3>

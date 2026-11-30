@@ -18,7 +18,7 @@ export const ProgressStory = defineStory({
     return (
       <Measure width="narrow">
         <Stack>
-          <Stack gap="compact">
+          <Stack gap="group">
             <span>Reviewed 2 of 5 files</span>
             <Progress label="Reviewed 2 of 5 files" value={value} max={5} />
           </Stack>
@@ -42,7 +42,7 @@ export const ProgressStory = defineStory({
               More
             </Button>
           </ActionRow>
-          <Stack gap="compact">
+          <Stack gap="group">
             <span>Connecting to the workspace</span>
             <Progress label="Connecting to the workspace" />
           </Stack>

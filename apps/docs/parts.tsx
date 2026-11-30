@@ -85,7 +85,7 @@ export function StoryExample({
 }): Child {
   const preview = <Preview storyId={storyId} title={title} tall={tall} theme={theme} wide={wide} />;
   return (
-    <Stack gap="compact" className="docs-example">
+    <Stack gap="group" className="docs-example">
       <div className="docs-example-bar">
         <div className="docs-example-head">
           <h3 className="docs-example-title">{title}</h3>
@@ -153,7 +153,7 @@ function inheritedNote(extended: readonly string[]): Child | undefined {
     (entry) => entry !== "Props" && !entry.startsWith("ThemedProps<") && !entry.startsWith("("),
   );
   const shapes = unions.length ? (
-    <Stack gap="compact">
+    <Stack gap="group">
       <p className="docs-note">It also takes exactly one of these shapes:</p>
       {unions.flatMap(unionShapes).map((shape) => (
         <code className="docs-prop-type docs-prop-shape">{shape}</code>
@@ -163,7 +163,7 @@ function inheritedNote(extended: readonly string[]): Child | undefined {
   const note = inheritedSentence(extended.includes("Props"), others);
   if (!note && !shapes) return undefined;
   return (
-    <Stack gap="compact">
+    <Stack gap="group">
       {note}
       {shapes}
     </Stack>
@@ -234,7 +234,7 @@ export function PropsTable({
     return inherited ?? <Note>This component documents no props of its own.</Note>;
   }
   return (
-    <Stack gap="compact">
+    <Stack gap="group">
       <Table
         label="Props"
         columns={[
@@ -270,7 +270,7 @@ export function PropsTable({
 export function PartList({ meta }: { meta?: { readonly parts: readonly string[] } }): Child {
   if (!meta) return <p className="docs-note">This component has no registry metadata.</p>;
   return (
-    <Inline gap="compact" wrap>
+    <Inline gap="group" wrap>
       {meta.parts.map((part) => (
         <Badge tone="quiet" size="small">
           {part}

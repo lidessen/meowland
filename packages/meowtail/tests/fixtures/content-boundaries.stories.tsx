@@ -84,7 +84,7 @@ export const ContentBoundariesStory = defineStory({
             description={mapSignal(expanded, (value) => (value ? identity : "A short description"))}
             status={<Status state="warning" label={status} />}
             actions={
-              <Inline gap="compact">
+              <Inline gap="group">
                 <Button size="small" onClick={() => (expanded.value = !expanded.value)}>
                   Toggle details
                 </Button>

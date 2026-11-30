@@ -56,14 +56,14 @@ export const SkeletonBoundaryStory = defineStory({
         const appended = signal(false);
         const id = scheme === "light" ? "skeleton-boundary-demo" : "skeleton-boundary-other";
         return (
-          <Stack gap="normal">
+          <Stack gap="section">
             <SkeletonBoundary id={id} active={active} label={copy.loading}>
               <Card>
                 <CardHeader>
                   <CardTitle>{copy.project}</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <Stack gap="normal">
+                  <Stack gap="section">
                     <Inline align="center">
                       <img
                         src={image}
@@ -72,8 +72,8 @@ export const SkeletonBoundaryStory = defineStory({
                         alt="Project cover"
                         style={{ borderRadius: "10px" }}
                       />
-                      <Stack gap="compact">
-                        <Inline align="center" gap="compact">
+                      <Stack gap="group">
+                        <Inline align="center" gap="group">
                           <Icon name="folder" />
                           <span>Design resources</span>
                         </Inline>

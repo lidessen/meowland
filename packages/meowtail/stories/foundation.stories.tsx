@@ -42,7 +42,7 @@ export const ButtonsStory = defineStory({
   render: () => (
     <Measure width="narrow">
       <Stack data-button-composition>
-        <Stack as="header" gap="compact">
+        <Stack as="header" gap="group">
           <h2 style={{ margin: 0, fontSize: uiTokens.type.title, fontWeight: 600 }}>
             Ready to deliver this change
           </h2>
@@ -60,7 +60,7 @@ export const ButtonsStory = defineStory({
             Continue editing
           </Button>
         </ActionRow>
-        <Stack as="section" gap="compact" aria-label="Actions not yet available">
+        <Stack as="section" gap="group" aria-label="Actions not yet available">
           <span style={{ color: uiTokens.ink.secondary, fontSize: uiTokens.type.caption }}>
             No submission target selected yet
           </span>
@@ -84,9 +84,9 @@ export const ButtonsStory = defineStory({
         >
           Choose an action to see immediate feedback.
         </span>
-        <Inline as="section" gap="normal" aria-label="Discard draft demo">
+        <Inline as="section" gap="section" aria-label="Discard draft demo">
           <LayoutItem grow>
-            <Stack gap="compact">
+            <Stack gap="group">
               <h2 style={{ margin: 0, fontSize: uiTokens.type.body, fontWeight: 600 }}>
                 Start over
               </h2>
@@ -334,7 +334,7 @@ export const BadgesStory = defineStory({
         label="Regular badges"
         note="Words name a category, never a state; tone only groups them."
       >
-        <Inline gap="compact">
+        <Inline gap="group">
           <Badge tone="neutral">Docs</Badge>
           <Badge tone="accent">New</Badge>
           <Badge tone="success">Stable</Badge>
@@ -344,7 +344,7 @@ export const BadgesStory = defineStory({
         </Inline>
       </Specimen>
       <Specimen label="Compact badges">
-        <Inline gap="compact">
+        <Inline gap="group">
           <Badge size="small">Docs</Badge>
           <Badge size="small" tone="accent">
             New

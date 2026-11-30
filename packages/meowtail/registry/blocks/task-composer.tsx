@@ -149,7 +149,7 @@ function ComposerOptions(props: {
       <PopoverContent keepMounted align="end" placement="bottom">
         {/* The popover panel is 300px wide; the body scrolls when the settings outgrow the screen. */}
         <Stack
-          gap="normal"
+          gap="section"
           style={{
             maxHeight: "min(440px, 60vh)",
             overflowY: "auto",
@@ -168,8 +168,8 @@ function ComposerOptions(props: {
               values.length <= 3 &&
               values.every((option) => option.label.length <= 8);
             return (
-              <Stack gap="compact" style={{ flexShrink: 0, paddingBottom: "4px" }}>
-                <Inline gap="compact" align="center" wrap={false}>
+              <Stack gap="group" style={{ flexShrink: 0, paddingBottom: "4px" }}>
+                <Inline gap="group" align="center" wrap={false}>
                   {choice.icon}
                   <Text variant="label">{choice.label}</Text>
                 </Inline>
@@ -241,8 +241,8 @@ export function TaskComposer(props: TaskComposerProps) {
     });
   };
   return (
-    <Stack gap="normal" style={{ maxWidth: "640px", width: "100%", marginInline: "auto" }}>
-      <Stack gap="compact">
+    <Stack gap="section" style={{ maxWidth: "640px", width: "100%", marginInline: "auto" }}>
+      <Stack gap="group">
         <PageHeader title={props.heading} />
         {props.lead ? <Text variant="secondary">{props.lead}</Text> : null}
       </Stack>
@@ -266,7 +266,7 @@ export function TaskComposer(props: TaskComposerProps) {
         }}
         attachments={
           props.chips ? (
-            <Inline gap="compact" wrap role="group" aria-label="Context">
+            <Inline gap="group" wrap role="group" aria-label="Context">
               {keyed(
                 props.chips,
                 (chip) => chip.id,
@@ -284,7 +284,7 @@ export function TaskComposer(props: TaskComposerProps) {
           ) : undefined
         }
         trailing={
-          <Inline gap="compact" align="center" wrap>
+          <Inline gap="group" align="center" wrap>
             {/* With the choices, not beside the text: a narrow composer keeps the whole row for writing. */}
             {mention ? (
               <IconButton
@@ -337,9 +337,9 @@ export function TaskComposer(props: TaskComposerProps) {
       {props.starters?.length ? (
         // Stack sets its own display, so the empty-draft toggle sits on a plain wrapper.
         <div style={{ display: mapSignal(empty, (value) => (value ? "block" : "none")) }}>
-          <Stack gap="compact" aria-label="Starter prompts" role="group">
+          <Stack gap="group" aria-label="Starter prompts" role="group">
             <Text variant="eyebrow">Start from</Text>
-            <Grid columns="auto" minColumnWidth="compact" gap="compact">
+            <Grid columns="auto" minColumnWidth="compact" gap="group">
               {props.starters.map((starter) => (
                 <Item
                   as="button"

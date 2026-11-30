@@ -272,7 +272,7 @@ export function PartList({ meta }: { meta?: { readonly parts: readonly string[] 
   return (
     <Inline gap="group" wrap>
       {meta.parts.map((part) => (
-        <Badge tone="quiet" size="small">
+        <Badge variant="quiet" size="small">
           {part}
         </Badge>
       ))}

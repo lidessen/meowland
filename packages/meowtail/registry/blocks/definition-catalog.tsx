@@ -122,7 +122,7 @@ export function DefinitionCatalog(props: {
                       definition.name
                     )}
                   </Inline>,
-                  definition.trigger ? <Tag kind="path">{definition.trigger}</Tag> : "unknown",
+                  definition.trigger ? <Tag variant="path">{definition.trigger}</Tag> : "unknown",
                   definition.workflow ?? "inline steps",
                   definition.version ?? "unknown",
                   <Tag>{definition.source}</Tag>,

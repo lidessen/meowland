@@ -2,6 +2,7 @@ import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import {
+  Badge,
   Button,
   Drawer,
   DialogHeader,
@@ -10,7 +11,6 @@ import {
   NavItem,
   Stack,
   StatusDot,
-  Tag,
 } from "meowtail";
 
 export const InitiallyOpenDrawerStory = defineStory({
@@ -133,9 +133,9 @@ export const DrawerStory = defineStory({
               label="Reminders"
               icon={<Icon name="list-checks" />}
               badge={
-                <Tag kind="count" tone="warning">
+                <Badge size="small" tone="warning">
                   1
-                </Tag>
+                </Badge>
               }
               onClick={() => {
                 open.value = false;

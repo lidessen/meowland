@@ -1,23 +1,18 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { Inline, Tag } from "meowtail";
+import { Badge, Inline, Tag } from "meowtail";
 import { SchemePair } from "./scheme-pair";
 
 export const TagStory = defineStory({
   id: "tag-facts",
-  title: "Tag · Facts, counts and paths",
+  title: "Tag · Facts and paths",
   group: "Feedback and labels",
   groupOrder: 80,
   component: "Tag",
-  variant: "Neutral, accent and count",
+  variant: "Neutral, accent and warning",
   description:
-    "A tag is a static fact next to content and cannot be clicked. Neutral tags state a count or category, accent tags mark the current or default item, and the orange count is the only color that interrupts you; paths, model IDs and versions are checkable facts set in a monospace font.",
-  covers: [
-    "Tag tone neutral/accent/warning",
-    "kind label/count/path",
-    "long path",
-    "light and dark",
-  ],
+    "Tags label categories and facts next to content. Accent marks the current item, and the path variant sets file paths, model IDs and versions in a monospace font.",
+  covers: ["Tag tone neutral/accent/warning", "variant label/path", "long path", "light and dark"],
   render() {
     return (
       <SchemePair>
@@ -27,24 +22,48 @@ export const TagStory = defineStory({
               <Tag>Neutral tag</Tag>
               <Tag>2 completion conditions</Tag>
               <Tag tone="accent">Default</Tag>
-              <Tag tone="warning" kind="count">
-                1
-              </Tag>
-              <Tag kind="count">128</Tag>
-              <Tag tone="accent" kind="count">
-                3
-              </Tag>
+              <Tag tone="warning">Needs attention</Tag>
             </Inline>
             <Inline gap="group" align="center">
-              <Tag kind="path">docs/records/x.md</Tag>
-              <Tag kind="path">deepseek-v4.1-flash</Tag>
-              <Tag kind="path">v0.1.0</Tag>
+              <Tag variant="path">docs/records/x.md</Tag>
+              <Tag variant="path">deepseek-v4.1-flash</Tag>
+              <Tag variant="path">v0.1.0</Tag>
             </Inline>
             <div style={{ maxWidth: "260px" }}>
-              <Tag kind="path">
+              <Tag variant="path">
                 docs/records/2026-10-09-ui-systematic-design/reference/original.png
               </Tag>
             </div>
+          </div>
+        )}
+      </SchemePair>
+    );
+  },
+});
+
+export const BadgeStory = defineStory({
+  id: "badge-counts",
+  title: "Badge · Count treatments",
+  group: "Feedback and labels",
+  groupOrder: 80,
+  component: "Badge",
+  description: "Count badges keep the same tone across filled, soft, outlined and plain surfaces.",
+  render() {
+    return (
+      <SchemePair>
+        {() => (
+          <div style={{ display: "grid", gap: "12px" }}>
+            {(["soft", "outline", "solid", "quiet"] as const).map((variant) => (
+              <Inline gap="group" aria-label={variant}>
+                {(["neutral", "accent", "success", "warning", "danger"] as const).map(
+                  (tone, index) => (
+                    <Badge size="small" variant={variant} tone={tone}>
+                      {index + 1}
+                    </Badge>
+                  ),
+                )}
+              </Inline>
+            ))}
           </div>
         )}
       </SchemePair>

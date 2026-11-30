@@ -779,39 +779,34 @@
   {
     "name": "badge",
     "symbol": "Badge",
-    "description": "A non-interactive indicator for a status or count.",
+    "description": "A non-interactive count or short label.",
     "status": "Beta",
     "parts": ["root"],
     "options": {
+      "variant": {
+        "values": ["soft", "outline", "solid", "quiet"],
+        "default": "soft"
+      },
       "tone": {
-        "values": [
-          "neutral",
-          "accent",
-          "success",
-          "warning",
-          "danger",
-          "outline",
-          "solid",
-          "quiet"
-        ],
+        "values": ["neutral", "accent", "success", "warning", "danger"],
         "default": "neutral"
       },
       "size": {
-        "values": ["small", "default"],
-        "default": "default"
+        "values": ["small", "medium"],
+        "default": "medium"
       }
     },
     "props": [
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props) => Child",
         "optional": true,
         "liveness": "unknown"
       }
     ],
     "extends": ["Props", "ThemedProps<typeof badgeOptions>"],
     "behaviors": [],
-    "examples": ["badges"]
+    "examples": ["badges", "badge-counts"]
   },
   {
     "name": "breadcrumb",
@@ -7083,15 +7078,15 @@
         "values": ["neutral", "accent", "warning", "success", "danger"],
         "default": "neutral"
       },
-      "kind": {
-        "values": ["label", "count", "path"],
+      "variant": {
+        "values": ["label", "path"],
         "default": "label"
       }
     },
     "props": [
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props) => Child",
         "optional": true,
         "liveness": "unknown"
       },

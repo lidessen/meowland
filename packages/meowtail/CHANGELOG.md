@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Put count labels in Badge. Badge separates variants from tones, and Tag uses
+  the `label` and `path` variants.
 - Change the host element of layout, typography, Card, and DialogPanel parts through their
   `render` callback. Forward the supplied props to keep the part bindings and geometry.
 - Use `none`, `group`, `section`, and `panel` for layout gaps, including serialized

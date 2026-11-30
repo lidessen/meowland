@@ -12,21 +12,26 @@ import { ProcessGroup } from "../../../src/components/process-group";
 import { ProcessStep } from "../../../src/components/process-step";
 import { RailItem } from "../../../src/components/rail-item";
 import { RailSection } from "../../../src/components/rail-section";
+import { Badge } from "../../../src/components/badge";
 import { Tag } from "../../../src/components/tag";
 import { WorkCard } from "../../../src/components/work-card";
 import { createMeowtail } from "../../../src/registry/factory";
 
 defaultRuntime.use(createMeowtail());
 
-test("tags are static spans; count and path are separate kinds", () => {
+test("counts use Badge and paths use Tag with separate style axes", () => {
   const html = renderToHtml(
-    <Tag kind="count" tone="warning">
-      1
-    </Tag>,
+    <div>
+      <Badge size="small" variant="outline" tone="warning">
+        1
+      </Badge>
+      <Tag variant="path">docs/ui.md</Tag>
+    </div>,
   );
   expect(html).toContain("<span");
-  expect(html).toContain('data-option-tag-kind="count"');
-  expect(html).toContain('data-option-tag-tone="warning"');
+  expect(html).toContain('data-option-badge-variant="outline"');
+  expect(html).toContain('data-option-badge-tone="warning"');
+  expect(html).toContain('data-option-tag-variant="path"');
 });
 
 test("process group keeps native details and one row per step", () => {

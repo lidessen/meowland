@@ -30,20 +30,9 @@ export const PillStory = defineStory({
           <Button size="small">Refresh</Button>
         </Inline>
         <Inline>
-          {(
-            [
-              "outline",
-              "solid",
-              "neutral",
-              "quiet",
-              "success",
-              "accent",
-              "warning",
-              "danger",
-            ] as const
-          ).map((tone) => (
+          {(["neutral", "success", "accent", "warning", "danger"] as const).map((tone, index) => (
             <Badge size="small" tone={tone}>
-              {tone}
+              {index + 1}
             </Badge>
           ))}
         </Inline>

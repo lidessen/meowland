@@ -46,17 +46,7 @@ export const tagStyles = css`
       color: ${uiTokens.status.danger};
       font-weight: ${uiTokens.type.weight.semibold};
     }
-    ${tagOptions.when({ kind: "count" })} {
-      min-width: 18px;
-      height: 18px;
-      padding: 0 6px;
-      border-radius: ${uiTokens.radius.full};
-      corner-shape: round;
-      font-size: ${uiTokens.type.micro};
-      line-height: 1;
-      font-weight: ${uiTokens.type.weight.semibold};
-    }
-    ${tagOptions.when({ kind: "path" })} {
+    ${tagOptions.when({ variant: "path" })} {
       display: inline-block;
       max-width: 100%;
       overflow: hidden;

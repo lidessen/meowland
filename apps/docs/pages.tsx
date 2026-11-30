@@ -493,7 +493,7 @@ function PackagePage({
       title={entry.title}
       description={entry.summary}
       actions={
-        <Badge tone="outline" size="small">
+        <Badge variant="outline" size="small">
           {entry.version === "unpublished" ? "Unpublished" : `Source v${entry.version}`}
         </Badge>
       }
@@ -522,7 +522,7 @@ function ComponentPage({
       title: "Overview",
       children: (
         <Stack gap="panel">
-          <Badge tone="outline" size="small">
+          <Badge variant="outline" size="small">
             {component.status}
           </Badge>
           <p>{component.summary ?? "Component reference, examples and available metadata."}</p>

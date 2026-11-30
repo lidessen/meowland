@@ -1,26 +1,25 @@
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
-import { h, type Props, type Context } from "meowjsx";
+import { composePartRef, h, type Child, type Props, type Context } from "meowjsx";
 
 import { badgeOptions } from "./badge.options";
 export { badgeOptions } from "./badge.options";
 
 export interface BadgeProps extends Props, ThemedProps<typeof badgeOptions> {
-  className?: Props["className"];
+  render?: (props: Props) => Child;
 }
 
-/** A non-interactive indicator for a status or count. */
+/** A non-interactive count or short label. */
 export function Badge(
-  { children, className, ref, ...props }: BadgeProps,
+  { children, render, ref, ...props }: BadgeProps,
   context: Context<typeof Badge>,
 ) {
-  return (
-    <span {...props} className={className} ref={[context.parts.root, ref]}>
-      {children}
-    </span>
-  );
+  const bindings: Props = { ...props, children, ref: [composePartRef(context.parts.root), ref] };
+  return render ? render(bindings) : <span {...bindings} />;
 }
 Badge.meta = {
   name: "badge",
   parts: ["root"],
-  style: defineStyleProps(badgeOptions, { defaults: { tone: "neutral", size: "default" } }),
+  style: defineStyleProps(badgeOptions, {
+    defaults: { variant: "soft", tone: "neutral", size: "medium" },
+  }),
 } as const;

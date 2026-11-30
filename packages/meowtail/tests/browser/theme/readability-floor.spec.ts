@@ -94,3 +94,46 @@ test("metadata and warning text keep the normal-text contrast floor in both sche
     ).toBeGreaterThanOrEqual(4.5);
   }
 });
+
+test("Badge treatments keep each tone readable on light and dark surfaces", async ({ page }) => {
+  await page.goto("/canvas.html?story=badge-counts");
+  await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+  const badges = page.locator('[data-slot="badge"]');
+  await expect(badges).toHaveCount(40);
+  const samples = await badges.evaluateAll((nodes) => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 1;
+    const paint = canvas.getContext("2d")!;
+    const pixel = () => Array.from(paint.getImageData(0, 0, 1, 1).data.slice(0, 3));
+    const fill = (color: string) => {
+      paint.fillStyle = color;
+      paint.fillRect(0, 0, 1, 1);
+    };
+    return nodes.map((badge) => {
+      const ancestors: Element[] = [];
+      for (let node: Element | null = badge; node; node = node.parentElement)
+        ancestors.unshift(node);
+      fill("white");
+      for (const node of ancestors) fill(getComputedStyle(node).backgroundColor);
+      const background = pixel();
+      fill(getComputedStyle(badge).color);
+      return {
+        background,
+        foreground: pixel(),
+        scheme: badge
+          .closest("[data-meowcss-color-scheme]")
+          ?.getAttribute("data-meowcss-color-scheme"),
+        variant: badge.getAttribute("data-option-badge-variant"),
+        tone: badge.getAttribute("data-option-badge-tone"),
+      };
+    });
+  });
+  for (const sample of samples) {
+    expect
+      .soft(
+        contrast(sample.foreground, sample.background),
+        `${sample.scheme} ${sample.variant} ${sample.tone}`,
+      )
+      .toBeGreaterThanOrEqual(4.5);
+  }
+});

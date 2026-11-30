@@ -24,10 +24,9 @@ Use `ResourceLink` for an actionable reference to an openable file, record, or a
 
 ## Labels and filters: keep with distinct jobs
 
-Use `Badge` for a non-interactive count; under contract v2 a status always goes through a
-status carrier, never a `Badge`. Use `Tag` for a categorical or
-metadata label; under contract v2 counts belong to `Badge` and `Tag` drops `kind: "count"`. A removable tag needs a separate host-provided removal action; `Tag` does not
-currently expose an `onRemove` prop.
+Use `Badge` for a non-interactive count, `Tag` for a category or path, and a status
+carrier for work status. The host supplies `onRemove` and the accessible label for a
+removable tag.
 
 Use `Pill` for a compact toggle or filter chip. A pressed-state prop or change callback gives
 it a button. `pressed`, `defaultPressed`, and `onPressedChange` own the behavior, and

@@ -422,6 +422,16 @@
       "source": "src/components/command-palette.tsx"
     },
     {
+      "name": "command-palette-content",
+      "symbol": "CommandPaletteContent",
+      "source": "src/components/command-palette.tsx"
+    },
+    {
+      "name": "command-palette-trigger",
+      "symbol": "CommandPaletteTrigger",
+      "source": "src/components/command-palette.tsx"
+    },
+    {
       "name": "command-trigger",
       "symbol": "CommandTrigger",
       "source": "src/components/command-trigger.tsx"
@@ -1597,11 +1607,6 @@
       "component": "combobox-item",
       "kind": "liveness",
       "detail": "value"
-    },
-    {
-      "component": "command-palette",
-      "kind": "change-details",
-      "detail": "onOpenChange"
     },
     {
       "component": "composer-panel",

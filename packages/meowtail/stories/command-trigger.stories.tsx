@@ -1,7 +1,13 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { CommandPalette, CommandTrigger, Stack } from "meowtail";
+import {
+  CommandPalette,
+  CommandPaletteTrigger,
+  CommandPaletteContent,
+  CommandTrigger,
+  Stack,
+} from "meowtail";
 
 export const CommandTriggerStory = defineStory({
   id: "command-trigger",
@@ -17,28 +23,26 @@ export const CommandTriggerStory = defineStory({
     const open = signal(false);
     return (
       <Stack gap="section" style={{ width: "min(100%, 320px)" }}>
-        <CommandTrigger
-          label="Search or run a command"
-          shortcut={["⌘", "K"]}
-          onClick={() => {
-            open.value = true;
-          }}
-        />
-        <CommandTrigger label="Search tasks" shortcut={["Ctrl", "K"]} disabled />
         <CommandPalette
           open={open}
-          onOpenChange={(next: boolean) => {
+          onOpenChange={(next) => {
             open.value = next;
           }}
-          commands={[
+          items={[
             { id: "new-task", label: "New task", group: "Tasks", shortcut: ["C"] },
             { id: "inbox", label: "Go to Inbox", group: "Navigate" },
             { id: "runs", label: "Go to Runs", group: "Navigate" },
           ]}
-          onRun={() => {
-            open.value = false;
-          }}
-        />
+          onRun={() => {}}
+        >
+          <CommandPaletteTrigger
+            render={(bindings) => (
+              <CommandTrigger {...bindings} label="Search or run a command" shortcut={["⌘", "K"]} />
+            )}
+          />
+          <CommandPaletteContent />
+        </CommandPalette>
+        <CommandTrigger label="Search tasks" shortcut={["Ctrl", "K"]} disabled />
       </Stack>
     );
   },

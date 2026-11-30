@@ -7,10 +7,10 @@ export const commandPaletteStyles = css`
     display: contents;
   }
   /* An overlay surface like Dialog, wider for result rows and placed in the upper third. */
-  ${palette.dialog} {
+  ${palette.content} {
     box-sizing: border-box;
     width: min(560px, calc(100vw - 32px));
-    max-height: min(480px, calc(100dvh - 32px));
+    max-height: min(480px, calc(100dvh - min(15vh, 120px) - 16px));
     margin: min(15vh, 120px) auto auto;
     padding: 0;
     border: 0;
@@ -21,12 +21,12 @@ export const commandPaletteStyles = css`
     font: ${uiTokens.type.body} / ${uiTokens.type.line.bodyCompact} ${uiTokens.type.sans};
     overflow: hidden;
   }
-  ${palette.dialog}[open] {
+  ${palette.content}[open] {
     display: flex;
     flex-direction: column;
     animation: ui-command-palette-enter ${uiTokens.motion.draw} ${uiTokens.motion.enter};
   }
-  ${palette.dialog}::backdrop {
+  ${palette.content}::backdrop {
     background: ${uiTokens.surface.scrim};
   }
   @keyframes ui-command-palette-enter {
@@ -72,14 +72,14 @@ export const commandPaletteStyles = css`
     padding: 6px;
   }
   ${palette.group}[hidden],
-  ${palette.option}[hidden],
+  ${palette.item}[hidden],
   ${palette.empty}[hidden] {
     display: none;
   }
   ${palette.group} + ${palette.group}:not([hidden]) {
     margin-top: 4px;
   }
-  ${palette.heading} {
+  ${palette.groupLabel} {
     padding: 8px 10px 4px;
     color: ${uiTokens.ink.tertiary};
     font-size: ${uiTokens.type.micro};
@@ -88,7 +88,7 @@ export const commandPaletteStyles = css`
     letter-spacing: ${uiTokens.type.trackingCaps};
     text-transform: uppercase;
   }
-  ${palette.option} {
+  ${palette.item} {
     display: flex;
     align-items: center;
     gap: ${uiTokens.space.group};
@@ -97,10 +97,10 @@ export const commandPaletteStyles = css`
     border-radius: ${uiTokens.radius.md};
     cursor: pointer;
   }
-  ${palette.option}[aria-selected="true"] {
+  ${palette.item}[aria-selected="true"] {
     background: ${uiTokens.state.hover};
   }
-  ${palette.option}[aria-disabled="true"] {
+  ${palette.item}[aria-disabled="true"] {
     opacity: 0.4;
     cursor: not-allowed;
   }
@@ -137,7 +137,7 @@ export const commandPaletteStyles = css`
     white-space: nowrap;
   }
   @media (prefers-reduced-motion: reduce) {
-    ${palette.dialog}[open] {
+    ${palette.content}[open] {
       animation: none;
     }
   }

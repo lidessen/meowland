@@ -1,10 +1,17 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { ActionRow, Button, CommandPalette, type CommandPaletteCommand } from "meowtail";
+import {
+  ActionRow,
+  Button,
+  CommandPalette,
+  CommandPaletteContent,
+  CommandPaletteTrigger,
+  type CommandPaletteItem,
+} from "meowtail";
 import { Note, Specimen, Specimens } from "./specimen";
 
-const commands: readonly CommandPaletteCommand[] = [
+const commands: readonly CommandPaletteItem[] = [
   {
     id: "new-chat",
     label: "New conversation",
@@ -51,7 +58,7 @@ export const CommandPaletteStory = defineStory({
   groupOrder: 30,
   component: "CommandPalette",
   description:
-    "The host opens the palette from a button or its own ⌘K shortcut. Every word of the query must match a label, group or keyword; arrow keys move, Enter runs and focus returns to the opener before the command runs.",
+    "The host opens the palette from a button or its own ⌘K shortcut. Every word of the query must match a label, group or keyword; arrow keys move, Enter runs and a successful action closes the palette and returns focus to the opener.",
   covers: ["CommandPalette filter", "CommandPalette run", "focus return", "disabled command"],
   render: () => {
     const open = signal(false);
@@ -59,38 +66,45 @@ export const CommandPaletteStory = defineStory({
     return (
       <Specimens>
         <Specimen label="Workspace commands" note="Press ⌘K or Ctrl+K, or use the button.">
-          <ActionRow>
-            <Button
-              variant="outline"
-              onClick={() => {
-                open.value = true;
-              }}
-              ref={(button: HTMLButtonElement) => {
-                const doc = button.ownerDocument;
-                const shortcut = (event: KeyboardEvent) => {
-                  if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
-                    event.preventDefault();
-                    open.value = true;
-                  }
-                };
-                doc.addEventListener("keydown", shortcut);
-                return () => doc.removeEventListener("keydown", shortcut);
-              }}
-            >
-              Open command palette
-            </Button>
-          </ActionRow>
-          <Note role="status">{ran}</Note>
           <CommandPalette
             open={open}
             onOpenChange={(next) => {
               open.value = next;
             }}
-            commands={commands}
+            items={commands}
             onRun={(id) => {
               ran.value = `Ran ${commands.find((command) => command.id === id)?.label}.`;
             }}
-          />
+          >
+            <ActionRow>
+              <CommandPaletteTrigger
+                render={(bindings) => (
+                  <Button
+                    variant="outline"
+                    {...bindings}
+                    ref={[
+                      bindings.ref,
+                      (button: HTMLButtonElement) => {
+                        const doc = button.ownerDocument;
+                        const shortcut = (event: KeyboardEvent) => {
+                          if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
+                            event.preventDefault();
+                            open.value = true;
+                          }
+                        };
+                        doc.addEventListener("keydown", shortcut);
+                        return () => doc.removeEventListener("keydown", shortcut);
+                      },
+                    ]}
+                  >
+                    Open command palette
+                  </Button>
+                )}
+              />
+            </ActionRow>
+            <Note role="status">{ran}</Note>
+            <CommandPaletteContent />
+          </CommandPalette>
         </Specimen>
       </Specimens>
     );

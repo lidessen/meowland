@@ -2565,98 +2565,97 @@
   {
     "name": "command-palette",
     "symbol": "CommandPalette",
-    "description": "Search the host's commands, run one, and give focus back to where the reader was.",
+    "description": "Search host commands in a shared native modal dialog.",
     "status": "Beta",
     "parts": [
       "root",
-      "dialog",
+      "trigger",
+      "content",
       "search",
       "searchIcon",
       "input",
       "list",
       "group",
-      "heading",
-      "option",
+      "groupLabel",
+      "item",
       "icon",
       "label",
       "empty",
       "count"
     ],
+    "agentActions": ["open", "close", "setOpen"],
     "options": {},
     "props": [
       {
-        "name": "open",
-        "type": "MaybeSignal<boolean>",
-        "optional": false,
-        "description": "Required; the host owns the state and registers the shortcut that opens it.",
-        "liveness": "signal"
-      },
-      {
-        "name": "onOpenChange",
-        "type": "(open: boolean) => void",
-        "optional": false,
-        "description": "Called with false when the reader dismisses the palette or runs a command.",
+        "name": "id",
+        "type": "string",
+        "optional": true,
+        "default": "elementId(\"command-palette\")",
         "liveness": "unknown"
       },
       {
-        "name": "commands",
-        "type": "MaybeSignal<readonly CommandPaletteCommand[]>",
+        "name": "open",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean, details: ChangeDetails<DialogOpenChangeReason>) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "dismissible",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "onDismissAttempt",
+        "type": "(attempt: { reason: DialogOpenChangeReason; event: Event }) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "controller",
+        "type": "DialogController",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props, state: DialogPartState) => Child",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "items",
+        "type": "MaybeSignal<readonly CommandPaletteItem[]>",
         "optional": false,
         "liveness": "signal"
       },
       {
         "name": "onRun",
-        "type": "(id: string) => void",
+        "type": "(id: string, details: ChangeDetails<ActionChangeReason>) => void | Promise<void>",
         "optional": false,
-        "description": "Called after the palette has closed and focus has returned to the opener.",
         "liveness": "unknown"
       },
       {
-        "name": "label",
-        "type": "string",
+        "name": "labels",
+        "type": "MaybeSignal<CommandPaletteLabels>",
         "optional": true,
-        "description": "Accessible name of the dialog.",
-        "default": "\"Command palette\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "searchLabel",
-        "type": "string",
-        "optional": true,
-        "default": "\"Search commands\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "placeholder",
-        "type": "string",
-        "optional": true,
-        "default": "\"Type a command\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "emptyMessage",
-        "type": "string",
-        "optional": true,
-        "default": "\"No matching commands\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "resultsMessage",
-        "type": "(count: number) => string",
-        "optional": true,
-        "description": "The polite count announced as the query changes.",
-        "default": "(count) => (count === 1 ? \"1 command\" : `${count} commands`)",
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
-        "optional": true,
-        "liveness": "unknown"
+        "liveness": "signal"
       }
     ],
     "extends": ["Props"],
-    "behaviors": ["createListbox"],
+    "behaviors": ["createListbox", "uniqueListboxItems"],
     "examples": ["command-palette"]
   },
   {

@@ -179,6 +179,20 @@ layer at a time and returns focus to its trigger.
 </Menu>
 ```
 
+`CommandPalette` filters the host's `items` by label, group and keywords. Compose a
+`CommandPaletteTrigger` and `CommandPaletteContent` inside it. The host registers opening
+shortcuts; item shortcut labels are display only. `onRun(id, details)` runs while the palette is
+open and can cancel the action. A returned promise keeps the palette open until it succeeds;
+rejection keeps it open and announces the error. After success, the palette requests closure.
+If a controlled owner refuses to close, the completed action is not repeated on a later dismissal.
+
+```tsx
+<CommandPalette items={commands} onRun={(id) => runCommand(id)}>
+  <CommandPaletteTrigger>Search commands</CommandPaletteTrigger>
+  <CommandPaletteContent />
+</CommandPalette>
+```
+
 `TerminalBlock`, `ReadBlock`, `DiffBlock`, `SearchBlock`, `WebBlock`, and `JsonBlock/JsonTree`
 display host-provided output; components do not execute tools or read files. `ReadBlock` accepts `lang`, loads highlighting when it first enters the viewport, and keeps unknown languages as plain text.
 `TerminalBlock` accepts a Signal for `output`; its viewport follows new output until the reader scrolls away and resumes at the end. Copy always receives the complete current output, including lines hidden by the display cap.

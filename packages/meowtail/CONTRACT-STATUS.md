@@ -1,6 +1,6 @@
 # Component contract status
 
-This table is generated from the v2 static audit: 307 component entries and 23 findings (change-details: 11, liveness: 8, props-uninspected: 3, retired-prop: 1). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
+This table is generated from the v2 static audit: 309 component entries and 22 findings (change-details: 10, liveness: 8, props-uninspected: 3, retired-prop: 1). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
 
 The audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness and owned JSX state. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).
 
@@ -89,7 +89,9 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `combobox-list`                    | Experimental | None detected by these rules                                                                          |
 | `combobox-status`                  | Experimental | None detected by these rules                                                                          |
 | `combobox-trigger`                 | Experimental | None detected by these rules                                                                          |
-| `command-palette`                  | Beta         | change-details: `onOpenChange`                                                                        |
+| `command-palette`                  | Beta         | None detected by these rules                                                                          |
+| `command-palette-content`          | Experimental | None detected by these rules                                                                          |
+| `command-palette-trigger`          | Experimental | None detected by these rules                                                                          |
 | `command-trigger`                  | Experimental | None detected by these rules                                                                          |
 | `composer-panel`                   | Beta         | change-details: `onValueChange`                                                                       |
 | `container`                        | Beta         | None detected by these rules                                                                          |

@@ -174,3 +174,18 @@ on pointer activation.
 The related browser suites passed 11 tests in Chromium and 7 in WebKit, including
 390px switching, focus restoration and the typography of standalone and embedded
 entry pages. Meowpress's output snapshots cover the migrated entry compositions.
+
+## Command palette
+
+CommandPalette composes the native dialog and shared listbox. Search results
+track live item attributes. A command runs inside the open dialog and can be
+canceled before committing. While a command is pending, the palette suppresses
+another activation. Failure is announced in the dialog. A successful run requests
+closure, and a controlled owner can keep the palette open. That decision cannot
+run the command again.
+
+The integrated suites passed 44 tests in Chromium and 33 in WebKit. They include
+short-screen scrolling, keyboard and touch operation, focus return, and state
+updates when an item's id is unchanged. The full `meowtail/components` entry grew
+from 564,980 to 565,499 gzip bytes. Its limit moves to 566,000 bytes for the new
+command actions and public parts. The Button-only limit stays at 9,800 bytes.

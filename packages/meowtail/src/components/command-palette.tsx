@@ -1,53 +1,74 @@
-import { h, keyed, type Context, type Props } from "meowjsx";
-import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { createListbox } from "../behaviors";
+import { createContext, h, keyed, useContext, type Child, type Context } from "meowjsx";
+// Fragment is required by the classic JSX transform.
+// eslint-disable-next-line no-unused-vars
+import { Fragment } from "meowjsx";
+import { derived, signal, unwrap, type MaybeSignal, type Signal } from "meowjsx/signal";
+import { createListbox, uniqueListboxItems } from "../behaviors";
+import { createAnnouncements } from "../internal/announcer";
+import { dialogAgentOwner } from "../internal/dialog-agent";
+import { projectDialogPart } from "../internal/dialog-preset";
 import { Icon, type IconName } from "../icons/icon";
-import { activeElementInRoot, elementByIdInRoot } from "../shared/dom-root";
+import {
+  createChangeDetails,
+  type ActionChangeReason,
+  type ChangeDetails,
+} from "../shared/change-details";
+import { elementByIdInRoot } from "../shared/dom-root";
 import { elementId } from "../shared/element-id";
+import {
+  Dialog,
+  DialogContent,
+  DialogTrigger,
+  createDialogController,
+  type DialogController,
+  type DialogContentProps,
+  type DialogPartProps,
+  type DialogProps,
+} from "./dialog";
 import { Kbd } from "./kbd";
 
-export interface CommandPaletteCommand {
-  /** Unique in the list; reported to onRun. */
+export interface CommandPaletteItem {
+  /** Unique across the list; duplicate ids are not executable. */
   id: string;
   label: string;
-  /** Commands of one group are shown together, groups in order of first appearance. */
   group?: string;
-  /** Extra words the query matches, such as synonyms. */
   keywords?: readonly string[];
-  /** Effective key labels, owned by the host (for example ["⌘", "K"]). */
+  /** Display labels only; the host registers any shortcut. */
   shortcut?: readonly string[];
   icon?: IconName;
-  /** Shown and skipped by the arrow keys; never runs. */
   disabled?: boolean;
 }
-
-export interface CommandPaletteProps extends Props {
-  /** Required; the host owns the state and registers the shortcut that opens it. */
-  open: MaybeSignal<boolean>;
-  /** Called with false when the reader dismisses the palette or runs a command. */
-  onOpenChange: (open: boolean) => void;
-  commands: MaybeSignal<readonly CommandPaletteCommand[]>;
-  /** Called after the palette has closed and focus has returned to the opener. */
-  onRun: (id: string) => void;
-  /** Accessible name of the dialog. */
-  label?: string;
-  searchLabel?: string;
+export interface CommandPaletteLabels {
+  dialog?: string;
+  search?: string;
   placeholder?: string;
-  emptyMessage?: string;
-  /** The polite count announced as the query changes. */
-  resultsMessage?: (count: number) => string;
-  className?: Props["className"];
+  empty?: string;
+  results?: (count: number) => string;
+  actionError?: string;
 }
-
+export type CommandPaletteController = DialogController;
+export function createCommandPaletteController(): CommandPaletteController {
+  return createDialogController();
+}
+export interface CommandPaletteProps extends DialogProps {
+  modal?: never;
+  items: MaybeSignal<readonly CommandPaletteItem[]>;
+  onRun: (id: string, details: ChangeDetails<ActionChangeReason>) => void | Promise<void>;
+  labels?: MaybeSignal<CommandPaletteLabels>;
+  commands?: never;
+  label?: never;
+  searchLabel?: never;
+  placeholder?: never;
+  emptyMessage?: never;
+  resultsMessage?: never;
+}
 interface CommandGroup {
   key: string;
   name: string | undefined;
-  commands: readonly CommandPaletteCommand[];
+  commands: readonly CommandPaletteItem[];
 }
-
-/** Groups in order of first appearance; ungrouped commands form their own unnamed group. */
-function groupCommands(commands: readonly CommandPaletteCommand[]): CommandGroup[] {
-  const groups = new Map<string, CommandGroup & { commands: CommandPaletteCommand[] }>();
+function groupCommands(commands: readonly CommandPaletteItem[]): CommandGroup[] {
+  const groups = new Map<string, CommandGroup & { commands: CommandPaletteItem[] }>();
   for (const command of commands) {
     const key = command.group === undefined ? "" : `group:${command.group}`;
     let group = groups.get(key);
@@ -56,9 +77,8 @@ function groupCommands(commands: readonly CommandPaletteCommand[]): CommandGroup
   }
   return [...groups.values()];
 }
-
 /** Every query term must appear in the label, the group or a keyword. */
-export function commandMatches(command: CommandPaletteCommand, query: string): boolean {
+export function commandMatches(command: CommandPaletteItem, query: string): boolean {
   const text = [command.label, command.group ?? "", ...(command.keywords ?? [])]
     .join(" ")
     .toLocaleLowerCase();
@@ -68,113 +88,149 @@ export function commandMatches(command: CommandPaletteCommand, query: string): b
     .filter(Boolean)
     .every((term) => text.includes(term));
 }
+interface PaletteScope {
+  parts: Context<typeof CommandPalette>["parts"];
+  state?: Signal<boolean>;
+  input: HTMLInputElement | null;
+  query: ReturnType<typeof signal<string>>;
+  pending: ReturnType<typeof signal<boolean>>;
+  labels: Signal<CommandPaletteLabels>;
+  attachAnnouncer(element: HTMLElement): () => void;
+  body(): Child;
+}
+const paletteContext = createContext<PaletteScope | undefined>(undefined);
+function usePalette(): PaletteScope {
+  const scope = useContext(paletteContext);
+  if (!scope) throw new Error("CommandPalette parts must be rendered inside CommandPalette");
+  return scope;
+}
 
-/** Search the host's commands, run one, and give focus back to where the reader was. */
+/** Search host commands in a shared native modal dialog. */
 export function CommandPalette(
   {
-    open,
-    onOpenChange,
-    commands,
+    id = elementId("command-palette"),
+    items,
     onRun,
-    label = "Command palette",
-    searchLabel = "Search commands",
-    placeholder = "Type a command",
-    emptyMessage = "No matching commands",
-    resultsMessage = (count) => (count === 1 ? "1 command" : `${count} commands`),
-    className,
+    labels,
+    children,
+    render,
     ref,
+    controller,
     ...props
   }: CommandPaletteProps,
   context: Context<typeof CommandPalette>,
 ) {
-  const base = elementId("command-palette");
-  const listId = `${base}-list`;
+  const control = controller ?? createDialogController();
   const query = signal("");
   const chosen = signal<string | null>(null);
+  const pending = signal(false);
+  const pendingId = signal<string | null>(null);
+  const failedId = signal<string | null>(null);
   const domVersion = signal(0);
-  let dialog: HTMLDialogElement | undefined;
-  let input: HTMLInputElement | undefined;
-  let opener: HTMLElement | null = null;
-  let pending: string | undefined;
-  let alive = true;
-  context.onCleanup(() => {
-    alive = false;
-  });
-
-  const groups = derived(() => groupCommands(unwrap(commands)));
-  const matching = derived(() => {
-    const text = query.value;
-    return groups.value.flatMap((group) =>
-      group.commands.filter((command) => commandMatches(command, text)),
-    );
-  });
+  const liveLabels = derived(() => unwrap(labels) ?? {});
+  const groups = derived(() =>
+    groupCommands(uniqueListboxItems(unwrap(items), (item) => item.id).items),
+  );
+  const matching = derived(() =>
+    groups.value.flatMap((group) =>
+      group.commands.filter((command) => commandMatches(command, query.value)),
+    ),
+  );
   const enabled = derived(() => matching.value.filter((command) => !command.disabled));
-  // The chosen command while it still matches, else the first enabled match.
   const active = derived(() => {
     const ids = enabled.value.map((command) => command.id);
     return chosen.value !== null && ids.includes(chosen.value) ? chosen.value : ids[0];
   });
+  const announcements = createAnnouncements(context.runtime);
+  let generation = 0;
+  let alive = true;
+  let invoking = false;
+  let stopOpen = () => {};
+  const scope: PaletteScope = {
+    parts: context.parts,
+    input: null,
+    query,
+    pending,
+    labels: liveLabels,
+    attachAnnouncer: announcements.attach,
+    body() {
+      return body();
+    },
+  };
   const listbox: ReturnType<typeof createListbox<string>> = createListbox({
-    id: base,
+    id,
     focus: "virtual",
     loop: true,
     highlighted: chosen,
     get controller() {
-      return input;
+      return scope.input ?? undefined;
     },
     items: () =>
       matching.value.flatMap((command) => {
-        const el = input && elementByIdInRoot(input, listbox.idForKey(command.id));
+        const el = scope.input && elementByIdInRoot(scope.input, listbox.idForKey(command.id));
         return el
           ? [{ key: command.id, label: command.label, disabled: command.disabled, el }]
           : [];
       }),
   });
-  context.onCleanup(listbox.dispose);
+  context.onCleanup(() => {
+    alive = false;
+    generation++;
+    stopOpen();
+    listbox.dispose();
+  });
   context.effect(() => {
     void matching.value;
-    unwrap(open);
     queueMicrotask(() => {
       if (alive) domVersion.value++;
     });
   });
-
-  const restoreOpener = () => {
-    const target = opener;
-    opener = null;
-    if (target?.isConnected) target.focus();
-  };
-  const sync = () => {
-    if (!alive || !dialog?.isConnected) return;
-    if (unwrap(open)) {
-      if (dialog.open) return;
-      const focused = activeElementInRoot(dialog);
-      opener = focused instanceof HTMLElement && !dialog.contains(focused) ? focused : null;
-      query.value = "";
-      chosen.value = null;
-      if (input) input.value = "";
-      dialog.showModal();
-      input?.focus();
-    } else if (dialog.open) {
-      dialog.close();
+  const run = (id: string, event: Event) => {
+    const command = uniqueListboxItems(unwrap(items), (item) => item.id).items.find(
+      (item) => item.id === id,
+    );
+    if (!command || command.disabled || !scope.state?.value || pending.value || invoking) return;
+    const current = generation;
+    failedId.value = null;
+    const details = createChangeDetails("action-press" as const, event);
+    const reject = () => {
+      if (alive && generation === current && scope.state?.value) {
+        failedId.value = id;
+        announcements.announce(liveLabels.value.actionError ?? "Command failed.", "assertive");
+      }
+    };
+    const done = () => {
+      if (alive && generation === current && scope.state?.value && !details.canceled)
+        control.setOpen(false, { reason: "close-press", event });
+    };
+    invoking = true;
+    try {
+      let result: void | Promise<void>;
+      try {
+        result = onRun(id, details);
+      } catch {
+        reject();
+        return;
+      }
+      if (details.canceled) return;
+      if (result) {
+        pending.value = true;
+        pendingId.value = id;
+        void result.then(done, reject).finally(() => {
+          if (alive && generation === current) {
+            pending.value = false;
+            pendingId.value = null;
+          }
+        });
+      } else done();
+    } finally {
+      invoking = false;
     }
-  };
-  context.effect(() => {
-    unwrap(open);
-    sync();
-  });
-
-  const run = (id: string) => {
-    const command = unwrap(commands).find((candidate) => candidate.id === id);
-    if (!command || command.disabled || !dialog?.open) return;
-    // Close first, so focus is back with the opener before the command moves it anywhere.
-    pending = id;
-    dialog.close();
   };
   const navigate = (event: KeyboardEvent) => {
     chosen.value = active.value ?? null;
     const arrow = event.key === "ArrowDown" || event.key === "ArrowUp";
-    const Keyboard = input!.ownerDocument.defaultView!.KeyboardEvent;
+    const Keyboard = scope.input!.ownerDocument.defaultView!.KeyboardEvent;
     const navigation = arrow
       ? new Keyboard("keydown", { key: event.key, cancelable: true })
       : event;
@@ -182,171 +238,251 @@ export function CommandPalette(
     if (listbox.keydown(navigation) && chosen.value !== null) {
       const id = chosen.value;
       queueMicrotask(() => {
-        if (alive && dialog)
-          elementByIdInRoot(dialog, listbox.idForKey(id))?.scrollIntoView?.({ block: "nearest" });
+        if (alive && scope.input)
+          elementByIdInRoot(scope.input, listbox.idForKey(id))?.scrollIntoView?.({
+            block: "nearest",
+          });
       });
     }
   };
-
-  return (
-    <div {...props} className={className} ref={[context.parts.root, ref]}>
-      <dialog
-        aria-label={label}
-        onCancel={(event: Event) => {
-          // Dismissal goes through the owner, like Modal.
-          event.preventDefault();
-          if (alive) onOpenChange(false);
-        }}
-        onClose={() => {
-          if (!alive) return;
-          restoreOpener();
-          if (unwrap(open)) onOpenChange(false);
-          const id = pending;
-          pending = undefined;
-          if (id !== undefined) onRun(id);
-        }}
-        onClick={(event: MouseEvent) => {
-          // A backdrop click targets the dialog element itself.
-          if (alive && event.target === event.currentTarget) onOpenChange(false);
-        }}
-        ref={[
-          context.parts.dialog,
-          (element: HTMLDialogElement) => {
-            dialog = element;
-            queueMicrotask(sync);
-            return () => {
-              if (element.open) element.close();
-              dialog = undefined;
-            };
-          },
-        ]}
-      >
-        <div ref={context.parts.search}>
-          <span aria-hidden="true" ref={context.parts.searchIcon}>
-            <Icon name="search" />
-          </span>
-          <input
-            type="text"
-            role="combobox"
-            aria-label={searchLabel}
-            aria-expanded="true"
-            aria-controls={listId}
-            aria-autocomplete="list"
-            aria-activedescendant={derived(
-              () => (
-                domVersion.value,
-                active.value === undefined ? undefined : listbox.activeId(active.value)
-              ),
-            )}
-            placeholder={placeholder}
-            autoComplete="off"
-            spellcheck="false"
-            onInput={(event: Event) => {
-              query.value = (event.currentTarget as HTMLInputElement).value;
-              chosen.value = null;
-            }}
-            onKeyDown={(event: KeyboardEvent) => {
-              if (event.isComposing) return;
-              if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
-                navigate(event);
-              } else if (event.key === "Enter") {
-                event.preventDefault();
-                if (active.value !== undefined) run(active.value);
-              }
-            }}
-            ref={[
-              context.parts.input,
-              (element: HTMLInputElement) => {
-                input = element;
-              },
-            ]}
-          />
-        </div>
-        <div id={listId} role="listbox" aria-label={label} ref={context.parts.list}>
-          {keyed(
-            groups,
-            (group) => group.key,
-            (group) => {
-              const headingId = `${base}-${group.value.key || "ungrouped"}`;
-              const visible = derived(() =>
-                group.value.commands.some((command) => commandMatches(command, query.value)),
-              );
-              return (
-                <div
-                  role={group.value.name === undefined ? "presentation" : "group"}
-                  aria-labelledby={group.value.name === undefined ? undefined : headingId}
-                  hidden={derived(() => !visible.value)}
-                  ref={context.parts.group}
-                >
-                  {group.value.name === undefined ? null : (
-                    <div id={headingId} role="presentation" ref={context.parts.heading}>
-                      {derived(() => group.value.name ?? "")}
-                    </div>
-                  )}
-                  {keyed(
-                    derived(() => group.value.commands),
-                    (command) => command.id,
-                    (command) => {
-                      const id = command.value.id;
-                      return (
-                        <div
-                          id={listbox.idForKey(id)}
-                          role="option"
-                          aria-selected={derived(() => String(active.value === id))}
-                          aria-disabled={derived(() =>
-                            command.value.disabled ? "true" : undefined,
-                          )}
-                          hidden={derived(() => !commandMatches(command.value, query.value))}
-                          onMouseDown={(event: MouseEvent) => event.preventDefault()}
-                          onMouseMove={() => {
-                            if (!command.value.disabled && active.value !== id) chosen.value = id;
-                          }}
-                          onClick={() => run(id)}
-                          ref={context.parts.option}
-                        >
-                          {command.value.icon ? (
-                            <span aria-hidden="true" ref={context.parts.icon}>
-                              <Icon name={command.value.icon} />
-                            </span>
-                          ) : null}
-                          <span ref={context.parts.label}>
-                            {derived(() => command.value.label)}
-                          </span>
-                          {command.value.shortcut ? <Kbd keys={command.value.shortcut} /> : null}
-                        </div>
-                      );
-                    },
-                  )}
-                </div>
-              );
-            },
+  const listId = `${id}-list`;
+  const body = () => (
+    <>
+      <div ref={context.parts.search}>
+        <span aria-hidden="true" ref={context.parts.searchIcon}>
+          <Icon name="search" />
+        </span>
+        <input
+          type="text"
+          role="combobox"
+          aria-label={derived(() => liveLabels.value.search ?? "Search commands")}
+          aria-expanded="true"
+          aria-controls={listId}
+          aria-autocomplete="list"
+          aria-activedescendant={derived(
+            () => (
+              domVersion.value,
+              active.value === undefined ? undefined : listbox.activeId(active.value)
+            ),
           )}
-        </div>
-        <p hidden={derived(() => matching.value.length > 0)} ref={context.parts.empty}>
-          {emptyMessage}
-        </p>
-        <p role="status" ref={context.parts.count}>
-          {derived(() => resultsMessage(matching.value.length))}
-        </p>
-      </dialog>
-    </div>
+          placeholder={derived(() => liveLabels.value.placeholder ?? "Type a command")}
+          value={query}
+          autoComplete="off"
+          spellcheck="false"
+          onInput={(event: Event) => {
+            query.value = (event.currentTarget as HTMLInputElement).value;
+            chosen.value = null;
+          }}
+          onKeyDown={(event: KeyboardEvent) => {
+            if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
+            if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) navigate(event);
+            else if (event.key === "Enter") {
+              event.preventDefault();
+              if (active.value !== undefined) run(active.value, event);
+            }
+          }}
+          ref={[
+            context.parts.input,
+            (element: HTMLInputElement) => {
+              scope.input = element;
+              return () => {
+                if (scope.input === element) scope.input = null;
+              };
+            },
+          ]}
+        />
+      </div>
+      <div
+        id={listId}
+        role="listbox"
+        aria-label={derived(() => liveLabels.value.dialog ?? "Command palette")}
+        aria-busy={derived(() => (pending.value ? "true" : undefined))}
+        ref={context.parts.list}
+      >
+        {keyed(
+          groups,
+          (group) => group.key,
+          (group) => {
+            const headingId = `${id}-${group.value.key || "ungrouped"}`;
+            const visible = derived(() =>
+              group.value.commands.some((command) => commandMatches(command, query.value)),
+            );
+            return (
+              <div
+                role={group.value.name === undefined ? "presentation" : "group"}
+                aria-labelledby={group.value.name === undefined ? undefined : headingId}
+                hidden={derived(() => !visible.value)}
+                ref={context.parts.group}
+              >
+                {group.value.name === undefined ? null : (
+                  <div id={headingId} role="presentation" ref={context.parts.groupLabel}>
+                    {derived(() => group.value.name ?? "")}
+                  </div>
+                )}
+                {keyed(
+                  derived(() => group.value.commands),
+                  (command) => command.id,
+                  (command) => {
+                    const value = command.value.id;
+                    let pointer: PointerEvent | undefined;
+                    return (
+                      <div
+                        id={listbox.idForKey(value)}
+                        role="option"
+                        aria-selected={derived(() => String(active.value === value))}
+                        aria-disabled={derived(() =>
+                          command.value.disabled || pending.value ? "true" : undefined,
+                        )}
+                        data-pending={derived(() =>
+                          pending.value && pendingId.value === value ? "" : undefined,
+                        )}
+                        data-error={derived(() => (failedId.value === value ? "" : undefined))}
+                        hidden={derived(() => !commandMatches(command.value, query.value))}
+                        onPointerDown={(event: PointerEvent) => {
+                          pointer = event;
+                        }}
+                        onMouseDown={(event: MouseEvent) => event.preventDefault()}
+                        onMouseMove={() => {
+                          if (!pending.value && !command.value.disabled && active.value !== value)
+                            chosen.value = value;
+                        }}
+                        onClick={(event: MouseEvent) => {
+                          const origin =
+                            event.detail !== 0 &&
+                            pointer &&
+                            event.timeStamp - pointer.timeStamp < 750
+                              ? pointer
+                              : event;
+                          pointer = undefined;
+                          run(value, origin);
+                        }}
+                        ref={context.parts.item}
+                      >
+                        {derived(() => {
+                          const icon = command.value.icon;
+                          return icon ? (
+                            <span aria-hidden="true" ref={context.parts.icon}>
+                              <Icon name={icon} />
+                            </span>
+                          ) : null;
+                        })}
+                        <span ref={context.parts.label}>{derived(() => command.value.label)}</span>
+                        {derived(() => {
+                          const shortcut = command.value.shortcut;
+                          return shortcut ? <Kbd keys={shortcut} /> : null;
+                        })}
+                      </div>
+                    );
+                  },
+                )}
+              </div>
+            );
+          },
+        )}
+      </div>
+      <p hidden={derived(() => matching.value.length > 0)} ref={context.parts.empty}>
+        {derived(() => liveLabels.value.empty ?? "No matching commands")}
+      </p>
+      <p role="status" ref={context.parts.count}>
+        {derived(
+          () =>
+            liveLabels.value.results?.(matching.value.length) ??
+            (matching.value.length === 1 ? "1 command" : `${matching.value.length} commands`),
+        )}
+      </p>
+    </>
+  );
+  return (
+    <dialogAgentOwner.Provider value={context.parts.root}>
+      <Dialog
+        {...props}
+        id={id}
+        controller={control}
+        modal={true}
+        render={(bindings, state) => {
+          scope.state = state.open;
+          stopOpen = state.open.subscribe((open) => {
+            generation++;
+            pending.value = false;
+            pendingId.value = null;
+            failedId.value = null;
+            if (open) {
+              query.value = "";
+              chosen.value = null;
+            }
+          });
+          const value = projectDialogPart(bindings, context.parts.root, ref);
+          return render ? render(value, state) : <div {...value} />;
+        }}
+      >
+        <paletteContext.Provider value={scope}>{children}</paletteContext.Provider>
+      </Dialog>
+    </dialogAgentOwner.Provider>
   );
 }
 CommandPalette.meta = {
   name: "command-palette",
   parts: [
     "root",
-    "dialog",
+    "trigger",
+    "content",
     "search",
     "searchIcon",
     "input",
     "list",
     "group",
-    "heading",
-    "option",
+    "groupLabel",
+    "item",
     "icon",
     "label",
     "empty",
     "count",
   ],
+  agent: ["open", "close", "setOpen"],
 } as const;
+
+export interface CommandPaletteTriggerProps extends DialogPartProps {}
+export function CommandPaletteTrigger({
+  children,
+  render,
+  ref,
+  ...props
+}: CommandPaletteTriggerProps) {
+  const scope = usePalette();
+  return (
+    <DialogTrigger
+      {...props}
+      render={(bindings, state) => {
+        const value = { ...projectDialogPart(bindings, scope.parts.trigger, ref), children };
+        return render ? (
+          render(value, state)
+        ) : (
+          <button {...value} type="button">
+            {children}
+          </button>
+        );
+      }}
+    />
+  );
+}
+export interface CommandPaletteContentProps extends DialogContentProps {
+  children?: never;
+}
+export function CommandPaletteContent({ render, ref, ...props }: CommandPaletteContentProps) {
+  const scope = usePalette();
+  return (
+    <DialogContent
+      aria-label={derived(() => scope.labels.value.dialog ?? "Command palette")}
+      {...props}
+      initialFocus={props.initialFocus ?? (() => scope.input)}
+      render={(bindings, state) => {
+        const value = {
+          ...projectDialogPart(bindings, scope.parts.content, [ref, scope.attachAnnouncer]),
+          "aria-busy": derived(() => (scope.pending.value ? "true" : undefined)),
+          children: scope.body(),
+        };
+        return render ? render(value, state) : <dialog {...value} />;
+      }}
+    />
+  );
+}

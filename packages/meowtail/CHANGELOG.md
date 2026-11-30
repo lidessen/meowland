@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Compose CommandPalette with the native dialog and listbox. Support cancelable
+  command activation and keep feedback visible when an asynchronous command fails.
+
 - Compose Item, Stat, Entry, and ResourceLink with named content parts and native
   elements supplied through `render`. Keep the activating record for workbench focus return.
 

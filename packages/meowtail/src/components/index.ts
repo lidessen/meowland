@@ -332,9 +332,16 @@ export {
 export { Form, type FormProps } from "./form";
 export {
   CommandPalette,
+  CommandPaletteTrigger,
+  CommandPaletteContent,
+  createCommandPaletteController,
   commandMatches,
   type CommandPaletteProps,
-  type CommandPaletteCommand,
+  type CommandPaletteItem,
+  type CommandPaletteLabels,
+  type CommandPaletteController,
+  type CommandPaletteTriggerProps,
+  type CommandPaletteContentProps,
 } from "./command-palette";
 export {
   TreeView,

@@ -1,37 +1,83 @@
-import { expect, mock, test } from "bun:test";
+import { expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { createRuntime, h, signal } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { createMeowCssScanner, type UtilityResolver } from "../src/web";
+import { createClassScanner, type ClassEngine } from "../src/web";
 
-const resolve: UtilityResolver = (name) =>
-  ({
-    a: { declarations: "color: red;", bucket: 1, order: "a" },
-    b: { declarations: "display: grid;", bucket: 0, order: "b" },
-  })[name] ?? null;
+/** An engine that knows `a` and `b`, builds cumulatively and can be made ready on demand. */
+function fakeEngine() {
+  const seen = new Set<string>();
+  const calls: string[][] = [];
+  let open!: () => void;
+  let isReady = false;
+  const rules: Record<string, string> = { a: ".a { color: red; }", b: ".b { display: grid; }" };
+  const engine: ClassEngine = {
+    ready: new Promise<void>((resolve) => {
+      open = () => {
+        isReady = true;
+        resolve();
+      };
+    }),
+    build(candidates) {
+      calls.push([...candidates]);
+      for (const name of candidates) seen.add(name);
+      if (!isReady) return "";
+      return [...seen]
+        .filter((name) => rules[name])
+        .sort()
+        .map((name) => rules[name])
+        .join("\n");
+    },
+  };
+  return { engine, calls, open: () => open() };
+}
 
-function setup(scanner: ReturnType<typeof createMeowCssScanner>) {
+function setup(scanner: ReturnType<typeof createClassScanner>) {
   const document = new Window().document as unknown as Document;
   const container = document.createElement("main");
   return { document, container, web: createWebRenderer(createRuntime({ plugins: [scanner] })) };
 }
 
-test("static classes are scanned once and available for SSR", () => {
-  const resolver = mock(resolve);
-  const scanner = createMeowCssScanner({ resolve: resolver });
+test("classes seen before the engine is ready are built once it is", async () => {
+  const fake = fakeEngine();
+  const scanner = createClassScanner({ engine: fake.engine });
   const { web } = setup(scanner);
-  const tree = h("div", { className: "a a", class: "b a" });
+  const tree = h("div", { className: "a a", class: ["b", false, "missing"] });
   web.renderToHtml(tree);
   web.renderToHtml(tree);
-  expect(resolver).toHaveBeenCalledTimes(2);
-  expect(scanner.cssText()).toBe(".b { display: grid; }\n.a { color: red; }");
+  expect(scanner.cssText()).toBe("");
+  fake.open();
+  await scanner.ready;
+  expect(scanner.cssText()).toBe(".a { color: red; }\n.b { display: grid; }");
+  // Repeated names reach the engine once while rendering; readiness replays the set.
+  expect(fake.calls.slice(0, 2)).toEqual([
+    ["a", "b", "missing"],
+    ["a", "b", "missing"],
+  ]);
 });
 
-test("signals update shared styles and unsubscribe alongside an existing ref", async () => {
-  const scanner = createMeowCssScanner({ resolve });
+test("class values that stringify to class names are scanned", async () => {
+  const fake = fakeEngine();
+  fake.open();
+  const scanner = createClassScanner({ engine: fake.engine });
+  await scanner.ready;
+  const { web } = setup(scanner);
+  const value = Object.freeze({ className: "a", toString: () => "a" });
+  web.renderToHtml(h("div", { className: [value, "b"] }));
+  expect(scanner.cssText()).toBe(".a { color: red; }\n.b { display: grid; }");
+});
+
+test("signals update one shared sheet and unsubscribe alongside an existing ref", async () => {
+  const fake = fakeEngine();
+  fake.open();
+  const scanner = createClassScanner({ engine: fake.engine });
+  await scanner.ready;
   const { web, document, container } = setup(scanner);
   const value = signal("a");
-  const ref = mock(() => mock(() => {}));
+  let refCalls = 0;
+  const ref = () => {
+    refCalls++;
+  };
   const previous = globalThis.document;
   Object.defineProperty(globalThis, "document", { value: document, configurable: true });
   try {
@@ -42,51 +88,17 @@ test("signals update shared styles and unsubscribe alongside an existing ref", a
     expect(style.textContent).toBe(".a { color: red; }");
     value.value = "b";
     await Promise.resolve();
-    expect(style.textContent).toBe(".b { display: grid; }\n.a { color: red; }");
+    expect(style.textContent).toBe(".a { color: red; }\n.b { display: grid; }");
     first.unmount();
-    expect(ref).toHaveBeenCalledTimes(1);
-    value.value = "hover:a";
+    expect(refCalls).toBe(1);
+    const sent = fake.calls.length;
+    value.value = "gone";
     await Promise.resolve();
-    expect(scanner.cssText()).not.toContain("hover");
+    expect(fake.calls).toHaveLength(sent);
     expect(style.isConnected).toBe(true);
     second.unmount();
     expect(style.isConnected).toBe(false);
   } finally {
     Object.defineProperty(globalThis, "document", { value: previous, configurable: true });
-  }
-});
-
-test("modifiers escape selectors and sort independently of scan order", () => {
-  const scanner = createMeowCssScanner({ resolve });
-  const { web } = setup(scanner);
-  web.renderToHtml(h("div", { className: "hover:a md:b dark:a focus-visible:a a" }));
-  expect(scanner.cssText()).toBe(
-    [
-      ".a { color: red; }",
-      "@media (min-width: 768px) { .md\\:b { display: grid; } }",
-      '[data-meowui-color-scheme="dark"] .dark\\:a { color: red; }',
-      ".hover\\:a:hover { color: red; }",
-      ".focus-visible\\:a:focus-visible { color: red; }",
-    ].join("\n"),
-  );
-});
-
-test("unknown classes obey ignore, warn once, and throw", () => {
-  const warn = console.warn;
-  const log = mock(() => {});
-  console.warn = log;
-  try {
-    for (const mode of ["ignore", "warn"] as const) {
-      const scanner = createMeowCssScanner({ resolve, onUnknownClass: mode });
-      const { web } = setup(scanner);
-      web.renderToHtml(h("div", { className: "missing missing bogus:a" }));
-      web.renderToHtml(h("div", { className: "missing" }));
-      expect(scanner.cssText()).toBe("");
-    }
-    expect(log).toHaveBeenCalledTimes(2);
-    const { web } = setup(createMeowCssScanner({ resolve, onUnknownClass: "throw" }));
-    expect(() => web.renderToHtml(h("div", { className: "missing" }))).toThrow("missing");
-  } finally {
-    console.warn = warn;
   }
 });

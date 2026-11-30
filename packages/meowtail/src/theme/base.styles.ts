@@ -12,13 +12,14 @@ export const cornerShapeStyles = css`
   }
 `;
 
-/* The floor for anything inside a Meowland region, library part or host element:
-   border-box sizing, media that never overflows its column, code in the mono
-   face, controls in the surrounding type, one keyboard focus outline and no
-   browser tap highlight. It is first in the theme and has zero specificity, so
-   every family rule and every host rule overrides it. It deliberately resets no
-   margins, headings or lists: copy and long-form reading take Text and Prose
-   instead. */
+/* The floor for anything inside a Meowland region, library part or host element. It is
+   Meowland's preflight: the reset Tailwind and shadcn code expects (no browser margins or
+   padding, borders that are solid and 0 wide until a utility sets a width, headings and links in
+   the surrounding type, bare lists, block media, controls without browser paint) plus Meowland's
+   own floor: border-box sizing, edges in the theme's line color, code in the mono face, one
+   keyboard focus outline and no tap highlight. It is first in the theme and has zero
+   specificity, so every family rule, utility and host rule overrides it. Reading content takes
+   Prose, which restores headings, lists and spacing. */
 /** Elements that take typed text: they keep their focus state whatever moved focus there. */
 export const textEntry = [
   'input:not([type="button"], [type="checkbox"], [type="color"], [type="file"], [type="image"], [type="radio"], [type="range"], [type="reset"], [type="submit"])',
@@ -51,6 +52,48 @@ export const foundationStyles = css`
     [data-meowui-theme-root="meowui"] ::after
   ) {
     box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid ${uiTokens.line.edge};
+  }
+  :where([data-meowui-theme-root="meowui"] :is(h1, h2, h3, h4, h5, h6)) {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  :where([data-meowui-theme-root="meowui"] a) {
+    color: inherit;
+    text-decoration: inherit;
+  }
+  :where([data-meowui-theme-root="meowui"] :is(ol, ul, menu)) {
+    list-style: none;
+  }
+  :where([data-meowui-theme-root="meowui"] :is(img, video, canvas, audio, iframe, embed, object)) {
+    display: block;
+    vertical-align: middle;
+  }
+  :where([data-meowui-theme-root="meowui"] table) {
+    border-collapse: collapse;
+    text-indent: 0;
+  }
+  :where([data-meowui-theme-root="meowui"] hr) {
+    height: 0;
+    color: inherit;
+    border-top-width: ${uiTokens.line.width};
+  }
+  :where([data-meowui-theme-root="meowui"] :is(button, input, select, textarea, optgroup)) {
+    color: inherit;
+    background-color: transparent;
+    border-radius: 0;
+  }
+  :where([data-meowui-theme-root="meowui"] :is(input, textarea))::placeholder {
+    color: ${uiTokens.ink.tertiary};
+    opacity: 1;
+  }
+  :where([data-meowui-theme-root="meowui"] textarea) {
+    resize: vertical;
+  }
+  :where([data-meowui-theme-root="meowui"] [hidden]:not([hidden="until-found"])) {
+    display: none !important;
   }
   :where([data-meowui-theme-root="meowui"]) ::selection {
     background-color: ${uiTokens.canvas.selection};
@@ -75,10 +118,13 @@ export const foundationStyles = css`
      it when script moves focus, so the ring lands on what was just touched. With the focus
      modality tracker from meowtail/web, pointer input hides every outline ring until the next
      keystroke; text entry keeps its focus state, since the caret's field must stay marked.
-     !important because each family's own ring is more specific than this floor. */
+     !important because each family's own ring is more specific than this floor. Tailwind's
+     \`focus-visible:ring-*\` paints with box-shadow through these properties, so they go too. */
   :where([data-meowui-focus-modality="pointer"])
   :where([data-meowui-theme-root="meowui"], [data-meowui-theme-root="meowui"] *):focus-visible:not(${textEntry}) {
     outline: none !important;
+    --tw-ring-shadow: 0 0 #0000 !important;
+    --tw-ring-offset-shadow: 0 0 #0000 !important;
   }
   /* Mobile Safari outlines tapped targets; every control here shows its own pressed or checked
      state instead. The property inherits, so the root covers parts and host elements alike. */

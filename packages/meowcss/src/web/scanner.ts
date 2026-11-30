@@ -1,122 +1,107 @@
 import type { ReadableSignal, RuntimePlugin } from "meowjsx";
 import { isSignal } from "meowjsx/signal";
 
-export type ScannedRule = { declarations: string; bucket: number; order: string };
-export type UtilityResolver = (baseClass: string) => ScannedRule | null;
-export type MeowCssScannerOptions = {
-  resolve: UtilityResolver;
-  onUnknownClass?: "ignore" | "warn" | "throw";
+/**
+ * Turns class names into CSS. MeowCSS only collects names and owns the stylesheet; the engine
+ * (Meowtail uses Tailwind's compiler) decides what a name means.
+ */
+export interface ClassEngine {
+  /** Settles when the engine can build. It never rejects: a failed engine builds nothing. */
+  readonly ready: Promise<void>;
+  /**
+   * Adds candidates and returns the stylesheet for every candidate the engine has seen, or `""`
+   * before it is ready. Unknown names produce no CSS.
+   */
+  build(candidates: readonly string[]): string;
+}
+
+export type ClassScannerOptions = {
+  engine: ClassEngine;
+  /** Marks the injected `<style>`; scanners with one attribute share it per document. */
   attribute?: string;
+};
+
+export type ClassScanner = RuntimePlugin & {
+  /** The stylesheet for every class this scanner has seen, for static output after `ready`. */
+  cssText(): string;
+  /** Settles once the scanned classes have their CSS in the page. */
+  readonly ready: Promise<void>;
 };
 
 type Sheet = { element: HTMLStyleElement; owners: Map<object, { count: number; text: string }> };
 const sheets = new WeakMap<Document, Map<string, Sheet>>();
-const ranks: Record<string, number> = {
-  sm: 1,
-  md: 2,
-  lg: 3,
-  dark: 4,
-  hover: 5,
-  "focus-visible": 6,
-  disabled: 7,
-};
-const widths: Record<string, number> = { sm: 640, md: 768, lg: 1024 };
 
-// CSSOM's identifier serialization, including leading digits and control characters.
-function escapeIdentifier(value: string): string {
-  return Array.from(value, (char, index) => {
-    const code = char.codePointAt(0)!;
-    if (code === 0) return "\uFFFD";
-    if (
-      code < 32 ||
-      code === 127 ||
-      (index === 0 && code >= 48 && code <= 57) ||
-      (index === 1 && code >= 48 && code <= 57 && value[0] === "-")
-    )
-      return `\\${code.toString(16)} `;
-    if (index === 0 && char === "-" && value.length === 1) return "\\-";
-    if (code >= 128 || char === "-" || char === "_" || /[a-zA-Z0-9]/.test(char)) return char;
-    return `\\${char}`;
-  }).join("");
+/**
+ * Reads class names the way MeowJSX renders className: strings, arrays, Signals, and anything
+ * else by its string form (theme class values stringify to their class name).
+ */
+function collect(value: unknown, names: Set<string>, signals: ReadableSignal<unknown>[]): void {
+  if (value === false || value === null || value === undefined) return;
+  if (isSignal(value)) {
+    if (!signals.includes(value)) signals.push(value);
+    collect(value.value, names, signals);
+    return;
+  }
+  if (Array.isArray(value)) {
+    for (const entry of value) collect(entry, names, signals);
+    return;
+  }
+  for (const name of String(value).split(/\s+/)) if (name) names.add(name);
 }
 
-export function createMeowCssScanner(
-  options: MeowCssScannerOptions,
-): RuntimePlugin & { cssText(): string } {
-  const seen = new Set<string>();
-  const rules: { token: string; rank: number; rule: ScannedRule; css: string }[] = [];
+/**
+ * A runtime plugin that collects the class names host elements render with and keeps one
+ * `<style>` per document filled with the engine's CSS for them. Class Signals stay subscribed
+ * for the element's lifetime; the stylesheet leaves the document with its last holder.
+ */
+export function createClassScanner(options: ClassScannerOptions): ClassScanner {
+  const { engine } = options;
+  const attribute = options.attribute ?? "data-meowcss-runtime";
+  const candidates = new Set<string>();
   const active = new Set<{ sheet: Sheet; owner: { count: number; text: string } }>();
   const key = {};
-  const attribute = options.attribute ?? "data-meowcss-runtime";
-  const cssText = () =>
-    [...rules]
-      .sort(
-        (a, b) =>
-          a.rank - b.rank ||
-          a.rule.bucket - b.rule.bucket ||
-          (a.rule.order < b.rule.order ? -1 : a.rule.order > b.rule.order ? 1 : 0) ||
-          (a.token < b.token ? -1 : a.token > b.token ? 1 : 0),
-      )
-      .map((entry) => entry.css)
-      .join("\n");
-  const update = () => {
-    const text = cssText();
+  let text = "";
+  const write = () => {
     for (const { sheet, owner } of active) {
       owner.text = text;
-      sheet.element.textContent = [...sheet.owners.values()]
-        .map((item) => item.text)
+      // Owners that share one engine hold the same text; write it once.
+      sheet.element.textContent = [...new Set([...sheet.owners.values()].map((item) => item.text))]
         .filter(Boolean)
         .join("\n");
     }
   };
-  const scan = (value: unknown) => {
-    if (typeof value !== "string") return;
-    let changed = false;
-    for (const token of value.split(/\s+/).filter(Boolean)) {
-      if (seen.has(token)) continue;
-      const parts = token.split(":");
-      const base = parts.pop()!;
-      const valid = base.length > 0 && parts.every((part) => Object.hasOwn(ranks, part));
-      const rule = valid ? options.resolve(base) : null;
-      if (!rule) {
-        const message = `Unknown MeowCSS class: ${token}`;
-        if (options.onUnknownClass === "throw") {
-          if (changed) update();
-          throw new Error(message);
-        }
-        seen.add(token);
-        if (options.onUnknownClass === "warn") console.warn(message);
-        continue;
-      }
-      seen.add(token);
-      let selector = `.${escapeIdentifier(token)}`;
-      for (const modifier of parts) {
-        if (modifier === "dark") selector = `[data-meowui-color-scheme="dark"] ${selector}`;
-        else if (!(modifier in widths)) selector += `:${modifier}`;
-      }
-      let css = `${selector} { ${rule.declarations} }`;
-      for (const modifier of [...parts].reverse()) {
-        if (modifier in widths) css = `@media (min-width: ${widths[modifier]}px) { ${css} }`;
-      }
-      const rank = parts.reduce((sum, modifier) => sum + 2 ** ranks[modifier]!, 0);
-      rules.push({ token, rank, rule, css });
-      changed = true;
+  const add = (names: Iterable<string>) => {
+    const fresh = [...names].filter((name) => !candidates.has(name));
+    if (!fresh.length) return;
+    for (const name of fresh) candidates.add(name);
+    const next = engine.build(fresh);
+    if (next !== text) {
+      text = next;
+      write();
     }
-    if (changed) update();
+  };
+  const ready = engine.ready.then(() => {
+    // Names seen before the engine loaded are built now.
+    text = engine.build([...candidates]);
+    write();
+  });
+  const scan = (value: unknown) => {
+    const names = new Set<string>();
+    collect(value, names, []);
+    add(names);
   };
   return {
-    name: "meowcss-scanner",
-    cssText,
+    name: "meowcss-class-scanner",
+    ready,
+    cssText: () => engine.build([...candidates]),
     render({ vnode }, next) {
       const result = next(vnode);
       if (typeof result.type !== "string") return result;
+      const names = new Set<string>();
       const signals: ReadableSignal<unknown>[] = [];
-      for (const value of [result.props.className, result.props.class]) {
-        if (isSignal(value)) {
-          scan(value.value);
-          if (!signals.includes(value)) signals.push(value);
-        } else scan(value);
-      }
+      collect(result.props.className, names, signals);
+      collect(result.props.class, names, signals);
+      add(names);
       if (!signals.length) return result;
       const subscribe = () => {
         const cleanups = signals.map((signal) => signal.subscribe(scan));
@@ -139,15 +124,17 @@ export function createMeowCssScanner(
       if (!sheet) {
         const element = document.createElement("style");
         element.setAttribute(attribute, "");
+        // Appended after the theme's sheet: utilities and part rules tie on specificity, so the
+        // later sheet lets a utility on a component win.
         document.head.append(element);
         byAttribute.set(attribute, (sheet = { element, owners: new Map() }));
       }
       let owner = sheet.owners.get(key);
-      if (!owner) sheet.owners.set(key, (owner = { count: 0, text: cssText() }));
+      if (!owner) sheet.owners.set(key, (owner = { count: 0, text }));
       owner.count++;
       const holder = { sheet, owner };
       active.add(holder);
-      update();
+      write();
       let released = false;
       return () => {
         if (released) return;
@@ -158,8 +145,9 @@ export function createMeowCssScanner(
           sheet.element.remove();
           byAttribute.delete(attribute);
         } else
-          sheet.element.textContent = [...sheet.owners.values()]
-            .map((item) => item.text)
+          sheet.element.textContent = [
+            ...new Set([...sheet.owners.values()].map((item) => item.text)),
+          ]
             .filter(Boolean)
             .join("\n");
       };

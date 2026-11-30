@@ -66,10 +66,13 @@
   "dependencies": {
     "@floating-ui/dom": "^1.8.0",
     "@shikijs/langs": "4.3.1",
+    "clsx": "2.1.1",
     "lucide": "1.59.0",
     "marked": "18.0.12",
     "pele": "1.9.0",
-    "shiki": "4.3.1"
+    "shiki": "4.3.1",
+    "tailwind-merge": "3.7.1",
+    "tailwindcss": "4.3.5"
   },
   "peerDependencies": {
     "meowjsx": "^0.3.0-alpha.4",

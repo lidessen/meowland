@@ -1,7 +1,8 @@
 # Authoring components the Meowland way
 
 This guide is for application authors who know shadcn/ui and Tailwind. It shows how to write a
-component with MeowJSX, address its parts with MeowCSS, and use Meowtail's built-in theme values.
+component with MeowJSX, style it with the Tailwind classes you already write, address its parts
+with MeowCSS, and use Meowtail's built-in theme values.
 The worked examples have typechecked counterparts in
 [tests/fixtures/authoring](tests/fixtures/authoring/), and
 [authoring.test.tsx](tests/unit/theme/authoring.test.tsx) renders them and audits their styles.
@@ -42,13 +43,13 @@ badge, a stat card or a settings row belong to the host.
 | A function component that re-renders    | An ordinary function whose setup runs once per mount; bound Signals carry later updates             |
 | `data-slot="card-title"`                | `meta.parts` and `ref={context.parts.title}`                                                        |
 | `cva({ variants })` + `VariantProps`    | `defineOptions` + `meta.style: defineStyleProps(...)`, `ThemedProps` and `options.when(...)` in CSS |
-| Utility classes in `className`          | `className={[ui.p.group, ui.bg.fill]}` or `cx(ui.p.group, ui.bg.fill)`                              |
-| The Tailwind scale                      | Typed roles in `ui` and `uiTokens`                                                                  |
-| `dark:` variants                        | Color tokens carry light/dark pairs; nested scheme regions resolve their own values                 |
-| `hover:`, `focus-visible:`, `disabled:` | Native CSS states and finite theme values that retain their state rules                             |
-| `cn()`                                  | Public `cx` from `meowcss`; stylesheet order and the CSS cascade decide conflicts                   |
+| Utility classes in `className`          | The same classes; `createMeowUITheme` compiles them at runtime with Tailwind's own compiler         |
+| The Tailwind scale                      | Tailwind's scale; shadcn color names, type sizes and radii resolve to Meowland tokens               |
+| `dark:` variants                        | Work as written; color tokens already carry light/dark pairs, so most classes need none             |
+| `hover:`, `focus-visible:`, `disabled:` | Work as written; component parts keep their own state rules                                         |
+| `cn()`                                  | `cn` from `meowtail/theme`: `clsx` plus `tailwind-merge`, and it accepts `ui` values                |
 | Radix primitives                        | Meowtail's behavior components; native elements first for a new primitive                           |
-| Tailwind preflight                      | The standard theme's foundation within a Meowland region                                            |
+| Tailwind preflight                      | Meowland's preflight, inside a Meowland theme root                                                  |
 | A lint plugin for class names           | `auditCSS(fragment, standardAuditRules)` checks painted values                                      |
 
 ## Components and parts
@@ -127,6 +128,93 @@ adapter through `createMeowUI`; a separate runtime plugin can also list componen
 and the shared utility sheet last. Part descriptors use zero-specificity selectors; complete rules
 retain their ordinary specificity. Class order in `cx` does not override stylesheet order.
 
+## Tailwind utilities
+
+Styling needs no CSS file. Reach for each layer only when the one before it does not say it:
+
+1. A component and its props: `Card`, `Stack gap="normal"`, `Text variant="secondary"`,
+   `Button variant="outline"`. They carry the theme's materials, states and density.
+2. `ui` values for a typed theme role on an element: `className={ui.p.panel}`.
+3. Tailwind classes as glue between components and for one-off adjustments: layout
+   (`md:grid-cols-2`, `min-w-0`), a local spacing or width change, a shadcn color.
+4. `css` with parts, only when writing a theme or a reusable component family.
+
+Do not rebuild a component out of utilities: `rounded-xl border bg-card p-6` on a `div` is a
+`Card` that has lost its title, density and dark surface.
+
+Tailwind classes go in `className` the way shadcn code writes them. `createMeowUITheme` loads
+Tailwind's compiler (the `tailwindcss` package's JavaScript API, not a build step), collects the
+classes elements render with, including classes bound through Signals, and keeps their CSS in one
+`<style data-meowtail-tailwind>` per document. Await `ready` before the first render so utilities
+do not arrive a frame late:
+
+```tsx
+import { createRuntime } from "meowjsx";
+import { createWebRenderer } from "meowjsx/web";
+import {
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  createMeowUI,
+  meowUIComponents,
+  Text,
+} from "meowtail";
+import { cn, standardTheme } from "meowtail/theme";
+import { createMeowUITheme } from "meowtail/web";
+
+const nearLimit = true;
+const theme = createMeowUITheme({ theme: standardTheme });
+const runtime = createRuntime({
+  plugins: [createMeowUI({ components: meowUIComponents }), theme],
+});
+await theme.ready;
+
+createWebRenderer(runtime).render(
+  <Card>
+    <CardHeader>
+      <CardTitle>Usage this month</CardTitle>
+    </CardHeader>
+    <CardContent className="grid gap-4 md:grid-cols-2">
+      <Text variant="secondary">812 of 1,000 runs</Text>
+      <Button className={cn("w-full md:w-auto", nearLimit && "bg-destructive")}>Upgrade</Button>
+    </CardContent>
+  </Card>,
+  document.querySelector("#app")!,
+);
+```
+
+The shadcn color names map to Meowland tokens, so a class follows the theme, its density and its
+color scheme without a `dark:` variant:
+
+| Class name                                               | Token                                                                                             |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `background`, `foreground`                               | `surface.canvas`, `ink.primary`                                                                   |
+| `card`, `popover` (and `-foreground`)                    | `surface.raised`, `surface.overlay`                                                               |
+| `primary`, `primary-foreground`                          | `action.primary`, `action.onPrimary`                                                              |
+| `secondary`, `muted`, `muted-foreground`                 | `surface.fill`, `surface.fill`, `ink.secondary`                                                   |
+| `accent`, `accent-foreground`                            | `state.hover`, `ink.primary`                                                                      |
+| `destructive`, `destructive-foreground`                  | `action.danger`, `action.onDanger`                                                                |
+| `border`, `input`, `ring`                                | `line.edge`, `line.control`, `state.focus`                                                        |
+| `text-xs`, `text-sm`, `text-base`, `text-xl`, `text-2xl` | `type.caption`, `type.body`, `type.title`, `type.heading`, `type.pageTitle` with their line boxes |
+| `rounded-xs` … `rounded-2xl`                             | `radius.xs` … `radius.xxl`                                                                        |
+| `font-sans`, `font-mono`, `shadow-xs`, `shadow-sm`       | `type.sans`, `type.mono`, `shadow.field`, `shadow.action`                                         |
+
+Everything else (spacing, sizing, layout, the color palette, arbitrary values such as `w-[240px]`)
+is Tailwind's default theme. `dark:` matches a `data-meowui-color-scheme="dark"` region, and an
+`auto` region under a dark system preference. Utilities come after the theme's rules at equal
+specificity, so `p-4` on a `Button` replaces its padding.
+
+`cn` joins classes like shadcn's helper and returns a string: later utilities replace conflicting
+earlier ones (`cn("p-2", "p-4")` is `"p-4"`), and `ui` values join by class name. Use `cx` from
+`meowcss` when the result must also expand inside a theme rule.
+
+Pass `tailwind: false` to `createMeowUITheme` to leave utilities without CSS. Static output does
+not mount the plugin: create `createTailwind()`, render with it, await its `ready` and inline its
+`cssText()` as a `<style>` after the theme's. If Tailwind cannot load, `ready` still settles, one error is
+logged and components keep their theme.
+
 ## Class values and theme rules
 
 `ui` is Meowtail's built-in catalog. A value carries both a CSS class and its declarations, so it
@@ -175,8 +263,7 @@ cannot be expanded inside a rule.
 
 Class lists preserve order and omit `false`, `null`, `undefined` and empty strings. Lists can be
 nested and can contain Signals. Use `cx` when a reusable composite should also retain declarations.
-Keep hover, focus, disabled, responsive rules and one-off geometry in CSS; no condition language or
-source scanning is needed.
+Inside a theme rule, keep hover, focus, disabled, responsive rules and one-off geometry in CSS.
 
 ## Options with variants
 
@@ -238,9 +325,13 @@ compare the component with an independently authored theme schema; share the opt
 
 ## The floor
 
-The foundation gives a Meowland region border-box sizing, contained media, a mono code face,
-inherited control type and shared focus defaults. It does not reset headings, lists or margins.
-Use `Text` for copy and `Prose` for reading content.
+The foundation is Meowland's preflight. Inside a theme root it removes browser margins and
+padding, makes borders solid and 0 wide in the theme's edge color (so `border` alone draws a
+1px edge), sets headings and links in the surrounding type, removes list markers, makes media
+block-level and contained, strips browser paint from controls and colors placeholders. It also
+sets border-box sizing, a mono code face and one keyboard focus ring that a pointer press hides,
+Tailwind rings included. Every rule has zero specificity. Use `Text` for copy and `Prose` for
+reading content; Prose restores heading sizes, list markers and block spacing.
 
 Theme values keep materials, typography and state behavior on the existing token roles. A part's
 geometry stays beside that selector, where its exceptions can be reviewed. Dark colors resolve at

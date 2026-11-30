@@ -74,6 +74,11 @@ Holders of the same text in one document share one `<style>`, which the last cle
 `Theme` only manages the scope attribute, and `applyTheme` can subscribe to a Signal configuration and restore the original attributes on cleanup.
 Importing the module itself does not touch the DOM, automatically register components or automatically load themes.
 
+`createClassScanner({ engine })` is a runtime plugin for class-based CSS engines: it collects the class names host
+elements render with (strings, arrays, Signals and class values), hands new ones to `engine.build`, and keeps the
+result in one `<style>` per document that leaves with its last mount. MeowCSS does not interpret the names; Meowtail
+plugs in Tailwind's compiler this way.
+
 `data-meowui-*` is kept as the existing marker shared by CSS, static HTML and adapters; it carries no product data or permissions.
 The MeowUI standard theme and Meowpress's own theme reuse the same generation mechanism, with concrete visual parameters held by each consumer.
 

@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- Tailwind utilities now compile with Tailwind's own compiler at runtime (`tailwindcss` 4.3.5, its
+  JavaScript API; no build step). Any Tailwind class works, including variants and arbitrary values;
+  shadcn color names, `text-xs`…`text-2xl`, radii, fonts and `shadow-xs|sm` resolve to Meowland
+  tokens, and spacing keeps Tailwind's scale. `createMeowUITheme` returns a plugin with `ready`;
+  await it before the first render. Utilities are unlayered and come after the theme, so they
+  replace a component part's declaration. Breaking: `resolveTailwindClass`, the `onUnknownClass`
+  option, `meowcss/web`'s `createMeowCssScanner`/`createTailwindScanner`, `ScannedRule` and
+  `UtilityResolver` are removed (MeowCSS now offers `createClassScanner({ engine })`); `cn` from
+  `meowtail/theme` is now `clsx` plus `tailwind-merge` and returns a string instead of aliasing
+  `cx`; `text-primary` is the primary action color (shadcn's meaning), not accent ink; `bg-glass`
+  and `text-subtle` are gone; the stylesheet is `<style data-meowtail-tailwind>`. Host class names
+  that are also Tailwind utilities (`container`, `hidden`, `table`, `flex`) now receive CSS.
+- The foundation is Meowland's preflight: inside a theme root, elements lose browser margins and
+  padding, borders are solid and 0 wide in the edge color, headings and links inherit the
+  surrounding type, lists lose markers, media is block-level, controls lose browser paint and
+  placeholders use tertiary ink. Raw `h2`, `p`, `ul` or `button` markup outside `Prose` or the
+  components therefore renders unstyled. Prose restores list markers and now styles `h1`, `h5` and
+  `h6`. Pointer focus also hides Tailwind's `focus-visible:ring-*`.
 - Registry blocks for an agent console, built from public exports and shown in the gallery under
   "Composition examples": `console-shell`, `task-workbench`, `run-detail`, `resource-grid` and
   `agent-chat` (a conversation with a coding agent: each agent turn folds its thinking and tool

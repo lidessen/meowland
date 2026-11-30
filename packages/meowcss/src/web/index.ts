@@ -94,5 +94,5 @@ export function Theme({ theme, config, as = "div", children, ...props }: ThemePr
   );
 }
 
-export { createMeowCssScanner, createMeowCssScanner as createTailwindScanner } from "./scanner";
-export type { MeowCssScannerOptions, ScannedRule, UtilityResolver } from "./scanner";
+export { createClassScanner } from "./scanner";
+export type { ClassEngine, ClassScanner, ClassScannerOptions } from "./scanner";

@@ -70,9 +70,16 @@ test("installs dependencies in a fresh app and typechecks public package imports
     expect(result.installed).toEqual(["shared", "block"]);
     expect(result.files).toEqual([join(app, "src/shared.ts"), join(app, "src/block.ts")]);
     expect(await readFile(join(app, "src/block.ts"), "utf8")).toContain('"meowjsx/signal"');
+    // Installing again leaves unchanged files alone; a file the app has edited is never replaced.
+    expect(
+      (await installRegistryItem({ itemName: "block", targetDir: app, registryPath })).files,
+    ).toEqual([]);
+    await writeFile(join(app, "src/shared.ts"), "export const edited = true;\n");
     await expect(
       installRegistryItem({ itemName: "block", targetDir: app, registryPath }),
     ).rejects.toThrow("Target already exists");
+    await rm(join(app, "src/shared.ts"));
+    await installRegistryItem({ itemName: "block", targetDir: app, registryPath });
     await mkdir(join(app, "node_modules"));
     const packageRoot = resolve(repo, "node_modules/meowjsx");
     await symlink(packageRoot, join(app, "node_modules/meowjsx"), "dir");

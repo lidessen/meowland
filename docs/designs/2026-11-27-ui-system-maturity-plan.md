@@ -98,24 +98,14 @@ attributes instead of `data-state`; `render` on every part instead of `as` and p
 `href`; features as parts; one component per ARIA pattern; and a shared name table. The reasons are
 in the [UI foundations proposal](2026-12-01-meowtail-ui-foundations.md#what-meowtail-takes-from-ui-sdk).
 
-A contract test walks `meowUIComponents`, renders each component's stories and checks prop types
+A contract test walks the full component list, renders each component's stories and checks prop types
 (through the generated API data), state attributes and ARIA patterns. Violations become a tracked
 list; the list must only shrink.
 
 ## Definition of done for a component
 
-A component is **Stable** when it has:
-
-1. A contract-clean API, documented with every prop's liveness.
-2. Interaction from shared behaviors, with an ARIA pattern check where a pattern applies.
-3. Stories covering its states (default, disabled, invalid, loading, empty, long content, RTL) that
-   the story matrix renders in every theme, light and dark, wide and phone.
-4. A docs page in a fixed order: Overview, Anatomy (parts), Usage, Examples, Keyboard,
-   Accessibility, Theming (options and tokens), API, Agent notes.
-5. A machine manifest entry (below) generated from source, never written by hand.
-
-Components that miss any item are **Beta**; new or unproven ones are **Experimental**. The status
-shows on the docs page and in the catalog, and the docs home shows the counts.
+The definition of done and the Stable, Beta and Experimental statuses are part of the
+[component contract](../../packages/meowtail/CONTRACT.md#definition-of-done) and maintained there.
 
 ## Agent readiness
 
@@ -144,9 +134,9 @@ Meowland already writes for agents (agent guide, skills, `llms.txt`). The next s
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
 | 0. Contract and audit  | Write the contract; build the contract test and the host-CSS audit; publish the violation list and component statuses. No behavior change.                                                                                                                                                                     | The test runs in CI; every component has a status; the list is in the docs.                                         |
 | 1. Behaviors           | Run the `@ui-sdk/core` validation and record the decision; then extract listbox/active descendant (Autocomplete, ChoiceSelect, CommandPalette, ChatComposer), roving focus (Menu, Toolbar, Tabs, TreeView, SegmentedControl), typeahead and focus recovery; add the test kit with pattern, SSR and RTL checks. | No component keeps its own arrow-key loop; each migrated family passes its pattern check; browser suites unchanged. |
-| 2. Contract migration  | Migrate families to the contract (values, liveness, `data-state`, polymorphism, `labels`), one family per change, breaking within alpha with a changelog entry each.                                                                                                                                           | The violation list is empty for Stable candidates.                                                                  |
+| 2. Contract migration  | Migrate families to contract v2 (change details, controllers, presence state attributes, `render`, parts, `labels`), one family per change, breaking with a changelog entry each, in the order of the [UI foundations proposal](2026-12-01-meowtail-ui-foundations.md#implementation-and-acceptance).          | The violation list is empty for Stable candidates.                                                                  |
 | 3. Docs and coverage   | Fixed docs anatomy; stories for the ~29 uncovered components; status and coverage on the docs site.                                                                                                                                                                                                            | Every component page has every section; the story matrix covers every exported component.                           |
-| 4. Catalog curation    | Decide each overlapping pair (StatusDot/StateDot, Item/ListRow/ResourceLink, Badge/Tag/Pill, AddButton): merge, keep with a stated difference, or retire.                                                                                                                                                      | No two components share a job without a written difference.                                                         |
+| 4. Catalog curation    | Decided in [catalog curation](../../packages/meowtail/CATALOG-CURATION.md) and the [design corrections](2026-12-01-meowtail-ui-foundations.md#design-corrections); each decision lands in its family's v2 migration.                                                                                           | No two components share a job without a written difference.                                                         |
 | 5. Blocks and registry | Registry format, validator, `meowland add`, first blocks taken from real products (the Workcells workbench shell and list-and-detail, the docs shell).                                                                                                                                                         | A fresh app installs a block and passes its checks with only public imports.                                        |
 | 6. Agent bridge        | Manifest, MCP endpoint, runtime bridge experiment in Workcells.                                                                                                                                                                                                                                                | An agent completes a scripted Workcells task through the bridge with permission hooks enforced.                     |
 

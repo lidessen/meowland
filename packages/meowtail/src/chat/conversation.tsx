@@ -25,7 +25,8 @@ export function ChatConversationLatest(
 
 /**
  * A scrolling transcript that follows new messages.
- * Optional scroll owner for append-only transcripts. Give the root a constrained height.
+ * Optional scroll owner for append-only transcripts. Give the root a constrained height, or place
+ * it in a height-constrained flex column, where it takes the free space.
  * Do not combine with an application-owned scroll controller. Children can use ChatMessageList.
  */
 export function ChatConversation(

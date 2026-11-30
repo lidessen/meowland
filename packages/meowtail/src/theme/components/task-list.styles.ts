@@ -74,6 +74,7 @@ export const taskListStyles = css`
   }
   ${part("list")} {
     display: grid;
+    container-type: inline-size;
     margin: -4px 0 0;
     padding: 0 ${uiTokens.space.insetInline} ${uiTokens.space.group};
     list-style: none;
@@ -138,6 +139,21 @@ export const taskListStyles = css`
   ${part("progress")} {
     flex: none;
     font-variant-numeric: tabular-nums;
+  }
+  /* On a narrow list the claim moves under its step, aligned with the label, so a long step
+     keeps its width instead of wrapping beside the chip. */
+  @container (max-width: 400px) {
+    ${part("item")}:has(> ${part("claim")}:not([hidden])) {
+      flex-wrap: wrap;
+      row-gap: 2px;
+    }
+    ${part("item")}:has(> ${part("claim")}:not([hidden])) > ${part("label")} {
+      flex: 1 1 calc(100% - 26px);
+    }
+    ${part("claim")} {
+      margin-inline-start: 26px;
+      white-space: normal;
+    }
   }
 
   /* Row markers, 14px on the first line: an open ring waits, a ring with an arrow is

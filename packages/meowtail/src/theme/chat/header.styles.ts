@@ -15,7 +15,7 @@ export const chatHeaderStyles = css`
 
   ${chatHeaderPartRefs.identity} {
     min-width: 0;
-    flex: 1 1 240px;
+    flex: 1 1 200px;
     overflow-wrap: anywhere;
   }
 
@@ -59,37 +59,5 @@ export const chatHeaderStyles = css`
   ${chatHeaderPartRefs.actions} {
     display: flex;
     align-items: center;
-  }
-
-  @media (max-width: 680px) {
-    ${chatHeaderPartRefs.root} {
-      gap: ${uiTokens.space.group};
-      padding: ${uiTokens.space.section};
-    }
-
-    ${chatHeaderPartRefs.controls} {
-      width: 100%;
-      justify-content: space-between;
-    }
-
-    ${chatHeaderPartRefs.description} {
-      font-size: ${uiTokens.type.caption};
-    }
-  }
-
-  @media (max-width: 360px) and (max-height: 700px) {
-    ${chatHeaderPartRefs.root} {
-      gap: ${uiTokens.space.group};
-      padding: ${uiTokens.space.section};
-    }
-
-    ${chatHeaderPartRefs.title} {
-      font-size: ${uiTokens.type.body};
-    }
-
-    ${chatHeaderPartRefs.description} {
-      font-size: ${uiTokens.type.caption};
-      line-height: ${uiTokens.type.line.caption};
-    }
   }
 `;

@@ -42,33 +42,102 @@ export interface TaskWorkbenchProps {
 /** A grouped record list beside one record's document and its properties. */
 export function TaskWorkbench(props: TaskWorkbenchProps, context: ComponentRenderContext) {
   const compact = signal(false);
-  if (typeof window !== "undefined" && window.matchMedia) {
-    const query = window.matchMedia(`(max-width: ${props.compactBelow ?? 680}px)`);
-    const sync = () => {
-      compact.value = query.matches;
+  const localOpen = signal(props.detail !== undefined);
+  const open =
+    props.open === undefined ? localOpen : isSignal(props.open) ? props.open : signal(props.open);
+  const focusedList = signal(false);
+  let root: HTMLElement | undefined;
+  let list: HTMLElement | undefined;
+  let back: HTMLButtonElement | undefined;
+  let previousListFocus: HTMLElement | undefined;
+  let focusFrame: number | undefined;
+
+  const activeElement = () => {
+    const tree = root?.getRootNode();
+    return tree && "activeElement" in tree ? (tree as Document | ShadowRoot).activeElement : null;
+  };
+  const focusNextFrame = (target: () => HTMLElement | undefined) => {
+    const view = root?.ownerDocument.defaultView;
+    if (!view) return;
+    if (focusFrame !== undefined) view.cancelAnimationFrame(focusFrame);
+    focusFrame = view.requestAnimationFrame(() => {
+      focusFrame = undefined;
+      const element = target();
+      if (element?.isConnected && element.getClientRects().length)
+        element.focus({ preventScroll: true });
+    });
+  };
+  context.onCleanup(() => {
+    const view = root?.ownerDocument.defaultView;
+    if (focusFrame !== undefined) view?.cancelAnimationFrame(focusFrame);
+  });
+  context.onCleanup(
+    open.subscribe((value) => {
+      if (value) focusedList.value = false;
+    }),
+  );
+
+  const observeWidth = (element: HTMLElement) => {
+    root = element;
+    const view = element.ownerDocument.defaultView;
+    if (!view?.ResizeObserver) return;
+    const observer = new view.ResizeObserver((entries) => {
+      const next = entries[0]!.contentRect.width <= (props.compactBelow ?? 680);
+      if (compact.value === next) return;
+      const active = activeElement();
+      focusedList.value = next && !!active && !!list?.contains(active);
+      compact.value = next;
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      if (root === element) root = undefined;
     };
-    sync();
-    query.addEventListener("change", sync);
-    context.onCleanup(() => query.removeEventListener("change", sync));
-  }
-  // Every region mounts once; the breakpoint and the open record only change styles, so the
-  // search draft, scroll and focus survive a resize or a rotation.
-  const open = isSignal(props.open) ? props.open : signal(props.open ?? props.detail !== undefined);
+  };
+  const select = (record: ConsoleRecord) => {
+    const active = activeElement();
+    if (active && list?.contains(active) && typeof (active as HTMLElement).focus === "function")
+      previousListFocus = active as HTMLElement;
+    props.onSelect?.(record);
+    if (props.open === undefined) localOpen.value = true;
+    if (compact.value && open.value) {
+      focusedList.value = false;
+      focusNextFrame(() => back);
+    }
+  };
+  const returnToList = () => {
+    props.onBack?.();
+    if (props.open === undefined) localOpen.value = false;
+    focusedList.value = false;
+    if (compact.value)
+      focusNextFrame(() =>
+        previousListFocus?.isConnected
+          ? previousListFocus
+          : (list?.querySelector<HTMLInputElement>("input") ?? undefined),
+      );
+  };
   const when = <T,>(wide: T, narrow: T) => mapSignal(compact, (value) => (value ? narrow : wide));
   const shown = (visible: ReadableSignal<boolean>) =>
     mapSignal(visible, (value) => (value ? "block" : "none"));
-  const listVisible = derived(() => !compact.value || !open.value);
-  const detailVisible = derived(() => !compact.value || open.value);
+  const listVisible = derived(() => !compact.value || !open.value || focusedList.value);
+  const detailVisible = derived(() => !compact.value || (open.value && !focusedList.value));
   return (
     <div
+      ref={observeWidth}
       style={{
         display: "flex",
         flexDirection: when("row", "column"),
         alignItems: when("flex-start", "stretch"),
         gap: String(uiTokens.space.panel),
+        minWidth: 0,
       }}
     >
-      <div style={{ display: shown(listVisible), flex: when("0 0 340px", "none"), minWidth: 0 }}>
+      <div
+        ref={(element: HTMLElement) => {
+          list = element;
+        }}
+        style={{ display: shown(listVisible), flex: when("0 0 340px", "none"), minWidth: 0 }}
+      >
         <Stack gap="normal">
           <SearchInput
             label={props.searchLabel}
@@ -81,14 +150,21 @@ export function TaskWorkbench(props: TaskWorkbenchProps, context: ComponentRende
             label={props.listLabel}
             groups={props.groups}
             selectedId={props.selectedId}
-            onSelect={props.onSelect}
+            onSelect={props.onSelect ? select : undefined}
           />
         </Stack>
       </div>
       <div style={{ display: shown(detailVisible), flex: when("1 1 0", "none"), minWidth: 0 }}>
         <Stack gap="normal">
           <div style={{ display: when("none", "block") }}>
-            <Button variant="quiet" size="small" onClick={props.onBack}>
+            <Button
+              variant="quiet"
+              size="small"
+              ref={(element: HTMLButtonElement) => {
+                back = element;
+              }}
+              onClick={returnToList}
+            >
               <Icon name="arrow-left" size={14} />
               {props.backLabel ?? "Back"}
             </Button>

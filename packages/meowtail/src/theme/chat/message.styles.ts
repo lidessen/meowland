@@ -316,7 +316,7 @@ export const chatMessageStyles = css`
     font-size: ${uiTokens.type.caption};
   }
 
-  @media (max-width: 760px) {
+  @container chat-message-list (max-width: 600px) {
     ${chatMessagePartRefs.root}[data-chat-role="user"] {
       max-width: min(90%, 580px);
     }

@@ -1,4 +1,4 @@
-import { h, keyed, type Child, type ComponentRenderContext } from "meowjsx";
+import { h, keyed, type Child } from "meowjsx";
 import { derived, mapSignal, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import {
   ChatConversation,
@@ -86,7 +86,7 @@ export interface AgentChatProps {
   notice?: Child;
   /** Context beside the conversation on a wide screen, such as the task's properties. */
   context?: Child;
-  /** Width at or below which the context panel is left out. */
+  /** Available chat layout width at or below which the context panel is left out. */
   compactBelow?: number;
 }
 
@@ -173,17 +173,47 @@ function TurnView({ turn }: { turn: AgentTurn }) {
  * review; a person's turns carry what they reference. While the agent works, a live line sits
  * above the composer; the task's context sits beside it on a wide screen.
  */
-export function AgentChat(props: AgentChatProps, context: ComponentRenderContext) {
+export function AgentChat(props: AgentChatProps) {
   const compact = signal(false);
-  if (typeof window !== "undefined" && window.matchMedia) {
-    const query = window.matchMedia(`(max-width: ${props.compactBelow ?? 960}px)`);
-    const sync = () => {
-      compact.value = query.matches;
+  let conversationPane: HTMLElement | undefined;
+  let contextPane: HTMLElement | undefined;
+  const observeWidth = (element: HTMLElement) => {
+    const view = element.ownerDocument.defaultView;
+    if (!view?.ResizeObserver) return;
+    let mounted = true;
+    let frame: number | undefined;
+    let next = compact.value;
+    const applyWidth = () => {
+      if (compact.value === next) return;
+      const tree = element.getRootNode() as Document | ShadowRoot;
+      if (next && contextPane?.contains(tree.activeElement))
+        (conversationPane?.querySelector("textarea") ?? conversationPane)?.focus({
+          preventScroll: true,
+        });
+      compact.value = next;
     };
-    sync();
-    query.addEventListener("change", sync);
-    context.onCleanup(() => query.removeEventListener("change", sync));
-  }
+    const compactBelow = props.compactBelow ?? 960;
+    queueMicrotask(() => {
+      if (!mounted || !element.isConnected) return;
+      next = element.clientWidth <= compactBelow;
+      applyWidth();
+    });
+    const observer = new view.ResizeObserver(([entry]) => {
+      if (!entry) return;
+      next = entry.contentRect.width <= compactBelow;
+      if (frame !== undefined || compact.value === next) return;
+      frame = view.requestAnimationFrame(() => {
+        frame = undefined;
+        applyWidth();
+      });
+    });
+    observer.observe(element);
+    return () => {
+      mounted = false;
+      observer.disconnect();
+      if (frame !== undefined) view.cancelAnimationFrame(frame);
+    };
+  };
   // The composer's name is fixed for the mount; the visible agent follows the signal.
   const agentName = unwrap(props.agent);
   const draft = signal("");
@@ -266,16 +296,25 @@ export function AgentChat(props: AgentChatProps, context: ComponentRenderContext
       ) : null}
     </Stack>
   );
-  // The conversation mounts once; a narrow screen only hides the context, so the draft and the
-  // scroll position survive a resize.
+  // The conversation mounts once; hiding context leaves its draft and scroll position in place.
   return props.context ? (
-    <Inline gap="panel" align="stretch" wrap={false} style={{ height: "100%" }}>
-      <LayoutItem grow shrink>
+    <Inline gap="panel" align="stretch" wrap={false} style={{ height: "100%" }} ref={observeWidth}>
+      <LayoutItem
+        grow
+        shrink
+        tabIndex={-1}
+        ref={(element: HTMLElement) => {
+          conversationPane = element;
+        }}
+      >
         {conversation}
       </LayoutItem>
       <LayoutItem
         basis={232}
         shrink={false}
+        ref={(element: HTMLElement) => {
+          contextPane = element;
+        }}
         style={{ display: mapSignal(compact, (narrow) => (narrow ? "none" : "block")) }}
       >
         {props.context}

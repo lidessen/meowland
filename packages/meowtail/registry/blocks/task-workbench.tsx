@@ -81,23 +81,34 @@ export function TaskWorkbench(props: TaskWorkbenchProps, context: ComponentRende
     root = element;
     const view = element.ownerDocument.defaultView;
     if (!view?.ResizeObserver) return;
+    let mounted = true;
     let frame: number | undefined;
     let next = compact.value;
+    const applyWidth = () => {
+      if (compact.value === next) return;
+      const active = activeElement();
+      focusedList.value = next && !!active && !!list?.contains(active);
+      compact.value = next;
+    };
+    const compactBelow = props.compactBelow ?? 680;
+    queueMicrotask(() => {
+      if (!mounted || !element.isConnected) return;
+      next = element.clientWidth <= compactBelow;
+      applyWidth();
+    });
     const observer = new view.ResizeObserver((entries) => {
-      next = entries[0]!.contentRect.width <= (props.compactBelow ?? 680);
+      next = entries[0]!.contentRect.width <= compactBelow;
       if (frame !== undefined) return;
       if (compact.value === next) return;
       // Changing the active pane can resize this same element. Write outside this delivery.
       frame = view.requestAnimationFrame(() => {
         frame = undefined;
-        if (compact.value === next) return;
-        const active = activeElement();
-        focusedList.value = next && !!active && !!list?.contains(active);
-        compact.value = next;
+        applyWidth();
       });
     });
     observer.observe(element);
     return () => {
+      mounted = false;
       observer.disconnect();
       if (frame !== undefined) view.cancelAnimationFrame(frame);
       if (root === element) root = undefined;
@@ -146,7 +157,7 @@ export function TaskWorkbench(props: TaskWorkbenchProps, context: ComponentRende
         ref={(element: HTMLElement) => {
           list = element;
         }}
-        style={{ display: shown(listVisible), flex: when("0 0 340px", "none"), minWidth: 0 }}
+        style={{ display: shown(listVisible), flex: when("0 1 340px", "none"), minWidth: 0 }}
       >
         <Stack gap="section">
           <SearchInput
@@ -184,7 +195,7 @@ export function TaskWorkbench(props: TaskWorkbenchProps, context: ComponentRende
       </div>
       {props.properties ? (
         <div
-          style={{ display: shown(detailVisible), flex: when("0 0 232px", "none"), minWidth: 0 }}
+          style={{ display: shown(detailVisible), flex: when("0 1 232px", "none"), minWidth: 0 }}
         >
           {props.properties}
         </div>

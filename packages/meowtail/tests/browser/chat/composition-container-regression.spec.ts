@@ -20,6 +20,52 @@ async function setDensity(page: Page, density: "comfortable" | "compact") {
   }, density);
 }
 
+test("the Agent Chat preview reflows inside a wide page and sends a follow-up", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1540, height: 844 });
+  await openStory(page, "console-block-chat");
+  const properties = page.locator('[aria-label="Properties"]');
+  const draft = page.getByRole("textbox", { name: "Message claude" });
+  await expect(properties).toBeVisible();
+  await draft.fill("Keep the draft while resizing.");
+  await properties.evaluate((element) => {
+    const pane = element.closest('[data-slot="layout-item"]');
+    const root = pane?.parentElement;
+    if (!root) throw new Error("Missing Agent Chat layout");
+    root.style.inlineSize = "390px";
+    root.style.maxInlineSize = "390px";
+    root.dataset.compositionTestContainer = "";
+  });
+  await expect(page.locator("[data-composition-test-container]")).toHaveCSS("width", "390px");
+  await expect(properties).toBeHidden();
+  await expect(draft).toHaveValue("Keep the draft while resizing.");
+  await expect(draft).toBeFocused();
+  await page.setViewportSize({ width: 430, height: 844 });
+  await expect(properties).toBeHidden();
+  await expect(draft).toHaveValue("Keep the draft while resizing.");
+  await page.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(page.getByText("Keep the draft while resizing.", { exact: true })).toBeVisible();
+  await expect(draft).toHaveValue("");
+});
+
+test("task and inbox previews fit 390px and Run Detail keeps its log in the layout", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 820 });
+  for (const story of ["console-block-tasks", "console-block-inbox", "console-block-run"]) {
+    await openStory(page, story);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow, story).toBeLessThanOrEqual(1);
+  }
+  await expect(page.getByRole("progressbar", { name: "Steps done" })).toBeVisible();
+  await expect(
+    page.locator('[data-slot="terminal-block"] [data-slot="output-block-body"]'),
+  ).toBeVisible();
+});
+
 for (const density of ["comfortable", "compact"] as const) {
   test(`Assistant uses its available width and keeps its draft and reading position (${density})`, async ({
     page,

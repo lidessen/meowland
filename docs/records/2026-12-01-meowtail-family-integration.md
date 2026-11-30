@@ -316,3 +316,14 @@ The contract audit now recognizes the named Assistant props and distinguishes
 mount-fixed item identities from live result data. Confirmation actions and
 cancel parts take a Signal-backed result snapshot on activation and keep it
 through asynchronous completion.
+
+## Blocks at first paint
+
+The Showcase batch inspector caught transient horizontal overflow on the
+390px Tasks and Inbox canvases. TaskWorkbench now reads its connected width
+after mounting and lets its columns shrink until that measurement takes
+effect. Later observer-driven changes still write in the next animation frame.
+AgentChat measures its own region and preserves the mounted conversation when
+context is hidden. If focus was in the context, it moves to the draft or
+conversation. The Agent Chat gallery preview sends a follow-up to its local
+fixture, so it can exercise the same composer as an installed block.

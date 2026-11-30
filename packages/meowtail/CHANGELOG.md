@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Measure TaskWorkbench and AgentChat from their mounted containers. Keep
+  narrow previews within their available width and retain the chat draft.
+
 - Register keyboard chords with the owning document and active overlay layer.
   Support command, menu, dialog, popover, and selection actions through their
   existing activation paths.

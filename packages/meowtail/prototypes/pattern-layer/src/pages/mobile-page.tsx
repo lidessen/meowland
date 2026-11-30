@@ -13,6 +13,7 @@ import {
   IconButton,
   PageFrame,
 } from "meowtail";
+import { AlertDescription, AlertActions } from "meowtail";
 
 /**
  * Author scene: the page is a PageFrame with slots. No style/className is used
@@ -37,16 +38,15 @@ export function MobilePage(): Child {
         />
       }
       notice={
-        <Alert
-          layout="bar"
-          tone="warning"
-          actions={
-            <Button variant="quiet" size="small">
-              View receipt
-            </Button>
-          }
-        >
-          Last submission unverified; draft kept.
+        <Alert layout="bar" tone="warning">
+          <AlertDescription>Last submission unverified; draft kept.</AlertDescription>
+          <AlertActions>
+            {
+              <Button variant="quiet" size="small">
+                View receipt
+              </Button>
+            }
+          </AlertActions>
         </Alert>
       }
       footer={

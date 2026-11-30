@@ -1,6 +1,6 @@
 # Component contract status
 
-This table is generated from the v2 static audit: 342 component entries and 12 findings (liveness: 8, props-uninspected: 3, retired-prop: 1). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
+This table is generated from the v2 static audit: 363 component entries and 11 findings (liveness: 8, props-uninspected: 3). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
 
 The audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness and owned JSX state. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).
 
@@ -14,6 +14,8 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `action-rail`                      | Beta         | None detected by these rules               |
 | `action-row`                       | Beta         | None detected by these rules               |
 | `alert`                            | Beta         | None detected by these rules               |
+| `alert-actions`                    | Experimental | None detected by these rules               |
+| `alert-description`                | Experimental | None detected by these rules               |
 | `alert-dialog`                     | Experimental | None detected by these rules               |
 | `alert-dialog-action`              | Experimental | liveness: `value`                          |
 | `alert-dialog-cancel`              | Experimental | liveness: `value`                          |
@@ -21,6 +23,8 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `alert-dialog-description`         | Experimental | None detected by these rules               |
 | `alert-dialog-title`               | Experimental | None detected by these rules               |
 | `alert-dialog-trigger`             | Experimental | None detected by these rules               |
+| `alert-icon`                       | Experimental | None detected by these rules               |
+| `alert-title`                      | Experimental | None detected by these rules               |
 | `app-bar`                          | Beta         | None detected by these rules               |
 | `aspect-ratio`                     | Beta         | None detected by these rules               |
 | `assistant-composer`               | Beta         | props-uninspected: `AssistantComposer`     |
@@ -106,7 +110,12 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `dialog-close`                     | Experimental | None detected by these rules               |
 | `dialog-content`                   | Experimental | None detected by these rules               |
 | `dialog-description`               | Experimental | None detected by these rules               |
-| `dialog-header`                    | Beta         | retired-prop: `descriptionId`              |
+| `dialog-header`                    | Beta         | None detected by these rules               |
+| `dialog-header-actions`            | Experimental | None detected by these rules               |
+| `dialog-header-description`        | Experimental | None detected by these rules               |
+| `dialog-header-eyebrow`            | Experimental | None detected by these rules               |
+| `dialog-header-identity`           | Experimental | None detected by these rules               |
+| `dialog-header-title`              | Experimental | None detected by these rules               |
 | `dialog-panel`                     | Beta         | None detected by these rules               |
 | `dialog-title`                     | Experimental | None detected by these rules               |
 | `dialog-trigger`                   | Experimental | None detected by these rules               |
@@ -226,6 +235,12 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `page`                             | Beta         | None detected by these rules               |
 | `page-frame`                       | Beta         | None detected by these rules               |
 | `page-header`                      | Beta         | None detected by these rules               |
+| `page-header-actions`              | Experimental | None detected by these rules               |
+| `page-header-copy`                 | Experimental | None detected by these rules               |
+| `page-header-description`          | Experimental | None detected by these rules               |
+| `page-header-heading`              | Experimental | None detected by these rules               |
+| `page-header-leading`              | Experimental | None detected by these rules               |
+| `page-header-title`                | Experimental | None detected by these rules               |
 | `pagination`                       | Beta         | None detected by these rules               |
 | `path-label`                       | Beta         | None detected by these rules               |
 | `path-picker`                      | Beta         | None detected by these rules               |
@@ -266,6 +281,12 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `search-block`                     | Beta         | None detected by these rules               |
 | `search-input`                     | Beta         | None detected by these rules               |
 | `section`                          | Beta         | None detected by these rules               |
+| `section-actions`                  | Experimental | None detected by these rules               |
+| `section-content`                  | Experimental | None detected by these rules               |
+| `section-description`              | Experimental | None detected by these rules               |
+| `section-footer`                   | Experimental | None detected by these rules               |
+| `section-header`                   | Experimental | None detected by these rules               |
+| `section-title`                    | Experimental | None detected by these rules               |
 | `segmented-control`                | Beta         | None detected by these rules               |
 | `segmented-control-item`           | Experimental | None detected by these rules               |
 | `segmented-control-item-count`     | Experimental | None detected by these rules               |

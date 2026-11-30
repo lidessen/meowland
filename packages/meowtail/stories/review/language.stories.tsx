@@ -11,6 +11,11 @@ import {
   createDialogController,
   DialogPanel,
   DialogHeader,
+  DialogTitle,
+  DialogHeaderTitle,
+  DialogDescription,
+  DialogHeaderDescription,
+  DialogHeaderIdentity,
   DialogActions,
   ChatAttachments,
   ChatComposer,
@@ -35,6 +40,7 @@ import {
   Status,
   Toolbar,
 } from "meowtail";
+import { AlertTitle, AlertDescription } from "meowtail";
 import { NavItemIcon, NavItemLabel, NavItemBadge } from "meowtail";
 import { Note } from "../specimen";
 import { Icon } from "meowtail/icons";
@@ -343,9 +349,12 @@ export const DesignLanguageStory = defineStory({
               <Status status="unknown" label="Unknown · Current state has not been verified" />
               <Status status="idle" label="Idle · Known to be standing by" />
             </div>
-            <Alert tone="info" title="Keep the current work">
-              Light and dark choose an appearance. Auto follows the system. Changing scheme keeps
-              input and expanded process in place.
+            <Alert tone="info">
+              <AlertTitle>{"Keep the current work"}</AlertTitle>
+              <AlertDescription>
+                Light and dark choose an appearance. Auto follows the system. Changing scheme keeps
+                input and expanded process in place.
+              </AlertDescription>
             </Alert>
           </section>
         </div>
@@ -509,19 +518,25 @@ export const ContentCarriersStory = defineStory({
           ]}
         />
         <Dialog id="attachment-preview" controller={controller}>
-          <DialogContent
-            keepMounted
-            aria-labelledby="attachment-title"
-            aria-describedby="attachment-description"
-          >
+          <DialogContent keepMounted>
             <DialogPanel
               header={
-                <DialogHeader
-                  title="component-design-language-and-interaction-states.md"
-                  titleId="attachment-title"
-                  description="Built-in Markdown example · No local file was read"
-                  descriptionId="attachment-description"
-                />
+                <DialogHeader>
+                  <DialogHeaderIdentity>
+                    <DialogTitle
+                      id="attachment-title"
+                      render={(part) => <DialogHeaderTitle {...part} />}
+                    >
+                      {"component-design-language-and-interaction-states.md"}
+                    </DialogTitle>
+                    <DialogDescription
+                      id="attachment-description"
+                      render={(part) => <DialogHeaderDescription {...part} />}
+                    >
+                      {"Built-in Markdown example · No local file was read"}
+                    </DialogDescription>
+                  </DialogHeaderIdentity>
+                </DialogHeader>
               }
             >
               <article className="workshop-document">

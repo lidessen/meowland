@@ -25,6 +25,7 @@ import {
   Toolbar,
   Status,
 } from "meowtail";
+import { PageHeaderCopy, PageHeaderTitle, PageHeaderDescription } from "meowtail";
 
 export const WorkspaceCompositionStory = defineStory({
   id: "workspace-composition",
@@ -56,10 +57,14 @@ export const WorkspaceCompositionStory = defineStory({
           scrollOwner="layout"
           header={
             <Container width="content">
-              <PageHeader
-                title="Check the draft"
-                description="Keep the current input, inspect the checks, and finish with one action."
-              />
+              <PageHeader>
+                <PageHeaderCopy>
+                  <PageHeaderTitle>{"Check the draft"}</PageHeaderTitle>
+                  <PageHeaderDescription>
+                    {"Keep the current input, inspect the checks, and finish with one action."}
+                  </PageHeaderDescription>
+                </PageHeaderCopy>
+              </PageHeader>
             </Container>
           }
         >

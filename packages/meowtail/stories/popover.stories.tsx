@@ -23,6 +23,10 @@ import {
   DialogContent,
   DialogPanel,
   DialogHeader,
+  DialogTitle,
+  DialogHeaderTitle,
+  DialogHeaderIdentity,
+  DialogHeaderActions,
   Stack,
 } from "meowtail";
 import { Note } from "./specimen";
@@ -59,23 +63,31 @@ export const PopoverEscapeStory = defineStory({
             dialogOpen.value = next;
           }}
         >
-          <DialogContent keepMounted aria-labelledby="escape-title">
+          <DialogContent keepMounted>
             <DialogPanel
               header={
-                <DialogHeader
-                  title="Local editing and returning"
-                  titleId="escape-title"
-                  actions={
-                    <Button
-                      variant="quiet"
-                      onClick={() => {
-                        dialogOpen.value = false;
-                      }}
+                <DialogHeader>
+                  <DialogHeaderIdentity>
+                    <DialogTitle
+                      id="escape-title"
+                      render={(part) => <DialogHeaderTitle {...part} />}
                     >
-                      Close dialog
-                    </Button>
-                  }
-                />
+                      {"Local editing and returning"}
+                    </DialogTitle>
+                  </DialogHeaderIdentity>
+                  <DialogHeaderActions>
+                    {
+                      <Button
+                        variant="quiet"
+                        onClick={() => {
+                          dialogOpen.value = false;
+                        }}
+                      >
+                        Close dialog
+                      </Button>
+                    }
+                  </DialogHeaderActions>
+                </DialogHeader>
               }
             >
               <Stack gap="section">

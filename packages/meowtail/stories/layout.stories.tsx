@@ -16,6 +16,7 @@ import {
   Stack,
   Status,
 } from "meowtail";
+import { PageHeaderCopy, PageHeaderTitle, PageHeaderDescription } from "meowtail";
 import { Measure } from "./specimen";
 
 export const LayoutCompositionStory = defineStory({
@@ -225,10 +226,16 @@ export const NaturalPageContainerStory = defineStory({
   render: () => (
     <Container render={(part) => <main {...part} />} width="page" data-container-page>
       <Stack>
-        <PageHeader
-          title="Check page whitespace and reading order"
-          description="This is an isolated natural page composition; it reads no data and saves no settings."
-        />
+        <PageHeader>
+          <PageHeaderCopy>
+            <PageHeaderTitle>{"Check page whitespace and reading order"}</PageHeaderTitle>
+            <PageHeaderDescription>
+              {
+                "This is an isolated natural page composition; it reads no data and saves no settings."
+              }
+            </PageHeaderDescription>
+          </PageHeaderCopy>
+        </PageHeader>
         <Field>
           <FieldLabel>Page draft</FieldLabel>
           <FieldControl>

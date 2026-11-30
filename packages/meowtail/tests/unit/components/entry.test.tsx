@@ -10,6 +10,9 @@ import {
   EntryList,
   Page,
   Section,
+  SectionContent,
+  SectionHeader,
+  SectionTitle,
 } from "../../../src/components";
 import { createMeowtail } from "../../../src/registry";
 
@@ -52,12 +55,17 @@ test("an entry heading follows the surrounding region and links only when given 
         </EntryTitle>
         <EntryDescription>{"Why it matters."}</EntryDescription>
       </Entry>
-      <Section title="Archive">
-        <EntryList>
-          <Entry>
-            <EntryTitle>{"Older"}</EntryTitle>
-          </Entry>
-        </EntryList>
+      <Section titled>
+        <SectionHeader>
+          <SectionTitle>{"Archive"}</SectionTitle>
+        </SectionHeader>
+        <SectionContent>
+          <EntryList>
+            <Entry>
+              <EntryTitle>{"Older"}</EntryTitle>
+            </Entry>
+          </EntryList>
+        </SectionContent>
       </Section>
     </Page>,
   );

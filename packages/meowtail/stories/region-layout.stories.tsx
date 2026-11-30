@@ -31,6 +31,7 @@ import {
   IconButton,
   Grid,
 } from "meowtail";
+import { PageHeaderCopy, PageHeaderTitle, PageHeaderDescription } from "meowtail";
 import { NavItemLabel } from "meowtail";
 import { standardTheme, uiTokens } from "meowtail/theme";
 import { applyTheme } from "meowcss/web";
@@ -55,10 +56,14 @@ export const RegionLayoutStory = defineStory({
     <div style={{ height: "min(680px, var(--workshop-story-height))", minHeight: 0 }}>
       <PageFrame
         header={
-          <PageHeader
-            title="Messages"
-            description="Named areas and content use the same shared layout."
-          />
+          <PageHeader>
+            <PageHeaderCopy>
+              <PageHeaderTitle>{"Messages"}</PageHeaderTitle>
+              <PageHeaderDescription>
+                {"Named areas and content use the same shared layout."}
+              </PageHeaderDescription>
+            </PageHeaderCopy>
+          </PageHeader>
         }
       >
         <div

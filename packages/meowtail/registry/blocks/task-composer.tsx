@@ -37,6 +37,7 @@ import {
   type SelectItemData,
   type ComposerTrigger,
 } from "meowtail";
+import { PageHeaderCopy, PageHeaderTitle } from "meowtail";
 import {
   SegmentedControlLabel,
   SegmentedControlList,
@@ -283,7 +284,11 @@ export function TaskComposer(props: TaskComposerProps) {
   return (
     <Stack gap="section" style={{ maxWidth: "640px", width: "100%", marginInline: "auto" }}>
       <Stack gap="group">
-        <PageHeader title={props.heading} />
+        <PageHeader>
+          <PageHeaderCopy>
+            <PageHeaderTitle>{props.heading}</PageHeaderTitle>
+          </PageHeaderCopy>
+        </PageHeader>
         {props.lead ? <Text variant="secondary">{props.lead}</Text> : null}
       </Stack>
       <ComposerPanel

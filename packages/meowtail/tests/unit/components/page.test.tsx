@@ -2,7 +2,17 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { createMeowtail } from "../../../src/registry";
-import { Alert, Button, Page, Section, Toolbar } from "../../../src/components";
+import {
+  Alert,
+  Button,
+  Page,
+  Section,
+  SectionContent,
+  SectionHeader,
+  SectionTitle,
+  Toolbar,
+} from "../../../src/components";
+import { AlertDescription } from "../../../src/components";
 import { standardTheme, uiTokens } from "../../../src/theme";
 
 function web() {
@@ -27,9 +37,18 @@ test("Page arranges the identity block, toolbar, notice and content column", () 
           </Button>
         </Toolbar>
       }
-      notice={<Alert layout="bar">The draft is read-only while it is checked.</Alert>}
+      notice={
+        <Alert layout="bar">
+          <AlertDescription>The draft is read-only while it is checked.</AlertDescription>
+        </Alert>
+      }
     >
-      <Section title="Overview">The page arranges existing parts.</Section>
+      <Section titled>
+        <SectionHeader>
+          <SectionTitle>{"Overview"}</SectionTitle>
+        </SectionHeader>
+        <SectionContent>The page arranges existing parts.</SectionContent>
+      </Section>
     </Page>,
   );
   expect(html).toContain('<div class="host-page" data-slot="page">');
@@ -97,7 +116,12 @@ test("Page without a title or header renders no identity block", () => {
       description="Ignored description"
       actions={<Button>Ignored action</Button>}
     >
-      <Section title="Direct section">Body</Section>
+      <Section titled>
+        <SectionHeader>
+          <SectionTitle>{"Direct section"}</SectionTitle>
+        </SectionHeader>
+        <SectionContent>Body</SectionContent>
+      </Section>
     </Page>,
   );
   expect(html).toMatch(/^<div[^>]*data-slot="page"/);
@@ -134,8 +158,18 @@ test("Page is a content composition: it renders no frame, viewport or scroll own
 test("Page provides the level-1 section context to its content", () => {
   const html = web().renderToHtml(
     <Page title="Page title">
-      <Section title="Direct section">
-        <Section title="Nested section">Body</Section>
+      <Section titled>
+        <SectionHeader>
+          <SectionTitle>{"Direct section"}</SectionTitle>
+        </SectionHeader>
+        <SectionContent>
+          <Section titled>
+            <SectionHeader>
+              <SectionTitle>{"Nested section"}</SectionTitle>
+            </SectionHeader>
+            <SectionContent>Body</SectionContent>
+          </Section>
+        </SectionContent>
       </Section>
     </Page>,
   );

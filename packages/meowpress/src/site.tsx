@@ -14,15 +14,23 @@ import {
   EntryList,
   Inline,
   MetaRow,
+  MetaRowItem,
+  MetaRowLabel,
   Page,
   PageHeader,
+  PageHeaderCopy,
+  PageHeaderDescription,
+  PageHeaderTitle,
   Prose,
   Section,
+  SectionContent,
+  SectionDescription,
+  SectionHeader,
+  SectionTitle,
   Tag,
   Text,
   createMeowtail,
 } from "meowtail";
-import { MetaRowItem, MetaRowLabel } from "meowtail";
 import { GithubIcon, Icon } from "meowtail/icons";
 import { blogTheme } from "./theme";
 import { translationRecord, withoutLeadingHeading, type ContentItem } from "./content";
@@ -444,16 +452,22 @@ function Feed({
         [...groupByDate(items)].map(([dateKey, group]) => {
           const label = dateLabel(dateKey, locale);
           return (
-            <Section className="day" title={label.date} description={label.weekday}>
-              <EntryList>
-                {group.map((item) =>
-                  item.kind === "thought" ? (
-                    <ThoughtCard item={item} locale={locale} linked />
-                  ) : (
-                    <PostCard item={item} locale={locale} />
-                  ),
-                )}
-              </EntryList>
+            <Section titled className="day">
+              <SectionHeader>
+                <SectionTitle>{label.date}</SectionTitle>
+                <SectionDescription>{label.weekday}</SectionDescription>
+              </SectionHeader>
+              <SectionContent>
+                <EntryList>
+                  {group.map((item) =>
+                    item.kind === "thought" ? (
+                      <ThoughtCard item={item} locale={locale} linked />
+                    ) : (
+                      <PostCard item={item} locale={locale} />
+                    ),
+                  )}
+                </EntryList>
+              </SectionContent>
             </Section>
           );
         })
@@ -531,7 +545,12 @@ export function homePage(
           <div className="home-heading">
             <div className="home-heading-copy">
               <Text variant="eyebrow">{text(locale, M.journal)}</Text>
-              <PageHeader title={view.name} description={view.description} />
+              <PageHeader>
+                <PageHeaderCopy>
+                  <PageHeaderTitle>{view.name}</PageHeaderTitle>
+                  <PageHeaderDescription>{view.description}</PageHeaderDescription>
+                </PageHeaderCopy>
+              </PageHeader>
             </div>
             {site.images?.hero ? (
               <img
@@ -712,12 +731,17 @@ function RelatedThoughts({
 }): Child {
   const related = thoughts.filter((thought) => thought.dateKey === item.dateKey).slice(0, 3);
   return related.length ? (
-    <Section title={text(locale, M.sameDayThoughts)}>
-      <EntryList>
-        {related.map((thought) => (
-          <ThoughtCard item={thought} locale={locale} linked />
-        ))}
-      </EntryList>
+    <Section titled>
+      <SectionHeader>
+        <SectionTitle>{text(locale, M.sameDayThoughts)}</SectionTitle>
+      </SectionHeader>
+      <SectionContent>
+        <EntryList>
+          {related.map((thought) => (
+            <ThoughtCard item={thought} locale={locale} linked />
+          ))}
+        </EntryList>
+      </SectionContent>
     </Section>
   ) : null;
 }
@@ -865,26 +889,31 @@ export function aboutPage(
           </Prose>
         ) : null}
         {about?.links?.length ? (
-          <Section title={about.linksHeading ?? text(locale, M.findMe)}>
-            <EntryList>
-              {about.links.map((link) => (
-                <Entry>
-                  {link.label != null ? <EntryEyebrow>{link.label}</EntryEyebrow> : null}
-                  <EntryTitle>
-                    {
-                      <a
-                        className="site-icon-label site-link"
-                        href={link.href}
-                        target="_blank"
-                        rel="me noopener noreferrer"
-                      >
-                        {link.handle} <Icon name="arrow-up-right" size={16} />
-                      </a>
-                    }
-                  </EntryTitle>
-                </Entry>
-              ))}
-            </EntryList>
+          <Section titled>
+            <SectionHeader>
+              <SectionTitle>{about.linksHeading ?? text(locale, M.findMe)}</SectionTitle>
+            </SectionHeader>
+            <SectionContent>
+              <EntryList>
+                {about.links.map((link) => (
+                  <Entry>
+                    {link.label != null ? <EntryEyebrow>{link.label}</EntryEyebrow> : null}
+                    <EntryTitle>
+                      {
+                        <a
+                          className="site-icon-label site-link"
+                          href={link.href}
+                          target="_blank"
+                          rel="me noopener noreferrer"
+                        >
+                          {link.handle} <Icon name="arrow-up-right" size={16} />
+                        </a>
+                      }
+                    </EntryTitle>
+                  </Entry>
+                ))}
+              </EntryList>
+            </SectionContent>
           </Section>
         ) : null}
       </Page>
@@ -1351,27 +1380,35 @@ export function skillsIndexPage(
         title={text(locale, M.skills)}
         description={text(locale, M.skillsIntro)}
       >
-        <Section title={text(locale, M.publicSkills)}>
-          {publicSkills.length ? (
-            <EntryList>
-              {publicSkills.map((skill) => (
-                <SkillCard skill={skill} site={site} locale={locale} />
-              ))}
-            </EntryList>
-          ) : (
-            <Text variant="secondary">{text(locale, M.publicSkillsEmpty)}</Text>
-          )}
+        <Section titled>
+          <SectionHeader>
+            <SectionTitle>{text(locale, M.publicSkills)}</SectionTitle>
+          </SectionHeader>
+          <SectionContent>
+            {publicSkills.length ? (
+              <EntryList>
+                {publicSkills.map((skill) => (
+                  <SkillCard skill={skill} site={site} locale={locale} />
+                ))}
+              </EntryList>
+            ) : (
+              <Text variant="secondary">{text(locale, M.publicSkillsEmpty)}</Text>
+            )}
+          </SectionContent>
         </Section>
         {projectSkills.length ? (
-          <Section
-            title={text(locale, M.projectSkills)}
-            description={text(locale, M.projectSkillsDescription)}
-          >
-            <EntryList>
-              {projectSkills.map((skill) => (
-                <SkillCard skill={skill} site={site} locale={locale} />
-              ))}
-            </EntryList>
+          <Section titled>
+            <SectionHeader>
+              <SectionTitle>{text(locale, M.projectSkills)}</SectionTitle>
+              <SectionDescription>{text(locale, M.projectSkillsDescription)}</SectionDescription>
+            </SectionHeader>
+            <SectionContent>
+              <EntryList>
+                {projectSkills.map((skill) => (
+                  <SkillCard skill={skill} site={site} locale={locale} />
+                ))}
+              </EntryList>
+            </SectionContent>
           </Section>
         ) : null}
         <Text variant="caption">{text(locale, M.referenceGraphNote)}</Text>

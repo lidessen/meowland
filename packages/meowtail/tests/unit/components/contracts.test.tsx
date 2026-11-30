@@ -40,6 +40,13 @@ import {
   DialogContent,
   DialogActions,
   DialogHeader,
+  DialogHeaderEyebrow,
+  DialogHeaderTitle,
+  DialogHeaderDescription,
+  DialogHeaderIdentity,
+  DialogHeaderActions,
+  DialogTitle,
+  DialogDescription,
   DialogPanel,
   EmptyState,
   Field,
@@ -58,6 +65,7 @@ import {
   Textarea,
   Toolbar,
 } from "../../../src/components";
+import { AlertTitle, AlertDescription } from "../../../src/components";
 import { NavItemIcon, NavItemLabel, NavItemBadge } from "../../../src/components";
 
 function web() {
@@ -113,8 +121,14 @@ test("Alert binds tone to its own root and title without leaking into nested ins
   const app = web();
   const tone = signal<"danger" | "success">("danger");
   const view = (
-    <Alert title="Outer" tone={tone} role="alert">
-      <Alert title="Inner">Body</Alert>
+    <Alert priority="assertive" tone={tone}>
+      <AlertTitle>{"Outer"}</AlertTitle>
+      <AlertDescription>
+        <Alert>
+          <AlertTitle>{"Inner"}</AlertTitle>
+          <AlertDescription>Body</AlertDescription>
+        </Alert>
+      </AlertDescription>
     </Alert>
   );
   const html = app.renderToHtml(view);
@@ -163,20 +177,23 @@ test("unthemed base components preserve caller classes and native semantics", ()
         <EmptyState title="Empty" copy="Add a note" action="Create" />
       </Card>
       <Dialog open>
-        <DialogContent
-          keepMounted
-          aria-labelledby="dialog-title"
-          aria-describedby="dialog-description"
-        >
+        <DialogContent keepMounted>
           <DialogPanel render={(part) => <form {...part} />} method="dialog">
-            <DialogHeader
-              title="Confirm"
-              titleId="dialog-title"
-              eyebrow="Note"
-              description="Review"
-              descriptionId="dialog-description"
-              actions="Close"
-            />
+            <DialogHeader>
+              <DialogHeaderIdentity>
+                <DialogHeaderEyebrow>{"Note"}</DialogHeaderEyebrow>
+                <DialogTitle id="dialog-title" render={(part) => <DialogHeaderTitle {...part} />}>
+                  {"Confirm"}
+                </DialogTitle>
+                <DialogDescription
+                  id="dialog-description"
+                  render={(part) => <DialogHeaderDescription {...part} />}
+                >
+                  {"Review"}
+                </DialogDescription>
+              </DialogHeaderIdentity>
+              <DialogHeaderActions>{"Close"}</DialogHeaderActions>
+            </DialogHeader>
             <DialogActions>Actions</DialogActions>
           </DialogPanel>
         </DialogContent>
@@ -201,10 +218,13 @@ test("unthemed base components preserve caller classes and native semantics", ()
   expect(html).toMatch(
     /<div(?=[^>]*aria-label="Edit tools")(?=[^>]*role="toolbar")(?=[^>]*aria-orientation="horizontal")/,
   );
-  expect(html).toContain('aria-labelledby="dialog-title" aria-describedby="dialog-description"');
-  expect(html).toContain('<h2 id="dialog-title" data-slot="dialog-header-title">Confirm</h2>');
-  expect(html).toContain(
-    '<p id="dialog-description" data-slot="dialog-header-description">Review</p>',
+  expect(html).toContain('aria-labelledby="dialog-title"');
+  expect(html).toContain('aria-describedby="dialog-description"');
+  expect(html).toMatch(
+    /<h2(?=[^>]*id="dialog-title")(?=[^>]*data-slot="dialog-title")(?=[^>]*data-meowcss-part="dialog-header-title")[^>]*>Confirm<\/h2>/,
+  );
+  expect(html).toMatch(
+    /<p(?=[^>]*id="dialog-description")(?=[^>]*data-slot="dialog-description")(?=[^>]*data-meowcss-part="dialog-header-description")[^>]*>Review<\/p>/,
   );
   expect(html).toContain('<form method="dialog" data-slot="dialog-panel">');
   expect(html).not.toMatch(/\s(?:tone|size|active|orientation|as|label|variant)="/);
@@ -247,7 +267,14 @@ test("registered components expose stable parts without a visual plugin", () => 
     [<DialogPanel />, ["dialog-panel"]],
     [<DialogActions />, ["dialog-actions"]],
     [
-      <DialogHeader title="Title" eyebrow="Note" description="Review" actions="Close" />,
+      <DialogHeader>
+        <DialogHeaderIdentity>
+          <DialogHeaderEyebrow>{"Note"}</DialogHeaderEyebrow>
+          <DialogHeaderTitle>{"Title"}</DialogHeaderTitle>
+          <DialogHeaderDescription>{"Review"}</DialogHeaderDescription>
+        </DialogHeaderIdentity>
+        <DialogHeaderActions>{"Close"}</DialogHeaderActions>
+      </DialogHeader>,
       [
         "dialog-header",
         "dialog-header-identity",

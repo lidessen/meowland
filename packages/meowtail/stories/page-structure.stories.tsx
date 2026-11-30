@@ -11,6 +11,14 @@ import {
   Tag,
   Status,
 } from "meowtail";
+import {
+  PageHeaderCopy,
+  PageHeaderTitle,
+  PageHeaderHeading,
+  PageHeaderLeading,
+  PageHeaderDescription,
+  PageHeaderActions,
+} from "meowtail";
 
 export const PageStructureStory = defineStory({
   id: "page-structure",
@@ -23,12 +31,16 @@ export const PageStructureStory = defineStory({
     "Shows each public component's props and slots separately; does not assemble an application page.",
   render: () => (
     <Stack>
-      <PageHeader
-        title="Example page header"
-        description="Component description slot"
-        leading={<Icon name="folder" />}
-        actions={<Button size="small">Action</Button>}
-      />
+      <PageHeader>
+        <PageHeaderCopy>
+          <PageHeaderHeading>
+            <PageHeaderLeading>{<Icon name="folder" />}</PageHeaderLeading>
+            <PageHeaderTitle>{"Example page header"}</PageHeaderTitle>
+          </PageHeaderHeading>
+          <PageHeaderDescription>{"Component description slot"}</PageHeaderDescription>
+        </PageHeaderCopy>
+        <PageHeaderActions>{<Button size="small">Action</Button>}</PageHeaderActions>
+      </PageHeader>
       <ResourceCard
         title="Example resource"
         subtitle="Resource category"
@@ -83,11 +95,15 @@ export const PageStructureLongContentStory = defineStory({
   covers: ["long title", "identity", "disabled action", "status label", "page title"],
   render: () => (
     <Stack>
-      <PageHeader
-        title={longContentCopy.pageTitle}
-        description={longContentCopy.purpose}
-        actions={<Button size="small">{longContentCopy.action}</Button>}
-      />
+      <PageHeader>
+        <PageHeaderCopy>
+          <PageHeaderTitle>{longContentCopy.pageTitle}</PageHeaderTitle>
+          <PageHeaderDescription>{longContentCopy.purpose}</PageHeaderDescription>
+        </PageHeaderCopy>
+        <PageHeaderActions>
+          {<Button size="small">{longContentCopy.action}</Button>}
+        </PageHeaderActions>
+      </PageHeader>
       <ResourceCard
         title={longContentCopy.title}
         subtitle={longContentCopy.category}

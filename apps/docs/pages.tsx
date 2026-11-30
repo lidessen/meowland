@@ -1,6 +1,20 @@
 import { h, type Child } from "meowjsx";
 import type { ThemeDefinition } from "meowcss";
-import { Badge, Button, Link, Page, PageHeader, Prose, Section, Stack } from "meowtail";
+import {
+  Badge,
+  Button,
+  Link,
+  Page,
+  PageHeader,
+  Prose,
+  Section,
+  SectionContent,
+  SectionDescription,
+  SectionHeader,
+  SectionTitle,
+  Stack,
+} from "meowtail";
+import { PageHeaderCopy, PageHeaderTitle, PageHeaderDescription } from "meowtail";
 import * as meowtail from "meowtail";
 import { Icon, IconSource } from "meowtail/icons";
 import type { ContentItem, SitePage } from "meowpress/build";
@@ -179,7 +193,15 @@ function ReadingSections({ sections }: { sections: ReadingSection[] }): Child {
       </aside>
       <div className="docs-sections">
         {sections.map(({ children, ...section }) => (
-          <Section {...section}>{children}</Section>
+          <Section titled id={section.id}>
+            <SectionHeader>
+              <SectionTitle>{section.title}</SectionTitle>
+              {section.description != null ? (
+                <SectionDescription>{section.description}</SectionDescription>
+              ) : null}
+            </SectionHeader>
+            <SectionContent>{children}</SectionContent>
+          </Section>
         ))}
       </div>
     </div>
@@ -213,10 +235,16 @@ function HomePage({ state }: { state: DocsState }): Child {
         <div className="docs-home-hero">
           <div className="docs-home-intro">
             <p className="docs-home-eyebrow">{SITE_NAME}</p>
-            <PageHeader
-              title="Build interfaces with Meowland"
-              description="Build interfaces with a signal-driven runtime, a shared style system and components that fit together."
-            />
+            <PageHeader>
+              <PageHeaderCopy>
+                <PageHeaderTitle>{"Build interfaces with Meowland"}</PageHeaderTitle>
+                <PageHeaderDescription>
+                  {
+                    "Build interfaces with a signal-driven runtime, a shared style system and components that fit together."
+                  }
+                </PageHeaderDescription>
+              </PageHeaderCopy>
+            </PageHeader>
             <div className="docs-home-actions">
               <Button
                 size="large"
@@ -265,83 +293,93 @@ function HomePage({ state }: { state: DocsState }): Child {
       }
       width={PAGE_WIDTH}
     >
-      <Section
-        id="packages"
-        title="Six packages"
-        description="Start with the component library, or use the pieces your project needs."
-      >
-        <div className="docs-package-grid">
-          {state.packages.map((entry) => (
-            <a className="docs-package-link" href={`/${entry.path}/`}>
+      <Section titled id="packages">
+        <SectionHeader>
+          <SectionTitle>{"Six packages"}</SectionTitle>
+          <SectionDescription>
+            {"Start with the component library, or use the pieces your project needs."}
+          </SectionDescription>
+        </SectionHeader>
+        <SectionContent>
+          <div className="docs-package-grid">
+            {state.packages.map((entry) => (
+              <a className="docs-package-link" href={`/${entry.path}/`}>
+                <span className="docs-package-icon">
+                  <IconSource source={packageIcon(entry.title)} size={18} />
+                </span>
+                <div>
+                  <strong>{entry.title}</strong>
+                  <p>{entry.summary}</p>
+                  <span className="docs-package-version">
+                    {entry.version === "unpublished" ? "Unpublished" : `Source v${entry.version}`}
+                  </span>
+                </div>
+              </a>
+            ))}
+          </div>
+        </SectionContent>
+      </Section>
+      <Section titled id="components">
+        <SectionHeader>
+          <SectionTitle>{"Components"}</SectionTitle>
+          <SectionDescription>{`${componentCount} components. Each one lists its style axes and DOM parts; the ones the stories cover also show a live example and the code behind it.`}</SectionDescription>
+        </SectionHeader>
+        <SectionContent>
+          <CoverageSummary catalog={state.catalog} />
+          {/* The two ways into the components, laid out like the packages above them. */}
+          <div className="docs-package-grid">
+            <a className="docs-package-link" href="/components/">
               <span className="docs-package-icon">
-                <IconSource source={packageIcon(entry.title)} size={18} />
+                <IconSource source={PAGE_ICONS.components} size={18} />
               </span>
               <div>
-                <strong>{entry.title}</strong>
-                <p>{entry.summary}</p>
-                <span className="docs-package-version">
-                  {entry.version === "unpublished" ? "Unpublished" : `Source v${entry.version}`}
-                </span>
+                <strong>Component reference</strong>
+                <p>
+                  One page per component: its live examples, the code behind them, its style axes
+                  and its DOM parts.
+                </p>
+                <span className="docs-package-version">/components/</span>
               </div>
             </a>
-          ))}
-        </div>
+            <a className="docs-package-link" href="/gallery/">
+              <span className="docs-package-icon">
+                <IconSource source={PAGE_ICONS.gallery} size={18} />
+              </span>
+              <div>
+                <strong>Component playground</strong>
+                <p>
+                  Every story the components declare, in one list: try each one at any width, with
+                  annotations and checks.
+                </p>
+                <span className="docs-package-version">/gallery/</span>
+              </div>
+            </a>
+          </div>
+        </SectionContent>
       </Section>
-      <Section
-        id="components"
-        title="Components"
-        description={`${componentCount} components. Each one lists its style axes and DOM parts; the ones the stories cover also show a live example and the code behind it.`}
-      >
-        <CoverageSummary catalog={state.catalog} />
-        {/* The two ways into the components, laid out like the packages above them. */}
-        <div className="docs-package-grid">
-          <a className="docs-package-link" href="/components/">
-            <span className="docs-package-icon">
-              <IconSource source={PAGE_ICONS.components} size={18} />
-            </span>
-            <div>
-              <strong>Component reference</strong>
-              <p>
-                One page per component: its live examples, the code behind them, its style axes and
-                its DOM parts.
-              </p>
-              <span className="docs-package-version">/components/</span>
-            </div>
-          </a>
-          <a className="docs-package-link" href="/gallery/">
-            <span className="docs-package-icon">
-              <IconSource source={PAGE_ICONS.gallery} size={18} />
-            </span>
-            <div>
-              <strong>Component playground</strong>
-              <p>
-                Every story the components declare, in one list: try each one at any width, with
-                annotations and checks.
-              </p>
-              <span className="docs-package-version">/gallery/</span>
-            </div>
-          </a>
-        </div>
-      </Section>
-      <Section
-        id="architecture"
-        title="How the pieces fit"
-        description="One rendering graph, one theme assembly, one set of component metadata."
-      >
-        <Prose measure="fill">
-          <p>
-            <code>meowjsx</code> renders a tree of nodes and lets a component bind a signal to an
-            attribute, so a later change reaches the DOM without re-rendering the tree.
-            <code> meowcss</code> compiles tokens and style fragments into one stylesheet, and a
-            component declares its parts and style axes instead of carrying its own CSS.
-            <code> meowtail</code> is the component library those two rules produce.
-          </p>
-          <p>
-            <code>meowbook</code> turns the stories a package declares into a playground and a live
-            canvas. <code>meowslides</code> is the presentation engine on top of the same
-            components. <code>meowpress</code> is the site generator that writes this page.
-          </p>
-        </Prose>
+      <Section titled id="architecture">
+        <SectionHeader>
+          <SectionTitle>{"How the pieces fit"}</SectionTitle>
+          <SectionDescription>
+            {"One rendering graph, one theme assembly, one set of component metadata."}
+          </SectionDescription>
+        </SectionHeader>
+        <SectionContent>
+          <Prose measure="fill">
+            <p>
+              <code>meowjsx</code> renders a tree of nodes and lets a component bind a signal to an
+              attribute, so a later change reaches the DOM without re-rendering the tree.
+              <code> meowcss</code> compiles tokens and style fragments into one stylesheet, and a
+              component declares its parts and style axes instead of carrying its own CSS.
+              <code> meowtail</code> is the component library those two rules produce.
+            </p>
+            <p>
+              <code>meowbook</code> turns the stories a package declares into a playground and a
+              live canvas. <code>meowslides</code> is the presentation engine on top of the same
+              components. <code>meowpress</code> is the site generator that writes this page.
+            </p>
+          </Prose>
+        </SectionContent>
       </Section>
     </Page>
   );

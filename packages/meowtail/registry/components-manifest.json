@@ -125,9 +125,9 @@
   {
     "name": "alert",
     "symbol": "Alert",
-    "description": "A message about the page or a task, in one of the status tones. Urgency is explicit, independent of the visual tone.",
+    "description": "One live message. Its priority controls the native announcement role.",
     "status": "Beta",
-    "parts": ["root", "title", "body", "actions"],
+    "parts": ["root", "title", "description", "icon", "actions"],
     "options": {
       "tone": {
         "values": ["neutral", "info", "success", "warning", "danger"],
@@ -144,27 +144,16 @@
     },
     "props": [
       {
-        "name": "title",
-        "type": "Child",
+        "name": "priority",
+        "type": "\"polite\" | \"assertive\"",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount; urgency is independent of the visual tone.",
+        "default": "\"polite\"",
+        "liveness": "fixed"
       },
       {
-        "name": "role",
-        "type": "\"status\" | \"alert\"",
-        "optional": true,
-        "default": "\"status\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "actions",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props) => Child",
         "optional": true,
         "liveness": "unknown"
       }
@@ -3133,50 +3122,14 @@
   {
     "name": "dialog-header",
     "symbol": "DialogHeader",
-    "description": "The title block of a dialog: an optional eyebrow, the title, a description and actions.",
+    "description": "Arrange a dialog's identity and header actions in a shared title block.",
     "status": "Beta",
     "parts": ["root", "identity", "eyebrow", "title", "description", "actions"],
     "options": {},
     "props": [
       {
-        "name": "title",
-        "type": "Child",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "eyebrow",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "description",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "actions",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "titleId",
-        "type": "string",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "descriptionId",
-        "type": "string",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(bindings: Props) => Child",
         "optional": true,
         "liveness": "unknown"
       }
@@ -5345,46 +5298,14 @@
   {
     "name": "page-header",
     "symbol": "PageHeader",
-    "description": "The title block at the top of a full page: a name, one line of purpose, page-level actions.",
+    "description": "A page-level title block; heading depth stays owned by the surrounding Page and Section.",
     "status": "Beta",
     "parts": ["root", "copy", "heading", "leading", "title", "description", "actions"],
     "options": {},
     "props": [
       {
-        "name": "title",
-        "type": "Child",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "description",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "titleId",
-        "type": "string",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "leading",
-        "type": "Child",
-        "optional": true,
-        "description": "A mark before the title, such as an icon. Presence is fixed for the mount: omitting it, or passing `null` or `false`, keeps the title as a direct child of the copy block.",
-        "liveness": "fixed"
-      },
-      {
-        "name": "actions",
-        "type": "Child",
-        "optional": true,
-        "description": "Switches and buttons that act on the whole page.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props) => Child",
         "optional": true,
         "liveness": "unknown"
       }
@@ -6376,50 +6297,30 @@
   {
     "name": "section",
     "symbol": "Section",
-    "description": "One titled region inside a page or a card surface. Slots are fixed for the mount: presence decides whether the header or footer renders, while a Signal passed as slot content still updates the text it carries.",
+    "description": "A content region; declare `titled` when it has a SectionTitle.",
     "status": "Beta",
     "parts": ["root", "header", "title", "description", "actions", "content", "footer"],
     "options": {},
     "props": [
       {
-        "name": "title",
-        "type": "Child",
+        "name": "titled",
+        "type": "boolean",
         "optional": true,
-        "description": "The section heading, rendered at the level the surrounding region grants it: h2 under `Page`, h3 where a section is nested in another section. Omitted only when the section is a pure grouping wrapper; a grouping wrapper does not consume a heading level, so its titled children keep the depth of the surrounding region.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "description",
-        "type": "Child",
-        "optional": true,
-        "description": "One line of supporting copy under the heading.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "actions",
-        "type": "Child",
-        "optional": true,
-        "description": "Section-level actions on the heading row; they wrap under it when it is narrow.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "footer",
-        "type": "Child",
-        "optional": true,
-        "description": "A supporting note or action row after the content.",
-        "liveness": "unknown"
+        "description": "Declare a heading so nested sections advance one level. Fixed for the mount.",
+        "default": "false",
+        "liveness": "fixed"
       },
       {
         "name": "variant",
         "type": "SectionVariant",
         "optional": true,
-        "description": "`plain` keeps the page rhythm; `card` wraps the plain section in the existing Card surface. Fixed for the mount: the surface is chosen when the section mounts, so pass a new key or remount to switch variants.",
+        "description": "The card variant wraps the section in a Card surface. Fixed for the mount.",
         "default": "\"plain\"",
         "liveness": "fixed"
       },
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props, state: SectionState) => Child",
         "optional": true,
         "liveness": "unknown"
       }

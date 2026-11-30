@@ -17,6 +17,7 @@ import {
   Table,
   Text,
 } from "meowtail";
+import { AlertTitle, AlertDescription } from "meowtail";
 import { CardRow, RecordCard, type ConsoleRecord } from "./console-parts";
 
 export interface StatusFigure {
@@ -94,8 +95,9 @@ export function SystemStatus(props: {
         </CardHeader>
         <CardContent>
           {props.componentsUnavailable ? (
-            <Alert tone="warning" title="Unavailable">
-              {props.componentsUnavailable}
+            <Alert tone="warning">
+              <AlertTitle>{"Unavailable"}</AlertTitle>
+              <AlertDescription>{props.componentsUnavailable}</AlertDescription>
             </Alert>
           ) : props.components.length ? (
             <Table

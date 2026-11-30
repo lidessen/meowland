@@ -1,5 +1,15 @@
 import { h, type Child } from "meowjsx";
-import { Button, Link, Page, Section, Stack } from "meowtail";
+import {
+  Button,
+  Link,
+  Page,
+  Section,
+  SectionContent,
+  SectionDescription,
+  SectionHeader,
+  SectionTitle,
+  Stack,
+} from "meowtail";
 import type { BlockEntry } from "./blocks";
 import { CodeSample } from "./parts";
 
@@ -33,23 +43,34 @@ export function BlocksIndex({ blocks }: { blocks: readonly BlockEntry[] }): Chil
     >
       <Stack gap="panel">
         {featured ? (
-          <Section title={featured.title} description={featured.description}>
-            <BlockPreview block={featured} />
-            <Link href={`/${featured.path}/`}>View block and source</Link>
+          <Section titled>
+            <SectionHeader>
+              <SectionTitle>{featured.title}</SectionTitle>
+              <SectionDescription>{featured.description}</SectionDescription>
+            </SectionHeader>
+            <SectionContent>
+              <BlockPreview block={featured} />
+              <Link href={`/${featured.path}/`}>View block and source</Link>
+            </SectionContent>
           </Section>
         ) : null}
         {groupedBlocks(blocks).map((group) => (
-          <Section id={group.title.toLowerCase().replaceAll(" ", "-")} title={group.title}>
-            <div className="docs-block-grid">
-              {group.blocks.map((block) => (
-                <div className="docs-block-card">
-                  <h3 className="docs-block-card-title">
-                    <Link href={`/${block.path}/`}>{block.title}</Link>
-                  </h3>
-                  <p className="docs-block-card-description">{block.description}</p>
-                </div>
-              ))}
-            </div>
+          <Section titled id={group.title.toLowerCase().replaceAll(" ", "-")}>
+            <SectionHeader>
+              <SectionTitle>{group.title}</SectionTitle>
+            </SectionHeader>
+            <SectionContent>
+              <div className="docs-block-grid">
+                {group.blocks.map((block) => (
+                  <div className="docs-block-card">
+                    <h3 className="docs-block-card-title">
+                      <Link href={`/${block.path}/`}>{block.title}</Link>
+                    </h3>
+                    <p className="docs-block-card-description">{block.description}</p>
+                  </div>
+                ))}
+              </div>
+            </SectionContent>
           </Section>
         ))}
       </Stack>
@@ -105,32 +126,47 @@ export function BlockPage({ block }: { block: BlockEntry }): Child {
       width="full"
     >
       <Stack gap="panel">
-        <Section id="preview" title="Preview">
-          <BlockPreview block={block} />
+        <Section titled id="preview">
+          <SectionHeader>
+            <SectionTitle>{"Preview"}</SectionTitle>
+          </SectionHeader>
+          <SectionContent>
+            <BlockPreview block={block} />
+          </SectionContent>
         </Section>
-        <Section id="connect-your-app" title="Connect your app">
-          <p>{block.host}</p>
-          <p>
-            Packages: <code>{block.dependencies.join(", ")}</code>
-          </p>
-          <p>
-            <Link href={`/registry/${block.name}.json`}>View registry item</Link>
-          </p>
+        <Section titled id="connect-your-app">
+          <SectionHeader>
+            <SectionTitle>{"Connect your app"}</SectionTitle>
+          </SectionHeader>
+          <SectionContent>
+            <p>{block.host}</p>
+            <p>
+              Packages: <code>{block.dependencies.join(", ")}</code>
+            </p>
+            <p>
+              <Link href={`/registry/${block.name}.json`}>View registry item</Link>
+            </p>
+          </SectionContent>
         </Section>
-        <Section id="source" title="Source">
-          <Stack gap="section">
-            {ownFiles.map((file) => (
-              <CodeSample source={file.source} file={file.path} />
-            ))}
-            {sharedFiles.map((file) => (
-              <details className="docs-block-dependency">
-                <summary className="docs-block-dependency-title">
-                  {file.path} · {file.item}
-                </summary>
+        <Section titled id="source">
+          <SectionHeader>
+            <SectionTitle>{"Source"}</SectionTitle>
+          </SectionHeader>
+          <SectionContent>
+            <Stack gap="section">
+              {ownFiles.map((file) => (
                 <CodeSample source={file.source} file={file.path} />
-              </details>
-            ))}
-          </Stack>
+              ))}
+              {sharedFiles.map((file) => (
+                <details className="docs-block-dependency">
+                  <summary className="docs-block-dependency-title">
+                    {file.path} · {file.item}
+                  </summary>
+                  <CodeSample source={file.source} file={file.path} />
+                </details>
+              ))}
+            </Stack>
+          </SectionContent>
         </Section>
       </Stack>
     </Page>

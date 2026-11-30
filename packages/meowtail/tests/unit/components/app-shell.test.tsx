@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { Alert, AppBar, ChatStatus, ComposerPanel, PageFrame, createMeowtail } from "meowtail";
+import { AlertDescription } from "meowtail";
 
 function web() {
   const runtime = createRuntime();
@@ -14,7 +15,11 @@ test("PageFrame puts notice and footer in named parts around the body", () => {
     <PageFrame
       variant="workspace"
       header={<AppBar title="Studio" status={<ChatStatus>Offline</ChatStatus>} />}
-      notice={<Alert tone="warning">Saved</Alert>}
+      notice={
+        <Alert tone="warning">
+          <AlertDescription>Saved</AlertDescription>
+        </Alert>
+      }
       footer={<ComposerPanel placeholder="Message" />}
     >
       <p>Body</p>

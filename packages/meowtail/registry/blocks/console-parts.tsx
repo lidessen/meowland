@@ -37,6 +37,7 @@ import {
   type WorkStatus,
   type TaskListEntry,
 } from "meowtail";
+import { PageHeaderCopy, PageHeaderTitle, PageHeaderDescription } from "meowtail";
 
 /** The record states an agent console shows. Each maps to one work status. */
 export type ConsoleState =
@@ -455,7 +456,14 @@ export function RecordDocument(props: {
           <Text variant="label">{props.stateLabel}</Text>
         </Inline>
       </Inline>
-      <PageHeader title={props.title} description={props.lead} />
+      <PageHeader>
+        <PageHeaderCopy>
+          <PageHeaderTitle>{props.title}</PageHeaderTitle>
+          {props.lead !== undefined ? (
+            <PageHeaderDescription>{props.lead}</PageHeaderDescription>
+          ) : null}
+        </PageHeaderCopy>
+      </PageHeader>
       {props.notice}
       {props.actions ? (
         <Inline gap="group" wrap>

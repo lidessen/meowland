@@ -10,6 +10,10 @@ import {
   DialogContent,
   DialogClose,
   DialogHeader,
+  DialogTitle,
+  DialogHeaderTitle,
+  DialogHeaderDescription,
+  DialogHeaderIdentity,
   DialogPanel,
   Icon,
   Inline,
@@ -183,14 +187,22 @@ export const ComposerAttachments = defineStory({
               previewOpen.value = next;
             }}
           >
-            <DialogContent keepMounted aria-labelledby="input-preview-title">
+            <DialogContent keepMounted>
               <DialogPanel
                 header={
-                  <DialogHeader
-                    title={previewName}
-                    titleId="input-preview-title"
-                    description="Built-in material preview"
-                  />
+                  <DialogHeader>
+                    <DialogHeaderIdentity>
+                      <DialogTitle
+                        id="input-preview-title"
+                        render={(part) => <DialogHeaderTitle {...part} />}
+                      >
+                        {previewName}
+                      </DialogTitle>
+                      <DialogHeaderDescription>
+                        {"Built-in material preview"}
+                      </DialogHeaderDescription>
+                    </DialogHeaderIdentity>
+                  </DialogHeader>
                 }
               >
                 <Stack gap="section">

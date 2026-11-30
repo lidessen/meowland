@@ -76,6 +76,14 @@ export {
   type DialogResult,
   type DialogOpenChangeReason,
 } from "./dialog";
+export {
+  DialogHeaderIdentity,
+  DialogHeaderEyebrow,
+  DialogHeaderTitle,
+  DialogHeaderDescription,
+  DialogHeaderActions,
+  type DialogHeaderPartProps,
+} from "./dialog-header";
 export { EmptyState, type EmptyStateProps, emptyStateOptions } from "./empty-state";
 export {
   Field,
@@ -463,7 +471,16 @@ export {
   type ComboboxInputValueChangeReason,
   type ComboboxOpenChangeReason,
 } from "./combobox";
-export { Alert, type AlertProps, alertOptions } from "./alert";
+export {
+  Alert,
+  AlertTitle,
+  AlertDescription,
+  AlertIcon,
+  AlertActions,
+  type AlertProps,
+  type AlertPartProps,
+  alertOptions,
+} from "./alert";
 export { Skeleton, type SkeletonProps, skeletonOptions } from "./skeleton";
 export { Spinner, type SpinnerProps } from "./spinner";
 export {
@@ -728,8 +745,30 @@ export {
   type ResourceLinkPartProps,
 } from "./resource-link";
 export { Page, type PageProps, type PageWidth } from "./page";
-export { PageHeader, type PageHeaderProps } from "./page-header";
-export { Section, type SectionProps, type SectionVariant } from "./section";
+export {
+  PageHeader,
+  PageHeaderCopy,
+  PageHeaderHeading,
+  PageHeaderLeading,
+  PageHeaderTitle,
+  PageHeaderDescription,
+  PageHeaderActions,
+  type PageHeaderProps,
+  type PageHeaderPartProps,
+} from "./page-header";
+export {
+  Section,
+  SectionHeader,
+  SectionTitle,
+  SectionDescription,
+  SectionActions,
+  SectionContent,
+  SectionFooter,
+  type SectionProps,
+  type SectionPartProps,
+  type SectionState,
+  type SectionVariant,
+} from "./section";
 export { Sidebar, type SidebarProps } from "./sidebar";
 export { CommandTrigger, type CommandTriggerProps } from "./command-trigger";
 export {

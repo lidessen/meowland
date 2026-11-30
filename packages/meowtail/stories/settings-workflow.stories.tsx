@@ -21,6 +21,7 @@ import {
   NativeSelect,
   Stack,
 } from "meowtail";
+import { PageHeaderCopy, PageHeaderTitle, PageHeaderDescription } from "meowtail";
 
 function deliveryPreferences() {
   const displayName = signal("Alex Morgan");
@@ -51,10 +52,14 @@ function deliveryPreferences() {
   return (
     <Container width="narrow" render={(part) => <main {...part} />}>
       <Stack gap="panel">
-        <PageHeader
-          title="Delivery preferences"
-          description="Choose where project updates arrive and which ones deserve your attention."
-        />
+        <PageHeader>
+          <PageHeaderCopy>
+            <PageHeaderTitle>{"Delivery preferences"}</PageHeaderTitle>
+            <PageHeaderDescription>
+              {"Choose where project updates arrive and which ones deserve your attention."}
+            </PageHeaderDescription>
+          </PageHeaderCopy>
+        </PageHeader>
         <form
           noValidate
           aria-label="Delivery preferences"

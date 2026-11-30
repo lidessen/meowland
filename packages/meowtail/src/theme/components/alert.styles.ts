@@ -26,9 +26,14 @@ export const alertStyles = css`
   ${alertPartRefs.title} {
     font-weight: ${uiTokens.type.weight.semibold};
   }
-  ${alertPartRefs.body} {
+  ${alertPartRefs.description} {
     min-width: 0;
     line-height: ${uiTokens.type.leading};
+  }
+  ${alertPartRefs.icon} {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
   }
   ${alertPartRefs.actions} {
     display: flex;
@@ -49,7 +54,7 @@ export const alertStyles = css`
     font-size: ${uiTokens.type.label};
     line-height: ${uiTokens.type.line.label};
   }
-  ${alertPartRefs.root}[${alertOptions.attribute("layout")}="bar"]::before {
+  ${alertPartRefs.root}[${alertOptions.attribute("layout")}="bar"]:not(:has(> ${alertPartRefs.icon}))::before {
     content: "";
     width: 8px;
     height: 8px;
@@ -63,7 +68,7 @@ export const alertStyles = css`
   ${alertPartRefs.root}[${alertOptions.attribute("layout")}="bar"] ${alertPartRefs.title} {
     flex: none;
   }
-  ${alertPartRefs.root}[${alertOptions.attribute("layout")}="bar"] ${alertPartRefs.body} {
+  ${alertPartRefs.root}[${alertOptions.attribute("layout")}="bar"] ${alertPartRefs.description} {
     flex: 1;
     min-width: 0;
     line-height: ${uiTokens.type.line.label};

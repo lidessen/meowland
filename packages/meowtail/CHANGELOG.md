@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Compose alerts, page headers, dialog headers, and sections with named parts.
+  Preserve native headings and derive alert roles from announcement priority.
+
 - Accept the same alternate anchor on every positioned popup content. Keep
   trigger semantics and focus independent of the positioning reference.
 

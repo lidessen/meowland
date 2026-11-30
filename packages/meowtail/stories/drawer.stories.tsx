@@ -10,6 +10,9 @@ import {
   DrawerClose,
   PageFrame,
   DialogHeader,
+  DialogHeaderTitle,
+  DialogHeaderIdentity,
+  DialogHeaderActions,
   Icon,
   IconButton,
   NavItem,
@@ -44,7 +47,13 @@ export const InitiallyOpenDrawerStory = defineStory({
             <PageFrame
               variant="workspace"
               scrollOwner="layout"
-              header={<DialogHeader title="Navigation" />}
+              header={
+                <DialogHeader>
+                  <DialogHeaderIdentity>
+                    <DialogHeaderTitle>{"Navigation"}</DialogHeaderTitle>
+                  </DialogHeaderIdentity>
+                </DialogHeader>
+              }
             >
               <NavItem
                 onClick={() => {
@@ -95,18 +104,22 @@ export const DrawerStory = defineStory({
               variant="workspace"
               scrollOwner="layout"
               header={
-                <DialogHeader
-                  title="Meowland"
-                  actions={
-                    <DrawerClose
-                      render={(bindings) => (
-                        <IconButton {...bindings} label="Close navigation">
-                          <Icon name="x" />
-                        </IconButton>
-                      )}
-                    />
-                  }
-                />
+                <DialogHeader>
+                  <DialogHeaderIdentity>
+                    <DialogHeaderTitle>{"Meowland"}</DialogHeaderTitle>
+                  </DialogHeaderIdentity>
+                  <DialogHeaderActions>
+                    {
+                      <DrawerClose
+                        render={(bindings) => (
+                          <IconButton {...bindings} label="Close navigation">
+                            <Icon name="x" />
+                          </IconButton>
+                        )}
+                      />
+                    }
+                  </DialogHeaderActions>
+                </DialogHeader>
               }
             >
               <Stack gap="group">

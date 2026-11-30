@@ -5,7 +5,7 @@ import {
 } from "./navigation-data";
 import { h, type Child } from "meowjsx";
 import type { MaybeSignal } from "meowjsx/signal";
-import { AppBar, Grid, Page, Section } from "meowtail";
+import { AppBar, Grid, Page, Section, SectionContent, SectionHeader, SectionTitle } from "meowtail";
 
 export interface DocsShellProps {
   siteTitle: Child;
@@ -26,6 +26,7 @@ export interface DocsShellProps {
 
 /** Documentation chrome with host-owned routing, page content and outline. */
 export function DocsShell(props: DocsShellProps) {
+  const hasSectionTitle = props.sectionTitle != null && props.sectionTitle !== false;
   return (
     <div>
       <AppBar title={props.siteTitle} actions={props.siteActions} />
@@ -38,7 +39,14 @@ export function DocsShell(props: DocsShellProps) {
         />
         <main>
           <Page title={props.title} description={props.description} actions={props.actions}>
-            <Section title={props.sectionTitle}>{props.children}</Section>
+            <Section titled={hasSectionTitle}>
+              {hasSectionTitle ? (
+                <SectionHeader>
+                  <SectionTitle>{props.sectionTitle}</SectionTitle>
+                </SectionHeader>
+              ) : null}
+              <SectionContent>{props.children}</SectionContent>
+            </Section>
           </Page>
         </main>
         {props.outline ? (

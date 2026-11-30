@@ -1,5 +1,20 @@
 import { h } from "meowjsx";
-import { Button, Page, PageHeader, Section } from "../../src/components";
+import {
+  Button,
+  Page,
+  PageHeader,
+  Section,
+  SectionContent,
+  SectionHeader,
+  SectionTitle,
+} from "../../src/components";
+import {
+  PageHeaderCopy,
+  PageHeaderTitle,
+  PageHeaderHeading,
+  PageHeaderLeading,
+  PageHeaderDescription,
+} from "../../src/components";
 
 const page: JSX.Element = (
   <Page
@@ -12,7 +27,12 @@ const page: JSX.Element = (
     notice="The draft is read-only."
     width="wide"
   >
-    <Section title="Overview">Content.</Section>
+    <Section titled>
+      <SectionHeader>
+        <SectionTitle>{"Overview"}</SectionTitle>
+      </SectionHeader>
+      <SectionContent>Content.</SectionContent>
+    </Section>
   </Page>
 );
 const escapedHeader: JSX.Element = (
@@ -25,7 +45,15 @@ const contentOnly: JSX.Element = (
 );
 const fullWidth: JSX.Element = <Page title="Full width column" width="full" />;
 const markedHeader: JSX.Element = (
-  <PageHeader title="Library" leading={<span>M</span>} description="Local notes" />
+  <PageHeader>
+    <PageHeaderCopy>
+      <PageHeaderHeading>
+        <PageHeaderLeading>{<span>M</span>}</PageHeaderLeading>
+        <PageHeaderTitle>{"Library"}</PageHeaderTitle>
+      </PageHeaderHeading>
+      <PageHeaderDescription>{"Local notes"}</PageHeaderDescription>
+    </PageHeaderCopy>
+  </PageHeader>
 );
 void markedHeader;
 void page;

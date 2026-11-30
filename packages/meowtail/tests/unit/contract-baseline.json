@@ -42,6 +42,16 @@
       "source": "src/components/alert.tsx"
     },
     {
+      "name": "alert-actions",
+      "symbol": "AlertActions",
+      "source": "src/components/alert.tsx"
+    },
+    {
+      "name": "alert-description",
+      "symbol": "AlertDescription",
+      "source": "src/components/alert.tsx"
+    },
+    {
       "name": "alert-dialog",
       "symbol": "AlertDialog",
       "source": "src/components/alert-dialog.tsx"
@@ -75,6 +85,16 @@
       "name": "alert-dialog-trigger",
       "symbol": "AlertDialogTrigger",
       "source": "src/components/alert-dialog.tsx"
+    },
+    {
+      "name": "alert-icon",
+      "symbol": "AlertIcon",
+      "source": "src/components/alert.tsx"
+    },
+    {
+      "name": "alert-title",
+      "symbol": "AlertTitle",
+      "source": "src/components/alert.tsx"
     },
     {
       "name": "app-bar",
@@ -504,6 +524,31 @@
     {
       "name": "dialog-header",
       "symbol": "DialogHeader",
+      "source": "src/components/dialog-header.tsx"
+    },
+    {
+      "name": "dialog-header-actions",
+      "symbol": "DialogHeaderActions",
+      "source": "src/components/dialog-header.tsx"
+    },
+    {
+      "name": "dialog-header-description",
+      "symbol": "DialogHeaderDescription",
+      "source": "src/components/dialog-header.tsx"
+    },
+    {
+      "name": "dialog-header-eyebrow",
+      "symbol": "DialogHeaderEyebrow",
+      "source": "src/components/dialog-header.tsx"
+    },
+    {
+      "name": "dialog-header-identity",
+      "symbol": "DialogHeaderIdentity",
+      "source": "src/components/dialog-header.tsx"
+    },
+    {
+      "name": "dialog-header-title",
+      "symbol": "DialogHeaderTitle",
       "source": "src/components/dialog-header.tsx"
     },
     {
@@ -1102,6 +1147,36 @@
       "source": "src/components/page-header.tsx"
     },
     {
+      "name": "page-header-actions",
+      "symbol": "PageHeaderActions",
+      "source": "src/components/page-header.tsx"
+    },
+    {
+      "name": "page-header-copy",
+      "symbol": "PageHeaderCopy",
+      "source": "src/components/page-header.tsx"
+    },
+    {
+      "name": "page-header-description",
+      "symbol": "PageHeaderDescription",
+      "source": "src/components/page-header.tsx"
+    },
+    {
+      "name": "page-header-heading",
+      "symbol": "PageHeaderHeading",
+      "source": "src/components/page-header.tsx"
+    },
+    {
+      "name": "page-header-leading",
+      "symbol": "PageHeaderLeading",
+      "source": "src/components/page-header.tsx"
+    },
+    {
+      "name": "page-header-title",
+      "symbol": "PageHeaderTitle",
+      "source": "src/components/page-header.tsx"
+    },
+    {
       "name": "pagination",
       "symbol": "Pagination",
       "source": "src/components/pagination.tsx"
@@ -1299,6 +1374,36 @@
     {
       "name": "section",
       "symbol": "Section",
+      "source": "src/components/section.tsx"
+    },
+    {
+      "name": "section-actions",
+      "symbol": "SectionActions",
+      "source": "src/components/section.tsx"
+    },
+    {
+      "name": "section-content",
+      "symbol": "SectionContent",
+      "source": "src/components/section.tsx"
+    },
+    {
+      "name": "section-description",
+      "symbol": "SectionDescription",
+      "source": "src/components/section.tsx"
+    },
+    {
+      "name": "section-footer",
+      "symbol": "SectionFooter",
+      "source": "src/components/section.tsx"
+    },
+    {
+      "name": "section-header",
+      "symbol": "SectionHeader",
+      "source": "src/components/section.tsx"
+    },
+    {
+      "name": "section-title",
+      "symbol": "SectionTitle",
       "source": "src/components/section.tsx"
     },
     {
@@ -1752,11 +1857,6 @@
       "component": "combobox-item",
       "kind": "liveness",
       "detail": "value"
-    },
-    {
-      "component": "dialog-header",
-      "kind": "retired-prop",
-      "detail": "descriptionId"
     },
     {
       "component": "risk-confirmation-action",

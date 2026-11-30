@@ -12,6 +12,11 @@ import {
   DialogClose,
   DialogActions,
   DialogHeader,
+  DialogTitle,
+  DialogHeaderTitle,
+  DialogDescription,
+  DialogHeaderDescription,
+  DialogHeaderIdentity,
   DialogPanel,
   EmptyState,
   Field,
@@ -26,6 +31,10 @@ import {
   Input,
   LayoutItem,
   Section,
+  SectionContent,
+  SectionDescription,
+  SectionHeader,
+  SectionTitle,
   NativeSelect,
   Stack,
   Textarea,
@@ -496,10 +505,15 @@ export const DialogStory = defineStory({
   covers: ["Dialog", "DialogPanel / Header / Actions", "showModal", "Escape", "focus return"],
   render: () => (
     <div className="workshop-stack workshop-constrained">
-      <Section
-        title="One confirmation before finishing"
-        description="Use Escape or cancel to return; the dangerous action keeps explicit text."
-      />
+      <Section titled>
+        <SectionHeader>
+          <SectionTitle>{"One confirmation before finishing"}</SectionTitle>
+          <SectionDescription>
+            {"Use Escape or cancel to return; the dangerous action keeps explicit text."}
+          </SectionDescription>
+        </SectionHeader>
+        <SectionContent></SectionContent>
+      </Section>
       <Dialog>
         <DialogTrigger
           render={(props) => (
@@ -511,19 +525,27 @@ export const DialogStory = defineStory({
         <Note data-feedback role="status">
           The current work is still in progress.
         </Note>
-        <DialogContent
-          keepMounted
-          aria-labelledby="workshop-dialog-title"
-          aria-describedby="workshop-dialog-description"
-        >
+        <DialogContent keepMounted>
           <DialogPanel
             header={
-              <DialogHeader
-                title="End the current work?"
-                titleId="workshop-dialog-title"
-                description="This is a local demo and does not affect real tasks. You can cancel and keep reviewing components."
-                descriptionId="workshop-dialog-description"
-              />
+              <DialogHeader>
+                <DialogHeaderIdentity>
+                  <DialogTitle
+                    id="workshop-dialog-title"
+                    render={(part) => <DialogHeaderTitle {...part} />}
+                  >
+                    {"End the current work?"}
+                  </DialogTitle>
+                  <DialogDescription
+                    id="workshop-dialog-description"
+                    render={(part) => <DialogHeaderDescription {...part} />}
+                  >
+                    {
+                      "This is a local demo and does not affect real tasks. You can cancel and keep reviewing components."
+                    }
+                  </DialogDescription>
+                </DialogHeaderIdentity>
+              </DialogHeader>
             }
           >
             <DialogActions>

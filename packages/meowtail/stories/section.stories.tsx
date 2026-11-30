@@ -1,6 +1,17 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { Button, Container, Section, Stack } from "meowtail";
+import {
+  Button,
+  Container,
+  Section,
+  SectionActions,
+  SectionContent,
+  SectionDescription,
+  SectionFooter,
+  SectionHeader,
+  SectionTitle,
+  Stack,
+} from "meowtail";
 
 export const SectionStory = defineStory({
   id: "section",
@@ -23,54 +34,77 @@ export const SectionStory = defineStory({
     <Container width="page">
       <Container width="content">
         <Stack gap="section">
-          <Section
-            title="Notifications"
-            description="Choose how the project reaches you."
-            actions={
-              <Button variant="quiet" size="small">
-                Reset
-              </Button>
-            }
-            footer="Saved automatically when you leave the field."
-          >
-            <p>
-              Email digests are sent once a day. The section header carries the name, one line of
-              purpose and the actions for the whole region.
-            </p>
+          <Section titled>
+            <SectionHeader>
+              <SectionTitle>{"Notifications"}</SectionTitle>
+              <SectionDescription>{"Choose how the project reaches you."}</SectionDescription>
+              <SectionActions>
+                {
+                  <Button variant="quiet" size="small">
+                    Reset
+                  </Button>
+                }
+              </SectionActions>
+            </SectionHeader>
+            <SectionContent>
+              <p>
+                Email digests are sent once a day. The section header carries the name, one line of
+                purpose and the actions for the whole region.
+              </p>
+            </SectionContent>
+            <SectionFooter>{"Saved automatically when you leave the field."}</SectionFooter>
           </Section>
 
-          <Section
-            title="Notification channels"
-            description="A card section carries its own action row and a footer."
-            variant="card"
-            actions={
-              <Button variant="quiet" size="small">
-                Reset
-              </Button>
-            }
-            footer={
-              <Button variant="quiet" size="small">
-                Manage channels
-              </Button>
-            }
-          >
-            <p>
-              The card variant wraps the plain section in the existing Card surface, so the card
-              keeps one visual owner and the section keeps its parts.
-            </p>
-            <Section title="Nested section" description="One heading level deeper inside the card.">
+          <Section titled variant="card">
+            <SectionHeader>
+              <SectionTitle>{"Notification channels"}</SectionTitle>
+              <SectionDescription>
+                {"A card section carries its own action row and a footer."}
+              </SectionDescription>
+              <SectionActions>
+                {
+                  <Button variant="quiet" size="small">
+                    Reset
+                  </Button>
+                }
+              </SectionActions>
+            </SectionHeader>
+            <SectionContent>
               <p>
-                A section nested in another section renders h3; a standalone section and a section
-                directly under a page both start at h2.
+                The card variant wraps the plain section in the existing Card surface, so the card
+                keeps one visual owner and the section keeps its parts.
               </p>
-            </Section>
+              <Section titled>
+                <SectionHeader>
+                  <SectionTitle>{"Nested section"}</SectionTitle>
+                  <SectionDescription>
+                    {"One heading level deeper inside the card."}
+                  </SectionDescription>
+                </SectionHeader>
+                <SectionContent>
+                  <p>
+                    A section nested in another section renders h3; a standalone section and a
+                    section directly under a page both start at h2.
+                  </p>
+                </SectionContent>
+              </Section>
+            </SectionContent>
+            <SectionFooter>
+              {
+                <Button variant="quiet" size="small">
+                  Manage channels
+                </Button>
+              }
+            </SectionFooter>
           </Section>
 
           <Section>
-            <p>
-              A section without a title is a grouping wrapper: it renders its content only, with no
-              heading, action row or footer of its own.
-            </p>
+            <SectionContent>
+              <p>
+                A section without a title is a grouping wrapper: it renders its content only, with
+                no heading, action row or footer of its own.
+              </p>
+            </SectionContent>
           </Section>
         </Stack>
       </Container>
@@ -102,40 +136,54 @@ export const SectionLongContentStory = defineStory({
     <Container width="page">
       <Container width="content">
         <Stack gap="section">
-          <Section
-            title={longSectionCopy.title}
-            description={longSectionCopy.description}
-            actions={[
-              <Button variant="quiet" size="small">
-                Preview the digest
-              </Button>,
-              <Button variant="quiet" size="small">
-                Review recipients
-              </Button>,
-            ]}
-            footer={longSectionCopy.footer}
-            variant="card"
-          >
-            <p>{longSectionCopy.paragraph}</p>
-            <p>
-              Long unbroken identifiers such as
-              {` ${"notification-digest-delivery-schedule".repeat(2)} `}
-              wrap inside the content column instead of widening it.
-            </p>
+          <Section titled variant="card">
+            <SectionHeader>
+              <SectionTitle>{longSectionCopy.title}</SectionTitle>
+              <SectionDescription>{longSectionCopy.description}</SectionDescription>
+              <SectionActions>
+                {[
+                  <Button variant="quiet" size="small">
+                    Preview the digest
+                  </Button>,
+                  <Button variant="quiet" size="small">
+                    Review recipients
+                  </Button>,
+                ]}
+              </SectionActions>
+            </SectionHeader>
+            <SectionContent>
+              <p>{longSectionCopy.paragraph}</p>
+              <p>
+                Long unbroken identifiers such as
+                {` ${"notification-digest-delivery-schedule".repeat(2)} `}
+                wrap inside the content column instead of widening it.
+              </p>
+            </SectionContent>
+            <SectionFooter>{longSectionCopy.footer}</SectionFooter>
           </Section>
 
-          <Section
-            title={longSectionCopy.title}
-            description={longSectionCopy.description}
-            footer={longSectionCopy.footer}
-          >
-            <p>{longSectionCopy.paragraph}</p>
-            <Section title="A nested heading that is also a full sentence about the digest">
-              <p>
-                A nested section steps down one heading level and keeps the same header, action and
-                footer slots.
-              </p>
-            </Section>
+          <Section titled>
+            <SectionHeader>
+              <SectionTitle>{longSectionCopy.title}</SectionTitle>
+              <SectionDescription>{longSectionCopy.description}</SectionDescription>
+            </SectionHeader>
+            <SectionContent>
+              <p>{longSectionCopy.paragraph}</p>
+              <Section titled>
+                <SectionHeader>
+                  <SectionTitle>
+                    {"A nested heading that is also a full sentence about the digest"}
+                  </SectionTitle>
+                </SectionHeader>
+                <SectionContent>
+                  <p>
+                    A nested section steps down one heading level and keeps the same header, action
+                    and footer slots.
+                  </p>
+                </SectionContent>
+              </Section>
+            </SectionContent>
+            <SectionFooter>{longSectionCopy.footer}</SectionFooter>
           </Section>
         </Stack>
       </Container>

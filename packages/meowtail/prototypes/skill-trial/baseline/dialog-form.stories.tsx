@@ -8,6 +8,13 @@ import {
   DialogClose,
   DialogPanel,
   DialogHeader,
+  DialogHeaderEyebrow,
+  DialogTitle,
+  DialogHeaderTitle,
+  DialogDescription,
+  DialogHeaderDescription,
+  DialogHeaderIdentity,
+  DialogHeaderActions,
   DialogActions,
   Field,
   FieldControl,
@@ -47,25 +54,36 @@ export const DialogFormStory = defineStory({
         <p role="status" data-edit-feedback className="workshop-feedback">
           The local sample has not been modified yet.
         </p>
-        <DialogContent keepMounted aria-labelledby="edit-title" aria-describedby="edit-description">
+        <DialogContent keepMounted>
           <DialogPanel render={(part) => <form {...part} />} method="dialog">
-            <DialogHeader
-              eyebrow="Pre-delivery check"
-              title="Write a verifiable description for this component design and interaction improvement"
-              titleId="edit-title"
-              description="Built-in sample; saving only closes the dialog and shows a local receipt."
-              descriptionId="edit-description"
-              actions={
-                <DialogClose
-                  value="cancel"
-                  render={(props) => (
-                    <IconButton {...props} label="Close editing">
-                      <Icon name="x" />
-                    </IconButton>
-                  )}
-                />
-              }
-            />
+            <DialogHeader>
+              <DialogHeaderIdentity>
+                <DialogHeaderEyebrow>{"Pre-delivery check"}</DialogHeaderEyebrow>
+                <DialogTitle id="edit-title" render={(part) => <DialogHeaderTitle {...part} />}>
+                  {
+                    "Write a verifiable description for this component design and interaction improvement"
+                  }
+                </DialogTitle>
+                <DialogDescription
+                  id="edit-description"
+                  render={(part) => <DialogHeaderDescription {...part} />}
+                >
+                  {"Built-in sample; saving only closes the dialog and shows a local receipt."}
+                </DialogDescription>
+              </DialogHeaderIdentity>
+              <DialogHeaderActions>
+                {
+                  <DialogClose
+                    value="cancel"
+                    render={(props) => (
+                      <IconButton {...props} label="Close editing">
+                        <Icon name="x" />
+                      </IconButton>
+                    )}
+                  />
+                }
+              </DialogHeaderActions>
+            </DialogHeader>
             <Field>
               <FieldLabel>Description title</FieldLabel>
               <FieldControl>

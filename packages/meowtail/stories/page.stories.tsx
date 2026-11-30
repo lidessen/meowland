@@ -10,8 +10,15 @@ import {
   ListRow,
   Page,
   Section,
+  SectionActions,
+  SectionContent,
+  SectionDescription,
+  SectionFooter,
+  SectionHeader,
+  SectionTitle,
   Toolbar,
 } from "meowtail";
+import { AlertDescription, AlertActions } from "meowtail";
 
 export const PageStory = defineStory({
   id: "page",
@@ -56,87 +63,118 @@ export const PageStory = defineStory({
           </Toolbar>
         }
         notice={
-          <Alert
-            layout="bar"
-            tone="info"
-            actions={
-              <Button variant="quiet" size="small">
-                View source
-              </Button>
-            }
-          >
-            This guide is generated from the authoring templates; only the local controls run here.
+          <Alert layout="bar" tone="info">
+            <AlertDescription>
+              This guide is generated from the authoring templates; only the local controls run
+              here.
+            </AlertDescription>
+            <AlertActions>
+              {
+                <Button variant="quiet" size="small">
+                  View source
+                </Button>
+              }
+            </AlertActions>
           </Alert>
         }
       >
-        <Section title="Overview" description="What the two compositions own.">
-          <p>
-            The page owns the identity block and the spacing between its sections; each section owns
-            one titled region. Both arrangements compose primitives that already exist, so the page
-            keeps one visual language instead of starting another one.
-          </p>
-        </Section>
-
-        <Section
-          title="Compose the identity"
-          description="Eyebrow, title, description and actions form one block."
-          actions={
-            <Button variant="quiet" size="small">
-              Open example
-            </Button>
-          }
-        >
-          <p>
-            PageHeader renders the h1 and its supporting copy. The eyebrow names the area the page
-            belongs to, and the actions act on the page rather than on one section.
-          </p>
-          <ListGroup>
-            <ListRow
-              title="Eyebrow"
-              description="A small label for the area the page belongs to."
-              status="Optional"
-            />
-            <ListRow
-              title="Actions"
-              description="Controls that act on the whole page, aligned with the title."
-            />
-            <ListRow
-              title="Notice"
-              description="A status row between the identity and the content."
-              status={[<Badge tone="accent">Current</Badge>]}
-            />
-          </ListGroup>
-        </Section>
-
-        <Section
-          title="Keep one section rhythm"
-          description="Sections stack at the page's spacing step."
-          actions={
-            <Button variant="quiet" size="small">
-              Reset
-            </Button>
-          }
-          footer="A nested section steps down one heading level."
-          variant="card"
-        >
-          <p>
-            The card variant wraps the same section in the existing Card surface, so a card section
-            and a plain section stay one visual language.
-          </p>
-          <Section title="Nested section">
+        <Section titled>
+          <SectionHeader>
+            <SectionTitle>{"Overview"}</SectionTitle>
+            <SectionDescription>{"What the two compositions own."}</SectionDescription>
+          </SectionHeader>
+          <SectionContent>
             <p>
-              A section inside a page renders h2; a section nested in another section renders h3.
-              The heading level comes from the surrounding region rather than from the caller.
+              The page owns the identity block and the spacing between its sections; each section
+              owns one titled region. Both arrangements compose primitives that already exist, so
+              the page keeps one visual language instead of starting another one.
             </p>
-          </Section>
+          </SectionContent>
         </Section>
 
-        <Section title="Escapes stay available" description="Custom chrome replaces identity only.">
-          <p>
-            A host that already renders its own header passes the header slot: the toolbar, notice
-            and content stay, and the identity block is replaced rather than duplicated. Genuinely
-            custom regions can still drop to PageFrame, Card or a layout primitive.
-          </p>
+        <Section titled>
+          <SectionHeader>
+            <SectionTitle>{"Compose the identity"}</SectionTitle>
+            <SectionDescription>
+              {"Eyebrow, title, description and actions form one block."}
+            </SectionDescription>
+            <SectionActions>
+              {
+                <Button variant="quiet" size="small">
+                  Open example
+                </Button>
+              }
+            </SectionActions>
+          </SectionHeader>
+          <SectionContent>
+            <p>
+              PageHeader renders the h1 and its supporting copy. The eyebrow names the area the page
+              belongs to, and the actions act on the page rather than on one section.
+            </p>
+            <ListGroup>
+              <ListRow
+                title="Eyebrow"
+                description="A small label for the area the page belongs to."
+                status="Optional"
+              />
+              <ListRow
+                title="Actions"
+                description="Controls that act on the whole page, aligned with the title."
+              />
+              <ListRow
+                title="Notice"
+                description="A status row between the identity and the content."
+                status={[<Badge tone="accent">Current</Badge>]}
+              />
+            </ListGroup>
+          </SectionContent>
+        </Section>
+
+        <Section titled variant="card">
+          <SectionHeader>
+            <SectionTitle>{"Keep one section rhythm"}</SectionTitle>
+            <SectionDescription>{"Sections stack at the page's spacing step."}</SectionDescription>
+            <SectionActions>
+              {
+                <Button variant="quiet" size="small">
+                  Reset
+                </Button>
+              }
+            </SectionActions>
+          </SectionHeader>
+          <SectionContent>
+            <p>
+              The card variant wraps the same section in the existing Card surface, so a card
+              section and a plain section stay one visual language.
+            </p>
+            <Section titled>
+              <SectionHeader>
+                <SectionTitle>{"Nested section"}</SectionTitle>
+              </SectionHeader>
+              <SectionContent>
+                <p>
+                  A section inside a page renders h2; a section nested in another section renders
+                  h3. The heading level comes from the surrounding region rather than from the
+                  caller.
+                </p>
+              </SectionContent>
+            </Section>
+          </SectionContent>
+          <SectionFooter>{"A nested section steps down one heading level."}</SectionFooter>
+        </Section>
+
+        <Section titled>
+          <SectionHeader>
+            <SectionTitle>{"Escapes stay available"}</SectionTitle>
+            <SectionDescription>{"Custom chrome replaces identity only."}</SectionDescription>
+          </SectionHeader>
+          <SectionContent>
+            <p>
+              A host that already renders its own header passes the header slot: the toolbar, notice
+              and content stay, and the identity block is replaced rather than duplicated. Genuinely
+              custom regions can still drop to PageFrame, Card or a layout primitive.
+            </p>
+          </SectionContent>
         </Section>
       </Page>
     </Container>
@@ -195,41 +233,53 @@ export const PageLongContentStory = defineStory({
           </Toolbar>
         }
         notice={
-          <Alert
-            layout="bar"
-            tone="warning"
-            actions={
-              <Button variant="quiet" size="small">
-                Review the change
-              </Button>
-            }
-          >
-            {longPageCopy.notice}
+          <Alert layout="bar" tone="warning">
+            <AlertDescription>{longPageCopy.notice}</AlertDescription>
+            <AlertActions>
+              {
+                <Button variant="quiet" size="small">
+                  Review the change
+                </Button>
+              }
+            </AlertActions>
           </Alert>
         }
       >
-        <Section title={longPageCopy.overviewTitle} description={longPageCopy.overviewDescription}>
-          <p>{longPageCopy.paragraph}</p>
+        <Section titled>
+          <SectionHeader>
+            <SectionTitle>{longPageCopy.overviewTitle}</SectionTitle>
+            <SectionDescription>{longPageCopy.overviewDescription}</SectionDescription>
+          </SectionHeader>
+          <SectionContent>
+            <p>{longPageCopy.paragraph}</p>
+          </SectionContent>
         </Section>
-        <Section
-          title={longPageCopy.sectionTitle}
-          description={longPageCopy.sectionDescription}
-          actions={[
-            <Button variant="quiet" size="small">
-              Previous
-            </Button>,
-            <Button variant="quiet" size="small">
-              Next
-            </Button>,
-          ]}
-          footer="The footer keeps a supporting note in a smaller line after the content."
-        >
-          <p>{longPageCopy.paragraph}</p>
-          <p>
-            Long words such as
-            {` ${"authoring-composition-with-regions".repeat(2)} `}
-            wrap instead of forcing the content column wider than the host allows.
-          </p>
+        <Section titled>
+          <SectionHeader>
+            <SectionTitle>{longPageCopy.sectionTitle}</SectionTitle>
+            <SectionDescription>{longPageCopy.sectionDescription}</SectionDescription>
+            <SectionActions>
+              {[
+                <Button variant="quiet" size="small">
+                  Previous
+                </Button>,
+                <Button variant="quiet" size="small">
+                  Next
+                </Button>,
+              ]}
+            </SectionActions>
+          </SectionHeader>
+          <SectionContent>
+            <p>{longPageCopy.paragraph}</p>
+            <p>
+              Long words such as
+              {` ${"authoring-composition-with-regions".repeat(2)} `}
+              wrap instead of forcing the content column wider than the host allows.
+            </p>
+          </SectionContent>
+          <SectionFooter>
+            {"The footer keeps a supporting note in a smaller line after the content."}
+          </SectionFooter>
         </Section>
       </Page>
     </Container>

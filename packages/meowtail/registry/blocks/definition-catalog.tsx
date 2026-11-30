@@ -19,6 +19,7 @@ import {
   Tag,
   Text,
 } from "meowtail";
+import { AlertDescription, AlertTitle } from "meowtail";
 import {
   CardRow,
   RecordCard,
@@ -66,23 +67,25 @@ export function DefinitionCatalog(props: {
     <Stack gap="panel">
       {props.complete === false ? (
         <Alert tone="warning" layout="bar">
-          {`${props.title} are incomplete; some sources could not be read.`}
+          <AlertDescription>
+            {`${props.title} are incomplete; some sources could not be read.`}
+          </AlertDescription>
         </Alert>
       ) : null}
       {problems.length ? (
-        <Alert
-          tone="danger"
-          title={
-            problems.length === 1
+        <Alert tone="danger">
+          <AlertTitle>
+            {problems.length === 1
               ? "1 definition did not load"
-              : `${problems.length} definitions did not load`
-          }
-        >
-          <Stack gap="none">
-            {problems.map((problem) => (
-              <code>{problem}</code>
-            ))}
-          </Stack>
+              : `${problems.length} definitions did not load`}
+          </AlertTitle>
+          <AlertDescription>
+            <Stack gap="none">
+              {problems.map((problem) => (
+                <code>{problem}</code>
+              ))}
+            </Stack>
+          </AlertDescription>
         </Alert>
       ) : null}
       <Card>

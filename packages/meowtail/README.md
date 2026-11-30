@@ -445,7 +445,42 @@ height and minimum size. A Stack without a height constraint keeps natural flow,
 
 Meowbook's "Layout composition · Text baseline and fixed actions" covers these compositions and long model identifiers together.
 
+### Sections
+
+Compose a region with `SectionHeader`, `SectionTitle`, `SectionDescription`, `SectionActions`,
+`SectionContent` and `SectionFooter`. Add `titled` when the region contains a `SectionTitle`;
+this mount-fixed declaration advances the heading level for nested sections. A grouping section
+without `titled` passes its surrounding level through. The title renders the granted `h2`–`h6`;
+when replacing it with `render`, keep the correct heading semantics. Every part accepts `render`
+and forwards its bindings and children. `variant="card"` wraps the region in a Card surface.
+
+```tsx
+<Section titled>
+  <SectionHeader>
+    <SectionTitle>Notifications</SectionTitle>
+    <SectionDescription>Choose how the project reaches you.</SectionDescription>
+    <SectionActions>
+      <Button>Reset</Button>
+    </SectionActions>
+  </SectionHeader>
+  <SectionContent>
+    <p>Email digests are sent daily.</p>
+  </SectionContent>
+  <SectionFooter>Saved automatically.</SectionFooter>
+</Section>
+```
+
 ### Text and reading content
+
+`Alert` composes `AlertTitle`, `AlertDescription`, optional `AlertIcon`, and `AlertActions`.
+Its `priority` is fixed for the mount: `polite` uses a native status region, while `assertive`
+uses an alert region. The visual `tone` does not change announcement priority. A bar uses its
+default dot only when no `AlertIcon` is present; set `marker="none"` to omit that dot.
+
+`PageHeader` composes `PageHeaderCopy`, `PageHeaderTitle`, optional `PageHeaderHeading` and
+`PageHeaderLeading`, `PageHeaderDescription`, and `PageHeaderActions`. The title is an `h1`
+by default; use its `render` binding if the surrounding document needs a different heading.
+`Page` remains the ready-made page composition and supplies these same header parts.
 
 `Text` is one run of copy in a theme text role: `variant` is `body` (default), `secondary`, `caption`, or `eyebrow` (the small-caps group label used by menus and specimen labels), and renders a paragraph by default. Supply a span through `render` for inline text. Emphasis and fine print keep their native `strong`, `em` and `small` inside it. Headings stay with `PageHeader`, `Page` and `Section`, field labels with `Field`, and code with the code components; Use `Status` or `Alert` for a state with a non-color cue.
 
@@ -609,8 +644,11 @@ and accepts the controlled `open` / `onOpenChange` pair or `defaultOpen`. A chan
 Signal switches the same surface between native modal and non-modal behavior. Content can keep
 its children mounted with `keepMounted`; native `method="dialog"` forms return their submitter
 value. A controller provides imperative opening and returns the result on close or abort.
-`DialogPanel`, `DialogHeader` and `DialogActions` remain available for existing interiors;
-`DialogPanel as="form"` uses the shared scrolling PageFrame.
+For a fixed title block, compose `DialogHeaderIdentity`, `DialogHeaderEyebrow` and
+`DialogHeaderActions` inside `DialogHeader`. Bind `DialogTitle` and
+`DialogDescription` to `DialogHeaderTitle` and `DialogHeaderDescription` through
+`render` to retain the header's typography and the dialog's automatic references.
+`DialogPanel` uses the shared scrolling PageFrame and can render a native form.
 
 `AlertDialog` uses the same native modal layer for a message that requires a response. Compose
 `AlertDialogContent`, `AlertDialogTitle`, `AlertDialogDescription`, `AlertDialogCancel`

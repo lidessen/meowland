@@ -20,6 +20,7 @@ import {
   Text,
   TextShimmer,
 } from "meowtail";
+import { AlertTitle, AlertDescription } from "meowtail";
 import {
   SegmentedControlLabel,
   SegmentedControlList,
@@ -483,13 +484,16 @@ export const ConsoleInboxBlockStory = defineStory({
               state="failed"
               stateLabel="Failed"
               notice={
-                <Alert tone="danger" title="The agent stopped at agent.interactive">
-                  <CodeBlock
-                    language="shell"
-                    code={
-                      "$ go test ./internal/daemon -run TestRestart -count=50\n--- FAIL: TestRestart (600.02s)\npanic: test timed out after 10m0s"
-                    }
-                  />
+                <Alert tone="danger">
+                  <AlertTitle>{"The agent stopped at agent.interactive"}</AlertTitle>
+                  <AlertDescription>
+                    <CodeBlock
+                      language="shell"
+                      code={
+                        "$ go test ./internal/daemon -run TestRestart -count=50\n--- FAIL: TestRestart (600.02s)\npanic: test timed out after 10m0s"
+                      }
+                    />
+                  </AlertDescription>
                 </Alert>
               }
               actions={[
@@ -1172,7 +1176,7 @@ export const ConsoleBoardBlockStory = defineStory({
       <CoordinationBoard
         notices={
           <Alert tone="warning" layout="bar">
-            One goal file could not be read.
+            <AlertDescription>One goal file could not be read.</AlertDescription>
           </Alert>
         }
         goals={[

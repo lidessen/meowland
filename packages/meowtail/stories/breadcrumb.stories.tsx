@@ -8,6 +8,9 @@ import {
   BreadcrumbCurrent,
   BreadcrumbSeparator,
   Section,
+  SectionContent,
+  SectionHeader,
+  SectionTitle,
   Stack,
 } from "meowtail";
 export const Breadcrumbs = defineStory({
@@ -41,8 +44,13 @@ export const Breadcrumbs = defineStory({
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
-      <Section id="breadcrumb-workspace" title="Workspace">
-        <p id="breadcrumb-project">Website redesign · Stage one</p>
+      <Section titled id="breadcrumb-workspace">
+        <SectionHeader>
+          <SectionTitle>{"Workspace"}</SectionTitle>
+        </SectionHeader>
+        <SectionContent>
+          <p id="breadcrumb-project">Website redesign · Stage one</p>
+        </SectionContent>
       </Section>
     </Stack>
   ),

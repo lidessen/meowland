@@ -12,6 +12,12 @@ import {
   DialogClose,
   DialogPanel,
   DialogHeader,
+  DialogTitle,
+  DialogHeaderTitle,
+  DialogDescription,
+  DialogHeaderDescription,
+  DialogHeaderIdentity,
+  DialogHeaderActions,
   DialogActions,
   Stack,
 } from "meowtail";
@@ -44,20 +50,28 @@ export const ModalStory = defineStory({
             open.value = next;
           }}
         >
-          <DialogContent
-            keepMounted
-            aria-labelledby="modal-title-1"
-            aria-describedby="modal-description-1"
-          >
+          <DialogContent keepMounted>
             <DialogPanel
               header={
-                <DialogHeader
-                  titleId="modal-title-1"
-                  descriptionId="modal-description-1"
-                  title="Rename workspace"
-                  description="The name appears in the sidebar, shared links and browser titles."
-                  actions={<DialogClose aria-label="Close">×</DialogClose>}
-                />
+                <DialogHeader>
+                  <DialogHeaderIdentity>
+                    <DialogTitle
+                      id="modal-title-1"
+                      render={(part) => <DialogHeaderTitle {...part} />}
+                    >
+                      {"Rename workspace"}
+                    </DialogTitle>
+                    <DialogDescription
+                      id="modal-description-1"
+                      render={(part) => <DialogHeaderDescription {...part} />}
+                    >
+                      {"The name appears in the sidebar, shared links and browser titles."}
+                    </DialogDescription>
+                  </DialogHeaderIdentity>
+                  <DialogHeaderActions>
+                    {<DialogClose aria-label="Close">×</DialogClose>}
+                  </DialogHeaderActions>
+                </DialogHeader>
               }
             >
               <Field>
@@ -120,20 +134,28 @@ export const ModalLongBodyStory = defineStory({
             open.value = next;
           }}
         >
-          <DialogContent
-            keepMounted
-            aria-labelledby="modal-title-2"
-            aria-describedby="modal-description-2"
-          >
+          <DialogContent keepMounted>
             <DialogPanel
               header={
-                <DialogHeader
-                  titleId="modal-title-2"
-                  descriptionId="modal-description-2"
-                  title="Review generated summary"
-                  description="The source order and the operator comments stay together in the review."
-                  actions={<DialogClose aria-label="Close">×</DialogClose>}
-                />
+                <DialogHeader>
+                  <DialogHeaderIdentity>
+                    <DialogTitle
+                      id="modal-title-2"
+                      render={(part) => <DialogHeaderTitle {...part} />}
+                    >
+                      {"Review generated summary"}
+                    </DialogTitle>
+                    <DialogDescription
+                      id="modal-description-2"
+                      render={(part) => <DialogHeaderDescription {...part} />}
+                    >
+                      {"The source order and the operator comments stay together in the review."}
+                    </DialogDescription>
+                  </DialogHeaderIdentity>
+                  <DialogHeaderActions>
+                    {<DialogClose aria-label="Close">×</DialogClose>}
+                  </DialogHeaderActions>
+                </DialogHeader>
               }
             >
               <Stack gap="group">
@@ -199,19 +221,25 @@ export const ModalNonDismissibleStory = defineStory({
           }}
           dismissible={false}
         >
-          <DialogContent
-            keepMounted
-            aria-labelledby="modal-title-3"
-            aria-describedby="modal-description-3"
-          >
+          <DialogContent keepMounted>
             <DialogPanel
               header={
-                <DialogHeader
-                  titleId="modal-title-3"
-                  descriptionId="modal-description-3"
-                  title="Final review in progress"
-                  description="Escape and the backdrop are disabled until the review completes."
-                />
+                <DialogHeader>
+                  <DialogHeaderIdentity>
+                    <DialogTitle
+                      id="modal-title-3"
+                      render={(part) => <DialogHeaderTitle {...part} />}
+                    >
+                      {"Final review in progress"}
+                    </DialogTitle>
+                    <DialogDescription
+                      id="modal-description-3"
+                      render={(part) => <DialogHeaderDescription {...part} />}
+                    >
+                      {"Escape and the backdrop are disabled until the review completes."}
+                    </DialogDescription>
+                  </DialogHeaderIdentity>
+                </DialogHeader>
               }
             >
               <p>

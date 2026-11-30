@@ -1,4 +1,12 @@
-import { h, useContext, type Child, type Props, type Context } from "meowjsx";
+import {
+  composePartRef,
+  createContext,
+  h,
+  useContext,
+  type Child,
+  type Context,
+  type Props,
+} from "meowjsx";
 import { Card } from "./card";
 import { sectionLevelContext } from "./heading-level";
 
@@ -6,91 +14,97 @@ export { sectionLevelContext } from "./heading-level";
 
 export type SectionVariant = "plain" | "card";
 
+export interface SectionState {
+  /** The heading level granted to this section, fixed for the mount. */
+  readonly level: number;
+  readonly titled: boolean;
+}
+
 export interface SectionProps extends Props {
-  /**
-   * The section heading, rendered at the level the surrounding region grants it:
-   * h2 under `Page`, h3 where a section is nested in another section.
-   * Omitted only when the section is a pure grouping wrapper; a grouping wrapper
-   * does not consume a heading level, so its titled children keep the depth of
-   * the surrounding region.
-   */
-  title?: Child;
-  /** One line of supporting copy under the heading. */
-  description?: Child;
-  /** Section-level actions on the heading row; they wrap under it when it is narrow. */
-  actions?: Child;
-  /** A supporting note or action row after the content. */
-  footer?: Child;
-  /**
-   * `plain` keeps the page rhythm; `card` wraps the plain section in the existing
-   * Card surface. Fixed for the mount: the surface is chosen when the section
-   * mounts, so pass a new key or remount to switch variants.
-   */
+  /** Declare a heading so nested sections advance one level. Fixed for the mount. */
+  titled?: boolean;
+  /** The card variant wraps the section in a Card surface. Fixed for the mount. */
   variant?: SectionVariant;
-  className?: Props["className"];
+  render?: (props: Props, state: SectionState) => Child;
 }
 
-/** True when a slot was given; `false` and `null` mean the slot is omitted. */
-function hasSlot(slot: Child): boolean {
-  return slot !== undefined && slot !== null && slot !== false;
+export interface SectionPartProps extends Props {
+  render?: (props: Props, state: SectionState) => Child;
 }
 
-/**
- * One titled region inside a page or a card surface. Slots are fixed for the
- * mount: presence decides whether the header or footer renders, while a Signal
- * passed as slot content still updates the text it carries.
- */
+const sectionScope = createContext<{
+  parts: Context<typeof Section>["parts"];
+  state: SectionState;
+} | null>(null);
+
+function useSection() {
+  const scope = useContext(sectionScope);
+  if (!scope) throw new Error("Section parts require a Section");
+  return scope;
+}
+
+/** A content region; declare `titled` when it has a SectionTitle. */
 export function Section(
-  {
-    title,
-    description,
-    actions,
-    footer,
-    variant = "plain",
-    className,
-    children,
-    ref,
-    ...props
-  }: SectionProps,
+  { titled = false, variant = "plain", render, children, className, ref, ...props }: SectionProps,
   context: Context<typeof Section>,
 ) {
-  // The context reads once at setup. Only a section that renders a heading
-  // consumes a level; a grouping wrapper passes the parent level through, so
-  // its titled children keep the surrounding depth (Page h1 -> grouped h2)
-  // instead of skipping a level.
   const parentLevel = useContext(sectionLevelContext);
-  const hasTitle = hasSlot(title);
-  const level = hasTitle ? Math.min(parentLevel + 1, 6) : parentLevel;
-  const heading = `h${level}`;
-  const header = hasTitle || hasSlot(description) || hasSlot(actions);
-  const content = (
-    <sectionLevelContext.Provider value={level}>
-      <div ref={context.parts.content}>{children}</div>
-      {hasSlot(footer) ? <footer ref={context.parts.footer}>{footer}</footer> : null}
-    </sectionLevelContext.Provider>
-  );
-  const section = (
-    <section
-      {...props}
-      data-variant={variant}
-      className={className}
-      ref={[context.parts.root, ref]}
-    >
-      {header ? (
-        <header ref={context.parts.header}>
-          {hasTitle ? h(heading, { ref: context.parts.title }, title) : null}
-          {hasSlot(description) ? <p ref={context.parts.description}>{description}</p> : null}
-          {hasSlot(actions) ? <div ref={context.parts.actions}>{actions}</div> : null}
-        </header>
-      ) : null}
-      {content}
-    </section>
-  );
-  // The card variant only adds the Card surface around the plain section; the
-  // section keeps its own parts and the surface keeps its single owner.
+  const level = titled ? Math.min(parentLevel + 1, 6) : parentLevel;
+  const state = { level, titled };
+  const bindings: Props = {
+    ...props,
+    "data-variant": variant,
+    className,
+    ref: [composePartRef(context.parts.root), ref],
+    children: (
+      <sectionScope.Provider value={{ parts: context.parts, state }}>
+        <sectionLevelContext.Provider value={level}>{children}</sectionLevelContext.Provider>
+      </sectionScope.Provider>
+    ),
+  };
+  const section = render ? render(bindings, state) : <section {...bindings} />;
   return variant === "card" ? h(Card, { variant: "surface" }, section) : section;
 }
 Section.meta = {
   name: "section",
   parts: ["root", "header", "title", "description", "actions", "content", "footer"],
 } as const;
+
+/** Groups the heading, supporting copy, and actions. */
+export function SectionHeader({ render, ref, ...props }: SectionPartProps) {
+  const scope = useSection();
+  const bindings: Props = { ...props, ref: [composePartRef(scope.parts.header), ref] };
+  return render ? render(bindings, scope.state) : <header {...bindings} />;
+}
+
+/** Renders the section's heading at its declared document level. */
+export function SectionTitle({ render, ref, ...props }: SectionPartProps) {
+  const scope = useSection();
+  if (!scope.state.titled) throw new Error("SectionTitle requires a titled Section");
+  const bindings: Props = { ...props, ref: [composePartRef(scope.parts.title), ref] };
+  return render ? render(bindings, scope.state) : h(`h${scope.state.level}`, bindings);
+}
+
+export function SectionDescription({ render, ref, ...props }: SectionPartProps) {
+  const scope = useSection();
+  const bindings: Props = { ...props, ref: [composePartRef(scope.parts.description), ref] };
+  return render ? render(bindings, scope.state) : <p {...bindings} />;
+}
+
+export function SectionActions({ render, ref, ...props }: SectionPartProps) {
+  const scope = useSection();
+  const bindings: Props = { ...props, ref: [composePartRef(scope.parts.actions), ref] };
+  return render ? render(bindings, scope.state) : <div {...bindings} />;
+}
+
+export function SectionContent({ render, ref, ...props }: SectionPartProps) {
+  const scope = useSection();
+  const bindings: Props = { ...props, ref: [composePartRef(scope.parts.content), ref] };
+  return render ? render(bindings, scope.state) : <div {...bindings} />;
+}
+
+export function SectionFooter({ render, ref, ...props }: SectionPartProps) {
+  const scope = useSection();
+  const bindings: Props = { ...props, ref: [composePartRef(scope.parts.footer), ref] };
+  return render ? render(bindings, scope.state) : <footer {...bindings} />;
+}

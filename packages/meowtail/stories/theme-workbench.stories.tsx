@@ -18,6 +18,7 @@ import {
   Stack,
   TerminalBlock,
 } from "meowtail";
+import { PageHeaderCopy, PageHeaderTitle, PageHeaderDescription } from "meowtail";
 import { uiTokens } from "meowtail/theme";
 
 export const ThemeWorkbench = defineStory({
@@ -31,10 +32,14 @@ export const ThemeWorkbench = defineStory({
   render: () => (
     <Container width="wide">
       <Stack gap="panel">
-        <PageHeader
-          title="Project workspace"
-          description="Set up a form or inspect the latest activity."
-        />
+        <PageHeader>
+          <PageHeaderCopy>
+            <PageHeaderTitle>{"Project workspace"}</PageHeaderTitle>
+            <PageHeaderDescription>
+              {"Set up a form or inspect the latest activity."}
+            </PageHeaderDescription>
+          </PageHeaderCopy>
+        </PageHeader>
         <Grid minColumnWidth="normal">
           <Card>
             <CardHeader>
@@ -95,10 +100,14 @@ export const DeveloperTerminalTheme = defineStory({
   render: () => (
     <Container width="content">
       <Stack gap="panel">
-        <PageHeader
-          title="Developer setup"
-          description="Install the local tools, then check the project configuration."
-        />
+        <PageHeader>
+          <PageHeaderCopy>
+            <PageHeaderTitle>{"Developer setup"}</PageHeaderTitle>
+            <PageHeaderDescription>
+              {"Install the local tools, then check the project configuration."}
+            </PageHeaderDescription>
+          </PageHeaderCopy>
+        </PageHeader>
         <TerminalBlock
           command="bun install"
           exitCode={0}

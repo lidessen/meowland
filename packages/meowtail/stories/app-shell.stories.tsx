@@ -14,6 +14,7 @@ import {
   IconButton,
   PageFrame,
 } from "meowtail";
+import { AlertDescription, AlertActions } from "meowtail";
 
 export const AppShellStory = defineStory({
   id: "app-shell",
@@ -58,16 +59,15 @@ export const AppShellStory = defineStory({
           />
         }
         notice={
-          <Alert
-            layout="bar"
-            tone="warning"
-            actions={
-              <Button variant="quiet" size="small">
-                View receipt
-              </Button>
-            }
-          >
-            Last submission unverified; draft kept.
+          <Alert layout="bar" tone="warning">
+            <AlertDescription>Last submission unverified; draft kept.</AlertDescription>
+            <AlertActions>
+              {
+                <Button variant="quiet" size="small">
+                  View receipt
+                </Button>
+              }
+            </AlertActions>
           </Alert>
         }
         footer={

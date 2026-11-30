@@ -9,9 +9,17 @@ import {
   DetailSection,
   Dialog,
   DialogHeader,
+  DialogHeaderTitle,
+  DialogHeaderIdentity,
   Page,
   ResourceCard,
   Section,
+  SectionActions,
+  SectionContent,
+  SectionDescription,
+  SectionFooter,
+  SectionHeader,
+  SectionTitle,
 } from "../../../src/components";
 import { standardTheme, uiTokens } from "../../../src/theme";
 
@@ -23,17 +31,22 @@ function web() {
 
 test("Section renders title, description, actions, content and footer as named parts", () => {
   const html = web().renderToHtml(
-    <Section
-      title="Notifications"
-      description="Choose how the project reaches you."
-      actions={
-        <Button size="small" variant="quiet">
-          Reset
-        </Button>
-      }
-      footer="Saved automatically when you leave the field."
-    >
-      <p>Email digests are sent once a day.</p>
+    <Section titled>
+      <SectionHeader>
+        <SectionTitle>{"Notifications"}</SectionTitle>
+        <SectionDescription>{"Choose how the project reaches you."}</SectionDescription>
+        <SectionActions>
+          {
+            <Button size="small" variant="quiet">
+              Reset
+            </Button>
+          }
+        </SectionActions>
+      </SectionHeader>
+      <SectionContent>
+        <p>Email digests are sent once a day.</p>
+      </SectionContent>
+      <SectionFooter>{"Saved automatically when you leave the field."}</SectionFooter>
     </Section>,
   );
   expect(html).toContain('<section data-variant="plain" data-slot="section">');
@@ -58,15 +71,37 @@ test("Section renders title, description, actions, content and footer as named p
 });
 
 test("Section derives its heading level from the surrounding region", () => {
-  const standalone = web().renderToHtml(<Section title="Standalone">Body</Section>);
+  const standalone = web().renderToHtml(
+    <Section titled>
+      <SectionHeader>
+        <SectionTitle>{"Standalone"}</SectionTitle>
+      </SectionHeader>
+      <SectionContent>Body</SectionContent>
+    </Section>,
+  );
   expect(standalone).toContain('<h2 data-slot="section-title">Standalone</h2>');
 
   const nested = web().renderToHtml(
     <Page title="Page title">
-      <Section title="Direct section">
-        <Section title="Nested section">
-          <Section title="Third level">Body</Section>
-        </Section>
+      <Section titled>
+        <SectionHeader>
+          <SectionTitle>{"Direct section"}</SectionTitle>
+        </SectionHeader>
+        <SectionContent>
+          <Section titled>
+            <SectionHeader>
+              <SectionTitle>{"Nested section"}</SectionTitle>
+            </SectionHeader>
+            <SectionContent>
+              <Section titled>
+                <SectionHeader>
+                  <SectionTitle>{"Third level"}</SectionTitle>
+                </SectionHeader>
+                <SectionContent>Body</SectionContent>
+              </Section>
+            </SectionContent>
+          </Section>
+        </SectionContent>
       </Section>
     </Page>,
   );
@@ -78,16 +113,46 @@ test("Section derives its heading level from the surrounding region", () => {
 test("Section heading depth stops at h6 instead of producing invalid heading tags", () => {
   const html = web().renderToHtml(
     <Page title="Page title">
-      <Section title="Two">
-        <Section title="Three">
-          <Section title="Four">
-            <Section title="Five">
-              <Section title="Six">
-                <Section title="Seven">Body</Section>
+      <Section titled>
+        <SectionHeader>
+          <SectionTitle>{"Two"}</SectionTitle>
+        </SectionHeader>
+        <SectionContent>
+          <Section titled>
+            <SectionHeader>
+              <SectionTitle>{"Three"}</SectionTitle>
+            </SectionHeader>
+            <SectionContent>
+              <Section titled>
+                <SectionHeader>
+                  <SectionTitle>{"Four"}</SectionTitle>
+                </SectionHeader>
+                <SectionContent>
+                  <Section titled>
+                    <SectionHeader>
+                      <SectionTitle>{"Five"}</SectionTitle>
+                    </SectionHeader>
+                    <SectionContent>
+                      <Section titled>
+                        <SectionHeader>
+                          <SectionTitle>{"Six"}</SectionTitle>
+                        </SectionHeader>
+                        <SectionContent>
+                          <Section titled>
+                            <SectionHeader>
+                              <SectionTitle>{"Seven"}</SectionTitle>
+                            </SectionHeader>
+                            <SectionContent>Body</SectionContent>
+                          </Section>
+                        </SectionContent>
+                      </Section>
+                    </SectionContent>
+                  </Section>
+                </SectionContent>
               </Section>
-            </Section>
+            </SectionContent>
           </Section>
-        </Section>
+        </SectionContent>
       </Section>
     </Page>,
   );
@@ -100,10 +165,29 @@ test("A title-less grouping wrapper passes the heading level through", () => {
   const grouped = web().renderToHtml(
     <Page title="Page title">
       <Section>
-        <Section title="Grouped child">Body</Section>
+        <SectionContent>
+          <Section titled>
+            <SectionHeader>
+              <SectionTitle>{"Grouped child"}</SectionTitle>
+            </SectionHeader>
+            <SectionContent>Body</SectionContent>
+          </Section>
+        </SectionContent>
       </Section>
-      <Section description="A grouping wrapper whose description is not a heading.">
-        <Section title="Described grouped child">Body</Section>
+      <Section>
+        <SectionHeader>
+          <SectionDescription>
+            {"A grouping wrapper whose description is not a heading."}
+          </SectionDescription>
+        </SectionHeader>
+        <SectionContent>
+          <Section titled>
+            <SectionHeader>
+              <SectionTitle>{"Described grouped child"}</SectionTitle>
+            </SectionHeader>
+            <SectionContent>Body</SectionContent>
+          </Section>
+        </SectionContent>
       </Section>
     </Page>,
   );
@@ -116,9 +200,18 @@ test("A title-less grouping wrapper passes the heading level through", () => {
   const doubleGrouped = web().renderToHtml(
     <Page title="Page title">
       <Section>
-        <Section>
-          <Section title="Deep grouped child">Body</Section>
-        </Section>
+        <SectionContent>
+          <Section>
+            <SectionContent>
+              <Section titled>
+                <SectionHeader>
+                  <SectionTitle>{"Deep grouped child"}</SectionTitle>
+                </SectionHeader>
+                <SectionContent>Body</SectionContent>
+              </Section>
+            </SectionContent>
+          </Section>
+        </SectionContent>
       </Section>
     </Page>,
   );
@@ -127,7 +220,14 @@ test("A title-less grouping wrapper passes the heading level through", () => {
 
   const standalone = web().renderToHtml(
     <Section>
-      <Section title="Standalone grouped child">Body</Section>
+      <SectionContent>
+        <Section titled>
+          <SectionHeader>
+            <SectionTitle>{"Standalone grouped child"}</SectionTitle>
+          </SectionHeader>
+          <SectionContent>Body</SectionContent>
+        </Section>
+      </SectionContent>
     </Section>,
   );
   expect(standalone).toContain('<h2 data-slot="section-title">Standalone grouped child</h2>');
@@ -136,7 +236,9 @@ test("A title-less grouping wrapper passes the heading level through", () => {
 test("Section without identity slots is a grouping wrapper with content only", () => {
   const html = web().renderToHtml(
     <Section>
-      <p>Only the content.</p>
+      <SectionContent>
+        <p>Only the content.</p>
+      </SectionContent>
     </Section>,
   );
   expect(html).toContain('data-slot="section"');
@@ -149,8 +251,14 @@ test("Section without identity slots is a grouping wrapper with content only", (
 
 test("the card variant wraps the plain section in the existing Card surface", () => {
   const html = web().renderToHtml(
-    <Section title="Notification channels" variant="card" footer="Only one channel can be default.">
-      <p>Choose where the project reaches you.</p>
+    <Section titled variant="card">
+      <SectionHeader>
+        <SectionTitle>{"Notification channels"}</SectionTitle>
+      </SectionHeader>
+      <SectionContent>
+        <p>Choose where the project reaches you.</p>
+      </SectionContent>
+      <SectionFooter>{"Only one channel can be default."}</SectionFooter>
     </Section>,
   );
   expect(html.match(/data-slot="card"/g)).toHaveLength(1);
@@ -165,8 +273,14 @@ test("the card variant wraps the plain section in the existing Card surface", ()
 test("Section can keep its plain variant inside an existing Card without a second surface", () => {
   const html = web().renderToHtml(
     <Card>
-      <Section title="Nested region" description="A section inside an existing card surface.">
-        <p>Content.</p>
+      <Section titled>
+        <SectionHeader>
+          <SectionTitle>{"Nested region"}</SectionTitle>
+          <SectionDescription>{"A section inside an existing card surface."}</SectionDescription>
+        </SectionHeader>
+        <SectionContent>
+          <p>Content.</p>
+        </SectionContent>
       </Section>
     </Card>,
   );
@@ -194,14 +308,24 @@ test("card titles, detail sections and resource cards take the next level below 
     new RegExp(`<(h[1-6])[^>]*>${text}</h[1-6]>`).exec(html)?.[1];
   const html = web().renderToHtml(
     <Page title="Workspace">
-      <Section title="Overview">
-        <Card>
-          <CardTitle>Usage</CardTitle>
-        </Card>
-        <DetailSection title="Limits">
-          <Section title="Monthly">Body</Section>
-        </DetailSection>
-        <ResourceCard title="Channel" />
+      <Section titled>
+        <SectionHeader>
+          <SectionTitle>{"Overview"}</SectionTitle>
+        </SectionHeader>
+        <SectionContent>
+          <Card>
+            <CardTitle>Usage</CardTitle>
+          </Card>
+          <DetailSection title="Limits">
+            <Section titled>
+              <SectionHeader>
+                <SectionTitle>{"Monthly"}</SectionTitle>
+              </SectionHeader>
+              <SectionContent>Body</SectionContent>
+            </Section>
+          </DetailSection>
+          <ResourceCard title="Channel" />
+        </SectionContent>
       </Section>
       <Card>
         <CardTitle>Top card</CardTitle>
@@ -225,10 +349,69 @@ test("card titles, detail sections and resource cards take the next level below 
 test("content inside a dialog starts below the dialog's h2 title", () => {
   const html = web().renderToHtml(
     <Dialog>
-      <DialogHeader title="Settings" />
-      <Section title="Account">Body</Section>
+      <DialogHeader>
+        <DialogHeaderIdentity>
+          <DialogHeaderTitle>{"Settings"}</DialogHeaderTitle>
+        </DialogHeaderIdentity>
+      </DialogHeader>
+      <Section titled>
+        <SectionHeader>
+          <SectionTitle>{"Account"}</SectionTitle>
+        </SectionHeader>
+        <SectionContent>Body</SectionContent>
+      </Section>
     </Dialog>,
   );
   expect(html).toMatch(/<h2[^>]*>Settings<\/h2>/);
   expect(html).toMatch(/<h3[^>]*>Account<\/h3>/);
+});
+
+test("each Section part forwards its bindings and children through render", () => {
+  const html = web().renderToHtml(
+    <Section titled render={(props) => <article {...props} />}>
+      <SectionHeader render={(props) => <div {...props} />}>
+        <SectionTitle render={(props) => <h2 {...props} />}>Title</SectionTitle>
+        <SectionDescription render={(props) => <span {...props} />}>Description</SectionDescription>
+        <SectionActions render={(props) => <nav {...props} />}>Actions</SectionActions>
+      </SectionHeader>
+      <SectionContent render={(props) => <main {...props} />}>Content</SectionContent>
+      <SectionFooter render={(props) => <aside {...props} />}>Footer</SectionFooter>
+    </Section>,
+  );
+  expect(html).toContain('<article data-variant="plain" data-slot="section">');
+  expect(html).toContain('<div data-slot="section-header">');
+  expect(html).toContain('<h2 data-slot="section-title">Title</h2>');
+  expect(html).toContain('<span data-slot="section-description">Description</span>');
+  expect(html).toContain('<nav data-slot="section-actions">Actions</nav>');
+  expect(html).toContain('<main data-slot="section-content">Content</main>');
+  expect(html).toContain('<aside data-slot="section-footer">Footer</aside>');
+});
+
+test("SectionTitle requires a titled parent even through an author wrapper", () => {
+  function AuthorHeading() {
+    return <SectionTitle>Heading</SectionTitle>;
+  }
+  expect(() =>
+    web().renderToHtml(
+      <Section>
+        <AuthorHeading />
+      </Section>,
+    ),
+  ).toThrow("SectionTitle requires a titled Section");
+  const html = web().renderToHtml(
+    <Page title="Page">
+      <Section>
+        <Section titled>
+          <AuthorHeading />
+          <SectionContent>
+            <Section titled>
+              <SectionTitle>Nested</SectionTitle>
+            </Section>
+          </SectionContent>
+        </Section>
+      </Section>
+    </Page>,
+  );
+  expect(html).toContain('<h2 data-slot="section-title">Heading</h2>');
+  expect(html).toContain('<h3 data-slot="section-title">Nested</h3>');
 });

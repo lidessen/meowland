@@ -10,6 +10,10 @@ import {
   DialogClose,
   DialogPanel,
   DialogHeader,
+  DialogTitle,
+  DialogHeaderTitle,
+  DialogHeaderIdentity,
+  DialogHeaderActions,
   Menu,
   MenuTrigger,
   MenuContent,
@@ -142,17 +146,23 @@ function InspectorApp() {
     <div>
       <Dialog>
         <DialogTrigger render={(props) => <Button {...props}>Open short dialog</Button>} />
-        <DialogContent keepMounted aria-labelledby="inspector-dialog-title">
+        <DialogContent keepMounted>
           <DialogPanel
             style={{ height: "220px", width: "400px" }}
             header={
-              <DialogHeader
-                title="Inspector reading"
-                titleId="inspector-dialog-title"
-                actions={
-                  <DialogClose render={(props) => <Button {...props}>Close dialog</Button>} />
-                }
-              />
+              <DialogHeader>
+                <DialogHeaderIdentity>
+                  <DialogTitle
+                    id="inspector-dialog-title"
+                    render={(part) => <DialogHeaderTitle {...part} />}
+                  >
+                    {"Inspector reading"}
+                  </DialogTitle>
+                </DialogHeaderIdentity>
+                <DialogHeaderActions>
+                  {<DialogClose render={(props) => <Button {...props}>Close dialog</Button>} />}
+                </DialogHeaderActions>
+              </DialogHeader>
             }
           >
             {rows}

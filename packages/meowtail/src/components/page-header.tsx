@@ -1,55 +1,72 @@
-import { type Child, type Props, type Context, h } from "meowjsx";
-
-/** True when a slot was given; `false` and `null` mean the slot is omitted. */
-function hasSlot(slot: Child | undefined): boolean {
-  return slot !== undefined && slot !== null && slot !== false;
-}
-
+import {
+  composePartRef,
+  createContext,
+  h,
+  useContext,
+  type Child,
+  type Context,
+  type Props,
+} from "meowjsx";
 export interface PageHeaderProps extends Props {
-  title: Child;
-  description?: Child;
-  titleId?: string;
-  /**
-   * A mark before the title, such as an icon. Presence is fixed for the mount:
-   * omitting it, or passing `null` or `false`, keeps the title as a direct child
-   * of the copy block.
-   */
-  leading?: Child;
-  /** Switches and buttons that act on the whole page. */
-  actions?: Child;
-  className?: Props["className"];
+  title?: never;
+  description?: never;
+  titleId?: never;
+  leading?: never;
+  actions?: never;
+  render?: (props: Props) => Child;
 }
-
-/** The title block at the top of a full page: a name, one line of purpose, page-level actions. */
+export interface PageHeaderPartProps extends Props {
+  render?: (props: Props) => Child;
+}
+const headerContext = createContext<Context<typeof PageHeader>["parts"] | null>(null);
+function useParts() {
+  const parts = useContext(headerContext);
+  if (!parts) throw new Error("PageHeader parts require a PageHeader");
+  return parts;
+}
+/** A page-level title block; heading depth stays owned by the surrounding Page and Section. */
 export function PageHeader(
-  { title, description, titleId, leading, actions, className, ...props }: PageHeaderProps,
+  { children, render, ref, ...props }: PageHeaderProps,
   context: Context<typeof PageHeader>,
 ) {
-  const titlePart = (
-    <h1 id={titleId ? titleId : undefined} ref={[context.parts.title]}>
-      {title}
-    </h1>
-  );
-  return (
-    <header {...props} className={className} ref={[context.parts.root, props.ref]}>
-      {
-        <div ref={[context.parts.copy]}>
-          {hasSlot(leading) ? (
-            <div ref={[context.parts.heading]}>
-              {<div ref={[context.parts.leading]}>{leading}</div>}
-              {titlePart}
-            </div>
-          ) : (
-            titlePart
-          )}
-          {hasSlot(description) ? <p ref={[context.parts.description]}>{description}</p> : null}
-        </div>
-      }
-      {hasSlot(actions) ? <div ref={[context.parts.actions]}>{actions}</div> : null}
-    </header>
-  );
+  const bindings: Props = {
+    ...props,
+    ref: [composePartRef(context.parts.root), ref],
+    children: <headerContext.Provider value={context.parts}>{children}</headerContext.Provider>,
+  };
+  return render ? render(bindings) : <header {...bindings} />;
 }
 PageHeader.meta = {
   name: "page-header",
   parts: ["root", "copy", "heading", "leading", "title", "description", "actions"],
 } as const;
+export function PageHeaderCopy({ render, ref, ...props }: PageHeaderPartProps) {
+  const parts = useParts();
+  const bindings: Props = { ...props, ref: [composePartRef(parts.copy), ref] };
+  return render ? render(bindings) : <div {...bindings} />;
+}
+export function PageHeaderHeading({ render, ref, ...props }: PageHeaderPartProps) {
+  const parts = useParts();
+  const bindings: Props = { ...props, ref: [composePartRef(parts.heading), ref] };
+  return render ? render(bindings) : <div {...bindings} />;
+}
+export function PageHeaderLeading({ render, ref, ...props }: PageHeaderPartProps) {
+  const parts = useParts();
+  const bindings: Props = { ...props, ref: [composePartRef(parts.leading), ref] };
+  return render ? render(bindings) : <div {...bindings} />;
+}
+export function PageHeaderTitle({ render, ref, ...props }: PageHeaderPartProps) {
+  const parts = useParts();
+  const bindings: Props = { ...props, ref: [composePartRef(parts.title), ref] };
+  return render ? render(bindings) : <h1 {...bindings} />;
+}
+export function PageHeaderDescription({ render, ref, ...props }: PageHeaderPartProps) {
+  const parts = useParts();
+  const bindings: Props = { ...props, ref: [composePartRef(parts.description), ref] };
+  return render ? render(bindings) : <p {...bindings} />;
+}
+export function PageHeaderActions({ render, ref, ...props }: PageHeaderPartProps) {
+  const parts = useParts();
+  const bindings: Props = { ...props, ref: [composePartRef(parts.actions), ref] };
+  return render ? render(bindings) : <div {...bindings} />;
+}

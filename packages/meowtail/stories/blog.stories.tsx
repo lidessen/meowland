@@ -25,6 +25,9 @@ import {
   Page,
   Prose,
   Section,
+  SectionContent,
+  SectionHeader,
+  SectionTitle,
   Stack,
   Tag,
 } from "meowtail";
@@ -196,35 +199,40 @@ export const BlogIndexStory = defineStory({
             }
           </EntryMeta>
         </Entry>
-        <Section title="Archive">
-          <EntryList>
-            {posts.slice(1).map((post) => (
-              <Entry>
-                {post.date != null ? <EntryEyebrow>{post.date}</EntryEyebrow> : null}
-                <EntryTitle>
-                  <EntryLink render={(part) => <a {...part} href="#post" />}>
-                    {post.title}
-                  </EntryLink>
-                </EntryTitle>
-                {post.description != null ? (
-                  <EntryDescription>{post.description}</EntryDescription>
-                ) : null}
-                <EntryMeta>
-                  {
-                    <MetaRow>
-                      <MetaRowItem>
-                        <MetaRowIcon>{author.icon}</MetaRowIcon>
-                        <MetaRowLabel>{author.label}</MetaRowLabel>
-                      </MetaRowItem>
-                      <MetaRowItem>
-                        <MetaRowLabel>{post.readingTime}</MetaRowLabel>
-                      </MetaRowItem>
-                    </MetaRow>
-                  }
-                </EntryMeta>
-              </Entry>
-            ))}
-          </EntryList>
+        <Section titled>
+          <SectionHeader>
+            <SectionTitle>Archive</SectionTitle>
+          </SectionHeader>
+          <SectionContent>
+            <EntryList>
+              {posts.slice(1).map((post) => (
+                <Entry>
+                  {post.date != null ? <EntryEyebrow>{post.date}</EntryEyebrow> : null}
+                  <EntryTitle>
+                    <EntryLink render={(part) => <a {...part} href="#post" />}>
+                      {post.title}
+                    </EntryLink>
+                  </EntryTitle>
+                  {post.description != null ? (
+                    <EntryDescription>{post.description}</EntryDescription>
+                  ) : null}
+                  <EntryMeta>
+                    {
+                      <MetaRow>
+                        <MetaRowItem>
+                          <MetaRowIcon>{author.icon}</MetaRowIcon>
+                          <MetaRowLabel>{author.label}</MetaRowLabel>
+                        </MetaRowItem>
+                        <MetaRowItem>
+                          <MetaRowLabel>{post.readingTime}</MetaRowLabel>
+                        </MetaRowItem>
+                      </MetaRow>
+                    }
+                  </EntryMeta>
+                </Entry>
+              ))}
+            </EntryList>
+          </SectionContent>
         </Section>
       </Page>
     </Container>

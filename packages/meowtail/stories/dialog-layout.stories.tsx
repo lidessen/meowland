@@ -8,6 +8,10 @@ import {
   DialogContent,
   DialogClose,
   DialogHeader,
+  DialogTitle,
+  DialogHeaderTitle,
+  DialogHeaderIdentity,
+  DialogHeaderActions,
   DialogPanel,
   Field,
   FieldControl,
@@ -20,6 +24,12 @@ import {
   PageFrame,
   PageHeader,
   SegmentedControl,
+} from "meowtail";
+import {
+  PageHeaderCopy,
+  PageHeaderTitle,
+  PageHeaderDescription,
+  PageHeaderActions,
 } from "meowtail";
 import {
   SegmentedControlLabel,
@@ -68,7 +78,7 @@ export const DialogLayoutStory = defineStory({
                 />
                 <DialogContent
                   keepMounted
-                  aria-labelledby={`${kind}-title`}
+
                   style={
                     kind === "limited"
                       ? { maxHeight: "40svh" }
@@ -81,20 +91,26 @@ export const DialogLayoutStory = defineStory({
                     render={(part) => <form {...part} />}
                     method="dialog"
                     header={
-                      <DialogHeader
-                        title={`${name} · Current item and close action`}
-                        titleId={`${kind}-title`}
-                        actions={
-                          <DialogClose
-                            value="cancel"
-                            render={(props) => (
-                              <IconButton {...props} label={`Close ${name}`}>
-                                <Icon name="x" />
-                              </IconButton>
-                            )}
-                          />
-                        }
-                      />
+                      <DialogHeader>
+                        <DialogHeaderIdentity>
+                          <DialogTitle
+                            id={`${kind}-title`}
+                            render={(part) => <DialogHeaderTitle {...part} />}
+                          >{`${name} · Current item and close action`}</DialogTitle>
+                        </DialogHeaderIdentity>
+                        <DialogHeaderActions>
+                          {
+                            <DialogClose
+                              value="cancel"
+                              render={(props) => (
+                                <IconButton {...props} label={`Close ${name}`}>
+                                  <Icon name="x" />
+                                </IconButton>
+                              )}
+                            />
+                          }
+                        </DialogHeaderActions>
+                      </DialogHeader>
                     }
                   >
                     <Stack gap="group">
@@ -156,11 +172,19 @@ export const CatalogFrameStory = defineStory({
           scrollOwner="layout"
           header={
             <Stack gap="group">
-              <PageHeader
-                title="Extension catalog"
-                description="Browse authorized capabilities and pages; categories do not change the identity of the content."
-                actions={<Button variant="outline">Refresh catalog</Button>}
-              />
+              <PageHeader>
+                <PageHeaderCopy>
+                  <PageHeaderTitle>{"Extension catalog"}</PageHeaderTitle>
+                  <PageHeaderDescription>
+                    {
+                      "Browse authorized capabilities and pages; categories do not change the identity of the content."
+                    }
+                  </PageHeaderDescription>
+                </PageHeaderCopy>
+                <PageHeaderActions>
+                  {<Button variant="outline">Refresh catalog</Button>}
+                </PageHeaderActions>
+              </PageHeader>
               <SegmentedControl
                 id="catalog-kind"
                 value={selected}

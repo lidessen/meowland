@@ -1,6 +1,14 @@
 import { h, type Child, type Props, type Context } from "meowjsx";
 import { Container } from "./container";
-import { PageHeader } from "./page-header";
+import {
+  PageHeader,
+  PageHeaderCopy,
+  PageHeaderHeading,
+  PageHeaderLeading,
+  PageHeaderTitle,
+  PageHeaderDescription,
+  PageHeaderActions,
+} from "./page-header";
 import { sectionLevelContext } from "./heading-level";
 
 export type PageWidth = "narrow" | "content" | "wide" | "full";
@@ -78,7 +86,22 @@ export function Page(
   ) : hasSlot(title) ? (
     <div ref={[context.parts.heading]}>
       {hasSlot(eyebrow) ? <p ref={[context.parts.eyebrow]}>{eyebrow}</p> : null}
-      {h(PageHeader, { title, description, actions, leading })}
+      <PageHeader>
+        <PageHeaderCopy>
+          {hasSlot(leading) ? (
+            <PageHeaderHeading>
+              <PageHeaderLeading>{leading}</PageHeaderLeading>
+              <PageHeaderTitle>{title}</PageHeaderTitle>
+            </PageHeaderHeading>
+          ) : (
+            <PageHeaderTitle>{title}</PageHeaderTitle>
+          )}
+          {hasSlot(description) ? (
+            <PageHeaderDescription>{description}</PageHeaderDescription>
+          ) : null}
+        </PageHeaderCopy>
+        {hasSlot(actions) ? <PageHeaderActions>{actions}</PageHeaderActions> : null}
+      </PageHeader>
     </div>
   ) : null;
   return (

@@ -277,3 +277,15 @@ rectangle, a point, or a virtual reference supplied directly or by a getter.
 The popup engine resolves geometry and observes the reference for placement
 without changing the trigger used for dismissal, semantics, or focus. Context
 menus still position at the opening pointer when one is present.
+
+## Document structure and alerts
+
+PageHeader, DialogHeader, and Section compose named headings, copy, and actions.
+The ready-made Page builds its identity from the same PageHeader parts. Section
+uses a mount-fixed declaration for a heading so nested sections have the
+correct level even if a heading part is wrapped by host code. A section without
+a heading passes the current level through. Native DialogTitle and
+DialogDescription keep ownership of accessible IDs when styled by DialogHeader
+parts. Alert priority owns the live-region role, independently of its visual
+tone. Form errors use a single assertive region. These public parts bring the
+main entry to 594,267 gzip bytes against a 595,000-byte budget.

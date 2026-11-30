@@ -7,6 +7,8 @@ import {
   DialogContent,
   DialogActions,
   DialogHeader,
+  DialogHeaderTitle,
+  DialogHeaderIdentity,
   DialogPanel,
   Alert,
   EmptyState,
@@ -60,6 +62,7 @@ import {
   Drawer,
   DrawerContent,
 } from "../../src/components";
+import { AlertDescription } from "../../src/components";
 
 const checkboxMixed: JSX.Element = (
   <Checkbox checked="indeterminate">
@@ -101,12 +104,16 @@ const iconButton: JSX.Element = (
 const addButton: JSX.Element = <Button className="toolbar-add">Add</Button>;
 const alert: JSX.Element = (
   <Alert tone="neutral" marker="none" layout="bar">
-    Kept locally.
+    <AlertDescription>Kept locally.</AlertDescription>
   </Alert>
 );
 void alert;
-// @ts-expect-error Alert tones are neutral, info, success, warning, and danger.
-const invalidAlert: JSX.Element = <Alert tone="quiet">No</Alert>;
+const invalidAlert: JSX.Element = (
+  // @ts-expect-error Alert tones are neutral, info, success, warning, and danger.
+  <Alert tone="quiet">
+    <AlertDescription>No</AlertDescription>
+  </Alert>
+);
 void invalidAlert;
 const emptyState: JSX.Element = <EmptyState title="Empty" action={addButton} />;
 const illustratedEmptyState: JSX.Element = (
@@ -249,7 +256,16 @@ void invalidAvatar;
 const dialog: JSX.Element = (
   <Dialog>
     <DialogContent aria-labelledby="dialog-title">
-      <DialogPanel render={(part) => <form {...part} />} header={<DialogHeader title="Confirm" />}>
+      <DialogPanel
+        render={(part) => <form {...part} />}
+        header={
+          <DialogHeader>
+            <DialogHeaderIdentity>
+              <DialogHeaderTitle>{"Confirm"}</DialogHeaderTitle>
+            </DialogHeaderIdentity>
+          </DialogHeader>
+        }
+      >
         <Textarea name="reason" />
         <DialogActions>
           <Button variant="quiet">Cancel</Button>
@@ -259,7 +275,17 @@ const dialog: JSX.Element = (
   </Dialog>
 );
 const framedBody: JSX.Element = (
-  <PageFrame variant="workspace" scrollOwner="layout" header={<DialogHeader title="Body" />}>
+  <PageFrame
+    variant="workspace"
+    scrollOwner="layout"
+    header={
+      <DialogHeader>
+        <DialogHeaderIdentity>
+          <DialogHeaderTitle>{"Body"}</DialogHeaderTitle>
+        </DialogHeaderIdentity>
+      </DialogHeader>
+    }
+  >
     Content
   </PageFrame>
 );
@@ -269,7 +295,13 @@ const drawer: JSX.Element = (
       <PageFrame
         variant="workspace"
         scrollOwner="layout"
-        header={<DialogHeader title="Navigation" />}
+        header={
+          <DialogHeader>
+            <DialogHeaderIdentity>
+              <DialogHeaderTitle>{"Navigation"}</DialogHeaderTitle>
+            </DialogHeaderIdentity>
+          </DialogHeader>
+        }
       >
         Content
       </PageFrame>

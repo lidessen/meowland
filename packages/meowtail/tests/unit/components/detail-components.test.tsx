@@ -7,6 +7,14 @@ import { DetailSection } from "../../../src/components/detail-section";
 import { Drawer, DrawerContent } from "../../../src/components/drawer";
 import { ListGroup, ListRow } from "../../../src/components/list-group";
 import { PageHeader } from "../../../src/components/page-header";
+import {
+  PageHeaderCopy,
+  PageHeaderTitle,
+  PageHeaderDescription,
+  PageHeaderActions,
+  PageHeaderHeading,
+  PageHeaderLeading,
+} from "../../../src/components/page-header";
 import { ResourceCard } from "../../../src/components/resource-card";
 import {
   ResourceLink,
@@ -84,12 +92,13 @@ test("a resource link is an anchor for a destination and a button for an action"
 
 test("page headers name the page and carry page-level actions", () => {
   const html = renderToHtml(
-    <PageHeader
-      title="Expanded"
-      titleId="t"
-      description="Description"
-      actions={<button>Refresh</button>}
-    />,
+    <PageHeader>
+      <PageHeaderCopy>
+        <PageHeaderTitle id={"t"}>{"Expanded"}</PageHeaderTitle>
+        <PageHeaderDescription>{"Description"}</PageHeaderDescription>
+      </PageHeaderCopy>
+      <PageHeaderActions>{<button>Refresh</button>}</PageHeaderActions>
+    </PageHeader>,
   );
   expect(html).toContain('<h1 id="t"');
   expect(html).toContain("Description");
@@ -100,7 +109,15 @@ test("page headers name the page and carry page-level actions", () => {
 
 test("a page header can lead the title with a mark", () => {
   const html = renderToHtml(
-    <PageHeader title="Library" leading={<span data-mark>M</span>} description="Local notes" />,
+    <PageHeader>
+      <PageHeaderCopy>
+        <PageHeaderHeading>
+          <PageHeaderLeading>{<span data-mark>M</span>}</PageHeaderLeading>
+          <PageHeaderTitle>{"Library"}</PageHeaderTitle>
+        </PageHeaderHeading>
+        <PageHeaderDescription>{"Local notes"}</PageHeaderDescription>
+      </PageHeaderCopy>
+    </PageHeader>,
   );
   expect(html).toContain('data-slot="page-header-leading"');
   expect(html).toContain('data-slot="page-header-heading"');

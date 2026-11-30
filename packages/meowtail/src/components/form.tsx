@@ -1,7 +1,7 @@
 import { h, type Child, type Context, type Props } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { ActionRow } from "./action-row";
-import { Alert } from "./alert";
+import { Alert, AlertDescription } from "./alert";
 import { Button } from "./button";
 
 export interface FormProps extends Props {
@@ -98,8 +98,8 @@ export function Form(
     >
       <div ref={context.parts.body}>{children}</div>
       <div hidden={derived(() => !message.value)} ref={context.parts.error}>
-        <Alert tone="danger" role="alert">
-          {derived(() => message.value ?? "")}
+        <Alert tone="danger" priority="assertive">
+          <AlertDescription>{derived(() => message.value ?? "")}</AlertDescription>
         </Alert>
       </div>
       <p role="status" hidden={derived(() => !receipt.value)} ref={context.parts.status}>

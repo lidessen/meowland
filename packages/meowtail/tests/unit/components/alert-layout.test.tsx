@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { Alert, createMeowtail } from "meowtail";
+import { AlertDescription, AlertActions, AlertTitle } from "meowtail";
 import { standardTheme } from "../../../src/theme";
 
 function web() {
@@ -12,15 +13,16 @@ function web() {
 
 test("Alert bar is one compact status line with an end action", () => {
   const html = web().renderToHtml(
-    <Alert layout="bar" tone="warning" actions={<button type="button">View receipt</button>}>
-      Last submission unverified; draft kept.
+    <Alert layout="bar" tone="warning">
+      <AlertDescription>Last submission unverified; draft kept.</AlertDescription>
+      <AlertActions>{<button type="button">View receipt</button>}</AlertActions>
     </Alert>,
   );
   expect(html).toContain('data-option-alert-layout="bar"');
   expect(html).toContain('data-option-alert-tone="warning"');
   expect(html).toContain('data-option-alert-marker="dot"');
   expect(html).toContain('role="status"');
-  expect(html).toContain('data-slot="alert-body"');
+  expect(html).toContain('data-slot="alert-description"');
   expect(html).toContain('data-slot="alert-actions"');
   expect(html).toContain("View receipt");
 });
@@ -28,7 +30,7 @@ test("Alert bar is one compact status line with an end action", () => {
 test("a neutral bar can omit the status dot", () => {
   const html = web().renderToHtml(
     <Alert layout="bar" tone="neutral" marker="none">
-      Saved on this device only.
+      <AlertDescription>Saved on this device only.</AlertDescription>
     </Alert>,
   );
   expect(html).toContain('data-option-alert-tone="neutral"');
@@ -40,7 +42,12 @@ test("a neutral bar can omit the status dot", () => {
 });
 
 test("Alert layout defaults to the block form", () => {
-  const html = web().renderToHtml(<Alert title="Saved">Draft kept.</Alert>);
+  const html = web().renderToHtml(
+    <Alert>
+      <AlertTitle>{"Saved"}</AlertTitle>
+      <AlertDescription>Draft kept.</AlertDescription>
+    </Alert>,
+  );
   expect(html).toContain('data-option-alert-layout="block"');
   expect(html).toContain('data-slot="alert-title"');
 });

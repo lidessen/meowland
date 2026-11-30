@@ -1,6 +1,7 @@
 import { h, type Props } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { Alert, Button, alertOptions, buttonOptions } from "meowtail";
+import { AlertTitle, AlertDescription, AlertActions } from "meowtail";
 import { defineOptions, defineTokens, type Selection } from "meowcss";
 import { css, defineTheme, parts } from "meowcss/meowjsx";
 import { Theme } from "meowcss/web";
@@ -101,7 +102,7 @@ const alertCSS = css`
     color: ${alertTokens.accent};
     font-weight: 600;
   }
-  ${alert.body} {
+  ${alert.description} {
     line-height: 1.6;
   }
   ${alert.actions} {
@@ -278,21 +279,22 @@ export function RealControlsDemo(_props: Props) {
             Restore Alert defaults
           </Button>
         </div>
-        <Alert
-          id="real-outer"
-          tone={tone}
-          title="Outer alert"
-          role="alert"
-          actions={
-            <Button size="small" variant="outline">
-              View details
-            </Button>
-          }
-        >
-          <p>The outer emphasis does not override the inner default tone.</p>
-          <Alert id="real-inner" title="Inner default notice">
-            Keeps its own default value and status semantics.
-          </Alert>
+        <Alert priority="assertive" id="real-outer" tone={tone}>
+          <AlertTitle>{"Outer alert"}</AlertTitle>
+          <AlertDescription>
+            <p>The outer emphasis does not override the inner default tone.</p>
+            <Alert id="real-inner">
+              <AlertTitle>{"Inner default notice"}</AlertTitle>
+              <AlertDescription>Keeps its own default value and status semantics.</AlertDescription>
+            </Alert>
+          </AlertDescription>
+          <AlertActions>
+            {
+              <Button size="small" variant="outline">
+                View details
+              </Button>
+            }
+          </AlertActions>
         </Alert>
       </section>
     </Theme>

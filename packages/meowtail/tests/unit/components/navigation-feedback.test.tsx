@@ -12,6 +12,7 @@ import {
   Skeleton,
   Spinner,
 } from "../../../src/components";
+import { AlertDescription } from "../../../src/components";
 
 test("feedback and breadcrumb keep their semantic contracts without theme", () => {
   const web = createWebRenderer(createRuntime());
@@ -32,10 +33,20 @@ test("feedback and breadcrumb keep their semantic contracts without theme", () =
       </Breadcrumb>,
     ),
   ).toContain('<span aria-current="page" data-slot="breadcrumb-current">Current</span>');
-  expect(web.renderToHtml(<Alert tone="danger">Handle later</Alert>)).toContain('role="status"');
-  expect(web.renderToHtml(<Alert role="alert">Needs immediate attention</Alert>)).toContain(
-    'role="alert"',
-  );
+  expect(
+    web.renderToHtml(
+      <Alert tone="danger">
+        <AlertDescription>Handle later</AlertDescription>
+      </Alert>,
+    ),
+  ).toContain('role="status"');
+  expect(
+    web.renderToHtml(
+      <Alert priority="assertive">
+        <AlertDescription>Needs immediate attention</AlertDescription>
+      </Alert>,
+    ),
+  ).toContain('role="alert"');
   expect(web.renderToHtml(<Skeleton />)).toContain('aria-hidden="true"');
   const spinner = web.renderToHtml(<Spinner label="Reading" />);
   expect(spinner).toContain('role="status"');

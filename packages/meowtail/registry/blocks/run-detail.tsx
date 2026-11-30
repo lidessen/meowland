@@ -6,8 +6,8 @@ export interface RunDetailProps {
   /** Summary figures such as status, duration, agent and steps done. */
   stats: readonly { label: string; value: Child; detail?: string }[];
   steps: readonly RunStep[];
-  /** Steps completed out of the total, for the progress strip. */
-  progress: { value: number; max: number; label: string };
+  /** Steps completed out of the total, for the progress strip; `danger` once the run failed. */
+  progress: { value: number; max: number; label: string; tone?: "accent" | "warning" | "danger" };
   /** The step whose log is shown, as its command line. Without a log the steps take the full width. */
   logTitle?: string;
   running?: boolean;
@@ -31,6 +31,7 @@ export function RunDetail(props: RunDetailProps) {
         label={props.progress.label}
         value={props.progress.value}
         max={props.progress.max}
+        tone={props.progress.tone}
       />
       <Inline gap="normal" align="start" wrap>
         <LayoutItem basis={320} grow shrink>

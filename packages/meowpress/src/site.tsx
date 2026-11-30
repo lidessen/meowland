@@ -15,7 +15,7 @@ import {
   Section,
   Tag,
   Text,
-  createMeowUI,
+  createMeowtail,
 } from "meowtail";
 import { GithubIcon, Icon } from "meowtail/icons";
 import { blogTheme } from "./theme";
@@ -250,7 +250,7 @@ function Document({
     <html
       lang={locale.tag}
       dir={locale.direction === "rtl" ? "rtl" : undefined}
-      data-meowui-page=""
+      data-meowtail-page=""
       {...themeAttributes(theme)}
     >
       <head>
@@ -301,7 +301,7 @@ function pageHtml(props: DocumentProps): string {
   // Static rendering needs the same part/option adapter as a browser mount. No hydration is needed.
   const runtime = createRuntime({
     plugins: [
-      createMeowUI({
+      createMeowtail({
         components: [
           Button,
           Container,

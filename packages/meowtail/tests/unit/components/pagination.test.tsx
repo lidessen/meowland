@@ -1,12 +1,17 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
-import { Pagination, installMeowUI, meowUIComponents, paginationEntries } from "../../../src/index";
+import {
+  Pagination,
+  installMeowtail,
+  meowtailComponents,
+  paginationEntries,
+} from "../../../src/index";
 import { mountComponent } from "./mount";
 
 function runtime() {
   const value = createRuntime();
-  installMeowUI({ components: meowUIComponents }, value);
+  installMeowtail({ components: meowtailComponents }, value);
   return value;
 }
 
@@ -44,17 +49,15 @@ test("known total renders a labeled landmark with the current page marked", () =
   );
   const nav = mounted.host.querySelector("nav")!;
   expect(nav.getAttribute("aria-label")).toBe("Run pages");
-  expect(nav.getAttribute("data-meowui-part")).toBe("pagination/root");
-  const pages = [...nav.querySelectorAll('[data-meowui-part="pagination/page"]')];
+  expect(nav.getAttribute("data-slot")).toBe("pagination");
+  const pages = [...nav.querySelectorAll('[data-slot="pagination-page"]')];
   expect(pages.map((button) => button.textContent)).toEqual(["1", "2", "3"]);
   expect(pages[0]!.getAttribute("aria-current")).toBe("page");
   expect(pages[0]!.getAttribute("aria-label")).toBe("Page 1");
   expect(pages[1]!.hasAttribute("aria-current")).toBe(false);
   // The theme shows this fact in place of the numbers when the bar is narrow.
-  expect(nav.querySelector('[data-meowui-part="pagination/status"]')!.textContent).toBe(
-    "Page 1 of 3",
-  );
-  const previous = nav.querySelector('[data-meowui-part="pagination/previous"]')!;
+  expect(nav.querySelector('[data-slot="pagination-status"]')!.textContent).toBe("Page 1 of 3");
+  const previous = nav.querySelector('[data-slot="pagination-previous"]')!;
   expect(previous.getAttribute("aria-disabled")).toBe("true");
   // aria-disabled, not native disabled, so focus survives reaching a boundary.
   expect(previous.hasAttribute("disabled")).toBe(false);
@@ -77,7 +80,7 @@ test("clicks report the target page and the host decides; boundaries and busy do
     runtime(),
   );
   const part = (name: string) =>
-    mounted.host.querySelector<HTMLButtonElement>(`[data-meowui-part="pagination/${name}"]`)!;
+    mounted.host.querySelector<HTMLButtonElement>(`[data-slot="pagination-${name}"]`)!;
   part("previous").click();
   part("next").click();
   // The component does not move by itself: the host still holds page 1.
@@ -87,7 +90,7 @@ test("clicks report the target page and the host decides; boundaries and busy do
   page.value = 10;
   await Promise.resolve();
   const pages = () => [
-    ...mounted.host.querySelectorAll<HTMLButtonElement>('[data-meowui-part="pagination/page"]'),
+    ...mounted.host.querySelectorAll<HTMLButtonElement>('[data-slot="pagination-page"]'),
   ];
   expect(pages().map((button) => button.textContent)).toEqual(["1", "6", "7", "8", "9", "10"]);
   expect(part("next").getAttribute("aria-disabled")).toBe("true");
@@ -121,7 +124,7 @@ test("an unknown total shows the page fact and lets the host say whether a later
     runtime(),
   );
   const part = (name: string) =>
-    mounted.host.querySelector<HTMLButtonElement>(`[data-meowui-part="pagination/${name}"]`);
+    mounted.host.querySelector<HTMLButtonElement>(`[data-slot="pagination-${name}"]`);
   expect(part("list")).toBeNull();
   expect(part("status")!.textContent).toBe("Page 2 of many");
   part("next")!.click();

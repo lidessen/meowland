@@ -37,10 +37,10 @@ export function searchEntryFor(url: string, html: string): SearchEntry | undefin
   if (start < 0) return undefined;
   const article = html.slice(start, html.indexOf("</article>", start));
   const title =
-    /data-meowui-part="page-header\/title">([\s\S]*?)<\/h1>/.exec(article)?.[1] ??
+    /data-slot="page-header-title">([\s\S]*?)<\/h1>/.exec(article)?.[1] ??
     /<title>([^<]*)<\/title>/.exec(html)?.[1] ??
     url;
-  const group = /data-meowui-part="page\/eyebrow">([\s\S]*?)<\/p>/.exec(article)?.[1] ?? "";
+  const group = /data-slot="page-eyebrow">([\s\S]*?)<\/p>/.exec(article)?.[1] ?? "";
   const description = /<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? "";
   const sections = [
     ...article.matchAll(/<section id="([^"]+)"[^>]*>\s*<header[^>]*>\s*<h2[^>]*>([\s\S]*?)<\/h2>/g),
@@ -48,7 +48,7 @@ export function searchEntryFor(url: string, html: string): SearchEntry | undefin
   // Code is read on the page itself; the index keeps the words around it.
   const text = plain(
     article
-      .replace(/<figure data-meowui-part="code-block\/root"[\s\S]*?<\/figure>/g, " ")
+      .replace(/<figure data-slot="code-block"[\s\S]*?<\/figure>/g, " ")
       .replace(/<aside class="docs-toc">[\s\S]*?<\/aside>/g, " "),
   ).slice(0, TEXT_LIMIT);
   return {

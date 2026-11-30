@@ -11,13 +11,13 @@ import {
   ChatMessageList,
   ChatStatus,
   ChatToolCall,
-  installMeowUI,
-  meowUIComponents,
+  installMeowtail,
+  meowtailComponents,
 } from "meowtail";
 
 test("real chat parts expose stable selectors while retaining caller markup", () => {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const web = createWebRenderer(runtime);
   const view = (
     <ChatFrame className="host">
@@ -60,53 +60,53 @@ test("real chat parts expose stable selectors while retaining caller markup", ()
   );
   const html = web.renderToHtml(view);
   for (const part of [
-    "chat-frame/root",
-    "chat-header/root",
-    "chat-header/identity",
-    "chat-header/eyebrow",
-    "chat-header/title",
-    "chat-header/description",
-    "chat-header/status",
-    "chat-header/actions",
-    "chat-status/root",
-    "chat-status/dot",
-    "chat-status/label",
-    "chat-message-list/root",
-    "chat-message/root",
-    "chat-message/avatar",
-    "chat-message/body",
-    "chat-message/meta",
-    "chat-message/author",
-    "chat-message/time",
-    "chat-message/status",
-    "chat-message/content",
-    "chat-message/actions",
-    "chat-message-actions/root",
-    "chat-tool-call/root",
-    "chat-tool-call/header",
-    "chat-tool-call/icon",
-    "chat-tool-call/label",
-    "chat-tool-call/status",
-    "chat-tool-call/detail",
-    "chat-tool-call/body",
-    "chat-attachments/root",
-    "chat-attachments/image",
-    "chat-attachments/preview",
-    "chat-attachments/file",
-    "chat-attachments/icon",
-    "chat-attachments/details",
-    "chat-attachments/name",
-    "chat-attachments/size",
-    "chat-composer/root",
-    "chat-composer/field",
-    "chat-composer/input",
-    "chat-composer/hint",
-    "chat-composer/actions",
-    "chat-composer/submit",
+    "chat-frame",
+    "chat-header",
+    "chat-header-identity",
+    "chat-header-eyebrow",
+    "chat-header-title",
+    "chat-header-description",
+    "chat-header-status",
+    "chat-header-actions",
+    "chat-status",
+    "chat-status-dot",
+    "chat-status-label",
+    "chat-message-list",
+    "chat-message",
+    "chat-message-avatar",
+    "chat-message-body",
+    "chat-message-meta",
+    "chat-message-author",
+    "chat-message-time",
+    "chat-message-status",
+    "chat-message-content",
+    "chat-message-action-group",
+    "chat-message-actions",
+    "chat-tool-call",
+    "chat-tool-call-header",
+    "chat-tool-call-icon",
+    "chat-tool-call-label",
+    "chat-tool-call-status",
+    "chat-tool-call-detail",
+    "chat-tool-call-body",
+    "chat-attachments",
+    "chat-attachments-image",
+    "chat-attachments-preview",
+    "chat-attachments-file",
+    "chat-attachments-icon",
+    "chat-attachments-details",
+    "chat-attachments-name",
+    "chat-attachments-size",
+    "chat-composer",
+    "chat-composer-field",
+    "chat-composer-input",
+    "chat-composer-hint",
+    "chat-composer-actions",
+    "chat-composer-submit",
   ])
-    expect(html).toContain(`data-meowui-part="${part}"`);
+    expect(html).toContain(`data-slot="${part}"`);
   expect(html).toContain('class="host"');
-  expect(html).toContain('<h2 data-meowui-part="chat-header/title">Assistant</h2>');
+  expect(html).toContain('<h2 data-slot="chat-header-title">Assistant</h2>');
   expect(html).toContain('role="status"');
   expect(html).toContain("data-chat-input");
   expect(html).toContain("Hello");
@@ -115,7 +115,7 @@ test("real chat parts expose stable selectors while retaining caller markup", ()
 
 test("theme variants use original props while components retain semantic state", () => {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const web = createWebRenderer(runtime);
   for (const role of ["user", "assistant", "system", "tool"] as const) {
     const html = web.renderToHtml(<ChatMessage role={role} author="Author" />);
@@ -140,7 +140,7 @@ test("theme variants use original props while components retain semantic state",
 
 test("individual metadata parts can be themed without touching nested caller content", () => {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const web = createWebRenderer(runtime);
   runtime.use(
     createThemePlugin({
@@ -158,8 +158,8 @@ test("individual metadata parts can be themed without touching nested caller con
     </ChatMessage>,
   );
   expect(html).toContain(
-    '<strong data-meowui-part="chat-message/author" class="custom-author">Me</strong>',
+    '<strong data-slot="chat-message-author" class="custom-author">Me</strong>',
   );
-  expect(html).toContain('<time data-meowui-part="chat-message/time">12:00</time>');
+  expect(html).toContain('<time data-slot="chat-message-time">12:00</time>');
   expect(html).toContain("<strong>Nested content</strong>");
 });

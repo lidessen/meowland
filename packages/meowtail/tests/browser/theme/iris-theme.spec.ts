@@ -13,7 +13,7 @@ test("Iris opens compact with pill controls, E's palette and Geist, Inter and Ge
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   await page.evaluate(() => document.fonts.ready);
   const root = page.locator("html");
-  await expect(root).toHaveAttribute("data-option-meowui-density", "compact");
+  await expect(root).toHaveAttribute("data-option-meowtail-density", "compact");
   const save = page.getByRole("button", { name: "Save draft" });
   await expect(save).toHaveCSS("min-height", "32px");
   await expect(save).toHaveCSS("font-size", "13px");
@@ -35,7 +35,7 @@ test("Iris opens compact with pill controls, E's palette and Geist, Inter and Ge
   expect(fonts.loaded).toEqual([true, true, true]);
   for (const scheme of ["light", "dark"] as const) {
     await root.evaluate((element, value) => {
-      element.dataset.meowuiColorScheme = value;
+      element.dataset.meowcssColorScheme = value;
     }, scheme);
     const tokens = await root.evaluate((element) => {
       const style = getComputedStyle(element);
@@ -77,7 +77,7 @@ test("the inset PageFrame lifts the body onto a panel inset from the canvas", as
   for (const theme of ["standard", "iris"]) {
     await page.goto(`/canvas.html?story=page-frame-inset&theme=${theme}`);
     await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-    const body = page.locator('[data-meowui-part="page-frame/body"]');
+    const body = page.locator('[data-slot="page-frame-body"]');
     await expect(body).toHaveCSS("border-top-width", "1px");
     await expect(body).toHaveCSS("border-top-left-radius", theme === "iris" ? "16px" : "14px");
     const gap = await body.evaluate((element) => {

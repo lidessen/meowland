@@ -10,7 +10,7 @@ registered, the theme stylesheet in the document, the theme attributes on the ro
 focus-modality tracker. Until this change the host wired them by hand:
 
 ```tsx
-const runtime = createRuntime({ plugins: [createMeowUI({ components: meowUIComponents })] });
+const runtime = createRuntime({ plugins: [createMeowtail({ components: meowtailComponents })] });
 const removeStyles = mountStyles(root.ownerDocument, standardTheme.cssText);
 const removeTheme = applyTheme(root, standardTheme, standardOptions.select({ scheme: "auto" }));
 const removeFocusModality = installFocusModality(root.ownerDocument);
@@ -28,8 +28,8 @@ renderer already knows the container. What was missing is the joint between them
 ```tsx
 const runtime = createRuntime({
   plugins: [
-    createMeowUI({ components: meowUIComponents }),
-    createMeowUITheme({ theme: standardTheme }),
+    createMeowtail({ components: meowtailComponents }),
+    createMeowtailTheme({ theme: standardTheme }),
   ],
 });
 const mounted = createWebRenderer(runtime).render(<App />, root);
@@ -74,22 +74,22 @@ interface RuntimeTargetHooks {
 count; each cleanup counts once and the last removes the element. A host that mounts the stylesheet
 itself and also installs the theme plugin gets one element, not two.
 
-### Meowtail: `createMeowUITheme` in `meowtail/web`
+### Meowtail: `createMeowtailTheme` in `meowtail/web`
 
 ```ts
-interface MeowUIThemeOptions {
+interface MeowtailThemeOptions {
   readonly theme: ThemeDefinition;
   /** The root selection, such as standardOptions.select({ scheme: "dark" }); a Signal stays live. */
   readonly config?: MaybeSignal<Selection>;
 }
-function createMeowUITheme(options: MeowUIThemeOptions): RuntimePlugin;
+function createMeowtailTheme(options: MeowtailThemeOptions): RuntimePlugin;
 ```
 
 On the `web` target its `prepareContainer` hook mounts `theme.cssText` with `mountStyles`, applies
 the theme attributes to the container with `applyTheme` and installs the focus-modality tracker,
 releasing them in reverse. Unless `page: false`, it also owns the page: the document element takes
 the same theme and selection (the first mount in a document decides, the last releases) and the
-`data-meowui-page` marker, and the foundation styles paint a marked page with `surface.canvas` and
+`data-meowtail-page` marker, and the foundation styles paint a marked page with `surface.canvas` and
 the matching CSS `color-scheme`. Without that, the theme root set dark ink while `html` stayed white,
 so a dark scheme rendered light text on a white page. Only the plugin marks a page, so static output,
 the documentation site and embedded regions keep their host's ground. It throws instead of leaving a page half-styled when:
@@ -98,7 +98,7 @@ the documentation site and embedded regions keep their host's ground. It throws 
   make the two `applyTheme` bindings restore each other's attributes);
 - the container sits inside a shadow root, where a stylesheet in the document head does not apply.
 
-`createMeowUI` is unchanged: it registers components and the style-props adapter and imports no
+`createMeowtail` is unchanged: it registers components and the style-props adapter and imports no
 delivery code, so a bundle that only registers components carries none
 (`tests/unit/registry-bundle.test.ts`).
 
@@ -109,8 +109,8 @@ delivery code, so a bundle that only registers components carries none
 | When a container is prepared and undone | the target renderer (`meowjsx/web`)               |
 | Which plugins prepare it, in what order | the runtime (`prepareContainer` hooks, `enforce`) |
 | One stylesheet per document             | `mountStyles` in `meowcss/web`                    |
-| What a themed Meowtail page needs       | `createMeowUITheme` in `meowtail/web`             |
-| Which components are registered         | `createMeowUI`, unchanged                         |
+| What a themed Meowtail page needs       | `createMeowtailTheme` in `meowtail/web`           |
+| Which components are registered         | `createMeowtail`, unchanged                       |
 | Which theme and selection               | the host, through the options                     |
 | CSS for static output                   | the host at build time, unchanged                 |
 
@@ -128,12 +128,12 @@ Hosts that stay on the explicit path, because they do something the plugin does 
 **A host-side wrapper (`mountMeowland`).** Works, but every host owns a copy, and the library still
 exposes four independent steps. Rejected; the agent skill now uses the plugins.
 
-**Theme options on `createMeowUI`.** The first draft did this. It pulled `applyTheme`, the focus
+**Theme options on `createMeowtail`.** The first draft did this. It pulled `applyTheme`, the focus
 tracker and its top-level script into every bundle that registers components, theme or not, and
 tied the registry entry to DOM code. A separate plugin in `meowtail/web` keeps registration and
 delivery in one `plugins` array while the registry factory stays pure.
 
-**A root component (`<MeowUIRoot theme>`).** Needs no MeowJSX change and mirrors MUI's
+**A root component (`<MeowtailRoot theme>`).** Needs no MeowJSX change and mirrors MUI's
 `ThemeProvider` + `CssBaseline`. It works, but it is a second place to configure the library next to
 the plugin list, and a component cannot release document-level resources when its plugin is
 uninstalled. `Theme` from `meowcss/web` remains for nested scheme regions.
@@ -163,7 +163,7 @@ is known.
 The challenger accepted the joint (a runtime hook called by the Web renderer, DOM-free core) and
 required these changes, all made above:
 
-1. Move theme delivery out of `createMeowUI` into `meowtail/web`, with a bundle test.
+1. Move theme delivery out of `createMeowtail` into `meowtail/web`, with a bundle test.
 2. Share stylesheets in `mountStyles` rather than in a private Meowtail counter, so manual and
    plugin delivery cannot paint twice.
 3. Refuse a second themed mount into one container instead of corrupting attributes on unmount.

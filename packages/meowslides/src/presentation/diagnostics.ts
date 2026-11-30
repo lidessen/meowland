@@ -1,3 +1,5 @@
+import { getElementPart } from "meowjsx/web";
+
 interface AxisBoundary {
   start: number;
   end: number;
@@ -9,12 +11,13 @@ interface Boundaries {
   y?: AxisBoundary;
 }
 
-const allocatedParts = new Set([
-  "presentation-layout/header",
-  "presentation-layout/body",
-  "presentation-layout/footer",
-]);
+const allocatedParts = new Set(["header", "body", "footer"]);
 const clips = /^(auto|scroll|hidden|clip)$/;
+
+export function isPresentationRegion(element: Element): boolean {
+  const part = getElementPart(element);
+  return part?.component === "presentation-layout" && allocatedParts.has(part.part);
+}
 
 /** A visual warning for this finite canvas, not a general CSS layout validator. */
 export function hasPresentationOverflow(slide: HTMLElement, scale: number): boolean {
@@ -36,12 +39,12 @@ export function hasPresentationOverflow(slide: HTMLElement, scale: number): bool
         (rect.top < bounds.y.start - tolerance || rect.bottom > bounds.y.end + tolerance)));
   const visit = (element: Element, inherited: Boundaries): boolean => {
     const style = view.getComputedStyle(element);
-    const part = element.getAttribute("data-meowui-part");
+    const part = getElementPart(element);
     if (
       style.display === "none" ||
       style.visibility === "hidden" ||
       style.visibility === "collapse" ||
-      part === "presentation/background" ||
+      (part?.component === "presentation" && part.part === "background") ||
       (!!topLayer && element.matches(topLayer))
     )
       return false;
@@ -54,7 +57,7 @@ export function hasPresentationOverflow(slide: HTMLElement, scale: number): bool
     if (outside(rect, inlineText ? { x: inherited.x } : inherited)) return true;
     // Named regions own their allocation. A nested layout receives a new local
     // boundary even when its outer reading area intentionally scrolls.
-    const local: Boundaries = allocatedParts.has(part ?? "")
+    const local: Boundaries = isPresentationRegion(element)
       ? { x: { start: rect.left, end: rect.right }, y: { start: rect.top, end: rect.bottom } }
       : { ...inherited };
     // First check the scroll owner's box above. Its clipped/scrolled content

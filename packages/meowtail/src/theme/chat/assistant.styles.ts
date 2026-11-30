@@ -122,7 +122,7 @@ export const assistantStyles = css`
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  ${content} [data-assistant-role="assistant"] ${chatMessagePartRefs.actions} {
+  ${content} [data-assistant-role="assistant"] ${chatMessagePartRefs.actionGroup} {
     margin-top: ${uiTokens.space.group};
     margin-inline-start: -6px;
     opacity: 1;

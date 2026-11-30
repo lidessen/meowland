@@ -3,7 +3,7 @@ import { createRuntime, createThemePlugin, h, type Child } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { mountComponent } from "./mount";
-import { installMeowUI, meowUIComponents } from "../../../src/registry";
+import { installMeowtail, meowtailComponents } from "../../../src/registry";
 import {
   AddButton,
   Alert,
@@ -39,7 +39,7 @@ import {
 
 function web() {
   const result = createRuntime();
-  installMeowUI({ components: meowUIComponents }, result);
+  installMeowtail({ components: meowtailComponents }, result);
   return createWebRenderer(result);
 }
 
@@ -53,7 +53,7 @@ test("style option signals update normalized selections and preserve native prop
   );
   const first = app.renderToHtml(view);
   expect(first).toContain('class="caller"');
-  expect(first).toContain('data-meowui-part="button/root"');
+  expect(first).toContain('data-slot="button"');
   expect(first).toContain('data-option-button-size="small"');
   expect(first).toContain('data-option-button-variant="quiet"');
   expect(first).toContain('type="submit" disabled');
@@ -145,83 +145,79 @@ test("unthemed base components preserve caller classes and native semantics", ()
   expect(html).toContain('<article class="feature-card"');
   expect(html).toContain('data-card-depth="0"');
   expect(html).toContain('data-option-badge-tone="accent"');
-  expect(html).toContain('<label for="title" data-meowui-part="field/label">Title</label>');
-  expect(html).toContain(
-    'id="title-description" data-meowui-part="field/description">Required</span>',
-  );
-  expect(html).toContain('id="title-error" data-meowui-part="field/error">Missing</span>');
+  expect(html).toContain('<label for="title" data-slot="field-label">Title</label>');
+  expect(html).toContain('id="title-description" data-slot="field-description">Required</span>');
+  expect(html).toContain('id="title-error" data-slot="field-error">Missing</span>');
   expect(html).toContain('aria-describedby="title-description title-error"');
   expect(html).toContain('aria-invalid="true"');
   expect(html).toContain('id="title" name="title" required');
-  expect(html).toContain('<textarea name="copy" data-meowui-part="textarea/root">Draft</textarea>');
+  expect(html).toContain('<textarea name="copy" data-slot="textarea">Draft</textarea>');
   expect(html).toContain('role="separator" aria-orientation="vertical"');
   expect(html).toContain('aria-current="page"');
   expect(html).toContain('type="submit" disabled aria-label="Close"');
   expect(html).toContain('role="toolbar" aria-label="Edit tools" aria-orientation="horizontal"');
   expect(html).toContain('aria-labelledby="dialog-title" aria-describedby="dialog-description"');
+  expect(html).toContain('<h2 id="dialog-title" data-slot="dialog-header-title">Confirm</h2>');
   expect(html).toContain(
-    '<h2 id="dialog-title" data-meowui-part="dialog-header/title">Confirm</h2>',
+    '<p id="dialog-description" data-slot="dialog-header-description">Review</p>',
   );
-  expect(html).toContain(
-    '<p id="dialog-description" data-meowui-part="dialog-header/description">Review</p>',
-  );
-  expect(html).toContain('<form method="dialog" data-meowui-part="dialog-panel/root">');
+  expect(html).toContain('<form method="dialog" data-slot="dialog-panel">');
   expect(html).not.toMatch(/\s(?:tone|size|active|orientation|as|label|variant)="/);
 });
 
 test("registered components expose stable parts without a visual plugin", () => {
   const app = web();
   const cases: [Child, string[]][] = [
-    [<Card />, ["card/root"]],
-    [<Badge />, ["badge/root"]],
-    [<Input />, ["input/root"]],
-    [<Progress label="Copying" value={1} max={4} />, ["progress/root", "progress/bar"]],
-    [<Link href="#docs">Docs</Link>, ["link/root"]],
-    [<Text />, ["text/root"]],
-    [<Prose />, ["prose/root"]],
-    [<Textarea />, ["textarea/root"]],
-    [<IconButton label="Close">×</IconButton>, ["icon-button/root"]],
-    [<Toolbar label="Edit tools" />, ["toolbar/root"]],
-    [<AddButton />, ["button/root"]],
-    [<Separator />, ["separator/root"]],
+    [<Card />, ["card"]],
+    [<Badge />, ["badge"]],
+    [<Input />, ["input"]],
+    [<Progress label="Copying" value={1} max={4} />, ["progress", "progress-bar"]],
+    [<Link href="#docs">Docs</Link>, ["link"]],
+    [<Text />, ["text"]],
+    [<Prose />, ["prose"]],
+    [<Textarea />, ["textarea"]],
+    [<IconButton label="Close">×</IconButton>, ["icon-button"]],
+    [<Toolbar label="Edit tools" />, ["toolbar"]],
+    [<AddButton />, ["button"]],
+    [<Separator />, ["separator"]],
     [
       <NavItem label="Notes" active icon="N" badge="2" />,
-      ["nav-item/root", "nav-item/icon", "nav-item/label", "nav-item/badge"],
+      ["nav-item", "nav-item-icon", "nav-item-label", "nav-item-badge"],
     ],
     [
       <Field label="Title" description="Required" error="Missing">
         <Input />
       </Field>,
-      ["field/root", "field/label", "field/description", "field/control", "field/error"],
+      ["field", "field-label", "field-description", "field-control", "field-error"],
     ],
-    [<Dialog />, ["dialog/root"]],
-    [<DialogPanel />, ["dialog-panel/root"]],
-    [<DialogActions />, ["dialog-actions/root"]],
+    [<Dialog />, ["dialog"]],
+    [<DialogPanel />, ["dialog-panel"]],
+    [<DialogActions />, ["dialog-actions"]],
     [
       <DialogHeader title="Title" eyebrow="Note" description="Review" actions="Close" />,
       [
-        "dialog-header/root",
-        "dialog-header/identity",
-        "dialog-header/eyebrow",
-        "dialog-header/title",
-        "dialog-header/description",
-        "dialog-header/actions",
+        "dialog-header",
+        "dialog-header-identity",
+        "dialog-header-eyebrow",
+        "dialog-header-title",
+        "dialog-header-description",
+        "dialog-header-actions",
       ],
     ],
     [
       <EmptyState title="Empty" copy="Add a note" action="Create" />,
       [
-        "empty-state/root",
-        "empty-state/illustration",
-        "empty-state/title",
-        "empty-state/description",
-        "empty-state/action",
+        "empty-state",
+        "empty-state-illustration",
+        "empty-state-title",
+        "empty-state-description",
+        "empty-state-action",
       ],
     ],
   ];
   for (const [view, parts] of cases) {
     const html = app.renderToHtml(view);
-    for (const part of parts) expect(html).toContain(`data-meowui-part="${part}"`);
+    for (const part of parts) expect(html).toContain(`data-slot="${part}"`);
   }
 });
 
@@ -255,10 +251,10 @@ test("theme sees original visual props while native elements do not", () => {
 test("navigation retains zero as meaningful badge content", () => {
   const app = web();
   expect(app.renderToHtml(<NavItem label="Waiting for review" badge={0} />)).toContain(
-    '<span data-meowui-part="nav-item/badge">0</span>',
+    '<span data-slot="nav-item-badge">0</span>',
   );
   expect(app.renderToHtml(<NavItem label="Waiting for review" badge={false} />)).not.toContain(
-    'data-meowui-part="nav-item/badge"',
+    'data-slot="nav-item-badge"',
   );
 });
 
@@ -283,16 +279,16 @@ test("empty states keep the card stack unless the caller supplies artwork", () =
   const app = web();
   const stack = app.renderToHtml(<EmptyState title="Empty" />);
   expect(stack).toContain("meow-empty-stack");
-  expect(stack).toContain('data-meowui-part="empty-state/illustration"');
+  expect(stack).toContain('data-slot="empty-state-illustration"');
   const custom = app.renderToHtml(
     <EmptyState title="Empty" illustration={<span data-mark>Mark</span>} />,
   );
   expect(custom).toContain("data-mark");
-  expect(custom).toContain('data-meowui-part="empty-state/illustration"');
+  expect(custom).toContain('data-slot="empty-state-illustration"');
   expect(custom).not.toContain("meow-empty-stack");
   const quiet = app.renderToHtml(<EmptyState title="Empty" illustration={false} />);
-  expect(quiet).not.toContain('data-meowui-part="empty-state/illustration"');
-  expect(quiet).toContain('data-meowui-part="empty-state/title"');
+  expect(quiet).not.toContain('data-slot="empty-state-illustration"');
+  expect(quiet).toContain('data-slot="empty-state-title"');
 });
 
 test("input and display signals update mounted components and guard changes", async () => {

@@ -1,5 +1,5 @@
 /** The root attribute the theme reads to tell pointer focus from keyboard focus. */
-export const focusModalityAttribute = "data-meowui-focus-modality";
+export const focusModalityAttribute = "data-meowtail-focus-modality";
 
 export type FocusModality = "pointer" | "keyboard";
 
@@ -7,7 +7,7 @@ const installs = new WeakMap<Document, { count: number; uninstall: () => void }>
 
 /** Self-contained, so a static page can run its source as an inline script. */
 function track(document: Document) {
-  const attribute = "data-meowui-focus-modality";
+  const attribute = "data-meowtail-focus-modality";
   const modifiers = new Set(["Shift", "Control", "Alt", "Meta", "CapsLock", "Fn", "OS"]);
   const root = document.documentElement;
   let pointerSeen = false;

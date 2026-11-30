@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const diagram = (name: string) => `[data-diagram="${name}"]`;
-const canvas = (name: string) => `${diagram(name)} [data-meowui-part="mermaid-diagram/canvas"]`;
+const canvas = (name: string) => `${diagram(name)} [data-slot="mermaid-diagram-canvas"]`;
 
 test("diagrams draw on the theme, follow the scheme in place and update from a Signal", async ({
   page,
@@ -16,7 +16,7 @@ test("diagrams draw on the theme, follow the scheme in place and update from a S
     await expect(page.locator(diagram(name))).toHaveAttribute("data-state", "ready");
     await expect(page.locator(`${canvas(name)} > svg`)).toBeVisible();
     await expect(
-      page.locator(`${diagram(name)} [data-meowui-part="mermaid-diagram/source"]`),
+      page.locator(`${diagram(name)} [data-slot="mermaid-diagram-source"]`),
     ).toBeHidden();
   }
 
@@ -30,14 +30,14 @@ test("diagrams draw on the theme, follow the scheme in place and update from a S
   const fill = () => shape.evaluate((node) => getComputedStyle(node).fill);
   const light = await fill();
   await page.evaluate(() =>
-    document.documentElement.setAttribute("data-meowui-color-scheme", "dark"),
+    document.documentElement.setAttribute("data-meowcss-color-scheme", "dark"),
   );
   await expect.poll(fill).not.toBe(light);
   expect(await shape.evaluate((node) => (node as Element & { marker?: boolean }).marker)).toBe(
     true,
   );
   await page.evaluate(() =>
-    document.documentElement.setAttribute("data-meowui-color-scheme", "light"),
+    document.documentElement.setAttribute("data-meowcss-color-scheme", "light"),
   );
 
   // The chart styles restyle Pele's marks by class name, which is not an API: pin each one and
@@ -81,9 +81,9 @@ test("a failed or oversized diagram shows one error line and its source", async 
   for (const name of ["invalid", "limited"]) {
     const root = page.locator(diagram(name));
     await expect(root).toHaveAttribute("data-state", "error");
-    await expect(root.locator('[data-meowui-part="mermaid-diagram/error"]')).toBeVisible();
-    await expect(root.locator('[data-meowui-part="mermaid-diagram/error"]')).not.toBeEmpty();
-    await expect(root.locator('[data-meowui-part="mermaid-diagram/source"]')).toBeVisible();
-    await expect(root.locator('[data-meowui-part="mermaid-diagram/canvas"]')).toBeHidden();
+    await expect(root.locator('[data-slot="mermaid-diagram-error"]')).toBeVisible();
+    await expect(root.locator('[data-slot="mermaid-diagram-error"]')).not.toBeEmpty();
+    await expect(root.locator('[data-slot="mermaid-diagram-source"]')).toBeVisible();
+    await expect(root.locator('[data-slot="mermaid-diagram-canvas"]')).toBeHidden();
   }
 });

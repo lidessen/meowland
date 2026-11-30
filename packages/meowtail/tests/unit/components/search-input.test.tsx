@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { Field, SearchInput, installMeowUI, meowUIComponents } from "../../../src/index";
+import { Field, SearchInput, installMeowtail, meowtailComponents } from "../../../src/index";
 
 test("SearchInput keeps native input semantics and Field associations without a runtime visual plugin", () => {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const onInput = (_event: Event) => {};
   let inputProps: Record<string, unknown> | undefined;
   runtime.use({
@@ -41,6 +41,6 @@ test("SearchInput keeps native input semantics and Field associations without a 
     "aria-invalid": "true",
     "aria-describedby": "query-description query-error",
   });
-  expect(html).toContain('data-meowui-part="search-input/root"');
-  expect(html).toContain('data-meowui-part="search-input/control"');
+  expect(html).toContain('data-slot="search-input"');
+  expect(html).toContain('data-slot="search-input-control"');
 });

@@ -1,5 +1,5 @@
 import { h, type Context } from "meowjsx";
-import { render } from "meowjsx/web";
+import { bindElementPart, render } from "meowjsx/web";
 import { uiTokens } from "../theme/tokens";
 import { validateRegionLayout, type RegionLayoutDescription } from "./region-layout-types";
 
@@ -96,7 +96,7 @@ export function RegionLayoutShell(
                     ? container.attachShadow({ mode: "open" })
                     : container;
                   const content = container.ownerDocument.createElement("div");
-                  content.dataset.meowuiPart = "region-layout/content";
+                  const releasePart = bindElementPart(content, context.parts.content);
                   content.dataset.regionContent = name;
                   const description = layout.regions[name]!;
                   const inline = description.direction === "inline";
@@ -129,6 +129,7 @@ export function RegionLayoutShell(
                   }
                   target.append(content);
                   capture.roots[name] = content;
+                  return releasePart;
                 },
               ]}
             ></div>

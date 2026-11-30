@@ -3,7 +3,7 @@ import { createRuntime, h, type Props } from "meowjsx";
 import { unwrap, signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { CodeBlock, codeLanguageName } from "../../../src/components/code-block";
-import { installMeowUI, meowUIComponents } from "../../../src/registry";
+import { installMeowtail, meowtailComponents } from "../../../src/registry";
 import { mountComponent } from "./mount";
 
 test("code blocks escape executable markup and retain exact whitespace", () => {
@@ -12,7 +12,7 @@ test("code blocks escape executable markup and retain exact whitespace", () => {
   );
   expect(html).toContain("&lt;script&gt;x()&lt;/script&gt;\n  trailing  ");
   expect(html).not.toContain("<script>");
-  expect(html).toContain("<span>HTML</span>");
+  expect(html).toContain('<span data-slot="code-block-language">HTML</span>');
   expect(html).toContain('aria-label="Code content"');
   expect(html).toContain('data-wrap="false"');
   expect(html).toContain('aria-pressed="false"');
@@ -64,12 +64,12 @@ test("copy preserves raw code, prevents concurrent requests and exposes failures
 
 test("title and caption parts appear in the header only when provided", () => {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const renderer = createWebRenderer(runtime);
   const plain = renderer.renderToHtml(<CodeBlock language="typescript" code="const value = 1;" />);
-  expect(plain).not.toContain('data-meowui-part="code-block/title"');
-  expect(plain).not.toContain('data-meowui-part="code-block/caption"');
-  expect(plain).toContain('data-meowui-part="code-block/language">TypeScript</span>');
+  expect(plain).not.toContain('data-slot="code-block-title"');
+  expect(plain).not.toContain('data-slot="code-block-caption"');
+  expect(plain).toContain('data-slot="code-block-language">TypeScript</span>');
 
   const caption = signal("examples/authoring · TypeScript");
   const titled = renderer.renderToHtml(
@@ -80,15 +80,13 @@ test("title and caption parts appear in the header only when provided", () => {
       caption={caption}
     />,
   );
-  expect(titled).toContain('data-meowui-part="code-block/title">connection.ts</span>');
-  expect(titled).toContain(
-    'data-meowui-part="code-block/caption">examples/authoring · TypeScript</span>',
-  );
-  expect(titled).toContain('data-meowui-part="code-block/language">TypeScript</span>');
-  const headerAt = titled.indexOf('data-meowui-part="code-block/header"');
-  const titleAt = titled.indexOf('data-meowui-part="code-block/title"');
-  const captionAt = titled.indexOf('data-meowui-part="code-block/caption"');
-  const languageAt = titled.indexOf('data-meowui-part="code-block/language"');
+  expect(titled).toContain('data-slot="code-block-title">connection.ts</span>');
+  expect(titled).toContain('data-slot="code-block-caption">examples/authoring · TypeScript</span>');
+  expect(titled).toContain('data-slot="code-block-language">TypeScript</span>');
+  const headerAt = titled.indexOf('data-slot="code-block-header"');
+  const titleAt = titled.indexOf('data-slot="code-block-title"');
+  const captionAt = titled.indexOf('data-slot="code-block-caption"');
+  const languageAt = titled.indexOf('data-slot="code-block-language"');
   expect(headerAt).toBeGreaterThan(-1);
   expect(titleAt).toBeGreaterThan(headerAt);
   expect(captionAt).toBeGreaterThan(titleAt);
@@ -98,16 +96,14 @@ test("title and caption parts appear in the header only when provided", () => {
   const titleOnly = renderer.renderToHtml(
     <CodeBlock code="const value = 1;" title="Single part" />,
   );
-  expect(titleOnly).toContain('data-meowui-part="code-block/title">Single part</span>');
-  expect(titleOnly).not.toContain('data-meowui-part="code-block/caption"');
+  expect(titleOnly).toContain('data-slot="code-block-title">Single part</span>');
+  expect(titleOnly).not.toContain('data-slot="code-block-caption"');
 
   const captionOnly = renderer.renderToHtml(
     <CodeBlock code="bun add meowtail" caption="A quiet supporting note" />,
   );
-  expect(captionOnly).toContain(
-    'data-meowui-part="code-block/caption">A quiet supporting note</span>',
-  );
-  expect(captionOnly).not.toContain('data-meowui-part="code-block/title"');
+  expect(captionOnly).toContain('data-slot="code-block-caption">A quiet supporting note</span>');
+  expect(captionOnly).not.toContain('data-slot="code-block-title"');
 });
 
 test("host actions render before the built-in controls and leave wrap and copy unchanged", async () => {
@@ -159,7 +155,7 @@ test("language ids read as names, and unknown ids stay as given", () => {
 
 test("code block supports compact size, line numbers, highlighted lines and diff lines", () => {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const renderer = createWebRenderer(runtime);
   const html = renderer.renderToHtml(
     <CodeBlock

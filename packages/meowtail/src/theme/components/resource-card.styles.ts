@@ -113,7 +113,7 @@ export const resourceCardStyles = css`
   }
 
   @media (pointer: coarse) {
-    ${card("actions")}[data-meowui-part] > * {
+    ${card("actions")}[data-slot] > * {
       min-width: 44px;
       min-height: 44px;
     }

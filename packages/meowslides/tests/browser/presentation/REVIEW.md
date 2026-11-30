@@ -6,7 +6,7 @@ are kept as historical records, and the old package paths are no longer the curr
 ## Inputs and results this round
 
 The public `meowslides` and `meowslides/theme` entry points are actually consumed, the runtime installs
-both the generic MeowUI and the presentation plugin, and the theme loads only the complete
+both the generic Meowtail and the presentation plugin, and the theme loads only the complete
 `presentationTheme`. The old complex image work is rebuilt with the current package by
 `examples/image-loading/build.ts`; the new author entry directly consumes `examples/presentation/slides.mdx`
 and its real QuickCheck component.

@@ -174,7 +174,7 @@ for (const width of [375, 900]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/canvas.html?story=assistant-complete");
     await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-    const viewport = page.locator('[data-meowui-part="assistant-view/viewport"]');
+    const viewport = page.locator('[data-slot="assistant-view-viewport"]');
     const latest = page.getByRole("button", {
       name: "Back to latest",
       exact: true,

@@ -1,5 +1,5 @@
 import { defaultRuntime } from "meowjsx";
-import { installMeowUI, meowUIComponents } from "meowtail";
+import { installMeowtail, meowtailComponents } from "meowtail";
 
 /**
  * The documentation chrome is made of meowtail's own components, so the one
@@ -7,4 +7,4 @@ import { installMeowUI, meowUIComponents } from "meowtail";
  * install lives here, next to the code that needs it, so the guarantee travels
  * with the renderer and the app keeps one render graph.
  */
-installMeowUI({ components: meowUIComponents }, defaultRuntime);
+installMeowtail({ components: meowtailComponents }, defaultRuntime);

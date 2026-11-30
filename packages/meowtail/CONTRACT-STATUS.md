@@ -6,7 +6,7 @@ The inventory has 152 entries: 145 registered components plus seven public wrapp
 
 See [the baseline](tests/unit/contract-baseline.json) for machine-readable findings and [the contract](CONTRACT.md) for the target.
 
-These findings measure contract v1. Contract v2 replaces `data-meowui-part` with `data-slot`, `data-state` with presence attributes, `as`
+These findings measure contract v1. Contract v2 replaces `data-slot` with `data-slot`, `data-state` with presence attributes, `as`
 and per-component `href` with `render`, and adds change details and controllers; the audit and this
 table are rewritten for v2 as the first implementation step of the
 [UI foundations proposal](../../docs/designs/2026-12-01-meowtail-ui-foundations.md#implementation-and-acceptance).

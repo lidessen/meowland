@@ -11,7 +11,7 @@ test("a direct frame composer keeps its reading inset while nested composers use
       .getByRole("region", { name: "Direct composer frame" })
       .evaluate((frame) => {
         const bounds = frame.getBoundingClientRect();
-        const composer = frame.querySelector('[data-meowui-part="chat-composer/root"]')!;
+        const composer = frame.querySelector('[data-slot="chat-composer"]')!;
         const rect = composer.getBoundingClientRect();
         const css = getComputedStyle(composer);
         return {
@@ -29,7 +29,7 @@ test("a direct frame composer keeps its reading inset while nested composers use
         .evaluate((container) => {
           const bounds = container.getBoundingClientRect();
           const box = getComputedStyle(container);
-          const composer = container.querySelector('[data-meowui-part="chat-composer/root"]')!;
+          const composer = container.querySelector('[data-slot="chat-composer"]')!;
           const rect = composer.getBoundingClientRect();
           const css = getComputedStyle(composer);
           return {
@@ -61,17 +61,13 @@ test("a labeled action in a narrow stacked composer takes its own row instead of
   await page.setViewportSize({ width: 480, height: 900 });
   await page.goto("/canvas.html?story=composer-attachments");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  const geometry = await page
-    .locator('[data-meowui-part="chat-composer/surface"]')
-    .evaluate((surface) => {
-      const rect = (selector: string) => surface.querySelector(selector)!.getBoundingClientRect();
-      const input = rect('[data-meowui-part="chat-composer/input"]');
-      const action = rect(
-        '[data-meowui-part="chat-composer/actions"] > [data-meowui-part="button/root"]',
-      );
-      const submit = rect('[data-meowui-part="chat-composer/submit"]');
-      return { input, action, submit, surface: surface.getBoundingClientRect() };
-    });
+  const geometry = await page.locator('[data-slot="chat-composer-surface"]').evaluate((surface) => {
+    const rect = (selector: string) => surface.querySelector(selector)!.getBoundingClientRect();
+    const input = rect('[data-slot="chat-composer-input"]');
+    const action = rect('[data-slot="chat-composer-actions"] > [data-slot="button"]');
+    const submit = rect('[data-slot="chat-composer-submit"]');
+    return { input, action, submit, surface: surface.getBoundingClientRect() };
+  });
   // The text keeps the writing row beside send, starting at the surface's leading edge.
   expect(Math.abs(geometry.input.bottom - geometry.submit.bottom)).toBeLessThan(2);
   expect(geometry.input.left - geometry.surface.left).toBeLessThan(24);

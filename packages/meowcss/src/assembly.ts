@@ -47,9 +47,9 @@ function assembleTheme<O extends Options<any>>(
     constantScopes.set(entry.values, entry.at);
     return entry.values;
   });
-  const scope = ":where([data-meowui-scope])";
+  const scope = ":where([data-meowcss-scope])";
   const declarations = compileTokens(groups, {
-    constants: `:where([data-meowui-theme-root="${config.options.name}"])`,
+    constants: `:where([data-meowcss-theme="${config.options.name}"])`,
     constantScopes,
     sources: [
       { options: config.options, selector: scope },
@@ -72,8 +72,8 @@ export function themeAttributes(
   config?: Selection,
 ): Record<string, string> {
   return {
-    "data-meowui-scope": "",
-    ...(theme ? { "data-meowui-theme-root": theme.name } : {}),
+    "data-meowcss-scope": "",
+    ...(theme ? { "data-meowcss-theme": theme.name } : {}),
     ...theme?.defaults.attributes,
     ...config?.attributes,
   };

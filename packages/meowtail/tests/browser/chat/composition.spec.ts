@@ -111,11 +111,11 @@ test("all execution states retain real expand and collapse behavior", async ({ p
     await details.locator("summary").focus();
     await page.keyboard.press("Enter");
     await expect(details).toHaveJSProperty("open", true);
-    await expect(details.locator('[data-meowui-part="chat-tool-call/body"]')).toBeVisible();
+    await expect(details.locator('[data-slot="chat-tool-call-body"]')).toBeVisible();
     await page.keyboard.press("Space");
     await expect(details).toHaveJSProperty("open", false);
   }
-  const sources = page.locator('[data-meowui-part="chat-sources/root"]');
+  const sources = page.locator('[data-slot="chat-sources"]');
   await expect(sources).toHaveCount(1);
   await expect(sources).toHaveJSProperty("open", true);
   await expect(sources.getByRole("link")).toHaveCount(2);

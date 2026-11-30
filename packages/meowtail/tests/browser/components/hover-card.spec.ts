@@ -55,7 +55,7 @@ test("wide hover preview follows its host width and copies only activation, not 
   );
   await expect(panel.getByRole("status")).toHaveText("Copied");
   // The cue turns into the result in place; the copied text stays readable.
-  const cue = card.locator('[data-meowui-part="hover-card/hint"]');
+  const cue = card.locator('[data-slot="hover-card-hint"]');
   await expect(cue).toHaveText("Copied");
   await expect(card.locator("p")).toBeVisible();
   await expect(cue).toHaveText("Copy", { timeout: 3000 });
@@ -103,7 +103,7 @@ test.describe("touch preview", () => {
       element.dispatchEvent(new PointerEvent("pointerdown", touch));
       element.dispatchEvent(new PointerEvent("pointerup", touch));
       element
-        .closest('[data-meowui-part="hover-card/root"]')!
+        .closest('[data-slot="hover-card"]')!
         .dispatchEvent(new PointerEvent("pointerleave", touch));
       element.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });

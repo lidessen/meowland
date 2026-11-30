@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { TokenField, installMeowUI, meowUIComponents } from "../../../src/index";
+import { TokenField, installMeowtail, meowtailComponents } from "../../../src/index";
 
 function html(view: unknown) {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   return createWebRenderer(runtime).renderToHtml(view as never);
 }
 

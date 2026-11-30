@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 const modality = (page: Page) =>
-  page.locator("html").getAttribute("data-meowui-focus-modality", { timeout: 1000 });
+  page.locator("html").getAttribute("data-meowtail-focus-modality", { timeout: 1000 });
 // Safari rings script-moved focus after a tap; focusVisible: true reproduces that in Chromium.
 const focusAsSafariDoes = (target: Locator) =>
   target.evaluate((element: HTMLElement) => {

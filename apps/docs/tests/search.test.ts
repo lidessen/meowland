@@ -3,12 +3,12 @@ import { searchEntryFor } from "../search";
 
 const page = `<html><head><meta name="description" content="Buttons trigger one action."><title>Button · Meowland</title></head><body>
 <aside class="docs-sidebar"><h2>Basic controls</h2></aside>
-<article class="docs-article"><p data-meowui-part="page/eyebrow">Component reference</p>
-<h1 data-meowui-part="page-header/title">Button</h1>
+<article class="docs-article"><p data-slot="page-eyebrow">Component reference</p>
+<h1 data-slot="page-header-title">Button</h1>
 <aside class="docs-toc"><p>On this page</p><a href="#preview">Preview</a></aside>
-<section id="preview"><header data-meowui-part="section/header"><h2 data-meowui-part="section/title">Preview</h2></header>
+<section id="preview"><header data-slot="section-header"><h2 data-slot="section-title">Preview</h2></header>
 <p>Three sizes &amp; six levels.</p>
-<figure data-meowui-part="code-block/root"><pre><code>render: () =&gt; null</code></pre></figure>
+<figure data-slot="code-block"><pre><code>render: () =&gt; null</code></pre></figure>
 </section>
 <section id="api-reference"><header><h2>API reference</h2></header><p>variant</p></section>
 </article></body></html>`;

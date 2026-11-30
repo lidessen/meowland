@@ -37,21 +37,21 @@ function document(html: string) {
 
 test("the home feed renders real Journal component parts and option carriers", () => {
   const dom = document(homePage([post, thought]));
-  expect(dom.documentElement.getAttribute("data-meowui-theme-root")).toBe("meowui");
-  expect(dom.documentElement.getAttribute("data-meowui-color-scheme")).toBe("auto");
+  expect(dom.documentElement.getAttribute("data-meowcss-theme")).toBe("meowtail");
+  expect(dom.documentElement.getAttribute("data-meowcss-color-scheme")).toBe("auto");
   expect(dom.querySelectorAll("h1")).toHaveLength(1);
-  expect(dom.querySelector('[data-meowui-part="page-header/title"]')?.tagName).toBe("H1");
-  expect(dom.querySelector('[data-meowui-part="section/root"]')).not.toBeNull();
+  expect(dom.querySelector('[data-slot="page-header-title"]')?.tagName).toBe("H1");
+  expect(dom.querySelector('[data-slot="section"]')).not.toBeNull();
   const entry = dom.querySelector('[data-kind="post"]');
-  expect(entry?.getAttribute("data-meowui-part")).toBe("entry/root");
+  expect(entry?.getAttribute("data-slot")).toBe("entry");
   expect(entry?.getAttribute("data-option-entry-size")).toBe("feature");
   expect(entry?.querySelector("a")?.getAttribute("href")).toBe("/posts/nested/first/");
-  expect(
-    dom.querySelector('[data-kind="thought"] [data-meowui-part="prose/root"]')?.textContent,
-  ).toBe("A thought body.");
+  expect(dom.querySelector('[data-kind="thought"] [data-slot="prose"]')?.textContent).toBe(
+    "A thought body.",
+  );
   for (const filter of ["all", "post", "thought"]) {
     const button = dom.querySelector(`button[data-filter="${filter}"]`);
-    expect(button?.getAttribute("data-meowui-part")).toBe("button/root");
+    expect(button?.getAttribute("data-slot")).toBe("button");
     expect(button?.getAttribute("data-option-button-variant")).toBe("quiet");
     expect(button?.getAttribute("aria-pressed")).toBe(String(filter === "all"));
   }
@@ -65,7 +65,7 @@ test("article and archive routes keep one title, prose semantics, and depth-awar
     const dom = document(html);
     expect(dom.querySelectorAll("h1")).toHaveLength(1);
     expect(dom.querySelector("h1")?.textContent).toBe(item.title);
-    expect(dom.querySelector('article[data-meowui-part="prose/root"]')).not.toBeNull();
+    expect(dom.querySelector('article[data-slot="prose"]')).not.toBeNull();
     expect(dom.querySelector('link[rel="stylesheet"]')?.getAttribute("href")).toBe(stylesheet);
     expect(dom.querySelector('nav [aria-current="page"]')?.getAttribute("href")).toBe(
       `/${item.kind}s/`,
@@ -103,15 +103,15 @@ test("profile and post navigation use decorative SVG icons without changing link
   const newer = { ...post, slug: "newer", title: "Newer post" };
   const older = { ...post, slug: "older", title: "Older post" };
   const navigation = document(postPage(post, [newer, post, older], []));
-  const entries = navigation.querySelectorAll('.post-nav [data-meowui-part="entry/root"]');
+  const entries = navigation.querySelectorAll('.post-nav [data-slot="entry"]');
   expect(entries).toHaveLength(2);
   for (const [index, label, icon, href] of [
     [0, "Previous post (older)", "chevron-left", "/posts/older/"],
     [1, "Next post (newer)", "chevron-right", "/posts/newer/"],
   ] as const) {
-    expect(
-      entries[index]?.querySelector('[data-meowui-part="entry/eyebrow"]')?.textContent?.trim(),
-    ).toBe(label);
+    expect(entries[index]?.querySelector('[data-slot="entry-eyebrow"]')?.textContent?.trim()).toBe(
+      label,
+    );
     expect(entries[index]?.querySelector(`svg[data-icon="${icon}"]`)).not.toBeNull();
     expect(entries[index]?.querySelector("a")?.getAttribute("href")).toBe(href);
   }

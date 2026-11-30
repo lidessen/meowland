@@ -4,9 +4,9 @@ import { createRuntime, defaultRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer, render } from "meowjsx/web";
 import { mountStyles } from "meowcss/web";
-import { Button, createMeowUI, installMeowUI } from "meowtail";
+import { Button, createMeowtail, installMeowtail } from "meowtail";
 import { standardOptions, standardTheme } from "meowtail/theme";
-import { createMeowUITheme, focusModalityAttribute } from "meowtail/web";
+import { createMeowtailTheme, focusModalityAttribute } from "meowtail/web";
 
 function freshDocument(): Document {
   const dom = new Window() as unknown as Record<string, unknown>;
@@ -26,11 +26,11 @@ function pressTab(document: Document): void {
   document.dispatchEvent(new view.KeyboardEvent("keydown", { key: "Tab" }));
 }
 
-const themed = (config?: Parameters<typeof createMeowUITheme>[0]["config"]) =>
+const themed = (config?: Parameters<typeof createMeowtailTheme>[0]["config"]) =>
   createRuntime({
     plugins: [
-      createMeowUI({ components: [Button] }),
-      createMeowUITheme({ theme: standardTheme, config }),
+      createMeowtail({ components: [Button] }),
+      createMeowtailTheme({ theme: standardTheme, config }),
     ],
   });
 
@@ -46,15 +46,15 @@ test("the theme plugin delivers the stylesheet, the theme root and focus modalit
   const b = web.render(h(Button, {}, "Cancel"), second);
   // Two roots on one document share one stylesheet.
   expect(styles(document)).toBe(1);
-  expect(first.getAttribute("data-meowui-theme-root")).toBe("meowui");
-  expect(second.getAttribute("data-meowui-theme-root")).toBe("meowui");
+  expect(first.getAttribute("data-meowcss-theme")).toBe("meowtail");
+  expect(second.getAttribute("data-meowcss-theme")).toBe("meowtail");
   pressTab(document);
   expect(document.documentElement.getAttribute(focusModalityAttribute)).toBe("keyboard");
-  expect(first.querySelector("button")?.getAttribute("data-meowui-part")).toBe("button/root");
+  expect(first.querySelector("button")?.getAttribute("data-slot")).toBe("button");
 
   a.unmount();
   expect(styles(document)).toBe(1);
-  expect(first.hasAttribute("data-meowui-theme-root")).toBe(false);
+  expect(first.hasAttribute("data-meowcss-theme")).toBe(false);
   expect(first.getAttribute("data-host")).toBe("kept");
 
   b.unmount();
@@ -80,10 +80,10 @@ test("a Signal config keeps the root selection live", async () => {
   const root = document.createElement("main");
   const config = signal(standardOptions.select({ scheme: "light" }));
   const mounted = createWebRenderer(themed(config)).render(h(Button, {}, "Save"), root);
-  expect(root.getAttribute("data-meowui-color-scheme")).toBe("light");
+  expect(root.getAttribute("data-meowcss-color-scheme")).toBe("light");
   config.value = standardOptions.select({ scheme: "dark" });
   await Promise.resolve();
-  expect(root.getAttribute("data-meowui-color-scheme")).toBe("dark");
+  expect(root.getAttribute("data-meowcss-color-scheme")).toBe("dark");
   mounted.unmount();
 });
 
@@ -94,7 +94,7 @@ test("a second themed mount into the same container fails and leaves the first i
   const first = web.render(h(Button, {}, "Save"), root);
   expect(() => web.render(h(Button, {}, "Again"), root)).toThrow("already binds this container");
   expect(root.querySelectorAll("button")).toHaveLength(1);
-  expect(root.getAttribute("data-meowui-theme-root")).toBe("meowui");
+  expect(root.getAttribute("data-meowcss-theme")).toBe("meowtail");
   first.unmount();
   // Released, the container can be themed again.
   web.render(h(Button, {}, "Later"), root).unmount();
@@ -116,13 +116,13 @@ test("a container inside a shadow root is refused rather than left unstyled", ()
 test("uninstalling the theme plugin takes its delivery away from a live mount", () => {
   const document = freshDocument();
   const root = document.createElement("main");
-  const runtime = createRuntime({ plugins: [createMeowUI({ components: [Button] })] });
-  const uninstall = runtime.use(createMeowUITheme({ theme: standardTheme }));
+  const runtime = createRuntime({ plugins: [createMeowtail({ components: [Button] })] });
+  const uninstall = runtime.use(createMeowtailTheme({ theme: standardTheme }));
   const mounted = createWebRenderer(runtime).render(h(Button, {}, "Save"), root);
   expect(styles(document)).toBe(1);
   uninstall();
   expect(styles(document)).toBe(0);
-  expect(root.hasAttribute("data-meowui-theme-root")).toBe(false);
+  expect(root.hasAttribute("data-meowcss-theme")).toBe(false);
   // The tree stays; only the plugin's delivery is gone, and unmount does not release it twice.
   expect(root.querySelector("button")).not.toBeNull();
   mounted.unmount();
@@ -132,13 +132,13 @@ test("the default runtime and renderer take the same plugins", () => {
   const document = freshDocument();
   const root = document.createElement("main");
   const uninstall = [
-    installMeowUI({ components: [Button] }, defaultRuntime),
-    defaultRuntime.use(createMeowUITheme({ theme: standardTheme })),
+    installMeowtail({ components: [Button] }, defaultRuntime),
+    defaultRuntime.use(createMeowtailTheme({ theme: standardTheme })),
   ];
   try {
     const mounted = render(h(Button, {}, "Save"), root);
     expect(styles(document)).toBe(1);
-    expect(root.getAttribute("data-meowui-theme-root")).toBe("meowui");
+    expect(root.getAttribute("data-meowcss-theme")).toBe("meowtail");
     mounted.unmount();
     expect(styles(document)).toBe(0);
   } finally {
@@ -149,11 +149,11 @@ test("the default runtime and renderer take the same plugins", () => {
 test("registration alone leaves the document alone", () => {
   const document = freshDocument();
   const root = document.createElement("main");
-  const runtime = createRuntime({ plugins: [createMeowUI({ components: [Button] })] });
+  const runtime = createRuntime({ plugins: [createMeowtail({ components: [Button] })] });
   const mounted = createWebRenderer(runtime).render(h(Button, {}, "Save"), root);
   expect(styles(document)).toBe(0);
-  expect(root.hasAttribute("data-meowui-theme-root")).toBe(false);
-  expect(root.querySelector("button")?.getAttribute("data-meowui-part")).toBe("button/root");
+  expect(root.hasAttribute("data-meowcss-theme")).toBe(false);
+  expect(root.querySelector("button")?.getAttribute("data-slot")).toBe("button");
   mounted.unmount();
 });
 
@@ -166,19 +166,19 @@ test("a themed mount paints the page in its scheme until the last mount releases
 
   const a = web.render(h(Button, {}, "Save"), first);
   const b = web.render(h(Button, {}, "Cancel"), second);
-  expect(html.hasAttribute("data-meowui-page")).toBe(true);
-  expect(html.getAttribute("data-meowui-theme-root")).toBe("meowui");
-  expect(html.getAttribute("data-meowui-color-scheme")).toBe("dark");
+  expect(html.hasAttribute("data-meowtail-page")).toBe(true);
+  expect(html.getAttribute("data-meowcss-theme")).toBe("meowtail");
+  expect(html.getAttribute("data-meowcss-color-scheme")).toBe("dark");
   // The page follows a live selection with the container.
   config.value = standardOptions.select({ scheme: "light" });
   await Promise.resolve();
-  expect(html.getAttribute("data-meowui-color-scheme")).toBe("light");
+  expect(html.getAttribute("data-meowcss-color-scheme")).toBe("light");
 
   a.unmount();
-  expect(html.hasAttribute("data-meowui-page")).toBe(true);
+  expect(html.hasAttribute("data-meowtail-page")).toBe(true);
   b.unmount();
-  expect(html.hasAttribute("data-meowui-page")).toBe(false);
-  expect(html.hasAttribute("data-meowui-theme-root")).toBe(false);
+  expect(html.hasAttribute("data-meowtail-page")).toBe(false);
+  expect(html.hasAttribute("data-meowcss-theme")).toBe(false);
 });
 
 test("an embedded region leaves the page to its host", () => {
@@ -186,21 +186,21 @@ test("an embedded region leaves the page to its host", () => {
   const root = document.createElement("main");
   const runtime = createRuntime({
     plugins: [
-      createMeowUI({ components: [Button] }),
-      createMeowUITheme({ theme: standardTheme, page: false }),
+      createMeowtail({ components: [Button] }),
+      createMeowtailTheme({ theme: standardTheme, page: false }),
     ],
   });
   const mounted = createWebRenderer(runtime).render(h(Button, {}, "Save"), root);
-  expect(root.getAttribute("data-meowui-theme-root")).toBe("meowui");
-  expect(document.documentElement.hasAttribute("data-meowui-page")).toBe(false);
-  expect(document.documentElement.hasAttribute("data-meowui-theme-root")).toBe(false);
+  expect(root.getAttribute("data-meowcss-theme")).toBe("meowtail");
+  expect(document.documentElement.hasAttribute("data-meowtail-page")).toBe(false);
+  expect(document.documentElement.hasAttribute("data-meowcss-theme")).toBe(false);
   mounted.unmount();
 });
 
 test("the theme paints a marked page with its canvas and color scheme", () => {
   const css = standardTheme.cssText;
-  expect(css).toContain(":where(html[data-meowui-page][data-meowui-scope])");
+  expect(css).toContain(":where(html[data-meowtail-page][data-meowcss-scope])");
   expect(css).toMatch(
-    /html\[data-meowui-page\]\[data-meowui-color-scheme="dark"\]\)\s*\{\s*color-scheme: dark;/,
+    /html\[data-meowtail-page\]\[data-meowcss-color-scheme="dark"\]\)\s*\{\s*color-scheme: dark;/,
   );
 });

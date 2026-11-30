@@ -1,7 +1,7 @@
 import { createRuntime, h, type Child, type Context, type VNode } from "meowjsx";
 import { mapSignal, signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Button, createMeowUI, meowUIComponents } from "meowtail";
+import { Button, createMeowtail, meowtailComponents } from "meowtail";
 import { applyTheme, mountStyles } from "meowcss/web";
 import { presentationOptions, presentationTheme } from "meowslides/theme";
 import {
@@ -251,7 +251,7 @@ if (query.get("chrome") === "long") {
 }
 const web = createWebRenderer(
   createRuntime({
-    plugins: [createMeowUI({ components: meowUIComponents }), createMeowSlides()],
+    plugins: [createMeowtail({ components: meowtailComponents }), createMeowSlides()],
   }),
 );
 const mounted = web.render(content, root);

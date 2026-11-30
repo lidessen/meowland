@@ -1,14 +1,14 @@
 import { h, defaultRuntime } from "meowjsx";
 import { render } from "meowjsx/web";
-import { installMeowUI } from "meowtail";
-import { meowUIComponents } from "meowtail/registry";
+import { installMeowtail } from "meowtail";
+import { meowtailComponents } from "meowtail/registry";
 import { standardOptions, standardTheme } from "meowtail/theme";
 import { applyTheme, mountStyles } from "meowcss/web";
 import { patternStyles } from "./styles";
 import { ComposerPage } from "./pages/composer-page";
 import { MobilePage } from "./pages/mobile-page";
 
-const uninstallUI = installMeowUI({ components: meowUIComponents }, defaultRuntime);
+const uninstallUI = installMeowtail({ components: meowtailComponents }, defaultRuntime);
 
 const root = document.querySelector<HTMLElement>("#app");
 if (!root) throw new Error("Missing pattern-layer mount point");

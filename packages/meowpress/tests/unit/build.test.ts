@@ -51,8 +51,8 @@ test("builds Markdown and MDX while excluding draft pages and assets", async () 
     const markdown = await Bun.file(join(output, "posts/public/index.html")).text();
     const mdx = await Bun.file(join(output, "posts/component/index.html")).text();
     expect(markdown).toContain("<strong>bold statement</strong>");
-    expect(markdown).toContain('data-meowui-theme-root="custom-blog"');
-    expect(markdown).toContain('data-meowui-color-scheme="dark"');
+    expect(markdown).toContain('data-meowcss-theme="custom-blog"');
+    expect(markdown).toContain('data-meowcss-color-scheme="dark"');
     const styleHref = markdown.match(/href="([^" ]+\.css)"/)![1]!;
     const cssText = await Bun.file(join(output, "posts/public", styleHref)).text();
     expect(cssText).toContain(tokens.ink.name);
@@ -77,7 +77,7 @@ test("builds Markdown and MDX while excluding draft pages and assets", async () 
     // Journal fonts must also build from a consumer outside this workspace.
     await buildSite({ content, skillsDirectory: root, outputDirectory: output });
     const home = await Bun.file(join(output, "index.html")).text();
-    expect(home).toContain('data-meowui-theme-root="meowui"');
+    expect(home).toContain('data-meowcss-theme="meowtail"');
     expect(home).not.toContain("<img");
     const about = await Bun.file(join(output, "about/index.html")).text();
     expect(about).toContain('class="avatar-initial"');

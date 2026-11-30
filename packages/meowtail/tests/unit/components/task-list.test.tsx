@@ -5,7 +5,7 @@ import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { ChatReasoning } from "../../../src/chat/reasoning";
 import { TaskList, type TaskListEntry } from "../../../src/components/task-list";
-import { installMeowUI, meowUIComponents } from "../../../src/registry";
+import { installMeowtail, meowtailComponents } from "../../../src/registry";
 
 const dom = new Window() as unknown as Record<string, unknown>;
 for (const key of ["document", "HTMLElement", "Element", "Node", "MutationObserver"]) {
@@ -14,7 +14,7 @@ for (const key of ["document", "HTMLElement", "Element", "Node", "MutationObserv
 
 function mount(node: unknown) {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const host = document.createElement("div");
   document.body.append(host);
   const mounted = createWebRenderer(runtime).render(node as never, host);
@@ -38,7 +38,7 @@ test("a task list counts done steps, keeps rows by id and states them in text", 
   const items = signal(plan(1));
   const view = mount(<TaskList items={items} />);
   const root = view.host.querySelector("details")!;
-  const count = view.host.querySelector("[data-meowui-part='task-list/count']")!;
+  const count = view.host.querySelector("[data-slot='task-list-count']")!;
   const rows = () => [...view.host.querySelectorAll("li")];
   expect(root.open).toBe(true);
   expect(root.getAttribute("data-execution-state")).toBe("running");
@@ -49,9 +49,7 @@ test("a task list counts done steps, keeps rows by id and states them in text", 
     "running",
     "queued",
   ]);
-  expect(rows()[1]!.querySelector("[data-meowui-part='task-list/state']")!.textContent).toBe(
-    "Running",
-  );
+  expect(rows()[1]!.querySelector("[data-slot='task-list-state']")!.textContent).toBe("Running");
   const registry = rows()[1];
 
   items.value = plan(3);
@@ -67,9 +65,7 @@ test("task progress shows a percent only for checked host values", async () => {
     { id: "a", label: "Registry", state: "running", progress: { value: 1, max: 25 } },
   ]);
   const view = mount(<TaskList items={items} />);
-  expect(view.host.querySelector("[data-meowui-part='task-list/progress']")!.textContent).toBe(
-    "4%",
-  );
+  expect(view.host.querySelector("[data-slot='task-list-progress']")!.textContent).toBe("4%");
   view.unmount();
   expect(() =>
     mount(

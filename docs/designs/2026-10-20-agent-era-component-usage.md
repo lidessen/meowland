@@ -498,7 +498,7 @@ The implementation shape follows the existing ownership rules and adds no new me
   labels and descriptions to `Field` and render the existing input components.
 - `src/theme/components/form.styles.ts` paints the form root, the field stack and the action row
   from `uiTokens`; field and control appearance stay in their current theme files.
-- The contracts join `meowUIComponents` and the display-name map in `src/registry/index.ts`, the
+- The contracts join `meowtailComponents` and the display-name map in `src/registry/index.ts`, the
   exports join `src/components/index.ts`, and the fragment joins `standardThemeStyles` in
   `src/theme/index.ts`. The docs pages then appear from the story manifest with no generator
   change.

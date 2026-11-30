@@ -96,14 +96,14 @@ The style lifecycle is owned by the environment; switching stories in the same d
 
 ```ts
 import { createRuntime } from "meowjsx";
-import { createMeowUI, meowUIComponents } from "meowtail";
+import { createMeowtail, meowtailComponents } from "meowtail";
 import { standardTheme } from "meowtail/theme";
 import { applyTheme, mountStyles } from "meowcss/web";
 import type { PreviewEnvironment } from "meowbook";
 export default (({ root, onCleanup }) => {
   onCleanup(mountStyles(root.ownerDocument, standardTheme.cssText));
   onCleanup(applyTheme(root.ownerDocument.documentElement, standardTheme));
-  return createRuntime({ plugins: [createMeowUI({ components: meowUIComponents })] });
+  return createRuntime({ plugins: [createMeowtail({ components: meowtailComponents })] });
 }) satisfies PreviewEnvironment;
 ```
 
@@ -307,8 +307,8 @@ Capture does not change CSP, iframe sandbox or authentication mechanisms. Remote
 bunx --no-install meowbook capture --config meowbook.config.ts --story field-group \
   --focus 'fieldset:first-of-type' --json
 bunx --no-install meowbook capture --config meowbook.config.ts --story page-structure \
-  --focus '[data-meowui-part="resource-card/root"]' \
-  --guide '[data-meowui-part="resource-card/root"]' --guide-lines bottom --json
+  --focus '[data-slot="resource-card"]' \
+  --guide '[data-slot="resource-card"]' --guide-lines bottom --json
 ```
 
 `--focus-padding` defaults to 12 CSS px and can be set from 0–128; expansion is limited by ancestor clipping. Multiple targets keep separate regions and do not light up the content between them.
@@ -336,14 +336,14 @@ bunx --no-install meowbook capture --config meowbook.config.ts --story composer 
 # Specify the exact elements to compare with CSS selectors; each selector is a group, keeping all matches
 bunx --no-install meowbook capture \
   --config meowbook.config.ts --story page-structure \
-  --guide '[data-meowui-part="resource-card/root"]' \
+  --guide '[data-slot="resource-card"]' \
   --guide-lines bottom --full-page \
   --out /tmp/meowbook-guides --json
 
 # Compare the edges, center and width of the reading area and the input box
 bunx --no-install meowbook capture \
   --config meowbook.config.ts --story conversation-layout \
-  --guide 'article[data-chat-role="assistant"], [data-meowui-part="chat-composer/root"]' \
+  --guide 'article[data-chat-role="assistant"], [data-slot="chat-composer"]' \
   --guide-lines left,right,center-x --json
 ```
 
@@ -365,7 +365,7 @@ After interaction, reuse the same API directly:
 ```ts
 const result = await capturePage(page, {
   name: "expanded-alignment",
-  guides: { selectors: ['[data-meowui-part="resource-card/root"]'], lines: ["bottom"] },
+  guides: { selectors: ['[data-slot="resource-card"]'], lines: ["bottom"] },
   fullPage: true,
 });
 ```

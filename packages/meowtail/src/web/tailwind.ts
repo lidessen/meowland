@@ -47,8 +47,8 @@ export const tailwindTokens: Readonly<Record<string, string>> = {
   "shadow-sm": `${uiTokens.shadow.action}`,
 };
 
-const dark = `[data-meowui-color-scheme="dark"]`;
-const auto = `[data-meowui-color-scheme="auto"]`;
+const dark = `[data-meowcss-color-scheme="dark"]`;
+const auto = `[data-meowcss-color-scheme="auto"]`;
 
 /**
  * The input Tailwind compiles, generated from `tailwindTokens`: its default theme as the lowest
@@ -106,7 +106,7 @@ export function tailwindEngine(): ClassEngine {
 
 /**
  * A runtime plugin that gives Tailwind utility classes on rendered elements their CSS.
- * `createMeowUITheme` installs one by default; use this only for a runtime without the theme
+ * `createMeowtailTheme` installs one by default; use this only for a runtime without the theme
  * plugin.
  */
 export function createTailwind(): ClassScanner {

@@ -47,7 +47,7 @@ test("tree view follows the tree keyboard model with one tab stop", async ({ pag
   // The chevron is pointer-only and toggles without leaving the item.
   await tree
     .getByRole("treeitem", { name: /^docs/ })
-    .locator('[data-meowui-part="tree-view/toggle"]')
+    .locator('[data-slot="tree-view-toggle"]')
     .first()
     .click();
   await expect(tree.getByRole("treeitem", { name: /^docs/ })).toHaveAttribute(

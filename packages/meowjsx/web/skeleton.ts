@@ -5,6 +5,7 @@ export interface SkeletonOptions {
   exclude?: readonly Element[];
   observe?: boolean;
   preserveExisting?: boolean;
+  colorSchemeAttribute?: string;
   observation?: { source: ComponentObservation<Node>; root?: ObservedComponent<Node> };
 }
 
@@ -343,7 +344,7 @@ export function createSkeletonController(options: SkeletonOptions): SkeletonCont
       "open",
       "disabled",
       "value",
-      "data-meowui-color-scheme",
+      ...(options.colorSchemeAttribute ? [options.colorSchemeAttribute] : []),
       "data-theme",
       "color-scheme",
     ];

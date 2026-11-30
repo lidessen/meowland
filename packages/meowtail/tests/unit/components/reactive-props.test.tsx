@@ -20,7 +20,7 @@ import { RiskConfirmation } from "../../../src/components/risk-confirmation";
 import { SegmentedControl } from "../../../src/components/segmented-control";
 import { Slider } from "../../../src/components/slider";
 import { TextShimmer } from "../../../src/components/text-shimmer";
-import { installMeowUI, meowUIComponents } from "../../../src/registry";
+import { installMeowtail, meowtailComponents } from "../../../src/registry";
 
 const dom = new Window() as unknown as Record<string, unknown>;
 for (const key of [
@@ -43,7 +43,7 @@ for (const key of [
 
 function mount(node: unknown) {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const host = document.createElement("div");
   document.body.append(host);
   const mounted = createWebRenderer(runtime).render(node as never, host);
@@ -103,16 +103,12 @@ test("controlled false, zero, and empty string stay live after mount", async () 
     </div>,
   );
 
-  const pill = view.host.querySelector("[data-meowui-part='pill/root']")!;
+  const pill = view.host.querySelector("[data-slot='pill']")!;
   const trigger = view.host.querySelector("#reactive-popover-trigger")!;
   const range = view.host.querySelector<HTMLInputElement>("input[type='range']")!;
-  const number = view.host.querySelector<HTMLInputElement>(
-    "[data-meowui-part='number-input/control']",
-  )!;
-  const caption = view.host.querySelector("[data-meowui-part='choice-select/value']")!;
-  const checkbox = view.host.querySelector<HTMLInputElement>(
-    "[data-meowui-part='checkbox/input']",
-  )!;
+  const number = view.host.querySelector<HTMLInputElement>("[data-slot='number-input-control']")!;
+  const caption = view.host.querySelector("[data-slot='choice-select-value']")!;
+  const checkbox = view.host.querySelector<HTMLInputElement>("[data-slot='checkbox-input']")!;
   const confirm = [...view.host.querySelectorAll("button")].find(
     (button) => button.textContent === "Continue",
   )!;
@@ -120,7 +116,7 @@ test("controlled false, zero, and empty string stay live after mount", async () 
   expect(pill.getAttribute("data-state")).toBe("inactive");
   expect(trigger.getAttribute("aria-expanded")).toBe("false");
   expect(range.value).toBe("0");
-  expect(view.host.querySelector("[data-meowui-part='slider/value']")!.textContent).toBe("0");
+  expect(view.host.querySelector("[data-slot='slider-value']")!.textContent).toBe("0");
   expect(number.value).toBe("0");
   expect(caption.textContent).toBe("None");
   expect(view.host.querySelector("[role='progressbar']")!.getAttribute("aria-valuenow")).toBe("0");
@@ -138,7 +134,7 @@ test("controlled false, zero, and empty string stay live after mount", async () 
 
   expect(pill.getAttribute("data-state")).toBe("active");
   expect(range.value).toBe("25");
-  expect(view.host.querySelector("[data-meowui-part='slider/value']")!.textContent).toBe("25");
+  expect(view.host.querySelector("[data-slot='slider-value']")!.textContent).toBe("25");
   expect(number.value).toBe("");
   expect(caption.textContent).toBe("Alpha");
   expect(view.host.querySelector("[role='progressbar']")).toBeNull();
@@ -177,23 +173,23 @@ test("segmented control, navigation, and shimmer follow later signal values", as
   const radios = [...view.host.querySelectorAll<HTMLInputElement>("input[type='radio']")];
   expect(radios.map((radio) => radio.checked)).toEqual([true, false, true, false]);
   expect(
-    view.host.querySelector("[data-meowui-part='nav-item/root']")!.getAttribute("aria-current"),
+    view.host.querySelector("[data-slot='nav-item']")!.getAttribute("aria-current"),
   ).toBeNull();
-  expect(
-    view.host.querySelector("[data-meowui-part='text-shimmer/root']")!.getAttribute("data-state"),
-  ).toBe("inactive");
+  expect(view.host.querySelector("[data-slot='text-shimmer']")!.getAttribute("data-state")).toBe(
+    "inactive",
+  );
 
   selected.value = "right";
   active.value = true;
   await Promise.resolve();
 
   expect(radios.map((radio) => radio.checked)).toEqual([false, true, false, true]);
-  expect(
-    view.host.querySelector("[data-meowui-part='nav-item/root']")!.getAttribute("aria-current"),
-  ).toBe("page");
-  expect(
-    view.host.querySelector("[data-meowui-part='text-shimmer/root']")!.getAttribute("data-state"),
-  ).toBe("active");
+  expect(view.host.querySelector("[data-slot='nav-item']")!.getAttribute("aria-current")).toBe(
+    "page",
+  );
+  expect(view.host.querySelector("[data-slot='text-shimmer']")!.getAttribute("data-state")).toBe(
+    "active",
+  );
   view.unmount();
 });
 
@@ -296,9 +292,7 @@ test("an Assistant process badge follows later states without remounting", async
   const messages = signal(process("running", "1 of 3"));
   const view = mount(<AssistantView messages={messages} readOnly />);
   const badge = () =>
-    view.host.querySelector(
-      '[data-meowui-part="process-group/status"] [data-meowui-part="status/root"]',
-    );
+    view.host.querySelector('[data-slot="process-group-status"] [data-slot="status"]');
   const first = badge();
   expect(first?.getAttribute("data-tone")).toBe("processing");
   expect(first?.textContent).toContain("Running");

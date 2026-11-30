@@ -4,9 +4,9 @@ import { derived, signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import {
   Markdown,
-  installMeowUI,
+  installMeowtail,
   markdownBlocks,
-  meowUIComponents,
+  meowtailComponents,
   repairMarkdownTail,
 } from "../../../src/index";
 import { AssistantMarkdown } from "../../../src/chat/assistant-markdown";
@@ -68,7 +68,7 @@ test("blocks take their element from the token, skip empty tokens and resolve la
 
 function runtime() {
   const value = createRuntime();
-  installMeowUI({ components: meowUIComponents }, value);
+  installMeowtail({ components: meowtailComponents }, value);
   return value;
 }
 
@@ -76,12 +76,12 @@ test("blocks are direct children of the root and finished blocks keep their elem
   const text = signal("First paragraph.\n\nSecond");
   const streaming = signal(true);
   const mounted = mountComponent(<Markdown text={text} streaming={streaming} />, runtime());
-  const root = mounted.host.querySelector('[data-meowui-part="markdown/root"]')!;
+  const root = mounted.host.querySelector('[data-slot="markdown"]')!;
   expect(root.getAttribute("aria-busy")).toBe("true");
   const first = root.children[0]!;
   const firstText = first.firstChild;
   expect(first.tagName).toBe("P");
-  expect(first.getAttribute("data-meowui-part")).toBe("markdown/block");
+  expect(first.getAttribute("data-slot")).toBe("markdown-block");
 
   text.value = "First paragraph.\n\nSecond **bold";
   await Promise.resolve();
@@ -138,7 +138,7 @@ test("Assistant text draws fences with the shared CodeBlock, like its code parts
   const output = createWebRenderer(runtime()).renderToHtml(
     <AssistantMarkdown text={"Run this:\n\n```ts\nlet a = 1\n```"} />,
   );
-  expect(output).toContain('data-meowui-part="code-block/root"');
+  expect(output).toContain('data-slot="code-block"');
   // The renderer's own fence markup is replaced, not kept beside it.
   expect(output).not.toContain('<pre><code class="language-ts">');
   expect(output).toContain("let a = 1");

@@ -16,12 +16,12 @@ const textValues = Object.values(ui.text);
 test("standard theme is generated from token definitions and typed part descriptors", () => {
   expect(standardTheme.name).toBe(standardOptions.name);
   expect(standardTheme.defaults.attributes).toEqual({
-    "data-meowui-color-scheme": "auto",
-    "data-option-meowui-density": "comfortable",
+    "data-meowcss-color-scheme": "auto",
+    "data-option-meowtail-density": "comfortable",
   });
   expect(standardTheme.cssText).toContain(`${uiTokens.surface.canvas.name}:`);
-  expect(standardTheme.cssText).toContain('data-meowui-part="button/root"');
-  expect(standardTheme.cssText).toContain('data-meowui-part="alert/title"');
+  expect(standardTheme.cssText).toContain('data-slot="button"');
+  expect(standardTheme.cssText).toContain('data-slot="alert-title"');
   expect(standardTheme.cssText).toContain(".ui-p-group");
   expect(standardTheme.cssText).toContain(".ui-surface-raised");
   expect(standardTheme.cssText.replaceAll("--app-region", "")).not.toContain("--app-");
@@ -48,8 +48,8 @@ test("every standard title and reading run uses the UI face; display and reading
   expect(standardUiTokenValues.ink.reading).toEqual(standardUiTokenValues.ink.primary);
   expect(standardTheme.cssText).not.toContain("Iowan Old Style");
   expect(standardTheme.cssText).toContain("--ui-type-display");
-  expect(standardTheme.cssText).toContain('data-meowui-part="page-header/title"');
-  expect(standardTheme.cssText).toContain('data-meowui-part="section/title"');
+  expect(standardTheme.cssText).toContain('data-slot="page-header-title"');
+  expect(standardTheme.cssText).toContain('data-slot="section-title"');
 });
 
 test("every text utility expands from type ramp tokens alone", () => {
@@ -72,13 +72,13 @@ test("every text utility expands from type ramp tokens alone", () => {
 test("standard theme exports the exact shared utility fragment last", () => {
   expect(utilityStyles).toBeDefined();
   expect(standardTheme.cssText.lastIndexOf(".ui-font-mono")).toBeGreaterThan(
-    standardTheme.cssText.lastIndexOf('data-meowui-part="assistant-view/root"'),
+    standardTheme.cssText.lastIndexOf('data-slot="assistant-view"'),
   );
 });
 
 test("shared layout options bind every real instance carrier", () => {
-  expect(standardTheme.cssText).toContain('data-meowui-part="stack/root"');
-  expect(standardTheme.cssText).toContain('data-meowui-part="inline/root"');
+  expect(standardTheme.cssText).toContain('data-slot="stack"');
+  expect(standardTheme.cssText).toContain('data-slot="inline"');
   expect(standardTheme.cssText).toContain("data-option-layout-gap");
   expect(standardTheme.cssText).toContain("data-option-grid-gap");
 });

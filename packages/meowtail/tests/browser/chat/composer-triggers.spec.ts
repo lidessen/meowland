@@ -9,7 +9,7 @@ const open = async (page: Page, width = 1000) => {
 };
 const list = (page: Page, name: string) => page.getByRole("listbox", { name });
 const log = (page: Page) => page.locator("#composer-extensions-log");
-const status = (page: Page) => page.locator('[data-meowui-part="chat-composer/suggestionStatus"]');
+const status = (page: Page) => page.locator('[data-slot="chat-composer-suggestion-status"]');
 
 test("a mention list keeps focus in the draft and follows one keyboard order", async ({ page }) => {
   const draft = await open(page);
@@ -32,7 +32,7 @@ test("a mention list keeps focus in the draft and follows one keyboard order", a
   await expect(options.nth(3)).toHaveAttribute("aria-selected", "true");
   await draft.pressSequentially("pag");
   await expect(options).toHaveCount(1);
-  await expect(page.locator('[data-meowui-part="chat-composer/announcement"]')).toHaveText(
+  await expect(page.locator('[data-slot="chat-composer-announcement"]')).toHaveText(
     "Tasks: 1 suggestion",
   );
   // Enter accepts instead of submitting; the host records the reference.
@@ -130,9 +130,9 @@ for (const scheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     const draft = await open(page, 390);
     await draft.pressSequentially("@");
-    const panel = page.locator('[data-meowui-part="popover/panel"]:popover-open');
+    const panel = page.locator('[data-slot="popover-panel"]:popover-open');
     await expect(panel).toBeVisible();
-    const surface = page.locator('[data-meowui-part="chat-composer/surface"]');
+    const surface = page.locator('[data-slot="chat-composer-surface"]');
     // Positioning settles on the next frames; wait for the panel to take the surface's width.
     await expect
       .poll(async () => {

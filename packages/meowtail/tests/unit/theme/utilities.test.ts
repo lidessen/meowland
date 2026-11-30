@@ -35,7 +35,7 @@ describe("built-in theme utility values", () => {
     expect(raised).toContain(`border-radius: ${uiTokens.radius.card};`);
     expect(raised).toContain(`background: ${uiTokens.surface.raised};`);
     expect(raised).toContain(`box-shadow: ${uiTokens.shadow.raised};`);
-    expect(raised).toContain(`--meowui-focus-halo: ${uiTokens.surface.raised};`);
+    expect(raised).toContain(`--meowtail-focus-halo: ${uiTokens.surface.raised};`);
     expect(declarations(ui.surface.fill)).not.toContain(uiTokens.line.edge.name);
     expect(declarations(ui.text.eyebrow)).toContain(`text-transform: uppercase;`);
     expect(declarations(ui.text.title)).toContain(
@@ -69,14 +69,14 @@ describe("built-in theme utility values", () => {
 
   test("the theme root turns off the browser tap highlight for every part and host element", () => {
     expect(standardTheme.cssText).toMatch(
-      /:where\(\[data-meowui-theme-root="meowui"\]\)\s*\{\s*-webkit-tap-highlight-color: transparent;/,
+      /:where\(\[data-meowcss-theme="meowtail"\]\)\s*\{\s*-webkit-tap-highlight-color: transparent;/,
     );
   });
 
   test("the standard and extended assemblies share one utility fragment last", () => {
     expect(standardThemeStyles[0]).toBe(standardFoundationStyles);
     expect(standardThemeStyles.at(-1)).toBe(utilityStyles);
-    expect(standardTheme.cssText.indexOf('data-meowui-part="assistant-view/root"')).toBeLessThan(
+    expect(standardTheme.cssText.indexOf('data-slot="assistant-view"')).toBeLessThan(
       standardTheme.cssText.indexOf(".ui-p-group"),
     );
 

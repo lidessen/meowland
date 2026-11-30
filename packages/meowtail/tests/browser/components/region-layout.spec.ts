@@ -6,7 +6,7 @@ test("region layout keeps bounded geometry and returns focus without remounting 
   await page.setViewportSize({ width: 1100, height: 820 });
   await page.goto("/canvas.html?story=region-layout");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  const layout = page.locator('[data-meowui-part="region-layout/root"]');
+  const layout = page.locator('[data-slot="region-layout"]');
   await expect(layout).toHaveAttribute("data-compact", "false");
   await page.getByRole("textbox", { name: "Message draft" }).fill("keep this draft");
   const messageViewport = page.getByRole("region", { name: "Message reading area" });
@@ -32,7 +32,7 @@ test("region layout keeps bounded geometry and returns focus without remounting 
   const bounds = await layout.evaluate((node) => {
     const rect = node.getBoundingClientRect();
     const regions = [
-      ...node.querySelectorAll<HTMLElement>('[data-meowui-part="region-layout/region"]'),
+      ...node.querySelectorAll<HTMLElement>('[data-slot="region-layout-region"]'),
     ].filter((region) => !region.hidden);
     return regions.every((region) => {
       const box = region.getBoundingClientRect();
@@ -96,9 +96,7 @@ test("workspace regions retain long drafts and reachable input actions in short 
   const geometry = () =>
     page.evaluate(() => {
       const compose = document.querySelector<HTMLElement>('[data-region="compose"]')!;
-      const composer = compose.querySelector<HTMLElement>(
-        '[data-meowui-part="chat-composer/root"]',
-      )!;
+      const composer = compose.querySelector<HTMLElement>('[data-slot="chat-composer"]')!;
       const input = compose.querySelector("textarea")!;
       const reading = document.querySelector('[aria-label="Workspace messages"]')!;
       const bounds = compose.getBoundingClientRect();
@@ -151,7 +149,7 @@ test("compact row sizing keeps navigation and scrolling content mounted together
   const original = await input.elementHandle();
   await page.getByRole("button", { name: "Category 3", exact: true }).click();
   await input.focus();
-  const layout = page.locator('[data-meowui-part="region-layout/root"]');
+  const layout = page.locator('[data-slot="region-layout"]');
   await page.setViewportSize({ width: 390, height: 420 });
   await expect(layout).toHaveAttribute("data-compact", "true");
   await expect(input).toBeFocused();
@@ -182,7 +180,7 @@ test("plain paragraphs in a Stack are spaced by its gap alone", async ({ page })
   await page.goto("/canvas.html?story=region-layout-compact-navigation");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   const spacing = await page
-    .locator('[data-meowui-part="stack/root"]')
+    .locator('[data-slot="stack"]')
     .first()
     .evaluate((stack) => {
       const [first, second] = [...stack.querySelectorAll(":scope > p")];

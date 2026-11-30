@@ -1,6 +1,6 @@
 import { createRuntime } from "meowjsx";
 import { applyTheme, mountStyles } from "meowcss/web";
-import { createMeowUI, meowUIComponents } from "meowtail";
+import { createMeowtail, meowtailComponents } from "meowtail";
 import { createMeowSlides } from "meowslides";
 import { presentationOptions, presentationTheme } from "meowslides/theme";
 import type { PreviewEnvironment } from "meowbook";
@@ -23,12 +23,12 @@ export default (({ root, onCleanup }) => {
     select.append(option);
   }
   select.addEventListener("change", () => {
-    scope.dataset.meowuiColorScheme = select.value;
+    scope.dataset.meowcssColorScheme = select.value;
   });
   label.append(select);
   root.before(label);
   onCleanup(() => label.remove());
   return createRuntime({
-    plugins: [createMeowUI({ components: meowUIComponents }), createMeowSlides()],
+    plugins: [createMeowtail({ components: meowtailComponents }), createMeowSlides()],
   });
 }) satisfies PreviewEnvironment;

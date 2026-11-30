@@ -115,21 +115,17 @@ function selectedValue(
 export function createStylePropsPlugin(): RuntimePlugin {
   const checked = new WeakSet<Function>();
   return {
-    name: "meowui-style-props",
+    name: "meowtail-style-props",
     enforce: "pre",
     render({ vnode, runtime }, next) {
       const identity = vnode.componentPart;
       if (!identity) return next(vnode);
-      if (vnode.props?.["data-meowui-part"] !== undefined) return next(vnode);
       const component = runtime.registry.get(identity.component);
       const metadata = component?.meta;
       if (!component || !metadata) return next(vnode);
       const binding = metadata.style as StylePropsBinding | undefined;
-      const props = {
-        ...vnode.props,
-        "data-meowui-part": `${identity.component}/${identity.part}`,
-      } as Props;
-      if (!binding) return next({ ...vnode, props });
+      if (!binding) return next(vnode);
+      const props = { ...vnode.props } as Props;
       if (!checked.has(component)) {
         const declared = new Set(metadata.parts);
         for (const part of binding.parts)

@@ -187,7 +187,7 @@ export const codeBlockStyles = css`
   }
 
   @media (pointer: coarse) {
-    ${codeBlock.actions}[data-meowui-part] > * {
+    ${codeBlock.actions}[data-slot] > * {
       min-width: 44px;
       min-height: 44px;
     }

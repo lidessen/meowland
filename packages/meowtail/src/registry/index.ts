@@ -8,13 +8,13 @@ import { OutputBlock } from "../components/output-block";
 import { RegionLayoutShell } from "../components/region-layout";
 import type { RegisteredComponent } from "meowjsx";
 export {
-  createMeowUI,
-  installMeowUI,
-  type MeowUIOptions,
-  type MeowUIRegisteredComponent,
+  createMeowtail,
+  installMeowtail,
+  type MeowtailOptions,
+  type MeowtailRegisteredComponent,
 } from "./factory";
 
-export const MeowUIComponent = {
+export const MeowtailComponent = {
   PageFrame: "page-frame",
   AppBar: "app-bar",
   RegionLayout: "region-layout",
@@ -158,7 +158,7 @@ export const MeowUIComponent = {
 } as const satisfies Record<string, string>;
 
 /** The full built-in catalog, separated from the selective plugin factory. */
-export const meowUIComponents = [
+export const meowtailComponents = [
   Components.PageFrame,
   Components.AppBar,
   RegionLayoutShell,

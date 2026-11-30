@@ -263,8 +263,8 @@ export const outputBlockStyles = css`
   }
 
   @media (pointer: coarse) {
-    ${outputBlockPartRefs.actions}[data-meowui-part],
-    ${outputBlockPartRefs.toggle}[data-meowui-part] {
+    ${outputBlockPartRefs.actions}[data-slot],
+    ${outputBlockPartRefs.toggle}[data-slot] {
       min-width: 44px;
       min-height: 44px;
       padding: 0 6px;

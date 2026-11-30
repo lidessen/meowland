@@ -59,8 +59,8 @@ function highlighter() {
       shiki.createHighlighterCoreSync({
         themes: [
           shiki.createCssVariablesTheme({
-            name: "meowui",
-            variablePrefix: "--meowui-code-",
+            name: "meowtail",
+            variablePrefix: "--meowtail-code-",
             fontStyle: true,
           }),
         ],
@@ -102,7 +102,7 @@ export async function highlightCode(
             instance.loadLanguageSync(module.default);
             instance.codeToTokensBase(warmups[lang], {
               lang,
-              theme: "meowui",
+              theme: "meowtail",
               tokenizeTimeLimit: 0,
             });
           })
@@ -112,7 +112,7 @@ export async function highlightCode(
           }),
       );
     await loaded.get(lang);
-    const lines = instance.codeToTokensBase(code, { lang, theme: "meowui" });
+    const lines = instance.codeToTokensBase(code, { lang, theme: "meowtail" });
     const endings = code.match(/\r\n|\n|\r/g) ?? [];
     const result = lines.flatMap((line, index) => [
       ...line.map((token) => ({

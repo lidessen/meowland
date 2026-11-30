@@ -58,7 +58,7 @@ test("root-created token definitions and plain fragments share the adapter's mod
   });
   expect(theme.cssText).toContain("--shared-entry-ink: navy;");
   expect(theme.cssText).toContain("color: var(--shared-entry-ink);");
-  expect(theme.cssText).toContain(':where([data-meowui-part="button/root"]) {');
+  expect(theme.cssText).toContain(':where([data-slot="button"]) {');
 });
 
 test("assembly derives sources through nested CSS without duplicate component lists", () => {
@@ -66,7 +66,7 @@ test("assembly derives sources through nested CSS without duplicate component li
   expect(theme.cssText).toContain('[data-option-button-size="small"]');
   expect(theme.cssText).toContain("--assembly-button-height: 24px");
   expect(theme.cssText).toContain(
-    ':where([data-meowui-part="button/root"]) {\n  --assembly-button-border-width: 1px;',
+    ':where([data-slot="button"]) {\n  --assembly-button-border-width: 1px;',
   );
   expect(theme.cssText).toContain('[data-option-assembly-test-density="compact"]');
   expect(theme.defaults.attributes[options.attribute("density")]).toBe("normal");
@@ -82,14 +82,14 @@ test("root applies defaults and partial configuration; local scope only emits ex
       h(Theme, { config: options.select({ density: "compact" }), id: "local" }, "Local"),
     ),
   );
-  expect(html).toContain('data-meowui-color-scheme="dark"');
+  expect(html).toContain('data-meowcss-color-scheme="dark"');
   expect(html).toContain('data-option-assembly-test-density="normal"');
   const local = html.slice(html.indexOf('<div id="local"'));
   expect(local).toContain('data-option-assembly-test-density="compact"');
-  expect(local).not.toContain("data-meowui-color-scheme");
-  expect(local).not.toContain("data-meowui-theme-root");
+  expect(local).not.toContain("data-meowcss-color-scheme");
+  expect(local).not.toContain("data-meowcss-theme");
   const defaults = web.renderToHtml(h(Theme, { theme }, "Root"));
-  expect(defaults).toContain('data-meowui-color-scheme="light"');
+  expect(defaults).toContain('data-meowcss-color-scheme="light"');
 });
 
 test("assembly rejects missing defaults and collisions across token collections", () => {
@@ -169,8 +169,8 @@ test("shared component option definitions collect every carrier without duplicat
       }
     `,
   });
-  expect(theme.cssText).toContain('[data-meowui-part="test-stack/root"]');
-  expect(theme.cssText).toContain('[data-meowui-part="test-inline/root"]');
+  expect(theme.cssText).toContain('[data-slot="test-stack"]');
+  expect(theme.cssText).toContain('[data-slot="test-inline"]');
   expect(theme.cssText.match(/--shared-layout-gap: 4px/g)).toHaveLength(1);
 });
 

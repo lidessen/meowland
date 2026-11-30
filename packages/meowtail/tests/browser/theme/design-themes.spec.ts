@@ -15,7 +15,7 @@ test("Doodle keeps the ink stroke while the pressed action loses its lift", asyn
     page.getByRole("button", { name: "Preview" }),
     page.getByRole("button", { name: "Discard" }),
   ];
-  const card = page.locator('[data-meowui-part="card/root"]').first();
+  const card = page.locator('[data-slot="card"]').first();
   await expect(card).toHaveCSS("border-top-width", "2px");
   await expect(page.locator("html")).toHaveCSS("background-image", /radial-gradient/);
   for (const action of actions) {
@@ -45,8 +45,8 @@ test("Pine keeps a dark TerminalBlock, recognizable ANSI, and exit status in eit
   page,
 }, info) => {
   await open(page, "developer-terminal-theme", "pine");
-  const terminal = page.locator('[data-meowui-part="output-block/root"]').last();
-  const command = terminal.locator('[data-meowui-part="terminal-block/command"]');
+  const terminal = page.locator('[data-slot="output-block"]').last();
+  const command = terminal.locator('[data-slot="terminal-block-command"]');
   const reference = terminal.getByText("project-config", { exact: true });
   const appearance = page.getByRole("combobox", { name: "Appearance", exact: true });
   for (const scheme of ["light", "dark"]) {

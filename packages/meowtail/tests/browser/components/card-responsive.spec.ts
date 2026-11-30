@@ -1,14 +1,11 @@
 import { expect, test, type Locator } from "@playwright/test";
 
-const part = (name: string) => `[data-meowui-part="card-${name}/root"]`;
+const part = (name: string) => `[data-slot="card-${name}"]`;
 const header = (card: Locator) => card.locator(`:scope > ${part("header")}`);
 async function boxes(card: Locator) {
   return header(card).evaluate((node) => {
     const rect = (name: string) =>
-      node
-        .querySelector(`[data-meowui-part="card-${name}/root"]`)
-        ?.getBoundingClientRect()
-        .toJSON();
+      node.querySelector(`[data-slot="card-${name}"]`)?.getBoundingClientRect().toJSON();
     return {
       header: node.getBoundingClientRect().toJSON(),
       title: rect("title")!,
@@ -59,7 +56,7 @@ test("intrinsic cards retain readable content and optional descriptions leave no
     const card = page.locator(`[data-card-responsive="${name}"]`);
     expect(
       await card.evaluate((node) => {
-        const title = node.querySelector('[data-meowui-part="card-title/root"]')!;
+        const title = node.querySelector('[data-slot="card-title"]')!;
         return (
           title.clientWidth > 0 &&
           title.scrollWidth <= title.clientWidth + 1 &&

@@ -18,14 +18,12 @@ test("page-level app shell actions keep a 44px touch area", async ({ page }) => 
         };
       });
     return [
-      ...measure('[data-meowui-part="app-bar/actions"] > *'),
-      ...measure('[data-meowui-part="alert/actions"] > *'),
+      ...measure('[data-slot="app-bar-actions"] > *'),
+      ...measure('[data-slot="alert-actions"] > *'),
       ...measure(
-        '[data-meowui-part="composer-panel/surface"] [data-meowui-part="chat-composer/actions"] > button',
+        '[data-slot="composer-panel-surface"] [data-slot="chat-composer-actions"] > button',
       ),
-      ...measure(
-        '[data-meowui-part="composer-panel/surface"] [data-meowui-part="chat-composer/submit"]',
-      ),
+      ...measure('[data-slot="composer-panel-surface"] [data-slot="chat-composer-submit"]'),
     ];
   });
 

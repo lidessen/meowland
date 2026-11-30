@@ -95,7 +95,7 @@ export const sectionStyles = css`
   }
 
   @media (pointer: coarse) {
-    ${section("actions")}[data-meowui-part] > * {
+    ${section("actions")}[data-slot] > * {
       min-width: 44px;
       min-height: 44px;
     }

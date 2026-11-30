@@ -10,10 +10,10 @@ test("App shell keeps the bar, notice, scrolling body and composer in one page",
     await page.setViewportSize(viewport);
     await page.goto("/canvas.html?story=app-shell");
     await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-    await expect(page.locator('[data-meowui-part="app-bar/root"]')).toBeVisible();
-    await expect(page.locator('[data-meowui-part="alert/root"]')).toBeVisible();
-    await expect(page.locator('[data-meowui-part="page-frame/footer"]')).toBeVisible();
-    await expect(page.locator('[data-meowui-part="chat-composer/surface"]')).toBeVisible();
+    await expect(page.locator('[data-slot="app-bar"]')).toBeVisible();
+    await expect(page.locator('[data-slot="alert"]')).toBeVisible();
+    await expect(page.locator('[data-slot="page-frame-footer"]')).toBeVisible();
+    await expect(page.locator('[data-slot="chat-composer-surface"]')).toBeVisible();
     const geometry = await page.evaluate(() => {
       const box = (selector: string) => {
         const element = document.querySelector<HTMLElement>(selector);
@@ -22,11 +22,11 @@ test("App shell keeps the bar, notice, scrolling body and composer in one page",
         return { top: bounds.top, bottom: bounds.bottom, left: bounds.left, right: bounds.right };
       };
       return {
-        header: box('[data-meowui-part="app-bar/root"]'),
-        notice: box('[data-meowui-part="alert/root"]'),
-        body: box('[data-meowui-part="page-frame/body"]'),
-        footer: box('[data-meowui-part="page-frame/footer"]'),
-        surface: box('[data-meowui-part="chat-composer/surface"]'),
+        header: box('[data-slot="app-bar"]'),
+        notice: box('[data-slot="alert"]'),
+        body: box('[data-slot="page-frame-body"]'),
+        footer: box('[data-slot="page-frame-footer"]'),
+        surface: box('[data-slot="chat-composer-surface"]'),
         overflow: document.documentElement.scrollWidth > innerWidth + 1,
       };
     });

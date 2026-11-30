@@ -1,5 +1,5 @@
 import type { StoryEntry } from "meowbook";
-import { MeowUIComponent, meowUIComponents } from "meowtail/registry";
+import { MeowtailComponent, meowtailComponents } from "meowtail/registry";
 import { displayName, type FamilyCategory, type FamilyMember } from "./families";
 
 /** The style binding of component metadata, when it declares one. */
@@ -126,13 +126,13 @@ export function pascalCase(name: string): string {
 /** Registered components with finite metadata, projected without importing implementation types. */
 function registeredComponents(): CatalogRegistryEntry[] {
   return (
-    meowUIComponents as unknown as readonly {
+    meowtailComponents as unknown as readonly {
       meta: CatalogMeta;
     }[]
   ).map((component) => ({
     // A registered part without a public export is named the way its source function is.
     name:
-      Object.entries(MeowUIComponent).find(([, name]) => name === component.meta.name)?.[0] ??
+      Object.entries(MeowtailComponent).find(([, name]) => name === component.meta.name)?.[0] ??
       pascalCase(component.meta.name),
     meta: component.meta,
   }));

@@ -2,12 +2,12 @@ import { expect, test } from "bun:test";
 import { createRuntime, h, type Props } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Checkbox, Switch, installMeowUI, meowUIComponents } from "../../../src/index";
+import { Checkbox, Switch, installMeowtail, meowtailComponents } from "../../../src/index";
 import { mountComponent } from "./mount";
 
 test("toggles expose native form semantics and implicit labels without a theme", () => {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const html = createWebRenderer(runtime).renderToHtml(
     <div>
       <Checkbox
@@ -26,14 +26,14 @@ test("toggles expose native form semantics and implicit labels without a theme",
   expect(html).toContain('aria-describedby="help"');
   expect(html).toContain('type="checkbox" checked');
   expect(html).toContain('role="switch"');
-  expect(html).toContain('data-meowui-part="checkbox/label">Remember');
-  expect(html).toContain('data-meowui-part="switch/label">Notifications');
+  expect(html).toContain('data-slot="checkbox-label">Remember');
+  expect(html).toContain('data-slot="switch-label">Notifications');
   expect(html).not.toContain("defaultChecked");
 });
 
 test("indeterminate checkboxes expose mixed native state", () => {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const node = <Checkbox label="Some selected" indeterminate labelHidden />;
   const html = createWebRenderer(runtime).renderToHtml(node);
   expect(html).toContain('aria-checked="mixed"');

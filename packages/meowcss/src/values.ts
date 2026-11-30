@@ -51,7 +51,7 @@ function segment(value: string): string {
 }
 function attribute(source: Source): string {
   return source === schemeSource || (source.axis === "scheme" && source.name === "builtin")
-    ? "data-meowui-color-scheme"
+    ? "data-meowcss-color-scheme"
     : `data-option-${segment(source.name)}-${segment(source.axis)}`;
 }
 function valueDescription(source: Source, input: unknown): ConditionalValue {
@@ -330,7 +330,7 @@ export function compileTokens(
     for (const mode of ["light", "dark", "auto"])
       append(
         rules,
-        `${schemeHost.selector}:where([data-meowui-color-scheme="${mode}"])`,
+        `${schemeHost.selector}:where([data-meowcss-color-scheme="${mode}"])`,
         "color-scheme",
         mode === "auto" ? "light dark" : mode,
       );

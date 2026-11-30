@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { createMeowUI } from "../../src/registry";
+import { createMeowtail } from "../../src/registry";
 import { Button } from "../../src/components/button";
 import { Input } from "../../src/components/input";
 import { createAgentBridge, type AgentActionReceipt } from "../../src/agent";
@@ -31,11 +31,12 @@ for (const shadow of [false, true]) {
   test(`snapshot filters and labels nodes in ${shadow ? "shadow root" : "document"}`, () => {
     const { root, host } = setup(shadow);
     root.innerHTML =
-      '<span id="name">Task title</span><input data-meowui-part="input/root" aria-labelledby="name" value="Hello"><div data-agent-secret><input aria-label="Token" value="private"><div contenteditable>private text</div></div><div data-agent-hidden><button>Hidden task</button></div><div hidden><button>Hidden button</button></div><div inert><button>Inert button</button></div>';
+      '<span id="name">Task title</span><input data-slot="input" aria-labelledby="name" value="Hello"><div data-agent-secret><input aria-label="Token" value="private"><div contenteditable>private text</div></div><div data-agent-hidden><button>Hidden task</button></div><div hidden><button>Hidden button</button></div><div inert><button>Inert button</button></div>';
     const bridge = createAgentBridge({ root });
-    expect(
-      bridge.query({ part: "input/root", role: "textbox", label: "Task title" })[0]?.value,
-    ).toBe("Hello");
+    expect(bridge.query({ role: "textbox", label: "Task title" })[0]).toMatchObject({
+      part: null,
+      value: "Hello",
+    });
     expect(bridge.query({ label: "Token" })[0]?.value).toBe("[REDACTED]");
     expect(JSON.stringify(bridge.snapshot())).not.toContain("private");
     expect(bridge.snapshot().map((node) => node.label)).not.toContain("Hidden task");
@@ -109,7 +110,7 @@ test("creates and dispatches a task through mounted components", async () => {
   const tasks: { title: string; queue: string }[] = [];
   let title = "";
   let queue = "local";
-  const runtime = createRuntime({ plugins: [createMeowUI({ components: [Input, Button] })] });
+  const runtime = createRuntime({ plugins: [createMeowtail({ components: [Input, Button] })] });
   const mounted = createWebRenderer(runtime).render(
     <div>
       <Input
@@ -141,7 +142,7 @@ test("creates and dispatches a task through mounted components", async () => {
     confirm: () => true,
     onAction: (receipt) => receipts.push(receipt),
   });
-  const input = bridge.query({ part: "input/root", label: "Task title" })[0]!;
+  const input = bridge.query({ part: "input", label: "Task title" })[0]!;
   await bridge.act({ targetRef: input.ref, type: "focus" });
   expect(root.ownerDocument.activeElement).toBe(root.querySelector("input"));
   await bridge.act({ targetRef: input.ref, type: "input", value: "Review task" });
@@ -151,7 +152,7 @@ test("creates and dispatches a task through mounted components", async () => {
     value: "remote",
   });
   await bridge.act({
-    targetRef: bridge.query({ part: "button/root", label: "Dispatch" })[0]!.ref,
+    targetRef: bridge.query({ part: "button", label: "Dispatch" })[0]!.ref,
     type: "click",
   });
   expect(tasks).toEqual([{ title: "Review task", queue: "remote" }]);

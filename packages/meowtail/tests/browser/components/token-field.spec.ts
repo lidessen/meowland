@@ -49,7 +49,7 @@ test("token field adds, steps back into tokens and repairs focus after the host 
 test("a required token field blocks submission until a token exists", async ({ page }) => {
   await page.goto("/canvas.html?story=token-field");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  const tokens = page.locator('[data-meowui-part="token-field/root"]').first();
+  const tokens = page.locator('[data-slot="token-field"]').first();
   await tokens.getByRole("button", { name: "Remove Ada Lovelace" }).click();
   await expect(tokens.getByRole("listitem")).toHaveCount(0);
   await expect(page.getByRole("textbox", { name: "To" })).toBeFocused();

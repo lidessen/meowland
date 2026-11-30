@@ -30,7 +30,7 @@ test("shared native Select keeps initial, reactive and user selection across app
   await page.goto("/canvas.html?story=fields");
   const delivery = page.getByRole("combobox", { name: "Delivery method", exact: true });
   await expect(delivery).toHaveValue("review");
-  await expect(delivery).toHaveAttribute("data-meowui-part", "select/root");
+  await expect(delivery).toHaveAttribute("data-slot", "select");
   await expect(delivery).toHaveAttribute("required", "");
   await delivery.selectOption("draft");
   await expect(delivery).toHaveValue("draft");

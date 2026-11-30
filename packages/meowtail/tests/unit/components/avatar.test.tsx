@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { Avatar, initialsFromName, installMeowUI, meowUIComponents } from "../../../src/index";
+import { Avatar, initialsFromName, installMeowtail, meowtailComponents } from "../../../src/index";
 
 function html(view: unknown) {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   return createWebRenderer(runtime).renderToHtml(view as never);
 }
 
@@ -19,7 +19,7 @@ test("avatar names the figure and keeps initials when no image is supplied", () 
   const output = html(<Avatar name="Ada Lovelace" />);
   expect(output).toContain('role="img"');
   expect(output).toContain('aria-label="Ada Lovelace"');
-  expect(output).toContain('data-meowui-part="avatar/initials">AL');
+  expect(output).toContain('data-slot="avatar-initials">AL');
   expect(output).not.toContain("<img");
 });
 
@@ -27,5 +27,5 @@ test("an image is decorative on top of the named figure", () => {
   const output = html(<Avatar name="Ada Lovelace" src="/ada.png" size="small" />);
   expect(output).toContain('src="/ada.png"');
   expect(output).toContain('data-option-avatar-size="small"');
-  expect(output).toContain('data-meowui-part="avatar/image"');
+  expect(output).toContain('data-slot="avatar-image"');
 });

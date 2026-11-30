@@ -401,7 +401,7 @@ Exit code 0`}</code>
             state="running"
             collapsible
             open
-            detail="Started checking MeowUI; no final result yet."
+            detail="Started checking Meowtail; no final result yet."
           >
             <pre>
               <code>{`$ bun run --filter meowtail typecheck

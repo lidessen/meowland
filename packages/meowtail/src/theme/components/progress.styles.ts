@@ -6,7 +6,7 @@ import { progressOptions } from "../../components/progress.options";
 const progressPartRefs = parts<typeof Progress>("progress");
 const root = progressPartRefs.root;
 const bar = progressPartRefs.bar;
-const native = `progress[data-meowui-part="progress/bar"]`;
+const native = `progress[data-slot="progress-bar"]`;
 
 export const progressStyles = css`
   ${root} {

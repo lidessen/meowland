@@ -11,7 +11,7 @@ test("the complete Assistant keeps attachment, short draft and send on one mobil
     await page.goto("/canvas.html?story=assistant-complete");
     await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
     await page.getByRole("textbox", { name: "Message", exact: true }).fill("Short draft");
-    const composer = page.locator('[data-meowui-part="chat-composer/root"]');
+    const composer = page.locator('[data-slot="chat-composer"]');
     const geometry = await composer.evaluate((element) => {
       const measure = (target: Element) => {
         const bounds = target.getBoundingClientRect();
@@ -28,7 +28,7 @@ test("the complete Assistant keeps attachment, short draft and send on one mobil
         attach: measure(element.querySelector('[aria-label="Attach files"]')!),
         input: measure(element.querySelector("textarea")!),
         send: measure(element.querySelector('[aria-label="Send message"]')!),
-        choices: measure(element.querySelector('[data-meowui-part="chat-composer/trailing"]')!),
+        choices: measure(element.querySelector('[data-slot="chat-composer-trailing"]')!),
       };
     });
     // One writing row at every width: attach, short draft and send share a center line.
@@ -56,7 +56,7 @@ test("the attachment action retains keyboard activation, draft and disabled sema
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   const input = page.getByRole("textbox", { name: "Message", exact: true });
   const attach = page.getByRole("button", { name: "Attach files", exact: true });
-  const composer = page.locator('[data-meowui-part="assistant-composer/root"]');
+  const composer = page.locator('[data-slot="assistant-composer"]');
   const messages = page.locator("[data-assistant-message-id]");
   await input.fill("Keep this draft");
   const before = await messages.count();
@@ -89,10 +89,10 @@ test("the bar composer keeps its trailing choices on one row beside send", async
     await page.goto("/canvas.html?story=assistant-complete");
     await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
     const geometry = await page
-      .locator('[data-meowui-part="chat-composer/trailing"]')
+      .locator('[data-slot="chat-composer-trailing"]')
       .evaluate((trailing) => {
-        const model = trailing.querySelector('[data-meowui-part="choice-select/trigger"]')!;
-        const history = trailing.querySelector('[data-meowui-part="icon-button/root"]')!;
+        const model = trailing.querySelector('[data-slot="choice-select-trigger"]')!;
+        const history = trailing.querySelector('[data-slot="icon-button"]')!;
         const center = (element: Element) => {
           const bounds = element.getBoundingClientRect();
           return bounds.y + bounds.height / 2;

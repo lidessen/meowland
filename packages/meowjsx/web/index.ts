@@ -15,6 +15,7 @@ export {
 } from "./render";
 export { renderToHtmlWithRuntime } from "./html";
 export { useWebObservation } from "./observation";
+export { bindElementPart, getElementPart } from "./parts";
 export { createDomStrategy, setDOMProperty, type DomNode } from "./strategy";
 export { defineShadow, runShadows } from "./shadows";
 export {

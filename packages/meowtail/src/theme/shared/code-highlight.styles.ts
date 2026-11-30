@@ -9,16 +9,16 @@ const codeBlockPartRefs = parts<typeof CodeBlock>("code-block");
 const readBlockPartRefs = parts<typeof ReadBlock>("read-block");
 export const codeHighlightStyles = css`
   ${codeBlockPartRefs.root}, ${readBlockPartRefs.root} {
-    --meowui-code-foreground: ${uiTokens.ink.primary};
-    --meowui-code-background: ${uiTokens.surface.fill};
-    --meowui-code-token-constant: ${codeHighlightTokens.constant};
-    --meowui-code-token-string: ${codeHighlightTokens.string};
-    --meowui-code-token-comment: ${codeHighlightTokens.comment};
-    --meowui-code-token-keyword: ${codeHighlightTokens.keyword};
-    --meowui-code-token-parameter: ${codeHighlightTokens.parameter};
-    --meowui-code-token-function: ${codeHighlightTokens.function};
-    --meowui-code-token-string-expression: ${codeHighlightTokens.stringExpression};
-    --meowui-code-token-punctuation: ${codeHighlightTokens.punctuation};
-    --meowui-code-token-link: ${codeHighlightTokens.link};
+    --meowtail-code-foreground: ${uiTokens.ink.primary};
+    --meowtail-code-background: ${uiTokens.surface.fill};
+    --meowtail-code-token-constant: ${codeHighlightTokens.constant};
+    --meowtail-code-token-string: ${codeHighlightTokens.string};
+    --meowtail-code-token-comment: ${codeHighlightTokens.comment};
+    --meowtail-code-token-keyword: ${codeHighlightTokens.keyword};
+    --meowtail-code-token-parameter: ${codeHighlightTokens.parameter};
+    --meowtail-code-token-function: ${codeHighlightTokens.function};
+    --meowtail-code-token-string-expression: ${codeHighlightTokens.stringExpression};
+    --meowtail-code-token-punctuation: ${codeHighlightTokens.punctuation};
+    --meowtail-code-token-link: ${codeHighlightTokens.link};
   }
 `;

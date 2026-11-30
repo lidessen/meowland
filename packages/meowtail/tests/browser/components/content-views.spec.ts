@@ -7,7 +7,7 @@ test("code highlighting loads asynchronously without changing source or copy", a
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/canvas.html?story=code-block");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  const block = page.locator('[data-meowui-part="code-block/root"]').first();
+  const block = page.locator('[data-slot="code-block"]').first();
   const code = block.locator("code");
   const original = await code.textContent();
   await expect(code.locator('span[style*="token-keyword"]').first()).toBeVisible();
@@ -18,8 +18,8 @@ test("code highlighting loads asynchronously without changing source or copy", a
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(original);
   // Success shows on the button itself: a check and the name "Copied", then back to copy.
   const copied = block.getByRole("button", { name: "Copied", exact: true });
-  await expect(copied.locator('[data-meowui-part="code-block/copiedIcon"]')).toBeVisible();
-  await expect(copied.locator('[data-meowui-part="code-block/copyIcon"]')).toBeHidden();
+  await expect(copied.locator('[data-slot="code-block-copied-icon"]')).toBeVisible();
+  await expect(copied.locator('[data-slot="code-block-copy-icon"]')).toBeHidden();
   await expect(copy).toBeVisible({ timeout: 4000 });
   // The success text is announced, not drawn as an extra line.
   expect(
@@ -27,17 +27,17 @@ test("code highlighting loads asynchronously without changing source or copy", a
   ).toBeLessThanOrEqual(1);
 
   // Header text and code share one start edge.
-  const language = await block.locator('[data-meowui-part="code-block/language"]').boundingBox();
-  const content = await block.locator('[data-meowui-part="code-block/code"]').boundingBox();
+  const language = await block.locator('[data-slot="code-block-language"]').boundingBox();
+  const content = await block.locator('[data-slot="code-block-code"]').boundingBox();
   expect(Math.abs(language!.x - content!.x)).toBeLessThanOrEqual(1);
-  await expect(block.locator('[data-meowui-part="code-block/language"]')).toHaveText("TypeScript");
+  await expect(block.locator('[data-slot="code-block-language"]')).toHaveText("TypeScript");
 });
 
 test("output folds preserve terminal tail and copy full raw payload", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/canvas.html?story=output-blocks");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  const terminal = page.locator('[data-meowui-part="terminal-block/root"]');
+  const terminal = page.locator('[data-slot="terminal-block"]');
   const fold = terminal.locator("details").first();
   await expect(fold).toHaveJSProperty("open", false);
   await expect(terminal.getByText("case 24: passed", { exact: true })).toBeVisible();
@@ -75,7 +75,7 @@ test("JSON keyboard expansion and copy keep branch identity and failure visible"
   await page.goto("/canvas.html?story=json-tree-states");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   const summary = page
-    .locator('summary[data-meowui-part="json-tree/summary"]')
+    .locator('summary[data-slot="json-tree-summary"]')
     .filter({ hasText: "nested: Object(2)" });
   await expect(page.getByText('"<content>\\nsecond line"', { exact: true })).toHaveCount(0);
   await summary.focus();
@@ -103,7 +103,7 @@ test("annotated code wraps at phone width and copies source rather than the gutt
   await page.setViewportSize({ width: 390, height: 760 });
   await page.goto("/canvas.html?story=code-block-annotated");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  const block = page.locator('[data-meowui-part="code-block/root"]');
+  const block = page.locator('[data-slot="code-block"]');
   const content = block.getByLabel("Code content");
   await expect(block).toHaveAttribute("data-option-code-block-size", "compact");
   await expect(content.locator("[data-line-number]")).toHaveCount(4);

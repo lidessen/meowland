@@ -15,7 +15,7 @@ Shared rules for all six:
   survive updates. Nothing returns a VNode from a Signal.
 - Each component has its own module, `meta.parts`, a theme fragment in
   `src/theme/components/<name>.styles.ts`, a story, unit tests and a browser spec, and registers in
-  `meowUIComponents`.
+  `meowtailComponents`.
 - English default copy, every label overridable.
 
 ## Autocomplete

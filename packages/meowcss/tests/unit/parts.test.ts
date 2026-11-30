@@ -36,7 +36,7 @@ describe("component style props Web adapter", () => {
     const html = renderToHtmlWithRuntime(rt, node);
     expect(html).toContain('data-option-prototype-button-variant="quiet"');
     expect(html).toContain('data-option-prototype-button-size="normal"');
-    expect(html).toContain('data-meowui-part="prototype-button/root"');
+    expect(html).toContain('data-slot="prototype-button"');
   });
 
   test("part descriptors are bound to stable component and part names", () => {
@@ -86,5 +86,5 @@ test("a descriptor that this meowjsx copy did not create fails instead of emitti
         color: red;
       }
     `.text,
-  ).toContain('data-meowui-part="prototype-button/root"');
+  ).toContain('data-slot="prototype-button"');
 });

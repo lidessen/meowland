@@ -15,7 +15,7 @@ test("existing host configuration updates, restores inheritance and disposes sub
   });
   const attributes = new Map([
     ["data-unrelated", "keep"],
-    ["data-meowui-color-scheme", "light"],
+    ["data-meowcss-color-scheme", "light"],
   ]);
   const element = {
     getAttribute: (name: string) => attributes.get(name) ?? null,
@@ -30,14 +30,14 @@ test("existing host configuration updates, restores inheritance and disposes sub
   });
   config.value = options.select({ density: "compact" });
   await Promise.resolve();
-  expect(attributes.get("data-meowui-color-scheme")).toBe("auto");
+  expect(attributes.get("data-meowcss-color-scheme")).toBe("auto");
   expect(attributes.get(options.attribute("density"))).toBe("compact");
   dispose();
   config.value = options.select({ scheme: "dark" });
   await Promise.resolve();
   expect(Object.fromEntries(attributes)).toEqual({
     "data-unrelated": "keep",
-    "data-meowui-color-scheme": "light",
+    "data-meowcss-color-scheme": "light",
   });
 
   const local = signal(options.select({}));
@@ -48,7 +48,7 @@ test("existing host configuration updates, restores inheritance and disposes sub
   local.value = options.select({});
   await Promise.resolve();
   expect(attributes.has(options.attribute("density"))).toBe(false);
-  expect(attributes.get("data-meowui-color-scheme")).toBe("light");
+  expect(attributes.get("data-meowcss-color-scheme")).toBe("light");
   clear();
 });
 

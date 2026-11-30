@@ -81,8 +81,8 @@ function violations(css: string): string[] {
         for (const raw of selectorList(header)) {
           const selector = unescapeCss(raw).replace(/\s+/g, " ").trim();
           // A negative guard excludes the part itself; it does not target it.
-          const positive = selector.replace(/:not\(\s*\[\s*data-meowui-part\s*\]\s*\)/gi, "");
-          if (/\[\s*data-meowui-part\b/i.test(positive)) {
+          const positive = selector.replace(/:not\(\s*\[\s*data-slot\s*\]\s*\)/gi, "");
+          if (/\[\s*data-slot\b/i.test(positive)) {
             found.push(`part: ${selector}`);
             continue;
           }
@@ -121,7 +121,7 @@ test("the audit checks selector lists, nested rules, escapes and layers", () => 
     violations(`
       /* button {} */ .card, a:hover { color: red; }
       @media (min-width: 1px) { :is(button, input) { color: red; } }
-      @layer reset { button { color: red; } [data-meowui-part="root"] { color: red; } }
+      @layer reset { button { color: red; } [data-slot="root"] { color: red; } }
       .host-css-only > a { color: red; }
       .card { & button { color: red; } }
       b\\75 tton { color: red; }
@@ -130,7 +130,7 @@ test("the audit checks selector lists, nested rules, escapes and layers", () => 
   ).toEqual([
     "element: a:hover",
     "element: :is(button, input)",
-    "part: [data-meowui-part= ]",
+    "part: [data-slot= ]",
     "element: & button",
     "element: button",
   ]);
@@ -139,11 +139,11 @@ test("the audit checks selector lists, nested rules, escapes and layers", () => 
 test("a host wrapper must be an ancestor and every selector is checked", () => {
   expect(
     violations(`.host-css-only, a { color: red; } .host-css-only.button { color: red; }
-    .host-css-only [data-meowui-part] { color: red; }
+    .host-css-only [data-slot] { color: red; }
     .host-css-only + button, :is(.host-css-only a, button) { color: red; }`),
   ).toEqual([
     "element: a",
-    "part: .host-css-only [data-meowui-part]",
+    "part: .host-css-only [data-slot]",
     "element: .host-css-only + button",
     "element: :is(.host-css-only a, button)",
   ]);

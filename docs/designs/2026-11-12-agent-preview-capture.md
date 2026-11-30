@@ -51,13 +51,13 @@ instead of running `tsc` on an empty file list.
 `StoryConfig.preview` becomes optional. Without it the canvas uses Meowbook's built-in standard
 preview (`src/web/default-preview.ts`, published as the `meowbook/web/default-preview` export and
 imported by that package specifier, because a file inside Meowbook's own install fails the
-config-root check). Nothing is added to the type-check `files` for it. The preview is a fresh runtime with `createMeowUI({ components:
-meowUIComponents })`, the standard theme mounted on the document, the theme attributes on the
+config-root check). Nothing is added to the type-check `files` for it. The preview is a fresh runtime with `createMeowtail({ components:
+meowtailComponents })`, the standard theme mounted on the document, the theme attributes on the
 document element and focus modality installed, all released through `onCleanup`. It uses
-`mountStyles`, `applyTheme` and `installFocusModality` rather than `createMeowUITheme`, so the
+`mountStyles`, `applyTheme` and `installFocusModality` rather than `createMeowtailTheme`, so the
 existing `meowtail` peer range still holds. `applyTheme` rewrites every theme attribute, and
 `standardTheme` defaults to `scheme: "auto"`, so the preview first reads the
-`data-meowui-color-scheme` the canvas may already have set from the gallery's `scheme` parameter
+`data-meowcss-color-scheme` the canvas may already have set from the gallery's `scheme` parameter
 and passes it as the selection, falling back to `auto`. Under capture that is `auto`, which follows
 `prefers-color-scheme`, so `--color-scheme dark` photographs the dark theme.
 

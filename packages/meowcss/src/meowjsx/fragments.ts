@@ -1,4 +1,4 @@
-import { isPartDescriptor, type PartDescriptor } from "meowjsx";
+import { isPartDescriptor, partSlot, type PartDescriptor } from "meowjsx";
 import { css as composeCSS, type CSSFragment as Fragment } from "../fragments";
 import type { ClassValue } from "../class-values";
 import type { Condition, TokenRef } from "../values";
@@ -13,7 +13,7 @@ export function css(
 ): CSSFragment {
   const rendered = values.map((value) => {
     if (isPartDescriptor(value)) {
-      return `:where([data-meowui-part=${JSON.stringify(`${value.component}/${value.part}`)}])`;
+      return `:where([data-slot=${JSON.stringify(partSlot(value))}])`;
     }
     return value;
   });

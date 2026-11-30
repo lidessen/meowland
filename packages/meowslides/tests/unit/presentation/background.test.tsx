@@ -31,7 +31,7 @@ function html(background?: SlideBackground, override?: SlideBackground) {
 
 test("omitted backgrounds use the theme and omitted page overrides inherit the whole deck", () => {
   const themed = html();
-  expect(themed).not.toContain('data-meowui-part="presentation/background"');
+  expect(themed).not.toContain('data-slot="presentation-background"');
   expect(themed).toContain('data-background-foreground="theme"');
   const inherited = html(deckBackground);
   expect(inherited).toContain('src="/deck.png"');
@@ -43,10 +43,10 @@ test("a page object replaces the deck and theme resets both decoration and foreg
   const replaced = html(deckBackground, { fill: "#f7f4ed" });
   expect(replaced).toContain("#f7f4ed");
   expect(replaced).not.toContain("/deck.png");
-  expect(replaced).not.toContain('data-meowui-part="presentation/background-overlay"');
+  expect(replaced).not.toContain('data-slot="presentation-background-overlay"');
   expect(replaced).toContain('data-background-foreground="theme"');
   const reset = html(deckBackground, "theme");
-  expect(reset).not.toContain('data-meowui-part="presentation/background"');
+  expect(reset).not.toContain('data-slot="presentation-background"');
   expect(reset).toContain('data-background-foreground="theme"');
 });
 

@@ -15,7 +15,7 @@ test("image previews distinguish pending, ready and failed without activation ta
     });
   });
   await page.goto("/canvas.html?story=image-preview", { waitUntil: "domcontentloaded" });
-  const previews = page.locator('[data-meowui-part="image-preview/root"]');
+  const previews = page.locator('[data-slot="image-preview"]');
   await expect(previews.nth(0)).toHaveAttribute("data-image-state", "ready");
   await expect(previews.nth(0).getByRole("status")).toBeHidden();
   await expect(previews.nth(1).getByRole("status")).toHaveText("Loading image");

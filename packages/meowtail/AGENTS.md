@@ -1,16 +1,14 @@
 # Meowtail component development
 
-`meowtail` is the npm identity. The current code still uses the MeowUI API names, plugin name and
-DOM/CSS markers; [contract v2](CONTRACT.md) replaces them with Meowtail names, `data-slot` and
-MeowCSS-owned theme attributes in one change, and this file is rewritten to v2 in that change.
-Until then, write new code in the current names and do not rename piecemeal.
+`meowtail` is the npm identity. Parts use `data-slot` and theme binding uses `data-meowcss-*`
+attributes. [Contract v2](CONTRACT.md) describes the remaining family migrations.
 
 Implement shared components in this package first, review real content and interactions in Meowbook,
 then let applications adopt them. Applications own business state, components own reusable structure,
 and the standard theme owns the visual implementation. Read the README and the closest existing
 component first; do not start a separate scale.
 When designing new components and compositions, first read this package's README and the
-[original MeowUI design specification](https://github.com/lidessen/rossovia/blob/046b044e1bfde8c79b186fab2948ba2260371790/docs/architecture/ui/meowland-ui-design.md) (historical reference), and derive form and
+[original Meowtail design specification](https://github.com/lidessen/rossovia/blob/046b044e1bfde8c79b186fab2948ba2260371790/docs/architecture/ui/meowland-ui-design.md) (historical reference), and derive form and
 styles from the task; this file adds implementation ownership and wiring conventions.
 
 Read the two sections below before writing a component or its styles. The typechecked copy of both
@@ -106,17 +104,17 @@ values or application classes, while the component's default look remains in the
 
 Put the rules in `src/theme/<area>/<responsibility>.styles.ts`, one family in one file, using the
 `css` template from `meowcss/meowjsx`. Type-import the component and construct `parts<typeof Button>("button")`;
-its members emit `:where([data-meowui-part="<name>/<part>"])`. Declare axes with `defineOptions` in an
+its members emit `:where([data-slot="<name>-<part>"])` and use just `<name>` for the root. Declare axes with `defineOptions` in an
 implementation-free `*.options.ts` module, shared by the component and its theme. Attach
 `style: defineStyleProps(...)` to `meta`. Option attributes are written on the carrier parts named
 in that binding (`root` when omitted), so `options.when({ tone: "accent" })` belongs on one of those
 parts. Hover rules can interpolate `options.attribute` when the selector names the variant.
 
-`createMeowUI({ components })` registers component functions and the style-props adapter. The
-explicit `meowUIComponents` catalog covers the full library; a selective host supplies its own list.
+`createMeowtail({ components })` registers component functions and the style-props adapter. The
+explicit `meowtailComponents` catalog covers the full library; a selective host supplies its own list.
 A new library family goes in that catalog, and its fragment goes in `standardThemeStyles`.
 Components do not hand-write generated marker or option attributes. Importing a styles module does
-not insert CSS; a browser host installs `createMeowUITheme` from `meowtail/web`, which mounts the
+not insert CSS; a browser host installs `createMeowtailTheme` from `meowtail/web`, which mounts the
 theme's `cssText` per document, or mounts it itself with `mountStyles`.
 
 ### Design system
@@ -155,7 +153,7 @@ Density is a theme option, not a token a host redefines. `standardOptions` has t
 (`comfortable`, `compact`): `defineUiTokens` resolves the roles `type.body`, `type.line.body`,
 `type.leading`, `control.regular`, `space.section` and `space.panel` to the theme's own value under
 `comfortable` and to the compact value under `compact`. A host selects it on the theme root or on
-any `data-meowui-scope` region and never writes `--ui-type-body` or `--ui-control-regular`. A theme
+any `data-meowcss-scope` region and never writes `--ui-type-body` or `--ui-control-regular`. A theme
 chooses its default in `defineTheme({ defaults: { density } })` (Iris opens compact). Every theme
 builds its roles with `defineUiTokens`, so they share one token identity and one density axis.
 
@@ -269,14 +267,14 @@ Arrange siblings with `Stack`, `Inline`, or `Grid` and a `gap` of `none`, `compa
 `normal`, or `relaxed` (0, group, section, panel). Judgment for departing from that scale is in
 [Default scale and composition](#default-scale-and-composition).
 
-| Do                                                                                                                                                                                                          | Don't                                                                                                                                                                               |
-| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Style each part through `parts<typeof Component>(name)`, in the theme file for that family.                                                                                                                 | Add a `.css` file, a CSS module, styled-components, Emotion, or Tailwind utilities.                                                                                                 |
-| Put variant axes in shared options and `meta.style` (`defineOptions`, `defineStyleProps`); branch with `options.when` or `options.attribute`.                                                               | Hand-write `data-meowui-part` or `data-option-*`, or select a raw prop name such as `[variant="accent"]`. The style plugin removes the option prop and writes the option attribute. |
-| Take every color, type size, radius, shadow, duration and spacing step from a `uiTokens` role. A length that belongs to one part stays next to that part's selector in the theme file.                      | Hardcode a hex color or a second spacing ramp in the component.                                                                                                                     |
-| Forward a host `className` on the root part. The component looks finished without it.                                                                                                                       | Build the look from a variant class string, or from story-only CSS.                                                                                                                 |
-| Compose siblings with `Stack`, `Inline`, or `Grid`. Those primitives set structural layout (`display`, flex, or grid) through `layoutStyle`; their gap still comes from style props and `layout.styles.ts`. | Copy that inline `style` object onto a visual component for color, font, radius, or padding.                                                                                        |
-| Send an instance measurement the stylesheet cannot know as a custom property: `tokenRef` on `style`, read back by the theme. `tabsCount` and `tabsIndex` are that channel.                                  | Use a `style` object as the theme.                                                                                                                                                  |
+| Do                                                                                                                                                                                                          | Don't                                                                                                                                                                        |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Style each part through `parts<typeof Component>(name)`, in the theme file for that family.                                                                                                                 | Add a `.css` file, a CSS module, styled-components, Emotion, or Tailwind utilities.                                                                                          |
+| Put variant axes in shared options and `meta.style` (`defineOptions`, `defineStyleProps`); branch with `options.when` or `options.attribute`.                                                               | Hand-write `data-slot` or `data-option-*`, or select a raw prop name such as `[variant="accent"]`. The style plugin removes the option prop and writes the option attribute. |
+| Take every color, type size, radius, shadow, duration and spacing step from a `uiTokens` role. A length that belongs to one part stays next to that part's selector in the theme file.                      | Hardcode a hex color or a second spacing ramp in the component.                                                                                                              |
+| Forward a host `className` on the root part. The component looks finished without it.                                                                                                                       | Build the look from a variant class string, or from story-only CSS.                                                                                                          |
+| Compose siblings with `Stack`, `Inline`, or `Grid`. Those primitives set structural layout (`display`, flex, or grid) through `layoutStyle`; their gap still comes from style props and `layout.styles.ts`. | Copy that inline `style` object onto a visual component for color, font, radius, or padding.                                                                                 |
+| Send an instance measurement the stylesheet cannot know as a custom property: `tokenRef` on `style`, read back by the theme. `tabsCount` and `tabsIndex` are that channel.                                  | Use a `style` object as the theme.                                                                                                                                           |
 
 A parent stylesheet addresses that component's own parts. An anonymous node inside the part, such as
 the `svg` in a button, may use a descendant selector from that part. Another component keeps its own
@@ -481,7 +479,7 @@ change.
 ## Reuse boundaries
 
 A component in a given position has exactly one implementation owner: shared structure, interaction,
-and the complete Assistant are implemented in MeowUI `src/` and consumed by applications; product
+and the complete Assistant are implemented in Meowtail `src/` and consumed by applications; product
 business components and state adapters stay in each host. Do not write another Composer, message list,
 navigation, or business panel in stories, workshop, or Storybook at the same position.
 
@@ -532,7 +530,7 @@ The shared style mechanism comes from `meowcss`; do not maintain a second implem
 package. Import typed part composition from `meowcss/meowjsx` and DOM theme binding from
 `meowcss/web`. Theme source uses the TS `css` template. Reference `uiTokens`, `ui` and typed part descriptors, and use options.when for component option
 conditions; do not hand-write generated variable names or build another visual class-name mapping.
-Components declare style options and defaults on `meta.style`, wired by the `createMeowUI` adapter.
+Components declare style options and defaults on `meta.style`, wired by the `createMeowtail` adapter.
 Themes type-import components and runtime-import only implementation-free options modules. The
 selective registration factory imports no complete component catalog. The syntax highlighter stays
 in the code-surface components, so a host registering only Button does not retain its engine graph.
@@ -546,7 +544,7 @@ component a host can use alone gets its own module (`dialog.tsx` re-exports `dia
 items) or a parent's internal pieces may share a module. `tests/unit/tree-shaking.test.ts` guards
 the token, `ui`, Signal-only, presentation-options and Dialog bundles.
 `standardTheme.cssText` is handed to the host for explicit composition: static builds generate CSS
-assets; dynamic documents install `createMeowUITheme` (the theme delivery plugin in `meowtail/web`,
+assets; dynamic documents install `createMeowtailTheme` (the theme delivery plugin in `meowtail/web`,
 built on MeowJSX's `prepareContainer` hook) or use `mountStyles` and clean up; root configuration
 uses `Theme`, `applyTheme`, or `themeAttributes`. Theme delivery stays out of the registry factory,
 so a host that only registers components carries no DOM delivery code

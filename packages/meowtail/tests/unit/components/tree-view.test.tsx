@@ -3,11 +3,11 @@ import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { checkPattern, checkSsrPurity } from "../pattern-kit";
 import { mountComponent } from "./mount";
-import { TreeView, installMeowUI, meowUIComponents } from "../../../src/index";
+import { TreeView, installMeowtail, meowtailComponents } from "../../../src/index";
 
 function html(view: unknown) {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   return createWebRenderer(runtime).renderToHtml(view as never);
 }
 

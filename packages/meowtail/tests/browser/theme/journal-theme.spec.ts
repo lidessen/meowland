@@ -6,8 +6,8 @@ async function open(page: Page, story: string, theme: "standard" | "journal") {
 }
 
 const partOutline = (page: Page) =>
-  page.$$eval("[data-meowui-part]", (nodes) =>
-    nodes.map((node) => `${node.tagName}:${node.getAttribute("data-meowui-part")}`),
+  page.$$eval("[data-slot]", (nodes) =>
+    nodes.map((node) => `${node.tagName}:${node.getAttribute("data-slot")}`),
   );
 
 test("journal paints the same article markup with reading faces and sizes", async ({ page }) => {
@@ -18,7 +18,7 @@ test("journal paints the same article markup with reading faces and sizes", asyn
   await open(page, "blog-article", "journal");
   expect(await partOutline(page)).toEqual(standardParts);
   await expect(page.locator("h1")).toHaveCSS("font-family", /Newsreader/);
-  const paragraph = page.locator("[data-meowui-part='prose/root'] > p").first();
+  const paragraph = page.locator("[data-slot='prose'] > p").first();
   await expect(paragraph).toHaveCSS("font-family", /Newsreader/);
   await expect(paragraph).toHaveCSS("font-size", "19px");
   await expect(paragraph).toHaveCSS("line-height", "33px");

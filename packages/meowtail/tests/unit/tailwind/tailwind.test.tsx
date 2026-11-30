@@ -3,7 +3,7 @@ import { Window } from "happy-dom";
 import { createRuntime, h, signal } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { cn, irisTheme, ui, uiTokens } from "meowtail/theme";
-import { createMeowUITheme, createTailwind, tailwindEngine } from "meowtail/web";
+import { createMeowtailTheme, createTailwind, tailwindEngine } from "meowtail/web";
 import { tailwindThemeSource } from "../../../../../scripts/tailwind-theme";
 import { tailwindThemeCss, tailwindThemeVersion } from "../../../src/web/tailwind-theme.generated";
 import { corpus } from "./shadcn-corpus";
@@ -49,7 +49,7 @@ test("shadcn names paint with Meowland tokens and dark follows the theme attribu
   expect(css).toContain(`color: ${uiTokens.ink.secondary}`);
   expect(css).toContain(`border-color: ${uiTokens.line.edge}`);
   expect(css).toContain(`font-size: ${uiTokens.type.body}`);
-  expect(css).toContain(`[data-meowui-color-scheme="dark"]`);
+  expect(css).toContain(`[data-meowcss-color-scheme="dark"]`);
   expect(css).toContain("prefers-color-scheme: dark");
   // Spacing keeps Tailwind's scale.
   expect(css).toMatch(/\.p-4 \{\s*padding: calc\(var\(--spacing\) \* 4\)/);
@@ -87,10 +87,10 @@ test("createTailwind fills one sheet after ready, follows signals and leaves wit
   expect(style.isConnected).toBe(false);
 });
 
-test("createMeowUITheme compiles utilities by default and opts out with tailwind: false", async () => {
+test("createMeowtailTheme compiles utilities by default and opts out with tailwind: false", async () => {
   const document = documentForTest();
   const root = document.createElement("main");
-  const theme = createMeowUITheme({ theme: irisTheme });
+  const theme = createMeowtailTheme({ theme: irisTheme });
   const mounted = createWebRenderer(createRuntime({ plugins: [theme] })).render(
     h("div", { className: "bg-muted" }),
     root,
@@ -102,7 +102,7 @@ test("createMeowUITheme compiles utilities by default and opts out with tailwind
   mounted.unmount();
   expect(document.querySelector("style[data-meowtail-tailwind]")).toBeNull();
 
-  const plain = createMeowUITheme({ theme: irisTheme, tailwind: false });
+  const plain = createMeowtailTheme({ theme: irisTheme, tailwind: false });
   await plain.ready;
   const disabled = createWebRenderer(createRuntime({ plugins: [plain] })).render(
     h("div", { className: "bg-muted" }),

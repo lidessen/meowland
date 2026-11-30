@@ -11,7 +11,7 @@ test("chart reads each category from the keyboard and carries every value in a t
   // The drawing itself is hidden from assistive technology; the wrapper is the focus target.
   await expect(figure.locator("svg[aria-hidden='true']").first()).toBeAttached();
   await expect(figure.getByRole("list", { name: "Legend" }).getByRole("listitem")).toHaveCount(3);
-  await expect(figure.locator('[data-meowui-part="chart/bar"]')).toHaveCount(12);
+  await expect(figure.locator('[data-slot="chart-bar"]')).toHaveCount(12);
 
   await plot.focus();
   await page.keyboard.press("ArrowRight");
@@ -20,9 +20,9 @@ test("chart reads each category from the keyboard and carries every value in a t
   await page.keyboard.press("End");
   await page.keyboard.press("ArrowLeft");
   await expect(live).toHaveText("Support. January: 38, February: 44, March: No value");
-  await expect(figure.locator('[data-meowui-part="chart/tooltip"]')).toBeVisible();
+  await expect(figure.locator('[data-slot="chart-tooltip"]')).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(figure.locator('[data-meowui-part="chart/tooltip"]')).toBeHidden();
+  await expect(figure.locator('[data-slot="chart-tooltip"]')).toBeHidden();
 
   await figure.getByText("Show data").click();
   const table = figure.getByRole("table", { name: "Tasks completed by team" });
@@ -36,7 +36,7 @@ test("line charts keep their marks through host updates and fit the container", 
   await page.goto("/canvas.html?story=chart");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   const figure = page.getByRole("figure", { name: "Response time" });
-  const line = figure.locator('[data-meowui-part="chart/line"]').first();
+  const line = figure.locator('[data-slot="chart-line"]').first();
   await line.evaluate((element) => {
     (element as unknown as { marked: boolean }).marked = true;
   });
@@ -47,7 +47,7 @@ test("line charts keep their marks through host updates and fit the container", 
   expect(
     await line.evaluate((element) => (element as unknown as { marked?: boolean }).marked),
   ).toBe(true);
-  const svg = figure.locator('[data-meowui-part="chart/svg"]');
+  const svg = figure.locator('[data-slot="chart-svg"]');
   const box = (await svg.boundingBox())!;
   const plot = (await figure.getByRole("group", { name: "Response time" }).boundingBox())!;
   expect(Math.abs(box.width - plot.width)).toBeLessThanOrEqual(1);

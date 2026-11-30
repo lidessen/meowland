@@ -10,7 +10,7 @@ remain in their linked guides.
 
 The presentation player, Reveal, media lifecycle, presentation content layouts, and themes have moved into the separate [MeowSlides](../meowslides/README.md). Meowtail does not depend on the presentation package in reverse, and the old `meowtail/presentation` and root presentation exports are removed; shared UI and layout are still provided by this package.
 
-This package's npm name is `meowtail`; existing APIs such as `createMeowUI`, `installMeowUI`, and `createMeowUICatalog`, along with runtime style identity, stay unchanged. Use the new package import path; do not derive new function names, `data-*` markers, or CSS variables from the package name.
+This package's npm name is `meowtail`; existing APIs such as `createMeowtail`, `installMeowtail`, and `createMeowtailCatalog`, along with runtime style identity, stay unchanged. Use the new package import path; do not derive new function names, `data-*` markers, or CSS variables from the package name.
 
 Agents building an application with this package start with the
 [Meowland skill](https://github.com/lidessen/meowland/blob/main/skills/meowland/SKILL.md) (`npx skills add lidessen/meowland --skill meowland`)
@@ -21,7 +21,7 @@ Application authors writing their own components (the shadcn/ui equivalents, Tai
 ## Runtime compatibility
 
 The `0.4.0-alpha.2` candidate requires `meowjsx@^0.3.0-alpha.1` and `meowcss@^0.3.0-alpha.2`:
-`createMeowUITheme` runs on MeowJSX's `prepareContainer` hook and shares stylesheets through
+`createMeowtailTheme` runs on MeowJSX's `prepareContainer` hook and shares stylesheets through
 MeowCSS's counted `mountStyles`. It uses ordinary components with static `meta`, composed part/ref
 bindings and the class-value theme API. Earlier package generations do not implement that
 authoring contract. The published releases remain listed in the root README.
@@ -29,22 +29,22 @@ authoring contract. The published releases remain listed in the root README.
 ## Minimal browser integration
 
 In a browser entry point containing `<main id="app"></main>`, install two plugins on the runtime that
-renders the page: `createMeowUI` registers the components and `createMeowUITheme` delivers the theme
+renders the page: `createMeowtail` registers the components and `createMeowtailTheme` delivers the theme
 to every Web mount. Rendering is then MeowJSX's own `render`.
 
 ```tsx
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { Button, Inline, Stack, createMeowUI } from "meowtail";
+import { Button, Inline, Stack, createMeowtail } from "meowtail";
 import { standardTheme } from "meowtail/theme";
-import { createMeowUITheme } from "meowtail/web";
+import { createMeowtailTheme } from "meowtail/web";
 
 const root = document.querySelector<HTMLElement>("#app");
 if (!root) throw new Error("Missing app root");
 const runtime = createRuntime({
   plugins: [
-    createMeowUI({ components: [Button, Inline, Stack] }),
-    createMeowUITheme({ theme: standardTheme }),
+    createMeowtail({ components: [Button, Inline, Stack] }),
+    createMeowtailTheme({ theme: standardTheme }),
   ],
 });
 const mounted = createWebRenderer(runtime).render(
@@ -62,16 +62,16 @@ const mounted = createWebRenderer(runtime).render(
 const dispose = () => mounted.unmount();
 ```
 
-For each mount, `createMeowUITheme` puts `theme.cssText` in the container's document (one shared
+For each mount, `createMeowtailTheme` puts `theme.cssText` in the container's document (one shared
 `<style>` per document), binds the theme attributes to the container (`config` selects the scheme
 and other options; a Signal keeps it live) and installs the focus-modality tracker. It also owns the
-page: the document element takes the same theme and selection and is marked `data-meowui-page`, so
+page: the document element takes the same theme and selection and is marked `data-meowtail-page`, so
 the foundation styles paint it with `surface.canvas` and the matching CSS `color-scheme`, and a dark
 scheme never sits on a white page. The first mount in a document sets the page's selection and the
 last one releases it. A region embedded in a page whose ground belongs to the host passes
 `page: false`. A second themed
 render into the same container, or a container inside a shadow root, throws instead of leaving a
-page half-styled. Registration alone (`createMeowUI` without the theme plugin) changes nothing in the
+page half-styled. Registration alone (`createMeowtail` without the theme plugin) changes nothing in the
 document, and a bundle that only registers components carries no theme delivery. Static output does
 not run the theme plugin; deliver CSS at build time as described in
 [Component installation and style delivery](#component-installation-and-style-delivery).
@@ -81,16 +81,16 @@ keep the explicit `mountStyles` and `applyTheme` steps.
 `installFocusModality` from `meowtail/web` makes focus rings follow the keyboard. Browsers disagree on
 `:focus-visible`: Safari also matches it when script moves focus after a tap, so a ring lands on
 what the reader just touched. Like React Aria's input modality, the tracker records whether the last
-input was a pointer or a key on the document element (`data-meowui-focus-modality`). After a pointer,
+input was a pointer or a key on the document element (`data-meowtail-focus-modality`). After a pointer,
 the theme hides every outline focus ring until the next keystroke. Text entry (text inputs, textarea,
 select, `contenteditable`, `role="textbox"`) keeps its focus state either way, and a Menu keeps its
-active row. `createMeowUITheme` installs it with each mount; a host without that plugin installs it
+active row. `createMeowtailTheme` installs it with each mount; a host without that plugin installs it
 once per document, the canvas iframe of a gallery included; calls are counted.
 A page rendered ahead of time inlines `focusModalityScript` instead. Without the tracker, rings follow
 the browser's own `:focus-visible`. Styles inside shadow roots do not see the attribute.
 
 The theme root provides an inheritable body font, font size, line height, and text color; local theme configuration inherits the outer typography, while components still own their own control and heading scales.
-This does not include a global `html/body` margin reset or page whitespace, and does not automatically reset arbitrary `h1/h2/p`; the page background and color scheme come only from a page that `createMeowUITheme` owns.
+This does not include a global `html/body` margin reset or page whitespace, and does not automatically reset arbitrary `h1/h2/p`; the page background and color scheme come only from a page that `createMeowtailTheme` owns.
 Use `PageFrame` / `Container` for page space, `Stack` for related content, and `Inline` for a group of actions; the complete Assistant can use `AssistantView` directly, without rebuilding a page from bare Cards.
 `CardHeader/Title/Content/Footer` express relationships inside a card, while native content follows document semantics; do not wrap every layer of content in its own surface.
 Compare Meowbook's `buttons`, `card-composition`, and `workspace-composition`; they show action relationships, card structure, and a scrolling workspace respectively. A stress state does not mean the product must display all states at once.
@@ -116,7 +116,7 @@ tests/
 Product facts, navigation adaptation, and application-specific styles stay in the host; this package provides shared activity panels, the complete Assistant composition, shared page shells, and region layouts, so consumers do not need to rebuild whole pages.
 Shared components keep visual extension points for host applications through
 className, and the standard theme provides default styles from `meowtail/theme`
-in the same package based on the registry's component/part identity. The MeowUI registry is a runtime contract
+in the same package based on the registry's component/part identity. The Meowtail registry is a runtime contract
 and installation entry point, not a shadcn-style source distribution directory.
 
 ## Current components
@@ -140,7 +140,7 @@ cross-module contracts and shared use between built-ins and extensions.
 The original product's wiring and UI acceptance are historical evidence and cannot replace independent verification after this library's migration.
 
 `CodeBlock` accepts raw `code` and an optional `language`, loads Shiki highlighting on demand for known syntaxes, and provides independent copy and soft-wrap toggles.
-Shiki is reached only from the `CodeBlock` and `ReadBlock` modules. `JsonBlock` and `AssistantView` render a code surface, so importing either one pulls the same highlighter. Importing `standardTheme`, `createMeowUI`, or any other component does not. The package declares `sideEffects: false`, which lets a bundler drop those modules when their exports are unused. The highlighter stays on demand for a mounted code surface; it is not registered as a side effect of the theme.
+Shiki is reached only from the `CodeBlock` and `ReadBlock` modules. `JsonBlock` and `AssistantView` render a code surface, so importing either one pulls the same highlighter. Importing `standardTheme`, `createMeowtail`, or any other component does not. The package declares `sideEffects: false`, which lets a bundler drop those modules when their exports are unused. The highlighter stays on demand for a mounted code surface; it is not registered as a side effect of the theme.
 
 `MermaidDiagram` draws Mermaid `source` as themed SVG with [Pele](https://pele.run), loaded on demand when a diagram mounts (each diagram type is its own chunk), so a host that never draws one does not bundle it. Pele's variables take the library's roles: shapes on the overlay rung with the control hairline, groups on the canvas rung, connectors in tertiary ink, emphasis in the accent and charts in `chartTokens` order. Charts follow the data-visualization rules: a pie reads as a donut with surface gaps and round legend dots, bars narrow to thin marks with a rounded end, line points are ringed in the surface, and grid and axes recede; text draws at the body size, and colors follow the scheme without a redraw. A Signal `source` redraws in place. Before the client mounts it, in server or static output, and when the source cannot be drawn, the component shows the source as text, with one error line on failure. Links, images and icons inside diagrams are off, and `limits` bounds the source (50,000 characters) and the edges (2,000) because drawing is synchronous. `title`, `caption`, `actions` and `onCopy` work as on `CodeBlock`; `zoom` (`"auto"` by default, fixed for the mount) shows zoom controls when the diagram is larger than its frame.
 Wrapping changes only the display; copying preserves the original whitespace. Soft wrap and copy are compact icon buttons named for assistive technology; a successful copy turns the copy icon into a check named "Copied" for a moment and is announced, and a failed copy shows one danger line aligned with the code until the next try. The host can bind `onCopy` to another
@@ -632,9 +632,9 @@ master-detail lists, `Status` beside detail titles, `Stat` in `Card`s for overvi
 
 ```ts
 import { ottrTheme } from "meowtail/theme";
-import { createMeowUITheme } from "meowtail/web";
+import { createMeowtailTheme } from "meowtail/web";
 
-const theme = createMeowUITheme({ theme: ottrTheme });
+const theme = createMeowtailTheme({ theme: ottrTheme });
 ```
 
 ### Density
@@ -645,18 +645,18 @@ selects it with the theme selection instead of redefining `--ui-type-body` or
 `--ui-control-regular`, and a single region can differ from the page:
 
 ```ts
-import { createMeowUITheme } from "meowtail/web";
+import { createMeowtailTheme } from "meowtail/web";
 import { ottrTheme, standardOptions } from "meowtail/theme";
 
-createMeowUITheme({ theme: ottrTheme, config: standardOptions.select({ density: "compact" }) });
+createMeowtailTheme({ theme: ottrTheme, config: standardOptions.select({ density: "compact" }) });
 ```
 
 ```html
-<section data-meowui-scope data-option-meowui-density="compact">...</section>
+<section data-meowcss-scope data-option-meowtail-density="compact">...</section>
 ```
 
 A host that writes theme attributes by hand (rather than `themeAttributes`, `applyTheme` or
-`createMeowUITheme`) must add `data-option-meowui-density` with the theme's default, or the roles
+`createMeowtailTheme`) must add `data-option-meowtail-density` with the theme's default, or the roles
 density moves stay undefined. A theme builds its roles with `defineUiTokens(values)`, which resolves
 density, and picks its default in `defineTheme({ defaults: { scheme, density } })`.
 
@@ -684,9 +684,9 @@ optional web faces: Geist for titles, Inter for text and Geist Mono for ids, com
 
 ```ts
 import { irisTheme } from "meowtail/theme";
-import { createMeowUITheme } from "meowtail/web";
+import { createMeowtailTheme } from "meowtail/web";
 
-const theme = createMeowUITheme({ theme: irisTheme });
+const theme = createMeowtailTheme({ theme: irisTheme });
 ```
 
 Iris is also in the registry as the `iris` theme preset next to `ottr` and `pine`.
@@ -701,9 +701,9 @@ fonts, including CJK. Illustrations, mascots, and page layouts stay with each ap
 
 ```ts
 import { doodleTheme } from "meowtail/theme";
-import { createMeowUITheme } from "meowtail/web";
+import { createMeowtailTheme } from "meowtail/web";
 
-const theme = createMeowUITheme({ theme: doodleTheme });
+const theme = createMeowtailTheme({ theme: doodleTheme });
 ```
 
 Doodle uses independent control stroke, resting lift, and press roles, so the ink border stays
@@ -719,9 +719,9 @@ Inter web font. The monospace stack prefers IBM Plex Mono when supplied by the h
 
 ```ts
 import { pineTheme } from "meowtail/theme";
-import { createMeowUITheme } from "meowtail/web";
+import { createMeowtailTheme } from "meowtail/web";
 
-const theme = createMeowUITheme({ theme: pineTheme });
+const theme = createMeowtailTheme({ theme: pineTheme });
 ```
 
 All built-in themes share one theme root name and one set of `--ui-*` variables, so mount one theme per document. `standardUiTokenValues` and the `UiTokenValues` type let a host value the same roles for its own
@@ -831,7 +831,7 @@ A browser host normally installs both through the runtime, as in
 [Minimal browser integration](#minimal-browser-integration). The pieces below are what those two
 plugins do, and what a static host or a host with its own delivery uses directly.
 
-`createMeowUI({ components })` registers
+`createMeowtail({ components })` registers
 an explicit list of component functions and the style-props adapter. `standardTheme.cssText` provides
 the complete CSS with variable declarations, component rules and built-in utility classes. A dynamic
 host can assemble it like this:
@@ -839,11 +839,11 @@ host can assemble it like this:
 ```tsx
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { Button, createMeowUI } from "meowtail";
+import { Button, createMeowtail } from "meowtail";
 import { standardTheme, standardOptions } from "meowtail/theme";
 import { applyTheme, mountStyles } from "meowcss/web";
 
-const runtime = createRuntime({ plugins: [createMeowUI({ components: [Button] })] });
+const runtime = createRuntime({ plugins: [createMeowtail({ components: [Button] })] });
 const web = createWebRenderer(runtime);
 const removeStyles = mountStyles(container.ownerDocument, standardTheme.cssText);
 const removeTheme = applyTheme(
@@ -859,9 +859,9 @@ removeTheme();
 removeStyles();
 ```
 
-When using defaultRuntime, call `installMeowUI({ components: [Button] }, defaultRuntime)` and use the
+When using defaultRuntime, call `installMeowtail({ components: [Button] }, defaultRuntime)` and use the
 same runtime for the initial render and dynamic controls. Hosts that need the complete catalog import
-`meowUIComponents` and pass it explicitly; selective registration does not import that catalog into the
+`meowtailComponents` and pass it explicitly; selective registration does not import that catalog into the
 factory. Register the component families rendered by the host and its compositions on that runtime.
 No separate standard theme plugin needs to be installed. Valid values, defaults and carrier parts for
 style props are declared by `meta.style: defineStyleProps(...)`; the adapter consumes the props so
@@ -877,7 +877,7 @@ A static host that bundles that `.css` file with Bun runs `removeLegacyIsFallbac
 rules, and iOS Safari matches one of them on every container of a focused control.
 Source code maintains no `.css` files, and generated CSS is still a browser asset. Module imports themselves do not access the DOM;
 `mountStyles` shares one `<style>` per document and stylesheet text across its holders, including
-`createMeowUITheme`, and the last cleanup removes it; a host that assembles its own CSS text still
+`createMeowtailTheme`, and the last cleanup removes it; a host that assembles its own CSS text still
 assembles it once per document.
 
 ### Root configuration and local overrides

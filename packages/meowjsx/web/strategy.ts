@@ -1,6 +1,7 @@
 import { isSignal, unwrap, type RendererCleanup, type RenderStrategy } from "../src/index";
 import { ATTRIBUTE_NAMES, HTML_NAMESPACE, SVG_NAMESPACE, isRecord } from "./html-facts";
 import { classText } from "../src/style";
+import { bindElementPart } from "./parts";
 
 /** DOM nodes are text, comment, and element nodes; the strategy owns all three. */
 export type DomNode = Node;
@@ -151,6 +152,9 @@ export function createDomStrategy(): RenderStrategy<DomNode> {
     },
     setProperty(node, name, value) {
       return setDOMProperty(node as unknown as Element, name, value);
+    },
+    bindPart(node, part) {
+      return bindElementPart(node as Element, part);
     },
     ownsChildren(vnode) {
       return Object.hasOwn(vnode.props, "dangerouslySetInnerHTML");

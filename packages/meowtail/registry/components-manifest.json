@@ -1525,7 +1525,7 @@
       "time",
       "status",
       "content",
-      "actions",
+      "actionGroup",
       "header",
       "footer"
     ],
@@ -4871,7 +4871,7 @@
     "symbol": "Page",
     "description": "A content page inside an existing host region: it arranges the identity block, an optional toolbar and notice, and the page content column. It creates no viewport and owns no scrolling; `PageFrame` stays the frame primitive for shells and dialogs. The identity block needs a `title` or a `header`; without either the page is only its toolbar, notice and content. Slots are fixed for the mount: presence decides whether a region renders, while a Signal passed as slot content still updates its text.",
     "status": "Beta",
-    "parts": ["root", "header", "eyebrow", "toolbar", "notice", "content"],
+    "parts": ["root", "heading", "eyebrow", "toolbar", "notice", "content"],
     "options": {},
     "props": [
       {

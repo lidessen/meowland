@@ -6,7 +6,7 @@ import { AssistantView } from "../../../src/chat/assistant";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { installMeowUI, meowUIComponents } from "meowtail";
+import { installMeowtail, meowtailComponents } from "meowtail";
 
 describe("Assistant draft acceptance", () => {
   const sent = { id: "a", name: "sent.txt", url: "https://example.com/a", mediaType: "text/plain" };
@@ -89,7 +89,7 @@ describe("Assistant safe rich text", () => {
 describe("Assistant public composition", () => {
   const render = (props: Parameters<typeof AssistantView>[0]) => {
     const runtime = createRuntime();
-    installMeowUI({ components: meowUIComponents }, runtime);
+    installMeowtail({ components: meowtailComponents }, runtime);
     return createWebRenderer(runtime).renderToHtml(h(AssistantView, props));
   };
   test("a controlled draft requires its host change callback or explicit read-only mode", () => {
@@ -142,11 +142,9 @@ describe("Assistant public composition", () => {
         },
       ]),
     });
-    const bubbles = html.match(/data-meowui-part="chat-bubble\/root"/g) ?? [];
+    const bubbles = html.match(/data-slot="chat-bubble"/g) ?? [];
     expect(bubbles).toHaveLength(1);
-    expect(html.indexOf('data-meowui-part="chat-bubble/root"')).toBeLessThan(
-      html.indexOf("Question text"),
-    );
+    expect(html.indexOf('data-slot="chat-bubble"')).toBeLessThan(html.indexOf("Question text"));
     expect(html.indexOf("Question text")).toBeLessThan(html.indexOf("Reply text"));
   });
 
@@ -162,10 +160,10 @@ describe("Assistant public composition", () => {
       onAnswer: () => undefined,
     });
     expect(html.split(">Read source<")).toHaveLength(2);
-    expect(html).toContain('data-meowui-part="status-dot/root"');
+    expect(html).toContain('data-slot="status-dot"');
     expect(html).toContain('aria-hidden="true"');
-    const questionRoot = html.indexOf('data-meowui-part="assistant-question/root"');
-    const actionRow = html.indexOf('data-meowui-part="chat-question/actions"');
+    const questionRoot = html.indexOf('data-slot="assistant-question"');
+    const actionRow = html.indexOf('data-slot="chat-question-actions"');
     const answerButton = html.indexOf(">Answer</button>");
     expect(questionRoot).toBeGreaterThanOrEqual(0);
     expect(actionRow).toBeGreaterThan(questionRoot);
@@ -269,7 +267,7 @@ test("Assistant signals update mounted controls and copy", async () => {
   const root = dom.document.createElement("div");
   dom.document.body.append(root);
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const readOnly = signal(false);
   const labels = signal({
     title: "First title",

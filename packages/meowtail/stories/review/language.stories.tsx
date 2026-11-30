@@ -488,7 +488,7 @@ export const ContentCarriersStory = defineStory({
             name: "component-design-language-and-interaction-states.md",
             mediaType: "text/markdown",
             sizeBytes: 2468,
-            url: "data:text/plain,MeowUI%20design%20sample",
+            url: "data:text/plain,Meowtail%20design%20sample",
             onPreview: () =>
               (document.getElementById("attachment-preview") as HTMLDialogElement).showModal(),
           },

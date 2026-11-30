@@ -128,7 +128,7 @@ export const dialogStyles = css`
   }
 
   @media (pointer: coarse) {
-    ${dialogActionsPartRefs.root}[data-meowui-part] > * {
+    ${dialogActionsPartRefs.root}[data-slot] > * {
       min-width: 44px;
       min-height: 44px;
     }

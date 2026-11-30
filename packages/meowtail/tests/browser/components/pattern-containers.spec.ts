@@ -11,14 +11,12 @@ test("action rails anchor groups and keep submit visible; meta rows keep facts a
     await page.goto("/canvas.html?story=pattern-containers");
     await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
 
-    const rails = page.locator('[data-meowui-part="action-rail/root"]');
+    const rails = page.locator('[data-slot="action-rail"]');
     expect(await rails.count()).toBe(2);
     for (const rail of await rails.all()) {
       const geometry = await rail.evaluate((element) => {
         const box = (part: string) => {
-          const target = element.querySelector<HTMLElement>(
-            `[data-meowui-part="action-rail/${part}"]`,
-          )!;
+          const target = element.querySelector<HTMLElement>(`[data-slot="action-rail-${part}"]`)!;
           const bounds = target.getBoundingClientRect();
           return { left: bounds.left, right: bounds.right, top: bounds.top, bottom: bounds.bottom };
         };
@@ -36,7 +34,7 @@ test("action rails anchor groups and keep submit visible; meta rows keep facts a
       expect(geometry.submit.right).toBeLessThanOrEqual(geometry.root.right + 1);
     }
 
-    const metaRows = page.locator('[data-meowui-part="meta-row/root"]');
+    const metaRows = page.locator('[data-slot="meta-row"]');
     expect(await metaRows.count()).toBe(3);
     const values = await metaRows
       .locator('[role="progressbar"]')
@@ -44,7 +42,7 @@ test("action rails anchor groups and keep submit visible; meta rows keep facts a
     expect(values).toEqual(["45", "72", "72"]);
     const separators = await metaRows.evaluateAll((elements) =>
       elements.map(
-        (element) => element.querySelectorAll('[data-meowui-part="meta-row/separator"]').length,
+        (element) => element.querySelectorAll('[data-slot="meta-row-separator"]').length,
       ),
     );
     expect(separators).toEqual([3, 2, 0]);
@@ -61,7 +59,7 @@ test("narrow action rails keep long labels and fixed icon actions visible and op
   await page.goto("/canvas.html?story=pattern-containers");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
 
-  const rails = page.locator('[data-meowui-part="action-rail/root"]');
+  const rails = page.locator('[data-slot="action-rail"]');
   for (const scenario of ["long trailing", "unbroken trailing", "unbroken leading"]) {
     const rail = scenario === "unbroken leading" ? rails.nth(0) : rails.nth(1);
     await rail.evaluate((element, current) => {
@@ -69,7 +67,7 @@ test("narrow action rails keep long labels and fixed icon actions visible and op
       root.style.width = "280px";
       const slot = current === "unbroken leading" ? "leading" : "trailing";
       const button = root.querySelector<HTMLElement>(
-        `[data-meowui-part="action-rail/${slot}"] > [data-meowui-part="button/root"]`,
+        `[data-slot="action-rail-${slot}"] > [data-slot="button"]`,
       )!;
       button.textContent = current.startsWith("unbroken")
         ? "AnUnbrokenProviderOrAttachmentSelectionThatMustRemainReachable"

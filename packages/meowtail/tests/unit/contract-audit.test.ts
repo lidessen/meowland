@@ -30,8 +30,8 @@ function audit(readSource = read, storyFiles = stories) {
   const violations: Violation[] = [];
   const components: { name: string; source: string }[] = [];
   const registry = readSource("src/registry/index.ts");
-  const entries = registry.match(/export const meowUIComponents\s*=\s*\[([\s\S]*?)\]/)?.[1];
-  if (!entries) throw new Error("Cannot read meowUIComponents");
+  const entries = registry.match(/export const meowtailComponents\s*=\s*\[([\s\S]*?)\]/)?.[1];
+  if (!entries) throw new Error("Cannot read meowtailComponents");
   const registered = entries
     .split(",")
     .map((entry) => entry.trim())

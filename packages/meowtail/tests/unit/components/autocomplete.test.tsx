@@ -4,11 +4,11 @@ import { checkPattern, checkSsrPurity } from "../pattern-kit";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Autocomplete, Field, installMeowUI, meowUIComponents } from "../../../src/index";
+import { Autocomplete, Field, installMeowtail, meowtailComponents } from "../../../src/index";
 
 function html(view: unknown) {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   return createWebRenderer(runtime).renderToHtml(view as never);
 }
 

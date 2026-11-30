@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { installMeowUI, meowUIComponents } from "../../../src/registry";
+import { installMeowtail, meowtailComponents } from "../../../src/registry";
 import {
   Button,
   Card,
@@ -17,7 +17,7 @@ import { standardTheme, uiTokens } from "../../../src/theme";
 
 function web() {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   return createWebRenderer(runtime);
 }
 
@@ -36,22 +36,30 @@ test("Section renders title, description, actions, content and footer as named p
       <p>Email digests are sent once a day.</p>
     </Section>,
   );
-  expect(html).toContain('<section data-variant="plain" data-meowui-part="section/root">');
-  for (const part of ["root", "header", "title", "description", "actions", "content", "footer"])
-    expect(html).toContain(`data-meowui-part="section/${part}"`);
-  expect(html).toContain('<h2 data-meowui-part="section/title">Notifications</h2>');
+  expect(html).toContain('<section data-variant="plain" data-slot="section">');
+  for (const part of [
+    "section",
+    "section-header",
+    "section-title",
+    "section-description",
+    "section-actions",
+    "section-content",
+    "section-footer",
+  ])
+    expect(html).toContain(`data-slot="${part}"`);
+  expect(html).toContain('<h2 data-slot="section-title">Notifications</h2>');
   expect(html).toContain(
-    '<p data-meowui-part="section/description">Choose how the project reaches you.</p>',
+    '<p data-slot="section-description">Choose how the project reaches you.</p>',
   );
-  expect(html).toContain('<footer data-meowui-part="section/footer">');
-  expect(html.indexOf('data-meowui-part="section/header"')).toBeLessThan(
-    html.indexOf('data-meowui-part="section/content"'),
+  expect(html).toContain('<footer data-slot="section-footer">');
+  expect(html.indexOf('data-slot="section-header"')).toBeLessThan(
+    html.indexOf('data-slot="section-content"'),
   );
 });
 
 test("Section derives its heading level from the surrounding region", () => {
   const standalone = web().renderToHtml(<Section title="Standalone">Body</Section>);
-  expect(standalone).toContain('<h2 data-meowui-part="section/title">Standalone</h2>');
+  expect(standalone).toContain('<h2 data-slot="section-title">Standalone</h2>');
 
   const nested = web().renderToHtml(
     <Page title="Page title">
@@ -62,9 +70,9 @@ test("Section derives its heading level from the surrounding region", () => {
       </Section>
     </Page>,
   );
-  expect(nested).toContain('<h2 data-meowui-part="section/title">Direct section</h2>');
-  expect(nested).toContain('<h3 data-meowui-part="section/title">Nested section</h3>');
-  expect(nested).toContain('<h4 data-meowui-part="section/title">Third level</h4>');
+  expect(nested).toContain('<h2 data-slot="section-title">Direct section</h2>');
+  expect(nested).toContain('<h3 data-slot="section-title">Nested section</h3>');
+  expect(nested).toContain('<h4 data-slot="section-title">Third level</h4>');
 });
 
 test("Section heading depth stops at h6 instead of producing invalid heading tags", () => {
@@ -84,8 +92,8 @@ test("Section heading depth stops at h6 instead of producing invalid heading tag
     </Page>,
   );
   expect(html).not.toMatch(/<h7/);
-  expect(html).toContain('<h6 data-meowui-part="section/title">Six</h6>');
-  expect(html).toContain('<h6 data-meowui-part="section/title">Seven</h6>');
+  expect(html).toContain('<h6 data-slot="section-title">Six</h6>');
+  expect(html).toContain('<h6 data-slot="section-title">Seven</h6>');
 });
 
 test("A title-less grouping wrapper passes the heading level through", () => {
@@ -100,9 +108,9 @@ test("A title-less grouping wrapper passes the heading level through", () => {
     </Page>,
   );
   // Page h1 is followed by the grouped h2, not a skipped h3.
-  expect(grouped).toContain('<h2 data-meowui-part="section/title">Grouped child</h2>');
-  expect(grouped).toContain('<h2 data-meowui-part="section/title">Described grouped child</h2>');
-  expect(grouped.match(/data-meowui-part="section\/title"/g)).toHaveLength(2);
+  expect(grouped).toContain('<h2 data-slot="section-title">Grouped child</h2>');
+  expect(grouped).toContain('<h2 data-slot="section-title">Described grouped child</h2>');
+  expect(grouped.match(/data-slot="section-title"/g)).toHaveLength(2);
   expect(grouped).not.toMatch(/<h3[\s>]/);
 
   const doubleGrouped = web().renderToHtml(
@@ -114,7 +122,7 @@ test("A title-less grouping wrapper passes the heading level through", () => {
       </Section>
     </Page>,
   );
-  expect(doubleGrouped).toContain('<h2 data-meowui-part="section/title">Deep grouped child</h2>');
+  expect(doubleGrouped).toContain('<h2 data-slot="section-title">Deep grouped child</h2>');
   expect(doubleGrouped).not.toMatch(/<h3[\s>]/);
 
   const standalone = web().renderToHtml(
@@ -122,9 +130,7 @@ test("A title-less grouping wrapper passes the heading level through", () => {
       <Section title="Standalone grouped child">Body</Section>
     </Section>,
   );
-  expect(standalone).toContain(
-    '<h2 data-meowui-part="section/title">Standalone grouped child</h2>',
-  );
+  expect(standalone).toContain('<h2 data-slot="section-title">Standalone grouped child</h2>');
 });
 
 test("Section without identity slots is a grouping wrapper with content only", () => {
@@ -133,11 +139,11 @@ test("Section without identity slots is a grouping wrapper with content only", (
       <p>Only the content.</p>
     </Section>,
   );
-  expect(html).toContain('data-meowui-part="section/root"');
-  expect(html).toContain('data-meowui-part="section/content"');
+  expect(html).toContain('data-slot="section"');
+  expect(html).toContain('data-slot="section-content"');
   expect(html).toContain("<p>Only the content.</p>");
-  expect(html).not.toContain('data-meowui-part="section/header"');
-  expect(html).not.toContain('data-meowui-part="section/title"');
+  expect(html).not.toContain('data-slot="section-header"');
+  expect(html).not.toContain('data-slot="section-title"');
   expect(html).not.toMatch(/<h[1-6][\s>]/);
 });
 
@@ -147,15 +153,13 @@ test("the card variant wraps the plain section in the existing Card surface", ()
       <p>Choose where the project reaches you.</p>
     </Section>,
   );
-  expect(html.match(/data-meowui-part="card\/root"/g)).toHaveLength(1);
+  expect(html.match(/data-slot="card"/g)).toHaveLength(1);
   expect(html).toContain('data-option-card-variant="surface"');
   expect(html).toContain('data-variant="card"');
   // The Card is the outer surface; the section keeps its own parts inside it.
-  expect(html.indexOf('data-meowui-part="card/root"')).toBeLessThan(
-    html.indexOf('data-meowui-part="section/root"'),
-  );
-  expect(html).toContain('data-meowui-part="section/content"');
-  expect(html).toContain('data-meowui-part="section/footer"');
+  expect(html.indexOf('data-slot="card"')).toBeLessThan(html.indexOf('data-slot="section"'));
+  expect(html).toContain('data-slot="section-content"');
+  expect(html).toContain('data-slot="section-footer"');
 });
 
 test("Section can keep its plain variant inside an existing Card without a second surface", () => {
@@ -166,14 +170,22 @@ test("Section can keep its plain variant inside an existing Card without a secon
       </Section>
     </Card>,
   );
-  expect(html.match(/data-meowui-part="card\/root"/g)).toHaveLength(1);
-  expect(html).toContain('<section data-variant="plain" data-meowui-part="section/root">');
-  expect(html).toContain('<h2 data-meowui-part="section/title">Nested region</h2>');
+  expect(html.match(/data-slot="card"/g)).toHaveLength(1);
+  expect(html).toContain('<section data-variant="plain" data-slot="section">');
+  expect(html).toContain('<h2 data-slot="section-title">Nested region</h2>');
 });
 
 test("the standard theme paints every section part with the shared spacing step", () => {
-  for (const part of ["root", "header", "title", "description", "actions", "content", "footer"])
-    expect(standardTheme.cssText).toContain(`data-meowui-part="section/${part}"`);
+  for (const part of [
+    "section",
+    "section-header",
+    "section-title",
+    "section-description",
+    "section-actions",
+    "section-content",
+    "section-footer",
+  ])
+    expect(standardTheme.cssText).toContain(`data-slot="${part}"`);
   expect(standardTheme.cssText).toContain(uiTokens.space.group.name);
 });
 

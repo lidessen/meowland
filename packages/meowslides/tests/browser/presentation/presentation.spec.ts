@@ -395,7 +395,7 @@ test("contain mode does not leave the unscaled canvas as empty horizontal scroll
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const first = page.getByRole("region", { name: "First test deck", exact: true });
-  const viewport = first.locator('[data-meowui-part="presentation/viewport"]');
+  const viewport = first.locator('[data-slot="presentation-viewport"]');
   await expect
     .poll(() => viewport.evaluate((element) => element.scrollWidth - element.clientWidth))
     .toBeLessThanOrEqual(1);

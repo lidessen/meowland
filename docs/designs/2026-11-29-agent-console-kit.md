@@ -25,7 +25,7 @@ The current console reaches the same Meowtail parts with host CSS (rail and bar 
 underline SegmentedControl, card shadows, compact sizing through redefined tokens). The Workcells
 redesign is built in Workcells first, with host components that use only public exports. This plan
 lists what Meowtail must provide so those host components can be deleted and the console has no
-host selector on `[data-meowui-part]`.
+host selector on `[data-slot]`.
 
 ## Decision: where the new look goes
 
@@ -379,7 +379,7 @@ partial last row and static children, the ring Progress duplicating the first me
 3. **One state vocabulary** for StatusDot, ToolCall, TaskList and Timeline (the curation decision in
    the maturity plan, phase 4), including the glyph appearance and the review and blocked mapping.
 4. **Host-CSS audit enforced in Workcells**: the audit from the maturity plan, phase 0, run against
-   the Workcells build; the count of host rules matching `[data-meowui-part]` must reach zero.
+   the Workcells build; the count of host rules matching `[data-slot]` must reach zero.
 5. **Story matrix coverage** for every new option and state in light, dark, wide and phone, with the
    new preset added to the matrix.
 6. **Streaming hooks**: `follow` scrolling shared by OutputBlock, LogView and the Assistant scroll

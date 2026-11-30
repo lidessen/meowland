@@ -9,9 +9,9 @@ import {
   DialogHeader,
   Menu,
   PageFrame,
-  meowUIComponents,
+  meowtailComponents,
   mountRegionLayout,
-  installMeowUI,
+  installMeowtail,
 } from "meowtail";
 
 const LabelContext = createContext("missing-context");
@@ -183,7 +183,7 @@ export const Inspector = defineStory({
   id: "capture/inspector",
   render: () => <InspectorApp />,
   setup({ root, runtime, onCleanup }) {
-    onCleanup(installMeowUI({ components: meowUIComponents }, runtime));
+    onCleanup(installMeowtail({ components: meowtailComponents }, runtime));
     const host = root.querySelector<HTMLElement>("[data-inspector-shadow]")!;
     const layout = mountRegionLayout(
       host,

@@ -10,12 +10,12 @@ test("slide regions allocate the remaining canvas for every slot and logical col
   for (const combination of ["both", "header", "footer", "neither"]) {
     for (const columns of ["single", "equal", "wide-start", "wide-end"]) {
       await picker.selectOption(`${combination}-${columns}`);
-      const layout = page.locator('[data-meowui-part="presentation-layout/root"]');
-      const body = layout.locator('[data-meowui-part="presentation-layout/body"]');
-      await expect(layout.locator('[data-meowui-part="presentation-layout/header"]')).toHaveCount(
+      const layout = page.locator('[data-slot="presentation-layout"]');
+      const body = layout.locator('[data-slot="presentation-layout-body"]');
+      await expect(layout.locator('[data-slot="presentation-layout-header"]')).toHaveCount(
         combination === "both" || combination === "header" ? 1 : 0,
       );
-      await expect(layout.locator('[data-meowui-part="presentation-layout/footer"]')).toHaveCount(
+      await expect(layout.locator('[data-slot="presentation-layout-footer"]')).toHaveCount(
         combination === "both" || combination === "footer" ? 1 : 0,
       );
       const geometry = await body.evaluate((element) => ({
@@ -32,11 +32,11 @@ test("slide regions allocate the remaining canvas for every slot and logical col
           1,
         );
       }
-      await expect(page.locator('[data-meowui-part="presentation/diagnostic"]')).toBeHidden();
+      await expect(page.locator('[data-slot="presentation-diagnostic"]')).toBeHidden();
     }
   }
   await picker.selectOption("both-wide-end");
-  const body = page.locator('[data-meowui-part="presentation-layout/body"]');
+  const body = page.locator('[data-slot="presentation-layout-body"]');
   const logicalColumns = await body.evaluate(
     (element) => getComputedStyle(element).gridTemplateColumns,
   );
@@ -50,7 +50,7 @@ test("slide regions allocate the remaining canvas for every slot and logical col
     content.textContent = "Long content remains diagnostic. ".repeat(250);
     element.append(content);
   });
-  await expect(page.locator('[data-meowui-part="presentation/diagnostic"]')).toBeVisible();
+  await expect(page.locator('[data-slot="presentation-diagnostic"]')).toBeVisible();
 });
 
 test("common slide recipes fit their canvas and preserve the numbered flow", async ({ page }) => {
@@ -60,10 +60,10 @@ test("common slide recipes fit their canvas and preserve the numbered flow", asy
   const picker = page.getByRole("combobox", { name: "Choose slide" });
   for (const id of ["title", "media", "comparison", "metric", "process", "summary"]) {
     await picker.selectOption(id);
-    await expect(page.locator('[data-meowui-part="presentation/diagnostic"]')).toBeHidden();
+    await expect(page.locator('[data-slot="presentation-diagnostic"]')).toBeHidden();
     expect(
       await page
-        .locator('[data-meowui-part="presentation-layout/body"]')
+        .locator('[data-slot="presentation-layout-body"]')
         .evaluate((element) => element.scrollHeight <= element.clientHeight + 1),
     ).toBe(true);
     if (id === "media") {
@@ -76,8 +76,6 @@ test("common slide recipes fit their canvas and preserve the numbered flow", asy
         .toBeGreaterThan(0);
     }
     if (id === "process")
-      await expect(
-        page.locator('[data-meowui-part="presentation-layout/body"] ol > li'),
-      ).toHaveCount(3);
+      await expect(page.locator('[data-slot="presentation-layout-body"] ol > li')).toHaveCount(3);
   }
 });

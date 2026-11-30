@@ -3,7 +3,7 @@ import { Window } from "happy-dom";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { installMeowUI, meowUIComponents } from "../../../src/registry";
+import { installMeowtail, meowtailComponents } from "../../../src/registry";
 import { NavList, type NavListItem } from "../../../src/components/nav-list";
 
 const dom = new Window() as unknown as Record<string, unknown>;
@@ -27,7 +27,7 @@ for (const key of [
 
 function renderer() {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   return createWebRenderer(runtime);
 }
 
@@ -77,7 +77,7 @@ test("NavList renders a labelled nav landmark with groups and item slots", () =>
   );
   expect(html).toContain('class="host-nav"');
   expect(html).toContain('aria-label="Documentation"');
-  expect(html).toContain('data-meowui-part="nav-list/root"');
+  expect(html).toContain('data-slot="nav-list"');
   for (const part of [
     "root",
     "group",
@@ -90,18 +90,20 @@ test("NavList renders a labelled nav landmark with groups and item slots", () =>
     "meta",
     "description",
   ])
-    expect(html).toContain(`data-meowui-part="nav-list/${part}"`);
-  expect(html).toContain('<section id="overview" data-meowui-part="nav-list/group">');
-  expect(html).toContain('<h2 data-meowui-part="nav-list/groupTitle">Overview</h2>');
-  expect([...html.matchAll(/data-meowui-part="nav-list\/groupTitle"/g)]).toHaveLength(2);
-  expect([...html.matchAll(/data-meowui-part="nav-list\/item"/g)]).toHaveLength(3);
+    expect(html).toContain(
+      `data-slot="${part === "root" ? "nav-list" : part === "groupTitle" ? "nav-list-group-title" : `nav-list-${part}`}"`,
+    );
+  expect(html).toContain('<section id="overview" data-slot="nav-list-group">');
+  expect(html).toContain('<h2 data-slot="nav-list-group-title">Overview</h2>');
+  expect([...html.matchAll(/data-slot="nav-list-group-title"/g)]).toHaveLength(2);
+  expect([...html.matchAll(/data-slot="nav-list-item"/g)]).toHaveLength(3);
   expect(html).toContain('<a href="#home"');
   expect(html).toContain('type="button"');
-  expect(html.indexOf('data-meowui-part="nav-list/groupTitle"')).toBeLessThan(
-    html.indexOf('data-meowui-part="nav-list/list"'),
+  expect(html.indexOf('data-slot="nav-list-group-title"')).toBeLessThan(
+    html.indexOf('data-slot="nav-list-list"'),
   );
-  expect(html.indexOf('data-meowui-part="nav-list/list"')).toBeLessThan(
-    html.indexOf('data-meowui-part="nav-list/item"'),
+  expect(html.indexOf('data-slot="nav-list-list"')).toBeLessThan(
+    html.indexOf('data-slot="nav-list-item"'),
   );
   expect(html).toContain("Start here.");
 });
@@ -166,13 +168,11 @@ test("items without href are buttons that call onSelect; anchors leave routing t
       )}
     />,
   );
-  const button = view.host.querySelector<HTMLButtonElement>(
-    'button[data-meowui-part="nav-list/item"]',
-  )!;
+  const button = view.host.querySelector<HTMLButtonElement>('button[data-slot="nav-list-item"]')!;
   button.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
   expect(selected.map((item) => item.id)).toEqual(["palette"]);
 
-  const anchor = view.host.querySelector<HTMLAnchorElement>('a[data-meowui-part="nav-list/item"]')!;
+  const anchor = view.host.querySelector<HTMLAnchorElement>('a[data-slot="nav-list-item"]')!;
   const click = new MouseEvent("click", { bubbles: true, cancelable: true });
   anchor.dispatchEvent(click);
   expect(click.defaultPrevented).toBe(false);
@@ -197,7 +197,7 @@ test("disabled items keep their place, leave the tab order and ignore activation
     />,
   );
   const blockedLink = view.host.querySelector<HTMLAnchorElement>(
-    'a[data-meowui-part="nav-list/item"][aria-disabled="true"]',
+    'a[data-slot="nav-list-item"][aria-disabled="true"]',
   )!;
   expect(blockedLink.getAttribute("tabindex")).toBe("-1");
   expect(blockedLink.textContent).toContain("Blocked link");
@@ -207,14 +207,14 @@ test("disabled items keep their place, leave the tab order and ignore activation
   expect(selected).toHaveLength(0);
 
   const blockedButton = view.host.querySelector<HTMLButtonElement>(
-    'button[data-meowui-part="nav-list/item"][disabled]',
+    'button[data-slot="nav-list-item"][disabled]',
   )!;
   expect(blockedButton.disabled).toBe(true);
   blockedButton.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
   expect(selected).toHaveLength(0);
 
   const openButton = view.host.querySelector<HTMLButtonElement>(
-    'button[data-meowui-part="nav-list/item"]:not([disabled])',
+    'button[data-slot="nav-list-item"]:not([disabled])',
   )!;
   openButton.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
   expect(selected.map((item) => item.id)).toEqual(["open"]);
@@ -243,7 +243,7 @@ test("long labels, descriptions and child labels stay inside the item", () => {
 test("an empty nav list still exposes its landmark", () => {
   const html = renderer().renderToHtml(<NavList label="Empty navigation" groups={[]} />);
   expect(html).toContain('aria-label="Empty navigation"');
-  expect(html).not.toContain('data-meowui-part="nav-list/item"');
+  expect(html).not.toContain('data-slot="nav-list-item"');
 });
 
 test("NavList layout is a live style option on the root", async () => {
@@ -255,7 +255,7 @@ test("NavList layout is a live style option on the root", async () => {
       groups: [{ items: [{ id: "a", label: "Alpha", href: "/a", icon: "A" }] }],
     }),
   );
-  const root = host.querySelector('[data-meowui-part="nav-list/root"]')!;
+  const root = host.querySelector('[data-slot="nav-list"]')!;
   expect(root.getAttribute("data-option-nav-list-layout")).toBe("list");
   layout.value = "bar";
   await Promise.resolve();

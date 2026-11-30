@@ -6,8 +6,8 @@ test(`Studio dark attachments and dialog retain their theme surfaces`, async ({ 
   await page.goto("/canvas.html?story=content-carriers");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   await page.getByRole("combobox", { name: "Appearance", exact: true }).selectOption("dark");
-  const image = page.locator('[data-meowui-part="chat-attachments/image"]');
-  const file = page.locator('[data-meowui-part="chat-attachments/file"]');
+  const image = page.locator('[data-slot="chat-attachments-image"]');
+  const file = page.locator('[data-slot="chat-attachments-file"]');
   await expect(image).toBeVisible();
   await expect(file).toBeVisible();
   const surface = await image.evaluate((element) => getComputedStyle(element).backgroundColor);
@@ -50,14 +50,14 @@ for (const scheme of ["light", "dark"]) {
     await page.goto("/canvas.html?story=design-language");
     await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
     await page.getByRole("combobox", { name: "Appearance", exact: true }).selectOption(scheme);
-    const actions = page.locator('[data-meowui-part="chat-message-actions/root"] button');
+    const actions = page.locator('[data-slot="chat-message-actions"] button');
     expect(await actions.count()).toBeGreaterThan(0);
     for (const action of await actions.all()) {
       // Actions are deliberately quiet until hover or keyboard focus. Check
       // their fully revealed state, including the ancestor opacity.
       await action.focus();
       await expect(
-        action.locator("xpath=ancestor::*[@data-meowui-part='chat-message/actions']"),
+        action.locator("xpath=ancestor::*[@data-slot='chat-message-action-group']"),
       ).toHaveCSS("opacity", "1");
       const checks = await page.evaluate(
         (tokens) => {
@@ -104,8 +104,8 @@ for (const scheme of ["light", "dark"]) {
             ratio: contrast(token(tokens.onDanger), token(tokens.danger)),
           });
           for (const selector of [
-            '[data-meowui-part="chat-message/time"]',
-            '[data-meowui-part="chat-message-actions/root"] button:focus',
+            '[data-slot="chat-message-time"]',
+            '[data-slot="chat-message-actions"] button:focus',
           ]) {
             for (const element of document.querySelectorAll<HTMLElement>(selector)) {
               const foreground = rgb(getComputedStyle(element).color);
@@ -167,7 +167,7 @@ test(`Studio nested design inherits dark appearance while explicit light islands
     ({ inherited, lightConfig, darkConfig }) => {
       const panel = document.createElement("section");
       for (const [key, value] of Object.entries(inherited)) panel.setAttribute(key, value);
-      panel.setAttribute("data-meowui-part", "card/root");
+      panel.setAttribute("data-slot", "card");
       panel.setAttribute("data-option-card-variant", "surface");
       document.body.append(panel);
       const dark = getComputedStyle(panel).backgroundColor;

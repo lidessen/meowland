@@ -14,18 +14,18 @@ test("long content and action groups stay within a narrow container in a wide wi
   const assertContained = async () => {
     expect(
       await scope.evaluate((node) =>
-        [node, ...node.querySelectorAll("[data-meowui-part]")].every(
+        [node, ...node.querySelectorAll("[data-slot]")].every(
           (element) =>
             element.matches("input, textarea, select") ||
             element.scrollWidth <= element.clientWidth + 1,
         ),
       ),
     ).toBe(true);
-    const headers = scope.locator('[data-meowui-part="card-header/root"]');
+    const headers = scope.locator('[data-slot="card-header"]');
     expect(
       await headers.evaluateAll((nodes) =>
         nodes.every((node) => {
-          const title = node.querySelector('[data-meowui-part="card-title/root"]')!;
+          const title = node.querySelector('[data-slot="card-title"]')!;
           return title.getBoundingClientRect().width > 0;
         }),
       ),
@@ -40,7 +40,7 @@ test("long content and action groups stay within a narrow container in a wide wi
     await assertContained();
   }
   await page.getByRole("button", { name: "Toggle details", exact: true }).click();
-  await expect(scope.locator('[data-meowui-part="list-row/description"]')).toHaveText(
+  await expect(scope.locator('[data-slot="list-row-description"]')).toHaveText(
     "WORKSPACEIDENTIFIER".repeat(8),
   );
   await assertContained();

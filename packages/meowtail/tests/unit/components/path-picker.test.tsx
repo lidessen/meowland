@@ -5,14 +5,14 @@ import { createWebRenderer } from "meowjsx/web";
 import {
   Field,
   PathPicker,
-  installMeowUI,
-  meowUIComponents,
+  installMeowtail,
+  meowtailComponents,
   type PathPickerProps,
 } from "../../../src/index";
 
 function fixture(options: Partial<PathPickerProps> = {}) {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   let input: Props = {};
   let button: Props = {};
   let status: unknown;

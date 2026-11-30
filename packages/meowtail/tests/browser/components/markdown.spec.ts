@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("a selection in a finished block survives while the reply streams", async ({ page }) => {
   await page.goto("/canvas.html?story=markdown");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  const root = page.locator('[data-meowui-part="markdown/root"]');
+  const root = page.locator('[data-slot="markdown"]');
   await page.getByRole("button", { name: "Stream again" }).click();
   await expect(root).toHaveAttribute("aria-busy", "true");
 
@@ -33,7 +33,7 @@ test("streamed text never shows raw markers and the finished reply keeps the con
 }) => {
   await page.goto("/canvas.html?story=markdown");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  const root = page.locator('[data-meowui-part="markdown/root"]');
+  const root = page.locator('[data-slot="markdown"]');
   await page.getByRole("button", { name: "Stream again" }).click();
   // Sample the rendered text while it streams: no paragraph shows a dangling ** or a link target.
   const samples: string[] = [];
@@ -60,7 +60,7 @@ test("streamed text never shows raw markers and the finished reply keeps the con
   await expect(link).toHaveAttribute("rel", "noreferrer");
   await expect(root.getByText("Raw <b>HTML</b> stays text.")).toBeVisible();
   // The fence is drawn by CodeBlock, with its own copy action.
-  await expect(root.locator('[data-meowui-part="code-block/root"]')).toBeVisible();
+  await expect(root.locator('[data-slot="code-block"]')).toBeVisible();
   await expect(root.getByRole("button", { name: /Copy/ })).toBeVisible();
 });
 
@@ -76,7 +76,7 @@ test("a streamed fence never falls back to plain text once it is highlighted", a
     const state = { highlighted: false, plainAfter: 0 };
     (window as unknown as { fenceState: typeof state }).fenceState = state;
     new MutationObserver(() => {
-      const code = document.querySelector('[data-meowui-part="code-block/code"]');
+      const code = document.querySelector('[data-slot="code-block-code"]');
       if (!code) return;
       const spans = code.querySelectorAll("span").length;
       if (spans > 0) state.highlighted = true;

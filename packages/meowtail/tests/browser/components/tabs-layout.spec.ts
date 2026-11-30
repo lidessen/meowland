@@ -5,7 +5,7 @@ test("one tab indicator follows selection and layout, including RTL and reduced 
 }) => {
   await page.goto("/canvas.html?story=tabs");
   const list = page.getByRole("tablist", { name: "Project views" });
-  const indicator = list.locator('[data-meowui-part="tabs/indicator"]');
+  const indicator = list.locator('[data-slot="tabs-indicator"]');
   const overview = list.getByRole("tab", { name: "Overview", exact: true });
   const notes = list.getByRole("tab", { name: "Work notes", exact: true });
   await expect(indicator).toHaveCount(1);

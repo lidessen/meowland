@@ -4,7 +4,7 @@ import { unwrap } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { ChatComposer } from "../../../src/chat/composer";
 import { ChatAttachments } from "../../../src/chat/attachments";
-import { installMeowUI, meowUIComponents } from "meowtail";
+import { installMeowtail, meowtailComponents } from "meowtail";
 
 test("composer places supplied attachments within the form without owning uploads", () => {
   const html = createWebRenderer(createRuntime()).renderToHtml(
@@ -51,7 +51,7 @@ test("draft images expose distinct preview and removal callbacks while sent imag
 
 test("composer keeps writing controls on one surface and its hint after the surface", () => {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const html = createWebRenderer(runtime).renderToHtml(
     <ChatComposer
       inputLabel="Work draft"
@@ -63,12 +63,10 @@ test("composer keeps writing controls on one surface and its hint after the surf
       <button type="button">Add materials</button>
     </ChatComposer>,
   );
-  expect(html).toContain('data-meowui-part="chat-composer/surface"');
-  expect(html.match(/data-meowui-part="chat-composer\/surface"/g)).toHaveLength(1);
+  expect(html).toContain('data-slot="chat-composer-surface"');
+  expect(html.match(/data-slot="chat-composer-surface"/g)).toHaveLength(1);
   expect(html).toContain('aria-describedby="work-draft-hint"');
-  expect(html).toMatch(
-    /<\/button><\/div><\/div><span(?=[^>]*data-meowui-part="chat-composer\/hint")/,
-  );
+  expect(html).toMatch(/<\/button><\/div><\/div><span(?=[^>]*data-slot="chat-composer-hint")/);
   expect(html.indexOf("Materials to send")).toBeLessThan(html.indexOf("<textarea"));
   expect(html.indexOf("Selected model")).toBeLessThan(html.indexOf("Use Send to submit"));
   expect(html.endsWith("</span></form>")).toBe(true);

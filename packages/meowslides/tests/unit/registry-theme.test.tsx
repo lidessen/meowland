@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { createMeowUI, meowUIComponents } from "meowtail";
+import { createMeowtail, meowtailComponents } from "meowtail";
 import {
   standardOptions,
   standardTheme,
@@ -22,7 +22,7 @@ import {
 } from "../../src/theme";
 
 test("slides registers component implementations and leaves the shared UI registration intact", () => {
-  const runtime = createRuntime({ plugins: [createMeowUI({ components: meowUIComponents })] });
+  const runtime = createRuntime({ plugins: [createMeowtail({ components: meowtailComponents })] });
   expect(runtime.registry.get("presentation")).toBeUndefined();
   const remove = installMeowSlides(runtime);
   for (const component of meowSlidesComponents)
@@ -35,7 +35,7 @@ test("slides registers component implementations and leaves the shared UI regist
 
 test("shared UI style adapter binds slides typography in the same runtime", () => {
   const runtime = createRuntime({
-    plugins: [createMeowUI({ components: meowUIComponents }), createMeowSlides()],
+    plugins: [createMeowtail({ components: meowtailComponents }), createMeowSlides()],
   });
   const html = createWebRenderer(runtime).renderToHtml(
     <PresentationText effect="marker">One original text</PresentationText>,
@@ -56,7 +56,7 @@ test("complete presentation theme reuses the original catalog, tokens and fragme
     if (fragment !== utilityStyles) expect(presentationThemeStyles).toContain(fragment);
   expect(String(ui.p.panel)).toBe("ui-p-panel");
   expect(presentationTheme.defaults).toEqual(standardTheme.defaults);
-  expect(presentationTheme.cssText).toContain('data-meowui-part="button/root"');
-  expect(presentationTheme.cssText).toContain('data-meowui-part="presentation/slide"');
-  expect(standardTheme.cssText).not.toContain('data-meowui-part="presentation/slide"');
+  expect(presentationTheme.cssText).toContain('data-slot="button"');
+  expect(presentationTheme.cssText).toContain('data-slot="presentation-slide"');
+  expect(standardTheme.cssText).not.toContain('data-slot="presentation-slide"');
 });

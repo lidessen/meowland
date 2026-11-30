@@ -135,7 +135,7 @@ test(`Studio: card nesting shares surfaces and preserves independent cards`, asy
     await page.getByRole("combobox", { name: "Appearance", exact: true }).selectOption(scheme);
     const embedded = page
       .locator(
-        '[data-meowui-part="card/root"]:is([data-option-card-variant="embedded"], [data-option-card-variant="auto"]:not([data-card-depth="0"]))',
+        '[data-slot="card"]:is([data-option-card-variant="embedded"], [data-option-card-variant="auto"]:not([data-card-depth="0"]))',
       )
       .first();
     await expect(embedded).toHaveCSS("border-top-width", "0px");
@@ -156,7 +156,7 @@ test(`Studio: card nesting shares surfaces and preserves independent cards`, asy
 test("auto grid responds to its container while layout gaps follow the theme", async ({ page }) => {
   await page.setViewportSize({ width: 1100, height: 844 });
   await page.goto("/canvas.html?story=layout-grid");
-  const grid = page.locator('#story-root [data-meowui-part="grid/root"]');
+  const grid = page.locator('#story-root [data-slot="grid"]');
   const items = grid.locator(":scope > *");
   const wide = await items.evaluateAll((nodes) =>
     nodes.map((node) => node.getBoundingClientRect().top),
@@ -174,7 +174,7 @@ test("auto grid responds to its container while layout gaps follow the theme", a
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.goto("/canvas.html?story=layout-stack");
   const stack = page
-    .locator('#story-root [data-meowui-part="stack/root"][data-option-layout-gap="relaxed"]')
+    .locator('#story-root [data-slot="stack"][data-option-layout-gap="relaxed"]')
     .first();
   for (const scheme of ["light", "dark"]) {
     await page.getByRole("combobox", { name: "Appearance", exact: true }).selectOption(scheme);

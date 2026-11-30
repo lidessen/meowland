@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const canvas = (page: Page) => page.locator('[data-meowui-part="presentation/slide"]');
+const canvas = (page: Page) => page.locator('[data-slot="presentation-slide"]');
 const video = (page: Page) => canvas(page).getByLabel("Panda observation clip", { exact: true });
-const media = (page: Page) => canvas(page).locator('[data-meowui-part="presentation-video/root"]');
+const media = (page: Page) => canvas(page).locator('[data-slot="presentation-video"]');
 const directory = (page: Page) => page.getByRole("combobox", { name: "Choose slide", exact: true });
 const description = (page: Page) => canvas(page).locator("[data-observation-description=true]");
 
@@ -178,7 +178,7 @@ test("unavailable photographs and video retain descriptions and native retry rec
   await page.route(imageUrl, (route) => route.abort("failed"));
   await page.reload();
   await ready(page);
-  const failedImage = canvas(page).locator('[data-meowui-part="image-preview/root"]').first();
+  const failedImage = canvas(page).locator('[data-slot="image-preview"]').first();
   await expect(failedImage).toHaveAttribute("data-image-state", "failed");
   await expect(failedImage.getByRole("status")).toHaveText(
     "Photo unavailable. Use the description below.",
@@ -237,8 +237,8 @@ test("a5 observation scenes preserve media, descriptions and controls in wide, n
       if (id === "observe") await page.getByRole("button", { name: "Next", exact: true }).click();
       else await loadedVideo(page);
       const overflow = await canvas(page).evaluate((slide) => {
-        const body = slide.querySelector('[data-meowui-part="presentation-layout/body"]')!;
-        const footer = slide.querySelector('[data-meowui-part="presentation-layout/footer"]')!;
+        const body = slide.querySelector('[data-slot="presentation-layout-body"]')!;
+        const footer = slide.querySelector('[data-slot="presentation-layout-footer"]')!;
         const footerTop = footer.getBoundingClientRect().top;
         return {
           height: body.clientHeight,
@@ -256,12 +256,12 @@ test("a5 observation scenes preserve media, descriptions and controls in wide, n
       );
       expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.width + 1);
       expect(overflow.crossing, `${id}: body content must not cross footer`).toEqual([]);
-      await expect(page.locator('[data-meowui-part="presentation/diagnostic"]')).toBeHidden();
+      await expect(page.locator('[data-slot="presentation-diagnostic"]')).toBeHidden();
       if (id === "watch") {
-        const photograph = canvas(page).locator('[data-meowui-part="presentation-image/root"]');
+        const photograph = canvas(page).locator('[data-slot="presentation-image"]');
         await expect(photograph.locator("img")).toHaveCSS("object-fit", "cover");
         const geometry = await photograph.evaluate((figure) => {
-          const frame = figure.querySelector('[data-meowui-part="presentation-image/frame"]')!;
+          const frame = figure.querySelector('[data-slot="presentation-image-frame"]')!;
           const image = figure.querySelector("img")!;
           const caption = figure.querySelector("figcaption")!;
           return {

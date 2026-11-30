@@ -8,11 +8,11 @@ import {
   executionStateTone,
   type ChatExecutionState,
 } from "../../../src/shared/execution-state";
-import { installMeowUI, meowUIComponents } from "../../../src/registry";
+import { installMeowtail, meowtailComponents } from "../../../src/registry";
 
 const render = (props: Parameters<typeof ChatToolCall>[0]) => {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   return createWebRenderer(runtime).renderToHtml(<ChatToolCall {...props} />);
 };
 
@@ -50,9 +50,9 @@ test("tool payloads are inert text, with explicit empty output and optional miss
   expect(empty).not.toContain("<script>");
   expect(empty).toContain("Empty output");
   expect(empty).toContain('data-output-wrap="true"');
-  expect(render({ label: "Read" })).not.toContain('data-meowui-part="chat-tool-call/output"');
+  expect(render({ label: "Read" })).not.toContain('data-slot="chat-tool-call-output"');
   const absent = render({ label: "Read", output: signal<string | undefined>(undefined) });
-  expect(absent).toContain('hidden data-meowui-part="chat-tool-call/output"');
+  expect(absent).toContain('hidden data-slot="chat-tool-call-output"');
 });
 
 test("tool intents remain native buttons outside the disclosure summary", () => {
@@ -70,7 +70,7 @@ test("tool intents remain native buttons outside the disclosure summary", () => 
   expect(summary).not.toContain("Try again");
   expect(html).toContain("Try again");
   expect(html).toContain("hidden disabled");
-  expect(html).toContain('data-meowui-part="chat-tool-call/actions"');
+  expect(html).toContain('data-slot="chat-tool-call-actions"');
 });
 
 test("a tool of unknown type takes the neutral box glyph, and a typed tool keeps its own", () => {

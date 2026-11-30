@@ -158,11 +158,11 @@ export async function generate(): Promise<string> {
   }
   lines.push(
     "",
-    "## Tailwind utilities (compiled at runtime by createMeowUITheme)",
+    "## Tailwind utilities (compiled at runtime by createMeowtailTheme)",
     "",
     "Order of preference: components and their props (Card, Stack gap, Text variant) first, then `ui` values, then Tailwind classes as glue (layout, one-off spacing/width, shadcn colors); never rebuild a component from utilities. No CSS files are needed.",
     "",
-    "Write ordinary Tailwind/shadcn class strings in `className` and join them with `cn` from `meowtail/theme` (clsx + tailwind-merge; it also accepts `ui` values and returns a string). `createMeowUITheme({ theme })` compiles the classes elements render with through Tailwind's own JavaScript compiler (`tailwindcss` package, no build step); `await theme.ready` before the first render. Pass `tailwind: false` to opt out.",
+    "Write ordinary Tailwind/shadcn class strings in `className` and join them with `cn` from `meowtail/theme` (clsx + tailwind-merge; it also accepts `ui` values and returns a string). `createMeowtailTheme({ theme })` compiles the classes elements render with through Tailwind's own JavaScript compiler (`tailwindcss` package, no build step); `await theme.ready` before the first render. Pass `tailwind: false` to opt out.",
     "",
     "- shadcn color names resolve to Meowland tokens: `background`, `foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive` (each with `-foreground`), `border`, `input`, `ring`. They follow the theme, density and color scheme without `dark:`.",
     "- `text-xs|sm|base|xl|2xl` use the Meowland type ramp (caption, body, title, heading, page title); `rounded-xs..2xl`, `font-sans|mono`, `shadow-xs|sm` use Meowland tokens. Spacing, sizing, layout, the palette and arbitrary values are Tailwind defaults.",

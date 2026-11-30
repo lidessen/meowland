@@ -80,6 +80,7 @@ export interface RenderStrategy<TNode> {
   insert(parent: TNode, node: TNode, before?: TNode | null): void;
   remove(node: TNode): void;
   setProperty(node: TNode, name: string, value: unknown): void | RendererCleanup;
+  bindPart?(node: TNode, part: RenderableComponentPart): void | RendererCleanup;
   /**
    * Optional host-node rule: return true when the target node's content comes
    * from the node itself instead of mounted children (the Web target's raw
@@ -767,6 +768,8 @@ export function createRenderer<TNode>(
     let observed = false;
 
     try {
+      if (vnode.componentPart && strategy.bindPart)
+        propertyCleanups.push(cleanupResult(strategy.bindPart(element, vnode.componentPart)));
       for (const [name, prop] of Object.entries(vnode.props)) {
         if (name === "children" || name === "key") continue;
         const value = name === "className" || name === "class" ? normalizeClassName(prop) : prop;

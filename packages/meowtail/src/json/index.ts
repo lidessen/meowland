@@ -1,1 +1,1 @@
-export { createMeowUICatalog, assistantJsonSchemas } from "./catalog";
+export { createMeowtailCatalog, assistantJsonSchemas } from "./catalog";

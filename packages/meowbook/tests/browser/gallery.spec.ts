@@ -19,12 +19,12 @@ test("one appearance paints tool and canvas, persists and auto follows the syste
     .locator(".workshop-sidebar")
     .evaluate((el) => getComputedStyle(el).backgroundColor);
   expect(dark).not.toBe(light);
-  await expect(frame.locator("html")).toHaveAttribute("data-meowui-color-scheme", "dark");
+  await expect(frame.locator("html")).toHaveAttribute("data-meowcss-color-scheme", "dark");
   await expect(frame.getByRole("textbox", { name: "Draft" })).toHaveValue(
     "Input retained across preview",
   );
   await page.reload();
-  await expect(frame.locator("html")).toHaveAttribute("data-meowui-color-scheme", "dark");
+  await expect(frame.locator("html")).toHaveAttribute("data-meowcss-color-scheme", "dark");
   await trigger.click();
   await expect(panel.getByRole("radio", { name: "Dark" })).toBeChecked();
   await panel.getByRole("radio", { name: "System" }).check();
@@ -33,7 +33,7 @@ test("one appearance paints tool and canvas, persists and auto follows the syste
   await page.emulateMedia({ colorScheme: "light" });
   await expect(page.locator(".workshop-sidebar")).toHaveCSS("background-color", light);
   // The embedded canvas leaves the controls to the gallery; the standalone link keeps its own.
-  await expect(frame.locator("html")).toHaveAttribute("data-meowui-color-scheme", "auto");
+  await expect(frame.locator("html")).toHaveAttribute("data-meowcss-color-scheme", "auto");
   await expect(page.locator("#standalone")).not.toHaveAttribute("href", /embedded/);
 });
 
@@ -44,11 +44,9 @@ test("catalog is a labelled NavList with groups, anchors, current story and sear
   const catalog = page.locator("#catalog");
   const manifest = (await (await page.request.get("/manifest.json")).json()) as { id: string }[];
   await expect(page.getByRole("navigation", { name: "Component samples" })).toHaveCount(1);
-  await expect(catalog.locator('[data-meowui-part="nav-list/root"]')).toHaveCount(1);
-  await expect(catalog.locator('[data-meowui-part="nav-list/group"]')).toHaveCount(1);
-  await expect(catalog.locator('[data-meowui-part="nav-list/groupTitle"]')).toHaveText(
-    "Components",
-  );
+  await expect(catalog.locator('[data-slot="nav-list"]')).toHaveCount(1);
+  await expect(catalog.locator('[data-slot="nav-list-group"]')).toHaveCount(1);
+  await expect(catalog.locator('[data-slot="nav-list-group-title"]')).toHaveText("Components");
   await expect(catalog.locator("a")).toHaveCount(manifest.length);
   const current = catalog.locator('a[aria-current="page"]');
   await expect(current).toHaveCount(1);
@@ -81,13 +79,13 @@ test("mobile catalog opens as NavList, filters, closes and selects through one d
   const search = page.getByRole("searchbox", { name: "Find components" });
   await expect(search).toBeFocused();
   await expect(page.getByRole("navigation", { name: "Component samples" })).toBeVisible();
-  await expect(catalog.locator('[data-meowui-part="nav-list/root"]')).toHaveCount(1);
+  await expect(catalog.locator('[data-slot="nav-list"]')).toHaveCount(1);
   await expect(catalog.locator('a[aria-current="page"]')).toHaveText("Input and cleanup");
 
   await search.fill("a component that does not exist");
   await expect(search).toBeFocused();
   await expect(catalog).toContainText("No results");
-  await expect(catalog.locator('[data-meowui-part="nav-list/root"]')).toHaveCount(0);
+  await expect(catalog.locator('[data-slot="nav-list"]')).toHaveCount(0);
   await expect(page.locator("#story-count")).toContainText("0 /");
   await expect(page.locator(".workshop-stage")).toHaveJSProperty("inert", true);
   await expect(toggle).toBeEnabled();

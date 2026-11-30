@@ -58,7 +58,7 @@ settings from `tsconfig.json`; another bundler needs the same automatic runtime 
 
 ## 3. Install two plugins, then render
 
-The runtime carries the library: `createMeowUI` registers the components and `createMeowUITheme`
+The runtime carries the library: `createMeowtail` registers the components and `createMeowtailTheme`
 delivers the theme to every mount (the stylesheet, the theme root on the container and keyboard
 focus rings). Rendering is MeowJSX's own `render`, and `unmount()` releases everything.
 
@@ -66,22 +66,22 @@ focus rings). Rendering is MeowJSX's own `render`, and `unmount()` releases ever
 // src/main.tsx
 import { createRuntime } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { createMeowUI, meowUIComponents } from "meowtail";
+import { createMeowtail, meowtailComponents } from "meowtail";
 import { standardTheme } from "meowtail/theme";
-import { createMeowUITheme } from "meowtail/web";
+import { createMeowtailTheme } from "meowtail/web";
 import { App } from "./app";
 
 const runtime = createRuntime({
   plugins: [
-    createMeowUI({ components: meowUIComponents }),
-    createMeowUITheme({ theme: standardTheme }),
+    createMeowtail({ components: meowtailComponents }),
+    createMeowtailTheme({ theme: standardTheme }),
   ],
 });
 createWebRenderer(runtime).render(<App />, document.querySelector<HTMLElement>("#app")!);
 ```
 
 Without the theme plugin, components render as bare native controls and nothing reports an error.
-`meowtail@0.4.0-alpha.1` and earlier do not export `createMeowUITheme`; there, do its work by hand
+`meowtail@0.4.0-alpha.1` and earlier do not export `createMeowtailTheme`; there, do its work by hand
 on the same root before rendering:
 
 ```ts
@@ -93,14 +93,14 @@ applyTheme(root, standardTheme);
 installFocusModality(root.ownerDocument);
 ```
 
-- `meowUIComponents` registers the whole library, which is the simplest correct start. To cut the
+- `meowtailComponents` registers the whole library, which is the simplest correct start. To cut the
   bundle later, pass only the components the app renders, including the ones its compositions
   render, for example `components: [Button, Card, Stack]`.
 - Host components with their own `meta` join the same list; their style fragments join the theme
   through `extendStandardTheme({ styles: [...] })` from `meowtail/theme`; pass that theme to
-  `createMeowUITheme` instead of `standardTheme`.
+  `createMeowtailTheme` instead of `standardTheme`.
 - Other themes: `journalTheme` and `meowTheme` from `meowtail/theme`. Choose the scheme with
-  `createMeowUITheme({ theme, config: standardOptions.select({ scheme: "dark" }) })`; it is
+  `createMeowtailTheme({ theme, config: standardOptions.select({ scheme: "dark" }) })`; it is
   `"light"`, `"dark"` or `"auto"` (the default), and a Signal `config` switches it live. A static or server-rendered page writes the CSS to a file and uses
   `themeAttributes` from `meowcss` instead; see "Component installation and style delivery" in the meowtail README.
 
@@ -209,7 +209,7 @@ component. Add `dist/meowbook/captures` to `.gitignore`.
   missing or sits on a different runtime from the one that renders.
 - Look at about 390px and at `--color-scheme dark`; both come from the theme, so a layout that
   breaks there usually hard-codes widths or colors.
-- With `createMeowUITheme` the page itself takes the theme's canvas and color scheme. A region
+- With `createMeowtailTheme` the page itself takes the theme's canvas and color scheme. A region
   embedded in someone else's page passes `page: false` and leaves the ground to that page; on
   0.4.0-alpha.1 and earlier, give the app's outermost element `className={ui.bg.canvas}` instead.
 - Keyboard: Tab through the page; focus rings appear after keystrokes, not after clicks.

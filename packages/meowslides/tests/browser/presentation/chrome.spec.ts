@@ -131,7 +131,7 @@ test("chrome screenshots preserve the formal work and expose real light/dark hos
     await page.setViewportSize({ width: scene.width, height: scene.height });
     await page.goto(scene.url);
     if (scene.formal) await expect(page.locator("#app")).toHaveAttribute("data-ready", "true");
-    else await expect(page.locator('[data-meowui-part="presentation/root"]').first()).toBeVisible();
+    else await expect(page.locator('[data-slot="presentation"]').first()).toBeVisible();
     await frameReady(page);
     await page.screenshot({
       path: resolve(directory, `${phase}-${scene.name}.png`),
@@ -150,7 +150,7 @@ test("keyboard can reach every enabled chrome control and operate its existing a
     await page.keyboard.press("Tab");
     const name = await page.evaluate(() => {
       const element = document.activeElement as HTMLElement | null;
-      if (!element?.closest('[data-meowui-part="presentation/controls"]')) return "";
+      if (!element?.closest('[data-slot="presentation-controls"]')) return "";
       return element.getAttribute("aria-label") ?? element.textContent?.trim() ?? "";
     });
     reached.add(name);
@@ -212,10 +212,10 @@ test("chrome controls retain touch targets without restyling authored content co
   expect(contentStyle).toEqual(referenceStyle);
   const geometry = await page.evaluate(() => {
     const viewport = document
-      .querySelector('[data-meowui-part="presentation/viewport"]')!
+      .querySelector('[data-slot="presentation-viewport"]')!
       .getBoundingClientRect();
     const controls = document
-      .querySelector('[data-meowui-part="presentation/controls"]')!
+      .querySelector('[data-slot="presentation-controls"]')!
       .getBoundingClientRect();
     return { stageBottom: viewport.bottom, controlsTop: controls.top };
   });
@@ -287,7 +287,7 @@ test("chrome computed diagnostics distinguish host theme from authored slide con
         }, 0);
       const text = Array.from(
         document.querySelectorAll(
-          '[data-meowui-part="presentation/title"], [data-meowui-part="presentation/page-number"], [data-meowui-part="presentation/step"], [data-meowui-part="presentation/slide-picker"] > span, [data-meowui-part="presentation/slide-picker"] select, [data-meowui-part="presentation/tools"] button',
+          '[data-slot="presentation-title"], [data-slot="presentation-page-number"], [data-slot="presentation-step"], [data-slot="presentation-slide-picker"] > span, [data-slot="presentation-slide-picker"] select, [data-slot="presentation-tools"] button',
         ),
       ).map((element) => {
         let background = [255, 255, 255, 255];
@@ -306,7 +306,7 @@ test("chrome computed diagnostics distinguish host theme from authored slide con
         const second = luminance(background);
         return {
           text: element.textContent?.trim(),
-          part: element.getAttribute("data-meowui-part"),
+          part: element.getAttribute("data-slot"),
           color: css.color,
           background,
           opacity,
@@ -315,14 +315,14 @@ test("chrome computed diagnostics distinguish host theme from authored slide con
       });
       const layout = Array.from(
         document.querySelectorAll(
-          '[data-meowui-part="presentation/viewport"], [data-meowui-part="presentation/stage"], [data-meowui-part="presentation/controls"], [data-meowui-part="presentation/navigation"], [data-meowui-part="presentation/navigation"] button, [data-meowui-part="presentation/slide-picker"], [data-meowui-part="presentation/tools"], [data-meowui-part="presentation/tools"] button',
+          '[data-slot="presentation-viewport"], [data-slot="presentation-stage"], [data-slot="presentation-controls"], [data-slot="presentation-navigation"], [data-slot="presentation-navigation"] button, [data-slot="presentation-slide-picker"], [data-slot="presentation-tools"], [data-slot="presentation-tools"] button',
         ),
       ).map((element) => ({
-        part: element.getAttribute("data-meowui-part"),
+        part: element.getAttribute("data-slot"),
         text: element.textContent?.trim(),
         ...rect(element),
       }));
-      const slide = document.querySelector('[data-meowui-part="presentation/slide"]')!;
+      const slide = document.querySelector('[data-slot="presentation-slide"]')!;
       const heading = slide.querySelector("h2") ?? slide.querySelector("h1")!;
       return {
         text,
@@ -366,7 +366,7 @@ test.describe("touch and constrained hosts", () => {
       await expect(root(page).getByLabel("Current step")).toHaveText("1");
       const dialog = await openOptions(chrome);
       await dialog.getByRole("button", { name: "Actual size", exact: true }).tap();
-      const viewport = root(page).locator('[data-meowui-part="presentation/viewport"]');
+      const viewport = root(page).locator('[data-slot="presentation-viewport"]');
       await viewport.evaluate((element) => {
         element.scrollLeft = 640;
         element.scrollTop = 360;
@@ -511,7 +511,7 @@ test("long titles and narrow hosts preserve reachable controls across container 
       `/?chrome=long&active=false&scheme=light${"narrowHost" in scene ? "&host=narrow" : ""}`,
     );
     await frameReady(page);
-    const deck = page.locator('[data-meowui-part="presentation/root"]').first();
+    const deck = page.locator('[data-slot="presentation"]').first();
     const chrome = deck.getByRole("navigation", { name: "Presentation controls" });
     for (const name of ["Next", "Presentation options"])
       await reachable(chrome.getByRole("button", { name, exact: true }));
@@ -527,7 +527,7 @@ test("long titles and narrow hosts preserve reachable controls across container 
       slideId: "media",
       step: 0,
     });
-    const soundtrack = deck.locator('[data-meowui-part="presentation/soundtrack"]');
+    const soundtrack = deck.locator('[data-slot="presentation-soundtrack"]');
     for (const name of ["Play / continue", "Pause", "Back to start"])
       await reachable(soundtrack.getByRole("button", { name, exact: true }));
     const dialog = await openOptions(chrome);
@@ -536,7 +536,7 @@ test("long titles and narrow hosts preserve reachable controls across container 
     const geometry = await deck.evaluate((element) => {
       const get = (part: string) => {
         const rect = element
-          .querySelector(`[data-meowui-part="presentation/${part}"]`)!
+          .querySelector(`[data-slot="presentation-${part}"]`)!
           .getBoundingClientRect();
         return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
       };

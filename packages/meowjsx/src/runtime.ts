@@ -1,6 +1,6 @@
 export { createContext, useContext, type ContextScope, type ContextValue } from "./context";
 export { keyed, type KeyedChild } from "./keyed";
-export { createPartDescriptor, isPartDescriptor } from "./parts";
+export { createPartDescriptor, isPartDescriptor, partSlot } from "./parts";
 export type { PartDescriptor, RefBinding, RefCallback, RefCleanup } from "./parts";
 import { isContextProvider } from "./context";
 import {

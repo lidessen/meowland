@@ -24,7 +24,7 @@ export const toolbarStyles = css`
   }
 
   @media (pointer: coarse) {
-    ${toolbarPartRefs.root}[data-meowui-part] button {
+    ${toolbarPartRefs.root}[data-slot] button {
       min-width: 44px;
       min-height: 44px;
     }

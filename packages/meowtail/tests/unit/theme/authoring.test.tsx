@@ -3,7 +3,7 @@ import { createRuntime, h } from "meowjsx";
 import { renderToHtmlWithRuntime } from "meowjsx/web";
 import { auditCSS, cx } from "meowcss";
 import { css, parts } from "meowcss/meowjsx";
-import { createMeowUI } from "meowtail";
+import { createMeowtail } from "meowtail";
 import {
   standardAuditRules,
   standardFoundationStyles,
@@ -18,7 +18,7 @@ import { ListRow } from "../../fixtures/authoring/list-row";
 import { PlanBadge } from "../../fixtures/authoring/plan-badge";
 import { StatCard } from "../../fixtures/authoring/stat-card";
 
-const runtime = () => createRuntime({ plugins: [createMeowUI({ components: appComponents })] });
+const runtime = () => createRuntime({ plugins: [createMeowtail({ components: appComponents })] });
 
 describe("host authoring floor", () => {
   test("host components get their parts and options through the one installed plugin", () => {
@@ -30,12 +30,12 @@ describe("host authoring floor", () => {
         h(ListRow, { title: "Billing", detail: "Plan and invoices", current: true }),
       ]),
     );
-    expect(html).toContain('data-meowui-part="app-plan-badge/root"');
+    expect(html).toContain('data-slot="app-plan-badge"');
     expect(html).toContain('data-option-app-plan-badge-tone="pro"');
     expect(html).not.toMatch(/\stone=/);
-    expect(html).toContain('data-meowui-part="app-stat-card/value"');
+    expect(html).toContain('data-slot="app-stat-card-value"');
     expect(html).toContain('data-trend="up"');
-    expect(html).toContain('data-meowui-part="app-list-row/root"');
+    expect(html).toContain('data-slot="app-list-row"');
     expect(html).toContain('aria-current="true"');
   });
 
@@ -101,8 +101,8 @@ describe("host authoring floor", () => {
     expect(standardThemeStyles[0]).toBe(standardFoundationStyles);
     expect(standardThemeStyles.at(-1)).toBe(utilityStyles);
     const sheet = appTheme.cssText;
-    const lastStandard = sheet.lastIndexOf('data-meowui-part="assistant-view/root"');
-    const host = sheet.indexOf('data-meowui-part="app-plan-badge/root"');
+    const lastStandard = sheet.lastIndexOf('data-slot="assistant-view"');
+    const host = sheet.indexOf('data-slot="app-plan-badge"');
     const utilities = sheet.indexOf(".ui-p-group");
     expect(lastStandard).toBeGreaterThan(-1);
     expect(host).toBeGreaterThan(lastStandard);

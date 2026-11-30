@@ -244,9 +244,7 @@ test("a target tree publishes the skills with its own chrome and the material's 
     // The skill material stays in the language it is written in and says so. The skill that
     // declares no language keeps the page's own.
     expect(index).toMatch(/<span lang="en">Writing<\/span>/);
-    expect(index).toContain(
-      '<a href="/fr/skills/broken/" data-meowui-part="entry/link">Broken</a>',
-    );
+    expect(index).toContain('<a href="/fr/skills/broken/" data-slot="entry-link">Broken</a>');
     // A skill page of the target tree links back inside its own tree.
     const page = await read(output, "fr/skills/writing/index.html");
     expect(page).toContain('<a class="skill-back site-icon-label" href="/fr/skills/">');

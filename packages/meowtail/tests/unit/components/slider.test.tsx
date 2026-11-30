@@ -2,11 +2,11 @@ import { expect, test } from "bun:test";
 import { createRuntime, h, type Props } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Slider, installMeowUI, meowUIComponents } from "../../../src/index";
+import { Slider, installMeowtail, meowtailComponents } from "../../../src/index";
 
 test("slider exposes a named native range and the same visible value", () => {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const html = createWebRenderer(runtime).renderToHtml(
     <Slider id="volume" label="Volume" defaultValue={40} min={0} max={100} step={5} />,
   );
@@ -16,9 +16,9 @@ test("slider exposes a named native range and the same visible value", () => {
   expect(html).toContain('max="100"');
   expect(html).toContain('step="5"');
   expect(html).toContain('value="40"');
-  expect(html).toContain('data-meowui-part="slider/value">40');
-  expect(html).toContain('data-meowui-part="slider/track"');
-  expect(html).toContain('data-meowui-part="slider/thumb"');
+  expect(html).toContain('data-slot="slider-value">40');
+  expect(html).toContain('data-slot="slider-track"');
+  expect(html).toContain('data-slot="slider-thumb"');
 });
 
 test("controlled sliders report a change and restore the caller value when it is refused", () => {

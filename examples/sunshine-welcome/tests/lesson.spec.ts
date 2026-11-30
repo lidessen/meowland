@@ -386,7 +386,7 @@ test("all classroom scenes retain visible content and input bounds at their fina
     await page.goto(`/?slide=${id}&step=${step}`);
     await ready(page);
     const clipped = await page.evaluate(() => {
-      const slide = document.querySelector('[data-meowui-part="presentation/slide"]')!;
+      const slide = document.querySelector('[data-slot="presentation-slide"]')!;
       const bounds = slide.getBoundingClientRect();
       return Array.from(slide.querySelectorAll("h1,h2,h3,p,img,button,input,textarea,select"))
         .filter((element) => element.checkVisibility({ visibilityProperty: true }))

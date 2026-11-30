@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("MeowUI appearance changes presentation without replacing content or interaction state", async ({
+test("Meowtail appearance changes presentation without replacing content or interaction state", async ({
   page,
 }) => {
   await page.goto("/canvas.html?story=design-language");
@@ -48,7 +48,7 @@ test("MeowUI appearance changes presentation without replacing content or intera
   await originalInput?.dispose();
 });
 
-test("MeowUI appearance persists across story navigation and gallery reset clears only story state", async ({
+test("Meowtail appearance persists across story navigation and gallery reset clears only story state", async ({
   page,
 }) => {
   await page.goto("/?story=fields");
@@ -65,13 +65,13 @@ test("MeowUI appearance persists across story navigation and gallery reset clear
   await canvas.getByLabel("Project name", { exact: true }).fill("Unsaved rename");
   await page.locator("#reset").click();
   await expect(canvas.getByLabel("Project name", { exact: true })).toHaveValue("Meowland");
-  await expect(canvas.locator("html")).toHaveAttribute("data-meowui-color-scheme", "dark");
+  await expect(canvas.locator("html")).toHaveAttribute("data-meowcss-color-scheme", "dark");
   await page.goto("/?story=dialog");
   await expect(canvas.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  await expect(canvas.locator("html")).toHaveAttribute("data-meowui-color-scheme", "dark");
+  await expect(canvas.locator("html")).toHaveAttribute("data-meowcss-color-scheme", "dark");
 });
 
-test("MeowUI local form validation, composer callback and attachment preview work", async ({
+test("Meowtail local form validation, composer callback and attachment preview work", async ({
   page,
 }) => {
   await page.goto("/canvas.html?story=fields");
@@ -107,7 +107,7 @@ test("MeowUI local form validation, composer callback and attachment preview wor
   await expect(preview).toBeFocused();
 });
 
-test("MeowUI dialog fits a narrow viewport and restores keyboard focus", async ({ page }) => {
+test("Meowtail dialog fits a narrow viewport and restores keyboard focus", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/canvas.html?story=dialog");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");

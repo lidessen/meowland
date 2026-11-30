@@ -12,7 +12,7 @@ const slideIds = [
 ] as const;
 const tasks = ["growth", "problems", "protect", "meaning", "act"] as const;
 const supportNames = ["Hint", "Reference", "Evidence"] as const;
-const canvas = (page: Page) => page.locator('[data-meowui-part="presentation/slide"]');
+const canvas = (page: Page) => page.locator('[data-slot="presentation-slide"]');
 const directory = (page: Page) => page.getByRole("combobox", { name: "Choose slide", exact: true });
 const supportButton = (page: Page, name: string) =>
   canvas(page).getByRole("button", { name, exact: true });
@@ -334,7 +334,7 @@ test("expanded classroom scenes fit the canvas and keep controls reachable in wi
         `${id} at ${size.width}x${size.height} contains clipped classroom content`,
       ).toEqual([]);
       const bodyOverflow = await canvas(page)
-        .locator('[data-meowui-part="presentation-layout/body"]')
+        .locator('[data-slot="presentation-layout-body"]')
         .evaluate((body) => ({
           clientHeight: body.clientHeight,
           scrollHeight: body.scrollHeight,
@@ -346,7 +346,7 @@ test("expanded classroom scenes fit the canvas and keep controls reachable in wi
         `${id} at ${size.width}x${size.height}: body must not overlap teacher support`,
       ).toBeLessThanOrEqual(bodyOverflow.clientHeight + 1);
       expect(bodyOverflow.scrollWidth).toBeLessThanOrEqual(bodyOverflow.clientWidth + 1);
-      await expect(page.locator('[data-meowui-part="presentation/diagnostic"]')).toBeHidden();
+      await expect(page.locator('[data-slot="presentation-diagnostic"]')).toBeHidden();
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
       ).toBe(true);
@@ -381,7 +381,7 @@ test("authored classroom rules leave the shared player heading and directory unt
       };
     };
     return {
-      heading: read(document.querySelector('[data-meowui-part="presentation/title"]')!),
+      heading: read(document.querySelector('[data-slot="presentation-title"]')!),
       directory: read(document.querySelector('[aria-label="Choose slide"]')!),
     };
   };
@@ -415,7 +415,7 @@ test("teacher support toggles preserve their positions and the reading frame in 
     const reading = canvas(page).getByRole("region", { name: "Reading excerpts", exact: true });
     const frame = (await reading.count())
       ? reading
-      : canvas(page).locator('[data-meowui-part="presentation-layout/body"]');
+      : canvas(page).locator('[data-slot="presentation-layout-body"]');
     const measure = async () => {
       const boxes: Record<string, readonly number[]> = {};
       for (const [name, locator] of [

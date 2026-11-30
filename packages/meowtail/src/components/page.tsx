@@ -74,9 +74,9 @@ export function Page(
   context: Context<typeof Page>,
 ) {
   const identity = hasSlot(header) ? (
-    <div ref={[context.parts.header]}>{header}</div>
+    <div ref={[context.parts.heading]}>{header}</div>
   ) : hasSlot(title) ? (
-    <div ref={[context.parts.header]}>
+    <div ref={[context.parts.heading]}>
       {hasSlot(eyebrow) ? <p ref={[context.parts.eyebrow]}>{eyebrow}</p> : null}
       {h(PageHeader, { title, description, actions, leading })}
     </div>
@@ -100,5 +100,5 @@ export function Page(
 }
 Page.meta = {
   name: "page",
-  parts: ["root", "header", "eyebrow", "toolbar", "notice", "content"],
+  parts: ["root", "heading", "eyebrow", "toolbar", "notice", "content"],
 } as const;

@@ -1,26 +1,26 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-const toolCallPart = '[data-meowui-part="chat-tool-call/root"]';
-const part = (name: string) => `[data-meowui-part="${name}"]`;
+const toolCallPart = '[data-slot="chat-tool-call"]';
+const part = (name: string) => `[data-slot="${name}"]`;
 
 /** The composition story, with its process group open so its tool rows are laid out. */
 async function openComposition(page: Page): Promise<void> {
   await page.goto("/canvas.html?story=chat-message-composition");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  await page.locator(part("chat-process/summary")).first().click();
-  await expect(page.locator(part("chat-tool-call/root")).first()).toBeVisible();
+  await page.locator(part("chat-process-summary")).first().click();
+  await expect(page.locator(part("chat-tool-call")).first()).toBeVisible();
 }
 
 /** The tool story folds its first process group; open it so its rows are laid out and measurable. */
 async function openFirstProcess(page: Page): Promise<void> {
-  await page.locator(part("chat-process/summary")).first().click();
+  await page.locator(part("chat-process-summary")).first().click();
   await expect(page.locator(toolCallPart).first()).toBeVisible();
 }
 
 /** The row metrics every disclosure row shares, read from the painted boxes and line boxes. */
 async function readRow(page: Page) {
   return page.evaluate(() => {
-    const query = (name: string) => document.querySelector(`[data-meowui-part="${name}"]`)!;
+    const query = (name: string) => document.querySelector(`[data-slot="${name}"]`)!;
     const round = (value: number) => Math.round(value * 100) / 100;
     const centre = (element: Element) => {
       const box = element.getBoundingClientRect();
@@ -38,7 +38,7 @@ async function readRow(page: Page) {
       };
     };
     const leading = (rootName: string, iconName: string) => {
-      const icon = query(rootName).querySelector(`[data-meowui-part="${iconName}"]`)!;
+      const icon = query(rootName).querySelector(`[data-slot="${iconName}"]`)!;
       // Layout metrics from the CSS edge: an opening group rotates its glyph, and a painted
       // box mid-transition would report the rotation rather than the size the row reserves.
       return {
@@ -46,24 +46,24 @@ async function readRow(page: Page) {
         glyph: Number.parseFloat(getComputedStyle(icon.querySelector("svg")!).width),
       };
     };
-    const call = query("chat-tool-call/root");
+    const call = query("chat-tool-call");
     const callLeft = call.getBoundingClientRect().left;
     return {
-      process: row("chat-process/summary"),
-      toolCall: row("chat-tool-call/header"),
-      sources: row("chat-sources/summary"),
+      process: row("chat-process-summary"),
+      toolCall: row("chat-tool-call-header"),
+      sources: row("chat-sources-summary"),
       leading: {
-        process: leading("chat-process/summary", "chat-process/icon"),
-        toolCall: leading("chat-tool-call/root", "chat-tool-call/icon"),
-        sources: leading("chat-sources/summary", "chat-sources/icon"),
+        process: leading("chat-process-summary", "chat-process-icon"),
+        toolCall: leading("chat-tool-call", "chat-tool-call-icon"),
+        sources: leading("chat-sources-summary", "chat-sources-icon"),
       },
       alignment: {
         labelOffset: round(
-          call.querySelector('[data-meowui-part="chat-tool-call/label"]')!.getBoundingClientRect()
-            .left - callLeft,
+          call.querySelector('[data-slot="chat-tool-call-label"]')!.getBoundingClientRect().left -
+            callLeft,
         ),
         detailIndent: (() => {
-          const detail = call.querySelector('[data-meowui-part="chat-tool-call/detail"]')!;
+          const detail = call.querySelector('[data-slot="chat-tool-call-detail"]')!;
           return round(
             detail.getBoundingClientRect().left -
               callLeft +
@@ -71,9 +71,9 @@ async function readRow(page: Page) {
           );
         })(),
         centres: [
-          centre(call.querySelector('[data-meowui-part="chat-tool-call/header"]')!),
-          centre(call.querySelector('[data-meowui-part="chat-tool-call/icon"]')!),
-          centre(call.querySelector('[data-meowui-part="chat-tool-call/chevron"]')!),
+          centre(call.querySelector('[data-slot="chat-tool-call-header"]')!),
+          centre(call.querySelector('[data-slot="chat-tool-call-icon"]')!),
+          centre(call.querySelector('[data-slot="chat-tool-call-chevron"]')!),
         ],
       },
     };
@@ -83,7 +83,7 @@ async function readRow(page: Page) {
 /** Distance between each pair of neighbouring rows, read from the painted boxes. */
 async function rowPitch(list: Locator): Promise<number[]> {
   const boxes = await list.evaluate((root) =>
-    Array.from(root.querySelectorAll('[data-meowui-part="chat-message-list/item"]'), (item) => {
+    Array.from(root.querySelectorAll('[data-slot="chat-message-list-item"]'), (item) => {
       const box = item.getBoundingClientRect();
       return { top: box.top, bottom: box.bottom };
     }),
@@ -114,8 +114,8 @@ test("the first row takes the list inset instead of a row pitch", async ({ page 
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   const list = page.getByRole("log", { name: "Message list mounted row by row" });
   const offset = await list.evaluate((root) => {
-    const content = root.querySelector('[data-meowui-part="chat-message-list/content"]')!;
-    const item = root.querySelector('[data-meowui-part="chat-message-list/item"]')!;
+    const content = root.querySelector('[data-slot="chat-message-list-content"]')!;
+    const item = root.querySelector('[data-slot="chat-message-list-item"]')!;
     return item.getBoundingClientRect().top - content.getBoundingClientRect().top;
   });
   expect(offset).toBe(0);
@@ -145,21 +145,21 @@ test("every disclosure row is measured by the same numbers", async ({ page }) =>
 test("a group's rows hang under its label, at any chat type scale", async ({ page }) => {
   await page.goto("/canvas.html?story=chat-tool-sequence");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  await page.locator(part("chat-process/summary")).first().click();
-  await expect(page.locator(part("chat-tool-call/root")).first()).toBeVisible();
+  await page.locator(part("chat-process-summary")).first().click();
+  await expect(page.locator(part("chat-tool-call")).first()).toBeVisible();
   const read = () =>
     page.evaluate(() => {
-      const query = (name: string) => document.querySelector(`[data-meowui-part="${name}"]`)!;
-      const group = query("chat-process/root");
-      const body = group.querySelector('[data-meowui-part="chat-process/body"]')!;
-      const row = body.querySelector('[data-meowui-part="chat-tool-call/root"]')!;
+      const query = (name: string) => document.querySelector(`[data-slot="${name}"]`)!;
+      const group = query("chat-process");
+      const body = group.querySelector('[data-slot="chat-process-body"]')!;
+      const row = body.querySelector('[data-slot="chat-tool-call"]')!;
       const left = group.getBoundingClientRect().left;
       const offset = (element: Element) =>
         Math.round((element.getBoundingClientRect().left - left) * 100) / 100;
       return {
-        label: offset(group.querySelector('[data-meowui-part="chat-process/label"]')!),
+        label: offset(group.querySelector('[data-slot="chat-process-label"]')!),
         indent: Number.parseFloat(getComputedStyle(body).paddingInlineStart),
-        childIcon: offset(row.querySelector('[data-meowui-part="chat-tool-call/icon"]')!),
+        childIcon: offset(row.querySelector('[data-slot="chat-tool-call-icon"]')!),
       };
     });
   const before = await read();
@@ -177,19 +177,17 @@ test("a group keeps the same step before its rows as a row keeps before its body
   page,
 }) => {
   await openComposition(page);
-  const call = page
-    .locator(`${toolCallPart}:has([data-meowui-part="chat-tool-call/detail"])`)
-    .first();
+  const call = page.locator(`${toolCallPart}:has([data-slot="chat-tool-call-detail"])`).first();
   await call.locator("summary").click();
   await expect(call).toHaveAttribute("open", "");
   const steps = await page.evaluate(() => {
-    const query = (name: string) => document.querySelector(`[data-meowui-part="${name}"]`)!;
-    const group = query("chat-process/body");
-    const call = query("chat-tool-call/root");
+    const query = (name: string) => document.querySelector(`[data-slot="${name}"]`)!;
+    const group = query("chat-process-body");
+    const call = query("chat-tool-call");
     return {
       groupBeforeRows: Number.parseFloat(getComputedStyle(group).paddingTop),
       rowBeforeBody: Number.parseFloat(
-        getComputedStyle(call.querySelector('[data-meowui-part="chat-tool-call/body"]')!).marginTop,
+        getComputedStyle(call.querySelector('[data-slot="chat-tool-call-body"]')!).marginTop,
       ),
     };
   });
@@ -199,9 +197,7 @@ test("a group keeps the same step before its rows as a row keeps before its body
 
 test("the row boxes ride the chat type scale", async ({ page }) => {
   await openComposition(page);
-  const expanded = page
-    .locator(`${toolCallPart}:has([data-meowui-part="chat-tool-call/detail"])`)
-    .first();
+  const expanded = page.locator(`${toolCallPart}:has([data-slot="chat-tool-call-detail"])`).first();
   await expanded.locator("summary").click();
   await expect(expanded).toHaveAttribute("open", "");
   const before = await readRow(page);
@@ -252,9 +248,9 @@ test.describe("a coarse pointer raises the row", () => {
         const box = root.querySelector(part)!.getBoundingClientRect();
         return box.top + box.height / 2;
       };
-      const header = root.querySelector('[data-meowui-part="chat-tool-call/header"]')!;
-      const label = root.querySelector('[data-meowui-part="chat-tool-call/label"]')!;
-      const target = root.querySelector('[data-meowui-part="chat-tool-call/summary"]')!;
+      const header = root.querySelector('[data-slot="chat-tool-call-header"]')!;
+      const label = root.querySelector('[data-slot="chat-tool-call-label"]')!;
+      const target = root.querySelector('[data-slot="chat-tool-call-summary"]')!;
       const labelBox = label.getBoundingClientRect();
       return {
         // A narrow row stacks its target below the action; the leading glyph still identifies
@@ -264,8 +260,8 @@ test.describe("a coarse pointer raises the row", () => {
         targetTop: target.getBoundingClientRect().top,
         targetBottom: target.getBoundingClientRect().bottom,
         headerBottom: header.getBoundingClientRect().bottom,
-        icon: centre('[data-meowui-part="chat-tool-call/icon"]'),
-        chevron: centre('[data-meowui-part="chat-tool-call/chevron"]'),
+        icon: centre('[data-slot="chat-tool-call-icon"]'),
+        chevron: centre('[data-slot="chat-tool-call-chevron"]'),
       };
     });
     expect(centres.icon).toBeCloseTo(centres.firstLine, 0);
@@ -279,10 +275,10 @@ test("a process row centres its glyph in the leading box, as a tool row does", a
   await page.goto("/canvas.html?story=chat-tool-sequence");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   const centres = await page
-    .locator('[data-meowui-part="chat-process/summary"]')
+    .locator('[data-slot="chat-process-summary"]')
     .first()
     .evaluate((summary) => {
-      const icon = summary.querySelector('[data-meowui-part="chat-process/icon"]')!;
+      const icon = summary.querySelector('[data-slot="chat-process-icon"]')!;
       const glyph = icon.querySelector("svg")!;
       const box = icon.getBoundingClientRect();
       const svg = glyph.getBoundingClientRect();
@@ -297,8 +293,8 @@ test("a completed row keeps its default outcome out of the reading column", asyn
   await openFirstProcess(page);
   const row = page.locator(toolCallPart).first();
   const geometry = await row.evaluate((root) => {
-    const summary = root.querySelector('[data-meowui-part="chat-tool-call/summary"]')!;
-    const status = root.querySelector('[data-meowui-part="chat-tool-call/status"]')!;
+    const summary = root.querySelector('[data-slot="chat-tool-call-summary"]')!;
+    const status = root.querySelector('[data-slot="chat-tool-call-status"]')!;
     return {
       quiet: root.getAttribute("data-tool-default-complete"),
       placed: getComputedStyle(status).position,
@@ -315,14 +311,12 @@ test("a completed row keeps its default outcome out of the reading column", asyn
 test("an activating row is one focus stop with the same row geometry", async ({ page }) => {
   await page.goto("/canvas.html?story=chat-tool-call-action");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  const buttons = page.locator(
-    `${toolCallPart} > button[data-meowui-part="chat-tool-call/header"]`,
-  );
+  const buttons = page.locator(`${toolCallPart} > button[data-slot="chat-tool-call-header"]`);
   await expect(buttons).toHaveCount(1);
   const geometry = await page.evaluate(() => {
     const measure = (root: Element) => {
-      const header = root.querySelector('[data-meowui-part="chat-tool-call/header"]')!;
-      const icon = root.querySelector('[data-meowui-part="chat-tool-call/icon"]')!;
+      const header = root.querySelector('[data-slot="chat-tool-call-header"]')!;
+      const icon = root.querySelector('[data-slot="chat-tool-call-icon"]')!;
       const style = getComputedStyle(header);
       return {
         line: style.lineHeight,
@@ -332,15 +326,14 @@ test("an activating row is one focus stop with the same row geometry", async ({ 
         glyph: getComputedStyle(icon.querySelector("svg")!).width,
         labelOffset:
           Math.round(
-            (root
-              .querySelector('[data-meowui-part="chat-tool-call/label"]')!
-              .getBoundingClientRect().left -
+            (root.querySelector('[data-slot="chat-tool-call-label"]')!.getBoundingClientRect()
+              .left -
               root.getBoundingClientRect().left) *
               100,
           ) / 100,
       };
     };
-    const rows = Array.from(document.querySelectorAll('[data-meowui-part="chat-tool-call/root"]'));
+    const rows = Array.from(document.querySelectorAll('[data-slot="chat-tool-call"]'));
     return { action: measure(rows[0]!), reveal: measure(rows[1]!) };
   });
   expect(geometry.action).toEqual(geometry.reveal);
@@ -356,10 +349,10 @@ test("a row's type glyph stays neutral and its state badge carries the color", a
   await page.goto("/canvas.html?story=chat-tool-call-action");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   const colours = await page.evaluate(() => {
-    const rows = Array.from(document.querySelectorAll('[data-meowui-part="chat-tool-call/root"]'));
+    const rows = Array.from(document.querySelectorAll('[data-slot="chat-tool-call"]'));
     const read = (root: Element) => {
-      const icon = root.querySelector('[data-meowui-part="chat-tool-call/icon"] svg')!;
-      const status = root.querySelector('[data-meowui-part="chat-tool-call/status"]')!;
+      const icon = root.querySelector('[data-slot="chat-tool-call-icon"] svg')!;
+      const status = root.querySelector('[data-slot="chat-tool-call-status"]')!;
       return {
         state: root.getAttribute("data-tool-state"),
         glyph: getComputedStyle(icon).color,

@@ -16,7 +16,7 @@ const codeRole = (...path: string[]) => String(tokenRef("code-highlight", ...pat
  * Shared standard-theme parameters; scheme is built in. `density` resolves to token values
  * (body size, control height, panel spacing), so a host sets it instead of redefining roles.
  */
-export const standardOptions = defineOptions("meowui", {
+export const standardOptions = defineOptions("meowtail", {
   density: ["comfortable", "compact"],
 });
 

@@ -8,7 +8,7 @@ describe("component manifest", () => {
   test("covers the registered catalog and matches the generated file", async () => {
     const entries = await buildComponentManifest(root);
     const registry = await readFile(join(root, "packages/meowtail/src/registry/index.ts"), "utf8");
-    const catalog = /export const meowUIComponents\s*=\s*\[([\s\S]*?)\]\s*as const/.exec(
+    const catalog = /export const meowtailComponents\s*=\s*\[([\s\S]*?)\]\s*as const/.exec(
       registry,
     )![1]!;
     const symbols = catalog

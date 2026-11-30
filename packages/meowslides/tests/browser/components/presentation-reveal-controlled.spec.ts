@@ -48,7 +48,7 @@ test("a controlled grid region keeps natural geometry, input identity and focus 
   await page.setViewportSize({ width: 390, height: 330 });
   expect(
     await region.evaluate((node) =>
-      [node, ...node.querySelectorAll("[data-meowui-part]")].every(
+      [node, ...node.querySelectorAll("[data-slot]")].every(
         (element) =>
           element.matches("input, textarea, select") ||
           element.scrollWidth <= element.clientWidth + 1,

@@ -12,7 +12,7 @@ import {
   type WritableSignal,
   type Context,
 } from "../../src/index";
-import { createWebRenderer, defineShadow, renderToHtml } from "../../web/index";
+import { createWebRenderer, defineShadow, getElementPart, renderToHtml } from "../../web/index";
 import { createJSXRuntime } from "../../src/jsx-runtime";
 
 test("replacement covers prebuilt, repeated, Signal and Promise children with its own lifecycle", async () => {
@@ -272,7 +272,9 @@ test("nested class lists agree in static HTML and Web and retain theme classes",
     const classes = ["host", [null, false, undefined, "", { toString: () => "custom" }]] as const;
     const vnode = runtime.h(Card, { className: classes });
     const web = createWebRenderer(runtime);
-    expect(web.renderToHtml(vnode)).toBe('<section class="host custom themed surface"></section>');
+    expect(web.renderToHtml(vnode)).toBe(
+      '<section class="host custom themed surface" data-slot="class-card"></section>',
+    );
     expect(web.renderToHtml(runtime.h("svg", { class: ["vector", ["icon"]] }))).toBe(
       '<svg class="vector icon"></svg>',
     );
@@ -533,6 +535,7 @@ test("part refs bypass create hooks, preserve one identity, and static output om
   await withTestDOM(async () => {
     let createCalls = 0;
     let callbackCalls = 0;
+    let element: Element | undefined;
     const runtime = createRuntime({
       plugins: [
         {
@@ -550,7 +553,9 @@ test("part refs bypass create hooks, preserve one identity, and static output om
         ref: [
           part,
           [part],
-          () => {
+          (node: Element) => {
+            element = node;
+            expect(getElementPart(node)?.component).toBe("part-card");
             callbackCalls++;
           },
         ],
@@ -564,8 +569,16 @@ test("part refs bypass create hooks, preserve one identity, and static output om
       state: { title: "original" },
     });
     expect(createCalls).toBe(0);
-    expect(renderToHtml(vnode)).toBe("<section>ready</section>");
+    expect(renderToHtml(vnode)).toBe('<section data-slot="part-card">ready</section>');
     expect(callbackCalls).toBe(0);
+    const host = new TestElement("main") as unknown as Element;
+    const mounted = createWebRenderer(runtime).render(vnode, host);
+    expect(callbackCalls).toBe(1);
+    expect(getElementPart(element!)).toEqual(vnode.componentPart!);
+    element!.setAttribute("data-slot", "foreign");
+    expect(getElementPart(element!)?.component).toBe("part-card");
+    mounted.unmount();
+    expect(getElementPart(element!)).toBeUndefined();
     expect(() =>
       runtime.h("section", { ref: [part, createPartDescriptor("part-card", "body")] }),
     ).toThrow("cannot bind multiple distinct parts");
@@ -628,7 +641,9 @@ test("automatic JSX reuses a part descriptor across hosts and still runs render 
     }
     Repeated.meta = { name: "repeated-parts", parts: ["root", "item"] } as const;
     const node = automatic.jsx(Repeated, { title: "original" });
-    expect(renderToHtml(node)).toBe("<section><span>first</span><span>second</span></section>");
+    expect(renderToHtml(node)).toBe(
+      '<section data-slot="repeated-parts"><span data-slot="repeated-parts-item">first</span><span data-slot="repeated-parts-item">second</span></section>',
+    );
     expect(mounted).toHaveLength(0);
     rendered.length = 0;
     const root = new TestElement("main");
@@ -669,7 +684,7 @@ test("render hooks normalize refs they add and preserve callback cleanup", async
     });
     const vnode = runtime.h("div", {});
     const web = createWebRenderer(runtime);
-    expect(web.renderToHtml(vnode)).toBe("<div></div>");
+    expect(web.renderToHtml(vnode)).toBe('<div data-slot="hook-part"></div>');
     expect(events).toEqual([]);
     const root = new TestElement("main");
     const view = web.render(vnode, root as unknown as Element);
@@ -976,7 +991,7 @@ test("shadows are mount-only and do not affect static HTML rendering", () => {
   expect(runtime.shadowRegistry.list()).toEqual([CardRootShadow]);
 
   expect(createWebRenderer(runtime).renderToHtml(runtime.h(Card, { title: "hello" }))).toBe(
-    "<article>hello</article>",
+    '<article data-slot="static-card">hello</article>',
   );
   expect(events).toEqual([]);
 });

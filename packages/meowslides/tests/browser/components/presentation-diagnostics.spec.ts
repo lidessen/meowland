@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-const diagnostic = '[data-meowui-part="presentation/diagnostic"]';
-const slide = '[data-meowui-part="presentation/slide"]';
-const body = '[data-meowui-part="presentation-layout/body"]';
+const diagnostic = '[data-slot="presentation-diagnostic"]';
+const slide = '[data-slot="presentation-slide"]';
+const body = '[data-slot="presentation-layout-body"]';
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -19,7 +19,7 @@ test("visible content crossing an allocated region is diagnosed inside a finite 
   // This reproduces a body overlapping its footer while the article itself
   // still has no scrolling overflow: checking only the article misses it.
   await page.locator("[data-diagnostic-content]").evaluate((element) => {
-    const region = element.closest('[data-meowui-part="presentation-layout/body"]')!;
+    const region = element.closest('[data-slot="presentation-layout-body"]')!;
     const height = region.clientHeight;
     (element as HTMLElement).style.cssText = `height:${height + 12}px;flex-shrink:0`;
   });
@@ -71,21 +71,14 @@ test("slideClassName scopes authored slide styling without changing the chrome c
   page,
 }) => {
   await expect(page.locator(slide)).toHaveClass("diagnostic-lesson");
-  await expect(page.locator('[data-meowui-part="presentation/root"]')).toHaveClass(
-    "diagnostic-player",
-  );
-  await expect(page.locator('[data-meowui-part="presentation/root"]')).not.toHaveClass(
-    /diagnostic-lesson/,
-  );
+  await expect(page.locator('[data-slot="presentation"]')).toHaveClass("diagnostic-player");
+  await expect(page.locator('[data-slot="presentation"]')).not.toHaveClass(/diagnostic-lesson/);
   await page.addStyleTag({
     content:
       ".diagnostic-lesson h1 { font-size: 100px; } .diagnostic-lesson p { letter-spacing: 1px; }",
   });
-  await expect(page.locator('[data-meowui-part="presentation/title"]')).toHaveCSS(
-    "font-size",
-    "13px",
-  );
-  await expect(page.locator('[data-meowui-part="presentation/position"]')).toHaveCSS(
+  await expect(page.locator('[data-slot="presentation-title"]')).toHaveCSS("font-size", "13px");
+  await expect(page.locator('[data-slot="presentation-position"]')).toHaveCSS(
     "letter-spacing",
     "normal",
   );
@@ -118,13 +111,13 @@ test("allocated region resizing rechecks content without changing the fixed arti
 }) => {
   await page.getByRole("combobox", { name: "Choose slide" }).selectOption("nested");
   await page.locator("[data-diagnostic-content]").evaluate((element) => {
-    const region = element.closest('[data-meowui-part="presentation-layout/body"]')!;
+    const region = element.closest('[data-slot="presentation-layout-body"]')!;
     (element as HTMLElement).style.cssText = `height:${region.clientHeight - 120}px;flex-shrink:0`;
   });
   await expect(page.locator(diagnostic)).toBeHidden();
   const style = await page.addStyleTag({
     content:
-      '[data-meowui-part="presentation-layout/body"] [data-meowui-part="presentation-layout/header"] { padding-bottom: 160px; }',
+      '[data-slot="presentation-layout-body"] [data-slot="presentation-layout-header"] { padding-bottom: 160px; }',
   });
   await expect(page.locator(diagnostic)).toBeVisible();
   expect(await page.locator(slide).evaluate((element) => element.clientHeight)).toBe(720);

@@ -15,7 +15,7 @@ test("Inspector captures short dialog ownership and retains drafts, focus and sc
   await page.getByRole("button", { name: "Open short dialog", exact: true }).click();
   const draft = page.getByRole("textbox", { name: "Inspector draft", exact: true });
   await draft.fill("Private draft excluded from DOM facts");
-  const body = page.locator('dialog [data-meowui-part="page-frame/body"]');
+  const body = page.locator('dialog [data-slot="page-frame-body"]');
   const before = await body.evaluate((element) => ({
     top: element.scrollTop,
     height: element.clientHeight,
@@ -28,9 +28,9 @@ test("Inspector captures short dialog ownership and retains drafts, focus and sc
   });
   const scene = result.manifest.scenes[0]!;
   expect(scene.status).toBe("success");
-  expect(scene.activeFocus).toMatchObject({ status: "observed", part: "page-frame/body" });
+  expect(scene.activeFocus).toMatchObject({ status: "observed", part: "page-frame-body" });
   const owner = scene.scrollViews!.find(
-    (viewport) => viewport.part === "page-frame/body" && viewport.declaredOwner === "layout",
+    (viewport) => viewport.part === "page-frame-body" && viewport.declaredOwner === "layout",
   )!;
   expect(owner).toMatchObject({
     status: "observed",
@@ -94,11 +94,11 @@ test("Inspector reads open shadow regions and marks opaque iframe focus as unkno
   expect(scene.activeFocus).toEqual({
     status: "unknown",
     reason: "unmapped-node",
-    part: "region-layout/content",
+    part: "region-layout-content",
   });
   expect(
     scene.scrollViews!.find(
-      (view) => view.region === "reader" && view.part === "region-layout/content",
+      (view) => view.region === "reader" && view.part === "region-layout-content",
     ),
   ).toMatchObject({
     declaredOwner: "layout",
@@ -135,7 +135,7 @@ test("Inspector records rapid End focus with the menu's actual scroll offset", a
   });
   const scene = result.manifest.scenes[0]!;
   expect(scene.status).toBe("success");
-  expect(scene.activeFocus).toMatchObject({ status: "observed", part: "menu/item" });
+  expect(scene.activeFocus).toMatchObject({ status: "observed", part: "menu-item" });
   expect(
     scene.scrollViews!.some(
       (viewport) => viewport.scrollTop > 0 && viewport.scrollHeight > viewport.clientHeight,

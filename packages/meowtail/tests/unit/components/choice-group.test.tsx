@@ -24,14 +24,20 @@ test("choice group preserves fieldset, legend and native radios without theme", 
       aria-describedby="help"
     />,
   );
-  expect(html).toContain('<fieldset aria-describedby="help" id="delivery" form="review-form">');
-  expect(html).toContain("<legend>Choose a delivery method</legend>");
+  expect(html).toContain(
+    '<fieldset aria-describedby="help" id="delivery" form="review-form" data-slot="choice-group">',
+  );
+  expect(html).toContain(
+    '<legend data-slot="choice-group-legend">Choose a delivery method</legend>',
+  );
   expect(html.match(/type="radio"/g)).toHaveLength(3);
   expect(html.match(/name="delivery"/g)).toHaveLength(3);
   expect(html).toContain('value="review" checked required');
   expect(html).toContain('value="locked" disabled required');
   expect(html).toContain('aria-describedby="delivery-description-0"');
-  expect(html).toContain('<span id="delivery-description-0">Not published</span>');
+  expect(html).toContain(
+    '<span id="delivery-description-0" data-slot="choice-group-description">Not published</span>',
+  );
   expect(html).not.toContain('role="radio"');
 });
 
@@ -39,8 +45,10 @@ test("hidden legend stays named and disabled groups retain native disabled seman
   const html = createWebRenderer(createRuntime()).renderToHtml(
     <ChoiceGroup label="Select an option" options={options} hideLabel disabled />,
   );
-  expect(html).toContain('<legend data-hidden="true">Select an option</legend>');
-  expect(html).toContain(" disabled>");
+  expect(html).toContain(
+    '<legend data-hidden="true" data-slot="choice-group-legend">Select an option</legend>',
+  );
+  expect(html).toMatch(/<fieldset[^>]* disabled data-slot="choice-group">/);
   expect(html.match(/type="radio"[^>]*disabled/g)).toHaveLength(3);
 });
 

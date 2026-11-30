@@ -206,7 +206,7 @@ Card.meta = {
   style: defineStyleProps(cardOptions, { defaults: { tone: "neutral" } }),
 } as const;
 
-createMeowUI({ components: [Card, Alert] });
+createMeowtail({ components: [Card, Alert] });
 ```
 
 TypeScript types a property assigned to a function declaration as part of `typeof Card`, and a
@@ -260,7 +260,7 @@ export const cardStyles = css`
   holds no part list; the type is the check. Theme assembly does not receive a runtime component
   registry and does not claim to validate these descriptors against one.
 - The `css` template in `meowcss/meowjsx` recognizes a descriptor through a MeowJSX guard and emits
-  the part selector `:where([data-meowui-part="card/root"])`. The MeowJSX core gains no CSS text.
+  the part selector `:where([data-slot="card"])`. The MeowJSX core gains no CSS text.
 
 Components and themes import each shared `defineOptions` result from one implementation-free
 module, for example `button.options.ts`. That module imports neither the component implementation
@@ -298,7 +298,7 @@ affected package takes a breaking version bump under the [release contract](../r
 - `defineComponent` is removed. Components are ordinary functions with a static `meta`, as above.
 - `ComponentContract` is no longer an authoring surface: the `*Contract` objects and their
   `satisfies ComponentContract` / `StyledComponentContract` declarations are removed, and the
-  registry, `createMeowUI` and plugin `components` lists take components instead of contracts.
+  registry, `createMeowtail` and plugin `components` lists take components instead of contracts.
   Public exports named `*Contract` from Meowtail and Meowslides are removed.
 - `partSelector(contract, part)` is removed from `meowcss/meowjsx`. Themes use `parts<typeof X>(name)`
   descriptors. `ScopedTokens.at` takes a descriptor.
@@ -310,7 +310,7 @@ affected package takes a breaking version bump under the [release contract](../r
 - `props.ref` on a component may be a composed array, not only a callback. Wrappers that call it as
   a function break and must forward it instead.
 
-Unchanged: part identity on the VNode (`componentPart`), the `data-meowui-part` marker and its
+Unchanged: part identity on the VNode (`componentPart`), the `data-slot` marker and its
 values, option attribute names and values, `defineOptions`, `defineStyleProps` and the style-props
 plugin's behavior.
 
@@ -337,7 +337,7 @@ Failure cleanup and contextual typing are covered by the implementation checks b
 The bounded implementation challenge on 2026-10-24 retained the selected surface. It identified two
 early gates: precise Web ref typing without DOM types in core, and a selective registration factory
 that does not retain optional code and diagram engines. The implementation uses explicit component
-lists for `createMeowUI({ components })`; the complete `meowUIComponents` catalog remains an explicit
+lists for `createMeowtail({ components })`; the complete `meowtailComponents` catalog remains an explicit
 choice for hosts that need it. Ref composition keeps the existing property-mount timing, and the
 shared utility fragment stays last and once in each theme assembly. These choices add no replacement
 contract list, condition language or compatibility aliases.

@@ -10,13 +10,13 @@ import {
   CardHeader,
   CardTitle,
   Button,
-  installMeowUI,
-  meowUIComponents,
+  installMeowtail,
+  meowtailComponents,
 } from "meowtail";
 
 test("composed cards retain heading hierarchy, host semantics and actions without a runtime visual plugin", () => {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const web = createWebRenderer(runtime);
   const view = (
     <Card as="article" aria-labelledby="project-title" className="host">
@@ -49,13 +49,13 @@ test("composed cards retain heading hierarchy, host semantics and actions withou
   expect(html).toContain('data-option-card-variant="embedded"');
   expect(html).toContain('type="submit"');
   for (const part of ["header", "title", "description", "action", "content", "footer"])
-    expect(html).toContain(`data-meowui-part="card-${part}/root"`);
+    expect(html).toContain(`data-slot="card-${part}"`);
   expect(html).toContain('class="host"');
 });
 
 test("Card children keep their structure without requiring composition slots", () => {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const web = createWebRenderer(runtime);
   const plain = web.renderToHtml(
     <Card>
@@ -64,12 +64,12 @@ test("Card children keep their structure without requiring composition slots", (
   );
   expect(plain).toContain('data-option-card-variant="auto"');
   expect(plain).toContain("<p>Existing content</p>");
-  expect(plain).not.toContain('data-meowui-part="card-content/root"');
+  expect(plain).not.toContain('data-slot="card-content"');
 });
 
 test("Card depth follows ancestor context across wrappers and leaves siblings and explicit surfaces independent", () => {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const web = createWebRenderer(runtime);
   const Wrapped = () => (
     <div>

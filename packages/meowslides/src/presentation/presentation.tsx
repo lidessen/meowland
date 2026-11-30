@@ -23,7 +23,7 @@ import {
   type SlideBackground,
 } from "./types";
 import { entranceMotion, pendingEntranceAnimations } from "./transition";
-import { hasPresentationOverflow } from "./diagnostics";
+import { hasPresentationOverflow, isPresentationRegion } from "./diagnostics";
 
 const presentationMeta = {
   name: "presentation",
@@ -370,9 +370,7 @@ export function Presentation(
                   const regions = new Set<Element>();
                   const observeRegions = () => {
                     const current = new Set(
-                      element.querySelectorAll(
-                        '[data-meowui-part="presentation-layout/header"],[data-meowui-part="presentation-layout/body"],[data-meowui-part="presentation-layout/footer"]',
-                      ),
+                      [...element.querySelectorAll("[data-slot]")].filter(isPresentationRegion),
                     );
                     for (const region of regions)
                       if (!current.has(region)) {

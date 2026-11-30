@@ -1,9 +1,8 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-const root = (page: Page) => page.locator('[data-meowui-part="presentation-image/root"]');
-const frame = (figure: Locator) => figure.locator('[data-meowui-part="presentation-image/frame"]');
-const caption = (figure: Locator) =>
-  figure.locator('[data-meowui-part="presentation-image/caption"]');
+const root = (page: Page) => page.locator('[data-slot="presentation-image"]');
+const frame = (figure: Locator) => figure.locator('[data-slot="presentation-image-frame"]');
+const caption = (figure: Locator) => figure.locator('[data-slot="presentation-image-caption"]');
 
 async function ready(page: Page, story = "presentation-images") {
   await page.goto(`/canvas.html?story=${story}`);
@@ -21,7 +20,7 @@ async function decoded(page: Page) {
 async function expectFrameOwnsImage(page: Page) {
   for (const figure of await root(page).all()) {
     const boxes = await figure.evaluate((element) => {
-      const frame = element.querySelector('[data-meowui-part="presentation-image/frame"]')!;
+      const frame = element.querySelector('[data-slot="presentation-image-frame"]')!;
       const image = element.querySelector("img")!;
       return {
         frame: frame.getBoundingClientRect().toJSON(),
@@ -56,7 +55,7 @@ test("numeric ratios size the image frame in natural flow and a stretching grid"
     const box = await frame(image).boundingBox();
     expect(box!.width / box!.height).toBeCloseTo(16 / 9, 2);
   }
-  await expect(page.locator('[data-meowui-part="presentation/diagnostic"]')).toBeHidden();
+  await expect(page.locator('[data-slot="presentation-diagnostic"]')).toBeHidden();
 });
 
 test("contain keeps portrait, landscape and square sources complete in finite columns", async ({
@@ -98,7 +97,7 @@ test("contain keeps portrait, landscape and square sources complete in finite co
     for (const figure of await root(page).all()) {
       const boxes = await figure.evaluate((element) => ({
         frame: element
-          .querySelector('[data-meowui-part="presentation-image/frame"]')!
+          .querySelector('[data-slot="presentation-image-frame"]')!
           .getBoundingClientRect()
           .toJSON(),
         caption: element.querySelector("figcaption")!.getBoundingClientRect().toJSON(),
@@ -108,7 +107,7 @@ test("contain keeps portrait, landscape and square sources complete in finite co
       expect(boxes.caption.y).toBeGreaterThanOrEqual(boxes.frame.bottom - 1);
     }
     await expectFrameOwnsImage(page);
-    await expect(page.locator('[data-meowui-part="presentation/diagnostic"]')).toBeHidden();
+    await expect(page.locator('[data-slot="presentation-diagnostic"]')).toBeHidden();
     await page.screenshot({
       path: testInfo.outputPath(`image-contain-${size.width}x${size.height}.png`),
       animations: "disabled",
@@ -129,7 +128,7 @@ test("cover is explicit and its semantic position reaches the actual image", asy
   await expect(images.nth(1)).toHaveCSS("object-fit", "cover");
   await expect(images.nth(0)).toHaveCSS("object-position", "0% 0%");
   await expect(images.nth(1)).toHaveCSS("object-position", "100% 100%");
-  await expect(page.locator('[data-meowui-part="presentation/diagnostic"]')).toBeHidden();
+  await expect(page.locator('[data-slot="presentation-diagnostic"]')).toBeHidden();
   await page.screenshot({
     path: testInfo.outputPath("image-cover-positions.png"),
     animations: "disabled",
@@ -160,7 +159,7 @@ test("loading and failure keep frame geometry, captions and visible feedback", a
     "The image is unavailable. Use the written description and keep the source note in view.",
   );
   await expect(caption(failed)).toBeVisible();
-  await expect(page.locator('[data-meowui-part="presentation/diagnostic"]')).toBeHidden();
+  await expect(page.locator('[data-slot="presentation-diagnostic"]')).toBeHidden();
   await page.screenshot({
     path: testInfo.outputPath("image-failure-caption.png"),
     animations: "disabled",
@@ -168,7 +167,7 @@ test("loading and failure keep frame geometry, captions and visible feedback", a
   await caption(failed).evaluate((element) => {
     element.textContent = "A source caption exceeds the available space. ".repeat(100);
   });
-  await expect(page.locator('[data-meowui-part="presentation/diagnostic"]')).toBeVisible();
+  await expect(page.locator('[data-slot="presentation-diagnostic"]')).toBeVisible();
   expect(
     await caption(failed).evaluate((element) => element.scrollHeight <= element.clientHeight + 1),
   ).toBe(true);

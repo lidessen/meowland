@@ -69,8 +69,8 @@ test("Iris declares the standard roles, reuses the component rules and opens com
   ).toBe(true);
   expect(irisTheme.name).toBe(standardTheme.name);
   expect(auditCSS(irisTheme.cssText, standardAuditRules)).toEqual([]);
-  expect(irisTheme.defaults.attributes["data-option-meowui-density"]).toBe("compact");
-  expect(standardTheme.defaults.attributes["data-option-meowui-density"]).toBe("comfortable");
+  expect(irisTheme.defaults.attributes["data-option-meowtail-density"]).toBe("compact");
+  expect(standardTheme.defaults.attributes["data-option-meowtail-density"]).toBe("comfortable");
 });
 
 test("journal lists every web font its type stacks name", () => {

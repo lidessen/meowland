@@ -1,4 +1,4 @@
-import { createPartDescriptor, normalizeRefBinding, isNormalizedRef } from "./parts";
+import { createPartDescriptor, normalizeRefBinding, isNormalizedRef, partSlot } from "./parts";
 import type {
   AnyShadowDefinition,
   Child,
@@ -71,6 +71,18 @@ export function createComponentRegistry(
       throw new Error(`meowjsx component ${meta.name} needs unique meta.parts`);
     if (meta.parts.some((part: string) => typeof part !== "string" || !part.trim()))
       throw new Error(`meowjsx component ${meta.name} has an invalid meta.parts entry`);
+    const slots = new Set(
+      meta.parts.map((part: string) => partSlot({ component: meta.name, part })),
+    );
+    if (slots.size !== meta.parts.length)
+      throw new Error(`meowjsx component ${meta.name} has colliding data-slot names`);
+    for (const registered of components.values()) {
+      if (registered.meta.name === meta.name) continue;
+      for (const part of registered.meta.parts) {
+        const slot = partSlot({ component: registered.meta.name, part });
+        if (slots.has(slot)) throw new Error(`meowjsx components share data-slot ${slot}`);
+      }
+    }
     const previous = components.get(meta.name);
     components.set(meta.name, component);
     let active = true;
@@ -194,6 +206,7 @@ export function normalizeHostVNode(vnode: VNode): VNode {
     (current.component !== normalized.part.component || current.part !== normalized.part.part)
   )
     throw new Error("meowjsx host refs cannot bind multiple distinct parts");
+  (props as Record<string, unknown>)["data-slot"] = partSlot(normalized.part);
   return {
     ...vnode,
     raw: true,

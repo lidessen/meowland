@@ -7,7 +7,7 @@ test("form validates natively, reports busy once and keeps edits through errors 
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   const host = page.getByRole("textbox", { name: "Host" });
   const save = page.getByRole("button", { name: "Save connection" });
-  const summary = page.locator('[data-meowui-part="form/error"]').getByRole("alert");
+  const summary = page.locator('[data-slot="form-error"]').getByRole("alert");
 
   // Invalid: the first invalid control gets focus and the summary names it.
   await save.click();

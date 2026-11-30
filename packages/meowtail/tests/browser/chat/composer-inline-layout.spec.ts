@@ -5,7 +5,7 @@ test("inline composer centers the one-line input and actions on the writing row"
 }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/canvas.html?story=composer-inline");
-  const composer = page.locator('[data-meowui-part="chat-composer/root"]');
+  const composer = page.locator('[data-slot="chat-composer"]');
   await expect(composer).toBeVisible();
 
   const geometry = await composer.evaluate((element) => {
@@ -17,7 +17,7 @@ test("inline composer centers the one-line input and actions on the writing row"
     const style = getComputedStyle(input);
     const inputBox = measure(input);
     return {
-      surface: measure(element.querySelector('[data-meowui-part="chat-composer/surface"]')!),
+      surface: measure(element.querySelector('[data-slot="chat-composer-surface"]')!),
       input: inputBox,
       submit: measure(element.querySelector('button[type="submit"]')!),
       attach: measure(element.querySelector('[aria-label="Add attachment"]')!),
@@ -48,14 +48,14 @@ test("inline focus exposes its hint after the writing surface without changing t
   await page.setViewportSize({ width: 375, height: 667 });
   await page.goto("/canvas.html?story=composer-inline");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  const composer = page.locator('[data-meowui-part="chat-composer/root"]');
+  const composer = page.locator('[data-slot="chat-composer"]');
   const input = composer.getByRole("textbox");
-  const surface = composer.locator('[data-meowui-part="chat-composer/surface"]');
+  const surface = composer.locator('[data-slot="chat-composer-surface"]');
   const before = await surface.boundingBox();
   await input.focus();
   const geometry = await composer.evaluate((element) => {
-    const surface = element.querySelector('[data-meowui-part="chat-composer/surface"]')!;
-    const hint = element.querySelector('[data-meowui-part="chat-composer/hint"]')!;
+    const surface = element.querySelector('[data-slot="chat-composer-surface"]')!;
+    const hint = element.querySelector('[data-slot="chat-composer-hint"]')!;
     const surfaceBox = surface.getBoundingClientRect();
     const hintBox = hint.getBoundingClientRect();
     return {

@@ -3,11 +3,11 @@
 A generic TypeScript token, options and CSS generation mechanism. The root entry does not depend on JSX, UI or the DOM; component adapters are imported from
 `meowcss/meowjsx`, DOM theme lifecycle from `meowcss/web`, and build-step passes over bundled CSS from `meowcss/bundle`.
 
-MeowUI owns concrete token values, component parts, standard themes and semantic layout. MeowCSS does not provide another component or layout system.
+Meowtail owns concrete token values, component parts, standard themes and semantic layout. MeowCSS does not provide another component or layout system.
 
 ## Pure CSS consumption
 
-The root entry can be used in build programs without a DOM, MeowJSX or MeowUI. Templates keep native CSS, and type checking covers
+The root entry can be used in build programs without a DOM, MeowJSX or Meowtail. Templates keep native CSS, and type checking covers
 token paths, options and complete default values; it does not promise to validate every CSS property or arbitrary template text.
 
 ```ts
@@ -79,8 +79,8 @@ elements render with (strings, arrays, Signals and class values), hands new ones
 result in one `<style>` per document that leaves with its last mount. MeowCSS does not interpret the names; Meowtail
 plugs in Tailwind's compiler this way.
 
-`data-meowui-*` is kept as the existing marker shared by CSS, static HTML and adapters; it carries no product data or permissions.
-The MeowUI standard theme and Meowpress's own theme reuse the same generation mechanism, with concrete visual parameters held by each consumer.
+The `data-meowcss-*` theme attributes are shared by CSS, static HTML, and the Web adapter.
+The Meowtail standard theme and Meowpress's own theme reuse the same generation mechanism, with concrete visual parameters held by each consumer.
 
 ## Auditing CSS
 

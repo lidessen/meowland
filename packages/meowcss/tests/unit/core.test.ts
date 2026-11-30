@@ -29,13 +29,13 @@ test("plain CSS consumers assemble scoped tokens and explicit source bindings wi
   expect(theme.cssText).toContain("--reader-control-height: 24px;");
   expect(theme.cssText).toContain("@media (prefers-color-scheme: dark)");
   expect(themeAttributes(theme, view.select({ scheme: "dark" }))).toEqual({
-    "data-meowui-scope": "",
-    "data-meowui-theme-root": "reader",
-    "data-meowui-color-scheme": "dark",
+    "data-meowcss-scope": "",
+    "data-meowcss-theme": "reader",
+    "data-meowcss-color-scheme": "dark",
     "data-option-reader-density": "normal",
   });
   expect(themeAttributes(undefined, view.select({ density: "compact" }))).toEqual({
-    "data-meowui-scope": "",
+    "data-meowcss-scope": "",
     "data-option-reader-density": "compact",
   });
 });

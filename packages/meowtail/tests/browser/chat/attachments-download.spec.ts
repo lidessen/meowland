@@ -52,13 +52,13 @@ test("a composer image tile shows its image and a file's preview joins its card"
   await page.goto("/canvas.html?story=composer-attachments");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   const geometry = await page
-    .locator('[data-meowui-part="chat-composer/attachments"]')
+    .locator('[data-slot="chat-composer-attachments"]')
     .evaluate((rail) => {
       const box = (selector: string) => rail.querySelector(selector)!.getBoundingClientRect();
-      const tile = box('[data-meowui-part="chat-attachments/image"]');
-      const image = box('[data-meowui-part="image-preview/image"]');
-      const file = box('[data-meowui-part="chat-attachments/file"]');
-      const preview = box('[data-meowui-part="chat-attachments/previewButton"]');
+      const tile = box('[data-slot="chat-attachments-image"]');
+      const image = box('[data-slot="image-preview-image"]');
+      const file = box('[data-slot="chat-attachments-file"]');
+      const preview = box('[data-slot="chat-attachments-preview-button"]');
       return { tile, image, file, preview };
     });
   // The image fills the 64px tile instead of centering a 220px frame inside it.
@@ -77,7 +77,7 @@ test("a sent image's seat takes the image's proportions instead of letterboxing 
   await page.setViewportSize({ width: 640, height: 900 });
   await page.goto("/canvas.html?story=attachment-scales");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  const seats = page.locator('[data-meowui-part="chat-attachments/image"]');
+  const seats = page.locator('[data-slot="chat-attachments-image"]');
   await expect(page.locator('[data-image-state="ready"]')).toHaveCount(await seats.count());
   for (const seat of await seats.all()) {
     const fit = await seat.evaluate((element) => {

@@ -1,6 +1,6 @@
-# UI Improvement · MeowUI experiment
+# UI Improvement · Meowtail experiment
 
-Independent scene copies of real MeowUI components, the standard theme, and Meowbook. baseline keeps the
+Independent scene copies of real Meowtail components, the standard theme, and Meowbook. baseline keeps the
 select, dialog, and layout scenes from before work started on 2026-10-04; trial is for an independent
 Agent to diagnose, modify, and re-verify with skills. It is not part of the default stories directory,
 connects to no real service, and is not another theme or component library.

@@ -4,12 +4,12 @@ import { signal, type MaybeSignal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { Button } from "../../../src/components/button";
 import { Modal } from "../../../src/components/modal";
-import { installMeowUI, meowUIComponents } from "../../../src/registry";
+import { installMeowtail, meowtailComponents } from "../../../src/registry";
 import { mountComponent } from "./mount";
 
 function web() {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   return createWebRenderer(runtime);
 }
 
@@ -36,7 +36,7 @@ test("modal renders a closed native dialog with the generated heading and descri
   expect(html).toContain(">Rename workspace</h2>");
   expect(html).toContain("The name appears in the sidebar and in shared links.");
   expect(html).toContain("Body copy stays inside the review.");
-  expect(html).toContain('data-meowui-part="dialog-actions/root"');
+  expect(html).toContain('data-slot="dialog-actions"');
   expect(html).toContain("Save name");
   expect(html).toContain('aria-label="Close"');
 });
@@ -51,7 +51,7 @@ test("a host id bases the generated ids and the wrapper keeps it", () => {
   expect(html).toContain('aria-labelledby="rename-workspace-title"');
   expect(html).toContain('id="rename-workspace-title"');
   expect(html).not.toContain("aria-describedby");
-  expect(html).not.toContain('data-meowui-part="dialog-actions/root"');
+  expect(html).not.toContain('data-slot="dialog-actions"');
 });
 
 test("generated bases are distinct per mounted modal", () => {

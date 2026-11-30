@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-const slideSelector = '[data-meowui-part="presentation/slide"]';
-const backgroundSelector = '[data-meowui-part="presentation/background"]';
-const imageSelector = '[data-meowui-part="presentation/background-image"]';
-const overlaySelector = '[data-meowui-part="presentation/background-overlay"]';
+const slideSelector = '[data-slot="presentation-slide"]';
+const backgroundSelector = '[data-slot="presentation-background"]';
+const imageSelector = '[data-slot="presentation-background-image"]';
+const overlaySelector = '[data-slot="presentation-background-overlay"]';
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -33,9 +33,7 @@ test("backgrounds inherit, replace and reset while decorative images fill the wh
   expect(
     await background.evaluate((element) => {
       const decoration = element.getBoundingClientRect();
-      const canvas = element
-        .closest('[data-meowui-part="presentation/slide"]')!
-        .getBoundingClientRect();
+      const canvas = element.closest('[data-slot="presentation-slide"]')!.getBoundingClientRect();
       return (
         Math.abs(decoration.x - canvas.x) < 1 &&
         Math.abs(decoration.y - canvas.y) < 1 &&
@@ -62,7 +60,7 @@ test("backgrounds inherit, replace and reset while decorative images fill the wh
   await picker.selectOption("dark");
   await expect(slide).toHaveAttribute("data-background-foreground", "light");
   await expect(slide).toHaveCSS("color", darkThemeInk);
-  await expect(page.locator('[data-meowui-part="presentation/diagnostic"]')).toBeHidden();
+  await expect(page.locator('[data-slot="presentation-diagnostic"]')).toBeHidden();
 });
 
 test("failed decorative images retain the authored fallback, overlay and foreground", async ({
@@ -76,7 +74,7 @@ test("failed decorative images retain the authored fallback, overlay and foregro
   await expect(
     page.getByRole("heading", { name: "Without the image, this page should still read clearly" }),
   ).toBeVisible();
-  await expect(page.locator('[data-meowui-part="presentation/diagnostic"]')).toBeHidden();
+  await expect(page.locator('[data-slot="presentation-diagnostic"]')).toBeHidden();
 });
 
 test("background signals preserve content identity, draft and focus, and discard stale image events", async ({
@@ -126,5 +124,5 @@ test("background signals preserve content identity, draft and focus, and discard
   await expect(input).toHaveValue("A draft survives background updates");
   await page.setViewportSize({ width: 390, height: 330 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await expect(page.locator('[data-meowui-part="presentation/diagnostic"]')).toBeHidden();
+  await expect(page.locator('[data-slot="presentation-diagnostic"]')).toBeHidden();
 });

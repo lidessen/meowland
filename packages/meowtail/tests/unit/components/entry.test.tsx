@@ -2,11 +2,11 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { Entry, EntryList, Page, Section } from "../../../src/components";
-import { installMeowUI, meowUIComponents } from "../../../src/registry";
+import { installMeowtail, meowtailComponents } from "../../../src/registry";
 
 function html(node: Parameters<ReturnType<typeof createWebRenderer>["renderToHtml"]>[0]) {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   return createWebRenderer(runtime).renderToHtml(node);
 }
 
@@ -17,12 +17,12 @@ test("an entry is a list item in an EntryList and an article on its own", () => 
       <Entry title="Second" />
     </EntryList>,
   );
-  expect(listed).toMatch(/^<ul[^>]*data-meowui-part="entry-list\/root"/);
-  expect(listed.match(/<li[^>]*data-meowui-part="entry\/root"/g)).toHaveLength(2);
+  expect(listed).toMatch(/^<ul[^>]*data-slot="entry-list"/);
+  expect(listed.match(/<li[^>]*data-slot="entry"/g)).toHaveLength(2);
   expect(listed).not.toContain("<article");
 
   const alone = html(<Entry title="Lead" />);
-  expect(alone).toMatch(/^<article[^>]*data-meowui-part="entry\/root"/);
+  expect(alone).toMatch(/^<article[^>]*data-slot="entry"/);
 });
 
 test("an entry heading follows the surrounding region and links only when given href", () => {
@@ -37,12 +37,12 @@ test("an entry heading follows the surrounding region and links only when given 
     </Page>,
   );
   expect(page).toMatch(
-    /<h2[^>]*entry\/title[^>]*><a href="\/lead"[^>]*entry\/link[^>]*>Lead<\/a><\/h2>/,
+    /<h2[^>]*entry-title[^>]*><a href="\/lead"[^>]*entry-link[^>]*>Lead<\/a><\/h2>/,
   );
-  expect(page).toMatch(/<h3[^>]*entry\/title[^>]*>Older<\/h3>/);
+  expect(page).toMatch(/<h3[^>]*entry-title[^>]*>Older<\/h3>/);
   expect(page).toContain("Oct 26");
   expect(page).toContain("Why it matters.");
-  expect(page).not.toMatch(/entry\/link[^>]*>Older/);
+  expect(page).not.toMatch(/entry-link[^>]*>Older/);
   // Empty slots render nothing.
-  expect(html(<Entry title="Bare" />)).not.toContain("entry/description");
+  expect(html(<Entry title="Bare" />)).not.toContain("entry-description");
 });

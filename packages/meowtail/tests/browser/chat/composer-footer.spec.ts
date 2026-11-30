@@ -13,8 +13,7 @@ async function expectAllocated(composer: Locator) {
         height: r.height,
       };
     };
-    const part = (name: string) =>
-      element.querySelector(`[data-meowui-part="chat-composer/${name}"]`)!;
+    const part = (name: string) => element.querySelector(`[data-slot="chat-composer-${name}"]`)!;
     const hint = part("hint") as HTMLElement;
     return {
       root: rect(element),
@@ -29,7 +28,7 @@ async function expectAllocated(composer: Locator) {
       controls: [
         part("input"),
         part("trailing").querySelector(
-          '[data-meowui-part="chat-status/root"], [data-meowui-part="choice-select/trigger"]',
+          '[data-slot="chat-status"], [data-slot="choice-select-trigger"]',
         )!,
         part("submit"),
         element.querySelector('[aria-label="Attach files"]')!,
@@ -97,9 +96,9 @@ for (const viewport of [
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/canvas.html?story=composer-footer");
     await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-    const composer = page.locator('[data-meowui-part="chat-composer/root"]');
+    const composer = page.locator('[data-slot="chat-composer"]');
     const input = page.getByRole("textbox", { name: "Footer draft" });
-    const hint = composer.locator('[data-meowui-part="chat-composer/hint"]');
+    const hint = composer.locator('[data-slot="chat-composer-hint"]');
     await expect(input).toHaveAttribute("aria-describedby", "stacked-footer-hint");
     for (const model of ["Disconnected model", "Long status", "Long model name"]) {
       await page.getByRole("button", { name: model, exact: true }).click();

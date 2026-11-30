@@ -1,3 +1,5 @@
+import { partSlot } from "meowjsx";
+import { getElementPart } from "meowjsx/web";
 import { elementByIdInRoot } from "../shared/dom-root";
 
 export interface AgentNode {
@@ -36,8 +38,9 @@ export interface AgentQuery {
   label?: string;
 }
 
-const candidates =
-  "[data-meowui-part], button, input, select, textarea, a[href], [role], [contenteditable], [tabindex]";
+const actionable =
+  "button, input, select, textarea, a[href], [role], [contenteditable], [tabindex]";
+const candidates = `[data-slot], ${actionable}`;
 
 function parent(element: Element): Element | null {
   if (element.parentElement) return element.parentElement;
@@ -171,9 +174,10 @@ export function createAgentBridge(options: AgentBridgeOptions) {
         : element.hasAttribute("contenteditable")
           ? element.textContent
           : null;
+    const part = getElementPart(element);
     return {
       ref,
-      part: element.getAttribute("data-meowui-part"),
+      part: part ? partSlot(part) : null,
       role: role(element),
       label: label(element),
       value,
@@ -189,6 +193,7 @@ export function createAgentBridge(options: AgentBridgeOptions) {
     return found
       .filter(
         (element) =>
+          (getElementPart(element) || element.matches(actionable)) &&
           !blocked(element) &&
           !(element.localName === "input" && (element as HTMLInputElement).type === "hidden"),
       )

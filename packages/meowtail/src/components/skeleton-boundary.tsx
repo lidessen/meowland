@@ -56,6 +56,7 @@ export function SkeletonBoundary(
       );
       controller = createSkeletonController({
         scope: element,
+        colorSchemeAttribute: "data-meowcss-color-scheme",
         observation: root && observation ? { source: observation, root } : undefined,
       });
       controller.activate();

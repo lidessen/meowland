@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const slide = '[data-meowui-part="presentation/slide"]';
-const frame = '[data-meowui-part="presentation/stage"]';
+const slide = '[data-slot="presentation-slide"]';
+const frame = '[data-slot="presentation-stage"]';
 const first = (page: Page) => page.getByRole("region", { name: "First test deck", exact: true });
 const animations = (page: Page) =>
   first(page)
@@ -73,7 +73,7 @@ test("Reveal animates only its own mounted threshold and hides focus immediately
   page,
 }) => {
   await page.goto("/?chrome=single&transition=zoom&step=3");
-  const reveals = first(page).locator('[data-meowui-part="presentation-reveal/root"]');
+  const reveals = first(page).locator('[data-slot="presentation-reveal"]');
   expect(
     await reveals.evaluateAll(
       (elements) => elements.flatMap((element) => element.getAnimations()).length,
@@ -180,8 +180,8 @@ test("dynamic text waits for Reveal movement before diagnosing logical overflow"
   page,
 }) => {
   await page.goto("/?chrome=single&transition=slide");
-  const diagnostic = first(page).locator('[data-meowui-part="presentation/diagnostic"]');
-  const reveal = first(page).locator('[data-meowui-part="presentation-reveal/root"]').first();
+  const diagnostic = first(page).locator('[data-slot="presentation-diagnostic"]');
+  const reveal = first(page).locator('[data-slot="presentation-reveal"]').first();
   await reveal.evaluate((element: HTMLElement) => {
     // Fit at the logical bottom; entrance movement temporarily exceeds the canvas.
     Object.assign(element.style, {
@@ -209,7 +209,7 @@ test("dynamic text waits for Reveal movement before diagnosing logical overflow"
     element.querySelector("button")!.firstChild!.textContent = "Dynamic short label";
     const diagnostic = element
       .closest("section[aria-label]")!
-      .querySelector<HTMLElement>('[data-meowui-part="presentation/diagnostic"]')!;
+      .querySelector<HTMLElement>('[data-slot="presentation-diagnostic"]')!;
     const hidden: boolean[] = [];
     for (let frame = 0; frame < 4; frame++) {
       await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));

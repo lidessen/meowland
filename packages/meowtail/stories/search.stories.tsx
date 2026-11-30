@@ -30,7 +30,7 @@ export const SearchStory = defineStory({
       <section aria-label="Search results" className="workshop-search-results">
         {[
           ["Component usage guide", "12 basic components · local sample"],
-          ["Theme design notes", "MeowUI light and dark appearance · local sample"],
+          ["Theme design notes", "Meowtail light and dark appearance · local sample"],
           ["Icon catalog", "32 functional glyphs · local sample"],
         ].map(([title, detail]) => (
           <article data-search-title={title}>

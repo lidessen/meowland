@@ -9,13 +9,13 @@ export const canvasStyles = css`
   }
   /* Before the theme loads, the scheme the host named already paints the frame, so a dark host
    never shows a white canvas first; the theme assigns the same values once it mounts. */
-  :where(:root[data-meowui-color-scheme="light"]) {
+  :where(:root[data-meowcss-color-scheme="light"]) {
     color-scheme: light;
   }
-  :where(:root[data-meowui-color-scheme="dark"]) {
+  :where(:root[data-meowcss-color-scheme="dark"]) {
     color-scheme: dark;
   }
-  :where(:root[data-meowui-color-scheme="auto"]) {
+  :where(:root[data-meowcss-color-scheme="auto"]) {
     color-scheme: light dark;
   }
   /* System-color fallbacks follow the consumer's inherited color-scheme without

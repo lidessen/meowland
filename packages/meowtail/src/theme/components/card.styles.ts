@@ -36,7 +36,7 @@ button${cardPartRefs.root}:focus-visible {
   border: 0;
   border-radius: 0;
   background: transparent;
-  --meowui-focus-halo: inherit;
+  --meowtail-focus-halo: inherit;
   box-shadow: none;
 }
 ${cardHeaderPartRefs.root} {

@@ -68,7 +68,7 @@ async function pageFor(path: string, options: Record<string, unknown>) {
   const { context, page } = await pageFor("?page=composer", {
     colorScheme: "dark",
   });
-  await page.waitForSelector('[data-meowui-part="composer-panel/root"]');
+  await page.waitForSelector('[data-slot="composer-panel"]');
   await page.screenshot({ path: join(shots, "composer-dark-900x500.png") });
   const geometry = await page.evaluate(() => {
     const rect = (selector: string) => {
@@ -77,18 +77,16 @@ async function pageFor(path: string, options: Record<string, unknown>) {
       const box = element.getBoundingClientRect();
       return { x: box.x, y: box.y, width: box.width, height: box.height };
     };
-    const surface = document.querySelector<HTMLElement>(
-      '[data-meowui-part="chat-composer/surface"]',
-    );
+    const surface = document.querySelector<HTMLElement>('[data-slot="chat-composer-surface"]');
     return {
-      panel: rect('[data-meowui-part="composer-panel/root"]'),
-      surface: rect('[data-meowui-part="chat-composer/surface"]'),
-      editor: rect('[data-meowui-part="chat-composer/input"]'),
-      actions: rect('[data-meowui-part="chat-composer/actions"]'),
-      trailing: rect('[data-meowui-part="chat-composer/trailing"]'),
-      submit: rect('[data-meowui-part="chat-composer/submit"]'),
-      hint: rect('[data-meowui-part="chat-composer/hint"]'),
-      meta: rect('[data-meowui-part="composer-panel/meta"]'),
+      panel: rect('[data-slot="composer-panel"]'),
+      surface: rect('[data-slot="chat-composer-surface"]'),
+      editor: rect('[data-slot="chat-composer-input"]'),
+      actions: rect('[data-slot="chat-composer-actions"]'),
+      trailing: rect('[data-slot="chat-composer-trailing"]'),
+      submit: rect('[data-slot="chat-composer-submit"]'),
+      hint: rect('[data-slot="chat-composer-hint"]'),
+      meta: rect('[data-slot="composer-panel-meta"]'),
       overflow: document.documentElement.scrollWidth > innerWidth + 1,
       surfaceBackground: surface ? getComputedStyle(surface).backgroundColor : "",
     };
@@ -136,7 +134,7 @@ async function pageFor(path: string, options: Record<string, unknown>) {
     isMobile: true,
     hasTouch: true,
   });
-  await page.waitForSelector('[data-meowui-part="page-frame/root"]');
+  await page.waitForSelector('[data-slot="page-frame"]');
   await page.evaluate(() => {
     const log = document.querySelector<HTMLElement>('[role="log"]');
     if (log) log.scrollTop = log.scrollHeight;
@@ -151,14 +149,14 @@ async function pageFor(path: string, options: Record<string, unknown>) {
         return { x: box.x, y: box.y, width: box.width, height: box.height };
       };
       return {
-        page: rect('[data-meowui-part="page-frame/root"]'),
-        header: rect('[data-meowui-part="app-bar/root"]'),
-        body: rect('[data-meowui-part="page-frame/body"]'),
-        notice: rect('[data-meowui-part="alert/root"]'),
-        footer: rect('[data-meowui-part="page-frame/footer"]'),
-        composer: rect('[data-meowui-part="chat-composer/surface"]'),
+        page: rect('[data-slot="page-frame"]'),
+        header: rect('[data-slot="app-bar"]'),
+        body: rect('[data-slot="page-frame-body"]'),
+        notice: rect('[data-slot="alert"]'),
+        footer: rect('[data-slot="page-frame-footer"]'),
+        composer: rect('[data-slot="chat-composer-surface"]'),
         overflow: document.documentElement.scrollWidth > innerWidth + 1,
-        notices: document.querySelectorAll('[data-meowui-part="alert/root"]').length,
+        notices: document.querySelectorAll('[data-slot="alert"]').length,
         reading: rect('[role="log"]'),
       };
     });

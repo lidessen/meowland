@@ -84,7 +84,7 @@ export function ChatMessage(
             {surface === "none" ? children : <ChatBubble>{children}</ChatBubble>}
           </div>
           {footer !== undefined ? <div ref={parts.footer}>{footer}</div> : null}
-          {actions ? <div ref={parts.actions}>{actions}</div> : null}
+          {actions ? <div ref={parts.actionGroup}>{actions}</div> : null}
         </div>
       </article>
     </messageRoleContext.Provider>
@@ -102,7 +102,7 @@ ChatMessage.meta = {
     "time",
     "status",
     "content",
-    "actions",
+    "actionGroup",
     "header",
     "footer",
   ],

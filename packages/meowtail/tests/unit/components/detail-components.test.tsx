@@ -10,9 +10,9 @@ import { PageHeader } from "../../../src/components/page-header";
 import { ResourceCard } from "../../../src/components/resource-card";
 import { ResourceLink } from "../../../src/components/resource-link";
 import { Timeline, TimelineItem } from "../../../src/components/timeline";
-import { installMeowUI, meowUIComponents } from "../../../src/registry";
+import { installMeowtail, meowtailComponents } from "../../../src/registry";
 
-installMeowUI({ components: meowUIComponents }, defaultRuntime);
+installMeowtail({ components: meowtailComponents }, defaultRuntime);
 
 test("detail sections keep a heading, an optional aside and their body", () => {
   const html = renderToHtml(
@@ -25,7 +25,7 @@ test("detail sections keep a heading, an optional aside and their body", () => {
   expect(html).toContain("Delegated execution");
   expect(html).toContain("2 times");
   expect(html).toContain("<p>Content</p>");
-  expect(renderToHtml(<DetailSection title="Goal" />)).not.toContain("detail-section/aside");
+  expect(renderToHtml(<DetailSection title="Goal" />)).not.toContain("detail-section-aside");
 });
 
 test("timeline items are list entries whose marker carries one state", () => {
@@ -70,22 +70,22 @@ test("page headers name the page and carry page-level actions", () => {
   expect(html).toContain('<h1 id="t"');
   expect(html).toContain("Description");
   expect(html).toContain("Refresh");
-  expect(html).not.toContain('data-meowui-part="page-header/leading"');
-  expect(html).not.toContain('data-meowui-part="page-header/heading"');
+  expect(html).not.toContain('data-slot="page-header-leading"');
+  expect(html).not.toContain('data-slot="page-header-heading"');
 });
 
 test("a page header can lead the title with a mark", () => {
   const html = renderToHtml(
     <PageHeader title="Library" leading={<span data-mark>M</span>} description="Local notes" />,
   );
-  expect(html).toContain('data-meowui-part="page-header/leading"');
-  expect(html).toContain('data-meowui-part="page-header/heading"');
+  expect(html).toContain('data-slot="page-header-leading"');
+  expect(html).toContain('data-slot="page-header-heading"');
   expect(html).toContain("data-mark");
-  expect(html.indexOf('data-meowui-part="page-header/leading"')).toBeLessThan(
-    html.indexOf('data-meowui-part="page-header/title"'),
+  expect(html.indexOf('data-slot="page-header-leading"')).toBeLessThan(
+    html.indexOf('data-slot="page-header-title"'),
   );
-  expect(html.indexOf('data-meowui-part="page-header/title"')).toBeLessThan(
-    html.indexOf('data-meowui-part="page-header/description"'),
+  expect(html.indexOf('data-slot="page-header-title"')).toBeLessThan(
+    html.indexOf('data-slot="page-header-description"'),
   );
 });
 
@@ -112,7 +112,7 @@ test("list rows open their editor only when expanded", () => {
 test("list rows follow expanded signals and preserve their panel", async () => {
   const expanded = signal(false);
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const view = mountComponent(
     <ListRow expanded={expanded} title="Codex">
       <input value="Draft" />
@@ -121,7 +121,7 @@ test("list rows follow expanded signals and preserve their panel", async () => {
   );
   try {
     const row = view.host.querySelector('[role="listitem"]')!;
-    const panel = view.host.querySelector<HTMLElement>('[data-meowui-part="list-row/panel"]')!;
+    const panel = view.host.querySelector<HTMLElement>('[data-slot="list-row-panel"]')!;
     const input = panel.querySelector("input")!;
     expect(row.getAttribute("data-state")).toBe("closed");
     expect(panel.hidden).toBe(true);

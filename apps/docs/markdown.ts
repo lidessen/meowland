@@ -203,7 +203,7 @@ export function componentMarkdown(component: CatalogComponent, state: DocsState)
   if (component.meta) {
     lines.push(
       "",
-      `Register \`${component.title}\` on the runtime that renders it: \`createMeowUI({ components: [${component.title}] })\`, or pass the complete \`meowUIComponents\` list. Its registry name is \`${component.meta.name}\`.`,
+      `Register \`${component.title}\` on the runtime that renders it: \`createMeowtail({ components: [${component.title}] })\`, or pass the complete \`meowtailComponents\` list. Its registry name is \`${component.meta.name}\`.`,
     );
   }
   lines.push(

@@ -12,6 +12,16 @@ import {
 } from "../../src/runtime";
 import type { RenderStrategy } from "../../src/renderer";
 
+test("registration rejects slot collisions between different component names", () => {
+  const Page = Object.assign(() => null, { meta: { name: "test-page", parts: ["pageHeader"] } });
+  const Header = Object.assign(() => null, {
+    meta: { name: "test-page-page-header", parts: ["root"] },
+  });
+  const runtime = createRuntime({ components: [Page] });
+  expect(() => runtime.registerComponent(Header)).toThrow("share data-slot test-page-page-header");
+  expect(runtime.registry.has("test-page-page-header")).toBe(false);
+});
+
 class TestNode {
   parentNode: TestNode | null = null;
   readonly childNodes: TestNode[] = [];

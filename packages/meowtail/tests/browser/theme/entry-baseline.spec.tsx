@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { themeAttributes } from "meowcss";
-import { Button, Input, Stack, createMeowUI, meowUIComponents } from "meowtail";
+import { Button, Input, Stack, createMeowtail, meowtailComponents } from "meowtail";
 import { standardOptions, standardTheme } from "meowtail/theme";
 
 const rootAttributes = themeAttributes(standardTheme, standardOptions.select({ scheme: "light" }));
@@ -11,7 +11,7 @@ const attributes = Object.entries(rootAttributes)
   .join(" ");
 
 function content() {
-  const runtime = createRuntime({ plugins: [createMeowUI({ components: meowUIComponents })] });
+  const runtime = createRuntime({ plugins: [createMeowtail({ components: meowtailComponents })] });
   return createWebRenderer(runtime).renderToHtml(
     <Stack>
       <p id="plain">Plain explanatory text beside shared controls.</p>
@@ -27,7 +27,7 @@ function content() {
         <div {...rootAttributes}>
           <p id="nested">An explicit nested theme keeps its author's typography.</p>
         </div>
-        <div data-meowui-theme-root="foreign" data-meowui-scope="">
+        <div data-meowcss-theme="foreign" data-meowcss-scope="">
           <p id="foreign">Another theme owns its text color.</p>
         </div>
       </div>
@@ -41,7 +41,7 @@ for (const placement of ["document", "embedded"]) {
   }) => {
     const markup = content();
     await page.setContent(`<!doctype html><html ${placement === "document" ? attributes : ""}>
-      <head><style>:where([data-meowui-theme-root="foreign"]) {color:rgb(90,30,50)}
+      <head><style>:where([data-meowcss-theme="foreign"]) {color:rgb(90,30,50)}
       ${standardTheme.cssText}</style></head>
       <body style="margin:0">${placement === "document" ? markup : `<p id="outside" style="font:22px serif">Host text</p><main ${attributes}>${markup}</main>`}</body>
       </html>`);

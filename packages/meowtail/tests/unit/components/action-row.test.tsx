@@ -5,14 +5,14 @@ import {
   ActionRow,
   Button,
   CardFooter,
-  createMeowUI,
+  createMeowtail,
   DialogActions,
-  meowUIComponents,
+  meowtailComponents,
 } from "meowtail";
 
 test("action rows render as plain rows; only a client measurement stacks them", () => {
   const html = renderToHtmlWithRuntime(
-    createRuntime({ plugins: [createMeowUI({ components: meowUIComponents })] }),
+    createRuntime({ plugins: [createMeowtail({ components: meowtailComponents })] }),
     h("div", null, [
       h(ActionRow, { align: "end" }, [
         h(Button, { variant: "quiet" }, "Cancel"),
@@ -22,7 +22,7 @@ test("action rows render as plain rows; only a client measurement stacks them", 
       h(DialogActions, null, h(Button, null, "Close")),
     ]),
   );
-  expect(html).toContain('data-meowui-part="action-row/root"');
+  expect(html).toContain('data-slot="action-row"');
   expect(html).toContain('data-option-action-row-align="end"');
   expect(html).not.toContain("data-stacked");
   expect(html).not.toContain("data-measuring");

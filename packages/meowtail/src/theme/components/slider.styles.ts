@@ -76,15 +76,15 @@ export const sliderStyles = css`
   }
   /* Offset outline is transparent, so the track would show through the gap.
      An opaque halo keeps the 2px spacing of Button/Switch while covering the
-     fill. Hosts on a painted surface set --meowui-focus-halo to that surface. */
+     fill. Hosts on a painted surface set --meowtail-focus-halo to that surface. */
   ${root}:has(${control}:focus-visible) ${thumb} {
     outline: none;
     box-shadow:
-      0 0 0 2px var(--meowui-focus-halo, ${uiTokens.surface.knockout}),
+      0 0 0 2px var(--meowtail-focus-halo, ${uiTokens.surface.knockout}),
       0 0 0 4px ${uiTokens.state.focus};
   }
   /* The thumb's ring is a shadow, so the foundation's pointer rule cannot reach it. */
-  :where([data-meowui-focus-modality="pointer"]) ${root}:has(${control}:focus-visible) ${thumb} {
+  :where([data-meowtail-focus-modality="pointer"]) ${root}:has(${control}:focus-visible) ${thumb} {
     box-shadow: ${uiTokens.shadow.knob};
   }
   ${root}:has(${control}:disabled) {

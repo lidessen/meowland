@@ -40,7 +40,7 @@ test("loading preserves controls and layout while applying and releasing busy an
   await page.locator("#start-first").click();
   await expect(page.locator("#first-boundary")).toHaveAttribute("aria-busy", "true");
   await expect(
-    page.locator('#first-boundary [data-meowui-part="skeleton-boundary/content"]'),
+    page.locator('#first-boundary [data-slot="skeleton-boundary-content"]'),
   ).toHaveJSProperty("inert", true);
   await expect(page.getByRole("status").filter({ hasText: "Loading first panel" })).toHaveCount(1);
   for (const [index, selector] of selectors.entries()) {
@@ -53,7 +53,7 @@ test("loading preserves controls and layout while applying and releasing busy an
   await page.locator("#finish-first").click();
   await expect(page.locator("#first-boundary")).toHaveAttribute("aria-busy", "false");
   await expect(
-    page.locator('#first-boundary [data-meowui-part="skeleton-boundary/content"]'),
+    page.locator('#first-boundary [data-slot="skeleton-boundary-content"]'),
   ).toHaveJSProperty("inert", false);
   for (const [index, selector] of selectors.entries())
     await expect.poll(() => photo(page.locator(selector))).toBe(before[index]!.pixels);

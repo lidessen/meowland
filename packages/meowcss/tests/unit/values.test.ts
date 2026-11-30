@@ -28,12 +28,12 @@ describe("parameterized theme values", () => {
       }
     `;
     expect("dependencies" in composed).toBe(false);
-    expect(composed.text).toContain(':where([data-meowui-part="button/root"])');
+    expect(composed.text).toContain(':where([data-slot="button"])');
     expect(String(composed)).toBe(composed.text);
     const conflict = css`
       ${button.root} ${button.root}
     `;
-    expect(conflict.text.match(/data-meowui-part/g)).toHaveLength(2);
+    expect(conflict.text.match(/data-slot/g)).toHaveLength(2);
   });
   test("conditional source definitions with the same option attribute must match", () => {
     const source = defineOptions("app", { density: ["compact", "normal"] });
@@ -66,7 +66,7 @@ describe("parameterized theme values", () => {
     expect(output).toContain(".theme-root {\n  --ui-radius: 4px;");
     expect(output).toContain(".button {\n  --button-radius: 8px;");
     expect(output).toContain(
-      '.theme:where([data-meowui-color-scheme="dark"]) {\n  --button-foreground: white;',
+      '.theme:where([data-meowcss-color-scheme="dark"]) {\n  --button-foreground: white;',
     );
     expect(() =>
       compileTokens(local, {
@@ -118,7 +118,7 @@ describe("parameterized theme values", () => {
       ],
     });
     expect(output).toContain(
-      '.theme:where([data-meowui-color-scheme="dark"]) {\n  --button-color: black;',
+      '.theme:where([data-meowcss-color-scheme="dark"]) {\n  --button-color: black;',
     );
     expect(output).toContain(
       '.theme:where([data-option-app-density="compact"]) {\n  --button-height: 32px;',
@@ -149,7 +149,7 @@ describe("parameterized theme values", () => {
     });
     expect(app.select({}).attributes).toEqual({});
     expect(String(app.when({ scheme: "auto", density: "normal" }))).toBe(
-      '&:where([data-meowui-color-scheme="auto"][data-option-app-density="normal"])',
+      '&:where([data-meowcss-color-scheme="auto"][data-option-app-density="normal"])',
     );
     const other = defineOptions("other", { density: ["compact", "normal"] });
     expect(app.attribute("density")).not.toBe(other.attribute("density"));

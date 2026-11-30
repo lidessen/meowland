@@ -13,8 +13,8 @@ export function SchemePair({
 }): Child {
   const panel = (scheme: "light" | "dark") => (
     <section
-      data-meowui-scope=""
-      data-meowui-color-scheme={scheme}
+      data-meowcss-scope=""
+      data-meowcss-color-scheme={scheme}
       aria-label={scheme === "light" ? "Light" : "Dark"}
       style={{
         flex: `1 1 ${width}px`,

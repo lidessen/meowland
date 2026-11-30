@@ -1,8 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-const body = '[data-meowui-part="presentation-layout/body"]';
-const list = '[data-meowui-part="presentation-list/root"]';
-const diagnostic = '[data-meowui-part="presentation/diagnostic"]';
+const body = '[data-slot="presentation-layout-body"]';
+const list = '[data-slot="presentation-list"]';
+const diagnostic = '[data-slot="presentation-diagnostic"]';
 
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -78,7 +78,7 @@ test("native lists retain markers, numbering, nesting and the shared reading sca
   expect(sizes[1]).toBe(sizes[0]);
   expect(await outer.evaluate((element) => getComputedStyle(element).fontSize)).toBe(
     await page
-      .locator('[data-meowui-part="presentation/slide"]')
+      .locator('[data-slot="presentation-slide"]')
       .evaluate((element) => getComputedStyle(element).fontSize),
   );
   await expect(page.locator(diagnostic)).toBeHidden();

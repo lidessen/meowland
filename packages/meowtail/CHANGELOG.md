@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Meowtail's setup and catalog exports use `Meowtail` names. Rendered parts use `data-slot` and
+  the theme binding uses `data-meowcss-*` attributes. The Page heading and ChatMessage action group
+  use `page-heading` and `chat-message-action-group` to keep slot names unique. Mounted tooling
+  reads part descriptors for identity.
 - `resource-grid` is replaced by `resource-list`: resources read as one list under a count by
   state and the host's actions. Each row carries its name and tags, its state and one or two
   actions, a bar per limit with its reset, its facts on one quiet line, and notices as toned lines
@@ -10,7 +14,7 @@
 - Tailwind utilities now compile with Tailwind's own compiler at runtime (`tailwindcss` 4.3.5, its
   JavaScript API; no build step). Any Tailwind class works, including variants and arbitrary values;
   shadcn color names, `text-xs`…`text-2xl`, radii, fonts and `shadow-xs|sm` resolve to Meowland
-  tokens, and spacing keeps Tailwind's scale. `createMeowUITheme` returns a plugin with `ready`;
+  tokens, and spacing keeps Tailwind's scale. `createMeowtailTheme` returns a plugin with `ready`;
   await it before the first render. Utilities are unlayered and come after the theme, so they
   replace a component part's declaration. Breaking: `resolveTailwindClass`, the `onUnknownClass`
   option, `meowcss/web`'s `createMeowCssScanner`/`createTailwindScanner`, `ScannedRule` and
@@ -136,11 +140,11 @@
 - **Breaking for hosts that write theme attributes by hand:** `standardOptions` has a `density`
   axis (`comfortable`, `compact`) and every theme default carries `density`. Body size, line
   height, regular control height and panel and section spacing resolve from it, so a host selects
-  `standardOptions.select({ density: "compact" })` (or `data-option-meowui-density="compact"` on any
-  `data-meowui-scope` region) instead of redefining `--ui-type-body`, `--ui-control-regular` and the
-  related tokens. `themeAttributes`, `applyTheme`, `createMeowUITheme` and Meowpress write the new
+  `standardOptions.select({ density: "compact" })` (or `data-option-meowtail-density="compact"` on any
+  `data-meowcss-scope` region) instead of redefining `--ui-type-body`, `--ui-control-regular` and the
+  related tokens. `themeAttributes`, `applyTheme`, `createMeowtailTheme` and Meowpress write the new
   attribute for you; a host that writes `data-meowui-*` attributes itself adds
-  `data-option-meowui-density`. A host that builds its own theme from `ui` token values uses
+  `data-option-meowtail-density`. A host that builds its own theme from `ui` token values uses
   `defineUiTokens(values)` instead of `defineTokens("ui", values)`; the standard themes already do.
 
 - Shape roles join the `radius` tokens: `control`, `controlSmall`, `field`, `row`, `card`, `panel`,
@@ -205,10 +209,10 @@
   `CredentialSource`, `FieldGroup`, `HoverCard`, `Item`, `ListRow`, `NumberInput`, `ProcessGroup`,
   `SearchInput`, `Slider`, and `Stat`.
 
-- `createMeowUITheme({ theme, config })` from `meowtail/web` is a runtime plugin that delivers a
+- `createMeowtailTheme({ theme, config })` from `meowtail/web` is a runtime plugin that delivers a
   theme to every Web mount: the stylesheet (shared per document through `meowcss/web`
   `mountStyles`), the theme attributes on the container and the focus-modality tracker, all
-  released by `unmount()`. A browser page is now `createMeowUI` plus `createMeowUITheme` in one
+  released by `unmount()`. A browser page is now `createMeowtail` plus `createMeowtailTheme` in one
   `plugins` list and MeowJSX's `render`. It is built on MeowJSX's new `prepareContainer` plugin hook,
   refuses a second themed mount into one container and containers inside a shadow root, and stays
   out of bundles that only register components. By default it also owns the page: the document
@@ -357,7 +361,7 @@ Requires `meowjsx@^0.3.0-alpha.1` and `meowcss@^0.3.0-alpha.2`. Released togethe
   treatment, and a selected link item carries `aria-current="page"`. The leading slot now centers on
   the first text line (`1lh`), so a state dot and an icon sit level with the title.
 - Add `Stat`, one summary figure with a label, the figure in the page-title size, an optional
-  supporting fact and an optional `href`. It joins `meowUIComponents` and `standardThemeStyles`.
+  supporting fact and an optional `href`. It joins `meowtailComponents` and `standardThemeStyles`.
 - `NavList` packs its rows at the top when a sidebar gives it spare height.
 - Button accepts an `href` for navigation with native link semantics and the same theme styling as
   button actions. The documentation's home entry uses it instead of a separately styled link.
@@ -387,8 +391,8 @@ candidate and requires MeowJSX and MeowCSS `^0.2.0-alpha.0`.
 
 - Components become ordinary functions with static `meta` and finite `Context<typeof Component>.parts`.
   Bind parts through native JSX `ref`; nested ref arrays compose caller refs and local callbacks.
-- Registration takes component functions. `createMeowUI({ components })` and
-  `installMeowUI({ components }, runtime)` require explicit selection; `meowUIComponents` is the
+- Registration takes component functions. `createMeowtail({ components })` and
+  `installMeowtail({ components }, runtime)` require explicit selection; `meowtailComponents` is the
   complete catalog for hosts that want it. The selective factory retains no complete catalog or
   optional engine graph.
 - Themes use type-only component imports with `parts<typeof Component>(name)` and share options from
@@ -449,7 +453,7 @@ Candidate for the next alpha publish. This version is not on npm until the manua
 - Content layout conventions (AGENTS.md): text roles, one header unit, one start edge per region, Prose for reading, labeled groups. Stories follow them through `stories/specimen.tsx`: component stories start on the canvas edge instead of centering, every group of variants carries a small-caps label, and receipts share the caption role.
 - The docs app renders package overviews and page copy with `Prose` instead of its own `.docs-prose` rules; the site keeps only its reading size, heading scroll offset and MDX callout styling.
 
-- `standardTheme` and `createMeowUI` no longer load the code-block highlighter. The package sets `sideEffects` to `false`, and the contracts those entries need live in modules that do not import Shiki. Importing `CodeBlock`, `ReadBlock`, `JsonBlock`, or `AssistantView` still loads Shiki. `standardTheme.cssText` stays one complete stylesheet.
+- `standardTheme` and `createMeowtail` no longer load the code-block highlighter. The package sets `sideEffects` to `false`, and the contracts those entries need live in modules that do not import Shiki. Importing `CodeBlock`, `ReadBlock`, `JsonBlock`, or `AssistantView` still loads Shiki. `standardTheme.cssText` stays one complete stylesheet.
 - Every line height and weight in the theme comes from the type ramp; off-rhythm line boxes (14, 15, 17, 19px and multipliers such as 1.4 or 1.65) land on the nearest step, and the ANSI bold in terminal output is semibold. All titles use the UI face; there is no serif display face. Standalone Prose reads on a 24px line with h2 at `heading` and h3 at `title`; inside a conversation h2 is a `title` and h3/h4 are semibold body.
 - `Table`: the last column fills the remaining width and the table keeps the sum of column widths as its minimum, so the selection column stays 44px instead of scaling with the data columns.
 - `Alert`: lighter tinted hairline and tighter title/body rhythm; tone `info` uses `uiTokens.status.info` instead of the near-black primary.

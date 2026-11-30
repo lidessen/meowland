@@ -6,13 +6,13 @@ import {
   ChatMessage,
   ChatProcess,
   ChatSources,
-  installMeowUI,
-  meowUIComponents,
+  installMeowtail,
+  meowtailComponents,
 } from "meowtail";
 
 test("message role travels through wrappers to independent bubbles without leaking to siblings", () => {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const web = createWebRenderer(runtime);
   const Wrapped = () => (
     <div>
@@ -27,7 +27,7 @@ test("message role travels through wrappers to independent bubbles without leaki
     <ChatBubble>Standalone content</ChatBubble>,
   ];
   const html = web.renderToHtml(view);
-  const bubbles = html.match(/<div\b[^>]*data-meowui-part="chat-bubble\/root"[^>]*>/g) ?? [];
+  const bubbles = html.match(/<div\b[^>]*data-slot="chat-bubble"[^>]*>/g) ?? [];
   expect(bubbles.map((bubble) => bubble.match(/data-chat-role="([^"]*)"/)?.[1])).toEqual([
     "user",
     "user",
@@ -35,20 +35,20 @@ test("message role travels through wrappers to independent bubbles without leaki
   ]);
   expect(html.match(/data-option-chat-bubble-variant="auto"/g)).toHaveLength(2);
   expect(html.match(/data-option-chat-bubble-variant="plain"/g)).toHaveLength(1);
-  expect(html).toContain('data-meowui-part="chat-message/footer"');
+  expect(html).toContain('data-slot="chat-message-footer"');
   expect(html).toContain("Not delivered");
 });
 
 test("default messages retain a single automatic surface and datetime while custom header replaces metadata", () => {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const web = createWebRenderer(runtime);
   const html = web.renderToHtml(
     <ChatMessage role="user" author="You" timestamp="14:20" dateTime="2026-09-21T14:20:00+08:00">
       Content
     </ChatMessage>,
   );
-  expect(html.match(/data-meowui-part="chat-bubble\/root"/g)).toHaveLength(1);
+  expect(html.match(/data-slot="chat-bubble"/g)).toHaveLength(1);
   expect(html).toContain('data-chat-role="user"');
   expect(html).toContain('datetime="2026-09-21T14:20:00+08:00"');
   const custom = web.renderToHtml(
@@ -62,13 +62,13 @@ test("default messages retain a single automatic surface and datetime while cust
     </ChatMessage>,
   );
   expect(custom).toContain("Custom identity");
-  expect(custom).not.toContain('data-meowui-part="chat-message/meta"');
-  expect(custom).not.toContain('data-meowui-part="chat-bubble/root"');
+  expect(custom).not.toContain('data-slot="chat-message-meta"');
+  expect(custom).not.toContain('data-slot="chat-bubble"');
 });
 
 test("process and sources retain native disclosures and reject unsafe source URLs", () => {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const web = createWebRenderer(runtime);
   const html = web.renderToHtml([
     <ChatProcess label="Investigation process" open>

@@ -135,7 +135,7 @@ export const IconSizesStory = defineStory({
         align="start"
       >
         <div className="workshop-row">
-          <span className="workshop-note">MeowUI standard theme</span>
+          <span className="workshop-note">Meowtail standard theme</span>
           <span className="workshop-icon-state-sample">
             <IconButton label="studio search" data-icon-action="studio">
               <Icon name="search" />

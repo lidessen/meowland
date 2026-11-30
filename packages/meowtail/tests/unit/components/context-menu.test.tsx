@@ -1,11 +1,11 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h, type Props } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { ContextMenu, MenuButton, installMeowUI, meowUIComponents } from "../../../src/index";
+import { ContextMenu, MenuButton, installMeowtail, meowtailComponents } from "../../../src/index";
 
 test("context menu reuses menu items and opens from the surface", () => {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   let surface: Props | undefined;
   const events: string[] = [];
   runtime.use({
@@ -23,7 +23,7 @@ test("context menu reuses menu items and opens from the surface", () => {
       Region
     </ContextMenu>,
   );
-  expect(html).toContain('data-meowui-part="context-menu/root"');
+  expect(html).toContain('data-slot="context-menu"');
   expect(html).toContain('role="menu"');
   expect(html).toContain("Open");
   expect(surface?.["aria-haspopup"]).toBe("menu");
@@ -42,14 +42,14 @@ test("context menu reuses menu items and opens from the surface", () => {
 
 test("menu button composes a labeled trigger with the existing menu", () => {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const html = createWebRenderer(runtime).renderToHtml(
     <MenuButton id="export" variant="outline" items={[{ id: "text", label: "Plain text" }]}>
       Export
     </MenuButton>,
   );
   expect(html).toContain("Export");
-  expect(html).toContain('data-meowui-part="button/root"');
+  expect(html).toContain('data-slot="button"');
   expect(html).toContain('role="menu"');
   expect(html).toContain("Plain text");
 });

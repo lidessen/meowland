@@ -3,7 +3,7 @@ import { Window } from "happy-dom";
 import { createRuntime, h, type Child } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Field, Input, installMeowUI, meowUIComponents } from "../../../src/index";
+import { Field, Input, installMeowtail, meowtailComponents } from "../../../src/index";
 
 const dom = new Window() as unknown as Record<string, unknown>;
 for (const key of ["document", "HTMLElement", "HTMLInputElement", "Element", "Node"]) {
@@ -16,7 +16,7 @@ for (const key of ["document", "HTMLElement", "HTMLInputElement", "Element", "No
 
 function mount(node: Child) {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const host = document.createElement("div");
   document.body.append(host);
   const mounted = createWebRenderer(runtime).render(node, host);
@@ -40,9 +40,9 @@ test("live messages appear, change and clear without replacing the control or it
   );
   try {
     const input = view.host.querySelector("input")!;
-    const root = view.host.querySelector("[data-meowui-part='field/root']")!;
-    const hint = view.host.querySelector<HTMLElement>("[data-meowui-part='field/description']")!;
-    const feedback = view.host.querySelector<HTMLElement>("[data-meowui-part='field/error']")!;
+    const root = view.host.querySelector("[data-slot='field']")!;
+    const hint = view.host.querySelector<HTMLElement>("[data-slot='field-description']")!;
+    const feedback = view.host.querySelector<HTMLElement>("[data-slot='field-error']")!;
     input.value = "Unsaved title";
     input.focus();
     input.setSelectionRange(2, 7);
@@ -87,8 +87,8 @@ test("live messages appear, change and clear without replacing the control or it
     await Promise.resolve();
     expect(input.hasAttribute("aria-describedby")).toBe(false);
     expect(view.host.querySelector("input")).toBe(input);
-    expect(view.host.querySelector("[data-meowui-part='field/description']")).toBe(hint);
-    expect(view.host.querySelector("[data-meowui-part='field/error']")).toBe(feedback);
+    expect(view.host.querySelector("[data-slot='field-description']")).toBe(hint);
+    expect(view.host.querySelector("[data-slot='field-error']")).toBe(feedback);
     expect(input.value).toBe("Unsaved title");
     expect(document.activeElement).toBe(input);
     expect([input.selectionStart, input.selectionEnd]).toEqual([2, 7]);

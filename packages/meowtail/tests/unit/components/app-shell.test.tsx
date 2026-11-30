@@ -7,13 +7,13 @@ import {
   ChatStatus,
   ComposerPanel,
   PageFrame,
-  installMeowUI,
-  meowUIComponents,
+  installMeowtail,
+  meowtailComponents,
 } from "meowtail";
 
 function web() {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   return createWebRenderer(runtime);
 }
 
@@ -28,13 +28,23 @@ test("PageFrame puts notice and footer in named parts around the body", () => {
       <p>Body</p>
     </PageFrame>,
   );
-  for (const part of ["root", "header", "notice", "body", "footer"])
-    expect(html).toContain(`data-meowui-part="page-frame/${part}"`);
-  expect(html.indexOf("page-frame/notice")).toBeLessThan(html.indexOf("page-frame/body"));
-  expect(html.indexOf("page-frame/body")).toBeLessThan(html.indexOf("page-frame/footer"));
-  expect(html).toContain('data-meowui-part="app-bar/root"');
-  expect(html).toContain('data-meowui-part="alert/root"');
-  expect(html).toContain('data-meowui-part="composer-panel/root"');
+  for (const part of [
+    "page-frame",
+    "page-frame-header",
+    "page-frame-notice",
+    "page-frame-body",
+    "page-frame-footer",
+  ])
+    expect(html).toContain(`data-slot="${part}"`);
+  expect(html.indexOf('data-slot="page-frame-notice"')).toBeLessThan(
+    html.indexOf('data-slot="page-frame-body"'),
+  );
+  expect(html.indexOf('data-slot="page-frame-body"')).toBeLessThan(
+    html.indexOf('data-slot="page-frame-footer"'),
+  );
+  expect(html).toContain('data-slot="app-bar"');
+  expect(html).toContain('data-slot="alert"');
+  expect(html).toContain('data-slot="composer-panel"');
 });
 
 test("AppBar exposes title, status and actions", () => {
@@ -45,7 +55,13 @@ test("AppBar exposes title, status and actions", () => {
       actions={<button>Reconnect</button>}
     />,
   );
-  for (const part of ["root", "identity", "title", "status", "actions"])
-    expect(html).toContain(`data-meowui-part="app-bar/${part}"`);
-  expect(html).toContain('<h1 data-meowui-part="app-bar/title">Studio MacBook</h1>');
+  for (const part of [
+    "app-bar",
+    "app-bar-identity",
+    "app-bar-title",
+    "app-bar-status",
+    "app-bar-actions",
+  ])
+    expect(html).toContain(`data-slot="${part}"`);
+  expect(html).toContain('<h1 data-slot="app-bar-title">Studio MacBook</h1>');
 });

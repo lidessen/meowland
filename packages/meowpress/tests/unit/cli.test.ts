@@ -40,7 +40,7 @@ test("the CLI builds conventional directories without a config", async () => {
     );
     const home = await Bun.file(join(output, "index.html")).text();
     expect(home).toContain("September 1");
-    expect(home).toMatch(/data-meowui-part="section\/description"[^>]*>2026 Tue<\/p>/);
+    expect(home).toMatch(/data-slot="section-description"[^>]*>2026 Tue<\/p>/);
     expect(await Bun.file(join(output, "skills/project/internal/index.html")).exists()).toBe(false);
     const publicPage = await Bun.file(join(output, "skills/public/index.html")).text();
     expect(publicPage).toContain("A public fixture.");

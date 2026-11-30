@@ -24,7 +24,7 @@ export interface BuildSlidesResult {
 
 const host = `import { h, createRuntime } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { createMeowUI, meowUIComponents } from "meowtail";
+import { createMeowtail, meowtailComponents } from "meowtail";
 import { applyTheme, mountStyles } from "meowcss/web";
 import { installFocusModality } from "meowtail/web";
 import { Presentation } from "meowslides";
@@ -32,7 +32,7 @@ import { createMeowSlides, meowSlidesComponents } from "meowslides/registry";
 import { presentationTheme } from "meowslides/theme";
 import { createDeck } from "meowslides:deck";
 const runtime = createRuntime();
-const uninstallUI = runtime.use(createMeowUI({ components: meowUIComponents }));
+const uninstallUI = runtime.use(createMeowtail({ components: meowtailComponents }));
 const uninstallSlides = runtime.use(createMeowSlides({ components: meowSlidesComponents }));
 const root = document.getElementById("app");
 const removeStyles = mountStyles(document, presentationTheme.cssText);

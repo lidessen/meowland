@@ -101,17 +101,17 @@ describe("the page document", () => {
 
   test("the catalog rail labels the full documentation navigation", () => {
     const html = document("components/button");
-    expect(html).toContain('data-meowui-part="search-input/root"');
+    expect(html).toContain('data-slot="search-input"');
     expect(html).toContain("Filter navigation");
     expect(html).not.toContain("docs-catalog-label");
   });
 
   test("the rail leads entry pages and packages with icons and marks component groups", () => {
     const html = document("components/button");
-    expect(html.match(/data-meowui-part="nav-list\/icon"/g)).toHaveLength(3 + packages.length);
+    expect(html.match(/data-slot="nav-list-icon"/g)).toHaveLength(3 + packages.length);
     expect(html).toContain('class="meow-icon docs-nav-group-icon"');
     expect(html).toMatch(
-      /nav-list\/groupTitle"><button[^>]*aria-expanded="true"[^>]*><svg[^>]*docs-nav-group-icon[\s\S]*?<span>Basic controls<\/span>/,
+      /nav-list-group-title"><button[^>]*aria-expanded="true"[^>]*><svg[^>]*docs-nav-group-icon[\s\S]*?<span>Basic controls<\/span>/,
     );
   });
 
@@ -129,35 +129,35 @@ describe("the page document", () => {
 
   test("the rail is one NavList landmark with labelled groups", () => {
     const html = document("components/button");
-    expect(html).toContain('data-meowui-part="nav-list/root"');
+    expect(html).toContain('data-slot="nav-list"');
     expect(html).toContain('aria-label="Documentation"');
-    expect(html).toContain('data-meowui-part="nav-list/groupTitle"');
+    expect(html).toContain('data-slot="nav-list-group-title"');
     expect(html).toContain("Start here");
     expect(html).toContain("Packages");
     expect(html).toContain("Basic controls");
-    expect(html).toContain('data-meowui-part="nav-list/item"');
+    expect(html).toContain('data-slot="nav-list-item"');
   });
 
   test("the current page is marked in the rail", () => {
     const html = document("components/button");
     expect(html).toContain('href="/components/button/" aria-current="page"');
-    const navStart = html.indexOf('data-meowui-part="nav-list/root"');
+    const navStart = html.indexOf('data-slot="nav-list"');
     const nav = html.slice(navStart, html.indexOf("</nav>", navStart));
     expect([...nav.matchAll(/aria-current="page"/g)]).toHaveLength(1);
   });
 
   test("the header carries the trail of the page", () => {
     const html = document("components/button");
-    expect(html).toContain('data-meowui-part="breadcrumb/root"');
+    expect(html).toContain('data-slot="breadcrumb"');
     expect(html).toContain("Basic controls");
   });
 
   test("the catalog filter runs against the NavList DOM in the page", () => {
     const html = document("components/button");
     expect(html).toContain("docs-catalog-empty");
-    expect(html).toMatch(/<script>[\s\S]*search-input\/control[\s\S]*<\/script>/);
-    expect(html).toMatch(/<script>[\s\S]*nav-list\/item[\s\S]*<\/script>/);
-    expect(html).toMatch(/<script>[\s\S]*nav-list\/group[\s\S]*<\/script>/);
+    expect(html).toMatch(/<script>[\s\S]*search-input-control[\s\S]*<\/script>/);
+    expect(html).toMatch(/<script>[\s\S]*nav-list-item[\s\S]*<\/script>/);
+    expect(html).toMatch(/<script>[\s\S]*nav-list-group[\s\S]*<\/script>/);
   });
 
   test("navigation stays reachable without JavaScript and has one disclosure control", () => {
@@ -165,33 +165,33 @@ describe("the page document", () => {
     expect(html).toMatch(/<aside[^>]*id="docs-navigation"[^>]*>/);
     expect(html).not.toMatch(/<aside[^>]*\shidden/);
     expect(html).toMatch(/<button[^>]*aria-controls="docs-navigation"[^>]*hidden/);
-    expect([...html.matchAll(/data-meowui-part="nav-list\/root"/g)]).toHaveLength(1);
+    expect([...html.matchAll(/data-slot="nav-list"/g)]).toHaveLength(1);
   });
 });
 
 describe("the docs pages", () => {
   test("the home page is built from the library page and section parts", () => {
     const html = page("");
-    expect(html).toContain('data-meowui-part="page/root"');
-    expect(html).toContain('data-meowui-part="page/header"');
-    expect(html).toContain('data-meowui-part="page-header/title"');
+    expect(html).toContain('data-slot="page"');
+    expect(html).toContain('data-slot="page-heading"');
+    expect(html).toContain('data-slot="page-header-title"');
     expect(html).toContain("Build interfaces with Meowland");
-    expect(html).toContain('data-meowui-part="section/root"');
-    expect(html).toContain('data-meowui-part="section/title"');
+    expect(html).toContain('data-slot="section"');
+    expect(html).toContain('data-slot="section-title"');
     expect(html).not.toContain("docs-eyebrow");
     expect(html).not.toContain("docs-section");
   });
 
   test("a component page is one page with section parts", () => {
     const html = page("components/button");
-    expect(html).toContain('data-meowui-part="page/root"');
-    expect(html).toContain('data-meowui-part="page-header/title"');
+    expect(html).toContain('data-slot="page"');
+    expect(html).toContain('data-slot="page-header-title"');
     expect(html).toContain("<h1");
     expect(html).toContain("Button");
-    expect(html).toContain('data-meowui-part="section/root"');
-    expect(html).toContain('data-meowui-part="section/title"');
+    expect(html).toContain('data-slot="section"');
+    expect(html).toContain('data-slot="section-title"');
     expect(html).toContain(">API</");
-    expect(html).toMatch(/<div(?=[^>]*class="docs-preview")(?=[^>]*data-meowui-part="card\/root")/);
+    expect(html).toMatch(/<div(?=[^>]*class="docs-preview")(?=[^>]*data-slot="card")/);
     expect(html).toContain("docs-preview-frame");
     expect(html).toContain("liveTheme=1");
     expect(html).toContain("Component reference");
@@ -199,11 +199,11 @@ describe("the docs pages", () => {
 
   test("an example page shows the code through the library code surface", () => {
     const html = page("examples/workspace");
-    expect(html).toContain('data-meowui-part="page/root"');
-    expect(html).toContain('data-meowui-part="section/root"');
-    expect(html).toContain('data-meowui-part="code-block/root"');
-    expect(html).toContain('data-meowui-part="code-block/title"');
-    expect(html).toContain('data-meowui-part="code-block/caption"');
+    expect(html).toContain('data-slot="page"');
+    expect(html).toContain('data-slot="section"');
+    expect(html).toContain('data-slot="code-block"');
+    expect(html).toContain('data-slot="code-block-title"');
+    expect(html).toContain('data-slot="code-block-caption"');
     expect(html).toContain("packages/meowtail/stories/workspace.stories.tsx");
     expect(html).toContain("line 2");
     expect(html).toContain("const story = 1;");
@@ -215,12 +215,12 @@ describe("the docs pages", () => {
   test("the home page offers a starting route before its package directory", () => {
     const html = page("");
     expect(html).toMatch(
-      /<a(?=[^>]*href="\/packages\/meowtail\/")(?=[^>]*data-meowui-part="button\/root")[^>]*>Start with Meowtail<\/a>/,
+      /<a(?=[^>]*href="\/packages\/meowtail\/")(?=[^>]*data-slot="button")[^>]*>Start with Meowtail<\/a>/,
     );
     expect(html).toContain("Browse components");
     expect(html).toContain("bun add meowtail");
     expect(html).toMatch(
-      /<button(?=[^>]*aria-label="Copy install command")(?=[^>]*data-meowui-part="icon-button\/root")/,
+      /<button(?=[^>]*aria-label="Copy install command")(?=[^>]*data-slot="icon-button")/,
     );
     expect(html.indexOf("Start building")).toBeLessThan(html.indexOf("Six packages"));
     expect(html).not.toContain("Six published packages");
@@ -245,7 +245,7 @@ describe("the docs pages", () => {
       const links = [...toc.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
       expect(sectionIds).toEqual(ids);
       expect(links).toEqual(ids);
-      expect(html).toMatch(/data-meowui-part="badge\/root"[^>]*>Beta<\/span>/);
+      expect(html).toMatch(/data-slot="badge"[^>]*>Beta<\/span>/);
     }
   });
 
@@ -266,10 +266,10 @@ describe("the docs pages", () => {
 
   test("examples ship a preview and code tab pair, and usage shows a real first use", () => {
     const html = page("components/button");
-    expect(html).toContain('data-meowui-part="tabs/list"');
-    expect(html).toContain('data-meowui-part="tabs/panel"');
+    expect(html).toContain('data-slot="tabs-list"');
+    expect(html).toContain('data-slot="tabs-panel"');
     expect(html).toMatch(
-      /<button(?=[^>]*data-meowui-part="tabs\/tab")(?=[^>]*aria-selected="true")[^>]*>Preview<\/button>/,
+      /<button(?=[^>]*data-slot="tabs-tab")(?=[^>]*aria-selected="true")[^>]*>Preview<\/button>/,
     );
     expect(html).toContain(`example.setAttribute("data-docs-tabs", "ready")`);
     const usage = html.match(/<section[^>]*id="usage"[\s\S]*?<\/section>/)?.[0] ?? "";

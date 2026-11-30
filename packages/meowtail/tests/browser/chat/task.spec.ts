@@ -5,7 +5,7 @@ test("task facts update without interpreting a missing reply as failure or repla
 }) => {
   await page.goto("/canvas.html?story=chat-task-boundaries");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  const task = page.locator('[data-meowui-part="chat-task/root"]').first();
+  const task = page.locator('[data-slot="chat-task"]').first();
   const retry = page.getByRole("button", { name: "Retry task", exact: true });
   const retryNode = await retry.elementHandle();
   await expect(task).toHaveAttribute("data-execution-state", "queued");
@@ -29,7 +29,7 @@ test("nested task records keep long titles, statuses and footer controls within 
   await page.setViewportSize({ width: 340, height: 420 });
   await page.goto("/canvas.html?story=chat-task-boundaries");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  const tasks = page.locator('[data-meowui-part="chat-task/root"]');
+  const tasks = page.locator('[data-slot="chat-task"]');
   await expect(tasks).toHaveCount(2);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   for (const task of await tasks.all()) {
@@ -54,8 +54,8 @@ test("a task inside a conversation reply keeps its facts and actions together", 
   const task = page.getByRole("region", { name: "Confirm check scope", exact: true });
   await task.scrollIntoViewIfNeeded();
   const relation = await task.evaluate((element) => {
-    const header = element.querySelector('[data-meowui-part="chat-task/header"]')!;
-    const execution = element.querySelector('[data-meowui-part="chat-task/execution"]')!;
+    const header = element.querySelector('[data-slot="chat-task-header"]')!;
+    const execution = element.querySelector('[data-slot="chat-task-execution"]')!;
     return {
       gap: execution.getBoundingClientRect().top - header.getBoundingClientRect().bottom,
       expectedGap: Number.parseFloat(getComputedStyle(element).rowGap),

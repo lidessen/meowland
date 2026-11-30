@@ -8,7 +8,7 @@ import { Grid } from "../../../src/components/grid";
 import { AspectRatio } from "../../../src/components/aspect-ratio";
 import { FieldGroup } from "../../../src/components/field-group";
 import { LayoutItem } from "../../../src/components/layout-item";
-import { createMeowUI, meowUIComponents } from "../../../src/registry";
+import { createMeowtail, meowtailComponents } from "../../../src/registry";
 
 test("layout items own flex placement without changing content semantics", () => {
   const web = createWebRenderer(createRuntime());
@@ -35,7 +35,7 @@ test("layout items own flex placement without changing content semantics", () =>
 
 test("layout spacing defaults preserve gap and expose axis overrides through metadata", () => {
   const runtime = createRuntime();
-  runtime.use(createMeowUI({ components: meowUIComponents }));
+  runtime.use(createMeowtail({ components: meowtailComponents }));
   const web = createWebRenderer(runtime);
   const html = web.renderToHtml(
     <Inline gap="relaxed" rowGap="compact">
@@ -88,8 +88,8 @@ test("field group associates supplementary text and retains native disabled sema
   const descriptionId = html.match(/<p[^>]*id="([^"]+)"/)?.[1];
   expect(descriptionId).toBeTruthy();
   expect(html).toContain(`aria-describedby="other-help ${descriptionId}"`);
-  expect(html).toMatch(/<fieldset[^>]* disabled>/);
-  expect(html).toContain("<legend>Managed settings</legend>");
+  expect(html).toMatch(/<fieldset[^>]* disabled data-slot="field-group">/);
+  expect(html).toContain('<legend data-slot="field-group-legend">Managed settings</legend>');
   expect(html).not.toContain("<input disabled");
 });
 

@@ -8,7 +8,7 @@ async function rows(page: Page) {
       const actions = [...row.children].map((child) => {
         const rect = child.getBoundingClientRect();
         return {
-          icon: child.getAttribute("data-meowui-part") === "icon-button/root",
+          icon: child.getAttribute("data-slot") === "icon-button",
           top: Math.round(rect.top),
           width: Math.round(rect.width),
         };

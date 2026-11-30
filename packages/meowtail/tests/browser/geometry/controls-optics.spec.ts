@@ -66,9 +66,7 @@ test("basic controls keep single-line content on the control center", async ({ p
     // ChoiceSelect spreads host props onto its native trigger, which is the
     // element carrying data-batch1; the value span is inside it.
     const choice = document.querySelector<HTMLElement>('[data-batch1="choice-select"]');
-    const choiceValue = choice?.querySelector<HTMLElement>(
-      '[data-meowui-part="choice-select/value"]',
-    );
+    const choiceValue = choice?.querySelector<HTMLElement>('[data-slot="choice-select-value"]');
     const choiceMeasurement =
       choice && choiceValue
         ? {
@@ -179,7 +177,7 @@ test("every single-line control shares one height and center line in a row", asy
       [...element.children].map((child) => {
         const bounds = child.getBoundingClientRect();
         return {
-          part: child.getAttribute("data-meowui-part") ?? child.tagName,
+          part: child.getAttribute("data-slot") ?? child.tagName,
           top: bounds.top,
           height: bounds.height,
         };

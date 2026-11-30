@@ -6,7 +6,7 @@ import { installFocusModality } from "./focus-modality";
 import { createTailwind } from "./tailwind";
 import { pageAttribute } from "../shared/page-attribute";
 
-export interface MeowUIThemeOptions {
+export interface MeowtailThemeOptions {
   /** The theme every Web mount delivers, such as `standardTheme` from `meowtail/theme`. */
   readonly theme: ThemeDefinition;
   /**
@@ -26,7 +26,7 @@ export interface MeowUIThemeOptions {
 }
 
 /** The theme plugin; `ready` settles once utility CSS can be built (at once without Tailwind). */
-export type MeowUIThemePlugin = RuntimePlugin & { readonly ready: Promise<void> };
+export type MeowtailThemePlugin = RuntimePlugin & { readonly ready: Promise<void> };
 
 /** The documents whose page a theme plugin paints, with the number of mounts holding it. */
 const pages = new WeakMap<Document, { count: number; release: Cleanup }>();
@@ -71,7 +71,7 @@ function holdPage(
 const bound = new WeakSet<Element>();
 
 function prepare(
-  { theme, config, page = true }: MeowUIThemeOptions,
+  { theme, config, page = true }: MeowtailThemeOptions,
   { container, target }: ContainerContext,
 ): Cleanup | undefined {
   if (target !== "web") return undefined;
@@ -79,7 +79,7 @@ function prepare(
   const document = root.ownerDocument;
   if (root.getRootNode() !== document && root.isConnected) {
     throw new Error(
-      "meowtail theme delivery needs a container in the document, not in a shadow root; mount the stylesheet in the shadow root yourself and omit createMeowUITheme",
+      "meowtail theme delivery needs a container in the document, not in a shadow root; mount the stylesheet in the shadow root yourself and omit createMeowtailTheme",
     );
   }
   if (bound.has(root)) {
@@ -109,12 +109,12 @@ function prepare(
  * the container's document (shared with any other holder of the same text), binds the theme
  * attributes to the container, paints the page with the theme's canvas and color scheme (unless
  * `page: false`) and tracks focus modality. It also gives Tailwind utility classes their CSS
- * (see `tailwind`). Install it next to `createMeowUI`:
+ * (see `tailwind`). Install it next to `createMeowtail`:
  *
  * ```ts
- * const theme = createMeowUITheme({ theme: standardTheme });
+ * const theme = createMeowtailTheme({ theme: standardTheme });
  * const runtime = createRuntime({
- *   plugins: [createMeowUI({ components: meowUIComponents }), theme],
+ *   plugins: [createMeowtail({ components: meowtailComponents }), theme],
  * });
  * await theme.ready;
  * ```
@@ -122,10 +122,10 @@ function prepare(
  * Static output does not mount it; deliver the theme CSS at build time, use `themeAttributes`
  * there, and build utility CSS with `createTailwind().cssText()` after its `ready`.
  */
-export function createMeowUITheme(options: MeowUIThemeOptions): MeowUIThemePlugin {
+export function createMeowtailTheme(options: MeowtailThemeOptions): MeowtailThemePlugin {
   const scanner = options.tailwind === false ? undefined : createTailwind();
   return {
-    name: "meow-ui-theme",
+    name: "meowtail-theme",
     ready: scanner?.ready ?? Promise.resolve(),
     render: scanner?.render,
     prepareContainer(context) {

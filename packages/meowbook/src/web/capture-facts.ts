@@ -1,4 +1,5 @@
-import type { ObservedComponent } from "meowjsx";
+import { partSlot, type ObservedComponent } from "meowjsx";
+import { getElementPart } from "meowjsx/web";
 import { pageFrameOptions } from "meowtail";
 import type { CaptureActiveFocus, CaptureScrollView, CaptureSnapshot } from "../capture/types";
 
@@ -14,6 +15,14 @@ function closestAttribute(element: Element, attribute: string): string | undefin
   for (let current: Element | null = element; current; current = parent(current)) {
     const value = current.getAttribute(attribute);
     if (value !== null) return value;
+  }
+  return undefined;
+}
+
+function closestPart(element: Element) {
+  for (let current: Element | null = element; current; current = parent(current)) {
+    const part = getElementPart(current);
+    if (part) return partSlot(part);
   }
   return undefined;
 }
@@ -48,7 +57,7 @@ export function readCaptureFacts(
   if (!active || active === document.body || active === document.documentElement)
     activeFocus = { status: "none" };
   else {
-    const part = closestAttribute(active, "data-meowui-part");
+    const part = closestPart(active);
     activeFocus = {
       ...association(active, instances),
       ...(part ? { part } : {}),
@@ -81,10 +90,14 @@ export function readCaptureFacts(
   const scrollViews: CaptureScrollView[] = [];
   for (const element of elements) {
     const style = getComputedStyle(element);
-    const part = element.getAttribute("data-meowui-part") ?? undefined;
+    const descriptor = getElementPart(element);
+    const parentDescriptor = element.parentElement && getElementPart(element.parentElement);
+    const part = descriptor && partSlot(descriptor);
     const frame =
-      part === "page-frame/body" &&
-      element.parentElement?.getAttribute("data-meowui-part") === "page-frame/root"
+      descriptor?.component === "page-frame" &&
+      descriptor.part === "body" &&
+      parentDescriptor?.component === "page-frame" &&
+      parentDescriptor.part === "root"
         ? element.parentElement
         : undefined;
     const declared =

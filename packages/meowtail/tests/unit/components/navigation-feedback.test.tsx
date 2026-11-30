@@ -14,7 +14,7 @@ test("feedback and breadcrumb keep their semantic contracts without theme", () =
         ]}
       />,
     ),
-  ).toContain('<span aria-current="page">Current</span>');
+  ).toContain('<span aria-current="page" data-slot="breadcrumb-current">Current</span>');
   expect(web.renderToHtml(<Alert tone="danger">Handle later</Alert>)).toContain('role="status"');
   expect(web.renderToHtml(<Alert role="alert">Needs immediate attention</Alert>)).toContain(
     'role="alert"',

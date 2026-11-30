@@ -1,12 +1,12 @@
 # Local migration receipt
 
-> Historical record: this page fixes the `meowui` candidate and acceptance identity as they were at the time; the original package name, source, and hashes are not rewritten after the rename. The current standalone UI package has been renamed to `meowtail`; this round's renamed-candidate build, installed-state acceptance, and release status are recorded separately, and old results do not pass as evidence that the new package has been published.
+> Historical record: this page fixes the `meowtail` candidate and acceptance identity as they were at the time; the original package name, source, and hashes are not rewritten after the rename. The current standalone UI package has been renamed to `meowtail`; this round's renamed-candidate build, installed-state acceptance, and release status are recorded separately, and old results do not pass as evidence that the new package has been published.
 
 Status: this round's local implementation and bounded independent acceptance are complete. The source commit is `543a5773e412c8fa396b2de6975321c1983033ee`, from Rossovia's `046b044e1bfde8c79b186fab2948ba2260371790`. This page closes only on local results; it does not imply a public release, the Rossovia product switch, or full platform acceptance.
 
 ## Scope completed this round
 
-The five packages are `meowjsx`, `meowcss`, `meowui`, `meowbook`, and `meowpress`. The Web source is merged into MeowJSX and consumed explicitly via `meowjsx/web`; the core root and types do not load the DOM. MeowCSS extracts the shared generation mechanism and necessary adapters; concrete themes, semantic layouts, and the complete Assistant remain in MeowUI.
+The five packages are `meowjsx`, `meowcss`, `meowtail`, `meowbook`, and `meowpress`. The Web source is merged into MeowJSX and consumed explicitly via `meowjsx/web`; the core root and types do not load the DOM. MeowCSS extracts the shared generation mechanism and necessary adapters; concrete themes, semantic layouts, and the complete Assistant remain in Meowtail.
 
 `meowui/chat` provides the complete Assistant composition; default messages, safe Markdown, code, process, composer, attachments, activity/work details, and pending questions use the same implementation. The host continues to provide data, actions, permissions, and persistence; the Rossovia backend is not migrated in.
 

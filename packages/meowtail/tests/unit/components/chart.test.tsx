@@ -1,7 +1,13 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { Chart, admitSeries, installMeowUI, meowUIComponents, niceTicks } from "../../../src/index";
+import {
+  Chart,
+  admitSeries,
+  installMeowtail,
+  meowtailComponents,
+  niceTicks,
+} from "../../../src/index";
 import { barRect, linePath, valueDomain } from "../../../src/components/chart-scale";
 
 test("ticks are round numbers covering the range, and degenerate ranges stay usable", () => {
@@ -44,7 +50,7 @@ test("bars start at zero, negative values grow down and missing values draw noth
 
 test("the figure is labelled, the drawing is hidden and the plot is the focus target", () => {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const output = createWebRenderer(runtime).renderToHtml(
     <Chart
       type="bar"
@@ -56,7 +62,7 @@ test("the figure is labelled, the drawing is hidden and the plot is the focus ta
   expect(output).toContain("<figure");
   expect(output).toContain("<figcaption");
   expect(output).toMatch(/role="group" aria-label="Tasks"[^>]*tabindex="0"/);
-  expect(output).toMatch(/<svg aria-hidden="true"[^>]*data-meowui-part="chart\/svg"/);
+  expect(output).toMatch(/<svg aria-hidden="true"[^>]*data-slot="chart-svg"/);
   expect(output).toContain('role="status"');
   expect(output).toContain("<details");
 });

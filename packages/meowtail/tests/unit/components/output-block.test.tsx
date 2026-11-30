@@ -6,7 +6,7 @@ import { ReadBlock } from "../../../src/components/read-block";
 import { DiffBlock, diffBlockText } from "../../../src/components/diff-block";
 import { SearchBlock, searchBlockText } from "../../../src/components/search-block";
 import { TerminalBlock, terminalSpans } from "../../../src/components/terminal-block";
-import { installMeowUI, meowUIComponents } from "../../../src/registry";
+import { installMeowtail, meowtailComponents } from "../../../src/registry";
 
 test("output cap keeps head and tail, with a native expandable middle", () => {
   expect(outputWindow(23, 16)).toEqual({ head: 8, tail: 8, hidden: 7 });
@@ -119,7 +119,7 @@ test("terminal SGR state crosses lines, resets and preserves unsupported control
 test("terminal presents one truthful call state and preserves multiline prompt whitespace", () => {
   const html = (props: Parameters<typeof TerminalBlock>[0]) => {
     const runtime = createRuntime();
-    installMeowUI({ components: meowUIComponents }, runtime);
+    installMeowtail({ components: meowtailComponents }, runtime);
     return createWebRenderer(runtime).renderToHtml(<TerminalBlock {...props} />);
   };
   const running = html({
@@ -130,10 +130,10 @@ test("terminal presents one truthful call state and preserves multiline prompt w
   expect(running).toContain('data-state="ongoing"');
   expect(running).toContain('data-terminal-body="false"');
   expect(running).toContain('title="/workspace/meowland"');
-  expect(running).toContain('data-meowui-part="terminal-block/cwd">meowland');
+  expect(running).toContain('data-slot="terminal-block-cwd">meowland');
   expect(running).toContain("  echo  spaced");
-  expect(running.match(/data-meowui-part="terminal-block\/runState"/g)).toHaveLength(1);
-  expect(running.match(/data-meowui-part="terminal-block\/promptLine"/g)).toHaveLength(2);
+  expect(running.match(/data-slot="terminal-block-run-state"/g)).toHaveLength(1);
+  expect(running.match(/data-slot="terminal-block-prompt-line"/g)).toHaveLength(2);
   const settled = html({ command: "echo done", exitCode: 0, output: "done\n" });
   expect(settled).toContain('data-state="done"');
   const stopped = html({ command: "sleep 30", exitCode: 0, signal: "SIGTERM" });

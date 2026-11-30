@@ -1,7 +1,7 @@
 import { createRuntime } from "meowjsx";
 import { applyTheme, mountStyles } from "meowcss/web";
 import { installFocusModality } from "meowtail/web";
-import { createMeowUI, meowUIComponents } from "meowtail";
+import { createMeowtail, meowtailComponents } from "meowtail";
 import { createMeowSlides } from "meowslides";
 import { presentationTheme } from "meowslides/theme";
 import type { PreviewEnvironment } from "meowbook";
@@ -11,6 +11,6 @@ export default (({ root, onCleanup }) => {
   onCleanup(applyTheme(root.ownerDocument.documentElement, presentationTheme));
   onCleanup(installFocusModality(root.ownerDocument));
   return createRuntime({
-    plugins: [createMeowUI({ components: meowUIComponents }), createMeowSlides()],
+    plugins: [createMeowtail({ components: meowtailComponents }), createMeowSlides()],
   });
 }) satisfies PreviewEnvironment;

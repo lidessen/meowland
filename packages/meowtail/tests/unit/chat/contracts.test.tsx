@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { createMeowUI } from "../../../src/registry";
+import { createMeowtail } from "../../../src/registry";
 import {
   ChatAttachments,
   ChatComposer,
@@ -10,11 +10,11 @@ import {
   Card,
   ChatMessageListItem,
   ChatToolCall,
-  meowUIComponents,
+  meowtailComponents,
 } from "../../../src/index";
 
 const { renderToHtml } = createWebRenderer(
-  createRuntime({ plugins: [createMeowUI({ components: meowUIComponents })] }),
+  createRuntime({ plugins: [createMeowtail({ components: meowtailComponents })] }),
 );
 
 test("composer uses a labelled icon action and accepts alternate visible content", () => {
@@ -237,7 +237,7 @@ test("unthemed composer preserves caller events, input semantics and disabled co
   expect(html).toContain('name="message"');
   expect(html).toContain('aria-label="Message"');
   expect(html).toContain('aria-describedby="composer-hint"');
-  expect(html).toContain('id="composer-hint">Hint</span>');
+  expect(html).toContain('id="composer-hint" data-slot="chat-composer-hint">Hint</span>');
   expect(html).toContain('placeholder="Write here"');
   expect(html).toContain('aria-label="Send now"');
   expect(html.match(/ disabled/g)).toHaveLength(2);
@@ -247,7 +247,7 @@ test("unthemed composer preserves caller events, input semantics and disabled co
 test("an activating row is one button and never discloses, even when both modes are asked for", () => {
   const activating = renderToHtml(<ChatToolCall label="Run command" onActivate={() => {}} />);
   expect(activating).toContain('data-tool-interactive="true"');
-  expect(activating).toContain('<button type="button" data-meowui-part="chat-tool-call/header">');
+  expect(activating).toContain('<button type="button" data-slot="chat-tool-call-header">');
   expect(activating).not.toContain("data-tool-collapsible");
   expect(activating).not.toContain("<details");
   const both = renderToHtml(<ChatToolCall label="Read" collapsible onActivate={() => {}} />);

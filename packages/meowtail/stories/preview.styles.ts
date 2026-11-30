@@ -5,7 +5,7 @@ import { uiTokens, logoTokens } from "meowtail/theme";
 const fieldPartRefs = parts<typeof Field>("field");
 
 export const previewStyles = css`
-  /* Fixture layout only; the components use the production MeowUI theme. */
+  /* Fixture layout only; the components use the production Meowtail theme. */
   html,
   body {
     margin: 0;

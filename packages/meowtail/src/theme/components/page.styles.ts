@@ -14,7 +14,7 @@ export const pageStyles = css`
   }
 
   /* The identity block: an optional eyebrow sits above PageHeader's h1. */
-  ${page("header")} {
+  ${page("heading")} {
     display: grid;
     gap: ${uiTokens.space.group};
     min-width: 0;
@@ -44,7 +44,7 @@ export const pageStyles = css`
 
   /* The page owns the vertical rhythm: one section step between regions and
      between the sections in the content column. */
-  ${page("header")}, ${page("toolbar")}, ${page("notice")} {
+  ${page("heading")}, ${page("toolbar")}, ${page("notice")} {
     margin-bottom: ${uiTokens.space.section};
   }
   ${page("content")} {

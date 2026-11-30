@@ -1,6 +1,6 @@
 import { defineThemeWithSourceResolver, type ThemeDefinition } from "../assembly";
 import { isTokenSet, type Options, type TokenSet } from "../values";
-import type { PartDescriptor } from "meowjsx";
+import { partSlot, type PartDescriptor } from "meowjsx";
 import type { CSSFragment } from "./fragments";
 
 type Defaults<O extends Options<any>> = {
@@ -14,7 +14,7 @@ export interface ScopedTokens {
 }
 
 function selectorForPart(part: PartDescriptor): string {
-  return `:where([data-meowui-part=${JSON.stringify(`${part.component}/${part.part}`)}])`;
+  return `:where([data-slot=${JSON.stringify(partSlot(part))}])`;
 }
 
 /* @__NO_SIDE_EFFECTS__ */

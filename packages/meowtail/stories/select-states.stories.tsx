@@ -65,9 +65,7 @@ export const SelectStatesStory = defineStory({
               select.setAttribute("aria-invalid", String(invalid));
               if (invalid) select.setAttribute("aria-describedby", "select-invalid-error");
               else select.removeAttribute("aria-describedby");
-              select
-                .closest('[data-meowui-part="field/root"]')
-                ?.setAttribute("data-invalid", String(invalid));
+              select.closest('[data-slot="field"]')?.setAttribute("data-invalid", String(invalid));
               const error = select.ownerDocument.getElementById("select-invalid-error");
               if (error) error.hidden = !invalid;
             }}

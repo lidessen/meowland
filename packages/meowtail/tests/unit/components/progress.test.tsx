@@ -2,11 +2,11 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Progress, installMeowUI, meowUIComponents } from "../../../src/index";
+import { Progress, installMeowtail, meowtailComponents } from "../../../src/index";
 
 function html(view: unknown) {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   return createWebRenderer(runtime).renderToHtml(view as never);
 }
 
@@ -16,8 +16,8 @@ test("determinate progress uses native semantics and keeps the accessible name",
   expect(output).toContain('value="2"');
   expect(output).toContain('max="5"');
   expect(output).toContain('aria-label="Reviewed 2 of 5 files"');
-  expect(output).toContain('data-meowui-part="progress/root"');
-  expect(output).toContain('data-meowui-part="progress/bar"');
+  expect(output).toContain('data-slot="progress"');
+  expect(output).toContain('data-slot="progress-bar"');
 });
 
 test("omitting value leaves an indeterminate native progress", () => {
@@ -30,7 +30,7 @@ test("omitting value leaves an indeterminate native progress", () => {
 test("progress values accept signals", () => {
   const value = signal(1);
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const app = createWebRenderer(runtime);
   const view = <Progress label="Copying" value={value} max={4} />;
   expect(app.renderToHtml(view)).toContain('value="1"');

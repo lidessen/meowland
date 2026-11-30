@@ -74,9 +74,7 @@ export const SelectStatesStory = defineStory({
                   ? "select-invalid-description select-invalid-error"
                   : "select-invalid-description",
               );
-              select
-                .closest('[data-meowui-part="field/root"]')
-                ?.setAttribute("data-invalid", String(invalid));
+              select.closest('[data-slot="field"]')?.setAttribute("data-invalid", String(invalid));
               const error = select.ownerDocument.getElementById("select-invalid-error");
               if (error) error.hidden = !invalid;
             }}

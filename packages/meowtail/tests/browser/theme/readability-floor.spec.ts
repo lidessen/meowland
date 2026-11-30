@@ -38,8 +38,8 @@ test("metadata and warning text keep the normal-text contrast floor in both sche
         return "rgb(255, 255, 255)";
       };
       return [
-        ["status", '[data-meowui-part="chat-status/label"]'],
-        ["time", '[data-meowui-part="chat-message/time"]'],
+        ["status", '[data-slot="chat-status-label"]'],
+        ["time", '[data-slot="chat-message-time"]'],
       ].map(([role, selector]) => {
         const element = document.querySelector<HTMLElement>(selector);
         if (!element) return { role, color: "", background: "", text: "" };
@@ -66,7 +66,7 @@ test("metadata and warning text keep the normal-text contrast floor in both sche
   for (const scheme of ["light", "dark"] as const) {
     await page.getByRole("combobox", { name: "Appearance", exact: true }).selectOption(scheme);
     const warning = await page
-      .locator('[data-meowui-part="tag/root"][data-option-tag-tone="warning"]')
+      .locator('[data-slot="tag"][data-option-tag-tone="warning"]')
       .first()
       .evaluate((element) => {
         // A soft tag's fill is a translucent tint: measure it composited over the opaque surface

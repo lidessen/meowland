@@ -214,18 +214,18 @@ export const chatMessageStyles = css`
   /* Message actions keep a fixed, normal-flow placeholder so copy/expand never
   sit on top of the next message and never shift the reading position on
   engagement. Their space is compact and stable; touch/keyboard stay in flow. */
-  ${chatMessagePartRefs.actions} {
+  ${chatMessagePartRefs.actionGroup} {
     margin-top: 6px;
     opacity: 0;
     transition: opacity ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
 
-  ${chatMessagePartRefs.root}[data-chat-role="assistant"] ${chatMessagePartRefs.actions} {
+  ${chatMessagePartRefs.root}[data-chat-role="assistant"] ${chatMessagePartRefs.actionGroup} {
     margin-inline-start: -6px;
   }
 
-  ${chatMessagePartRefs.root}:hover ${chatMessagePartRefs.actions},
-  ${chatMessagePartRefs.root}:focus-within ${chatMessagePartRefs.actions} {
+  ${chatMessagePartRefs.root}:hover ${chatMessagePartRefs.actionGroup},
+  ${chatMessagePartRefs.root}:focus-within ${chatMessagePartRefs.actionGroup} {
     opacity: 1;
   }
 
@@ -323,7 +323,7 @@ export const chatMessageStyles = css`
   }
 
   @media (pointer: coarse) {
-    ${chatMessagePartRefs.actions} {
+    ${chatMessagePartRefs.actionGroup} {
       opacity: 1;
     }
   }
@@ -358,7 +358,7 @@ export const chatMessageStyles = css`
     grid-row: 1;
   }
 
-  ${chatMessagePartRefs.root}[data-chat-role="user"] ${chatMessagePartRefs.actions} {
+  ${chatMessagePartRefs.root}[data-chat-role="user"] ${chatMessagePartRefs.actionGroup} {
     grid-column: 1;
     grid-row: 2;
     margin-top: 0;

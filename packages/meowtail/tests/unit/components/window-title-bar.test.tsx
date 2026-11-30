@@ -2,10 +2,10 @@ import { expect, test } from "bun:test";
 import { h, defaultRuntime } from "meowjsx";
 import { renderToHtml } from "meowjsx/web";
 import { WindowTitleBar } from "../../../src/components/window-title-bar";
-import { installMeowUI, meowUIComponents } from "../../../src/registry";
+import { installMeowtail, meowtailComponents } from "../../../src/registry";
 import { standardTheme } from "../../../src/theme";
 
-installMeowUI({ components: meowUIComponents }, defaultRuntime);
+installMeowtail({ components: meowtailComponents }, defaultRuntime);
 
 test("the title bar is a header with leading, title and trailing slots", () => {
   const html = renderToHtml(
@@ -16,9 +16,9 @@ test("the title bar is a header with leading, title and trailing slots", () => {
     />,
   );
   expect(html).toContain("<header");
-  expect(html).toContain('data-meowui-part="window-title-bar/root"');
+  expect(html).toContain('data-slot="window-title-bar"');
   for (const part of ["leading", "title", "trailing"])
-    expect(html).toContain(`data-meowui-part="window-title-bar/${part}"`);
+    expect(html).toContain(`data-slot="window-title-bar-${part}"`);
   expect(html).toContain("Meowland");
   expect(html.indexOf("Back")).toBeLessThan(html.indexOf("Meowland"));
   expect(html.indexOf("Meowland")).toBeLessThan(html.indexOf("Search"));
@@ -26,7 +26,7 @@ test("the title bar is a header with leading, title and trailing slots", () => {
 
 test("the theme makes the bar a drag area that keeps clear of the shell's room", () => {
   const css = standardTheme.cssText;
-  const root = 'data-meowui-part="window-title-bar/root"';
+  const root = 'data-slot="window-title-bar"';
   expect(css).toContain(root);
   expect(css).toContain("--app-region: drag");
   expect(css).toContain("--app-region: no-drag");

@@ -180,6 +180,7 @@ export function createCaptureProjection(
         },
         observe: false,
         preserveExisting: true,
+        colorSchemeAttribute: "data-meowcss-color-scheme",
         observation: { source: observation },
       });
       try {

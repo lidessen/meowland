@@ -30,8 +30,8 @@ for (const scheme of ["light", "dark"]) {
     await page.getByRole("combobox", { name: "Appearance", exact: true }).selectOption(scheme);
     await page.mouse.move(0, 0);
     for (const selector of [
-      '[data-meowui-part="button/root"][data-option-button-variant="quiet"]',
-      '[data-meowui-part="icon-button/root"]',
+      '[data-slot="button"][data-option-button-variant="quiet"]',
+      '[data-slot="icon-button"]',
     ]) {
       const enabled = page.locator(`${selector}:not(:disabled)`).first();
       const disabled = page.locator(`${selector}:disabled`).first();
@@ -51,7 +51,7 @@ for (const scheme of ["light", "dark"]) {
     }
     // Outline is a hairline-edged control on the raised surface: disabling dims it
     // (opacity) without changing which surface it sits on.
-    const outline = '[data-meowui-part="button/root"][data-option-button-variant="outline"]';
+    const outline = '[data-slot="button"][data-option-button-variant="outline"]';
     const outlineSurface = await page
       .locator(`${outline}:not(:disabled)`)
       .first()
@@ -74,9 +74,7 @@ for (const scheme of ["light", "dark"]) {
     for (const variant of ["primary", "danger"])
       await expect(
         page
-          .locator(
-            `[data-meowui-part="button/root"][data-option-button-variant="${variant}"]:disabled`,
-          )
+          .locator(`[data-slot="button"][data-option-button-variant="${variant}"]:disabled`)
           .first(),
       ).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   });
@@ -88,7 +86,7 @@ for (const scheme of ["light", "dark"]) {
     await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
     await page.getByRole("combobox", { name: "Appearance", exact: true }).selectOption(scheme);
 
-    const selected = page.locator('[data-meowui-part="nav-item/root"][aria-current="page"]');
+    const selected = page.locator('[data-slot="nav-item"][aria-current="page"]');
     const selectedSurface = await selected.evaluate(
       (element) => getComputedStyle(element).backgroundColor,
     );
@@ -97,8 +95,8 @@ for (const scheme of ["light", "dark"]) {
     await expect(selected).toHaveCSS("background-color", selectedSurface);
 
     const input = page.getByRole("textbox", { name: "Message", exact: true });
-    const composer = page.locator('[data-meowui-part="chat-composer/root"]');
-    const surface = composer.locator('[data-meowui-part="chat-composer/surface"]');
+    const composer = page.locator('[data-slot="chat-composer"]');
+    const surface = composer.locator('[data-slot="chat-composer-surface"]');
     await input.scrollIntoViewIfNeeded();
     await page.mouse.move(0, 0);
     await surface.evaluate(async (element) => {

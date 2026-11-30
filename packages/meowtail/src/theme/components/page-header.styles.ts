@@ -61,7 +61,7 @@ export const pageHeaderStyles = css`
   }
 
   @media (pointer: coarse) {
-    ${header("actions")}[data-meowui-part] > * {
+    ${header("actions")}[data-slot] > * {
       min-width: 44px;
       min-height: 44px;
     }

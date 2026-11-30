@@ -21,7 +21,7 @@ test("the gallery switches to Ottr and preserves workspace interactions in light
   const colors = { light: "rgb(44, 119, 101)", dark: "rgb(63, 156, 130)" };
   for (const scheme of ["light", "dark"] as const) {
     await page.getByRole("combobox", { name: "Appearance", exact: true }).selectOption(scheme);
-    await expect(page.locator("html")).toHaveAttribute("data-meowui-color-scheme", scheme);
+    await expect(page.locator("html")).toHaveAttribute("data-meowcss-color-scheme", scheme);
     await options.focus();
     await page.keyboard.press("Enter");
     await expect(check).toBeVisible();

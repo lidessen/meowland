@@ -3,7 +3,7 @@
 Meowtail's theme wraps its part selectors in `:where(...)`, keeping their specificity at zero.
 That makes themes and supported overrides composable, but it also means an ordinary unlayered
 host rule such as `button { color: red }` can win over the theme on a Meowtail button. A host
-selector that names `[data-meowui-part]` similarly couples the app to component internals and
+selector that names `[data-slot]` similarly couples the app to component internals and
 can override the selected theme. Apps must not use these selectors to style library parts.
 
 Host styles may arrange app-owned containers, set CSS variables or use the theme's supported

@@ -6,9 +6,9 @@ const directory = resolve(
   import.meta.dir,
   "../../../../../artifacts/meowslides-review/mdx-authoring",
 );
-const slide = (page: Page) => page.locator('[data-meowui-part="presentation/slide"]');
+const slide = (page: Page) => page.locator('[data-slot="presentation-slide"]');
 const picker = (page: Page) => page.getByRole("combobox", { name: "Choose slide" });
-const diagnostic = (page: Page) => page.locator('[data-meowui-part="presentation/diagnostic"]');
+const diagnostic = (page: Page) => page.locator('[data-slot="presentation-diagnostic"]');
 const ids = ["opening", "compare", "image", "steps", "check", "media", "summary"];
 
 async function ready(page: Page) {
@@ -59,7 +59,7 @@ test("two explicit columns remain distinct finite regions and a Markdown image k
   await page.goto("/");
   await ready(page);
   await picker(page).selectOption("compare");
-  const body = slide(page).locator('[data-meowui-part="presentation-layout/body"]');
+  const body = slide(page).locator('[data-slot="presentation-layout-body"]');
   const geometry = await body.evaluate((element) => {
     const bounds = element.getBoundingClientRect();
     return Array.from(element.children).map((child) => {
@@ -103,12 +103,10 @@ test("declared Reveal steps exclude future answers from focus and accessibility 
   await page.goto("/");
   await ready(page);
   await picker(page).selectOption("steps");
-  const revealed = slide(page).locator(
-    '[data-meowui-part="presentation-reveal/root"][data-revealed="true"]',
-  );
+  const revealed = slide(page).locator('[data-slot="presentation-reveal"][data-revealed="true"]');
   await expect(revealed).toHaveCount(0);
   await expect(slide(page).getByRole("listitem")).toHaveCount(0);
-  const concealed = slide(page).locator('[data-meowui-part="presentation-reveal/root"]');
+  const concealed = slide(page).locator('[data-slot="presentation-reveal"]');
   for (const region of await concealed.all()) {
     await expect(region).toHaveAttribute("inert", "");
     await expect(region).toHaveAttribute("aria-hidden", "true");

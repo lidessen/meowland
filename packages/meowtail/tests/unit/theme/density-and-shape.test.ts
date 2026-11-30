@@ -41,11 +41,11 @@ test("density is a theme option that resolves the console scale to token values"
   expect(standardOptions.axes.density).toEqual(["comfortable", "compact"]);
   const comfortable = rule(
     standardTheme.cssText,
-    ':where([data-meowui-scope]):where([data-option-meowui-density="comfortable"])',
+    ':where([data-meowcss-scope]):where([data-option-meowtail-density="comfortable"])',
   );
   const compact = rule(
     standardTheme.cssText,
-    ':where([data-meowui-scope]):where([data-option-meowui-density="compact"])',
+    ':where([data-meowcss-scope]):where([data-option-meowtail-density="compact"])',
   );
   expect(comfortable).toContain("--ui-type-body: 14px;");
   expect(comfortable).toContain("--ui-control-regular: 36px;");
@@ -61,11 +61,11 @@ test("density is a theme option that resolves the console scale to token values"
 test("a theme's own value is its comfortable branch and a host selects density per region", () => {
   const comfortable = rule(
     ottrTheme.cssText,
-    ':where([data-meowui-scope]):where([data-option-meowui-density="comfortable"])',
+    ':where([data-meowcss-scope]):where([data-option-meowtail-density="comfortable"])',
   );
   expect(comfortable).toContain(`--ui-space-panel: ${ottrUiTokenValues.space.panel};`);
   expect(standardOptions.select({ density: "compact" }).attributes).toEqual({
-    "data-option-meowui-density": "compact",
+    "data-option-meowtail-density": "compact",
   });
 });
 
@@ -108,20 +108,20 @@ test("components paint with the shape roles where one fits", () => {
       ),
       `${part} paints radius.${role}`,
     ).toBe(true);
-  painted("card", "list-group/root");
-  painted("card", "resource-card/root");
-  painted("row", "item/root");
-  painted("overlay", "popover/panel");
-  painted("dialog", "dialog/root");
-  painted("controlSmall", "tabs/tab");
-  painted("field", "choice-select/search");
+  painted("card", "list-group");
+  painted("card", "resource-card");
+  painted("row", "item");
+  painted("overlay", "popover-panel");
+  painted("dialog", "dialog");
+  painted("controlSmall", "tabs-tab");
+  painted("field", "choice-select-search");
   expect(text).toContain(`border-radius: ${String(uiTokens.radius.control)}`);
   expect(text).toContain(`border-radius: ${String(uiTokens.radius.field)}`);
 });
 
 test("a growing field is not a capsule: Textarea, list Select and TokenField take the row shape", () => {
   const text = standardThemeStyles.map((style) => style.text).join("\n");
-  const at = text.indexOf('[data-meowui-part="textarea/root"]', text.indexOf("A box that grows"));
+  const at = text.indexOf('[data-slot="textarea"]', text.indexOf("A box that grows"));
   expect(at).toBeGreaterThan(-1);
   expect(text).toContain(`border-radius: ${String(uiTokens.radius.row)}`);
 });

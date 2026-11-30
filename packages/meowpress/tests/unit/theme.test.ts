@@ -3,7 +3,7 @@ import { journalTheme, uiTokens } from "meowtail/theme";
 import { blogFonts, blogTheme } from "../../src/theme";
 
 test("blog theme keeps Journal tokens and component styling with automatic color schemes", () => {
-  expect(blogTheme.defaults.attributes["data-meowui-color-scheme"]).toBe("auto");
+  expect(blogTheme.defaults.attributes["data-meowcss-color-scheme"]).toBe("auto");
   expect(blogTheme.cssText).toContain("@media (prefers-color-scheme: dark)");
   // Compare emitted declarations, not a second copy of Journal's palette values.
   for (const token of [uiTokens.surface.canvas, uiTokens.ink.primary, uiTokens.type.display]) {
@@ -11,8 +11,8 @@ test("blog theme keeps Journal tokens and component styling with automatic color
     expect(declarations.length).toBeGreaterThan(0);
     for (const declaration of declarations) expect(blogTheme.cssText).toContain(declaration);
   }
-  for (const part of ["page/root", "entry/root", "prose/root", "button/root"]) {
-    expect(blogTheme.cssText).toContain(part);
+  for (const part of ["page", "entry", "prose", "button"]) {
+    expect(blogTheme.cssText).toContain(`[data-slot="${part}"]`);
   }
   // Fonts are a build input, not CSS imports: static hosts mount cssText without a bundler.
   expect(blogTheme.cssText).not.toContain("@import");

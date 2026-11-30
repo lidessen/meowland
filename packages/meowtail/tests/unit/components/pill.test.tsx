@@ -2,9 +2,9 @@ import { expect, test } from "bun:test";
 import { h, defaultRuntime } from "meowjsx";
 import { renderToHtml } from "meowjsx/web";
 import { Pill } from "../../../src/components/pill";
-import { installMeowUI, meowUIComponents } from "../../../src/registry";
+import { installMeowtail, meowtailComponents } from "../../../src/registry";
 
-installMeowUI({ components: meowUIComponents }, defaultRuntime);
+installMeowtail({ components: meowtailComponents }, defaultRuntime);
 test("pill facts remain spans and actions use native buttons", () => {
   const fact = renderToHtml(<Pill active>Exit code 1</Pill>);
   expect(fact).toContain("<span");

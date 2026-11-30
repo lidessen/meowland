@@ -76,15 +76,15 @@ function scopedThemeTokens(name: (typeof DOCS_THEMES)[number], tokens: TokenSet)
   const scope = `[${DOCS_THEME_ATTRIBUTE}="${name}"]`;
   return css`
     ${compileTokens(tokens, {
-      constants: `:where(${scope}[data-meowui-theme-root], ${scope} [data-meowui-theme-root])`,
+      constants: `:where(${scope}[data-meowcss-theme], ${scope} [data-meowcss-theme])`,
       sources: [
         {
           options: "scheme",
-          selector: `:where(${scope}[data-meowui-scope], ${scope} [data-meowui-scope])`,
+          selector: `:where(${scope}[data-meowcss-scope], ${scope} [data-meowcss-scope])`,
         },
         {
           options: standardOptions,
-          selector: `:where(${scope}[data-meowui-scope], ${scope} [data-meowui-scope])`,
+          selector: `:where(${scope}[data-meowcss-scope], ${scope} [data-meowcss-scope])`,
         },
       ],
     })}
@@ -121,7 +121,7 @@ export const docsStyles = css`
   /* Plain site links take the surrounding ink. Library parts (Link, a Button or Item rendered as a
      link) and Prose links keep the look the theme gives them; the theme's rules carry no
      specificity, so this reset must not reach them. */
-  .docs-shell a:not(:where([data-meowui-part], ${prose.root} a)) {
+  .docs-shell a:not(:where([data-slot], ${prose.root} a)) {
     color: inherit;
     text-decoration: none;
   }
@@ -174,17 +174,17 @@ export const docsStyles = css`
   .docs-logo-dark {
     display: none;
   }
-  :root[data-meowui-color-scheme="dark"] .docs-logo-light {
+  :root[data-meowcss-color-scheme="dark"] .docs-logo-light {
     display: none;
   }
-  :root[data-meowui-color-scheme="dark"] .docs-logo-dark {
+  :root[data-meowcss-color-scheme="dark"] .docs-logo-dark {
     display: block;
   }
   @media (prefers-color-scheme: dark) {
-    :root[data-meowui-color-scheme="auto"] .docs-logo-light {
+    :root[data-meowcss-color-scheme="auto"] .docs-logo-light {
       display: none;
     }
-    :root[data-meowui-color-scheme="auto"] .docs-logo-dark {
+    :root[data-meowcss-color-scheme="auto"] .docs-logo-dark {
       display: block;
     }
   }
@@ -709,7 +709,7 @@ export const docsStyles = css`
     font-size: ${uiTokens.type.body};
     line-height: ${uiTokens.type.line.reading};
   }
-  .docs-article ${page.header} {
+  .docs-article ${page.heading} {
     margin-bottom: 32px;
     gap: 12px;
   }
@@ -1235,7 +1235,7 @@ export const docsStyles = css`
     .docs-article:has(.docs-reference-page) {
       max-width: 928px;
     }
-    .docs-reference-page > * > ${page.header} {
+    .docs-reference-page > * > ${page.heading} {
       max-width: ${docsTokens.readingWidth};
     }
     .docs-reading-layout {
@@ -1404,7 +1404,7 @@ export const docsStyles = css`
     .docs-article ${pageHeader.description} {
       font-size: ${uiTokens.type.body};
     }
-    .docs-article ${page.header} {
+    .docs-article ${page.heading} {
       margin-bottom: 24px;
     }
     .docs-article ${section.title} {

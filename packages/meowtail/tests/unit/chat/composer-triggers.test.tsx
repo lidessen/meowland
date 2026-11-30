@@ -92,7 +92,7 @@ test("a composer with triggers wires list semantics only while the list is open"
   const plain = web.renderToHtml(<ChatComposer inputLabel="Plain" />);
   expect(plain).not.toContain("aria-autocomplete");
   expect(plain).not.toContain('role="listbox"');
-  expect(plain).not.toContain("-surface");
+  expect(plain).not.toMatch(/id="chat-composer-\d+-surface"/);
 });
 
 function mount(view: unknown, shadow = false) {
@@ -192,7 +192,9 @@ test("renders trigger and plain composers without browser globals or nondetermin
   expect(checkSsrPurity(() => web.renderToHtml(<ChatComposer triggers={[trigger]} />))).toContain(
     'aria-autocomplete="list"',
   );
-  expect(checkSsrPurity(() => web.renderToHtml(<ChatComposer />))).not.toContain("-surface");
+  expect(checkSsrPurity(() => web.renderToHtml(<ChatComposer />))).not.toMatch(
+    /id="chat-composer-\d+-surface"/,
+  );
 });
 
 for (const shadow of [false, true]) {

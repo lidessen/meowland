@@ -42,8 +42,8 @@ for (const viewport of [
         name: `${name} · Current item and close action`,
         exact: true,
       });
-      const header = dialog.locator('[data-meowui-part="page-frame/header"]');
-      const body = dialog.locator('[data-meowui-part="page-frame/body"]');
+      const header = dialog.locator('[data-slot="page-frame-header"]');
+      const body = dialog.locator('[data-slot="page-frame-body"]');
       const save = dialog.getByRole("button", { name: `Save ${name}`, exact: true });
       const minimum = await trigger.evaluate((node) => getComputedStyle(node).minHeight);
       expect(await save.evaluate((node) => getComputedStyle(node).minHeight)).toBe(minimum);
@@ -105,7 +105,7 @@ test("dialog body insets protect first and last focus ink with optional custom h
     await trigger.focus();
     await trigger.press("Enter");
     const dialog = page.getByRole("dialog", { name: kind, exact: true });
-    const body = dialog.locator('[data-meowui-part="page-frame/body"]');
+    const body = dialog.locator('[data-slot="page-frame-body"]');
     await page.keyboard.press("Tab");
     const first = dialog.getByRole("button", { name: "First action", exact: true });
     await first.focus();
@@ -168,9 +168,9 @@ test("shared drawer keeps title and close above the independently scrolling navi
   await trigger.focus();
   await trigger.press("Enter");
   const drawer = page.getByRole("dialog", { name: "Main navigation" });
-  const header = drawer.locator('[data-meowui-part="page-frame/header"]');
+  const header = drawer.locator('[data-slot="page-frame-header"]');
   const before = await header.boundingBox();
-  await drawer.locator('[data-meowui-part="page-frame/body"]').evaluate((node) => {
+  await drawer.locator('[data-slot="page-frame-body"]').evaluate((node) => {
     node.scrollTop = node.scrollHeight;
   });
   expect((await header.boundingBox())!.y).toBe(before!.y);
@@ -187,7 +187,7 @@ test("page headers allocate natural height to wrapped identity, actions, and cat
   await page.setViewportSize({ width: 390, height: 600 });
   await page.goto("/canvas.html?story=page-frame-catalog");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  const header = page.locator('[data-meowui-part="page-frame/header"]');
+  const header = page.locator('[data-slot="page-frame-header"]');
   const categories = page.getByRole("group", { name: "Catalog categories" });
   const insideHeader = async () => {
     const outer = await header.boundingBox(),
@@ -202,7 +202,7 @@ test("page headers allocate natural height to wrapped identity, actions, and cat
 
 // An edge is drawn when the frame header's inset shadow has a visible color.
 const headerEdge = (surface: Locator) =>
-  surface.locator('[data-meowui-part="page-frame/header"]').evaluate((node) => {
+  surface.locator('[data-slot="page-frame-header"]').evaluate((node) => {
     const shadow = getComputedStyle(node).boxShadow;
     return shadow !== "none" && !/rgba\([^)]*,\s*0\)/.test(shadow);
   });
@@ -222,7 +222,7 @@ test("the dialog header gains its edge only while the body is scrolled under it"
       name: `${name} · Current item and close action`,
       exact: true,
     });
-    const body = dialog.locator('[data-meowui-part="page-frame/body"]');
+    const body = dialog.locator('[data-slot="page-frame-body"]');
     expect(await headerEdge(dialog)).toBe(false);
     await body.evaluate((node) => {
       node.scrollTop = node.scrollHeight;
@@ -243,7 +243,7 @@ test("the drawer header gains its edge while the navigation scrolls under it", a
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   await page.getByRole("button", { name: "Open navigation drawer" }).click();
   const drawer = page.getByRole("dialog", { name: "Main navigation" });
-  const body = drawer.locator('[data-meowui-part="page-frame/body"]');
+  const body = drawer.locator('[data-slot="page-frame-body"]');
   expect(await headerEdge(drawer)).toBe(false);
   await body.evaluate((node) => {
     node.scrollTop = node.scrollHeight;

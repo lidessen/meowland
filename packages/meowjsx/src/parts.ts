@@ -28,6 +28,13 @@ export function isPartDescriptor(value: unknown): value is PartDescriptor {
   return typeof value === "object" && value !== null && descriptors.has(value);
 }
 
+/** The CSS slot for a component part. DOM consumers use the descriptor for identity. */
+export function partSlot({ component, part }: PartDescriptor): string {
+  return part === "root"
+    ? component
+    : `${component}-${part.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
+}
+
 export type RefCleanup = () => void | { readonly then?: never };
 export type RefCallback<TNode> = (node: TNode) => void | RefCleanup;
 export type RefBinding<TNode> =

@@ -124,8 +124,8 @@ export const PageFrameInsetStory = defineStory({
 function Region(props: { density: "comfortable" | "compact" }) {
   return (
     <section
-      data-meowui-scope=""
-      data-option-meowui-density={props.density}
+      data-meowcss-scope=""
+      data-option-meowtail-density={props.density}
       aria-label={`${props.density} density`}
       className={String(ui.surface.raised)}
       style={{ padding: "16px", flex: "1 1 320px", minWidth: 0 }}

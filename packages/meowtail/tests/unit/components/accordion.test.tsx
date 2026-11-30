@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Accordion, installMeowUI, meowUIComponents } from "../../../src/index";
+import { Accordion, installMeowtail, meowtailComponents } from "../../../src/index";
 
 const items = [
   { id: "general", summary: "General", content: <p>Language</p> },
@@ -11,13 +11,13 @@ const items = [
 
 test("accordion composes disclosures and keeps a group name", () => {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const html = createWebRenderer(runtime).renderToHtml(
     <Accordion id="settings" label="Settings" defaultValue="general" items={items} />,
   );
   expect(html).toContain('aria-label="Settings"');
-  expect(html).toContain('data-meowui-part="accordion/root"');
-  expect(html).toContain('data-meowui-part="disclosure/summary"');
+  expect(html).toContain('data-slot="accordion"');
+  expect(html).toContain('data-slot="disclosure-summary"');
   expect(html).toContain("General");
   expect(html).toContain("Privacy");
 });

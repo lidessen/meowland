@@ -27,7 +27,7 @@ A component is accepted only when all of these hold:
 2. **Implementation**: component file plus theme file use the existing contracts, tokens and
    primitives; no second visual language; no inline theme values.
 3. **Integration**: exported from `src/components/index.ts`, registered in
-   `src/registry/index.ts` (`meowUIComponents`, `MeowUIComponent`, the `ComponentRegistryMap`
+   `src/registry/index.ts` (`meowtailComponents`, `MeowtailComponent`, the `ComponentRegistryMap`
    declaration) and included in `src/theme/index.ts`.
 4. **Story**: a canonical story (and a second state story when relevant) exists and renders real
    content at desktop and narrow widths, in light and dark.
@@ -76,7 +76,7 @@ Files:
 - `packages/meowtail/src/components/page.tsx` (new)
 - `packages/meowtail/src/theme/components/page.styles.ts` (new)
 - `packages/meowtail/src/components/index.ts` (export)
-- `packages/meowtail/src/registry/index.ts` (contract import, `meowUIComponents`, `MeowUIComponent`,
+- `packages/meowtail/src/registry/index.ts` (contract import, `meowtailComponents`, `MeowtailComponent`,
   registry map declaration)
 - `packages/meowtail/src/theme/index.ts` (fragment import and `standardThemeStyles`)
 - `packages/meowtail/stories/page.stories.tsx` (new)

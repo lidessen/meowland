@@ -3,11 +3,11 @@ import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { standardTheme } from "../../../src/theme/index";
-import { Prose, Text, installMeowUI, meowUIComponents } from "../../../src/index";
+import { Prose, Text, installMeowtail, meowtailComponents } from "../../../src/index";
 
 function render(child: Parameters<ReturnType<typeof createWebRenderer>["renderToHtml"]>[0]) {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   return createWebRenderer(runtime).renderToHtml(child);
 }
 
@@ -20,18 +20,14 @@ test("text is a paragraph in the body role unless the caller picks a role and el
       </Text>
     </div>,
   );
-  expect(html).toContain(
-    '<p data-meowui-part="text/root" data-option-text-variant="body">Body copy</p>',
-  );
-  expect(html).toContain(
-    '<span data-meowui-part="text/root" data-option-text-variant="eyebrow">Group</span>',
-  );
+  expect(html).toContain('<p data-slot="text" data-option-text-variant="body">Body copy</p>');
+  expect(html).toContain('<span data-slot="text" data-option-text-variant="eyebrow">Group</span>');
   expect(html).not.toMatch(/\s(?:variant|as)="/);
 });
 
 test("text roles accept a signal", () => {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   const variant = signal<"secondary" | "caption">("secondary");
   const host = createWebRenderer(runtime).renderToHtml(<Text variant={variant}>Note</Text>);
   expect(host).toContain('data-option-text-variant="secondary"');
@@ -44,17 +40,15 @@ test("prose wraps native reading content and caps the measure by default", () =>
       <p>Paragraph</p>
     </Prose>,
   );
-  expect(html).toContain(
-    '<article data-meowui-part="prose/root" data-option-prose-measure="reading">',
-  );
+  expect(html).toContain('<article data-slot="prose" data-option-prose-measure="reading">');
   expect(render(<Prose measure="fill" />)).toContain('data-option-prose-measure="fill"');
 });
 
 test("prose, chat content and assistant markdown share one reading rhythm", () => {
   const css = standardTheme.cssText;
-  expect(css).toContain("prose/root");
-  expect(css).toContain("chat-message/content");
-  expect(css).toContain("assistant-markdown/root");
+  expect(css).toContain("prose");
+  expect(css).toContain("chat-message-content");
+  expect(css).toContain("assistant-markdown");
   expect(css).toContain("--ui-layout-measure");
   expect(css).toContain("--ui-space-prose");
 });

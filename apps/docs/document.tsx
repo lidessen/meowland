@@ -102,11 +102,11 @@ export function stylesheetHref(depth: number): string {
  * control, and the matching belongs to the site.
  */
 const CATALOG_FILTER = `(() => {
-  const input = document.querySelector('[data-meowui-part="search-input/control"]');
+  const input = document.querySelector('[data-slot="search-input-control"]');
   const catalog = document.getElementById("docs-catalog");
   if (!input || !catalog) return;
   const groups = Array.from(
-    catalog.querySelectorAll('[data-meowui-part="nav-list/group"]'),
+    catalog.querySelectorAll('[data-slot="nav-list-group"]'),
   );
   const empty = document.getElementById("docs-catalog-empty");
   // Spaces do not count, so "card action", "cardaction" and "CardAction" find Card Action.
@@ -116,11 +116,11 @@ const CATALOG_FILTER = `(() => {
     let visible = 0;
     for (const group of groups) {
       let shown = 0;
-      const title = group.querySelector('[data-meowui-part="nav-list/groupTitle"]');
+      const title = group.querySelector('[data-slot="nav-list-group-title"]');
       // A query that names the group shows the whole group.
       const named = !!query && !!title && plain(title.textContent || "").includes(query);
       const items = Array.from(
-        group.querySelectorAll('[data-meowui-part="nav-list/item"]'),
+        group.querySelectorAll('[data-slot="nav-list-item"]'),
       );
       for (const item of items) {
         const terms = item.querySelector("[data-docs-terms]");
@@ -246,7 +246,7 @@ const APPEARANCE_EARLY = `(() => {
   try {
     const choice = localStorage.getItem("${APPEARANCE_STORE}");
     if (choice === "light" || choice === "dark")
-      document.documentElement.setAttribute("data-meowui-color-scheme", choice);
+      document.documentElement.setAttribute("data-meowcss-color-scheme", choice);
     const theme = localStorage.getItem("${THEME_STORE}");
     if (${JSON.stringify(DOCS_THEMES)}.includes(theme))
       document.documentElement.setAttribute("${DOCS_THEME_ATTRIBUTE}", theme);
@@ -264,7 +264,7 @@ const APPEARANCE_MENU = `(() => {
   if (!button || !panel) return;
   const names = { auto: "System", light: "Light", dark: "Dark" };
   const root = document.documentElement;
-  const scheme = () => root.getAttribute("data-meowui-color-scheme") || "auto";
+  const scheme = () => root.getAttribute("data-meowcss-color-scheme") || "auto";
   const themes = ${JSON.stringify(DOCS_THEME_LABELS)};
   const theme = () => {
     const choice = root.getAttribute("${DOCS_THEME_ATTRIBUTE}");
@@ -275,7 +275,7 @@ const APPEARANCE_MENU = `(() => {
     for (const frame of frames()) {
       try {
         const doc = frame.contentDocument;
-        if (doc && doc.documentElement) doc.documentElement.setAttribute("data-meowui-color-scheme", choice);
+        if (doc && doc.documentElement) doc.documentElement.setAttribute("data-meowcss-color-scheme", choice);
       } catch {}
     }
   };
@@ -324,7 +324,7 @@ const APPEARANCE_MENU = `(() => {
       } catch {}
       paintTheme(input.value);
     } else {
-      root.setAttribute("data-meowui-color-scheme", input.value);
+      root.setAttribute("data-meowcss-color-scheme", input.value);
       try {
         if (input.value === "auto") localStorage.removeItem("${APPEARANCE_STORE}");
         else localStorage.setItem("${APPEARANCE_STORE}", input.value);
@@ -353,12 +353,12 @@ const APPEARANCE_MENU = `(() => {
     if (!doc || !doc.documentElement) return;
     const sync = () => {
       const choice = scheme();
-      if (doc.documentElement.getAttribute("data-meowui-color-scheme") !== choice)
-        doc.documentElement.setAttribute("data-meowui-color-scheme", choice);
+      if (doc.documentElement.getAttribute("data-meowcss-color-scheme") !== choice)
+        doc.documentElement.setAttribute("data-meowcss-color-scheme", choice);
     };
     new MutationObserver(sync).observe(doc.documentElement, {
       attributes: true,
-      attributeFilter: ["data-meowui-color-scheme"],
+      attributeFilter: ["data-meowcss-color-scheme"],
     });
     sync();
   };
@@ -376,11 +376,11 @@ const APPEARANCE_MENU = `(() => {
  * but cannot run without its runtime. Copy reads the code's text, so it copies what the reader sees.
  */
 const CODE_ACTIONS = `(() => {
-  const blocks = document.querySelectorAll('.docs-article [data-meowui-part="code-block/root"]');
+  const blocks = document.querySelectorAll('.docs-article [data-slot="code-block"]');
   for (const block of blocks) {
-    const content = block.querySelector('[data-meowui-part="code-block/content"]');
-    const code = block.querySelector('[data-meowui-part="code-block/code"]');
-    const buttons = block.querySelectorAll('[data-meowui-part="code-block/actions"] button');
+    const content = block.querySelector('[data-slot="code-block-content"]');
+    const code = block.querySelector('[data-slot="code-block-code"]');
+    const buttons = block.querySelectorAll('[data-slot="code-block-actions"] button');
     const [wrap, copy] = buttons;
     if (!content || !code || !wrap || !copy) continue;
     wrap.addEventListener("click", () => {
@@ -610,7 +610,7 @@ const NAVIGATION_REVEAL = `(() => {
 
 /** Press "/" anywhere outside a field to filter the navigation. */
 const FILTER_SHORTCUT = `(() => {
-  const input = document.querySelector('[data-meowui-part="search-input/control"]');
+  const input = document.querySelector('[data-slot="search-input-control"]');
   if (!input) return;
   document.addEventListener("keydown", (event) => {
     if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;

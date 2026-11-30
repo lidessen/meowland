@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-const textRoot = '[data-meowui-part="presentation-text/root"]';
-const textContent = '[data-meowui-part="presentation-text/content"]';
+const textRoot = '[data-slot="presentation-text"]';
+const textContent = '[data-slot="presentation-text-content"]';
 
 for (const viewport of [
   { width: 1280, height: 900 },
@@ -34,7 +34,7 @@ for (const viewport of [
         return range.getClientRects().length;
       }),
     ).toBeGreaterThan(1);
-    const stage = page.locator('[data-meowui-part="presentation/stage"]');
+    const stage = page.locator('[data-slot="presentation-stage"]');
     const bounds = await stage.boundingBox();
     for (const root of await roots.all()) {
       const box = (await root.boundingBox())!;

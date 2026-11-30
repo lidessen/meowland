@@ -613,7 +613,8 @@ function ComponentPage({
               <Note>
                 The component's static <code>meta</code> declares the name{" "}
                 <code>{component.meta.name}</code>. Register its function with{" "}
-                <code>createMeowUI({"{ components: [...] }"})</code> on the runtime that renders it.
+                <code>createMeowtail({"{ components: [...] }"})</code> on the runtime that renders
+                it.
               </Note>
             ) : (
               <Note>This entry has no registry metadata.</Note>
@@ -627,9 +628,8 @@ function ComponentPage({
       title: "Agent notes",
       children: (
         <Note>
-          Use <code>data-meowui-part</code> to identify documented DOM parts. The JSON entry
-          supports a finite catalog; check its documented schema before describing a component for
-          an agent.
+          Use <code>data-slot</code> to identify documented DOM parts. The JSON entry supports a
+          finite catalog; check its documented schema before describing a component for an agent.
         </Note>
       ),
     },

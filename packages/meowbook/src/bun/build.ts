@@ -26,9 +26,9 @@ const jsxEntry = fileURLToPath(import.meta.resolve("meowjsx"));
 const canvasSchemeScript = `(() => {
   let scheme = new URLSearchParams(location.search).get("scheme");
   if (!scheme && parent !== window)
-    try { scheme = parent.document.documentElement.getAttribute("data-meowui-color-scheme"); } catch {}
+    try { scheme = parent.document.documentElement.getAttribute("data-meowcss-color-scheme"); } catch {}
   if (scheme === "light" || scheme === "dark" || scheme === "auto")
-    document.documentElement.setAttribute("data-meowui-color-scheme", scheme);
+    document.documentElement.setAttribute("data-meowcss-color-scheme", scheme);
 })();`;
 
 export interface PreparedStories {

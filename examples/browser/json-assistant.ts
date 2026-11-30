@@ -2,9 +2,9 @@ import { defaultRuntime } from "meowjsx";
 import { signal, type ReadableSignal } from "meowjsx/signal";
 import { createJsonView, parseJsonView } from "meowjsx/json";
 import { render } from "meowjsx/web";
-import { AssistantView, installMeowUI } from "meowtail";
+import { AssistantView, installMeowtail } from "meowtail";
 import type { AssistantDraft, AssistantMessage } from "meowtail/chat";
-import { createMeowUICatalog } from "meowtail/json";
+import { createMeowtailCatalog } from "meowtail/json";
 import { standardTheme } from "meowtail/theme";
 import { applyTheme, mountStyles } from "meowcss/web";
 import { installFocusModality } from "meowtail/web";
@@ -32,7 +32,7 @@ const messages = signal<readonly AssistantMessage[]>([
   },
 ]);
 const draft = signal<AssistantDraft>({ text: "", attachments: [] });
-const catalog = createMeowUICatalog();
+const catalog = createMeowtailCatalog();
 const description = parseJsonView(
   {
     component: "AssistantView",
@@ -80,7 +80,7 @@ const child = createJsonView(description, {
     ],
   ]),
 });
-const uninstall = installMeowUI({ components: [AssistantView] }, defaultRuntime);
+const uninstall = installMeowtail({ components: [AssistantView] }, defaultRuntime);
 installFocusModality(document);
 const restoreTheme = applyTheme(document.documentElement, standardTheme);
 const removeStyles = mountStyles(document, standardTheme.cssText);

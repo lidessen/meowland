@@ -45,7 +45,7 @@ export async function highlightMarkup(
 }
 
 const CODE_BLOCK =
-  /(<figure data-meowui-part="code-block\/root"[^>]*>[\s\S]*?<span data-meowui-part="code-block\/language">([^<]*)<\/span>[\s\S]*?<code data-meowui-part="code-block\/code">)([\s\S]*?)(<\/code>)/g;
+  /(<figure data-slot="code-block"[^>]*>[\s\S]*?<span data-slot="code-block-language">([^<]*)<\/span>[\s\S]*?<code data-slot="code-block-code">)([\s\S]*?)(<\/code>)/g;
 const FENCE = /(<pre><code class="language-([a-z0-9-]+)">)([\s\S]*?)(<\/code><\/pre>)/g;
 
 async function replaceAsync(

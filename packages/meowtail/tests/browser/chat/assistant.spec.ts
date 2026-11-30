@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 test("accepted submission consumes its own snapshot while newer text and files remain", async ({
   page,
 }) => {
-  const composer = page.locator('[data-meowui-part="assistant-composer/root"]');
+  const composer = page.locator('[data-slot="assistant-composer"]');
   const draft = page.getByRole("textbox", { name: "Message", exact: true });
   const send = page.getByRole("button", { name: "Send message", exact: true });
   const files = composer.locator('input[type="file"]');
@@ -46,7 +46,7 @@ test("same-tree updates preserve ancestor context, process disclosure and readin
 }) => {
   const pageErrors: string[] = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
-  const viewport = page.locator('[data-meowui-part="assistant-view/viewport"]');
+  const viewport = page.locator('[data-slot="assistant-view-viewport"]');
   const oldRow = page.locator('[data-assistant-message-id="message-7"]');
   const disclosure = oldRow.locator("details");
   await disclosure.locator("summary").click();
@@ -123,7 +123,7 @@ test("activity changes modality at narrow widths without remounting the draft or
     .getByRole("textbox", { name: /^Answer: Which reading layout/ })
     .fill("Keep one reading column");
   await panel
-    .locator('[data-meowui-part="assistant-question/root"]')
+    .locator('[data-slot="assistant-question"]')
     .first()
     .getByRole("button", { name: "Answer", exact: true })
     .click();
@@ -139,7 +139,7 @@ test("activity changes modality at narrow widths without remounting the draft or
   const appearance = page.getByRole("combobox", { name: "Appearance" });
   if (await appearance.count()) await appearance.selectOption("dark");
   else await page.emulateMedia({ colorScheme: "dark" });
-  await expect(page.locator("html")).toHaveAttribute("data-meowui-color-scheme", "dark");
+  await expect(page.locator("html")).toHaveAttribute("data-meowcss-color-scheme", "dark");
   // Let the existing standard-theme color transitions settle before a static comparison.
   await page.waitForTimeout(250);
   await page.screenshot({ path: test.info().outputPath("assistant-narrow-dark.png") });

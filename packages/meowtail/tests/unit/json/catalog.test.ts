@@ -5,7 +5,7 @@ import { renderToHtml } from "meowjsx/web";
 import { createJsonView, describeJsonCatalog, parseJsonView } from "meowjsx/json";
 import { AssistantView } from "../../../src/chat/assistant";
 import { Button } from "../../../src/components/button";
-import { createMeowUICatalog } from "../../../src/json/index";
+import { createMeowtailCatalog } from "../../../src/json/index";
 
 const messages = [
   {
@@ -38,7 +38,7 @@ const messages = [
 ];
 
 test("JSON Assistant is the public component with the same message part renderers", () => {
-  const catalog = createMeowUICatalog();
+  const catalog = createMeowtailCatalog();
   expect(catalog.get("AssistantView")!.component).toBe(AssistantView);
   expect(catalog.get("Button")!.component).toBe(Button);
   const props = {
@@ -70,7 +70,7 @@ test("JSON Assistant is the public component with the same message part renderer
 });
 
 test("agent parts render the same escaped tool data and independent task facts in JSON and JSX", () => {
-  const catalog = createMeowUICatalog();
+  const catalog = createMeowtailCatalog();
   const props = {
     messages: [
       {
@@ -117,7 +117,7 @@ test("agent parts render the same escaped tool data and independent task facts i
 });
 
 test("a process state renders the same badge in JSON and JSX and stays optional", () => {
-  const catalog = createMeowUICatalog();
+  const catalog = createMeowtailCatalog();
   const withState = (state?: "running") => ({
     readOnly: true,
     allowAttachments: false,
@@ -154,7 +154,7 @@ test("a process state renders the same badge in JSON and JSX and stays optional"
 });
 
 test("agent JSON fields and intents remain a finite data contract", () => {
-  const catalog = createMeowUICatalog();
+  const catalog = createMeowtailCatalog();
   const view = (part: unknown) => ({
     component: "AssistantView",
     props: {
@@ -194,7 +194,7 @@ test("agent JSON fields and intents remain a finite data contract", () => {
 });
 
 test("Assistant catalog validates real data unions and describes only its supported finite properties", () => {
-  const catalog = createMeowUICatalog();
+  const catalog = createMeowtailCatalog();
   expect(() =>
     parseJsonView(
       {
@@ -231,7 +231,7 @@ test("Assistant catalog validates real data unions and describes only its suppor
 });
 
 test("primitive JSON bindings and actions stay explicit host references", () => {
-  const catalog = createMeowUICatalog();
+  const catalog = createMeowtailCatalog();
   const value = signal("hello");
   const view = parseJsonView(
     {

@@ -7,8 +7,8 @@ test("a composed workspace preserves its draft while its body scrolls and its pa
   await page.goto("/canvas.html?story=workspace-composition");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   const workspace = page.locator("[data-workspace-composition]");
-  const body = workspace.locator('[data-meowui-part="page-frame/body"]');
-  const header = page.locator('[data-meowui-part="page-header/root"]');
+  const body = workspace.locator('[data-slot="page-frame-body"]');
+  const header = page.locator('[data-slot="page-header"]');
   const input = page.getByRole("textbox", { name: "Composition draft" });
   const original = await input.elementHandle();
   await input.fill("A draft across nested layouts");

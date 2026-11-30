@@ -21,7 +21,7 @@ test("Iris declares the standard roles, reuses the component rules and opens com
   ).toBe(true);
   expect(irisTheme.name).toBe(standardTheme.name);
   expect(auditCSS(irisTheme.cssText, standardAuditRules)).toEqual([]);
-  expect(irisTheme.defaults.attributes["data-option-meowui-density"]).toBe("compact");
+  expect(irisTheme.defaults.attributes["data-option-meowtail-density"]).toBe("compact");
 });
 
 test("Iris makes controls and fields capsules without touching cards or the ladder", () => {

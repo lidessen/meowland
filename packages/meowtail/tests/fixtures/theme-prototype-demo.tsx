@@ -8,7 +8,7 @@ import { standardTheme, standardOptions } from "../../src/theme";
 import { defineTokens, themeAttributes, type Selection } from "meowcss";
 import { css, defineStyleProps, defineTheme, parts, type ThemedProps } from "meowcss/meowjsx";
 import { Theme } from "meowcss/web";
-import { createMeowUI } from "meowtail";
+import { createMeowtail } from "meowtail";
 import { appOptions, buttonOptions, paneOptions } from "./theme-prototype.options";
 
 export const ui = defineTokens("prototype-ui", {
@@ -70,7 +70,7 @@ PrototypePane.meta = {
 } as const;
 
 export function installPrototype(runtime: Runtime) {
-  return runtime.use(createMeowUI({ components: [PrototypeButton, PrototypePane] }));
+  return runtime.use(createMeowtail({ components: [PrototypeButton, PrototypePane] }));
 }
 
 const button = parts<typeof PrototypeButton>("prototype-button");

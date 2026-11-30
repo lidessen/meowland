@@ -37,7 +37,7 @@ export async function bootCanvas(options: CanvasOptions): Promise<() => void> {
   // The gallery names its scheme up front, so an embedded story paints in it from the start.
   const scheme = new URL(location.href).searchParams.get("scheme");
   if (!captureMode && (scheme === "light" || scheme === "dark" || scheme === "auto"))
-    document.documentElement.dataset.meowuiColorScheme = scheme;
+    document.documentElement.dataset.meowcssColorScheme = scheme;
   state.dataset.story = id;
   const abort = new AbortController();
   let mounted: MountResult | undefined;

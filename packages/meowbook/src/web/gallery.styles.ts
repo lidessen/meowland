@@ -41,15 +41,15 @@ export const chromeThemeAttribute = "data-meowbook-chrome";
 function scopedTokens(name: Exclude<ChromeTheme, "standard">, tokens: TokenSet) {
   const scope = `[${chromeThemeAttribute}="${name}"]`;
   return compileTokens(tokens, {
-    constants: `:where(${scope}[data-meowui-theme-root], ${scope} [data-meowui-theme-root])`,
+    constants: `:where(${scope}[data-meowcss-theme], ${scope} [data-meowcss-theme])`,
     sources: [
       {
         options: "scheme",
-        selector: `:where(${scope}[data-meowui-scope], ${scope} [data-meowui-scope])`,
+        selector: `:where(${scope}[data-meowcss-scope], ${scope} [data-meowcss-scope])`,
       },
       {
         options: standardOptions,
-        selector: `:where(${scope}[data-meowui-scope], ${scope} [data-meowui-scope])`,
+        selector: `:where(${scope}[data-meowcss-scope], ${scope} [data-meowcss-scope])`,
       },
     ],
   });
@@ -122,17 +122,17 @@ a {
 .workshop-logo-dark {
   display: none;
 }
-:root[data-meowui-color-scheme="dark"] .workshop-logo-light {
+:root[data-meowcss-color-scheme="dark"] .workshop-logo-light {
   display: none;
 }
-:root[data-meowui-color-scheme="dark"] .workshop-logo-dark {
+:root[data-meowcss-color-scheme="dark"] .workshop-logo-dark {
   display: block;
 }
 @media (prefers-color-scheme: dark) {
-  :root[data-meowui-color-scheme="auto"] .workshop-logo-light {
+  :root[data-meowcss-color-scheme="auto"] .workshop-logo-light {
     display: none;
   }
-  :root[data-meowui-color-scheme="auto"] .workshop-logo-dark {
+  :root[data-meowcss-color-scheme="auto"] .workshop-logo-dark {
     display: block;
   }
 }

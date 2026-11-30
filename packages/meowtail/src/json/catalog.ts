@@ -230,7 +230,7 @@ const stack = defineJsonComponent(Stack, {
 });
 
 /** A finite catalog of the original public components, not an alternate UI implementation. */
-export function createMeowUICatalog(): ReadonlyMap<string, JsonComponentDefinition> {
+export function createMeowtailCatalog(): ReadonlyMap<string, JsonComponentDefinition> {
   return new Map<string, JsonComponentDefinition>([
     ["AssistantView", assistant],
     ["Button", button],

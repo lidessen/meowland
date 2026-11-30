@@ -56,7 +56,7 @@ export async function buildComponentManifest(rootDir: string): Promise<Component
   const root = resolve(rootDir);
   const sourceRoot = join(root, "packages/meowtail/src");
   const registry = await readFile(join(sourceRoot, "registry/index.ts"), "utf8");
-  const catalog = /export const meowUIComponents\s*=\s*\[([\s\S]*?)\]\s*as const/.exec(registry);
+  const catalog = /export const meowtailComponents\s*=\s*\[([\s\S]*?)\]\s*as const/.exec(registry);
   if (!catalog) throw new Error("Component catalog not found");
   const symbols = catalog[1]!
     .split(",")

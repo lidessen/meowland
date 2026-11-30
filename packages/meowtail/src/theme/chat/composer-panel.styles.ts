@@ -17,7 +17,7 @@ export const composerPanelStyles = css`
   ${composerPanelPartRefs.surface} {
     min-width: 0;
   }
-  ${composerPanelPartRefs.surface}[data-meowui-part] > ${chatComposerPartRefs.root} > ${chatComposerPartRefs.surface} {
+  ${composerPanelPartRefs.surface}[data-slot] > ${chatComposerPartRefs.root} > ${chatComposerPartRefs.surface} {
     min-width: 0;
     padding: 12px 14px 10px;
     border: 0;
@@ -26,7 +26,7 @@ export const composerPanelStyles = css`
     box-shadow: 0 0 0 ${uiTokens.line.width} ${uiTokens.line.edge};
     transition: border-color ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
-  ${composerPanelPartRefs.surface}[data-meowui-part] > ${chatComposerPartRefs.root} > ${chatComposerPartRefs.surface}:focus-within {
+  ${composerPanelPartRefs.surface}[data-slot] > ${chatComposerPartRefs.root} > ${chatComposerPartRefs.surface}:focus-within {
     border-color: ${uiTokens.line.control};
   }
   ${composerPanelPartRefs.meta} {
@@ -38,12 +38,12 @@ export const composerPanelStyles = css`
   }
 
   @media (pointer: coarse) {
-    ${composerPanelPartRefs.surface}[data-meowui-part] ${chatComposerPartRefs.root}[data-meowui-part] ${chatComposerPartRefs.actions}[data-meowui-part] button,
-    ${composerPanelPartRefs.surface}[data-meowui-part] ${chatComposerPartRefs.root}[data-meowui-part] ${chatComposerPartRefs.submit} {
+    ${composerPanelPartRefs.surface}[data-slot] ${chatComposerPartRefs.root}[data-slot] ${chatComposerPartRefs.actions}[data-slot] button,
+    ${composerPanelPartRefs.surface}[data-slot] ${chatComposerPartRefs.root}[data-slot] ${chatComposerPartRefs.submit} {
       min-width: 44px;
       min-height: 44px;
     }
-    ${composerPanelPartRefs.surface}[data-meowui-part] ${chatComposerPartRefs.root}[data-meowui-part] ${chatComposerPartRefs.input} {
+    ${composerPanelPartRefs.surface}[data-slot] ${chatComposerPartRefs.root}[data-slot] ${chatComposerPartRefs.input} {
       min-height: 44px;
     }
   }

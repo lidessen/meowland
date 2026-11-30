@@ -43,7 +43,7 @@ badge, a stat card or a settings row belong to the host.
 | A function component that re-renders    | An ordinary function whose setup runs once per mount; bound Signals carry later updates             |
 | `data-slot="card-title"`                | `meta.parts` and `ref={context.parts.title}`                                                        |
 | `cva({ variants })` + `VariantProps`    | `defineOptions` + `meta.style: defineStyleProps(...)`, `ThemedProps` and `options.when(...)` in CSS |
-| Utility classes in `className`          | The same classes; `createMeowUITheme` compiles them at runtime with Tailwind's own compiler         |
+| Utility classes in `className`          | The same classes; `createMeowtailTheme` compiles them at runtime with Tailwind's own compiler       |
 | The Tailwind scale                      | Tailwind's scale; shadcn color names, type sizes and radii resolve to Meowland tokens               |
 | `dark:` variants                        | Work as written; color tokens already carry light/dark pairs, so most classes need none             |
 | `hover:`, `focus-visible:`, `disabled:` | Work as written; component parts keep their own state rules                                         |
@@ -100,7 +100,7 @@ Register the component families the host renders, and assemble its styles with t
 
 ```ts
 import { createRuntime } from "meowjsx";
-import { createMeowUI, meowUIComponents } from "meowtail";
+import { createMeowtail, meowtailComponents } from "meowtail";
 import { extendStandardTheme } from "meowtail/theme";
 import { mountStyles } from "meowcss/web";
 import { PlanBadge } from "./plan-badge";
@@ -108,7 +108,7 @@ import { StatCard } from "./stat-card";
 import { ListRow } from "./list-row";
 
 const runtime = createRuntime({
-  plugins: [createMeowUI({ components: [...meowUIComponents, PlanBadge, StatCard, ListRow] })],
+  plugins: [createMeowtail({ components: [...meowtailComponents, PlanBadge, StatCard, ListRow] })],
 });
 const appTheme = extendStandardTheme({
   styles: [planBadgeStyles, statCardStyles, listRowStyles],
@@ -117,12 +117,12 @@ const removeStyles = mountStyles(document, appTheme.cssText);
 ```
 
 For a small host, pass a narrow list such as `[Button, PlanBadge]` instead of the complete
-`meowUIComponents` catalog. The selective factory does not import the complete catalog or its
+`meowtailComponents` catalog. The selective factory does not import the complete catalog or its
 optional engines. Register nested component families that the composition renders as well.
 
 Prefix host metadata names (`app-badge`, for example). The registry layers by name, so registering
 a host component as `card` replaces the library identity with that name. Install one style-props
-adapter through `createMeowUI`; a separate runtime plugin can also list component functions.
+adapter through `createMeowtail`; a separate runtime plugin can also list component functions.
 
 `extendStandardTheme` keeps the foundation first, standard component rules before host fragments,
 and the shared utility sheet last. Part descriptors use zero-specificity selectors; complete rules
@@ -142,7 +142,7 @@ Styling needs no CSS file. Reach for each layer only when the one before it does
 Do not rebuild a component out of utilities: `rounded-xl border bg-card p-6` on a `div` is a
 `Card` that has lost its title, density and dark surface.
 
-Tailwind classes go in `className` the way shadcn code writes them. `createMeowUITheme` loads
+Tailwind classes go in `className` the way shadcn code writes them. `createMeowtailTheme` loads
 Tailwind's compiler (the `tailwindcss` package's JavaScript API, not a build step), collects the
 classes elements render with, including classes bound through Signals, and keeps their CSS in one
 `<style data-meowtail-tailwind>` per document. Await `ready` before the first render so utilities
@@ -157,17 +157,17 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  createMeowUI,
-  meowUIComponents,
+  createMeowtail,
+  meowtailComponents,
   Text,
 } from "meowtail";
 import { cn, standardTheme } from "meowtail/theme";
-import { createMeowUITheme } from "meowtail/web";
+import { createMeowtailTheme } from "meowtail/web";
 
 const nearLimit = true;
-const theme = createMeowUITheme({ theme: standardTheme });
+const theme = createMeowtailTheme({ theme: standardTheme });
 const runtime = createRuntime({
-  plugins: [createMeowUI({ components: meowUIComponents }), theme],
+  plugins: [createMeowtail({ components: meowtailComponents }), theme],
 });
 await theme.ready;
 
@@ -202,7 +202,7 @@ color scheme without a `dark:` variant:
 | `font-sans`, `font-mono`, `shadow-xs`, `shadow-sm`       | `type.sans`, `type.mono`, `shadow.field`, `shadow.action`                                         |
 
 Everything else (spacing, sizing, layout, the color palette, arbitrary values such as `w-[240px]`)
-is Tailwind's default theme. `dark:` matches a `data-meowui-color-scheme="dark"` region, and an
+is Tailwind's default theme. `dark:` matches a `data-meowcss-color-scheme="dark"` region, and an
 `auto` region under a dark system preference. Utilities come after the theme's rules at equal
 specificity, so `p-4` on a `Button` replaces its padding.
 
@@ -210,7 +210,7 @@ specificity, so `p-4` on a `Button` replaces its padding.
 earlier ones (`cn("p-2", "p-4")` is `"p-4"`), and `ui` values join by class name. Use `cx` from
 `meowcss` when the result must also expand inside a theme rule.
 
-Pass `tailwind: false` to `createMeowUITheme` to leave utilities without CSS. Static output does
+Pass `tailwind: false` to `createMeowtailTheme` to leave utilities without CSS. Static output does
 not mount the plugin: create `createTailwind()`, render with it, await its `ready` and inline its
 `cssText()` as a `<style>` after the theme's. If Tailwind cannot load, `ready` still settles, one error is
 logged and components keep their theme.

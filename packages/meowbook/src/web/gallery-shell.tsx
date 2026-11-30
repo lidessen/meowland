@@ -2,8 +2,8 @@ import { h, createRuntime, keyed, type Child, type ComponentRenderContext } from
 import { createWebRenderer } from "meowjsx/web";
 import { batch as flush, derived, mapSignal, signal } from "meowjsx/signal";
 import {
-  installMeowUI,
-  meowUIComponents,
+  installMeowtail,
+  meowtailComponents,
   Button,
   NavList,
   SearchInput,
@@ -259,7 +259,7 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
   // chrome wears the chosen theme's Meowtail counterpart, so tool and story agree.
   context.effect(() => {
     const root = document.documentElement;
-    root.dataset.meowuiColorScheme = scheme.value;
+    root.dataset.meowcssColorScheme = scheme.value;
     const chrome = themes.find((item) => item.value === theme.value)?.chrome;
     if (chrome && chrome !== "standard") root.setAttribute(chromeThemeAttribute, chrome);
     else root.removeAttribute(chromeThemeAttribute);
@@ -280,7 +280,8 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
   context.effect(() => {
     const choice = scheme.value;
     const root = canvasRoot();
-    if (root && root.dataset.meowuiColorScheme !== choice) root.dataset.meowuiColorScheme = choice;
+    if (root && root.dataset.meowcssColorScheme !== choice)
+      root.dataset.meowcssColorScheme = choice;
   });
   /** An environment can re-apply its theme while the story mounts; the reader's scheme stays. */
   const followScheme = (target: HTMLIFrameElement) => {
@@ -288,12 +289,12 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
       const root = canvasRoot();
       if (target !== frame || !root) return;
       const keep = () => {
-        if (root.dataset.meowuiColorScheme !== scheme.value)
-          root.dataset.meowuiColorScheme = scheme.value;
+        if (root.dataset.meowcssColorScheme !== scheme.value)
+          root.dataset.meowcssColorScheme = scheme.value;
       };
       new MutationObserver(keep).observe(root, {
         attributes: true,
-        attributeFilter: ["data-meowui-color-scheme"],
+        attributeFilter: ["data-meowcss-color-scheme"],
       });
       keep();
     });
@@ -1024,7 +1025,7 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
 /** Only tool composition lives here; controls, icons and theme are Meowtail. */
 export function mountGallery(props: GalleryProps) {
   const runtime = createRuntime();
-  installMeowUI({ components: meowUIComponents }, runtime);
+  installMeowtail({ components: meowtailComponents }, runtime);
   applyTheme(document.documentElement, standardTheme);
   installFocusModality(document);
   return createWebRenderer(runtime).render(<Gallery {...props} />, document.body);

@@ -3,7 +3,7 @@ import { languageStyles } from "./language.styles";
 import { doodleFontFaces, irisFontFaces, journalFontFaces, pineFontFaces } from "./journal-fonts";
 import { defaultRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { installMeowUI, meowUIComponents, Select } from "meowtail";
+import { installMeowtail, meowtailComponents, Select } from "meowtail";
 import { compileTokens, type TokenSet } from "meowcss";
 import {
   doodleTheme,
@@ -25,7 +25,7 @@ import { applyTheme, mountStyles } from "meowcss/web";
 import { installFocusModality } from "meowtail/web";
 import type { PreviewEnvironment } from "meowbook";
 
-installMeowUI({ components: meowUIComponents }, defaultRuntime);
+installMeowtail({ components: meowtailComponents }, defaultRuntime);
 
 /** Concrete themes the gallery can paint every story with; the markup is the same for each. */
 const themes = {
@@ -88,15 +88,15 @@ function embeddedScopedThemeCss(): string {
     .map(([name, tokens]) => {
       const selector = `[data-docs-theme="${name}"]`;
       return compileTokens(tokens, {
-        constants: `:where(${selector}[data-meowui-theme-root], ${selector} [data-meowui-theme-root])`,
+        constants: `:where(${selector}[data-meowcss-theme], ${selector} [data-meowcss-theme])`,
         sources: [
           {
             options: "scheme",
-            selector: `:where(${selector}[data-meowui-scope], ${selector} [data-meowui-scope])`,
+            selector: `:where(${selector}[data-meowcss-scope], ${selector} [data-meowcss-scope])`,
           },
           {
             options: standardOptions,
-            selector: `:where(${selector}[data-meowui-scope], ${selector} [data-meowui-scope])`,
+            selector: `:where(${selector}[data-meowcss-scope], ${selector} [data-meowcss-scope])`,
           },
         ],
       });
@@ -149,14 +149,14 @@ const preview: PreviewEnvironment = ({ root, onCleanup }) => {
   if (scope.dataset.meowbookCapture === "true") {
     const scheme = matchMedia("(prefers-color-scheme: dark)");
     const update = () => {
-      scope.dataset.meowuiColorScheme = scheme.matches ? "dark" : "light";
+      scope.dataset.meowcssColorScheme = scheme.matches ? "dark" : "light";
     };
     update();
     scheme.addEventListener("change", update);
     onCleanup(() => {
       scheme.removeEventListener("change", update);
       root.classList.remove("meowui-story");
-      delete scope.dataset.meowuiColorScheme;
+      delete scope.dataset.meowcssColorScheme;
     });
     return defaultRuntime;
   }
@@ -175,7 +175,7 @@ const preview: PreviewEnvironment = ({ root, onCleanup }) => {
   for (const [label, key, choices] of [
     [
       "Appearance",
-      "meowuiColorScheme",
+      "meowcssColorScheme",
       [
         ["light", "Light"],
         ["dark", "Dark"],
@@ -247,7 +247,7 @@ const preview: PreviewEnvironment = ({ root, onCleanup }) => {
     root.classList.remove("meowui-story");
     toolbar.remove();
     for (const control of controls) control.unmount();
-    delete scope.dataset.meowuiColorScheme;
+    delete scope.dataset.meowcssColorScheme;
   });
   return defaultRuntime;
 };

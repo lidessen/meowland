@@ -1,7 +1,21 @@
 import { h } from "meowjsx";
 import { mapSignal, signal } from "meowjsx/signal";
-import { Grid, Inline, Section, SegmentedControl, Stack, Status, StatusDot, Text } from "meowtail";
-import { GoalProgress } from "./coordination-board";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  Grid,
+  Inline,
+  LayoutItem,
+  Progress,
+  SegmentedControl,
+  Stack,
+  Status,
+  StatusDot,
+  Tag,
+  Text,
+} from "meowtail";
 
 export interface TrackedGoal {
   id: string;
@@ -13,19 +27,71 @@ export interface TrackedGoal {
 
 const statusMark = (status: string) =>
   status === "active" ? "processing" : status === "done" ? "success" : "idle";
+const sentence = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
+const percent = (done: number, total: number) => `${Math.round((done / total) * 100)}%`;
+
+function GoalCard({ goal }: { goal: TrackedGoal }) {
+  const done = goal.milestones.filter((milestone) => milestone.done).length;
+  const total = goal.milestones.length;
+  // The first open milestone is what the goal waits on; it is the one the reader looks for.
+  const next = goal.milestones.find((milestone) => !milestone.done);
+  return (
+    <Card>
+      <CardHeader>
+        <Inline gap="normal" align="center" wrap={false}>
+          {total ? (
+            <Progress shape="ring" label={`${goal.title} milestones`} value={done} max={total}>
+              {percent(done, total)}
+            </Progress>
+          ) : null}
+          <LayoutItem grow shrink>
+            <Stack gap="none">
+              <CardTitle>{goal.title}</CardTitle>
+              <Text variant="caption">
+                {total ? `${done} of ${total} milestones` : "No milestones found"}
+              </Text>
+            </Stack>
+          </LayoutItem>
+          {goal.status ? (
+            <Status state={statusMark(goal.status)} label={sentence(goal.status)} />
+          ) : null}
+        </Inline>
+      </CardHeader>
+      {total ? (
+        <CardContent>
+          <Stack gap="compact" role="list" aria-label={`${goal.title} milestones`}>
+            {goal.milestones.map((milestone) => (
+              <Inline gap="compact" align="center" wrap={false} role="listitem">
+                <StatusDot
+                  appearance="glyph"
+                  state={milestone.done ? "success" : milestone === next ? "processing" : "idle"}
+                />
+                <LayoutItem grow shrink>
+                  <Text variant={milestone.done ? "secondary" : undefined}>{milestone.label}</Text>
+                </LayoutItem>
+                {milestone === next ? <Tag tone="accent">Next</Tag> : null}
+              </Inline>
+            ))}
+          </Stack>
+        </CardContent>
+      ) : null}
+    </Card>
+  );
+}
 
 /**
- * Goals as cards with their milestones checked off, filtered by status, and the milestone total
- * across every goal beside the filter.
+ * Goals as cards: a progress ring and count lead each one, its milestones follow with the next
+ * open one marked. A strip above filters by status and shows progress across every goal.
  */
 export function GoalTracker(props: {
   goals: readonly TrackedGoal[];
   /** Shown when there are no goals at all. */
-  empty?: { title: string; copy?: string };
+  empty?: string;
 }) {
   const filter = signal("all");
   const count = (status: string) => props.goals.filter((goal) => goal.status === status).length;
   const milestones = props.goals.flatMap((goal) => goal.milestones);
+  const done = milestones.filter((milestone) => milestone.done).length;
   return (
     <Stack gap="relaxed">
       <Inline gap="normal" align="center" justify="between" wrap>
@@ -41,9 +107,14 @@ export function GoalTracker(props: {
             { value: "done", label: "Done", count: count("done") },
           ]}
         />
-        <Text variant="secondary">
-          {`${milestones.filter((milestone) => milestone.done).length}/${milestones.length} milestones done`}
-        </Text>
+        {milestones.length ? (
+          <Inline gap="compact" align="center" wrap={false}>
+            <div style={{ width: "160px" }}>
+              <Progress label="Milestones across goals" value={done} max={milestones.length} />
+            </div>
+            <Text variant="secondary">{`${done} of ${milestones.length} milestones`}</Text>
+          </Inline>
+        ) : null}
       </Inline>
       {mapSignal(filter, (selected) => {
         const visible = props.goals.filter(
@@ -52,48 +123,14 @@ export function GoalTracker(props: {
         if (!visible.length)
           return (
             <Text variant="secondary">
-              {props.goals.length
-                ? "No goals match this filter"
-                : (props.empty?.title ?? "No goals yet")}
+              {props.goals.length ? "No goals match this filter" : (props.empty ?? "No goals yet")}
             </Text>
           );
         return (
-          <Grid columns="auto" minColumnWidth="wide" gap="normal" align="start">
-            {visible.map((goal) => {
-              const done = goal.milestones.filter((milestone) => milestone.done).length;
-              return (
-                <Section
-                  variant="card"
-                  title={goal.title}
-                  actions={
-                    goal.status ? (
-                      <Status state={statusMark(goal.status)} label={goal.status} />
-                    ) : undefined
-                  }
-                >
-                  {goal.milestones.length ? (
-                    <Stack gap="normal">
-                      <GoalProgress done={done} total={goal.milestones.length} />
-                      <Stack gap="compact" role="list">
-                        {goal.milestones.map((milestone) => (
-                          <Inline gap="compact" align="center" wrap={false} role="listitem">
-                            <StatusDot
-                              appearance="glyph"
-                              state={milestone.done ? "success" : "idle"}
-                            />
-                            <Text variant={milestone.done ? "secondary" : undefined}>
-                              {milestone.label}
-                            </Text>
-                          </Inline>
-                        ))}
-                      </Stack>
-                    </Stack>
-                  ) : (
-                    <Text variant="secondary">No milestones found.</Text>
-                  )}
-                </Section>
-              );
-            })}
+          <Grid columns="auto" minColumnWidth="wide" gap="normal">
+            {visible.map((goal) => (
+              <GoalCard goal={goal} />
+            ))}
           </Grid>
         );
       })}

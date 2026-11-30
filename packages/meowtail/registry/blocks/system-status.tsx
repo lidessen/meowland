@@ -1,9 +1,12 @@
 import { h, type Child } from "meowjsx";
 import {
   Alert,
-  EmptyState,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
   Grid,
-  Section,
+  Inline,
   Stack,
   Stat,
   StatGroup,
@@ -11,7 +14,7 @@ import {
   Table,
   Text,
 } from "meowtail";
-import { RecordCard, type ConsoleRecord } from "./console-parts";
+import { CardRow, RecordCard, type ConsoleRecord } from "./console-parts";
 
 export interface StatusFigure {
   label: string;
@@ -37,9 +40,9 @@ export interface ComponentInstance {
 export function SystemStatus(props: {
   figures: readonly StatusFigure[];
   attention: readonly ConsoleRecord[];
-  attentionAction?: Child;
+  attentionLink?: { label: string; href: string };
   recent: readonly ConsoleRecord[];
-  recentAction?: Child;
+  recentLink?: { label: string; href: string };
   components: readonly ComponentInstance[];
   componentsTitle?: string;
   /** Why the component list cannot be read; shown in its place. */
@@ -62,51 +65,62 @@ export function SystemStatus(props: {
         <RecordCard
           title="Needs you"
           description="Results to review, blocked and failed tasks."
-          action={props.attentionAction}
+          link={props.attentionLink}
           records={props.attention}
           empty="Nothing is waiting on you"
         />
         <RecordCard
           title="Recent runs"
           description="Newest first."
-          action={props.recentAction}
+          link={props.recentLink}
           records={props.recent}
           empty="No runs yet"
         />
       </Grid>
-      <Section variant="card" title={title}>
-        {props.componentsUnavailable ? (
-          <Alert tone="warning" title="Unavailable">
-            {props.componentsUnavailable}
-          </Alert>
-        ) : props.components.length ? (
-          <Table
-            label={title}
-            columns={[
-              { id: "instance", header: "Instance" },
-              { id: "enabled", header: "Enabled", width: 96 },
-              { id: "state", header: "State", width: 128 },
-            ]}
-            rows={props.components.map((component) => ({
-              id: component.id,
-              cells: [
-                component.name,
-                component.enabled === undefined ? "unknown" : component.enabled ? "Yes" : "No",
-                <Status state={component.state} label={component.stateLabel} />,
-              ],
-            }))}
-          />
-        ) : (
-          <Text variant="secondary">None</Text>
-        )}
-      </Section>
+      <Card>
+        <CardHeader>
+          <CardRow title={title} count={props.components.length} />
+          {props.components.length ? (
+            <CardDescription>
+              {`${props.components.filter((component) => component.state === "success").length} running`}
+            </CardDescription>
+          ) : null}
+        </CardHeader>
+        <CardContent>
+          {props.componentsUnavailable ? (
+            <Alert tone="warning" title="Unavailable">
+              {props.componentsUnavailable}
+            </Alert>
+          ) : props.components.length ? (
+            <Table
+              label={title}
+              columns={[
+                { id: "instance", header: "Instance" },
+                { id: "enabled", header: "Enabled", width: 96 },
+                { id: "state", header: "State", width: 128 },
+              ]}
+              rows={props.components.map((component) => ({
+                id: component.id,
+                cells: [
+                  component.name,
+                  component.enabled === undefined ? "unknown" : component.enabled ? "Yes" : "No",
+                  <Status state={component.state} label={component.stateLabel} />,
+                ],
+              }))}
+            />
+          ) : (
+            <Text variant="secondary">None</Text>
+          )}
+        </CardContent>
+      </Card>
     </Stack>
   );
 }
 
 /**
- * What a list's detail column shows while nothing is selected: how much waits, how to move
- * through the list, and a few live figures.
+ * What a list's detail column shows while nothing is selected: how much waits and how to move
+ * through the list, then a few live figures. Quiet and left-aligned, so it reads as a status
+ * line, not an empty page.
  */
 export function WorkSummary(props: {
   icon?: Child;
@@ -115,8 +129,20 @@ export function WorkSummary(props: {
   figures: readonly StatusFigure[];
 }) {
   return (
-    <Stack gap="relaxed">
-      <EmptyState illustration={props.icon ?? null} title={props.title} copy={props.copy} />
+    <Stack gap="normal">
+      <Card>
+        <CardContent>
+          <Inline gap="normal" align="start" wrap={false}>
+            {props.icon ? (
+              <div style={{ flex: "none", paddingTop: "2px" }}>{props.icon}</div>
+            ) : null}
+            <Stack gap="none">
+              <Text variant="label">{props.title}</Text>
+              {props.copy ? <Text variant="secondary">{props.copy}</Text> : null}
+            </Stack>
+          </Inline>
+        </CardContent>
+      </Card>
       <StatGroup label="Now">
         {props.figures.map((figure) => (
           <Stat

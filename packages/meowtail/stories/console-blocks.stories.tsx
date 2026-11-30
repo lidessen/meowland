@@ -1121,7 +1121,7 @@ export const ConsoleBoardBlockStory = defineStory({
             health: { state: "success", label: "On track" },
             done: 2,
             total: 4,
-            facts: "Last progress 30m",
+            facts: "moved 30m ago",
           },
           {
             id: "g2",
@@ -1129,25 +1129,18 @@ export const ConsoleBoardBlockStory = defineStory({
             health: { state: "warning", label: "Stale" },
             done: 1,
             total: 3,
-            facts: "Last progress 6d",
+            facts: "moved 6d ago",
           },
         ]}
-        goalsAction={
-          <Button size="small" variant="quiet">
-            View goals
-          </Button>
-        }
-        runsAction={
-          <Button size="small" variant="quiet">
-            View runs
-          </Button>
-        }
+        goalsLink={{ label: "View goals", href: "#goals" }}
+        runsLink={{ label: "View runs", href: "#runs" }}
         findings={[
           {
             id: "f1",
             title: "Daemon restart test depends on the wall clock",
             state: "blocked",
-            facts: ["f-1", "severity: medium"],
+            facts: ["f-1", "found by nightly-review"],
+            tag: { label: "Medium", tone: "warning" },
           },
         ]}
         running={[
@@ -1247,17 +1240,29 @@ export const ConsoleDefinitionsBlockStory = defineStory({
           definitions={[
             {
               id: "herdr-work",
-              title: "herdr-work",
-              state: "done",
-              facts: ["Version 3", "on task.status_changed", "workflow herdr-task"],
-              tag: { label: "local" },
+              name: "herdr-work",
+              href: "#herdr-work",
+              enabled: true,
+              trigger: "on task.status_changed",
+              workflow: "herdr-task",
+              version: "3",
+              source: "local",
             },
             {
               id: "nightly-review",
-              title: "nightly-review",
-              state: "done",
-              facts: ["Version 1", "cron 0 3 * * *"],
-              tag: { label: "local" },
+              name: "nightly-review",
+              href: "#nightly-review",
+              enabled: true,
+              trigger: "cron 0 3 * * *",
+              version: "1",
+              source: "local",
+            },
+            {
+              id: "sync-memory",
+              name: "sync-memory",
+              enabled: false,
+              version: "2",
+              source: "plugin:memory",
             },
           ]}
         />
@@ -1414,7 +1419,8 @@ export const ConsoleFormBlockStory = defineStory({
         />
         <FormCard
           title="Run a cell"
-          description="Send one prompt to a cell. The run appears under Runs."
+          description="Send one prompt to a cell."
+          note="The run appears under Runs."
           fields={[
             {
               name: "authId",
@@ -1430,6 +1436,7 @@ export const ConsoleFormBlockStory = defineStory({
               name: "workdir",
               label: "Working directory",
               placeholder: "/absolute/path/to/project",
+              hint: "An absolute path on this machine; the cell works inside it.",
               required: true,
               wide: true,
             },

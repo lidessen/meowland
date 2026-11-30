@@ -9,7 +9,8 @@
   person's turns carry what they reference; turns can be a live signal keyed by id and version; a
   live activity line, a notice slot and an async send that keeps a failed draft), the console's
   remaining pages (`coordination-board`, `goal-tracker`, `definition-catalog`, `system-status`
-  with `WorkSummary`, and `form-card`, all built on a shared `RecordCard`) and `task-composer` (starting agent work from one prompt: `@`
+  with `WorkSummary`, and `form-card`, all built on a shared `RecordCard` whose header (`CardRow`)
+  keeps the title, its count and one link on a single line at any width) and `task-composer` (starting agent work from one prompt: `@`
   references and context chips, project, runner and model choices, more ways to submit, starter
   prompts while the draft is empty, and feedback). A composer with many settings keeps two or three
   inline (`placement: "inline"`) and puts the rest in an options panel behind one button that names
@@ -42,6 +43,9 @@
 
 - `Tag` takes `onRemove` and `removeLabel`: a removable tag ends in a small round control inside the
   same capsule (new part `remove`), for context attached to a draft.
+
+- `StatGroup` fits two figures per row from 120px each (was 140px), so four headline figures read as
+  a 2×2 grid on a phone instead of a column.
 
 - `ChoiceSelect` takes `icon`, a glyph before the value that says what is chosen (new part `icon`),
   so a composer's project, runner and model read as compact choices without a caption.

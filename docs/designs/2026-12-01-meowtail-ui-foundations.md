@@ -1,9 +1,15 @@
 # Meowtail UI foundations
 
-Proposed on 2026-12-01 for Meowtail and documentation site maintainers. This proposal builds on the
+Proposed on 2026-12-01 for Meowtail and documentation site maintainers; revised the same day to
+take UI SDK's conventions as the design basis. This proposal builds on the
 [UI system maturity plan](2026-11-27-ui-system-maturity-plan.md), the
-[component contract](../../packages/meowtail/CONTRACT.md), and the
+[component contract v2](../../packages/meowtail/CONTRACT.md), and the
 [Workcells console work](2026-11-29-agent-console-kit.md).
+
+**Compatibility.** The maintainer has authorized breaking API and design changes with no
+compatibility for the previous implementation. Each migration replaces the old props, attributes,
+callbacks, parts and theme rules in one change and updates every caller, story and doc. There are
+no shims, aliases, deprecation periods or parallel old and new paths.
 
 An application should be able to assemble a workbench, a list with a detail pane, or a conversation
 from public Meowtail exports and get usable alignment, spacing, reflow, and scrolling from the
@@ -23,14 +29,37 @@ original host screenshot's bubble clipping remains unverified. [Assistant header
 · [Assistant viewport styles](../../packages/meowtail/src/theme/chat/assistant.styles.ts)
 · [TaskWorkbench source](../../packages/meowtail/registry/blocks/task-workbench.tsx)
 
-UI SDK shows how to make a part usable within a clearly defined scope. `Scroll Area` distinguishes
-the size supplied by the host, the element that scrolls, and the content that holds the inset. Its
-default stylesheet supplies useful part geometry. In a separate Chromium probe with the published
-Web adapter `0.1.0-beta.17`, the stylesheet supplied 28px toolbar buttons and 12px by 16px scroll
-content padding. The list and detail only arranged themselves into columns after the page supplied
-its own grid. UI SDK's own gallery supplies its page grid as well. Meowtail can adopt the same
-division of responsibility and provide ready-to-use page compositions on top of it. [UI SDK Scroll
-Area](https://ui-sdk.dev/docs/web-components/components/scroll-area) · [UI SDK gallery layout](https://github.com/vercel-labs/ui/blob/6965fac689a248d9385d23afae296f30ed2e44ac/apps/docs/app/sink/bento/bento.css#L232)
+## What Meowtail takes from UI SDK
+
+UI SDK's packages do not fit Meowtail's runtime (see
+[package reuse](#signals-and-selective-package-reuse)), but its conventions do. They make every
+component answer the same questions the same way, which is the maturity the
+[maturity plan](2026-11-27-ui-system-maturity-plan.md) asks for. Meowtail adopts them as its design
+basis and writes them into [contract v2](../../packages/meowtail/CONTRACT.md). Where Meowtail
+keeps a different choice, the reason is stated below. Sources: [API
+guide](https://github.com/vercel-labs/ui/blob/6965fac689a248d9385d23afae296f30ed2e44ac/contributing/api-guide.md)
+· [Architecture](https://github.com/vercel-labs/ui/blob/6965fac689a248d9385d23afae296f30ed2e44ac/contributing/architecture.md)
+
+| UI SDK idea                                                                                                 | What Meowtail does                                                                                                                                                                                                                                          |
+| ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Every `on<Key>Change` gets `{ reason, source, event, cancel }`, with one reason vocabulary.                 | Adopt. Today callbacks report only the value (`onValueChange?: (value) => void` in `accordion.tsx` and `autocomplete.tsx`), so a host cannot tell Escape from an outside press or an agent from a user, and cannot refuse a change. Adds `source: "agent"`. |
+| `create<Name>Controller()` drives a mounted component; writes return `boolean`; popups return a result.     | Adopt. Signals cover controlled values but not verbs such as `scrollToEnd`, `focus` or "open and await the answer".                                                                                                                                         |
+| State is boolean presence attributes (`data-open`, `data-checked`, `data-highlighted`); no `data-state`.    | Adopt, replacing v1's `data-state`. Several states can hold at once, Tailwind's `data-open:` variants work without a plugin, and the docs can list attributes from source. Domain status moves to a valued `data-status`.                                   |
+| Every part changes its element through `render`; no `as`.                                                   | Adopt, replacing v1's `href` polymorphism and fixed `as` lists. One rule covers every part instead of two rules for two kinds of component.                                                                                                                 |
+| A feature that needs its own element is a part; one component per ARIA pattern.                             | Adopt. This decides the open `Combobox` question and gives the catalog a rule for retiring boolean feature props.                                                                                                                                           |
+| One name per idea (`loop`, `activation`, `presentation`, `modal`, `side`, `align`, `keepMounted`).          | Adopt the table into the contract.                                                                                                                                                                                                                          |
+| One popup layer with presets owns presence, dismissal, focus return, top layer, modal effects and position. | Adopt the architecture, written in Meowtail. Today Menu, ChoiceSelect, Autocomplete, CommandPalette, Popover, Dialog, Drawer, Tooltip, HoverCard and ContextMenu each own part of this.                                                                     |
+| `ScrollArea` owns follow-to-end, a controller, edge state and continuous overflow CSS variables.            | Adopt its anatomy, names and responsibilities. See [scrolling](#scrolling).                                                                                                                                                                                 |
+| Library rules ship in a cascade layer; geometry is exposed as CSS variables.                                | Adopt variables now; settle layer names and order with a [spike](#cascade-layers).                                                                                                                                                                          |
+| Each primitive declares its agent actions; agent changes carry `source: "agent"`.                           | Adopt. See [agent operability](#agent-operability).                                                                                                                                                                                                         |
+| Docs tables for attributes, CSS variables, state and reasons are generated from source; a props test.       | Adopt in the docs site and the definition of done.                                                                                                                                                                                                          |
+| Per-entry size budget in CI.                                                                                | Adopt a `size-budget.json` for Meowtail's public entries.                                                                                                                                                                                                   |
+
+Meowtail keeps three things of its own. MeowJSX Signals remain the state model, because setup runs
+once per mount and a behavior can own Signals and return bindings without a store or hook layer.
+`data-meowui-part` remains the part identity, because the theme assembly and the host-CSS audit key
+on it and `data-slot` would add no capability. The theme, tokens and style options remain
+Meowtail's, because UI SDK deliberately ships no look.
 
 ## Ownership from behavior to page
 
@@ -38,39 +67,29 @@ Keep MeowJSX as the runtime for Meowtail. Its root stays DOM-free, and browser w
 explicit Web entry or when a mounted element is available. MeowCSS generates CSS and provides the
 Web theme binding. Meowtail assembles themes and delivers them through `createMeowUITheme` in a
 mounted application or as CSS in a static build. One render graph shares its runtime modules, and
-one theme assembly shares token and fragment identity. The existing L0, L1, and L2 catalog
-describes public components. The responsibilities below explain how to implement and assemble them.
+one theme assembly shares token and fragment identity.
 
-| Responsibility     | Owner                                                                                                                                                                                                                                                     | Example                                                                                              |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Shared interaction | Internal Meowtail behavior functions take the state and bindings they need. They manage one interaction and return state or actions.                                                                                                                      | Roving focus moves among eligible items.                                                             |
-| Primitives         | Meowtail provides composable units of semantics or geometry. Each has a clear anatomy, native element semantics where available, state and events, and the structure needed for its behavior. Expose parts when application authors need to compose them. | A scroll area has a root, viewport, and content.                                                     |
-| CSS and themes     | Meowtail authors shared structural and default style rules. MeowCSS generates and delivers them. Themes choose token values for density and appearance.                                                                                                   | A viewport can shrink and scroll within its allocation. A theme supplies the standard content inset. |
-| Components         | Meowtail composes primitives into documented, styled UI for common tasks. This is the normal entry point for application authors.                                                                                                                         | A log or conversation adds a format, an empty state, and an approach to following new content.       |
-| Blocks             | The Meowtail registry distributes source that composes public components into a page or a substantial region. The block owns the layout choices for its scenario.                                                                                         | `RunDetail` arranges summary, steps, and output.                                                     |
-| Application        | The host supplies product data, commands, routing, permissions, and persistence.                                                                                                                                                                          | Workcells supplies run records and handles user actions.                                             |
+| Responsibility | Owner                                                                                                                                                                     | Example                                                                                              |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Shared engines | Internal Meowtail modules, one per job: popup layer, listbox, roving focus, shortcuts, scrolling, change details. Components use them and never copy their logic.         | `createPopup({ preset: "menu" })` owns dismissal and focus return for every menu.                    |
+| Primitives     | Composable units of semantics or geometry with a fixed anatomy, native element semantics where available, state, change details, a controller and `render` on every part. | A scroll area has a root, viewport, content, scrollbar, thumb and scroll-to-end part.                |
+| CSS and themes | Meowtail authors structural and default style rules. MeowCSS generates and delivers them. Themes choose token values for density and appearance.                          | A viewport can shrink and scroll within its allocation. A theme supplies the standard content inset. |
+| Components     | Meowtail composes primitives into documented, styled UI for common tasks. This is the normal entry point for application authors.                                         | A log or conversation adds a format, an empty state and its own reading-position policy.             |
+| Blocks         | The Meowtail registry distributes source that composes public components into a page or a substantial region. The block owns the layout choices for its scenario.         | `RunDetail` arranges summary, steps, and output.                                                     |
+| Application    | The host supplies product data, commands, routing, permissions, and persistence, and drives components through props, Signals and controllers.                            | Workcells supplies run records and handles user actions.                                             |
 
-Use familiar UI SDK and platform semantics where they describe the same task. A tab list, tab, and
-panel should have the expected keyboard behavior and ARIA relationships. Meowtail expresses these
-through its existing `meta.parts`, `data-state`, and controlled value conventions. Publish new
-primitive parts only when a consumer needs a supported way to assemble them. A fully styled
-component can use the same implementation, so an application gets the default treatment without
-having to wire the parts itself. [UI SDK parts and composition](https://ui-sdk.dev/docs/web-components/parts-and-composition)
-
-## Signals and selective UI SDK reuse
+## Signals and selective package reuse
 
 Signals remain the source of state for Meowtail. A component uses the host's value for controlled
 state and owns a local Signal for uncontrolled state. Use `derived` for values computed from those
-inputs. Keep DOM
-registration and cleanup in the mounted component or behavior that owns them. Existing component
-context, refs, and `onCleanup` are the starting point. Where several behaviors need the same
-capabilities, give them a small Meowtail-owned interface with the relevant state, mounted-part
-lookup, and cleanup. Scope part and focus lookups to the owning DOM root. Add the interface when
-real consumers establish what it must provide.
+inputs. Every write, from a part, a controller or the agent bridge, goes through one Meowtail
+`change()` helper that builds the change details, calls `on<Key>Change`, honours `cancel()` and
+skips the write when the value is controlled. Keep DOM registration and cleanup in the mounted
+component or engine that owns them, and scope part and focus lookups to the owning DOM root.
 
-A Signal-backed store is a viable adapter for selected UI SDK behaviors. The earlier spike used one
-Signal source for `createRovingFocus` and `createListbox`. A follow-up experiment with Core
-`0.1.0-beta.20` showed why the adapter needs more than matching method names. A normal MeowJSX
+A Signal-backed store is not enough to host UI SDK primitives. The earlier spike used one Signal
+source for `createRovingFocus` and `createListbox`. A follow-up experiment with Core
+`0.1.0-beta.20` showed why an adapter needs more than matching method names. A normal MeowJSX
 Signal write is readable immediately and notifies subscribers on the next microtask. The UI SDK
 store in the probe notified subscribers during `set()`. A Signal-backed context also initialized
 `createPopup`, but changing the `modal` option through the adapter's option listeners left its
@@ -79,18 +98,20 @@ derived state. The primitive instance owns that step in its options pipeline. [E
 validation](../records/2026-11-27-ui-sdk-core-validation.md) · [MeowJSX Signal implementation](../../packages/meowjsx/src/reactive.ts)
 · [UI SDK primitive implementation](https://github.com/vercel-labs/ui/blob/6965fac689a248d9385d23afae296f30ed2e44ac/packages/core/src/foundation/kernel/primitive.ts)
 
-Building a general compatibility context would make Meowtail maintain another runtime's option
-updates, part registration, and lifecycle semantics. Use narrow adapters for behaviors with a
-specific consumer and a checkable contract. When a helper is adopted, keep imports at a public
-entry, pin the tested version while it is in beta, and record any licensing and package impact in
-the usual dependency review.
+So Meowtail does not build a general compatibility context. It writes its engines natively, with
+UI SDK's names, option shapes, reason names and part names, and uses UI SDK's source and tests as
+the reference when an engine is written. A small DOM-free or self-contained helper may be imported
+directly when it has a specific consumer and a checkable contract; keep its imports at a public
+entry, pin the tested version while it is in beta, and record licensing and package impact in the
+usual dependency review.
 
-| Core capability                                              | Proposed use                                                                                                                                                            | Evidence and remaining work                                                                                                                                                                                                                                                                     |
-| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `matchRanges` and `matchSegments`                            | Use directly where a UI needs matching and highlighting. Keep each control's matching and ranking policy explicit.                                                      | `@ui-sdk/core/text-match` bundled to about 1.1 KB gzip. A DOM-free Node probe matched `reseau` against `Réseau` and highlighted the original text.                                                                                                                                              |
-| `createStickToBottom`                                        | Try a small adapter for a generic live log. The adapter owns restoring the viewport's style on cleanup. The conversation owns its reading position by message identity. | About 1.4 KB gzip. Chromium confirmed following appended content, keeping position while reading, prepending history, and jumping back to the end. Disconnect left `overflow-anchor: none` on the viewport.                                                                                     |
-| `bindViewport` and `bindAvoidKeyboard`                       | Consider when a mobile composer needs to stay above the software keyboard.                                                                                              | About 2.1 KB gzip together. Actual mobile keyboard behavior is still unknown.                                                                                                                                                                                                                   |
-| Popup, listbox, roving focus, and complete UI SDK primitives | Build on Meowtail's existing behaviors and native elements. Use upstream patterns and tests as references when a family needs work.                                     | The earlier integration failed behavior parity and the bundle budget. In the later isolated build, `createPopup`, `Resizable`, and `Scroll Area` bundled to about 15.5 KB, 17.6 KB, and 13.4 KB gzip respectively. These figures describe isolated entries, with no Meowtail consumer included. |
+| Core capability                        | Decision                                                                                                                                        | Evidence and remaining work                                                                                                                                                                             |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `matchRanges` and `matchSegments`      | Import directly where a UI needs matching and highlighting. Keep each control's ranking policy explicit.                                        | `@ui-sdk/core/text-match` bundled to about 1.1 KB gzip. A DOM-free Node probe matched `reseau` against `Réseau` and highlighted the original text.                                                      |
+| Scroll Area and its follow-to-end      | Write Meowtail's `ScrollArea` natively on UI SDK's model, with `stickToEnd` built in. Do not adopt `createStickToBottom` as a separate adapter. | `createStickToBottom` passed Chromium checks for following, reading, prepending and jumping back, but left `overflow-anchor: none` on the viewport after disconnect. Its cases become ScrollArea tests. |
+| `bindViewport` and `bindAvoidKeyboard` | Consider when a mobile composer needs to stay above the software keyboard.                                                                      | About 2.1 KB gzip together. Actual mobile keyboard behavior is still unknown.                                                                                                                           |
+| Popup layer                            | Write one Meowtail popup engine following UI SDK's popup architecture; every overlay migrates onto it.                                          | Isolated `createPopup` bundled to about 15.5 KB gzip and needs the primitive options pipeline. UI SDK's popup specs are the behavior reference.                                                         |
+| Listbox, roving focus, typeahead       | Extend Meowtail's existing behaviors to the shared-engine shape and add change details.                                                         | The earlier integration failed behavior parity and the bundle budget.                                                                                                                                   |
 
 [Core reference](https://ui-sdk.dev/docs/core/reference) · [Core 0.1.0-beta.20 release artifact](https://registry.npmjs.org/@ui-sdk/core/-/core-0.1.0-beta.20.tgz)
 
@@ -107,47 +128,85 @@ pane. [RegionLayout implementation](../../packages/meowtail/src/components/regio
 **Each distance has an owner.** The shell owns the panel boundary. The composition defines the
 reading edge and spacing between regions. Each surface or control owns its internal padding. Choose
 whether a header, transcript, and composer are aligned to the same reading edge as part of the
-composition. Use `Stack`, `Inline`, `Grid`, and the existing semantic spacing tokens for common
-relationships. Consolidate repeated overrides when a component and its parent both try to own the
-same inset. Theme density can change sizes and spacing, so the composition still needs to fit and
-reflow in each supported density.
+composition. Use `Stack`, `Inline`, `Grid`, and the semantic spacing tokens for common
+relationships. Remove repeated overrides where a component and its parent both own the same inset.
+Theme density can change sizes and spacing, so the composition still needs to fit and reflow in
+each supported density.
 
-**Each independently scrolling region identifies its viewport.** A `PageFrame` either scrolls its
-body or allocates space to content that owns scrolling. A proposed `ScrollArea` accepts a size from
-that allocation. Its viewport can shrink, handles native scrolling, and reports whether content
-overflows and which edges are reached. Its content holds the inset and reading width. An edge fade
-can read viewport state. Follow-to-end and restoring a particular message are policies of the log or
-conversation that uses the viewport. Keep headers, fixed actions, and composers reachable, and
-preserve focus, drafts, and reading position when a composition switches layout. [PageFrame contract](../../packages/meowtail/README.md)
+### Scrolling
 
-Keep structural rules available to both static and mounted consumers, including rules needed for
-part visibility and scrolling. Put default appearance and documented geometry values in the
-standard theme, with supported overrides through component options, theme tokens, and classes on
-the elements the application owns. Follow the existing host-CSS boundary. A cascade layer can make
-the order of supported style overrides predictable. Evaluate any layer change with resets,
-utilities, and the actual static and runtime theme delivery before making it public. [Host CSS rule](2026-11-27-host-css-rule.md)
-· [UI SDK styling](https://ui-sdk.dev/docs/web-components/styling-and-animation)
+Every independently scrolling region is a `ScrollArea`. A `PageFrame` either scrolls its body or
+allocates space to content that owns scrolling. `ScrollArea` follows UI SDK's anatomy and names:
+
+- **Parts.** `ScrollArea` (root, takes its size from the allocation), `ScrollAreaViewport` (the
+  real scroller; it can shrink and uses native scrolling), `ScrollAreaContent` (holds the inset and
+  reading width), `ScrollAreaScrollbar`, `ScrollAreaThumb`, `ScrollAreaCorner` and
+  `ScrollAreaScrollToEnd` (wraps the button that brings a sticky view back).
+- **Options.** `type: "auto" | "always" | "scroll" | "hover"`, `scrollHideDelay`, `stickToEnd`
+  and `controller`. With `stickToEnd`, the view starts at the end and follows growing content
+  until the reader scrolls away, and sticks again at the end. It restores every style it set on
+  cleanup.
+- **State.** `data-at-x-start`, `data-at-x-end`, `data-at-y-start`, `data-at-y-end`,
+  `data-scrolling`, `data-sticking` and a scrollbar's `data-visible`, plus non-inherited
+  `--scroll-area-overflow-{x,y}-{start,end}` and `--scroll-area-progress-{x,y}`.
+- **Controller.** `createScrollAreaController()` with `scrollToEnd`, `scrollToStart`, `isAtEnd`,
+  `isAtStart` and `isSticking`.
+
+An edge fade reads the overflow variable, for example a top fade of
+`min(2rem, var(--scroll-area-overflow-y-start))`, so it is zero at the top edge. That removes the
+observed fade over content within 20px of the Assistant viewport's top. A generic log uses
+`stickToEnd` directly. A conversation also uses `stickToEnd` and adds only what is specific to it:
+keeping a particular message at its reading offset when history is prepended or a message
+re-renders. Every log and conversation in the package replaces its own scroll handling with
+`ScrollArea` in the same change. Keep headers, fixed actions and composers reachable, and preserve
+focus, drafts and reading position when a composition switches layout.
+[PageFrame contract](../../packages/meowtail/README.md) · [UI SDK Scroll Area](https://ui-sdk.dev/docs/web-components/components/scroll-area)
+
+### Cascade layers
+
+Theme rules are unlayered and zero-specificity today, so an unlayered host element rule beats the
+theme, as the black-on-black docs action on 2026-11-27 showed. UI SDK ships its rules in
+`@layer ui-sdk`. A time-boxed spike decides Meowtail's layer names and order (for example
+`reset`, `meowtail.structure`, `meowtail.theme`, `meowtail.options`, then application rules) and
+checks them with resets, Tailwind utilities, the static CSS build, runtime `createMeowUITheme`
+delivery and Shadow DOM. The result is written into the contract's styling boundary and the
+[host CSS rule](2026-11-27-host-css-rule.md), and the audit is updated with it. Structural rules
+needed for part visibility and scrolling stay available to static and mounted consumers. Default
+appearance and documented geometry live in the standard theme, with overrides through options,
+tokens, CSS variables and classes on application-owned elements.
+[UI SDK styling](https://ui-sdk.dev/docs/web-components/styling-and-animation)
+
+## Agent operability
+
+The current bridge reports DOM nodes and acts with `click`, `input`, `select` and `focus`
+([bridge](../../packages/meowtail/src/agent/bridge.ts)). Following UI SDK's agent layer, each
+component declares which controller methods an agent may call. The bridge's snapshot lists
+components with their parts, state and declared actions; `act` calls the controller method, so the
+change runs through `change()` with `source: "agent"`, the component's `cancel()` path and the
+host's permission hook. `data-agent-confirm`, `data-agent-hidden` and `data-agent-secret` keep
+their meaning. DOM-level actions remain only for host markup that is not a Meowtail component. The
+manifest records each component's agent actions, so the docs and the agent guide read them from
+the same source.
 
 ## Catalog changes
 
-Start with the region and scroll contracts, since the workbench, detail, and conversation already
-need them. Keep adjustable split panes as a candidate for a workspace whose users need to resize
-panes. That use case must establish minimum widths, keyboard behavior, and who owns the saved
-proportions. Treat an editable constrained `Combobox` as its own task. The native `Select`, the
-button-triggered `ChoiceSelect`, and the free-text `Autocomplete` each have distinct value and
-focus behavior today. [Component catalog](../../packages/meowtail/COMPONENTS.md)
+Start with the change-details helper, controllers, the popup engine and `ScrollArea`, since every
+later migration uses them. Keep adjustable split panes as a candidate for a workspace whose users
+need to resize panes; that use case must establish minimum widths, keyboard behavior, and who owns
+the saved proportions. Apply "one component per ARIA pattern": `Select` stays the native select,
+`ChoiceSelect` becomes the button-triggered listbox select, `Autocomplete` stays free text with
+suggestions, and an editable constrained choice is a new `Combobox`. Boolean feature props such as
+`searchable` or `clearable` become parts. [Component catalog](../../packages/meowtail/COMPONENTS.md)
 
-Start the cleanup with repeated implementation in compositions. `TaskWorkbench` should use its
-available width and share region rules with other embedded layouts. When consolidating scroll
-implementations, preserve the difference between staying near the end of a live log and keeping a
-specific message at its current reading offset. Give the generic `WorkbenchShell` and
-`ListAndDetail` examples and their Workcells-oriented counterparts the same basis for space and
-scrolling, while keeping the selection and navigation choices each example demonstrates.
+`TaskWorkbench` uses its available width and shares region rules with other embedded layouts. The
+generic `WorkbenchShell` and `ListAndDetail` examples and their Workcells-oriented counterparts use
+the same basis for space and scrolling, while keeping the selection and navigation choices each
+example demonstrates.
 
-Keep catalog cleanup tied to the existing curation. Use `Button` and an icon for new add actions
-and continue the `AddButton` retirement with caller migration. Keep `Badge` for status and counts,
-`Tag` for metadata, and `Pill` for interactive filters. Show `console-parts` as a shared dependency
-of its blocks in the public catalog. [Catalog curation](../../packages/meowtail/CATALOG-CURATION.md)
+Finish the catalog decisions in the same pass. Remove `AddButton` and migrate its callers to
+`Button` with an icon. Keep `Badge` for status and counts, `Tag` for metadata, and `Pill` for
+interactive filters. Show `console-parts` as a shared dependency of its blocks in the public
+catalog. [Catalog curation](../../packages/meowtail/CATALOG-CURATION.md)
 
 ## A dedicated Blocks catalog
 
@@ -164,14 +223,13 @@ whether it fits their application, and take the source it actually installs.
 - **Source and installation.** Use `registry.json` to determine which blocks are installable and
   which files and dependencies they carry. Map each listed block explicitly to its preview story.
   Show the source files the user receives, including shared dependencies on demand, and explain
-  the host data and callbacks the block needs. Generate Markdown and search entries from the same
-  mapping. Keep standalone composition stories discoverable in `/examples` and give existing
-  public example URLs a route to their content when adding a block page.
-- **Consumption.** Keep source in the existing Meowtail registry and import public package
-  exports from blocks. The workspace registry validator passed all 18 items, and the local CLI
-  copied `TaskWorkbench` and `console-parts` into an empty temporary directory. A public install
-  command needs a delivery check from a clean project outside the repository before it appears on
-  the site. That check should cover the registry response, transitive files, import resolution, and
+  the host data, callbacks and controllers the block needs. Generate Markdown and search entries
+  from the same mapping. Standalone composition stories move to `/examples`; old URLs are not kept.
+- **Consumption.** Keep source in the Meowtail registry and import public package exports from
+  blocks. The workspace registry validator passed all 18 items, and the local CLI copied
+  `TaskWorkbench` and `console-parts` into an empty temporary directory. A public install command
+  needs a delivery check from a clean project outside the repository before it appears on the
+  site. That check should cover the registry response, transitive files, import resolution, and
   rendering the block with documented package versions.
 
 [Registry](../../packages/meowtail/registry/registry.json) · [Current docs catalog](../../apps/docs/catalog.ts)
@@ -179,29 +237,38 @@ whether it fits their application, and take the source it actually installs.
 
 ## Implementation and acceptance
 
-1. **Make the composition contract observable.** Use the existing `assistant-complete`,
-   `console-block-tasks`, `console-block-run`, and `console-block-chat` scenes. Record panel and
-   reading edges, which element scrolls, and the two 390px embedding cases. Assert the observed
-   failures before replacing the layout rules. Include long labels and a short viewport where
-   they change the behavior under test.
-2. **Implement the smallest shared region and scroll changes.** Start with the path from
-   `ScrollArea` to a log and a conversation, then exercise `RunDetail` and `AgentChat`. Use
-   `ConsoleShell` and `TaskWorkbench` to validate container-based reflow. Keep drafts and the DOM
-   identities needed for focus across that reflow. Change existing consumers and their assertions
-   in the same slice. Review the exact public parts, state, and lifecycle with a challenger before
-   implementing each new mechanism.
-3. **Ship the same blocks through the gallery and the registry.** The docs and registry work can
-   use the existing preview scenes while the layout work proceeds. Build the index and block pages
-   from the registry and story mapping. Verify the same source in full-page and embedded previews,
-   then consume the install artifact from a clean application before documenting public install.
+1. **Settle contract v2.** Run the bounded challenger review on
+   [contract v2](../../packages/meowtail/CONTRACT.md) and this proposal. Rewrite the contract audit
+   to v2: it reports `data-state`, `as`, component-specific `href`, change callbacks without
+   details, stateful components without a controller, and boolean feature props. Regenerate the
+   baseline and the [status matrix](../../packages/meowtail/CONTRACT-STATUS.md).
+2. **Build the shared engines.** The `change()` helper and reason vocabulary, the controller
+   factory, `render` on parts, presence-attribute helpers, the popup engine and `ScrollArea`, each
+   with unit tests, pattern checks and the UI SDK cases that apply. Add the per-entry size budget.
+3. **Migrate family by family, breaking.** Overlays onto the popup engine first, then lists and
+   selects, roving-focus families, scrolling regions (logs, conversation, `AssistantView`), forms
+   and the rest. Each change moves one family completely to v2, updates its theme rules, stories,
+   docs, registry blocks, showcase and callers, and adds a changelog entry. Make the composition
+   contract observable first with the `assistant-complete`, `console-block-tasks`,
+   `console-block-run` and `console-block-chat` scenes: record panel and reading edges, which
+   element scrolls, and the two 390px embedding cases, and assert the observed failures before
+   replacing the layout rules.
+4. **Move the agent bridge to declared actions** once the families Workcells uses have
+   controllers.
+5. **Ship the same blocks through the gallery and the registry.** The docs and registry work can
+   use the existing preview scenes while the migrations proceed. Build the index and block pages
+   from the registry and story mapping, generate API tables from source, verify the same source in
+   full-page and embedded previews, then consume the install artifact from a clean application
+   before documenting public install.
 
 Each migration should leave a consumer with a simpler composition. In a browser, check equivalent
 reflow at equal container widths, absence of unplanned horizontal overflow, reachable fixed
 controls, and correct scrolling and focus. Exercise both densities where size changes can alter
-placement. Use the existing keyboard and ARIA checks for changed interactions and add an SSR or
-Shadow DOM case when the changed mechanism touches those paths. Use screenshots to review visual
-proportions and browser assertions for geometry and behavior. [Development checks](../development-checks.md)
+placement. Use the keyboard and ARIA checks for changed interactions and add an SSR or Shadow DOM
+case when the changed mechanism touches those paths. Use screenshots to review visual proportions
+and browser assertions for geometry and behavior. [Development checks](../development-checks.md)
 
-This proposal records local source and browser observations, an isolated Core build, and a local
-registry copy check. The target component and gallery designs, real mobile keyboard behavior,
-installed public consumption, and release are separate acceptance items for the implementation.
+This proposal records local source and browser observations, an isolated Core build, a local
+registry copy check, and a reading of UI SDK's contributing guides at `6965fac`. The target
+component and gallery designs, real mobile keyboard behavior, installed public consumption, and
+release are separate acceptance items for the implementation.

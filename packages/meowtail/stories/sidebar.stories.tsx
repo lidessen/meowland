@@ -20,7 +20,7 @@ export const SidebarStory = defineStory({
   variant: "Header, search, groups and footer",
   description:
     "A sidebar on the canvas: the workspace row, a command trigger, a NavList whose Inbox count asks for attention, and a status card pinned at the bottom while the list scrolls. Routing and the narrow-screen layout stay with the host.",
-  covers: ["header", "search", "scrolling body", "pinned footer", "NavList badgeTone attention"],
+  covers: ["header", "search", "scrolling body", "pinned footer", "NavList badgeTone accent"],
   render: () => (
     <div
       style={{
@@ -60,7 +60,7 @@ export const SidebarStory = defineStory({
                   href: "#inbox",
                   icon: <Icon name="message-square" />,
                   badge: "3",
-                  badgeTone: "attention",
+                  badgeTone: "accent",
                 },
                 {
                   id: "tasks",

@@ -109,6 +109,8 @@ export function SegmentedControl(
               {
                 <span ref={[context.parts.label]}>
                   {option.label}
+                  {/* A real space keeps the label and the count apart in the accessible name. */}
+                  {option.count !== undefined ? " " : null}
                   {option.count !== undefined ? (
                     <span ref={[context.parts.count]}>{String(option.count)}</span>
                   ) : null}

@@ -8,11 +8,9 @@ import {
   Icon,
   IconButton,
   Inline,
-  LayoutItem,
   NavList,
   PageFrame,
   Sidebar,
-  Stack,
   Text,
   type NavListGroup,
   type NavListItem,
@@ -47,7 +45,11 @@ export interface ConsoleShellProps {
 }
 
 function defaultShortcut(): readonly string[] {
-  const platform = typeof navigator === "undefined" ? "" : navigator.platform;
+  const platform =
+    typeof navigator === "undefined"
+      ? ""
+      : ((navigator as { userAgentData?: { platform?: string } }).userAgentData?.platform ??
+        navigator.userAgent);
   return /Mac|iPhone|iPad/.test(platform) ? ["⌘", "K"] : ["Ctrl", "K"];
 }
 
@@ -67,43 +69,43 @@ export function ConsoleShell(props: ConsoleShellProps, context: ComponentRenderC
     context.onCleanup(() => query.removeEventListener("change", sync));
   }
   const sidebar = (
-    <LayoutItem basis={232} shrink={false}>
-      <Sidebar
-        label={props.navigationLabel}
-        header={
-          <Inline gap="compact" align="center" justify="between" style={{ flex: "1" }}>
-            <Inline gap="compact" align="center">
-              <Icon name="box" size={18} />
-              <Text variant="label">{props.workspace}</Text>
-            </Inline>
+    <Sidebar
+      label={props.workspace}
+      header={
+        <Inline gap="compact" align="center" justify="between" style={{ flex: "1" }}>
+          <Inline gap="compact" align="center">
+            <Icon name="box" size={18} />
+            <Text variant="label">{props.workspace}</Text>
+          </Inline>
+          {props.onCreate ? (
             <IconButton size="small" label={props.createLabel ?? "New"} onClick={props.onCreate}>
               <Icon name="plus" size={16} />
             </IconButton>
-          </Inline>
-        }
-        search={
-          <CommandTrigger
-            label={props.commandLabel ?? "Search or command"}
-            shortcut={props.commandShortcut ?? defaultShortcut()}
-            onClick={props.onCommand}
-          />
-        }
-        footer={
-          props.footer ? (
-            <Card>
-              <CardContent>{props.footer}</CardContent>
-            </Card>
-          ) : undefined
-        }
-      >
-        <NavList
-          label={props.navigationLabel}
-          groups={props.navigation}
-          activeId={props.activeId}
-          onSelect={props.onSelect}
+          ) : null}
+        </Inline>
+      }
+      search={
+        <CommandTrigger
+          label={props.commandLabel ?? "Search or command"}
+          shortcut={props.commandShortcut ?? defaultShortcut()}
+          onClick={props.onCommand}
         />
-      </Sidebar>
-    </LayoutItem>
+      }
+      footer={
+        props.footer ? (
+          <Card>
+            <CardContent>{props.footer}</CardContent>
+          </Card>
+        ) : undefined
+      }
+    >
+      <NavList
+        label={props.navigationLabel}
+        groups={props.navigation}
+        activeId={props.activeId}
+        onSelect={props.onSelect}
+      />
+    </Sidebar>
   );
   const panel = (
     <PageFrame
@@ -123,12 +125,22 @@ export function ConsoleShell(props: ConsoleShellProps, context: ComponentRenderC
     : props.activeId === undefined
       ? undefined
       : tabActive(props.activeId);
-  return mapSignal(compact, (narrow) =>
-    narrow ? (
-      <Stack gap="none" style={{ height: "100%" }}>
-        <LayoutItem grow shrink>
-          {panel}
-        </LayoutItem>
+  // Both layouts stay mounted; the breakpoint only changes styles, so the page keeps its state.
+  const when = <T,>(wide: T, narrow: T) => mapSignal(compact, (value) => (value ? narrow : wide));
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: when("row", "column"),
+        height: "100%",
+        minHeight: 0,
+      }}
+    >
+      <div style={{ display: when("block", "none"), flex: "0 0 232px", minWidth: 0 }}>
+        {sidebar}
+      </div>
+      <div style={{ flex: "1 1 0", minWidth: 0, minHeight: 0 }}>{panel}</div>
+      <div style={{ display: when("none", "block"), flex: "none" }}>
         <NavList
           label={props.navigationLabel}
           layout="bar"
@@ -136,14 +148,7 @@ export function ConsoleShell(props: ConsoleShellProps, context: ComponentRenderC
           activeId={tabActiveId}
           onSelect={props.onSelect}
         />
-      </Stack>
-    ) : (
-      <Inline gap="none" align="stretch" wrap={false} style={{ height: "100%" }}>
-        {sidebar}
-        <LayoutItem grow shrink>
-          {panel}
-        </LayoutItem>
-      </Inline>
-    ),
+      </div>
+    </div>
   );
 }

@@ -1,5 +1,12 @@
-import { h, type Child } from "meowjsx";
-import { isSignal, mapSignal, signal, type MaybeSignal } from "meowjsx/signal";
+import { h, keyed, type Child } from "meowjsx";
+import {
+  derived,
+  isSignal,
+  mapSignal,
+  signal,
+  type MaybeSignal,
+  type ReadableSignal,
+} from "meowjsx/signal";
 import {
   Card,
   CardContent,
@@ -69,61 +76,82 @@ export interface ConsoleRecordGroup {
   records: readonly ConsoleRecord[];
 }
 
-/** Grouped two-line records with a state mark, used by the task and inbox lists. */
+/**
+ * Grouped two-line records with a state mark, used by the task and inbox lists. Groups and rows are
+ * keyed, so a live update keeps the rows mounted and the focused row keeps its focus.
+ */
 export function RecordList(props: {
   label: string;
-  groups: readonly ConsoleRecordGroup[];
+  groups: MaybeSignal<readonly ConsoleRecordGroup[]>;
   selectedId?: MaybeSignal<string>;
   onSelect?: (record: ConsoleRecord) => void;
 }) {
   const current = props.selectedId;
   const selected = (id: string) =>
     isSignal(current) ? mapSignal(current, (value) => value === id) : current === id;
+  const row = (entry: ReadableSignal<ConsoleRecord>) => {
+    const record = entry.value;
+    const field = <T,>(read: (value: ConsoleRecord) => T) => derived(() => read(entry.value));
+    return (
+      <div
+        role="listitem"
+        style={record.depth ? { paddingInlineStart: `${record.depth * 20}px` } : undefined}
+      >
+        <Item
+          as={record.href ? undefined : "button"}
+          href={record.href}
+          size="compact"
+          selected={selected(record.id)}
+          onClick={
+            props.onSelect
+              ? (event: MouseEvent) => {
+                  if (record.href && (event.metaKey || event.ctrlKey || event.shiftKey)) return;
+                  if (record.href) event.preventDefault();
+                  props.onSelect?.(entry.value);
+                }
+              : undefined
+          }
+          leading={mapSignal(
+            field((value) => value.state),
+            (state) => (
+              <StateMark state={state} />
+            ),
+          )}
+          title={field((value) => value.title)}
+          description={field((value) => value.facts.join(" · "))}
+          trailing={
+            <Inline gap="compact" align="center">
+              {mapSignal(
+                field((value) => value.tag),
+                (tag) => (tag ? <Tag tone={tag.tone}>{tag.label}</Tag> : null),
+              )}
+              <span>{field((value) => value.age ?? "")}</span>
+            </Inline>
+          }
+        />
+      </div>
+    );
+  };
   return (
-    <Stack gap="compact" aria-label={props.label} role="list">
-      {props.groups.map((group) => (
-        <Stack gap="none" role="group" aria-label={group.label}>
-          <Inline gap="compact" align="center">
-            <Text variant="eyebrow">{group.label}</Text>
-            <Tag kind="count">{String(group.records.length)}</Tag>
-          </Inline>
-          {group.records.map((record) => {
-            const row = (
-              <Item
-                as={record.href ? undefined : "button"}
-                href={record.href}
-                size="compact"
-                role="listitem"
-                selected={selected(record.id)}
-                onClick={
-                  props.onSelect
-                    ? (event: MouseEvent) => {
-                        if (record.href && (event.metaKey || event.ctrlKey || event.shiftKey))
-                          return;
-                        if (record.href) event.preventDefault();
-                        props.onSelect?.(record);
-                      }
-                    : undefined
-                }
-                leading={<StateMark state={record.state} />}
-                title={record.title}
-                description={record.facts.join(" · ")}
-                trailing={
-                  <Inline gap="compact" align="center">
-                    {record.tag ? <Tag tone={record.tag.tone}>{record.tag.label}</Tag> : null}
-                    {record.age ? <span>{record.age}</span> : null}
-                  </Inline>
-                }
-              />
-            );
-            return record.depth ? (
-              <div style={{ paddingInlineStart: `${record.depth * 20}px` }}>{row}</div>
-            ) : (
-              row
-            );
-          })}
-        </Stack>
-      ))}
+    <Stack gap="compact" role="group" aria-label={props.label}>
+      {keyed(
+        props.groups,
+        (group) => group.label,
+        (group) => {
+          const records = derived(() => group.value.records);
+          return (
+            <Stack gap="none">
+              <Inline gap="compact" align="center">
+                <Text variant="eyebrow">{derived(() => group.value.label)}</Text>
+                <Tag kind="count">{derived(() => String(group.value.records.length))}</Tag>
+              </Inline>
+              <Stack gap="none" role="list" aria-label={derived(() => group.value.label)}>
+                {keyed(records, (record) => record.id, row)}
+              </Stack>
+            </Stack>
+          );
+        },
+      )}
     </Stack>
   );
 }
@@ -167,7 +195,7 @@ export function AcceptancePlan(props: { title: string; entries: readonly PlanEnt
     id: entry.id,
     label: entry.label,
     state: planStates[entry.state],
-    claim: entry.claim,
+    claim: entry.claim ? `Agent: ${entry.claim}` : undefined,
   }));
   return <TaskList title={props.title} items={items} defaultOpen />;
 }

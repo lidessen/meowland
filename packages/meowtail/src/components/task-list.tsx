@@ -91,7 +91,7 @@ export function TaskList(
           </span>
           <span ref={context.parts.state}>{derived(() => executionStateLabel(state.value))}</span>
           <span hidden={derived(() => !entry.value.claim)} ref={context.parts.claim}>
-            {derived(() => (entry.value.claim ? `Agent: ${entry.value.claim}` : ""))}
+            {derived(() => entry.value.claim ?? "")}
           </span>
           {derived(() => {
             const value = percent.value;

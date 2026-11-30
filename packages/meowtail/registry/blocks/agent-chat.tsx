@@ -131,18 +131,22 @@ export function AgentChat(props: AgentChatProps, context: ComponentRenderContext
       />
     </Stack>
   );
-  return mapSignal(compact, (narrow) =>
-    narrow || !props.context ? (
-      conversation
-    ) : (
-      <Inline gap="relaxed" align="stretch" wrap={false} style={{ height: "100%" }}>
-        <LayoutItem grow shrink>
-          {conversation}
-        </LayoutItem>
-        <LayoutItem basis={232} shrink={false}>
-          {props.context}
-        </LayoutItem>
-      </Inline>
-    ),
+  // The conversation mounts once; a narrow screen only hides the context, so the draft and the
+  // scroll position survive a resize.
+  return props.context ? (
+    <Inline gap="relaxed" align="stretch" wrap={false} style={{ height: "100%" }}>
+      <LayoutItem grow shrink>
+        {conversation}
+      </LayoutItem>
+      <LayoutItem
+        basis={232}
+        shrink={false}
+        style={{ display: mapSignal(compact, (narrow) => (narrow ? "none" : "block")) }}
+      >
+        {props.context}
+      </LayoutItem>
+    </Inline>
+  ) : (
+    conversation
   );
 }

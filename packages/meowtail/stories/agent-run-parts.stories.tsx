@@ -97,13 +97,18 @@ export const TaskListClaimStory = defineStory({
       <TaskList
         title="Done when"
         items={[
-          { id: "a", label: "Sections are grouped by concern", state: "queued", claim: "done" },
+          {
+            id: "a",
+            label: "Sections are grouped by concern",
+            state: "queued",
+            claim: "Agent: done",
+          },
           { id: "b", label: "Keyboard navigation reaches every control", state: "running" },
           {
             id: "c",
             label: "Test passes 50 runs in a row",
             state: "error",
-            claim: "flaky at run 37",
+            claim: "Agent: flaky at run 37",
           },
           { id: "d", label: "Dark mode matches the shared theme", state: "success" },
         ]}

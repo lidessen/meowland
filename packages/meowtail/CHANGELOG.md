@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Registry blocks for an agent console, built from public exports and shown in the gallery under
+  "Composition examples": `console-shell`, `task-workbench`, `run-detail`, `resource-grid` and
+  `agent-chat` (a conversation with a coding agent: reasoning, tool calls, plan with claims, reply,
+  composer and the task's context).
+
 - `ChatToolCall` takes `density: "row"` and `duration`. A row keeps each call on one line at any
   width: the state glyph leads (new part `mark`), the target truncates, the duration ends the line
   (new part `duration`) and the state word stays for assistive technology only. The default

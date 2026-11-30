@@ -152,6 +152,25 @@
           "target": "blocks/resource-grid.tsx"
         }
       ]
+    },
+    {
+      "name": "agent-chat",
+      "type": "registry:block",
+      "title": "Agent Chat",
+      "description": "A conversation with a coding agent: reasoning, one-line tool calls, the plan with the agent's claims, the reply, a composer and the task's context.",
+      "dependencies": ["meowjsx", "meowtail"],
+      "files": [
+        {
+          "path": "blocks/agent-chat.tsx",
+          "type": "registry:block",
+          "target": "blocks/agent-chat.tsx"
+        },
+        {
+          "path": "blocks/console-parts.tsx",
+          "type": "registry:block",
+          "target": "blocks/console-parts.tsx"
+        }
+      ]
     }
   ]
 }

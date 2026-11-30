@@ -3,6 +3,10 @@
 Status: proposed, 2026-11-27. Owner: Meowtail. Each phase that changes a public contract still
 needs its own bounded challenger review before it starts; this plan sets the direction and the order.
 
+The [Meowtail UI foundations proposal](2026-12-01-meowtail-ui-foundations.md) follows up on this
+plan. It covers primitive composition, selective UI SDK reuse, layout and styling responsibilities,
+and a public catalog for installable blocks.
+
 ## Why
 
 Meowtail already has strong foundations: one token tree, named parts and style options for every

@@ -134,7 +134,7 @@ a new style option; "component" is a new export; "block" ships as registry sourc
 | Need                                                                 | Today                                                                         | Change                                                                                                                                                       |
 | -------------------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Labelled sidebar: workspace row, search trigger, groups, footer card | `NavList` groups; `IconRail`; `workbench-shell` block puts NavList in a grid. | Component **Sidebar** (parts: root, header, search, body, footer) that hosts a NavList and owns scrolling, collapse to rail and the `NavList` layout switch. |
-| Attention count on Inbox vs quiet counts elsewhere                   | `NavListItem.badge` is free content.                                          | `NavListItem.badgeTone`: `count` (quiet) or `attention` (accent capsule).                                                                                    |
+| Attention count on Inbox vs quiet counts elsewhere                   | `NavListItem.badge` is free content.                                          | `NavListItem.badgeTone`: `neutral` (quiet) or `accent` (accent capsule).                                                                                     |
 | Project filters with a neutral ring                                  | Host passes an icon.                                                          | No change; document the pattern.                                                                                                                             |
 | ⌘K search pill                                                       | `CommandPalette`, `ShortcutKeys`.                                             | Component **CommandTrigger**: a field-shaped button that opens a CommandPalette and shows its shortcut.                                                      |
 | Phone tab bar                                                        | `NavList` `bar` layout (unreleased).                                          | `NavList` option `surface: plain                                                                                                                             | floating`; `floating`uses`shadow.floating` and the glass tokens, insets by safe area. |
@@ -221,7 +221,7 @@ was seen in those screens; it is the list the later phases close, not a fix made
 | `CommandTrigger`                         | A field-shaped button with `label`, `shortcut` and `onClick`; `aria-haspopup="dialog"`.                                                 | A Button variant (a button that looks like a field confuses Button's variants); a SearchInput mode (typing would happen in two places); mapping `Mod` inside the component (ShortcutKeys already leaves platform labels to the command owner).      |
 | PageFrame `headerPlacement`, `bodyInset` | Inset-only options: the header becomes the panel's top edge with a hairline; the panel pads its content with `space.panel`.             | A new `panel` variant (duplicates inset); a wrapper part around header and body (changes the DOM of every PageFrame); host padding (each app picks its own number).                                                                                 |
 | AppBar `surface`                         | `canvas` (default) or `none`, which drops the fill and the bottom edge.                                                                 | PageFrame styling AppBar's parts (one component reaching into another); remapping the canvas token inside the header (an invisible coupling).                                                                                                       |
-| `NavListItem.badgeTone`                  | `count` or `attention`; attention uses `accent.soft` and `accent.ink`.                                                                  | A solid accent capsule (no token for ink on `accent.base` in dark); host-styled badge content (every app restyles).                                                                                                                                 |
+| `NavListItem.badgeTone`                  | `neutral` or `accent`; accent uses `accent.soft` and `accent.ink`.                                                                      | A solid accent capsule (no token for ink on `accent.base` in dark); host-styled badge content (every app restyles).                                                                                                                                 |
 
 ### Phase 3 as built (2026-11-29)
 
@@ -276,6 +276,25 @@ The app's selective component list also has to name what the blocks render inter
 (`ShortcutKeys` in the command trigger, `TextShimmer` in TaskList, `ChatComposer` in
 ComposerPanel); Workcells' catalog-parity test caught each one. No host CSS selector on Meowtail
 parts remains in Workcells; its stylesheet sets the page height and the facts separator only.
+
+### Independent review (2026-11-30)
+
+A challenger read the new components, options and blocks against the code. Changed before release:
+
+| Finding                                                                                                                                     | Decision                                                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| RecordList rows overrode Item's link/button role with `listitem`, inside a `group` within a `list`                                          | Each group is a list; a wrapper is the list item and the Item keeps its native role                                                               |
+| ConsoleShell, TaskWorkbench and AgentChat rebuilt their content when the breakpoint flipped; TaskWorkbench rebuilt every row on each update | Regions mount once and switch through style signals; RecordList keys groups and rows; `TaskWorkbench.open` replaces the setup-time `detail` check |
+| TaskList printed a fixed English "Agent:" before a claim                                                                                    | The claim renders as given; AcceptancePlan adds "Agent:"                                                                                          |
+| A SegmentedControl count ran into its label in the accessible name                                                                          | A real space separates them                                                                                                                       |
+| `badgeTone: count \| attention` used words no other tone axis uses                                                                          | Renamed to `neutral \| accent`, Tag's tone words                                                                                                  |
+| The shell showed a create button without `onCreate`, named two landmarks alike, and read `navigator.platform`                               | Fixed in the block                                                                                                                                |
+
+Left for the catalog curation phase, with the reason: the three meanings of `compact` (theme
+density, Item size, Stat size) and Tag `tone` mixing fill strength with meaning need one decision
+across the catalog, not a console-only rename; CommandTrigger's `aria-keyshortcuts`, StatGroup's
+partial last row and static children, the ring Progress duplicating the first meter in
+`resource-grid`, and `aria-label` on role-less Stacks in blocks are smaller fixes queued there.
 
 ## Necessary infrastructure changes
 

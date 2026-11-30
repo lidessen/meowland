@@ -6,9 +6,9 @@ import type { ChatConversation } from "../../chat/conversation";
 const chatConversationPartRefs = parts<typeof ChatConversation>("chat-conversation");
 export const chatConversationStyles = css`
   /* Inside a flex parent the transcript takes the free space; the viewport's zero basis would
-  otherwise collapse a content-sized root. A block parent still sets the height. */
+  otherwise collapse a content-sized root. An explicit height stays the basis. */
   ${chatConversationPartRefs.root} {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     position: relative;
     display: flex;
     flex-direction: column;

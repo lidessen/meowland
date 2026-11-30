@@ -42,7 +42,7 @@ const navigation: NavListGroup[] = [
         href: "#inbox",
         icon: <Icon name="message-square" />,
         badge: "3",
-        badgeTone: "attention",
+        badgeTone: "accent",
       },
       {
         id: "tasks",
@@ -726,7 +726,7 @@ export const ConsoleChatBlockStory = defineStory({
                     id: "c1",
                     label: "Sections are grouped by concern",
                     state: "queued",
-                    claim: "done",
+                    claim: "Agent: done",
                   },
                   {
                     id: "c2",

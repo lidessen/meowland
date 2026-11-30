@@ -11,6 +11,11 @@
   its focus while the list changes, an optional run log and trailing sections in `RunDetail`, a
   resource note beside its meters, and `ConsoleShell.overflowTabId` so a destination left out of
   the phone tab bar marks its More tab.
+  After an independent review: record rows keep their native link or button role inside real
+  per-group lists, and rows are keyed so live updates keep them mounted; the shell, workbench and
+  chat mount every region once and switch layout through styles, so a resize keeps drafts, scroll
+  and focus (`TaskWorkbench.open` says whether a record is open on a narrow screen); the shell's
+  create button appears only with `onCreate`.
 
 - `ChatToolCall` takes `density: "row"` and `duration`. A row keeps each call on one line at any
   width: the state glyph leads (new part `mark`), the target truncates, the duration ends the line
@@ -21,7 +26,8 @@
   zero; a block parent still sets its height.
 
 - `TaskListEntry.claim`: what the agent reports for a step, shown as a soft accent chip beside the
-  label (new part `claim`). It never changes the step's verified `state`. On a list narrower than
+  label (new part `claim`) exactly as given, so the host words it ("Agent: tests pass"). It never
+  changes the step's verified `state`. On a list narrower than
   400px the chip moves under its step, aligned with the label.
 
 - `Progress` takes `shape: "ring"` (a 56px ring that shows its children in the middle) and
@@ -41,7 +47,8 @@
 - `DescriptionList` takes `layout: "properties"`: a side panel's facts with the term beside its
   value at any width.
 
-- `SegmentedControl` options take `count`, a quiet number after the label (new part `count`).
+- `SegmentedControl` options take `count`, a quiet number after the label (new part `count`),
+  separated by a real space so the accessible name reads "Needs you 2".
 
 - New `StatGroup` sets related `Stat`s in one outlined strip divided by hairlines; `Stat` takes
   `size: "compact"` for figures in such a strip.
@@ -60,8 +67,8 @@
 - `AppBar` takes `surface`: `canvas` (the default) paints the canvas and a bottom edge; `none` paints
   neither, for a bar inside a container that already draws both, such as a panel header.
 
-- `NavListItem.badgeTone`: `count` (the default) keeps the quiet number; `attention` shows it as an
-  accent capsule for what needs the reader.
+- `NavListItem.badgeTone`: `neutral` (the default) keeps the quiet number; `accent` shows it as an
+  accent capsule for what needs the reader. The values follow Tag's tone words.
 
 - Fixes found by assembling the console blocks: an `Alert` keeps a code excerpt or long token inside
   its width instead of widening past its container, and the NavList `bar` layout no longer shrinks

@@ -67,11 +67,6 @@ export interface ComposerStarter {
 
 export interface TaskComposerProps {
   heading: MaybeSignal<string>;
-  /**
-   * page: the composer is the page's subject, centered under a page-size heading (the default).
-   * section: one section among others, under a section heading at the content's full width.
-   */
-  layout?: "page" | "section";
   /** One quiet line under the heading, such as where the work will run. */
   lead?: Child;
   inputLabel: string;
@@ -241,25 +236,12 @@ export function TaskComposer(props: TaskComposerProps) {
       input.focus();
     });
   };
-  const section = props.layout === "section";
   return (
-    <Stack
-      gap="normal"
-      style={section ? undefined : { maxWidth: "640px", width: "100%", marginInline: "auto" }}
-    >
-      {section ? (
-        <Stack gap="none">
-          <Text as="span">
-            <strong>{props.heading}</strong>
-          </Text>
-          {props.lead ? <Text variant="caption">{props.lead}</Text> : null}
-        </Stack>
-      ) : (
-        <Stack gap="compact">
-          <PageHeader title={props.heading} />
-          {props.lead ? <Text variant="secondary">{props.lead}</Text> : null}
-        </Stack>
-      )}
+    <Stack gap="normal" style={{ maxWidth: "640px", width: "100%", marginInline: "auto" }}>
+      <Stack gap="compact">
+        <PageHeader title={props.heading} />
+        {props.lead ? <Text variant="secondary">{props.lead}</Text> : null}
+      </Stack>
       <ComposerPanel
         ref={(element: HTMLElement) => {
           composerRoot = element;

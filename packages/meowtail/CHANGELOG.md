@@ -5,8 +5,7 @@
 - `resource-grid` is replaced by `resource-list`: resources read as one list under a count by
   state and the host's actions. Each row carries its name and tags, its state and one or two
   actions, a bar per limit with its reset, its facts on one quiet line, and notices as toned lines
-  instead of a warning box. `TaskComposer` gains `layout: "section"` for a composer that is one
-  section of a page.
+  instead of a warning box.
 - The foundation keeps a `<dialog>` centered: the margin reset would otherwise pin it to a corner.
 - Tailwind utilities now compile with Tailwind's own compiler at runtime (`tailwindcss` 4.3.5, its
   JavaScript API; no build step). Any Tailwind class works, including variants and arbitrary values;

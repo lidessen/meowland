@@ -6,6 +6,8 @@ import { RecordList, type ConsoleRecord, type ConsoleRecordGroup } from "./conso
 export interface TaskWorkbenchProps {
   listLabel: string;
   searchLabel: string;
+  searchValue?: MaybeSignal<string>;
+  onSearchInput?: (event: Event) => void;
   groups: readonly ConsoleRecordGroup[];
   selectedId?: MaybeSignal<string>;
   onSelect?: (record: ConsoleRecord) => void;
@@ -35,7 +37,11 @@ export function TaskWorkbench(props: TaskWorkbenchProps, context: ComponentRende
   }
   const list = (
     <Stack gap="normal">
-      <SearchInput label={props.searchLabel} />
+      <SearchInput
+        label={props.searchLabel}
+        value={props.searchValue}
+        onInput={props.onSearchInput}
+      />
       {props.filters}
       <RecordList
         label={props.listLabel}

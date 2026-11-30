@@ -373,3 +373,6 @@ This proposal records local source and browser observations, an isolated Core bu
 registry copy check, and a reading of UI SDK's contributing guides at `6965fac`. The target
 component and gallery designs, real mobile keyboard behavior, installed public consumption, and
 release are separate acceptance items for the implementation.
+
+The [implementation acceptance record](../records/2026-12-01-meowtail-ui-foundations-acceptance.md)
+links the decisions, local source revision, and verification evidence.

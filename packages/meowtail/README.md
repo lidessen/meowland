@@ -154,9 +154,31 @@ A `Checkbox` can be `indeterminate` for a parent of mixed children; assistive te
 `Link` is a themed inline text link. It is not `ResourceLink`, which remains the whole-row reference to an openable object.
 `Table` shows host rows in columns that the user can sort, resize, and multi-select; row order and records stay with the caller.
 `Accordion` composes native details sections in single- or multiple-open mode.
-`Menu`, `MenuButton`, `ContextMenu`, `HoverCard`, `Toast`, and `RiskConfirmation` provide menus, previews, and feedback, while business actions and display lifetimes are the host's responsibility.
-`MenuButton` is a button that opens the existing `Menu`; `ContextMenu` opens that same `Menu` from a right-click or Shift+F10, including nested items.
-Menu's Tab / Shift+Tab closes the whole menu chain and leaves along the native order without activating menu items; Escape closes one layer at a time and returns to that layer's entry point.
+Compose `MenuTrigger` and `MenuContent` inside `Menu`. `ContextMenuTrigger` opens the
+same content through a right-click or Shift+F10. Submenus use `MenuSub`,
+`MenuSubTrigger` and `MenuSubContent`. A menu item defaults to a button. Forward its
+bindings through `render` to use a native link. A synchronous `details.cancel()`
+keeps the menu open and prevents the native default.
+
+Tab closes the menu chain and follows the native focus order. Escape closes one
+layer at a time and returns focus to its trigger.
+
+```tsx
+<Menu>
+  <MenuTrigger render={(props) => <Button {...props}>Actions</Button>} />
+  <MenuContent align="end">
+    <MenuItem onAction={() => saveDraft()}>Save draft</MenuItem>
+    <MenuItem
+      render={(props) => (
+        <a {...props} href="/help">
+          Help
+        </a>
+      )}
+    />
+  </MenuContent>
+</Menu>
+```
+
 `TerminalBlock`, `ReadBlock`, `DiffBlock`, `SearchBlock`, `WebBlock`, and `JsonBlock/JsonTree`
 display host-provided output; components do not execute tools or read files. `ReadBlock` accepts `lang`, loads highlighting when it first enters the viewport, and keeps unknown languages as plain text.
 `TerminalBlock` accepts a Signal for `output`; its viewport follows new output until the reader scrolls away and resumes at the end. Copy always receives the complete current output, including lines hidden by the display cap.
@@ -387,10 +409,14 @@ it supports arrow keys, Home/End, a controlled value Signal, and defaultValue. P
 `Breadcrumb items` is an array of label/href, and the last item marks the current location.
 `Pagination page pageCount onPageChange` moves through a host-owned record set: a known total shows the first and last page, the current page with `siblings` on each side (default 1) and gaps, at a constant count; omitting `pageCount` keeps Previous/Next and the page fact (`pageStatus`), and `hasNext` says whether a later page exists. In a bar narrower than 32rem the theme shows the page fact in place of the numbered pages, so Previous and Next stay on one line. Clicks only call `onPageChange`. `busy` sets `aria-busy` and keeps the controls in place without acting; boundaries and busy use `aria-disabled`, so focus stays on the control. `paginationEntries(page, pageCount, siblings)` exposes the same window; a non-integer or out-of-range page fact throws `RangeError`.
 `TreeView label items` explores a host hierarchy with the tree keyboard model: Up/Down through visible rows, Right/Left to open, close and climb, Home/End, `*` to open siblings and a letter to jump. `expanded`/`defaultExpanded`/`onExpandedChange` and `selected`/`defaultSelected`/`onSelectedChange` follow the controlled-or-local rule; one row holds the tab stop, disabled rows stay focusable but unselectable, and when the host collapses or removes the focused row, focus moves to its nearest visible ancestor. The chevron is pointer-only; no focusable control sits inside a row.
-`Tooltip` uses `trigger(bindings)` to add text descriptions to named focusable controls; it appears after a mouse delay, appears immediately on keyboard focus,
-and closes on Escape; do not put necessary information or interactive content only in a Tooltip—use Popover for the latter.
-`Alert tone` expresses visual state, and `role` explicitly chooses status/alert; urgency is not inferred from color. `tone="neutral"` is the quiet notice: the same structure, tinted with the muted ink instead of a status color.
-`Alert layout="bar"` is the compact page-notice form: one line with a status dot, body text and a trailing action. `marker="none"` removes that dot; the default `marker="dot"` keeps it. The default `layout="block"` keeps title/body/actions for outcomes that need reading and draws no dot. Use `bar` in `PageFrame`'s notice slot; it is a semantic notice shape, not a device variant.
+Compose `TooltipTrigger` and `TooltipContent` inside `Tooltip` to describe a named
+control. The tooltip opens after a hover delay and immediately on keyboard focus.
+Escape closes it and returns focus to its trigger. Keep task-critical information in
+the main content and use `Popover` for interactive help.
+
+`HoverCard` uses `HoverCardTrigger` and `HoverCardContent` for a richer preview.
+Pass a custom anchor to the content when the preview aligns to a region rather
+than its trigger. `HoverCardCopy` adds copy feedback to selectable preview text.
 
 `Skeleton` is an aria-hidden placeholder; the caller provides the content region's aria-busy and loading copy.
 `SkeletonBoundary active={loading} label="Updating details"` applies skeleton presentation to already mounted content;
@@ -436,7 +462,7 @@ open, close and toggle; `open({ payload, anchor, signal })` resolves once on clo
 `Autocomplete suggestions value onValueChange` keeps focus in a real text input (`role="combobox"`) while the arrow keys move through the host's suggestions; Enter accepts the active one without submitting the form, and any other text stays valid. The host filters and loads; `loading` and `emptyMessage` sit in a status region beside the list. Native `name`, `required` and reset keep working, and a reset reaches a controlled host through `onValueChange`.
 `TokenField tokens onAdd onRemove` enters several values: Enter, a separator or a paste calls `onAdd` with the trimmed text (return `false` to keep the draft), and the host resolves, deduplicates and updates `tokens`. Tokens are a labelled list with one tab stop; the first Backspace on an empty draft moves to the last token and the next removes it, and focus moves only after the host has removed it. `name` submits one value per token, and `required` uses the draft's custom validity.
 
-- Basics: Button, IconButton, MenuButton, Card, Badge, Avatar, Input, NumberInput,
+- Basics: Button, IconButton, Card, Badge, Avatar, Input, NumberInput,
   Textarea, NativeSelect, Field, SearchInput, Slider, Progress, Link, Disclosure, Accordion, Table,
   Separator, NavItem, EmptyState.
 - Dialogs: Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose.
@@ -456,7 +482,7 @@ import { Bell } from "meowtail/icons/lucide";
 Before adding a component, confirm it can be reused in more than two applications or scenes; page components used once by an application should not be moved
 here just to "extract" them.
 
-Components that wire ARIA references (`Tabs`, `Popover`, `Menu`, `MenuButton`, `ContextMenu`, `HoverCard`, `Tooltip`,
+Components that wire ARIA references (`Tabs`, `Popover`, `Menu`, `ContextMenu`, `HoverCard`, `Tooltip`,
 `SegmentedControl`, `RiskConfirmation`, `CredentialSource`) take an optional `id` as the base of those references and
 generate a document-unique one when it is omitted; pass `id` when the host must address the element.
 
@@ -549,7 +575,7 @@ share one keyboard order and one place for state. The design record is
 - **Choices** are values the whole draft is sent with: model, reasoning, project, priority. Put
   host-controlled `Select`s in `trailing`, with a `SelectSearch` part when the list can grow; option
   `description` carries a supporting line and `disabled` accepts a Signal for a pending send.
-  One-off actions (save as draft) are a `MenuButton` beside them.
+  One-off actions (save as draft) are a `Menu` beside them.
 - **Triggers** are characters that turn into text: `@` mentions, `/` commands, `#` paths. Each
   `ComposerTrigger` names its `char`, `label` and a `suggest(query, { signal })` that returns
   host-filtered `ComposerSuggestion`s, synchronously or as a Promise; `position: "start"` limits
@@ -759,7 +785,7 @@ It shares the standard component styles; the theme supplies `ottrUiTokenValues` 
 `ottrUiTokens`) and keeps the large control size available for touch layouts. A workbench built on
 it composes `NavList` and `AppBar` for the shell, `Item` links with a leading `StatusDot` for
 master-detail lists, `Status` beside detail titles, `Stat` in `Card`s for overview figures and
-`ComposerPanel` with `MenuButton` choices for record creation.
+`ComposerPanel` with menu actions for record creation.
 
 ```ts
 import { ottrTheme } from "meowtail/theme";

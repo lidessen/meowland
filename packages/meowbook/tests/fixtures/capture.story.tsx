@@ -11,6 +11,9 @@ import {
   DialogPanel,
   DialogHeader,
   Menu,
+  MenuTrigger,
+  MenuContent,
+  MenuItem,
   PageFrame,
   mountRegionLayout,
   createMeowtail,
@@ -162,14 +165,14 @@ function InspectorApp() {
           {rows}
         </div>
       </PageFrame>
-      <Menu
-        id="inspector-menu"
-        trigger={(bindings) => <Button {...bindings}>Open long menu</Button>}
-        items={Array.from({ length: 40 }, (_, index) => ({
-          id: String(index),
-          label: `Action ${index + 1}`,
-        }))}
-      />
+      <Menu id="inspector-menu">
+        <MenuTrigger render={(bindings) => <Button {...bindings}>Open long menu</Button>} />
+        <MenuContent>
+          {Array.from({ length: 40 }, (_, index) => (
+            <MenuItem>Action {index + 1}</MenuItem>
+          ))}
+        </MenuContent>
+      </Menu>
       <select aria-label="Native inspector choice">
         <option>First</option>
         <option>Second</option>

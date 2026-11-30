@@ -9,7 +9,7 @@ export const contextMenuStyles = css`
     min-width: 0;
     cursor: context-menu;
   }
-  ${contextMenuPartRefs.root}:focus-visible {
+  ${contextMenuPartRefs.trigger}:focus-visible {
     ${ui.focus.ring}
     border-radius: ${uiTokens.radius.lg};
   }

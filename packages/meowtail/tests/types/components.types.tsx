@@ -27,7 +27,11 @@ import {
   AccordionTrigger,
   AccordionContent,
   Table,
-  MenuButton,
+  Menu,
+  MenuTrigger,
+  MenuContent,
+  MenuItem,
+  ContextMenuTrigger,
   ContextMenu,
   NavItem,
   Separator,
@@ -105,13 +109,19 @@ const table: JSX.Element = (
   />
 );
 const menuButton: JSX.Element = (
-  <MenuButton id="export" items={[{ id: "text", label: "Plain text" }]}>
-    Export
-  </MenuButton>
+  <Menu>
+    <MenuTrigger>Export</MenuTrigger>
+    <MenuContent>
+      <MenuItem>Plain text</MenuItem>
+    </MenuContent>
+  </Menu>
 );
 const contextMenu: JSX.Element = (
-  <ContextMenu id="file" items={[{ id: "open", label: "Open" }]}>
-    Region
+  <ContextMenu>
+    <ContextMenuTrigger>Region</ContextMenuTrigger>
+    <MenuContent>
+      <MenuItem>Open</MenuItem>
+    </MenuContent>
   </ContextMenu>
 );
 void progress;

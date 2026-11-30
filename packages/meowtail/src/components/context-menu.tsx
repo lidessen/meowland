@@ -1,82 +1,92 @@
-import { h, type Child, type Props, type Context } from "meowjsx";
-import { signal, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { Menu, type MenuEntry } from "./menu";
-import { elementId } from "../shared/element-id";
+import {
+  composePartRef,
+  createContext,
+  h,
+  useContext,
+  type Child,
+  type Context,
+  type Props,
+} from "meowjsx";
+import { mapSignal, type Signal } from "meowjsx/signal";
+import { deferStaticAttribute } from "meowjsx/web";
+import { Menu, useMenuScope, type MenuProps } from "./menu";
 
-export interface ContextMenuProps extends Props {
-  /** Base id for the ARIA references this component wires; generated when omitted. */
-  id?: string;
-  items: readonly MenuEntry[];
-  open?: MaybeSignal<boolean>;
-  onOpenChange?: (open: boolean) => void;
-  className?: Props["className"];
-  children?: Child;
-}
-
-/** Right-click or Shift+F10 opens the existing Menu, including nested items. */
+const contextMenuParts = createContext<Context<typeof ContextMenu>["parts"] | undefined>(undefined);
+export interface ContextMenuProps extends MenuProps {}
+/** A menu opened at a pointer position or by the keyboard context-menu key. */
 export function ContextMenu(
-  {
-    id = elementId("context-menu"),
-    items,
-    open,
-    onOpenChange,
-    className,
-    children,
-    ...props
-  }: ContextMenuProps,
+  { children, ref, ...props }: ContextMenuProps,
   context: Context<typeof ContextMenu>,
 ) {
-  const local = signal(false);
-  const state = open !== undefined ? open : local;
-  let point = { x: 0, y: 0 };
-  const request = (next: boolean) => {
-    if (open === undefined) local.value = next;
-    onOpenChange?.(next);
-  };
-  const openAt = (x: number, y: number) => {
-    const reopen = unwrap(state);
-    point = { x, y };
-    if (reopen) {
-      request(false);
-      queueMicrotask(() => request(true));
-      return;
-    }
-    request(true);
-  };
   return (
-    <Menu
-      id={id}
-      items={items}
-      open={state}
-      onOpenChange={request}
-      anchorRect={() => new DOMRect(point.x, point.y, 0, 0)}
-      trigger={(bindings) => (
-        <div
-          {...props}
-          id={bindings.id}
-          aria-controls={bindings["aria-controls"]}
-          aria-expanded={bindings["aria-expanded"]}
-          aria-haspopup={bindings["aria-haspopup"]}
-          className={className}
-          tabIndex={-1}
-          onContextMenu={(event: MouseEvent) => {
-            event.preventDefault();
-            openAt(event.clientX, event.clientY);
-          }}
-          onKeyDown={(event: KeyboardEvent) => {
-            if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
-            if (event.key === "ContextMenu" || (event.key === "F10" && event.shiftKey)) {
-              event.preventDefault();
-              const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
-              openAt(box.left, box.bottom);
-            }
-          }}
-          ref={[context.parts.root, props.ref]}
-        >
-          {children}
-        </div>
-      )}
-    />
+    <div ref={[composePartRef(context.parts.root), ref]}>
+      <contextMenuParts.Provider value={context.parts}>
+        <Menu {...props}>{children}</Menu>
+      </contextMenuParts.Provider>
+    </div>
   );
 }
-ContextMenu.meta = { name: "context-menu", parts: ["root"] } as const;
+ContextMenu.meta = { name: "context-menu", parts: ["root", "trigger"] } as const;
+export interface ContextMenuTriggerProps extends Props {
+  render?: (props: Props, state: { readonly open: Signal<boolean> }) => Child;
+}
+export function ContextMenuTrigger({ children, render, ref, ...props }: ContextMenuTriggerProps) {
+  const scope = useMenuScope();
+  const parts = useContext(contextMenuParts);
+  if (!parts) throw new Error("ContextMenuTrigger must be rendered inside ContextMenu");
+  const id = typeof props.id === "string" ? props.id : `${scope.id}-trigger`;
+  scope.triggerId.value = id;
+  const openAt = (x: number, y: number, event: Event) => {
+    scope.point = { x, y };
+    if (scope.state.value) {
+      scope.reanchor();
+      scope.focusEdge();
+      return true;
+    }
+    const accepted = scope.request(true, "trigger-press", event);
+    if (accepted && scope.state.value) scope.focusEdge();
+    return accepted && scope.state.value;
+  };
+  const bindings: Props = {
+    ...props,
+    id,
+    "aria-haspopup": "menu",
+    "aria-expanded": mapSignal(scope.state, String),
+    "aria-controls": deferStaticAttribute(scope.contentId),
+    ref: [
+      composePartRef(parts.trigger),
+      composePartRef(scope.parts.trigger),
+      ref,
+      (element: HTMLElement) => {
+        scope.trigger = element;
+        scope.sync();
+        return () => {
+          if (scope.trigger === element) {
+            scope.trigger = null;
+            if (scope.triggerId.value === id) scope.triggerId.value = undefined;
+          }
+        };
+      },
+    ],
+    onContextMenu: (event: MouseEvent) => {
+      if (typeof props.onContextMenu === "function") props.onContextMenu(event);
+      if (!event.defaultPrevented && openAt(event.clientX, event.clientY, event))
+        event.preventDefault();
+    },
+    onKeyDown: (event: KeyboardEvent) => {
+      if (typeof props.onKeyDown === "function") props.onKeyDown(event);
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
+      )
+        return;
+      if (event.key !== "ContextMenu" && !(event.key === "F10" && event.shiftKey)) return;
+      const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
+      if (openAt(box.left, box.bottom, event)) event.preventDefault();
+    },
+  };
+  return render ? render(bindings, { open: scope.state }) : <div {...bindings}>{children}</div>;
+}

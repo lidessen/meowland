@@ -18,6 +18,8 @@ import {
   Inline,
   Item,
   Menu,
+  MenuTrigger,
+  MenuContent,
   PageHeader,
   Popover,
   PopoverTrigger,
@@ -28,7 +30,6 @@ import {
   Text,
   type SelectItemData,
   type ComposerTrigger,
-  type MenuEntry,
 } from "meowtail";
 import { IconSource } from "meowtail/icons";
 import { AtSign, Ellipsis, SlidersHorizontal } from "meowtail/icons/lucide";
@@ -91,7 +92,7 @@ export interface TaskComposerProps {
   /** The panel button's name while every panel choice is at its default; "Options" by default. */
   optionsLabel?: string;
   /** Less common ways to submit, such as saving a draft, behind one menu. */
-  more?: { label: string; items: readonly MenuEntry[] };
+  more?: { label: string; items: Child };
   submitLabel: string;
   hint?: string;
   busy?: MaybeSignal<boolean>;
@@ -347,15 +348,21 @@ export function TaskComposer(props: TaskComposerProps) {
               />
             ) : null}
             {props.more ? (
-              <Menu
-                align="end"
-                items={props.more.items}
-                trigger={(bindings) => (
-                  <IconButton {...bindings} size="small" label={props.more!.label} disabled={busy}>
-                    <IconSource source={Ellipsis} size={16} />
-                  </IconButton>
-                )}
-              />
+              <Menu>
+                <MenuTrigger
+                  render={(bindings) => (
+                    <IconButton
+                      {...bindings}
+                      size="small"
+                      label={props.more!.label}
+                      disabled={busy}
+                    >
+                      <IconSource source={Ellipsis} size={16} />
+                    </IconButton>
+                  )}
+                />
+                <MenuContent align="end">{props.more.items}</MenuContent>
+              </Menu>
             ) : null}
           </Inline>
         }

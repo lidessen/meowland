@@ -15,6 +15,8 @@ import {
   Separator,
   Text,
   Tooltip,
+  TooltipContent,
+  TooltipTrigger,
   Button,
   Stack,
   Inline,
@@ -162,15 +164,18 @@ export const Tooltips = defineStory({
     <Measure width="narrow">
       <Stack gap="panel" align="start">
         <p>The standalone preview keeps the current work page.</p>
-        <Tooltip
-          id="preview-help"
-          content="View the current component in a standalone window to compare different sizes."
-          trigger={(props) => (
-            <Button {...props} variant="outline">
-              Standalone preview
-            </Button>
-          )}
-        />
+        <Tooltip id="preview-help">
+          <TooltipTrigger
+            render={(props) => (
+              <Button {...props} variant="outline">
+                Standalone preview
+              </Button>
+            )}
+          />
+          <TooltipContent>
+            View the current component in a standalone window to compare different sizes.
+          </TooltipContent>
+        </Tooltip>
         <Input aria-label="Next item" placeholder="Tabbing here closes the tooltip" />
       </Stack>
     </Measure>

@@ -24,7 +24,7 @@ anything:
 | Tabs, ToggleGroup                                                                 | `Tabs`, `SegmentedControl`, `RadioGroup`                                                            |
 | Input, Textarea, Select, Checkbox, Switch, Slider, Label + FormField              | `Input`, `Textarea`, `NativeSelect` / `Select`, `Checkbox`, `Switch`, `Slider`, `Field`, `Fieldset` |
 | Tooltip, Popover, HoverCard                                                       | `Tooltip`, `Popover`, `HoverCard`                                                                   |
-| DropdownMenu, ContextMenu                                                         | `MenuButton`, `Menu`, `ContextMenu`                                                                 |
+| DropdownMenu, ContextMenu                                                         | `Menu`, `ContextMenu`                                                                               |
 | Separator, Skeleton, Avatar, Accordion, Table, Breadcrumb, Progress               | the same names                                                                                      |
 | Sonner / Toast                                                                    | `Toast`                                                                                             |
 | Sidebar                                                                           | `NavList`, `NavigationRail`                                                                         |

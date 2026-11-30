@@ -4,7 +4,12 @@ import { Button, Inline, Stack } from "meowtail";
 import { Kbd } from "../src/components/kbd";
 import { PathLabel } from "../src/components/path-label";
 import { StatusDot } from "../src/components/status-dot";
-import { HoverCard } from "../src/components/hover-card";
+import {
+  HoverCard,
+  HoverCardTrigger,
+  HoverCardContent,
+  HoverCardCopy,
+} from "../src/components/hover-card";
 import { Specimen, Specimens } from "./specimen";
 
 /** A path or URL breaks after a separator, never inside a name such as hover-card. */
@@ -116,61 +121,99 @@ export const HoverCardStory = defineStory({
         note="Hover, focus or tap a trigger to read its preview; tap again to close it. Activating the wide preview copies its path."
         align="start"
       >
-        <HoverCard
-          id="reference-preview"
-          trigger={(bindings) => (
-            <Button variant="outline" {...bindings}>
-              Component notes
-            </Button>
-          )}
-          content={
-            <Stack>
-              <strong>Release notes</strong>
-              <p>
-                The host supplies this preview. Its text stays selectable, and on touch a tap opens
-                it and a second tap, an outside tap or Escape closes it.
-              </p>
-              <a href="https://example.com" target="_blank" rel="noreferrer">
-                External link example
-              </a>
-            </Stack>
-          }
-        />
-        <HoverCard
-          id="failing-copy-preview"
-          copyText="https://example.com/releases/2.4.0"
-          onCopy={async () => {
-            throw new Error("The clipboard is not available in this example.");
-          }}
-          trigger={(bindings) => (
-            <Button variant="outline" {...bindings}>
-              Copy that fails
-            </Button>
-          )}
-          content={
-            <p style={{ margin: 0 }}>{breakAfterSlashes("https://example.com/releases/2.4.0")}</p>
-          }
-        />
-        <section id="wide-preview-anchor" style={{ width: "min(680px, calc(100vw - 64px))" }}>
-          <HoverCard
-            id="wide-reference-preview"
-            variant="preview"
-            widthAnchor={() => document.getElementById("wide-preview-anchor")}
-            copyText="packages/meowtail/src/components/hover-card.tsx"
-            onCopy={async (text) => {
-              document.getElementById("wide-preview-anchor")!.dataset.copied = text;
-            }}
-            trigger={(bindings) => (
+        <HoverCard>
+          <HoverCardTrigger
+            render={(bindings) => (
               <Button variant="outline" {...bindings}>
-                Wide preview and copy
+                Component notes
               </Button>
             )}
-            content={
-              <p style={{ margin: 0 }}>
-                {breakAfterSlashes("packages/meowtail/src/components/hover-card.tsx")}
-              </p>
-            }
           />
+          <HoverCardContent id="reference-preview">
+            {
+              <Stack>
+                <strong>Release notes</strong>
+                <p>
+                  The host supplies this preview. Its text stays selectable, and on touch a tap
+                  opens it and a second tap, an outside tap or Escape closes it.
+                </p>
+                <a href="https://example.com" target="_blank" rel="noreferrer">
+                  External link example
+                </a>
+              </Stack>
+            }
+          </HoverCardContent>
+        </HoverCard>
+        <HoverCard>
+          <HoverCardTrigger
+            render={(bindings) => (
+              <Button variant="outline" {...bindings}>
+                Copy that fails
+              </Button>
+            )}
+          />
+          <HoverCardContent id="failing-copy-preview">
+            <HoverCardCopy
+              text="https://example.com/releases/2.4.0"
+              onCopy={async () => {
+                throw new Error("The clipboard is not available in this example.");
+              }}
+            >
+              {
+                <p style={{ margin: 0 }}>
+                  {breakAfterSlashes("https://example.com/releases/2.4.0")}
+                </p>
+              }
+            </HoverCardCopy>
+          </HoverCardContent>
+        </HoverCard>
+        <section id="wide-preview-anchor" style={{ width: "min(680px, calc(100vw - 64px))" }}>
+          <HoverCard variant="preview">
+            <HoverCardTrigger
+              id="wide-reference-preview-trigger"
+              render={(bindings) => (
+                <Button variant="outline" {...bindings}>
+                  Wide preview and copy
+                </Button>
+              )}
+            />
+            <HoverCardContent
+              id="wide-reference-preview"
+              style={{ width: "var(--anchor-width)" }}
+              anchor={() => {
+                const contextElement = document.getElementById("wide-preview-anchor");
+                const button = document.getElementById("wide-reference-preview-trigger");
+                if (!contextElement || !button) return null;
+                return {
+                  contextElement,
+                  getBoundingClientRect() {
+                    const wide = contextElement.getBoundingClientRect();
+                    const trigger = button.getBoundingClientRect();
+                    const inset = wide.width < 480 ? 0 : 24;
+                    return new DOMRect(
+                      wide.left + inset,
+                      trigger.top,
+                      Math.max(0, wide.width - 2 * inset),
+                      trigger.height,
+                    );
+                  },
+                };
+              }}
+            >
+              <HoverCardCopy
+                text="packages/meowtail/src/components/hover-card.tsx"
+                onCopy={async (text) => {
+                  document.getElementById("wide-preview-anchor")!.dataset.copied = text;
+                }}
+              >
+                {
+                  <p style={{ margin: 0 }}>
+                    {breakAfterSlashes("packages/meowtail/src/components/hover-card.tsx")}
+                  </p>
+                }
+              </HoverCardCopy>
+            </HoverCardContent>
+          </HoverCard>
         </section>
       </Specimen>
     </Specimens>

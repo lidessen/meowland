@@ -1,10 +1,8 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
-import type { Menu } from "../../components/menu";
 import type { Popover } from "../../components/popover";
 import type { LegacyPopup } from "../../internal/legacy-popup";
-const menuPartRefs = parts<typeof Menu>("menu");
 const popoverPartRefs = parts<typeof Popover>("popover");
 const legacy = parts<typeof LegacyPopup>("legacy-popup");
 export const popoverStyles = css`
@@ -23,12 +21,6 @@ export const popoverStyles = css`
     box-shadow: ${uiTokens.shadow.float};
     font: ${uiTokens.type.body} / ${uiTokens.type.leading} ${uiTokens.type.sans};
     transform-origin: top center;
-  }
-  :is(${popoverPartRefs.content}, ${legacy.panel}):has(> ${menuPartRefs.root}) {
-    width: max-content;
-    min-width: 144px;
-    max-width: min(360px, calc(100vw - 24px));
-    padding: 6px;
   }
   :is(${popoverPartRefs.content}, ${legacy.panel})[data-side="top"] {
     transform-origin: bottom center;

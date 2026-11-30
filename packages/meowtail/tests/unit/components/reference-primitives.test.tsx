@@ -4,7 +4,7 @@ import { createWebRenderer } from "meowjsx/web";
 import { PathLabel } from "../../../src/components/path-label";
 import { Kbd } from "../../../src/components/kbd";
 import { StatusDot } from "../../../src/components/status-dot";
-import { HoverCard } from "../../../src/components/hover-card";
+import { HoverCard, HoverCardTrigger, HoverCardContent } from "../../../src/components/hover-card";
 import { createMeowtail } from "../../../src/registry/factory";
 
 test("path label preserves POSIX and Windows names and never creates a link", () => {
@@ -37,12 +37,10 @@ test("state marks remain decorative and distinguish active motion from a complet
 });
 test("hover card keeps owner content available and its accessible trigger initially closed", () => {
   const html = createWebRenderer(createRuntime()).renderToHtml(
-    <HoverCard
-      id="preview"
-      disabled
-      trigger={(bindings) => <button {...bindings}>Preview</button>}
-      content={<p>Host content</p>}
-    />,
+    <HoverCard disabled>
+      <HoverCardTrigger render={(bindings) => <button {...bindings}>Preview</button>} />
+      <HoverCardContent id="preview">{<p>Host content</p>}</HoverCardContent>
+    </HoverCard>,
   );
   expect(html).toContain("Host content");
   expect(html).toContain('aria-controls="preview"');

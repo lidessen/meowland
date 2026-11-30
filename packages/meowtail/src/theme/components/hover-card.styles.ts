@@ -1,37 +1,30 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 import type { HoverCard } from "../../components/hover-card";
-import type { LegacyPopup as Popover } from "../../internal/legacy-popup";
 import { ui } from "../utilities";
 const hoverCardPartRefs = parts<typeof HoverCard>("hover-card");
-const popoverPartRefs = parts<typeof Popover>("legacy-popup");
 export const hoverCardStyles = css`
   ${hoverCardPartRefs.root} {
     display: block;
     min-width: 0;
   }
-  ${popoverPartRefs.panel}:has(> ${hoverCardPartRefs.content}) {
-    padding: 0;
+  ${hoverCardPartRefs.content} {
     width: 244px;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: ${uiTokens.radius.overlay};
+    max-block-size: min(420px, var(--available-height, 90dvh));
+    overflow: auto;
+    overflow-wrap: anywhere;
     background: ${uiTokens.inverse.surface};
     color: ${uiTokens.inverse.ink};
-    backdrop-filter: none;
+    box-shadow: ${uiTokens.shadow.float};
   }
-  ${popoverPartRefs.panel}:has(> ${hoverCardPartRefs.content}[data-variant="preview"]) {
+  ${hoverCardPartRefs.root}[data-option-hover-card-variant="preview"] > ${hoverCardPartRefs.content} {
     background: ${uiTokens.surface.overlay};
     color: ${uiTokens.ink.primary};
   }
-  ${hoverCardPartRefs.content} {
-    position: relative;
-    padding: 12px 16px;
-    max-height: 420px;
-    overflow: auto;
-    overflow-wrap: anywhere;
-  }
-  ${hoverCardPartRefs.content}[data-variant="preview"] {
-    max-height: min(420px, calc(100dvh - 32px));
-  }
-  ${hoverCardPartRefs.content}[role="button"] {
+  ${hoverCardPartRefs.copy} {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 12px;
@@ -56,26 +49,26 @@ export const hoverCardStyles = css`
     width: ${uiTokens.icon.small};
     height: ${uiTokens.icon.small};
   }
-  ${hoverCardPartRefs.content}[role="button"]:hover ${hoverCardPartRefs.hint} {
+  ${hoverCardPartRefs.copy}:hover ${hoverCardPartRefs.hint} {
     color: inherit;
   }
   ${hoverCardPartRefs.content} a {
     color: inherit;
     text-underline-offset: 3px;
   }
-  ${hoverCardPartRefs.content}:focus-visible {
+  ${hoverCardPartRefs.copy}:focus-visible {
     ${ui.focus.inset}
     border-radius: ${uiTokens.radius.md};
   }
   /* Copied: the cue turns into a check and the copied label, at full ink. */
   ${hoverCardPartRefs.hint} svg + svg,
-  ${hoverCardPartRefs.content}[data-copy-state="copied"] ${hoverCardPartRefs.hint} svg:first-of-type {
+  ${hoverCardPartRefs.copy}[data-copy-state="copied"] ${hoverCardPartRefs.hint} svg:first-of-type {
     display: none;
   }
-  ${hoverCardPartRefs.content}[data-copy-state="copied"] ${hoverCardPartRefs.hint} svg + svg {
+  ${hoverCardPartRefs.copy}[data-copy-state="copied"] ${hoverCardPartRefs.hint} svg + svg {
     display: block;
   }
-  ${hoverCardPartRefs.content}[data-copy-state="copied"] ${hoverCardPartRefs.hint} {
+  ${hoverCardPartRefs.copy}[data-copy-state="copied"] ${hoverCardPartRefs.hint} {
     color: inherit;
   }
   /* The live status is announced, and shown only for a failure, on its own line below the content. */
@@ -87,7 +80,7 @@ export const hoverCardStyles = css`
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  ${hoverCardPartRefs.content}[data-copy-state="failed"] ${hoverCardPartRefs.feedback} {
+  ${hoverCardPartRefs.copy}[data-copy-state="failed"] ${hoverCardPartRefs.feedback} {
     position: static;
     grid-column: 1 / -1;
     width: auto;
@@ -98,9 +91,8 @@ export const hoverCardStyles = css`
     white-space: normal;
     font: ${uiTokens.type.caption} / ${uiTokens.type.line.caption} ${uiTokens.type.sans};
   }
-  ${popoverPartRefs.panel}
-  > ${hoverCardPartRefs.content}[data-variant="preview"][data-copy-state="failed"]
-  ${hoverCardPartRefs.feedback} {
+  ${hoverCardPartRefs.root}[data-option-hover-card-variant="preview"]
+  ${hoverCardPartRefs.copy}[data-copy-state="failed"] ${hoverCardPartRefs.feedback} {
     color: ${uiTokens.status.danger};
   }
 `;

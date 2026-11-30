@@ -1,9 +1,15 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h, type Props } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { ContextMenu, MenuButton, createMeowtail } from "../../../src/index";
+import {
+  ContextMenu,
+  ContextMenuTrigger,
+  MenuContent,
+  MenuItem,
+  createMeowtail,
+} from "../../../src/index";
 
-test("context menu reuses menu items and opens from the surface", () => {
+test("context menu opens from the surface and shares menu semantics", () => {
   const runtime = createRuntime();
   runtime.use(createMeowtail());
   let surface: Props | undefined;
@@ -15,41 +21,25 @@ test("context menu reuses menu items and opens from the surface", () => {
     },
   });
   const html = createWebRenderer(runtime).renderToHtml(
-    <ContextMenu
-      id="file-actions"
-      onOpenChange={(open) => events.push(String(open))}
-      items={[{ id: "open", label: "Open", onSelect: () => events.push("open") }]}
-    >
-      Region
+    <ContextMenu id="file-actions" onOpenChange={(open) => events.push(String(open))}>
+      <ContextMenuTrigger>Region</ContextMenuTrigger>
+      <MenuContent>
+        <MenuItem>Open</MenuItem>
+      </MenuContent>
     </ContextMenu>,
   );
   expect(html).toContain('data-slot="context-menu"');
   expect(html).toContain('role="menu"');
-  expect(html).toContain("Open");
   expect(surface?.["aria-haspopup"]).toBe("menu");
-  const open = surface!.onContextMenu as (event: {
-    preventDefault(): void;
-    clientX: number;
-    clientY: number;
-  }) => void;
-  open({
-    preventDefault() {},
+  let prevented = false;
+  (surface!.onContextMenu as (event: MouseEvent) => void)({
+    type: "contextmenu",
     clientX: 24,
     clientY: 48,
-  });
-  expect(events).toContain("true");
-});
-
-test("menu button composes a labeled trigger with the existing menu", () => {
-  const runtime = createRuntime();
-  runtime.use(createMeowtail());
-  const html = createWebRenderer(runtime).renderToHtml(
-    <MenuButton id="export" variant="outline" items={[{ id: "text", label: "Plain text" }]}>
-      Export
-    </MenuButton>,
-  );
-  expect(html).toContain("Export");
-  expect(html).toContain('data-slot="button"');
-  expect(html).toContain('role="menu"');
-  expect(html).toContain("Plain text");
+    preventDefault() {
+      prevented = true;
+    },
+  } as MouseEvent);
+  expect(events).toEqual(["true"]);
+  expect(prevented).toBe(true);
 });

@@ -2,10 +2,14 @@ import { expect, test } from "@playwright/test";
 
 test("tooltip permits hover transit, Escape dismissal and normal keyboard navigation", async ({
   page,
+  browserName,
 }) => {
   await page.goto("/canvas.html?story=tooltip");
   const trigger = page.getByRole("button", { name: "Standalone preview", exact: true });
   const tooltip = page.getByRole("tooltip");
+  await expect(trigger).toHaveAccessibleDescription(
+    "View the current component in a standalone window to compare different sizes.",
+  );
   await trigger.hover();
   await expect(tooltip).toBeVisible();
   await tooltip.hover();
@@ -17,11 +21,12 @@ test("tooltip permits hover transit, Escape dismissal and normal keyboard naviga
   await page.keyboard.press("Escape");
   await expect(tooltip).toBeHidden();
   await expect(trigger).toBeFocused();
-  await page.keyboard.press("Tab");
+  const next = browserName === "webkit" ? "Alt+Tab" : "Tab";
+  await page.keyboard.press(next);
   await expect(page.getByRole("textbox", { name: "Next item" })).toBeFocused();
-  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press(`Shift+${next}`);
   await expect(tooltip).toBeVisible();
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(next);
   await expect(tooltip).toBeHidden();
 });
 
@@ -29,13 +34,15 @@ test.describe("touch help", () => {
   test.use({ hasTouch: true });
   test("a touch tap does not open hover help; later keyboard focus still does", async ({
     page,
+    browserName,
   }) => {
     await page.goto("/canvas.html?story=tooltip");
     const trigger = page.getByRole("button", { name: "Standalone preview", exact: true });
     await trigger.tap();
     await expect(page.getByRole("tooltip")).toBeHidden();
     await page.getByRole("textbox", { name: "Next item" }).focus();
-    await trigger.focus();
+    await page.keyboard.press(browserName === "webkit" ? "Shift+Alt+Tab" : "Shift+Tab");
+    await expect(trigger).toBeFocused();
     await expect(page.getByRole("tooltip")).toBeVisible();
   });
 });

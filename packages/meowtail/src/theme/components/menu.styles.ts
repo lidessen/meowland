@@ -7,7 +7,14 @@ export const menuStyles = css`
   ${menuPartRefs.branch} {
     min-width: 0;
   }
-  ${menuPartRefs.root} {
+  ${menuPartRefs.content} {
+    width: max-content;
+    margin: 0;
+    padding: 6px;
+    border: 1px solid ${uiTokens.line.divider};
+    border-radius: ${uiTokens.radius.lg};
+    background: ${uiTokens.surface.overlay};
+    box-shadow: ${uiTokens.shadow.float};
     min-width: 144px;
     max-width: min(360px, 100%);
     font: ${uiTokens.type.body} / ${uiTokens.type.line.bodyCompact} ${uiTokens.type.sans};
@@ -30,18 +37,18 @@ export const menuStyles = css`
     cursor: pointer;
     transition: background-color ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
-  ${menuPartRefs.item}:is(:hover, :focus-visible):not(:disabled) {
+  ${menuPartRefs.item}:is(:hover, :focus-visible):not(:disabled, [aria-disabled="true"]) {
     background: ${uiTokens.state.hover};
     outline: none;
   }
-  ${menuPartRefs.item}:disabled {
+  ${menuPartRefs.item}:is(:disabled, [aria-disabled="true"]) {
     opacity: 0.4;
     cursor: not-allowed;
   }
   ${menuPartRefs.item}[data-danger="true"] {
     color: ${uiTokens.status.danger};
   }
-  ${menuPartRefs.item}[data-danger="true"]:is(:hover, :focus-visible):not(:disabled) {
+  ${menuPartRefs.item}[data-danger="true"]:is(:hover, :focus-visible):not(:disabled, [aria-disabled="true"]) {
     background: color-mix(in srgb, ${uiTokens.status.danger} 10%, transparent);
   }
   ${menuPartRefs.label} {

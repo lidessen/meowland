@@ -25,7 +25,18 @@ export {
   type FieldsetState,
 } from "./fieldset";
 export { AspectRatio, type AspectRatioProps } from "./aspect-ratio";
-export { Tooltip, type TooltipProps, type TooltipTriggerBindings } from "./tooltip";
+export {
+  Tooltip,
+  TooltipTrigger,
+  TooltipContent,
+  createTooltipController,
+  type TooltipContentProps,
+  type TooltipController,
+  type TooltipOpenChangeReason,
+  type TooltipPartProps,
+  type TooltipProps,
+  type TooltipState,
+} from "./tooltip";
 export { Badge, type BadgeProps, badgeOptions } from "./badge";
 export {
   Button,
@@ -352,16 +363,56 @@ export { JsonBlock, type JsonBlockProps } from "./json-block";
 export { ImageLightbox, type ImageLightboxProps } from "./image-lightbox";
 export { Kbd } from "./kbd";
 export { PathLabel } from "./path-label";
-export { HoverCard } from "./hover-card";
+export {
+  HoverCard,
+  HoverCardTrigger,
+  HoverCardContent,
+  HoverCardCopy,
+  createHoverCardController,
+  type HoverCardContentProps,
+  type HoverCardController,
+  type HoverCardCopyLabels,
+  type HoverCardCopyProps,
+  type HoverCardOpenChangeReason,
+  type HoverCardPartProps,
+  type HoverCardProps,
+  type HoverCardState,
+  type HoverCardVirtualAnchor,
+} from "./hover-card";
 export {
   Menu,
+  MenuTrigger,
+  MenuContent,
+  MenuItem,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuSeparator,
+  MenuSub,
+  MenuSubTrigger,
+  MenuSubContent,
+  MenuLabel,
+  MenuIcon,
+  MenuShortcut,
   type MenuProps,
-  type MenuEntry,
-  type MenuAction,
-  type MenuTriggerBindings,
+  type MenuPartProps,
+  type MenuContentProps,
+  type MenuItemProps,
+  type MenuSubProps,
+  type MenuSubTriggerProps,
+  type MenuSubContentProps,
+  type MenuGroupProps,
+  type MenuGroupLabelProps,
+  type MenuSeparatorProps,
+  type MenuLabelProps,
+  type MenuIconProps,
+  type MenuShortcutProps,
 } from "./menu";
-export { MenuButton, type MenuButtonProps } from "./menu-button";
-export { ContextMenu, type ContextMenuProps } from "./context-menu";
+export {
+  ContextMenu,
+  ContextMenuTrigger,
+  type ContextMenuProps,
+  type ContextMenuTriggerProps,
+} from "./context-menu";
 export {
   Toast,
   ToastTitle,

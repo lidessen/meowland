@@ -14,7 +14,10 @@ import {
   ComposerPanel,
   IconButton,
   Icon,
-  MenuButton,
+  Menu,
+  MenuTrigger,
+  MenuContent,
+  MenuItem,
   Stack,
   StatusDot,
   type ComposerSuggestion,
@@ -208,21 +211,29 @@ export const ComposerExtensionsStory = defineStory({
                   <SelectList />
                 </SelectContent>
               </Select>,
-              <MenuButton
-                variant="quiet"
-                size="small"
-                align="end"
-                aria-label="More send options"
-                items={[
-                  {
-                    id: "draft",
-                    label: "Save as draft",
-                    onSelect: () => (log.value = "Saved as draft."),
-                  },
-                ]}
-              >
-                {""}
-              </MenuButton>,
+              <Menu>
+                <MenuTrigger
+                  render={(bindings) => (
+                    <IconButton
+                      {...bindings}
+                      variant="quiet"
+                      size="small"
+                      label="More send options"
+                    >
+                      <Icon name="chevron-down" />
+                    </IconButton>
+                  )}
+                />
+                <MenuContent align="end">
+                  <MenuItem
+                    onAction={() => {
+                      log.value = "Saved as draft.";
+                    }}
+                  >
+                    Save as draft
+                  </MenuItem>
+                </MenuContent>
+              </Menu>,
             ]}
             onSubmit={(event: SubmitEvent) => {
               event.preventDefault();

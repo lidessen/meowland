@@ -16,6 +16,8 @@ import {
   FieldsetContent,
   FieldsetLegend,
   HoverCard,
+  HoverCardTrigger,
+  HoverCardContent,
   Item,
   NumberInput,
   SearchInput,
@@ -437,12 +439,10 @@ test("hover card cancels pending opens and closes when disabled changes", async 
   const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
   const originalGetComputedStyle = Object.getOwnPropertyDescriptor(globalThis, "getComputedStyle");
   const view = mountComponent(
-    <HoverCard
-      disabled={disabled}
-      openDelay={20}
-      content="Preview"
-      trigger={(bindings) => <button {...bindings}>Open preview</button>}
-    />,
+    <HoverCard disabled={disabled} delay={20}>
+      <HoverCardTrigger render={(bindings) => <button {...bindings}>Open preview</button>} />
+      <HoverCardContent>Preview</HoverCardContent>
+    </HoverCard>,
   );
   try {
     const dom = view.host.ownerDocument.defaultView!;

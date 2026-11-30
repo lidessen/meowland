@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Compose menus from trigger, content and item parts. Menus share positioning,
+  keyboard focus and dismissal with context menus and submenus.
+- Use shared popup positioning and hover behavior in Tooltip and HoverCard, with
+  named trigger and content parts and optional copy on a preview.
 - Give ChatStatus a live presence value and expose pending, streaming and error
   separately on the message root.
 - Compose NavigationRail from one family of parts. Native navigation links and

@@ -312,6 +312,11 @@
       "source": "src/components/context-menu.tsx"
     },
     {
+      "name": "context-menu-trigger",
+      "symbol": "ContextMenuTrigger",
+      "source": "src/components/context-menu.tsx"
+    },
+    {
       "name": "credential-source",
       "symbol": "CredentialSource",
       "source": "src/components/credential-source.tsx"
@@ -467,6 +472,21 @@
       "source": "src/components/hover-card.tsx"
     },
     {
+      "name": "hover-card-content",
+      "symbol": "HoverCardContent",
+      "source": "src/components/hover-card.tsx"
+    },
+    {
+      "name": "hover-card-copy",
+      "symbol": "HoverCardCopy",
+      "source": "src/components/hover-card.tsx"
+    },
+    {
+      "name": "hover-card-trigger",
+      "symbol": "HoverCardTrigger",
+      "source": "src/components/hover-card.tsx"
+    },
+    {
       "name": "icon-button",
       "symbol": "IconButton",
       "source": "src/components/icon-button.tsx"
@@ -542,9 +562,64 @@
       "source": "src/components/menu.tsx"
     },
     {
-      "name": "menu-button",
-      "symbol": "MenuButton",
-      "source": "src/components/menu-button.tsx"
+      "name": "menu-content",
+      "symbol": "MenuContent",
+      "source": "src/components/menu.tsx"
+    },
+    {
+      "name": "menu-group",
+      "symbol": "MenuGroup",
+      "source": "src/components/menu.tsx"
+    },
+    {
+      "name": "menu-group-label",
+      "symbol": "MenuGroupLabel",
+      "source": "src/components/menu.tsx"
+    },
+    {
+      "name": "menu-icon",
+      "symbol": "MenuIcon",
+      "source": "src/components/menu.tsx"
+    },
+    {
+      "name": "menu-item",
+      "symbol": "MenuItem",
+      "source": "src/components/menu.tsx"
+    },
+    {
+      "name": "menu-label",
+      "symbol": "MenuLabel",
+      "source": "src/components/menu.tsx"
+    },
+    {
+      "name": "menu-separator",
+      "symbol": "MenuSeparator",
+      "source": "src/components/menu.tsx"
+    },
+    {
+      "name": "menu-shortcut",
+      "symbol": "MenuShortcut",
+      "source": "src/components/menu.tsx"
+    },
+    {
+      "name": "menu-sub",
+      "symbol": "MenuSub",
+      "source": "src/components/menu.tsx"
+    },
+    {
+      "name": "menu-sub-content",
+      "symbol": "MenuSubContent",
+      "source": "src/components/menu.tsx"
+    },
+    {
+      "name": "menu-sub-trigger",
+      "symbol": "MenuSubTrigger",
+      "source": "src/components/menu.tsx"
+    },
+    {
+      "name": "menu-trigger",
+      "symbol": "MenuTrigger",
+      "source": "src/components/menu.tsx"
     },
     {
       "name": "mermaid-diagram",
@@ -1092,6 +1167,16 @@
       "source": "src/components/tooltip.tsx"
     },
     {
+      "name": "tooltip-content",
+      "symbol": "TooltipContent",
+      "source": "src/components/tooltip.tsx"
+    },
+    {
+      "name": "tooltip-trigger",
+      "symbol": "TooltipTrigger",
+      "source": "src/components/tooltip.tsx"
+    },
+    {
       "name": "tree-view",
       "symbol": "TreeView",
       "source": "src/components/tree-view.tsx"
@@ -1204,11 +1289,6 @@
       "detail": "onValueChange"
     },
     {
-      "component": "context-menu",
-      "kind": "change-details",
-      "detail": "onOpenChange"
-    },
-    {
       "component": "dialog-header",
       "kind": "retired-prop",
       "detail": "descriptionId"
@@ -1222,11 +1302,6 @@
       "component": "entry",
       "kind": "retired-prop",
       "detail": "href"
-    },
-    {
-      "component": "hover-card",
-      "kind": "retired-prop",
-      "detail": "trigger"
     },
     {
       "component": "image-lightbox",
@@ -1247,36 +1322,6 @@
       "component": "list-row",
       "kind": "legacy-state",
       "detail": "data-state"
-    },
-    {
-      "component": "menu-button",
-      "kind": "change-details",
-      "detail": "onOpenChange"
-    },
-    {
-      "component": "menu",
-      "kind": "change-details",
-      "detail": "onOpenChange"
-    },
-    {
-      "component": "menu",
-      "kind": "retired-prop",
-      "detail": "anchorElement"
-    },
-    {
-      "component": "menu",
-      "kind": "retired-prop",
-      "detail": "anchorRect"
-    },
-    {
-      "component": "menu",
-      "kind": "retired-prop",
-      "detail": "placement"
-    },
-    {
-      "component": "menu",
-      "kind": "retired-prop",
-      "detail": "trigger"
     },
     {
       "component": "mermaid-diagram",
@@ -1357,11 +1402,6 @@
       "component": "toast-title",
       "kind": "props-uninspected",
       "detail": "ToastTitle"
-    },
-    {
-      "component": "tooltip",
-      "kind": "retired-prop",
-      "detail": "trigger"
     },
     {
       "component": "tree-view",

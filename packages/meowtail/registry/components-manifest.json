@@ -2707,23 +2707,15 @@
   {
     "name": "context-menu",
     "symbol": "ContextMenu",
-    "description": "Right-click or Shift+F10 opens the existing Menu, including nested items.",
+    "description": "A menu opened at a pointer position or by the keyboard context-menu key.",
     "status": "Beta",
-    "parts": ["root"],
+    "parts": ["root", "trigger"],
     "options": {},
     "props": [
       {
         "name": "id",
         "type": "string",
         "optional": true,
-        "description": "Base id for the ARIA references this component wires; generated when omitted.",
-        "default": "elementId(\"context-menu\")",
-        "liveness": "unknown"
-      },
-      {
-        "name": "items",
-        "type": "readonly MenuEntry[]",
-        "optional": false,
         "liveness": "unknown"
       },
       {
@@ -2733,22 +2725,34 @@
         "liveness": "signal"
       },
       {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
         "name": "onOpenChange",
-        "type": "(open: boolean) => void",
+        "type": "(open: boolean, details: ChangeDetails<PopupChangeReason>) => void",
         "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "dismissible",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "onDismissAttempt",
+        "type": "(attempt: { reason: PopupChangeReason; event: Event }) => void",
         "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "children",
-        "type": "Child",
+        "name": "render",
+        "type": "(props: Props, state: { readonly open: Signal<boolean> }) => Child",
         "optional": true,
-        "liveness": "unknown"
+        "liveness": "signal"
       }
     ],
     "extends": ["Props"],
@@ -3464,92 +3468,81 @@
   {
     "name": "hover-card",
     "symbol": "HoverCard",
-    "description": "A preview card that opens while a trigger is hovered or focused; its text stays selectable. Popover owns positioning, Escape, outside dismissal and focus.",
+    "description": "Opens a supplementary preview from a pointer, the keyboard, or a tap.",
     "status": "Beta",
-    "parts": ["root", "content", "body", "hint", "feedback"],
-    "options": {},
+    "parts": ["root", "trigger", "content", "copy", "body", "hint", "feedback"],
+    "agentActions": ["setOpen"],
+    "options": {
+      "variant": {
+        "values": ["compact", "preview"],
+        "default": "compact"
+      }
+    },
     "props": [
       {
-        "name": "id",
-        "type": "string",
+        "name": "open",
+        "type": "MaybeSignal<boolean>",
         "optional": true,
-        "description": "Base id for the ARIA references this component wires; generated when omitted.",
-        "default": "elementId(\"hover-card\")",
-        "liveness": "unknown"
+        "liveness": "signal"
       },
       {
-        "name": "trigger",
-        "type": "(bindings: PopoverTriggerBindings) => Child",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "content",
-        "type": "Child",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "openDelay",
-        "type": "number",
+        "name": "defaultOpen",
+        "type": "boolean",
         "optional": true,
-        "default": "500",
         "liveness": "unknown"
       },
       {
         "name": "disabled",
         "type": "MaybeSignal<boolean>",
         "optional": true,
-        "default": "false",
         "liveness": "signal"
       },
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "onOpenChange",
+        "type": "(open: boolean, details: ChangeDetails<HoverCardOpenChangeReason>) => void",
         "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "variant",
-        "type": "\"compact\" | \"preview\"",
+        "name": "dismissible",
+        "type": "MaybeSignal<boolean>",
         "optional": true,
-        "default": "\"compact\"",
-        "liveness": "unknown"
+        "liveness": "signal"
       },
       {
-        "name": "widthAnchor",
-        "type": "() => HTMLElement | null",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "copyText",
-        "type": "string",
+        "name": "onDismissAttempt",
+        "type": "(attempt: { reason: HoverCardOpenChangeReason; event: Event }) => void",
         "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "copyLabel",
-        "type": "string",
+        "name": "controller",
+        "type": "HoverCardController",
         "optional": true,
-        "default": "\"Copy\"",
         "liveness": "unknown"
       },
       {
-        "name": "copiedLabel",
-        "type": "string",
+        "name": "delay",
+        "type": "number",
         "optional": true,
-        "default": "\"Copied\"",
+        "default": "500",
         "liveness": "unknown"
       },
       {
-        "name": "onCopy",
-        "type": "(text: string) => Promise<void>",
+        "name": "closeDelay",
+        "type": "number",
+        "optional": true,
+        "default": "120",
+        "liveness": "unknown"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props, state: HoverCardState) => Child",
         "optional": true,
         "liveness": "unknown"
       }
     ],
-    "extends": ["Props"],
+    "extends": ["Props", "ThemedProps<typeof hoverCardOptions>"],
     "behaviors": [],
     "examples": ["hover-card-states", "hover-card"]
   },
@@ -4222,10 +4215,12 @@
   {
     "name": "menu",
     "symbol": "Menu",
-    "description": "A list of actions in a popover, with keyboard navigation and nested submenus.",
+    "description": "A command menu. Use MenuTrigger and MenuContent to compose its surface.",
     "status": "Beta",
     "parts": [
       "root",
+      "trigger",
+      "content",
       "item",
       "icon",
       "label",
@@ -4235,26 +4230,14 @@
       "separator",
       "branch"
     ],
+    "agentActions": ["open", "close", "setOpen", "press"],
     "options": {},
     "props": [
       {
         "name": "id",
         "type": "string",
         "optional": true,
-        "description": "Base id for the ARIA references this component wires; generated when omitted.",
         "default": "elementId(\"menu\")",
-        "liveness": "unknown"
-      },
-      {
-        "name": "trigger",
-        "type": "(bindings: MenuTriggerBindings) => Child",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "items",
-        "type": "readonly MenuEntry[]",
-        "optional": false,
         "liveness": "unknown"
       },
       {
@@ -4264,54 +4247,40 @@
         "liveness": "signal"
       },
       {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
         "name": "onOpenChange",
-        "type": "(open: boolean) => void",
+        "type": "(open: boolean, details: ChangeDetails<PopupChangeReason>) => void",
         "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "align",
-        "type": "\"start\" | \"end\"",
+        "name": "dismissible",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "true",
+        "liveness": "signal"
+      },
+      {
+        "name": "onDismissAttempt",
+        "type": "(attempt: { reason: PopupChangeReason; event: Event }) => void",
         "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "anchorRect",
-        "type": "() => DOMRect",
+        "name": "render",
+        "type": "(props: Props, state: { readonly open: Signal<boolean> }) => Child",
         "optional": true,
-        "description": "Position against a point such as a right-click, instead of the trigger box.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "anchorElement",
-        "type": "() => HTMLElement | null",
-        "optional": true,
-        "description": "Element whose layout defines a custom rect; observed by the same autoUpdate.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "placement",
-        "type": "\"bottom\" | \"right\"",
-        "optional": true,
-        "default": "\"bottom\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "closeAncestors",
-        "type": "() => void",
-        "optional": true,
-        "liveness": "unknown"
+        "liveness": "signal"
       }
     ],
     "extends": ["Props"],
-    "behaviors": ["createRovingFocus", "createTypeahead", "isTypeaheadKey"],
-    "examples": ["menu-actions", "menu-nested"]
+    "behaviors": [],
+    "examples": ["menu-button", "menu-actions", "menu-nested"]
   },
   {
     "name": "mermaid-diagram",
@@ -7776,30 +7745,52 @@
   {
     "name": "tooltip",
     "symbol": "Tooltip",
-    "description": "Non-interactive help. Popover owns positioning, top-layer dismissal and cleanup.",
+    "description": "Provides supplemental help on keyboard focus and pointer hover.",
     "status": "Beta",
-    "parts": ["root", "content"],
+    "parts": ["root", "trigger", "content"],
+    "agentActions": ["setOpen"],
     "options": {},
     "props": [
       {
-        "name": "id",
-        "type": "string",
+        "name": "open",
+        "type": "MaybeSignal<boolean>",
         "optional": true,
-        "description": "Base id for the ARIA references this component wires; generated when omitted.",
-        "default": "elementId(\"tooltip\")",
+        "liveness": "signal"
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "content",
-        "type": "string",
-        "optional": false,
+        "name": "disabled",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean, details: ChangeDetails<TooltipOpenChangeReason>) => void",
+        "optional": true,
         "liveness": "unknown"
       },
       {
-        "name": "trigger",
-        "type": "(bindings: TooltipTriggerBindings) => Child",
-        "optional": false,
-        "description": "Use a focusable control with its own accessible name; this is supplementary text.",
+        "name": "dismissible",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "onDismissAttempt",
+        "type": "(attempt: { reason: TooltipOpenChangeReason; event: Event }) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "controller",
+        "type": "TooltipController",
+        "optional": true,
         "liveness": "unknown"
       },
       {
@@ -7810,8 +7801,15 @@
         "liveness": "unknown"
       },
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "closeDelay",
+        "type": "number",
+        "optional": true,
+        "default": "120",
+        "liveness": "unknown"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props, state: TooltipState) => Child",
         "optional": true,
         "liveness": "unknown"
       }

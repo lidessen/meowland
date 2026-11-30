@@ -1,349 +1,603 @@
-import { h, type Child, type Props, type Context } from "meowjsx";
-import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { createRovingFocus, createTypeahead, isTypeaheadKey } from "../behaviors";
 import {
-  LegacyPopup as Popover,
-  type LegacyPopupTriggerBindings as PopoverTriggerBindings,
-} from "../internal/legacy-popup";
-import { Icon } from "../icons/icon";
-import { activeElementInRoot, elementByIdInRoot } from "../shared/dom-root";
+  composePartRef,
+  createContext,
+  h,
+  useContext,
+  type Child,
+  type Context,
+  type Props,
+} from "meowjsx";
+import { derived, mapSignal, signal, unwrap, type MaybeSignal, type Signal } from "meowjsx/signal";
+import { deferStaticAttribute } from "meowjsx/web";
+import { createTypeahead, isTypeaheadKey } from "../behaviors";
+import { bindAgentActions } from "../internal/agent-actions";
+import { createAnnouncements } from "../internal/announcer";
+import { createPopup } from "../internal/popup";
+import {
+  createActivationOrigin,
+  createChangeDetails,
+  type ActionChangeReason,
+  type ChangeDetails,
+  type PopupChangeReason,
+} from "../shared/change-details";
+import { activeElementInRoot } from "../shared/dom-root";
 import { elementId } from "../shared/element-id";
+import type { PopoverAnchor } from "./popover";
 
-export interface MenuAction {
-  id: string;
-  label: string;
-  icon?: Child;
-  shortcut?: string;
-  disabled?: boolean;
-  danger?: boolean;
-  onSelect?: () => void;
-  children?: readonly MenuEntry[];
-}
-export type MenuEntry =
-  | MenuAction
-  | { type: "separator"; id: string }
-  | { type: "group"; id: string; label: string; items: readonly MenuAction[] };
-export interface MenuTriggerBindings extends PopoverTriggerBindings {
-  "aria-haspopup": "menu";
-  onKeyDown: (event: KeyboardEvent) => void;
-}
 export interface MenuProps extends Props {
-  /** Base id for the ARIA references this component wires; generated when omitted. */
   id?: string;
-  trigger: (bindings: MenuTriggerBindings) => Child;
-  items: readonly MenuEntry[];
   open?: MaybeSignal<boolean>;
-  onOpenChange?: (open: boolean) => void;
-  align?: "start" | "end";
-  /** Position against a point such as a right-click, instead of the trigger box. */
-  anchorRect?: () => DOMRect;
-  /** Element whose layout defines a custom rect; observed by the same autoUpdate. */
-  anchorElement?: () => HTMLElement | null;
-  className?: Props["className"];
+  defaultOpen?: boolean;
+  onOpenChange?: (open: boolean, details: ChangeDetails<PopupChangeReason>) => void;
+  dismissible?: MaybeSignal<boolean>;
+  onDismissAttempt?: (attempt: { reason: PopupChangeReason; event: Event }) => void;
+  render?: (props: Props, state: { readonly open: Signal<boolean> }) => Child;
+}
+interface MenuScope {
+  id: string;
+  state: Signal<boolean>;
+  parts: Context<typeof Menu>["parts"];
+  parent?: MenuScope;
+  children: Set<MenuScope>;
+  root: HTMLElement | null;
+  trigger: HTMLElement | null;
+  content: HTMLElement | null;
+  contentId: ReturnType<typeof signal<string>>;
+  triggerId: ReturnType<typeof signal<string | undefined>>;
+  point?: { x: number; y: number };
+  request(next: boolean, reason: PopupChangeReason, event?: Event, source?: "agent"): boolean;
+  closeTree(reason: PopupChangeReason, event?: Event): void;
+  focusEdge(last?: boolean): void;
+  sync(): void;
+  reanchor(): void;
+  attach(element: HTMLElement): () => void;
+  configure(settings: Parameters<ReturnType<typeof createPopup>["configure"]>[0]): void;
+}
+const menuContext = createContext<MenuScope | undefined>(undefined);
+export function useMenuScope(): MenuScope {
+  const scope = useContext(menuContext);
+  if (!scope) throw new Error("Menu parts must be rendered inside Menu");
+  return scope;
+}
+function rows(scope: MenuScope): HTMLElement[] {
+  return Array.from(scope.content?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []).filter(
+    (element) =>
+      element.closest('[role="menu"]') === scope.content &&
+      !element.matches(':disabled, [aria-disabled="true"]'),
+  );
 }
 
-/** Action menu. Popover owns placement, outside dismissal, Escape and focus return. */
-interface MenuLevelProps extends MenuProps {
-  placement?: "bottom" | "right";
-  closeAncestors?: () => void;
-}
-/** A list of actions in a popover, with keyboard navigation and nested submenus. */
+/** A command menu. Use MenuTrigger and MenuContent to compose its surface. */
 export function Menu(
   {
     id = elementId("menu"),
-    trigger,
-    items,
     open,
+    defaultOpen,
     onOpenChange,
-    align,
-    className,
-    placement = "bottom",
-    closeAncestors,
-    anchorRect,
-    anchorElement,
-  }: MenuLevelProps,
+    dismissible = true,
+    onDismissAttempt,
+    children,
+    render,
+    ref,
+    ...props
+  }: MenuProps,
   context: Context<typeof Menu>,
 ) {
-  const local = signal(false);
-  const state = open !== undefined ? open : local;
-  let root: HTMLElement | undefined;
-  const actions = items.flatMap((item) =>
-    !("type" in item) ? [item] : item.type === "group" ? item.items : [],
-  );
-  const first = actions.find((item) => !item.disabled)?.id ?? null;
-  const stop = signal<string | null>(first);
-  const search = createTypeahead(500);
-  const children: Array<() => void> = [];
-  const buttons = () =>
-    Array.from(
-      root?.querySelectorAll<HTMLButtonElement>('button[role="menuitem"]:not(:disabled)') ?? [],
-    ).filter((button) => button.closest('[role="menu"]') === root);
-  const roving = createRovingFocus({
-    stop,
-    orientation: "vertical",
-    loop: true,
-    items: () => buttons().map((el) => ({ key: el.dataset.menuId!, el })),
-  });
-  context.onCleanup(() => roving.dispose());
-  const request = (next: boolean) => {
-    if (open === undefined) local.value = next;
-    onOpenChange?.(next);
-    if (!next) {
-      search.reset();
-      stop.value = first;
-      children.forEach((close) => close());
-    }
-  };
-  context.effect(() => {
-    if (!unwrap(state)) {
-      children.forEach((close) => close());
-      search.reset();
-      stop.value = first;
-    }
-  });
-  const focusEdge = (last = false) =>
-    queueMicrotask(() => {
-      if (!unwrap(state) || !root?.isConnected) return;
-      const rows = buttons();
-      (last ? rows.at(-1) : rows[0])?.focus();
-    });
-  const renderAction = (item: MenuAction): Child => {
-    const contents = [
-      item.icon ? (
-        <span aria-hidden={"true"} ref={[context.parts.icon]}>
-          {item.icon}
-        </span>
-      ) : null,
-      <span ref={[context.parts.label]}>{item.label}</span>,
-      item.shortcut ? (
-        <span aria-hidden={"true"} ref={[context.parts.shortcut]}>
-          {item.shortcut}
-        </span>
-      ) : null,
-    ];
-    if (item.children) {
-      const childOpen = signal(false);
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      const clear = () => {
-        clearTimeout(timer);
-        timer = undefined;
-      };
-      const close = () => {
-        clear();
-        childOpen.value = false;
-      };
-      children.push(close);
-      context.onCleanup(clear);
-      const childId = `${id}-submenu-${item.id}`;
-      const openChild = () => {
-        if (item.disabled) return;
-        clear();
-        children.forEach((other) => {
-          if (other !== close) other();
+  const parent = useContext(menuContext);
+  const local = signal(defaultOpen ?? false);
+  const current = open === undefined ? local : open;
+  const state = derived(() => Boolean(unwrap(current)));
+  const scope: MenuScope = {
+    id,
+    state,
+    parts: context.parts,
+    parent,
+    children: new Set(),
+    root: null,
+    trigger: null,
+    content: null,
+    contentId: signal(id),
+    triggerId: signal<string | undefined>(undefined),
+    request(next, reason, event, source) {
+      if (next === state.value) return false;
+      if (
+        next &&
+        ((parent && !parent.state.value) ||
+          scope.trigger?.matches(':disabled, [aria-disabled="true"]'))
+      )
+        return false;
+      if (
+        !next &&
+        (reason === "escape-key" || reason === "outside-press" || reason === "focus-out")
+      ) {
+        if (event) onDismissAttempt?.({ reason, event });
+        if (!unwrap(dismissible)) return false;
+      }
+      if (open !== undefined && !onOpenChange) return false;
+      const details = createChangeDetails(reason, event, source);
+      onOpenChange?.(next, details);
+      if (details.canceled) return false;
+      if (open === undefined) local.value = next;
+      if (next)
+        parent?.children.forEach((child) => {
+          if (child !== scope) child.request(false, "close-press", event);
         });
-        childOpen.value = true;
+      else scope.children.forEach((child) => child.request(false, "close-press", event));
+      popup.sync();
+      return true;
+    },
+    closeTree(reason, event) {
+      scope.request(false, reason, event);
+      parent?.closeTree(reason, event);
+    },
+    focusEdge(last = false) {
+      queueMicrotask(() => {
+        if (state.value) (last ? rows(scope).at(-1) : rows(scope)[0])?.focus();
+      });
+    },
+    sync: () => popup.sync(),
+    reanchor: () => popup.reanchor(),
+    attach(element) {
+      scope.content = element;
+      const detach = popup.attach(element);
+      return () => {
+        detach();
+        if (scope.content === element) scope.content = null;
       };
-      const focusChild = () =>
-        queueMicrotask(() => {
-          if (root)
-            elementByIdInRoot(root, childId)
-              ?.querySelector<HTMLButtonElement>('button[role="menuitem"]:not(:disabled)')
-              ?.focus();
+    },
+    configure: (settings) => popup.configure(settings),
+  };
+  const popup = createPopup({
+    getOpen: () => state.value,
+    anchor: () => scope.trigger ?? scope.root,
+    requestClose(reason, event) {
+      if (reason === "outside-press" && parent) {
+        let insideAncestor = false;
+        for (let level: MenuScope | undefined = parent; level; level = level.parent)
+          if (level.content && event.composedPath().includes(level.content)) insideAncestor = true;
+        if (!insideAncestor) {
+          scope.closeTree(reason, event);
+          return !state.value;
+        }
+      }
+      return scope.request(false, reason, event);
+    },
+  });
+  parent?.children.add(scope);
+  const unsubscribe = state.subscribe((value) => {
+    if (!value) scope.children.forEach((child) => child.request(false, "close-press"));
+    else
+      parent?.children.forEach((child) => {
+        if (child !== scope) child.request(false, "close-press");
+      });
+    popup.sync();
+  });
+  context.onCleanup(() => {
+    unsubscribe();
+    parent?.children.delete(scope);
+  });
+  const bindings: Props = {
+    ...props,
+    "data-open": mapSignal(state, (value) => (value ? "" : undefined)),
+    ref: [
+      composePartRef(context.parts.root),
+      ref,
+      (element: HTMLElement) => {
+        scope.root = element;
+        const revoke = bindAgentActions(element, context.parts.root, {
+          open: () => scope.request(true, "imperative", undefined, "agent"),
+          close: () => scope.request(false, "imperative", undefined, "agent"),
+          setOpen: (value) =>
+            typeof value === "boolean" && scope.request(value, "imperative", undefined, "agent"),
         });
-      return (
-        <div
-          onPointerEnter={(event: PointerEvent) => {
-            if (event.pointerType !== "touch") openChild();
-          }}
-          onPointerLeave={() => {
-            clear();
-            timer = setTimeout(close, 180);
-          }}
-          ref={[context.parts.branch]}
-        >
-          {
-            <Menu
-              id={childId}
-              items={item.children}
-              open={childOpen}
-              placement="right"
-              onOpenChange={(next) => {
-                if (next) openChild();
-                else close();
-              }}
-              closeAncestors={() => {
-                request(false);
-                closeAncestors?.();
-              }}
-              trigger={(bindings) => (
-                <button
-                  {...bindings}
-                  role={"menuitem"}
-                  type={"button"}
-                  tabIndex={derived(() => (unwrap(state) && stop.value === item.id ? 0 : -1))}
-                  onFocus={() => {
-                    stop.value = item.id;
-                  }}
-                  disabled={item.disabled}
-                  data-menu-id={item.id}
-                  data-menu-label={item.label}
-                  onClick={() => {
-                    openChild();
-                    focusChild();
-                  }}
-                  onKeyDown={(event: KeyboardEvent) => {
-                    if (event.key === "ArrowRight" && !event.isComposing) {
-                      event.preventDefault();
-                      event.stopPropagation();
-                      openChild();
-                      focusChild();
-                    }
-                  }}
-                  ref={[context.parts.item]}
-                >
-                  {contents}
-                  {<Icon name="chevron-right" />}
-                </button>
-              )}
-            />
-          }
-        </div>
-      );
-    }
-    return (
-      <button
-        type={"button"}
-        role={"menuitem"}
-        tabIndex={derived(() => (unwrap(state) && stop.value === item.id ? 0 : -1))}
-        onFocus={() => {
-          stop.value = item.id;
-        }}
-        disabled={item.disabled}
-        data-menu-id={item.id}
-        data-menu-label={item.label}
-        data-danger={item.danger ? "true" : undefined}
-        onClick={() => {
-          if (item.disabled) return;
-          // Close before invoking the action so its own focus move remains authoritative.
-          request(false);
-          closeAncestors?.();
-          item.onSelect?.();
-        }}
-        ref={[context.parts.item]}
-      >
-        {contents}
-      </button>
-    );
+        return () => {
+          revoke?.();
+          if (scope.root === element) scope.root = null;
+        };
+      },
+    ],
+    children: <menuContext.Provider value={scope}>{children}</menuContext.Provider>,
   };
-  const keydown = (event: KeyboardEvent) => {
-    if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
-    const target = event.target as Element | null;
-    if (target?.closest && target.closest('[role="menu"]') !== root) return;
-    if (event.key === "ArrowLeft" && placement === "right") {
-      event.preventDefault();
-      event.stopPropagation();
-      request(false);
-      return;
-    }
-    const rows = buttons();
-    const current = rows.findIndex((row) => root && row === activeElementInRoot(root));
-    if (event.key === "Tab") {
-      // Dismiss the whole action surface and let native Tab continue.
-      request(false);
-      closeAncestors?.();
-      event.stopPropagation();
-      return;
-    }
-    if (roving.keydown(event)) return;
-    if (isTypeaheadKey(event) && (event.key !== " " || search.active())) {
-      const next = search(
-        event.key,
-        rows.map((row) => row.dataset.menuLabel ?? ""),
-        current,
-      );
-      if (next >= 0) {
-        event.preventDefault();
-        roving.focus(rows[next]!.dataset.menuId!);
-      }
-    }
-  };
-  return (
-    <Popover
-      id={id}
-      open={state}
-      align={align}
-      placement={placement}
-      anchorRect={anchorRect}
-      anchorElement={anchorElement}
-      onOpenChange={(next) => {
-        request(next);
-        if (next) focusEdge();
-      }}
-      trigger={(bindings) =>
-        trigger({
-          ...bindings,
-          "aria-haspopup": "menu",
-          onKeyDown: (event) => {
-            if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
-            if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-            event.preventDefault();
-            request(true);
-            focusEdge(event.key === "ArrowUp");
-          },
-        })
-      }
-    >
-      {
-        <div
-          className={className}
-          role={"menu"}
-          aria-labelledby={`${id}-trigger`}
-          onKeyDown={keydown}
-          ref={[
-            context.parts.root,
-            (element: HTMLElement) => {
-              root = element;
-              // A menu tree dismisses as one action surface on outside pointer input.
-              // Escape still delegates one level at a time to Popover's layer stack.
-              const outside = (event: PointerEvent) => {
-                if (placement !== "bottom" || !unwrap(state)) return;
-                const anchor = elementByIdInRoot(element, `${id}-trigger`);
-                const path = event.composedPath();
-                if (!path.includes(element) && (!anchor || !path.includes(anchor))) request(false);
-              };
-              element.ownerDocument.addEventListener("pointerdown", outside, true);
-              return () => {
-                element.ownerDocument.removeEventListener("pointerdown", outside, true);
-                root = undefined;
-              };
-            },
-          ]}
-        >
-          {items.map((item) => {
-            if (!("type" in item)) return renderAction(item);
-            if (item.type === "separator")
-              return <div role={"separator"} ref={[context.parts.separator]}></div>;
-            return (
-              <div
-                role={"group"}
-                aria-labelledby={`${id}-group-${item.id}`}
-                ref={[context.parts.group]}
-              >
-                {
-                  <div id={`${id}-group-${item.id}`} ref={[context.parts.heading]}>
-                    {item.label}
-                  </div>
-                }
-                {item.items.map(renderAction)}
-              </div>
-            );
-          })}
-        </div>
-      }
-    </Popover>
-  );
+  return render ? render(bindings, { open: state }) : <div {...bindings} />;
 }
 Menu.meta = {
   name: "menu",
-  parts: ["root", "item", "icon", "label", "shortcut", "group", "heading", "separator", "branch"],
+  parts: [
+    "root",
+    "trigger",
+    "content",
+    "item",
+    "icon",
+    "label",
+    "shortcut",
+    "group",
+    "heading",
+    "separator",
+    "branch",
+  ],
+  agent: ["open", "close", "setOpen", "press"],
 } as const;
+
+export interface MenuPartProps extends Props {
+  render?: (props: Props, state: { readonly open: Signal<boolean> }) => Child;
+}
+export function MenuTrigger({ children, render, ref, ...props }: MenuPartProps) {
+  const scope = useMenuScope();
+  const sub = !!scope.parent;
+  const id = typeof props.id === "string" ? props.id : `${scope.id}-trigger`;
+  scope.triggerId.value = id;
+  const bindings: Props = {
+    ...props,
+    id,
+    type: "button",
+    role: sub ? "menuitem" : undefined,
+    "aria-haspopup": "menu",
+    "aria-expanded": mapSignal(scope.state, String),
+    "aria-controls": deferStaticAttribute(scope.contentId),
+    "data-open": mapSignal(scope.state, (value) => (value ? "" : undefined)),
+    ref: [
+      composePartRef(scope.parts.trigger),
+      ...(sub ? [composePartRef(scope.parts.item)] : []),
+      ref,
+      (element: HTMLElement) => {
+        scope.trigger = element;
+        scope.sync();
+        return () => {
+          if (scope.trigger === element) {
+            scope.trigger = null;
+            if (scope.triggerId.value === id) scope.triggerId.value = undefined;
+          }
+        };
+      },
+    ],
+    onKeyDown: (event: KeyboardEvent) => {
+      if (typeof props.onKeyDown === "function") props.onKeyDown(event);
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        (event.currentTarget as HTMLElement).matches(':disabled, [aria-disabled="true"]')
+      )
+        return;
+      if (
+        (!sub && (event.key === "ArrowDown" || event.key === "ArrowUp")) ||
+        (sub && event.key === "ArrowRight")
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        scope.request(true, "trigger-press", event);
+        scope.focusEdge(event.key === "ArrowUp");
+      }
+    },
+    onClick: (event: MouseEvent) => {
+      if (typeof props.onClick === "function") props.onClick(event);
+      if (
+        event.defaultPrevented ||
+        (event.currentTarget as HTMLElement).matches(':disabled, [aria-disabled="true"]')
+      )
+        return;
+      scope.request(sub ? true : !scope.state.value, "trigger-press", event);
+      if (scope.state.value) scope.focusEdge();
+    },
+  };
+  return render ? (
+    render(bindings, { open: scope.state })
+  ) : (
+    <button {...bindings}>{children}</button>
+  );
+}
+export interface MenuSubTriggerProps extends MenuPartProps {}
+export function MenuSubTrigger(props: MenuSubTriggerProps) {
+  return MenuTrigger(props);
+}
+
+export interface MenuContentProps extends MenuPartProps {
+  side?: "top" | "bottom" | "left" | "right";
+  align?: "start" | "center" | "end";
+  sideOffset?: number;
+  alignOffset?: number;
+  collisionPadding?: number;
+  anchor?: PopoverAnchor;
+}
+export function MenuContent({
+  children,
+  render,
+  ref,
+  side,
+  align,
+  sideOffset,
+  alignOffset,
+  collisionPadding,
+  anchor,
+  ...props
+}: MenuContentProps) {
+  const scope = useMenuScope();
+  const search = createTypeahead(500);
+  const id = typeof props.id === "string" ? props.id : scope.id;
+  scope.contentId.value = id;
+  const readAnchor = () => (typeof anchor === "function" ? anchor() : anchor);
+  scope.configure({
+    side: side ?? (scope.parent ? "right" : "bottom"),
+    align,
+    sideOffset,
+    alignOffset,
+    collisionPadding,
+    anchorRect: () => {
+      const value = scope.point ?? readAnchor();
+      if (value && "getBoundingClientRect" in value) return value.getBoundingClientRect();
+      if (!value && (scope.trigger ?? scope.root))
+        return (scope.trigger ?? scope.root)!.getBoundingClientRect();
+      const view = scope.root?.ownerDocument.defaultView;
+      if (!view) throw new Error("Menu anchor is not attached to a document");
+      return view.DOMRect.fromRect(value ?? {});
+    },
+    anchorElement: () => {
+      const value = readAnchor();
+      return value && "getBoundingClientRect" in value
+        ? (value as HTMLElement)
+        : (scope.trigger ?? scope.root);
+    },
+  });
+  const bindings: Props = {
+    "aria-labelledby": deferStaticAttribute(scope.triggerId),
+    ...props,
+    id,
+    popover: "manual",
+    role: "menu",
+    tabIndex: -1,
+    "data-open": mapSignal(scope.state, (value) => (value ? "" : undefined)),
+    "data-closed": mapSignal(scope.state, (value) => (value ? undefined : "")),
+    ref: [composePartRef(scope.parts.content), ref, scope.attach],
+    onKeyDown: (event: KeyboardEvent) => {
+      if (typeof props.onKeyDown === "function") props.onKeyDown(event);
+      if (event.defaultPrevented || event.isComposing) return;
+      const target = event.target as Element | null;
+      if (target?.closest('[role="menu"]') !== scope.content) return;
+      if (event.key === "Tab" && !event.ctrlKey && !event.metaKey) {
+        scope.closeTree("close-press", event);
+        event.stopPropagation();
+        return;
+      }
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === "ArrowLeft" && scope.parent) {
+        event.preventDefault();
+        event.stopPropagation();
+        scope.request(false, "close-press", event);
+        return;
+      }
+      const items = rows(scope);
+      if (!items.length) return;
+      const index = items.findIndex((item) => item === activeElementInRoot(item));
+      let next = -1;
+      if (event.key === "ArrowDown") next = (index + 1) % items.length;
+      else if (event.key === "ArrowUp") next = (index + items.length - 1) % items.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = items.length - 1;
+      else if (isTypeaheadKey(event) && (event.key !== " " || search.active()))
+        next = search(
+          event.key,
+          items.map(
+            (item) =>
+              item.querySelector<HTMLElement>('[data-slot="menu-label"]')?.textContent?.trim() ??
+              item.textContent?.trim() ??
+              "",
+          ),
+          index,
+        );
+      if (next >= 0) {
+        event.preventDefault();
+        items[next]!.focus();
+      }
+    },
+  };
+  return render ? render(bindings, { open: scope.state }) : <div {...bindings}>{children}</div>;
+}
+export interface MenuSubContentProps extends MenuContentProps {}
+export function MenuSubContent(props: MenuSubContentProps) {
+  return MenuContent(props);
+}
+
+export interface MenuItemProps extends Props {
+  disabled?: MaybeSignal<boolean>;
+  onAction?: (details: ChangeDetails<ActionChangeReason>) => void | Promise<void>;
+  render?: (
+    props: Props,
+    state: {
+      readonly disabled: Signal<boolean>;
+      readonly pending: Signal<boolean>;
+      readonly error: Signal<boolean>;
+    },
+  ) => Child;
+}
+export function MenuItem(
+  { children, render, ref, disabled = false, onAction, ...props }: MenuItemProps,
+  context: Context<typeof Menu>,
+) {
+  const scope = useMenuScope();
+  const unavailable = derived(() => Boolean(unwrap(disabled)));
+  const pending = signal(false),
+    error = signal(false);
+  const announcements = onAction ? createAnnouncements(context.runtime) : undefined;
+  const origin = createActivationOrigin();
+  let element: HTMLElement | undefined;
+  let programmatic: { accepted: boolean; source: "agent" } | undefined;
+  let alive = true;
+  context.onCleanup(() => {
+    alive = false;
+  });
+  const bindings: Props = {
+    ...props,
+    role: "menuitem",
+    type: "button",
+    tabIndex: -1,
+    disabled: unavailable,
+    "aria-disabled": mapSignal(unavailable, (value) => (value ? "true" : undefined)),
+    ref: [
+      composePartRef(scope.parts.item),
+      ref,
+      (node: HTMLElement) => {
+        element = node;
+        const revoke = bindAgentActions(node, scope.parts.item, {
+          press: () => {
+            if (!element?.isConnected || unavailable.value || pending.value) return false;
+            for (let level: MenuScope | undefined = scope; level; level = level.parent)
+              if (!level.state.value) return false;
+            const request = { accepted: false, source: "agent" as const };
+            programmatic = request;
+            try {
+              element.click();
+              return request.accepted;
+            } finally {
+              programmatic = undefined;
+            }
+          },
+        });
+        return () => {
+          revoke?.();
+          if (element === node) element = undefined;
+        };
+      },
+    ],
+    onKeyDown: (event: KeyboardEvent) => {
+      origin.remember(event);
+      if (typeof props.onKeyDown === "function") props.onKeyDown(event);
+      if (
+        !event.defaultPrevented &&
+        event.key === " " &&
+        !event.isComposing &&
+        !event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        (event.currentTarget as HTMLElement).matches("a[href]")
+      ) {
+        event.preventDefault();
+        (event.currentTarget as HTMLElement).click();
+      }
+    },
+    onClick: (event: MouseEvent) => {
+      if (unavailable.value || pending.value) {
+        event.preventDefault();
+        return;
+      }
+      if (typeof props.onClick === "function") props.onClick(event);
+      if (event.defaultPrevented) return;
+      const details = createChangeDetails(
+        programmatic ? "imperative" : "action-press",
+        programmatic ? undefined : origin.take(event),
+        programmatic?.source,
+      );
+      let result: void | Promise<void>;
+      try {
+        result = onAction?.(details);
+      } catch {
+        error.value = true;
+        announcements?.announce("Action failed.", "assertive");
+        event.preventDefault();
+        return;
+      }
+      if (details.canceled) {
+        event.preventDefault();
+        return;
+      }
+      if (result) {
+        pending.value = true;
+        void result
+          .catch(() => {
+            if (alive) {
+              error.value = true;
+              announcements?.announce("Action failed.", "assertive");
+            }
+          })
+          .finally(() => {
+            if (alive) pending.value = false;
+          });
+      }
+      if (programmatic) programmatic.accepted = true;
+      scope.closeTree("close-press", event);
+    },
+  };
+  return render ? (
+    render(bindings, { disabled: unavailable, pending, error })
+  ) : (
+    <button {...bindings}>{children}</button>
+  );
+}
+
+export interface MenuSubProps {
+  children?: Child;
+}
+export function MenuSub({ children }: MenuSubProps) {
+  const parent = useMenuScope();
+  let close: ReturnType<typeof setTimeout> | undefined;
+  const open = signal(false);
+  return (
+    <div
+      ref={[composePartRef(parent.parts.branch), () => () => clearTimeout(close)]}
+      onPointerEnter={(event: PointerEvent) => {
+        const trigger = (event.currentTarget as HTMLElement).querySelector<HTMLElement>(
+          '[aria-haspopup="menu"]',
+        );
+        if (
+          event.pointerType !== "touch" &&
+          trigger &&
+          !trigger.matches(':disabled, [aria-disabled="true"]')
+        ) {
+          clearTimeout(close);
+          open.value = true;
+        }
+      }}
+      onPointerLeave={() => {
+        clearTimeout(close);
+        close = setTimeout(() => {
+          open.value = false;
+        }, 180);
+      }}
+    >
+      <Menu
+        open={open}
+        onOpenChange={(value) => {
+          open.value = value;
+        }}
+      >
+        {children}
+      </Menu>
+    </div>
+  );
+}
+
+function part(
+  name: "group" | "heading" | "separator" | "label" | "icon" | "shortcut",
+  role?: string,
+) {
+  return ({ children, render, ref, ...props }: MenuPartProps) => {
+    const scope = useMenuScope();
+    const bindings: Props = { ...props, role, ref: [composePartRef(scope.parts[name]), ref] };
+    return render ? render(bindings, { open: scope.state }) : <div {...bindings}>{children}</div>;
+  };
+}
+export interface MenuGroupProps extends MenuPartProps {}
+export function MenuGroup(props: MenuGroupProps) {
+  return part("group", "group")(props);
+}
+export interface MenuGroupLabelProps extends MenuPartProps {}
+export function MenuGroupLabel(props: MenuGroupLabelProps) {
+  return part("heading")(props);
+}
+export interface MenuSeparatorProps extends MenuPartProps {}
+export function MenuSeparator(props: MenuSeparatorProps) {
+  return part("separator", "separator")(props);
+}
+export interface MenuLabelProps extends MenuPartProps {}
+export function MenuLabel(props: MenuLabelProps) {
+  return part("label")(props);
+}
+export interface MenuIconProps extends MenuPartProps {}
+export function MenuIcon(props: MenuIconProps) {
+  return part("icon")(props);
+}
+export interface MenuShortcutProps extends MenuPartProps {}
+export function MenuShortcut(props: MenuShortcutProps) {
+  return part("shortcut")(props);
+}

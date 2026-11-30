@@ -1,6 +1,6 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { Button, HoverCard } from "meowtail";
+import { Button, HoverCard, HoverCardTrigger, HoverCardContent, HoverCardCopy } from "meowtail";
 import { Specimen, Specimens } from "./specimen";
 
 export const HoverCardStatesStory = defineStory({
@@ -14,27 +14,30 @@ export const HoverCardStatesStory = defineStory({
   render: () => (
     <Specimens>
       <Specimen label="Preview and copy" align="start">
-        <HoverCard
-          openDelay={200}
-          copyText="docs/project-notes.md"
-          trigger={(bindings) => (
-            <Button variant="outline" {...bindings}>
-              Project notes
-            </Button>
-          )}
-          content="docs/project-notes.md"
-        />
+        <HoverCard delay={200}>
+          <HoverCardTrigger
+            render={(bindings) => (
+              <Button variant="outline" {...bindings}>
+                Project notes
+              </Button>
+            )}
+          />
+          <HoverCardContent>
+            <HoverCardCopy text="docs/project-notes.md">docs/project-notes.md</HoverCardCopy>
+          </HoverCardContent>
+        </HoverCard>
       </Specimen>
       <Specimen label="Unavailable" align="start">
-        <HoverCard
-          disabled
-          trigger={(bindings) => (
-            <Button variant="outline" {...bindings}>
-              Unavailable preview
-            </Button>
-          )}
-          content="This preview is unavailable."
-        />
+        <HoverCard disabled>
+          <HoverCardTrigger
+            render={(bindings) => (
+              <Button variant="outline" {...bindings}>
+                Unavailable preview
+              </Button>
+            )}
+          />
+          <HoverCardContent>This preview is unavailable.</HoverCardContent>
+        </HoverCard>
       </Specimen>
     </Specimens>
   ),

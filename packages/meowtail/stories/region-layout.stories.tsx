@@ -12,6 +12,12 @@ import {
   mountRegionLayout,
   Button,
   Menu,
+  MenuTrigger,
+  MenuContent,
+  MenuItem,
+  MenuSub,
+  MenuSubTrigger,
+  MenuSubContent,
   Select,
   SelectContent,
   SelectIndicator,
@@ -168,39 +174,37 @@ export const IsolatedRegionStory = defineStory({
         const selected = signal("Not selected");
         const mounted = render(
           <Stack align="start">
-            <Menu
-              id="isolated-menu"
-              trigger={(bindings) => <Button {...bindings}>Region actions</Button>}
-              items={[
-                {
-                  id: "read",
-                  label: "Read",
-                  onSelect: () => {
+            <Menu id="isolated-menu">
+              <MenuTrigger render={(bindings) => <Button {...bindings}>Region actions</Button>} />
+              <MenuContent>
+                <MenuItem
+                  onAction={() => {
                     selected.value = "Read";
-                  },
-                },
-                {
-                  id: "copy",
-                  label: "Copy",
-                  onSelect: () => {
+                  }}
+                >
+                  Read
+                </MenuItem>
+                <MenuItem
+                  onAction={() => {
                     selected.value = "Copy";
-                  },
-                },
-                {
-                  id: "more",
-                  label: "More",
-                  children: [
-                    {
-                      id: "detail",
-                      label: "View details",
-                      onSelect: () => {
+                  }}
+                >
+                  Copy
+                </MenuItem>
+                <MenuSub>
+                  <MenuSubTrigger>More</MenuSubTrigger>
+                  <MenuSubContent>
+                    <MenuItem
+                      onAction={() => {
                         selected.value = "Details";
-                      },
-                    },
-                  ],
-                },
-              ]}
-            />
+                      }}
+                    >
+                      View details
+                    </MenuItem>
+                  </MenuSubContent>
+                </MenuSub>
+              </MenuContent>
+            </Menu>
             <Select
               id="isolated-choice"
               items={[

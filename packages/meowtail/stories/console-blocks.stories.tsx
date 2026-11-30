@@ -4,6 +4,7 @@ import { defineStory } from "meowbook";
 import {
   Alert,
   Button,
+  MenuItem,
   CodeBlock,
   Icon,
   Inline,
@@ -1045,7 +1046,7 @@ function ComposerExample() {
           },
         },
       ]}
-      more={{ label: "More creation options", items: [{ id: "draft", label: "Save as draft" }] }}
+      more={{ label: "More creation options", items: <MenuItem>Save as draft</MenuItem> }}
       submitLabel="Create & run"
       hint="Enter to create & run · Shift+Enter for a new line"
       triggers={[

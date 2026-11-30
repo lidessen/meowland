@@ -49,3 +49,22 @@ The integrated build passed public type checks, lint, format, bundle budgets,
 and 1,221 Bun tests. The related browser suites passed 21 tests in Chromium and
 8 in WebKit. The isolated NavigationRail candidate was also installed from local
 tarballs and rendered through the public entry point in a separate application.
+
+## Menus and hover surfaces
+
+`Menu` and `ContextMenu` use the shared popup engine, with composed items and
+submenus. Escape closes the active level and returns focus to its trigger. Tab
+lets the browser continue outside the menu. Anchor items retain their native
+activation behavior, and the context menu can reposition against a new pointer
+location without remounting the collection.
+
+`Tooltip` and `HoverCard` share pointer and keyboard handling as well as popup
+placement. The tooltip permits pointer transit into its content, associates its
+help with the trigger, and suppresses automatic opening from a touch tap.
+Keyboard focus can still open it after the tap. `HoverCardCopy` owns copy
+feedback and protects the host's active text selection.
+
+The related integrated suites passed 74 tests in Chromium and 32 in WebKit.
+The docs build produced 195 pages. The touch assertion uses each engine's
+keyboard focus navigation in an emulated touch context. Real phone and screen
+reader behavior remain unverified.

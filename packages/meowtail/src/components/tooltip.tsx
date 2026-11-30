@@ -1,99 +1,193 @@
-import { h, type Child, type Context, type Props } from "meowjsx";
-import { signal } from "meowjsx/signal";
-import { LegacyPopup as Popover } from "../internal/legacy-popup";
+import {
+  composePartRef,
+  createContext,
+  h,
+  useContext,
+  type Child,
+  type Context,
+  type Props,
+} from "meowjsx";
+import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
+import { deferStaticAttribute } from "meowjsx/web";
+import { bindAgentActions } from "../internal/agent-actions";
+import {
+  createHoverPopup,
+  createHoverPopupController,
+  type HoverPopupChangeReason,
+  type HoverPopupController,
+} from "../internal/hover-popup";
+import type { ChangeDetails } from "../shared/change-details";
 import { elementId } from "../shared/element-id";
 
-export interface TooltipTriggerBindings {
-  id: string;
-  "aria-describedby": string;
+export type TooltipOpenChangeReason = HoverPopupChangeReason;
+export type TooltipController = HoverPopupController;
+export function createTooltipController(): TooltipController {
+  return createHoverPopupController();
+}
+
+export interface TooltipState {
+  readonly open: ReadableSignal<boolean>;
+  readonly disabled: ReadableSignal<boolean>;
 }
 export interface TooltipProps extends Props {
-  /** Base id for the ARIA references this component wires; generated when omitted. */
-  id?: string;
-  content: string;
-  /** Use a focusable control with its own accessible name; this is supplementary text. */
-  trigger: (bindings: TooltipTriggerBindings) => Child;
+  content?: never;
+  trigger?: never;
+  open?: MaybeSignal<boolean>;
+  defaultOpen?: boolean;
+  disabled?: MaybeSignal<boolean>;
+  onOpenChange?: (open: boolean, details: ChangeDetails<TooltipOpenChangeReason>) => void;
+  dismissible?: MaybeSignal<boolean>;
+  onDismissAttempt?: (attempt: { reason: TooltipOpenChangeReason; event: Event }) => void;
+  controller?: TooltipController;
   delay?: number;
-  className?: Props["className"];
+  closeDelay?: number;
+  render?: (props: Props, state: TooltipState) => Child;
 }
-/** Non-interactive help. Popover owns positioning, top-layer dismissal and cleanup. */
+export interface TooltipPartProps extends Props {
+  render?: (props: Props, state: TooltipState) => Child;
+}
+export interface TooltipContentProps extends TooltipPartProps {
+  role?: never;
+  side?: "top" | "bottom" | "left" | "right";
+  align?: "start" | "center" | "end";
+  sideOffset?: number;
+  alignOffset?: number;
+  collisionPadding?: number;
+}
+
+const tooltipScope = createContext<{
+  parts: Context<typeof Tooltip>["parts"];
+  popup: ReturnType<typeof createHoverPopup>;
+  contentId: ReturnType<typeof signal<ReadableSignal<string> | undefined>>;
+  defaultId(): string;
+} | null>(null);
+
+function useTooltip() {
+  const scope = useContext(tooltipScope);
+  if (!scope) throw new Error("Tooltip parts require Tooltip");
+  return scope;
+}
+
+/** Provides supplemental help on keyboard focus and pointer hover. */
 export function Tooltip(
-  { id = elementId("tooltip"), content, trigger, delay = 350, className, ref }: TooltipProps,
+  {
+    id,
+    content: _content,
+    trigger: _trigger,
+    open,
+    defaultOpen,
+    disabled,
+    onOpenChange,
+    dismissible,
+    onDismissAttempt,
+    delay = 350,
+    closeDelay = 120,
+    controller,
+    render,
+    children,
+    ref,
+    ...props
+  }: TooltipProps,
   context: Context<typeof Tooltip>,
 ) {
-  const open = signal(false);
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  let hovered = false;
-  let focused = false;
-  let dismissed = false;
-  let touchInteraction = false;
-  const clear = () => {
-    if (timer !== undefined) clearTimeout(timer);
-    timer = undefined;
+  const popup = createHoverPopup({
+    open,
+    defaultOpen,
+    disabled,
+    onOpenChange,
+    dismissible,
+    onDismissAttempt,
+    delay,
+    closeDelay,
+    controller,
+    touch: "ignore",
+  });
+  context.onCleanup(popup.dispose);
+  const contentId = signal<ReadableSignal<string> | undefined>(undefined);
+  let generated: string | undefined;
+  const scope = {
+    parts: context.parts,
+    popup,
+    contentId,
+    defaultId: () =>
+      (generated ??= typeof id === "string" ? `${id}-content` : elementId("tooltip")),
   };
-  const close = () => {
-    clear();
-    open.value = false;
+  const bindings: Props = {
+    ...props,
+    ...popup.rootEvents(props),
+    id,
+    "data-open": derived(() => (popup.state.open.value ? "" : undefined)),
+    ref: [
+      composePartRef(context.parts.root),
+      popup.rootRef,
+      (root: HTMLElement) =>
+        bindAgentActions(root, context.parts.root, {
+          setOpen: (next) =>
+            typeof next === "boolean" && popup.request(next, "imperative", undefined, "agent"),
+        }),
+      ref,
+    ],
+    children: <tooltipScope.Provider value={scope}>{children}</tooltipScope.Provider>,
   };
-  context.onCleanup(clear);
-  return (
-    <span
-      className={className}
-      ref={[context.parts.root, ref, () => () => clear()]}
-      onPointerEnter={(event: PointerEvent) => {
-        if (event.pointerType === "touch") return;
-        touchInteraction = false;
-        hovered = true;
-        clear();
-        if (!dismissed)
-          timer = setTimeout(
-            () => {
-              open.value = true;
-            },
-            Math.max(0, delay),
-          );
-      }}
-      onPointerDown={(event: PointerEvent) => {
-        touchInteraction = event.pointerType === "touch";
-        if (touchInteraction) close();
-      }}
-      onPointerLeave={() => {
-        hovered = false;
-        dismissed = false;
-        clear();
-        // A small transit interval lets the pointer cross the anchor-panel gap.
-        if (!focused) timer = setTimeout(close, 120);
-      }}
-      onFocusIn={() => {
-        focused = true;
-        clear();
-        if (!dismissed && !touchInteraction) open.value = true;
-      }}
-      onFocusOut={(event: FocusEvent) => {
-        if ((event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null))
-          return;
-        focused = false;
-        touchInteraction = false;
-        dismissed = false;
-        if (!hovered) close();
-      }}
-    >
-      <Popover
-        id={id}
-        triggerId={`${id}-trigger`}
-        open={open}
-        role="tooltip"
-        onOpenChange={(next: boolean) => {
-          if (!next) {
-            dismissed = true;
-            close();
-          }
-        }}
-        trigger={() => trigger({ id: `${id}-trigger`, "aria-describedby": id })}
-      >
-        <span ref={context.parts.content}>{content}</span>
-      </Popover>
-    </span>
-  );
+  return render ? render(bindings, popup.state) : <span {...bindings} />;
 }
-Tooltip.meta = { name: "tooltip", parts: ["root", "content"] } as const;
+Tooltip.meta = {
+  name: "tooltip",
+  parts: ["root", "trigger", "content"],
+  agent: ["setOpen"],
+} as const;
+
+export function TooltipTrigger({ render, ref, ...props }: TooltipPartProps) {
+  const { parts, popup, contentId } = useTooltip();
+  const bindings: Props = {
+    ...props,
+    "aria-describedby": deferStaticAttribute(
+      derived(() => {
+        const authored = unwrap(props["aria-describedby"]);
+        const ids =
+          typeof authored === "string" ? authored.trim().split(/\s+/).filter(Boolean) : [];
+        const own = contentId.value?.value;
+        return [...new Set(own ? [...ids, own] : ids)].join(" ") || undefined;
+      }),
+    ),
+    ref: [composePartRef(parts.trigger), popup.triggerRef, ref],
+  };
+  return render ? render(bindings, popup.state) : <button type="button" {...bindings} />;
+}
+
+/** Supplies noninteractive text associated with the trigger. */
+export function TooltipContent({
+  id,
+  role: _role,
+  side = "bottom",
+  align = "start",
+  sideOffset,
+  alignOffset,
+  collisionPadding,
+  render,
+  ref,
+  ...props
+}: TooltipContentProps) {
+  const { parts, popup, contentId, defaultId } = useTooltip();
+  if (contentId.value) throw new Error("A Tooltip can have one content part");
+  const current = derived(() => (unwrap(id) as string | undefined) ?? defaultId());
+  contentId.value = current;
+  popup.configure({ side, align, sideOffset, alignOffset, collisionPadding });
+  const bindings: Props = {
+    ...props,
+    id: current,
+    role: "tooltip",
+    popover: "manual",
+    "data-open": derived(() => (popup.state.open.value ? "" : undefined)),
+    "data-closed": derived(() => (popup.state.open.value ? undefined : "")),
+    ref: [
+      composePartRef(parts.content),
+      popup.attach,
+      () => () => {
+        if (contentId.value === current) contentId.value = undefined;
+      },
+      ref,
+    ],
+  };
+  return render ? render(bindings, popup.state) : <span {...bindings} />;
+}

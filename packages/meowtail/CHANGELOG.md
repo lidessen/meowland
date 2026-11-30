@@ -10,7 +10,10 @@
   live activity line, a notice slot and an async send that keeps a failed draft), the console's
   remaining pages (`coordination-board`, `goal-tracker`, `definition-catalog`, `system-status`
   with `WorkSummary`, and `form-card`, all built on a shared `RecordCard` whose header (`CardRow`)
-  keeps the title, its count and one link on a single line at any width) and `task-composer` (starting agent work from one prompt: `@`
+  keeps the title, its count and one link on a single line at any width) and `task-composer`.
+  Blocks leave out what the host cannot provide instead of rendering it inert: AgentChat shows no
+  composer without `onSend`, ConsoleShell no command trigger without `onCommand`, and a
+  definition's unreadable `enabled` or `runs` reads as unknown or is left out (starting agent work from one prompt: `@`
   references and context chips, project, runner and model choices, more ways to submit, starter
   prompts while the draft is empty, and feedback). A composer with many settings keeps two or three
   inline (`placement: "inline"`) and puts the rest in an options panel behind one button that names

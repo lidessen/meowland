@@ -254,6 +254,7 @@ export const ConsoleTasksBlockStory = defineStory({
       <ConsoleShell
         workspace="Workcells"
         navigationLabel="Console"
+        onCommand={() => {}}
         navigation={navigation}
         tabs={tabs}
         activeId="tasks"
@@ -368,6 +369,7 @@ export const ConsoleInboxBlockStory = defineStory({
       <ConsoleShell
         workspace="Workcells"
         navigationLabel="Console"
+        onCommand={() => {}}
         navigation={navigation}
         tabs={tabs}
         activeId="inbox"
@@ -495,6 +497,7 @@ export const ConsoleRunBlockStory = defineStory({
       <ConsoleShell
         workspace="Workcells"
         navigationLabel="Console"
+        onCommand={() => {}}
         navigation={navigation}
         tabs={tabs}
         activeId="runs"
@@ -560,6 +563,7 @@ export const ConsoleCellsBlockStory = defineStory({
       <ConsoleShell
         workspace="Workcells"
         navigationLabel="Console"
+        onCommand={() => {}}
         navigation={navigation}
         tabs={tabs}
         activeId="cells"
@@ -662,6 +666,7 @@ export const ConsoleChatBlockStory = defineStory({
       <ConsoleShell
         workspace="Workcells"
         navigationLabel="Console"
+        onCommand={() => {}}
         navigation={navigation}
         tabs={tabs}
         activeId="tasks"
@@ -1066,6 +1071,7 @@ export const ConsoleComposerBlockStory = defineStory({
       <ConsoleShell
         workspace="Workcells"
         navigationLabel="Console"
+        onCommand={() => {}}
         navigation={navigation}
         tabs={tabs}
         activeId="tasks"
@@ -1084,6 +1090,7 @@ const shell = (activeId: string, title: string, children: Child) => (
     <ConsoleShell
       workspace="Workcells"
       navigationLabel="Console"
+      onCommand={() => {}}
       navigation={navigation}
       tabs={tabs}
       activeId={activeId}

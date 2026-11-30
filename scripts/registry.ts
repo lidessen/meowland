@@ -12,6 +12,7 @@ export interface RegistryItem {
   type: string;
   title?: string;
   description?: string;
+  categories?: string[];
   dependencies?: string[];
   devDependencies?: string[];
   registryDependencies?: string[];
@@ -147,7 +148,7 @@ export async function validateRegistry(
     for (const key of ["title", "description"])
       if (item[key] !== undefined && !string(item[key]))
         throw new Error(`Invalid ${key} in ${item.name}`);
-    for (const key of ["dependencies", "devDependencies", "registryDependencies"])
+    for (const key of ["categories", "dependencies", "devDependencies", "registryDependencies"])
       if (item[key] !== undefined && !strings(item[key]))
         throw new Error(`Invalid ${key} in ${item.name}`);
     for (const file of item.files) {

@@ -15,7 +15,8 @@
           "type": "registry:block",
           "target": "blocks/workbench-shell.tsx"
         }
-      ]
+      ],
+      "categories": ["shell", "layout"]
     },
     {
       "name": "list-and-detail",
@@ -29,7 +30,8 @@
           "type": "registry:block",
           "target": "blocks/list-and-detail.tsx"
         }
-      ]
+      ],
+      "categories": ["layout", "lists"]
     },
     {
       "name": "docs-shell",
@@ -43,7 +45,8 @@
           "type": "registry:block",
           "target": "blocks/docs-shell.tsx"
         }
-      ]
+      ],
+      "categories": ["shell", "documentation"]
     },
     {
       "name": "ottr",
@@ -57,7 +60,8 @@
           "type": "registry:theme",
           "target": "themes/ottr.json"
         }
-      ]
+      ],
+      "categories": ["theme"]
     },
     {
       "name": "pine",
@@ -71,7 +75,8 @@
           "type": "registry:theme",
           "target": "themes/pine.json"
         }
-      ]
+      ],
+      "categories": ["theme"]
     },
     {
       "name": "iris",
@@ -85,7 +90,8 @@
           "type": "registry:theme",
           "target": "themes/iris.json"
         }
-      ]
+      ],
+      "categories": ["theme"]
     },
     {
       "name": "console-parts",
@@ -99,7 +105,8 @@
           "type": "registry:block",
           "target": "blocks/console-parts.tsx"
         }
-      ]
+      ],
+      "categories": ["workbench", "agents"]
     },
     {
       "name": "console-shell",
@@ -113,7 +120,8 @@
           "type": "registry:block",
           "target": "blocks/console-shell.tsx"
         }
-      ]
+      ],
+      "categories": ["shell", "agents"]
     },
     {
       "name": "task-workbench",
@@ -128,7 +136,8 @@
           "target": "blocks/task-workbench.tsx"
         }
       ],
-      "registryDependencies": ["console-parts"]
+      "registryDependencies": ["console-parts"],
+      "categories": ["workbench", "tasks"]
     },
     {
       "name": "run-detail",
@@ -143,7 +152,8 @@
           "target": "blocks/run-detail.tsx"
         }
       ],
-      "registryDependencies": ["console-parts"]
+      "registryDependencies": ["console-parts"],
+      "categories": ["logs", "runs"]
     },
     {
       "name": "resource-grid",
@@ -157,7 +167,8 @@
           "type": "registry:block",
           "target": "blocks/resource-grid.tsx"
         }
-      ]
+      ],
+      "categories": ["dashboard", "resources"]
     },
     {
       "name": "task-composer",
@@ -171,7 +182,8 @@
           "type": "registry:block",
           "target": "blocks/task-composer.tsx"
         }
-      ]
+      ],
+      "categories": ["forms", "tasks"]
     },
     {
       "name": "coordination-board",
@@ -186,7 +198,8 @@
           "target": "blocks/coordination-board.tsx"
         }
       ],
-      "registryDependencies": ["console-parts"]
+      "registryDependencies": ["console-parts"],
+      "categories": ["dashboard", "overview"]
     },
     {
       "name": "goal-tracker",
@@ -201,7 +214,8 @@
           "target": "blocks/goal-tracker.tsx"
         }
       ],
-      "registryDependencies": ["coordination-board"]
+      "registryDependencies": ["coordination-board"],
+      "categories": ["goals", "tasks"]
     },
     {
       "name": "definition-catalog",
@@ -216,7 +230,8 @@
           "target": "blocks/definition-catalog.tsx"
         }
       ],
-      "registryDependencies": ["console-parts"]
+      "registryDependencies": ["console-parts"],
+      "categories": ["catalog", "runs"]
     },
     {
       "name": "system-status",
@@ -231,7 +246,8 @@
           "target": "blocks/system-status.tsx"
         }
       ],
-      "registryDependencies": ["console-parts"]
+      "registryDependencies": ["console-parts"],
+      "categories": ["dashboard", "overview"]
     },
     {
       "name": "form-card",
@@ -245,7 +261,8 @@
           "type": "registry:block",
           "target": "blocks/form-card.tsx"
         }
-      ]
+      ],
+      "categories": ["forms"]
     },
     {
       "name": "agent-chat",
@@ -260,7 +277,8 @@
           "target": "blocks/agent-chat.tsx"
         }
       ],
-      "registryDependencies": ["console-parts"]
+      "registryDependencies": ["console-parts"],
+      "categories": ["chat", "agents"]
     }
   ]
 }

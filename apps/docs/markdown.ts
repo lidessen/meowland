@@ -184,37 +184,79 @@ export function componentMarkdown(component: CatalogComponent, state: DocsState)
   const lines = [
     `# ${component.title}`,
     "",
+    "## Overview",
+    "",
     component.summary ??
       `${displayName(component.title)} has no summary yet; its props and DOM parts follow.`,
     "",
     `Status: ${component.status}.`,
     ...(notes ? ["", notes] : []),
     "",
-    "## Installation",
+    "### Installation",
     "",
     fence(componentInstall(state), "sh"),
     "",
     `Set up the runtime and theme once per app before rendering it: see [${COMPONENT_PACKAGE}](${markdownUrl(`packages/${COMPONENT_PACKAGE}`)}).`,
   ];
+  lines.push(
+    "",
+    "## Anatomy",
+    "",
+    component.meta
+      ? [
+          "| Part | data-slot |",
+          "| --- | --- |",
+          ...componentSlots(component.meta).map(
+            ({ part, slot }) => `| ${codeCell(part)} | ${codeCell(slot)} |`,
+          ),
+          "",
+          `A theme rule addresses these parts with \`parts<typeof ${component.title}>("${component.meta.name}")\` from \`meowcss/meowjsx\`. Pass \`className\` to style an individual instance.`,
+        ].join("\n")
+      : "This component has no registry metadata.",
+  );
+  lines.push("", "## Usage", "");
   if (usage) {
     lines.push(
-      "",
-      "## Usage",
-      "",
       fence(usage.snippet ? `${usage.importLine}\n\n${usage.snippet}` : usage.importLine, "tsx"),
     );
-  }
-  if (component.meta) {
+  } else lines.push("No public root import is available for this entry.");
+  lines.push("", "## Examples", "");
+  if (stories.length) {
     lines.push(
+      borrowed
+        ? `${displayName(component.title)} has no story of its own; these stories draw it inside other components.`
+        : "Each example is a story in the playground; the code is what draws it. Components come from `meowtail`, icons from `meowtail/icons` and Signals from `meowjsx/signal`.",
       "",
-      `The component declares its own metadata as \`${component.meta.name}\`. Install \`createMeowtail()\` once to bind style options in the rendering runtime.`,
+      stories.map((story) => exampleMarkdown(state, story)).join("\n\n"),
     );
-  }
-  lines.push("", "## Props", "", propsMarkdown(component.meta?.style, props));
+  } else lines.push("No story covers this component yet.");
+  lines.push(
+    "",
+    "## Keyboard",
+    "",
+    "Use Tab to move focus between native controls. See the examples for component-specific keys.",
+    "",
+    "## Accessibility",
+    "",
+    "Name interactive elements in their rendered context. The props and examples show the supported roles and naming options.",
+    "",
+    "## Theming",
+    "",
+  );
+  const axes = styleAxes(component.meta?.style);
+  if (axes.length) {
+    lines.push(
+      ...axes.map(
+        ({ axis, choices, default: fallback }) =>
+          `- ${codeCell(axis)} accepts ${choices.map(codeCell).join(", ")}. The default is ${codeCell(fallback)}.`,
+      ),
+    );
+  } else lines.push("The theme paints the documented DOM parts.");
+  lines.push("", "## API", "", "### Props", "", propsMarkdown(component.meta?.style, props));
   if (props?.controller) {
     lines.push(
       "",
-      "## Controller",
+      "### Controller",
       "",
       codeCell(props.controller.name),
       "",
@@ -229,7 +271,7 @@ export function componentMarkdown(component: CatalogComponent, state: DocsState)
   if (props?.reasons?.length) {
     lines.push(
       "",
-      "## Change reasons",
+      "### Change reasons",
       "",
       "| Callback | Reasons |",
       "| --- | --- |",
@@ -241,7 +283,7 @@ export function componentMarkdown(component: CatalogComponent, state: DocsState)
   if (props?.renderState?.length) {
     lines.push(
       "",
-      "## Render state",
+      "### Render state",
       "",
       "| State | Type | Description |",
       "| --- | --- | --- |",
@@ -255,47 +297,19 @@ export function componentMarkdown(component: CatalogComponent, state: DocsState)
   if (variables.length) {
     lines.push(
       "",
-      "## CSS custom properties",
+      "### CSS custom properties",
       "",
       "Properties used by the standard theme rules for this component family.",
       "",
       variables.map(codeCell).join(", "),
     );
   }
-  lines.push(
-    "",
-    "## DOM parts",
-    "",
-    component.meta
-      ? [
-          "| Part | data-slot |",
-          "| --- | --- |",
-          ...componentSlots(component.meta).map(
-            ({ part, slot }) => `| ${codeCell(part)} | ${codeCell(slot)} |`,
-          ),
-          "",
-          `A theme rule addresses these parts with \`parts<typeof ${component.title}>("${component.meta.name}")\` from \`meowcss/meowjsx\`. Pass \`className\` to style an individual instance.`,
-        ].join("\n")
-      : "This component has no registry metadata.",
-  );
+  lines.push("", "## Agent notes", "");
   if (component.meta?.agent?.length) {
     lines.push(
-      "",
       `The root exposes ${component.meta.agent.map((action) => `\`${action}\``).join(", ")} through the agent bridge.`,
     );
-  }
-  if (stories.length) {
-    lines.push(
-      "",
-      "## Examples",
-      "",
-      borrowed
-        ? `${displayName(component.title)} has no story of its own; these stories draw it inside other components.`
-        : "Each example is a story in the playground; the code is what draws it. Components come from `meowtail`, icons from `meowtail/icons` and Signals from `meowjsx/signal`.",
-      "",
-      stories.map((story) => exampleMarkdown(state, story)).join("\n\n"),
-    );
-  }
+  } else lines.push("Use `data-slot` to locate the documented DOM parts.");
   return `${lines.join("\n")}\n`;
 }
 

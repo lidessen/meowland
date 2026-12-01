@@ -284,6 +284,17 @@ describe("the docs pages", () => {
       children: renderPageBody(button.path, documented, noContent),
     });
     const markdown = componentMarkdown(button, documented);
+    expect(Array.from(markdown.matchAll(/^## (.+)$/gm), ([, title]) => title)).toEqual([
+      "Overview",
+      "Anatomy",
+      "Usage",
+      "Examples",
+      "Keyboard",
+      "Accessibility",
+      "Theming",
+      "API",
+      "Agent notes",
+    ]);
     for (const output of [html, markdown]) {
       expect(output).toContain("ButtonController");
       expect(output).toContain("isPending");

@@ -46,7 +46,7 @@ export const DescriptionListStory = defineStory({
         <span>{copy.purpose}</span>
         <DescriptionList aria-label="Work information" data-description-wide>
           <DescriptionItem>
-            <DescriptionItemTerm>copy.version</DescriptionItemTerm>
+            <DescriptionItemTerm>{copy.version}</DescriptionItemTerm>
             {copy.versionValue}
           </DescriptionItem>
           <DescriptionItem>
@@ -74,7 +74,7 @@ export const DescriptionListStory = defineStory({
             <strong>{copy.narrow}</strong>
             <DescriptionList aria-label="Narrow region information">
               <DescriptionItem>
-                <DescriptionItemTerm>copy.version</DescriptionItemTerm>
+                <DescriptionItemTerm>{copy.version}</DescriptionItemTerm>
                 {copy.versionValue}
               </DescriptionItem>
               <DescriptionItem>

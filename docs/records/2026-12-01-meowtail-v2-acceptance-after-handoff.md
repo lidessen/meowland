@@ -1011,3 +1011,29 @@ current Skeleton controller. The application browser suite's four WebKit
 failures remain open. The probes ran in the Playwright 1.63.0 arm64 Linux image
 with no external network and one headless browser at a time.
 [WebKit issue 278455](https://bugs.webkit.org/show_bug.cgi?id=278455)
+
+### Selectable endpoints on both sides of the inert subtree
+
+WebKit painted a native Custom Highlight inside an inert region when both
+range endpoints belonged to selectable text outside it. Live and static
+ranges both painted the text in a rotated, clipped region without changing
+its layout or allowing focus into the inert subtree. A rule limited the
+tint to the selected element.
+
+The wider range still included the excluded inline content. In an
+untransformed fixture, resetting its highlight to a transparent background
+and `currentColor` changed 1,058 pixels on the excluded shadow example and
+586 on the stroke example. Copying the computed shadow restored the
+shadow pixels. Copying `-webkit-text-stroke` into the highlight declaration
+left the stroke difference. An originating-element custom property produced
+the same difference as the transparent highlight. Chromium likewise
+changed excluded stroke pixels when given the wider range. Separate ranges
+at the actual text boundaries are needed to leave excluded paint outside
+the highlight.
+
+WebKit's `VisiblePosition` already has an `AllowUserSelectNone` option.
+`VisibleSelection` canonicalizes its endpoints with the default that skips
+those positions. The author highlight registry is separate from internal
+highlight registries. Those paths identify where to test independent
+endpoint resolution in the engine while retaining native focus handling.
+[WebKit's VisibleSelection](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/editing/VisibleSelection.cpp#L254-L275)

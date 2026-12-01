@@ -403,3 +403,27 @@ the checked-in bytes. Its SHA-256 is
 All 12 gzip checks passed. The JSON resource was 33,729 bytes under a 40,000-byte budget.
 The language sweep found only the two approved Meowslides fixtures. Browser rendering,
 public site deployment and registry publication remain unverified for these revisions.
+
+## Checkbox and Switch form acceptance at `7b84e4a`
+
+The baseline static controls omitted `data-invalid` when the Field error followed the
+input. In the simulated DOM, a shadow form reset left both toggle controllers at their
+previous values, and a document form reset could overwrite a later controller write.
+
+Checkbox and Switch use the same root-aware reset listener as Slider and NumberInput.
+They retain task scheduling to reconcile checked and mixed state after native reset.
+An accepted uncontrolled write after reset capture supersedes restoration of the default.
+The listener still synchronizes the native input with the current state when a write
+happens in a reset listener before the browser applies its default. The test models that
+ordering explicitly because the simulator applies its default before dispatch.
+[HTML Standard form reset](https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#resetting-a-form)
+
+Independent review found that a second, canceled reset could discard an earlier accepted
+one while the task was pending. At `57d8000`, both events retain their own cancellation
+checks. The regression confirmed that the accepted reset still restores the controller.
+
+The Toggle, NumberInput, Slider and Field suites passed 52 tests, including cancellation
+and the mixed checkbox reset. `bun run check` passed 1,375 tests. The docs build produced
+197 pages, the contract audit found zero violations across 456 entries, and all 12 gzip
+checks passed. The language sweep found only the two approved Meowslides fixtures.
+Native browser acceptance at this revision remains unverified.

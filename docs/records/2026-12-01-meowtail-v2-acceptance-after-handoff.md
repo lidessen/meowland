@@ -357,3 +357,21 @@ The targeted Menu, ContextMenu and popup session suites passed 26 simulated DOM 
 found zero violations across 456 entries, and all 11 gzip budgets passed. The language
 sweep found only the two approved Meowslides fixtures. Native popup placement and focus
 for these revisions remain unverified.
+
+## Slider form acceptance at `00637ba`
+
+The simulated Shadow DOM baseline returned `20` from the native range after reset and
+`50` from its controller. A separate static fixture emitted `aria-invalid="true"` on the
+range and omitted `data-invalid` when the Field error appeared after the control.
+
+Slider and NumberInput share the reset listener. It receives document form events from
+attachment, then switches to the mounted root after insertion. It reads the current form
+owner and ignores canceled resets or resets superseded by a controller write. The static
+validity bindings use the final Field state for both attributes. The fixtures verify the
+two regressions, an immediate document reset, cancellation, and a later controller write.
+
+The Slider, NumberInput and Field unit suites passed 41 tests. `bun run check` passed
+1,369 tests. The docs build produced 197 pages, the contract audit found zero violations
+across 456 entries, and all 11 gzip budgets passed. The language sweep found only the
+two approved Meowslides fixtures. Native browser acceptance at this revision remains
+unverified. The Shadow DOM reset fixture runs after the first mount microtask.

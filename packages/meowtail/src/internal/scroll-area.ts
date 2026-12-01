@@ -40,12 +40,16 @@ function registerGeometry(element: HTMLElement): void {
 const controllers = new WeakMap<ScrollAreaController, Binding>();
 const controllerConfiguration = new WeakMap<
   ScrollAreaController,
-  { endThreshold: number; onUpdate: () => void }
+  { endThreshold: number; onUpdate: () => void; deferInitialPlacement?: boolean }
 >();
 
 /** Internal integration for compositions preserving their existing near-end behavior. */
-export function configureScrollAreaForChat(controller: ScrollAreaController, onUpdate: () => void) {
-  controllerConfiguration.set(controller, { endThreshold: 24, onUpdate });
+export function configureScrollAreaForChat(
+  controller: ScrollAreaController,
+  onUpdate: () => void,
+  options?: { deferInitialPlacement?: boolean },
+) {
+  controllerConfiguration.set(controller, { endThreshold: 24, onUpdate, ...options });
 }
 
 /** A reading action can temporarily suspend following without moving the viewport. */
@@ -89,6 +93,8 @@ export function createScrollAreaEngine(options: {
   let observedClientHeight = 0;
   let observedTop = 0;
   let cancelFocusScroll = () => {};
+  let initialPlacementPending = options.stickToEnd && configuration?.deferInitialPlacement === true;
+  let cancelInitialFrame: (() => void) | undefined;
   const bars = new Map<ScrollAreaAxis, HTMLElement>();
   const thumbs = new Map<ScrollAreaAxis, HTMLElement>();
   const activeDrags = new Map<ScrollAreaAxis, () => void>();
@@ -152,16 +158,43 @@ export function createScrollAreaEngine(options: {
     }
     configuration?.onUpdate();
   };
-  const resize = () => {
-    if (!viewport) return;
-    if (initialized && options.stickToEnd && sticking && !jumpingToEnd) {
-      // A resize can arrive before a pending scroll event. Preserve the reader's actual movement,
-      // while treating a browser clamp caused by a smaller scroll range as layout, not input.
-      const max = Math.max(0, viewport.scrollHeight - viewport.clientHeight);
-      const clamped = Math.max(0, Math.min(observedTop, max));
-      if (Math.abs(viewport.scrollTop - clamped) > 1) sticking = atEnd();
+  const finishInitialPlacement = () => {
+    initialPlacementPending = false;
+    cancelInitialFrame?.();
+    cancelInitialFrame = undefined;
+  };
+  const followEnd = (target: HTMLElement) => {
+    const view = initialPlacementPending ? target.ownerDocument.defaultView : undefined;
+    if (!view) {
+      target.scrollTop = target.scrollHeight;
+      return;
     }
-    if (options.stickToEnd && sticking) viewport.scrollTop = viewport.scrollHeight;
+    if (cancelInitialFrame || target.scrollHeight <= target.clientHeight) return;
+
+    // WebKit can move the Assistant transcript after a scroll written during initial layout.
+    const frame = view.requestAnimationFrame(() => resize(true));
+    cancelInitialFrame = () => view.cancelAnimationFrame(frame);
+  };
+  const resize = (alignEnd = false) => {
+    if (!viewport) return;
+    const { clientHeight, scrollHeight, scrollTop } = viewport;
+    const geometryChanged =
+      !initialized || observedHeight !== scrollHeight || observedClientHeight !== clientHeight;
+    if (initialPlacementPending && Math.abs(scrollTop) > 1) {
+      // The reader or host placed the viewport before its first automatic scroll.
+      finishInitialPlacement();
+      sticking = atEnd();
+    } else {
+      if (alignEnd) finishInitialPlacement();
+      if (initialized && options.stickToEnd && sticking && !jumpingToEnd) {
+        // A resize can arrive before a pending scroll event. Preserve the reader's actual movement,
+        // while treating a browser clamp caused by a smaller scroll range as layout, not input.
+        const max = Math.max(0, scrollHeight - clientHeight);
+        const clamped = Math.max(0, Math.min(observedTop, max));
+        if (Math.abs(scrollTop - clamped) > 1) sticking = atEnd();
+      }
+      if (options.stickToEnd && sticking && (alignEnd || geometryChanged)) followEnd(viewport);
+    }
     observedHeight = viewport.scrollHeight;
     observedClientHeight = viewport.clientHeight;
     observedTop = viewport.scrollTop;
@@ -171,7 +204,7 @@ export function createScrollAreaEngine(options: {
   const watch = () => {
     observer?.disconnect();
     if (typeof ResizeObserver !== "undefined") {
-      observer = new ResizeObserver(resize);
+      observer = new ResizeObserver(() => resize());
       if (viewport) observer.observe(viewport);
       if (content) observer.observe(content);
     }
@@ -218,13 +251,14 @@ export function createScrollAreaEngine(options: {
     // WebKit can shift a focused scroller as it loses focus, without resizing its content.
     cancelFocusScroll();
     const frame = view.requestAnimationFrame(() => {
-      if (sticking && atEnd()) resize();
+      if (sticking && atEnd()) resize(true);
     });
     cancelFocusScroll = () => view.cancelAnimationFrame(frame);
   };
   const binding: Binding = {
     scrollToEnd: (settings) => {
       if (!viewport) return false;
+      finishInitialPlacement();
       const bottom = viewport.scrollHeight - viewport.clientHeight;
       const xChanges = settings?.left !== undefined && settings.left !== viewport.scrollLeft;
       if (bottom - viewport.scrollTop <= 1 && sticking === options.stickToEnd && !xChanges)
@@ -238,6 +272,7 @@ export function createScrollAreaEngine(options: {
     },
     scrollToStart: (settings) => {
       if (!viewport) return false;
+      finishInitialPlacement();
       const xChanges = settings?.left !== undefined && settings.left !== viewport.scrollLeft;
       if (atStart() && !sticking && !xChanges) return false;
       sticking = false;
@@ -251,6 +286,7 @@ export function createScrollAreaEngine(options: {
     isAtStart: atStart,
     isSticking: () => sticking,
     pauseFollowing: () => {
+      finishInitialPlacement();
       sticking = false;
       jumpingToEnd = false;
       update();
@@ -325,6 +361,7 @@ export function createScrollAreaEngine(options: {
           element.removeEventListener(event, userInput);
         observer?.disconnect();
         if (options.stickToEnd) {
+          finishInitialPlacement();
           element.removeEventListener("blur", keepEndOnBlur);
           cancelFocusScroll();
           if (oldAnchor) element.style.setProperty("overflow-anchor", oldAnchor, oldAnchorPriority);
@@ -384,6 +421,11 @@ export function createScrollAreaEngine(options: {
           ? target.scrollHeight - target.clientHeight
           : target.scrollWidth - target.clientWidth;
       if (track <= 0 || max <= 0) return;
+      if (axis === "y" && cancelInitialFrame) {
+        finishInitialPlacement();
+        sticking = false;
+        update();
+      }
       activeDrags.get(axis)?.();
       thumb.setPointerCapture(event.pointerId);
       const move = (next: PointerEvent) => {
@@ -403,8 +445,9 @@ export function createScrollAreaEngine(options: {
       thumb.addEventListener("pointercancel", stop);
     },
     scrollToEnd: binding.scrollToEnd,
-    refresh: resize,
+    refresh: () => resize(),
     dispose() {
+      finishInitialPlacement();
       clearTimeout(timer);
       observer?.disconnect();
       for (const stop of activeDrags.values()) stop();

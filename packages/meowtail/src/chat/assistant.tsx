@@ -161,9 +161,13 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
   const selectedWork = derived(() => work.value.find((item) => item.id === selected.value));
   const latestHidden = signal(true);
   const scrollController = createScrollAreaController();
-  configureScrollAreaForChat(scrollController, () => {
-    latestHidden.value = scrollController.isAtEnd();
-  });
+  configureScrollAreaForChat(
+    scrollController,
+    () => {
+      latestHidden.value = scrollController.isAtEnd();
+    },
+    { deferInitialPlacement: true },
+  );
   const historyOpen = signal(false);
   const asked = derived(() =>
     messages.value.flatMap((message) => {

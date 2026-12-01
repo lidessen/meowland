@@ -677,3 +677,34 @@ The package and docs builds passed, with 197 docs pages generated. `bun run chec
 passed 1,407 unit tests, all 12 gzip checks passed, and the contract audit reported
 zero static violations across 456 entries. The complete story matrix, installed package
 acceptance, and physical-device verification remain open for this revision.
+
+## RadioGroup and SegmentedControl read-only acceptance at `ea69fc1`
+
+Both components use the same native radio owner and named `radiogroup` fieldset. Their
+live `readOnly` state retains focus and form submission and suspends required validation.
+Clicks, label activation, Space, direction keys, controller writes, and agent writes
+leave the selection unchanged while read-only. Controlled Signals can still write the
+value. Static HTML can submit the initial selection. Editing is locked when the
+component mounts.
+
+Chromium and WebKit each passed 20 cases in the isolated Linux container, using one
+worker per engine and software rendering. The runs covered static submission, an empty
+read-only required group, an enclosing disabled fieldset, unlocking and revalidating,
+radio focus and activation, an external form reset, and the toolbar and dialog
+compositions. The generated API and public manifest report both the prop and the DOM
+state for each component. They read the segmented control's state attributes from its
+shared radio owner.
+
+`bun run check` passed 1,407 unit tests. The contract audit reported zero static
+violations across 456 entries, all 12 gzip budgets passed, and the docs build generated
+197 pages. The 19 changed Meowpress snapshots contain the new theme asset fingerprint.
+
+An independent consumer installed the four candidates from local archives and compared
+their installed files against the archive contents. The frozen offline install used
+the repository's cached Babel parser 7.29.9, types 7.29.8, and helper string parser
+7.29.7. Bun 1.4.2 and Node v26.12.0 imported the public entries on arm64 macOS. The
+consumer passed strict Bundler and NodeNext type checks for both radio families,
+verified read-only static markup and the installed manifest, and ran the installed
+Meowbook CLI's list and check commands. The Meowtail 0.4.0-alpha.13 candidate's SHA-256
+was `8153579802c414fdb733f72e36d00d70ff73b8e0b306e3597b1eef869df24bfd`.
+Physical-device and screen-reader verification remain open.

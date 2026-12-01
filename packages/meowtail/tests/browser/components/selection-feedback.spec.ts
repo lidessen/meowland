@@ -25,7 +25,7 @@ test("controlled segmented choices survive native reset with internal and extern
     ["Inner choice", "Reset inner form", "segmented-inside"],
     ["Outer choice", "Reset outer form", "segmented-outside"],
   ]) {
-    const group = page.getByRole("group", { name: groupName });
+    const group = page.getByRole("radiogroup", { name: groupName });
     await group.getByRole("radio", { name: "B", exact: true }).check();
     await page.getByRole("button", { name: buttonName }).click();
     await expect(group.getByRole("radio", { name: "B", exact: true })).toBeChecked();
@@ -36,6 +36,31 @@ test("controlled segmented choices survive native reset with internal and extern
         .evaluate((form) => new FormData(form as HTMLFormElement).get("mode")),
     ).toBe("b");
   }
+});
+test("read-only segmented choices keep their external form value through reset", async ({
+  page,
+}) => {
+  await page.goto("/canvas.html?story=segmented-forms");
+  await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+  const group = page.getByRole("radiogroup", { name: "Outer choice" });
+  const first = group.getByRole("radio", { name: "A", exact: true });
+  const second = group.getByRole("radio", { name: "B", exact: true });
+  const lock = page.getByRole("button", { name: "Toggle read-only outer choice" });
+  await second.check();
+  await lock.click();
+  await expect(group).toHaveAttribute("aria-readonly", "true");
+  await first.click();
+  await page.getByRole("button", { name: "Reset outer form" }).click();
+  await expect(second).toBeChecked();
+  expect(
+    await page.locator("#segmented-outside").evaluate((form: HTMLFormElement) => {
+      return new FormData(form).getAll("mode");
+    }),
+  ).toEqual(["b"]);
+  await lock.click();
+  await second.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(first).toBeChecked();
 });
 test("segmented radio keyboard skips disabled choice and confirmation requires acknowledgement", async ({
   page,

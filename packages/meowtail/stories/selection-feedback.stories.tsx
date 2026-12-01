@@ -30,7 +30,7 @@ export const SegmentedFormStory = defineStory({
   groupOrder: 40,
   component: "SegmentedControl",
   description:
-    "Two controlled groups sit inside and outside a form; native reset does not change the host's current value.",
+    "Two controlled groups submit from inside and outside a form. The outer group can keep its current value read-only.",
   render() {
     const options = [
       { value: "a", label: "A" },
@@ -38,6 +38,7 @@ export const SegmentedFormStory = defineStory({
     ];
     const inside = signal("a");
     const outside = signal("a");
+    const readOnly = signal(false);
     return (
       <Stack gap="panel" align="start">
         <form id="segmented-inside">
@@ -72,6 +73,7 @@ export const SegmentedFormStory = defineStory({
             name="mode"
             form="segmented-outside"
             value={outside}
+            readOnly={readOnly}
             onValueChange={(value) => {
               if (value !== null) {
                 outside.value = value;
@@ -92,6 +94,9 @@ export const SegmentedFormStory = defineStory({
               Reset outer form
             </Button>
           </form>
+          <Button variant="quiet" size="small" onClick={() => (readOnly.value = !readOnly.value)}>
+            Toggle read-only outer choice
+          </Button>
         </Stack>
       </Stack>
     );

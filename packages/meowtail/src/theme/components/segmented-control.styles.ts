@@ -32,6 +32,9 @@ export const segmentedControlStyles = css`
     min-width: 0;
     cursor: pointer;
   }
+  :where(${part.item}[data-readonly]) {
+    cursor: default;
+  }
   ${part.item} > input {
     position: absolute;
     opacity: 0;

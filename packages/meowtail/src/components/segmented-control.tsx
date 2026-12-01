@@ -47,6 +47,7 @@ function useParts() {
 /**
  * A compact native radio group; the host supplies its choices as parts.
  * @keyboardFrom RadioGroup
+ * @dataAttributesFrom RadioGroup
  */
 export function SegmentedControl(
   props: SegmentedControlProps,

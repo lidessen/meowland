@@ -19,12 +19,15 @@ export const RadioGroupControlsStory = defineStory({
     "The host controls selection and can refuse a proposed change. The radios remain native form controls.",
   render: () => {
     const selected = signal<string | null>("draft");
+    const readOnly = signal(false);
     const result = signal("No change");
     return (
       <form>
         <RadioGroup
           name="delivery"
           value={selected}
+          required
+          readOnly={readOnly}
           onValueChange={(value, details) => {
             result.value = `${value}:${details.reason}:${details.source}`;
             if (value === "blocked") details.cancel();
@@ -46,6 +49,12 @@ export const RadioGroupControlsStory = defineStory({
             <RadioGroupItemLabel>Disabled</RadioGroupItemLabel>
           </RadioGroupItem>
         </RadioGroup>
+        <button type="button" onClick={() => (readOnly.value = !readOnly.value)}>
+          Toggle read-only delivery
+        </button>
+        <button type="button" onClick={() => (selected.value = null)}>
+          Clear delivery from host
+        </button>
         <output data-testid="change">{result}</output>
       </form>
     );

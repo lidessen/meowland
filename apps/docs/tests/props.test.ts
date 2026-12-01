@@ -124,6 +124,8 @@ describe("the props reader", () => {
     const textAttributes = ["data-disabled", "data-invalid", "data-readonly", "data-required"];
     expect(props.get("Input")?.dataAttributes).toEqual(textAttributes);
     expect(props.get("Textarea")?.dataAttributes).toEqual(textAttributes);
+    expect(props.get("RadioGroup")?.dataAttributes).toEqual(textAttributes);
+    expect(props.get("SegmentedControl")?.dataAttributes).toEqual(textAttributes);
     expect(props.get("Badge")?.dataAttributes).toBeUndefined();
   });
 

@@ -46,8 +46,11 @@ export const radioGroupStyles = css`
       background-color ${uiTokens.motion.response} ${uiTokens.motion.ease},
       border-color ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
-  :where(${radioGroupPartRefs.item}:hover:not(:has(input:disabled))) {
+  :where(${radioGroupPartRefs.item}:hover:not([data-readonly], :has(input:disabled))) {
     background: ${uiTokens.state.hover};
+  }
+  :where(${radioGroupPartRefs.item}[data-readonly]) {
+    cursor: default;
   }
   /* The chosen option is the current selection, so it takes the accent. */
   :where(${radioGroupPartRefs.item}:has(input:checked)) {

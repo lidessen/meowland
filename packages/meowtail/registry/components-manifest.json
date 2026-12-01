@@ -6073,7 +6073,7 @@
     "parts": ["root", "label", "item", "itemContent", "itemLabel", "itemDescription"],
     "agentActions": ["setValue"],
     "options": {},
-    "dataAttributes": ["data-disabled", "data-invalid", "data-required"],
+    "dataAttributes": ["data-disabled", "data-invalid", "data-readonly", "data-required"],
     "props": [
       {
         "name": "value",
@@ -6099,6 +6099,14 @@
         "name": "disabled",
         "type": "MaybeSignal<boolean>",
         "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "readOnly",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "description": "Live. Prevents selection edits and suspends required validation while retaining submission.",
         "default": "false",
         "liveness": "signal"
       },
@@ -6139,11 +6147,11 @@
     "keyboard": [
       {
         "keys": ["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"],
-        "action": "Move and request selection of an enabled choice. Horizontal movement follows text direction."
+        "action": "In an editable group, move and request selection of an enabled choice. Horizontal movement follows text direction."
       },
       {
         "keys": ["Space"],
-        "action": "Request selection of the focused choice."
+        "action": "In an editable group, request selection of the focused choice."
       }
     ],
     "examples": ["choice-group", "radio-group-controls"]
@@ -6656,6 +6664,7 @@
     ],
     "agentActions": ["setValue"],
     "options": {},
+    "dataAttributes": ["data-disabled", "data-invalid", "data-readonly", "data-required"],
     "props": [
       {
         "name": "value",
@@ -6680,6 +6689,13 @@
         "name": "disabled",
         "type": "MaybeSignal<boolean>",
         "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "readOnly",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "description": "Live. Prevents selection edits and suspends required validation while retaining submission.",
         "liveness": "signal"
       },
       {
@@ -6718,11 +6734,11 @@
     "keyboard": [
       {
         "keys": ["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"],
-        "action": "Move and request selection of an enabled choice. Horizontal movement follows text direction."
+        "action": "In an editable group, move and request selection of an enabled choice. Horizontal movement follows text direction."
       },
       {
         "keys": ["Space"],
-        "action": "Request selection of the focused choice."
+        "action": "In an editable group, request selection of the focused choice."
       }
     ],
     "examples": ["segmented-forms", "selection-feedback"]

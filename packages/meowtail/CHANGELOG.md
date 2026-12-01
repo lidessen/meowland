@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- RadioGroup and SegmentedControl accept live `readOnly`. They preserve native focus,
+  form submission, reset and controlled values while preventing selection edits. Both
+  expose the `radiogroup` role on their native fieldset.
 - Select's native validation control keeps long option labels inside narrow layouts.
 - Select supports readOnly with a focusable trigger, native form submission and no edit proposals.
 - TokenField restores selected values through its current form, including in Shadow DOM.

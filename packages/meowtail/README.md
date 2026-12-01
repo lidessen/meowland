@@ -358,6 +358,9 @@ Meowbook's own tool and standalone fixture tests are still handled by `test:meow
 A complete UI regression also requires running the Meowbook tests and the browser scenes in this package's `playwright.config.ts`.
 
 `RadioGroup` composes a small set of native radio choices from `RadioGroupLabel` and `RadioGroupItem` parts. It participates in form submission, required validation, and reset; `value` can be a Signal, and its controller shares the cancelable change path.
+Both `RadioGroup` and `SegmentedControl` take live `readOnly` and expose a named radio group.
+Read-only choices keep their native focus and form value and suspend required validation.
+Static HTML submits the initial value. The selection lock takes effect when the component mounts.
 It supports option descriptions, disabled options, controlled values, and form reset; it does not handle submission.
 `ChatQuestion` is composed from `ChatQuestionEyebrow`, `ChatQuestionTitle`, `ChatQuestionDescription`, `ChatQuestionContent`, `ChatQuestionFeedback` and `ChatQuestionActions`; the meaning of answer modes, asynchronous submission, and cancellation
 is the host's responsibility. The standard theme follows the compact work scale and keeps related actions grouped rather than stretching them to the container edges by default.

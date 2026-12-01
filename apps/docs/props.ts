@@ -39,6 +39,7 @@ interface ComponentDoc {
   defaults: Map<string, string>;
   summary?: string;
   keyboardNotes?: (KeyboardBinding | string)[];
+  dataAttributesFrom?: string;
 }
 
 interface InterfaceDoc {
@@ -106,16 +107,17 @@ function unionMembers(type: string): PropDoc[] {
   });
 }
 
-/** Read the summary and any keyboard rows on a component declaration. */
+/** Read the summary and contract notes on a component declaration. */
 function docBefore(
   source: string,
   index: number,
   name: string,
-): Pick<ComponentDoc, "summary" | "keyboardNotes"> {
+): Pick<ComponentDoc, "summary" | "keyboardNotes" | "dataAttributesFrom"> {
   const comment = /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*$/.exec(source.slice(0, index));
   if (!comment) return {};
   const summary: string[] = [];
   const keyboardNotes: NonNullable<ComponentDoc["keyboardNotes"]> = [];
+  let dataAttributesFrom: string | undefined;
   for (const line of commentLines(comment[0].trim())) {
     if (/^@keyboardFrom\b/.test(line)) {
       const target = /^@keyboardFrom\s+([A-Z][\w$]*)$/.exec(line)?.[1];
@@ -128,11 +130,17 @@ function docBefore(
       if (!keys.length || keys.some((key) => !key) || !action)
         throw new Error(`Invalid @keyboard on ${name}: ${line}`);
       keyboardNotes.push({ keys, action });
+    } else if (/^@dataAttributesFrom\b/.test(line)) {
+      const target = /^@dataAttributesFrom\s+([A-Z][\w$]*)$/.exec(line)?.[1];
+      if (!target || dataAttributesFrom)
+        throw new Error(`Invalid @dataAttributesFrom on ${name}: ${line}`);
+      dataAttributesFrom = target;
     } else summary.push(line);
   }
   return {
     ...(summary.length ? { summary: summary.join(" ") } : {}),
     ...(keyboardNotes.length ? { keyboardNotes } : {}),
+    ...(dataAttributesFrom ? { dataAttributesFrom } : {}),
   };
 }
 
@@ -216,7 +224,7 @@ export function readPropsSource(
     const docs = docBefore(source, match.index, match[1]!);
     const known = components.get(match[1]!);
     if (known) Object.assign(known, docs);
-    else if (docs.summary || docs.keyboardNotes)
+    else if (docs.summary || docs.keyboardNotes || docs.dataAttributesFrom)
       components.set(match[1]!, { propsName: `${match[1]}Props`, defaults: new Map(), ...docs });
   }
 }
@@ -302,6 +310,18 @@ export async function readComponentProps(directory: string): Promise<Map<string,
       return rows;
     });
   };
+  const dataAttributesFor = (name: string, path: string[] = []): string[] => {
+    if (path.includes(name))
+      throw new Error(`Circular @dataAttributesFrom: ${[...path, name].join(" -> ")}`);
+    const attributes = dom.get(name) ?? [];
+    const describedOwner = components.get(name)?.dataAttributesFrom;
+    const owner = describedOwner ?? aliases.get(name);
+    if (!owner) return attributes;
+    const inherited = dataAttributesFor(owner, [...path, name]);
+    if (describedOwner && !inherited.length)
+      throw new Error(`@dataAttributesFrom ${owner} on ${name} has no DOM bindings`);
+    return [...new Set([...attributes, ...inherited])].sort();
+  };
   const names = new Set([
     ...components.keys(),
     ...[...interfaces.keys()]
@@ -327,7 +347,7 @@ export async function readComponentProps(directory: string): Promise<Map<string,
     const render = declared.members.find((member) => member.name === "render")?.type;
     const stateName = render && /,\s*state:\s*(\w+)\s*\)/.exec(render)?.[1];
     const renderState = stateName && resolve(stateName, new Set());
-    const dataAttributes = dom.get(name);
+    const dataAttributes = dataAttributesFor(name);
     const reasons = declared.members.flatMap((member) => {
       const values = [
         ...new Set(
@@ -350,7 +370,7 @@ export async function readComponentProps(directory: string): Promise<Map<string,
         : {}),
       ...(reasons.length ? { reasons } : {}),
       ...(renderState ? { renderState: renderState.members } : {}),
-      ...(dataAttributes ? { dataAttributes } : {}),
+      ...(dataAttributes.length ? { dataAttributes } : {}),
       ...(keyboard.length ? { keyboard } : {}),
     });
   }

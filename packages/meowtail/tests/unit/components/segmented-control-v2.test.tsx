@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
+import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { createMeowtail } from "../../../src/registry";
 import {
@@ -55,14 +56,16 @@ test("segmented and ordinary radio groups retain separate parts and native names
   expect(html).toContain('List<span data-slot="segmented-control-count"> 2</span>');
 });
 
-test("controller and agent writes pass the cancelable change path and respect disabled items", async () => {
+test("controller and agent writes respect disabled items, read-only state, and change cancellation", async () => {
   const controller = createSegmentedControlController();
+  const readOnly = signal(false);
   const changes: string[] = [];
   const view = mountComponent(
     <SegmentedControl
       name="view"
       defaultValue="list"
       controller={controller}
+      readOnly={readOnly}
       onValueChange={(value, details) => {
         changes.push(`${value}:${details.reason}:${details.source}`);
         if (value === "board") details.cancel();
@@ -91,6 +94,15 @@ test("controller and agent writes pass the cancelable change path and respect di
     const bridge = createAgentBridge({ root: view.host, authorize: () => true });
     const group = bridge.query({ part: "segmented-control" })[0]!;
     expect(group.actions).toContain("setValue");
+    readOnly.value = true;
+    expect(controller.setValue("list")).toBe(false);
+    await Promise.resolve();
+    await expect(
+      bridge.act({ targetRef: group.ref, type: "setValue", value: "list" }),
+    ).rejects.toThrow("refused");
+    expect(controller.getValue()).toBe("grid");
+    readOnly.value = false;
+    await Promise.resolve();
     await bridge.act({ targetRef: group.ref, type: "setValue", value: "list" });
     await expect(
       bridge.act({ targetRef: group.ref, type: "setValue", value: "board" }),

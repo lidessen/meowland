@@ -188,7 +188,7 @@ test("page headers allocate natural height to wrapped identity, actions, and cat
   await page.goto("/canvas.html?story=page-frame-catalog");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   const header = page.locator('[data-slot="page-frame-header"]');
-  const categories = page.getByRole("group", { name: "Catalog categories" });
+  const categories = page.getByRole("radiogroup", { name: "Catalog categories" });
   const insideHeader = async () => {
     const outer = await header.boundingBox(),
       inner = await categories.boundingBox();

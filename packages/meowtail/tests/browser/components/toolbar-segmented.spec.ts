@@ -12,7 +12,7 @@ test("native toolbar actions and an embedded segmented group retain their separa
   const toolbar = page.getByRole("toolbar", { name: "Editing tools" });
   const save = toolbar.getByRole("button", { name: "Save" });
   const guide = toolbar.getByRole("link", { name: "Guide" });
-  const group = toolbar.getByRole("group", { name: "View mode" });
+  const group = toolbar.getByRole("radiogroup", { name: "View mode" });
   const list = group.getByRole("radio", { name: "List 2" });
   const grid = group.getByRole("radio", { name: "Grid" });
   await expect(group.getByRole("radio", { name: "Disabled" })).toBeDisabled();
@@ -43,7 +43,7 @@ test("native toolbar actions and an embedded segmented group retain their separa
 test("native radios follow a changed external form owner and reset without inventing a selection", async ({
   page,
 }) => {
-  const group = page.getByRole("group", { name: "View mode" });
+  const group = page.getByRole("radiogroup", { name: "View mode" });
   const list = group.getByRole("radio", { name: "List 2" });
   const grid = group.getByRole("radio", { name: "Grid" });
   await grid.check();
@@ -68,7 +68,7 @@ test("an unselected radio group enters from either end in reading order", async 
   page,
   browserName,
 }) => {
-  const group = page.getByRole("group", { name: "View mode" });
+  const group = page.getByRole("radiogroup", { name: "View mode" });
   const first = group.getByRole("radio", { name: "List 2" });
   const last = group.getByRole("radio", { name: "Grid" });
   await page.getByRole("textbox", { name: "After controls" }).focus();

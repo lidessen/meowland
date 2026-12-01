@@ -338,6 +338,9 @@ Use one line per row and name the part or mode when the action depends on it.
 manifest and both reference formats use these rows. An empty manifest table means the component
 has no documented keyboard rows.
 
+Use `@dataAttributesFrom OtherComponent` when a component delegates its public part bindings to
+another component. The docs and manifest include the owner's DOM attributes alongside local ones.
+
 The JSON entry stays a finite, explicit set. A component joins it only through its own JSON
 definition, which may reuse generated types but never widens the set automatically. JSON action
 handlers receive plain data, `{ value, reason, source }`, never an event or `cancel()`.

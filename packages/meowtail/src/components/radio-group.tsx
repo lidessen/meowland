@@ -25,6 +25,7 @@ export type RadioGroupValueChangeReason = SelectionChangeReason;
 export interface RadioGroupState {
   readonly value: ReadableSignal<string | null>;
   readonly disabled: ReadableSignal<boolean>;
+  readonly readOnly: ReadableSignal<boolean>;
 }
 export interface RadioGroupItemState extends RadioGroupState {
   readonly checked: ReadableSignal<boolean>;
@@ -63,6 +64,8 @@ export interface RadioGroupProps extends Props {
     details: ChangeDetails<RadioGroupValueChangeReason>,
   ) => void;
   disabled?: MaybeSignal<boolean>;
+  /** Live. Prevents selection edits and suspends required validation while retaining submission. */
+  readOnly?: MaybeSignal<boolean>;
   required?: MaybeSignal<boolean>;
   name?: string;
   form?: string;
@@ -130,8 +133,8 @@ function useItem(): RadioItemScope {
 
 /**
  * A native single-selection group with composable items and form semantics.
- * @keyboard ArrowRight, ArrowLeft, ArrowDown, ArrowUp | Move and request selection of an enabled choice. Horizontal movement follows text direction.
- * @keyboard Space | Request selection of the focused choice.
+ * @keyboard ArrowRight, ArrowLeft, ArrowDown, ArrowUp | In an editable group, move and request selection of an enabled choice. Horizontal movement follows text direction.
+ * @keyboard Space | In an editable group, request selection of the focused choice.
  */
 export function RadioGroup(
   {
@@ -139,6 +142,7 @@ export function RadioGroup(
     defaultValue = null,
     onValueChange,
     disabled = false,
+    readOnly = false,
     required = false,
     name,
     form,
@@ -157,6 +161,7 @@ export function RadioGroup(
   const state: RadioGroupState = {
     value: derived(() => unwrap(current)),
     disabled: derived(() => !!unwrap(disabled)),
+    readOnly: derived(() => !!unwrap(readOnly)),
   };
   const items = new Map<string, RegisteredItem>();
   let revision = 0;
@@ -180,6 +185,7 @@ export function RadioGroup(
   ) => {
     if (
       state.disabled.value ||
+      state.readOnly.value ||
       state.value.value === next ||
       (value !== undefined && !onValueChange)
     )
@@ -199,7 +205,7 @@ export function RadioGroup(
   const scope: RadioGroupScope = {
     parts,
     state,
-    required,
+    required: derived(() => !state.readOnly.value && !!unwrap(required)),
     name: name ?? elementId("radio-group"),
     form,
     request,
@@ -220,8 +226,19 @@ export function RadioGroup(
       };
     },
     keydown(event, input) {
-      if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return false;
-      if (!roving.keydown(event)) return false;
+      const arrow = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key);
+      if (
+        state.readOnly.value &&
+        (arrow || event.key === " ") &&
+        !event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.isComposing
+      ) {
+        event.preventDefault();
+        return true;
+      }
+      if (!arrow || !roving.keydown(event)) return false;
       const next = roving.stop.value;
       if (next !== null && !request(next, "arrow-key", event)) input.focus();
       reconcile();
@@ -255,11 +272,14 @@ export function RadioGroup(
   const invalid = fieldInvalidAttributes(props["aria-invalid"]);
   const bindings: Props = {
     ...props,
+    role: "radiogroup",
     form,
     disabled: state.disabled,
     "aria-invalid": invalid.aria,
+    "aria-readonly": derived(() => (state.readOnly.value ? "true" : undefined)),
     "data-disabled": derived(() => (state.disabled.value ? "" : undefined)),
     "data-invalid": invalid.data,
+    "data-readonly": state.readOnly,
     "data-required": derived(() => !!unwrap(required)),
     ref: [
       composePartRef(parts.root),
@@ -392,9 +412,15 @@ export function RadioGroupItem({
         keyboardPress = undefined;
       }}
       onClick={(event: MouseEvent) => {
-        remember(keyboardPress ?? event);
+        const origin = keyboardPress ?? event;
         keyboardPress = undefined;
         clearTimeout(keyTimer);
+        if (state.readOnly.value) {
+          // Cancel the native activation so the browser rolls back the checked state.
+          event.preventDefault();
+          return;
+        }
+        remember(origin);
       }}
       onChange={(event: Event) => {
         if ((event.currentTarget as HTMLInputElement).checked)
@@ -416,6 +442,7 @@ export function RadioGroupItem({
     ...wrapperProps,
     "data-checked": derived(() => (state.checked.value ? "" : undefined)),
     "data-disabled": derived(() => (state.itemDisabled.value ? "" : undefined)),
+    "data-readonly": state.readOnly,
     ref: [
       composePartRef(group.parts.item),
       () => () => {

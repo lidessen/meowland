@@ -784,3 +784,42 @@ with the same pixels as the comparison image in each case. The reduced inert-tex
 probes above describe the same rendering difference. WebKit still tracks Custom
 Highlight paint on text where selection is disabled.
 [WebKit issue 278455](https://bugs.webkit.org/show_bug.cgi?id=278455)
+
+## Workcells Web console migration baseline
+
+The Workcells `main` checkout at `eff3072b457b2db55874386772ca6d21dfbf3dca` still
+locks Meowtail 0.4.0-alpha.11 and mounts `createMeowUI` and `createMeowUITheme` in
+`web/src/main.tsx`. To measure the upgrade, a clean copy of that revision's Web
+source ran `tsc --noEmit --pretty false -p tsconfig.json` with the console's
+TypeScript 5.9.3 and original configuration. The candidate dependency set used
+the exact MeowJSX, MeowCSS, and Meowtail archives from the NativeSelect acceptance.
+No global compiler diagnostics appeared in any run.
+
+| Scratch inputs                                           | Type diagnostics | Affected files |
+| -------------------------------------------------------- | ---------------: | -------------: |
+| Current Web source and lockfile versions                 |                0 |              0 |
+| Current Web source with the three v2 candidate packages  |              272 |             19 |
+| v2 packages and exact copies of 11 vendored Blocks       |               84 |              9 |
+| v2 packages, refreshed Blocks, and `navigation-data.tsx` |               83 |              8 |
+
+The last run used the console shell's complete source from the registry built at
+`eefa7c9`. It typechecked the refreshed Blocks. All 83 remaining diagnostics came
+from the console's own application files. They include the old runtime and theme
+factories, old selection and dialog exports, and callers that still use the old
+props, state values, and part APIs.
+
+`web/src/tasks.tsx` owns the draft, references, and pending state. Its existing
+**Save as draft** action calls `ApiClient.createTask` and sends
+`POST /api/v1/tasks`. **Create & run** instead calls `dispatchTask` and sends
+`POST /api/v1/tasks/dispatch`. After the console compiles against v2, the actual
+host acceptance is to authorize the mounted draft action, observe zero creation
+requests when authorization denies it, and observe one creation request and a
+readable draft when it approves. The test uses the console's existing submit path
+and an isolated Workcells task host.
+
+Coordination task `#213` tracked the preflight. The Claude and Pi coordinator runs
+`5f659e6b-e539-4f90-810c-6a248a6f32a2` and
+`4d0c9f54-6035-41cd-9020-2fd16fb4b718` produced no worker verification artifacts.
+Both Actions reported `needs_reconciliation` after cancellation requests. The
+table reports independently verified static checks in a temporary copy. The real
+console's migrated runtime and its browser authorization check remain open.

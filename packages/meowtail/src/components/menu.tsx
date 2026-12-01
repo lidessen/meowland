@@ -194,11 +194,6 @@ export function Menu(
         onOpenChange?.(next, details);
         if (details.canceled) return false;
         if (open === undefined) local.value = next;
-        if (next)
-          parent?.children.forEach((child) => {
-            if (child !== scope) child.request(false, "close-press", event);
-          });
-        else scope.children.forEach((child) => child.request(false, "close-press", event));
         popup.sync();
         return true;
       };
@@ -245,6 +240,7 @@ export function Menu(
     },
   });
   parent?.children.add(scope);
+  // A controlled proposal can be accepted before the owner changes the open state.
   const unsubscribe = state.subscribe((value) => {
     if (!value) scope.children.forEach((child) => child.request(false, "close-press"));
     else

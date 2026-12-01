@@ -149,6 +149,89 @@ test("nested menu arrows stay with the active surface and close to its trigger",
   }
 });
 
+test("a deferred submenu open leaves its sibling until the owner commits", async () => {
+  const open = signal(false);
+  const requested: boolean[] = [];
+  const first = createMenuController();
+  const second = createMenuController();
+  const view = mountComponent(
+    <Menu defaultOpen>
+      <Menu controller={first} />
+      <Menu controller={second} open={open} onOpenChange={(next) => requested.push(next)} />
+    </Menu>,
+  );
+  try {
+    expect(first.setOpen(true)).toBe(true);
+    expect(first.isOpen()).toBe(true);
+    expect(second.setOpen(true)).toBe(true);
+    expect(requested).toEqual([true]);
+    expect(first.isOpen()).toBe(true);
+    expect(second.isOpen()).toBe(false);
+    open.value = true;
+    await Promise.resolve();
+    expect(first.isOpen()).toBe(false);
+    expect(second.isOpen()).toBe(true);
+  } finally {
+    view.unmount();
+  }
+});
+
+test("committing a submenu open proposes sibling closure once even if vetoed", async () => {
+  const open = signal(false);
+  const proposals: string[] = [];
+  const first = createMenuController();
+  const second = createMenuController();
+  const view = mountComponent(
+    <Menu defaultOpen>
+      <Menu
+        controller={first}
+        open={open}
+        onOpenChange={(next, details) => {
+          if (next) open.value = true;
+          else {
+            proposals.push(details.reason);
+            details.cancel();
+          }
+        }}
+      />
+      <Menu controller={second} />
+    </Menu>,
+  );
+  try {
+    expect(first.setOpen(true)).toBe(true);
+    await Promise.resolve();
+    expect(second.setOpen(true)).toBe(true);
+    await Promise.resolve();
+    expect(proposals).toEqual(["close-press"]);
+    expect(open.value).toBe(true);
+  } finally {
+    view.unmount();
+  }
+});
+
+test("a deferred parent close leaves its child open until the owner commits", async () => {
+  const open = signal(true);
+  const requested: boolean[] = [];
+  const parent = createMenuController();
+  const child = createMenuController();
+  const view = mountComponent(
+    <Menu controller={parent} open={open} onOpenChange={(next) => requested.push(next)}>
+      <Menu controller={child} />
+    </Menu>,
+  );
+  try {
+    expect(child.setOpen(true)).toBe(true);
+    expect(parent.close()).toBe(true);
+    expect(requested).toEqual([false]);
+    expect(child.isOpen()).toBe(true);
+    open.value = false;
+    await Promise.resolve();
+    expect(child.isOpen()).toBe(false);
+  } finally {
+    view.unmount();
+  }
+});
+
 test("canceling an item action prevents its native default", () => {
   const runtime = createRuntime();
   let item: Props | undefined;

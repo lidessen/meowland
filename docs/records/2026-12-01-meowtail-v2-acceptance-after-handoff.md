@@ -87,3 +87,33 @@ Identifying that node separately preserves a genuine option with an empty string
 The controlled selection must recover when its option arrives, and user and controller requests
 must reject disabled options. The migration and browser acceptance remain open.
 [NativeSelect source](../../packages/meowtail/src/components/native-select.tsx)
+
+### NativeSelect acceptance at `7247670`
+
+The migration adds `NativeSelectOption` and moves the gallery, Form Card, Credential Source,
+settings and Assistant callers to the new selection API. Chromium and WebKit submitted the
+chosen option before page scripts ran. After mounting, both restored a controlled selection
+when its options arrived or were replaced, kept the prior selection after a veto, rejected a
+controller request for a disabled option, and restored the uncontrolled multi-selection on
+form reset. The installed bridge reported the agent origin through the same change path.
+
+The targeted Meowtail suites passed 13 tests per engine. Both engines also exercised the
+select story in seven themes, two appearances and two viewport widths, and ran the settings,
+Credential Source and Assistant callers. The Meowbook fixture suite passed 19 tests in Chromium.
+`bun run check` passed 1,334 tests. The docs build produced 197 pages, all 11 size checks passed,
+and the static audit found zero findings in 456 entries.
+
+The four prerelease candidates and workspace lockfile set the peer baselines for the v2
+packages. A temporary cache fetched the missing public dependencies, then a fresh consumer
+installed the same tarballs offline. The package checks covered shared module identity,
+public imports, strict Bundler and NodeNext declarations, and the installed Meowbook CLI.
+It also installed eight Blocks through the built registry and verified Form Card's changing
+options, no-script NativeSelect form data and Agent Bridge authorization in both browsers.
+The tested source commit was `72476707dc2b06dc7e3c0e32543ccfbb392cfffb`.
+
+| Local tarball                 | SHA-256                                                            |
+| ----------------------------- | ------------------------------------------------------------------ |
+| `meowjsx-0.3.0-alpha.5.tgz`   | `bb0642e06cc6a6db777ab5c9a8233854eb30fc6a69d92f5ece03a3e7b98d711b` |
+| `meowcss-0.3.0-alpha.5.tgz`   | `2a73a3df3d4f44bd71fab00f20272bc4fb033073d3e43a273457adf9f2de4102` |
+| `meowtail-0.4.0-alpha.13.tgz` | `fc819ecdeb21d5fbe02b93ab24e6fd6fd67f8526dd0d76a1ffb245f88f47fc7e` |
+| `meowbook-0.3.0-alpha.2.tgz`  | `283d23c56b8272ae6109687f04be5cd05a9f549d3e97aac3f2bb1c4bed2dafac` |

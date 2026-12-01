@@ -427,3 +427,27 @@ and the mixed checkbox reset. `bun run check` passed 1,375 tests. The docs build
 197 pages, the contract audit found zero violations across 456 entries, and all 12 gzip
 checks passed. The language sweep found only the two approved Meowslides fixtures.
 Native browser acceptance at this revision remains unverified.
+
+## Radio and segmented form acceptance at `7d4c82c`
+
+The baseline kept old controller values after a Shadow DOM reset and could overwrite
+a later accepted selection. A controlled group without a change callback also reported
+successful writes without asking an owner. The same tests now verify rejection without
+a callback and agreement among the controllers, native radios, and submitted form data.
+
+RadioGroup, SegmentedControl, Checkbox, and Switch use the native initial selection as
+their reset default. Later controlled and local writes update the checked property and
+leave the default intact. RadioGroup also exposes the final Field error on the static
+fieldset. Its form reset logic recognizes the current fieldset or item form owner and
+preserves a newer accepted local write.
+
+An independent probe found that rendering into a detached container could leave the
+form reset listener in the wrong tree. The shared listener now keeps the owner document
+and listens separately in the mounted root when needed. The regression mounts first,
+then inserts the container into its eventual document form and resets it. Initial shadow
+mount and detached insertion into a document are covered by the simulated DOM fixtures.
+
+The targeted form suites passed 64 tests and `bun run check` passed 1,380. The docs build
+produced 197 pages, all 12 gzip checks passed, and the contract audit found zero violations
+across 456 entries. The language sweep found only the two approved Meowslides fixtures.
+Native browser acceptance at this revision remains unverified.

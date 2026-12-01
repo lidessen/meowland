@@ -4,6 +4,7 @@ import { interfaceMembers } from "../../../../apps/docs/props";
 import {
   audit,
   auditComponent,
+  featureBooleanAllowlist,
   hasOnlyNativeProps,
   statusMarkdown,
 } from "../../../../scripts/contract-audit";
@@ -83,4 +84,38 @@ test("the catalog curation records existing overlapping components", async () =>
   for (const name of ["Item", "ListRow", "ResourceLink", "Badge", "Tag", "Pill"]) {
     expect(curation).toContain(`\`${name}\``);
   }
+});
+
+test("the audit rejects markup props, label strings and unlisted feature booleans", () => {
+  const props = interfaceMembers(`
+    title?: Child;
+    actions?: MaybeSignal<Child>;
+    icon?: IconName;
+    label: string;
+    searchable?: boolean;
+    showLineNumbers?: MaybeSignal<boolean>;
+    collapsible?: boolean;
+  `);
+  expect(auditComponent("example", "Example", "", props)).toEqual([
+    { component: "example", kind: "markup-prop", detail: "title" },
+    { component: "example", kind: "markup-prop", detail: "actions" },
+    { component: "example", kind: "label-prop", detail: "label" },
+    { component: "example", kind: "feature-boolean", detail: "searchable" },
+    { component: "example", kind: "feature-boolean", detail: "showLineNumbers" },
+    { component: "example", kind: "feature-boolean", detail: "collapsible" },
+  ]);
+});
+
+test("the feature-boolean allowlist is exactly the two reviewed exceptions", () => {
+  expect([...featureBooleanAllowlist].sort()).toEqual([
+    "ChatToolCall.collapsible",
+    "CodeBlock.showLineNumbers",
+  ]);
+  const props = interfaceMembers("showLineNumbers?: boolean; collapsible?: boolean;");
+  expect(auditComponent("code-block", "CodeBlock", "", props)).toEqual([
+    { component: "code-block", kind: "feature-boolean", detail: "collapsible" },
+  ]);
+  expect(auditComponent("chat-tool-call", "ChatToolCall", "", props)).toEqual([
+    { component: "chat-tool-call", kind: "feature-boolean", detail: "showLineNumbers" },
+  ]);
 });

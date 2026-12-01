@@ -172,11 +172,36 @@ A component is assembled from its parts, not configured through props that carry
   is a typed `priority: "normal" | "high"`.
 - **One component per job.** A themed native element and a complete widget for the same job are
   one component with parts: `Dialog` replaces both `Dialog` and `Modal`.
+- **Plain text is data, not markup.** A prop typed `string` (a chat header's `title`, a tool
+  call's `tool`, a chart's `title`, a record's `summary`) carries the row's own text and is not a
+  markup prop. A `label: string` prop is still not allowed: an accessible name is `aria-label`
+  and visible text is children or a part. An `icon` that names a library glyph is an `IconName`,
+  not a `Child`.
+- **Hoisting a part.** A part that must sit outside the owner's content wrapper (the message
+  action group, a form's actions) either sorts itself with CSS `order` or is hoisted by the owner
+  from its children by component identity; the owner documents which.
 - **Overlays from code.** `createOverlayHost()` returns a host bound to one runtime, rendered by
   `<OverlayHost host={host} />`. `await host.confirm({...})` resolves with the chosen action and
   renders an `AlertDialog`; `host.toast({...})` adds to the host's `ToastRegion` queue with
   `side`, `align` and a maximum visible count. There are no module-level `confirm()` or `toast()`
   functions, so separate runtimes stay isolated.
+
+### Exceptions
+
+Two feature booleans stay, and `scripts/contract-audit.ts` allows exactly these two by name:
+
+- `CodeBlock.showLineNumbers`: the line numbers are generated gutter content of the same code
+  surface, not an element a host composes or replaces, so there is no part to render for them.
+- `ChatToolCall.collapsible`: collapsing a tool call toggles the presentation of parts the row
+  already has (its header, input and output); it adds and removes no element of its own.
+
+Any other `searchable`, `clearable`, `collapsible`, `closable`, `copyable`, `expandable`,
+`resizable`, `removable` or `show*`, `hide*`, `with*`, `enable*` boolean is an audit finding.
+
+The audit also rejects a markup prop, a `label: string` prop and the retired names above. It does
+not require a `create<Name>Controller` for every component with an `on<Key>Change` prop: eight
+families (SegmentedControl, PathPicker, Menu, ContextMenu, Table, CredentialSource, AssistantView
+and ComposerPanel) have none yet, so the rule would report known gaps rather than regressions.
 
 ## Names
 

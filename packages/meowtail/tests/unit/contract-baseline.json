@@ -322,8 +322,33 @@
       "source": "src/chat/header.tsx"
     },
     {
+      "name": "chat-header-actions",
+      "symbol": "ChatHeaderActions",
+      "source": "src/chat/header.tsx"
+    },
+    {
+      "name": "chat-header-controls",
+      "symbol": "ChatHeaderControls",
+      "source": "src/chat/header.tsx"
+    },
+    {
+      "name": "chat-header-description",
+      "symbol": "ChatHeaderDescription",
+      "source": "src/chat/header.tsx"
+    },
+    {
+      "name": "chat-header-status",
+      "symbol": "ChatHeaderStatus",
+      "source": "src/chat/header.tsx"
+    },
+    {
       "name": "chat-message",
       "symbol": "ChatMessage",
+      "source": "src/chat/message.tsx"
+    },
+    {
+      "name": "chat-message-action-group",
+      "symbol": "ChatMessageActionGroup",
       "source": "src/chat/message.tsx"
     },
     {
@@ -359,6 +384,36 @@
     {
       "name": "chat-question",
       "symbol": "ChatQuestion",
+      "source": "src/chat/question.tsx"
+    },
+    {
+      "name": "chat-question-actions",
+      "symbol": "ChatQuestionActions",
+      "source": "src/chat/question.tsx"
+    },
+    {
+      "name": "chat-question-content",
+      "symbol": "ChatQuestionContent",
+      "source": "src/chat/question.tsx"
+    },
+    {
+      "name": "chat-question-description",
+      "symbol": "ChatQuestionDescription",
+      "source": "src/chat/question.tsx"
+    },
+    {
+      "name": "chat-question-eyebrow",
+      "symbol": "ChatQuestionEyebrow",
+      "source": "src/chat/question.tsx"
+    },
+    {
+      "name": "chat-question-feedback",
+      "symbol": "ChatQuestionFeedback",
+      "source": "src/chat/question.tsx"
+    },
+    {
+      "name": "chat-question-title",
+      "symbol": "ChatQuestionTitle",
       "source": "src/chat/question.tsx"
     },
     {
@@ -2107,101 +2162,5 @@
       "source": "src/components/work-card.tsx"
     }
   ],
-  "violations": [
-    {
-      "component": "chart",
-      "kind": "label-prop",
-      "detail": "label"
-    },
-    {
-      "component": "chat-header",
-      "kind": "markup-prop",
-      "detail": "actions"
-    },
-    {
-      "component": "chat-header",
-      "kind": "markup-prop",
-      "detail": "description"
-    },
-    {
-      "component": "chat-message-list-date",
-      "kind": "label-prop",
-      "detail": "label"
-    },
-    {
-      "component": "chat-message",
-      "kind": "markup-prop",
-      "detail": "actions"
-    },
-    {
-      "component": "chat-process",
-      "kind": "label-prop",
-      "detail": "label"
-    },
-    {
-      "component": "chat-process",
-      "kind": "markup-prop",
-      "detail": "icon"
-    },
-    {
-      "component": "chat-question",
-      "kind": "markup-prop",
-      "detail": "actions"
-    },
-    {
-      "component": "chat-question",
-      "kind": "markup-prop",
-      "detail": "description"
-    },
-    {
-      "component": "chat-question",
-      "kind": "markup-prop",
-      "detail": "label"
-    },
-    {
-      "component": "chat-reasoning",
-      "kind": "label-prop",
-      "detail": "label"
-    },
-    {
-      "component": "chat-sources",
-      "kind": "label-prop",
-      "detail": "label"
-    },
-    {
-      "component": "chat-tool-call",
-      "kind": "label-prop",
-      "detail": "label"
-    },
-    {
-      "component": "chat-tool-call",
-      "kind": "markup-prop",
-      "detail": "icon"
-    },
-    {
-      "component": "json-block",
-      "kind": "label-prop",
-      "detail": "label"
-    },
-    {
-      "component": "json-tree",
-      "kind": "label-prop",
-      "detail": "label"
-    },
-    {
-      "component": "read-block",
-      "kind": "label-prop",
-      "detail": "label"
-    },
-    {
-      "component": "spinner",
-      "kind": "label-prop",
-      "detail": "label"
-    },
-    {
-      "component": "status",
-      "kind": "markup-prop",
-      "detail": "label"
-    }
-  ]
+  "violations": []
 }

@@ -4,7 +4,6 @@ const grammars = {
   typescript: () => import("@shikijs/langs/typescript"),
   javascript: () => import("@shikijs/langs/javascript"),
   tsx: () => import("@shikijs/langs/tsx"),
-  jsx: () => import("@shikijs/langs/jsx"),
   json: () => import("@shikijs/langs/json"),
   shellscript: () => import("@shikijs/langs/shellscript"),
   python: () => import("@shikijs/langs/python"),
@@ -16,14 +15,14 @@ const grammars = {
   sql: () => import("@shikijs/langs/sql"),
   markdown: () => import("@shikijs/langs/markdown"),
 };
-type Language = keyof typeof grammars;
+type Grammar = keyof typeof grammars;
+type Language = Grammar | "jsx";
 // Fixed grammar probes initialize scanners before user content enters Shiki's
 // per-line budget. These are trusted constants, not caller-controlled input.
-const warmups: Record<Language, string> = {
+const warmups: Record<Grammar, string> = {
   typescript: 'const value: string = "ready"; // comment',
   javascript: 'const value = "ready"; // comment',
   tsx: 'const view = <div title="ready">{42}</div>;',
-  jsx: 'const view = <div title="ready">{42}</div>;',
   json: '{"ready":true,"value":42}',
   shellscript: 'printf "%s\\n" "$value" # comment',
   python: 'value = "ready" # comment\nprint(value)',
@@ -49,10 +48,10 @@ const aliases: Record<string, Language> = {
 export function highlightLanguage(language?: string): Language | undefined {
   const hint = language?.trim().toLowerCase();
   if (!hint) return undefined;
-  return Object.hasOwn(grammars, hint) ? (hint as Language) : aliases[hint];
+  return hint === "jsx" || Object.hasOwn(grammars, hint) ? (hint as Language) : aliases[hint];
 }
 let core: Promise<HighlighterCore> | undefined;
-const loaded = new Map<Language, Promise<void>>();
+const loaded = new Map<Grammar, Promise<void>>();
 function highlighter() {
   core ??= Promise.all([import("shiki/core"), import("shiki/engine/javascript")])
     .then(([shiki, engine]) =>
@@ -90,8 +89,10 @@ export async function highlightCode(
   code: string,
   language?: string,
 ): Promise<HighlightSpan[] | undefined> {
-  const lang = highlightLanguage(language);
-  if (!lang) return undefined;
+  const sourceLanguage = highlightLanguage(language);
+  if (!sourceLanguage) return undefined;
+  // TSX accepts JSX syntax, so both names share one loaded TextMate grammar.
+  const lang = sourceLanguage === "jsx" ? "tsx" : sourceLanguage;
   try {
     const instance = await highlighter();
     if (!loaded.has(lang))

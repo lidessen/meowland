@@ -269,3 +269,23 @@ The Workcells binary reported `0.1.0-dev` with SHA-256
 `e4216669-a682-4043-a776-fd45e796ac24` delivered the fixture receipt. This closes the scripted
 Workcells task and permission check for the isolated host. Workcells `eff3072` still uses
 the v1 component API in its production console.
+
+## NumberInput acceptance at `33d2606`
+
+The browser calculates stepped proposals on a detached native number input with the same
+limits, step and default-value base. A refused arrow step, controller write or agent write
+leaves the original draft intact, including a lone minus sign. An accepted write settles the
+draft to the committed value. NumberInput listens for reset in its mounted root and finds its
+current form owner when reset is dispatched. A late Field error also marks the static native
+input with `aria-invalid` and `data-invalid`.
+
+The Chromium baseline lost the unfinished draft and kept `8` in the controller after the
+Shadow DOM form had reset the input to `2`. Chromium and WebKit each passed all six numeric
+control cases after the change. `bun run check` passed 1,346 tests. The docs build produced
+197 pages, the contract audit found zero violations across 456 entries, and all 11 gzip budgets
+passed. The language sweep found only the two approved Meowslides fixtures.
+
+Four exact local tarballs installed offline in a separate consumer. Both engines repeated the
+refused-write and Shadow DOM reset cases using public package exports. The Meowtail tarball
+SHA-256 is `c95be71ffa61fb6edbddb488e0d5c240bfa3621aa79824fe24ba8a42c2626efc`. The MeowJSX,
+MeowCSS and Meowbook hashes match those tested at `408e216`.

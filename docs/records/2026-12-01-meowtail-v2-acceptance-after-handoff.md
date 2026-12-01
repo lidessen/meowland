@@ -451,3 +451,23 @@ The targeted form suites passed 64 tests and `bun run check` passed 1,380. The d
 produced 197 pages, all 12 gzip checks passed, and the contract audit found zero violations
 across 456 entries. The language sweep found only the two approved Meowslides fixtures.
 Native browser acceptance at this revision remains unverified.
+
+## Selection form acceptance at `14811cf`
+
+After an external form was replaced, the simulated reset left NativeSelect's value Signal
+at `review` and Select's popup open. Both components now use the shared listener to resolve
+the current form at reset time. The fixtures verify the restored `draft` selection and
+check that Select's validation control and named submission input agree with its controller.
+
+An accepted local write in a reset listener or after `form.reset()` returns can supersede
+the reset default. The fixtures cover both orders. NativeSelect compares controller and
+agent requests with the current native selection, so a request can restore the previous
+choice when the native control has already applied the reset. Native edit events still
+compare with the last observed selection because those events follow the native edit.
+Select keeps its existing cancelable close request on reset.
+
+The targeted selection suites passed 23 tests and `bun run check` passed 1,382. The docs
+build produced 197 pages after the package build finished. All 12 gzip checks passed, the
+contract audit found zero violations across 456 entries, and the language sweep found only
+the two approved fixtures. This run used a simulated DOM for the new regressions. Native
+browser acceptance at this revision remains unverified.

@@ -131,3 +131,29 @@ after a denied bridge submission and exactly one synthetic draft after an approv
 submission. The four-minute wait timed out. The coordinator marked the run stalled, with
 the underlying action still running and no delivery receipt. The actual task-host result
 remains unknown.
+
+## TokenField acceptance at `5f1636f`
+
+The independent review chose selected string values and separate item metadata. The host
+can update labels and validity independently of selection. Each paste proposes one selection,
+so a controlled owner can apply the full batch later. The agent's `add` action resolves text
+through the same path as Enter. Focus repair runs when the removed token still held focus.
+
+Chromium and WebKit passed four TokenField tests per engine. They exercised the Meowbook
+story and a mounted fixture for composition events, right-to-left navigation, deferred and
+canceled edits, required validity, external form association, read-only and disabled states,
+reset and agent change details. Static HTML submitted repeated selected values, and an empty
+required field blocked submission with unresolved draft text.
+
+`bun run check` passed 1,334 tests, the docs build generated 197 pages, the contract audit
+reported zero findings, and all 11 gzip budgets passed. The four local candidates installed
+offline for strict Bundler and NodeNext type checks, public imports, shared module identity
+and the Meowbook CLI. A browser fixture built with that installed Meowtail passed the veto,
+agent resolution and controlled form data checks in Chromium and WebKit.
+
+| Local tarball                 | SHA-256                                                            |
+| ----------------------------- | ------------------------------------------------------------------ |
+| `meowjsx-0.3.0-alpha.5.tgz`   | `e953c54346f2420fc69ab81266ca730cac55979d85fae49c84eb315e48cbace8` |
+| `meowcss-0.3.0-alpha.5.tgz`   | `5c4c903e229c33e03953a8de5fbfbf6ee71ca4731de1e87fbd4cc8e6ae549748` |
+| `meowtail-0.4.0-alpha.13.tgz` | `5e02f7543f09833f9b0fcb0c3f7517300c45a3ce25e0f2b374c09473d63e7d4a` |
+| `meowbook-0.3.0-alpha.2.tgz`  | `5b4292734d2422e6adab7e92c859d08ff559e17c033c187ff67df3fdd338c06f` |

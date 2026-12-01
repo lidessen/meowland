@@ -157,3 +157,37 @@ agent resolution and controlled form data checks in Chromium and WebKit.
 | `meowcss-0.3.0-alpha.5.tgz`   | `5c4c903e229c33e03953a8de5fbfbf6ee71ca4731de1e87fbd4cc8e6ae549748` |
 | `meowtail-0.4.0-alpha.13.tgz` | `5e02f7543f09833f9b0fcb0c3f7517300c45a3ce25e0f2b374c09473d63e7d4a` |
 | `meowbook-0.3.0-alpha.2.tgz`  | `5b4292734d2422e6adab7e92c859d08ff559e17c033c187ff67df3fdd338c06f` |
+
+## Editable suggestion popup acceptance at `058a1b9`
+
+The independent review separated the owner's open state from suggestion visibility in
+Autocomplete and Combobox. A host can accept a close after the list disappears. Until the host
+accepts the close, the active suggestion stays in place while the list is visible. A completed
+session reports the accepted close reason and input source. Its result also settles on abort or
+unmount. Autocomplete normalizes free text before controller proposals and native form submission.
+
+Controlled-close regressions cover synchronous and deferred updates, a canceled proposal,
+abort and unmount. `bun run check` passed 1,340 tests. The docs build produced 197 pages,
+the contract audit found zero findings in 456 entries, and all 11 gzip budgets passed.
+The complete Meowtail browser suite passed 502 tests in Chromium. WebKit passed 498 of 502,
+with the same four Skeleton paint failures recorded earlier.
+
+Four exact local tarballs installed offline at this source SHA. The Meowtail tarball SHA-256 is
+`6b5f2cd0de40a6c5b3230c11cf1b170fc69bceb72c9807b71baaec98033376f4`. The three peer tarball
+hashes match those tested at `5f1636f`. Chromium and WebKit both ran the fixture using
+installed public exports. For both components, Escape requested a close, the suggestion
+surface disappeared, and the pending result resolved with `escape-key` and `keyboard` when
+the host closed the session. The same clean consumer installed eight Registry Blocks plus
+their shared source dependency and typechecked their public imports. Both browsers passed
+Task Workbench focus restoration, Form Card submission, static and changing NativeSelect
+values, and the mounted bridge's permission checks.
+
+A separate mounted probe at `058a1b9` reproduced lost close details in Popover, Select and
+Dialog. When the owner accepted Escape in a synchronous Signal batch, each controller
+reported `imperative` and `programmatic`. The Dialog probe also lost the explicit return
+value. Independent review identified close settlement as the shared mechanism. Dialog and
+Popover need to carry each accepted proposal's return value with its session. The overlay
+itself still owns its anchor, focus, modality, presence and native controls.
+
+The host did not expose an iOS device tool or `adb`, and the local USB inventory reported
+no matching phone or tablet. Physical keyboard and screen-reader acceptance remains unknown.

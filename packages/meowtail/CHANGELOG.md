@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Autocomplete and Combobox reset with their current form owner and retain newer accepted edits.
+  Combobox keeps the native select available until an editable input mounts.
 - NativeSelect and Select follow the current form owner when an external form is replaced.
   An accepted selection after reset begins can supersede the reset default.
 - RadioGroup and SegmentedControl keep native checked state and controller selection in sync

@@ -19,6 +19,7 @@ import {
 } from "meowjsx/signal";
 import { createListbox, uniqueListboxItems } from "../behaviors";
 import { bindAgentActions } from "../internal/agent-actions";
+import { bindFormReset } from "../internal/native-form";
 import {
   createPopup,
   registerPopupShortcut,
@@ -159,7 +160,6 @@ interface Scope {
     event?: Event,
     source?: "agent",
   ): boolean;
-  reset(): void;
   requestOpen(
     open: boolean,
     reason: ComboboxOpenChangeReason,
@@ -234,6 +234,7 @@ export function Combobox(
   const base = typeof providedId === "string" ? providedId : elementId("combobox");
   const inputIdInput = signal<MaybeSignal<string | undefined>>(providedId ?? base);
   const localValue = signal<string | null>(defaultValue);
+  let revision = 0;
   const initialValue = value === undefined ? defaultValue : unwrap(value);
   const initialItem = unwrap(items).find((item) => item.value === initialValue && !item.disabled);
   const draft = signal(initialItem ? (initialItem.label ?? initialItem.value) : "");
@@ -353,6 +354,7 @@ export function Combobox(
     const details = createChangeDetails(reason, event, source);
     onValueChange?.(next, details);
     if (details.canceled) return false;
+    if (value === undefined || state.value.value === next) revision++;
     if (value === undefined) localValue.value = next;
     if (state.value.value === next) {
       const item = records.value.find((item) => item.value === next && !item.disabled);
@@ -367,6 +369,7 @@ export function Combobox(
     const details = createChangeDetails("input-edit", event);
     onInputValueChange?.(next, details);
     if (details.canceled) return false;
+    revision++;
     draft.value = next;
     invalidated.value = false;
     syncNative();
@@ -468,13 +471,6 @@ export function Combobox(
     requestOpen,
     keydown,
     hasEmpty,
-    reset() {
-      if (value === undefined) localValue.value = defaultValue;
-      invalidated.value = false;
-      const item = records.value.find((item) => item.value === state.value.value && !item.disabled);
-      draft.value = item ? (item.label ?? item.value) : "";
-      syncNative();
-    },
     activeId: () => {
       void elementRevision.value;
       return state.open.value ? listbox.activeId() : undefined;
@@ -652,11 +648,29 @@ export function Combobox(
             composePartRef(component.parts.native),
             (element: HTMLSelectElement) => {
               scope.native = element;
-              enhanced.value = true;
+              const releaseReset = bindFormReset(
+                element,
+                () => revision,
+                (superseded) => {
+                  if (scope.native !== element) return;
+                  if (!superseded) {
+                    if (value === undefined) localValue.value = defaultValue;
+                    invalidated.value = false;
+                    compositionDirty.value = false;
+                    const item = eligible.value;
+                    draft.value = item ? (item.label ?? item.value) : "";
+                  }
+                  syncNative();
+                  if (scope.input) scope.input.value = draft.value;
+                  requestOpen(false, "imperative");
+                },
+                { defer: "task" },
+              );
               queueMicrotask(() => {
                 if (scope.native === element) element.selectedIndex = selectedIndex();
               });
               return () => {
+                releaseReset();
                 if (scope.native === element) scope.native = null;
               };
             },
@@ -845,30 +859,13 @@ export function ComboboxInput({ render, ref, ...props }: ComboboxPartProps) {
       ref,
       (element: HTMLInputElement) => {
         scope.input = element;
-        let active = true;
-        let owner: HTMLFormElement | null = null;
-        let timer: ReturnType<typeof setTimeout> | undefined;
         element.defaultValue = scope.state.inputValue.value;
-        const reset = (event: Event) => {
-          clearTimeout(timer);
-          timer = setTimeout(() => {
-            if (!active || event.defaultPrevented) return;
-            scope.reset();
-            element.value = scope.state.inputValue.value;
-            scope.requestOpen(false, "imperative");
-          }, 0);
-        };
-        queueMicrotask(() => {
-          if (active) {
-            owner = scope.native?.form ?? element.form;
-            owner?.addEventListener("reset", reset);
-          }
-        });
+        scope.enhanced.value = true;
         return () => {
-          active = false;
-          clearTimeout(timer);
-          owner?.removeEventListener("reset", reset);
-          if (scope.input === element) scope.input = null;
+          if (scope.input === element) {
+            scope.input = null;
+            scope.enhanced.value = false;
+          }
         };
       },
     ],

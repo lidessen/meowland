@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { Window } from "happy-dom";
-import { createRuntime, h } from "meowjsx";
+import { createRuntime, h, type Child } from "meowjsx";
 // Fragment is required by the classic JSX transform.
 // eslint-disable-next-line no-unused-vars
 import { Fragment } from "meowjsx";
@@ -221,6 +221,90 @@ test("editing preserves selected ownership but removes its stale submitted value
     await Promise.resolve();
     expect(input.value).toBe("Empty key");
     expect(native.selectedIndex).toBe(0);
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("Combobox follows the native select's current form and retains a newer draft", async () => {
+  const controller = createComboboxController();
+  const view = mount(
+    <div>
+      <form id="choices" />
+      <Combobox
+        form="choices"
+        name="choice"
+        defaultValue="one"
+        items={items}
+        controller={controller}
+      >
+        {parts}
+      </Combobox>
+    </div>,
+  );
+  try {
+    await Promise.resolve();
+    const input = view.root.querySelector<HTMLInputElement>('[role="combobox"]')!;
+    const native = view.root.querySelector("select")!;
+    const original = view.root.querySelector("form")!;
+    const replacement = original.cloneNode(false) as HTMLFormElement;
+    original.replaceWith(replacement);
+    expect(native.form === replacement).toBe(true);
+    expect(controller.setValue("")).toBe(true);
+    replacement.reset();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(controller.getValue()).toBe("one");
+    expect(input.value).toBe("First");
+    expect(new input.ownerDocument.defaultView!.FormData(replacement).get("choice")).toBe("one");
+
+    expect(controller.setValue("")).toBe(true);
+    replacement.addEventListener(
+      "reset",
+      () => {
+        input.value = "new draft";
+        input.dispatchEvent(new input.ownerDocument.defaultView!.Event("input", { bubbles: true }));
+      },
+      { once: true },
+    );
+    replacement.reset();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(controller.getValue()).toBe("");
+    expect(input.value).toBe("new draft");
+    expect(native.selectedIndex).toBe(0);
+    expect(native.required).toBe(true);
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("Combobox keeps its native fallback available without an editable input", async () => {
+  const controller = createComboboxController();
+  const editor = signal<Child>(null);
+  const view = mount(
+    <form>
+      <Combobox name="choice" defaultValue="one" items={items} controller={controller}>
+        {editor}
+      </Combobox>
+    </form>,
+  );
+  try {
+    await Promise.resolve();
+    const native = view.root.querySelector("select")!;
+    expect(native.hidden).toBe(false);
+    expect(controller.setValue("")).toBe(true);
+    native.form!.reset();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(controller.getValue()).toBe("one");
+    expect(native.value).toBe("one");
+
+    editor.value = <ComboboxInput />;
+    await Promise.resolve();
+    expect(native.hidden).toBe(true);
+    expect(view.root.querySelector<HTMLInputElement>('[role="combobox"]')!.value).toBe("First");
+    editor.value = null;
+    await Promise.resolve();
+    expect(native.hidden).toBe(false);
+    expect(native.value).toBe("one");
   } finally {
     await view.unmount();
   }

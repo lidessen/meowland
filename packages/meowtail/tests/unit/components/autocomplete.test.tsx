@@ -399,6 +399,45 @@ test("native form reset restores uncontrolled text and preserves controlled owne
   }
 });
 
+test("Autocomplete follows a replacement form and retains a newer controller write", async () => {
+  const controller = createAutocompleteController();
+  const view = mount(
+    <div>
+      <form id="paths" />
+      <Autocomplete
+        form="paths"
+        name="path"
+        defaultValue="initial"
+        items={[]}
+        controller={controller}
+      >
+        <AutocompleteInput />
+      </Autocomplete>
+    </div>,
+  );
+  try {
+    await Promise.resolve();
+    const input = view.root.querySelector("input")!;
+    const original = view.root.querySelector("form")!;
+    const replacement = original.cloneNode(false) as HTMLFormElement;
+    original.replaceWith(replacement);
+    expect(input.form === replacement).toBe(true);
+    expect(controller.setValue("edited")).toBe(true);
+    replacement.reset();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(controller.getValue()).toBe("initial");
+    expect(input.value).toBe("initial");
+
+    replacement.reset();
+    expect(controller.setValue("newer")).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(input.value).toBe("newer");
+    expect(new input.ownerDocument.defaultView!.FormData(replacement).get("path")).toBe("newer");
+  } finally {
+    await view.unmount();
+  }
+});
+
 test("controller changes share cancellation and refuse disabled writes", async () => {
   const controller = createAutocompleteController();
   const disabled = signal(false);

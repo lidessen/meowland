@@ -19,6 +19,7 @@ import {
 } from "meowjsx/signal";
 import { createListbox, uniqueListboxItems } from "../behaviors";
 import { bindAgentActions } from "../internal/agent-actions";
+import { bindFormReset } from "../internal/native-form";
 import {
   createPopup,
   registerPopupShortcut,
@@ -157,7 +158,7 @@ interface Scope {
     event?: Event,
     source?: "agent",
   ): boolean;
-  reset(): void;
+  bindReset(input: HTMLInputElement): () => void;
   requestOpen(
     open: boolean,
     reason: AutocompleteOpenChangeReason,
@@ -235,6 +236,7 @@ export function Autocomplete(
   const base = typeof providedId === "string" ? providedId : elementId("autocomplete");
   const inputIdInput = signal<MaybeSignal<string | undefined>>(providedId ?? base);
   const localValue = signal(defaultValue);
+  let revision = 0;
   const localOpen = signal(defaultOpen);
   const hasEmpty = signal(false);
   const requested = open === undefined ? localOpen : open;
@@ -316,7 +318,10 @@ export function Autocomplete(
     const details = createChangeDetails(reason, event, source);
     onValueChange?.(next, details);
     if (details.canceled) return false;
-    if (value === undefined) localValue.value = next;
+    if (value === undefined) {
+      revision++;
+      localValue.value = next;
+    }
     return true;
   };
   const requestOpen = (
@@ -408,8 +413,18 @@ export function Autocomplete(
     requestOpen,
     keydown,
     hasEmpty,
-    reset() {
-      if (value === undefined) localValue.value = defaultValue;
+    bindReset(input) {
+      return bindFormReset(
+        input,
+        () => revision,
+        (superseded) => {
+          if (scope.input !== input) return;
+          if (!superseded && value === undefined) localValue.value = defaultValue;
+          input.value = state.value.value;
+          requestOpen(false, "imperative");
+        },
+        { defer: "task" },
+      );
     },
     activeId: () => {
       void elementRevision.value;
@@ -658,29 +673,10 @@ export function AutocompleteInput({ render, ref, ...props }: AutocompletePartPro
       ref,
       (element: HTMLInputElement) => {
         scope.input = element;
-        let active = true;
-        let owner: HTMLFormElement | null = null;
-        let timer: ReturnType<typeof setTimeout> | undefined;
         element.defaultValue = scope.state.value.value;
-        const reset = (event: Event) => {
-          clearTimeout(timer);
-          timer = setTimeout(() => {
-            if (!active || event.defaultPrevented) return;
-            scope.reset();
-            element.value = scope.state.value.value;
-            scope.requestOpen(false, "imperative");
-          }, 0);
-        };
-        queueMicrotask(() => {
-          if (active) {
-            owner = element.form;
-            owner?.addEventListener("reset", reset);
-          }
-        });
+        const releaseReset = scope.bindReset(element);
         return () => {
-          active = false;
-          clearTimeout(timer);
-          owner?.removeEventListener("reset", reset);
+          releaseReset();
           if (scope.input === element) scope.input = null;
         };
       },

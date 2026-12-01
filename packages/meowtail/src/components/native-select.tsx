@@ -49,6 +49,7 @@ export interface NativeSelectState {
   /** The selected value on the native control. */
   readonly value: ReadableSignal<NativeSelectValue>;
   readonly disabled: ReadableSignal<boolean>;
+  readonly readOnly: ReadableSignal<boolean>;
 }
 
 interface NativeSelectBaseProps extends Props {
@@ -58,6 +59,8 @@ interface NativeSelectBaseProps extends Props {
   form?: string;
   /** Live. Disables interaction and excludes the field from native submission. */
   disabled?: MaybeSignal<boolean>;
+  /** Live. Prevents selection edits and suspends required validation while retaining submission. */
+  readOnly?: MaybeSignal<boolean>;
   /** Live. Requires a selection under native form validation. */
   required?: MaybeSignal<boolean>;
   /** Fixed for the mount. Sets how many rows the native control displays. */
@@ -120,9 +123,29 @@ function valueList(value: NativeSelectValue): readonly string[] {
   return typeof value === "string" ? [value] : (value ?? []);
 }
 
+const selectionKeys = new Set([
+  "ArrowDown",
+  "ArrowUp",
+  "ArrowLeft",
+  "ArrowRight",
+  "Home",
+  "End",
+  "PageDown",
+  "PageUp",
+]);
+
+function selectsByKey(event: KeyboardEvent, picker: boolean, multiple: boolean): boolean {
+  const { key, altKey, ctrlKey, metaKey, isComposing } = event;
+  if (isComposing) return false;
+  if (altKey) return picker && (key === "ArrowDown" || key === "ArrowUp");
+  if (ctrlKey || metaKey) return multiple && (key.toLowerCase() === "a" || key === " ");
+  if (key === "Enter" || key === "F4") return picker;
+  return key.length === 1 || selectionKeys.has(key);
+}
+
 /**
  * A native form select. Compose NativeSelectOption inside it, optionally grouped by optgroup.
- * @keyboard ArrowDown, ArrowUp | Navigate options using the native select behavior of the browser and operating system.
+ * @keyboard ArrowDown, ArrowUp | When editable, navigate options using the browser and operating system.
  */
 export function NativeSelect(
   {
@@ -133,6 +156,7 @@ export function NativeSelect(
     onValueChange,
     onChange: _onChange,
     disabled,
+    readOnly = false,
     required,
     controller,
     render,
@@ -143,6 +167,7 @@ export function NativeSelect(
   context: Context<typeof NativeSelect>,
 ) {
   const controlled = value !== undefined;
+  const picker = !multiple && (size ?? 1) <= 1;
   const nodeEnv = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
     ?.NODE_ENV;
   if (controlled && defaultValue !== undefined && nodeEnv !== "production")
@@ -156,6 +181,7 @@ export function NativeSelect(
   const state: NativeSelectState = {
     value: current,
     disabled: derived(() => Boolean(unwrap(disabled))),
+    readOnly: derived(() => Boolean(unwrap(readOnly))),
   };
   const scope: OptionScope = {
     part: context.parts.option,
@@ -215,6 +241,7 @@ export function NativeSelect(
     if (
       !control ||
       state.disabled.value ||
+      state.readOnly.value ||
       control.matches(":disabled") ||
       (controlled && !onValueChange)
     )
@@ -257,6 +284,10 @@ export function NativeSelect(
     if (element === control) sync(control);
     return true;
   };
+  const restoreSelection = (control: HTMLSelectElement) => {
+    const next = desired();
+    sync(control, next === undefined ? last : next);
+  };
   const mounted: NativeSelectController = {
     getValue: () => (element ? read(element) : last),
     setValue: (next, options) => request(next, options?.reason ?? "imperative", options?.event),
@@ -272,6 +303,11 @@ export function NativeSelect(
       element.focus();
       return activeElementInRoot(element) === element;
     },
+  };
+  const preventPicker = (event: MouseEvent) => {
+    if (!picker || !state.readOnly.value || event.defaultPrevented || event.button !== 0) return;
+    event.preventDefault();
+    mounted.focus();
   };
   if (controller) {
     if (controllers.has(controller))
@@ -294,14 +330,36 @@ export function NativeSelect(
     multiple,
     size,
     disabled: state.disabled,
-    required,
+    required: derived(() => !state.readOnly.value && unwrap(required) === true),
     "aria-invalid": ariaInvalid,
+    "aria-readonly": derived(() => (state.readOnly.value ? "true" : undefined)),
     "data-disabled": state.disabled,
+    "data-readonly": state.readOnly,
     "data-required": derived(() => unwrap(required) === true),
     "data-invalid": deferStaticAttribute(derived(() => ariaInvalid.value === "true")),
     onKeyDown(event: KeyboardEvent) {
       if (typeof props.onKeyDown === "function") props.onKeyDown(event);
+      if (state.readOnly.value) {
+        keyboard = undefined;
+        if (selectsByKey(event, picker, multiple === true)) event.preventDefault();
+        return;
+      }
       keyboard = event.defaultPrevented ? undefined : event;
+    },
+    onPointerDown(event: PointerEvent) {
+      if (typeof props.onPointerDown === "function") props.onPointerDown(event);
+      preventPicker(event);
+    },
+    onClick(event: MouseEvent) {
+      if (typeof props.onClick === "function") props.onClick(event);
+      preventPicker(event);
+    },
+    onInput(event: Event) {
+      if (state.readOnly.value) {
+        if (element) restoreSelection(element);
+        return;
+      }
+      if (typeof props.onInput === "function") props.onInput(event);
     },
     onChange(event: Event) {
       const control = element;
@@ -311,10 +369,7 @@ export function NativeSelect(
       keyboard = undefined;
       if (!event.defaultPrevented && request(read(control), "input-edit", original, undefined, old))
         return;
-      if (element === control) {
-        const next = desired();
-        sync(control, next === undefined ? old : next);
-      }
+      if (element === control) restoreSelection(control);
     },
     ref: [
       composePartRef(context.parts.root),
@@ -352,7 +407,7 @@ export function NativeSelect(
     ],
     children: (
       <optionScope.Provider value={scope}>
-        {!multiple && (size ?? 1) <= 1 && initial !== undefined ? (
+        {picker && initial !== undefined ? (
           <option
             value=""
             hidden

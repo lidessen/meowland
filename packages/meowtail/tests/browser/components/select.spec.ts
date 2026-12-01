@@ -35,6 +35,12 @@ test("static NativeSelect submits the authored selections before scripts", async
           option("second"),
           option("third"),
         ),
+        h(NativeSelect, { name: "locked", value: "review", readOnly: true }, option("review")),
+        h(
+          NativeSelect,
+          { name: "locked-missing", value: null, readOnly: true, required: true },
+          option("draft"),
+        ),
       ),
     ),
   );
@@ -44,6 +50,8 @@ test("static NativeSelect submits the authored selections before scripts", async
       entries: [...fields.entries()],
       missing: form.querySelector<HTMLSelectElement>('[name="missing"]')!.validity.valueMissing,
       empty: form.querySelector<HTMLSelectElement>('[name="empty"]')!.validity.valueMissing,
+      lockedMissing:
+        form.querySelector<HTMLSelectElement>('[name="locked-missing"]')!.validity.valueMissing,
     };
   });
   expect(data).toEqual({
@@ -52,9 +60,100 @@ test("static NativeSelect submits the authored selections before scripts", async
       ["empty", ""],
       ["multiple", "first"],
       ["multiple", "third"],
+      ["locked", "review"],
     ],
     missing: true,
     empty: false,
+    lockedMissing: false,
+  });
+});
+
+test("read-only NativeSelect holds browser and host selections until unlocked", async ({
+  page,
+}) => {
+  const compiled = await bundle;
+  expect(compiled.success).toBe(true);
+  await page.setContent('<div id="host"></div>');
+  await page.addScriptTag({ content: await compiled.outputs[0]!.text() });
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  const choice = page.getByRole("combobox", { name: "Controlled choice" });
+  const implicit = page.getByRole("combobox", { name: "Browser default choice" });
+  const multiple = page.getByRole("listbox", { name: "Multiple choices" });
+  const attempts = page.getByLabel("Controller attempt");
+  const changes = page.getByLabel("Change details");
+  const formState = () =>
+    page.locator("#choices").evaluate((form: HTMLFormElement) => ({
+      entries: [...new FormData(form).entries()],
+      valid: form.checkValidity(),
+    }));
+
+  await button("Load options").click();
+  await choice.selectOption("draft");
+  const previousChange = await changes.textContent();
+  await button("Select multiple imperatively").click();
+  await button("Toggle read-only choices").click();
+  await expect(choice).toHaveAttribute("data-readonly", "");
+  await expect(choice).toHaveAttribute("aria-readonly", "true");
+  await expect(multiple).toHaveAttribute("aria-readonly", "true");
+  await choice.click();
+  await expect(choice).toBeFocused();
+  for (const key of ["ArrowDown", "End", "Space", "r", "Alt+ArrowDown", "F4"]) {
+    await page.keyboard.press(key);
+    await expect(choice).toHaveValue("draft");
+  }
+  await choice.selectOption("review");
+  await expect(choice).toHaveValue("draft");
+  await implicit.evaluate((element: HTMLSelectElement) => {
+    element.value = "two";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(implicit).toHaveValue("one");
+  await multiple.focus();
+  await page.keyboard.press("Shift+ArrowDown");
+  await multiple.selectOption(["second"]);
+  await multiple.evaluate((element) => {
+    element.scrollTop = 0;
+  });
+  await multiple.hover();
+  await page.mouse.wheel(0, 230);
+  await expect.poll(() => multiple.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  const height = await multiple.evaluate((element) => element.clientHeight);
+  await multiple.click({ position: { x: 11, y: height - 8 } });
+  await expect(multiple).toBeFocused();
+  await expect(multiple).toHaveValues(["first", "third"]);
+  await expect(changes).toHaveText(previousChange!);
+
+  await button("Clear controlled choice").click();
+  await expect(attempts).toHaveText("false");
+  await button("Set through bridge").click();
+  await expect(attempts).toHaveText("Refused");
+  expect(await formState()).toEqual({
+    entries: [
+      ["choice", "draft"],
+      ["multiple", "first"],
+      ["multiple", "third"],
+    ],
+    valid: true,
+  });
+  await button("Reset choices").click();
+  await expect(multiple).toHaveValues(["second"]);
+  await expect(choice).toHaveValue("draft");
+  await button("Clear choice from host").click();
+  await expect(choice.locator("option:checked")).toHaveAttribute("disabled", "");
+  expect(await formState()).toEqual({ entries: [["multiple", "second"]], valid: true });
+
+  await button("Toggle read-only choices").click();
+  await expect(choice).not.toHaveAttribute("aria-readonly");
+  expect(await formState()).toEqual({ entries: [["multiple", "second"]], valid: false });
+  await choice.selectOption("review");
+  await multiple.selectOption(["first", "third"]);
+  expect(await formState()).toEqual({
+    entries: [
+      ["choice", "review"],
+      ["multiple", "first"],
+      ["multiple", "third"],
+    ],
+    valid: true,
   });
 });
 
@@ -149,6 +248,16 @@ test("NativeSelect states recover from an empty choice and retain multi-selectio
   await page.getByRole("combobox", { name: "Appearance", exact: true }).selectOption("dark");
   await expect(outputs).toHaveValues(["source", "design"]);
   await expect(page.getByRole("combobox", { name: "Locked target", exact: true })).toBeDisabled();
+  const readOnly = page.getByRole("button", { name: "Toggle read-only choices", exact: true });
+  const delivery = page.getByRole("combobox", { name: "Delivery target", exact: true });
+  await readOnly.click();
+  await expect(delivery).toHaveAttribute("aria-readonly", "true");
+  await expect(delivery).toHaveCSS("background-image", "none");
+  await outputs.selectOption(["tests"]);
+  await expect(outputs).toHaveValues(["source", "design"]);
+  await readOnly.click();
+  await outputs.selectOption(["tests"]);
+  await expect(outputs).toHaveValues(["tests"]);
 });
 
 test("shared NativeSelect keeps initial, reactive and user selection across appearances", async ({

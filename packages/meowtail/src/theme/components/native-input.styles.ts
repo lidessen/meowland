@@ -46,6 +46,10 @@ export const nativeInputStyles = css`
   :where(${selectPartRefs.root}:dir(rtl):not([multiple]):is(:not([size]), [size="0"], [size="1"])) {
     background-position: left 10px center;
   }
+  :where(${selectPartRefs.root}[data-readonly]) {
+    background-image: none;
+    cursor: default;
+  }
   :where(${selectPartRefs.root}:is([multiple], [size]:not([size="0"]):not([size="1"]))) {
     padding: ${uiTokens.space.group};
     box-shadow: none;

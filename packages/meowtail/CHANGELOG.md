@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- NativeSelect accepts live `readOnly` for single and multiple selection, with native
+  submission and reset.
 - RadioGroup and SegmentedControl accept live `readOnly`. They preserve native focus,
   form submission, reset and controlled values while preventing selection edits. Both
   expose the `radiogroup` role on their native fieldset.

@@ -4773,7 +4773,7 @@
     "parts": ["root", "option"],
     "agentActions": ["setValue", "clear", "focus"],
     "options": {},
-    "dataAttributes": ["data-disabled", "data-invalid", "data-required"],
+    "dataAttributes": ["data-disabled", "data-invalid", "data-readonly", "data-required"],
     "props": [
       {
         "name": "name",
@@ -4794,6 +4794,14 @@
         "type": "MaybeSignal<boolean>",
         "optional": true,
         "description": "Live. Disables interaction and excludes the field from native submission.",
+        "liveness": "signal"
+      },
+      {
+        "name": "readOnly",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "description": "Live. Prevents selection edits and suspends required validation while retaining submission.",
+        "default": "false",
         "liveness": "signal"
       },
       {
@@ -4858,7 +4866,7 @@
     "keyboard": [
       {
         "keys": ["ArrowDown", "ArrowUp"],
-        "action": "Navigate options using the native select behavior of the browser and operating system."
+        "action": "When editable, navigate options using the browser and operating system."
       }
     ],
     "examples": ["select-states"]

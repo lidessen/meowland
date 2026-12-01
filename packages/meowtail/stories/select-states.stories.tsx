@@ -2,6 +2,7 @@ import { h } from "meowjsx";
 import { derived, signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import {
+  Button,
   Field,
   FieldControl,
   FieldDescription,
@@ -27,10 +28,12 @@ export const SelectStatesStory = defineStory({
     "multiple/size",
     "long option",
     "keyboard native",
+    "read-only",
   ],
   render() {
     const feedback = signal("The current value appears here after you choose.");
     const invalid = signal(true);
+    const readOnly = signal(false);
     const labels = new Map([
       ["draft", "Keep as a local draft"],
       ["review", "Send to the project owner to review the full change and verification record"],
@@ -59,7 +62,12 @@ export const SelectStatesStory = defineStory({
           <FieldLabel>Delivery target</FieldLabel>
           <FieldDescription>Use the arrow keys to choose and Enter to confirm.</FieldDescription>
           <FieldControl>
-            <NativeSelect id="select-grouped" defaultValue="review" onValueChange={changed}>
+            <NativeSelect
+              id="select-grouped"
+              defaultValue="review"
+              readOnly={readOnly}
+              onValueChange={changed}
+            >
               <optgroup label="Current project">
                 <NativeSelectOption value="draft">Keep as a local draft</NativeSelectOption>
                 <NativeSelectOption value="review">
@@ -105,6 +113,7 @@ export const SelectStatesStory = defineStory({
               multiple
               size={3}
               defaultValue={["source"]}
+              readOnly={readOnly}
               onValueChange={changed}
             >
               <NativeSelectOption value="source">Source code changes</NativeSelectOption>
@@ -113,6 +122,9 @@ export const SelectStatesStory = defineStory({
             </NativeSelect>
           </FieldControl>
         </Field>
+        <Button type="button" variant="quiet" onClick={() => (readOnly.value = !readOnly.value)}>
+          Toggle read-only choices
+        </Button>
         <Field>
           <FieldLabel>Locked target</FieldLabel>
           <FieldControl>

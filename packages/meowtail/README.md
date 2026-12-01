@@ -600,6 +600,10 @@ follows native submission rules. User and controller requests can choose enabled
 Use `onValueChange(value, details)` to accept or cancel a proposal and
 `createNativeSelectController()` to read, set, clear or focus the mounted control.
 Static HTML marks the selected options for submission without scripts.
+Live `readOnly` keeps the native field focusable and submitting its current selection
+while suspending required validation. The mounted control blocks selection requests
+and restores its committed value if the platform delivers an edit. The host can
+still update a controlled value, and form reset keeps its usual behavior.
 
 `Popover` is a non-modal dialog by default. Compose `PopoverTrigger`, `PopoverContent`,
 `PopoverTitle`, `PopoverDescription`, and `PopoverClose` inside it; the parts connect their ARIA

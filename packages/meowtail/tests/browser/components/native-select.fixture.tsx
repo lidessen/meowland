@@ -10,6 +10,7 @@ import {
 
 const owner = signal<string | null>("review");
 const options = signal<readonly string[]>([]);
+const readOnly = signal(false);
 const changes = signal("");
 const selected = createNativeSelectController();
 const multiple = createNativeSelectController();
@@ -30,6 +31,7 @@ createWebRenderer(createRuntime()).render(
       form="choices"
       name="choice"
       required
+      readOnly={readOnly}
       aria-label="Controlled choice"
       value={owner}
       controller={selected}
@@ -55,6 +57,8 @@ createWebRenderer(createRuntime()).render(
       form="choices"
       name="multiple"
       multiple
+      size={2}
+      readOnly={readOnly}
       defaultValue={["second"]}
       controller={multiple}
     >
@@ -62,6 +66,13 @@ createWebRenderer(createRuntime()).render(
       <NativeSelectOption value="second">Second</NativeSelectOption>
       <NativeSelectOption value="third">Third</NativeSelectOption>
     </NativeSelect>
+    <NativeSelect aria-label="Browser default choice" readOnly={readOnly}>
+      <NativeSelectOption value="one">One</NativeSelectOption>
+      <NativeSelectOption value="two">Two</NativeSelectOption>
+    </NativeSelect>
+    <button type="button" onClick={() => (readOnly.value = !readOnly.value)}>
+      Toggle read-only choices
+    </button>
     <button
       type="button"
       onClick={() => {
@@ -105,16 +116,22 @@ createWebRenderer(createRuntime()).render(
     <button
       type="button"
       onClick={() => {
-        selected.clear();
+        attempts.value = String(selected.clear());
       }}
     >
       Clear controlled choice
+    </button>
+    <button type="button" onClick={() => (owner.value = null)}>
+      Clear choice from host
     </button>
     <button
       type="button"
       onClick={() => {
         const target = bridge.query({ part: "native-select", label: "Controlled choice" })[0]!;
-        void bridge.act({ targetRef: target.ref, type: "setValue", value: "review" });
+        void bridge.act({ targetRef: target.ref, type: "setValue", value: "review" }).then(
+          () => (attempts.value = "Accepted"),
+          () => (attempts.value = "Refused"),
+        );
       }}
     >
       Set through bridge

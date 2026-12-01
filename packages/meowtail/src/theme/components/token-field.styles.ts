@@ -38,7 +38,7 @@ export const tokenFieldStyles = css`
     cursor: default;
   }
   /* An unresolved token takes the danger edge; its name carries the reason. */
-  ${tokenField.token}[data-invalid="true"] {
+  ${tokenField.token}[data-invalid] {
     box-shadow: inset 0 0 0 1px ${uiTokens.status.danger};
     color: ${uiTokens.status.danger};
   }

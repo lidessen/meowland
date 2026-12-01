@@ -474,7 +474,15 @@ export {
   type TreeViewValueChangeReason,
   type TreeViewExpandedChangeReason,
 } from "./tree-view";
-export { TokenField, type TokenFieldProps, type TokenFieldToken } from "./token-field";
+export {
+  TokenField,
+  createTokenFieldController,
+  type TokenFieldController,
+  type TokenFieldItem,
+  type TokenFieldLabels,
+  type TokenFieldProps,
+  type TokenFieldValueChangeReason,
+} from "./token-field";
 export {
   Autocomplete,
   AutocompleteInput,

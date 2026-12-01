@@ -29,6 +29,14 @@ export type ExpansionChangeReason = "toggle-press" | "arrow-key" | "asterisk-key
 
 export type ActionChangeReason = "action-press" | "imperative";
 export type InputChangeReason = "input-edit" | "imperative";
+export type TokenChangeReason =
+  | "enter-key"
+  | "separator-key"
+  | "draft-paste"
+  | "remove-press"
+  | "backspace-key"
+  | "delete-key"
+  | "imperative";
 export type ToggleChangeReason = "input-press" | "imperative";
 export type NumericChangeReason =
   | "input-edit"
@@ -93,7 +101,11 @@ export function createChangeDetails<Reason extends string>(
       input = pointer.pointerType;
     else if (event.type.startsWith("key")) input = "keyboard";
     else if (event.type.startsWith("touch")) input = "touch";
-    else if (event.type === "input" || (event.type === "click" && pointer.detail === 0))
+    else if (
+      event.type === "input" ||
+      event.type === "paste" ||
+      (event.type === "click" && pointer.detail === 0)
+    )
       input = "virtual";
     else input = "mouse";
   }

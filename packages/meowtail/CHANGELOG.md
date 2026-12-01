@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Breaking: TokenField uses `value`, `defaultValue` and `onValueChange` for selected form
+  values. `items` supplies labels and validity, and `resolveValue` converts draft text.
+  A paste proposes completed entries together. The controller and agent actions use the
+  same cancelable change path. Selected values follow native form, disabled and reset rules.
 - Breaking: Compose NativeSelectOption with a fixed value inside NativeSelect. Use defaultValue
   for the native reset target, value for host-owned selection, and onValueChange for cancelable
   changes. Static HTML carries the selected options. Dynamic options, the controller, and the

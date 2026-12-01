@@ -1,4 +1,138 @@
 import { expect, test } from "@playwright/test";
+import { resolve } from "node:path";
+import { h } from "meowjsx";
+import { renderToHtml } from "meowjsx/web";
+import { TokenField } from "../../../src/components/token-field";
+
+const bundle = Bun.build({
+  entrypoints: [resolve(import.meta.dir, "token-field.fixture.tsx")],
+  target: "browser",
+});
+
+test("static TokenField submits only selected values through the associated form", async ({
+  page,
+}) => {
+  await page.setContent(
+    renderToHtml(
+      h(
+        "div",
+        {},
+        h("form", { id: "external" }),
+        h(TokenField, { form: "external", name: "token", readOnly: true, value: ["one", "two"] }),
+        h(TokenField, { form: "external", name: "disabled", disabled: true, value: ["skip"] }),
+        h(
+          "fieldset",
+          { disabled: true },
+          h(TokenField, { form: "external", name: "in-fieldset", value: ["skip"] }),
+        ),
+        h(TokenField, {
+          form: "external",
+          name: "pending",
+          required: true,
+          "aria-label": "Required tokens",
+        }),
+      ),
+    ),
+  );
+  const draft = page.getByRole("textbox", { name: "Required tokens" });
+  await draft.fill("unresolved draft");
+  const submitted = await page.locator("form").evaluate((form: HTMLFormElement) => ({
+    data: [...new FormData(form).entries()],
+    valid: form.checkValidity(),
+  }));
+  expect(submitted).toEqual({
+    data: [
+      ["token", "one"],
+      ["token", "two"],
+    ],
+    valid: false,
+  });
+});
+
+test("TokenField batches paste and preserves draft, focus and form ownership", async ({ page }) => {
+  const compiled = await bundle;
+  expect(compiled.success).toBe(true);
+  await page.setContent('<div id="host"></div>');
+  await page.addScriptTag({ content: await compiled.outputs[0]!.text() });
+  const controlled = page.getByRole("textbox", { name: "Controlled tokens" });
+  const local = page.getByRole("textbox", { name: "Local tokens" });
+  const form = page.locator("form");
+  const data = (name: string) =>
+    form.evaluate((element: HTMLFormElement, key) => new FormData(element).getAll(key), name);
+  const apply = page.getByRole("button", { name: "Apply proposal" });
+  const details = page.getByLabel("Change details");
+  const paste = async (text: string) => {
+    await controlled.evaluate((element, content) => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData("text", content);
+      element.dispatchEvent(new ClipboardEvent("paste", { clipboardData, cancelable: true }));
+    }, text);
+  };
+
+  await controlled.focus();
+  await paste("green,unresolved,yellow,draft");
+  await expect(details).toHaveText("draft-paste:virtual:red,blue,green,yellow");
+  await expect(controlled).toHaveValue("unresolved,draft");
+  expect(await data("controlled")).toEqual(["red", "blue"]);
+  await apply.click();
+  expect(await data("controlled")).toEqual(["red", "blue", "green", "yellow"]);
+
+  await controlled.fill("");
+  await paste("new,veto,rest");
+  await expect(controlled).toHaveValue("new,veto,rest");
+  await controlled.press("Enter");
+  await expect(controlled).toHaveValue("new,veto,rest");
+  expect(await data("controlled")).toEqual(["red", "blue", "green", "yellow"]);
+
+  await controlled.fill("composed text");
+  await controlled.dispatchEvent("compositionstart");
+  await controlled.press("Enter");
+  await expect(controlled).toHaveValue("composed text");
+  await expect(details).toHaveText("enter-key:keyboard:red,blue,green,yellow,new,veto,rest");
+  await controlled.dispatchEvent("compositionend");
+
+  await controlled.fill("");
+  await controlled.press("ArrowRight");
+  const yellow = page.getByRole("button", { name: "Remove yellow" });
+  await expect(yellow).toBeFocused();
+  await yellow.press("ArrowRight");
+  const green = page.getByRole("button", { name: "Remove green" });
+  await expect(green).toBeFocused();
+  await green.press("Delete");
+  await apply.focus();
+  await apply.press("Enter");
+  await expect(apply).toBeFocused();
+  await expect(green).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Add through bridge" }).click();
+  await expect(details).toHaveText("imperative:agent:red,blue,yellow,grace-id");
+  await apply.click();
+  expect(await data("controlled")).toEqual(["red", "blue", "yellow", "grace-id"]);
+
+  const clear = page.getByRole("button", { name: "Clear local" });
+  await page.getByRole("button", { name: "Toggle read-only" }).click();
+  await expect(local).toHaveAttribute("data-readonly", "");
+  await clear.click();
+  await expect(page.getByLabel("Controller result")).toHaveText("false");
+  expect(await data("local")).toEqual(["seed"]);
+  await page.getByRole("button", { name: "Toggle read-only" }).click();
+  await page.getByRole("button", { name: "Toggle fieldset" }).click();
+  await expect(local).toBeDisabled();
+  await clear.click();
+  await expect(page.getByLabel("Controller result")).toHaveText("false");
+  expect(await data("local")).toEqual([]);
+  await page.getByRole("button", { name: "Toggle fieldset" }).click();
+  await clear.click();
+  await expect(page.getByLabel("Controller result")).toHaveText("true");
+  await expect(local).toHaveAttribute("data-required", "");
+  expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(false);
+  await local.fill("draft");
+  expect(await form.evaluate((element: HTMLFormElement) => element.checkValidity())).toBe(false);
+  await page.getByRole("button", { name: "Reset form" }).click();
+  await expect(local).toHaveValue("");
+  await expect.poll(() => data("local")).toEqual(["seed"]);
+  expect(await data("controlled")).toEqual(["red", "blue", "yellow", "grace-id"]);
+});
 
 test("token field adds, steps back into tokens and repairs focus after the host removes one", async ({
   page,

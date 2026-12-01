@@ -1,232 +1,414 @@
 import { h, keyed, type Context, type Props } from "meowjsx";
 import { deferStaticAttribute } from "meowjsx/web";
-import { derived, isSignal, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
+import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
+import { createRovingFocus } from "../behaviors/roving-focus";
 import { Icon } from "../icons/icon";
+import { bindAgentActions } from "../internal/agent-actions";
+import {
+  createActivationOrigin,
+  createChangeDetails,
+  type ChangeDetails,
+  type TokenChangeReason,
+} from "../shared/change-details";
+import { activeElementInRoot } from "../shared/dom-root";
 import { elementId } from "../shared/element-id";
 
-export interface TokenFieldToken {
-  /** Unique in the list; also the submitted form value. */
-  id: string;
+export type TokenFieldValueChangeReason = TokenChangeReason;
+
+export interface TokenFieldItem {
+  /** The unique form value this label describes. */
+  value: string;
   label: string;
-  /** The host could not resolve this token; its name says so. */
+  /** The host could not resolve this entry. */
   invalid?: boolean;
 }
 
-export interface TokenFieldProps extends Props {
-  /** Id of the draft input. A default is generated when omitted. */
-  id?: MaybeSignal<string | undefined>;
-  /** The host owns the tokens; a Signal keeps them live. */
-  tokens: MaybeSignal<readonly TokenFieldToken[]>;
-  /**
-   * Called with trimmed, non-empty draft text on Enter, a separator or a paste. The host resolves,
-   * deduplicates or rejects it and updates `tokens`. Return false to keep the draft for correction.
-   */
-  onAdd: (text: string) => boolean | void;
-  /** Called when the reader removes a token; the host decides. */
-  onRemove: (id: string) => void;
-  /** Characters that end a token as they are typed or pasted. */
-  separators?: readonly string[];
-  /** Accessible name of the token list. */
-  listLabel?: string;
-  removeLabel?: (label: string) => string;
-  /** Read after a token's name when the host marked it invalid. */
-  invalidMessage?: string;
-  /** Submits one value per token under this name. */
-  name?: string;
-  /** At least one token; enforced through the draft's custom validity. */
-  required?: boolean;
-  requiredMessage?: string;
-  disabled?: MaybeSignal<boolean>;
-  placeholder?: string;
-  className?: Props["className"];
+export interface TokenFieldLabels {
+  list: string;
+  remove: (label: string) => string;
+  invalid: string;
+  required: string;
 }
 
-/** Several values entered as text: tokens the host resolves, removable while the reader types. */
+interface ChangeOptions {
+  reason?: TokenFieldValueChangeReason;
+  event?: Event;
+}
+
+export interface TokenFieldController {
+  getValue(): readonly string[];
+  /** Requests already resolved form values. */
+  setValue(value: readonly string[], options?: ChangeOptions): boolean;
+  /** Resolves one draft entry and requests that value. */
+  add(text: string, options?: ChangeOptions): boolean;
+  remove(value: string, options?: ChangeOptions): boolean;
+  clear(): boolean;
+  focus(): boolean;
+}
+
+const controllers = new WeakMap<TokenFieldController, TokenFieldController>();
+
+export function createTokenFieldController(): TokenFieldController {
+  const controller: TokenFieldController = {
+    getValue: () => controllers.get(controller)?.getValue() ?? [],
+    setValue: (value, options) => controllers.get(controller)?.setValue(value, options) ?? false,
+    add: (text, options) => controllers.get(controller)?.add(text, options) ?? false,
+    remove: (value, options) => controllers.get(controller)?.remove(value, options) ?? false,
+    clear: () => controllers.get(controller)?.clear() ?? false,
+    focus: () => controllers.get(controller)?.focus() ?? false,
+  };
+  return controller;
+}
+
+export interface TokenFieldProps extends Props {
+  /** Live when passed a Signal. The selected form values, in display order. */
+  value?: MaybeSignal<readonly string[]>;
+  /** Fixed for the mount. The initial and reset values. */
+  defaultValue?: readonly string[];
+  /** Fixed for the mount. Receives one cancelable proposal per edit or batch. */
+  onValueChange?: (
+    value: readonly string[],
+    details: ChangeDetails<TokenFieldValueChangeReason>,
+  ) => void;
+  /** Live. Display metadata for known values. An unlisted value displays as written. */
+  items?: MaybeSignal<readonly TokenFieldItem[]>;
+  /** Fixed for the mount. Resolves trimmed draft text against the proposed selection.
+   * Return undefined to leave the entry in the draft. The default uses the text itself. */
+  resolveValue?: (text: string, selection: readonly string[]) => string | undefined;
+  /** Fixed for the mount. Characters that end an entry as they are typed or pasted. */
+  separators?: readonly string[];
+  /** Live. Overrides the built-in accessible names and validation messages. */
+  labels?: MaybeSignal<Partial<TokenFieldLabels>>;
+  /** Live. Submits one value per selected item under this name. */
+  name?: MaybeSignal<string | undefined>;
+  /** Fixed for the mount. Associates the field and its values with a form by ID. */
+  form?: string;
+  /** Live. Requires at least one selected value. */
+  required?: MaybeSignal<boolean>;
+  /** Live. Overrides the native validity indication. */
+  invalid?: MaybeSignal<boolean | undefined>;
+  /** Live. Disables edits and excludes the values from submission. */
+  disabled?: MaybeSignal<boolean>;
+  /** Live. Suppresses edits while keeping the values in submission. */
+  readOnly?: MaybeSignal<boolean>;
+  /** Live. Hint shown in the empty draft. */
+  placeholder?: MaybeSignal<string | undefined>;
+  /** Fixed for the mount. Binds imperative edits and focus. */
+  controller?: TokenFieldController;
+  /** The draft pattern is determined by the token selection. */
+  pattern?: never;
+}
+
+const defaultLabels: TokenFieldLabels = {
+  list: "Added items",
+  remove: (label) => `Remove ${label}`,
+  invalid: "Needs attention",
+  required: "Add at least one item.",
+};
+
+const identity = (text: string) => text;
+
+/** Several values entered as text, with independent labels and native form submission. */
 export function TokenField(
   {
-    id: authoredId,
-    tokens,
-    onAdd,
-    onRemove,
+    value,
+    defaultValue,
+    onValueChange,
+    items = [],
+    resolveValue = identity,
     separators = [","],
-    listLabel = "Added items",
-    removeLabel = (label) => `Remove ${label}`,
-    invalidMessage = "Needs attention",
+    labels,
     name,
+    form,
     required = false,
-    requiredMessage = "Add at least one item.",
+    invalid,
     disabled = false,
+    readOnly = false,
     placeholder,
+    controller,
     className,
+    dir,
     ref,
+    onKeyDown,
+    onPaste,
+    onCompositionStart,
+    onCompositionEnd,
     ...props
   }: TokenFieldProps,
   context: Context<typeof TokenField>,
 ) {
-  const id = typeof authoredId === "string" ? authoredId : elementId("token-field");
-  const controlId = isSignal(authoredId)
-    ? deferStaticAttribute(derived(() => authoredId.value ?? id))
-    : id;
-  const list = () => unwrap(tokens);
-  let input: HTMLInputElement | undefined;
-  const buttons = new Map<string, HTMLButtonElement>();
-  // The token the reader last stood on keeps the single tab stop among tokens.
-  const stop = signal<string | undefined>(undefined);
-  const tabStop = derived(() => {
-    const items = list();
-    return items.some((item) => item.id === stop.value) ? stop.value : items.at(-1)?.id;
-  });
-  let focused: string | undefined;
-  // Focus to restore once the host has actually removed this token.
-  let pending: { id: string; index: number; back: boolean } | undefined;
-  let alive = true;
-  context.onCleanup(() => {
-    alive = false;
-  });
+  const controlled = value !== undefined;
+  const nodeEnv = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
+    ?.NODE_ENV;
+  if (controlled && defaultValue !== undefined && nodeEnv !== "production")
+    console.warn("TokenField received both value and defaultValue; value owns the state.");
 
-  const tokenId = (key: string) => `${id}-token-${key}`;
-  const focusToken = (key: string | undefined) => {
-    if (key === undefined) return input?.focus();
-    stop.value = key;
-    buttons.get(key)?.focus();
+  const initial = [...new Set(defaultValue)];
+  const local = signal<readonly string[]>(initial);
+  const selection = derived(() => (controlled ? [...new Set(unwrap(value))] : local.value));
+  const metadata = derived(() => new Map(unwrap(items).map((item) => [item.value, item])));
+  const copy = derived(() => ({ ...defaultLabels, ...unwrap(labels) }));
+  const locked = derived(() => unwrap(disabled) || unwrap(readOnly));
+  const needsValue = derived(() => unwrap(required) && selection.value.length === 0);
+  const invalidAttribute = deferStaticAttribute(
+    derived(() => {
+      const authored = unwrap(invalid) ?? unwrap(props["aria-invalid"]);
+      return typeof authored === "boolean" ? String(authored) : authored;
+    }),
+  );
+  const mounted = signal(false);
+  // Until mounted, typing into an empty required draft cannot create a submitted token.
+  const staticPattern = derived(() => (!mounted.value && needsValue.value ? "(?!)" : undefined));
+  const delimiters = separators.filter(Boolean);
+  const pattern = delimiters.length ? new RegExp(delimiters.map(escapeSeparator).join("|")) : null;
+  let input: HTMLInputElement | undefined;
+  let composing = false;
+  let backspaceButton: HTMLButtonElement | undefined;
+  const buttons = new Map<string, HTMLButtonElement>();
+  const roving = createRovingFocus({
+    stop: signal(selection.value.at(-1) ?? null),
+    orientation: "horizontal",
+    loop: false,
+    items: () =>
+      selection.value.flatMap((key) => {
+        const el = buttons.get(key);
+        return el ? [{ key, el }] : [];
+      }),
+  });
+  const tabStop = derived(() => {
+    const values = selection.value;
+    const stop = roving.stop.value;
+    return stop !== null && values.includes(stop) ? stop : values.at(-1);
+  });
+  const focusDraft = () => {
+    if (!input?.isConnected || input.matches(":disabled") || activeElementInRoot(input) === input)
+      return false;
+    input.focus();
+    return activeElementInRoot(input) === input;
   };
   const validate = () => {
-    input?.setCustomValidity(required && list().length === 0 ? requiredMessage : "");
+    const missing = needsValue.value;
+    const message = copy.value.required;
+    input?.setCustomValidity(missing ? message : "");
   };
-  context.effect(() => {
-    list();
-    validate();
-  });
+  context.effect(validate);
 
-  const add = (text: string) => {
+  const editable = () =>
+    Boolean(input?.isConnected && !locked.value && !input.matches(":disabled"));
+  const request = (
+    values: readonly string[],
+    reason: TokenFieldValueChangeReason,
+    event?: Event,
+    source?: "agent",
+  ) => {
+    if (!editable() || (controlled && !onValueChange)) return false;
+    const next = [...new Set(values)];
+    const current = selection.value;
+    if (next.length === current.length && next.every((item, index) => item === current[index]))
+      return false;
+    const details = createChangeDetails(reason, event, source);
+    onValueChange?.(next, details);
+    if (details.canceled) return false;
+    if (!controlled) local.value = next;
+    return true;
+  };
+  const resolve = (text: string, values: readonly string[]) => {
     const trimmed = text.trim();
-    if (!trimmed || unwrap(disabled)) return true;
-    return onAdd(trimmed) !== false;
+    if (!trimmed) return undefined;
+    const resolved = resolveValue(trimmed, values);
+    return resolved === undefined || values.includes(resolved) ? undefined : resolved;
   };
-  const remove = (key: string, back: boolean) => {
-    if (unwrap(disabled)) return;
-    pending = { id: key, index: list().findIndex((item) => item.id === key), back };
-    onRemove(key);
+  const add = (text: string, options?: ChangeOptions, source?: "agent") => {
+    if (!editable()) return false;
+    const current = selection.value;
+    const item = resolve(text, current);
+    return (
+      item !== undefined &&
+      request([...current, item], options?.reason ?? "imperative", options?.event, source)
+    );
   };
-  const repair = (removed: string) => {
-    if (focused !== removed && pending?.id !== removed) return;
-    const index = pending?.id === removed ? pending.index : 0;
-    const back = pending?.id === removed && pending.back;
-    pending = undefined;
-    focused = undefined;
-    queueMicrotask(() => {
-      if (!alive) return;
-      const items = list();
-      const next = back ? (items[index - 1] ?? items[index]) : items[index];
-      focusToken(next?.id);
-    });
+  const remove = (item: string, options?: ChangeOptions, source?: "agent") =>
+    request(
+      selection.value.filter((value) => value !== item),
+      options?.reason ?? "imperative",
+      options?.event,
+      source,
+    );
+  const binding: TokenFieldController = {
+    getValue: () => selection.value,
+    setValue: (values, options) => request(values, options?.reason ?? "imperative", options?.event),
+    add,
+    remove,
+    clear: () => request([], "imperative"),
+    focus: focusDraft,
   };
+  if (controller) {
+    if (controllers.has(controller))
+      throw new Error("A controller can control one mounted TokenField");
+    controllers.set(controller, binding);
+    context.onCleanup(() => controllers.delete(controller));
+  }
 
+  const finishDraft = (
+    draft: string,
+    reason: TokenFieldValueChangeReason,
+    event: Event,
+    keepTrailing: boolean,
+  ) => {
+    const entries = pattern ? draft.split(pattern) : [draft];
+    const trailing = keepTrailing ? entries.pop() : undefined;
+    const next = [...selection.value];
+    const rejected: string[] = [];
+    for (const entry of entries) {
+      if (!entry.trim()) continue;
+      const item = resolve(entry, next);
+      if (item === undefined) rejected.push(entry);
+      else next.push(item);
+    }
+    if (!request(next, reason, event)) return draft;
+    if (trailing) rejected.push(trailing);
+    return rejected.join(delimiters[0] ?? "");
+  };
+  const isModified = (event: KeyboardEvent) =>
+    event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
+  const forwardKey = (element: HTMLElement) =>
+    element.ownerDocument.defaultView?.getComputedStyle(element).direction === "rtl"
+      ? "ArrowLeft"
+      : "ArrowRight";
   const draftKeydown = (event: KeyboardEvent) => {
-    if (event.isComposing) return;
+    if (typeof onKeyDown === "function") onKeyDown(event);
+    if (isModified(event) || composing || event.isComposing || !editable()) return;
     const element = event.currentTarget as HTMLInputElement;
-    const atStart = element.selectionStart === 0 && element.selectionEnd === 0;
-    if (event.key === "Enter") {
-      // An empty draft leaves Enter to the form.
-      if (!element.value.trim()) return;
+    if (event.key === "Enter" || delimiters.includes(event.key)) {
+      if (event.key === "Enter" && !element.value.trim()) return;
       event.preventDefault();
-      if (add(element.value)) element.value = "";
-    } else if (separators.includes(event.key)) {
-      event.preventDefault();
-      if (add(element.value)) element.value = "";
-    } else if ((event.key === "Backspace" || event.key === "ArrowLeft") && atStart) {
-      const last = list().at(-1);
-      if (!last) return;
-      // The first Backspace only moves to the last token, so a token is never lost by accident.
-      event.preventDefault();
-      focusToken(last.id);
+      element.value = finishDraft(
+        element.value,
+        event.key === "Enter" ? "enter-key" : "separator-key",
+        event,
+        false,
+      );
+    } else if (
+      (event.key === "Backspace" ||
+        (event.key !== forwardKey(element) &&
+          (event.key === "ArrowLeft" || event.key === "ArrowRight"))) &&
+      element.selectionStart === 0 &&
+      element.selectionEnd === 0
+    ) {
+      const last = selection.value.at(-1);
+      if (last !== undefined && roving.focus(last)) event.preventDefault();
     }
   };
   const paste = (event: ClipboardEvent) => {
+    if (typeof onPaste === "function") onPaste(event);
+    if (event.defaultPrevented || composing || !editable()) return;
     const text = event.clipboardData?.getData("text") ?? "";
-    if (!separators.some((separator) => text.includes(separator))) return;
+    if (!pattern?.test(text)) return;
     event.preventDefault();
     const element = event.currentTarget as HTMLInputElement;
     const start = element.selectionStart ?? element.value.length;
     const end = element.selectionEnd ?? start;
     const combined = element.value.slice(0, start) + text + element.value.slice(end);
-    const pieces = combined.split(new RegExp(`[${separators.map(escape).join("")}]`));
-    const rest = pieces.pop() ?? "";
-    const kept = pieces.filter((piece) => !add(piece));
-    element.value = [...kept, rest].filter((piece) => piece.trim()).join(separators[0] ?? ",");
+    element.value = finishDraft(combined, "draft-paste", event, true);
   };
+
   const tokenKeydown = (event: KeyboardEvent, key: string) => {
-    const items = list();
-    const index = items.findIndex((item) => item.id === key);
-    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    if (isModified(event) || event.isComposing || !editable()) return;
+    const element = event.currentTarget as HTMLButtonElement;
+    if (event.key === "Backspace" || event.key === "Delete") {
       event.preventDefault();
-      const next = items[index + (event.key === "ArrowLeft" ? -1 : 1)];
-      if (event.key === "ArrowLeft" && !next) return;
-      focusToken(next?.id);
-    } else if (event.key === "Home") {
+      backspaceButton = event.key === "Backspace" ? element : undefined;
+      if (
+        !remove(key, { reason: event.key === "Backspace" ? "backspace-key" : "delete-key", event })
+      )
+        backspaceButton = undefined;
+    } else if (
+      event.key === "End" ||
+      (event.key === forwardKey(element) && selection.value.at(-1) === key)
+    ) {
       event.preventDefault();
-      focusToken(items[0]?.id);
-    } else if (event.key === "End") {
-      event.preventDefault();
-      focusToken(undefined);
-    } else if (event.key === "Backspace" || event.key === "Delete") {
-      event.preventDefault();
-      remove(key, event.key === "Backspace");
+      focusDraft();
+    } else {
+      roving.keydown(event);
     }
+  };
+  const releaseButton = (button: HTMLButtonElement, key: string) => {
+    if (activeElementInRoot(button) === button) {
+      const token = button.parentElement;
+      const sibling =
+        (backspaceButton === button ? token?.previousElementSibling : undefined) ??
+        token?.nextElementSibling;
+      const adjacent = sibling?.lastElementChild;
+      queueMicrotask(() => {
+        if (!input?.isConnected) return;
+        const active = activeElementInRoot(input);
+        if (active && active !== input.ownerDocument.body) return;
+        for (const [key, element] of buttons) {
+          if (element === adjacent && roving.focus(key)) return;
+        }
+        focusDraft();
+      });
+    }
+    if (backspaceButton === button) backspaceButton = undefined;
+    if (buttons.get(key) === button) buttons.delete(key);
   };
 
   return (
-    <div className={className} ref={[context.parts.root]}>
+    <div className={className} dir={dir} ref={context.parts.root}>
       <div
         ref={context.parts.control}
         onClick={(event: MouseEvent) => {
-          if (event.target === event.currentTarget) input?.focus();
+          if (event.target === event.currentTarget) focusDraft();
         }}
       >
-        <ul role="list" aria-label={listLabel} ref={context.parts.list}>
+        <ul role="list" aria-label={derived(() => copy.value.list)} ref={context.parts.list}>
           {keyed(
-            tokens,
-            (item) => item.id,
+            selection,
+            (item) => item,
             (item) => {
-              const key = item.value.id;
-              const invalid = derived(() => Boolean(item.value.invalid));
+              const key = item.value;
+              const descriptionId = elementId("token-error");
+              const label = derived(() => metadata.value.get(key)?.label ?? key);
+              const itemInvalid = derived(() => metadata.value.get(key)?.invalid === true);
+              const activation = createActivationOrigin();
               return (
-                <li
-                  data-invalid={derived(() => (invalid.value ? "true" : undefined))}
-                  ref={[context.parts.token, () => () => repair(key)]}
-                >
-                  <span ref={context.parts.label}>{derived(() => item.value.label)}</span>
+                <li data-invalid={itemInvalid} ref={context.parts.token}>
+                  <span ref={context.parts.label}>{label}</span>
                   <span
-                    id={`${tokenId(key)}-invalid`}
-                    hidden={derived(() => !invalid.value)}
+                    id={descriptionId}
+                    hidden={derived(() => !itemInvalid.value)}
                     ref={context.parts.invalid}
                   >
-                    {invalidMessage}
+                    {derived(() => copy.value.invalid)}
                   </span>
                   <button
                     type="button"
-                    tabIndex={derived(() => (tabStop.value === key ? 0 : -1))}
-                    disabled={disabled}
-                    aria-label={derived(() => removeLabel(item.value.label))}
+                    tabIndex={derived(() => (!locked.value && tabStop.value === key ? 0 : -1))}
+                    disabled={locked}
+                    aria-label={derived(() => copy.value.remove(label.value))}
                     aria-describedby={derived(() =>
-                      invalid.value ? `${tokenId(key)}-invalid` : undefined,
+                      itemInvalid.value ? descriptionId : undefined,
                     )}
                     onFocus={() => {
-                      focused = key;
-                      stop.value = key;
+                      roving.stop.value = key;
                     }}
-                    onBlur={() => {
-                      if (focused === key) focused = undefined;
+                    onBlur={(event: FocusEvent) => {
+                      if (backspaceButton === event.currentTarget) backspaceButton = undefined;
                     }}
-                    onKeyDown={(event: KeyboardEvent) => tokenKeydown(event, key)}
-                    onClick={() => remove(key, false)}
+                    onKeyDown={(event: KeyboardEvent) => {
+                      activation.remember(event);
+                      tokenKeydown(event, key);
+                    }}
+                    onClick={(event: MouseEvent) => {
+                      const origin = activation.take(event);
+                      (event.currentTarget as HTMLButtonElement).focus();
+                      remove(key, { reason: "remove-press", event: origin });
+                    }}
                     ref={[
                       context.parts.remove,
                       (element: HTMLButtonElement) => {
                         buttons.set(key, element);
-                        return () => {
-                          if (buttons.get(key) === element) buttons.delete(key);
-                        };
+                        return () => releaseButton(element, key);
                       },
                     ]}
                   >
@@ -239,38 +421,82 @@ export function TokenField(
         </ul>
         <input
           {...props}
-          id={controlId}
           type="text"
+          form={form}
           placeholder={placeholder}
           disabled={disabled}
+          readOnly={readOnly}
+          required={needsValue}
+          pattern={staticPattern}
+          aria-required={derived(() => (unwrap(required) ? "true" : undefined))}
+          aria-invalid={invalidAttribute}
+          data-disabled={disabled}
+          data-readonly={readOnly}
+          data-required={required}
+          data-invalid={deferStaticAttribute(derived(() => invalidAttribute.value === "true"))}
           autoComplete="off"
           onKeyDown={draftKeydown}
           onPaste={paste}
+          onCompositionStart={(event: CompositionEvent) => {
+            composing = true;
+            if (typeof onCompositionStart === "function") onCompositionStart(event);
+          }}
+          onCompositionEnd={(event: CompositionEvent) => {
+            composing = false;
+            if (typeof onCompositionEnd === "function") onCompositionEnd(event);
+          }}
           ref={[
             context.parts.input,
-            ref,
             (element: HTMLInputElement) => {
               input = element;
+              mounted.value = true;
               validate();
+              const unbind = bindAgentActions(element, context.parts.input, {
+                add: (text) => typeof text === "string" && add(text, undefined, "agent"),
+                remove: (value) => typeof value === "string" && remove(value, undefined, "agent"),
+                clear: () => request([], "imperative", undefined, "agent"),
+                focus: focusDraft,
+              });
+              let timer: ReturnType<typeof setTimeout> | undefined;
+              const reset = (event: Event) => {
+                if (event.target !== element.form) return;
+                clearTimeout(timer);
+                timer = setTimeout(() => {
+                  if (event.defaultPrevented) return;
+                  if (!controlled) local.value = initial;
+                  element.value = "";
+                });
+              };
+              element.ownerDocument.addEventListener("reset", reset, true);
+              return () => {
+                clearTimeout(timer);
+                element.ownerDocument.removeEventListener("reset", reset, true);
+                unbind?.();
+                input = undefined;
+              };
             },
+            ref,
           ]}
         />
       </div>
-      {name
-        ? keyed(
-            tokens,
-            (item) => item.id,
-            (item) => <input type="hidden" name={name} value={derived(() => item.value.id)} />,
-          )
-        : null}
+      {name === undefined
+        ? null
+        : keyed(
+            selection,
+            (item) => item,
+            (item) => (
+              <input type="hidden" name={name} value={item.value} form={form} disabled={disabled} />
+            ),
+          )}
     </div>
   );
 }
 TokenField.meta = {
   name: "token-field",
   parts: ["root", "control", "list", "token", "label", "invalid", "remove", "input"],
+  agent: ["add", "remove", "clear", "focus"],
 } as const;
 
-function escape(character: string): string {
-  return character.replace(/[\\\]^-]/g, "\\$&");
+function escapeSeparator(separator: string) {
+  return separator.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }

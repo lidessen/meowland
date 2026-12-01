@@ -7321,115 +7321,127 @@
   {
     "name": "token-field",
     "symbol": "TokenField",
-    "description": "Several values entered as text: tokens the host resolves, removable while the reader types.",
+    "description": "Several values entered as text, with independent labels and native form submission.",
     "status": "Beta",
     "parts": ["root", "control", "list", "token", "label", "invalid", "remove", "input"],
+    "agentActions": ["add", "remove", "clear", "focus"],
     "options": {},
-    "dataAttributes": ["data-invalid"],
+    "dataAttributes": ["data-disabled", "data-invalid", "data-readonly", "data-required"],
     "props": [
       {
-        "name": "id",
-        "type": "MaybeSignal<string | undefined>",
+        "name": "value",
+        "type": "MaybeSignal<readonly string[]>",
         "optional": true,
-        "description": "Id of the draft input. A default is generated when omitted.",
+        "description": "Live when passed a Signal. The selected form values, in display order.",
         "liveness": "signal"
       },
       {
-        "name": "tokens",
-        "type": "MaybeSignal<readonly TokenFieldToken[]>",
-        "optional": false,
-        "description": "The host owns the tokens; a Signal keeps them live.",
+        "name": "defaultValue",
+        "type": "readonly string[]",
+        "optional": true,
+        "description": "Fixed for the mount. The initial and reset values.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "onValueChange",
+        "type": "( value: readonly string[], details: ChangeDetails<TokenFieldValueChangeReason>, ) => void",
+        "optional": true,
+        "description": "Fixed for the mount. Receives one cancelable proposal per edit or batch.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "items",
+        "type": "MaybeSignal<readonly TokenFieldItem[]>",
+        "optional": true,
+        "description": "Live. Display metadata for known values. An unlisted value displays as written.",
+        "default": "[]",
         "liveness": "signal"
       },
       {
-        "name": "onAdd",
-        "type": "(text: string) => boolean | void",
-        "optional": false,
-        "description": "Called with trimmed, non-empty draft text on Enter, a separator or a paste. The host resolves, deduplicates or rejects it and updates `tokens`. Return false to keep the draft for correction.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "onRemove",
-        "type": "(id: string) => void",
-        "optional": false,
-        "description": "Called when the reader removes a token; the host decides.",
-        "liveness": "unknown"
+        "name": "resolveValue",
+        "type": "(text: string, selection: readonly string[]) => string | undefined",
+        "optional": true,
+        "description": "Fixed for the mount. Resolves trimmed draft text against the proposed selection. Return undefined to leave the entry in the draft. The default uses the text itself.",
+        "default": "identity",
+        "liveness": "fixed"
       },
       {
         "name": "separators",
         "type": "readonly string[]",
         "optional": true,
-        "description": "Characters that end a token as they are typed or pasted.",
+        "description": "Fixed for the mount. Characters that end an entry as they are typed or pasted.",
         "default": "[\",\"]",
-        "liveness": "unknown"
+        "liveness": "fixed"
       },
       {
-        "name": "listLabel",
-        "type": "string",
+        "name": "labels",
+        "type": "MaybeSignal<Partial<TokenFieldLabels>>",
         "optional": true,
-        "description": "Accessible name of the token list.",
-        "default": "\"Added items\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "removeLabel",
-        "type": "(label: string) => string",
-        "optional": true,
-        "default": "(label) => `Remove ${label}`",
-        "liveness": "unknown"
-      },
-      {
-        "name": "invalidMessage",
-        "type": "string",
-        "optional": true,
-        "description": "Read after a token's name when the host marked it invalid.",
-        "default": "\"Needs attention\"",
-        "liveness": "unknown"
+        "description": "Live. Overrides the built-in accessible names and validation messages.",
+        "liveness": "signal"
       },
       {
         "name": "name",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "description": "Live. Submits one value per selected item under this name.",
+        "liveness": "signal"
+      },
+      {
+        "name": "form",
         "type": "string",
         "optional": true,
-        "description": "Submits one value per token under this name.",
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Associates the field and its values with a form by ID.",
+        "liveness": "fixed"
       },
       {
         "name": "required",
-        "type": "boolean",
+        "type": "MaybeSignal<boolean>",
         "optional": true,
-        "description": "At least one token; enforced through the draft's custom validity.",
+        "description": "Live. Requires at least one selected value.",
         "default": "false",
-        "liveness": "unknown"
+        "liveness": "signal"
       },
       {
-        "name": "requiredMessage",
-        "type": "string",
+        "name": "invalid",
+        "type": "MaybeSignal<boolean | undefined>",
         "optional": true,
-        "default": "\"Add at least one item.\"",
-        "liveness": "unknown"
+        "description": "Live. Overrides the native validity indication.",
+        "liveness": "signal"
       },
       {
         "name": "disabled",
         "type": "MaybeSignal<boolean>",
         "optional": true,
+        "description": "Live. Disables edits and excludes the values from submission.",
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "readOnly",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "description": "Live. Suppresses edits while keeping the values in submission.",
         "default": "false",
         "liveness": "signal"
       },
       {
         "name": "placeholder",
-        "type": "string",
+        "type": "MaybeSignal<string | undefined>",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Live. Hint shown in the empty draft.",
+        "liveness": "signal"
       },
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "controller",
+        "type": "TokenFieldController",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Binds imperative edits and focus.",
+        "liveness": "fixed"
       }
     ],
     "extends": ["Props"],
-    "behaviors": [],
+    "behaviors": ["createRovingFocus"],
     "examples": ["token-field"]
   },
   {

@@ -10,7 +10,6 @@ import {
   FieldLabel,
   Stack,
   TokenField,
-  type TokenFieldToken,
 } from "meowtail";
 import { Measure, Note, Specimen, Specimens } from "./specimen";
 
@@ -30,13 +29,17 @@ export const TokenFieldStory = defineStory({
     "Enter adds the draft as a token, a comma ends one as it is typed, and Backspace steps back into the tokens. The host resolves each entry, rejects duplicates and owns the list.",
   covers: ["TokenField add", "TokenField remove", "TokenField invalid", "TokenField form"],
   render: () => {
-    const recipients = signal<readonly TokenFieldToken[]>([{ id: "ada", label: "Ada Lovelace" }]);
+    const recipients = signal<readonly string[]>(["ada"]);
+    const recipientItems = mapSignal(recipients, (values) =>
+      values.map((value) => ({
+        value,
+        label: people.get(value) ?? value,
+        invalid: !people.has(value),
+      })),
+    );
     const message = signal("");
     const submitted = signal("");
-    const labels = signal<readonly TokenFieldToken[]>([
-      { id: "design", label: "design" },
-      { id: "review", label: "review" },
-    ]);
+    const labels = signal<readonly string[]>(["design", "review"]);
     return (
       <Specimens>
         <Specimen
@@ -59,23 +62,21 @@ export const TokenFieldStory = defineStory({
                       name="to"
                       required
                       placeholder="Add a person"
-                      tokens={recipients}
-                      onAdd={(text) => {
-                        const id = text.toLowerCase();
-                        if (recipients.value.some((item) => item.id === id)) {
+                      value={recipients}
+                      items={recipientItems}
+                      resolveValue={(text, selection) => {
+                        const value = text.toLowerCase();
+                        if (selection.includes(value)) {
                           message.value = `${text} is already added.`;
-                          return false;
+                          return undefined;
                         }
-                        const label = people.get(id);
-                        recipients.value = [
-                          ...recipients.value,
-                          label ? { id, label } : { id, label: text, invalid: true },
-                        ];
-                        message.value = label ? "" : `${text} is not in this workspace.`;
+                        return value;
                       }}
-                      onRemove={(id) => {
-                        recipients.value = recipients.value.filter((item) => item.id !== id);
-                        if (!recipients.value.some((item) => item.invalid)) message.value = "";
+                      onValueChange={(values) => {
+                        recipients.value = values;
+                        const unknown = values.find((value) => !people.has(value));
+                        message.value =
+                          unknown === undefined ? "" : `${unknown} is not in this workspace.`;
                       }}
                     />
                   </FieldControl>
@@ -94,16 +95,7 @@ export const TokenFieldStory = defineStory({
             <Field>
               <FieldLabel>Labels</FieldLabel>
               <FieldControl>
-                <TokenField
-                  tokens={labels}
-                  onAdd={(text) => {
-                    if (labels.value.some((item) => item.id === text)) return false;
-                    labels.value = [...labels.value, { id: text, label: text }];
-                  }}
-                  onRemove={(id) => {
-                    labels.value = labels.value.filter((item) => item.id !== id);
-                  }}
-                />
+                <TokenField value={labels} onValueChange={(values) => (labels.value = values)} />
               </FieldControl>
             </Field>
             <Note>{mapSignal(labels, (items) => `${items.length} labels.`)}</Note>
@@ -115,9 +107,8 @@ export const TokenFieldStory = defineStory({
               <FieldLabel>Watchers</FieldLabel>
               <FieldControl>
                 <TokenField
-                  tokens={[{ id: "ada", label: "Ada Lovelace" }]}
-                  onAdd={() => {}}
-                  onRemove={() => {}}
+                  defaultValue={["ada"]}
+                  items={[{ value: "ada", label: "Ada Lovelace" }]}
                   disabled
                 />
               </FieldControl>

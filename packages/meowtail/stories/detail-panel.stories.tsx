@@ -2,6 +2,10 @@ import { h } from "meowjsx";
 import { defineStory } from "meowbook";
 import {
   DetailSection,
+  DetailSectionAside,
+  DetailSectionBody,
+  DetailSectionHeader,
+  DetailSectionTitle,
   ResourceLink,
   ResourceLinkIcon,
   ResourceLinkTitle,
@@ -30,8 +34,14 @@ export const DetailComponentsStory = defineStory({
     "Shows the shared detail components on their own; does not simulate a work detail panel.",
   render: () => (
     <Stack>
-      <DetailSection title="Section title" aside="Supporting note">
-        <p>The body is provided by the caller.</p>
+      <DetailSection>
+        <DetailSectionHeader>
+          <DetailSectionTitle>Section title</DetailSectionTitle>
+          <DetailSectionAside>Supporting note</DetailSectionAside>
+        </DetailSectionHeader>
+        <DetailSectionBody>
+          <p>The body is provided by the caller.</p>
+        </DetailSectionBody>
       </DetailSection>
       <Timeline>
         <TimelineItem status="success">

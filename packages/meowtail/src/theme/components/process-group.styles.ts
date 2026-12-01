@@ -113,6 +113,7 @@ export const processGroupStyles = css`
     min-height: 30px;
   }
   ${step("icon")} {
+    grid-column: 1;
     display: grid;
     place-items: center;
     color: ${uiTokens.ink.tertiary};
@@ -122,6 +123,7 @@ export const processGroupStyles = css`
     height: ${uiTokens.icon.small};
   }
   ${step("label")} {
+    grid-column: 2;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -135,6 +137,7 @@ export const processGroupStyles = css`
     font: ${uiTokens.type.code} ${uiTokens.type.mono};
   }
   ${step("meta")} {
+    grid-column: 3;
     color: ${uiTokens.ink.tertiary};
     font-size: ${uiTokens.type.caption};
     font-variant-numeric: tabular-nums;

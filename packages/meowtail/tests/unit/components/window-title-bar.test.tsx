@@ -1,7 +1,12 @@
 import { expect, test } from "bun:test";
 import { h, defaultRuntime } from "meowjsx";
 import { renderToHtml } from "meowjsx/web";
-import { WindowTitleBar } from "../../../src/components/window-title-bar";
+import {
+  WindowTitleBar,
+  WindowTitleBarLeading,
+  WindowTitleBarTitle,
+  WindowTitleBarTrailing,
+} from "../../../src/components/window-title-bar";
 import { createMeowtail } from "../../../src/registry";
 import { standardTheme } from "../../../src/theme";
 
@@ -9,11 +14,15 @@ defaultRuntime.use(createMeowtail());
 
 test("the title bar is a header with leading, title and trailing slots", () => {
   const html = renderToHtml(
-    <WindowTitleBar
-      title="Meowland"
-      leading={<button type="button">Back</button>}
-      trailing={<button type="button">Search</button>}
-    />,
+    <WindowTitleBar>
+      <WindowTitleBarLeading>
+        <button type="button">Back</button>
+      </WindowTitleBarLeading>
+      <WindowTitleBarTitle>Meowland</WindowTitleBarTitle>
+      <WindowTitleBarTrailing>
+        <button type="button">Search</button>
+      </WindowTitleBarTrailing>
+    </WindowTitleBar>,
   );
   expect(html).toContain("<header");
   expect(html).toContain('data-slot="window-title-bar"');

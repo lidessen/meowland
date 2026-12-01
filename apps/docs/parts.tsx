@@ -3,6 +3,11 @@ import {
   Badge,
   Card,
   CodeBlock,
+  CodeBlockActions,
+  CodeBlockCaption,
+  CodeBlockHeading,
+  CodeBlockLanguage,
+  CodeBlockTitle,
   IconButton,
   Inline,
   Link,
@@ -66,12 +71,14 @@ export function CodeSample({
   line?: number;
 }): Child {
   return (
-    <CodeBlock
-      code={source}
-      language={languageFor(file)}
-      title={file}
-      caption={line === undefined ? undefined : `line ${line}`}
-    />
+    <CodeBlock code={source} language={languageFor(file)}>
+      <CodeBlockHeading>
+        <CodeBlockTitle>{file}</CodeBlockTitle>
+        <CodeBlockCaption>{line === undefined ? undefined : `line ${line}`}</CodeBlockCaption>
+        <CodeBlockLanguage />
+      </CodeBlockHeading>
+      <CodeBlockActions />
+    </CodeBlock>
   );
 }
 

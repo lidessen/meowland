@@ -1,7 +1,15 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { ActionRow, Button, Grid, MermaidDiagram } from "meowtail";
+import {
+  ActionRow,
+  Button,
+  Grid,
+  MermaidDiagram,
+  MermaidDiagramActions,
+  MermaidDiagramCaption,
+  MermaidDiagramTitle,
+} from "meowtail";
 import { Specimen, Specimens } from "./specimen";
 
 const release = `flowchart LR
@@ -68,19 +76,24 @@ export const MermaidDiagramStory = defineStory({
     return (
       <Specimens>
         <Specimen label="Flowchart" width="content">
-          <MermaidDiagram
-            data-diagram="flowchart"
-            title="Release flow"
-            caption="From draft to publish"
-            source={release}
-          />
+          <MermaidDiagram data-diagram="flowchart" source={release}>
+            <MermaidDiagramTitle>Release flow</MermaidDiagramTitle>
+            <MermaidDiagramCaption>From draft to publish</MermaidDiagramCaption>
+            <MermaidDiagramActions />
+          </MermaidDiagram>
         </Specimen>
         <Grid columns={2} gap="panel">
           <Specimen label="Sequence">
-            <MermaidDiagram data-diagram="sequence" title="Review handshake" source={review} />
+            <MermaidDiagram data-diagram="sequence" source={review}>
+              <MermaidDiagramTitle>Review handshake</MermaidDiagramTitle>
+              <MermaidDiagramActions />
+            </MermaidDiagram>
           </Specimen>
           <Specimen label="State">
-            <MermaidDiagram data-diagram="state" title="Change lifecycle" source={lifecycle} />
+            <MermaidDiagram data-diagram="state" source={lifecycle}>
+              <MermaidDiagramTitle>Change lifecycle</MermaidDiagramTitle>
+              <MermaidDiagramActions />
+            </MermaidDiagram>
           </Specimen>
         </Grid>
         <Grid columns={2} gap="panel">
@@ -92,7 +105,10 @@ export const MermaidDiagramStory = defineStory({
           </Specimen>
         </Grid>
         <Specimen label="Live source" note="A Signal source redraws in place." width="content">
-          <MermaidDiagram data-diagram="live" title="Steps so far" source={steps} />
+          <MermaidDiagram data-diagram="live" source={steps}>
+            <MermaidDiagramTitle>Steps so far</MermaidDiagramTitle>
+            <MermaidDiagramActions />
+          </MermaidDiagram>
           <ActionRow>
             <Button
               variant="outline"
@@ -117,7 +133,10 @@ export const MermaidDiagramStory = defineStory({
           note="The error and the source stay readable."
           width="content"
         >
-          <MermaidDiagram data-diagram="invalid" title="Broken" source={"flowchart LR\n  A --> "} />
+          <MermaidDiagram data-diagram="invalid" source={"flowchart LR\n  A --> "}>
+            <MermaidDiagramTitle>Broken</MermaidDiagramTitle>
+            <MermaidDiagramActions />
+          </MermaidDiagram>
         </Specimen>
       </Specimens>
     );

@@ -26,7 +26,11 @@ import {
   ProcessGroupTitle,
   ProcessGroupTrailing,
 } from "../../../src/components/process-group";
-import { ProcessStep } from "../../../src/components/process-step";
+import {
+  ProcessStep,
+  ProcessStepLabel,
+  ProcessStepMeta,
+} from "../../../src/components/process-step";
 import { Badge } from "../../../src/components/badge";
 import { Tag } from "../../../src/components/tag";
 import {
@@ -67,7 +71,10 @@ test("process group keeps native details and one row per step", () => {
         <ProcessGroupTrailing>{"4.2s"}</ProcessGroupTrailing>
       </ProcessGroupSummary>
       <ProcessGroupBody>
-        <ProcessStep meta="1.1s">Read file</ProcessStep>
+        <ProcessStep>
+          <ProcessStepLabel>Read file</ProcessStepLabel>
+          <ProcessStepMeta>1.1s</ProcessStepMeta>
+        </ProcessStep>
       </ProcessGroupBody>
     </ProcessGroup>,
   );

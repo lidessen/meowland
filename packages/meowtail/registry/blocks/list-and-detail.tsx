@@ -5,7 +5,17 @@ import {
 } from "./navigation-data";
 import { h, keyed, type Child } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { ActionRow, DetailSection, Grid, MetaRow, SearchInput, Stack } from "meowtail";
+import {
+  ActionRow,
+  DetailSection,
+  Grid,
+  MetaRow,
+  SearchInput,
+  Stack,
+  DetailSectionBody,
+  DetailSectionHeader,
+  DetailSectionTitle,
+} from "meowtail";
 import { MetaRowItem, MetaRowLabel, MetaRowIcon } from "meowtail";
 
 export interface BlockMetaItem {
@@ -57,12 +67,17 @@ export function ListAndDetail(props: ListAndDetailProps) {
           onSelect={props.onSelect}
         />
       </Stack>
-      <DetailSection title={props.detailTitle}>
-        <Stack>
-          <MetaRow>{metadata}</MetaRow>
-          {props.children}
-          {props.actions ? <ActionRow>{props.actions}</ActionRow> : null}
-        </Stack>
+      <DetailSection>
+        <DetailSectionHeader>
+          <DetailSectionTitle>{props.detailTitle}</DetailSectionTitle>
+        </DetailSectionHeader>
+        <DetailSectionBody>
+          <Stack>
+            <MetaRow>{metadata}</MetaRow>
+            {props.children}
+            {props.actions ? <ActionRow>{props.actions}</ActionRow> : null}
+          </Stack>
+        </DetailSectionBody>
       </DetailSection>
     </Grid>
   );

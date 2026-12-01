@@ -403,7 +403,7 @@ export {
   type ChartProps,
   type ChartSeries,
 } from "./chart";
-export { Form, type FormProps } from "./form";
+export { Form, FormActions, type FormProps } from "./form";
 export {
   CommandPalette,
   CommandPaletteTrigger,
@@ -525,6 +525,11 @@ export {
 } from "./radio-group";
 export {
   CodeBlock,
+  CodeBlockActions,
+  CodeBlockCaption,
+  CodeBlockHeading,
+  CodeBlockLanguage,
+  CodeBlockTitle,
   codeBlockOptions,
   codeLanguageName,
   type CodeBlockDiffLines,
@@ -532,6 +537,9 @@ export {
 } from "./code-block";
 export {
   MermaidDiagram,
+  MermaidDiagramActions,
+  MermaidDiagramCaption,
+  MermaidDiagramTitle,
   type MermaidDiagramLimits,
   type MermaidDiagramProps,
 } from "./mermaid-diagram";
@@ -700,7 +708,13 @@ export {
   type ProcessGroupProps,
   type ProcessGroupPartProps,
 } from "./process-group";
-export { ProcessStep, type ProcessStepProps } from "./process-step";
+export {
+  ProcessStep,
+  ProcessStepIcon,
+  ProcessStepLabel,
+  ProcessStepMeta,
+  type ProcessStepProps,
+} from "./process-step";
 export {
   WorkCard,
   WorkCardIcon,
@@ -738,7 +752,14 @@ export {
   type NavigationRailState,
   type NavigationRailItemState,
 } from "./navigation-rail";
-export { DetailSection, type DetailSectionProps } from "./detail-section";
+export {
+  DetailSection,
+  DetailSectionAside,
+  DetailSectionBody,
+  DetailSectionHeader,
+  DetailSectionTitle,
+  type DetailSectionProps,
+} from "./detail-section";
 export { Timeline, type TimelineProps } from "./timeline";
 export {
   TimelineItem,
@@ -826,7 +847,13 @@ export {
   type NavListProps,
   type NavListPartProps,
 } from "./nav-list";
-export { WindowTitleBar, type WindowTitleBarProps } from "./window-title-bar";
+export {
+  WindowTitleBar,
+  WindowTitleBarLeading,
+  WindowTitleBarTitle,
+  WindowTitleBarTrailing,
+  type WindowTitleBarProps,
+} from "./window-title-bar";
 export {
   ListGroup,
   ListRow,
@@ -850,7 +877,19 @@ export {
   type OutputBlockProps,
   type OutputBlockTitleProps,
 } from "./output-block";
-export { ResourceCard, type ResourceCardProps } from "./resource-card";
+export {
+  ResourceCard,
+  ResourceCardActions,
+  ResourceCardCopy,
+  ResourceCardDescription,
+  ResourceCardHead,
+  ResourceCardIcon,
+  ResourceCardIdentity,
+  ResourceCardStatus,
+  ResourceCardSubtitle,
+  ResourceCardTitle,
+  type ResourceCardProps,
+} from "./resource-card";
 export {
   Drawer,
   createDrawerController,

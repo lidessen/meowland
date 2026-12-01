@@ -1,6 +1,13 @@
 import { h, type Child } from "meowjsx";
 import { defineStory } from "meowbook";
-import { Icon, IconButton, WindowTitleBar } from "meowtail";
+import {
+  Icon,
+  IconButton,
+  WindowTitleBar,
+  WindowTitleBarLeading,
+  WindowTitleBarTitle,
+  WindowTitleBarTrailing,
+} from "meowtail";
 import { SchemePair } from "./scheme-pair";
 
 interface ShellRoom {
@@ -70,23 +77,23 @@ function Window({
       }}
     >
       <TrafficLights height={room.height} left={room.left} />
-      <WindowTitleBar
-        title={title}
-        leading={
-          actions ? (
+      <WindowTitleBar>
+        <WindowTitleBarLeading>
+          {actions ? (
             <IconButton size="small" aria-label="Back">
               <Icon name="chevron-left" />
             </IconButton>
-          ) : null
-        }
-        trailing={
-          actions ? (
+          ) : null}
+        </WindowTitleBarLeading>
+        <WindowTitleBarTitle>{title}</WindowTitleBarTitle>
+        <WindowTitleBarTrailing>
+          {actions ? (
             <IconButton size="small" aria-label="Search">
               <Icon name="search" />
             </IconButton>
-          ) : null
-        }
-      />
+          ) : null}
+        </WindowTitleBarTrailing>
+      </WindowTitleBar>
       <div
         style={{
           height: "88px",
@@ -163,14 +170,14 @@ export const WindowTitleBarRoomStory = defineStory({
             border: "1px solid var(--ui-line-edge)",
           }}
         >
-          <WindowTitleBar
-            title="No shell variables · Fallback"
-            trailing={
+          <WindowTitleBar>
+            <WindowTitleBarTitle>No shell variables · Fallback</WindowTitleBarTitle>
+            <WindowTitleBarTrailing>
               <IconButton size="small" aria-label="Search">
                 <Icon name="search" />
               </IconButton>
-            }
-          />
+            </WindowTitleBarTrailing>
+          </WindowTitleBar>
         </div>
       </div>
     );

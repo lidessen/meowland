@@ -233,64 +233,66 @@ function HomePage({ state }: { state: DocsState }): Child {
   const componentCount = state.catalog.components.length;
   return (
     <Page className="docs-home-page" width={PAGE_WIDTH}>
-      <div className="docs-home-hero">
-        <div className="docs-home-intro">
-          <p className="docs-home-eyebrow">{SITE_NAME}</p>
-          <PageHeader>
-            <PageHeaderCopy>
-              <PageHeaderTitle>{"Build interfaces with Meowland"}</PageHeaderTitle>
-              <PageHeaderDescription>
-                {
-                  "Build interfaces with a signal-driven runtime, a shared style system and components that fit together."
-                }
-              </PageHeaderDescription>
-            </PageHeaderCopy>
-          </PageHeader>
-          <div className="docs-home-actions">
-            <Button
-              size="large"
-              render={(bindings) => <a {...bindings} href="/packages/meowtail/" />}
-            >
-              Start with Meowtail
-            </Button>
-            <Link href="/packages/meowtail/#components">Browse components</Link>
+      <PageHeading>
+        <div className="docs-home-hero">
+          <div className="docs-home-intro">
+            <p className="docs-home-eyebrow">{SITE_NAME}</p>
+            <PageHeader>
+              <PageHeaderCopy>
+                <PageHeaderTitle>{"Build interfaces with Meowland"}</PageHeaderTitle>
+                <PageHeaderDescription>
+                  {
+                    "Build interfaces with a signal-driven runtime, a shared style system and components that fit together."
+                  }
+                </PageHeaderDescription>
+              </PageHeaderCopy>
+            </PageHeader>
+            <div className="docs-home-actions">
+              <Button
+                size="large"
+                render={(bindings) => <a {...bindings} href="/packages/meowtail/" />}
+              >
+                Start with Meowtail
+              </Button>
+              <Link href="/packages/meowtail/#components">Browse components</Link>
+            </div>
           </div>
+          <aside className="docs-home-route" aria-label="Start building">
+            <p className="docs-home-route-label">Start building</p>
+            <h2>From a component to your interface</h2>
+            <InstallLine command={componentInstall(state)} />
+            <ol>
+              <li>
+                <a href="/packages/meowtail/">
+                  <span className="docs-route-step">01</span>
+                  <span>
+                    <strong>Set up Meowtail</strong>
+                    <span>Install the library and connect its theme.</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href="/components/button/">
+                  <span className="docs-route-step">02</span>
+                  <span>
+                    <strong>Explore a component</strong>
+                    <span>See its live preview, source and API.</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a href="/gallery/">
+                  <span className="docs-route-step">03</span>
+                  <span>
+                    <strong>Open the playground</strong>
+                    <span>Try the stories and composed interfaces.</span>
+                  </span>
+                </a>
+              </li>
+            </ol>
+          </aside>
         </div>
-        <aside className="docs-home-route" aria-label="Start building">
-          <p className="docs-home-route-label">Start building</p>
-          <h2>From a component to your interface</h2>
-          <InstallLine command={componentInstall(state)} />
-          <ol>
-            <li>
-              <a href="/packages/meowtail/">
-                <span className="docs-route-step">01</span>
-                <span>
-                  <strong>Set up Meowtail</strong>
-                  <span>Install the library and connect its theme.</span>
-                </span>
-              </a>
-            </li>
-            <li>
-              <a href="/components/button/">
-                <span className="docs-route-step">02</span>
-                <span>
-                  <strong>Explore a component</strong>
-                  <span>See its live preview, source and API.</span>
-                </span>
-              </a>
-            </li>
-            <li>
-              <a href="/gallery/">
-                <span className="docs-route-step">03</span>
-                <span>
-                  <strong>Open the playground</strong>
-                  <span>Try the stories and composed interfaces.</span>
-                </span>
-              </a>
-            </li>
-          </ol>
-        </aside>
-      </div>
+      </PageHeading>
       <Section titled id="packages">
         <SectionHeader>
           <SectionTitle>{"Six packages"}</SectionTitle>

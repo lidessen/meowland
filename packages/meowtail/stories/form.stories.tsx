@@ -13,6 +13,7 @@ import {
   FieldDescription,
   FieldLabel,
   Form,
+  FormActions,
   Input,
   Switch,
   SwitchInput,
@@ -106,6 +107,7 @@ export const FormStory = defineStory({
                 </SwitchTrack>
                 <SwitchLabel>Verify certificates</SwitchLabel>
               </Switch>
+              <FormActions />
             </Form>
             <Note role="status">{cancelled}</Note>
           </Measure>

@@ -3,7 +3,13 @@ import { h, defaultRuntime, createRuntime } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { renderToHtml } from "meowjsx/web";
 import { mountComponent } from "./mount";
-import { DetailSection } from "../../../src/components/detail-section";
+import {
+  DetailSection,
+  DetailSectionAside,
+  DetailSectionBody,
+  DetailSectionHeader,
+  DetailSectionTitle,
+} from "../../../src/components/detail-section";
 import { Drawer, DrawerContent } from "../../../src/components/drawer";
 import {
   ListGroup,
@@ -27,7 +33,15 @@ import {
   PageHeaderHeading,
   PageHeaderLeading,
 } from "../../../src/components/page-header";
-import { ResourceCard } from "../../../src/components/resource-card";
+import {
+  ResourceCard,
+  ResourceCardActions,
+  ResourceCardCopy,
+  ResourceCardHead,
+  ResourceCardIdentity,
+  ResourceCardStatus,
+  ResourceCardTitle,
+} from "../../../src/components/resource-card";
 import {
   ResourceLink,
   ResourceLinkIcon,
@@ -53,8 +67,14 @@ defaultRuntime.use(createMeowtail());
 
 test("detail sections keep a heading, an optional aside and their body", () => {
   const html = renderToHtml(
-    <DetailSection title="Delegated execution" aside="2 times">
-      <p>Content</p>
+    <DetailSection>
+      <DetailSectionHeader>
+        <DetailSectionTitle>Delegated execution</DetailSectionTitle>
+        <DetailSectionAside>2 times</DetailSectionAside>
+      </DetailSectionHeader>
+      <DetailSectionBody>
+        <p>Content</p>
+      </DetailSectionBody>
     </DetailSection>,
   );
   // Outside any page or section, the heading starts at h2.
@@ -62,7 +82,16 @@ test("detail sections keep a heading, an optional aside and their body", () => {
   expect(html).toContain("Delegated execution");
   expect(html).toContain("2 times");
   expect(html).toContain("<p>Content</p>");
-  expect(renderToHtml(<DetailSection title="Goal" />)).not.toContain("detail-section-aside");
+  expect(
+    renderToHtml(
+      <DetailSection>
+        <DetailSectionHeader>
+          <DetailSectionTitle>Goal</DetailSectionTitle>
+        </DetailSectionHeader>
+        <DetailSectionBody></DetailSectionBody>
+      </DetailSection>,
+    ),
+  ).not.toContain("detail-section-aside");
 });
 
 test("timeline items are list entries whose marker carries one state", () => {
@@ -76,7 +105,9 @@ test("timeline items are list entries whose marker carries one state", () => {
             <TimelineItemStatus>{"In progress"}</TimelineItemStatus>
           </TimelineItemHead>
           <TimelineItemDescription>{"Started at 09:46"}</TimelineItemDescription>
-          <TimelineItemActions>{<button type="button">View outcome</button>}</TimelineItemActions>
+          <TimelineItemActions>
+            <button type="button">View outcome</button>
+          </TimelineItemActions>
         </TimelineItemContent>
       </TimelineItem>
       <TimelineItem status="returned">
@@ -131,7 +162,9 @@ test("page headers name the page and carry page-level actions", () => {
         <PageHeaderTitle id={"t"}>{"Expanded"}</PageHeaderTitle>
         <PageHeaderDescription>{"Description"}</PageHeaderDescription>
       </PageHeaderCopy>
-      <PageHeaderActions>{<button>Refresh</button>}</PageHeaderActions>
+      <PageHeaderActions>
+        <button>Refresh</button>
+      </PageHeaderActions>
     </PageHeader>,
   );
   expect(html).toContain('<h1 id="t"');
@@ -146,7 +179,9 @@ test("a page header can lead the title with a mark", () => {
     <PageHeader>
       <PageHeaderCopy>
         <PageHeaderHeading>
-          <PageHeaderLeading>{<span data-mark>M</span>}</PageHeaderLeading>
+          <PageHeaderLeading>
+            <span data-mark>M</span>
+          </PageHeaderLeading>
           <PageHeaderTitle>{"Library"}</PageHeaderTitle>
         </PageHeaderHeading>
         <PageHeaderDescription>{"Local notes"}</PageHeaderDescription>
@@ -246,7 +281,17 @@ test("list rows follow expanded signals and preserve their panel", async () => {
 
 test("resource cards mark a muted capability and keep identity separate", () => {
   const html = renderToHtml(
-    <ResourceCard tone="muted" title="Kimi Provider" identity="cell:kimi@1" status="Disabled" />,
+    <ResourceCard tone="muted">
+      <ResourceCardHead>
+        <ResourceCardCopy>
+          <ResourceCardTitle>Kimi Provider</ResourceCardTitle>
+        </ResourceCardCopy>
+        <ResourceCardStatus>Disabled</ResourceCardStatus>
+      </ResourceCardHead>
+      <ResourceCardActions>
+        <ResourceCardIdentity>cell:kimi@1</ResourceCardIdentity>
+      </ResourceCardActions>
+    </ResourceCard>,
   );
   expect(html.startsWith("<article")).toBe(true);
   expect(html).toContain('data-tone="muted"');

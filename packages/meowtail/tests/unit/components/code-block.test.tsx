@@ -2,7 +2,15 @@ import { expect, test } from "bun:test";
 import { createRuntime, h, type Props } from "meowjsx";
 import { unwrap, signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { CodeBlock, codeLanguageName } from "../../../src/components/code-block";
+import {
+  CodeBlock,
+  codeLanguageName,
+  CodeBlockActions,
+  CodeBlockCaption,
+  CodeBlockHeading,
+  CodeBlockLanguage,
+  CodeBlockTitle,
+} from "../../../src/components/code-block";
 import { createMeowtail } from "../../../src/registry";
 import { mountComponent } from "./mount";
 
@@ -79,12 +87,14 @@ test("title and caption parts appear in the header only when provided", () => {
 
   const caption = signal("examples/authoring · TypeScript");
   const titled = renderer.renderToHtml(
-    <CodeBlock
-      language="typescript"
-      code="const value = 1;"
-      title="connection.ts"
-      caption={caption}
-    />,
+    <CodeBlock language="typescript" code="const value = 1;">
+      <CodeBlockHeading>
+        <CodeBlockTitle>connection.ts</CodeBlockTitle>
+        <CodeBlockCaption>{caption}</CodeBlockCaption>
+        <CodeBlockLanguage />
+      </CodeBlockHeading>
+      <CodeBlockActions />
+    </CodeBlock>,
   );
   expect(titled).toContain('data-slot="code-block-title">connection.ts</span>');
   expect(titled).toContain('data-slot="code-block-caption">examples/authoring · TypeScript</span>');
@@ -100,13 +110,25 @@ test("title and caption parts appear in the header only when provided", () => {
   expect(languageAt).toBeLessThan(titled.indexOf("</figcaption>"));
 
   const titleOnly = renderer.renderToHtml(
-    <CodeBlock code="const value = 1;" title="Single part" />,
+    <CodeBlock code="const value = 1;">
+      <CodeBlockHeading>
+        <CodeBlockTitle>Single part</CodeBlockTitle>
+        <CodeBlockLanguage />
+      </CodeBlockHeading>
+      <CodeBlockActions />
+    </CodeBlock>,
   );
   expect(titleOnly).toContain('data-slot="code-block-title">Single part</span>');
   expect(titleOnly).not.toContain('data-slot="code-block-caption"');
 
   const captionOnly = renderer.renderToHtml(
-    <CodeBlock code="bun add meowtail" caption="A quiet supporting note" />,
+    <CodeBlock code="bun add meowtail">
+      <CodeBlockHeading>
+        <CodeBlockCaption>A quiet supporting note</CodeBlockCaption>
+        <CodeBlockLanguage />
+      </CodeBlockHeading>
+      <CodeBlockActions />
+    </CodeBlock>,
   );
   expect(captionOnly).toContain('data-slot="code-block-caption">A quiet supporting note</span>');
   expect(captionOnly).not.toContain('data-slot="code-block-title"');
@@ -127,13 +149,19 @@ test("host actions render before the built-in controls and leave wrap and copy u
   createWebRenderer(runtime).renderToHtml(
     <CodeBlock
       code={"  raw\nline  "}
-      title="connection.ts"
-      caption="examples/authoring"
-      actions={<button type="button">Open in workbench</button>}
       onCopy={async (value) => {
         copied.push(value);
       }}
-    />,
+    >
+      <CodeBlockHeading>
+        <CodeBlockTitle>connection.ts</CodeBlockTitle>
+        <CodeBlockCaption>examples/authoring</CodeBlockCaption>
+        <CodeBlockLanguage />
+      </CodeBlockHeading>
+      <CodeBlockActions>
+        <button type="button">Open in workbench</button>
+      </CodeBlockActions>
+    </CodeBlock>,
   );
   expect(buttons.length).toBe(3);
   expect(buttons[0].children).toBe("Open in workbench");

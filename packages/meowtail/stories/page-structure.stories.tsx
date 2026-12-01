@@ -14,6 +14,15 @@ import {
   ListRowTitle,
   PageHeader,
   ResourceCard,
+  ResourceCardActions,
+  ResourceCardCopy,
+  ResourceCardDescription,
+  ResourceCardHead,
+  ResourceCardIcon,
+  ResourceCardIdentity,
+  ResourceCardStatus,
+  ResourceCardSubtitle,
+  ResourceCardTitle,
   Stack,
   Tag,
   Status,
@@ -41,30 +50,45 @@ export const PageStructureStory = defineStory({
       <PageHeader>
         <PageHeaderCopy>
           <PageHeaderHeading>
-            <PageHeaderLeading>{<Icon name="folder" />}</PageHeaderLeading>
+            <PageHeaderLeading>
+              <Icon name="folder" />
+            </PageHeaderLeading>
             <PageHeaderTitle>{"Example page header"}</PageHeaderTitle>
           </PageHeaderHeading>
           <PageHeaderDescription>{"Component description slot"}</PageHeaderDescription>
         </PageHeaderCopy>
-        <PageHeaderActions>{<Button size="small">Action</Button>}</PageHeaderActions>
+        <PageHeaderActions>
+          <Button size="small">Action</Button>
+        </PageHeaderActions>
       </PageHeader>
-      <ResourceCard
-        title="Example resource"
-        subtitle="Resource category"
-        description="The caller provides the description."
-        icon={<Icon name="folder" />}
-      />
-      <ResourceCard
-        title="Disabled resource"
-        tone="muted"
-        description="Component example in the disabled state."
-      />
+      <ResourceCard>
+        <ResourceCardHead>
+          <ResourceCardIcon>
+            <Icon name="folder" />
+          </ResourceCardIcon>
+          <ResourceCardCopy>
+            <ResourceCardTitle>Example resource</ResourceCardTitle>
+            <ResourceCardSubtitle>Resource category</ResourceCardSubtitle>
+          </ResourceCardCopy>
+        </ResourceCardHead>
+        <ResourceCardDescription>The caller provides the description.</ResourceCardDescription>
+      </ResourceCard>
+      <ResourceCard tone="muted">
+        <ResourceCardHead>
+          <ResourceCardCopy>
+            <ResourceCardTitle>Disabled resource</ResourceCardTitle>
+          </ResourceCardCopy>
+        </ResourceCardHead>
+        <ResourceCardDescription>Component example in the disabled state.</ResourceCardDescription>
+      </ResourceCard>
       <ListRow tone="accent">
         <ListRowLine>
           <ListRowCopy>
             <ListRowHeading>
               <ListRowTitle>{"Summary row"}</ListRowTitle>
-              <ListRowTags>{<Tag tone="accent">Selected</Tag>}</ListRowTags>
+              <ListRowTags>
+                <Tag tone="accent">Selected</Tag>
+              </ListRowTags>
             </ListRowHeading>
             <ListRowDescription>{"Standalone item"}</ListRowDescription>
           </ListRowCopy>
@@ -131,28 +155,41 @@ export const PageStructureLongContentStory = defineStory({
           <PageHeaderDescription>{longContentCopy.purpose}</PageHeaderDescription>
         </PageHeaderCopy>
         <PageHeaderActions>
-          {<Button size="small">{longContentCopy.action}</Button>}
+          <Button size="small">{longContentCopy.action}</Button>
         </PageHeaderActions>
       </PageHeader>
-      <ResourceCard
-        title={longContentCopy.title}
-        subtitle={longContentCopy.category}
-        description={longContentCopy.description}
-        icon={<Icon name="folder" />}
-        status={<Status status="success" label={longContentCopy.status} />}
-        identity="workspace:development-documentation-service"
-        actions={<Button size="small">{longContentCopy.action}</Button>}
-      />
-      <ResourceCard
-        title={longContentCopy.emptyTitle}
-        tone="muted"
-        description={longContentCopy.emptyDescription}
-        actions={
+      <ResourceCard>
+        <ResourceCardHead>
+          <ResourceCardIcon>
+            <Icon name="folder" />
+          </ResourceCardIcon>
+          <ResourceCardCopy>
+            <ResourceCardTitle>{longContentCopy.title}</ResourceCardTitle>
+            <ResourceCardSubtitle>{longContentCopy.category}</ResourceCardSubtitle>
+          </ResourceCardCopy>
+          <ResourceCardStatus>
+            <Status status="success" label={longContentCopy.status} />
+          </ResourceCardStatus>
+        </ResourceCardHead>
+        <ResourceCardDescription>{longContentCopy.description}</ResourceCardDescription>
+        <ResourceCardActions>
+          <Button size="small">{longContentCopy.action}</Button>
+          <ResourceCardIdentity>workspace:development-documentation-service</ResourceCardIdentity>
+        </ResourceCardActions>
+      </ResourceCard>
+      <ResourceCard tone="muted">
+        <ResourceCardHead>
+          <ResourceCardCopy>
+            <ResourceCardTitle>{longContentCopy.emptyTitle}</ResourceCardTitle>
+          </ResourceCardCopy>
+        </ResourceCardHead>
+        <ResourceCardDescription>{longContentCopy.emptyDescription}</ResourceCardDescription>
+        <ResourceCardActions>
           <Button size="small" disabled>
             {longContentCopy.action}
           </Button>
-        }
-      />
+        </ResourceCardActions>
+      </ResourceCard>
     </Stack>
   ),
 });

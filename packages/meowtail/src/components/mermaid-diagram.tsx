@@ -1,12 +1,8 @@
-import { h, type Child, type Props, type Context } from "meowjsx";
+import { createContext, h, useContext, type Child, type Props, type Context } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Button } from "./button";
 import { copyTextToClipboard } from "../clipboard";
-
-/** A header part appears only when its prop has content; a Signal counts as provided. */
-function provided(value: MaybeSignal<Child> | undefined): boolean {
-  return value !== undefined && value !== null && value !== false;
-}
+import { createPartScope, type PartProps } from "../internal/part-scope";
 
 /** Bounds on what one diagram may cost; rendering is synchronous on the main thread. */
 export interface MermaidDiagramLimits {
@@ -21,12 +17,9 @@ export interface MermaidDiagramLimits {
 export interface MermaidDiagramProps extends Props {
   /** Mermaid source. A Signal re-renders the diagram in place. */
   source: MaybeSignal<string>;
-  /** The diagram's name at the start of the header. A plain value is fixed for the mount. */
-  title?: MaybeSignal<Child>;
-  /** A quiet supporting line for the name. A plain value is fixed for the mount. */
-  caption?: MaybeSignal<Child>;
-  /** Host buttons or links; they render before the built-in Copy source action. */
-  actions?: MaybeSignal<Child>;
+  title?: never;
+  caption?: never;
+  actions?: never;
   /**
    * Zoom and pan controls: `"auto"` shows them only when the diagram is larger than its frame.
    * Fixed for the mount.
@@ -38,6 +31,9 @@ export interface MermaidDiagramProps extends Props {
   onCopy?: (source: string) => Promise<void>;
 }
 
+const diagramScope = createPartScope<Context<typeof MermaidDiagram>["parts"]>("MermaidDiagram");
+const diagramState = createContext<{ copyButton: Child } | null>(null);
+
 type Mounted = { update(text: string, options?: object): void; destroy(): void; error: unknown };
 
 /**
@@ -46,7 +42,7 @@ type Mounted = { update(text: string, options?: object): void; destroy(): void; 
  * itself; links, images and icons inside diagrams are off, so untrusted text draws safely.
  */
 export function MermaidDiagram(
-  { source, title, caption, actions, zoom = "auto", limits, onCopy, ...props }: MermaidDiagramProps,
+  { source, zoom = "auto", limits, onCopy, children, ...props }: MermaidDiagramProps,
   context: Context<typeof MermaidDiagram>,
 ) {
   // "source" until the first drawing lands, so server output and slow loads read as text.
@@ -132,52 +128,53 @@ export function MermaidDiagram(
       data-error={derived(() => (state.value === "error" ? "" : undefined))}
       ref={[context.parts.root, props.ref]}
     >
-      {[
-        <figcaption ref={[context.parts.header]}>
+      <diagramScope.Provider value={context.parts}>
+        <diagramState.Provider
+          value={{
+            copyButton: (
+              <Button variant="quiet" size="small" disabled={copying} onClick={copy}>
+                Copy source
+              </Button>
+            ),
+          }}
+        >
           {[
-            provided(title) ? <span ref={[context.parts.title]}>{title}</span> : null,
-            provided(caption) ? <span ref={[context.parts.caption]}>{caption}</span> : null,
-            <div ref={[context.parts.actions]}>
-              {[
-                provided(actions) ? actions : null,
-                <Button variant="quiet" size="small" disabled={copying} onClick={copy}>
-                  Copy source
-                </Button>,
+            <figcaption ref={[context.parts.header]}>
+              {children ?? <MermaidDiagramActions />}
+            </figcaption>,
+            <div
+              ref={[
+                context.parts.canvas,
+                (element: HTMLElement) => {
+                  canvas = element;
+                  void draw(unwrap(source));
+                  return () => {
+                    canvas = undefined;
+                  };
+                },
               ]}
-            </div>,
+            ></div>,
+            <p
+              role={"status"}
+              hidden={derived(() => state.value !== "error")}
+              ref={[context.parts.error]}
+            >
+              {errorText}
+            </p>,
+            <pre
+              tabIndex={0}
+              aria-label={"Diagram source"}
+              hidden={derived(() => state.value === "ready")}
+              ref={[context.parts.source]}
+            >
+              {source}
+            </pre>,
+            <span aria-live={"polite"} ref={[context.parts.feedback]}>
+              {feedback}
+            </span>,
           ]}
-        </figcaption>,
-        <div
-          ref={[
-            context.parts.canvas,
-            (element: HTMLElement) => {
-              canvas = element;
-              void draw(unwrap(source));
-              return () => {
-                canvas = undefined;
-              };
-            },
-          ]}
-        ></div>,
-        <p
-          role={"status"}
-          hidden={derived(() => state.value !== "error")}
-          ref={[context.parts.error]}
-        >
-          {errorText}
-        </p>,
-        <pre
-          tabIndex={0}
-          aria-label={"Diagram source"}
-          hidden={derived(() => state.value === "ready")}
-          ref={[context.parts.source]}
-        >
-          {source}
-        </pre>,
-        <span aria-live={"polite"} ref={[context.parts.feedback]}>
-          {feedback}
-        </span>,
-      ]}
+        </diagramState.Provider>
+      </diagramScope.Provider>
     </figure>
   );
 }
@@ -185,3 +182,21 @@ MermaidDiagram.meta = {
   name: "mermaid-diagram",
   parts: ["root", "header", "title", "caption", "actions", "feedback", "canvas", "source", "error"],
 } as const;
+
+/** The diagram's name at the start of the header. */
+export function MermaidDiagramTitle(props: PartProps) {
+  return diagramScope.part("title", "span", props);
+}
+/** A quiet supporting line for the name. */
+export function MermaidDiagramCaption(props: PartProps) {
+  return diagramScope.part("caption", "span", props);
+}
+/**
+ * Host buttons or links, followed by the built-in Copy source action. Children of a
+ * `MermaidDiagram` replace its default header, so compose the title, caption and this part there.
+ */
+export function MermaidDiagramActions({ children, ...props }: PartProps) {
+  const state = useContext(diagramState);
+  if (!state) throw new Error("MermaidDiagram parts require MermaidDiagram");
+  return diagramScope.part("actions", "div", { ...props, children: [children, state.copyButton] });
+}

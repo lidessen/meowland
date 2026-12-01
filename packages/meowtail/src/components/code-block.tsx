@@ -1,6 +1,15 @@
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
-import { composePartRef, h, type Child, type Props, type Context } from "meowjsx";
-import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
+import {
+  composePartRef,
+  createContext,
+  h,
+  useContext,
+  type Child,
+  type Props,
+  type Context,
+} from "meowjsx";
+import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
+import { createPartScope, type PartProps } from "../internal/part-scope";
 import { IconButton } from "./icon-button";
 import { Icon } from "../icons/icon";
 import { copyTextToClipboard } from "../clipboard";
@@ -12,11 +21,6 @@ export { codeBlockOptions } from "./code-block.options";
 // The highlighter stays in this module. Themes use type-only component imports,
 // so unused code surfaces drop out of the bundle.
 import { highlightCode } from "../syntax-highlight";
-
-/** A header part appears only when its prop has content; a Signal counts as provided. */
-function provided(value: MaybeSignal<Child> | undefined): boolean {
-  return value !== undefined && value !== null && value !== false;
-}
 
 const languageNames: Record<string, string> = {
   typescript: "TypeScript",
@@ -131,24 +135,9 @@ function renderDecoratedLines(
 export interface CodeBlockProps extends Props, ThemedProps<typeof codeBlockOptions> {
   code: MaybeSignal<string>;
   language?: MaybeSignal<string | undefined>;
-  /**
-   * The code surface's name, such as a file name or an example title, at the
-   * start of the header. A plain value is fixed for the mount; a Signal keeps
-   * the name live. Omit it for the language-only header.
-   */
-  title?: MaybeSignal<Child>;
-  /**
-   * A quiet supporting line for the name, such as a path or a short note. A
-   * plain value is fixed for the mount; a Signal keeps it live. Omit it to hide
-   * the caption.
-   */
-  caption?: MaybeSignal<Child>;
-  /**
-   * Host buttons or links that extend the built-in wrap and copy controls; they
-   * render before those controls and do not replace them. A plain value is
-   * fixed for the mount; a Signal keeps the actions live.
-   */
-  actions?: MaybeSignal<Child>;
+  title?: never;
+  caption?: never;
+  actions?: never;
   defaultWrap?: boolean;
   /** Displays a non-selectable 1-based line number gutter alongside each line. */
   showLineNumbers?: MaybeSignal<boolean>;
@@ -160,20 +149,24 @@ export interface CodeBlockProps extends Props, ThemedProps<typeof codeBlockOptio
   onCopy?: (code: string) => Promise<void>;
 }
 
+const codeBlockScope = createPartScope<Context<typeof CodeBlock>["parts"]>("CodeBlock");
+const codeBlockState = createContext<{
+  language: ReadableSignal<string>;
+  controls: Child;
+} | null>(null);
+
 /** A block of code with its language, an optional title, line annotations, soft wrap and copy. */
 export function CodeBlock(
   {
     code,
     language,
-    title,
-    caption,
-    actions,
     defaultWrap = false,
     showLineNumbers = false,
     highlightLines,
     diffLines,
     onCopy,
     ref,
+    children,
     ...props
   }: CodeBlockProps,
   context: Context<typeof CodeBlock>,
@@ -272,48 +265,52 @@ export function CodeBlock(
       if (!disposed) copying.value = false;
     }
   };
+  const controls: Child = [
+    <IconButton
+      size="small"
+      aria-label="Soft wrap"
+      aria-pressed={wrap}
+      onClick={() => {
+        wrap.value = wrap.value === "true" ? "false" : "true";
+      }}
+    >
+      <Icon name="text-wrap" />
+    </IconButton>,
+    <IconButton
+      size="small"
+      aria-label={derived(() => (copied.value ? "Copied" : "Copy code"))}
+      aria-busy={derived(() => (copying.value ? "true" : undefined))}
+      data-pending={copying}
+      data-error={derived(() => Boolean(failure.value))}
+      data-copied={derived(() => String(copied.value))}
+      onClick={copy}
+    >
+      <span ref={context.parts.copyIcon}>
+        <Icon name="copy" />
+      </span>
+      <span ref={context.parts.copiedIcon}>
+        <Icon name="check" />
+      </span>
+    </IconButton>,
+  ];
   return (
     <ScrollArea
       {...props}
       render={(bindings) => <figure {...bindings} />}
       ref={[composePartRef(context.parts.root), announcements.attach, ref]}
     >
-      <figcaption ref={context.parts.header}>
-        <span ref={context.parts.heading}>
-          {provided(title) ? <span ref={context.parts.title}>{title}</span> : null}
-          {provided(caption) ? <span ref={context.parts.caption}>{caption}</span> : null}
-          <span ref={context.parts.language}>{languageLabel}</span>
-        </span>
-        <div ref={context.parts.actions}>
-          {provided(actions) ? actions : null}
-          <IconButton
-            size="small"
-            aria-label="Soft wrap"
-            aria-pressed={wrap}
-            onClick={() => {
-              wrap.value = wrap.value === "true" ? "false" : "true";
-            }}
-          >
-            <Icon name="text-wrap" />
-          </IconButton>
-          <IconButton
-            size="small"
-            aria-label={derived(() => (copied.value ? "Copied" : "Copy code"))}
-            aria-busy={derived(() => (copying.value ? "true" : undefined))}
-            data-pending={copying}
-            data-error={derived(() => Boolean(failure.value))}
-            data-copied={derived(() => String(copied.value))}
-            onClick={copy}
-          >
-            <span ref={context.parts.copyIcon}>
-              <Icon name="copy" />
-            </span>
-            <span ref={context.parts.copiedIcon}>
-              <Icon name="check" />
-            </span>
-          </IconButton>
-        </div>
-      </figcaption>
+      <codeBlockScope.Provider value={context.parts}>
+        <codeBlockState.Provider value={{ language: languageLabel, controls }}>
+          <figcaption ref={context.parts.header}>
+            {children ?? [
+              <CodeBlockHeading>
+                <CodeBlockLanguage />
+              </CodeBlockHeading>,
+              <CodeBlockActions />,
+            ]}
+          </figcaption>
+        </codeBlockState.Provider>
+      </codeBlockScope.Provider>
       <ScrollAreaViewport
         tabIndex={0}
         aria-label="Code content"
@@ -358,3 +355,37 @@ CodeBlock.meta = {
   ],
   style: defineStyleProps(codeBlockOptions, { defaults: { size: "regular" } }),
 } as const;
+
+/**
+ * Groups the name and the language on the header's start edge. Children of a `CodeBlock` replace
+ * its default header, so compose `CodeBlockHeading` and `CodeBlockActions` together.
+ */
+export function CodeBlockHeading(props: PartProps) {
+  return codeBlockScope.part("heading", "span", props);
+}
+/** The code surface's name, such as a file name or an example title. */
+export function CodeBlockTitle(props: PartProps) {
+  return codeBlockScope.part("title", "span", props);
+}
+/** A quiet supporting line for the name, such as a path or a short note. */
+export function CodeBlockCaption(props: PartProps) {
+  return codeBlockScope.part("caption", "span", props);
+}
+/** The language name; with no children it shows the block's `language`. */
+export function CodeBlockLanguage({ children, ...props }: PartProps) {
+  const state = useContext(codeBlockState);
+  if (!state) throw new Error("CodeBlock parts require CodeBlock");
+  return codeBlockScope.part("language", "span", {
+    ...props,
+    children: children ?? state.language,
+  });
+}
+/**
+ * Host buttons or links, followed by the built-in wrap and copy controls: children extend those
+ * controls and never replace them.
+ */
+export function CodeBlockActions({ children, ...props }: PartProps) {
+  const state = useContext(codeBlockState);
+  if (!state) throw new Error("CodeBlock parts require CodeBlock");
+  return codeBlockScope.part("actions", "div", { ...props, children: [children, state.controls] });
+}

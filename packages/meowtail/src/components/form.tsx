@@ -1,8 +1,9 @@
-import { h, type Child, type Context, type Props } from "meowjsx";
+import { createContext, h, useContext, type Context, type Props } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { ActionRow } from "./action-row";
 import { Alert, AlertDescription } from "./alert";
 import { Button } from "./button";
+import { createPartScope, type PartProps } from "../internal/part-scope";
 
 export interface FormProps extends Props {
   /**
@@ -21,10 +22,19 @@ export interface FormProps extends Props {
   /** Adds a Cancel action; the host decides what cancelling keeps. */
   onCancel?: () => void;
   cancelLabel?: string;
-  /** Replaces the Save and Cancel actions; place them in the order Cancel, then the primary. */
-  actions?: Child;
+  actions?: never;
   className?: Props["className"];
 }
+
+const form = createPartScope<Context<typeof Form>["parts"]>("Form");
+/** What `FormActions` shows when it has no children of its own. */
+const actionsContext = createContext<{
+  busy: MaybeSignal<boolean>;
+  submitLabel: string;
+  busyLabel: string;
+  cancelLabel: string;
+  onCancel: (() => void) | undefined;
+} | null>(null);
 
 function labelOf(element: Element): string {
   const labels = (element as HTMLInputElement).labels;
@@ -45,7 +55,6 @@ export function Form(
     busyLabel = "Saving…",
     onCancel,
     cancelLabel = "Cancel",
-    actions,
     className,
     children,
     ref,
@@ -96,7 +105,11 @@ export function Form(
       }}
       ref={[context.parts.root, ref]}
     >
-      <div ref={context.parts.body}>{children}</div>
+      <form.Provider value={context.parts}>
+        <actionsContext.Provider value={{ busy, submitLabel, busyLabel, cancelLabel, onCancel }}>
+          <div ref={context.parts.body}>{children}</div>
+        </actionsContext.Provider>
+      </form.Provider>
       <div hidden={derived(() => !message.value)} ref={context.parts.error}>
         <Alert tone="danger" priority="assertive">
           <AlertDescription>{derived(() => message.value ?? "")}</AlertDescription>
@@ -105,23 +118,6 @@ export function Form(
       <p role="status" hidden={derived(() => !receipt.value)} ref={context.parts.status}>
         {derived(() => receipt.value ?? "")}
       </p>
-      <div ref={context.parts.actions}>
-        <ActionRow>
-          {actions ?? [
-            onCancel ? (
-              <Button type="button" variant="outline" onClick={() => onCancel()}>
-                {cancelLabel}
-              </Button>
-            ) : null,
-            <Button
-              type="submit"
-              aria-disabled={derived(() => (unwrap(busy) ? "true" : undefined))}
-            >
-              {derived(() => (unwrap(busy) ? busyLabel : submitLabel))}
-            </Button>,
-          ]}
-        </ActionRow>
-      </div>
     </form>
   );
 }
@@ -129,3 +125,31 @@ Form.meta = {
   name: "form",
   parts: ["root", "body", "error", "status", "actions"],
 } as const;
+
+/**
+ * The form's actions, placed last in the form's column wherever it appears in the children. With
+ * no children it shows Cancel (when `onCancel` is set) and the submit button; children replace
+ * both, in the order Cancel, then the primary.
+ */
+export function FormActions({ children, ...props }: PartProps) {
+  const defaults = useContext(actionsContext);
+  if (!defaults) throw new Error("Form parts require Form");
+  const { busy, submitLabel, busyLabel, cancelLabel, onCancel } = defaults;
+  return form.part("actions", "div", {
+    ...props,
+    children: (
+      <ActionRow>
+        {children ?? [
+          onCancel ? (
+            <Button type="button" variant="outline" onClick={() => onCancel()}>
+              {cancelLabel}
+            </Button>
+          ) : null,
+          <Button type="submit" aria-disabled={derived(() => (unwrap(busy) ? "true" : undefined))}>
+            {derived(() => (unwrap(busy) ? busyLabel : submitLabel))}
+          </Button>,
+        ]}
+      </ActionRow>
+    ),
+  });
+}

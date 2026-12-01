@@ -1,5 +1,14 @@
 import { h } from "meowjsx";
-import { Button, CodeBlock, Stack } from "meowtail";
+import {
+  Button,
+  CodeBlock,
+  Stack,
+  CodeBlockActions,
+  CodeBlockCaption,
+  CodeBlockHeading,
+  CodeBlockLanguage,
+  CodeBlockTitle,
+} from "meowtail";
 import { defineStory } from "meowbook";
 
 export const CodeBlockStory = defineStory({
@@ -44,16 +53,6 @@ export const CodeBlockHeaderStory = defineStory({
     <Stack>
       <CodeBlock
         language="typescript"
-        title="connection.ts"
-        caption="examples/authoring"
-        actions={[
-          <Button variant="quiet" size="small">
-            Open in workbench
-          </Button>,
-          <Button variant="quiet" size="small">
-            View source
-          </Button>,
-        ]}
         code={`import { signal } from "meowjsx/signal";
 
 const connection = signal<"idle" | "connecting" | "ready">("idle");
@@ -63,18 +62,35 @@ export async function connect(endpoint: string) {
   await fetch(endpoint, { method: "HEAD" });
   connection.value = "ready";
 }`}
-      />
-      <CodeBlock
-        language="shell"
-        title="Install the package"
-        caption="Run once in the workspace root."
-        actions={
+      >
+        <CodeBlockHeading>
+          <CodeBlockTitle>connection.ts</CodeBlockTitle>
+          <CodeBlockCaption>examples/authoring</CodeBlockCaption>
+          <CodeBlockLanguage />
+        </CodeBlockHeading>
+        <CodeBlockActions>
+          {[
+            <Button variant="quiet" size="small">
+              Open in workbench
+            </Button>,
+            <Button variant="quiet" size="small">
+              View source
+            </Button>,
+          ]}
+        </CodeBlockActions>
+      </CodeBlock>
+      <CodeBlock language="shell" code="bun add meowtail">
+        <CodeBlockHeading>
+          <CodeBlockTitle>Install the package</CodeBlockTitle>
+          <CodeBlockCaption>Run once in the workspace root.</CodeBlockCaption>
+          <CodeBlockLanguage />
+        </CodeBlockHeading>
+        <CodeBlockActions>
           <Button variant="quiet" size="small">
             Package reference
           </Button>
-        }
-        code="bun add meowtail"
-      />
+        </CodeBlockActions>
+      </CodeBlock>
     </Stack>
   ),
 });
@@ -89,7 +105,6 @@ export const CodeBlockAnnotatedStory = defineStory({
   render: () => (
     <CodeBlock
       size="compact"
-      title="review.ts"
       language="typescript"
       code={
         'const previous = false;\n  const current = true;\n\nconst description = "A deliberately long line for trying soft wrap without changing the copied source.";'
@@ -97,6 +112,12 @@ export const CodeBlockAnnotatedStory = defineStory({
       showLineNumbers
       highlightLines={[4]}
       diffLines={{ added: [2], removed: [1] }}
-    />
+    >
+      <CodeBlockHeading>
+        <CodeBlockTitle>review.ts</CodeBlockTitle>
+        <CodeBlockLanguage />
+      </CodeBlockHeading>
+      <CodeBlockActions />
+    </CodeBlock>
   ),
 });

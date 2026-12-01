@@ -7,6 +7,9 @@ import {
   Card,
   CardTitle,
   DetailSection,
+  DetailSectionBody,
+  DetailSectionHeader,
+  DetailSectionTitle,
   Dialog,
   DialogHeader,
   DialogHeaderTitle,
@@ -16,6 +19,9 @@ import {
   PageHeaderCopy,
   PageHeaderTitle,
   ResourceCard,
+  ResourceCardCopy,
+  ResourceCardHead,
+  ResourceCardTitle,
   Section,
   SectionActions,
   SectionContent,
@@ -342,15 +348,26 @@ test("card titles, detail sections and resource cards take the next level below 
           <Card>
             <CardTitle>Usage</CardTitle>
           </Card>
-          <DetailSection title="Limits">
-            <Section titled>
-              <SectionHeader>
-                <SectionTitle>{"Monthly"}</SectionTitle>
-              </SectionHeader>
-              <SectionContent>Body</SectionContent>
-            </Section>
+          <DetailSection>
+            <DetailSectionHeader>
+              <DetailSectionTitle>Limits</DetailSectionTitle>
+            </DetailSectionHeader>
+            <DetailSectionBody>
+              <Section titled>
+                <SectionHeader>
+                  <SectionTitle>{"Monthly"}</SectionTitle>
+                </SectionHeader>
+                <SectionContent>Body</SectionContent>
+              </Section>
+            </DetailSectionBody>
           </DetailSection>
-          <ResourceCard title="Channel" />
+          <ResourceCard>
+            <ResourceCardHead>
+              <ResourceCardCopy>
+                <ResourceCardTitle>Channel</ResourceCardTitle>
+              </ResourceCardCopy>
+            </ResourceCardHead>
+          </ResourceCard>
         </SectionContent>
       </Section>
       <Card>

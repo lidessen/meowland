@@ -407,6 +407,31 @@
       "source": "src/components/code-block.tsx"
     },
     {
+      "name": "code-block-actions",
+      "symbol": "CodeBlockActions",
+      "source": "src/components/code-block.tsx"
+    },
+    {
+      "name": "code-block-caption",
+      "symbol": "CodeBlockCaption",
+      "source": "src/components/code-block.tsx"
+    },
+    {
+      "name": "code-block-heading",
+      "symbol": "CodeBlockHeading",
+      "source": "src/components/code-block.tsx"
+    },
+    {
+      "name": "code-block-language",
+      "symbol": "CodeBlockLanguage",
+      "source": "src/components/code-block.tsx"
+    },
+    {
+      "name": "code-block-title",
+      "symbol": "CodeBlockTitle",
+      "source": "src/components/code-block.tsx"
+    },
+    {
       "name": "combobox",
       "symbol": "Combobox",
       "source": "src/components/combobox.tsx"
@@ -514,6 +539,26 @@
     {
       "name": "detail-section",
       "symbol": "DetailSection",
+      "source": "src/components/detail-section.tsx"
+    },
+    {
+      "name": "detail-section-aside",
+      "symbol": "DetailSectionAside",
+      "source": "src/components/detail-section.tsx"
+    },
+    {
+      "name": "detail-section-body",
+      "symbol": "DetailSectionBody",
+      "source": "src/components/detail-section.tsx"
+    },
+    {
+      "name": "detail-section-header",
+      "symbol": "DetailSectionHeader",
+      "source": "src/components/detail-section.tsx"
+    },
+    {
+      "name": "detail-section-title",
+      "symbol": "DetailSectionTitle",
       "source": "src/components/detail-section.tsx"
     },
     {
@@ -714,6 +759,11 @@
     {
       "name": "form",
       "symbol": "Form",
+      "source": "src/components/form.tsx"
+    },
+    {
+      "name": "form-actions",
+      "symbol": "FormActions",
       "source": "src/components/form.tsx"
     },
     {
@@ -984,6 +1034,21 @@
     {
       "name": "mermaid-diagram",
       "symbol": "MermaidDiagram",
+      "source": "src/components/mermaid-diagram.tsx"
+    },
+    {
+      "name": "mermaid-diagram-actions",
+      "symbol": "MermaidDiagramActions",
+      "source": "src/components/mermaid-diagram.tsx"
+    },
+    {
+      "name": "mermaid-diagram-caption",
+      "symbol": "MermaidDiagramCaption",
+      "source": "src/components/mermaid-diagram.tsx"
+    },
+    {
+      "name": "mermaid-diagram-title",
+      "symbol": "MermaidDiagramTitle",
       "source": "src/components/mermaid-diagram.tsx"
     },
     {
@@ -1352,6 +1417,21 @@
       "source": "src/components/process-step.tsx"
     },
     {
+      "name": "process-step-icon",
+      "symbol": "ProcessStepIcon",
+      "source": "src/components/process-step.tsx"
+    },
+    {
+      "name": "process-step-label",
+      "symbol": "ProcessStepLabel",
+      "source": "src/components/process-step.tsx"
+    },
+    {
+      "name": "process-step-meta",
+      "symbol": "ProcessStepMeta",
+      "source": "src/components/process-step.tsx"
+    },
+    {
       "name": "progress",
       "symbol": "Progress",
       "source": "src/components/progress.tsx"
@@ -1399,6 +1479,51 @@
     {
       "name": "resource-card",
       "symbol": "ResourceCard",
+      "source": "src/components/resource-card.tsx"
+    },
+    {
+      "name": "resource-card-actions",
+      "symbol": "ResourceCardActions",
+      "source": "src/components/resource-card.tsx"
+    },
+    {
+      "name": "resource-card-copy",
+      "symbol": "ResourceCardCopy",
+      "source": "src/components/resource-card.tsx"
+    },
+    {
+      "name": "resource-card-description",
+      "symbol": "ResourceCardDescription",
+      "source": "src/components/resource-card.tsx"
+    },
+    {
+      "name": "resource-card-head",
+      "symbol": "ResourceCardHead",
+      "source": "src/components/resource-card.tsx"
+    },
+    {
+      "name": "resource-card-icon",
+      "symbol": "ResourceCardIcon",
+      "source": "src/components/resource-card.tsx"
+    },
+    {
+      "name": "resource-card-identity",
+      "symbol": "ResourceCardIdentity",
+      "source": "src/components/resource-card.tsx"
+    },
+    {
+      "name": "resource-card-status",
+      "symbol": "ResourceCardStatus",
+      "source": "src/components/resource-card.tsx"
+    },
+    {
+      "name": "resource-card-subtitle",
+      "symbol": "ResourceCardSubtitle",
+      "source": "src/components/resource-card.tsx"
+    },
+    {
+      "name": "resource-card-title",
+      "symbol": "ResourceCardTitle",
       "source": "src/components/resource-card.tsx"
     },
     {
@@ -1927,6 +2052,21 @@
       "source": "src/components/window-title-bar.tsx"
     },
     {
+      "name": "window-title-bar-leading",
+      "symbol": "WindowTitleBarLeading",
+      "source": "src/components/window-title-bar.tsx"
+    },
+    {
+      "name": "window-title-bar-title",
+      "symbol": "WindowTitleBarTitle",
+      "source": "src/components/window-title-bar.tsx"
+    },
+    {
+      "name": "window-title-bar-trailing",
+      "symbol": "WindowTitleBarTrailing",
+      "source": "src/components/window-title-bar.tsx"
+    },
+    {
       "name": "work-card",
       "symbol": "WorkCard",
       "source": "src/components/work-card.tsx"
@@ -2039,26 +2179,6 @@
       "detail": "icon"
     },
     {
-      "component": "code-block",
-      "kind": "markup-prop",
-      "detail": "actions"
-    },
-    {
-      "component": "code-block",
-      "kind": "markup-prop",
-      "detail": "title"
-    },
-    {
-      "component": "detail-section",
-      "kind": "markup-prop",
-      "detail": "title"
-    },
-    {
-      "component": "form",
-      "kind": "markup-prop",
-      "detail": "actions"
-    },
-    {
       "component": "json-block",
       "kind": "label-prop",
       "detail": "label"
@@ -2069,44 +2189,9 @@
       "detail": "label"
     },
     {
-      "component": "mermaid-diagram",
-      "kind": "markup-prop",
-      "detail": "actions"
-    },
-    {
-      "component": "mermaid-diagram",
-      "kind": "markup-prop",
-      "detail": "title"
-    },
-    {
-      "component": "process-step",
-      "kind": "markup-prop",
-      "detail": "icon"
-    },
-    {
       "component": "read-block",
       "kind": "label-prop",
       "detail": "label"
-    },
-    {
-      "component": "resource-card",
-      "kind": "markup-prop",
-      "detail": "actions"
-    },
-    {
-      "component": "resource-card",
-      "kind": "markup-prop",
-      "detail": "description"
-    },
-    {
-      "component": "resource-card",
-      "kind": "markup-prop",
-      "detail": "icon"
-    },
-    {
-      "component": "resource-card",
-      "kind": "markup-prop",
-      "detail": "title"
     },
     {
       "component": "spinner",
@@ -2117,11 +2202,6 @@
       "component": "status",
       "kind": "markup-prop",
       "detail": "label"
-    },
-    {
-      "component": "window-title-bar",
-      "kind": "markup-prop",
-      "detail": "title"
     }
   ]
 }

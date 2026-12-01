@@ -9,6 +9,9 @@ import {
   ProcessGroupTitle,
   ProcessGroupTrailing,
   ProcessStep,
+  ProcessStepIcon,
+  ProcessStepLabel,
+  ProcessStepMeta,
   Status,
   Tag,
 } from "meowtail";
@@ -39,19 +42,37 @@ export const ProcessGroupStory = defineStory({
               <ProcessGroupSummary>
                 <ProcessGroupTitle>{"Process · 3 steps"}</ProcessGroupTitle>
                 <ProcessGroupStatus>
-                  {<Status status="success" label="Completed" />}
+                  <Status status="success" label="Completed" />
                 </ProcessGroupStatus>
                 <ProcessGroupTrailing>{"4.2s"}</ProcessGroupTrailing>
               </ProcessGroupSummary>
               <ProcessGroupBody>
-                <ProcessStep icon={<Icon name="search" />} meta="12 matches">
-                  Search content <code>workflow-prototype</code>
+                <ProcessStep>
+                  <ProcessStepIcon>
+                    <Icon name="search" />
+                  </ProcessStepIcon>
+                  <ProcessStepLabel>
+                    Search content <code>workflow-prototype</code>
+                  </ProcessStepLabel>
+                  <ProcessStepMeta>12 matches</ProcessStepMeta>
                 </ProcessStep>
-                <ProcessStep icon={<Icon name="file-text" />} meta="1.1s">
-                  Read file <code>docs/records/2026-09-16-workflow-prototype.md</code>
+                <ProcessStep>
+                  <ProcessStepIcon>
+                    <Icon name="file-text" />
+                  </ProcessStepIcon>
+                  <ProcessStepLabel>
+                    Read file <code>docs/records/2026-09-16-workflow-prototype.md</code>
+                  </ProcessStepLabel>
+                  <ProcessStepMeta>1.1s</ProcessStepMeta>
                 </ProcessStep>
-                <ProcessStep icon={<Icon name="file-text" />} meta="0.9s">
-                  Read file <code>…workflow-prototype-second-trial.md</code>
+                <ProcessStep>
+                  <ProcessStepIcon>
+                    <Icon name="file-text" />
+                  </ProcessStepIcon>
+                  <ProcessStepLabel>
+                    Read file <code>…workflow-prototype-second-trial.md</code>
+                  </ProcessStepLabel>
+                  <ProcessStepMeta>0.9s</ProcessStepMeta>
                 </ProcessStep>
               </ProcessGroupBody>
             </ProcessGroup>
@@ -59,13 +80,19 @@ export const ProcessGroupStory = defineStory({
               <ProcessGroupSummary>
                 <ProcessGroupTitle>{"Process · 4 steps"}</ProcessGroupTitle>
                 <ProcessGroupStatus>
-                  {<Status status="running" label="Running" />}
+                  <Status status="running" label="Running" />
                 </ProcessGroupStatus>
                 <ProcessGroupTrailing>{"2 / 4"}</ProcessGroupTrailing>
               </ProcessGroupSummary>
               <ProcessGroupBody>
-                <ProcessStep icon={<Icon name="terminal" />} meta="2.0s">
-                  Run command <code>go test ./server/...</code>
+                <ProcessStep>
+                  <ProcessStepIcon>
+                    <Icon name="terminal" />
+                  </ProcessStepIcon>
+                  <ProcessStepLabel>
+                    Run command <code>go test ./server/...</code>
+                  </ProcessStepLabel>
+                  <ProcessStepMeta>2.0s</ProcessStepMeta>
                 </ProcessStep>
               </ProcessGroupBody>
             </ProcessGroup>
@@ -73,15 +100,23 @@ export const ProcessGroupStory = defineStory({
               <ProcessGroupSummary>
                 <ProcessGroupTitle>{"Process · 1 step"}</ProcessGroupTitle>
                 <ProcessGroupStatus>
-                  {<Status status="unknown" label="Unconfirmed" />}
+                  <Status status="unknown" label="Unconfirmed" />
                 </ProcessGroupStatus>
               </ProcessGroupSummary>
               <ProcessGroupBody>
-                <ProcessStep icon={<Icon name="folder-open" />} meta={<Tag>Not checked</Tag>}>
-                  View directory{" "}
-                  <code>
-                    apps/meowland/web/src/a/very/long/path/that/keeps/going/and/going/index.ts
-                  </code>
+                <ProcessStep>
+                  <ProcessStepIcon>
+                    <Icon name="folder-open" />
+                  </ProcessStepIcon>
+                  <ProcessStepLabel>
+                    View directory{" "}
+                    <code>
+                      apps/meowland/web/src/a/very/long/path/that/keeps/going/and/going/index.ts
+                    </code>
+                  </ProcessStepLabel>
+                  <ProcessStepMeta>
+                    <Tag>Not checked</Tag>
+                  </ProcessStepMeta>
                 </ProcessStep>
               </ProcessGroupBody>
             </ProcessGroup>
@@ -115,13 +150,19 @@ export const ProcessGroupNarrowStory = defineStory({
             <ProcessGroupSummary>
               <ProcessGroupTitle>{"Process · 13 steps"}</ProcessGroupTitle>
               <ProcessGroupStatus>
-                {<Status status="success" label="Completed" />}
+                <Status status="success" label="Completed" />
               </ProcessGroupStatus>
               <ProcessGroupTrailing>{"12.4s"}</ProcessGroupTrailing>
             </ProcessGroupSummary>
             <ProcessGroupBody>
-              <ProcessStep icon={<Icon name="terminal" />} meta="2.0s">
-                Run command <code>go test ./server/...</code>
+              <ProcessStep>
+                <ProcessStepIcon>
+                  <Icon name="terminal" />
+                </ProcessStepIcon>
+                <ProcessStepLabel>
+                  Run command <code>go test ./server/...</code>
+                </ProcessStepLabel>
+                <ProcessStepMeta>2.0s</ProcessStepMeta>
               </ProcessStep>
             </ProcessGroupBody>
           </ProcessGroup>
@@ -148,17 +189,41 @@ export const ProcessStepStory = defineStory({
           <ProcessGroupTrailing>{"3.6s"}</ProcessGroupTrailing>
         </ProcessGroupSummary>
         <ProcessGroupBody>
-          <ProcessStep icon={<Icon name="search" />} meta="8 matches">
-            Search content <code>retryPolicy</code>
+          <ProcessStep>
+            <ProcessStepIcon>
+              <Icon name="search" />
+            </ProcessStepIcon>
+            <ProcessStepLabel>
+              Search content <code>retryPolicy</code>
+            </ProcessStepLabel>
+            <ProcessStepMeta>8 matches</ProcessStepMeta>
           </ProcessStep>
-          <ProcessStep icon={<Icon name="file-text" />} meta="0.4s">
-            Read file <code>src/network/retry-policy.ts</code>
+          <ProcessStep>
+            <ProcessStepIcon>
+              <Icon name="file-text" />
+            </ProcessStepIcon>
+            <ProcessStepLabel>
+              Read file <code>src/network/retry-policy.ts</code>
+            </ProcessStepLabel>
+            <ProcessStepMeta>0.4s</ProcessStepMeta>
           </ProcessStep>
-          <ProcessStep icon={<Icon name="terminal" />} meta="2.9s">
-            Run command <code>bun test tests/network/retry-policy-and-backoff-limits.test.ts</code>
+          <ProcessStep>
+            <ProcessStepIcon>
+              <Icon name="terminal" />
+            </ProcessStepIcon>
+            <ProcessStepLabel>
+              Run command{" "}
+              <code>bun test tests/network/retry-policy-and-backoff-limits.test.ts</code>
+            </ProcessStepLabel>
+            <ProcessStepMeta>2.9s</ProcessStepMeta>
           </ProcessStep>
-          <ProcessStep icon={<Icon name="folder" />}>
-            List directory <code>src/network</code>
+          <ProcessStep>
+            <ProcessStepIcon>
+              <Icon name="folder" />
+            </ProcessStepIcon>
+            <ProcessStepLabel>
+              List directory <code>src/network</code>
+            </ProcessStepLabel>
           </ProcessStep>
         </ProcessGroupBody>
       </ProcessGroup>

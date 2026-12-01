@@ -9,6 +9,7 @@ import {
   AlertTitle,
   Button,
   Form,
+  FormActions,
   Page,
   PageHeader,
   PageHeaderCopy,
@@ -66,6 +67,7 @@ export const AlertHeaderContract = defineStory({
                   <label>
                     Note <input name="note" />
                   </label>
+                  <FormActions />
                 </Form>
                 <Alert tone="danger" priority="assertive">
                   <AlertTitle>Action required</AlertTitle>

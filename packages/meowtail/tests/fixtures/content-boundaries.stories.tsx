@@ -27,6 +27,13 @@ import {
   ListRowStatus,
   ListRowTitle,
   ResourceCard,
+  ResourceCardActions,
+  ResourceCardCopy,
+  ResourceCardHead,
+  ResourceCardIcon,
+  ResourceCardIdentity,
+  ResourceCardStatus,
+  ResourceCardTitle,
   Stack,
   Status,
   Inline,
@@ -86,14 +93,33 @@ export const ContentBoundariesStory = defineStory({
             <Button size="small">Edit record</Button>
           </CardAction>
         </CardHeader>
-        <ResourceCard
-          title={title}
-          icon={<Icon name="folder" />}
-          status={<Status status="warning" label={status} />}
-          identity={identity}
-          actions={<Button size="small">Inspect resource</Button>}
-        />
-        <ResourceCard title="Short title" status={<Status status="idle" label={identity} />} />
+        <ResourceCard>
+          <ResourceCardHead>
+            <ResourceCardIcon>
+              <Icon name="folder" />
+            </ResourceCardIcon>
+            <ResourceCardCopy>
+              <ResourceCardTitle>{title}</ResourceCardTitle>
+            </ResourceCardCopy>
+            <ResourceCardStatus>
+              <Status status="warning" label={status} />
+            </ResourceCardStatus>
+          </ResourceCardHead>
+          <ResourceCardActions>
+            <Button size="small">Inspect resource</Button>
+            <ResourceCardIdentity>{identity}</ResourceCardIdentity>
+          </ResourceCardActions>
+        </ResourceCard>
+        <ResourceCard>
+          <ResourceCardHead>
+            <ResourceCardCopy>
+              <ResourceCardTitle>Short title</ResourceCardTitle>
+            </ResourceCardCopy>
+            <ResourceCardStatus>
+              <Status status="idle" label={identity} />
+            </ResourceCardStatus>
+          </ResourceCardHead>
+        </ResourceCard>
         <ListGroup>
           <ListRow>
             <ListRowLine>
@@ -105,16 +131,16 @@ export const ContentBoundariesStory = defineStory({
                   {mapSignal(expanded, (value) => (value ? identity : "A short description"))}
                 </ListRowDescription>
               </ListRowCopy>
-              <ListRowStatus>{<Status status="warning" label={status} />}</ListRowStatus>
+              <ListRowStatus>
+                <Status status="warning" label={status} />
+              </ListRowStatus>
               <ListRowActions>
-                {
-                  <Inline gap="group">
-                    <Button size="small" onClick={() => (expanded.value = !expanded.value)}>
-                      Toggle details
-                    </Button>
-                    <Button size="small">Inspect record</Button>
-                  </Inline>
-                }
+                <Inline gap="group">
+                  <Button size="small" onClick={() => (expanded.value = !expanded.value)}>
+                    Toggle details
+                  </Button>
+                  <Button size="small">Inspect record</Button>
+                </Inline>
               </ListRowActions>
             </ListRowLine>
           </ListRow>

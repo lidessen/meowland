@@ -17,6 +17,12 @@ import {
   ListRowStatus,
   ListRowTitle,
   ResourceCard,
+  ResourceCardActions,
+  ResourceCardCopy,
+  ResourceCardHead,
+  ResourceCardStatus,
+  ResourceCardSubtitle,
+  ResourceCardTitle,
   Stack,
   Status,
 } from "meowtail";
@@ -55,13 +61,13 @@ export const StatusStory = defineStory({
                   </ListRowHeading>
                   <ListRowDescription>{"Choose an executable model connection"}</ListRowDescription>
                 </ListRowCopy>
-                <ListRowStatus>{<Status status="success" label="In use" />}</ListRowStatus>
+                <ListRowStatus>
+                  <Status status="success" label="In use" />
+                </ListRowStatus>
                 <ListRowActions>
-                  {
-                    <Button size="small" variant="quiet">
-                      Configure
-                    </Button>
-                  }
+                  <Button size="small" variant="quiet">
+                    Configure
+                  </Button>
                 </ListRowActions>
               </ListRowLine>
             </ListRow>
@@ -72,16 +78,26 @@ export const StatusStory = defineStory({
                     <ListRowTitle>{"Local service"}</ListRowTitle>
                   </ListRowHeading>
                 </ListRowCopy>
-                <ListRowStatus>{<Status status="unknown" label="No version yet" />}</ListRowStatus>
+                <ListRowStatus>
+                  <Status status="unknown" label="No version yet" />
+                </ListRowStatus>
               </ListRowLine>
             </ListRow>
           </ListGroup>
-          <ResourceCard
-            title="Message extensions"
-            subtitle="Channel"
-            status={<Status status="success" label="Enabled" />}
-            actions={<Button size="small">View settings</Button>}
-          />
+          <ResourceCard>
+            <ResourceCardHead>
+              <ResourceCardCopy>
+                <ResourceCardTitle>Message extensions</ResourceCardTitle>
+                <ResourceCardSubtitle>Channel</ResourceCardSubtitle>
+              </ResourceCardCopy>
+              <ResourceCardStatus>
+                <Status status="success" label="Enabled" />
+              </ResourceCardStatus>
+            </ResourceCardHead>
+            <ResourceCardActions>
+              <Button size="small">View settings</Button>
+            </ResourceCardActions>
+          </ResourceCard>
           <Status
             status="error"
             label="Connection failed for development-workspace-with-a-long-identifier; retry after checking its configuration."

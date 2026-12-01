@@ -19,7 +19,8 @@ const controls = `${bar("root")} :is(button, a[href], input, select, textarea, l
 export const windowTitleBarStyles = css`
   ${bar("root")} {
     --app-region: drag;
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
     align-items: center;
     gap: 8px;
     box-sizing: border-box;
@@ -39,19 +40,22 @@ export const windowTitleBarStyles = css`
   ${controls} {
     --app-region: no-drag;
   }
-  /* Equal side slots keep the title centred; a slot never shrinks below its controls. */
+  /* Equal side columns keep the title centred; a side never shrinks below its controls. */
   ${bar("leading")}, ${bar("trailing")} {
     display: flex;
-    flex: 1 1 0;
     align-items: center;
     gap: 4px;
     min-width: max-content;
   }
+  ${bar("leading")} {
+    grid-column: 1;
+  }
   ${bar("trailing")} {
+    grid-column: 3;
     justify-content: flex-end;
   }
   ${bar("title")} {
-    flex: 0 1 auto;
+    grid-column: 2;
     min-width: 0;
     overflow: hidden;
     color: ${uiTokens.ink.secondary};

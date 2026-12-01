@@ -1,6 +1,6 @@
 {
   "name": "meowtail",
-  "version": "0.4.0-alpha.12",
+  "version": "0.4.0-alpha.13",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
@@ -75,8 +75,8 @@
     "tailwindcss": "4.3.5"
   },
   "peerDependencies": {
-    "meowjsx": "^0.3.0-alpha.4",
-    "meowcss": "^0.3.0-alpha.4"
+    "meowjsx": "^0.3.0-alpha.5",
+    "meowcss": "^0.3.0-alpha.5"
   },
   "devDependencies": {
     "@fontsource-variable/geist": "5.3.0",

@@ -13,6 +13,7 @@ import {
   Input,
   Link,
   NativeSelect,
+  NativeSelectOption,
   Stack,
   Toolbar,
 } from "meowtail";
@@ -82,12 +83,14 @@ export const ToolbarStory = defineStory({
             placeholder="Enter filter text"
             style={{ width: "18ch" }}
           />
-          <NativeSelect aria-label="Preview annotations" style={{ width: "auto" }}>
-            <option value="off" selected>
-              Annotations off
-            </option>
-            <option value="controls">Control sizes</option>
-            <option value="spacing">Spacing layout</option>
+          <NativeSelect
+            aria-label="Preview annotations"
+            defaultValue="off"
+            style={{ width: "auto" }}
+          >
+            <NativeSelectOption value="off">Annotations off</NativeSelectOption>
+            <NativeSelectOption value="controls">Control sizes</NativeSelectOption>
+            <NativeSelectOption value="spacing">Spacing layout</NativeSelectOption>
           </NativeSelect>
           <Select
             id="toolbar-appearance"

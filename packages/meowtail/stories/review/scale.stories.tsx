@@ -30,6 +30,7 @@ import {
   Inline,
   Input,
   NativeSelect,
+  NativeSelectOption,
   Stack,
 } from "meowtail";
 import { Measure } from "../specimen";
@@ -64,8 +65,8 @@ export const ScaleStory = defineStory({
           </Inline>
           <Inline gap="group">
             <NativeSelect aria-label="Native select" value="current">
-              <option value="current">Current workspace</option>
-              <option value="new">New workspace</option>
+              <NativeSelectOption value="current">Current workspace</NativeSelectOption>
+              <NativeSelectOption value="new">New workspace</NativeSelectOption>
             </NativeSelect>
             <Select
               id="scale-select"

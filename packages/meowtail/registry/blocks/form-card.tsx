@@ -16,6 +16,7 @@ import {
   Inline,
   Input,
   NativeSelect,
+  NativeSelectOption,
   Stack,
   Text,
   Textarea,
@@ -67,12 +68,14 @@ function Control({ field, children: _children, ...bindings }: Props & { field: F
         name={field.name}
         required={field.required}
         value={field.value}
-        onChange={change}
+        onValueChange={field.onChange && ((next) => field.onChange?.(next ?? ""))}
       >
         {mapSignal(
           isSignal(field.options) ? field.options : signal(field.options ?? []),
           (options) =>
-            options.map((option) => <option value={option.value}>{option.label}</option>),
+            options.map((option) => (
+              <NativeSelectOption value={option.value}>{option.label}</NativeSelectOption>
+            )),
         )}
       </NativeSelect>
     );

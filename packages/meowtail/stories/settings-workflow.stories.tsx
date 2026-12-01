@@ -19,6 +19,7 @@ import {
   Input,
   PageHeader,
   NativeSelect,
+  NativeSelectOption,
   Stack,
 } from "meowtail";
 import { PageHeaderCopy, PageHeaderTitle, PageHeaderDescription } from "meowtail";
@@ -148,14 +149,21 @@ function deliveryPreferences() {
                       id="delivery-frequency"
                       name="frequency"
                       value={frequency}
-                      onChange={(event: Event) => {
-                        frequency.value = (event.currentTarget as HTMLSelectElement).value;
+                      onValueChange={(next) => {
+                        if (next === null) return;
+                        frequency.value = next;
                         edited();
                       }}
                     >
-                      <option value="daily">Every weekday at 9:00 AM</option>
-                      <option value="weekly">Every Monday at 9:00 AM</option>
-                      <option value="off">Do not send a project digest</option>
+                      <NativeSelectOption value="daily">
+                        Every weekday at 9:00 AM
+                      </NativeSelectOption>
+                      <NativeSelectOption value="weekly">
+                        Every Monday at 9:00 AM
+                      </NativeSelectOption>
+                      <NativeSelectOption value="off">
+                        Do not send a project digest
+                      </NativeSelectOption>
                     </NativeSelect>
                   </FieldControl>
                 </Field>

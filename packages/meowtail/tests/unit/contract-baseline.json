@@ -1217,6 +1217,11 @@
       "source": "src/components/native-select.tsx"
     },
     {
+      "name": "native-select-option",
+      "symbol": "NativeSelectOption",
+      "source": "src/components/native-select.tsx"
+    },
+    {
       "name": "nav-item",
       "symbol": "NavItem",
       "source": "src/components/nav-item.tsx"

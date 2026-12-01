@@ -1,4 +1,112 @@
 import { expect, test } from "@playwright/test";
+import { resolve } from "node:path";
+import { h } from "meowjsx";
+import { renderToHtml } from "meowjsx/web";
+import { NativeSelect, NativeSelectOption } from "../../../src/components/native-select";
+
+const bundle = Bun.build({
+  entrypoints: [resolve(import.meta.dir, "native-select.fixture.tsx")],
+  target: "browser",
+});
+
+test("static NativeSelect submits the authored selections before scripts", async ({ page }) => {
+  const option = (value: string) => h(NativeSelectOption, { value }, value || "Empty value");
+  await page.setContent(
+    renderToHtml(
+      h(
+        "form",
+        { id: "static-choices" },
+        h(
+          NativeSelect,
+          { name: "controlled", value: "review" },
+          h("optgroup", { label: "Available" }, option("draft"), option("review")),
+        ),
+        h(NativeSelect, { name: "missing", value: null, required: true }, option("draft")),
+        h(
+          NativeSelect,
+          { name: "empty", defaultValue: "", required: true },
+          option("draft"),
+          option(""),
+        ),
+        h(
+          NativeSelect,
+          { name: "multiple", multiple: true, defaultValue: ["third", "first"] },
+          option("first"),
+          option("second"),
+          option("third"),
+        ),
+      ),
+    ),
+  );
+  const data = await page.locator("form").evaluate((form: HTMLFormElement) => {
+    const fields = new FormData(form);
+    return {
+      entries: [...fields.entries()],
+      missing: form.querySelector<HTMLSelectElement>('[name="missing"]')!.validity.valueMissing,
+      empty: form.querySelector<HTMLSelectElement>('[name="empty"]')!.validity.valueMissing,
+    };
+  });
+  expect(data).toEqual({
+    entries: [
+      ["controlled", "review"],
+      ["empty", ""],
+      ["multiple", "first"],
+      ["multiple", "third"],
+    ],
+    missing: true,
+    empty: false,
+  });
+});
+
+test("mounted NativeSelect restores controlled choices and handles veto, agent writes and reset", async ({
+  page,
+}) => {
+  const compiled = await bundle;
+  expect(compiled.success).toBe(true);
+  await page.setContent('<div id="host"></div>');
+  await page.addScriptTag({ content: await compiled.outputs[0]!.text() });
+  const controlled = page.getByRole("combobox", { name: "Controlled choice" });
+  const multiple = page.getByRole("listbox", { name: "Multiple choices" });
+  const form = page.locator("#choices");
+  const data = () => form.evaluate((node: HTMLFormElement) => [...new FormData(node).entries()]);
+  await expect(controlled).toHaveAttribute("data-required", "");
+  await expect(controlled.locator("option:checked")).toHaveAttribute("disabled", "");
+  expect(await data()).toEqual([["multiple", "second"]]);
+  await page.getByRole("button", { name: "Load options" }).click();
+  await expect(controlled).toHaveValue("review");
+  await page.getByRole("button", { name: "Replace options" }).click();
+  await expect(controlled).toHaveValue("review");
+  await page.getByRole("button", { name: "Remove options" }).click();
+  await expect(controlled.locator("option:checked")).toHaveAttribute("disabled", "");
+  await page.getByRole("button", { name: "Load options" }).click();
+  await expect(controlled).toHaveValue("review");
+  await controlled.selectOption("refused");
+  await expect(controlled).toHaveValue("review");
+  await page.getByRole("button", { name: "Try disabled choice" }).click();
+  await expect(page.getByLabel("Controller attempt")).toHaveText("false");
+  await controlled.selectOption({ label: "Empty value" });
+  await expect(controlled.locator("option:checked")).toHaveText("Empty value");
+  expect(await data()).toEqual([
+    ["choice", ""],
+    ["multiple", "second"],
+  ]);
+  await page.getByRole("button", { name: "Clear controlled choice" }).click();
+  await expect(controlled.locator("option:checked")).toHaveAttribute("disabled", "");
+  await page.getByRole("button", { name: "Set through bridge" }).click();
+  await expect(controlled).toHaveValue("review");
+  await expect(page.getByLabel("Change details")).toHaveText("imperative:agent");
+  await page.getByRole("button", { name: "Select multiple imperatively" }).click();
+  await expect(multiple).toHaveValues(["first", "third"]);
+  expect(await data()).toEqual([
+    ["choice", "review"],
+    ["multiple", "first"],
+    ["multiple", "third"],
+  ]);
+  await controlled.selectOption("draft");
+  await page.getByRole("button", { name: "Reset choices" }).click();
+  await expect(controlled).toHaveValue("draft");
+  await expect(multiple).toHaveValues(["second"]);
+});
 
 test("NativeSelect states recover from an empty choice and retain multi-selection across appearances", async ({
   page,

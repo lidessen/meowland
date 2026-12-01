@@ -39,6 +39,7 @@ import {
   Input,
   NavItem,
   NativeSelect,
+  NativeSelectOption,
   Separator,
   Status,
   Toolbar,
@@ -301,8 +302,10 @@ export const DesignLanguageStory = defineStory({
                   <FieldLabel>Visibility</FieldLabel>
                   <FieldControl>
                     <NativeSelect id="language-visibility">
-                      <option>Only me</option>
-                      <option>Project members</option>
+                      <NativeSelectOption value="only-me">Only me</NativeSelectOption>
+                      <NativeSelectOption value="project-members">
+                        Project members
+                      </NativeSelectOption>
                     </NativeSelect>
                   </FieldControl>
                 </Field>

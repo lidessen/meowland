@@ -56,6 +56,9 @@ describe("the props reader", () => {
       optional: true,
     });
     expect(tree.get("onValueChange")?.type).toContain("ChangeDetails<TreeViewValueChangeReason>");
+    const native = props.get("NativeSelect");
+    expect(native?.extends).toEqual(["Props"]);
+    expect(native?.props.find(({ name }) => name === "value")?.type).toContain("readonly string[]");
   });
 
   test("reads the shared props of a part that forwards its argument", async () => {

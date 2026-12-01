@@ -28,6 +28,7 @@ import {
   SegmentedControlItem,
   SegmentedControlItemLabel,
   NativeSelect,
+  NativeSelectOption,
   Switch,
   SwitchInput,
   SwitchTrack,
@@ -71,8 +72,8 @@ export const BasicQualityControlsStory = defineStory({
             data-batch1="input-placeholder"
           />
           <NativeSelect aria-label="Current workspace" value="current" data-batch1="select">
-            <option value="current">Current workspace</option>
-            <option value="new">New workspace</option>
+            <NativeSelectOption value="current">Current workspace</NativeSelectOption>
+            <NativeSelectOption value="new">New workspace</NativeSelectOption>
           </NativeSelect>
           <Select
             id="basic-quality-choice"
@@ -106,7 +107,7 @@ export const BasicQualityControlsStory = defineStory({
             <Input aria-label="Filter name" placeholder="Name" />
             <SearchInput aria-label="Search files" placeholder="Search" />
             <NativeSelect aria-label="Status">
-              <option>Any status</option>
+              <NativeSelectOption value="any-status">Any status</NativeSelectOption>
             </NativeSelect>
             <Select
               id="basic-quality-row-choice"

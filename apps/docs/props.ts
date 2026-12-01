@@ -147,12 +147,13 @@ export function readPropsSource(
   for (const match of source.matchAll(/export type ([\w$]+Props)(?:<[^=]*?>)?\s*=/g)) {
     const start = match.index + match[0].length;
     const parts = splitTopLevel(source.slice(start, statementEnd(source, start) - 1), "&");
+    const members = parts.map((part) =>
+      part.startsWith("{") ? interfaceMembers(part.slice(1, -1)) : unionMembers(part),
+    );
     interfaces.set(match[1]!, {
-      members: parts.flatMap((part) =>
-        part.startsWith("{") ? interfaceMembers(part.slice(1, -1)) : unionMembers(part),
-      ),
+      members: members.flat(),
       extends: parts
-        .filter((part) => !part.startsWith("{"))
+        .filter((part, index) => !part.startsWith("{") && !members[index]!.length)
         .map((part) => part.replace(/\s+/g, " ")),
     });
   }

@@ -11,6 +11,7 @@ import {
   FieldLabel,
   Input,
   NativeSelect,
+  NativeSelectOption,
   AspectRatio,
   Separator,
   Text,
@@ -53,8 +54,12 @@ export const Fieldsets = defineStory({
                 <FieldLabel>Alert frequency</FieldLabel>
                 <FieldControl>
                   <NativeSelect id="notification-frequency">
-                    <option>Only when attention is needed</option>
-                    <option>Every time work completes</option>
+                    <NativeSelectOption value="only-when-attention-is-needed">
+                      Only when attention is needed
+                    </NativeSelectOption>
+                    <NativeSelectOption value="every-time-work-completes">
+                      Every time work completes
+                    </NativeSelectOption>
                   </NativeSelect>
                 </FieldControl>
               </Field>
@@ -77,7 +82,9 @@ export const Fieldsets = defineStory({
                 <FieldLabel>Visibility</FieldLabel>
                 <FieldControl>
                   <NativeSelect id="managed-visibility">
-                    <option>Project members only</option>
+                    <NativeSelectOption value="project-members-only">
+                      Project members only
+                    </NativeSelectOption>
                   </NativeSelect>
                 </FieldControl>
               </Field>

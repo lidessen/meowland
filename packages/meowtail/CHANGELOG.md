@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Breaking: Compose NativeSelectOption with a fixed value inside NativeSelect. Use defaultValue
+  for the native reset target, value for host-owned selection, and onValueChange for cancelable
+  changes. Static HTML carries the selected options. Dynamic options, the controller, and the
+  declared agent actions share the same selection.
 - Input and Textarea expose live `data-required` and `data-invalid` on their native controls.
   Field errors also reach the control's static HTML. Field uses the same presence-only
   `data-invalid` attribute as its controls.

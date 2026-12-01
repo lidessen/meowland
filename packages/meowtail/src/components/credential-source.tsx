@@ -14,14 +14,10 @@ import {
   ListRowStatus,
   ListRowTitle,
 } from "./list-group";
-import { NativeSelect } from "./native-select";
+import { NativeSelect, NativeSelectOption } from "./native-select";
 import { Stack } from "./stack";
 import { Status } from "./status";
-import {
-  createChangeDetails,
-  type ChangeDetails,
-  type InputChangeReason,
-} from "../shared/change-details";
+import { type ChangeDetails, type InputChangeReason } from "../shared/change-details";
 import { elementId } from "../shared/element-id";
 
 export type CredentialSourceChangeReason = InputChangeReason;
@@ -60,16 +56,12 @@ export function CredentialSource(props: CredentialSourceProps) {
             id={`${id}-source`}
             value={props.source}
             disabled={disabled}
-            onChange={(event: Event) => {
-              if (!unwrap(disabled))
-                props.onSourceChange(
-                  (event.target as HTMLSelectElement).value as "stored" | "environment",
-                  createChangeDetails("input-edit", event),
-                );
+            onValueChange={(next, details) => {
+              if (next === "stored" || next === "environment") props.onSourceChange(next, details);
             }}
           >
-            <option value="stored">Enter an API key</option>
-            <option value="environment">Use an environment variable</option>
+            <NativeSelectOption value="stored">Enter an API key</NativeSelectOption>
+            <NativeSelectOption value="environment">Use an environment variable</NativeSelectOption>
           </NativeSelect>
         </FieldControl>
       </Field>

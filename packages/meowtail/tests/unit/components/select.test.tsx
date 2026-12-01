@@ -8,6 +8,7 @@ import {
   FieldDescription,
   FieldLabel,
   NativeSelect,
+  NativeSelectOption,
   createMeowtail,
 } from "../../../src/index";
 
@@ -17,42 +18,28 @@ test("the native selector has one public name during the family migration", () =
   expect("ChoiceSelect" in publicComponents).toBe(false);
 });
 
-test("NativeSelect preserves native form semantics and change callback without a runtime visual plugin", () => {
+test("NativeSelect renders the chosen native option and Field wiring without a visual plugin", () => {
   const runtime = createRuntime();
   runtime.use(createMeowtail());
-  const onChange = (_event: Event) => {};
-  let handler: unknown;
-  runtime.use({
-    render({ vnode }, next) {
-      if (vnode.type === "select") handler = vnode.props.onChange;
-      return next(vnode);
-    },
-  });
   const web = createWebRenderer(runtime);
   const view = (
     <Field>
       <FieldLabel>Delivery method</FieldLabel>
       <FieldDescription id="delivery-description">Review first</FieldDescription>
       <FieldControl>
-        <NativeSelect
-          id="delivery"
-          name="delivery"
-          value="review"
-          required
-          disabled
-          onChange={onChange}
-        >
-          <option value="draft">Draft</option>
-          <option value="review">Review</option>
+        <NativeSelect id="delivery" name="delivery" value="review" required disabled>
+          <NativeSelectOption value="draft">Draft</NativeSelectOption>
+          <NativeSelectOption value="review">Review</NativeSelectOption>
         </NativeSelect>
       </FieldControl>
     </Field>
   );
   const html = web.renderToHtml(view);
-  expect(handler).toBe(onChange);
   expect(html).toContain('name="delivery"');
-  expect(html).toContain('value="review"');
-  expect(html).toContain("required disabled");
+  expect(html).not.toMatch(/<select[^>]*\bvalue=/);
+  expect(html).toMatch(/<option[^>]*value="review"[^>]* selected\b/);
+  expect(html).toMatch(/<select[^>]*\brequired\b/);
+  expect(html).toMatch(/<select[^>]*\bdisabled\b/);
   expect(html).toContain('aria-describedby="delivery-description"');
   expect(html).toContain('data-slot="native-select"');
 });

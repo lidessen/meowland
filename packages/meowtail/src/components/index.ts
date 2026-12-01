@@ -207,7 +207,17 @@ export {
   type SwitchController,
   type SwitchCheckedChangeReason,
 } from "./switch";
-export { NativeSelect, type NativeSelectProps } from "./native-select";
+export {
+  NativeSelect,
+  NativeSelectOption,
+  createNativeSelectController,
+  type NativeSelectController,
+  type NativeSelectOptionProps,
+  type NativeSelectProps,
+  type NativeSelectState,
+  type NativeSelectValue,
+  type NativeSelectValueChangeReason,
+} from "./native-select";
 export {
   Select,
   SelectTrigger,

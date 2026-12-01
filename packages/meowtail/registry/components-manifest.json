@@ -3850,10 +3850,7 @@
         "liveness": "unknown"
       }
     ],
-    "extends": [
-      "Props",
-      "({ text: string; payload?: never } | { payload: unknown; text?: never })"
-    ],
+    "extends": ["Props"],
     "behaviors": [],
     "examples": ["json-block"]
   },
@@ -4306,58 +4303,89 @@
   {
     "name": "native-select",
     "symbol": "NativeSelect",
-    "description": "A native select menu, themed.",
+    "description": "A native form select. Compose NativeSelectOption inside it, optionally grouped by optgroup.",
     "status": "Beta",
-    "parts": ["root"],
+    "parts": ["root", "option"],
+    "agentActions": ["setValue", "clear", "focus"],
     "options": {},
+    "dataAttributes": ["data-disabled", "data-invalid", "data-required"],
     "props": [
       {
-        "name": "value",
-        "type": "MaybeSignal<string>",
+        "name": "name",
+        "type": "MaybeSignal<string | undefined>",
         "optional": true,
+        "description": "Live. The name used by native form submission.",
         "liveness": "signal"
       },
       {
-        "name": "name",
+        "name": "form",
         "type": "string",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Associates the select with a form by its ID.",
+        "liveness": "fixed"
       },
       {
         "name": "disabled",
         "type": "MaybeSignal<boolean>",
         "optional": true,
+        "description": "Live. Disables interaction and excludes the field from native submission.",
         "liveness": "signal"
       },
       {
         "name": "required",
-        "type": "boolean",
+        "type": "MaybeSignal<boolean>",
         "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "multiple",
-        "type": "boolean",
-        "optional": true,
-        "liveness": "unknown"
+        "description": "Live. Requires a selection under native form validation.",
+        "liveness": "signal"
       },
       {
         "name": "size",
         "type": "number",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Sets how many rows the native control displays.",
+        "liveness": "fixed"
       },
       {
-        "name": "onChange",
-        "type": "(event: Event) => void",
+        "name": "controller",
+        "type": "NativeSelectController",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Binds imperative selection and focus.",
+        "liveness": "fixed"
       },
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props, state: NativeSelectState) => Child",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Forward the bindings to a native select.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "multiple",
+        "type": "false | true",
+        "optional": true,
+        "description": "Fixed for the mount. Set to true to allow multiple selections.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "value",
+        "type": "MaybeSignal<string | null> | MaybeSignal<readonly string[]>",
+        "optional": true,
+        "description": "Live when passed a Signal. One value or null for single selection, an array for multiple.",
+        "liveness": "signal"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | null | readonly string[]",
+        "optional": true,
+        "description": "Fixed for the mount. The initial and reset selection.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(( value: string | null, details: ChangeDetails<NativeSelectValueChangeReason>, ) => void) | (( value: readonly string[], details: ChangeDetails<NativeSelectValueChangeReason>, ) => void)",
+        "optional": true,
+        "description": "Fixed for the mount. Receives a cancelable selection proposal.",
+        "liveness": "fixed"
       }
     ],
     "extends": ["Props"],
@@ -5843,10 +5871,7 @@
         "liveness": "unknown"
       }
     ],
-    "extends": [
-      "Props",
-      "( | { kind: \"paths\"; paths: readonly string[] } | { kind: \"matches\"; files: readonly SearchFileGroup[] } )"
-    ],
+    "extends": ["Props"],
     "behaviors": [],
     "examples": ["search-block"]
   },
@@ -7591,10 +7616,7 @@
         "liveness": "unknown"
       }
     ],
-    "extends": [
-      "Props",
-      "( | { mode?: \"single\"; value?: MaybeSignal<string | null>; defaultValue?: string | null; onValueChange?: ( value: string | null, details: ChangeDetails<TreeViewValueChangeReason>, ) => void; controller?: TreeViewController; } | { mode: \"multiple\"; value?: MaybeSignal<readonly string[] | null>; defaultValue?: readonly string[] | null; onValueChange?: ( value: readonly string[] | null, details: ChangeDetails<TreeViewValueChangeReason>, ) => void; controller?: TreeViewController<readonly string[] | null>; } )"
-    ],
+    "extends": ["Props"],
     "behaviors": ["createRovingFocus", "createTypeahead", "isTypeaheadKey"],
     "examples": ["tree-view"]
   },
@@ -7644,10 +7666,7 @@
         "liveness": "unknown"
       }
     ],
-    "extends": [
-      "Props",
-      "( | { kind: \"search\"; answer?: Child; sources: readonly WebSourceView[]; truncated?: boolean } | { kind: \"fetch\"; url: string; statusCode: number; truncated?: boolean } )"
-    ],
+    "extends": ["Props"],
     "behaviors": [],
     "examples": ["web-block"]
   },

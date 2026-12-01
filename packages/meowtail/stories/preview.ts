@@ -4,7 +4,7 @@ import { languageStyles } from "./language.styles";
 import { doodleFontFaces, irisFontFaces, journalFontFaces, pineFontFaces } from "./journal-fonts";
 import { defaultRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { createMeowtail, NativeSelect } from "meowtail";
+import { createMeowtail, NativeSelect, NativeSelectOption } from "meowtail";
 import { compileTokens, type TokenSet } from "meowcss";
 import {
   doodleTheme,
@@ -184,8 +184,8 @@ const preview: PreviewEnvironment = ({ root, onCleanup }) => {
       // Storage can be unavailable in embedded or privacy-restricted previews.
     }
     scope.dataset[key] = selected;
-    const onChange = (event: Event) => {
-      const value = (event.currentTarget as HTMLSelectElement).value;
+    const onValueChange = (value: string | null) => {
+      if (value === null) return;
       scope.dataset[key] = value;
       try {
         sessionStorage.setItem(`meowui-preview:${key}`, value);
@@ -197,8 +197,8 @@ const preview: PreviewEnvironment = ({ root, onCleanup }) => {
       createWebRenderer(defaultRuntime).render(
         h(
           NativeSelect,
-          { value: selected, onChange },
-          ...choices.map(([value, text]) => h("option", { value }, text)),
+          { defaultValue: selected, onValueChange },
+          ...choices.map(([value, text]) => h(NativeSelectOption, { value }, text)),
         ),
         field,
       ),
@@ -212,9 +212,9 @@ const preview: PreviewEnvironment = ({ root, onCleanup }) => {
       h(
         NativeSelect,
         {
-          value: themeKey,
-          onChange: (event: Event) => {
-            const value = (event.currentTarget as HTMLSelectElement).value;
+          defaultValue: themeKey,
+          onValueChange: (value: string | null) => {
+            if (value === null) return;
             try {
               sessionStorage.setItem("meowui-preview:theme", value);
             } catch {
@@ -226,7 +226,7 @@ const preview: PreviewEnvironment = ({ root, onCleanup }) => {
             location.replace(url);
           },
         },
-        ...galleryThemes.map(([value, text]) => h("option", { value }, text)),
+        ...galleryThemes.map(([value, text]) => h(NativeSelectOption, { value }, text)),
       ),
       themeField,
     ),

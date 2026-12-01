@@ -577,7 +577,17 @@ component subtree; nested boundaries are located by contract and node ownership,
 approach and does not force the component index on. Both approaches keep supplementary listeners for external DOM and theme changes.
 `Spinner` with its children as the visible label provides a readable loading state and does not claim real progress.
 
-The native select control `NativeSelect` reuses browser option, keyboard, and form semantics and provides a `root` part; the theme decides visuals. It is used both for the Meowbook tool appearance and for scene theme selection. The control keeps native `size` (row count) semantics and does not reuse it as a visual size.
+`NativeSelect` uses the browser's keyboard, picker and form behavior. Compose
+`NativeSelectOption` with a fixed, unique string `value`, optionally inside a native
+`optgroup`. The `size` prop sets the native row count. A single selection is a string or
+`null`, while `multiple` takes an array. With both value props omitted, the browser chooses
+the initial selection. `defaultValue` sets the uncontrolled initial and reset selection.
+`value` stays under host ownership, including on form reset. If a controlled option is
+temporarily absent, it becomes selected when it arrives. An authored disabled selection
+follows native submission rules. User and controller requests can choose enabled options.
+Use `onValueChange(value, details)` to accept or cancel a proposal and
+`createNativeSelectController()` to read, set, clear or focus the mounted control.
+Static HTML marks the selected options for submission without scripts.
 
 `Popover` is a non-modal dialog by default. Compose `PopoverTrigger`, `PopoverContent`,
 `PopoverTitle`, `PopoverDescription`, and `PopoverClose` inside it; the parts connect their ARIA

@@ -13,7 +13,7 @@ import {
   ChatQuestionTitle,
 } from "./question";
 import { Button } from "../components/button";
-import { NativeSelect } from "../components/native-select";
+import { NativeSelect, NativeSelectOption } from "../components/native-select";
 import {
   assistantCopy as defaultAssistantCopy,
   type AssistantLabels,
@@ -67,18 +67,20 @@ export function AssistantQuestionView(
               value={answer}
               disabled={disabled}
               aria-label={derived(() => value.value.title)}
-              onChange={(event: Event) => {
-                answer.value = (event.currentTarget as HTMLSelectElement).value;
+              onValueChange={(next) => {
+                answer.value = next ?? "";
               }}
             >
-              <option value="">{derived(() => assistantCopy.value.answerPlaceholder)}</option>
+              <NativeSelectOption value="">
+                {derived(() => assistantCopy.value.answerPlaceholder)}
+              </NativeSelectOption>
               {keyed(
                 derived(() => value.value.options ?? []),
                 (option) => option.value,
                 (option) => (
-                  <option value={derived(() => option.value.value)}>
+                  <NativeSelectOption value={option.value.value}>
                     {derived(() => option.value.label)}
-                  </option>
+                  </NativeSelectOption>
                 ),
               )}
             </NativeSelect>

@@ -7,6 +7,7 @@ import {
   FieldLabel,
   Input,
   NativeSelect,
+  NativeSelectOption,
   createMeowtail,
 } from "meowtail";
 import { standardTheme, standardOptions } from "meowtail/theme";
@@ -316,8 +317,8 @@ export function PrototypeDemo(_props: Props) {
             <Button>Standard Button</Button>
             <Input aria-label="Standard input" placeholder="Existing Input" />
             <NativeSelect aria-label="Native rows" size={2}>
-              <option>First row</option>
-              <option>Second row</option>
+              <NativeSelectOption value="first-row">First row</NativeSelectOption>
+              <NativeSelectOption value="second-row">Second row</NativeSelectOption>
             </NativeSelect>
           </div>
           <Field>

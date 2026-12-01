@@ -39,6 +39,7 @@ import {
   SectionHeader,
   SectionTitle,
   NativeSelect,
+  NativeSelectOption,
   Stack,
   Textarea,
   PageFrameHeader,
@@ -256,7 +257,14 @@ export const FieldsStory = defineStory({
   render: () => {
     const delivery = signal("review");
     return (
-      <form className="workshop-stack workshop-constrained" data-project-form novalidate>
+      <form
+        className="workshop-stack workshop-constrained"
+        data-project-form
+        novalidate
+        onReset={() => {
+          delivery.value = "review";
+        }}
+      >
         <Field>
           <FieldLabel>Project name</FieldLabel>
           <FieldDescription id="workshop-project-description">
@@ -278,13 +286,13 @@ export const FieldsStory = defineStory({
               aria-describedby="workshop-delivery-description"
               value={delivery}
               required
-              onChange={(event) => {
-                delivery.value = (event.currentTarget as HTMLSelectElement).value;
+              onValueChange={(next) => {
+                delivery.value = next ?? "";
               }}
             >
-              <option value="draft">Keep draft</option>
-              <option value="review">Review the diff first</option>
-              <option value="export">Export results</option>
+              <NativeSelectOption value="draft">Keep draft</NativeSelectOption>
+              <NativeSelectOption value="review">Review the diff first</NativeSelectOption>
+              <NativeSelectOption value="export">Export results</NativeSelectOption>
             </NativeSelect>
           </FieldControl>
           <div className="workshop-foundation-field-action">
@@ -329,8 +337,6 @@ export const FieldsStory = defineStory({
     const input = root.querySelector<HTMLInputElement>("#workshop-project")!;
     // This fixture opts into native form reset; value is otherwise a live property.
     input.defaultValue = input.value;
-    for (const option of root.querySelectorAll<HTMLOptionElement>("#workshop-delivery option"))
-      option.defaultSelected = option.selected;
     const feedback = root.querySelector<HTMLElement>("#project-feedback")!;
     const submit = (event: Event) => {
       event.preventDefault();
@@ -389,7 +395,7 @@ export const FieldErrorsStory = defineStory({
         <FieldDescription>Cannot be switched while work is in progress.</FieldDescription>
         <FieldControl>
           <NativeSelect id="workshop-disabled-select" disabled>
-            <option>Local workspace</option>
+            <NativeSelectOption value="local-workspace">Local workspace</NativeSelectOption>
           </NativeSelect>
         </FieldControl>
       </Field>

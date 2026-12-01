@@ -7,6 +7,7 @@ import {
   NavList,
   SearchInput,
   NativeSelect,
+  NativeSelectOption,
   Disclosure,
   DisclosureSummary,
   Popover,
@@ -832,17 +833,17 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
               id="measure-mode"
               aria-label="Annotation category"
               value={measureMode}
-              onChange={(event) => {
-                measureMode.value = (event.target as HTMLSelectElement).value;
+              onValueChange={(value) => {
+                measureMode.value = value ?? "off";
                 measured.value = [];
                 syncMeasurements();
               }}
             >
-              <option value="off">Annotations off</option>
-              <option value="controls">Control sizes</option>
-              <option value="text">Text typography</option>
-              <option value="spacing">Spacing layout</option>
-              <option value="structure">Structure outlines</option>
+              <NativeSelectOption value="off">Annotations off</NativeSelectOption>
+              <NativeSelectOption value="controls">Control sizes</NativeSelectOption>
+              <NativeSelectOption value="text">Text typography</NativeSelectOption>
+              <NativeSelectOption value="spacing">Spacing layout</NativeSelectOption>
+              <NativeSelectOption value="structure">Structure outlines</NativeSelectOption>
             </NativeSelect>
             <Button
               id="text-placeholder"

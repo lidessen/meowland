@@ -3,6 +3,7 @@
 ## Unreleased
 
 - The generated component manifest and documentation include component keyboard tables.
+  The package exposes its version's manifest at `meowtail/components-manifest.json`.
 - Slider keeps its committed value in sync after a form reset inside Shadow DOM. A late
   Field error marks the native range even in static HTML.
 - Menu and ContextMenu keep accepted close details through controlled updates. A

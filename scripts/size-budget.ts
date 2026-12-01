@@ -25,24 +25,28 @@ if (
 
 const directory = await mkdtemp(join(tmpdir(), "meowtail-size-"));
 const input = join(directory, "consumer.ts");
+const gzipBytes = (bytes: ArrayBuffer) => Bun.gzipSync(new Uint8Array(bytes)).byteLength;
 try {
   for (const [name, component] of entries) {
-    const specifier = JSON.stringify(Bun.resolveSync(component ? "meowtail" : name, root));
-    await writeFile(input, `export ${component ? `{ ${component} }` : "*"} from ${specifier};\n`);
-    const result = await Bun.build({
-      entrypoints: [input],
-      target: "browser",
-      format: "esm",
-      minify: true,
-    });
-    if (!result.success) throw new Error(result.logs.map((log) => log.message).join("\n"));
-    // Include every emitted asset. Compressing each separately models separately served files.
-    const sizes = await Promise.all(
-      result.outputs.map(
-        async (output) => Bun.gzipSync(new Uint8Array(await output.arrayBuffer())).byteLength,
-      ),
-    );
-    const size = sizes.reduce((total, bytes) => total + bytes, 0);
+    const file = Bun.resolveSync(component ? "meowtail" : name, root);
+    let size: number;
+    if (file.endsWith(".json")) size = gzipBytes(await Bun.file(file).arrayBuffer());
+    else {
+      const specifier = JSON.stringify(file);
+      await writeFile(input, `export ${component ? `{ ${component} }` : "*"} from ${specifier};\n`);
+      const result = await Bun.build({
+        entrypoints: [input],
+        target: "browser",
+        format: "esm",
+        minify: true,
+      });
+      if (!result.success) throw new Error(result.logs.map((log) => log.message).join("\n"));
+      // Compress each output separately to account for individually served files.
+      const sizes = await Promise.all(
+        result.outputs.map(async (output) => gzipBytes(await output.arrayBuffer())),
+      );
+      size = sizes.reduce((total, bytes) => total + bytes, 0);
+    }
     const limit = limits[name];
     console.log(measure ? `${name} ${size}` : `${name} ${size} / ${limit} gzip bytes`);
     if (!measure && size > limit!) process.exitCode = 1;

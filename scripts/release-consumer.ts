@@ -167,7 +167,9 @@ for(const name of names){
   if(name==="meowcss"&&(path==="./meowjsx"||path==="./web")&&!hasJsx)continue;
   const entry=path==="."?name:name+path.slice(1);
   if(!process.versions.bun&&bunTools.has(entry))continue;
-  await import(entry);imported.push(entry);
+  if(path.endsWith(".json")) await import(entry,{with:{type:"json"}});
+  else await import(entry);
+  imported.push(entry);
  }
 }
 console.log(JSON.stringify(imported));`;
@@ -202,6 +204,12 @@ function probes(selected: string[]) {
       `import * as coreCss from "meowcss";import * as adapter from "meowcss/meowjsx";assert.equal(coreCss.defineTokens,adapter.defineTokens);`,
     );
   if (has("meowtail")) {
+    code.push(
+      `import componentManifest from "meowtail/components-manifest.json" with { type: "json" };const buttonKeyboard=componentManifest.find(entry=>entry.name==="button")?.keyboard;assert.ok(buttonKeyboard?.some(row=>row.keys.includes("Enter")));`,
+    );
+    dom.push(
+      `import manifest from "meowtail/components-manifest.json" with { type: "json" };export const buttonKeys: readonly string[] = manifest.find(entry=>entry.name==="button")?.keyboard[0]?.keys ?? [];`,
+    );
     code.push(
       `import * as tail from "meowtail";import * as chat from "meowtail/chat";import * as components from "meowtail/components";import * as registry from "meowtail/registry";import {standardTheme,standardOptions,standardThemeTokens,standardThemeStyles,ui,uiTokens} from "meowtail/theme";import {cx} from "meowcss";import {defineTheme,parts} from "meowcss/meowjsx";import {createRuntime,h} from "meowjsx";import {createWebRenderer} from "meowjsx/web";for(const name of ["ChatTask","ChatToolCall","AssistantView"])assert.equal(tail[name],chat[name]);assert.equal(tail.Button,components.Button);assert.equal(tail.createMeowtail,registry.createMeowtail);assert.ok(standardThemeTokens.includes(uiTokens));assert.equal(defineTheme({options:standardOptions,defaults:{scheme:"auto",density:"comfortable"},tokens:standardThemeTokens,styles:standardThemeStyles}).cssText,standardTheme.cssText);assert.ok(!("Presentation" in tail));assert.equal(tail.Button.meta.name,"button");const buttonParts=parts<typeof tail.Button>("button");assert.equal(buttonParts.root.component,"button");assert.equal(buttonParts.root.part,"root");const utilityClass=cx(ui.bg.fill,ui.text.secondary);assert.equal(String(utilityClass),"ui-bg-fill ui-text-secondary");assert.ok(standardTheme.cssText.includes(".ui-bg-fill"));const selected=createRuntime({plugins:[registry.createMeowtail()]});assert.match(createWebRenderer(selected).renderToHtml(h(tail.Button,null,"Use")),/data-slot="button"/);`,
     );
@@ -502,6 +510,7 @@ export async function consume(options: ConsumerOptions) {
             lib,
             types: [],
             strict: true,
+            resolveJsonModule: true,
             skipLibCheck: false,
             noEmit: true,
             jsx: "react",

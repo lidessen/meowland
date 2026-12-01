@@ -6,6 +6,14 @@ The [component catalog](COMPONENTS.md) owns the complete component list, groupin
 The usage notes below explain selected contracts; detailed Agent, Assistant and JSON contracts
 remain in their linked guides.
 
+Read `meowtail/components-manifest.json` for the installed version's component names, parts,
+props, declared agent actions, and keyboard tables. Import it with a JSON attribute. In a
+TypeScript project, enable `resolveJsonModule`.
+
+```ts
+import manifest from "meowtail/components-manifest.json" with { type: "json" };
+```
+
 ## Presentation package
 
 The presentation player, Reveal, media lifecycle, presentation content layouts, and themes have moved into the separate [MeowSlides](../meowslides/README.md). Meowtail does not depend on the presentation package in reverse, and the old `meowtail/presentation` and root presentation exports are removed; shared UI and layout are still provided by this package.

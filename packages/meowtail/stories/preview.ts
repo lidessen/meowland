@@ -1,4 +1,5 @@
 import { previewStyles } from "./preview.styles";
+import { galleryThemes, type GalleryTheme } from "./preview-themes";
 import { languageStyles } from "./language.styles";
 import { doodleFontFaces, irisFontFaces, journalFontFaces, pineFontFaces } from "./journal-fonts";
 import { defaultRuntime, h } from "meowjsx";
@@ -36,31 +37,21 @@ const themes = {
   doodle: doodleTheme,
   pine: pineTheme,
   iris: irisTheme,
-} as const;
-type ThemeKey = keyof typeof themes;
-const fontFaces: Partial<Record<ThemeKey, string>> = {
+} satisfies Record<GalleryTheme, typeof standardTheme>;
+const fontFaces: Partial<Record<GalleryTheme, string>> = {
   journal: journalFontFaces,
   doodle: doodleFontFaces,
   pine: pineFontFaces,
   iris: irisFontFaces,
 };
-const themeChoices = [
-  ["standard", "Standard"],
-  ["journal", "Journal"],
-  ["meow", "Meow"],
-  ["ottr", "Ottr"],
-  ["doodle", "Doodle"],
-  ["pine", "Pine"],
-  ["iris", "Iris"],
-] as const;
 
 /** A `?theme=` parameter wins, so captures and links are reproducible; otherwise the last choice. */
-function chosenTheme(): ThemeKey {
+function chosenTheme(): GalleryTheme {
   const requested = new URLSearchParams(location.search).get("theme");
-  if (requested && requested in themes) return requested as ThemeKey;
+  if (requested && Object.hasOwn(themes, requested)) return requested as GalleryTheme;
   try {
     const saved = sessionStorage.getItem("meowui-preview:theme");
-    if (saved && saved in themes) return saved as ThemeKey;
+    if (saved && Object.hasOwn(themes, saved)) return saved as GalleryTheme;
   } catch {
     // Storage can be unavailable in embedded or privacy-restricted previews.
   }
@@ -74,7 +65,7 @@ function chosenTheme(): ThemeKey {
 function isEmbedded(): boolean {
   return new URLSearchParams(location.search).has("embedded");
 }
-const embeddedThemeTokens: ReadonlyArray<readonly [Exclude<ThemeKey, "standard">, TokenSet]> = [
+const embeddedThemeTokens: ReadonlyArray<readonly [Exclude<GalleryTheme, "standard">, TokenSet]> = [
   ["journal", journalUiTokens],
   ["meow", meowUiTokens],
   ["ottr", ottrUiTokens],
@@ -116,7 +107,7 @@ const preview: PreviewEnvironment = ({ root, onCleanup }) => {
   if (liveTheme && window.parent !== window) {
     try {
       const selection = window.parent.document.documentElement.getAttribute("data-docs-theme");
-      themeKey = themeChoices.find(([name]) => name === selection)?.[0] ?? "standard";
+      themeKey = galleryThemes.find(([name]) => name === selection)?.[0] ?? "standard";
     } catch {
       // A cross-origin embedding cannot supply its current selection; use the requested URL.
     }
@@ -235,7 +226,7 @@ const preview: PreviewEnvironment = ({ root, onCleanup }) => {
             location.replace(url);
           },
         },
-        ...themeChoices.map(([value, text]) => h("option", { value }, text)),
+        ...galleryThemes.map(([value, text]) => h("option", { value }, text)),
       ),
       themeField,
     ),

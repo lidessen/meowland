@@ -16,14 +16,20 @@ export { buttonOptions } from "./button.options";
 export type ButtonActionReason = ActionChangeReason;
 
 export interface ButtonState {
+  /** Disabled by the component prop. The root carries `data-disabled` while true. */
   readonly disabled: ReadableSignal<boolean>;
+  /** An action is waiting for its result. The root carries `data-pending` and `aria-busy="true"`. */
   readonly pending: ReadableSignal<boolean>;
+  /** The last action failed. The root carries `data-error` until a new action starts. */
   readonly error: ReadableSignal<boolean>;
 }
 
 export interface ButtonController {
+  /** Activates the mounted button unless it is disabled, pending or canceled by the host. */
   press(): boolean;
+  /** Moves focus to the mounted button and reports whether focus changed. */
   focus(): boolean;
+  /** Reports whether the current action is awaiting its result. */
   isPending(): boolean;
 }
 
@@ -39,11 +45,15 @@ export function createButtonController(): ButtonController {
 }
 
 export interface ButtonProps extends Props, ThemedProps<typeof buttonOptions> {
+  /** A live disabled state. Native buttons also respect an enclosing disabled fieldset. */
   disabled?: MaybeSignal<boolean>;
+  /** Fixed for the mount. Receives the button's imperative actions. */
   controller?: ButtonController;
+  /** Live copy for an action failure announcement. */
   labels?: MaybeSignal<{ actionError?: string }>;
+  /** Fixed for the mount. A returned promise keeps the action pending until it settles. */
   onAction?: (details: ChangeDetails<ButtonActionReason>) => void | Promise<void>;
-  /** Called once with the bindings and live state. Forward the bindings to the actionable element. */
+  /** Fixed for the mount. Receives bindings and live state. Forward the bindings to the actionable element. */
   render?: (props: Props, state: ButtonState) => Child;
 }
 

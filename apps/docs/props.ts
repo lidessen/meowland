@@ -21,6 +21,9 @@ export interface ComponentProps {
   extends: string[];
   /** The JSDoc written on the component's declaration: what it is, in a sentence or two. */
   summary?: string;
+  controller?: { name: string; members: PropDoc[] };
+  reasons?: { callback: string; values: string[] }[];
+  renderState?: PropDoc[];
 }
 
 interface ComponentDoc {
@@ -201,11 +204,26 @@ export async function readComponentProps(directory: string): Promise<Map<string,
   const interfaces = new Map<string, InterfaceDoc>();
   const components = new Map<string, ComponentDoc>();
   const aliases = new Map<string, string>();
+  const reasonAliases = new Map<string, string>();
   for (const file of await sourceFiles(directory)) {
     const source = await readFile(file, "utf8");
     readPropsSource(source, interfaces, components);
     for (const [name, target] of componentAliases(source)) aliases.set(name, target);
+    for (const match of source.matchAll(/\btype (\w+Reason)\s*=\s*/g)) {
+      const start = match.index + match[0].length;
+      reasonAliases.set(match[1]!, source.slice(start, statementEnd(source, start) - 1).trim());
+    }
   }
+  const reasonValues = (name: string, path: ReadonlySet<string> = new Set()): string[] => {
+    const source = reasonAliases.get(name);
+    if (!source || path.has(name)) return [];
+    const visited = new Set([...path, name]);
+    return source.split("|").flatMap((part) => {
+      const value = part.trim();
+      const literal = /^"([\w-]+)"$/.exec(value);
+      return literal ? [literal[1]!] : reasonValues(value, visited);
+    });
+  };
   /** Members of an interface with those of the local props interfaces it extends; own ones win. */
   const resolve = (name: string, seen: Set<string>): InterfaceDoc | undefined => {
     const declared = interfaces.get(name);
@@ -245,6 +263,21 @@ export async function readComponentProps(directory: string): Promise<Map<string,
       extends: [],
     };
     if (!declared.members.length && !declared.extends.length && !component?.summary) continue;
+    const controllerName = declared.members.find((member) => member.name === "controller")?.type;
+    const controller = controllerName && resolve(controllerName, new Set());
+    const render = declared.members.find((member) => member.name === "render")?.type;
+    const stateName = render && /,\s*state:\s*(\w+)\s*\)/.exec(render)?.[1];
+    const renderState = stateName && resolve(stateName, new Set());
+    const reasons = declared.members.flatMap((member) => {
+      const values = [
+        ...new Set(
+          Array.from(member.type.matchAll(/\bChangeDetails<\s*(\w+)\s*>/g), ([, alias]) =>
+            reasonValues(alias!),
+          ).flat(),
+        ),
+      ];
+      return values.length ? [{ callback: member.name, values }] : [];
+    });
     result.set(name, {
       props: declared.members.map((member) => {
         const value = component?.defaults.get(member.name);
@@ -252,6 +285,11 @@ export async function readComponentProps(directory: string): Promise<Map<string,
       }),
       extends: declared.extends,
       ...(component?.summary ? { summary: component.summary } : {}),
+      ...(controller && controllerName
+        ? { controller: { name: controllerName, members: controller.members } }
+        : {}),
+      ...(reasons.length ? { reasons } : {}),
+      ...(renderState ? { renderState: renderState.members } : {}),
     });
   }
   for (const [name, target] of aliases) {

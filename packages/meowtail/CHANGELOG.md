@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Keep card header actions within their container in WebKit. Draw glass surfaces when backdrop
+  blur is available and use solid paint when the reader requests reduced transparency.
+- Treat Option+Tab as keyboard navigation so it restores focus rings after pointer input.
+- Keep a following transcript at the end when WebKit shifts its scroll position as the viewport
+  loses focus.
+- Document Button's live props, controller, change reasons and render state. Add a gallery example
+  for pending actions, failure announcements and right-to-left action order.
+- Share one syntax grammar between JSX and TSX code blocks while keeping both language labels.
+
 - `MenuItem` takes an optional `value`, and `MenuController.select(value)` runs that open item
   through its `onAction` path with the `imperative` reason. `ContextMenuController` shares it.
 - Breaking: every remaining region prop that carried markup becomes a part, lifted out of the

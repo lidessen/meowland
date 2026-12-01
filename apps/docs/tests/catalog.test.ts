@@ -1,6 +1,10 @@
 import { describe, expect, test } from "bun:test";
+import { resolve } from "node:path";
 import type { StoryEntry } from "meowbook";
+import { discoverStories } from "meowbook/bun";
 import { buildCatalog, kebabCase, storyCoverage, styleAxes } from "../catalog";
+import { readStorySource } from "../code";
+import config from "../meowbook.config";
 
 function story(overrides: Partial<StoryEntry> & { id: string }): StoryEntry {
   return {
@@ -13,6 +17,25 @@ function story(overrides: Partial<StoryEntry> & { id: string }): StoryEntry {
 }
 
 describe("the component catalog", () => {
+  test("each reference page has a story in the documentation gallery", async () => {
+    const root = resolve(import.meta.dir, "../../..");
+    const stories = await discoverStories(config);
+    const sources = new Map(
+      await Promise.all(
+        stories.map(async (entry) => [entry.id, await readStorySource(root, entry)] as const),
+      ),
+    );
+    const catalog = buildCatalog(stories, (entry) => {
+      const source = sources.get(entry.id);
+      return source?.render?.code ?? source?.code;
+    });
+    expect(
+      catalog.components
+        .filter((entry) => storyCoverage(entry).totalCount === 0)
+        .map(({ title }) => title),
+    ).toEqual([]);
+  });
+
   test("a story with a component becomes a component page", () => {
     const catalog = buildCatalog([
       story({

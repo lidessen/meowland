@@ -1,6 +1,5 @@
 import { Fragment, h, type Child } from "meowjsx";
 import {
-  Badge,
   Card,
   CodeBlock,
   CodeBlockActions,
@@ -9,7 +8,6 @@ import {
   CodeBlockLanguage,
   CodeBlockTitle,
   IconButton,
-  Inline,
   Link,
   Stack,
   Table,
@@ -20,7 +18,8 @@ import {
   TabsTab,
 } from "meowtail";
 import { Icon } from "meowtail/icons";
-import { styleAxes, type CatalogStyleProps } from "./catalog";
+import { styleAxes, type CatalogMeta, type CatalogStyleProps } from "./catalog";
+import { componentSlots } from "./component-theme";
 import { splitTopLevel } from "./code";
 import type { ComponentProps } from "./props";
 
@@ -291,17 +290,86 @@ export function PropsTable({
   );
 }
 
+/** Signatures and change reasons from the component's TypeScript declarations. */
+export function InteractionApi({ props }: { props?: ComponentProps }): Child {
+  const memberTables = [
+    {
+      heading: "Controller",
+      name: props?.controller?.name,
+      fields: props?.controller?.members,
+      headers: ["Method", "Signature"],
+    },
+    { heading: "Render state", fields: props?.renderState, headers: ["State", "Type"] },
+  ];
+  return [
+    ...memberTables.map(({ heading, name, fields, headers }) =>
+      fields?.length ? (
+        <div>
+          <h3 className="docs-example-title">{heading}</h3>
+          {name ? (
+            <p>
+              <code>{name}</code>
+            </p>
+          ) : null}
+          <Table
+            aria-label={heading}
+            columns={[
+              { id: "name", header: headers[0]!, width: 224, resizable: false },
+              { id: "type", header: headers[1]!, minWidth: 272, resizable: false },
+            ]}
+            rows={fields.map((member) => ({
+              id: member.name,
+              cells: [
+                <code>{member.name}</code>,
+                <div className="docs-prop">
+                  <code className="docs-prop-type">{member.type}</code>
+                  {member.description ? (
+                    <span className="docs-prop-note">{inlineCode(member.description)}</span>
+                  ) : null}
+                </div>,
+              ],
+            }))}
+          />
+        </div>
+      ) : null,
+    ),
+    props?.reasons?.length ? (
+      <div>
+        <h3 className="docs-example-title">Change reasons</h3>
+        <Table
+          aria-label="Change reasons"
+          columns={[
+            { id: "callback", header: "Callback", width: 224, resizable: false },
+            { id: "reasons", header: "Reasons", minWidth: 272, resizable: false },
+          ]}
+          rows={props.reasons.map(({ callback, values }) => ({
+            id: callback,
+            cells: [
+              <code>{callback}</code>,
+              <code className="docs-prop-type">{values.join(" | ")}</code>,
+            ],
+          }))}
+        />
+      </div>
+    ) : null,
+  ];
+}
+
 /** The DOM parts a component paints. */
-export function PartList({ meta }: { meta?: { readonly parts: readonly string[] } }): Child {
+export function PartList({ meta }: { meta?: CatalogMeta }): Child {
   if (!meta) return <p className="docs-note">This component has no registry metadata.</p>;
   return (
-    <Inline gap="group" wrap>
-      {meta.parts.map((part) => (
-        <Badge variant="quiet" size="small">
-          {part}
-        </Badge>
-      ))}
-    </Inline>
+    <Table
+      aria-label="DOM parts"
+      columns={[
+        { id: "part", header: "Part", width: 224, resizable: false },
+        { id: "slot", header: "data-slot", minWidth: 272, resizable: false },
+      ]}
+      rows={componentSlots(meta).map(({ part, slot }) => ({
+        id: part,
+        cells: [<code>{part}</code>, <code>{slot}</code>],
+      }))}
+    />
   );
 }
 

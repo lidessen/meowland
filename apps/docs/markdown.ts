@@ -20,6 +20,7 @@ import {
   type DocsState,
 } from "./pages";
 import { splitSummary, type ComponentProps } from "./props";
+import { componentSlots, themeVariables } from "./component-theme";
 import * as meowtail from "meowtail";
 import * as meowtailIcons from "meowtail/icons";
 import { SITE_DESCRIPTION, SITE_NAME } from "./document";
@@ -185,6 +186,8 @@ export function componentMarkdown(component: CatalogComponent, state: DocsState)
     "",
     component.summary ??
       `${displayName(component.title)} has no summary yet; its props and DOM parts follow.`,
+    "",
+    `Status: ${component.status}.`,
     ...(notes ? ["", notes] : []),
     "",
     "## Installation",
@@ -207,16 +210,72 @@ export function componentMarkdown(component: CatalogComponent, state: DocsState)
       `The component declares its own metadata as \`${component.meta.name}\`. Install \`createMeowtail()\` once to bind style options in the rendering runtime.`,
     );
   }
+  lines.push("", "## Props", "", propsMarkdown(component.meta?.style, props));
+  if (props?.controller) {
+    lines.push(
+      "",
+      "## Controller",
+      "",
+      codeCell(props.controller.name),
+      "",
+      "| Method | Signature | Description |",
+      "| --- | --- | --- |",
+      ...props.controller.members.map(
+        (member) =>
+          `| ${codeCell(member.name)} | ${codeCell(member.type)} | ${cell(member.description ?? "")} |`,
+      ),
+    );
+  }
+  if (props?.reasons?.length) {
+    lines.push(
+      "",
+      "## Change reasons",
+      "",
+      "| Callback | Reasons |",
+      "| --- | --- |",
+      ...props.reasons.map(
+        ({ callback, values }) => `| ${codeCell(callback)} | ${values.map(codeCell).join(", ")} |`,
+      ),
+    );
+  }
+  if (props?.renderState?.length) {
+    lines.push(
+      "",
+      "## Render state",
+      "",
+      "| State | Type | Description |",
+      "| --- | --- | --- |",
+      ...props.renderState.map(
+        (member) =>
+          `| ${codeCell(member.name)} | ${codeCell(member.type)} | ${cell(member.description ?? "")} |`,
+      ),
+    );
+  }
+  const variables = themeVariables(component.meta);
+  if (variables.length) {
+    lines.push(
+      "",
+      "## CSS custom properties",
+      "",
+      "Properties used by the standard theme rules for this component family.",
+      "",
+      variables.map(codeCell).join(", "),
+    );
+  }
   lines.push(
-    "",
-    "## Props",
-    "",
-    propsMarkdown(component.meta?.style, props),
     "",
     "## DOM parts",
     "",
     component.meta
-      ? `${component.meta.parts.map((part) => `\`${part}\``).join(", ")}. A theme rule addresses them with \`parts<typeof ${component.title}>("${component.meta.name}")\` from \`meowcss/meowjsx\`; a host passes \`className\` for an instance.`
+      ? [
+          "| Part | data-slot |",
+          "| --- | --- |",
+          ...componentSlots(component.meta).map(
+            ({ part, slot }) => `| ${codeCell(part)} | ${codeCell(slot)} |`,
+          ),
+          "",
+          `A theme rule addresses these parts with \`parts<typeof ${component.title}>("${component.meta.name}")\` from \`meowcss/meowjsx\`. Pass \`className\` to style an individual instance.`,
+        ].join("\n")
       : "This component has no registry metadata.",
   );
   if (component.meta?.agent?.length) {

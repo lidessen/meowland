@@ -1,10 +1,13 @@
 import { describe, expect, test } from "bun:test";
+import { resolve } from "node:path";
 import { h } from "meowjsx";
 import type { StoryEntry } from "meowbook";
 import { buildCatalog } from "../catalog";
 import { renderDocument } from "../document";
+import { componentMarkdown } from "../markdown";
 import { renderPageBody, type DocsState } from "../pages";
 import type { DocsPackage } from "../packages";
+import { readComponentProps } from "../props";
 import { docsTheme } from "../theme";
 
 const stories: StoryEntry[] = [
@@ -263,6 +266,32 @@ describe("the docs pages", () => {
     const index = page("components");
     expect(index).toContain("1 own · 0 borrowed · 1 total");
     expect(index).toContain("0 own · 0 borrowed · 0 total");
+  });
+
+  test("the HTML and Markdown references include the same source-derived interaction API", async () => {
+    const props = await readComponentProps(
+      resolve(import.meta.dir, "../../../packages/meowtail/src"),
+    );
+    const documented = { ...state, props };
+    const button = catalog.components.find(({ slug }) => slug === "button")!;
+    const html = renderDocument({
+      theme: docsTheme,
+      catalog,
+      packages,
+      path: button.path,
+      title: button.title,
+      trail: [],
+      children: renderPageBody(button.path, documented, noContent),
+    });
+    const markdown = componentMarkdown(button, documented);
+    for (const output of [html, markdown]) {
+      expect(output).toContain("ButtonController");
+      expect(output).toContain("isPending");
+      expect(output).toContain("action-press");
+      expect(output).toContain("Render state");
+      expect(output).toContain("data-pending");
+      expect(output).toContain("--ui-button-press-offset");
+    }
   });
 
   test("examples ship a preview and code tab pair, and usage shows a real first use", () => {

@@ -32,6 +32,7 @@ import {
   type ComponentStatus,
 } from "./catalog";
 import { displayName } from "./families";
+import { themeVariables } from "./component-theme";
 import { firstElementOf, renderSourceOf, type StorySource } from "./code";
 import { groupIcon, packageIcon, PAGE_ICONS } from "./icons";
 import type { DocsPackage } from "./packages";
@@ -40,6 +41,7 @@ import {
   CodeSample,
   InlineCodeNote,
   InstallLine,
+  InteractionApi,
   Note,
   PartList,
   PropsTable,
@@ -557,6 +559,8 @@ function ComponentPage({
   const primary = stories[0];
   const usage = usageFor(component, state);
   const axes = styleAxes(component.meta?.style);
+  const props = state.props?.get(component.title);
+  const variables = themeVariables(component.meta);
   const sections: ReadingSection[] = [
     {
       id: "overview",
@@ -665,11 +669,25 @@ function ComponentPage({
       title: "API",
       children: (
         <Stack gap="panel">
-          {notesFor(state.props?.get(component.title))}
+          {notesFor(props)}
           <div>
             <h3 className="docs-example-title">Props</h3>
-            <PropsTable style={component.meta?.style} props={state.props?.get(component.title)} />
+            <PropsTable style={component.meta?.style} props={props} />
           </div>
+          <InteractionApi props={props} />
+          {variables.length ? (
+            <details>
+              <summary>CSS custom properties</summary>
+              <p>Properties used by the standard theme rules for this component family.</p>
+              <ul>
+                {variables.map((name) => (
+                  <li>
+                    <code>{name}</code>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : null}
           <div>
             <h3 className="docs-example-title">Registry</h3>
             {component.meta ? (

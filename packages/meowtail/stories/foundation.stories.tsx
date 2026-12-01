@@ -1,10 +1,11 @@
 import { h } from "meowjsx/runtime";
-import { signal } from "meowjsx/signal";
+import { derived, signal } from "meowjsx/signal";
 import { uiTokens } from "meowtail/theme";
 import {
   ActionRow,
   Badge,
   Button,
+  createButtonController,
   Card,
   Dialog,
   DialogTrigger,
@@ -178,6 +179,68 @@ export const ButtonSizesStory = defineStory({
       </Button>
     </div>
   ),
+});
+
+export const ButtonActionStory = defineStory({
+  id: "button-action",
+  title: "Button · Pending actions and outcomes",
+  group: "Actions and commands",
+  groupOrder: 30,
+  component: "Button",
+  description:
+    "Send a local report, then complete or reject the request. The same button keeps its focus and refuses repeat sends while the result is pending.",
+  covers: ["Button", "pending", "action error", "controller", "render", "RTL"],
+  render: () => {
+    const controller = createButtonController();
+    const disabled = signal(false);
+    const request = signal<ReturnType<typeof Promise.withResolvers<void>> | undefined>(undefined);
+    const idle = derived(() => request.value === undefined);
+    return (
+      <Measure width="narrow">
+        <Stack>
+          <ActionRow>
+            <Button
+              controller={controller}
+              labels={{ actionError: "The report could not be sent." }}
+              disabled={disabled}
+              onAction={() => {
+                const current = Promise.withResolvers<void>();
+                request.value = current;
+                return current.promise.finally(() => (request.value = undefined));
+              }}
+              render={(props, state) => (
+                <button {...props} type="button" disabled={state.disabled}>
+                  {derived(() => (state.pending.value ? "Sending report" : "Send report"))}
+                </button>
+              )}
+            />
+            <Button variant="quiet" disabled={idle} onClick={() => request.value?.resolve()}>
+              Complete request
+            </Button>
+            <Button
+              variant="quiet"
+              disabled={idle}
+              onClick={() => request.value?.reject(new Error("Demo request failed"))}
+            >
+              Reject request
+            </Button>
+          </ActionRow>
+          <ActionRow>
+            <Button variant="quiet" onClick={() => controller.focus()}>
+              Focus report action
+            </Button>
+            <Button variant="quiet" onClick={() => (disabled.value = !disabled.value)}>
+              Toggle availability
+            </Button>
+          </ActionRow>
+          <ActionRow dir="rtl">
+            <Button>Save draft</Button>
+            <Button variant="quiet">Cancel</Button>
+          </ActionRow>
+        </Stack>
+      </Measure>
+    );
+  },
 });
 
 export const FieldsStory = defineStory({

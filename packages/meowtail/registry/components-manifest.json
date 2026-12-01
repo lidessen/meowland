@@ -894,6 +894,7 @@
         "name": "disabled",
         "type": "MaybeSignal<boolean>",
         "optional": true,
+        "description": "A live disabled state. Native buttons also respect an enclosing disabled fieldset.",
         "default": "false",
         "liveness": "signal"
       },
@@ -901,31 +902,34 @@
         "name": "controller",
         "type": "ButtonController",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Receives the button's imperative actions.",
+        "liveness": "fixed"
       },
       {
         "name": "labels",
         "type": "MaybeSignal<{ actionError?: string }>",
         "optional": true,
+        "description": "Live copy for an action failure announcement.",
         "liveness": "signal"
       },
       {
         "name": "onAction",
         "type": "(details: ChangeDetails<ButtonActionReason>) => void | Promise<void>",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount. A returned promise keeps the action pending until it settles.",
+        "liveness": "fixed"
       },
       {
         "name": "render",
         "type": "(props: Props, state: ButtonState) => Child",
         "optional": true,
-        "description": "Called once with the bindings and live state. Forward the bindings to the actionable element.",
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Receives bindings and live state. Forward the bindings to the actionable element.",
+        "liveness": "fixed"
       }
     ],
     "extends": ["Props", "ThemedProps<typeof buttonOptions>"],
     "behaviors": [],
-    "examples": ["actions-matrix", "buttons", "button-sizes"]
+    "examples": ["actions-matrix", "buttons", "button-sizes", "button-action"]
   },
   {
     "name": "card",

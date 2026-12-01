@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { fullTabKey } from "../keyboard";
 
 test("tooltip permits hover transit, Escape dismissal and normal keyboard navigation", async ({
   page,
@@ -21,7 +22,7 @@ test("tooltip permits hover transit, Escape dismissal and normal keyboard naviga
   await page.keyboard.press("Escape");
   await expect(tooltip).toBeHidden();
   await expect(trigger).toBeFocused();
-  const next = browserName === "webkit" ? "Alt+Tab" : "Tab";
+  const next = fullTabKey(browserName);
   await page.keyboard.press(next);
   await expect(page.getByRole("textbox", { name: "Next item" })).toBeFocused();
   await page.keyboard.press(`Shift+${next}`);
@@ -41,10 +42,36 @@ test.describe("touch help", () => {
     await trigger.tap();
     await expect(page.getByRole("tooltip")).toBeHidden();
     await page.getByRole("textbox", { name: "Next item" }).focus();
-    await page.keyboard.press(browserName === "webkit" ? "Shift+Alt+Tab" : "Shift+Tab");
+    await page.keyboard.press(`Shift+${fullTabKey(browserName)}`);
     await expect(trigger).toBeFocused();
     await expect(page.getByRole("tooltip")).toBeVisible();
   });
+});
+
+test("button actions expose pending, recover after failure and follow RTL order", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 760 });
+  await page.goto("/canvas.html?story=button-action");
+  await page.getByRole("button", { name: "Focus report action" }).click();
+  const send = page.getByRole("button", { name: "Send report", exact: true });
+  await expect(send).toBeFocused();
+  await send.press("Enter");
+  const pending = page.getByRole("button", { name: "Sending report", exact: true });
+  await expect(pending).toBeFocused();
+  await expect(pending).toHaveAttribute("aria-busy", "true");
+  await pending.press("Enter");
+  await page.getByRole("button", { name: "Reject request" }).click();
+  await expect(page.getByRole("alert")).toHaveText("The report could not be sent.");
+  await expect(send).toHaveAttribute("data-error", "");
+  await send.click();
+  await page.getByRole("button", { name: "Complete request" }).click();
+  await expect(send).not.toHaveAttribute("data-error", "");
+  await page.getByRole("button", { name: "Toggle availability" }).click();
+  await expect(send).toBeDisabled();
+  const first = await page.getByRole("button", { name: "Save draft" }).boundingBox();
+  const second = await page.getByRole("button", { name: "Cancel" }).boundingBox();
+  expect(first!.x).toBeGreaterThanOrEqual(second!.x + second!.width - 1);
 });
 
 test("field group uses native group naming, description and disabled descendants", async ({

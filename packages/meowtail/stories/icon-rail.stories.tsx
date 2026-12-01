@@ -3,11 +3,15 @@ import { defineStory } from "meowbook";
 import {
   Icon,
   NavigationRail,
+  NavigationRailBrand,
   NavigationRailDrawer,
+  NavigationRailFooter,
   NavigationRailItems,
   NavigationRailItem,
   NavigationRailItemIcon,
+  NavigationRailItemIndicator,
   NavigationRailItemLabel,
+  NavigationRailItemMeta,
   NavigationRailSection,
   NavigationRailSectionLabel,
   NavigationRailSectionShortcut,
@@ -22,13 +26,20 @@ export const NavigationRailStory = defineStory({
   groupOrder: 20,
   component: "NavigationRail",
   variant: "Component parts and states",
-  description: "A compact navigation rail expands over the page for pointer and keyboard users.",
+  description:
+    "A workspace rail expands over the page to show its name, navigation, activity and connection status.",
   render: () => (
     <SchemePair width={320}>
       {(scheme) => (
-        <div style={{ position: "relative", height: "300px" }}>
+        <div style={{ position: "relative", height: "350px" }}>
           <NavigationRail aria-label={`Sample navigation rail ${scheme}`}>
             <NavigationRailDrawer>
+              <NavigationRailBrand>
+                <NavigationRailItemIcon>
+                  <Icon name="folder" />
+                </NavigationRailItemIcon>
+                <NavigationRailItemLabel>Project workspace</NavigationRailItemLabel>
+              </NavigationRailBrand>
               <NavigationRailItems>
                 <NavigationRailItem current render={(props) => <a {...props} href="#first" />}>
                   <NavigationRailItemIcon>
@@ -44,6 +55,8 @@ export const NavigationRailStory = defineStory({
                     <Icon name="file" />
                   </NavigationRailItemIcon>
                   <NavigationRailItemLabel>Item with reminder</NavigationRailItemLabel>
+                  <NavigationRailItemMeta tone="accent">Review</NavigationRailItemMeta>
+                  <NavigationRailItemIndicator />
                 </NavigationRailItem>
                 <NavigationRailSection>
                   <NavigationRailSectionLabel>Sample group</NavigationRailSectionLabel>
@@ -65,6 +78,12 @@ export const NavigationRailStory = defineStory({
                   </NavigationRailSectionItems>
                 </NavigationRailSection>
               </NavigationRailItems>
+              <NavigationRailFooter>
+                <NavigationRailItemIcon>
+                  <Icon name="check" />
+                </NavigationRailItemIcon>
+                <NavigationRailItemLabel>Connected</NavigationRailItemLabel>
+              </NavigationRailFooter>
             </NavigationRailDrawer>
           </NavigationRail>
         </div>

@@ -66,6 +66,26 @@ describe("the props reader", () => {
     expect(props.get("EntryLink")?.props.map(({ name }) => name)).toContain("render");
   });
 
+  test("resolves controller methods and the literal reasons behind component aliases", async () => {
+    const props = await readComponentProps(
+      resolve(import.meta.dir, "../../../packages/meowtail/src"),
+    );
+    expect(props.get("Button")?.controller).toMatchObject({
+      name: "ButtonController",
+      members: [
+        { name: "press", type: "(): boolean" },
+        { name: "focus", type: "(): boolean" },
+        { name: "isPending", type: "(): boolean" },
+      ],
+    });
+    expect(props.get("Button")?.reasons).toEqual([
+      { callback: "onAction", values: ["action-press", "imperative"] },
+    ]);
+    expect(
+      props.get("Popover")?.reasons?.find(({ callback }) => callback === "onOpenChange")?.values,
+    ).toContain("escape-key");
+  });
+
   test("reads a named part alias from its shared implementation", async () => {
     const props = await readComponentProps(
       resolve(import.meta.dir, "../../../packages/meowtail/src"),

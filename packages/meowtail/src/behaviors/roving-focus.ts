@@ -62,13 +62,13 @@ export function createRovingFocus<T extends string = string>(options: RovingFocu
     item.el.focus();
     return true;
   };
-  const keydown = (event: KeyboardEvent) => {
+  const keydown = (event: KeyboardEvent, { allowShift = false, enterFromEdge = false } = {}) => {
     if (
       event.defaultPrevented ||
       event.altKey ||
       event.ctrlKey ||
       event.metaKey ||
-      event.shiftKey ||
+      (event.shiftKey && !allowShift) ||
       event.isComposing
     )
       return false;
@@ -83,13 +83,17 @@ export function createRovingFocus<T extends string = string>(options: RovingFocu
     const rtl =
       available[current]!.el.ownerDocument.defaultView?.getComputedStyle(available[current]!.el)
         .direction === "rtl";
+    const step = (direction: 1 | -1) => {
+      if (!enterFromEdge) return current + direction;
+      return direction === 1 ? 0 : available.length - 1;
+    };
     let next = current;
     if (event.key === "Home") next = 0;
     else if (event.key === "End") next = available.length - 1;
-    else if (orientation !== "vertical" && event.key === "ArrowRight") next += rtl ? -1 : 1;
-    else if (orientation !== "vertical" && event.key === "ArrowLeft") next += rtl ? 1 : -1;
-    else if (orientation !== "horizontal" && event.key === "ArrowDown") next++;
-    else if (orientation !== "horizontal" && event.key === "ArrowUp") next--;
+    else if (orientation !== "vertical" && event.key === "ArrowRight") next = step(rtl ? -1 : 1);
+    else if (orientation !== "vertical" && event.key === "ArrowLeft") next = step(rtl ? 1 : -1);
+    else if (orientation !== "horizontal" && event.key === "ArrowDown") next = step(1);
+    else if (orientation !== "horizontal" && event.key === "ArrowUp") next = step(-1);
     else return false;
     next =
       options.loop === false
@@ -100,6 +104,7 @@ export function createRovingFocus<T extends string = string>(options: RovingFocu
   };
   return {
     stop,
+    available: eligible,
     bind(item: FocusItem<T>) {
       registered.set(item.key, item);
       reconcile();

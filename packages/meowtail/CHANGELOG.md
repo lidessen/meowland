@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Menu and ContextMenu use shared roving focus. Keyboard entry, arrow keys and typeahead
+  skip hidden and inert items as well as disabled items.
 - NumberInput and Slider round decimal ties toward the higher step. Large on-step values
   retain their precision, and small steps keep their finite results.
 - NumberInput preserves unfinished native drafts when a step or controller write is

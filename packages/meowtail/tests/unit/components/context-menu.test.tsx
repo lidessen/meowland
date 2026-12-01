@@ -46,6 +46,39 @@ test("context menu opens from the surface and shares menu semantics", () => {
   expect(prevented).toBe(true);
 });
 
+test("keyboard context menu entry focuses the first available action", async () => {
+  const view = mountComponent(
+    <ContextMenu>
+      <ContextMenuTrigger id="region" tabIndex={0}>
+        Region
+      </ContextMenuTrigger>
+      <MenuContent>
+        <MenuItem hidden>Hidden action</MenuItem>
+        <MenuItem id="open">Open</MenuItem>
+      </MenuContent>
+    </ContextMenu>,
+    createRuntime(),
+    { popover: true },
+  );
+  try {
+    const document = view.host.ownerDocument;
+    const region = document.getElementById("region")!;
+    region.focus();
+    const event = new document.defaultView!.KeyboardEvent("keydown", {
+      key: "F10",
+      shiftKey: true,
+      bubbles: true,
+      cancelable: true,
+    });
+    region.dispatchEvent(event);
+    await Promise.resolve();
+    expect(event.defaultPrevented).toBe(true);
+    expect(document.activeElement?.id).toBe("open");
+  } finally {
+    view.unmount();
+  }
+});
+
 test("context menu controller opens it at an anchor through the cancelable change path", async () => {
   const controller = createContextMenuController();
   const changes: string[] = [];

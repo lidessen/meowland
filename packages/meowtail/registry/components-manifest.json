@@ -4192,7 +4192,7 @@
       }
     ],
     "extends": ["Props"],
-    "behaviors": [],
+    "behaviors": ["createRovingFocus"],
     "examples": ["menu-button", "menu-actions", "menu-nested"]
   },
   {

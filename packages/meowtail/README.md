@@ -169,8 +169,9 @@ keeps the menu open and prevents the native default. `createMenuController()` (a
 `isOpen`; `open({ anchor, signal })` places the content against an element or point and resolves once
 on close, abort or unmount.
 
-Tab closes the menu chain and follows the native focus order. Escape closes one
-layer at a time and returns focus to its trigger.
+Arrow keys, Home, End and typeahead move among visible, enabled items in the active menu.
+Tab closes the menu chain and follows the native focus order. Escape closes one layer at a
+time and returns focus to its trigger.
 
 ```tsx
 <Menu>

@@ -9,7 +9,7 @@ import {
 } from "meowjsx";
 import { derived, mapSignal, signal, unwrap, type MaybeSignal, type Signal } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
-import { createTypeahead, isTypeaheadKey } from "../behaviors";
+import { createRovingFocus, createTypeahead, isTypeaheadKey } from "../behaviors";
 import { bindAgentActions } from "../internal/agent-actions";
 import { createAnnouncements } from "../internal/announcer";
 import {
@@ -96,6 +96,7 @@ interface MenuScope {
   children: Set<MenuScope>;
   /** Item activations by `value`, for `MenuController.select`. */
   items: Map<string, (source?: "agent") => boolean>;
+  roving: ReturnType<typeof createRovingFocus>;
   root: HTMLElement | null;
   trigger: HTMLElement | null;
   content: HTMLElement | null;
@@ -117,14 +118,6 @@ export function useMenuScope(): MenuScope {
   if (!scope) throw new Error("Menu parts must be rendered inside Menu");
   return scope;
 }
-function rows(scope: MenuScope): HTMLElement[] {
-  return Array.from(scope.content?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? []).filter(
-    (element) =>
-      element.closest('[role="menu"]') === scope.content &&
-      !element.matches(':disabled, [aria-disabled="true"]'),
-  );
-}
-
 /** A command menu. Use MenuTrigger and MenuContent to compose its surface. */
 export function Menu(
   {
@@ -146,6 +139,24 @@ export function Menu(
   const local = signal(defaultOpen ?? false);
   const current = open === undefined ? local : open;
   const state = derived(() => Boolean(unwrap(current)));
+  const keys = new WeakMap<HTMLElement, string>();
+  let nextKey = 0;
+  const roving = createRovingFocus({
+    orientation: "vertical",
+    items: () => {
+      const content = scope.content;
+      return Array.from(content?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])
+        .filter((element) => element.closest('[role="menu"]') === content)
+        .map((el) => {
+          let key = keys.get(el);
+          if (key === undefined) {
+            key = String(nextKey++);
+            keys.set(el, key);
+          }
+          return { key, el };
+        });
+    },
+  });
   let pending: { resolve(result: MenuResult): void; cleanup(): void } | undefined;
   let closing: MenuResult | undefined;
   const finish = (result: MenuResult) => {
@@ -161,6 +172,7 @@ export function Menu(
     parent,
     children: new Set(),
     items: new Map(),
+    roving,
     root: null,
     trigger: null,
     content: null,
@@ -206,7 +218,10 @@ export function Menu(
     },
     focusEdge(last = false) {
       queueMicrotask(() => {
-        if (state.value) (last ? rows(scope).at(-1) : rows(scope)[0])?.focus();
+        if (!state.value) return;
+        const available = roving.available();
+        const item = last ? available.at(-1) : available[0];
+        if (item) roving.focus(item.key);
       });
     },
     sync: () => popup.sync(),
@@ -292,6 +307,7 @@ export function Menu(
   }
   context.onCleanup(() => {
     unsubscribe();
+    roving.dispose();
     parent?.children.delete(scope);
     finish({ reason: "unmount", source: "programmatic" });
     if (controller) controllerBindings.delete(controller);
@@ -469,7 +485,8 @@ export function MenuContent({
       if (typeof props.onKeyDown === "function") props.onKeyDown(event);
       if (event.defaultPrevented || event.isComposing) return;
       const target = event.target as Element | null;
-      if (target?.closest('[role="menu"]') !== scope.content) return;
+      const content = scope.content;
+      if (!content || target?.closest('[role="menu"]') !== content) return;
       if (event.key === "Tab" && !event.ctrlKey && !event.metaKey) {
         scope.closeTree("close-press", event);
         event.stopPropagation();
@@ -482,29 +499,25 @@ export function MenuContent({
         scope.request(false, "close-press", event);
         return;
       }
-      const items = rows(scope);
-      if (!items.length) return;
-      const index = items.findIndex((item) => item === activeElementInRoot(item));
-      let next = -1;
-      if (event.key === "ArrowDown") next = (index + 1) % items.length;
-      else if (event.key === "ArrowUp") next = (index + items.length - 1) % items.length;
-      else if (event.key === "Home") next = 0;
-      else if (event.key === "End") next = items.length - 1;
-      else if (isTypeaheadKey(event) && (event.key !== " " || search.active()))
-        next = search(
-          event.key,
-          items.map(
-            (item) =>
-              item.querySelector<HTMLElement>('[data-slot="menu-label"]')?.textContent?.trim() ??
-              item.textContent?.trim() ??
-              "",
-          ),
-          index,
-        );
-      if (next >= 0) {
-        event.preventDefault();
-        items[next]!.focus();
+      if (!isTypeaheadKey(event) || (event.key === " " && !search.active())) {
+        scope.roving.keydown(event, { allowShift: true, enterFromEdge: target === content });
+        return;
       }
+      const items = scope.roving.available();
+      if (!items.length) return;
+      const focused = activeElementInRoot(content);
+      const next = search(
+        event.key,
+        items.map(
+          ({ el }) =>
+            el.querySelector<HTMLElement>('[data-slot="menu-label"]')?.textContent?.trim() ??
+            el.textContent?.trim() ??
+            "",
+        ),
+        items.findIndex(({ el }) => el === focused),
+      );
+      const match = items[next];
+      if (match && scope.roving.focus(match.key)) event.preventDefault();
     },
   };
   return render ? render(bindings, { open: scope.state }) : <div {...bindings}>{children}</div>;

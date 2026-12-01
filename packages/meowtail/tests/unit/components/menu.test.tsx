@@ -18,6 +18,13 @@ import {
 import { checkSsrPurity } from "../pattern-kit";
 import { mountComponent } from "./mount";
 
+function press(element: Element, key: string, shiftKey = false) {
+  const KeyboardEvent = element.ownerDocument.defaultView!.KeyboardEvent;
+  const event = new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true });
+  element.dispatchEvent(event);
+  return event.defaultPrevented;
+}
+
 test("menu renders groups, disabled items and nested menu semantics on the server", () => {
   const html = checkSsrPurity(() =>
     createWebRenderer(createRuntime()).renderToHtml(
@@ -44,6 +51,102 @@ test("menu renders groups, disabled items and nested menu semantics on the serve
   expect(html).toContain('role="separator"');
   expect(html).toContain('role="menuitem"');
   expect(html).toContain("Plain text");
+});
+
+test("menu uses visible, enabled rows for edge focus, arrows and typeahead", async () => {
+  const hidden = signal(true);
+  const view = mountComponent(
+    <Menu>
+      <MenuTrigger id="actions">Actions</MenuTrigger>
+      <MenuContent id="actions-list" dir="rtl">
+        <MenuItem id="archive-legacy" hidden={hidden}>
+          Archive legacy
+        </MenuItem>
+        <MenuItem id="archive">Archive</MenuItem>
+        <MenuItem disabled>Duplicate</MenuItem>
+        <MenuGroup inert>
+          <MenuItem>Copy internal</MenuItem>
+        </MenuGroup>
+        <MenuItem id="copy">Copy</MenuItem>
+      </MenuContent>
+    </Menu>,
+    createRuntime(),
+    { popover: true },
+  );
+  try {
+    const document = view.host.ownerDocument;
+    const trigger = document.getElementById("actions")!;
+    const content = document.getElementById("actions-list")!;
+    const archive = document.getElementById("archive")!;
+    const copy = document.getElementById("copy")!;
+    trigger.focus();
+    expect(press(trigger, "ArrowDown")).toBe(true);
+    await Promise.resolve();
+    expect(document.activeElement?.id).toBe("archive");
+    expect(press(archive, "ArrowDown", true)).toBe(true);
+    expect(document.activeElement?.id).toBe("copy");
+    expect(press(copy, "a")).toBe(true);
+    expect(document.activeElement?.id).toBe("archive");
+    content.focus();
+    expect(press(content, "ArrowUp")).toBe(true);
+    expect(document.activeElement?.id).toBe("copy");
+    content.focus();
+    expect(press(content, "ArrowDown")).toBe(true);
+    expect(document.activeElement?.id).toBe("archive");
+    hidden.value = false;
+    await Promise.resolve();
+    expect(document.getElementById("archive-legacy")?.hasAttribute("hidden")).toBe(false);
+    expect(press(archive, "Home")).toBe(true);
+    expect(document.activeElement?.id).toBe("archive-legacy");
+    expect(press(document.activeElement!, "End")).toBe(true);
+    expect(document.activeElement?.id).toBe("copy");
+  } finally {
+    view.unmount();
+  }
+});
+
+test("nested menu arrows stay with the active surface and close to its trigger", async () => {
+  const view = mountComponent(
+    <Menu>
+      <MenuTrigger id="actions">Actions</MenuTrigger>
+      <MenuContent>
+        <MenuSub>
+          <MenuSubTrigger id="formats">Export</MenuSubTrigger>
+          <MenuSubContent>
+            <MenuItem id="markdown">Markdown</MenuItem>
+            <MenuItem id="plain">Plain text</MenuItem>
+          </MenuSubContent>
+        </MenuSub>
+        <MenuItem id="copy">Copy</MenuItem>
+      </MenuContent>
+    </Menu>,
+    createRuntime(),
+    { popover: true },
+  );
+  try {
+    const document = view.host.ownerDocument;
+    const trigger = document.getElementById("actions")!;
+    const formats = document.getElementById("formats")!;
+    const markdown = document.getElementById("markdown")!;
+    const plain = document.getElementById("plain")!;
+    trigger.focus();
+    press(trigger, "ArrowDown");
+    await Promise.resolve();
+    expect(document.activeElement?.id).toBe("formats");
+    press(formats, "ArrowRight");
+    await Promise.resolve();
+    expect(document.activeElement?.id).toBe("markdown");
+    press(markdown, "ArrowDown");
+    expect(document.activeElement?.id).toBe("plain");
+    press(plain, "ArrowDown");
+    expect(document.activeElement?.id).toBe("markdown");
+    press(markdown, "ArrowLeft");
+    expect(document.activeElement?.id).toBe("formats");
+    press(formats, "ArrowDown");
+    expect(document.activeElement?.id).toBe("copy");
+  } finally {
+    view.unmount();
+  }
 });
 
 test("canceling an item action prevents its native default", () => {

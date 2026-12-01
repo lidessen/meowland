@@ -45,7 +45,7 @@ meowjsx (DOM-free reactive runtime; /web adapter)   +   meowcss (DOM-free token/
 - Component model: Read [packages/meowtail/AGENTS.md](packages/meowtail/AGENTS.md) before modifying components or styles (`setup` runs once per mount; signals and tokens drive updates).
 - Verification: `bun run build` before `bun run check` (`format:check` -> `lint` -> `typecheck` -> `test`), plus `bun run --cwd apps/showcase check` and per-config Playwright suites ([development-checks.md](docs/development-checks.md)).
 - English-only rule: Strictly English across all repository files, docs, UI copy, and commits, enforced by the `rg` Han sweep in [AGENTS.md](AGENTS.md) (only two approved Unicode test files and four upstream-installed skills under `.agents/skills/` are exempt).
-- Cross-project conventions: Maintain `AGENTS.md` + `CLAUDE.md` (`@AGENTS.md`) + `PROJECT-MAP.md` triad; keep linear history on `main`; track cross-session work in `~/.workcells` (`task/local`) without credentials.
+- Cross-project conventions: Maintain `AGENTS.md` + `CLAUDE.md` (`@AGENTS.md`) + `PROJECT-MAP.md` triad; keep linear history on `main`.
 
 ## 5. Core Mechanisms & Commands
 

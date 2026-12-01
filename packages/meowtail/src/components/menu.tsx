@@ -46,11 +46,18 @@ export interface MenuController {
   toggle(): boolean;
   setOpen(value: boolean, options?: { reason?: MenuOpenChangeReason; event?: Event }): boolean;
   isOpen(): boolean;
+  /**
+   * Runs the open item with this `value`, in this menu or an open submenu, as if it were pressed:
+   * its `onAction` receives the `imperative` reason and can cancel. Returns `false` when no such
+   * item is open, it is disabled or pending, or the action was canceled.
+   */
+  select(value: string): boolean;
 }
 interface ControllerBinding {
   open(options?: { anchor?: PopupAnchor; signal?: AbortSignal }): Promise<MenuResult>;
   setOpen(value: boolean, options?: { reason?: MenuOpenChangeReason; event?: Event }): boolean;
   isOpen(): boolean;
+  select(value: string): boolean;
 }
 const controllerBindings = new WeakMap<MenuController, ControllerBinding>();
 export function createMenuController(): MenuController {
@@ -66,6 +73,7 @@ export function createMenuController(): MenuController {
     setOpen: (value, options) =>
       controllerBindings.get(controller)?.setOpen(value, options) ?? false,
     isOpen: () => controllerBindings.get(controller)?.isOpen() ?? false,
+    select: (value) => controllerBindings.get(controller)?.select(value) ?? false,
   };
   return controller;
 }
@@ -86,6 +94,8 @@ interface MenuScope {
   parts: Context<typeof Menu>["parts"];
   parent?: MenuScope;
   children: Set<MenuScope>;
+  /** Item activations by `value`, for `MenuController.select`. */
+  items: Map<string, (source?: "agent") => boolean>;
   root: HTMLElement | null;
   trigger: HTMLElement | null;
   content: HTMLElement | null;
@@ -150,6 +160,7 @@ export function Menu(
     parts: context.parts,
     parent,
     children: new Set(),
+    items: new Map(),
     root: null,
     trigger: null,
     content: null,
@@ -242,8 +253,18 @@ export function Menu(
   if (controller) {
     if (controllerBindings.has(controller))
       throw new Error("A Menu controller can control one mounted Menu");
+    const find = (level: MenuScope, value: string): ((source?: "agent") => boolean) | undefined => {
+      const own = level.items.get(value);
+      if (own) return own;
+      for (const child of level.children) {
+        const nested = find(child, value);
+        if (nested) return nested;
+      }
+      return undefined;
+    };
     controllerBindings.set(controller, {
       isOpen: () => state.value,
+      select: (value) => find(scope, value)?.() ?? false,
       setOpen: (next, options) =>
         scope.request(next, options?.reason ?? "imperative", options?.event),
       open(options) {
@@ -494,6 +515,8 @@ export function MenuSubContent(props: MenuSubContentProps) {
 }
 
 export interface MenuItemProps extends Props {
+  /** Names the item for `MenuController.select`; unique within its menu. Fixed for the mount. */
+  value?: string;
   shortcut?: string;
   disabled?: MaybeSignal<boolean>;
   onAction?: (details: ChangeDetails<ActionChangeReason>) => void | Promise<void>;
@@ -507,7 +530,7 @@ export interface MenuItemProps extends Props {
   ) => Child;
 }
 export function MenuItem(
-  { children, render, ref, disabled = false, onAction, shortcut, ...props }: MenuItemProps,
+  { children, render, ref, value, disabled = false, onAction, shortcut, ...props }: MenuItemProps,
   context: Context<typeof Menu>,
 ) {
   const scope = useMenuScope();
@@ -517,11 +540,31 @@ export function MenuItem(
   const announcements = onAction ? createAnnouncements(context.runtime) : undefined;
   const origin = createActivationOrigin();
   let element: HTMLElement | undefined;
-  let programmatic: { accepted: boolean; source: "agent" } | undefined;
+  let programmatic: { accepted: boolean; source?: "agent" } | undefined;
   let alive = true;
   context.onCleanup(() => {
     alive = false;
   });
+  const activate = (source?: "agent") => {
+    if (!element?.isConnected || unavailable.value || pending.value) return false;
+    for (let level: MenuScope | undefined = scope; level; level = level.parent)
+      if (!level.state.value) return false;
+    const request: { accepted: boolean; source?: "agent" } = { accepted: false, source };
+    programmatic = request;
+    try {
+      element.click();
+      return request.accepted;
+    } finally {
+      programmatic = undefined;
+    }
+  };
+  if (value !== undefined) {
+    if (scope.items.has(value)) throw new Error(`Menu item value "${value}" is already in use`);
+    scope.items.set(value, activate);
+    context.onCleanup(() => {
+      if (scope.items.get(value) === activate) scope.items.delete(value);
+    });
+  }
   const bindings: Props = {
     ...props,
     role: "menuitem",
@@ -540,19 +583,7 @@ export function MenuItem(
             : -1,
         );
         const revoke = bindAgentActions(node, scope.parts.item, {
-          press: () => {
-            if (!element?.isConnected || unavailable.value || pending.value) return false;
-            for (let level: MenuScope | undefined = scope; level; level = level.parent)
-              if (!level.state.value) return false;
-            const request = { accepted: false, source: "agent" as const };
-            programmatic = request;
-            try {
-              element.click();
-              return request.accepted;
-            } finally {
-              programmatic = undefined;
-            }
-          },
+          press: () => activate("agent"),
         });
         return () => {
           revoke?.();

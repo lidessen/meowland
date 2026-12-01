@@ -145,6 +145,65 @@ test("controller opens, closes and toggles through the cancelable change path", 
   expect(await controller.open()).toEqual({ reason: "unmount", source: "programmatic" });
 });
 
+test("controller select runs an open item by value through its action path", () => {
+  const controller = createMenuController();
+  const actions: string[] = [];
+  let block = false;
+  const view = mountComponent(
+    <Menu controller={controller}>
+      <MenuTrigger>Actions</MenuTrigger>
+      <MenuContent>
+        <MenuItem
+          value="rename"
+          onAction={(details) => {
+            actions.push(`rename:${details.reason}:${details.source}`);
+            if (block) details.cancel();
+          }}
+        >
+          Rename
+        </MenuItem>
+        <MenuItem value="delete" disabled onAction={() => actions.push("delete")}>
+          Delete
+        </MenuItem>
+      </MenuContent>
+    </Menu>,
+    createRuntime(),
+    { popover: true },
+  );
+  try {
+    expect(controller.select("rename")).toBe(false);
+    void controller.open();
+    expect(controller.select("missing")).toBe(false);
+    expect(controller.select("delete")).toBe(false);
+    block = true;
+    expect(controller.select("rename")).toBe(false);
+    expect(controller.isOpen()).toBe(true);
+    block = false;
+    expect(controller.select("rename")).toBe(true);
+    expect(controller.isOpen()).toBe(false);
+    expect(actions).toEqual(["rename:imperative:programmatic", "rename:imperative:programmatic"]);
+  } finally {
+    view.unmount();
+  }
+  expect(controller.select("rename")).toBe(false);
+});
+
+test("menu item values are unique within a menu", () => {
+  expect(() =>
+    mountComponent(
+      <Menu>
+        <MenuTrigger>Actions</MenuTrigger>
+        <MenuContent>
+          <MenuItem value="same">One</MenuItem>
+          <MenuItem value="same">Two</MenuItem>
+        </MenuContent>
+      </Menu>,
+      createRuntime(),
+      { popover: true },
+    ),
+  ).toThrow('Menu item value "same" is already in use');
+});
+
 test("a controlled menu reports acceptance once its owner is asked, and open settles on unmount", async () => {
   const open = signal(false);
   const controller = createMenuController();

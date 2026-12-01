@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `MenuItem` takes an optional `value`, and `MenuController.select(value)` runs that open item
+  through its `onAction` path with the `imperative` reason. `ContextMenuController` shares it.
 - Breaking: every remaining region prop that carried markup becomes a part, lifted out of the
   owner's children by component identity (the new `takeParts` helper), with the rendered layout
   unchanged. PageFrame takes `PageFrameHeader`, `PageFrameToolbar`, `PageFrameNotice` and

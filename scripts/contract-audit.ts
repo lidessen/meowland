@@ -49,15 +49,25 @@ const retiredProps = new Set([
   "matchTriggerWidth",
 ]);
 
-/** Props that name a region the component lays out; the contract makes each one a part. */
-const markupPropNames = new Set([
-  "title",
-  "description",
-  "actions",
-  "message",
-  "icon",
-  "label",
-  "error",
+/** Whether a prop type carries markup: `Child`, `MaybeSignal<Child>` or a union containing one. */
+function carriesMarkup(type: string): boolean {
+  return !/=>/.test(type) && /\bChild\b/.test(type);
+}
+/**
+ * Reviewed exceptions to the markup-prop rule, as `Symbol.prop`. Keep this list exact and explain
+ * each entry in CONTRACT.md "Exceptions":
+ * - `AssistantView.headerActions` and `AssistantView.composerTrailing`: host controls slotted into
+ *   regions whose wrapper (`ChatHeaderActions`, the composer's trailing choices) the data-driven
+ *   Assistant already owns, so a part would only add a second wrapper around the same content.
+ * - `OutputBlock.rows`: data. The pre-rendered lines the block windows with a head and tail
+ *   disclosure, not a region of the block.
+ * - `WebBlock.answer`: the search record's own answer content, beside its `sources` data.
+ */
+export const markupPropAllowlist: ReadonlySet<string> = new Set([
+  "AssistantView.headerActions",
+  "AssistantView.composerTrailing",
+  "OutputBlock.rows",
+  "WebBlock.answer",
 ]);
 /** Boolean props that switch a feature on instead of rendering a part for it. */
 const featureBoolean =
@@ -98,6 +108,7 @@ export function auditComponent(
   props: PropDoc[],
   allowlist: ReadonlySet<string> = featureBooleanAllowlist,
   controllers: ReadonlySet<string> | undefined = undefined,
+  markupAllowlist: ReadonlySet<string> = markupPropAllowlist,
 ): Finding[] {
   const findings = new Map<string, Finding>();
   const add = (kind: string, detail: string) =>
@@ -113,7 +124,8 @@ export function auditComponent(
     if (retiredProps.has(name) || (name === "href" && symbol !== "Link")) add("retired-prop", name);
     if (/^on[A-Z]\w*Change$/.test(name) && /^\([^,)]*\)\s*(?:=>|:)/.test(type))
       add("change-details", name);
-    if (markupPropNames.has(name) && /\bChild\b/.test(type)) add("markup-prop", name);
+    if (name !== "children" && carriesMarkup(type) && !markupAllowlist.has(`${symbol}.${name}`))
+      add("markup-prop", name);
     if (name === "label" && /\bstring\b/.test(type) && !/\bChild\b/.test(type))
       add("label-prop", name);
     if (

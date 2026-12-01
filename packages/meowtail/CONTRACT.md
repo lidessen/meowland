@@ -179,7 +179,9 @@ A component is assembled from its parts, not configured through props that carry
   not a `Child`.
 - **Hoisting a part.** A part that must sit outside the owner's content wrapper (the message
   action group, a form's actions) either sorts itself with CSS `order` or is hoisted by the owner
-  from its children by component identity; the owner documents which.
+  from its children by component identity; the owner documents which. Owners that hoist use the
+  shared `takeParts` helper: only direct children are lifted, in any written order, and a part
+  wrapped in another element or Fragment stays in the content.
 - **Overlays from code.** `createOverlayHost()` returns a host bound to one runtime, rendered by
   `<OverlayHost host={host} />`. `await host.confirm({...})` resolves with the chosen action and
   renders an `AlertDialog`; `host.toast({...})` adds to the host's `ToastRegion` queue with
@@ -198,10 +200,20 @@ Two feature booleans stay, and `scripts/contract-audit.ts` allows exactly these 
 Any other `searchable`, `clearable`, `collapsible`, `closable`, `copyable`, `expandable`,
 `resizable`, `removable` or `show*`, `hide*`, `with*`, `enable*` boolean is an audit finding.
 
-The audit also rejects a markup prop, a `label: string` prop and the retired names above. A
-component with an `on<Key>Change` prop must export a `create<Name>Controller`, and each such
-callback takes `(value, details)`. One component is exempt, by name in the audit's
-`controllerAllowlist`:
+The audit rejects every prop other than `children` whose type is `Child`, `MaybeSignal<Child>` or a
+union containing one. A function that returns a `Child` (`render`, a cell or part renderer) is not
+markup. Four props are allowlisted by `Symbol.prop`:
+
+- `AssistantView.headerActions` and `AssistantView.composerTrailing`: host controls slotted into
+  regions whose wrapper the data-driven Assistant already owns (`ChatHeaderActions` and the
+  composer's trailing choices), so a part would only add a second wrapper around the same content.
+- `OutputBlock.rows`: data. These are the pre-rendered lines the block windows with a head and tail
+  disclosure, not a region of the block.
+- `WebBlock.answer`: the search record's own answer content, carried beside its `sources` data.
+
+The audit also rejects a `label: string` prop and the retired names above. A component with an
+`on<Key>Change` prop must export a `create<Name>Controller`, and each such callback takes
+`(value, details)`. One component is exempt, by name in the audit's `controllerAllowlist`:
 
 - `CredentialSource`: a stateless, host-owned form. It holds no state, has no parts and takes
   every value as a prop fixed for the mount, so a controller would have nothing to read or write.

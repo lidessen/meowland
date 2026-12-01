@@ -7,6 +7,7 @@ import {
   controllerAllowlist,
   featureBooleanAllowlist,
   hasOnlyNativeProps,
+  markupPropAllowlist,
   statusMarkdown,
 } from "../../../../scripts/contract-audit";
 import baseline from "./contract-baseline.json";
@@ -91,6 +92,7 @@ test("the audit rejects markup props, label strings and unlisted feature boolean
   const props = interfaceMembers(`
     title?: Child;
     actions?: MaybeSignal<Child>;
+    avatar?: Child | null;
     icon?: IconName;
     label: string;
     searchable?: boolean;
@@ -100,6 +102,7 @@ test("the audit rejects markup props, label strings and unlisted feature boolean
   expect(auditComponent("example", "Example", "", props)).toEqual([
     { component: "example", kind: "markup-prop", detail: "title" },
     { component: "example", kind: "markup-prop", detail: "actions" },
+    { component: "example", kind: "markup-prop", detail: "avatar" },
     { component: "example", kind: "label-prop", detail: "label" },
     { component: "example", kind: "feature-boolean", detail: "searchable" },
     { component: "example", kind: "feature-boolean", detail: "showLineNumbers" },
@@ -163,5 +166,34 @@ test("a change callback declared as a method must also take details", () => {
   `);
   expect(auditComponent("example", "Example", "", props)).toEqual([
     { component: "example", kind: "change-details", detail: "onValueChange" },
+  ]);
+});
+
+test("any prop typed Child is markup unless it is children, a function or allowlisted", () => {
+  const props = interfaceMembers(`
+    children?: Child;
+    summary: Child;
+    footer?: MaybeSignal<Child | undefined>;
+    render?: (props: Props, state: State) => Child;
+    renderPart?: (part: Part) => Child | undefined;
+    rows: MaybeSignal<readonly Child[]>;
+    text?: string;
+  `);
+  expect(auditComponent("example", "Example", "", props)).toEqual([
+    { component: "example", kind: "markup-prop", detail: "summary" },
+    { component: "example", kind: "markup-prop", detail: "footer" },
+    { component: "example", kind: "markup-prop", detail: "rows" },
+  ]);
+  expect(
+    auditComponent("output-block", "OutputBlock", "", interfaceMembers("rows: Child[];")),
+  ).toEqual([]);
+});
+
+test("the markup-prop allowlist is exactly the reviewed data and slot exceptions", () => {
+  expect([...markupPropAllowlist].sort()).toEqual([
+    "AssistantView.composerTrailing",
+    "AssistantView.headerActions",
+    "OutputBlock.rows",
+    "WebBlock.answer",
   ]);
 });

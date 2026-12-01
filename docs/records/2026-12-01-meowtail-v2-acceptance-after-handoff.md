@@ -534,6 +534,22 @@ existing selectable content and leaves the dynamic and caller-owned inert cases
 open. The controller still uses live ranges and preserves native inert throughout
 loading. [WebKit endpoint resolution](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/dom/Document.cpp#L3658-L3716)
 
+Synchronous geometry reads, ordinary hit testing, and `highlightsFromPoint` all
+left the newly registered range unpainted when native inert was restored in the
+same call. Waiting for a rendering update initialized the range. WebKit updates
+highlight positions during its per-frame rendering work.
+[WebKit rendering update](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/page/Page.cpp#L2478-L2504)
+
+A separate prototype painted each line as a background layer on its text parent
+and hid the original ink. It passed all five existing Skeleton lifecycle tests
+in each engine, including late content. Two additional WebKit checks rejected
+the prototype. Text extending past a narrow parent with `overflow: visible`
+disappeared outside the parent's background box. An excluded inline span that
+used `currentColor` for its fill froze at its original color while `color`
+animated. An explicit animation of the span's text fill still worked. These
+failures leave the general fallback open. All browser trials ran with one worker
+at a time in a Linux container with software rendering.
+
 ## Suggestion form acceptance at `fddecd8`
 
 The baseline kept the old controller value after resetting a replacement form and hid

@@ -10,6 +10,7 @@ import {
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
 import { bindAgentActions } from "../internal/agent-actions";
+import { bindFormReset } from "../internal/native-form";
 import {
   createChangeDetails,
   type ChangeDetails,
@@ -167,6 +168,7 @@ export function NativeSelect(
   let element: HTMLSelectElement | undefined;
   let placeholder: HTMLOptionElement | undefined;
   let keyboard: KeyboardEvent | undefined;
+  let revision = 0;
 
   const desired = () => (controlled ? unwrap(value) : local.value);
   const read = (control: HTMLSelectElement): NativeSelectValue => {
@@ -207,6 +209,7 @@ export function NativeSelect(
     reason: NativeSelectValueChangeReason,
     event?: Event,
     source?: "agent",
+    previous = element ? read(element) : last,
   ) => {
     const control = element;
     if (
@@ -221,11 +224,11 @@ export function NativeSelect(
     if (multiple) {
       if (!Array.isArray(next) || next.some((item) => typeof item !== "string")) return false;
       const requested = new Set(next);
-      const previous = new Set(valueList(last));
+      const previouslySelected = new Set(valueList(previous));
       selected = options
         .filter(
           (option) =>
-            (previous.has(option.value) || !option.matches(":disabled")) &&
+            (previouslySelected.has(option.value) || !option.matches(":disabled")) &&
             requested.delete(option.value),
         )
         .map((option) => option.value);
@@ -239,7 +242,7 @@ export function NativeSelect(
         return false;
       selected = next;
     }
-    if (same(last, selected)) return false;
+    if (same(previous, selected)) return false;
     const details = createChangeDetails(reason, event, source);
     // The request has already checked the value against the fixed selection mode.
     (onValueChange as ((value: NativeSelectValue, change: typeof details) => void) | undefined)?.(
@@ -247,7 +250,10 @@ export function NativeSelect(
       details,
     );
     if (details.canceled) return false;
-    if (!controlled) local.value = selected;
+    if (!controlled) {
+      revision++;
+      local.value = selected;
+    }
     if (element === control) sync(control);
     return true;
   };
@@ -303,7 +309,8 @@ export function NativeSelect(
       const old = last;
       const original = keyboard && event.timeStamp - keyboard.timeStamp < 750 ? keyboard : event;
       keyboard = undefined;
-      if (!event.defaultPrevented && request(read(control), "input-edit", original)) return;
+      if (!event.defaultPrevented && request(read(control), "input-edit", original, undefined, old))
+        return;
       if (element === control) {
         const next = desired();
         sync(control, next === undefined ? old : next);
@@ -321,26 +328,22 @@ export function NativeSelect(
         const Observer = control.ownerDocument.defaultView?.MutationObserver;
         const observer = Observer && new Observer(() => sync(control));
         observer?.observe(control, { childList: true, subtree: true });
-        let form: HTMLFormElement | null = null;
-        let resetTimer: ReturnType<typeof setTimeout> | undefined;
-        const reset = (event: Event) => {
-          clearTimeout(resetTimer);
-          resetTimer = setTimeout(() => {
-            if (element !== control || event.defaultPrevented) return;
-            if (!controlled) local.value = defaultValue;
+        const releaseReset = bindFormReset(
+          control,
+          () => revision,
+          (superseded) => {
+            if (element !== control) return;
+            if (!controlled && !superseded) local.value = defaultValue;
             sync(control);
-          }, 0);
-        };
+          },
+          { defer: "task" },
+        );
         queueMicrotask(() => {
-          if (element !== control) return;
-          form = control.form;
-          form?.addEventListener("reset", reset);
-          sync(control);
+          if (element === control) sync(control);
         });
         return () => {
           observer?.disconnect();
-          clearTimeout(resetTimer);
-          form?.removeEventListener("reset", reset);
+          releaseReset();
           release?.();
           if (element === control) element = undefined;
         };

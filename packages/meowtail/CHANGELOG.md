@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- NativeSelect and Select follow the current form owner when an external form is replaced.
+  An accepted selection after reset begins can supersede the reset default.
 - RadioGroup and SegmentedControl keep native checked state and controller selection in sync
   across form resets, including in Shadow DOM. Radio buttons, Checkbox and Switch preserve
   the native reset default when their current state changes.

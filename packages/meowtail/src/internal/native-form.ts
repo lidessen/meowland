@@ -1,6 +1,6 @@
 /** Observe resets on the current form owner and record whether a newer write followed the event. */
 export function bindFormReset(
-  control: HTMLInputElement | HTMLFieldSetElement,
+  control: HTMLInputElement | HTMLFieldSetElement | HTMLSelectElement,
   readRevision: () => number,
   afterReset: (superseded: boolean) => void,
   {

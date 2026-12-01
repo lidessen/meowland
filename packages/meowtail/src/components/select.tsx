@@ -19,6 +19,7 @@ import {
 } from "meowjsx/signal";
 import { createListbox, isTypeaheadKey, uniqueListboxItems } from "../behaviors";
 import { bindAgentActions } from "../internal/agent-actions";
+import { bindFormReset } from "../internal/native-form";
 import {
   createPopup,
   registerPopupShortcut,
@@ -241,6 +242,7 @@ export function Select(
   const id = typeof providedId === "string" ? providedId : elementId("select");
   const triggerIdInput = signal<MaybeSignal<string>>(providedId ?? id);
   const localValue = signal<string | null>(defaultValue);
+  let revision = 0;
   const localOpen = signal(defaultOpen);
   const current = value === undefined ? localValue : value;
   const currentOpen = open === undefined ? localOpen : open;
@@ -328,7 +330,10 @@ export function Select(
     const details = createChangeDetails(reason, event, source);
     onValueChange?.(next, details);
     if (details.canceled) return false;
-    if (value === undefined) localValue.value = next;
+    if (value === undefined) {
+      revision++;
+      localValue.value = next;
+    }
     invalid.value = false;
     validation.value = "";
     if (scope.native) scope.native.value = nativeValue();
@@ -569,31 +574,24 @@ export function Select(
   });
   const nativeRef = (element: HTMLSelectElement) => {
     scope.native = element;
-    let active = true;
-    let owner: HTMLFormElement | null = null;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const reset = (event: Event) => {
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        if (!active || event.defaultPrevented) return;
-        if (value === undefined) localValue.value = defaultValue;
+    const releaseReset = bindFormReset(
+      element,
+      () => revision,
+      (superseded) => {
+        if (scope.native !== element) return;
+        if (value === undefined && !superseded) localValue.value = defaultValue;
         element.value = nativeValue();
         invalid.value = false;
         validation.value = "";
         requestOpen(false, "imperative");
-      }, 0);
-    };
+      },
+      { defer: "task" },
+    );
     queueMicrotask(() => {
-      if (active && element.isConnected) {
-        element.value = nativeValue();
-        owner = element.form;
-        owner?.addEventListener("reset", reset);
-      }
+      if (scope.native === element && element.isConnected) element.value = nativeValue();
     });
     return () => {
-      active = false;
-      clearTimeout(timer);
-      owner?.removeEventListener("reset", reset);
+      releaseReset();
       if (scope.native === element) scope.native = null;
     };
   };

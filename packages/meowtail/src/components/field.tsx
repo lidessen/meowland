@@ -106,7 +106,7 @@ export function Field(
   };
   const bindings: Props = {
     ...props,
-    "data-invalid": deferStaticAttribute(derived(() => (state.invalid.value ? "true" : undefined))),
+    "data-invalid": deferStaticAttribute(derived(() => state.invalid.value === true)),
     ref: [composePartRef(context.parts.root), ref],
     children: <fieldScope.Provider value={scope}>{children}</fieldScope.Provider>,
   };

@@ -34,6 +34,12 @@ export interface InputProps extends Props {
   type?: InputType;
   /** Fixed for the mount. Set for an email input that accepts a comma-separated list. */
   multiple?: boolean;
+  /** Live. The field name used in native form data. */
+  name?: MaybeSignal<string | undefined>;
+  /** Fixed for the mount. Associates the field with a form by its ID. */
+  form?: string;
+  /** Live. Empty content fails native validation when required. */
+  required?: MaybeSignal<boolean>;
   /** Live hint for an empty field. Provide an accessible name separately. */
   placeholder?: MaybeSignal<string | undefined>;
   /** Live when passed a Signal. The caller owns the supplied value. */

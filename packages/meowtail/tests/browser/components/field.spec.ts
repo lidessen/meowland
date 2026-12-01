@@ -13,11 +13,13 @@ test("a native label focuses the control while live help and error update in pla
   await expect(input).toHaveAccessibleDescription("Choose a name for the workspace.");
   await toggle.click();
   await expect(input).toHaveAttribute("aria-invalid", "true");
+  await expect(input).toHaveAttribute("data-invalid", "");
   await expect(input).toHaveAccessibleDescription(
     "Choose a name for the workspace. Enter a project name.",
   );
   await toggle.click();
   await expect(input).toHaveAttribute("aria-invalid", "false");
+  await expect(input).not.toHaveAttribute("data-invalid");
   await expect(input).toHaveAccessibleDescription("Choose a name for the workspace.");
   await expect(input).toHaveValue("A draft");
 });
@@ -32,6 +34,10 @@ test("the FormCard block forwards Field help and validity to its native inputs",
     "An absolute path on this machine; the cell works inside it.",
   );
   await expect(directory).toHaveJSProperty("required", true);
+  await expect(directory).toHaveAttribute("data-required", "");
+  expect(await directory.evaluate((input: HTMLInputElement) => input.validity.valueMissing)).toBe(
+    true,
+  );
   await page.locator("label", { hasText: "Working directory" }).click();
   await expect(directory).toBeFocused();
   await expect(page.getByRole("combobox", { name: "Harness" })).toHaveCount(1);

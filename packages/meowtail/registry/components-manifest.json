@@ -3645,6 +3645,27 @@
         "liveness": "fixed"
       },
       {
+        "name": "name",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "description": "Live. The field name used in native form data.",
+        "liveness": "signal"
+      },
+      {
+        "name": "form",
+        "type": "string",
+        "optional": true,
+        "description": "Fixed for the mount. Associates the field with a form by its ID.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "required",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "description": "Live. Empty content fails native validation when required.",
+        "liveness": "signal"
+      },
+      {
         "name": "placeholder",
         "type": "MaybeSignal<string | undefined>",
         "optional": true,

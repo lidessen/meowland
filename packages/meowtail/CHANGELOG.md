@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Input and Textarea expose live `data-required` and `data-invalid` on their native controls.
+  Field errors also reach the control's static HTML. Field uses the same presence-only
+  `data-invalid` attribute as its controls.
 - Breaking: Textarea takes `defaultValue` for initial content and `readOnly` for the read-only
   state. Its static HTML keeps native textarea content and leading line feeds.
 - Breaking: Badge takes a number or formatted count string, including a Signal of either.

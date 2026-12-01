@@ -1,5 +1,6 @@
 import { composePartRef, type PartDescriptor, type Props } from "meowjsx";
 import { derived, signal, unwrap } from "meowjsx/signal";
+import { deferStaticAttribute } from "meowjsx/web";
 import { bindAgentActions } from "./agent-actions";
 import { activeElementInRoot } from "../shared/dom-root";
 import { createChangeDetails } from "../shared/change-details";
@@ -50,6 +51,12 @@ export function createTextControl(
     disabled: derived(() => Boolean(unwrap(disabled))),
     readOnly: derived(() => Boolean(unwrap(readOnly))),
   };
+  const invalidAttribute = deferStaticAttribute(
+    derived(() => {
+      const value = unwrap(props["aria-invalid"]);
+      return typeof value === "boolean" ? String(value) : value;
+    }),
+  );
   let element: HTMLInputElement | HTMLTextAreaElement | undefined;
   let keyboard: KeyboardEvent | undefined;
   const canWrite = () =>
@@ -95,8 +102,11 @@ export function createTextControl(
     value: state.value,
     disabled: state.disabled,
     readOnly: state.readOnly,
+    "aria-invalid": invalidAttribute,
     "data-disabled": state.disabled,
     "data-readonly": state.readOnly,
+    "data-required": derived(() => unwrap(props.required) === true),
+    "data-invalid": deferStaticAttribute(derived(() => invalidAttribute.value === "true")),
     onKeyDown(event: KeyboardEvent) {
       if (typeof props.onKeyDown === "function") props.onKeyDown(event);
       keyboard = event.defaultPrevented ? undefined : event;

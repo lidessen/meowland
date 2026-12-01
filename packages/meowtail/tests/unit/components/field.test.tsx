@@ -14,6 +14,7 @@ import {
   FieldsetDescription,
   FieldsetLegend,
   Input,
+  Textarea,
   Select,
   SelectTrigger,
   SelectContent,
@@ -133,7 +134,7 @@ test("live messages appear, change and clear without replacing the control or it
     expect(feedback.textContent).toBe("Title is required");
     expect(input.getAttribute("aria-describedby")).toBe("host-help title-description title-error");
     expect(input.getAttribute("aria-invalid")).toBe("true");
-    expect(root.getAttribute("data-invalid")).toBe("true");
+    expect(root.getAttribute("data-invalid")).toBe("");
 
     hostDescription.value = "host-details title-error";
     description.value = "Shown beside the preview";
@@ -357,7 +358,24 @@ test("static Field wiring resolves authored ids regardless of part order", () =>
   expect(html).toContain('aria-label="Customer account"');
   expect(html).toContain('aria-describedby="host-help customer-help customer-error"');
   expect(html).toContain('aria-invalid="true"');
-  expect(html).toContain('data-invalid="true"');
+  expect(html).toMatch(/<div[^>]*\sdata-invalid(?=\s|>)[^>]*data-slot="field"/);
+});
+
+test("static text controls expose required and late Field error state on the native element", () => {
+  const web = createWebRenderer(createRuntime());
+  const html = web.renderToHtml(
+    <Field>
+      <FieldControl>
+        <Textarea name="notes" required />
+      </FieldControl>
+      <FieldError>Explain the request.</FieldError>
+    </Field>,
+  );
+  const control = html.match(/<textarea\b[^>]*>/)?.[0];
+  expect(control).toMatch(/\srequired(?=\s|>)/);
+  expect(control).toMatch(/\sdata-required(?=\s|>)/);
+  expect(control).toContain('aria-invalid="true"');
+  expect(control).toMatch(/\sdata-invalid(?=\s|>)/);
 });
 
 test("changing an authored control id updates its label without replacing the node", async () => {

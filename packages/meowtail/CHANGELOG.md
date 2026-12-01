@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Autocomplete and Combobox discard reset drafts without replaying late composition events.
+  A newer composition survives reset, and a canceled reset keeps the active draft.
 - Autocomplete and Combobox reset with their current form owner and retain newer accepted edits.
   Combobox keeps the native select available until an editable input mounts.
 - NativeSelect and Select follow the current form owner when an external form is replaced.

@@ -20,6 +20,7 @@ import {
 import { createListbox, uniqueListboxItems } from "../behaviors";
 import { bindAgentActions } from "../internal/agent-actions";
 import { bindFormReset } from "../internal/native-form";
+import { createSuggestionInput, type SuggestionInput } from "../internal/suggestion-input";
 import {
   createPopup,
   registerPopupShortcut,
@@ -158,7 +159,8 @@ interface Scope {
     event?: Event,
     source?: "agent",
   ): boolean;
-  bindReset(input: HTMLInputElement): () => void;
+  bindReset(input: HTMLInputElement, editing: SuggestionInput): () => void;
+  recordDraft(): number;
   requestOpen(
     open: boolean,
     reason: AutocompleteOpenChangeReason,
@@ -237,6 +239,7 @@ export function Autocomplete(
   const inputIdInput = signal<MaybeSignal<string | undefined>>(providedId ?? base);
   const localValue = signal(defaultValue);
   let revision = 0;
+  let lastWrite = 0;
   const localOpen = signal(defaultOpen);
   const hasEmpty = signal(false);
   const requested = open === undefined ? localOpen : open;
@@ -319,7 +322,7 @@ export function Autocomplete(
     onValueChange?.(next, details);
     if (details.canceled) return false;
     if (value === undefined) {
-      revision++;
+      lastWrite = ++revision;
       localValue.value = next;
     }
     return true;
@@ -413,17 +416,18 @@ export function Autocomplete(
     requestOpen,
     keydown,
     hasEmpty,
-    bindReset(input) {
+    recordDraft: () => ++revision,
+    bindReset(input, editing) {
       return bindFormReset(
         input,
         () => revision,
-        (superseded) => {
+        (_, capturedRevision) => {
           if (scope.input !== input) return;
-          if (!superseded && value === undefined) localValue.value = defaultValue;
-          input.value = state.value.value;
+          if (value === undefined && lastWrite <= capturedRevision) localValue.value = defaultValue;
+          editing.reset(input, capturedRevision);
           requestOpen(false, "imperative");
         },
-        { defer: "task" },
+        { defer: "task", track: editing.trackReset },
       );
     },
     activeId: () => {
@@ -559,53 +563,23 @@ export function AutocompleteInput({ render, ref, ...props }: AutocompletePartPro
   if (props.id !== undefined)
     scope.inputIdInput.value = props.id as MaybeSignal<string | undefined>;
   const releaseFieldId = registerFieldControlId(scope.inputId);
-  let composing = false;
-  const composingState = signal(false);
-  const compositionValue = signal(scope.state.value.value);
-  const displayedValue = derived(() =>
-    composingState.value ? compositionValue.value : scope.state.value.value,
-  );
+  const editing = createSuggestionInput({
+    value: scope.state.value,
+    props,
+    recordDraft: scope.recordDraft,
+    propose: (next, event) => scope.requestValue(next, "input-edit", event),
+    onEdit(event) {
+      scope.active.value = null;
+      scope.requestOpen(true, "input-edit", event);
+    },
+    onNavigate: scope.keydown,
+  });
   const invalid = deferStaticAttribute(
     derived(() => {
       const value = unwrap(props["aria-invalid"] ?? scope.rootProps["aria-invalid"]);
       return typeof value === "boolean" ? String(value) : value;
     }),
   );
-  let compositionFinished = false;
-  let previousSelection:
-    | {
-        start: number | null;
-        end: number | null;
-        direction: "forward" | "backward" | "none" | null;
-      }
-    | undefined;
-  let keyboard: KeyboardEvent | undefined;
-  const applyInput = (event: Event) => {
-    const input = event.currentTarget as HTMLInputElement;
-    if (!event.defaultPrevented)
-      scope.requestValue(
-        input.value,
-        "input-edit",
-        keyboard && event.timeStamp - keyboard.timeStamp < 750 ? keyboard : event,
-      );
-    keyboard = undefined;
-    if (input.value !== scope.state.value.value) {
-      input.value = scope.state.value.value;
-      if (
-        previousSelection?.start !== null &&
-        previousSelection?.start !== undefined &&
-        previousSelection.end !== null
-      )
-        input.setSelectionRange(
-          previousSelection.start,
-          previousSelection.end,
-          previousSelection.direction ?? undefined,
-        );
-    }
-    previousSelection = undefined;
-    scope.active.value = null;
-    scope.requestOpen(true, "input-edit", event);
-  };
   const bindings: Props = {
     ...scope.rootProps,
     ...props,
@@ -629,44 +603,7 @@ export function AutocompleteInput({ render, ref, ...props }: AutocompletePartPro
     "aria-activedescendant": derived(() => scope.activeId()),
     "aria-describedby": props["aria-describedby"] ?? scope.rootProps["aria-describedby"],
     "aria-invalid": invalid,
-    value: displayedValue,
-    onBeforeInput(event: InputEvent) {
-      if (typeof props.onBeforeInput === "function") props.onBeforeInput(event);
-      const input = event.currentTarget as HTMLInputElement;
-      if (!composing || !previousSelection)
-        previousSelection = {
-          start: input.selectionStart,
-          end: input.selectionEnd,
-          direction: input.selectionDirection,
-        };
-    },
-    onInput(event: Event) {
-      if (typeof props.onInput === "function") props.onInput(event);
-      if (composing || (event as InputEvent).isComposing) return;
-      if (compositionFinished) {
-        compositionFinished = false;
-        if ((event.currentTarget as HTMLInputElement).value === scope.state.value.value) return;
-      }
-      applyInput(event);
-    },
-    onCompositionStart(event: CompositionEvent) {
-      compositionValue.value = (event.currentTarget as HTMLInputElement).value;
-      composing = true;
-      composingState.value = true;
-      if (typeof props.onCompositionStart === "function") props.onCompositionStart(event);
-    },
-    onCompositionEnd(event: CompositionEvent) {
-      composing = false;
-      if (typeof props.onCompositionEnd === "function") props.onCompositionEnd(event);
-      applyInput(event);
-      composingState.value = false;
-      compositionFinished = true;
-    },
-    onKeyDown(event: KeyboardEvent) {
-      if (typeof props.onKeyDown === "function") props.onKeyDown(event);
-      keyboard = event.defaultPrevented ? undefined : event;
-      if (!event.defaultPrevented && !composing) scope.keydown(event);
-    },
+    ...editing.bindings,
     ref: [
       composePartRef(scope.parts.input),
       () => releaseFieldId,
@@ -674,9 +611,10 @@ export function AutocompleteInput({ render, ref, ...props }: AutocompletePartPro
       (element: HTMLInputElement) => {
         scope.input = element;
         element.defaultValue = scope.state.value.value;
-        const releaseReset = scope.bindReset(element);
+        const releaseReset = scope.bindReset(element, editing);
         return () => {
           releaseReset();
+          editing.dispose();
           if (scope.input === element) scope.input = null;
         };
       },

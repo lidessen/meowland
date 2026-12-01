@@ -2,13 +2,16 @@
 export function bindFormReset(
   control: HTMLInputElement | HTMLFieldSetElement | HTMLSelectElement,
   readRevision: () => number,
-  afterReset: (superseded: boolean) => void,
+  afterReset: (superseded: boolean, revision: number) => void,
   {
     defer = "microtask",
     ownsForm = (target) => target === control.form,
+    track,
   }: {
     defer?: "microtask" | "task";
     ownsForm?: (target: EventTarget | null) => boolean;
+    /** Records a pending reset and releases it after the default action or cancellation. */
+    track?: (revision: number) => (() => void) | undefined;
   } = {},
 ) {
   let active = true;
@@ -23,8 +26,13 @@ export function bindFormReset(
       return;
     if (!ownsForm(event.target)) return;
     const revision = readRevision();
+    const untrack = track?.(revision);
     const finish = () => {
-      if (active && !event.defaultPrevented) afterReset(readRevision() !== revision);
+      try {
+        if (active && !event.defaultPrevented) afterReset(readRevision() !== revision, revision);
+      } finally {
+        untrack?.();
+      }
     };
     if (defer === "task") setTimeout(finish, 0);
     else queueMicrotask(finish);

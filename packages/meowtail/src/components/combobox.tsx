@@ -20,6 +20,7 @@ import {
 import { createListbox, uniqueListboxItems } from "../behaviors";
 import { bindAgentActions } from "../internal/agent-actions";
 import { bindFormReset } from "../internal/native-form";
+import { createSuggestionInput, type SuggestionInput } from "../internal/suggestion-input";
 import {
   createPopup,
   registerPopupShortcut,
@@ -148,6 +149,8 @@ interface Scope {
   records: ReadableSignal<readonly ComboboxItemData[]>;
   active: ReturnType<typeof signal<string | null>>;
   input: HTMLInputElement | null;
+  editing?: SuggestionInput;
+  recordDraft(): number;
   native: HTMLSelectElement | null;
   enhanced: ReturnType<typeof signal<boolean>>;
   compositionDirty: ReturnType<typeof signal<boolean>>;
@@ -235,6 +238,7 @@ export function Combobox(
   const inputIdInput = signal<MaybeSignal<string | undefined>>(providedId ?? base);
   const localValue = signal<string | null>(defaultValue);
   let revision = 0;
+  let lastWrite = 0;
   const initialValue = value === undefined ? defaultValue : unwrap(value);
   const initialItem = unwrap(items).find((item) => item.value === initialValue && !item.disabled);
   const draft = signal(initialItem ? (initialItem.label ?? initialItem.value) : "");
@@ -354,7 +358,7 @@ export function Combobox(
     const details = createChangeDetails(reason, event, source);
     onValueChange?.(next, details);
     if (details.canceled) return false;
-    if (value === undefined || state.value.value === next) revision++;
+    if (value === undefined || state.value.value === next) lastWrite = ++revision;
     if (value === undefined) localValue.value = next;
     if (state.value.value === next) {
       const item = records.value.find((item) => item.value === next && !item.disabled);
@@ -369,7 +373,7 @@ export function Combobox(
     const details = createChangeDetails("input-edit", event);
     onInputValueChange?.(next, details);
     if (details.canceled) return false;
-    revision++;
+    lastWrite = ++revision;
     draft.value = next;
     invalidated.value = false;
     syncNative();
@@ -461,6 +465,7 @@ export function Combobox(
     records,
     active,
     input: null,
+    recordDraft: () => ++revision,
     native: null,
     enhanced,
     compositionDirty,
@@ -651,20 +656,19 @@ export function Combobox(
               const releaseReset = bindFormReset(
                 element,
                 () => revision,
-                (superseded) => {
+                (_, capturedRevision) => {
                   if (scope.native !== element) return;
-                  if (!superseded) {
+                  if (lastWrite <= capturedRevision) {
                     if (value === undefined) localValue.value = defaultValue;
                     invalidated.value = false;
-                    compositionDirty.value = false;
                     const item = eligible.value;
                     draft.value = item ? (item.label ?? item.value) : "";
                   }
+                  if (scope.input) scope.editing?.reset(scope.input, capturedRevision);
                   syncNative();
-                  if (scope.input) scope.input.value = draft.value;
                   requestOpen(false, "imperative");
                 },
-                { defer: "task" },
+                { defer: "task", track: (previous) => scope.editing?.trackReset(previous) },
               );
               queueMicrotask(() => {
                 if (scope.native === element) element.selectedIndex = selectedIndex();
@@ -733,46 +737,21 @@ export function ComboboxInput({ render, ref, ...props }: ComboboxPartProps) {
   if (props.id !== undefined)
     scope.inputIdInput.value = props.id as MaybeSignal<string | undefined>;
   const releaseFieldId = registerFieldControlId(scope.inputId);
-  let composing = false;
-  const composingState = signal(false);
-  const compositionValue = signal(scope.state.inputValue.value);
-  const displayedValue = derived(() =>
-    composingState.value ? compositionValue.value : scope.state.inputValue.value,
-  );
-  let compositionFinished = false;
-  let previousSelection:
-    | {
-        start: number | null;
-        end: number | null;
-        direction: "forward" | "backward" | "none" | null;
-      }
-    | undefined;
-  let keyboard: KeyboardEvent | undefined;
-  const applyInput = (event: Event) => {
-    const input = event.currentTarget as HTMLInputElement;
-    if (!event.defaultPrevented)
-      scope.requestInputValue(
-        input.value,
-        keyboard && event.timeStamp - keyboard.timeStamp < 750 ? keyboard : event,
-      );
-    keyboard = undefined;
-    if (input.value !== scope.state.inputValue.value) {
-      input.value = scope.state.inputValue.value;
-      if (
-        previousSelection?.start !== null &&
-        previousSelection?.start !== undefined &&
-        previousSelection.end !== null
-      )
-        input.setSelectionRange(
-          previousSelection.start,
-          previousSelection.end,
-          previousSelection.direction ?? undefined,
-        );
-    }
-    previousSelection = undefined;
-    scope.active.value = null;
-    scope.requestOpen(true, "input-edit", event);
-  };
+  const editing = createSuggestionInput({
+    value: scope.state.inputValue,
+    props,
+    recordDraft: scope.recordDraft,
+    propose: scope.requestInputValue,
+    onEdit(event) {
+      scope.active.value = null;
+      scope.requestOpen(true, "input-edit", event);
+    },
+    onNavigate: scope.keydown,
+    onCompositionChange(draft) {
+      scope.compositionDirty.value = draft !== null && draft !== scope.state.inputValue.value;
+      scope.syncNative();
+    },
+  });
   const bindings: Props = {
     ...scope.rootProps,
     ...props,
@@ -807,63 +786,22 @@ export function ComboboxInput({ render, ref, ...props }: ComboboxPartProps) {
         unwrap(props["aria-invalid"] ?? scope.rootProps["aria-invalid"]) ??
         (scope.invalid.value ? "true" : undefined),
     ),
-    value: displayedValue,
-    onBeforeInput(event: InputEvent) {
-      if (typeof props.onBeforeInput === "function") props.onBeforeInput(event);
-      const input = event.currentTarget as HTMLInputElement;
-      if (!composing || !previousSelection)
-        previousSelection = {
-          start: input.selectionStart,
-          end: input.selectionEnd,
-          direction: input.selectionDirection,
-        };
-    },
-    onInput(event: Event) {
-      if (typeof props.onInput === "function") props.onInput(event);
-      if (composing || (event as InputEvent).isComposing) {
-        scope.compositionDirty.value =
-          (event.currentTarget as HTMLInputElement).value !== scope.state.inputValue.value;
-        scope.syncNative();
-        return;
-      }
-      if (compositionFinished) {
-        compositionFinished = false;
-        if ((event.currentTarget as HTMLInputElement).value === scope.state.inputValue.value)
-          return;
-      }
-      applyInput(event);
-    },
-    onCompositionStart(event: CompositionEvent) {
-      compositionValue.value = (event.currentTarget as HTMLInputElement).value;
-      composing = true;
-      composingState.value = true;
-      if (typeof props.onCompositionStart === "function") props.onCompositionStart(event);
-    },
-    onCompositionEnd(event: CompositionEvent) {
-      composing = false;
-      if (typeof props.onCompositionEnd === "function") props.onCompositionEnd(event);
-      applyInput(event);
-      scope.compositionDirty.value = false;
-      scope.syncNative();
-      composingState.value = false;
-      compositionFinished = true;
-    },
-    onKeyDown(event: KeyboardEvent) {
-      if (typeof props.onKeyDown === "function") props.onKeyDown(event);
-      keyboard = event.defaultPrevented ? undefined : event;
-      if (!event.defaultPrevented && !composing) scope.keydown(event);
-    },
+    ...editing.bindings,
     ref: [
       composePartRef(scope.parts.input),
       () => releaseFieldId,
       ref,
       (element: HTMLInputElement) => {
         scope.input = element;
+        scope.editing = editing;
         element.defaultValue = scope.state.inputValue.value;
         scope.enhanced.value = true;
         return () => {
+          editing.dispose();
           if (scope.input === element) {
             scope.input = null;
+            scope.editing = undefined;
+            scope.compositionDirty.value = false;
             scope.enhanced.value = false;
           }
         };

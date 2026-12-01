@@ -846,8 +846,8 @@
         "default": "neutral"
       },
       "size": {
-        "values": ["small", "medium"],
-        "default": "medium"
+        "values": ["small", "default"],
+        "default": "default"
       }
     },
     "props": [
@@ -7135,8 +7135,8 @@
         "default": "neutral"
       },
       "variant": {
-        "values": ["label", "path"],
-        "default": "label"
+        "values": ["default", "mono"],
+        "default": "default"
       }
     },
     "props": [

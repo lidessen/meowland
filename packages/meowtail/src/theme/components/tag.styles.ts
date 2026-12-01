@@ -46,7 +46,7 @@ export const tagStyles = css`
       color: ${uiTokens.status.danger};
       font-weight: ${uiTokens.type.weight.semibold};
     }
-    ${tagOptions.when({ variant: "path" })} {
+    ${tagOptions.when({ variant: "mono" })} {
       display: inline-block;
       max-width: 100%;
       overflow: hidden;

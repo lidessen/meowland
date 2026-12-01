@@ -20,6 +20,6 @@ Badge.meta = {
   name: "badge",
   parts: ["root"],
   style: defineStyleProps(badgeOptions, {
-    defaults: { variant: "soft", tone: "neutral", size: "medium" },
+    defaults: { variant: "soft", tone: "neutral", size: "default" },
   }),
 } as const;

@@ -49,13 +49,13 @@ test("counts use Badge and paths use Tag with separate style axes", () => {
       <Badge size="small" variant="outline" tone="warning">
         1
       </Badge>
-      <Tag variant="path">docs/ui.md</Tag>
+      <Tag variant="mono">docs/ui.md</Tag>
     </div>,
   );
   expect(html).toContain("<span");
   expect(html).toContain('data-option-badge-variant="outline"');
   expect(html).toContain('data-option-badge-tone="warning"');
-  expect(html).toContain('data-option-tag-variant="path"');
+  expect(html).toContain('data-option-tag-variant="mono"');
 });
 
 test("process group keeps native details and one row per step", () => {

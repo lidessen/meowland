@@ -42,5 +42,5 @@ export function Tag(
 Tag.meta = {
   name: "tag",
   parts: ["root", "remove"],
-  style: defineStyleProps(tagOptions, { defaults: { tone: "neutral", variant: "label" } }),
+  style: defineStyleProps(tagOptions, { defaults: { tone: "neutral", variant: "default" } }),
 } as const;

@@ -11,8 +11,13 @@ export const TagStory = defineStory({
   component: "Tag",
   variant: "Neutral, accent and warning",
   description:
-    "Tags label categories and facts next to content. Accent marks the current item, and the path variant sets file paths, model IDs and versions in a monospace font.",
-  covers: ["Tag tone neutral/accent/warning", "variant label/path", "long path", "light and dark"],
+    "Tags label categories and facts next to content. Accent marks the current item, and the mono variant sets file paths, model IDs and versions in a monospace font.",
+  covers: [
+    "Tag tone neutral/accent/warning",
+    "variant default/mono",
+    "long path",
+    "light and dark",
+  ],
   render() {
     return (
       <SchemePair>
@@ -25,12 +30,12 @@ export const TagStory = defineStory({
               <Tag tone="warning">Needs attention</Tag>
             </Inline>
             <Inline gap="group" align="center">
-              <Tag variant="path">docs/records/x.md</Tag>
-              <Tag variant="path">deepseek-v4.1-flash</Tag>
-              <Tag variant="path">v0.1.0</Tag>
+              <Tag variant="mono">docs/records/x.md</Tag>
+              <Tag variant="mono">deepseek-v4.1-flash</Tag>
+              <Tag variant="mono">v0.1.0</Tag>
             </Inline>
             <div style={{ maxWidth: "260px" }}>
-              <Tag variant="path">
+              <Tag variant="mono">
                 docs/records/2026-10-09-ui-systematic-design/reference/original.png
               </Tag>
             </div>

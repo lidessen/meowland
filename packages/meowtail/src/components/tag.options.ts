@@ -7,6 +7,6 @@ export const tagOptions = defineOptions("tag", {
    * priority, a passing check or a failure.
    */
   tone: ["neutral", "accent", "warning", "success", "danger"],
-  /** Use path for a monospace file path, identifier or version. */
-  variant: ["label", "path"],
+  /** Use mono for a monospace file path, identifier or version. */
+  variant: ["default", "mono"],
 });

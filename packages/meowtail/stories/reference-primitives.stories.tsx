@@ -79,7 +79,7 @@ export const KbdStory = defineStory({
     </Specimens>
   ),
 });
-export const StateDotStory = defineStory({
+export const StatusDotStepsStory = defineStory({
   id: "state-dot",
   title: "Status Dot · States and steps",
   group: "Feedback and labels",

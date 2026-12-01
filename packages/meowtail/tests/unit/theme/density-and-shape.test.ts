@@ -134,7 +134,9 @@ test("the glass surface is translucent over a blur with a solid fallback", () =>
   `.text;
   expect(body).toContain(`background: ${uiTokens.surface.overlay};`);
   expect(body).toContain("@supports (backdrop-filter: blur(1px))");
-  expect(body).toContain("@media (not (prefers-reduced-transparency: reduce))");
+  expect(body).toMatch(
+    /@media \(prefers-reduced-transparency: reduce\)\s*\{[^}]*backdrop-filter: none;/,
+  );
   expect(body).toContain(`backdrop-filter: ${uiTokens.effect.backdrop};`);
   expect(body).toContain(`background: ${uiTokens.surface.glass};`);
   expect(auditCSS(standardTheme.cssText, standardAuditRules)).toEqual([]);

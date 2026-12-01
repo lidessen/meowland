@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
+import { fullTabKey } from "../keyboard";
 
 const part = (name: string) => `[data-slot="card-${name}"]`;
 const header = (card: Locator) => card.locator(`:scope > ${part("header")}`);
@@ -18,6 +19,7 @@ async function boxes(card: Locator) {
 
 test("card actions stay beside wide copy and follow narrow copy without changing the draft", async ({
   page,
+  browserName,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto("/canvas.html?story=card-responsive-header");
@@ -41,7 +43,7 @@ test("card actions stay beside wide copy and follow narrow copy without changing
   expect(await original!.evaluate((node) => node.isConnected)).toBe(true);
   const actions = header(sidebar).getByRole("button");
   await actions.first().focus();
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(fullTabKey(browserName));
   await expect(actions.nth(1)).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
@@ -68,6 +70,7 @@ test("intrinsic cards retain readable content and optional descriptions leave no
   const titleOnly = page.locator('[data-card-responsive="title-only"]');
   const broad = await boxes(titleOnly);
   expect(broad.header.height).toBeCloseTo(Math.max(broad.title.height, broad.action.height), 0);
+  expect(broad.action.right).toBeLessThanOrEqual(broad.header.right + 1);
   await page.setViewportSize({ width: 390, height: 360 });
   const narrow = await boxes(titleOnly);
   expect(narrow.action.y).toBeGreaterThanOrEqual(narrow.title.bottom);

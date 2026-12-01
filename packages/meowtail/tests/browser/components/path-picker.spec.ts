@@ -1,12 +1,14 @@
 import { expect, test } from "@playwright/test";
+import { fullTabKey } from "../keyboard";
 
 test("path chooser preserves manual editing, cancellation, errors and keyboard focus", async ({
   page,
+  browserName,
 }) => {
   await page.goto("/canvas.html?story=path-picker-lifecycle");
   const input = page.getByRole("textbox", { name: "Directory", exact: true });
   await input.fill("/manual");
-  await input.press("Tab");
+  await input.press(fullTabKey(browserName));
   const browse = page.getByRole("button", { name: "Browse directories…" });
   await expect(browse).toBeFocused();
   await page.keyboard.press("Enter");
@@ -21,7 +23,7 @@ test("path chooser preserves manual editing, cancellation, errors and keyboard f
   ).toBeVisible();
   await expect(input).toHaveValue("/manual");
   await browse.click();
-  await page.getByRole("button", { name: "Resolve selection" }).click();
+  await page.getByRole("button", { name: "Resolve selection" }).press("Enter");
   await expect(input).toHaveValue("/selected");
   await expect(page.getByRole("button", { name: "Resolve selection" })).toBeFocused();
 });

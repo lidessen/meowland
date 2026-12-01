@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { grantClipboard } from "../clipboard";
 const part = (name: string) => `[data-slot="${name}"]`;
 
 test.beforeEach(async ({ page }) => {
@@ -9,8 +10,9 @@ test.beforeEach(async ({ page }) => {
 test("native keyboard disclosure preserves its node, copy focus and fold across streamed data", async ({
   page,
   context,
+  browserName,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await grantClipboard(context, browserName);
   const tool = page.locator(part("chat-tool-call")).first();
   const summary = tool.locator(":scope > summary");
   await expect(tool.locator(part("chat-tool-call-output"))).not.toBeVisible();

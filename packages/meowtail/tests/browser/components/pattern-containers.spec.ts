@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { fullTabKey } from "../keyboard";
 
 test("action rails anchor groups and keep submit visible; meta rows keep facts and progress reachable", async ({
   page,
@@ -57,6 +58,7 @@ test("action rails anchor groups and keep submit visible; meta rows keep facts a
 
 test("narrow action rails keep long labels and fixed icon actions visible and operable", async ({
   page,
+  browserName,
 }) => {
   await page.setViewportSize({ width: 390, height: 500 });
   await page.goto("/canvas.html?story=pattern-containers");
@@ -115,14 +117,16 @@ test("narrow action rails keep long labels and fixed icon actions visible and op
 
     const actions = rail.locator("button");
     await actions.first().focus();
-    for (const action of await actions.all()) {
+    const buttons = await actions.all();
+    for (const action of buttons) {
       await expect(action).toBeFocused();
       await page.keyboard.press("Enter");
       await expect(action).toHaveAttribute("data-activations", "1");
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(fullTabKey(browserName));
+    }
+    for (const action of buttons) {
       await action.click();
       await expect(action).toHaveAttribute("data-activations", "2");
-      await page.keyboard.press("Tab");
     }
   }
 });

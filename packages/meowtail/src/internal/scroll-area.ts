@@ -88,6 +88,7 @@ export function createScrollAreaEngine(options: {
   let observedHeight = 0;
   let observedClientHeight = 0;
   let observedTop = 0;
+  let cancelFocusScroll = () => {};
   const bars = new Map<ScrollAreaAxis, HTMLElement>();
   const thumbs = new Map<ScrollAreaAxis, HTMLElement>();
   const activeDrags = new Map<ScrollAreaAxis, () => void>();
@@ -209,6 +210,17 @@ export function createScrollAreaEngine(options: {
   };
   const userInput = () => {
     jumpingToEnd = false;
+    cancelFocusScroll();
+  };
+  const keepEndOnBlur = () => {
+    const view = viewport?.ownerDocument.defaultView;
+    if (!view || !sticking || !atEnd()) return;
+    // WebKit can shift a focused scroller as it loses focus, without resizing its content.
+    cancelFocusScroll();
+    const frame = view.requestAnimationFrame(() => {
+      if (sticking && atEnd()) resize();
+    });
+    cancelFocusScroll = () => view.cancelAnimationFrame(frame);
   };
   const binding: Binding = {
     scrollToEnd: (settings) => {
@@ -301,6 +313,7 @@ export function createScrollAreaEngine(options: {
         oldAnchor = element.style.getPropertyValue("overflow-anchor");
         oldAnchorPriority = element.style.getPropertyPriority("overflow-anchor");
         element.style.setProperty("overflow-anchor", "none");
+        element.addEventListener("blur", keepEndOnBlur);
       }
       element.addEventListener("scroll", scroll, { passive: true });
       for (const event of ["wheel", "touchstart", "pointerdown", "keydown"])
@@ -312,6 +325,8 @@ export function createScrollAreaEngine(options: {
           element.removeEventListener(event, userInput);
         observer?.disconnect();
         if (options.stickToEnd) {
+          element.removeEventListener("blur", keepEndOnBlur);
+          cancelFocusScroll();
           if (oldAnchor) element.style.setProperty("overflow-anchor", oldAnchor, oldAnchorPriority);
           else element.style.removeProperty("overflow-anchor");
         }

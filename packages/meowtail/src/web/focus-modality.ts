@@ -19,8 +19,14 @@ function track(document: Document) {
     set("pointer");
   };
   const onKey = (event: KeyboardEvent) => {
-    // A lone modifier or an application shortcut is not a move through the page.
-    if (modifiers.has(event.key) || event.metaKey || event.ctrlKey || event.altKey) return;
+    // Option+Tab is sequential keyboard navigation in Safari.
+    if (
+      modifiers.has(event.key) ||
+      event.metaKey ||
+      event.ctrlKey ||
+      (event.altKey && event.key !== "Tab")
+    )
+      return;
     set("keyboard");
   };
   const onClick = (event: MouseEvent) => {

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { fullTabKey } from "../keyboard";
 
 async function settleAnimations(element: import("@playwright/test").Locator) {
   await element.evaluate(async (node) => {
@@ -6,7 +7,10 @@ async function settleAnimations(element: import("@playwright/test").Locator) {
   });
 }
 
-test("utility class values compose on Buttons and retain state rules", async ({ page }) => {
+test("utility class values compose on Buttons and retain state rules", async ({
+  page,
+  browserName,
+}) => {
   await page.goto("/canvas.html?story=utility-classes");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   await page
@@ -63,11 +67,11 @@ test("utility class values compose on Buttons and retain state rules", async ({ 
   await probe.hover();
   await expect.poll(() => background(probe)).not.toBe(resting);
   await arrayButton.focus();
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(fullTabKey(browserName));
   await expect(activeButton).toBeFocused();
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(fullTabKey(browserName));
   await expect(outlineButton).toBeFocused();
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(fullTabKey(browserName));
   await expect(probe).toBeFocused();
   await expect(probe).toHaveCSS("outline-style", "solid");
   await probe.evaluate((element: HTMLButtonElement) => {

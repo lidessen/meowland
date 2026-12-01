@@ -1,10 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { grantClipboard } from "../clipboard";
 
 test("code highlighting loads asynchronously without changing source or copy", async ({
   page,
   context,
+  browserName,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await grantClipboard(context, browserName);
   await page.goto("/canvas.html?story=code-block");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   const block = page.locator('[data-slot="code-block"]').first();
@@ -34,8 +36,12 @@ test("code highlighting loads asynchronously without changing source or copy", a
   await expect(block.locator('[data-slot="code-block-language"]')).toHaveText("TypeScript");
 });
 
-test("output folds preserve terminal tail and copy full raw payload", async ({ page, context }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+test("output folds preserve terminal tail and copy full raw payload", async ({
+  page,
+  context,
+  browserName,
+}) => {
+  await grantClipboard(context, browserName);
   await page.goto("/canvas.html?story=output-blocks");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   const terminal = page.locator('[data-slot="terminal-block"]');
@@ -71,8 +77,9 @@ test("JSON expands lazily and lightbox returns keyboard focus", async ({ page })
 test("JSON keyboard expansion and copy keep branch identity and failure visible", async ({
   page,
   context,
+  browserName,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await grantClipboard(context, browserName);
   await page.goto("/canvas.html?story=json-tree-states");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   const summary = page
@@ -99,8 +106,9 @@ test("JSON keyboard expansion and copy keep branch identity and failure visible"
 test("annotated code wraps at phone width and copies source rather than the gutter", async ({
   page,
   context,
+  browserName,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await grantClipboard(context, browserName);
   await page.setViewportSize({ width: 390, height: 760 });
   await page.goto("/canvas.html?story=code-block-annotated");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");

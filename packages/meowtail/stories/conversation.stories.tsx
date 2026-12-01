@@ -1,5 +1,5 @@
 import { uiTokens } from "meowtail/theme";
-import { h, type Child } from "meowjsx";
+import { h, keyed, type Child } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import { ChatConversation, ChatMessageList, ChatMessage, Button, Stack, Inline } from "meowtail";
@@ -15,6 +15,7 @@ export const ConversationReading = defineStory({
     "Scroll up and add replies: your reading position stays put. Back to latest message floats over the bottom edge, and once used the view follows new replies again.",
   covers: [
     "ChatConversation",
+    "ChatConversationLatest",
     "ChatMessageList",
     "streaming",
     "scroll",
@@ -22,28 +23,7 @@ export const ConversationReading = defineStory({
     "cleanup",
   ],
   render: () => {
-    let count = 8;
-    const renderMessages = (): Child =>
-      Array.from({ length: count }, (_, index) => (
-        <ChatMessage
-          role={index % 2 ? "assistant" : "user"}
-          author={index % 2 ? "Assistant" : "You"}
-        >
-          <p>
-            {index % 2
-              ? `Reply ${index + 1}: I checked the narrow-screen layout of the page. Long file names must keep their full name, and tool feedback should stay next to its message.`
-              : `Message ${index + 1}: Continue checking the reading experience and list the items that need my decision.`}
-          </p>
-          {index % 2 ? (
-            <p>
-              This paragraph is local content for observing scrolling. While you review earlier
-              messages, a new reply does not force you away from your current reading position;
-              return to the latest message when you are ready.
-            </p>
-          ) : null}
-        </ChatMessage>
-      ));
-    const messages = signal<Child>(renderMessages());
+    const messages = signal(Array.from({ length: 8 }, (_, index) => index));
     const latestText = signal("");
     const makeView = () => (
       <ChatConversation
@@ -55,7 +35,32 @@ export const ConversationReading = defineStory({
         }}
       >
         <ChatMessageList>
-          {messages}
+          {keyed(
+            messages,
+            (index) => index,
+            (message) => {
+              const index = message.value;
+              return (
+                <ChatMessage
+                  role={index % 2 ? "assistant" : "user"}
+                  author={index % 2 ? "Assistant" : "You"}
+                >
+                  <p>
+                    {index % 2
+                      ? `Reply ${index + 1}: I checked the narrow-screen layout of the page. Long file names must keep their full name, and tool feedback should stay next to its message.`
+                      : `Message ${index + 1}: Continue checking the reading experience and list the items that need my decision.`}
+                  </p>
+                  {index % 2 ? (
+                    <p>
+                      This paragraph is local content for observing scrolling. While you review
+                      earlier messages, a new reply does not force you away from your current
+                      reading position; return to the latest message when you are ready.
+                    </p>
+                  ) : null}
+                </ChatMessage>
+              );
+            },
+          )}
           <p>{latestText}</p>
         </ChatMessageList>
       </ChatConversation>
@@ -68,8 +73,7 @@ export const ConversationReading = defineStory({
           <Button
             variant="outline"
             onClick={() => {
-              count += 1;
-              messages.value = renderMessages();
+              messages.value = [...messages.value, messages.value.length];
             }}
           >
             Add a reply

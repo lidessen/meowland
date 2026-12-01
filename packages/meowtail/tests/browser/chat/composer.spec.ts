@@ -29,7 +29,7 @@ test("draft attachments preview and remove independently; failure preserves the 
   const draft = page.getByRole("textbox", { name: "Working draft" });
   await draft.fill("Check these two materials first.");
   const preview = page.getByRole("button", { name: "Preview workspace-sketch.svg", exact: true });
-  await preview.click();
+  await preview.press("Enter");
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(preview).toBeFocused();

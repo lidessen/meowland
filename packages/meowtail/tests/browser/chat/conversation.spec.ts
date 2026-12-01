@@ -9,9 +9,14 @@ test("conversation preserves reading during output and resize, resumes latest, a
   const latest = page.getByRole("button", { name: "Back to latest message" });
   const distance = () =>
     viewport.evaluate((el) => el.scrollHeight - el.clientHeight - el.scrollTop);
+  const firstMessage = viewport.getByText(/^Message 1:/);
+  const original = await firstMessage.elementHandle();
   await expect.poll(distance).toBeLessThan(2);
   await page.getByRole("button", { name: "Add a reply" }).click();
   await expect.poll(distance).toBeLessThan(2);
+  expect(await firstMessage.evaluate((element, previous) => element === previous, original)).toBe(
+    true,
+  );
   await viewport.evaluate((el) => {
     el.scrollTop = 120;
   });

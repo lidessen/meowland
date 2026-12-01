@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
+import { fullTabKey } from "../keyboard";
 
 test("long content and action groups stay within a narrow container in a wide window", async ({
   page,
+  browserName,
 }) => {
   await page.setViewportSize({ width: 1100, height: 760 });
   await page.goto("/canvas.html?story=content-boundaries");
@@ -51,7 +53,7 @@ test("long content and action groups stay within a narrow container in a wide wi
 
   const inspect = page.getByRole("button", { name: "Inspect record", exact: true });
   await page.getByRole("button", { name: "Toggle details", exact: true }).focus();
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(fullTabKey(browserName));
   await expect(inspect).toBeFocused();
   expect(
     await inspect.evaluate((node) => {

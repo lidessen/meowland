@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { fullTabKey } from "../keyboard";
 
 test.describe("touch button sizes", () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
@@ -143,13 +144,14 @@ for (const scheme of ["light", "dark"]) {
 
   test(`Studio ${scheme} buttons expose keyboard focus and disabled controls remain inert`, async ({
     page,
+    browserName,
   }) => {
     await page.goto("/canvas.html?story=buttons");
     await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
     const appearance = page.getByRole("combobox", { name: "Appearance", exact: true });
     await appearance.selectOption(scheme);
     await appearance.focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(fullTabKey(browserName));
     const save = page.getByRole("button", { name: "Save changes", exact: true });
     await expect(save).toBeFocused();
     expect(
@@ -165,7 +167,7 @@ for (const scheme of ["light", "dark"]) {
     await page.keyboard.press("Enter");
     await expect(page.locator("[data-feedback]")).toHaveText("Saved the local sample.");
     await page.getByRole("button", { name: "Continue editing", exact: true }).focus();
-    await page.keyboard.press("Tab");
+    await page.keyboard.press(fullTabKey(browserName));
     await expect(
       page.getByRole("button", { name: "Discard local draft", exact: true }),
     ).toBeFocused();

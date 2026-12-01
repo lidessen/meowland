@@ -1,10 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { grantClipboard } from "../clipboard";
 
 test("highlighted read window keeps file numbering, grammar context, focus and raw copy", async ({
   page,
   context,
+  browserName,
 }) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await grantClipboard(context, browserName);
   await page.goto("/canvas.html?story=read-highlight");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   const read = page.locator('[data-slot="read-block"]').first();

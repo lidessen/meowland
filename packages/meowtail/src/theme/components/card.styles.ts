@@ -47,8 +47,8 @@ ${cardHeaderPartRefs.root} {
   min-width: 0;
 }
 :where(${cardHeaderPartRefs.root}:has(> ${cardActionPartRefs.root})) {
-  /* Tracks collapse at the card's own width without size containment affecting intrinsic cards. */
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, ${uiTokens.layout.gridNormal}), max-content));
+  /* Fit up to two tracks within the card's own width, including for intrinsic cards. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(${uiTokens.layout.gridNormal}, calc(100% / 3))), max-content));
   grid-auto-flow: row dense;
   justify-content: space-between;
 }

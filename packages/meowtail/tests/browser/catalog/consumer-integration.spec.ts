@@ -100,7 +100,7 @@ test("Meowtail local form validation, composer callback and attachment preview w
     name: "Preview component-design-language-and-interaction-states.md",
     exact: true,
   });
-  await preview.click();
+  await preview.press("Enter");
   await expect(page.getByRole("dialog")).toContainText("Built-in Markdown example");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).not.toBeVisible();

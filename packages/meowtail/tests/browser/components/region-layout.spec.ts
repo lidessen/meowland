@@ -19,7 +19,7 @@ test("region layout keeps bounded geometry and returns focus without remounting 
   await page.setViewportSize({ width: 390, height: 640 });
   await expect(layout).toHaveAttribute("data-compact", "true");
   await expect(listButton).toBeVisible();
-  await listButton.click();
+  await listButton.press("Enter");
   await expect(page.getByRole("textbox", { name: "Message draft" })).toHaveValue("keep this draft");
   await expect(page.locator('[data-region="list"]')).toHaveAttribute("inert", "");
   await page.getByRole("button", { name: "Back to list" }).click();

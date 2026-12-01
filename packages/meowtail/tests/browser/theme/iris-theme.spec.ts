@@ -106,8 +106,7 @@ test("glass chrome is translucent over a blur with a solid fallback in the rule"
   });
   expect(glass.background).toMatch(/^rgba\(/);
   expect(glass.blur).toContain("blur(18px)");
-  // Chromium cannot emulate reduced transparency, so read the rule: the base paint is solid and
-  // the translucent paint sits inside a support test and a reduced-transparency opt-out.
+  // Read the fallback and the preference override as well as the computed blur above.
   const text = await page.evaluate(() => {
     const found: string[] = [];
     const inspect = (rules: CSSRuleList, groups: readonly string[] = []) => {
@@ -125,8 +124,10 @@ test("glass chrome is translucent over a blur with a solid fallback in the rule"
   });
   expect(text).toContain("var(--ui-surface-overlay)");
   expect(text).toMatch(/@supports[^{]*backdrop-filter/);
-  expect(text).toMatch(/@media[^{]*not[^{]*prefers-reduced-transparency/);
+  expect(text).toMatch(
+    /@media[^{]*prefers-reduced-transparency:\s*reduce[^{}]*\{[^}]*backdrop-filter:\s*none/,
+  );
   expect(text.indexOf("var(--ui-surface-overlay)")).toBeLessThan(text.indexOf("@supports"));
   expect(text.indexOf("@supports")).toBeLessThan(text.indexOf("var(--ui-surface-glass)"));
-  expect(text.indexOf("@media")).toBeLessThan(text.indexOf("var(--ui-effect-backdrop)"));
+  expect(text.indexOf("var(--ui-effect-backdrop)")).toBeLessThan(text.indexOf("@media"));
 });

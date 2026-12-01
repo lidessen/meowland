@@ -89,11 +89,14 @@ function surfaceDeclarations(key: SurfaceKey): string {
     case "glass":
       return `border: ${uiTokens.line.raisedWidth} solid ${uiTokens.line.edge}; border-radius: ${uiTokens.radius.overlay}; background: ${uiTokens.surface.overlay}; box-shadow: ${uiTokens.shadow.dock}; color: ${uiTokens.ink.primary}; --meowtail-focus-halo: ${uiTokens.surface.overlay};
         @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-          @media (not (prefers-reduced-transparency: reduce)) {
-            background: ${uiTokens.surface.glass};
-            -webkit-backdrop-filter: ${uiTokens.effect.backdrop};
-            backdrop-filter: ${uiTokens.effect.backdrop};
-          }
+          background: ${uiTokens.surface.glass};
+          -webkit-backdrop-filter: ${uiTokens.effect.backdrop};
+          backdrop-filter: ${uiTokens.effect.backdrop};
+        }
+        @media (prefers-reduced-transparency: reduce) {
+          background: ${uiTokens.surface.overlay};
+          -webkit-backdrop-filter: none;
+          backdrop-filter: none;
         }`;
   }
 }

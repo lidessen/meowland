@@ -1,5 +1,6 @@
 import type { StoryEntry } from "meowbook";
 import { MeowtailComponent, meowtailComponents } from "meowtail/registry";
+import componentManifest from "../../packages/meowtail/registry/components-manifest.json";
 import { displayName, type FamilyCategory, type FamilyMember } from "./families";
 
 /** The style binding of component metadata, when it declares one. */
@@ -20,9 +21,10 @@ export interface CatalogMeta {
 export interface CatalogRegistryEntry {
   readonly name: string;
   readonly meta: CatalogMeta;
+  readonly status?: ComponentStatus;
 }
 
-/** Contract maturity; the current audit lists every component as Beta. */
+/** Contract maturity as recorded in the generated component manifest. */
 export type ComponentStatus = "Beta" | "Stable" | "Experimental";
 
 /** One component the site documents. */
@@ -126,6 +128,13 @@ export function pascalCase(name: string): string {
 
 /** Registered components with finite metadata, projected without importing implementation types. */
 function registeredComponents(): CatalogRegistryEntry[] {
+  const statuses = new Map<string, ComponentStatus>(
+    componentManifest.map(({ name, status }) => {
+      if (status !== "Stable" && status !== "Beta" && status !== "Experimental")
+        throw new Error(`Invalid contract status for ${name}: ${status}`);
+      return [name, status];
+    }),
+  );
   return (
     meowtailComponents as unknown as readonly {
       meta: CatalogMeta;
@@ -136,6 +145,7 @@ function registeredComponents(): CatalogRegistryEntry[] {
       Object.entries(MeowtailComponent).find(([, name]) => name === component.meta.name)?.[0] ??
       pascalCase(component.meta.name),
     meta: component.meta,
+    status: statuses.get(component.meta.name),
   }));
 }
 
@@ -211,7 +221,6 @@ export function buildCatalog(
   registry: readonly CatalogRegistryEntry[] = registeredComponents(),
   families: readonly FamilyCategory[] = [],
 ): Catalog {
-  const byName = new Map(registry.map((component) => [component.meta.name, component]));
   const byTitle = new Map(registry.map((component) => [component.name, component]));
   const orders = groupOrders(stories);
 
@@ -249,7 +258,7 @@ export function buildCatalog(
       group: story.group ?? UNCATEGORIZED_GROUP,
       stories: [],
       usedIn: [],
-      status: "Beta",
+      status: registered?.status ?? "Experimental",
       meta: registered?.meta,
     });
   }
@@ -283,8 +292,8 @@ export function buildCatalog(
       group: usedIn[0]?.group ?? UNCATEGORIZED_GROUP,
       stories: [],
       usedIn,
-      status: "Beta",
-      meta: byName.get(name)?.meta,
+      status: registered.status ?? "Experimental",
+      meta: registered.meta,
     });
   }
 

@@ -106,12 +106,12 @@ describe("the component catalog", () => {
     expect(component?.group).toBe("Forms");
   });
 
-  test("coverage counts own, borrowed and uncovered stories and keeps the audited Beta status", () => {
+  test("coverage counts stories independently of the recorded contract status", () => {
     const registry = [
-      { name: "Own", meta: { name: "own", parts: ["root"] } },
-      { name: "Borrowed", meta: { name: "borrowed", parts: ["root"] } },
+      { name: "Own", meta: { name: "own", parts: ["root"] }, status: "Stable" },
+      { name: "Borrowed", meta: { name: "borrowed", parts: ["root"] }, status: "Beta" },
       { name: "Uncovered", meta: { name: "uncovered", parts: ["root"] } },
-    ];
+    ] as const;
     const catalog = buildCatalog(
       [story({ id: "own", component: "Own" }), story({ id: "scene" })],
       (entry) => (entry.id === "scene" ? "<Borrowed />" : undefined),
@@ -123,7 +123,9 @@ describe("the component catalog", () => {
     expect(storyCoverage(own)).toEqual({ ownStoryCount: 1, borrowedCount: 0, totalCount: 1 });
     expect(storyCoverage(borrowed)).toEqual({ ownStoryCount: 0, borrowedCount: 1, totalCount: 1 });
     expect(storyCoverage(uncovered)).toEqual({ ownStoryCount: 0, borrowedCount: 0, totalCount: 0 });
-    expect(catalog.components.map((entry) => entry.status)).toEqual(["Beta", "Beta", "Beta"]);
+    expect(own.status).toBe("Stable");
+    expect(borrowed.status).toBe("Beta");
+    expect(uncovered.status).toBe("Experimental");
   });
 
   test("a registered part without a component borrows the stories that cover it", () => {

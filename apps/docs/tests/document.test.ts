@@ -245,16 +245,17 @@ describe("the docs pages", () => {
       const links = [...toc.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
       expect(sectionIds).toEqual(ids);
       expect(links).toEqual(ids);
-      expect(html).toMatch(/data-slot="badge"[^>]*>Beta<\/span>/);
+      expect(html).toMatch(new RegExp(`data-slot="badge"[^>]*>${component.status}</span>`));
     }
   });
 
   test("home and component index report status and displayed story coverage", () => {
     for (const path of ["", "components"]) {
       const html = page(path);
-      expect(html).toContain(`${catalog.components.length} Beta`);
-      expect(html).toContain("0 Stable");
-      expect(html).toContain("0 Experimental");
+      for (const status of ["Beta", "Stable", "Experimental"]) {
+        const count = catalog.components.filter((entry) => entry.status === status).length;
+        expect(html).toContain(`${count} ${status}`);
+      }
       expect(html).toContain("1 own story appearances");
       expect(html).toContain("0 borrowed story appearances");
       expect(html).toContain("1 total story appearances");

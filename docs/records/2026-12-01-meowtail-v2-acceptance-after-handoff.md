@@ -471,3 +471,35 @@ build produced 197 pages after the package build finished. All 12 gzip checks pa
 contract audit found zero violations across 456 entries, and the language sweep found only
 the two approved fixtures. This run used a simulated DOM for the new regressions. Native
 browser acceptance at this revision remains unverified.
+
+## Isolated Linux browser acceptance at `3b531ed`
+
+The Playwright 1.63.0 Noble arm64 image ran the committed source with Bun 1.4.2 and
+dependencies from `bun.lock`. The container had no external network or GPU device, used
+software rendering, and ran the browser engines sequentially with one Playwright worker.
+The image digest was `sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27`.
+
+The run covered Select, Popover, selection feedback, Skeleton, and Web observation.
+
+| Engine   | Passed | Failed |
+| -------- | -----: | -----: |
+| Chromium |     35 |      0 |
+| WebKit   |     31 |      4 |
+
+Both engines passed the new form-owner cases and the existing selection suites. The
+controlled NativeSelect restored its caller-owned value and submitted it through the
+replacement form. The custom Select restored its default, closed its popup, and submitted
+the restored value through its new form. Both cases failed in both engines when the three
+implementation files were restored to their pre-fix revisions from `14811cf^`.
+
+Linux WebKit focuses an external button on pointer click in the Popover scenario. The
+test now checks the focus outcome of clicking that same button with the popup closed,
+then requires the same outcome when the click dismisses the popup. That check passes in
+both engines.
+
+The remaining four failures reproduce the Skeleton paint defect. A small WebKit probe
+painted the custom highlight with `inert` off. With `inert` on, explicit prefixed and
+unprefixed `user-select`, including `all`, and `interactivity: auto` still left the
+highlight unpainted. Focus remained outside the inert region in each of these probes.
+The full browser matrix and native macOS Safari acceptance remain open.
+[WebKit issue 278455](https://bugs.webkit.org/show_bug.cgi?id=278455)

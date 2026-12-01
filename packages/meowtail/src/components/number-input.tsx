@@ -52,25 +52,39 @@ export function createNumberInputController(): NumberInputController {
   return controller;
 }
 export interface NumberInputProps extends Props {
+  /** Live when passed a Signal. The caller owns the committed value. */
   value?: MaybeSignal<number | null>;
+  /** Fixed for the mount. Sets the uncontrolled value and reset target. */
   defaultValue?: number | null;
+  /** Live. Sets the native minimum and the step base. */
   min?: MaybeSignal<number | undefined>;
+  /** Live. Sets the native maximum. */
   max?: MaybeSignal<number | undefined>;
+  /** Live. Sets the native step, or allows any value when set to "any". */
   step?: MaybeSignal<number | "any">;
+  /** Live. Disables edits and excludes the field from native form data. */
   disabled?: MaybeSignal<boolean>;
+  /** Live. Allows focus while preventing edits. */
   readOnly?: MaybeSignal<boolean>;
+  /** Live. An empty value fails native validation when required. */
   required?: MaybeSignal<boolean>;
+  /** Live. Sets the native control ID used by its label. */
   id?: MaybeSignal<string | undefined>;
+  /** Live. The field name used in native form data. */
   name?: MaybeSignal<string | undefined>;
+  /** Live. Associates the field with a form by ID. */
   form?: MaybeSignal<string | undefined>;
+  /** Fixed for the mount. Receives a cancelable value proposal. */
   onValueChange?: (
     value: number | null,
     details: ChangeDetails<NumberInputValueChangeReason>,
   ) => void;
+  /** Fixed for the mount. Runs after a user edit or step settles at the committed value. */
   onValueCommit?: (
     value: number | null,
     details: ChangeDetails<NumberInputValueCommitReason>,
   ) => void;
+  /** Fixed for the mount. Controls one mounted NumberInput at a time. */
   controller?: NumberInputController;
   precision?: never;
   onChange?: never;
@@ -161,8 +175,17 @@ export function NumberInput(
   let revision = 0;
   const display = (n: number | null) => (n === null || !Number.isFinite(n) ? "" : String(n));
   const sync = () => {
-    if (input && !editing && input.value !== display(state.value.value))
+    if (
+      input &&
+      !editing &&
+      (input.validity.badInput || input.value !== display(state.value.value))
+    )
       input.value = display(state.value.value);
+  };
+  const settleDraft = () => {
+    editing = false;
+    editEvent = undefined;
+    sync();
   };
   const unavailable = () =>
     state.disabled.value || state.readOnly.value || !!input?.matches(":disabled");
@@ -189,14 +212,20 @@ export function NumberInput(
     if (value === undefined) local.value = normalized;
     return true;
   };
+  const setValue = (
+    next: number | null,
+    reason: NumberInputValueChangeReason,
+    event?: Event,
+    source?: "agent",
+  ) => {
+    if (!request(next, reason, event, source)) return false;
+    settleDraft();
+    return true;
+  };
   const commit = (reason: NumberInputValueCommitReason, event?: Event) => {
     if (!input) return false;
     if (unavailable()) {
-      if (reason === "focus-out") {
-        editing = false;
-        editEvent = undefined;
-        sync();
-      }
+      if (reason === "focus-out") settleDraft();
       return false;
     }
     if (input.validity.badInput) {
@@ -212,30 +241,33 @@ export function NumberInput(
     const origin = editEvent ?? event;
     const unchanged = Object.is(normalized, state.value.value);
     const changed = request(normalized, "input-edit", origin);
-    editing = false;
-    editEvent = undefined;
-    sync();
+    settleDraft();
     if ((changed || unchanged) && Object.is(state.value.value, normalized))
       onValueCommit?.(normalized, createChangeDetails(reason, origin));
     return changed;
   };
   const nudge = (direction: 1 | -1, event?: Event, source?: "agent", arrow = false) => {
     if (unavailable() || !input) return false;
-    const before = input.value;
     let next: number;
     try {
       if (unwrap(step) === "any") {
         const baseNumber = input.valueAsNumber;
         next = (Number.isFinite(baseNumber) ? baseNumber : (unwrap(min) ?? 0)) + direction;
       } else {
-        input.stepUp(direction);
-        next = input.valueAsNumber;
+        // A number field exposes an unfinished draft as an empty value. Keep it in the editor.
+        const probe = input.ownerDocument.createElement("input");
+        probe.type = "number";
+        for (const attribute of ["min", "max", "step", "value"]) {
+          const authored = input.getAttribute(attribute);
+          if (authored !== null) probe.setAttribute(attribute, authored);
+        }
+        probe.value = input.value;
+        probe.stepUp(direction);
+        next = probe.valueAsNumber;
       }
     } catch {
-      input.value = before;
       return false;
     }
-    input.value = before;
     if (!Number.isFinite(next)) return false;
     const normalized = normalize(next);
     const reason = arrow
@@ -245,10 +277,7 @@ export function NumberInput(
           ? "increment-press"
           : "decrement-press"
         : "imperative";
-    const changed = request(normalized, reason, event, source);
-    editing = false;
-    editEvent = undefined;
-    sync();
+    const changed = setValue(normalized, reason, event, source);
     if (changed && Object.is(state.value.value, normalized))
       onValueCommit?.(
         normalized,
@@ -268,11 +297,7 @@ export function NumberInput(
   };
   const off = state.value.subscribe(() => sync());
   const stopEditing = () => {
-    if (editing && (state.disabled.value || state.readOnly.value)) {
-      editing = false;
-      editEvent = undefined;
-      sync();
-    }
+    if (editing && (state.disabled.value || state.readOnly.value)) settleDraft();
   };
   const offDisabled = state.disabled.subscribe(stopEditing);
   const offReadOnly = state.readOnly.subscribe(stopEditing);
@@ -331,21 +356,24 @@ export function NumberInput(
           }),
         );
       let attached = true;
+      let resetRoot: Node | undefined;
       const reset = (event: Event) => {
         if (event.target !== element.form) return;
         const before = revision;
         queueMicrotask(() => {
           if (!alive || !attached || event.defaultPrevented || revision !== before) return;
-          editing = false;
-          editEvent = undefined;
           if (value === undefined) local.value = initial;
-          sync();
+          settleDraft();
         });
       };
-      element.ownerDocument.addEventListener("reset", reset, true);
+      queueMicrotask(() => {
+        if (!attached) return;
+        resetRoot = element.getRootNode();
+        resetRoot.addEventListener("reset", reset, true);
+      });
       return () => {
         attached = false;
-        element.ownerDocument.removeEventListener("reset", reset, true);
+        resetRoot?.removeEventListener("reset", reset, true);
         if (input === element) input = null;
       };
     },
@@ -366,12 +394,7 @@ export function NumberInput(
       throw new Error("A NumberInput controller can control one mounted NumberInput");
     controllers.set(controller, {
       getValue: () => state.value.value,
-      setValue: (next, options) => {
-        const changed = request(next, options?.reason ?? "imperative", options?.event);
-        editing = false;
-        sync();
-        return changed;
-      },
+      setValue: (next, options) => setValue(next, options?.reason ?? "imperative", options?.event),
       increment: () => nudge(1),
       decrement: () => nudge(-1),
       focus: scope.focus,
@@ -393,13 +416,9 @@ export function NumberInput(
       ref,
       (element: HTMLElement) =>
         bindAgentActions(element, component.parts.root, {
-          setValue: (next) => {
-            if (next !== null && typeof next !== "number") return false;
-            const changed = request(next, "imperative", undefined, "agent");
-            editing = false;
-            sync();
-            return changed;
-          },
+          setValue: (next) =>
+            (next === null || typeof next === "number") &&
+            setValue(next, "imperative", undefined, "agent"),
           increment: () => nudge(1, undefined, "agent"),
           decrement: () => nudge(-1, undefined, "agent"),
           focus: scope.focus,
@@ -420,6 +439,12 @@ export function NumberInputControl({ render, ref, ...props }: NumberInputPartPro
     scope.controlIdInput.value = props.id as MaybeSignal<string | undefined>;
   const release = registerFieldControlId(scope.controlId);
   let keyboard: KeyboardEvent | undefined;
+  const invalid = deferStaticAttribute(
+    derived(() => {
+      const value = unwrap(props["aria-invalid"] ?? scope.rootProps["aria-invalid"]);
+      return typeof value === "boolean" ? String(value) : value;
+    }),
+  );
   const bindings: Props = {
     ...scope.rootProps,
     ...props,
@@ -437,10 +462,8 @@ export function NumberInputControl({ render, ref, ...props }: NumberInputPartPro
     "data-disabled": scope.state.disabled,
     "data-readonly": scope.state.readOnly,
     "data-required": derived(() => !!unwrap(scope.required)),
-    "data-invalid": derived(() => {
-      const invalid = unwrap(props["aria-invalid"] ?? scope.rootProps["aria-invalid"]);
-      return invalid === true || invalid === "true";
-    }),
+    "aria-invalid": invalid,
+    "data-invalid": deferStaticAttribute(derived(() => invalid.value === "true")),
     onInput(event: Event) {
       if (!scope.state.disabled.value && !scope.state.readOnly.value) {
         scope.editing = true;

@@ -4782,30 +4782,35 @@
         "name": "value",
         "type": "MaybeSignal<number | null>",
         "optional": true,
+        "description": "Live when passed a Signal. The caller owns the committed value.",
         "liveness": "signal"
       },
       {
         "name": "defaultValue",
         "type": "number | null",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Sets the uncontrolled value and reset target.",
+        "liveness": "fixed"
       },
       {
         "name": "min",
         "type": "MaybeSignal<number | undefined>",
         "optional": true,
+        "description": "Live. Sets the native minimum and the step base.",
         "liveness": "signal"
       },
       {
         "name": "max",
         "type": "MaybeSignal<number | undefined>",
         "optional": true,
+        "description": "Live. Sets the native maximum.",
         "liveness": "signal"
       },
       {
         "name": "step",
         "type": "MaybeSignal<number | \"any\">",
         "optional": true,
+        "description": "Live. Sets the native step, or allows any value when set to \"any\".",
         "default": "1",
         "liveness": "signal"
       },
@@ -4813,6 +4818,7 @@
         "name": "disabled",
         "type": "MaybeSignal<boolean>",
         "optional": true,
+        "description": "Live. Disables edits and excludes the field from native form data.",
         "default": "false",
         "liveness": "signal"
       },
@@ -4820,6 +4826,7 @@
         "name": "readOnly",
         "type": "MaybeSignal<boolean>",
         "optional": true,
+        "description": "Live. Allows focus while preventing edits.",
         "default": "false",
         "liveness": "signal"
       },
@@ -4827,6 +4834,7 @@
         "name": "required",
         "type": "MaybeSignal<boolean>",
         "optional": true,
+        "description": "Live. An empty value fails native validation when required.",
         "default": "false",
         "liveness": "signal"
       },
@@ -4834,37 +4842,43 @@
         "name": "id",
         "type": "MaybeSignal<string | undefined>",
         "optional": true,
+        "description": "Live. Sets the native control ID used by its label.",
         "liveness": "signal"
       },
       {
         "name": "name",
         "type": "MaybeSignal<string | undefined>",
         "optional": true,
+        "description": "Live. The field name used in native form data.",
         "liveness": "signal"
       },
       {
         "name": "form",
         "type": "MaybeSignal<string | undefined>",
         "optional": true,
+        "description": "Live. Associates the field with a form by ID.",
         "liveness": "signal"
       },
       {
         "name": "onValueChange",
         "type": "( value: number | null, details: ChangeDetails<NumberInputValueChangeReason>, ) => void",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Receives a cancelable value proposal.",
+        "liveness": "fixed"
       },
       {
         "name": "onValueCommit",
         "type": "( value: number | null, details: ChangeDetails<NumberInputValueCommitReason>, ) => void",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Runs after a user edit or step settles at the committed value.",
+        "liveness": "fixed"
       },
       {
         "name": "controller",
         "type": "NumberInputController",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Controls one mounted NumberInput at a time.",
+        "liveness": "fixed"
       },
       {
         "name": "render",

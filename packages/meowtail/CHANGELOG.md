@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- NumberInput preserves unfinished native drafts when a step or controller write is
+  refused. Its committed value follows form resets inside Shadow DOM, and Field errors
+  reach the native number input in static HTML.
 - Breaking: SearchInput gains `defaultValue`, `onValueChange` and a controller. Its `render`
   callback can customize the native input. Task Workbench and List and Detail use
   `onSearchValueChange`. SearchInput, Input and Textarea preserve the draft during IME

@@ -14,6 +14,8 @@ import {
   FieldsetDescription,
   FieldsetLegend,
   Input,
+  NumberInput,
+  NumberInputControl,
   Textarea,
   Select,
   SelectTrigger,
@@ -374,6 +376,24 @@ test("static text controls expose required and late Field error state on the nat
   const control = html.match(/<textarea\b[^>]*>/)?.[0];
   expect(control).toMatch(/\srequired(?=\s|>)/);
   expect(control).toMatch(/\sdata-required(?=\s|>)/);
+  expect(control).toContain('aria-invalid="true"');
+  expect(control).toMatch(/\sdata-invalid(?=\s|>)/);
+});
+
+test("static NumberInput exposes a late Field error on the native number input", () => {
+  const web = createWebRenderer(createRuntime());
+  const html = web.renderToHtml(
+    <Field>
+      <FieldControl>
+        <NumberInput name="count">
+          <NumberInputControl />
+        </NumberInput>
+      </FieldControl>
+      <FieldError>Enter the number of seats.</FieldError>
+    </Field>,
+  );
+  const control = html.match(/<input\b[^>]*>/)?.[0];
+  expect(control).toContain('type="number"');
   expect(control).toContain('aria-invalid="true"');
   expect(control).toMatch(/\sdata-invalid(?=\s|>)/);
 });

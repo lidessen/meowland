@@ -1,7 +1,66 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { resolve } from "node:path";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { NumberInput, NumberInputControl, createMeowtail } from "meowtail";
+
+const numberFixture = Bun.build({
+  entrypoints: [resolve(import.meta.dir, "number-input-edit.fixture.tsx")],
+  target: "browser",
+});
+
+async function installNumberFixture(page: Page) {
+  const compiled = await numberFixture;
+  expect(compiled.success).toBe(true);
+  await page.setContent('<div id="host"></div><div id="shadow"></div>');
+  await page.addScriptTag({ content: await compiled.outputs[0]!.text() });
+}
+
+test("refused numeric writes preserve the unfinished native draft", async ({ page }) => {
+  await installNumberFixture(page);
+  const input = page.getByRole("spinbutton", { name: "Controlled quantity" });
+  const badInput = () => input.evaluate((element: HTMLInputElement) => element.validity.badInput);
+  await input.fill("");
+  await input.press("Minus");
+  expect(await badInput()).toBe(true);
+  await input.press("ArrowUp");
+  await expect(page.getByLabel("Last proposal")).toHaveText(/^keyboard:/);
+  expect(await badInput()).toBe(true);
+  await page
+    .getByRole("button", { name: "Try controller" })
+    .evaluate((node: HTMLButtonElement) => node.click());
+  await expect(page.getByLabel("Write result")).toHaveText("false");
+  await expect(page.getByLabel("Last proposal")).toHaveText("programmatic:5");
+  expect(await badInput()).toBe(true);
+  await page
+    .getByRole("button", { name: "Try agent" })
+    .evaluate((node: HTMLButtonElement) => node.click());
+  await expect(page.getByLabel("Write result")).toHaveText("refused");
+  await expect(page.getByLabel("Last proposal")).toHaveText("agent:6");
+  expect(await badInput()).toBe(true);
+  await page
+    .getByRole("button", { name: "Allow changes" })
+    .evaluate((node: HTMLButtonElement) => node.click());
+  await page
+    .getByRole("button", { name: "Try controller" })
+    .evaluate((node: HTMLButtonElement) => node.click());
+  await expect(input).toHaveValue("5");
+  expect(await badInput()).toBe(false);
+});
+
+test("a shadow form reset restores both the native field and the controller", async ({ page }) => {
+  await installNumberFixture(page);
+  const input = page.getByRole("spinbutton", { name: "Shadow quantity" });
+  const read = page.getByRole("button", { name: "Read quantity" });
+  await input.fill("8");
+  await input.press("Tab");
+  await read.click();
+  await expect(page.getByLabel("Shadow value")).toHaveText("8");
+  await page.getByRole("button", { name: "Reset shadow form" }).click();
+  await expect(input).toHaveValue("2");
+  await read.click();
+  await expect(page.getByLabel("Shadow value")).toHaveText("2");
+});
 
 test("number input commits native drafts and resets its external form", async ({ page }) => {
   await page.goto("/canvas.html?story=numeric-controls");

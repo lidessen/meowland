@@ -315,7 +315,8 @@ and UI SDK at `6965fac`. Its findings and the resolution:
 The maintainer also decided that counts belong to `Badge` (Tag drops `kind: "count"`), that the
 v1 `data-state` migrations are redone, and that each component's `presentation` default, each
 preset's `modal` value and the agent permission hook stay open until the pilot and the bridge
-work settle them.
+work settle them. The maintainer approved the "Plain text is data, not markup" rule in contract v2
+"Composition" on 2026-12-01; it was introduced during implementation, after this review.
 
 ## Implementation and acceptance
 

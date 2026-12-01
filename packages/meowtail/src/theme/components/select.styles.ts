@@ -161,6 +161,8 @@ export const selectStyles = css`
     padding: 0;
     border: 0;
     overflow: hidden;
+    /* Keep the native option label inside the one-pixel validation control. */
+    contain: paint;
     clip-path: inset(50%);
     white-space: nowrap;
   }

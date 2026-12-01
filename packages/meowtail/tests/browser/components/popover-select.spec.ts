@@ -203,6 +203,7 @@ test("short choices retain exact trigger matching without splitting short option
   await page.setViewportSize({ width: 390, height: 600 });
   await page.goto("/canvas.html?story=choice-select-width");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
   const trigger = page.locator("#short-choice");
   await trigger.click();
   const panel = page.locator("#short-choice-panel");
@@ -442,8 +443,10 @@ test("controlled choice retains the caller's current value across native form re
 test("read-only Select keeps focus and form submission while refusing keyboard changes", async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
   await page.goto("/canvas.html?story=choice-select");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(391);
   const trigger = page.locator("#custom-controlled");
   const carrier = page.locator("#custom-controlled-native");
   const options = page.locator("#custom-controlled-panel");

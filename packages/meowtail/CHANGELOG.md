@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Select's native validation control keeps long option labels inside narrow layouts.
 - Select supports readOnly with a focusable trigger, native form submission and no edit proposals.
 - TokenField restores selected values through its current form, including in Shadow DOM.
   Reset keeps newer selections and draft edits independently and discards old composition events.

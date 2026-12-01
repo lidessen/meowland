@@ -19,6 +19,8 @@ export interface CommandTriggerProps extends Props {
 /**
  * A field-shaped button that opens a command or search surface and shows its shortcut. It does
  * not filter by itself: typing happens in the surface it opens.
+ * @keyboard Enter, Space | Activate the focused command trigger.
+ * @keyboard Configured shortcut | Activate the available trigger with its `shortcut` chord.
  */
 export function CommandTrigger(
   { children, shortcut, onClick, disabled, className, ref, ...props }: CommandTriggerProps,

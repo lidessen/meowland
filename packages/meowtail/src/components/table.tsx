@@ -104,7 +104,11 @@ function ariaSort(column: TableColumn, current: TableSort | undefined): string |
   return current.direction === "asc" ? "ascending" : "descending";
 }
 
-/** Data table. Sorting and selection are reported; row order and records stay with the caller. */
+/**
+ * Data table. Sorting and selection are reported; row order and records stay with the caller.
+ * @keyboard Enter, Space | Request sorting from a focused sortable column header.
+ * @keyboard Space | Toggle selection with a focused row or header checkbox in multiple selection mode.
+ */
 export function Table(
   {
     "aria-label": ariaLabel,

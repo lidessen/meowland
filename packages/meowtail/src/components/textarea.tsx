@@ -41,7 +41,12 @@ export interface TextareaProps extends Props {
   render?: (props: Props, state: TextareaState) => Child;
 }
 
-/** A native multiline text input with a cancelable value change path. */
+/**
+ * A native multiline text input with a cancelable value change path.
+ * @keyboardFrom Input
+ * @keyboard Enter | Insert a line break in the writable text area.
+ * @keyboard ArrowDown, ArrowUp | Move the caret between lines.
+ */
 export function Textarea(
   {
     children: _children,

@@ -24,7 +24,11 @@ export function createContextMenuController(): ContextMenuController {
   return createMenuController();
 }
 export interface ContextMenuProps extends MenuProps {}
-/** A menu opened at a pointer position or by the keyboard context-menu key. */
+/**
+ * A menu opened at a pointer position or by the keyboard context-menu key.
+ * @keyboard ContextMenu, Shift+F10 | On the context region, open the menu and focus its first available item.
+ * @keyboardFrom MenuContent
+ */
 export function ContextMenu(
   { children, ref, ...props }: ContextMenuProps,
   context: Context<typeof ContextMenu>,

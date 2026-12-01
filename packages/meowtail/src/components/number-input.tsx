@@ -128,7 +128,12 @@ function useNumber() {
 }
 const environment = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
   ?.NODE_ENV;
-/** A native number control that commits a valid value on blur, Enter or a step. */
+/**
+ * A native number control that commits a valid value on blur, Enter or a step.
+ * @keyboard ArrowUp, ArrowDown | Request one step up or down from the writable number field.
+ * @keyboard Enter | Commit an edited draft in the number field.
+ * @keyboard Enter, Space | Activate a focused increment or decrement button.
+ */
 export function NumberInput(
   {
     value,

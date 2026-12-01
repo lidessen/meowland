@@ -15,6 +15,7 @@ import { createSiteConfig } from "./site.config";
 import { type DocsState } from "./pages";
 import { readBlockCatalog } from "./blocks";
 import { buildStaticRegistry } from "../../scripts/static-registry";
+import { writeComponentManifest } from "../../scripts/manifest";
 import { DARK_LOGO, LIGHT_LOGO, SITE_NAME } from "./document";
 import { DOCS_APPEARANCE_STORE, DOCS_THEME_STORE, DOCS_THEMES, DOCS_THEME_LABELS } from "./theme";
 import type { GalleryConfig, StoryConfig } from "meowbook";
@@ -78,6 +79,7 @@ export async function buildDocs(): Promise<void> {
   }
   const state: DocsState = { catalog, packages, sources, props, blocks };
   await buildSite(createSiteConfig(state, outputDirectory));
+  await writeComponentManifest(root, resolve(outputDirectory, "components-manifest.json"));
   await buildStaticRegistry({
     registryPath: resolve(root, "packages/meowtail/registry/registry.json"),
     outputDir: resolve(outputDirectory, "registry"),

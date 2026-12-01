@@ -51,7 +51,11 @@ function useItem(): ItemScope {
   return item;
 }
 
-/** A native action or rendered link identifying the host's current location. */
+/**
+ * A native action or rendered link identifying the host's current location.
+ * @keyboard Enter, Space | Activate an enabled default navigation button.
+ * @keyboard Enter | Follow an enabled item rendered as a native link.
+ */
 export function NavItem(
   { children, current = false, disabled = false, render, ref, ...props }: NavItemProps,
   context: Context<typeof NavItem>,

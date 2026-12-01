@@ -77,6 +77,7 @@ dist/
   index.html                     the home page
   packages/<pkg>/index.html      the package pages
   components/<kebab>/index.html  the component pages
+  components-manifest.json       the component API and keyboard reference
   blocks/index.html              the Blocks catalog
   blocks/<name>/index.html       an installable block and its source
   examples/<story>/index.html    the stories that compose several components
@@ -94,6 +95,10 @@ preview: the install command, the import line, the registration, the props table
 and the code of every example. A block's Markdown copy carries the registry source and its shared
 files. The [Meowland skill](../../skills/meowland/SKILL.md) and `llms.txt`
 point agents at them.
+
+The build also publishes `/components-manifest.json` for component lookup and
+`/registry/registry.json` for Blocks and their installable files. Component HTML, Markdown, and the
+manifest use the same keyboard rows from the owning component declarations.
 
 ## The boundaries
 

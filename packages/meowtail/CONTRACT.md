@@ -332,6 +332,12 @@ Everything else about the public surface (props and their liveness, part state, 
 controller methods) is read from the TypeScript types and their JSDoc by the docs generator, the
 manifest and the contract audit, as UI SDK does. Nothing is written by hand in a second place.
 
+Write a keyboard row on the owning declaration as `@keyboard Key, OtherKey | Action`.
+Use one line per row and name the part or mode when the action depends on it.
+`@keyboardFrom OtherComponent` copies the rows of a delegated component or part. The generated
+manifest and both reference formats use these rows. An empty manifest table means the component
+has no documented keyboard rows.
+
 The JSON entry stays a finite, explicit set. A component joins it only through its own JSON
 definition, which may reuse generated types but never widens the set automatically. JSON action
 handlers receive plain data, `{ value, reason, source }`, never an event or `cancel()`.

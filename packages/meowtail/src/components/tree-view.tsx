@@ -151,7 +151,16 @@ function find(items: readonly TreeViewItem[], id: string): TreeViewItem | undefi
   return undefined;
 }
 
-/** A hierarchy to explore and select from, with the tree keyboard model. */
+/**
+ * A hierarchy to explore and select from, with the tree keyboard model.
+ * @keyboard ArrowDown, ArrowUp | Focus the next or previous visible row.
+ * @keyboard ArrowRight | Open the focused branch or focus its first child when already open.
+ * @keyboard ArrowLeft | Collapse the focused branch or move to its parent.
+ * @keyboard Home, End | Focus the first or last visible row.
+ * @keyboard Enter, Space | Request selection of the focused row.
+ * @keyboard * | Expand branches at the focused row's level.
+ * @keyboard Typing | Move to a visible row whose label matches the typed prefix.
+ */
 export function TreeView(input: TreeViewProps, context: Context<typeof TreeView>) {
   const {
     items,

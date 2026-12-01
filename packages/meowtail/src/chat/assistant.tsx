@@ -145,7 +145,11 @@ AssistantWorkDetail.meta = {
   parts: ["root", "feedback", "facts"],
 } as const;
 
-/** A complete default Assistant surface. Data, permissions, network and business lifetime stay with the host. */
+/**
+ * A complete default Assistant surface. Data, permissions, network and business lifetime stay with the host.
+ * @keyboardFrom AssistantComposer
+ * @keyboard Escape | From the history or composer, close the open history panel and return focus to its button.
+ */
 export function AssistantView(options: AssistantViewProps, context: Context<typeof AssistantView>) {
   const assistantCopy = derived(() => ({ ...defaultAssistantCopy, ...unwrap(options.labels) }));
   const messages = derived(() => unwrap(options.messages));

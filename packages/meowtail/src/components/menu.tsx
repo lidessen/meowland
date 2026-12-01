@@ -119,7 +119,12 @@ export function useMenuScope(): MenuScope {
   if (!scope) throw new Error("Menu parts must be rendered inside Menu");
   return scope;
 }
-/** A command menu. Use MenuTrigger and MenuContent to compose its surface. */
+/**
+ * A command menu. Use MenuTrigger and MenuContent to compose its surface.
+ * @keyboard Enter, Space | Activate the default trigger and focus the first available item when opening.
+ * @keyboard ArrowDown, ArrowUp | On the root trigger, open and focus the first or last available item.
+ * @keyboardFrom MenuContent
+ */
 export function Menu(
   {
     id = elementId("menu"),
@@ -427,6 +432,17 @@ export interface MenuContentProps extends MenuPartProps {
   collisionPadding?: number;
   anchor?: PopoverAnchor;
 }
+/**
+ * The menu surface that contains its commands and branches.
+ * @keyboard ArrowDown, ArrowUp | Move among available items in the active menu.
+ * @keyboard Home, End | Focus the first or last available item in the active menu.
+ * @keyboard Typing | Focus an available item whose label matches the typed prefix.
+ * @keyboard Enter, Space | Activate the focused item.
+ * @keyboard ArrowRight | Enter the focused submenu.
+ * @keyboard ArrowLeft | Request close of the active submenu and return to its trigger on close.
+ * @keyboard Escape | Request close of the topmost menu.
+ * @keyboard Tab, Shift+Tab | Request close of the menu chain and follow native focus order.
+ */
 export function MenuContent({
   children,
   render,

@@ -48,7 +48,10 @@ export interface SwitchProps extends Props {
 export interface SwitchPartProps extends Props {
   render?: (props: Props, state: SwitchState) => Child;
 }
-/** A binary native checkbox with switch semantics. */
+/**
+ * A binary native checkbox with switch semantics.
+ * @keyboard Space | Change the focused switch between on and off when it is writable.
+ */
 export function Switch(
   {
     checked,

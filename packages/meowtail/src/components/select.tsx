@@ -203,7 +203,16 @@ const development =
   (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !==
   "production";
 
-/** A button-triggered single selection with composable popup and native form participation. */
+/**
+ * A button-triggered single selection with composable popup and native form participation.
+ * @keyboard ArrowDown, ArrowUp | Open choices from the trigger or navigate available options. The search field also passes these keys to the list.
+ * @keyboard Home, End | Move to the first or last available option from the trigger or list. The search field keeps its editing behavior.
+ * @keyboard PageUp, PageDown | Move through the open list by a page.
+ * @keyboard Enter, Space | Open the list from the trigger or choose its active option. In the search field, only Enter is a selection key.
+ * @keyboard Typing | Open the picker from its trigger. In the list, type an option label or use the search field when present.
+ * @keyboard Escape | Request close of the choices.
+ * @keyboard Tab | Request close and follow native focus order.
+ */
 export function Select(
   {
     items,

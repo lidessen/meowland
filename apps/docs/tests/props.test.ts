@@ -3,6 +3,29 @@ import { resolve } from "node:path";
 import { interfaceMembers, patternDefaults, readComponentProps, readPropsSource } from "../props";
 
 describe("the props reader", () => {
+  test("reads keyboard alternatives and keeps their tags out of the summary", () => {
+    const components = new Map();
+    readPropsSource(
+      `/**
+       * A button with choices.
+       * @keyboard Enter, Space | Activate the default button.
+       * @keyboardFrom MenuContent
+       * @keyboard Shift+F10 | Open the action menu | keep the current item.
+       */
+       export function Example(props: ExampleProps) { return null; }`,
+      new Map(),
+      components,
+    );
+    expect(components.get("Example")).toMatchObject({
+      summary: "A button with choices.",
+      keyboardNotes: [
+        { keys: ["Enter", "Space"], action: "Activate the default button." },
+        "MenuContent",
+        { keys: ["Shift+F10"], action: "Open the action menu | keep the current item." },
+      ],
+    });
+  });
+
   test("omits props that the component explicitly rejects", async () => {
     const props = await readComponentProps(
       resolve(import.meta.dir, "../../../packages/meowtail/src"),

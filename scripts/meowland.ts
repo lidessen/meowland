@@ -63,6 +63,7 @@ async function main(args: string[]): Promise<void> {
           component.description,
           ...component.parts,
           ...component.behaviors,
+          ...component.keyboard.flatMap(({ keys, action }) => [...keys, action]),
         ].some((value) => value.toLowerCase().includes(query))
       )
         console.log(`[component] ${component.name}\t${component.description}`);
@@ -90,6 +91,8 @@ async function main(args: string[]): Promise<void> {
       console.log(
         `Options: ${JSON.stringify(component.options)}\nProps: ${component.props.map((prop) => `${prop.name}${prop.optional ? "?" : ""}: ${prop.type}`).join(", ")}\nExample: ${component.examples[0] ?? "None"}`,
       );
+      for (const { keys, action } of component.keyboard)
+        console.log(`Keyboard\t${keys.join(", ")}\t${action}`);
     }
   } else
     throw new Error(

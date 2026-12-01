@@ -40,6 +40,13 @@ interface AssistantComposerProps extends Props {
   bind?: (binding: AssistantComposerBinding) => void;
 }
 
+/**
+ * @keyboard ArrowDown, ArrowUp | Move the highlighted suggestion while the list is open.
+ * @keyboard Enter, Tab | Accept an available suggestion while the list is open.
+ * @keyboard Escape | Close the open suggestions.
+ * @keyboard Enter | Request submission of the draft when no modifier is pressed and no suggestion is accepted.
+ * @keyboard Enter, Space | Activate the focused attachment button to open the file picker when available.
+ */
 export function AssistantComposer(
   { options, children, bind }: AssistantComposerProps,
   context: Context<typeof AssistantComposer>,

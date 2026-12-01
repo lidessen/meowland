@@ -155,7 +155,10 @@ const codeBlockState = createContext<{
   controls: Child;
 } | null>(null);
 
-/** A block of code with its language, an optional title, line annotations, soft wrap and copy. */
+/**
+ * A block of code with its language, an optional title, line annotations, soft wrap and copy.
+ * @keyboard Enter, Space | Activate a focused wrap or copy button when present.
+ */
 export function CodeBlock(
   {
     code,

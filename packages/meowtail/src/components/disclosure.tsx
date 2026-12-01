@@ -30,6 +30,7 @@ const disclosureParts = createContext<Context<typeof Disclosure>["parts"] | null
  * behavior, independently of the theme. Put a `DisclosureSummary` among the children: the
  * disclosure lifts it out as the first child, as native details requires, and every other child
  * is the content.
+ * @keyboard Enter, Space | Toggle the native disclosure when its summary has focus.
  */
 export function Disclosure(
   { children, className, contentClassName, ref, ...props }: DisclosureProps,

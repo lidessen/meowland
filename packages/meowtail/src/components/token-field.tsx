@@ -108,7 +108,14 @@ const defaultLabels: TokenFieldLabels = {
 
 const identity = (text: string) => text;
 
-/** Several values entered as text, with independent labels and native form submission. */
+/**
+ * Several values entered as text, with independent labels and native form submission.
+ * @keyboard Enter | Submit a nonempty draft. Configured separator keys can also submit it.
+ * @keyboard Backspace, ArrowLeft, ArrowRight | From the start of the input, Backspace or the backward arrow focuses the last token. Direction follows text direction.
+ * @keyboard Backspace, Delete | Remove the focused token when the field is editable.
+ * @keyboard ArrowLeft, ArrowRight | Move between tokens. The forward arrow on the last token returns focus to the input.
+ * @keyboard End | Return focus from a token to the input.
+ */
 export function TokenField(
   {
     value,

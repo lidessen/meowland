@@ -46,7 +46,11 @@ export interface PathPickerProps extends Props {
   className?: Props["className"];
 }
 
-/** Controlled path editing with an optional host-owned chooser. */
+/**
+ * Controlled path editing with an optional host-owned chooser.
+ * @keyboardFrom Input
+ * @keyboard Enter, Space | Request the host chooser from its focused button when one is available.
+ */
 export function PathPicker(
   {
     "aria-label": ariaLabel,

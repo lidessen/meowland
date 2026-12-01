@@ -99,6 +99,11 @@ const sameMatch = (a: ActiveTrigger | null, b: ActiveTrigger | null) =>
  * (the textarea is described by it automatically) and a `ChatComposerSubmitContent` for the
  * send button's visible content. The composer lifts them out by component identity; every other
  * child is an action in front of them, such as an attach button.
+ * @keyboard ArrowDown, ArrowUp | Move the highlighted suggestion while the list is open.
+ * @keyboard Enter, Tab | Accept an available suggestion while the list is open.
+ * @keyboard Escape | Close the open suggestions.
+ * @keyboard Enter | Request submission in `submitOn="enter"` mode when no modifier is pressed and no suggestion is accepted.
+ * @keyboard Ctrl+Enter, Meta+Enter | Request submission in `submitOn="mod-enter"` mode when Alt is released and no suggestion is accepted.
  */
 export function ChatComposer(
   {

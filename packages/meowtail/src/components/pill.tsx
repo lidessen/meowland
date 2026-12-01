@@ -48,7 +48,10 @@ export interface PillProps extends Props {
   render?: (props: Props, state: PillState) => Child;
 }
 
-/** A compact label or a toggle control with a pressed state. */
+/**
+ * A compact label or a toggle control with a pressed state.
+ * @keyboard Enter, Space | Request a change to the pressed state when the pill is interactive.
+ */
 export function Pill(
   {
     pressed,

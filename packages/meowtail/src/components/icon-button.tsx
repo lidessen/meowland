@@ -13,7 +13,10 @@ export interface IconButtonProps extends Props, ThemedProps<typeof iconButtonOpt
   className?: Props["className"];
 }
 
-/** A button that shows only an icon and carries its name for assistive technology. */
+/**
+ * A button that shows only an icon and carries its name for assistive technology.
+ * @keyboardFrom Button
+ */
 export function IconButton(
   { children, className, ...props }: IconButtonProps,
   context: Context<typeof IconButton>,

@@ -37,7 +37,10 @@ function useToast() {
   return scope;
 }
 
-/** A notification surface; the host owns its lifetime and announcement. */
+/**
+ * A notification surface; the host owns its lifetime and announcement.
+ * @keyboard Enter, Space | Activate the focused action or close button when available.
+ */
 export function Toast(
   { priority = "normal", render, children, ref, ...props }: ToastProps,
   context: Context<typeof Toast>,

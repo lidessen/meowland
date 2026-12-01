@@ -20,6 +20,7 @@ import {
   type DocsState,
 } from "./pages";
 import { splitSummary, type ComponentProps } from "./props";
+import { undocumentedKeyboard } from "./parts";
 import { componentSlots, themeVariables } from "./component-theme";
 import * as meowtail from "meowtail";
 import * as meowtailIcons from "meowtail/icons";
@@ -234,7 +235,15 @@ export function componentMarkdown(component: CatalogComponent, state: DocsState)
     "",
     "## Keyboard",
     "",
-    "Use Tab to move focus between native controls. See the examples for component-specific keys.",
+    ...(props?.keyboard?.length
+      ? [
+          "| Keys | Action |",
+          "| --- | --- |",
+          ...props.keyboard.map(
+            ({ keys, action }) => `| ${keys.map(codeCell).join(", ")} | ${cell(action)} |`,
+          ),
+        ]
+      : [undocumentedKeyboard]),
     "",
     "## Accessibility",
     "",

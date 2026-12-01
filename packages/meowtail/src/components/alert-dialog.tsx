@@ -52,7 +52,12 @@ function useAlert(): AlertScope {
   return scope;
 }
 
-/** A modal dialog requiring a response to an important message. */
+/**
+ * A modal dialog requiring a response to an important message.
+ * @keyboard Enter, Space | Activate the focused native trigger, cancel or action button.
+ * @keyboard Escape | Request close of the topmost alert dialog when dismissal is enabled.
+ * @keyboard Tab, Shift+Tab | Keep focus within the modal dialog.
+ */
 export function AlertDialog(
   { children, render, ref, onOpenChange, controller, ...props }: AlertDialogProps,
   context: Context<typeof AlertDialog>,

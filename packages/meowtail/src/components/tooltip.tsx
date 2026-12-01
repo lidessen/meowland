@@ -70,7 +70,11 @@ function useTooltip() {
   return scope;
 }
 
-/** Provides supplemental help on keyboard focus and pointer hover. */
+/**
+ * Provides supplemental help on keyboard focus and pointer hover.
+ * @keyboard Tab, Shift+Tab | Moving focus onto the trigger requests the tooltip.
+ * @keyboard Escape | Request close of the topmost tooltip when dismissal is enabled.
+ */
 export function Tooltip(
   {
     id,

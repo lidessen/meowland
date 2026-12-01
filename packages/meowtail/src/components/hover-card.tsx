@@ -96,7 +96,12 @@ function useHoverCard() {
   return scope;
 }
 
-/** Opens a supplementary preview from a pointer, the keyboard, or a tap. */
+/**
+ * Opens a supplementary preview from a pointer, the keyboard, or a tap.
+ * @keyboard Tab, Shift+Tab | Moving focus onto the trigger requests the preview.
+ * @keyboard Escape | Request close of the topmost preview.
+ * @keyboard Enter, Space | Activate a focused copy button when it is available.
+ */
 export function HoverCard(
   {
     id,

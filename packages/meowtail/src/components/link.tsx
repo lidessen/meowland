@@ -7,6 +7,7 @@ export interface LinkProps extends Props {
 
 /**
  * Themed inline text link. Whole-row references to an openable object stay with ResourceLink.
+ * @keyboard Enter | Follow the focused link.
  */
 export function Link({ className, children, ...props }: LinkProps, context: Context<typeof Link>) {
   return (

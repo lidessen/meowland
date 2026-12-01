@@ -33,7 +33,10 @@ interface RiskScope {
 }
 const riskContext = createContext<RiskScope | undefined>(undefined);
 
-/** An alert dialog whose confirm action waits for the host's acknowledgement. */
+/**
+ * An alert dialog whose confirm action waits for the host's acknowledgement.
+ * @keyboardFrom AlertDialog
+ */
 export function RiskConfirmation(
   { acknowledged, disabled = false, children, render, ref, ...props }: RiskConfirmationProps,
   context: Context<typeof RiskConfirmation>,

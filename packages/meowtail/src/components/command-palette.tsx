@@ -107,7 +107,13 @@ function usePalette(): PaletteScope {
   return scope;
 }
 
-/** Search host commands in a shared native modal dialog. */
+/**
+ * Search host commands in a shared native modal dialog.
+ * @keyboard ArrowDown, ArrowUp | Move the command highlight from the search field.
+ * @keyboard Home, End | Highlight the first or last available command.
+ * @keyboard Enter | Run the highlighted command when one is available.
+ * @keyboard Escape | Request close of the topmost dialog.
+ */
 export function CommandPalette(
   {
     id = elementId("command-palette"),

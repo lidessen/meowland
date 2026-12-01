@@ -56,6 +56,20 @@
     ],
     "extends": ["Props"],
     "behaviors": ["createRovingFocus"],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Request a change to the focused trigger's expanded state."
+      },
+      {
+        "keys": ["ArrowDown", "ArrowUp"],
+        "action": "Move focus through enabled triggers in document order."
+      },
+      {
+        "keys": ["Home", "End"],
+        "action": "Focus the first or last enabled trigger."
+      }
+    ],
     "examples": ["accordion"]
   },
   {
@@ -75,6 +89,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["action-rail"]
   },
   {
@@ -99,6 +114,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof actionRowOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["action-row"]
   },
   {
@@ -139,6 +155,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof alertOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["alert"]
   },
   {
@@ -200,6 +217,20 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Activate the focused native trigger, cancel or action button."
+      },
+      {
+        "keys": ["Escape"],
+        "action": "Request close of the topmost alert dialog when dismissal is enabled."
+      },
+      {
+        "keys": ["Tab", "Shift+Tab"],
+        "action": "Keep focus within the modal dialog."
+      }
+    ],
     "examples": []
   },
   {
@@ -224,6 +255,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof appBarOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["app-bar"]
   },
   {
@@ -250,6 +282,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["aspect-ratio"]
   },
   {
@@ -276,6 +309,28 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["ArrowDown", "ArrowUp"],
+        "action": "Move the highlighted suggestion while the list is open."
+      },
+      {
+        "keys": ["Enter", "Tab"],
+        "action": "Accept an available suggestion while the list is open."
+      },
+      {
+        "keys": ["Escape"],
+        "action": "Close the open suggestions."
+      },
+      {
+        "keys": ["Enter"],
+        "action": "Request submission of the draft when no modifier is pressed and no suggestion is accepted."
+      },
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Activate the focused attachment button to open the file picker when available."
+      }
+    ],
     "examples": []
   },
   {
@@ -307,6 +362,7 @@
     ],
     "extends": [],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -344,6 +400,7 @@
     ],
     "extends": [],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -363,6 +420,7 @@
     ],
     "extends": [],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -642,6 +700,32 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["ArrowDown", "ArrowUp"],
+        "action": "Move the highlighted suggestion while the list is open."
+      },
+      {
+        "keys": ["Enter", "Tab"],
+        "action": "Accept an available suggestion while the list is open."
+      },
+      {
+        "keys": ["Escape"],
+        "action": "Close the open suggestions."
+      },
+      {
+        "keys": ["Enter"],
+        "action": "Request submission of the draft when no modifier is pressed and no suggestion is accepted."
+      },
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Activate the focused attachment button to open the file picker when available."
+      },
+      {
+        "keys": ["Escape"],
+        "action": "From the history or composer, close the open history panel and return focus to its button."
+      }
+    ],
     "examples": ["agent-workflow-assistant"]
   },
   {
@@ -783,6 +867,28 @@
     ],
     "extends": ["Props"],
     "behaviors": ["createListbox", "uniqueListboxItems"],
+    "keyboard": [
+      {
+        "keys": ["ArrowDown", "ArrowUp"],
+        "action": "Open suggestions or move the highlight from the writable input."
+      },
+      {
+        "keys": ["Home", "End"],
+        "action": "Move to the first or last available suggestion when a highlight is active."
+      },
+      {
+        "keys": ["Enter"],
+        "action": "Accept the highlighted suggestion when it is available in the open list."
+      },
+      {
+        "keys": ["Escape"],
+        "action": "Request close of the suggestions."
+      },
+      {
+        "keys": ["Tab"],
+        "action": "Request close of the suggestions and follow native focus order."
+      }
+    ],
     "examples": ["autocomplete"]
   },
   {
@@ -826,6 +932,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof avatarOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["avatar"]
   },
   {
@@ -865,6 +972,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof badgeOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["badges", "badge-counts"]
   },
   {
@@ -884,6 +992,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["breadcrumb"]
   },
   {
@@ -948,6 +1057,12 @@
     ],
     "extends": ["Props", "ThemedProps<typeof buttonOptions>"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Activate the default button when it is available."
+      }
+    ],
     "examples": ["actions-matrix", "buttons", "button-sizes", "button-action"]
   },
   {
@@ -979,6 +1094,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof cardOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["card-composition"]
   },
   {
@@ -998,6 +1114,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -1017,6 +1134,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -1036,6 +1154,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -1055,6 +1174,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -1074,6 +1194,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["card-responsive-header"]
   },
   {
@@ -1100,6 +1221,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -1229,6 +1351,20 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["ArrowRight", "ArrowLeft"],
+        "action": "Move between categories and announce their values when the chart has focus."
+      },
+      {
+        "keys": ["Home", "End"],
+        "action": "Read the first or last category."
+      },
+      {
+        "keys": ["Escape"],
+        "action": "Clear the active category."
+      }
+    ],
     "examples": ["chart"]
   },
   {
@@ -1269,6 +1405,12 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Activate a focused remove button when removal is available."
+      }
+    ],
     "examples": ["attachments-sent", "attachment-scales"]
   },
   {
@@ -1287,6 +1429,7 @@
     "props": [],
     "extends": ["Props", "ThemedProps<typeof chatBubbleOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["chat-bubble"]
   },
   {
@@ -1445,6 +1588,28 @@
     ],
     "extends": ["Props"],
     "behaviors": ["createListbox"],
+    "keyboard": [
+      {
+        "keys": ["ArrowDown", "ArrowUp"],
+        "action": "Move the highlighted suggestion while the list is open."
+      },
+      {
+        "keys": ["Enter", "Tab"],
+        "action": "Accept an available suggestion while the list is open."
+      },
+      {
+        "keys": ["Escape"],
+        "action": "Close the open suggestions."
+      },
+      {
+        "keys": ["Enter"],
+        "action": "Request submission in `submitOn=\"enter\"` mode when no modifier is pressed and no suggestion is accepted."
+      },
+      {
+        "keys": ["Ctrl+Enter", "Meta+Enter"],
+        "action": "Request submission in `submitOn=\"mod-enter\"` mode when Alt is released and no suggestion is accepted."
+      }
+    ],
     "examples": [
       "composer-inline",
       "composer-attachments",
@@ -1478,6 +1643,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["chat-conversation"]
   },
   {
@@ -1490,6 +1656,7 @@
     "props": [],
     "extends": [],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -1509,6 +1676,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["chat-frame"]
   },
   {
@@ -1556,6 +1724,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["chat-header"]
   },
   {
@@ -1642,6 +1811,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["chat-message-composition", "message-parts"]
   },
   {
@@ -1661,6 +1831,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["chat-message-actions"]
   },
   {
@@ -1681,6 +1852,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["chat-message-rows"]
   },
   {
@@ -1693,6 +1865,7 @@
     "props": [],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -1705,6 +1878,7 @@
     "props": [],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -1718,6 +1892,7 @@
     "props": [],
     "extends": [],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -1752,6 +1927,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["chat-process-detail"]
   },
   {
@@ -1772,6 +1948,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["chat-question", "chat-question-conflict"]
   },
   {
@@ -1814,6 +1991,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["chat-reasoning"]
   },
   {
@@ -1833,6 +2011,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["chat-sources-detail"]
   },
   {
@@ -1867,6 +2046,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["chat-status"]
   },
   {
@@ -1941,6 +2121,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["agent-workflow", "agent-workflow-narrow"]
   },
   {
@@ -2107,6 +2288,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof chatToolCallOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": [
       "chat-tool-call-row",
       "chat-tool-sequence",
@@ -2200,6 +2382,12 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Space"],
+        "action": "Change the checked state of the focused checkbox when it is writable."
+      }
+    ],
     "examples": ["toggles"]
   },
   {
@@ -2288,6 +2476,12 @@
     ],
     "extends": ["Props", "ThemedProps<typeof codeBlockOptions>"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Activate a focused wrap or copy button when present."
+      }
+    ],
     "examples": ["code-block", "code-block-header", "code-block-annotated"]
   },
   {
@@ -2434,6 +2628,28 @@
     ],
     "extends": ["Props"],
     "behaviors": ["createListbox", "uniqueListboxItems"],
+    "keyboard": [
+      {
+        "keys": ["ArrowDown", "ArrowUp"],
+        "action": "Open suggestions or move the highlight from the writable input."
+      },
+      {
+        "keys": ["Home", "End"],
+        "action": "Move to the first or last available suggestion when a highlight is active."
+      },
+      {
+        "keys": ["Enter"],
+        "action": "Accept the highlighted suggestion when it is available in the open list."
+      },
+      {
+        "keys": ["Escape"],
+        "action": "Request close of the suggestions."
+      },
+      {
+        "keys": ["Tab"],
+        "action": "Request close of the suggestions and follow native focus order."
+      }
+    ],
     "examples": ["combobox"]
   },
   {
@@ -2531,6 +2747,24 @@
     ],
     "extends": ["Props"],
     "behaviors": ["createListbox", "uniqueListboxItems"],
+    "keyboard": [
+      {
+        "keys": ["ArrowDown", "ArrowUp"],
+        "action": "Move the command highlight from the search field."
+      },
+      {
+        "keys": ["Home", "End"],
+        "action": "Highlight the first or last available command."
+      },
+      {
+        "keys": ["Enter"],
+        "action": "Run the highlighted command when one is available."
+      },
+      {
+        "keys": ["Escape"],
+        "action": "Request close of the topmost dialog."
+      }
+    ],
     "examples": ["command-palette"]
   },
   {
@@ -2570,6 +2804,16 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Activate the focused command trigger."
+      },
+      {
+        "keys": ["Configured shortcut"],
+        "action": "Activate the available trigger with its `shortcut` chord."
+      }
+    ],
     "examples": ["command-trigger"]
   },
   {
@@ -2687,6 +2931,28 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["ArrowDown", "ArrowUp"],
+        "action": "Move the highlighted suggestion while the list is open."
+      },
+      {
+        "keys": ["Enter", "Tab"],
+        "action": "Accept an available suggestion while the list is open."
+      },
+      {
+        "keys": ["Escape"],
+        "action": "Close the open suggestions."
+      },
+      {
+        "keys": ["Enter"],
+        "action": "Request submission in `submitOn=\"enter\"` mode when no modifier is pressed and no suggestion is accepted."
+      },
+      {
+        "keys": ["Ctrl+Enter", "Meta+Enter"],
+        "action": "Request submission in `submitOn=\"mod-enter\"` mode when Alt is released and no suggestion is accepted."
+      }
+    ],
     "examples": ["composer-panel"]
   },
   {
@@ -2718,6 +2984,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof containerOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["layout-container", "layout-container-page"]
   },
   {
@@ -2779,6 +3046,44 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["ContextMenu", "Shift+F10"],
+        "action": "On the context region, open the menu and focus its first available item."
+      },
+      {
+        "keys": ["ArrowDown", "ArrowUp"],
+        "action": "Move among available items in the active menu."
+      },
+      {
+        "keys": ["Home", "End"],
+        "action": "Focus the first or last available item in the active menu."
+      },
+      {
+        "keys": ["Typing"],
+        "action": "Focus an available item whose label matches the typed prefix."
+      },
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Activate the focused item."
+      },
+      {
+        "keys": ["ArrowRight"],
+        "action": "Enter the focused submenu."
+      },
+      {
+        "keys": ["ArrowLeft"],
+        "action": "Request close of the active submenu and return to its trigger on close."
+      },
+      {
+        "keys": ["Escape"],
+        "action": "Request close of the topmost menu."
+      },
+      {
+        "keys": ["Tab", "Shift+Tab"],
+        "action": "Request close of the menu chain and follow native focus order."
+      }
+    ],
     "examples": ["context-menu"]
   },
   {
@@ -2798,6 +3103,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -2822,6 +3128,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof descriptionListOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["description-list-composition"]
   },
   {
@@ -2841,6 +3148,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["detail-components"]
   },
   {
@@ -2911,6 +3219,20 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Activate the native trigger or close button when present."
+      },
+      {
+        "keys": ["Escape"],
+        "action": "Request close of the topmost dialog when dismissal is enabled."
+      },
+      {
+        "keys": ["Tab", "Shift+Tab"],
+        "action": "Keep focus within the dialog while it is modal."
+      }
+    ],
     "examples": [
       "dialog-form",
       "dialog-v2",
@@ -2937,6 +3259,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -2956,6 +3279,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -2981,6 +3305,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["dialog-layout"]
   },
   {
@@ -3013,6 +3338,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["diff-block"]
   },
   {
@@ -3050,6 +3376,12 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Toggle the native disclosure when its summary has focus."
+      }
+    ],
     "examples": ["disclosure"]
   },
   {
@@ -3112,6 +3444,20 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Activate the native trigger or close button when present."
+      },
+      {
+        "keys": ["Escape"],
+        "action": "Request close of the topmost dialog when dismissal is enabled."
+      },
+      {
+        "keys": ["Tab", "Shift+Tab"],
+        "action": "Keep focus within the dialog while it is modal."
+      }
+    ],
     "examples": ["drawer-initially-open", "drawer"]
   },
   {
@@ -3148,6 +3494,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof emptyStateOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["empty-state", "empty-state-compact"]
   },
   {
@@ -3172,6 +3519,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof entryOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -3191,6 +3539,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["entry-list"]
   },
   {
@@ -3218,6 +3567,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["field"]
   },
   {
@@ -3244,6 +3594,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["field-group"]
   },
   {
@@ -3320,6 +3671,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["form"]
   },
   {
@@ -3377,6 +3729,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof gridOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["layout-grid"]
   },
   {
@@ -3459,6 +3812,20 @@
     ],
     "extends": ["Props", "ThemedProps<typeof hoverCardOptions>"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Tab", "Shift+Tab"],
+        "action": "Moving focus onto the trigger requests the preview."
+      },
+      {
+        "keys": ["Escape"],
+        "action": "Request close of the topmost preview."
+      },
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Activate a focused copy button when it is available."
+      }
+    ],
     "examples": ["hover-card-states", "hover-card"]
   },
   {
@@ -3490,6 +3857,12 @@
     ],
     "extends": ["Props", "ThemedProps<typeof iconButtonOptions>"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Activate the default button when it is available."
+      }
+    ],
     "examples": ["icon-button"]
   },
   {
@@ -3552,6 +3925,20 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Activate the native trigger or close button when present."
+      },
+      {
+        "keys": ["Escape"],
+        "action": "Request close of the topmost dialog when dismissal is enabled."
+      },
+      {
+        "keys": ["Tab", "Shift+Tab"],
+        "action": "Keep focus within the dialog while it is modal."
+      }
+    ],
     "examples": ["image-lightbox"]
   },
   {
@@ -3611,6 +3998,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["image-preview"]
   },
   {
@@ -3665,6 +4053,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof layoutOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["layout-inline"]
   },
   {
@@ -3773,6 +4162,16 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Typing", "Backspace", "Delete"],
+        "action": "Edit the native field when it is writable."
+      },
+      {
+        "keys": ["ArrowLeft", "ArrowRight", "Home", "End"],
+        "action": "Move the caret using the browser's text editing behavior."
+      }
+    ],
     "examples": ["fields", "field-errors", "input-states"]
   },
   {
@@ -3816,6 +4215,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof itemOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["item-composition"]
   },
   {
@@ -3854,6 +4254,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["json-block"]
   },
   {
@@ -3905,6 +4306,12 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Toggle a branch from its focused expand button."
+      }
+    ],
     "examples": ["json-tree"]
   },
   {
@@ -3938,6 +4345,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof kbdOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["kbd"]
   },
   {
@@ -3986,6 +4394,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["layout-composition", "layout-nested-scroll"]
   },
   {
@@ -4011,6 +4420,12 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter"],
+        "action": "Follow the focused link."
+      }
+    ],
     "examples": ["text-link"]
   },
   {
@@ -4030,6 +4445,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["list-group"]
   },
   {
@@ -4075,6 +4491,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -4116,6 +4533,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["markdown"]
   },
   {
@@ -4193,6 +4611,48 @@
     ],
     "extends": ["Props"],
     "behaviors": ["createRovingFocus"],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Activate the default trigger and focus the first available item when opening."
+      },
+      {
+        "keys": ["ArrowDown", "ArrowUp"],
+        "action": "On the root trigger, open and focus the first or last available item."
+      },
+      {
+        "keys": ["ArrowDown", "ArrowUp"],
+        "action": "Move among available items in the active menu."
+      },
+      {
+        "keys": ["Home", "End"],
+        "action": "Focus the first or last available item in the active menu."
+      },
+      {
+        "keys": ["Typing"],
+        "action": "Focus an available item whose label matches the typed prefix."
+      },
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Activate the focused item."
+      },
+      {
+        "keys": ["ArrowRight"],
+        "action": "Enter the focused submenu."
+      },
+      {
+        "keys": ["ArrowLeft"],
+        "action": "Request close of the active submenu and return to its trigger on close."
+      },
+      {
+        "keys": ["Escape"],
+        "action": "Request close of the topmost menu."
+      },
+      {
+        "keys": ["Tab", "Shift+Tab"],
+        "action": "Request close of the menu chain and follow native focus order."
+      }
+    ],
     "examples": ["menu-button", "menu-actions", "menu-nested"]
   },
   {
@@ -4246,6 +4706,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["mermaid-diagram"]
   },
   {
@@ -4270,6 +4731,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof metaRowOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["meta-row"]
   },
   {
@@ -4300,6 +4762,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof metaRowProgressOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -4392,6 +4855,12 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["ArrowDown", "ArrowUp"],
+        "action": "Navigate options using the native select behavior of the browser and operating system."
+      }
+    ],
     "examples": ["select-states"]
   },
   {
@@ -4426,6 +4895,16 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Activate an enabled default navigation button."
+      },
+      {
+        "keys": ["Enter"],
+        "action": "Follow an enabled item rendered as a native link."
+      }
+    ],
     "examples": ["navigation-cards", "navigation-file-metadata"]
   },
   {
@@ -4461,6 +4940,20 @@
     ],
     "extends": ["Props", "ThemedProps<typeof navListOptions>"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Tab", "Shift+Tab"],
+        "action": "Move between the available navigation controls."
+      },
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Activate an enabled default navigation button."
+      },
+      {
+        "keys": ["Enter"],
+        "action": "Follow an enabled item rendered as a native link."
+      }
+    ],
     "examples": ["nav-list", "nav-list-long-labels"]
   },
   {
@@ -4488,6 +4981,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["icon-rail"]
   },
   {
@@ -4507,6 +5001,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -4527,6 +5022,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -4546,6 +5042,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -4581,6 +5078,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -4600,6 +5098,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -4619,6 +5118,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -4638,6 +5138,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -4665,6 +5166,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -4684,6 +5186,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -4703,6 +5206,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -4722,6 +5226,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -4747,6 +5252,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -4766,6 +5272,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -4889,6 +5396,20 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["ArrowUp", "ArrowDown"],
+        "action": "Request one step up or down from the writable number field."
+      },
+      {
+        "keys": ["Enter"],
+        "action": "Commit an edited draft in the number field."
+      },
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Activate a focused increment or decrement button."
+      }
+    ],
     "examples": ["number-input", "numeric-controls"]
   },
   {
@@ -4964,6 +5485,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["output-blocks"]
   },
   {
@@ -4991,6 +5513,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["page", "page-long-content"]
   },
   {
@@ -5027,6 +5550,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof pageFrameOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["page-frame-catalog", "page-frame-inset", "region-layout-workspace"]
   },
   {
@@ -5046,6 +5570,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["page-structure"]
   },
   {
@@ -5136,6 +5661,12 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Request the page named by the focused available button."
+      }
+    ],
     "examples": ["pagination"]
   },
   {
@@ -5161,6 +5692,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["reference-primitives"]
   },
   {
@@ -5233,6 +5765,20 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Typing", "Backspace", "Delete"],
+        "action": "Edit the native field when it is writable."
+      },
+      {
+        "keys": ["ArrowLeft", "ArrowRight", "Home", "End"],
+        "action": "Move the caret using the browser's text editing behavior."
+      },
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Request the host chooser from its focused button when one is available."
+      }
+    ],
     "examples": ["path-picker"]
   },
   {
@@ -5285,6 +5831,12 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Request a change to the pressed state when the pill is interactive."
+      }
+    ],
     "examples": ["pill-tags"]
   },
   {
@@ -5363,6 +5915,20 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Activate a native popover trigger or close button when present."
+      },
+      {
+        "keys": ["Escape"],
+        "action": "Request close of the topmost popover when dismissal is enabled."
+      },
+      {
+        "keys": ["Tab", "Shift+Tab"],
+        "action": "Follow native focus order. A modal or focus-trapping popover keeps focus within its surface."
+      }
+    ],
     "examples": ["popover-container", "popover-live-options", "popover-escape", "popover"]
   },
   {
@@ -5388,6 +5954,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["process-group", "process-group-narrow"]
   },
   {
@@ -5407,6 +5974,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["process-step"]
   },
   {
@@ -5463,6 +6031,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof progressOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["progress-ring", "progress"]
   },
   {
@@ -5493,6 +6062,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof proseOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["prose"]
   },
   {
@@ -5566,6 +6136,16 @@
     ],
     "extends": ["Props"],
     "behaviors": ["createRovingFocus"],
+    "keyboard": [
+      {
+        "keys": ["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"],
+        "action": "Move and request selection of an enabled choice. Horizontal movement follows text direction."
+      },
+      {
+        "keys": ["Space"],
+        "action": "Request selection of the focused choice."
+      }
+    ],
     "examples": ["choice-group", "radio-group-controls"]
   },
   {
@@ -5611,6 +6191,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["read-highlight"]
   },
   {
@@ -5655,6 +6236,7 @@
     ],
     "extends": [],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -5694,6 +6276,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["page-structure-long-content"]
   },
   {
@@ -5713,6 +6296,16 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Activate the focused default button."
+      },
+      {
+        "keys": ["Enter"],
+        "action": "Follow the reference when it renders a native link."
+      }
+    ],
     "examples": ["resource-link"]
   },
   {
@@ -5788,6 +6381,20 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Activate the focused native trigger, cancel or action button."
+      },
+      {
+        "keys": ["Escape"],
+        "action": "Request close of the topmost alert dialog when dismissal is enabled."
+      },
+      {
+        "keys": ["Tab", "Shift+Tab"],
+        "action": "Keep focus within the modal dialog."
+      }
+    ],
     "examples": ["risk-confirmation"]
   },
   {
@@ -5834,6 +6441,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["scroll-area"]
   },
   {
@@ -5889,6 +6497,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["search-block"]
   },
   {
@@ -5981,6 +6590,16 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Typing", "Backspace", "Delete"],
+        "action": "Edit the native field when it is writable."
+      },
+      {
+        "keys": ["ArrowLeft", "ArrowRight", "Home", "End"],
+        "action": "Move the caret using the browser's text editing behavior."
+      }
+    ],
     "examples": ["search-input"]
   },
   {
@@ -6017,6 +6636,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["section", "section-long-content"]
   },
   {
@@ -6095,6 +6715,16 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"],
+        "action": "Move and request selection of an enabled choice. Horizontal movement follows text direction."
+      },
+      {
+        "keys": ["Space"],
+        "action": "Request selection of the focused choice."
+      }
+    ],
     "examples": ["segmented-forms", "selection-feedback"]
   },
   {
@@ -6235,6 +6865,36 @@
     ],
     "extends": ["Props"],
     "behaviors": ["createListbox", "isTypeaheadKey", "uniqueListboxItems"],
+    "keyboard": [
+      {
+        "keys": ["ArrowDown", "ArrowUp"],
+        "action": "Open choices from the trigger or navigate available options. The search field also passes these keys to the list."
+      },
+      {
+        "keys": ["Home", "End"],
+        "action": "Move to the first or last available option from the trigger or list. The search field keeps its editing behavior."
+      },
+      {
+        "keys": ["PageUp", "PageDown"],
+        "action": "Move through the open list by a page."
+      },
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Open the list from the trigger or choose its active option. In the search field, only Enter is a selection key."
+      },
+      {
+        "keys": ["Typing"],
+        "action": "Open the picker from its trigger. In the list, type an option label or use the search field when present."
+      },
+      {
+        "keys": ["Escape"],
+        "action": "Request close of the choices."
+      },
+      {
+        "keys": ["Tab"],
+        "action": "Request close and follow native focus order."
+      }
+    ],
     "examples": ["choice-select-grouped", "choice-select-width", "choice-select"]
   },
   {
@@ -6261,6 +6921,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["separator"]
   },
   {
@@ -6287,6 +6948,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["sidebar"]
   },
   {
@@ -6311,6 +6973,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof skeletonOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["skeleton"]
   },
   {
@@ -6343,6 +7006,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["skeleton-boundary"]
   },
   {
@@ -6454,6 +7118,20 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["ArrowUp", "ArrowDown"],
+        "action": "Increase or decrease the writable range through its native control."
+      },
+      {
+        "keys": ["ArrowRight", "ArrowLeft"],
+        "action": "Step through the writable range. In RTL, Left increases the value and Right decreases it."
+      },
+      {
+        "keys": ["Home", "End", "PageUp", "PageDown"],
+        "action": "Adjust the writable range with the browser's native range keys."
+      }
+    ],
     "examples": ["slider"]
   },
   {
@@ -6473,6 +7151,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["spinner"]
   },
   {
@@ -6520,6 +7199,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof layoutOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["layout-stack"]
   },
   {
@@ -6544,6 +7224,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof statOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["stat-summary"]
   },
   {
@@ -6570,6 +7251,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["stat-group"]
   },
   {
@@ -6604,6 +7286,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["status"]
   },
   {
@@ -6647,6 +7330,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof statusDotOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["state-dot", "status-dot"]
   },
   {
@@ -6734,6 +7418,12 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Space"],
+        "action": "Change the focused switch between on and off when it is writable."
+      }
+    ],
     "examples": ["switch"]
   },
   {
@@ -6836,6 +7526,16 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Request sorting from a focused sortable column header."
+      },
+      {
+        "keys": ["Space"],
+        "action": "Toggle selection with a focused row or header checkbox in multiple selection mode."
+      }
+    ],
     "examples": ["data-table", "table-change-requests"]
   },
   {
@@ -6895,6 +7595,24 @@
     ],
     "extends": ["Props"],
     "behaviors": ["createRovingFocus"],
+    "keyboard": [
+      {
+        "keys": ["ArrowRight", "ArrowLeft"],
+        "action": "Focus a neighboring tab in a horizontal list. Movement follows text direction."
+      },
+      {
+        "keys": ["ArrowDown", "ArrowUp"],
+        "action": "Focus a neighboring tab in a vertical list."
+      },
+      {
+        "keys": ["Home", "End"],
+        "action": "Focus the first or last available tab."
+      },
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Select the focused tab in manual mode. Automatic mode selects as focus moves."
+      }
+    ],
     "examples": ["tabs"]
   },
   {
@@ -6938,6 +7656,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof tagOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["tag-facts"]
   },
   {
@@ -6993,6 +7712,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["task-list", "task-list-claims"]
   },
   {
@@ -7080,6 +7800,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["terminal-states"]
   },
   {
@@ -7111,6 +7832,7 @@
     ],
     "extends": ["Props", "ThemedProps<typeof textOptions>"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["text-roles", "type-ramp"]
   },
   {
@@ -7157,6 +7879,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["text-shimmer"]
   },
   {
@@ -7256,6 +7979,24 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Typing", "Backspace", "Delete"],
+        "action": "Edit the native field when it is writable."
+      },
+      {
+        "keys": ["ArrowLeft", "ArrowRight", "Home", "End"],
+        "action": "Move the caret using the browser's text editing behavior."
+      },
+      {
+        "keys": ["Enter"],
+        "action": "Insert a line break in the writable text area."
+      },
+      {
+        "keys": ["ArrowDown", "ArrowUp"],
+        "action": "Move the caret between lines."
+      }
+    ],
     "examples": ["textarea"]
   },
   {
@@ -7275,6 +8016,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["timeline"]
   },
   {
@@ -7302,6 +8044,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": []
   },
   {
@@ -7329,6 +8072,12 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Activate the focused action or close button when available."
+      }
+    ],
     "examples": ["toast-feedback"]
   },
   {
@@ -7369,6 +8118,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["overlay-host"]
   },
   {
@@ -7495,6 +8245,28 @@
     ],
     "extends": ["Props"],
     "behaviors": ["createRovingFocus"],
+    "keyboard": [
+      {
+        "keys": ["Enter"],
+        "action": "Submit a nonempty draft. Configured separator keys can also submit it."
+      },
+      {
+        "keys": ["Backspace", "ArrowLeft", "ArrowRight"],
+        "action": "From the start of the input, Backspace or the backward arrow focuses the last token. Direction follows text direction."
+      },
+      {
+        "keys": ["Backspace", "Delete"],
+        "action": "Remove the focused token when the field is editable."
+      },
+      {
+        "keys": ["ArrowLeft", "ArrowRight"],
+        "action": "Move between tokens. The forward arrow on the last token returns focus to the input."
+      },
+      {
+        "keys": ["End"],
+        "action": "Return focus from a token to the input."
+      }
+    ],
     "examples": ["token-field"]
   },
   {
@@ -7523,6 +8295,24 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["ArrowRight", "ArrowLeft"],
+        "action": "Move between horizontal toolbar actions in text order."
+      },
+      {
+        "keys": ["ArrowDown", "ArrowUp"],
+        "action": "Move between vertical toolbar actions."
+      },
+      {
+        "keys": ["Home", "End"],
+        "action": "Focus the first or last available toolbar action."
+      },
+      {
+        "keys": ["Tab", "Shift+Tab"],
+        "action": "Visit the toolbar's current action and any controls with their own Tab stops."
+      }
+    ],
     "examples": ["toolbar"]
   },
   {
@@ -7600,6 +8390,16 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Tab", "Shift+Tab"],
+        "action": "Moving focus onto the trigger requests the tooltip."
+      },
+      {
+        "keys": ["Escape"],
+        "action": "Request close of the topmost tooltip when dismissal is enabled."
+      }
+    ],
     "examples": ["tooltip"]
   },
   {
@@ -7683,6 +8483,36 @@
     ],
     "extends": ["Props"],
     "behaviors": ["createRovingFocus", "createTypeahead", "isTypeaheadKey"],
+    "keyboard": [
+      {
+        "keys": ["ArrowDown", "ArrowUp"],
+        "action": "Focus the next or previous visible row."
+      },
+      {
+        "keys": ["ArrowRight"],
+        "action": "Open the focused branch or focus its first child when already open."
+      },
+      {
+        "keys": ["ArrowLeft"],
+        "action": "Collapse the focused branch or move to its parent."
+      },
+      {
+        "keys": ["Home", "End"],
+        "action": "Focus the first or last visible row."
+      },
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Request selection of the focused row."
+      },
+      {
+        "keys": ["*"],
+        "action": "Expand branches at the focused row's level."
+      },
+      {
+        "keys": ["Typing"],
+        "action": "Move to a visible row whose label matches the typed prefix."
+      }
+    ],
     "examples": ["tree-view"]
   },
   {
@@ -7733,6 +8563,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["web-block"]
   },
   {
@@ -7752,6 +8583,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["window-title-bar", "window-title-bar-room"]
   },
   {
@@ -7780,6 +8612,7 @@
     ],
     "extends": ["Props"],
     "behaviors": [],
+    "keyboard": [],
     "examples": ["work-card"]
   }
 ]

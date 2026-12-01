@@ -70,7 +70,11 @@ function normalizeInput(value: string, type: InputType, multiple: boolean): stri
   return type === "email" || type === "url" ? trimAscii(text) : text;
 }
 
-/** A native single-line input with a cancelable value change path. */
+/**
+ * A native single-line input with a cancelable value change path.
+ * @keyboard Typing, Backspace, Delete | Edit the native field when it is writable.
+ * @keyboard ArrowLeft, ArrowRight, Home, End | Move the caret using the browser's text editing behavior.
+ */
 export function Input(
   { type = "text", multiple = false, render, ...props }: InputProps,
   context: Context<typeof Input>,

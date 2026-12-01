@@ -23,6 +23,7 @@ describe("component manifest", () => {
       expect(entry.parts.length).toBeGreaterThan(0);
       expect(Array.isArray(entry.props)).toBe(true);
       expect(Array.isArray(entry.behaviors)).toBe(true);
+      expect(Array.isArray(entry.keyboard)).toBe(true);
       for (const prop of entry.props) {
         expect(prop.type).toBeTruthy();
         expect(["signal", "fixed", "unknown"]).toContain(prop.liveness);
@@ -49,6 +50,13 @@ describe("component manifest", () => {
       "press",
       "focus",
     ]);
+    const keyboard = (name: string) => entries.find((entry) => entry.name === name)?.keyboard;
+    expect(keyboard("button")).toEqual([
+      { keys: ["Enter", "Space"], action: "Activate the default button when it is available." },
+    ]);
+    expect(keyboard("icon-button")).toEqual(keyboard("button"));
+    expect(keyboard("context-menu")?.[0]?.keys).toEqual(["ContextMenu", "Shift+F10"]);
+    expect(keyboard("context-menu")?.slice(1)).toEqual(keyboard("menu")?.slice(2));
     expect(entries.find((entry) => entry.name === "input")?.agentActions).toContain("setValue");
     expect(entries.find((entry) => entry.name === "input")?.dataAttributes).toEqual([
       "data-disabled",

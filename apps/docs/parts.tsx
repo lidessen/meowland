@@ -21,7 +21,7 @@ import { Icon } from "meowtail/icons";
 import { styleAxes, type CatalogMeta, type CatalogStyleProps } from "./catalog";
 import { componentSlots } from "./component-theme";
 import { splitTopLevel } from "./code";
-import type { ComponentProps } from "./props";
+import type { ComponentProps, KeyboardBinding } from "./props";
 
 /** The language label of the code surface, from the source file extension. */
 function languageFor(file?: string): string | undefined {
@@ -163,6 +163,33 @@ function inlineCode(text: string): Child[] {
 /** A note whose `code` spans, written as JSDoc does, render as code. */
 export function InlineCodeNote({ text }: { text: string }): Child {
   return <p className="docs-note">{inlineCode(text)}</p>;
+}
+
+export const undocumentedKeyboard = "Keyboard actions have not been documented for this component.";
+
+export function KeyboardTable({ rows = [] }: { rows?: readonly KeyboardBinding[] }): Child {
+  if (!rows.length) return <Note>{undocumentedKeyboard}</Note>;
+  return (
+    <Table
+      aria-label="Keyboard actions"
+      columns={[
+        { id: "keys", header: "Keys", width: 192, resizable: false },
+        { id: "action", header: "Action", minWidth: 160, resizable: false },
+      ]}
+      rows={rows.map(({ keys, action }, index) => ({
+        id: String(index),
+        cells: [
+          keys.map((key, keyIndex) => (
+            <Fragment>
+              {keyIndex ? ", " : null}
+              <kbd>{key}</kbd>
+            </Fragment>
+          )),
+          inlineCode(action),
+        ],
+      }))}
+    />
+  );
 }
 
 /** The shapes of a parenthesized union such as `( | { kind: "a" } | { kind: "b" } )`. */

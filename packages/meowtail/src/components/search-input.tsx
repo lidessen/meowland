@@ -46,7 +46,10 @@ export interface SearchInputProps extends Props {
   render?: (props: Props, state: SearchInputState) => Child;
 }
 
-/** A native search input with a search icon. The host owns filtering. */
+/**
+ * A native search input with a search icon. The host owns filtering.
+ * @keyboardFrom Input
+ */
 export function SearchInput(
   {
     className,

@@ -53,7 +53,10 @@ export interface CheckboxPartProps extends Props {
   render?: (props: Props, state: CheckboxState) => Child;
 }
 
-/** A native checkbox whose mixed state is part of its checked value. */
+/**
+ * A native checkbox whose mixed state is part of its checked value.
+ * @keyboard Space | Change the checked state of the focused checkbox when it is writable.
+ */
 export function Checkbox(
   {
     checked,

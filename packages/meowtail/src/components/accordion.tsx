@@ -106,7 +106,12 @@ function same(left: AccordionValue, right: AccordionValue) {
   return previous.length === next.length && previous.every((key) => next.includes(key));
 }
 
-/** A group of native disclosures with one controlled or uncontrolled selection. */
+/**
+ * A group of native disclosures with one controlled or uncontrolled selection.
+ * @keyboard Enter, Space | Request a change to the focused trigger's expanded state.
+ * @keyboard ArrowDown, ArrowUp | Move focus through enabled triggers in document order.
+ * @keyboard Home, End | Focus the first or last enabled trigger.
+ */
 export function Accordion(
   {
     id,

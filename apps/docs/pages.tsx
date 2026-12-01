@@ -42,6 +42,7 @@ import {
   InlineCodeNote,
   InstallLine,
   InteractionApi,
+  KeyboardTable,
   Note,
   PartList,
   PropsTable,
@@ -621,12 +622,7 @@ function ComponentPage({
     {
       id: "keyboard",
       title: "Keyboard",
-      children: (
-        <Note>
-          For interactive elements, use Tab to move focus and the native activation keys where
-          applicable. Consult the examples and component props for any additional keyboard behavior.
-        </Note>
-      ),
+      children: <KeyboardTable rows={props?.keyboard} />,
     },
     {
       id: "accessibility",

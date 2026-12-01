@@ -118,7 +118,10 @@ export function paginationEntries(
   ];
 }
 
-/** Moves through pages of a host-owned record set, with a known or unknown total. */
+/**
+ * Moves through pages of a host-owned record set, with a known or unknown total.
+ * @keyboard Enter, Space | Request the page named by the focused available button.
+ */
 export function Pagination(
   {
     page,

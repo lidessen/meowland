@@ -135,7 +135,12 @@ function useDialog(): DialogScope {
   return scope;
 }
 
-/** A native dialog with a modal default and controlled or local visibility. */
+/**
+ * A native dialog with a modal default and controlled or local visibility.
+ * @keyboard Enter, Space | Activate the native trigger or close button when present.
+ * @keyboard Escape | Request close of the topmost dialog when dismissal is enabled.
+ * @keyboard Tab, Shift+Tab | Keep focus within the dialog while it is modal.
+ */
 export function Dialog(
   {
     id,

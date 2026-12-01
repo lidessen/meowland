@@ -98,7 +98,12 @@ function useSlider() {
 }
 const environment = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
   ?.NODE_ENV;
-/** A native range whose effective value follows its live constraints. */
+/**
+ * A native range whose effective value follows its live constraints.
+ * @keyboard ArrowUp, ArrowDown | Increase or decrease the writable range through its native control.
+ * @keyboard ArrowRight, ArrowLeft | Step through the writable range. In RTL, Left increases the value and Right decreases it.
+ * @keyboard Home, End, PageUp, PageDown | Adjust the writable range with the browser's native range keys.
+ */
 export function Slider(
   {
     value,

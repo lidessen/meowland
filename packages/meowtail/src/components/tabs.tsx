@@ -113,7 +113,13 @@ function useTabs() {
   return scope;
 }
 
-/** Composes a tab list and its panels. Switching tabs preserves panel state. */
+/**
+ * Composes a tab list and its panels. Switching tabs preserves panel state.
+ * @keyboard ArrowRight, ArrowLeft | Focus a neighboring tab in a horizontal list. Movement follows text direction.
+ * @keyboard ArrowDown, ArrowUp | Focus a neighboring tab in a vertical list.
+ * @keyboard Home, End | Focus the first or last available tab.
+ * @keyboard Enter, Space | Select the focused tab in manual mode. Automatic mode selects as focus moves.
+ */
 export function Tabs(
   {
     id,

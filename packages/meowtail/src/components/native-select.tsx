@@ -119,7 +119,10 @@ function valueList(value: NativeSelectValue): readonly string[] {
   return typeof value === "string" ? [value] : (value ?? []);
 }
 
-/** A native form select. Compose NativeSelectOption inside it, optionally grouped by optgroup. */
+/**
+ * A native form select. Compose NativeSelectOption inside it, optionally grouped by optgroup.
+ * @keyboard ArrowDown, ArrowUp | Navigate options using the native select behavior of the browser and operating system.
+ */
 export function NativeSelect(
   {
     multiple,

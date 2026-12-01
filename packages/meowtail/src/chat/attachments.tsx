@@ -26,7 +26,10 @@ export interface ChatAttachmentsProps extends Props {
   label?: never;
 }
 
-/** Files attached to a message or a draft, with preview, download and remove actions. */
+/**
+ * Files attached to a message or a draft, with preview, download and remove actions.
+ * @keyboard Enter, Space | Activate a focused remove button when removal is available.
+ */
 export function ChatAttachments(
   { items, "aria-label": ariaLabel = "Message attachments", ref, ...props }: ChatAttachmentsProps,
   context: Context<typeof ChatAttachments>,

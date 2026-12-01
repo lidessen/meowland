@@ -176,7 +176,13 @@ function mountToolbar(root: HTMLElement, orientation: "horizontal" | "vertical")
   };
 }
 
-/** A group of related controls that shares one Tab stop; the arrow keys move between them. */
+/**
+ * A group of related controls that shares one Tab stop; the arrow keys move between them.
+ * @keyboard ArrowRight, ArrowLeft | Move between horizontal toolbar actions in text order.
+ * @keyboard ArrowDown, ArrowUp | Move between vertical toolbar actions.
+ * @keyboard Home, End | Focus the first or last available toolbar action.
+ * @keyboard Tab, Shift+Tab | Visit the toolbar's current action and any controls with their own Tab stops.
+ */
 export function Toolbar(
   { children, orientation = "horizontal", render, ref, ...props }: ToolbarProps,
   context: Context<typeof Toolbar>,

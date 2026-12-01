@@ -194,7 +194,10 @@ const development =
   (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !==
   "production";
 
-/** An editable, single-choice picker with a native form fallback. */
+/**
+ * An editable, single-choice picker with a native form fallback.
+ * @keyboardFrom Autocomplete
+ */
 export function Combobox(
   {
     id: providedId,

@@ -48,7 +48,10 @@ function useLightbox() {
   if (!scope) throw new Error("ImageLightbox parts must be rendered inside ImageLightbox");
   return scope;
 }
-/** A modal image viewer using the shared native Dialog lifecycle. */
+/**
+ * A modal image viewer using the shared native Dialog lifecycle.
+ * @keyboardFrom Dialog
+ */
 export function ImageLightbox(
   { children, render, ref, ...props }: ImageLightboxProps,
   context: Context<typeof ImageLightbox>,

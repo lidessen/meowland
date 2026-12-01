@@ -37,7 +37,11 @@ function useParts() {
   if (!parts) throw new Error("NavList parts require a NavList");
   return parts;
 }
-/** A navigation landmark composed from groups and native links or actions. */
+/**
+ * A navigation landmark composed from groups and native links or actions.
+ * @keyboard Tab, Shift+Tab | Move between the available navigation controls.
+ * @keyboardFrom NavItem
+ */
 export function NavList(
   { children, render, ref, ...props }: NavListProps,
   context: Context<typeof NavList>,
@@ -80,7 +84,10 @@ export function NavListList({ render, ref, ...props }: NavListPartProps) {
   const bindings: Props = { ...props, ref: [composePartRef(parts.list), ref] };
   return render ? render(bindings) : <ul {...bindings} />;
 }
-/** One list row containing a native button or a rendered link. */
+/**
+ * One list row containing a native button or a rendered link.
+ * @keyboardFrom NavItem
+ */
 export function NavListItem(props: NavItemProps) {
   const parts = useParts();
   return (

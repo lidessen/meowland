@@ -126,7 +126,11 @@ function useItem(): RadioItemScope {
   return scope;
 }
 
-/** A native single-selection group with composable items and form semantics. */
+/**
+ * A native single-selection group with composable items and form semantics.
+ * @keyboard ArrowRight, ArrowLeft, ArrowDown, ArrowUp | Move and request selection of an enabled choice. Horizontal movement follows text direction.
+ * @keyboard Space | Request selection of the focused choice.
+ */
 export function RadioGroup(
   {
     value,

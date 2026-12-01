@@ -284,6 +284,14 @@ describe("the docs pages", () => {
       children: renderPageBody(button.path, documented, noContent),
     });
     const markdown = componentMarkdown(button, documented);
+    expect(html).toContain('aria-label="Keyboard actions"');
+    expect(html).toContain("<kbd>Enter</kbd>, <kbd>Space</kbd>");
+    expect(markdown).toContain(
+      "| `Enter`, `Space` | Activate the default button when it is available. |",
+    );
+    expect(html).toContain("Activate the default button when it is available.");
+    expect(html).not.toContain("@keyboard");
+    expect(markdown).not.toContain("@keyboard");
     expect(Array.from(markdown.matchAll(/^## (.+)$/gm), ([, title]) => title)).toEqual([
       "Overview",
       "Anatomy",

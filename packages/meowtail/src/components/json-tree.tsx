@@ -23,6 +23,7 @@ export interface JsonTreeProps extends Props {
 /**
  * A JSON value as an expandable tree. Children are materialized only when their branch is first
  * expanded.
+ * @keyboard Enter, Space | Toggle a branch from its focused expand button.
  */
 export function JsonTree(
   { data, name = "JSON", defaultOpen = true, onCopy, ...props }: JsonTreeProps,

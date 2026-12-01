@@ -61,7 +61,10 @@ function errorMessage(labels: ButtonProps["labels"]): string {
   return unwrap(labels)?.actionError ?? "Action failed.";
 }
 
-/** A native button by default, with independent visual treatment and color. */
+/**
+ * A native button by default, with independent visual treatment and color.
+ * @keyboard Enter, Space | Activate the default button when it is available.
+ */
 export function Button(
   {
     children,

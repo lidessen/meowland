@@ -178,7 +178,12 @@ function usePopover(): PopoverScope {
   return scope;
 }
 
-/** A non-modal popup by default. State remains mounted when keepMounted is requested. */
+/**
+ * A non-modal popup by default. State remains mounted when keepMounted is requested.
+ * @keyboard Enter, Space | Activate a native popover trigger or close button when present.
+ * @keyboard Escape | Request close of the topmost popover when dismissal is enabled.
+ * @keyboard Tab, Shift+Tab | Follow native focus order. A modal or focus-trapping popover keeps focus within its surface.
+ */
 export function Popover(
   {
     id = elementId("popover"),

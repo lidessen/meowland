@@ -192,7 +192,14 @@ const development =
   (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !==
   "production";
 
-/** A free-text input with host-provided suggestions. */
+/**
+ * A free-text input with host-provided suggestions.
+ * @keyboard ArrowDown, ArrowUp | Open suggestions or move the highlight from the writable input.
+ * @keyboard Home, End | Move to the first or last available suggestion when a highlight is active.
+ * @keyboard Enter | Accept the highlighted suggestion when it is available in the open list.
+ * @keyboard Escape | Request close of the suggestions.
+ * @keyboard Tab | Request close of the suggestions and follow native focus order.
+ */
 export function Autocomplete(
   {
     id: providedId,

@@ -46,6 +46,9 @@ const defaultWidth = 600;
 /**
  * A bar or line chart of host data. Color is never the only cue: a legend names every series,
  * line markers differ by shape, and a data table carries every value.
+ * @keyboard ArrowRight, ArrowLeft | Move between categories and announce their values when the chart has focus.
+ * @keyboard Home, End | Read the first or last category.
+ * @keyboard Escape | Clear the active category.
  */
 export function Chart(
   {

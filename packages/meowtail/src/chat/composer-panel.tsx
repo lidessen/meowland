@@ -24,6 +24,7 @@ const panel = createPartScope<Context<typeof ComposerPanel>["parts"]>("ComposerP
  * writing surface and external hint; this panel owns the surrounding composition. Its children are
  * the composer's, plus an optional `ComposerPanelMeta` that the panel lifts out below the writing
  * surface.
+ * @keyboardFrom ChatComposer
  */
 export function ComposerPanel(
   { children, className, ref, ...props }: ComposerPanelProps,

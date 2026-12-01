@@ -3,7 +3,7 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { format } from "oxfmt";
 import { blockEnd, splitTopLevel } from "../apps/docs/code";
-import { interfaceMembers, readComponentProps } from "../apps/docs/props";
+import { interfaceMembers, readComponentProps, type KeyboardBinding } from "../apps/docs/props";
 
 export interface ManifestProp {
   name: string;
@@ -26,6 +26,7 @@ export interface ComponentEntry {
   props: ManifestProp[];
   extends: string[];
   behaviors: string[];
+  keyboard: KeyboardBinding[];
   examples: string[];
 }
 
@@ -231,15 +232,18 @@ export async function buildComponentManifest(rootDir: string): Promise<Component
       })),
       extends: doc?.extends ?? [],
       behaviors,
+      keyboard: doc?.keyboard ?? [],
       examples: stories.get(symbol) ?? [],
     });
   }
   return entries.sort((a, b) => a.name.localeCompare(b.name, "en"));
 }
 
-export async function writeComponentManifest(rootDir: string): Promise<ComponentEntry[]> {
+export async function writeComponentManifest(
+  rootDir: string,
+  path = join(rootDir, "packages/meowtail/registry/components-manifest.json"),
+): Promise<ComponentEntry[]> {
   const entries = await buildComponentManifest(rootDir);
-  const path = join(rootDir, "packages/meowtail/registry/components-manifest.json");
   const result = await format(path, JSON.stringify(entries, null, 2));
   if (result.errors.length)
     throw new Error(

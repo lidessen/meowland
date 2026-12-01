@@ -30,7 +30,10 @@ function useDrawer() {
   if (!parts) throw new Error("Drawer parts must be rendered inside Drawer");
   return parts;
 }
-/** Modal navigation at the start edge, sharing Dialog's native lifecycle. */
+/**
+ * Modal navigation at the start edge, sharing Dialog's native lifecycle.
+ * @keyboardFrom Dialog
+ */
 export function Drawer(
   { children, render, ref, ...props }: DrawerProps,
   context: Context<typeof Drawer>,

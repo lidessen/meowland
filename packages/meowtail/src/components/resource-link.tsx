@@ -21,7 +21,11 @@ export interface ResourceLinkProps extends ResourceLinkPartProps {
 }
 const linkScope = createContext<Context<typeof ResourceLink>["parts"] | null>(null);
 
-/** An actionable reference to an openable file, record or artifact. */
+/**
+ * An actionable reference to an openable file, record or artifact.
+ * @keyboard Enter, Space | Activate the focused default button.
+ * @keyboard Enter | Follow the reference when it renders a native link.
+ */
 export function ResourceLink(
   { children, ref, render, ...props }: ResourceLinkProps,
   context: Context<typeof ResourceLink>,

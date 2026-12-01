@@ -15,6 +15,11 @@ export interface PropDoc {
   description?: string;
 }
 
+export interface KeyboardBinding {
+  keys: string[];
+  action: string;
+}
+
 /** The props a component documents, and what its props interface extends. */
 export interface ComponentProps {
   props: PropDoc[];
@@ -26,12 +31,14 @@ export interface ComponentProps {
   reasons?: { callback: string; values: string[] }[];
   renderState?: PropDoc[];
   dataAttributes?: string[];
+  keyboard?: KeyboardBinding[];
 }
 
 interface ComponentDoc {
   propsName: string;
   defaults: Map<string, string>;
   summary?: string;
+  keyboardNotes?: (KeyboardBinding | string)[];
 }
 
 interface InterfaceDoc {
@@ -39,14 +46,17 @@ interface InterfaceDoc {
   extends: string[];
 }
 
-/** The text of a JSDoc block, without its markers. */
-function commentText(comment: string): string {
+function commentLines(comment: string): string[] {
   return comment
     .replace(/^\/\*\*|\*\/$/g, "")
     .split("\n")
     .map((line) => line.replace(/^\s*\*\s?/, "").trim())
-    .filter(Boolean)
-    .join(" ");
+    .filter(Boolean);
+}
+
+/** The text of a JSDoc block, without its markers. */
+function commentText(comment: string): string {
+  return commentLines(comment).join(" ");
 }
 
 /** Read the members of an interface body: name, optional mark, type and JSDoc. */
@@ -96,10 +106,34 @@ function unionMembers(type: string): PropDoc[] {
   });
 }
 
-/** The JSDoc block that ends right before `index`, when one does. */
-function docBefore(source: string, index: number): string | undefined {
+/** Read the summary and any keyboard rows on a component declaration. */
+function docBefore(
+  source: string,
+  index: number,
+  name: string,
+): Pick<ComponentDoc, "summary" | "keyboardNotes"> {
   const comment = /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*$/.exec(source.slice(0, index));
-  return comment ? commentText(comment[0].trim()) : undefined;
+  if (!comment) return {};
+  const summary: string[] = [];
+  const keyboardNotes: NonNullable<ComponentDoc["keyboardNotes"]> = [];
+  for (const line of commentLines(comment[0].trim())) {
+    if (/^@keyboardFrom\b/.test(line)) {
+      const target = /^@keyboardFrom\s+([A-Z][\w$]*)$/.exec(line)?.[1];
+      if (!target) throw new Error(`Invalid @keyboardFrom on ${name}: ${line}`);
+      keyboardNotes.push(target);
+    } else if (/^@keyboard\b/.test(line)) {
+      const row = /^@keyboard\s+([^|]+?)\s*\|\s*(.+)$/.exec(line);
+      const keys = row?.[1]?.split(",").map((key) => key.trim()) ?? [];
+      const action = row?.[2]?.trim();
+      if (!keys.length || keys.some((key) => !key) || !action)
+        throw new Error(`Invalid @keyboard on ${name}: ${line}`);
+      keyboardNotes.push({ keys, action });
+    } else summary.push(line);
+  }
+  return {
+    ...(summary.length ? { summary: summary.join(" ") } : {}),
+    ...(keyboardNotes.length ? { keyboardNotes } : {}),
+  };
 }
 
 /** The first sentence of a JSDoc text, and what follows it. */
@@ -166,7 +200,7 @@ export function readPropsSource(
     components.set(match[1]!, {
       propsName,
       defaults: patternDefaults(source.slice(brace + 1, end - 1)),
-      summary: docBefore(source, match.index),
+      ...docBefore(source, match.index, match[1]!),
     });
   }
   const namedArgument = /export function ([A-Z][\w$]*)\s*\(\s*[\w$]+\s*:\s*([\w$]+)/g;
@@ -174,16 +208,16 @@ export function readPropsSource(
     components.set(match[1]!, {
       propsName: match[2]!,
       defaults: new Map(),
-      summary: docBefore(source, match.index),
+      ...docBefore(source, match.index, match[1]!),
     });
   }
   // Any other exported component still has its JSDoc, even when its props are not destructured.
   for (const match of source.matchAll(/^export (?:const|function) ([A-Z][\w$]*)\b/gm)) {
-    const summary = docBefore(source, match.index);
+    const docs = docBefore(source, match.index, match[1]!);
     const known = components.get(match[1]!);
-    if (known) known.summary ??= summary;
-    else if (summary)
-      components.set(match[1]!, { propsName: `${match[1]}Props`, defaults: new Map(), summary });
+    if (known) Object.assign(known, docs);
+    else if (docs.summary || docs.keyboardNotes)
+      components.set(match[1]!, { propsName: `${match[1]}Props`, defaults: new Map(), ...docs });
   }
 }
 
@@ -256,6 +290,18 @@ export async function readComponentProps(directory: string): Promise<Map<string,
     return { members: [...members.values()], extends: outside };
   };
   const result = new Map<string, ComponentProps>();
+  const keyboardFor = (name: string, path: string[] = []): KeyboardBinding[] => {
+    if (path.includes(name))
+      throw new Error(`Circular @keyboardFrom: ${[...path, name].join(" -> ")}`);
+    const notes = components.get(name)?.keyboardNotes;
+    const alias = aliases.get(name);
+    return (notes ?? (alias ? [alias] : [])).flatMap((note) => {
+      if (typeof note !== "string") return [note];
+      const rows = keyboardFor(note, [...path, name]);
+      if (notes && !rows.length) throw new Error(`@keyboardFrom ${note} on ${name} has no rows`);
+      return rows;
+    });
+  };
   const names = new Set([
     ...components.keys(),
     ...[...interfaces.keys()]
@@ -264,11 +310,18 @@ export async function readComponentProps(directory: string): Promise<Map<string,
   ]);
   for (const name of names) {
     const component = components.get(name);
+    const keyboard = keyboardFor(name);
     const declared = resolve(component?.propsName ?? `${name}Props`, new Set()) ?? {
       members: [],
       extends: [],
     };
-    if (!declared.members.length && !declared.extends.length && !component?.summary) continue;
+    if (
+      !declared.members.length &&
+      !declared.extends.length &&
+      !component?.summary &&
+      !keyboard.length
+    )
+      continue;
     const controllerName = declared.members.find((member) => member.name === "controller")?.type;
     const controller = controllerName && resolve(controllerName, new Set());
     const render = declared.members.find((member) => member.name === "render")?.type;
@@ -298,11 +351,15 @@ export async function readComponentProps(directory: string): Promise<Map<string,
       ...(reasons.length ? { reasons } : {}),
       ...(renderState ? { renderState: renderState.members } : {}),
       ...(dataAttributes ? { dataAttributes } : {}),
+      ...(keyboard.length ? { keyboard } : {}),
     });
   }
   for (const [name, target] of aliases) {
     const shared = result.get(target);
-    if (shared) result.set(name, shared);
+    if (shared) {
+      const keyboard = keyboardFor(name);
+      result.set(name, keyboard.length ? { ...shared, keyboard } : shared);
+    }
   }
   return result;
 }

@@ -978,3 +978,36 @@ The official npm registry returned HTTP 404 for the exact MeowJSX
 versions during this verification. The mounted acceptance passed with the
 local artifacts. The dependency cutover and registry installation check
 remain open in task `#214`.
+
+## WebKit Skeleton paint and cascade counterexamples
+
+A plain HTML fixture registered an independent Custom Highlight for each of four
+text nodes. The first was selectable, the second used `user-select: none`, and
+the last two were inside an inert subtree. The fixture appended the fourth text
+node after the inert subtree existed. After two animation frames, Linux WebKit
+26.6 painted 2,536 highlight-colored pixels on selectable text and zero on each
+of the other three nodes. Chromium 153.0.8010.12 painted all four. A focus request
+to the inert button left focus on the outside button in both engines. The
+reproduction requires only platform APIs. WebKit resolves these highlight
+endpoints through `VisibleSelection`.
+[WebKit endpoint resolution](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/dom/Document.cpp#L3658-L3716)
+
+An SVG border image with `border-image-outset` painted the covered text beyond
+its parent box and respected the outer overflow clip. Drawing the bars behind
+glyphs still requires suppressing the original text fill. In both engines, CSSOM
+and Typed OM reported the same initial RGB for a span using animated
+`currentColor` and a span inheriting a fixed fill. Forcing both to
+`currentColor` changed the fixed fill when the foreground color animated.
+
+An anchored absolute pseudo-element can draw above glyphs without changing
+their text fill. In both engines, it painted outside an unpositioned
+`overflow: hidden` ancestor. In WebKit it increased the inline anchor's
+bounding box height from 25 to 27.5 pixels. Independent review also identified
+an existing author pseudo-element as a counterexample. Both engines replaced
+the author's `::after` text with an empty string in that fixture.
+
+These failures rule out both paint prototypes as general solutions for the
+current Skeleton controller. The application browser suite's four WebKit
+failures remain open. The probes ran in the Playwright 1.63.0 arm64 Linux image
+with no external network and one headless browser at a time.
+[WebKit issue 278455](https://bugs.webkit.org/show_bug.cgi?id=278455)

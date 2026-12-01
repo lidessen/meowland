@@ -315,12 +315,14 @@ test("searchable choice filters without changing selection and supports empty an
   await expect(trigger).toContainText("gpt-6-astra");
 });
 
-test("popover dismisses the active layer and preserves normal keyboard focus", async ({
-  page,
-  browserName,
-}) => {
+test("popover dismisses the active layer and preserves normal keyboard focus", async ({ page }) => {
   await page.goto("/canvas.html?story=popover");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+  const outside = page.getByRole("button", { name: "External action", exact: true });
+  await outside.click();
+  const outsideTakesPointerFocus = await outside.evaluate(
+    (element) => element === element.ownerDocument.activeElement,
+  );
   const trigger = page.getByRole("button", { name: "Display settings", exact: true });
   const panel = page.locator("#display-popover");
   await trigger.click();
@@ -339,10 +341,9 @@ test("popover dismisses the active layer and preserves normal keyboard focus", a
   await expect(trigger).toBeFocused();
   await trigger.click();
   await expect(page.getByRole("textbox", { name: "Display name" })).toHaveValue("Keep this name");
-  const outside = page.getByRole("button", { name: "External action", exact: true });
   await outside.click();
   await expect(panel).toBeHidden();
-  await expect(browserName === "webkit" ? page.locator("body") : outside).toBeFocused();
+  await expect(outsideTakesPointerFocus ? outside : page.locator("body")).toBeFocused();
   await page.getByRole("button", { name: "Open controlled panel", exact: true }).click();
   await expect(page.locator("#controlled-popover")).toBeVisible();
   await page.getByRole("button", { name: "Close controlled panel", exact: true }).click();
@@ -435,6 +436,37 @@ test("controlled choice retains the caller's current value across native form re
     await native.evaluate((element) =>
       new FormData((element as HTMLSelectElement).form!).get("controlled"),
     ),
+  ).toBe("review");
+});
+
+test("Select restores submission and closes when its new form owner resets", async ({ page }) => {
+  await page.goto("/canvas.html?story=choice-select");
+  await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+  const control = page.locator("#custom-delivery");
+  const panel = page.locator("#custom-delivery-panel");
+  const native = page.locator("#custom-delivery-native");
+  await control.click();
+  await panel.getByRole("option", { name: "File into the project archive" }).click();
+  await expect(native).toHaveValue("archived");
+  await control.click();
+  await expect(panel).toBeVisible();
+
+  await native.evaluate((element: HTMLSelectElement) => {
+    const original = element.form!;
+    const input = original.querySelector('input[name="delivery"]')!;
+    const replacement = document.createElement("form");
+    replacement.id = "delivery-owner";
+    original.after(replacement);
+    element.setAttribute("form", replacement.id);
+    input.setAttribute("form", replacement.id);
+    replacement.reset();
+  });
+  await expect(panel).toBeHidden();
+  await expect(native).toHaveValue("review");
+  expect(
+    await page
+      .locator("#delivery-owner")
+      .evaluate((element: HTMLFormElement) => new FormData(element).get("delivery")),
   ).toBe("review");
 });
 

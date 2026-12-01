@@ -108,6 +108,25 @@ test("mounted NativeSelect restores controlled choices and handles veto, agent w
   await expect(multiple).toHaveValues(["second"]);
 });
 
+test("controlled NativeSelect keeps submitting its current value after its form is replaced", async ({
+  page,
+}) => {
+  const compiled = await bundle;
+  expect(compiled.success).toBe(true);
+  await page.setContent('<div id="host"></div>');
+  await page.addScriptTag({ content: await compiled.outputs[0]!.text() });
+  const choice = page.getByRole("combobox", { name: "Controlled choice" });
+  await page.getByRole("button", { name: "Load options" }).click();
+  await choice.selectOption("draft");
+  const form = page.locator("#choices");
+  await form.evaluate((element) => element.replaceWith(element.cloneNode(false)));
+  await form.evaluate((element: HTMLFormElement) => element.reset());
+  await expect(choice).toHaveValue("draft");
+  expect(
+    await form.evaluate((element: HTMLFormElement) => new FormData(element).get("choice")),
+  ).toBe("draft");
+});
+
 test("NativeSelect states recover from an empty choice and retain multi-selection across appearances", async ({
   page,
 }) => {

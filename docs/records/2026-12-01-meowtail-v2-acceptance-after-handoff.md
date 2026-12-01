@@ -248,3 +248,24 @@ The alternate Workcells runner was killed after reaching a 2 MiB stdout limit. W
 reported the runner's terminal response with incomplete output. The coordinator's delivery
 file was empty, and no fixture receipt was confirmed. The isolated task-host result remains
 unknown.
+
+## Isolated Workcells task-host acceptance at `408e216`
+
+The coordinator handed startup and shutdown to a worker. The task plugin and foreground
+HTTP host ran under a fresh Workcells configuration. The verifier used Chromium
+`153.0.8010.12` and bundled `ApiClient` from Workcells `eff3072` with the exact Meowland
+candidate packages. Preflight and independent verification matched ten artifact digests.
+
+The mounted agent bridge set the title through Input with source `agent`. The host's first
+authorization decision denied Button activation. The browser sent zero task creation requests
+and the real Workcells task list stayed empty. The second decision approved activation.
+`ApiClient.createTask` sent one `POST /api/v1/tasks`, which returned HTTP 200 with outcome
+`applied`. The task list and detail both returned the same synthetic task in `draft` status.
+The worker stopped the HTTP host and daemon. The verifier confirmed both processes had exited
+and the isolated control socket was removed.
+
+The Workcells binary reported `0.1.0-dev` with SHA-256
+`f13f3db919401d180a9496a05b98629692e282597ddd8ce778606997abbb60ca`. Coordinator run
+`e4216669-a682-4043-a776-fd45e796ac24` delivered the fixture receipt. This closes the scripted
+Workcells task and permission check for the isolated host. Workcells `eff3072` still uses
+the v1 component API in its production console.

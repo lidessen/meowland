@@ -9,6 +9,7 @@ import {
   createContextMenuController,
   createMeowtail,
 } from "../../../src/index";
+import { useMenuScope } from "../../../src/components/menu";
 import { mountComponent } from "./mount";
 
 test("context menu opens from the surface and shares menu semantics", () => {
@@ -108,6 +109,60 @@ test("context menu controller opens it at an anchor through the cancelable chang
     expect(controller.close()).toBe(true);
     expect(await result).toEqual({ reason: "imperative", source: "programmatic" });
     expect(changes).toEqual(["true:imperative", "true:imperative", "false:imperative"]);
+  } finally {
+    view.unmount();
+  }
+});
+
+test("a pre-aborted or refused controller open preserves the context menu point", async () => {
+  const controller = createContextMenuController();
+  let refuse = false;
+  let scope: ReturnType<typeof useMenuScope> | undefined;
+  const AnchorProbe = () => {
+    scope = useMenuScope();
+    return null;
+  };
+  const view = mountComponent(
+    <ContextMenu
+      controller={controller}
+      onOpenChange={(next, details) => {
+        if (next && refuse) details.cancel();
+      }}
+    >
+      <ContextMenuTrigger id="region">Region</ContextMenuTrigger>
+      <MenuContent>
+        <MenuItem>Open</MenuItem>
+      </MenuContent>
+      <AnchorProbe />
+    </ContextMenu>,
+    createRuntime(),
+    { popover: true },
+  );
+  try {
+    const document = view.host.ownerDocument;
+    const event = new document.defaultView!.MouseEvent("contextmenu", {
+      clientX: 24,
+      clientY: 48,
+      bubbles: true,
+      cancelable: true,
+    });
+    document.getElementById("region")!.dispatchEvent(event);
+    expect(scope?.point).toEqual({ x: 24, y: 48 });
+    const anchor = { x: 96, y: 120 };
+    expect(await controller.open({ anchor, signal: AbortSignal.abort() })).toEqual({
+      reason: "abort",
+      source: "programmatic",
+    });
+    expect(scope?.point).toEqual({ x: 24, y: 48 });
+    expect(scope?.imperativeAnchor).toBeUndefined();
+    expect(controller.close()).toBe(true);
+    refuse = true;
+    expect(await controller.open({ anchor })).toEqual({
+      reason: "imperative",
+      source: "programmatic",
+    });
+    expect(scope?.point).toEqual({ x: 24, y: 48 });
+    expect(scope?.imperativeAnchor).toBeUndefined();
   } finally {
     view.unmount();
   }

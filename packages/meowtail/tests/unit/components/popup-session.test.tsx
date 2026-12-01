@@ -4,10 +4,14 @@ import { createRuntime, h, type Child } from "meowjsx";
 import { batch, signal, type Signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import {
+  ContextMenu,
   Dialog,
+  Menu,
   Popover,
   Select,
+  createContextMenuController,
   createDialogController,
+  createMenuController,
   createPopoverController,
   createSelectController,
 } from "../../../src/components";
@@ -69,6 +73,22 @@ const cases = [
     },
     value: { value: null },
   },
+  {
+    family: "Menu",
+    make: (props: Controlled) => {
+      const controller = createMenuController();
+      return { controller, view: <Menu {...props} controller={controller} /> };
+    },
+    value: {},
+  },
+  {
+    family: "ContextMenu",
+    make: (props: Controlled) => {
+      const controller = createContextMenuController();
+      return { controller, view: <ContextMenu {...props} controller={controller} /> };
+    },
+    value: {},
+  },
 ];
 
 for (const { family, make, value } of cases) {
@@ -94,6 +114,42 @@ for (const { family, make, value } of cases) {
     }
   });
 }
+
+test("Menu keeps deferred close details and a pre-aborted open leaves its session active", async () => {
+  const open = signal(false);
+  const controller = createMenuController();
+  const mounted = mount(
+    <Menu
+      open={open}
+      controller={controller}
+      onOpenChange={(next, details) => {
+        if (next) open.value = true;
+        else if (details.reason === "imperative") details.cancel();
+      }}
+    />,
+  );
+  try {
+    const observed: unknown[] = [];
+    const result = controller.open();
+    void result.then((value) => observed.push(value));
+    expect(await controller.open({ signal: AbortSignal.abort() })).toEqual({
+      reason: "abort",
+      source: "programmatic",
+    });
+    expect(controller.close()).toBe(false);
+    expect(controller.setOpen(false, { reason: "escape-key", event: mounted.escape() })).toBe(true);
+    await Promise.resolve();
+    expect(observed).toEqual([]);
+    open.value = false;
+    expect(await result).toEqual({ reason: "escape-key", source: "keyboard" });
+
+    const later = controller.open();
+    open.value = false;
+    expect(await later).toEqual({ reason: "imperative", source: "programmatic" });
+  } finally {
+    mounted.unmount();
+  }
+});
 
 test("Dialog returns deferred close data once and keeps it out of later sessions", async () => {
   const open = signal(false);

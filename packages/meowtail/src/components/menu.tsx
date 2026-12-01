@@ -18,6 +18,7 @@ import {
   shortcutLayerPriority,
   type PopupAnchor,
 } from "../internal/popup";
+import { createPopupSession } from "../internal/popup-session";
 import { registerElementShortcut, shortcutOrigin } from "../internal/shortcuts";
 import {
   createActivationOrigin,
@@ -139,6 +140,7 @@ export function Menu(
   const local = signal(defaultOpen ?? false);
   const current = open === undefined ? local : open;
   const state = derived(() => Boolean(unwrap(current)));
+  const session = createPopupSession<MenuOpenChangeReason, MenuResult>(current, (origin) => origin);
   const keys = new WeakMap<HTMLElement, string>();
   let nextKey = 0;
   const roving = createRovingFocus({
@@ -157,14 +159,6 @@ export function Menu(
         });
     },
   });
-  let pending: { resolve(result: MenuResult): void; cleanup(): void } | undefined;
-  let closing: MenuResult | undefined;
-  const finish = (result: MenuResult) => {
-    const settled = pending;
-    pending = undefined;
-    settled?.cleanup();
-    settled?.resolve(result);
-  };
   const scope: MenuScope = {
     id,
     state,
@@ -196,21 +190,19 @@ export function Menu(
       }
       if (open !== undefined && !onOpenChange) return false;
       const details = createChangeDetails(reason, event, source);
-      onOpenChange?.(next, details);
-      if (details.canceled) return false;
-      closing = next ? undefined : { reason, source: details.source };
-      if (open === undefined) local.value = next;
-      if (next)
-        parent?.children.forEach((child) => {
-          if (child !== scope) child.request(false, "close-press", event);
-        });
-      else scope.children.forEach((child) => child.request(false, "close-press", event));
-      popup.sync();
-      if (!next && !state.value) {
-        finish(closing!);
-        closing = undefined;
-      }
-      return true;
+      const apply = () => {
+        onOpenChange?.(next, details);
+        if (details.canceled) return false;
+        if (open === undefined) local.value = next;
+        if (next)
+          parent?.children.forEach((child) => {
+            if (child !== scope) child.request(false, "close-press", event);
+          });
+        else scope.children.forEach((child) => child.request(false, "close-press", event));
+        popup.sync();
+        return true;
+      };
+      return next ? apply() : session.close(details, apply);
     },
     closeTree(reason, event) {
       scope.request(false, reason, event);
@@ -254,10 +246,6 @@ export function Menu(
   });
   parent?.children.add(scope);
   const unsubscribe = state.subscribe((value) => {
-    if (!value) {
-      finish(closing ?? { reason: "imperative", source: "programmatic" });
-      closing = undefined;
-    }
     if (!value) scope.children.forEach((child) => child.request(false, "close-press"));
     else
       parent?.children.forEach((child) => {
@@ -269,6 +257,7 @@ export function Menu(
     if (controllerBindings.has(controller))
       throw new Error("A Menu controller can control one mounted Menu");
     const find = (level: MenuScope, value: string): ((source?: "agent") => boolean) | undefined => {
+      if (!level.state.value) return undefined;
       const own = level.items.get(value);
       if (own) return own;
       for (const child of level.children) {
@@ -282,34 +271,29 @@ export function Menu(
       select: (value) => find(scope, value)?.() ?? false,
       setOpen: (next, options) =>
         scope.request(next, options?.reason ?? "imperative", options?.event),
-      open(options) {
-        if (pending) finish({ reason: "abort", source: "programmatic" });
-        scope.point = undefined;
-        scope.imperativeAnchor = options?.anchor;
-        if (state.value) popup.reanchor();
-        if (options?.signal?.aborted)
-          return Promise.resolve({ reason: "abort", source: "programmatic" });
-        return new Promise((resolve) => {
-          const abort = () => {
-            finish({ reason: "abort", source: "programmatic" });
-            scope.request(false, "imperative");
-          };
-          options?.signal?.addEventListener("abort", abort, { once: true });
-          pending = {
-            resolve,
-            cleanup: () => options?.signal?.removeEventListener("abort", abort),
-          };
-          if (!state.value && !scope.request(true, "imperative"))
-            finish({ reason: "imperative", source: "programmatic" });
-        });
-      },
+      open: (options) =>
+        session.open(options?.signal, {
+          prepare() {
+            const previousPoint = scope.point;
+            const previousAnchor = scope.imperativeAnchor;
+            scope.point = undefined;
+            scope.imperativeAnchor = options?.anchor;
+            if (state.value) popup.reanchor();
+            return () => {
+              scope.point = previousPoint;
+              scope.imperativeAnchor = previousAnchor;
+            };
+          },
+          show: () => scope.request(true, "imperative"),
+          hide: () => scope.request(false, "imperative"),
+        }),
     });
   }
   context.onCleanup(() => {
     unsubscribe();
     roving.dispose();
     parent?.children.delete(scope);
-    finish({ reason: "unmount", source: "programmatic" });
+    session.dispose();
     if (controller) controllerBindings.delete(controller);
   });
   const bindings: Props = {

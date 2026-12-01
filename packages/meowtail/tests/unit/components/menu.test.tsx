@@ -297,6 +297,56 @@ test("controller select runs an open item by value through its action path", () 
   expect(controller.select("rename")).toBe(false);
 });
 
+test("controller selection searches open submenus for a value", () => {
+  const controller = createMenuController();
+  const selected: string[] = [];
+  const view = mountComponent(
+    <Menu defaultOpen controller={controller}>
+      <MenuContent>
+        <MenuSub>
+          <MenuSubTrigger id="local">Local actions</MenuSubTrigger>
+          <MenuSubContent>
+            <MenuItem
+              value="save"
+              onAction={() => {
+                selected.push("local");
+              }}
+            >
+              Save locally
+            </MenuItem>
+          </MenuSubContent>
+        </MenuSub>
+        <MenuSub>
+          <MenuSubTrigger id="remote">Remote actions</MenuSubTrigger>
+          <MenuSubContent>
+            <MenuItem
+              value="save"
+              onAction={() => {
+                selected.push("remote");
+              }}
+            >
+              Save remotely
+            </MenuItem>
+          </MenuSubContent>
+        </MenuSub>
+      </MenuContent>
+    </Menu>,
+    createRuntime(),
+    { popover: true },
+  );
+  try {
+    expect(controller.select("save")).toBe(false);
+    view.host.ownerDocument.getElementById("remote")!.click();
+    expect(controller.select("save")).toBe(true);
+    expect(controller.setOpen(true)).toBe(true);
+    view.host.ownerDocument.getElementById("local")!.click();
+    expect(controller.select("save")).toBe(true);
+    expect(selected).toEqual(["remote", "local"]);
+  } finally {
+    view.unmount();
+  }
+});
+
 test("menu item values are unique within a menu", () => {
   expect(() =>
     mountComponent(

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Menu and ContextMenu keep accepted close details through controlled updates. A
+  pre-aborted `open()` leaves the active controller session in place. Menu selection
+  only searches open branches.
 - Menu and ContextMenu use shared roving focus. Keyboard entry, arrow keys and typeahead
   skip hidden and inert items as well as disabled items.
 - NumberInput and Slider round decimal ties toward the higher step. Large on-step values

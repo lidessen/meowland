@@ -6073,7 +6073,7 @@
     "parts": ["root", "label", "item", "itemContent", "itemLabel", "itemDescription"],
     "agentActions": ["setValue"],
     "options": {},
-    "dataAttributes": ["data-disabled"],
+    "dataAttributes": ["data-disabled", "data-invalid", "data-required"],
     "props": [
       {
         "name": "value",

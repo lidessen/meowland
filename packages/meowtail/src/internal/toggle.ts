@@ -91,6 +91,7 @@ export function createToggle<T extends ToggleChecked>(
   if (checked !== undefined && defaultChecked !== undefined && environment !== "production")
     console.warn(`${name} received both checked and defaultChecked; checked owns the state.`);
   const initial = defaultChecked ?? fallback;
+  const nativeDefault = checked === undefined ? initial : unwrap(checked);
   const local = signal<T>(initial);
   const state: ToggleState<T> = {
     checked: derived(() => unwrap(checked === undefined ? local : checked)),
@@ -154,7 +155,7 @@ export function createToggle<T extends ToggleChecked>(
     request,
     attach(element) {
       input = element;
-      element.defaultChecked = initial === true;
+      element.defaultChecked = nativeDefault === true;
       sync();
       if (environment !== "production")
         queueMicrotask(() =>
@@ -178,7 +179,7 @@ export function createToggle<T extends ToggleChecked>(
           if (checked === undefined && !superseded) local.value = initial;
           sync();
         },
-        "task",
+        { defer: "task" },
       );
       return () => {
         releaseReset();
@@ -222,7 +223,7 @@ export function toggleInputBindings(
     name: scope.name,
     form: scope.form,
     value: scope.value,
-    checked: derived(() => scope.state.checked.value === true),
+    checked: scope.state.checked.value === true,
     disabled: scope.state.disabled,
     required: scope.required,
     readOnly: scope.state.readOnly,

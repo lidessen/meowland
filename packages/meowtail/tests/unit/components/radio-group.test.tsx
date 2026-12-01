@@ -10,6 +10,14 @@ import {
   RadioGroupItemDescription,
   createRadioGroupController,
 } from "../../../src/components/radio-group";
+import { Field, FieldControl, FieldError } from "../../../src/components/field";
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+  SegmentedControlLabel,
+  SegmentedControlList,
+  createSegmentedControlController,
+} from "../../../src/components/segmented-control";
 import { mountComponent } from "./mount";
 
 test("radio group preserves native form semantics and wires composed item text in SSR", () => {
@@ -38,7 +46,7 @@ test("radio group preserves native form semantics and wires composed item text i
   expect(html).toMatch(/value="locked"[^>]*disabled[^>]*required/);
 });
 
-test("controller reports acceptance, cancellation, disabled items and controlled ownership", () => {
+test("controller reports acceptance, cancellation, disabled items and controlled ownership", async () => {
   const selected = signal<string | null>("draft");
   const disabled = signal(false);
   const controller = createRadioGroupController();
@@ -74,8 +82,16 @@ test("controller reports acceptance, cancellation, disabled items and controlled
   expect(controller.setValue("locked")).toBe(false);
   expect(controller.setValue("disabled")).toBe(false);
   expect(changes).toEqual(["review:imperative:programmatic", "locked:imperative:programmatic"]);
+  const draft = view.host.querySelector<HTMLInputElement>('input[value="draft"]')!;
+  const review = view.host.querySelector<HTMLInputElement>('input[value="review"]')!;
+  selected.value = "review";
+  await Promise.resolve();
+  expect(draft.checked).toBe(false);
+  expect(review.checked).toBe(true);
+  expect(draft.defaultChecked).toBe(true);
+  expect(review.defaultChecked).toBe(false);
   disabled.value = true;
-  expect(controller.setValue("review")).toBe(false);
+  expect(controller.setValue("draft")).toBe(false);
   view.unmount();
   expect(controller.setValue("review")).toBe(false);
 });
@@ -92,6 +108,23 @@ test("a hidden legend names a disabled native fieldset", () => {
   expect(html).toContain('data-hidden="true" data-slot="radio-group-label"');
   expect(html).toMatch(/<fieldset[^>]*disabled/);
   expect(html).toMatch(/type="radio"[^>]*disabled/);
+});
+
+test("a late Field error marks the static radio fieldset", () => {
+  const html = createWebRenderer(createRuntime()).renderToHtml(
+    <Field>
+      <FieldControl>
+        <RadioGroup>
+          <RadioGroupLabel>Mode</RadioGroupLabel>
+          <RadioGroupItem value="one">One</RadioGroupItem>
+        </RadioGroup>
+      </FieldControl>
+      <FieldError>Choose another mode.</FieldError>
+    </Field>,
+  );
+  const root = html.match(/<fieldset\b[^>]*>/)?.[0];
+  expect(root).toContain('aria-invalid="true"');
+  expect(root).toMatch(/\sdata-invalid(?=\s|>)/);
 });
 
 test("native selection updates uncontrolled state and controlled callers retain ownership", async () => {
@@ -147,11 +180,126 @@ test("native form reset restores the uncontrolled default", async () => {
   two.click();
   await Promise.resolve();
   expect(two.checked).toBe(true);
+  expect(one.defaultChecked).toBe(true);
+  expect(two.defaultChecked).toBe(false);
   view.host.querySelector("form")!.reset();
   await new Promise((resolve) => setTimeout(resolve, 1));
   expect(one.checked).toBe(true);
   expect(two.checked).toBe(false);
   view.unmount();
+});
+
+test("a shadow form reset restores radio and segmented controllers", async () => {
+  const radio = createRadioGroupController();
+  const segmented = createSegmentedControlController();
+  const carrier = mountComponent(<div />);
+  const host = carrier.host.firstElementChild!;
+  const shadow = host.attachShadow({ mode: "open" });
+  const content = host.ownerDocument.createElement("div");
+  shadow.append(content);
+  const view = createWebRenderer(createRuntime()).render(
+    <form>
+      <RadioGroup name="mode" defaultValue="one" controller={radio}>
+        <RadioGroupLabel>Mode</RadioGroupLabel>
+        <RadioGroupItem value="one">One</RadioGroupItem>
+        <RadioGroupItem value="two">Two</RadioGroupItem>
+      </RadioGroup>
+      <SegmentedControl name="density" defaultValue="one" controller={segmented}>
+        <SegmentedControlLabel>Density</SegmentedControlLabel>
+        <SegmentedControlList>
+          <SegmentedControlItem value="one">One</SegmentedControlItem>
+          <SegmentedControlItem value="two">Two</SegmentedControlItem>
+        </SegmentedControlList>
+      </SegmentedControl>
+    </form>,
+    content,
+  );
+  try {
+    expect(radio.setValue("two")).toBe(true);
+    expect(segmented.setValue("two")).toBe(true);
+    await Promise.resolve();
+    const form = content.querySelector("form")!;
+    const values = () => {
+      const data = new form.ownerDocument.defaultView!.FormData(form);
+      return [data.get("mode"), data.get("density")];
+    };
+    expect(values()).toEqual(["two", "two"]);
+    form.reset();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect([radio.getValue(), segmented.getValue()]).toEqual(["one", "one"]);
+    expect(values()).toEqual(["one", "one"]);
+  } finally {
+    view.unmount();
+    carrier.unmount();
+  }
+});
+
+test("a later admitted selection supersedes the form reset", async () => {
+  const controller = createRadioGroupController();
+  const view = mountComponent(
+    <form>
+      <RadioGroup aria-label="Mode" defaultValue="one" controller={controller}>
+        <RadioGroupItem value="one">One</RadioGroupItem>
+        <RadioGroupItem value="two">Two</RadioGroupItem>
+      </RadioGroup>
+    </form>,
+  );
+  try {
+    const form = view.host.querySelector("form")!;
+    expect(controller.setValue("two")).toBe(true);
+    form.reset();
+    expect(controller.setValue(null)).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(controller.getValue()).toBeNull();
+    expect(form.querySelector(":checked")).toBeNull();
+  } finally {
+    view.unmount();
+  }
+});
+
+test("a group rendered before document insertion resets with its eventual form", async () => {
+  const controller = createRadioGroupController();
+  const carrier = mountComponent(<div />);
+  const document = carrier.host.ownerDocument;
+  const content = document.createElement("div");
+  const form = document.createElement("form");
+  const view = createWebRenderer(createRuntime()).render(
+    <RadioGroup name="mode" aria-label="Mode" defaultValue="one" controller={controller}>
+      <RadioGroupItem value="one">One</RadioGroupItem>
+      <RadioGroupItem value="two">Two</RadioGroupItem>
+    </RadioGroup>,
+    content,
+  );
+  try {
+    await Promise.resolve();
+    form.append(content);
+    carrier.host.append(form);
+    expect(controller.setValue("two")).toBe(true);
+    form.reset();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(controller.getValue()).toBe("one");
+    expect(new document.defaultView!.FormData(form).get("mode")).toBe("one");
+  } finally {
+    view.unmount();
+    carrier.unmount();
+  }
+});
+
+test("a controlled group without a change callback refuses controller writes", () => {
+  const controller = createRadioGroupController();
+  const view = mountComponent(
+    <RadioGroup aria-label="Mode" value="one" controller={controller}>
+      <RadioGroupItem value="one">One</RadioGroupItem>
+      <RadioGroupItem value="two">Two</RadioGroupItem>
+    </RadioGroup>,
+  );
+  try {
+    expect(controller.setValue("two")).toBe(false);
+    expect(controller.setValue(null)).toBe(false);
+    expect(controller.getValue()).toBe("one");
+  } finally {
+    view.unmount();
+  }
 });
 
 test("arrow navigation uses the keyboard change path and skips disabled radios", async () => {

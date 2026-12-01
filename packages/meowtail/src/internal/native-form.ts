@@ -1,14 +1,27 @@
 /** Observe resets on the current form owner and record whether a newer write followed the event. */
 export function bindFormReset(
-  control: HTMLInputElement,
+  control: HTMLInputElement | HTMLFieldSetElement,
   readRevision: () => number,
   afterReset: (superseded: boolean) => void,
-  defer: "microtask" | "task" = "microtask",
+  {
+    defer = "microtask",
+    ownsForm = (target) => target === control.form,
+  }: {
+    defer?: "microtask" | "task";
+    ownsForm?: (target: EventTarget | null) => boolean;
+  } = {},
 ) {
   let active = true;
-  let root: Node = control.ownerDocument;
+  const document = control.ownerDocument;
+  let mountedRoot: Node | undefined;
   const reset = (event: Event) => {
-    if (event.target !== control.form) return;
+    if (
+      event.currentTarget === document &&
+      mountedRoot &&
+      event.composedPath().includes(mountedRoot)
+    )
+      return;
+    if (!ownsForm(event.target)) return;
     const revision = readRevision();
     const finish = () => {
       if (active && !event.defaultPrevented) afterReset(readRevision() !== revision);
@@ -16,18 +29,18 @@ export function bindFormReset(
     if (defer === "task") setTimeout(finish, 0);
     else queueMicrotask(finish);
   };
-  root.addEventListener("reset", reset, true);
-  // Refs can run before insertion. Once mounted, use the tree receiving the native event.
+  document.addEventListener("reset", reset, true);
+  // Refs can run before insertion. Keep the document listener for controls inserted later.
   queueMicrotask(() => {
     if (!active) return;
-    const mountedRoot = control.getRootNode();
-    if (mountedRoot === root) return;
-    root.removeEventListener("reset", reset, true);
-    root = mountedRoot;
-    root.addEventListener("reset", reset, true);
+    const root = control.getRootNode();
+    if (root === document) return;
+    mountedRoot = root;
+    mountedRoot.addEventListener("reset", reset, true);
   });
   return () => {
     active = false;
-    root.removeEventListener("reset", reset, true);
+    document.removeEventListener("reset", reset, true);
+    mountedRoot?.removeEventListener("reset", reset, true);
   };
 }

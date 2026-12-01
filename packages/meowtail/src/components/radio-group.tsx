@@ -12,6 +12,8 @@ import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "
 import { deferStaticAttribute } from "meowjsx/web";
 import { createRovingFocus } from "../behaviors/roving-focus";
 import { bindAgentActions } from "../internal/agent-actions";
+import { fieldInvalidAttributes } from "../internal/field-control-context";
+import { bindFormReset } from "../internal/native-form";
 import {
   createChangeDetails,
   type ChangeDetails,
@@ -151,11 +153,13 @@ export function RadioGroup(
   const parts = useContext(radioGroupPresentation) ?? context.parts;
   const local = signal<string | null>(defaultValue);
   const current = value === undefined ? local : value;
+  const initial = unwrap(current);
   const state: RadioGroupState = {
     value: derived(() => unwrap(current)),
     disabled: derived(() => !!unwrap(disabled)),
   };
   const items = new Map<string, RegisteredItem>();
+  let revision = 0;
   const roving = createRovingFocus<string>({
     items: () =>
       [...items]
@@ -167,20 +171,29 @@ export function RadioGroup(
   const reconcile = () => {
     for (const [key, item] of items) if (item.input) item.input.checked = state.value.value === key;
   };
+  context.onCleanup(state.value.subscribe(reconcile));
   const request = (
     next: string | null,
     reason: RadioGroupValueChangeReason,
     event?: Event,
     source?: "agent",
   ) => {
-    if (state.disabled.value || state.value.value === next) return false;
+    if (
+      state.disabled.value ||
+      state.value.value === next ||
+      (value !== undefined && !onValueChange)
+    )
+      return false;
     const item = next === null ? undefined : items.get(next);
     if (next !== null && (!item || unwrap(item.disabled) || item.input?.matches(":disabled")))
       return false;
     const details = createChangeDetails(reason, event, source);
     onValueChange?.(next, details);
     if (details.canceled) return false;
-    if (value === undefined) local.value = next;
+    if (value === undefined) {
+      revision++;
+      local.value = next;
+    }
     return true;
   };
   const scope: RadioGroupScope = {
@@ -200,8 +213,8 @@ export function RadioGroup(
     },
     attach(key, item, input) {
       item.input = input;
+      input.defaultChecked = initial === key;
       input.checked = state.value.value === key;
-      input.defaultChecked = defaultValue === key;
       return () => {
         if (item.input === input) item.input = undefined;
       };
@@ -225,35 +238,29 @@ export function RadioGroup(
     context.onCleanup(() => controllerBindings.delete(controller));
   }
   context.onCleanup(() => roving.dispose());
-  const rootRef = (root: HTMLFieldSetElement) => {
-    let active = true;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const reset = (event: Event) => {
-      // The form owner can change after mount, including an external form attribute.
-      if (
-        root.form !== event.target &&
-        ![...items.values()].some((item) => item.input?.form === event.target)
-      )
-        return;
-      clearTimeout(timer);
-      timer = setTimeout(() => {
-        if (!active || event.defaultPrevented) return;
-        if (value === undefined) local.value = defaultValue;
+  const rootRef = (root: HTMLFieldSetElement) =>
+    bindFormReset(
+      root,
+      () => revision,
+      (superseded) => {
+        if (value === undefined && !superseded) local.value = defaultValue;
         reconcile();
-      }, 0);
-    };
-    root.ownerDocument.addEventListener("reset", reset, true);
-    return () => {
-      active = false;
-      clearTimeout(timer);
-      root.ownerDocument.removeEventListener("reset", reset, true);
-    };
-  };
+      },
+      {
+        defer: "task",
+        ownsForm: (target) =>
+          root.form === target || [...items.values()].some((item) => item.input?.form === target),
+      },
+    );
+  const invalid = fieldInvalidAttributes(props["aria-invalid"]);
   const bindings: Props = {
     ...props,
     form,
     disabled: state.disabled,
+    "aria-invalid": invalid.aria,
     "data-disabled": derived(() => (state.disabled.value ? "" : undefined)),
+    "data-invalid": invalid.data,
+    "data-required": derived(() => !!unwrap(required)),
     ref: [
       composePartRef(parts.root),
       rootRef,
@@ -345,7 +352,7 @@ export function RadioGroupItem({
       name={group.name}
       form={group.form}
       value={value}
-      checked={state.checked}
+      checked={state.checked.value}
       disabled={state.itemDisabled}
       required={group.required}
       aria-label={explicitLabel}

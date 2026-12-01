@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- RadioGroup and SegmentedControl keep native checked state and controller selection in sync
+  across form resets, including in Shadow DOM. Radio buttons, Checkbox and Switch preserve
+  the native reset default when their current state changes.
 - Checkbox and Switch restore committed state after a Shadow DOM form reset and retain
   later accepted writes. Field errors mark their native inputs in static HTML.
 - The generated component manifest and documentation include component keyboard tables.

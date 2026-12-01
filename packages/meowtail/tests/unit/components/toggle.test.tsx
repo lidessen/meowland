@@ -84,7 +84,9 @@ test("checkbox mixed is unchecked for forms, click selects, and reset restores m
     expect(input.indeterminate).toBe(true);
     expect(new input.ownerDocument.defaultView!.FormData(form).has("choice")).toBe(false);
     input.click();
+    await Promise.resolve();
     expect(input.checked).toBe(true);
+    expect(input.defaultChecked).toBe(false);
     expect(input.indeterminate).toBe(false);
     form.reset();
     await new Promise((resolve) => setTimeout(resolve, 5));
@@ -128,6 +130,7 @@ test("controlled state, refusal and live disabled/readOnly signals share one pat
     checked.value = true;
     await Promise.resolve();
     expect(input.checked).toBe(true);
+    expect(input.defaultChecked).toBe(false);
     readOnly.value = true;
     expect(controller.setChecked(false)).toBe(false);
     readOnly.value = false;
@@ -253,6 +256,8 @@ test("a shadow form reset restores the native toggles and their controllers", as
     await Promise.resolve();
     expect(choice.checked).toBe(true);
     expect(setting.checked).toBe(false);
+    expect(choice.defaultChecked).toBe(false);
+    expect(setting.defaultChecked).toBe(true);
     const Event = form.ownerDocument.defaultView!.Event;
     form.addEventListener("reset", (event) => event.preventDefault(), { once: true });
     expect(form.dispatchEvent(new Event("reset", { bubbles: true, cancelable: true }))).toBe(false);

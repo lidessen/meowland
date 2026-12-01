@@ -74,6 +74,15 @@ export const featureBooleanAllowlist: ReadonlySet<string> = new Set([
   "ChatToolCall.collapsible",
 ]);
 
+/**
+ * Components with an `on<Key>Change` prop that deliberately have no `create<Name>Controller`, as
+ * `Symbol`. Keep this list exact and explain each entry in CONTRACT.md "Exceptions":
+ * - `CredentialSource`: a stateless, host-owned form. It holds no state, has no parts and takes
+ *   every value as a prop fixed for the mount, so a controller would have nothing to read or
+ *   write; its inner Inputs already report agent edits through the callbacks.
+ */
+export const controllerAllowlist: ReadonlySet<string> = new Set(["CredentialSource"]);
+
 /** Detect parts that only accept the shared element props and declare no component props. */
 export function hasOnlyNativeProps(body: string): boolean {
   const end = body.indexOf("context:");
@@ -88,6 +97,7 @@ export function auditComponent(
   body: string,
   props: PropDoc[],
   allowlist: ReadonlySet<string> = featureBooleanAllowlist,
+  controllers: ReadonlySet<string> | undefined = undefined,
 ): Finding[] {
   const findings = new Map<string, Finding>();
   const add = (kind: string, detail: string) =>
@@ -101,7 +111,7 @@ export function auditComponent(
     )
       add("liveness", name);
     if (retiredProps.has(name) || (name === "href" && symbol !== "Link")) add("retired-prop", name);
-    if (/^on[A-Z]\w*Change$/.test(name) && /^\([^,)]*\)\s*=>/.test(type))
+    if (/^on[A-Z]\w*Change$/.test(name) && /^\([^,)]*\)\s*(?:=>|:)/.test(type))
       add("change-details", name);
     if (markupPropNames.has(name) && /\bChild\b/.test(type)) add("markup-prop", name);
     if (name === "label" && /\bstring\b/.test(type) && !/\bChild\b/.test(type))
@@ -113,6 +123,13 @@ export function auditComponent(
     )
       add("feature-boolean", name);
   }
+  if (
+    controllers &&
+    !controllerAllowlist.has(symbol) &&
+    !controllers.has(`create${symbol}Controller`) &&
+    props.some(({ name }) => /^on[A-Z]\w*Change$/.test(name))
+  )
+    add("missing-controller", `create${symbol}Controller`);
   if (
     /(?:\bdata-state\s*=|["']data-state["']\s*:|\bsetAttribute\(\s*["']data-state["'])/.test(body)
   )
@@ -138,8 +155,10 @@ export async function audit(readSource = read): Promise<Audit> {
     .filter(Boolean);
   const registeredSymbols = new Set(registered.map((entry) => entry.split(".").at(-1)));
   const exports = new Map<string, string>();
+  const controllers = new Set<string>();
   for (const dir of ["components", "chat"]) {
     const index = readSource(`src/${dir}/index.ts`);
+    for (const match of index.matchAll(/\b(create\w+Controller)\b/g)) controllers.add(match[1]!);
     for (const match of index.matchAll(/export\s*\{([^}]+)\}\s*from\s*["']\.\/([^"']+)["']/gs)) {
       for (const name of match[1]!.split(",").map((part) => part.trim())) {
         if (/^[A-Z]\w*$/.test(name) && !registeredSymbols.has(name))
@@ -191,7 +210,17 @@ export async function audit(readSource = read): Promise<Audit> {
     const documented = props.get(symbol);
     if (!documented && !hasOnlyNativeProps(body))
       violations.push({ component: name, kind: "props-uninspected", detail: symbol });
-    else violations.push(...auditComponent(name, symbol, body, documented?.props ?? []));
+    else
+      violations.push(
+        ...auditComponent(
+          name,
+          symbol,
+          body,
+          documented?.props ?? [],
+          featureBooleanAllowlist,
+          controllers,
+        ),
+      );
   }
   return {
     version: 2,

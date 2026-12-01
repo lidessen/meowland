@@ -6,8 +6,10 @@ import {
   ContextMenuTrigger,
   MenuContent,
   MenuItem,
+  createContextMenuController,
   createMeowtail,
 } from "../../../src/index";
+import { mountComponent } from "./mount";
 
 test("context menu opens from the surface and shares menu semantics", () => {
   const runtime = createRuntime();
@@ -42,4 +44,38 @@ test("context menu opens from the surface and shares menu semantics", () => {
   } as MouseEvent);
   expect(events).toEqual(["true"]);
   expect(prevented).toBe(true);
+});
+
+test("context menu controller opens it at an anchor through the cancelable change path", async () => {
+  const controller = createContextMenuController();
+  const changes: string[] = [];
+  let refuse = true;
+  const view = mountComponent(
+    <ContextMenu
+      controller={controller}
+      onOpenChange={(open, details) => {
+        changes.push(`${open}:${details.reason}`);
+        if (refuse) details.cancel();
+      }}
+    >
+      <ContextMenuTrigger>Region</ContextMenuTrigger>
+      <MenuContent>
+        <MenuItem>Open</MenuItem>
+      </MenuContent>
+    </ContextMenu>,
+    createRuntime(),
+    { popover: true },
+  );
+  try {
+    expect(controller.setOpen(true)).toBe(false);
+    expect(controller.isOpen()).toBe(false);
+    refuse = false;
+    const result = controller.open({ anchor: { x: 24, y: 48 } });
+    expect(controller.isOpen()).toBe(true);
+    expect(controller.close()).toBe(true);
+    expect(await result).toEqual({ reason: "imperative", source: "programmatic" });
+    expect(changes).toEqual(["true:imperative", "true:imperative", "false:imperative"]);
+  } finally {
+    view.unmount();
+  }
 });

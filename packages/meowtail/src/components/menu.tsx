@@ -12,7 +12,12 @@ import { deferStaticAttribute } from "meowjsx/web";
 import { createTypeahead, isTypeaheadKey } from "../behaviors";
 import { bindAgentActions } from "../internal/agent-actions";
 import { createAnnouncements } from "../internal/announcer";
-import { createPopup, readPopupAnchor, shortcutLayerPriority } from "../internal/popup";
+import {
+  createPopup,
+  readPopupAnchor,
+  shortcutLayerPriority,
+  type PopupAnchor,
+} from "../internal/popup";
 import { registerElementShortcut, shortcutOrigin } from "../internal/shortcuts";
 import {
   createActivationOrigin,
@@ -25,6 +30,46 @@ import { activeElementInRoot } from "../shared/dom-root";
 import { elementId } from "../shared/element-id";
 import type { PopoverAnchor } from "./popover";
 
+export type MenuOpenChangeReason = PopupChangeReason;
+/** How an `open()` request ended: the next close, an abort, or the menu unmounting. */
+export interface MenuResult {
+  reason: MenuOpenChangeReason | "abort" | "unmount";
+  source: ChangeDetails<MenuOpenChangeReason>["source"];
+}
+export interface MenuController {
+  /**
+   * Opens the menu and settles once, on its next close, abort or unmount. An `anchor` places the
+   * content against an element, rect or point instead of the trigger.
+   */
+  open(options?: { anchor?: PopupAnchor; signal?: AbortSignal }): Promise<MenuResult>;
+  close(): boolean;
+  toggle(): boolean;
+  setOpen(value: boolean, options?: { reason?: MenuOpenChangeReason; event?: Event }): boolean;
+  isOpen(): boolean;
+}
+interface ControllerBinding {
+  open(options?: { anchor?: PopupAnchor; signal?: AbortSignal }): Promise<MenuResult>;
+  setOpen(value: boolean, options?: { reason?: MenuOpenChangeReason; event?: Event }): boolean;
+  isOpen(): boolean;
+}
+const controllerBindings = new WeakMap<MenuController, ControllerBinding>();
+export function createMenuController(): MenuController {
+  const controller: MenuController = {
+    open: (options) =>
+      controllerBindings.get(controller)?.open(options) ??
+      Promise.resolve({ reason: "unmount", source: "programmatic" }),
+    close: () => controllerBindings.get(controller)?.setOpen(false) ?? false,
+    toggle: () => {
+      const binding = controllerBindings.get(controller);
+      return binding ? binding.setOpen(!binding.isOpen()) : false;
+    },
+    setOpen: (value, options) =>
+      controllerBindings.get(controller)?.setOpen(value, options) ?? false,
+    isOpen: () => controllerBindings.get(controller)?.isOpen() ?? false,
+  };
+  return controller;
+}
+
 export interface MenuProps extends Props {
   id?: string;
   open?: MaybeSignal<boolean>;
@@ -32,6 +77,7 @@ export interface MenuProps extends Props {
   onOpenChange?: (open: boolean, details: ChangeDetails<PopupChangeReason>) => void;
   dismissible?: MaybeSignal<boolean>;
   onDismissAttempt?: (attempt: { reason: PopupChangeReason; event: Event }) => void;
+  controller?: MenuController;
   render?: (props: Props, state: { readonly open: Signal<boolean> }) => Child;
 }
 interface MenuScope {
@@ -46,6 +92,7 @@ interface MenuScope {
   contentId: ReturnType<typeof signal<string>>;
   triggerId: ReturnType<typeof signal<string | undefined>>;
   point?: { x: number; y: number };
+  imperativeAnchor?: PopupAnchor;
   request(next: boolean, reason: PopupChangeReason, event?: Event, source?: "agent"): boolean;
   closeTree(reason: PopupChangeReason, event?: Event): void;
   focusEdge(last?: boolean): void;
@@ -77,6 +124,7 @@ export function Menu(
     onOpenChange,
     dismissible = true,
     onDismissAttempt,
+    controller,
     children,
     render,
     ref,
@@ -88,6 +136,14 @@ export function Menu(
   const local = signal(defaultOpen ?? false);
   const current = open === undefined ? local : open;
   const state = derived(() => Boolean(unwrap(current)));
+  let pending: { resolve(result: MenuResult): void; cleanup(): void } | undefined;
+  let closing: MenuResult | undefined;
+  const finish = (result: MenuResult) => {
+    const settled = pending;
+    pending = undefined;
+    settled?.cleanup();
+    settled?.resolve(result);
+  };
   const scope: MenuScope = {
     id,
     state,
@@ -101,6 +157,7 @@ export function Menu(
     triggerId: signal<string | undefined>(undefined),
     request(next, reason, event, source) {
       if (next === state.value) return false;
+      if (next && reason === "trigger-press") scope.imperativeAnchor = undefined;
       if (
         next &&
         ((parent && !parent.state.value) ||
@@ -118,6 +175,7 @@ export function Menu(
       const details = createChangeDetails(reason, event, source);
       onOpenChange?.(next, details);
       if (details.canceled) return false;
+      closing = next ? undefined : { reason, source: details.source };
       if (open === undefined) local.value = next;
       if (next)
         parent?.children.forEach((child) => {
@@ -125,6 +183,10 @@ export function Menu(
         });
       else scope.children.forEach((child) => child.request(false, "close-press", event));
       popup.sync();
+      if (!next && !state.value) {
+        finish(closing!);
+        closing = undefined;
+      }
       return true;
     },
     closeTree(reason, event) {
@@ -166,6 +228,10 @@ export function Menu(
   });
   parent?.children.add(scope);
   const unsubscribe = state.subscribe((value) => {
+    if (!value) {
+      finish(closing ?? { reason: "imperative", source: "programmatic" });
+      closing = undefined;
+    }
     if (!value) scope.children.forEach((child) => child.request(false, "close-press"));
     else
       parent?.children.forEach((child) => {
@@ -173,9 +239,41 @@ export function Menu(
       });
     popup.sync();
   });
+  if (controller) {
+    if (controllerBindings.has(controller))
+      throw new Error("A Menu controller can control one mounted Menu");
+    controllerBindings.set(controller, {
+      isOpen: () => state.value,
+      setOpen: (next, options) =>
+        scope.request(next, options?.reason ?? "imperative", options?.event),
+      open(options) {
+        if (pending) finish({ reason: "abort", source: "programmatic" });
+        scope.point = undefined;
+        scope.imperativeAnchor = options?.anchor;
+        if (state.value) popup.reanchor();
+        if (options?.signal?.aborted)
+          return Promise.resolve({ reason: "abort", source: "programmatic" });
+        return new Promise((resolve) => {
+          const abort = () => {
+            finish({ reason: "abort", source: "programmatic" });
+            scope.request(false, "imperative");
+          };
+          options?.signal?.addEventListener("abort", abort, { once: true });
+          pending = {
+            resolve,
+            cleanup: () => options?.signal?.removeEventListener("abort", abort),
+          };
+          if (!state.value && !scope.request(true, "imperative"))
+            finish({ reason: "imperative", source: "programmatic" });
+        });
+      },
+    });
+  }
   context.onCleanup(() => {
     unsubscribe();
     parent?.children.delete(scope);
+    finish({ reason: "unmount", source: "programmatic" });
+    if (controller) controllerBindings.delete(controller);
   });
   const bindings: Props = {
     ...props,
@@ -334,7 +432,7 @@ export function MenuContent({
     sideOffset,
     alignOffset,
     collisionPadding,
-    positionAnchor: () => scope.point ?? readPopupAnchor(anchor),
+    positionAnchor: () => scope.point ?? readPopupAnchor(scope.imperativeAnchor ?? anchor),
   });
   const bindings: Props = {
     "aria-labelledby": deferStaticAttribute(scope.triggerId),

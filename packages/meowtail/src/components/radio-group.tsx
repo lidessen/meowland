@@ -11,6 +11,7 @@ import {
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
 import { createRovingFocus } from "../behaviors/roving-focus";
+import { bindAgentActions } from "../internal/agent-actions";
 import {
   createChangeDetails,
   type ChangeDetails,
@@ -93,7 +94,12 @@ interface RadioGroupScope {
   form?: string;
   addItem(value: string, item: RegisteredItem): () => void;
   attach(value: string, item: RegisteredItem, input: HTMLInputElement): () => void;
-  request(value: string | null, reason: RadioGroupValueChangeReason, event?: Event): boolean;
+  request(
+    value: string | null,
+    reason: RadioGroupValueChangeReason,
+    event?: Event,
+    source?: "agent",
+  ): boolean;
   keydown(event: KeyboardEvent, input: HTMLInputElement): boolean;
   reconcile(): void;
 }
@@ -157,12 +163,17 @@ export function RadioGroup(
   const reconcile = () => {
     for (const [key, item] of items) if (item.input) item.input.checked = state.value.value === key;
   };
-  const request = (next: string | null, reason: RadioGroupValueChangeReason, event?: Event) => {
+  const request = (
+    next: string | null,
+    reason: RadioGroupValueChangeReason,
+    event?: Event,
+    source?: "agent",
+  ) => {
     if (state.disabled.value || state.value.value === next) return false;
     const item = next === null ? undefined : items.get(next);
     if (next !== null && (!item || unwrap(item.disabled) || item.input?.matches(":disabled")))
       return false;
-    const details = createChangeDetails(reason, event);
+    const details = createChangeDetails(reason, event, source);
     onValueChange?.(next, details);
     if (details.canceled) return false;
     if (value === undefined) local.value = next;
@@ -239,7 +250,17 @@ export function RadioGroup(
     form,
     disabled: state.disabled,
     "data-disabled": derived(() => (state.disabled.value ? "" : undefined)),
-    ref: [composePartRef(parts.root), rootRef, ref],
+    ref: [
+      composePartRef(parts.root),
+      rootRef,
+      (root: HTMLElement) =>
+        bindAgentActions(root, parts.root, {
+          setValue: (next) =>
+            (typeof next === "string" || next === null) &&
+            request(next, "imperative", undefined, "agent"),
+        }),
+      ref,
+    ],
     children: (
       <radioGroupPresentation.Provider value={null}>
         <groupContext.Provider value={scope}>{children}</groupContext.Provider>
@@ -251,6 +272,7 @@ export function RadioGroup(
 RadioGroup.meta = {
   name: "radio-group",
   parts: ["root", "label", "item", "itemContent", "itemLabel", "itemDescription"],
+  agent: ["setValue"],
 } as const;
 
 /** The native group name, rendered as the fieldset's legend. */

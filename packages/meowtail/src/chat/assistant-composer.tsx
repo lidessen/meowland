@@ -3,7 +3,8 @@ import { derived, isSignal, signal, unwrap } from "meowjsx/signal";
 // Fragment is required by the classic JSX transform for conditional attachment controls.
 // eslint-disable-next-line no-unused-vars
 import { Fragment } from "meowjsx";
-import { ChatComposer } from "./composer";
+import { ChatComposer, createChatComposerController } from "./composer";
+import type { AssistantViewBinding } from "./assistant-controller";
 import { ChatAttachments } from "./attachments";
 import { IconButton } from "../components/icon-button";
 import {
@@ -24,13 +25,18 @@ import {
   type AssistantViewProps,
 } from "./assistant-types";
 
+/** What the composer contributes to an AssistantView controller. */
+export type AssistantComposerBinding = Omit<AssistantViewBinding, "scrollToEnd">;
+
 interface AssistantComposerProps {
   options: AssistantViewProps;
   trailing?: Child;
+  /** Hands the view the composer's draft and choice methods; called once during setup. */
+  bind?: (binding: AssistantComposerBinding) => void;
 }
 
 export function AssistantComposer(
-  { options, trailing }: AssistantComposerProps,
+  { options, trailing, bind }: AssistantComposerProps,
   context: Context<typeof AssistantComposer>,
 ) {
   const assistantCopy = derived(() => ({ ...defaultAssistantCopy, ...unwrap(options.labels) }));
@@ -153,6 +159,62 @@ export function AssistantComposer(
   });
   const localModel = signal(unwrap(options.models ?? [])[0]?.value ?? "");
   const localReasoning = signal(unwrap(options.reasoningOptions ?? [])[0]?.value ?? "");
+  const field = createChatComposerController();
+  const sameDraft = (a: AssistantDraft, b: AssistantDraft) =>
+    a.text === b.text &&
+    a.attachments.length === b.attachments.length &&
+    a.attachments.every((item, index) => item === b.attachments[index]);
+  /** One choice (model or reasoning): the same checks and callback as picking it in its Select. */
+  const choose = (
+    choices: AssistantViewProps["models"],
+    controlled: AssistantViewProps["model"],
+    local: typeof localModel,
+    onChange: AssistantViewProps["onModelChange"],
+  ): AssistantComposerBinding["setModel"] => {
+    return (value, request, source) => {
+      const choice = unwrap(choices ?? []).find((item) => item.value === value);
+      if (
+        !choice ||
+        choice.disabled ||
+        disabled.value ||
+        value === unwrap(controlled ?? local) ||
+        (controlled !== undefined && !onChange)
+      )
+        return false;
+      const details = createChangeDetails(request?.reason ?? "imperative", request?.event, source);
+      onChange?.(value, details);
+      if (details.canceled) return false;
+      if (controlled === undefined) local.value = value;
+      return true;
+    };
+  };
+  bind?.({
+    getDraft: () => draft.value,
+    setDraft(next, request, source) {
+      if (sameDraft(draft.value, next)) return false;
+      const previous = draft.value.text;
+      const accepted = change(
+        next,
+        createChangeDetails(request?.reason ?? "imperative", request?.event, source),
+      );
+      if (accepted && draft.value.text !== previous) textVersion++;
+      return accepted;
+    },
+    getModel: () =>
+      options.models === undefined ? null : unwrap(options.model ?? localModel) || null,
+    setModel: choose(options.models, options.model, localModel, options.onModelChange),
+    getReasoning: () =>
+      options.reasoningOptions === undefined
+        ? null
+        : unwrap(options.reasoning ?? localReasoning) || null,
+    setReasoning: choose(
+      options.reasoningOptions,
+      options.reasoning,
+      localReasoning,
+      options.onReasoningChange,
+    ),
+    focus: () => field.focus(),
+  });
   const modelsLive =
     options.models !== undefined && (isSignal(options.models) || options.models.length > 0);
   const reasoningLive =
@@ -210,6 +272,7 @@ export function AssistantComposer(
     <div ref={context.parts.root}>
       <ChatComposer
         layout="bar"
+        controller={field}
         value={text}
         placeholder={derived(() => assistantCopy.value.placeholder)}
         inputLabel={derived(() => assistantCopy.value.composer)}

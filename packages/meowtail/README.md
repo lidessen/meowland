@@ -158,13 +158,16 @@ value, clear, and focus operations as `Input`. Native attributes such as `name`,
 `Avatar` shows a picture or initials; `ChatMessage` still takes any avatar child in its identity column, because that slot already hosts icons and other artwork.
 `Link` is a themed inline text link. It is not `ResourceLink`, which remains the whole-row reference to an openable object.
 `Table` shows host rows in columns that the user can sort, resize, and multi-select; row order and records stay with the caller.
-`onSelectedChange` and `onSortChange` receive cancelable details before an uncontrolled change is applied. A controlled host decides when to update its selection or sort Signal.
+`onSelectedChange` and `onSortChange` receive cancelable details before an uncontrolled change is applied. A controlled host decides when to update its selection or sort Signal. `createTableController()` reads and writes both through the same callbacks (`setSort`, `setSelected`); it refuses an unsortable column, an unknown or disabled row and an unchanged value.
 `Accordion` composes native details sections in single- or multiple-open mode.
 Compose `MenuTrigger` and `MenuContent` inside `Menu`. `ContextMenuTrigger` opens the
 same content through a right-click or Shift+F10. Submenus use `MenuSub`,
 `MenuSubTrigger` and `MenuSubContent`. A menu item defaults to a button. Forward its
 bindings through `render` to use a native link. A synchronous `details.cancel()`
-keeps the menu open and prevents the native default.
+keeps the menu open and prevents the native default. `createMenuController()` (and
+`createContextMenuController()` for a `ContextMenu`) provides `open`, `close`, `toggle`, `setOpen` and
+`isOpen`; `open({ anchor, signal })` places the content against an element or point and resolves once
+on close, abort or unmount.
 
 Tab closes the menu chain and follows the native focus order. Escape closes one
 layer at a time and returns focus to its trigger.
@@ -375,6 +378,8 @@ you can instead supply `aria-label` or `aria-labelledby` on the root. Optional
 `SegmentedControlItemCount` is included in the radio's accessible name. `value` and
 `defaultValue`, cancelable `onValueChange`, `name`, `form`, `required`, and `disabled`
 work as they do on `RadioGroup`; the native inputs submit and reset with their form.
+`createSegmentedControlController()` reads and writes the value through the same change path, and the
+root declares the `setValue` agent action.
 
 ```tsx
 <SegmentedControl name="view" defaultValue="list">
@@ -778,7 +783,10 @@ share one keyboard order and one place for state. The design record is
 ```
 
 `AssistantView` passes `composerTriggers` to its composer and submits on Enter through the same
-`submitOn` path.
+`submitOn` path. `createAssistantViewController()` reads and writes the draft, the model and the
+reasoning choice through the host's cancelable callbacks (`setDraft`, `setModel`, `setReasoning`), and
+provides `focus` and `scrollToEnd`; the root declares `setModel`, `setReasoning` and `focus` for the agent
+bridge. `ComposerPanel` takes `createComposerPanelController()`, the same controller as its `ChatComposer`.
 `layout="inline"` puts short drafts and actions on the same row, and long drafts keep growing; its external hint appears on focus. The default `stacked` keeps the tool row at the bottom of the writing surface. On narrow screens, attach/input/send share the writing row and model selection sits below it; the supporting hint remains outside the surface and wraps. The `hero` hint retains its visually hidden presentation.
 `layout="hero"` uses the input height of the desktop master blank conversation. `trailing` composes selection entry points such as provider and model to the left of the send button;
 a controlled `Select` can be passed, placing its content upward with `side="top"` and `align="end"`.
@@ -875,7 +883,7 @@ The parts are `root/icon/control`, and the theme decides the default surface, fo
 the accessible name `aria-label`, and an async `onChoose` that returns a path or `null` (canceled); `kind="file" | "directory"`
 only determines the button text, and the host injects the actual selection capability. Without `onChoose`, manual entry still works.
 The component handles waiting, failure feedback, and ignoring results after unmount; it temporarily locks the input while in flight and does not write back an old selection after the parent value or disabled/read-only state changes.
-Choosing only fills in the path; it does not read files, upload files, or grant access. Descriptions, validation, and saving remain the caller's responsibility.
+Choosing only fills in the path; it does not read files, upload files, or grant access. Descriptions, validation, and saving remain the caller's responsibility. `onValueChange(value, details)` reports `input-edit`, `action-press` (a chosen path) or `imperative`; `createPathPickerController()` provides `getValue`, `setValue` and `focus`.
 
 `Disclosure` uses native details/summary, accepts `summary: Child` and content children, and supports
 `open/name/onToggle` and other native attributes. `summaryClassName` and `contentClassName` are for host layout;

@@ -9,16 +9,23 @@ import {
 } from "meowjsx";
 import {
   RadioGroup,
+  createRadioGroupController,
   RadioGroupItem,
   RadioGroupItemLabel,
   RadioGroupLabel,
   radioGroupPresentation,
   type RadioGroupProps,
+  type RadioGroupController,
   type RadioGroupItemProps,
   type RadioGroupItemPartProps,
   type RadioGroupPartProps,
 } from "./radio-group";
 
+/** Reads and writes the selected value; a segmented control is a native radio group. */
+export type SegmentedControlController = RadioGroupController;
+export function createSegmentedControlController(): SegmentedControlController {
+  return createRadioGroupController();
+}
 export interface SegmentedControlProps extends RadioGroupProps {
   label?: never;
   options?: never;
@@ -62,6 +69,7 @@ SegmentedControl.meta = {
     "itemDescription",
     "count",
   ],
+  agent: ["setValue"],
 } as const;
 
 /** The native group name. The default theme hides it visually. */

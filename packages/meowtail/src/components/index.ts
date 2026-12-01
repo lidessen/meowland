@@ -248,7 +248,13 @@ export {
   type PopoverAnchor,
 } from "./popover";
 export { SearchInput, type SearchInputProps } from "./search-input";
-export { PathPicker, type PathPickerProps } from "./path-picker";
+export {
+  PathPicker,
+  createPathPickerController,
+  type PathPickerController,
+  type PathPickerProps,
+  type PathPickerValueChangeReason,
+} from "./path-picker";
 export { Disclosure, type DisclosureProps } from "./disclosure";
 export {
   Accordion,
@@ -269,6 +275,8 @@ export {
 } from "./accordion";
 export {
   Table,
+  createTableController,
+  type TableController,
   type TableProps,
   type TableColumn,
   type TableRow,
@@ -552,6 +560,8 @@ export {
   SegmentedControlItem,
   SegmentedControlItemLabel,
   SegmentedControlItemCount,
+  createSegmentedControlController,
+  type SegmentedControlController,
   type SegmentedControlProps,
   type SegmentedControlLabelProps,
   type SegmentedControlItemProps,
@@ -627,6 +637,7 @@ export {
 } from "./hover-card";
 export {
   Menu,
+  createMenuController,
   MenuTrigger,
   MenuContent,
   MenuItem,
@@ -640,6 +651,9 @@ export {
   MenuIcon,
   MenuShortcut,
   type MenuProps,
+  type MenuController,
+  type MenuOpenChangeReason,
+  type MenuResult,
   type MenuPartProps,
   type MenuContentProps,
   type MenuItemProps,
@@ -656,6 +670,8 @@ export {
 export {
   ContextMenu,
   ContextMenuTrigger,
+  createContextMenuController,
+  type ContextMenuController,
   type ContextMenuProps,
   type ContextMenuTriggerProps,
 } from "./context-menu";

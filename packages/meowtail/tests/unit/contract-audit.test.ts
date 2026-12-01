@@ -4,6 +4,7 @@ import { interfaceMembers } from "../../../../apps/docs/props";
 import {
   audit,
   auditComponent,
+  controllerAllowlist,
   featureBooleanAllowlist,
   hasOnlyNativeProps,
   statusMarkdown,
@@ -117,5 +118,50 @@ test("the feature-boolean allowlist is exactly the two reviewed exceptions", () 
   ]);
   expect(auditComponent("chat-tool-call", "ChatToolCall", "", props)).toEqual([
     { component: "chat-tool-call", kind: "feature-boolean", detail: "showLineNumbers" },
+  ]);
+});
+
+test("a component with a change callback must export a controller or be allowlisted", () => {
+  const props = interfaceMembers(
+    "onValueChange?: (value: string, details: ChangeDetails) => void;",
+  );
+  expect(
+    auditComponent("example", "Example", "", props, featureBooleanAllowlist, new Set()),
+  ).toEqual([
+    { component: "example", kind: "missing-controller", detail: "createExampleController" },
+  ]);
+  expect(
+    auditComponent(
+      "example",
+      "Example",
+      "",
+      props,
+      featureBooleanAllowlist,
+      new Set(["createExampleController"]),
+    ),
+  ).toEqual([]);
+  expect(
+    auditComponent(
+      "example",
+      "Example",
+      "",
+      interfaceMembers("onSelect?: () => void;"),
+      undefined,
+      new Set(),
+    ),
+  ).toEqual([]);
+  expect([...controllerAllowlist]).toEqual(["CredentialSource"]);
+  expect(
+    auditComponent("credential-source", "CredentialSource", "", props, undefined, new Set()),
+  ).toEqual([]);
+});
+
+test("a change callback declared as a method must also take details", () => {
+  const props = interfaceMembers(`
+    onValueChange(value: string): void;
+    onOpenChange: (open: boolean, details: ChangeDetails) => void;
+  `);
+  expect(auditComponent("example", "Example", "", props)).toEqual([
+    { component: "example", kind: "change-details", detail: "onValueChange" },
   ]);
 });

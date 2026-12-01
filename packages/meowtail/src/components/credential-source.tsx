@@ -17,7 +17,14 @@ import {
 import { NativeSelect } from "./native-select";
 import { Stack } from "./stack";
 import { Status } from "./status";
+import {
+  createChangeDetails,
+  type ChangeDetails,
+  type InputChangeReason,
+} from "../shared/change-details";
 import { elementId } from "../shared/element-id";
+
+export type CredentialSourceChangeReason = InputChangeReason;
 
 export interface CredentialSourceProps {
   /** Base id for the ARIA references this component wires; generated when omitted. */
@@ -30,9 +37,12 @@ export interface CredentialSourceProps {
   disabled?: MaybeSignal<boolean>;
   variables?: { name: string; available: boolean | null }[];
   status?: string;
-  onSourceChange(source: "stored" | "environment"): void;
-  onEnvironmentChange(name: string): void;
-  onKeyChange(value: string): void;
+  onSourceChange: (
+    source: "stored" | "environment",
+    details: ChangeDetails<CredentialSourceChangeReason>,
+  ) => void;
+  onEnvironmentChange: (name: string, details: ChangeDetails<CredentialSourceChangeReason>) => void;
+  onKeyChange: (value: string, details: ChangeDetails<CredentialSourceChangeReason>) => void;
   onReplace(): void;
   onKeep?(): void;
   onCheck(): void;
@@ -54,6 +64,7 @@ export function CredentialSource(props: CredentialSourceProps) {
               if (!unwrap(disabled))
                 props.onSourceChange(
                   (event.target as HTMLSelectElement).value as "stored" | "environment",
+                  createChangeDetails("input-edit", event),
                 );
             }}
           >

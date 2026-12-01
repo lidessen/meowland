@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- Add the missing controllers. `createSegmentedControlController`, `createPathPickerController`,
+  `createMenuController`, `createContextMenuController`, `createTableController`,
+  `createAssistantViewController` and `createComposerPanelController` read and write through the
+  same cancelable change path as user input. `SegmentedControl` and `RadioGroup` declare a
+  `setValue` agent action, `Table` declares `setSort` and `setSelected`, and `AssistantView`
+  declares `setModel`, `setReasoning` and `focus`. Breaking: `PathPicker.onValueChange` and the
+  `CredentialSource` change callbacks take `(value, details)`, and table sort and selection
+  accept the `imperative` reason. `scripts/contract-audit.ts` now requires a controller for every
+  component with an `on<Key>Change` prop; `CredentialSource` is the one reviewed exception.
+
 - Breaking: take region content through composition parts instead of props that
   carry markup. Page is composed from PageHeading, PageEyebrow, PageToolbar,
   PageNotice and the PageHeader parts; ResourceCard, WindowTitleBar,

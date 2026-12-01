@@ -1,8 +1,10 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h, type Props } from "meowjsx";
+import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import {
   Menu,
+  createMenuController,
   MenuTrigger,
   MenuContent,
   MenuItem,
@@ -14,6 +16,7 @@ import {
   MenuSubContent,
 } from "../../../src/components/menu";
 import { checkSsrPurity } from "../pattern-kit";
+import { mountComponent } from "./mount";
 
 test("menu renders groups, disabled items and nested menu semantics on the server", () => {
   const html = checkSsrPurity(() =>
@@ -95,4 +98,108 @@ test("agent requests use the cancellable state path", async () => {
   expect(item.actions).toContain("press");
   await expect(bridge.act({ targetRef: item.ref, type: "press" })).rejects.toThrow("refused");
   view.unmount();
+});
+
+test("controller opens, closes and toggles through the cancelable change path", async () => {
+  const changes: string[] = [];
+  const controller = createMenuController();
+  let block = false;
+  const view = mountComponent(
+    <Menu
+      controller={controller}
+      onOpenChange={(open, details) => {
+        changes.push(`${open}:${details.reason}:${details.source}`);
+        if (block) details.cancel();
+      }}
+    >
+      <MenuTrigger>Actions</MenuTrigger>
+      <MenuContent>
+        <MenuItem>Open</MenuItem>
+      </MenuContent>
+    </Menu>,
+    createRuntime(),
+    { popover: true },
+  );
+  try {
+    expect(controller.isOpen()).toBe(false);
+    expect(controller.close()).toBe(false);
+    block = true;
+    expect(controller.setOpen(true)).toBe(false);
+    expect(controller.isOpen()).toBe(false);
+    block = false;
+    const result = controller.open();
+    expect(controller.isOpen()).toBe(true);
+    expect(controller.setOpen(true)).toBe(false);
+    expect(controller.toggle()).toBe(true);
+    expect(controller.isOpen()).toBe(false);
+    expect(await result).toEqual({ reason: "imperative", source: "programmatic" });
+    expect(changes).toEqual([
+      "true:imperative:programmatic",
+      "true:imperative:programmatic",
+      "false:imperative:programmatic",
+    ]);
+  } finally {
+    view.unmount();
+  }
+  expect(controller.setOpen(true)).toBe(false);
+  expect(await controller.open()).toEqual({ reason: "unmount", source: "programmatic" });
+});
+
+test("a controlled menu reports acceptance once its owner is asked, and open settles on unmount", async () => {
+  const open = signal(false);
+  const controller = createMenuController();
+  const asked: boolean[] = [];
+  const view = mountComponent(
+    <Menu open={open} controller={controller} onOpenChange={(next) => asked.push(next)}>
+      <MenuTrigger>Actions</MenuTrigger>
+      <MenuContent>
+        <MenuItem>Open</MenuItem>
+      </MenuContent>
+    </Menu>,
+    createRuntime(),
+    { popover: true },
+  );
+  const result = controller.open();
+  expect(asked).toEqual([true]);
+  expect(controller.isOpen()).toBe(false);
+  view.unmount();
+  expect(await result).toEqual({ reason: "unmount", source: "programmatic" });
+  const readOnly = mountComponent(
+    <Menu open={open} controller={controller}>
+      <MenuTrigger>Actions</MenuTrigger>
+    </Menu>,
+    createRuntime(),
+    { popover: true },
+  );
+  expect(controller.setOpen(true)).toBe(false);
+  readOnly.unmount();
+});
+
+test("an aborted open request closes the menu and settles as aborted", async () => {
+  const controller = createMenuController();
+  const view = mountComponent(
+    <Menu controller={controller}>
+      <MenuTrigger>Actions</MenuTrigger>
+      <MenuContent>
+        <MenuItem>Open</MenuItem>
+      </MenuContent>
+    </Menu>,
+    createRuntime(),
+    { popover: true },
+  );
+  try {
+    const abort = new AbortController();
+    const result = controller.open({ signal: abort.signal });
+    expect(controller.isOpen()).toBe(true);
+    abort.abort();
+    expect(await result).toEqual({ reason: "abort", source: "programmatic" });
+    expect(controller.isOpen()).toBe(false);
+    abort.abort();
+    expect(await controller.open({ signal: abort.signal })).toEqual({
+      reason: "abort",
+      source: "programmatic",
+    });
+  } finally {
+    view.unmount();
+  }
 });

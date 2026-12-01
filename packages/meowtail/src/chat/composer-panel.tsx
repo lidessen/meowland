@@ -1,5 +1,16 @@
 import { h, type Child, type Context } from "meowjsx";
-import { ChatComposer, type ChatComposerProps } from "./composer";
+import {
+  ChatComposer,
+  createChatComposerController,
+  type ChatComposerController,
+  type ChatComposerProps,
+} from "./composer";
+
+/** Reads and writes the draft; the panel's writing surface is a ChatComposer. */
+export type ComposerPanelController = ChatComposerController;
+export function createComposerPanelController(): ComposerPanelController {
+  return createChatComposerController();
+}
 
 export interface ComposerPanelProps extends ChatComposerProps {
   /** Page-level facts below the writing surface, usually a MetaRow. */

@@ -1,6 +1,8 @@
 import { h, keyed, type Child, type Props, type Context } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
+import type { JsonValue } from "meowjsx/json";
 import { Checkbox, CheckboxInput } from "./checkbox";
+import { bindAgentActions } from "../internal/agent-actions";
 import { suppressToggleAgentContext } from "../internal/toggle";
 import { Icon } from "../icons/icon";
 import { tableMinWidth } from "./table.options";
@@ -44,6 +46,29 @@ export interface TableRow {
   disabled?: boolean;
 }
 
+export interface TableController {
+  getSort(): TableSort | undefined;
+  /** Sorts by a sortable column. It refuses an unknown or unsortable column and an unchanged sort. */
+  setSort(sort: TableSort, options?: { reason?: TableSortChangeReason; event?: Event }): boolean;
+  getSelected(): readonly string[];
+  /** Selects rows by id. It refuses unknown or disabled rows, a table that is not selectable and an unchanged selection. */
+  setSelected(
+    ids: readonly string[],
+    options?: { reason?: TableSelectedChangeReason; event?: Event },
+  ): boolean;
+}
+const controllerBindings = new WeakMap<TableController, TableController>();
+export function createTableController(): TableController {
+  const controller: TableController = {
+    getSort: () => controllerBindings.get(controller)?.getSort(),
+    setSort: (sort, options) => controllerBindings.get(controller)?.setSort(sort, options) ?? false,
+    getSelected: () => controllerBindings.get(controller)?.getSelected() ?? [],
+    setSelected: (ids, options) =>
+      controllerBindings.get(controller)?.setSelected(ids, options) ?? false,
+  };
+  return controller;
+}
+
 export interface TableProps extends Props {
   /** The table's accessible name. */
   "aria-label": string;
@@ -60,6 +85,7 @@ export interface TableProps extends Props {
     details: ChangeDetails<TableSelectedChangeReason>,
   ) => void;
   selectable?: boolean;
+  controller?: TableController;
   className?: Props["className"];
 }
 
@@ -91,6 +117,7 @@ export function Table(
     defaultSelected = [],
     onSelectedChange,
     selectable = false,
+    controller,
     className,
     ...props
   }: TableProps,
@@ -108,20 +135,36 @@ export function Table(
       columns.flatMap((column) => (column.width !== undefined ? [[column.id, column.width]] : [])),
     ),
   );
+  const requestSortValue = (
+    next: TableSort,
+    reason: TableSortChangeReason,
+    event?: Event,
+    source?: "agent",
+  ) => {
+    const current = sortState.value;
+    if (
+      (current?.columnId === next.columnId && current.direction === next.direction) ||
+      (sort !== undefined && !onSortChange)
+    )
+      return false;
+    const details = createChangeDetails(reason, event, source);
+    onSortChange?.(next, details);
+    if (details.canceled) return false;
+    if (sort === undefined) localSort.value = next;
+    return true;
+  };
   const requestSort = (column: TableColumn, event?: Event) => {
     const next = sortFor(column, sortState.value);
-    if (!next) return;
-    const details = createChangeDetails("sort-press", event);
-    onSortChange?.(next, details);
-    if (details.canceled) return;
-    if (sort === undefined) localSort.value = next;
+    if (next) requestSortValue(next, "sort-press", event);
   };
   const requestSelected = (
     ids: readonly string[],
     reason: TableSelectedChangeReason,
     event?: Event,
+    source?: "agent",
   ) => {
-    const details = createChangeDetails(reason, event);
+    if (selected !== undefined && !onSelectedChange) return false;
+    const details = createChangeDetails(reason, event, source);
     onSelectedChange?.(ids, details);
     if (details.canceled) return false;
     if (selected === undefined) localSelected.value = ids;
@@ -134,6 +177,62 @@ export function Table(
     return requestSelected([...next], "row-press", event);
   };
   const enabledIds = () => rowsView.value.filter((row) => !row.disabled).map((row) => row.id);
+  const setSortValue = (
+    next: TableSort,
+    reason: TableSortChangeReason,
+    event?: Event,
+    source?: "agent",
+  ) => {
+    const column = columns.find((item) => item.id === next.columnId);
+    if (!column?.sortable || (next.direction !== "asc" && next.direction !== "desc")) return false;
+    return requestSortValue(
+      { columnId: column.id, direction: next.direction },
+      reason,
+      event,
+      source,
+    );
+  };
+  const setSelectedIds = (
+    ids: readonly string[],
+    reason: TableSelectedChangeReason,
+    event?: Event,
+    source?: "agent",
+  ) => {
+    if (!selectable) return false;
+    const current = selectedState.value;
+    const known = new Map(rowsView.value.map((row) => [row.id, row]));
+    const next = [...new Set(ids)];
+    if (next.some((id) => !known.has(id) || (known.get(id)!.disabled && !current.includes(id))))
+      return false;
+    if (next.length === current.length && next.every((id) => current.includes(id))) return false;
+    return requestSelected(next, reason, event, source);
+  };
+  if (controller) {
+    if (controllerBindings.has(controller))
+      throw new Error("A Table controller can control one mounted Table");
+    controllerBindings.set(controller, {
+      getSort: () => sortState.value,
+      setSort: (next, options) =>
+        setSortValue(next, options?.reason ?? "imperative", options?.event),
+      getSelected: () => selectedState.value,
+      setSelected: (ids, options) =>
+        setSelectedIds(ids, options?.reason ?? "imperative", options?.event),
+    });
+    context.onCleanup(() => controllerBindings.delete(controller));
+  }
+  const agentSort = (value?: JsonValue) => {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return false;
+    const { columnId, direction } = value as { columnId?: JsonValue; direction?: JsonValue };
+    return (
+      typeof columnId === "string" &&
+      (direction === "asc" || direction === "desc") &&
+      setSortValue({ columnId, direction }, "imperative", undefined, "agent")
+    );
+  };
+  const agentSelected = (value?: JsonValue) =>
+    Array.isArray(value) &&
+    value.every((id) => typeof id === "string") &&
+    setSelectedIds(value as string[], "imperative", undefined, "agent");
   let resize: { id: string; startX: number; startWidth: number; minWidth: number } | undefined;
   const onResizeMove = (event: PointerEvent) => {
     if (!resize) return;
@@ -226,7 +325,19 @@ export function Table(
     );
   };
   return (
-    <div {...props} className={className} ref={[context.parts.root, props.ref]}>
+    <div
+      {...props}
+      className={className}
+      ref={[
+        context.parts.root,
+        (root: HTMLElement) =>
+          bindAgentActions(root, context.parts.root, {
+            setSort: agentSort,
+            setSelected: agentSelected,
+          }),
+        props.ref,
+      ]}
+    >
       {
         <div ref={[context.parts.scroller]}>
           {
@@ -361,4 +472,5 @@ Table.meta = {
     "cell",
     "select",
   ],
+  agent: ["setSort", "setSelected"],
 } as const;

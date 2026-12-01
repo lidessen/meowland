@@ -1,8 +1,9 @@
 import { h, type Props, type Context } from "meowjsx";
 import { batch, derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
+import { createChangeDetails, type ChangeDetails } from "../shared/change-details";
 import { Button } from "./button";
-import { Input } from "./input";
+import { Input, createInputController, type InputValueChangeReason } from "./input";
 
 const messages = {
   file: "Browse files…",
@@ -11,12 +12,32 @@ const messages = {
   failed: "Could not open the picker; try again or enter a path manually.",
 };
 
+/** Typing, a chosen path or a controller write. */
+export type PathPickerValueChangeReason = InputValueChangeReason | "action-press";
+export interface PathPickerController {
+  getValue(): string;
+  /** Asks the owner for a new path. It refuses a disabled, read-only or choosing picker. */
+  setValue(value: string, options?: { reason?: InputValueChangeReason; event?: Event }): boolean;
+  focus(): boolean;
+}
+const controllerBindings = new WeakMap<PathPickerController, PathPickerController>();
+export function createPathPickerController(): PathPickerController {
+  const controller: PathPickerController = {
+    getValue: () => controllerBindings.get(controller)?.getValue() ?? "",
+    setValue: (value, options) =>
+      controllerBindings.get(controller)?.setValue(value, options) ?? false,
+    focus: () => controllerBindings.get(controller)?.focus() ?? false,
+  };
+  return controller;
+}
+
 export interface PathPickerProps extends Props {
   /** The accessible name of the path field. */
   "aria-label": string;
   label?: never;
   value: MaybeSignal<string>;
-  onValueChange(value: string): void;
+  onValueChange: (value: string, details: ChangeDetails<PathPickerValueChangeReason>) => void;
+  controller?: PathPickerController;
   /** Selection only supplies a path. Access and persistence belong to the host. */
   onChoose?: () => Promise<string | null>;
   kind?: "file" | "directory";
@@ -32,6 +53,7 @@ export function PathPicker(
     value,
     onValueChange,
     onChoose,
+    controller,
     kind = "file",
     disabled = false,
     readOnly = false,
@@ -51,7 +73,18 @@ export function PathPicker(
   context.onCleanup(() => {
     disposed = true;
   });
-  const choose = async () => {
+  const input = createInputController();
+  if (controller) {
+    if (controllerBindings.has(controller))
+      throw new Error("A PathPicker controller can control one mounted PathPicker");
+    controllerBindings.set(controller, {
+      getValue: () => unwrap(value),
+      setValue: (next, options) => input.setValue(next, options),
+      focus: () => input.focus(),
+    });
+    context.onCleanup(() => controllerBindings.delete(controller));
+  }
+  const choose = async (event: Event) => {
     if (!onChoose || disposed || buttonDisabled.value) return;
     const startingValue = unwrap(value);
     pending.value = true;
@@ -65,7 +98,7 @@ export function PathPicker(
         unwrap(value) === startingValue &&
         selected !== null
       )
-        onValueChange(selected);
+        onValueChange(selected, createChangeDetails("action-press", event));
     } catch {
       if (!disposed) feedback.value = messages.failed;
     } finally {
@@ -106,13 +139,14 @@ export function PathPicker(
                 <Input
                   {...props}
                   value={value}
+                  controller={input}
                   disabled={disabled}
                   readOnly={locked}
                   aria-label={ariaLabel}
                   aria-describedby={describedBy}
-                  onValueChange={(next: string) => {
+                  onValueChange={(next, details) => {
                     feedback.value = "";
-                    onValueChange(next);
+                    onValueChange(next, details);
                   }}
                 />
               }

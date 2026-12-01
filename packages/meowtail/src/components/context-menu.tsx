@@ -9,9 +9,20 @@ import {
 } from "meowjsx";
 import { mapSignal, type Signal } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
-import { Menu, useMenuScope, type MenuProps } from "./menu";
+import {
+  Menu,
+  createMenuController,
+  useMenuScope,
+  type MenuController,
+  type MenuProps,
+} from "./menu";
 
 const contextMenuParts = createContext<Context<typeof ContextMenu>["parts"] | undefined>(undefined);
+/** Opens and closes a ContextMenu. `open({ anchor })` places it at a point or element. */
+export type ContextMenuController = MenuController;
+export function createContextMenuController(): ContextMenuController {
+  return createMenuController();
+}
 export interface ContextMenuProps extends MenuProps {}
 /** A menu opened at a pointer position or by the keyboard context-menu key. */
 export function ContextMenu(

@@ -18,7 +18,12 @@ export {
   type ComposerTriggerMatch,
 } from "./composer-triggers";
 export { chatComposerOptions } from "./composer.options";
-export { ComposerPanel, type ComposerPanelProps } from "./composer-panel";
+export {
+  ComposerPanel,
+  createComposerPanelController,
+  type ComposerPanelController,
+  type ComposerPanelProps,
+} from "./composer-panel";
 export { ChatFrame, type ChatFrameProps } from "./frame";
 export {
   AssistantView,
@@ -40,6 +45,10 @@ export {
   type AssistantChoice,
   type AssistantLabels,
 } from "./assistant";
+export {
+  createAssistantViewController,
+  type AssistantViewController,
+} from "./assistant-controller";
 export {
   ChatHeader,
   ChatHeaderActions,

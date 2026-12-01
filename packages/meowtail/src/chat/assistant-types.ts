@@ -1,3 +1,4 @@
+import type { AssistantViewController } from "./assistant-controller";
 import type { ComposerTrigger } from "./composer-triggers";
 import type { ChatComposerValueChangeReason } from "./composer";
 import type { SelectValueChangeReason } from "../components/select";
@@ -154,6 +155,7 @@ export interface AssistantViewProps extends Props {
   draft?: MaybeSignal<AssistantDraft>;
   defaultDraft?: AssistantDraft;
   readOnly?: MaybeSignal<boolean>;
+  controller?: AssistantViewController;
   onDraftChange?: (
     draft: AssistantDraft,
     details: ChangeDetails<AssistantDraftChangeReason>,

@@ -15,7 +15,10 @@ import {
   SegmentedControlItemLabel,
   SegmentedControlLabel,
   SegmentedControlList,
+  createSegmentedControlController,
 } from "../../../src/components/segmented-control";
+import { createAgentBridge } from "../../../src/agent/bridge";
+import { mountComponent } from "./mount";
 
 test("segmented and ordinary radio groups retain separate parts and native names in static HTML", () => {
   const runtime = createRuntime({ plugins: [createMeowtail()] });
@@ -50,4 +53,56 @@ test("segmented and ordinary radio groups retain separate parts and native names
   expect(html).toContain('value="list" checked');
   expect(html).toContain('aria-labelledby="radio-group-item-label-');
   expect(html).toContain('List<span data-slot="segmented-control-count"> 2</span>');
+});
+
+test("controller and agent writes pass the cancelable change path and respect disabled items", async () => {
+  const controller = createSegmentedControlController();
+  const changes: string[] = [];
+  const view = mountComponent(
+    <SegmentedControl
+      name="view"
+      defaultValue="list"
+      controller={controller}
+      onValueChange={(value, details) => {
+        changes.push(`${value}:${details.reason}:${details.source}`);
+        if (value === "board") details.cancel();
+      }}
+    >
+      <SegmentedControlLabel>View</SegmentedControlLabel>
+      <SegmentedControlList>
+        {["list", "grid", "board"].map((value) => (
+          <SegmentedControlItem value={value}>
+            <SegmentedControlItemLabel>{value}</SegmentedControlItemLabel>
+          </SegmentedControlItem>
+        ))}
+        <SegmentedControlItem value="locked" disabled>
+          <SegmentedControlItemLabel>locked</SegmentedControlItemLabel>
+        </SegmentedControlItem>
+      </SegmentedControlList>
+    </SegmentedControl>,
+  );
+  try {
+    expect(controller.getValue()).toBe("list");
+    expect(controller.setValue("list")).toBe(false);
+    expect(controller.setValue("locked")).toBe(false);
+    expect(controller.setValue("board")).toBe(false);
+    expect(controller.setValue("grid")).toBe(true);
+    expect(controller.getValue()).toBe("grid");
+    const bridge = createAgentBridge({ root: view.host, authorize: () => true });
+    const group = bridge.query({ part: "segmented-control" })[0]!;
+    expect(group.actions).toContain("setValue");
+    await bridge.act({ targetRef: group.ref, type: "setValue", value: "list" });
+    await expect(
+      bridge.act({ targetRef: group.ref, type: "setValue", value: "board" }),
+    ).rejects.toThrow("refused");
+    expect(changes).toEqual([
+      "board:imperative:programmatic",
+      "grid:imperative:programmatic",
+      "list:imperative:agent",
+      "board:imperative:agent",
+    ]);
+  } finally {
+    view.unmount();
+  }
+  expect(controller.setValue("list")).toBe(false);
 });

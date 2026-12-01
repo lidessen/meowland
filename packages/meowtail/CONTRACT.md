@@ -198,10 +198,14 @@ Two feature booleans stay, and `scripts/contract-audit.ts` allows exactly these 
 Any other `searchable`, `clearable`, `collapsible`, `closable`, `copyable`, `expandable`,
 `resizable`, `removable` or `show*`, `hide*`, `with*`, `enable*` boolean is an audit finding.
 
-The audit also rejects a markup prop, a `label: string` prop and the retired names above. It does
-not require a `create<Name>Controller` for every component with an `on<Key>Change` prop: eight
-families (SegmentedControl, PathPicker, Menu, ContextMenu, Table, CredentialSource, AssistantView
-and ComposerPanel) have none yet, so the rule would report known gaps rather than regressions.
+The audit also rejects a markup prop, a `label: string` prop and the retired names above. A
+component with an `on<Key>Change` prop must export a `create<Name>Controller`, and each such
+callback takes `(value, details)`. One component is exempt, by name in the audit's
+`controllerAllowlist`:
+
+- `CredentialSource`: a stateless, host-owned form. It holds no state, has no parts and takes
+  every value as a prop fixed for the mount, so a controller would have nothing to read or write.
+  Its inner Inputs still report each edit, including an agent's, through its callbacks.
 
 ## Names
 

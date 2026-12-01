@@ -27,7 +27,9 @@ import { StatusDot } from "../components/status-dot";
 import { Dialog, DialogContent } from "../components/dialog";
 import { ChatHeader, ChatHeaderActions, ChatHeaderControls } from "./header";
 import { ChatMessageList } from "./message-list";
-import { AssistantComposer } from "./assistant-composer";
+import { AssistantComposer, type AssistantComposerBinding } from "./assistant-composer";
+import { bindAssistantViewController } from "./assistant-controller";
+import { bindAgentActions } from "../internal/agent-actions";
 import { AssistantMessageView, AssistantSteps } from "./assistant-content";
 import { AssistantQuestionView } from "./assistant-question";
 import { AssistantMarkdown } from "./assistant-markdown";
@@ -220,6 +222,21 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
     disposed = true;
     scroll?.dispose();
   });
+  let composer: AssistantComposerBinding | undefined;
+  if (options.controller)
+    context.onCleanup(
+      bindAssistantViewController(options.controller, {
+        getDraft: () => composer?.getDraft() ?? { text: "", attachments: [] },
+        setDraft: (draft, request, source) => composer?.setDraft(draft, request, source) ?? false,
+        getModel: () => composer?.getModel() ?? null,
+        setModel: (value, request, source) => composer?.setModel(value, request, source) ?? false,
+        getReasoning: () => composer?.getReasoning() ?? null,
+        setReasoning: (value, request, source) =>
+          composer?.setReasoning(value, request, source) ?? false,
+        focus: () => composer?.focus() ?? false,
+        scrollToEnd: () => scrollController.scrollToEnd(),
+      }),
+    );
 
   const transcript = keyed(
     messages,
@@ -472,7 +489,15 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
     root = element;
     const observer = new ResizeObserver(syncDialog);
     observer.observe(element);
+    const revoke = bindAgentActions(element, parts.root, {
+      setModel: (value) =>
+        typeof value === "string" && (composer?.setModel(value, undefined, "agent") ?? false),
+      setReasoning: (value) =>
+        typeof value === "string" && (composer?.setReasoning(value, undefined, "agent") ?? false),
+      focus: () => composer?.focus() ?? false,
+    });
     return () => {
+      revoke?.();
       observer.disconnect();
       root = undefined;
     };
@@ -532,6 +557,9 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
           >
             <AssistantComposer
               options={options}
+              bind={(binding) => {
+                composer = binding;
+              }}
               trailing={
                 historyEnabled ? (
                   <span hidden={derived(() => asked.value.length === 0)} ref={parts.historyTrigger}>
@@ -593,6 +621,7 @@ AssistantView.meta = {
     "historyItem",
     "historyTrigger",
   ],
+  agent: ["setModel", "setReasoning", "focus"],
 } as const;
 
 export type {

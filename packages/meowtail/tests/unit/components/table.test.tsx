@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Table, createMeowtail } from "../../../src/index";
+import { Table, createMeowtail, createTableController } from "../../../src/index";
 import { createAgentBridge } from "../../../src/agent/bridge";
 import { mountComponent } from "./mount";
 
@@ -227,6 +227,127 @@ test("selection excludes disabled rows and all exposed checkbox actions stay sup
         .filter((node) => node.part === "checkbox" || node.part === "checkbox-input")
         .every((node) => !node.actions.includes("setChecked") && !node.actions.includes("click")),
     ).toBe(true);
+  } finally {
+    view.unmount();
+  }
+});
+
+test("controller writes sort and selection through the same cancelable change path", () => {
+  const controller = createTableController();
+  const seen: string[] = [];
+  let refuse = false;
+  const rowsWithLocked = [...rows, { id: "locked", cells: ["locked.txt", "1 KB"], disabled: true }];
+  const view = mountComponent(
+    <Table
+      aria-label="Files"
+      selectable
+      controller={controller}
+      columns={[...columns, { id: "kind", header: "Kind" }]}
+      rows={rowsWithLocked}
+      defaultSort={{ columnId: "name", direction: "asc" }}
+      onSortChange={(sort, details) => {
+        seen.push(`sort:${sort.columnId}:${sort.direction}:${details.reason}`);
+        if (refuse) details.cancel();
+      }}
+      onSelectedChange={(ids, details) => {
+        seen.push(`selected:${ids.join(",")}:${details.reason}`);
+        if (refuse) details.cancel();
+      }}
+    />,
+  );
+  try {
+    expect(controller.getSort()).toEqual({ columnId: "name", direction: "asc" });
+    expect(controller.setSort({ columnId: "name", direction: "asc" })).toBe(false);
+    expect(controller.setSort({ columnId: "kind", direction: "asc" })).toBe(false);
+    expect(controller.setSort({ columnId: "missing", direction: "asc" })).toBe(false);
+    expect(seen).toEqual([]);
+    expect(controller.setSort({ columnId: "size", direction: "desc" })).toBe(true);
+    expect(controller.getSort()).toEqual({ columnId: "size", direction: "desc" });
+    refuse = true;
+    expect(controller.setSort({ columnId: "name", direction: "desc" })).toBe(false);
+    expect(controller.getSort()).toEqual({ columnId: "size", direction: "desc" });
+    refuse = false;
+    expect(controller.setSelected(["alpha", "missing"])).toBe(false);
+    expect(controller.setSelected(["locked"])).toBe(false);
+    expect(controller.setSelected([])).toBe(false);
+    expect(controller.setSelected(["alpha", "alpha", "notes"])).toBe(true);
+    expect(controller.getSelected()).toEqual(["alpha", "notes"]);
+    expect(controller.setSelected(["notes", "alpha"])).toBe(false);
+    refuse = true;
+    expect(controller.setSelected(["alpha"])).toBe(false);
+    expect(controller.getSelected()).toEqual(["alpha", "notes"]);
+    expect(seen).toEqual([
+      "sort:size:desc:imperative",
+      "sort:name:desc:imperative",
+      "selected:alpha,notes:imperative",
+      "selected:alpha:imperative",
+    ]);
+  } finally {
+    view.unmount();
+  }
+  expect(controller.getSelected()).toEqual([]);
+  expect(controller.setSort({ columnId: "name", direction: "desc" })).toBe(false);
+});
+
+test("a controlled table reports acceptance once its owner is asked and refuses without a callback", () => {
+  const sort = signal<{ columnId: string; direction: "asc" | "desc" } | undefined>(undefined);
+  const selected = signal<readonly string[]>([]);
+  const controller = createTableController();
+  const asked: string[] = [];
+  const view = mountComponent(
+    <Table
+      aria-label="Files"
+      selectable
+      controller={controller}
+      columns={columns}
+      rows={rows}
+      sort={sort}
+      selected={selected}
+      onSortChange={(next) => asked.push(`${next.columnId}:${next.direction}`)}
+    />,
+  );
+  try {
+    expect(controller.setSort({ columnId: "name", direction: "asc" })).toBe(true);
+    expect(controller.getSort()).toBeUndefined();
+    expect(asked).toEqual(["name:asc"]);
+    expect(controller.setSelected(["alpha"])).toBe(false);
+  } finally {
+    view.unmount();
+  }
+});
+
+test("agent actions set the sort and selection through the cancelable change path", async () => {
+  const seen: string[] = [];
+  const view = mountComponent(
+    <Table
+      aria-label="Files"
+      selectable
+      columns={columns}
+      rows={rows}
+      onSortChange={(sort, details) => seen.push(`${sort.columnId}:${details.source}`)}
+      onSelectedChange={(ids, details) => {
+        seen.push(`${ids.join(",")}:${details.source}`);
+        if (ids.length > 1) details.cancel();
+      }}
+    />,
+  );
+  try {
+    const bridge = createAgentBridge({ root: view.host, authorize: () => true });
+    const table = bridge.query({ part: "table" })[0]!;
+    expect(table.actions).toEqual(["setSort", "setSelected"]);
+    await bridge.act({
+      targetRef: table.ref,
+      type: "setSort",
+      value: { columnId: "size", direction: "desc" },
+    });
+    await bridge.act({ targetRef: table.ref, type: "setSelected", value: ["alpha"] });
+    await expect(
+      bridge.act({ targetRef: table.ref, type: "setSelected", value: ["alpha", "notes"] }),
+    ).rejects.toThrow("refused");
+    await expect(
+      bridge.act({ targetRef: table.ref, type: "setSort", value: { columnId: "name" } }),
+    ).rejects.toThrow("refused");
+    expect(seen).toEqual(["size:agent", "alpha:agent", "alpha,notes:agent"]);
   } finally {
     view.unmount();
   }

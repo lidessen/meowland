@@ -26,7 +26,7 @@ import {
   type PopupAnchor,
 } from "../internal/popup";
 import { shortcutOrigin } from "../internal/shortcuts";
-import { createSuggestionPopupSession } from "../internal/suggestion-popup-session";
+import { createPopupSession } from "../internal/popup-session";
 import { activeElementInRoot } from "../shared/dom-root";
 import { registerFieldControlId } from "../internal/field-control-context";
 import {
@@ -303,9 +303,12 @@ export function Combobox(
           submitted.value === null));
   };
   let alive = true;
-  const session = createSuggestionPopupSession<typeof state.value.value, ComboboxOpenChangeReason>(
+  const session = createPopupSession<ComboboxOpenChangeReason, ComboboxResult>(
     requested,
-    () => state.value.value,
+    (origin) => ({
+      ...origin,
+      value: state.value.value,
+    }),
   );
   const elements = new Map<string, Set<HTMLElement>>();
   const elementRevision = signal(0);
@@ -565,12 +568,11 @@ export function Combobox(
       close: () => requestOpen(false, "imperative"),
       focus,
       open: (options) =>
-        session.open(
-          options?.signal,
-          () => requestOpen(true, "imperative"),
-          () => requestOpen(false, "imperative"),
+        session.open(options?.signal, {
+          show: () => requestOpen(true, "imperative"),
+          hide: () => requestOpen(false, "imperative"),
           focus,
-        ),
+        }),
     });
   }
   component.onCleanup(() => {

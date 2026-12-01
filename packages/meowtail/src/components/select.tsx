@@ -25,6 +25,7 @@ import {
   type PopupEngineOptions,
   type PopupAnchor,
 } from "../internal/popup";
+import { createPopupSession } from "../internal/popup-session";
 import { shortcutOrigin } from "../internal/shortcuts";
 import {
   createChangeDetails,
@@ -273,17 +274,11 @@ export function Select(
   const validation = signal("");
   const elements = new Map<string, Set<HTMLElement>>();
   let disposed = false;
-  let pending: ((result: SelectResult) => void) | undefined;
-  let pendingCleanup = () => {};
-  let requestedClose: SelectResult | undefined;
+  const session = createPopupSession<SelectOpenChangeReason, SelectResult>(
+    currentOpen,
+    (origin) => ({ ...origin, value: state.value.value }),
+  );
   let pendingOpenFocus = false;
-  const finish = (result: SelectResult) => {
-    const resolve = pending;
-    pending = undefined;
-    pendingCleanup();
-    pendingCleanup = () => {};
-    resolve?.(result);
-  };
   const matches = (item: SelectItemData) =>
     `${item.label} ${item.value}`
       .toLocaleLowerCase()
@@ -353,23 +348,21 @@ export function Select(
       if (!unwrap(dismissible)) return false;
     }
     const details = createChangeDetails(reason, event, source);
-    onOpenChange?.(next, details);
-    if (details.canceled) return false;
-    if (!next) requestedClose = { reason, source: details.source, value: state.value.value };
-    if (open === undefined) localOpen.value = next;
-    if (next) {
-      query.value = "";
-      highlighted.value = state.value.value;
-      pendingOpenFocus = !state.open.value;
-    } else {
-      pendingOpenFocus = false;
-    }
-    popup.sync();
-    if (!next && !state.open.value && pending) {
-      finish(requestedClose!);
-      requestedClose = undefined;
-    }
-    return true;
+    const apply = () => {
+      onOpenChange?.(next, details);
+      if (details.canceled) return false;
+      if (open === undefined) localOpen.value = next;
+      if (next) {
+        query.value = "";
+        highlighted.value = state.value.value;
+        pendingOpenFocus = !state.open.value;
+      } else {
+        pendingOpenFocus = false;
+      }
+      popup.sync();
+      return true;
+    };
+    return next ? apply() : session.close(details, apply);
   };
   const focusInitial = (typeahead?: string) =>
     queueMicrotask(() => {
@@ -506,16 +499,6 @@ export function Select(
       pendingOpenFocus = false;
       focusInitial();
     }
-    if (!next && pending) {
-      finish(
-        requestedClose ?? {
-          reason: "imperative",
-          source: "programmatic",
-          value: state.value.value,
-        },
-      );
-      requestedClose = undefined;
-    }
   });
   const unsubscribeItems = isSignal(items)
     ? items.subscribe(() => {
@@ -558,27 +541,12 @@ export function Select(
         requestOpen(next, options?.reason ?? "imperative", options?.event),
       close: () => requestOpen(false, "imperative"),
       focus,
-      open(options) {
-        if (pending) finish({ reason: "abort", source: "programmatic", value: state.value.value });
-        if (options?.signal?.aborted)
-          return Promise.resolve({
-            reason: "abort",
-            source: "programmatic",
-            value: state.value.value,
-          });
-        return new Promise((resolve) => {
-          pending = resolve;
-          const abort = () => {
-            finish({ reason: "abort", source: "programmatic", value: state.value.value });
-            requestOpen(false, "imperative");
-          };
-          options?.signal?.addEventListener("abort", abort, { once: true });
-          pendingCleanup = () => options?.signal?.removeEventListener("abort", abort);
-          if (!state.open.value && !requestOpen(true, "imperative"))
-            finish({ reason: "imperative", source: "programmatic", value: state.value.value });
-          else focusInitial();
-        });
-      },
+      open: (options) =>
+        session.open(options?.signal, {
+          show: () => requestOpen(true, "imperative"),
+          hide: () => requestOpen(false, "imperative"),
+          focus: focusInitial,
+        }),
     });
   }
   context.onCleanup(() => {
@@ -587,7 +555,7 @@ export function Select(
     unsubscribeItems();
     unsubscribeDisabled();
     listbox.dispose();
-    finish({ reason: "unmount", source: "programmatic", value: state.value.value });
+    session.dispose();
     if (controller) controllers.delete(controller);
   });
   const nativeRef = (element: HTMLSelectElement) => {

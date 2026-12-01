@@ -21,6 +21,7 @@ import {
 } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
 import { createPopup } from "../internal/popup";
+import { createPopupSession } from "../internal/popup-session";
 import { bindAgentActions } from "../internal/agent-actions";
 import { dialogAgentOwner } from "../internal/dialog-agent";
 import {
@@ -163,17 +164,11 @@ export function Dialog(
   const modalState = derived(() => unwrap(modal));
   const present = signal(unwrap(current));
   const payload = signal<unknown>(undefined);
-  let pending: ((result: DialogResult) => void) | undefined;
-  let cleanupPending = () => {};
-  let requestedClose: DialogResult | undefined;
+  const session = createPopupSession<DialogOpenChangeReason, DialogResult, unknown>(
+    current,
+    (origin, returnValue) => (returnValue === undefined ? origin : { ...origin, returnValue }),
+  );
   let generatedId = id;
-  const finish = (result: DialogResult) => {
-    const resolve = pending;
-    pending = undefined;
-    cleanupPending();
-    cleanupPending = () => {};
-    resolve?.(result);
-  };
   const rememberOpener = () => {
     const root = scope.root;
     const focused = root ? activeElementInRoot(root) : null;
@@ -208,25 +203,21 @@ export function Dialog(
       }
       if (open !== undefined && !onOpenChange) return false;
       const details = createChangeDetails(reason, event, source);
-      onOpenChange?.(next, details);
-      if (details.canceled) return false;
-      if (next) {
-        if (reason === "trigger-press" && scope.trigger) scope.opener = scope.trigger;
-        else if (!preserveOpener) rememberOpener();
-        if (scope.surface) scope.surface.returnValue = "";
-      } else {
-        requestedClose = { reason, source: details.source, returnValue: value };
-        if (scope.surface && typeof value === "string") scope.surface.returnValue = value;
-      }
-      if (open === undefined) local.value = next;
-      if (unwrap(current)) present.value = true;
-      else if (!scope.surface?.isConnected) present.value = false;
-      popup.sync();
-      if (!next && !unwrap(current)) {
-        finish(requestedClose!);
-        requestedClose = undefined;
-      }
-      return true;
+      const apply = () => {
+        onOpenChange?.(next, details);
+        if (details.canceled) return false;
+        if (next) {
+          if (reason === "trigger-press" && scope.trigger) scope.opener = scope.trigger;
+          else if (!preserveOpener) rememberOpener();
+          if (scope.surface) scope.surface.returnValue = "";
+        } else if (scope.surface && typeof value === "string") scope.surface.returnValue = value;
+        if (open === undefined) local.value = next;
+        if (unwrap(current)) present.value = true;
+        else if (!scope.surface?.isConnected) present.value = false;
+        popup.sync();
+        return true;
+      };
+      return next ? apply() : session.close(details, apply, value);
     },
     attach(element) {
       scope.surface = element;
@@ -258,10 +249,6 @@ export function Dialog(
     } else if (!scope.surface?.isConnected) present.value = false;
     popup.sync();
     if (!value) scope.opener = null;
-    if (!value && pending) {
-      finish(requestedClose ?? { reason: "imperative", source: "programmatic" });
-      requestedClose = undefined;
-    }
   });
   const stopModal = isSignal(modal) ? modal.subscribe(() => popup.sync()) : () => {};
   if (controller)
@@ -269,41 +256,34 @@ export function Dialog(
       isOpen: () => unwrap(current),
       setOpen: (value, options, result) =>
         scope.request(value, options?.reason ?? "imperative", options?.event, result),
-      open(options) {
-        if (pending) finish({ reason: "abort", source: "programmatic" });
-        if (options?.signal?.aborted)
-          return Promise.resolve({ reason: "abort", source: "programmatic" });
-        if (options?.anchor) scope.opener = options.anchor;
-        payload.value = options?.payload;
-        return new Promise((resolve) => {
-          pending = resolve;
-          const abort = () => {
-            finish({ reason: "abort", source: "programmatic" });
-            scope.request(false, "imperative");
-          };
-          options?.signal?.addEventListener("abort", abort, { once: true });
-          cleanupPending = () => options?.signal?.removeEventListener("abort", abort);
-          if (
-            !unwrap(current) &&
-            !scope.request(
+      open: (options) =>
+        session.open(options?.signal, {
+          prepare() {
+            const previousOpener = scope.opener;
+            const previousPayload = payload.value;
+            if (options?.anchor) scope.opener = options.anchor;
+            payload.value = options?.payload;
+            return () => {
+              scope.opener = previousOpener;
+              payload.value = previousPayload;
+            };
+          },
+          show: () =>
+            scope.request(
               true,
               "imperative",
               undefined,
               undefined,
               undefined,
               Boolean(options?.anchor),
-            )
-          ) {
-            if (options?.anchor && scope.opener === options.anchor) scope.opener = null;
-            finish({ reason: "imperative", source: "programmatic" });
-          }
-        });
-      },
+            ),
+          hide: () => scope.request(false, "imperative"),
+        }),
     });
   context.onCleanup(() => {
     stopOpen();
     stopModal();
-    finish({ reason: "unmount", source: "programmatic" });
+    session.dispose();
     if (controller) bindings.delete(controller);
   });
   const root: Props = {

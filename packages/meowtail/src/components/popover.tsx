@@ -22,6 +22,7 @@ import {
 import { deferStaticAttribute } from "meowjsx/web";
 import { bindAgentActions } from "../internal/agent-actions";
 import { createPopup, readPopupAnchor, type PopupAnchor } from "../internal/popup";
+import { createPopupSession } from "../internal/popup-session";
 import {
   createChangeDetails,
   type ChangeDetails,
@@ -210,10 +211,10 @@ export function Popover(
   const ending = signal(false);
   const isModal = derived(() => unwrap(modal) === true);
   const payload = signal<unknown>(undefined);
-  let pending: ((result: PopoverResult) => void) | undefined;
-  let pendingCleanup = () => {};
-  let returnValue: unknown;
-  let requestedClose: PopoverResult | undefined;
+  const session = createPopupSession<PopoverOpenChangeReason, PopoverResult, unknown>(
+    current,
+    (origin, returnValue) => (returnValue === undefined ? origin : { ...origin, returnValue }),
+  );
   let refreshPresentation = () => {
     const requested = unwrap(presentation);
     if (requested !== "auto")
@@ -223,13 +224,6 @@ export function Popover(
         scope.root.ownerDocument.documentElement.clientWidth <= 480 ? "sheet" : "popup";
     }
     popup.sync();
-  };
-  const finish = (result: PopoverResult) => {
-    const resolve = pending;
-    pending = undefined;
-    pendingCleanup();
-    pendingCleanup = () => {};
-    resolve?.(result);
   };
   const scope: PopoverScope = {
     id,
@@ -258,27 +252,24 @@ export function Popover(
       }
       if (open !== undefined && !onOpenChange) return false;
       const details = createChangeDetails(reason, event, source);
-      onOpenChange?.(next, details);
-      if (details.canceled) return false;
-      returnValue = result;
-      if (!next) requestedClose = { reason, source: details.source, returnValue };
-      if (open === undefined) local.value = next;
-      if (!unwrap(current)) {
-        ending.value = true;
-        if (!scope.surface?.isConnected) {
+      const apply = () => {
+        onOpenChange?.(next, details);
+        if (details.canceled) return false;
+        if (open === undefined) local.value = next;
+        if (!unwrap(current)) {
+          ending.value = true;
+          if (!scope.surface?.isConnected) {
+            ending.value = false;
+            present.value = false;
+          }
+        } else {
           ending.value = false;
-          present.value = false;
+          present.value = true;
         }
-      } else {
-        ending.value = false;
-        present.value = true;
-      }
-      popup.sync();
-      if (!next && !unwrap(current)) {
-        finish(requestedClose!);
-        requestedClose = undefined;
-      }
-      return true;
+        popup.sync();
+        return true;
+      };
+      return next ? apply() : session.close(details, apply, result);
     },
     attach: (element) => {
       scope.surface = element;
@@ -365,10 +356,6 @@ export function Popover(
       }
     }
     popup.sync();
-    if (!value && pending) {
-      finish(requestedClose ?? { reason: "imperative", source: "programmatic", returnValue });
-      requestedClose = undefined;
-    }
   });
   const unsubscribePresentation = isSignal(presentation)
     ? presentation.subscribe(() => refreshPresentation())
@@ -391,32 +378,29 @@ export function Popover(
       isOpen: () => unwrap(current),
       setOpen: (next, options, result) =>
         scope.request(next, options?.reason ?? "imperative", options?.event, result),
-      open(options) {
-        if (pending) finish({ reason: "abort", source: "programmatic" });
-        scope.imperativeAnchor = options?.anchor;
-        if (unwrap(current)) popup.reanchor();
-        if (options?.signal?.aborted)
-          return Promise.resolve({ reason: "abort", source: "programmatic" });
-        payload.value = options?.payload;
-        return new Promise((resolve) => {
-          pending = resolve;
-          const abort = () => {
-            finish({ reason: "abort", source: "programmatic" });
-            scope.request(false, "imperative");
-          };
-          options?.signal?.addEventListener("abort", abort, { once: true });
-          pendingCleanup = () => options?.signal?.removeEventListener("abort", abort);
-          if (!unwrap(current) && !scope.request(true, "imperative"))
-            finish({ reason: "imperative", source: "programmatic" });
-        });
-      },
+      open: (options) =>
+        session.open(options?.signal, {
+          prepare() {
+            const previousAnchor = scope.imperativeAnchor;
+            const previousPayload = payload.value;
+            scope.imperativeAnchor = options?.anchor;
+            payload.value = options?.payload;
+            if (unwrap(current)) popup.reanchor();
+            return () => {
+              scope.imperativeAnchor = previousAnchor;
+              payload.value = previousPayload;
+            };
+          },
+          show: () => scope.request(true, "imperative"),
+          hide: () => scope.request(false, "imperative"),
+        }),
     });
   context.onCleanup(() => {
     unsubscribe();
     unsubscribePresentation();
     unsubscribeModal();
     unsubscribeOpenDiagnostic();
-    finish({ reason: "unmount", source: "programmatic" });
+    session.dispose();
     if (controller) controllerBindings.delete(controller);
   });
   const bindings: Props = {

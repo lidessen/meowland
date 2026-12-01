@@ -1,5 +1,5 @@
 import { h } from "meowjsx";
-import { signal } from "meowjsx/signal";
+import { batch, signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import {
   Button,
@@ -61,7 +61,9 @@ export const DialogV2Story = defineStory({
               details.cancel();
               return;
             }
-            open.value = next;
+            batch(() => {
+              open.value = next;
+            });
           }}
         >
           <DialogTrigger render={(props) => <Button {...props}>Open native dialog</Button>} />

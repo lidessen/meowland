@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Dialog, Popover and Select preserve close details when a controlled owner updates
+  synchronously or defers the close. Dialog and Popover keep each return value with its
+  own controller session. All five popup controllers use the same close settlement.
 - Autocomplete and Combobox settle the controller's open promise when the owner closes
   the popup, including when its suggestions are already hidden. The result carries the
   accepted close reason and input source. Autocomplete uses the native single-line text

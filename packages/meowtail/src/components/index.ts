@@ -270,7 +270,14 @@ export {
   type PopoverResult,
   type PopoverAnchor,
 } from "./popover";
-export { SearchInput, type SearchInputProps } from "./search-input";
+export {
+  SearchInput,
+  createSearchInputController,
+  type SearchInputController,
+  type SearchInputProps,
+  type SearchInputState,
+  type SearchInputValueChangeReason,
+} from "./search-input";
 export {
   PathPicker,
   createPathPickerController,

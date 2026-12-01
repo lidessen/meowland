@@ -576,7 +576,7 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
           aria-label="Find components"
           placeholder="Find components…"
           value={query}
-          onInput={(event) => (query.value = (event.target as HTMLInputElement).value)}
+          onValueChange={(value) => (query.value = value)}
           ref={(element: HTMLInputElement) => {
             search = element;
           }}

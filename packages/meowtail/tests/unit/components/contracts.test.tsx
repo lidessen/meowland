@@ -448,7 +448,7 @@ test("input and display signals update mounted components and guard changes", as
         aria-label="Search"
         disabled={disabled}
         readOnly={readOnly}
-        onInput={() => changes.push("search")}
+        onValueChange={() => changes.push("search")}
       />
       <Slider aria-label="Volume" disabled={disabled} onValueChange={() => changes.push("slider")}>
         <SliderControl />
@@ -506,6 +506,7 @@ test("input and display signals update mounted components and guard changes", as
     environment.dispatchEvent(new dom.Event("input"));
     check.dispatchEvent(new dom.Event("click"));
     number.dispatchEvent(new dom.KeyboardEvent("keydown", { key: "ArrowUp" }));
+    search.value = "disabled query";
     search.dispatchEvent(new dom.Event("input"));
     slider.dispatchEvent(new dom.Event("input"));
     expect(changes).toEqual([]);
@@ -520,11 +521,13 @@ test("input and display signals update mounted components and guard changes", as
     expect(item.hasAttribute("data-current")).toBe(false);
     expect(item.hasAttribute("aria-current")).toBe(false);
     number.dispatchEvent(new dom.KeyboardEvent("keydown", { key: "ArrowUp" }));
+    search.value = "read-only query";
     search.dispatchEvent(new dom.Event("input"));
     expect(changes).toEqual([]);
     readOnly.value = false;
     await Promise.resolve();
     steps[1]!.click();
+    search.value = "active query";
     search.dispatchEvent(new dom.Event("input"));
     expect(changes).toEqual(["number", "search"]);
   } finally {

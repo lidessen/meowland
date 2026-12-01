@@ -8,14 +8,14 @@ import {
   type ReadableSignal,
 } from "meowjsx/signal";
 import { uiTokens } from "meowtail/theme";
-import { Button, Icon, SearchInput, Stack } from "meowtail";
+import { Button, Icon, SearchInput, Stack, type SearchInputProps } from "meowtail";
 import { RecordList, type ConsoleRecord, type ConsoleRecordGroup } from "./console-parts";
 
 export interface TaskWorkbenchProps {
   listLabel: string;
   searchLabel: string;
   searchValue?: MaybeSignal<string>;
-  onSearchInput?: (event: Event) => void;
+  onSearchValueChange?: SearchInputProps["onValueChange"];
   /** As a signal the rows update in place, keyed by record id, so focus and scroll stay put. */
   groups: MaybeSignal<readonly ConsoleRecordGroup[]>;
   selectedId?: MaybeSignal<string>;
@@ -164,7 +164,7 @@ export function TaskWorkbench(props: TaskWorkbenchProps, context: ComponentRende
             aria-label={props.searchLabel}
             placeholder={`${props.searchLabel}…`}
             value={props.searchValue}
-            onInput={props.onSearchInput}
+            onValueChange={props.onSearchValueChange}
           />
           {props.filters}
           <RecordList

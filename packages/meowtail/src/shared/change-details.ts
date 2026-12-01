@@ -104,6 +104,7 @@ export function createChangeDetails<Reason extends string>(
     else if (
       event.type === "input" ||
       event.type === "paste" ||
+      event.type === "compositionend" ||
       (event.type === "click" && pointer.detail === 0)
     )
       input = "virtual";

@@ -884,7 +884,10 @@ The parent container must provide a finite height; the LayoutItem in the example
 The host handles reading position, show/hide, append following, and holding position; `returnToLatest` should scroll to the end, hand focus back to that viewport with `preventScroll`, and then hide the action.
 Do not turn the snippet into absolute positioning and expect it to avoid the body automatically, and do not protect the middle of history with message-end padding or device offsets.
 
-`SearchInput` provides a shared shell with a search icon and a native search input. Supply its accessible name with a `FieldLabel`, `aria-label`, or `aria-labelledby`; placeholder text is only a hint.
+`SearchInput` provides a search icon and a native search input. Supply its accessible name
+with a `FieldLabel`, `aria-label`, or `aria-labelledby`. Use `value` or `defaultValue` to set
+the query, and handle `onValueChange` to filter results. The controller and agent actions
+use the same cancelable change path. Use `render` to customize the native control.
 `className` applies to the shell and `inputClassName` to the input; `id/name/value/disabled/readOnly/aria-*`
 and events all pass to the input, keeping Field descriptions and error associations. Filtering, submission, and result state remain the consumer's responsibility.
 The parts are `root/icon/control`, and the theme decides the default surface, focus, and error boundary.

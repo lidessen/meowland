@@ -15,6 +15,7 @@ import {
   DetailSectionBody,
   DetailSectionHeader,
   DetailSectionTitle,
+  type SearchInputProps,
 } from "meowtail";
 import { MetaRowItem, MetaRowLabel, MetaRowIcon } from "meowtail";
 
@@ -25,7 +26,7 @@ export interface BlockMetaItem {
 export interface ListAndDetailProps {
   searchLabel: string;
   searchValue?: MaybeSignal<string>;
-  onSearchInput?: (event: Event) => void;
+  onSearchValueChange?: SearchInputProps["onValueChange"];
   listLabel: string;
   /** Groups are fixed for the mount; the host owns filtering and remounting. */
   groups: readonly NavListGroup[];
@@ -58,7 +59,7 @@ export function ListAndDetail(props: ListAndDetailProps) {
         <SearchInput
           aria-label={props.searchLabel}
           value={props.searchValue}
-          onInput={props.onSearchInput}
+          onValueChange={props.onSearchValueChange}
         />
         <NavigationData
           label={props.listLabel}

@@ -5880,52 +5880,89 @@
   {
     "name": "search-input",
     "symbol": "SearchInput",
-    "description": "A text input for search, with a search icon. Native search editing and form semantics; filtering belongs to the consumer.",
+    "description": "A native search input with a search icon. The host owns filtering.",
     "status": "Beta",
     "parts": ["root", "icon", "control"],
+    "agentActions": ["setValue", "clear", "focus"],
     "options": {},
+    "dataAttributes": ["data-disabled", "data-invalid", "data-readonly", "data-required"],
     "props": [
       {
         "name": "value",
-        "type": "MaybeSignal<string>",
+        "type": "MaybeSignal<string | undefined>",
         "optional": true,
+        "description": "Live when passed a Signal. The caller owns the search query.",
         "liveness": "signal"
       },
       {
-        "name": "name",
+        "name": "defaultValue",
         "type": "string",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Sets the initial and reset query for an uncontrolled search.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string, details: ChangeDetails<SearchInputValueChangeReason>) => void",
+        "optional": true,
+        "description": "Fixed for the mount. Receives the normalized query and cancelable change details.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "name",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "description": "Live. The field name used in native form data.",
+        "liveness": "signal"
+      },
+      {
+        "name": "form",
+        "type": "string",
+        "optional": true,
+        "description": "Fixed for the mount. Associates the field with a form by its ID.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "required",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "description": "Live. An empty query fails native validation when required.",
+        "liveness": "signal"
       },
       {
         "name": "disabled",
         "type": "MaybeSignal<boolean>",
         "optional": true,
+        "description": "Live. Disables editing and focus.",
         "liveness": "signal"
       },
       {
         "name": "readOnly",
         "type": "MaybeSignal<boolean>",
         "optional": true,
+        "description": "Live. Allows keyboard focus and selection while preventing edits.",
         "liveness": "signal"
       },
       {
-        "name": "onInput",
-        "type": "(event: Event) => void",
+        "name": "placeholder",
+        "type": "MaybeSignal<string | undefined>",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Live. Hint displayed while the query is empty.",
+        "liveness": "signal"
       },
       {
-        "name": "className",
-        "type": "Props[\"className\"]",
+        "name": "controller",
+        "type": "SearchInputController",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Binds imperative query and focus operations.",
+        "liveness": "fixed"
       },
       {
-        "name": "inputClassName",
-        "type": "Props[\"className\"]",
+        "name": "render",
+        "type": "(props: Props, state: SearchInputState) => Child",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Forward the bindings to the native search input.",
+        "liveness": "fixed"
       }
     ],
     "extends": ["Props"],

@@ -185,7 +185,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - RiskConfirmation (risk-confirmation): An alert dialog whose confirm action waits for the host's acknowledgement. Parts: root, action. Options: none.
 - ScrollArea (scroll-area): A native scrolling viewport with optional sticky following and independently painted parts. Parts: root, viewport, content, scrollbar, thumb, corner, scroll-to-end. Options: none.
 - SearchBlock (search-block): Search matches grouped by file, with line numbers. Parts: root, file, path, match, number. Options: none.
-- SearchInput (search-input): A text input for search, with a search icon. Native search editing and form semantics; filtering belongs to the consumer. Parts: root, icon, control. Options: none. Replaces: <input type="search">.
+- SearchInput (search-input): A native search input with a search icon. The host owns filtering. Parts: root, icon, control. Options: none. Replaces: <input type="search">.
 - Section (section): A content region; declare `titled` when it has a SectionTitle. Parts: root, header, title, description, actions, content, footer. Options: none.
 - SegmentedControl (segmented-control): A compact native radio group; the host supplies its choices as parts. Parts: root, label, options, item, itemContent, itemLabel, itemDescription, count. Options: none.
 - Select (select): A button-triggered single selection with composable popup and native form participation. Parts: root, trigger, value, icon, indicator, content, list, item, itemLabel, itemDescription, group, groupLabel, search, empty, native, validation. Options: none.

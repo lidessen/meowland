@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Breaking: SearchInput gains `defaultValue`, `onValueChange` and a controller. Its `render`
+  callback can customize the native input. Task Workbench and List and Detail use
+  `onSearchValueChange`. SearchInput, Input and Textarea preserve the draft during IME
+  composition and propose the completed edit through their shared text control. They keep
+  reset state aligned when an associated external form is replaced.
 - Dialog, Popover and Select preserve close details when a controlled owner updates
   synchronously or defers the close. Dialog and Popover keep each return value with its
   own controller session. All five popup controllers use the same close settlement.

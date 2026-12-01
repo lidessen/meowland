@@ -27,9 +27,9 @@ export function createInputController(): InputController {
 export interface InputState {
   /** The normalized value bound to the native input. */
   readonly value: ReadableSignal<string>;
-  /** The root carries `data-disabled` when this prop is true. */
+  /** The bound control carries `data-disabled` when this prop is true. */
   readonly disabled: ReadableSignal<boolean>;
-  /** The root carries `data-readonly` while true. */
+  /** The bound control carries `data-readonly` while true. */
   readonly readOnly: ReadableSignal<boolean>;
 }
 

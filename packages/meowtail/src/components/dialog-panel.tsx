@@ -10,7 +10,7 @@ export interface DialogPanelProps extends Props {
 
 /** The body of a dialog, with an optional header that stays in place while the body scrolls. */
 export function DialogPanel(
-  { as: _as, render, header, children, ref, ...props }: DialogPanelProps,
+  { render, header, children, ref, ...props }: DialogPanelProps,
   context: Context<typeof DialogPanel>,
 ) {
   const bindings: Props = {

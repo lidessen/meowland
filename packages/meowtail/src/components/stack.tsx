@@ -6,7 +6,7 @@ import { layoutStyle } from "../shared/layout-style";
 export interface StackProps extends LayoutProps {}
 /** Lays out children in a column, with a gap from the spacing scale. */
 export function Stack(
-  { as: _as, align = "stretch", justify = "start", render, children, ref, ...props }: StackProps,
+  { align = "stretch", justify = "start", render, children, ref, ...props }: StackProps,
   context: Context<typeof Stack>,
 ) {
   const bindings: Props = {

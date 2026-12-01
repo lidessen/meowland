@@ -50,17 +50,7 @@ const entryScope = createContext<Context<typeof Entry>["parts"] | null>(null);
 
 /** A content summary with the list semantics and heading depth of its surrounding region. */
 export function Entry(
-  {
-    title: _title,
-    href: _href,
-    eyebrow: _eyebrow,
-    description: _description,
-    meta: _meta,
-    children,
-    ref,
-    render,
-    ...props
-  }: EntryProps,
+  { children, ref, render, ...props }: EntryProps,
   context: Context<typeof Entry>,
 ) {
   const Root = useContext(entryListContext) ? "li" : "article";

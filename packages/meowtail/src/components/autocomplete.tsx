@@ -193,11 +193,6 @@ export function Autocomplete(
   {
     id: providedId,
     items,
-    suggestions: _suggestions,
-    onAccept: _onAccept,
-    loadingMessage: _loadingMessage,
-    listLabel: _listLabel,
-    emptyMessage: _emptyMessage,
     value,
     defaultValue: authoredDefaultValue,
     onValueChange,

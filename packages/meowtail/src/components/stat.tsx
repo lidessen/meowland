@@ -26,16 +26,7 @@ const statScope = createContext<Context<typeof Stat>["parts"] | null>(null);
 
 /** A summary figure with a label, a value, and optional supporting detail. */
 export function Stat(
-  {
-    href: _href,
-    label: _label,
-    value: _value,
-    detail: _detail,
-    children,
-    ref,
-    render,
-    ...props
-  }: StatProps,
+  { children, ref, render, ...props }: StatProps,
   context: Context<typeof Stat>,
 ) {
   const bindings: Props = {

@@ -16,7 +16,7 @@ export interface TagProps extends Props, ThemedProps<typeof tagOptions> {
 
 /** A categorical or metadata label; use Pill for interactive filters. */
 export function Tag(
-  { children, kind: _kind, render, ref, onRemove, removeLabel, ...props }: TagProps,
+  { children, render, ref, onRemove, removeLabel, ...props }: TagProps,
   context: Context<typeof Tag>,
 ) {
   const bindings: Props = {

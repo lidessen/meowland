@@ -22,7 +22,7 @@ export interface CardProps extends Props, ThemedProps<typeof cardOptions> {
 
 /** A bordered surface that groups one object's title, content and actions. */
 export function Card(
-  { as: _as, children, render, ref, ...props }: CardProps,
+  { children, render, ref, ...props }: CardProps,
   context: Context<typeof Card>,
 ) {
   const depth = useContext(CardDepth);

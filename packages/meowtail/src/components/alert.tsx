@@ -32,16 +32,7 @@ function useParts() {
 }
 /** One live message. Its priority controls the native announcement role. */
 export function Alert(
-  {
-    children,
-    priority = "polite",
-    render,
-    ref,
-    role: _role,
-    "aria-live": _live,
-    "aria-atomic": _atomic,
-    ...props
-  }: AlertProps,
+  { children, priority = "polite", render, ref, ...props }: AlertProps,
   context: Context<typeof Alert>,
 ) {
   const bindings: Props = {

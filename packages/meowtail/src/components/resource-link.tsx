@@ -23,17 +23,7 @@ const linkScope = createContext<Context<typeof ResourceLink>["parts"] | null>(nu
 
 /** An actionable reference to an openable file, record or artifact. */
 export function ResourceLink(
-  {
-    href: _href,
-    title: _title,
-    detail: _detail,
-    icon: _icon,
-    trailing: _trailing,
-    children,
-    ref,
-    render,
-    ...props
-  }: ResourceLinkProps,
+  { children, ref, render, ...props }: ResourceLinkProps,
   context: Context<typeof ResourceLink>,
 ) {
   const bindings: Props = {

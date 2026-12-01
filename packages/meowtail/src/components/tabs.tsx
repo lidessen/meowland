@@ -116,8 +116,6 @@ function useTabs() {
 /** Composes a tab list and its panels. Switching tabs preserves panel state. */
 export function Tabs(
   {
-    items: _items,
-    label: _label,
     id,
     value,
     defaultValue,

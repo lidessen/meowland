@@ -12,7 +12,7 @@ export interface ContainerProps extends Props, ThemedProps<typeof containerOptio
 }
 /** Centers content at one of the page widths. */
 export function Container(
-  { as: _as, render, children, ref, ...props }: ContainerProps,
+  { render, children, ref, ...props }: ContainerProps,
   context: Context<typeof Container>,
 ) {
   const bindings: Props = {

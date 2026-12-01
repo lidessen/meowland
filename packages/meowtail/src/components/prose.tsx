@@ -16,7 +16,7 @@ export interface ProseProps extends Props, ThemedProps<typeof proseOptions> {
  * arranging controls and cards stays with Stack, Inline and Grid.
  */
 export function Prose(
-  { as: _as, render, children, ref, ...props }: ProseProps,
+  { render, children, ref, ...props }: ProseProps,
   context: Context<typeof Prose>,
 ) {
   const bindings: Props = { ...props, children, ref: [composePartRef(context.parts.root), ref] };

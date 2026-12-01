@@ -21,16 +21,7 @@ export interface CommandTriggerProps extends Props {
  * not filter by itself: typing happens in the surface it opens.
  */
 export function CommandTrigger(
-  {
-    label: _label,
-    children,
-    shortcut,
-    onClick,
-    disabled,
-    className,
-    ref,
-    ...props
-  }: CommandTriggerProps,
+  { children, shortcut, onClick, disabled, className, ref, ...props }: CommandTriggerProps,
   context: Context<typeof CommandTrigger>,
 ) {
   return (

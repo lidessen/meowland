@@ -46,18 +46,7 @@ const timelineItemScope = createContext<{
 } | null>(null);
 /** One event on a Timeline: a marker, a title, its state and optional details. */
 export function TimelineItem(
-  {
-    status = "unknown",
-    title: _title,
-    statusText: _statusText,
-    description: _description,
-    actions: _actions,
-    state: _state,
-    render,
-    children,
-    ref,
-    ...props
-  }: TimelineItemProps,
+  { status = "unknown", render, children, ref, ...props }: TimelineItemProps,
   context: Context<typeof TimelineItem>,
 ) {
   const state: TimelineItemState = { status: derived(() => unwrap(status)) };

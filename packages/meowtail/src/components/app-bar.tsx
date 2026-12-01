@@ -23,15 +23,7 @@ const appBarScope = createContext<Context<typeof AppBar>["parts"] | null>(null);
 
 /** Compact application chrome for a screen's identity and actions. */
 export function AppBar(
-  {
-    title: _title,
-    status: _status,
-    actions: _actions,
-    render,
-    children,
-    ref,
-    ...props
-  }: AppBarProps,
+  { render, children, ref, ...props }: AppBarProps,
   context: Context<typeof AppBar>,
 ) {
   const bindings: Props = {

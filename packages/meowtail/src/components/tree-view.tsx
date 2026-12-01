@@ -154,11 +154,6 @@ function find(items: readonly TreeViewItem[], id: string): TreeViewItem | undefi
 /** A hierarchy to explore and select from, with the tree keyboard model. */
 export function TreeView(input: TreeViewProps, context: Context<typeof TreeView>) {
   const {
-    label: _label,
-    selected: _selected,
-    defaultSelected: _defaultSelected,
-    onSelectedChange: _onSelectedChange,
-    role: _role,
     items,
     expanded,
     defaultExpanded = [],

@@ -23,7 +23,7 @@ export interface TextProps extends Props, ThemedProps<typeof textOptions> {
  * native elements (`strong`, `em`, `small`) inside it.
  */
 export function Text(
-  { as: _as, render, children, ref, ...props }: TextProps,
+  { render, children, ref, ...props }: TextProps,
   context: Context<typeof Text>,
 ) {
   const bindings: Props = { ...props, children, ref: [composePartRef(context.parts.root), ref] };

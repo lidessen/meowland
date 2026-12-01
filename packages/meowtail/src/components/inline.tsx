@@ -9,7 +9,6 @@ export interface InlineProps extends LayoutProps {
 /** Lays out children in a row that wraps, with a gap from the spacing scale. */
 export function Inline(
   {
-    as: _as,
     align = "center",
     justify = "start",
     wrap = true,

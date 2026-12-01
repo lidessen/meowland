@@ -15,7 +15,7 @@ export interface GridProps extends Props, ThemedProps<typeof gridOptions> {
 }
 /** Lays out children in responsive columns. */
 export function Grid(
-  { as: _as, align = "stretch", columns = "auto", render, children, ref, ...props }: GridProps,
+  { align = "stretch", columns = "auto", render, children, ref, ...props }: GridProps,
   context: Context<typeof Grid>,
 ) {
   const bindings: Props = {

@@ -16,7 +16,6 @@ export interface LayoutItemProps extends Props {
 /** A wrapper that sets how one child of a Stack or Inline grows, shrinks and aligns. */
 export function LayoutItem(
   {
-    as: _as,
     render,
     ref,
     grow = false,

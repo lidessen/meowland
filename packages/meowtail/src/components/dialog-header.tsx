@@ -26,18 +26,7 @@ const headerContext = createContext<Parts | null>(null);
 
 /** Arrange a dialog's identity and header actions in a shared title block. */
 export function DialogHeader(
-  {
-    title: _title,
-    eyebrow: _eyebrow,
-    description: _description,
-    actions: _actions,
-    titleId: _titleId,
-    descriptionId: _descriptionId,
-    children,
-    render,
-    ref,
-    ...props
-  }: DialogHeaderProps,
+  { children, render, ref, ...props }: DialogHeaderProps,
   context: Context<typeof DialogHeader>,
 ) {
   const bindings: Props = {

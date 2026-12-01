@@ -10,7 +10,7 @@ export interface CardTitleProps extends Props {
 
 /** The title of a card. */
 export function CardTitle(
-  { as: _as, render, children, ref, ...props }: CardTitleProps,
+  { render, children, ref, ...props }: CardTitleProps,
   context: Context<typeof CardTitle>,
 ) {
   const tag = `h${nestedHeadingLevel()}`;

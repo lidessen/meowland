@@ -19,7 +19,6 @@ export interface SearchInputProps extends Props {
  */
 export function SearchInput(
   {
-    label: _label,
     className,
     inputClassName,
     children: _children,

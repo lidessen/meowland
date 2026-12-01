@@ -74,8 +74,6 @@ function useTooltip() {
 export function Tooltip(
   {
     id,
-    content: _content,
-    trigger: _trigger,
     open,
     defaultOpen,
     disabled,
@@ -160,7 +158,6 @@ export function TooltipTrigger({ render, ref, ...props }: TooltipPartProps) {
 /** Supplies noninteractive text associated with the trigger. */
 export function TooltipContent({
   id,
-  role: _role,
   side = "bottom",
   align = "start",
   sideOffset,

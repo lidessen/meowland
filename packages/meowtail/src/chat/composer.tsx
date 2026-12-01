@@ -118,7 +118,6 @@ export function ChatComposer(
     submitOn = "none",
     triggers = [],
     suggestionSide = "top",
-    suggestionPlacement: _suggestionPlacement,
     loadingMessage = "Loading suggestions",
     onSubmit,
     onInput,

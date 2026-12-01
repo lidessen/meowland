@@ -64,19 +64,7 @@ function useField() {
 
 /** Coordinates a label, one control and its messages. */
 export function Field(
-  {
-    label: _label,
-    description: _description,
-    error: _error,
-    htmlFor: _htmlFor,
-    descriptionId: _descriptionId,
-    errorId: _errorId,
-    invalid,
-    render,
-    children,
-    ref,
-    ...props
-  }: FieldProps,
+  { invalid, render, children, ref, ...props }: FieldProps,
   context: Context<typeof Field>,
 ) {
   const labelCount = signal(0);
@@ -130,7 +118,7 @@ Field.meta = {
 } as const;
 
 /** Labels the native element bound by FieldControl. */
-export function FieldLabel({ htmlFor: _htmlFor, render, ref, ...props }: FieldLabelProps) {
+export function FieldLabel({ render, ref, ...props }: FieldLabelProps) {
   const scope = useField();
   const release = scope.addLabel();
   const bindings: Props = {

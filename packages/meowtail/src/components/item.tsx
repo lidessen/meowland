@@ -40,21 +40,7 @@ const itemScope = createContext<{ parts: Context<typeof Item>["parts"]; state: I
 
 /** A selectable or navigable row. Native action elements come from the host via render. */
 export function Item(
-  {
-    as: _as,
-    href: _href,
-    title: _title,
-    description: _description,
-    leading: _leading,
-    trailing: _trailing,
-    meta: _meta,
-    selected = false,
-    current = false,
-    render,
-    children,
-    ref,
-    ...props
-  }: ItemProps,
+  { selected = false, current = false, render, children, ref, ...props }: ItemProps,
   context: Context<typeof Item>,
 ) {
   const state: ItemState = {

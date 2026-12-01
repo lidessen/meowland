@@ -18,16 +18,7 @@ export interface ChatStatusProps extends Props {
 
 /** Shows the connection or activity state of a conversation as a mark and a word. */
 export function ChatStatus(
-  {
-    label: _label,
-    tone: _tone,
-    role: _role,
-    children,
-    presence = "idle",
-    render,
-    ref,
-    ...props
-  }: ChatStatusProps,
+  { children, presence = "idle", render, ref, ...props }: ChatStatusProps,
   context: Context<typeof ChatStatus>,
 ) {
   const parts = context.parts;

@@ -110,10 +110,6 @@ function same(left: AccordionValue, right: AccordionValue) {
 export function Accordion(
   {
     id,
-    label: _label,
-    items: _items,
-    role: _role,
-    type: _type,
     mode = "single",
     value,
     defaultValue,

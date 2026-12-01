@@ -100,11 +100,6 @@ function useHoverCard() {
 export function HoverCard(
   {
     id,
-    trigger: _trigger,
-    content: _content,
-    openDelay: _openDelay,
-    widthAnchor: _widthAnchor,
-    copyText: _copyText,
     open,
     defaultOpen,
     disabled,
@@ -203,7 +198,6 @@ export function HoverCardTrigger({ render, id, ref, ...props }: HoverCardPartPro
 export function HoverCardContent({
   render,
   id,
-  role: _role,
   anchor,
   side = "bottom",
   align = "start",

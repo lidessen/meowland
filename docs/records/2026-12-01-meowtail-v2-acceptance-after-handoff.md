@@ -708,3 +708,35 @@ verified read-only static markup and the installed manifest, and ran the install
 Meowbook CLI's list and check commands. The Meowtail 0.4.0-alpha.13 candidate's SHA-256
 was `8153579802c414fdb733f72e36d00d70ff73b8e0b306e3597b1eef869df24bfd`.
 Physical-device and screen-reader verification remain open.
+
+## NativeSelect read-only acceptance at `3e4d7df`
+
+Single and multiple selection retain the focusable native select and its normal form
+submission. A live read-only state suspends required validation and rejects value and
+clear requests. The mounted control blocks common picker and keyboard edits and
+restores the committed selection if a native input or change event still arrives.
+When the browser supplied the initial selection, the control restores that value.
+The host's controlled value and native form reset still update the selection.
+Static HTML submits the authored selection. The edit lock requires a mounted control.
+
+Chromium and WebKit each passed 37 targeted cases in the isolated Linux container
+with sequential single workers and software rendering. Both engines also passed the
+final six NativeSelect cases after adding an assertion that a read-only multi-select
+can scroll with the mouse wheel, accept focus, and preserve its selected values.
+The maintained cases exercise controlled and browser-default selections, a standalone
+input event, required validation after unlock, a reset through an external form,
+controller and agent requests, and the themed Meowbook scene. Real mobile pickers and
+screen-reader announcements remain unverified.
+
+The docs build generated 197 pages, `bun run check` passed 1,407 unit tests, and
+all 12 gzip budgets passed. The contract audit reported zero static violations across
+456 entries. The public manifest describes the live prop, the DOM state, and the
+editable keyboard behavior. The 19 downstream Meowpress snapshot changes reflect
+the generated theme asset fingerprint.
+
+An independent consumer installed the four local archives offline with a frozen lock
+and verified that the installed package files match the archives. Bun 1.4.2 and Node
+v26.12.0 imported the public runtime entries on arm64 macOS. The consumer passed strict
+Bundler and NodeNext type checks and verified the installed NativeSelect static markup
+and manifest. The Meowtail 0.4.0-alpha.13 candidate's SHA-256 was
+`0823019fb1749e7800c11a3377619f0d53707f816b3c5892bc43b81e6db6c351`.

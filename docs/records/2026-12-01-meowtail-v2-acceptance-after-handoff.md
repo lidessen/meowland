@@ -57,3 +57,33 @@ records the earlier implementation and its checks.
 - Physical phone keyboards and screen-reader announcements remain unknown. npm publication
   and public package acceptance belong to the separate release workflow.
   [Release procedure](../releasing.md)
+
+## Text control and API reference follow-up
+
+At `89cae9d`, Input and Textarea emit presence attributes for required and explicitly invalid
+fields, including a Field error that appears later in static markup. Native validity and
+reset still work in Chromium and WebKit. The generated API pages and machine manifest read
+the component's binding objects, including the shared text control bindings. Both browsers
+displayed the Button and Input tables at 390px and 1280px. The docs build produced 197 pages and
+`bun run check` passed 1,334 tests.
+
+The offline install and mounted Blocks checks also passed at `89cae9d`. The MeowJSX and MeowCSS
+tarballs kept the hashes above. The Meowtail tarball SHA-256 is
+`032149e8d998a82e8188c84033b3478a20c3a55be60695b10fade5b1dc325453`. The complete browser
+suite results above still belong to `51bf06c`.
+
+### NativeSelect
+
+The current Web renderer applies a select's value after synchronous options mount. In static
+HTML, however, a NativeSelect with `value="review"` emits that value on the `select` element.
+With JavaScript disabled, both browser engines submit the sibling `draft` option that appears
+first. Both engines can also lose a controlled selection when a Signal replaces the options.
+
+The migration design uses a `NativeSelectOption` part with a fixed string value. This part
+can emit native `selected` markup and still compose inside an `optgroup`. The select owns value
+changes, while its options retain their initial `defaultSelected` state for native reset.
+An explicit empty selection in a single-row control requires an identified, disabled placeholder.
+Identifying that node separately preserves a genuine option with an empty string value.
+The controlled selection must recover when its option arrives, and user and controller requests
+must reject disabled options. The migration and browser acceptance remain open.
+[NativeSelect source](../../packages/meowtail/src/components/native-select.tsx)

@@ -289,3 +289,30 @@ Four exact local tarballs installed offline in a separate consumer. Both engines
 refused-write and Shadow DOM reset cases using public package exports. The Meowtail tarball
 SHA-256 is `c95be71ffa61fb6edbddb488e0d5c240bfa3621aa79824fe24ba8a42c2626efc`. The MeowJSX,
 MeowCSS and Meowbook hashes match those tested at `408e216`.
+
+The full browser runs for this candidate were interrupted by a macOS WindowServer crash
+while both engines were active. The last Chromium output recorded 446 passes. The last
+WebKit output recorded 399 passes, four known Skeleton failures, and a Toast retry test
+that observed two attempts after expecting one. The Toast fixture rejects its pending
+action on a 100 ms timer. Each run had 506 planned tests and produced no terminal report.
+
+## Decimal step acceptance at `1e80aee`
+
+NumberInput and Slider calculate adjacent steps from the decimal representation of their
+inputs. They round ties toward the higher in-range step, retain the largest safe integer
+with a step of `1`, and keep a finite result when a floating-point step quotient would
+overflow. The returned value still has JavaScript `number` precision. In a reduced probe,
+both native range controls exposed `0` for a proposed value of `0.3` with limits of
+`-Number.MAX_VALUE` and `Number.MAX_VALUE` and a step of `0.1`. That browser behavior
+remains unresolved.
+
+`bun run check` passed 1,355 tests. The docs build produced 197 pages, the contract audit
+found zero violations across 456 entries, and all 11 gzip budgets passed. The language
+sweep found only the two approved Meowslides fixtures. Four exact candidates installed
+offline. The installed exports passed five NumberInput controller checks and four Slider
+static markup checks under both Bun and Node using a simulated DOM. No browser suite was
+run at this revision.
+
+The Meowtail tarball SHA-256 is
+`65c17c6c67e337847ed204b5589b7a953360d456b0c7ffcd5dc43a1265c78ac8`. The MeowJSX, MeowCSS
+and Meowbook hashes match those tested at `408e216`.

@@ -35,3 +35,25 @@ export function createPartScope<Parts extends object>(owner: string) {
     },
   };
 }
+
+/**
+ * Lifts the direct children made by the given part components out of `children`, so an owner can
+ * lay a region outside its content wrapper whatever order the author wrote them in. It returns
+ * the elements of each component, in the order the components are given, and every other child.
+ * A part wrapped in another element or a Fragment is not lifted and stays in `rest`.
+ */
+export function takeParts<const Types extends readonly unknown[]>(
+  children: Child,
+  ...types: Types
+): { parts: { [Index in keyof Types]: Child[] }; rest: Child[] } {
+  const parts = types.map((): Child[] => []);
+  const rest: Child[] = [];
+  for (const child of ([] as Child[]).concat(children).flat(Infinity as 1)) {
+    const index =
+      typeof child === "object" && child !== null && "type" in child
+        ? types.indexOf(child.type)
+        : -1;
+    (index < 0 ? rest : parts[index]!).push(child);
+  }
+  return { parts: parts as { [Index in keyof Types]: Child[] }, rest };
+}

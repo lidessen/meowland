@@ -846,7 +846,7 @@ export {
   type SectionState,
   type SectionVariant,
 } from "./section";
-export { Sidebar, type SidebarProps } from "./sidebar";
+export { Sidebar, SidebarHeader, SidebarSearch, SidebarFooter, type SidebarProps } from "./sidebar";
 export { CommandTrigger, type CommandTriggerProps } from "./command-trigger";
 export {
   NavList,

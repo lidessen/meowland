@@ -15,6 +15,9 @@ import {
   Inline,
   PageFrame,
   Sidebar,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarSearch,
   Text,
   AppBarIdentity,
   AppBarTitle,
@@ -65,9 +68,8 @@ export function ConsoleShell(props: ConsoleShellProps, context: ComponentRenderC
     context.onCleanup(() => query.removeEventListener("change", sync));
   }
   const sidebar = (
-    <Sidebar
-      aria-label={props.workspace}
-      header={
+    <Sidebar aria-label={props.workspace}>
+      <SidebarHeader>
         <Inline gap="group" align="center" justify="between" style={{ flex: "1" }}>
           <Inline gap="group" align="center">
             <Icon name="box" size={18} />
@@ -83,29 +85,30 @@ export function ConsoleShell(props: ConsoleShellProps, context: ComponentRenderC
             </IconButton>
           ) : null}
         </Inline>
-      }
-      search={
+      </SidebarHeader>
+      {
         // Without a command there is nothing to trigger, so the sidebar leaves the slot empty.
         props.onCommand ? (
-          <CommandTrigger shortcut={props.commandShortcut ?? "mod+k"} onClick={props.onCommand}>
-            {props.commandLabel ?? "Search or command"}
-          </CommandTrigger>
-        ) : undefined
+          <SidebarSearch>
+            <CommandTrigger shortcut={props.commandShortcut ?? "mod+k"} onClick={props.onCommand}>
+              {props.commandLabel ?? "Search or command"}
+            </CommandTrigger>
+          </SidebarSearch>
+        ) : null
       }
-      footer={
-        props.footer ? (
-          <Card>
-            <CardContent>{props.footer}</CardContent>
-          </Card>
-        ) : undefined
-      }
-    >
       <NavigationData
         label={props.navigationLabel}
         groups={props.navigation}
         activeId={props.activeId}
         onSelect={props.onSelect}
       />
+      {props.footer ? (
+        <SidebarFooter>
+          <Card>
+            <CardContent>{props.footer}</CardContent>
+          </Card>
+        </SidebarFooter>
+      ) : null}
     </Sidebar>
   );
   const panel = (

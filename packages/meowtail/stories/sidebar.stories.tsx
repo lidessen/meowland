@@ -1,7 +1,18 @@
 import { NavigationData } from "../registry/blocks/navigation-data";
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { CommandTrigger, Icon, IconButton, Inline, Sidebar, StatusDot, Text } from "meowtail";
+import {
+  CommandTrigger,
+  Icon,
+  IconButton,
+  Inline,
+  Sidebar,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarSearch,
+  StatusDot,
+  Text,
+} from "meowtail";
 
 export const SidebarStory = defineStory({
   id: "sidebar",
@@ -23,23 +34,17 @@ export const SidebarStory = defineStory({
         borderRadius: "var(--ui-radius-card)",
       }}
     >
-      <Sidebar
-        aria-label="Workspace"
-        header={[
-          <Icon name="box" size={18} />,
-          <Text variant="label">Workcells</Text>,
+      <Sidebar aria-label="Workspace">
+        <SidebarHeader>
+          <Icon name="box" size={18} />
+          <Text variant="label">Workcells</Text>
           <IconButton size="small" aria-label="New task" style={{ marginInlineStart: "auto" }}>
             <Icon name="plus" size={16} />
-          </IconButton>,
-        ]}
-        search={<CommandTrigger shortcut="mod+k">Search or run a command</CommandTrigger>}
-        footer={
-          <Inline gap="group" align="center">
-            <StatusDot status="success" halo />
-            <Text variant="caption">2 agents working · daemon up 3h</Text>
-          </Inline>
-        }
-      >
+          </IconButton>
+        </SidebarHeader>
+        <SidebarSearch>
+          <CommandTrigger shortcut="mod+k">Search or run a command</CommandTrigger>
+        </SidebarSearch>
         <NavigationData
           label="Workspace"
           activeId="tasks"
@@ -85,6 +90,12 @@ export const SidebarStory = defineStory({
             },
           ]}
         />
+        <SidebarFooter>
+          <Inline gap="group" align="center">
+            <StatusDot status="success" halo />
+            <Text variant="caption">2 agents working · daemon up 3h</Text>
+          </Inline>
+        </SidebarFooter>
       </Sidebar>
     </div>
   ),

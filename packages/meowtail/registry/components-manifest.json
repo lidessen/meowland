@@ -6269,7 +6269,7 @@
   {
     "name": "sidebar",
     "symbol": "Sidebar",
-    "description": "An application sidebar on the canvas: a header, an optional search entry, a scrolling body (usually a NavList) and a pinned footer. Navigation, routing and the narrow-screen layout (rail or tab bar) stay with the host.",
+    "description": "An application sidebar on the canvas: a `SidebarHeader`, an optional `SidebarSearch`, a scrolling body (usually a NavList) and a pinned `SidebarFooter`. Compose the regions as direct children in any order; the sidebar lifts them out of its children by component identity and lays them around the body, so every other child scrolls with the body. A region wrapped in another element or Fragment stays in the body. Navigation, routing and the narrow-screen layout (rail or tab bar) stay with the host.",
     "status": "Experimental",
     "parts": ["root", "header", "search", "body", "footer"],
     "options": {},
@@ -6279,27 +6279,6 @@
         "type": "string",
         "optional": false,
         "description": "The landmark name; the sidebar renders as an `aside` with this label.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "header",
-        "type": "Child",
-        "optional": true,
-        "description": "The top row, such as a workspace name and a create action.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "search",
-        "type": "Child",
-        "optional": true,
-        "description": "A search or command entry under the header, usually a CommandTrigger.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "footer",
-        "type": "Child",
-        "optional": true,
-        "description": "Pinned at the bottom while the body scrolls, such as a status card.",
         "liveness": "unknown"
       },
       {

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Breaking: Sidebar takes `SidebarHeader`, `SidebarSearch` and `SidebarFooter` parts
+  instead of its `header`, `search` and `footer` props. The sidebar lifts the parts out
+  of its children by component identity and lays them around the scrolling body, so the
+  rendered layout is unchanged.
+
 - Add the missing controllers. `createSegmentedControlController`, `createPathPickerController`,
   `createMenuController`, `createContextMenuController`, `createTableController`,
   `createAssistantViewController` and `createComposerPanelController` read and write through the

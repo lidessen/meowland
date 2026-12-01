@@ -6752,7 +6752,7 @@
     ],
     "agentActions": ["setValue", "setOpen"],
     "options": {},
-    "dataAttributes": ["data-disabled", "data-open"],
+    "dataAttributes": ["data-disabled", "data-open", "data-readonly"],
     "props": [
       {
         "name": "items",
@@ -6816,6 +6816,14 @@
         "name": "disabled",
         "type": "MaybeSignal<boolean>",
         "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "readOnly",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "description": "Live. Allows focus and submission without accepting a new selection.",
         "default": "false",
         "liveness": "signal"
       },

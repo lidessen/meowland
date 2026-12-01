@@ -85,6 +85,7 @@ export interface SelectState {
   readonly value: ReadableSignal<string | null>;
   readonly open: ReadableSignal<boolean>;
   readonly disabled: ReadableSignal<boolean>;
+  readonly readOnly: ReadableSignal<boolean>;
 }
 export interface SelectItemState extends SelectState {
   readonly selected: ReadableSignal<boolean>;
@@ -103,6 +104,8 @@ export interface SelectProps extends Props {
   dismissible?: MaybeSignal<boolean>;
   onDismissAttempt?: (attempt: { reason: SelectOpenChangeReason; event: Event }) => void;
   disabled?: MaybeSignal<boolean>;
+  /** Live. Allows focus and submission without accepting a new selection. */
+  readOnly?: MaybeSignal<boolean>;
   required?: MaybeSignal<boolean>;
   name?: string;
   form?: string;
@@ -226,6 +229,7 @@ export function Select(
     dismissible = true,
     onDismissAttempt,
     disabled = false,
+    readOnly = false,
     required = false,
     name,
     form,
@@ -246,10 +250,12 @@ export function Select(
   const localOpen = signal(defaultOpen);
   const current = value === undefined ? localValue : value;
   const currentOpen = open === undefined ? localOpen : open;
+  const requestedOpen = () => !!unwrap(currentOpen);
   const state: SelectState = {
     value: derived(() => unwrap(current)),
-    open: derived(() => !!unwrap(currentOpen)),
+    open: derived(() => !unwrap(readOnly) && !unwrap(disabled) && requestedOpen()),
     disabled: derived(() => !!unwrap(disabled)),
+    readOnly: derived(() => !!unwrap(readOnly)),
   };
   const warned = new Set<string>();
   const warn = (key: string, message: string) => {
@@ -284,6 +290,7 @@ export function Select(
   const invalid = signal(false);
   const validation = signal("");
   const elements = new Map<string, Set<HTMLElement>>();
+  let submission: HTMLInputElement | undefined;
   let disposed = false;
   const session = createPopupSession<SelectOpenChangeReason, SelectResult>(
     currentOpen,
@@ -311,19 +318,27 @@ export function Select(
           : [];
       }),
   });
+  const canInteract = () =>
+    !state.disabled.value &&
+    !state.readOnly.value &&
+    !scope.trigger?.matches(":disabled") &&
+    !scope.native?.matches(":disabled");
+  const syncForm = () => {
+    if (scope.native) scope.native.value = nativeValue();
+    if (submission) {
+      const selected = state.value.value;
+      if (selected === null || name === undefined) submission.removeAttribute("name");
+      else submission.name = name;
+      submission.value = selected ?? "";
+    }
+  };
   const requestValue = (
     next: string | null,
     reason: SelectValueChangeReason,
     event?: Event,
     source?: "agent",
   ) => {
-    if (
-      state.disabled.value ||
-      scope.trigger?.matches(":disabled") ||
-      scope.native?.matches(":disabled") ||
-      next === state.value.value ||
-      (value !== undefined && !onValueChange)
-    )
+    if (!canInteract() || next === state.value.value || (value !== undefined && !onValueChange))
       return false;
     if (next !== null && !records.value.some((item) => item.value === next && !item.disabled))
       return false;
@@ -336,7 +351,7 @@ export function Select(
     }
     invalid.value = false;
     validation.value = "";
-    if (scope.native) scope.native.value = nativeValue();
+    syncForm();
     return true;
   };
   const requestOpen = (
@@ -346,11 +361,8 @@ export function Select(
     source?: "agent",
   ) => {
     if (
-      ((state.disabled.value ||
-        scope.trigger?.matches(":disabled") ||
-        scope.native?.matches(":disabled")) &&
-        next) ||
-      next === state.open.value ||
+      (next && !canInteract()) ||
+      next === requestedOpen() ||
       (open !== undefined && !onOpenChange)
     )
       return false;
@@ -399,7 +411,7 @@ export function Select(
       }
     });
   const keydown = (event: KeyboardEvent) => {
-    if (state.disabled.value || event.isComposing || event.altKey || event.ctrlKey || event.metaKey)
+    if (!canInteract() || event.isComposing || event.altKey || event.ctrlKey || event.metaKey)
       return;
     const inSearch = event.target === scope.search;
     if (event.key === "Tab" && state.open.value) {
@@ -529,9 +541,15 @@ export function Select(
     : () => {};
   const unsubscribeDisabled = isSignal(disabled)
     ? disabled.subscribe((next) => {
-        if (next && state.open.value) requestOpen(false, "imperative");
+        if (next && requestedOpen()) requestOpen(false, "imperative");
       })
     : () => {};
+  const unsubscribeReadOnly = state.readOnly.subscribe((next) => {
+    if (!next) return;
+    invalid.value = false;
+    validation.value = "";
+    if (requestedOpen()) requestOpen(false, "imperative");
+  });
   const focus = () => {
     if (
       !scope.trigger?.isConnected ||
@@ -555,12 +573,19 @@ export function Select(
         requestOpen(next, options?.reason ?? "imperative", options?.event),
       close: () => requestOpen(false, "imperative"),
       focus,
-      open: (options) =>
-        session.open(options?.signal, {
+      open: (options) => {
+        if (!canInteract())
+          return Promise.resolve({
+            reason: options?.signal?.aborted ? "abort" : "imperative",
+            source: "programmatic",
+            value: state.value.value,
+          });
+        return session.open(options?.signal, {
           show: () => requestOpen(true, "imperative"),
           hide: () => requestOpen(false, "imperative"),
           focus: focusInitial,
-        }),
+        });
+      },
     });
   }
   context.onCleanup(() => {
@@ -568,6 +593,7 @@ export function Select(
     unsubscribeOpen();
     unsubscribeItems();
     unsubscribeDisabled();
+    unsubscribeReadOnly();
     listbox.dispose();
     session.dispose();
     if (controller) controllers.delete(controller);
@@ -580,7 +606,7 @@ export function Select(
       (superseded) => {
         if (scope.native !== element) return;
         if (value === undefined && !superseded) localValue.value = defaultValue;
-        element.value = nativeValue();
+        syncForm();
         invalid.value = false;
         validation.value = "";
         requestOpen(false, "imperative");
@@ -599,6 +625,7 @@ export function Select(
     hidden: props.hidden,
     "data-open": state.open,
     "data-disabled": state.disabled,
+    "data-readonly": state.readOnly,
     ref: [
       composePartRef(context.parts.root),
       ref,
@@ -616,17 +643,23 @@ export function Select(
         {children}
         <input
           type="hidden"
-          name={name}
+          name={derived(() => (state.value.value === null ? undefined : name))}
           form={form}
           value={derived(() => state.value.value ?? "")}
           disabled={state.disabled}
+          ref={(element: HTMLInputElement) => {
+            submission = element;
+            return () => {
+              if (submission === element) submission = undefined;
+            };
+          }}
         />
         <select
           id={`${id}-native`}
           form={form}
           value={derived(nativeValue)}
           required={required}
-          disabled={state.disabled}
+          disabled={derived(() => state.disabled.value || state.readOnly.value)}
           tabIndex={-1}
           aria-hidden="true"
           aria-labelledby={deferStaticAttribute(derived(() => scope.triggerId.value))}
@@ -702,15 +735,28 @@ export function SelectTrigger({ render, ref, children, shortcut, ...props }: Sel
   const scope = useSelect();
   if (props.id !== undefined) scope.triggerIdInput.value = props.id as MaybeSignal<string>;
   const releaseFieldId = registerFieldControlId(scope.triggerId);
+  const ariaInvalid = deferStaticAttribute(
+    derived(() => {
+      const authored = unwrap(props["aria-invalid"] ?? scope.triggerProps["aria-invalid"]);
+      if (typeof authored === "boolean") return String(authored);
+      return authored ?? (scope.invalid.value ? "true" : undefined);
+    }),
+  );
   const bindings: Props = {
     ...scope.triggerProps,
     ...props,
     id: deferStaticAttribute(scope.triggerId),
     type: "button",
     disabled: scope.state.disabled,
-    "aria-disabled": render
-      ? derived(() => (scope.state.disabled.value ? "true" : unwrap(props["aria-disabled"])))
-      : props["aria-disabled"],
+    "aria-disabled": derived(() =>
+      scope.state.readOnly.value || (render && scope.state.disabled.value)
+        ? "true"
+        : unwrap(props["aria-disabled"]),
+    ),
+    "data-disabled": scope.state.disabled,
+    "data-readonly": scope.state.readOnly,
+    "data-required": scope.required,
+    "data-invalid": deferStaticAttribute(derived(() => ariaInvalid.value === "true")),
     tabIndex: render
       ? derived(() => (scope.state.disabled.value ? -1 : (unwrap(props.tabIndex) ?? 0)))
       : props.tabIndex,
@@ -722,11 +768,7 @@ export function SelectTrigger({ render, ref, children, shortcut, ...props }: Sel
     "aria-controls": deferStaticAttribute(
       derived(() => (scope.searching.value ? scope.contentId.value : scope.listId.value)),
     ),
-    "aria-invalid": derived(
-      () =>
-        unwrap(props["aria-invalid"] ?? scope.triggerProps["aria-invalid"]) ??
-        (scope.invalid.value ? "true" : undefined),
-    ),
+    "aria-invalid": ariaInvalid,
     "aria-describedby": deferStaticAttribute(
       derived(() =>
         [
@@ -739,7 +781,11 @@ export function SelectTrigger({ render, ref, children, shortcut, ...props }: Sel
       ),
     ),
     onClick: (event: MouseEvent) => {
-      if (scope.state.disabled.value || scope.trigger?.matches(":disabled")) {
+      if (
+        scope.state.disabled.value ||
+        scope.state.readOnly.value ||
+        scope.trigger?.matches(":disabled")
+      ) {
         event.preventDefault();
         return;
       }

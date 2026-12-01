@@ -19,6 +19,9 @@ export const selectStyles = css`
     text-align: start;
     cursor: pointer;
   }
+  ${selectPartRefs.trigger}[data-readonly] {
+    cursor: default;
+  }
   ${selectPartRefs.value} {
     flex: 1;
     min-width: 0;
@@ -171,7 +174,7 @@ export const selectStyles = css`
     display: none;
   }
   @media (hover: hover) {
-    ${selectPartRefs.trigger}:hover:not(:disabled):not([aria-invalid="true"]) {
+    ${selectPartRefs.trigger}:hover:not(:disabled):not([data-readonly]):not([aria-invalid="true"]) {
       border-color: ${uiTokens.ink.secondary};
     }
     ${selectPartRefs.item}:hover:not(:disabled) {

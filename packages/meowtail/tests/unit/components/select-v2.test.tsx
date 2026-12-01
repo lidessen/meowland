@@ -85,6 +85,131 @@ test("controller respects cancellation, controlled ownership and disabled record
   expect(controller.setValue("review")).toBe(false);
 });
 
+test("read-only Select keeps the value in the form and refuses edit and open requests", async () => {
+  const selected = signal<string | null>("draft");
+  const readOnly = signal(true);
+  const controller = createSelectController();
+  const proposals: (string | null)[] = [];
+  const view = mountComponent(
+    <form>
+      <Select
+        name="delivery"
+        items={items}
+        value={selected}
+        controller={controller}
+        readOnly={readOnly}
+        required
+        onValueChange={(next) => {
+          proposals.push(next);
+          selected.value = next;
+        }}
+      >
+        <SelectTrigger>Delivery</SelectTrigger>
+      </Select>
+    </form>,
+  );
+  try {
+    const form = view.host.querySelector("form")!;
+    const trigger = form.querySelector("button")!;
+    const native = form.querySelector("select")!;
+    const win = form.ownerDocument.defaultView!;
+    const formValue = () => new win.FormData(form).get("delivery");
+    expect(trigger.disabled).toBe(false);
+    expect(trigger.getAttribute("aria-disabled")).toBe("true");
+    expect(trigger.hasAttribute("data-readonly")).toBe(true);
+    expect(native.willValidate).toBe(false);
+    expect(formValue()).toBe("draft");
+    expect(controller.focus()).toBe(true);
+    expect(controller.setValue("review")).toBe(false);
+    expect(controller.setOpen(true)).toBe(false);
+    const bridge = createAgentBridge({ root: view.host });
+    const target = bridge.snapshot().find((node) => node.part === "select")!;
+    await expect(
+      bridge.act({ targetRef: target.ref, type: "setValue", value: "review" }),
+    ).rejects.toThrow("refused");
+    await expect(
+      bridge.act({ targetRef: target.ref, type: "setOpen", value: true }),
+    ).rejects.toThrow("refused");
+    trigger.click();
+    trigger.dispatchEvent(new win.KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
+    expect(controller.isOpen()).toBe(false);
+    expect(proposals).toEqual([]);
+    expect(await controller.open()).toEqual({
+      reason: "imperative",
+      source: "programmatic",
+      value: "draft",
+    });
+
+    selected.value = "review";
+    await Promise.resolve();
+    expect(formValue()).toBe("review");
+    selected.value = null;
+    await Promise.resolve();
+    expect(formValue()).toBeNull();
+    expect(form.checkValidity()).toBe(true);
+    readOnly.value = false;
+    await Promise.resolve();
+    expect(native.willValidate).toBe(true);
+    expect(form.checkValidity()).toBe(false);
+    expect(trigger.hasAttribute("aria-disabled")).toBe(false);
+    expect(controller.setValue("draft")).toBe(true);
+    await Promise.resolve();
+    expect(formValue()).toBe("draft");
+  } finally {
+    view.unmount();
+  }
+});
+
+test("read-only Select hides a controlled popup while its existing session stays with the owner", async () => {
+  const open = signal(true);
+  const readOnly = signal(false);
+  const controller = createSelectController();
+  const transitions: boolean[] = [];
+  const view = mountComponent(
+    <Select
+      items={items}
+      defaultValue="draft"
+      open={open}
+      readOnly={readOnly}
+      controller={controller}
+      onOpenChange={(next, details) => {
+        transitions.push(next);
+        details.cancel();
+      }}
+    >
+      <SelectTrigger>Delivery</SelectTrigger>
+    </Select>,
+  );
+  try {
+    const trigger = view.host.querySelector("button")!;
+    const session = controller.open();
+    let settled = false;
+    void session.then(() => (settled = true));
+    readOnly.value = true;
+    await Promise.resolve();
+    expect(controller.isOpen()).toBe(false);
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(transitions).toEqual([false]);
+    expect(open.value).toBe(true);
+    expect(await controller.open()).toEqual({
+      reason: "imperative",
+      source: "programmatic",
+      value: "draft",
+    });
+    expect((await controller.open({ signal: AbortSignal.abort() })).reason).toBe("abort");
+    expect(settled).toBe(false);
+
+    readOnly.value = false;
+    await Promise.resolve();
+    expect(controller.isOpen()).toBe(true);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    open.value = false;
+    expect((await session).reason).toBe("imperative");
+  } finally {
+    view.unmount();
+  }
+});
+
 test("explicit SelectItem resolves labels from root items and does not invent missing data", () => {
   const html = createWebRenderer(createRuntime()).renderToHtml(
     <Select items={items}>

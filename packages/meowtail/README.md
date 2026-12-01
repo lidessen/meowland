@@ -625,6 +625,9 @@ open, close and toggle; `open({ payload, anchor, signal })` resolves once on clo
 
 `value` and `open` accept Signals and their change callbacks receive cancelable details. `null` means no selection; an empty string remains a valid item value. The native validation carrier and submitted value track the selected item, and reset restores an uncontrolled default while a controlled value remains owned by its caller. The host owns the item data.
 
+`readOnly` keeps the trigger focusable and the value in form data. It hides the popup,
+refuses edits, and excludes the validation carrier from form constraints while active.
+
 `Autocomplete` keeps focus in a real text input while the arrow keys move through the host's `items`; Enter accepts the active item and any other text stays valid. Compose `AutocompleteInput`, `AutocompleteContent` and `AutocompleteList`; add `AutocompleteStatus` and `AutocompleteEmpty` to show loading and empty states. The host filters and loads items. Native `name`, `required` and reset keep working; reset restores the uncontrolled default and leaves a controlled value with its owner.
 
 `Combobox` is the editable picker for a constrained value. Compose `ComboboxInput`, `ComboboxContent` and `ComboboxList`; provide unique, host-filtered `items` and observe draft changes through `onInputValueChange`. Its `value` is the confirmed item key or `null`. An edited draft, or an item removed or disabled by the host, cannot submit the previous selection. Static output exposes a native select before enhancement, and the enhanced control keeps native validation and form submission. An empty-string item key is distinct from no selection.

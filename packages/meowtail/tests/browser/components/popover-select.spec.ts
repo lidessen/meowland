@@ -439,6 +439,35 @@ test("controlled choice retains the caller's current value across native form re
   ).toBe("review");
 });
 
+test("read-only Select keeps focus and form submission while refusing keyboard changes", async ({
+  page,
+}) => {
+  await page.goto("/canvas.html?story=choice-select");
+  await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+  const trigger = page.locator("#custom-controlled");
+  const carrier = page.locator("#custom-controlled-native");
+  const options = page.locator("#custom-controlled-panel");
+  const value = () =>
+    carrier.evaluate((element: HTMLSelectElement) => new FormData(element.form!).get("controlled"));
+
+  await page.getByRole("button", { name: "Lock selection" }).click();
+  await expect(trigger).toHaveAttribute("data-readonly", "");
+  await expect(trigger).toHaveAttribute("aria-disabled", "true");
+  await trigger.focus();
+  await expect(trigger).toBeFocused();
+  await trigger.press("ArrowDown");
+  await expect(options).toBeHidden();
+  await expect(carrier).toHaveJSProperty("willValidate", false);
+  expect(await value()).toBe("draft");
+
+  await page.getByRole("button", { name: "Allow selection" }).click();
+  await expect(trigger).not.toHaveAttribute("aria-disabled");
+  await expect(carrier).toHaveJSProperty("willValidate", true);
+  await trigger.press("ArrowDown");
+  await options.getByRole("option", { name: "Submit for review" }).click();
+  await expect.poll(value).toBe("review");
+});
+
 test("Select restores submission and closes when its new form owner resets", async ({ page }) => {
   await page.goto("/canvas.html?story=choice-select");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");

@@ -384,10 +384,11 @@ export const ChoiceSelectStory = defineStory({
   variant: "Keyboard and forms",
   description:
     "A popover carries single selection; arrow keys, character navigation, and native form validation stay continuous.",
-  covers: ["Select", "Popover", "keyboard", "required", "form reset"],
+  covers: ["Select", "Popover", "keyboard", "required", "form reset", "read-only"],
   render() {
     const feedback = signal("Configuration is only demoed locally; no content is published.");
     const controlled = signal("draft");
+    const readOnly = signal(false);
     return (
       <form
         className="workshop-stack workshop-constrained"
@@ -498,6 +499,7 @@ export const ChoiceSelectStory = defineStory({
               id="custom-controlled"
               name="controlled"
               value={controlled}
+              readOnly={readOnly}
               onValueChange={(next) => {
                 if (next !== null)
                   ((next) => {
@@ -523,6 +525,9 @@ export const ChoiceSelectStory = defineStory({
           <Button type="submit">Submit configuration</Button>
           <Button variant="quiet" type="reset">
             Restore defaults
+          </Button>
+          <Button variant="quiet" onClick={() => (readOnly.value = !readOnly.value)}>
+            {mapSignal(readOnly, (locked) => (locked ? "Allow selection" : "Lock selection"))}
           </Button>
         </div>
         <Note role="status">{feedback}</Note>

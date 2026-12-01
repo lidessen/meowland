@@ -9,6 +9,19 @@ import { createMeowtailCatalog } from "../../../src/json/index";
 
 const { renderToHtml } = createWebRenderer(createRuntime());
 
+test("JSON Input accepts the same single-line types as JSX", () => {
+  const catalog = createMeowtailCatalog();
+  const create = (type: string) =>
+    parseJsonView(
+      { component: "Input", props: { type, defaultValue: " value@example.com " } },
+      catalog,
+    );
+  expect(renderToHtml(createJsonView(create("email"), { catalog }))).toContain(
+    'value="value@example.com"',
+  );
+  expect(() => create("number")).toThrow();
+});
+
 const messages = [
   {
     id: "m1",

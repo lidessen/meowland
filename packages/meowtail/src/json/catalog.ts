@@ -11,7 +11,7 @@ import type {
   AssistantMessagePart,
 } from "../chat/assistant-types";
 import { Button, type ButtonProps } from "../components/button";
-import { Input, type InputProps } from "../components/input";
+import { Input, inputTypes, type InputProps } from "../components/input";
 import { Stack } from "../components/stack";
 
 const optional = s.optional;
@@ -252,7 +252,7 @@ const button = defineJsonComponent<ButtonProps>(Button, {
   },
 });
 const input = defineJsonComponent<InputProps>(Input, {
-  type: value(s.string()),
+  type: value(s.enum(...inputTypes)),
   className: value(s.string()),
   value: binding(s.string()),
   defaultValue: value(s.string()),

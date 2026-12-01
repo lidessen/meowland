@@ -270,7 +270,7 @@ test("creates and dispatches a task through mounted components", async () => {
     bridge.act({ targetRef: input.ref, type: "setValue", value: "Rejected" }),
   ).rejects.toThrow("refused");
   expect(root.querySelector("input")!.value).toBe("");
-  await bridge.act({ targetRef: input.ref, type: "setValue", value: "Review task" });
+  await bridge.act({ targetRef: input.ref, type: "setValue", value: "Review\r\n task" });
   await bridge.act({
     targetRef: bridge.query({ role: "combobox", label: "Queue" })[0]!.ref,
     type: "select",

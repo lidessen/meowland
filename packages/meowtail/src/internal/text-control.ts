@@ -24,7 +24,6 @@ export function createTextController(): InputController {
 
 export function createTextControl(
   {
-    type = "text",
     value,
     defaultValue,
     disabled = false,
@@ -44,20 +43,17 @@ export function createTextControl(
     ?.NODE_ENV;
   if (controlled && defaultValue !== undefined && nodeEnv !== "production")
     console.warn(`${componentName} received both value and defaultValue; value owns the state.`);
-  const initial = defaultValue ?? "";
+  const initial = normalize(defaultValue ?? "");
   const local = signal(initial);
   const state: InputState = {
-    value: derived(() => (controlled ? (unwrap(value) ?? "") : local.value)),
+    value: derived(() => (controlled ? normalize(unwrap(value) ?? "") : local.value)),
     disabled: derived(() => Boolean(unwrap(disabled))),
     readOnly: derived(() => Boolean(unwrap(readOnly))),
   };
   let element: HTMLInputElement | HTMLTextAreaElement | undefined;
   let keyboard: KeyboardEvent | undefined;
   const canWrite = () =>
-    type !== "file" &&
-    !state.disabled.value &&
-    !state.readOnly.value &&
-    !element?.matches(":disabled");
+    !state.disabled.value && !state.readOnly.value && !element?.matches(":disabled");
   const request = (
     next: string,
     reason: InputValueChangeReason,
@@ -96,8 +92,7 @@ export function createTextControl(
   }
   const bindings: Props = {
     ...props,
-    type,
-    value: type === "file" ? undefined : state.value,
+    value: state.value,
     disabled: state.disabled,
     readOnly: state.readOnly,
     "data-disabled": state.disabled,
@@ -109,7 +104,6 @@ export function createTextControl(
     onInput(event: Event) {
       const target = event.currentTarget as HTMLInputElement | HTMLTextAreaElement | null;
       if (typeof props.onInput === "function") props.onInput(event);
-      if (type === "file") return;
       const control = target ?? element;
       if (!control) return;
       const original = keyboard && event.timeStamp - keyboard.timeStamp < 750 ? keyboard : event;
@@ -122,13 +116,9 @@ export function createTextControl(
       (control: HTMLInputElement | HTMLTextAreaElement) => {
         element = control;
         const release = bindAgentActions(control, context.parts.root, {
-          ...(type === "file"
-            ? {}
-            : {
-                setValue: (next) =>
-                  typeof next === "string" && request(next, "imperative", undefined, "agent"),
-                clear: () => request("", "imperative", undefined, "agent"),
-              }),
+          setValue: (next) =>
+            typeof next === "string" && request(next, "imperative", undefined, "agent"),
+          clear: () => request("", "imperative", undefined, "agent"),
           focus: mountBinding.focus,
         });
         let alive = true;
@@ -139,10 +129,10 @@ export function createTextControl(
           resetTimer = setTimeout(() => {
             if (!alive || event.defaultPrevented) return;
             if (!controlled) local.value = initial;
-            if (type !== "file") control.value = state.value.value;
+            control.value = state.value.value;
           }, 0);
         };
-        if (type !== "file") control.defaultValue = controlled ? state.value.value : initial;
+        control.defaultValue = controlled ? state.value.value : initial;
         queueMicrotask(() => {
           if (!alive) return;
           form = control.form;

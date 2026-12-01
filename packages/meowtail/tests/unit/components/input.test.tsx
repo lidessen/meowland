@@ -25,9 +25,11 @@ test("controller writes respect controlled ownership, refusal and read-only stat
     expect(controller.setValue("Refused")).toBe(false);
     expect(controller.setValue("Proposed")).toBe(true);
     expect(input.value).toBe("Saved");
-    value.value = "Accepted";
+    value.value = "Accep\r\nted";
     await Promise.resolve();
     expect(input.value).toBe("Accepted");
+    expect(controller.getValue()).toBe("Accepted");
+    expect(value.value).toBe("Accep\r\nted");
     readOnly.value = true;
     expect(controller.clear()).toBe(false);
     expect(changes).toBe(2);

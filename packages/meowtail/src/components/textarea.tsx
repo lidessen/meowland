@@ -1,5 +1,5 @@
 import { h, type Child, type Context, type Props } from "meowjsx";
-import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
+import { unwrap, type MaybeSignal } from "meowjsx/signal";
 import { createTextControl, createTextController } from "../internal/text-control";
 import type { ChangeDetails } from "../shared/change-details";
 import type { InputController, InputState, InputValueChangeReason } from "./input";
@@ -33,11 +33,10 @@ export function Textarea(
 ) {
   const normalize = (text: string) => text.replace(/\r\n?/g, "\n");
   const initial = normalize(defaultValue ?? (typeof children === "string" ? children : ""));
-  const liveValue = value === undefined ? undefined : derived(() => normalize(unwrap(value) ?? ""));
   const { bindings, state } = createTextControl(
     {
       ...props,
-      value: liveValue,
+      value,
       readOnly: readOnly ?? readonly,
       defaultValue: value === undefined ? initial : defaultValue,
     },

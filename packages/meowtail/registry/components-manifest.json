@@ -3616,66 +3616,82 @@
     "name": "input",
     "symbol": "Input",
     "description": "A native single-line input with a cancelable value change path.",
-    "status": "Beta",
+    "status": "Stable",
     "parts": ["root"],
     "agentActions": ["setValue", "clear", "focus"],
     "options": {},
     "props": [
       {
         "name": "type",
-        "type": "string",
+        "type": "InputType",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Choose a single-line text type.",
+        "default": "\"text\"",
+        "liveness": "fixed"
+      },
+      {
+        "name": "multiple",
+        "type": "boolean",
+        "optional": true,
+        "description": "Fixed for the mount. Set for an email input that accepts a comma-separated list.",
+        "default": "false",
+        "liveness": "fixed"
       },
       {
         "name": "placeholder",
         "type": "MaybeSignal<string | undefined>",
         "optional": true,
+        "description": "Live hint for an empty field. Provide an accessible name separately.",
         "liveness": "signal"
       },
       {
         "name": "value",
         "type": "MaybeSignal<string | undefined>",
         "optional": true,
-        "description": "A supplied value is owned by the caller.",
+        "description": "Live when passed a Signal. The caller owns the supplied value.",
         "liveness": "signal"
       },
       {
         "name": "defaultValue",
         "type": "string",
         "optional": true,
-        "description": "The initial value for an uncontrolled input.",
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Sets the initial and reset value of an uncontrolled input.",
+        "liveness": "fixed"
       },
       {
         "name": "disabled",
         "type": "MaybeSignal<boolean>",
         "optional": true,
+        "description": "Live. Disables editing and focus.",
         "liveness": "signal"
       },
       {
         "name": "readOnly",
         "type": "MaybeSignal<boolean>",
         "optional": true,
+        "description": "Live. Prevents editing while allowing keyboard focus and selection.",
         "liveness": "signal"
       },
       {
         "name": "onValueChange",
         "type": "(value: string, details: ChangeDetails<InputValueChangeReason>) => void",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Receives the normalized proposal and cancelable change details.",
+        "liveness": "fixed"
       },
       {
         "name": "controller",
         "type": "InputController",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Binds imperative value and focus operations.",
+        "liveness": "fixed"
       },
       {
         "name": "render",
         "type": "(props: Props, state: InputState) => Child",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Forward the bindings to an input of the supplied type.",
+        "liveness": "fixed"
       }
     ],
     "extends": ["Props"],

@@ -28,3 +28,25 @@ test("native reset restores authored defaults and keeps the latest controlled va
   await expect(uncontrolled).toHaveValue("Keep this edit");
   await expect(controlled).toHaveValue("Updated");
 });
+
+test("email writes, reset and native form data share the normalized text value", async ({
+  page,
+}) => {
+  const result = await bundle;
+  expect(result.success).toBe(true);
+  await page.setContent('<div id="host"></div>');
+  await page.addScriptTag({ content: await result.outputs[0]!.text() });
+  const input = page.getByRole("textbox", { name: "Recipients" });
+  const output = page.getByLabel("Reported recipients");
+  await expect(input).toHaveValue("first@example.com,second@example.com");
+  await page.getByRole("button", { name: "Set recipients", exact: true }).click();
+  await expect(input).toHaveValue("a@example.com,b@example.com");
+  await expect(output).toHaveText("a@example.com,b@example.com");
+  await page.getByRole("button", { name: "Set blocked recipient" }).click();
+  await expect(input).toHaveValue("a@example.com,b@example.com");
+  await expect(output).toHaveText("blocked@example.com");
+  await page.getByRole("button", { name: "Read recipients" }).click();
+  await expect(output).toHaveText("a@example.com,b@example.com | a@example.com,b@example.com");
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect(input).toHaveValue("first@example.com,second@example.com");
+});

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Breaking: Input types are fixed single-line text modes. Use NumberInput for numeric editing
+  and a native file input for file selection. JSX and JSON use the same type list. Native values,
+  controller proposals, controlled Signals and reset use the same text normalization.
+  Promote Input to Stable after checking the form and controller paths in both browser engines.
+
 - Keep card header actions within their container in WebKit. Draw glass surfaces when backdrop
   blur is available and use solid paint when the reader requests reduced transparency.
 - Treat Option+Tab as keyboard navigation so it restores focus rings after pointer input.

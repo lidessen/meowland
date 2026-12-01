@@ -138,6 +138,7 @@ export {
   Input,
   createInputController,
   type InputProps,
+  type InputType,
   type InputController,
   type InputState,
   type InputValueChangeReason,

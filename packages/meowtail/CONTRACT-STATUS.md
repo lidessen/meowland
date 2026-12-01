@@ -201,7 +201,7 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `image-lightbox-trigger`           | Experimental | None detected by these rules |
 | `image-preview`                    | Beta         | None detected by these rules |
 | `inline`                           | Beta         | None detected by these rules |
-| `input`                            | Beta         | None detected by these rules |
+| `input`                            | Stable       | None detected by these rules |
 | `item`                             | Beta         | None detected by these rules |
 | `item-content`                     | Experimental | None detected by these rules |
 | `item-description`                 | Experimental | None detected by these rules |

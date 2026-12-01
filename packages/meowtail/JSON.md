@@ -52,6 +52,8 @@ and it provides no recursive task tree, children/footer slots, or arbitrary obje
 
 This slice supports serialized attachment metadata (id/name/url/mediaType/sizeBytes) and does not support File, local file upload, attachment callbacks, renderPart/renderWorkDetail, or headerActions/composerTrailing slots. Use the full `meowtail/chat` JSX API when these capabilities are needed. JSON provides no `onAttach` and turns off the local file selection entry with the finite default `allowAttachments: false`; an explicit true is rejected. Text editing, sending, and displaying/removing existing attachments still work. Networking, permissions, persistence, data protocols, and uploads always belong to the host.
 
+The JSON `Input.type` accepts `text`, `search`, `tel`, `url`, `email` and `password`.
+
 `Button` sends `{ value: null, reason, source }` to a host action bound to `onAction`. `Input`
 sends `{ value, reason, source }` to a host action bound to `onValueChange`, with the validated
 next string as `value`. Assistant `onDraftChange`, `onModelChange`, and `onReasoningChange` send

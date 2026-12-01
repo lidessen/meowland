@@ -1070,3 +1070,32 @@ matrix file. All four WebKit failures were the existing Skeleton pixel
 comparisons in `skeleton.spec.ts`. The reports recorded zero runner errors.
 The temporary suite container was removed before the platform reference
 case ran.
+
+## WebKit author highlight range draft
+
+The expanded platform reference case covers live and static ranges,
+nonselectable text, content added while inert, and a stroke on an excluded
+inline span. A range with endpoints on a selectable parent covers a child
+with `display: contents` and native `inert`. In isolation, WebKit 26.6 painted
+zero highlight pixels on the child and 860 on the following, unrelated row.
+Chromium 153.0.8010.12 matched the selectable reference, with zero highlight
+pixels in the following row. Both browsers cleared an initially painted
+`StaticRange` when a text edit shortened its node past the end offset.
+Focus stayed on the outside button when the test tried to focus the inert
+button.
+
+The local WebKit draft resolves author ranges without the selection policy
+used for interactive text input. It finds the start forward and the end
+backward when the original positions are unsuitable for rendering. It
+rejects positions outside the original boundaries, in a different tree
+scope, or in the wrong order. The existing selection path still serves
+the internal highlight registries.
+
+The patch applies cleanly to the pinned WebKit source with
+`git apply --check --whitespace=error`. Its SHA-256 is
+`0fbbad6196a0ee0e99befdebe26e46d7229e49bab7c32da2622c39e1078d082f`.
+The reference case ran against the stock browsers in the isolated arm64
+Linux Playwright image. Compilation and rendering in a patched WebKit
+build remain unverified. All four application Skeleton failures remain
+open.
+[Pinned WebKit source](https://github.com/WebKit/WebKit/commit/922fc4c7669188077a5ce49c938fe5905b622544)

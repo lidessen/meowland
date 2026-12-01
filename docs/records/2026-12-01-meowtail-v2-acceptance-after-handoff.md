@@ -556,3 +556,71 @@ produced 197 pages. All 12 gzip checks passed, the static contract audit found z
 violations across 456 entries, and the language sweep found only the approved fixtures.
 The browser probe uses scripted events. Physical IME devices and the full browser matrix
 remain unverified.
+
+## Complete Meowtail Playwright project at `32e329d`
+
+Both engines completed the standard Meowtail Playwright project, including the story
+matrix, using Playwright 1.63.0 on isolated arm64 Linux. The engines ran sequentially
+with one worker, software rendering, and no external network.
+
+| Engine   | Passed | Failed | Total |
+| -------- | -----: | -----: | ----: |
+| Chromium |    508 |      0 |   508 |
+| WebKit   |    476 |     32 |   508 |
+
+WebKit failed four Skeleton paint cases and two Assistant transcript cases. At both
+375 and 900 pixels the Assistant viewport stopped 18 pixels from the bottom before the
+test attempted any keyboard interaction. The 390px story matrix failed the document
+width assertion on `choice-select` in 14 theme and appearance combinations and
+`choice-select-width` in 12. Each affected shard stopped at the first failed story,
+leaving later stories in that shard unverified. The result covers the standard Meowtail
+project with its configured presentation exclusion.
+
+A separate WebKit probe at `c581221` reproduced the 18-pixel offset at 375px while
+the ScrollArea still marked itself as following. The viewport initially reached the
+bottom at `scrollTop = 1280`, then moved to `1262` without another application write to
+`scrollTop`. Setting the same viewport to the bottom again reached `1280`. The 900px
+probe stayed at the bottom in this run. These observations narrow the defect to the
+initial viewport lifecycle and leave its cause open.
+
+## TokenField and read-only Select acceptance at `c581221`
+
+TokenField at `f917993` listens in its native draft input's form and mounted root. A
+reset restores the default selection and clears the old draft unless a newer write has
+updated the respective value. The shared editable input code prevents a pending or late
+composition event from turning discarded text into a token. The Shadow DOM browser case
+also verifies repeated form values and a typed insertion at the retained caret.
+
+Custom Select at `c581221` retains its focusable button, form value, and controlled owner
+while read-only. Its validation select is disabled, its popup is hidden, and edit or open
+requests are refused without replacing an existing controlled popup session. No selection
+omits the field from submission. An empty key still submits as an empty string. The
+Meowbook story's toggle demonstrates unlocking and choosing a new value. The shared theme cursor
+and hover rules changed the generated stylesheet fingerprint in Meowpress snapshots.
+
+Chromium and WebKit each passed 35 maintained tests across the TokenField, Autocomplete,
+Combobox, and Select suites. A separate installed-package probe verified Shadow DOM reset
+and later writes for TokenField at `f917993`. Static HTML from the installed Select at
+`c581221` submitted `review` and excluded the readonly validation select from constraints
+in both engines with page scripts disabled.
+
+The later revision passed 1,407 unit tests, all 12 gzip checks, and the contract audit with
+zero static violations across 456 entries. The docs build produced 197 pages. The language
+sweep found only the approved fixtures. NativeSelect, RadioGroup, and SegmentedControl
+still need explicit read-only behavior under the form contract.
+
+### Local package candidates
+
+Both revisions were packed and installed offline outside the repository using Bun 1.4.2
+and Node v26.12.0 on arm64 macOS. The consumer verified package identity, public imports,
+strict Bundler and NodeNext declaration builds, and the installed Meowbook CLI. The
+later candidate also typechecked the new Select props and state with the ESNext library
+under both resolutions and verified `readOnly` in the installed public component manifest.
+
+| Candidate                              | SHA-256                                                            |
+| -------------------------------------- | ------------------------------------------------------------------ |
+| `meowjsx-0.3.0-alpha.5.tgz`            | `e953c54346f2420fc69ab81266ca730cac55979d85fae49c84eb315e48cbace8` |
+| `meowcss-0.3.0-alpha.5.tgz`            | `5c4c903e229c33e03953a8de5fbfbf6ee71ca4731de1e87fbd4cc8e6ae549748` |
+| `meowbook-0.3.0-alpha.2.tgz`           | `922b4a8ab472e257113b381fad9b84bb59340bbd3e93c1f167a2e63d42de7739` |
+| Meowtail `0.4.0-alpha.13` at `f917993` | `41ba8ddc1a2090ea882736efcb7cb1267f5a2bb94ba564935bb7c6fc5993413b` |
+| Meowtail `0.4.0-alpha.13` at `c581221` | `e73a79a33c07ed9ad4d20bede58274aa58557fcd19d43fe700eebcaf605abf51` |

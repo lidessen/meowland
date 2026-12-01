@@ -376,4 +376,5 @@ component and gallery designs, real mobile keyboard behavior, installed public c
 release are separate acceptance items for the implementation.
 
 The [implementation acceptance record](../records/2026-12-01-meowtail-ui-foundations-acceptance.md)
-links the decisions, local source revision, and verification evidence.
+links the decisions, local source revision, and verification evidence. The [review follow-up](../records/2026-12-01-meowtail-contract-v2-review-followup.md)
+records the audit, visual comparison and fixes made after it.

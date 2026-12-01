@@ -514,6 +514,26 @@ the text. The probe confirmed that an excluded sibling span stopped matching
 would still leave the wrapper visible to CSS selectors and host DOM observers. The four
 Skeleton failures remain open.
 
+### Static highlight ranges in WebKit
+
+An isolated Playwright 1.63.0 WebKit probe painted both `Range` and `StaticRange`
+on selectable text. When a `StaticRange` painted before the scope became inert,
+the paint survived the transition, the rotated and clipped line kept its geometry,
+the excluded inline text kept its original pixels, and focus stayed outside the
+inert scope. A live range lost its paint on the same transition.
+
+Creating a new `StaticRange` inside an already-inert scope produced no paint.
+Text appended after activation showed the same failure, although the previously
+painted static range remained visible. `contenteditable` and the `spelling-error`
+highlight type also produced no paint under inert. Static ranges likewise failed
+on text with explicit `user-select: none` outside an inert scope.
+
+WebKit resolves highlight endpoints through `VisibleSelection` and caches
+resolved static positions. The result explains why warming a range works for
+existing selectable content and leaves the dynamic and caller-owned inert cases
+open. The controller still uses live ranges and preserves native inert throughout
+loading. [WebKit endpoint resolution](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/dom/Document.cpp#L3658-L3716)
+
 ## Suggestion form acceptance at `fddecd8`
 
 The baseline kept the old controller value after resetting a replacement form and hid

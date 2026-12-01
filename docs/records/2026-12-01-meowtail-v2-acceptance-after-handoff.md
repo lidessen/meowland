@@ -909,3 +909,24 @@ build stopped at the removed `ChoiceSelect` import in `src/tasks.tsx`.
 The console tests also still import the removed curated list. The host adapter,
 dependency cutover, and authorized draft request from the mounted Workcells
 console remain open in coordination task `#214`.
+
+### Workcells shell, shared views, and draft menu at `5e8b09d`
+
+The isolated Workcells branch builds on `c7bc185`. Commit `a568152` ports the
+console shell and conversation entry. It keeps the theme and shell interactions,
+the live connection labels, and the existing follow-up request. Commit `5e8b09d`
+ports the shared feedback and raw-data components. It also mounts an actual v2
+`MenuItem` marked `data-agent-confirm` for **Save as draft**. The item calls the
+existing draft submit handler, which uses `createTask`. The primary composer
+action still uses `dispatchTask`.
+
+An independent TypeScript 5.9.3 check of `5e8b09d` with the exact local v2
+packages reported zero diagnostics in `App.tsx`, `thread.tsx`, and `shared.tsx`.
+The overall count fell from 78 to 59 across `cells.tsx` (19), `pages.tsx` (11),
+`runs.tsx` (7), and `tasks.tsx` (22). The project filters still import the retired
+`ChoiceSelect`. The remaining adapters, host tests, and mounted draft acceptance
+are tracked in Workcells task `#214`.
+
+The first task-view worker hit its stdout cap before altering the worktree. The
+alternate FX worker exited with code 1 and no changes. A pinned source command
+then delivered `5e8b09d` on an isolated branch. This slice used static checks only.

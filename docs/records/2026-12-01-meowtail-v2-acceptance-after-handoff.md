@@ -316,3 +316,23 @@ run at this revision.
 The Meowtail tarball SHA-256 is
 `65c17c6c67e337847ed204b5589b7a953360d456b0c7ffcd5dc43a1265c78ac8`. The MeowJSX, MeowCSS
 and Meowbook hashes match those tested at `408e216`.
+
+## Menu roving focus acceptance at `8f45d8d`
+
+Menu and ContextMenu use the shared vertical roving focus behavior. Each open menu uses
+its own rows in DOM order. Initial focus, arrow navigation, Home, End and typeahead
+share the same eligible set. Submenu open and close keys and native Tab order remain
+with the menu. A challenger identified Shift-modified arrows and entry from a focused
+menu surface as cases where the default shared behavior would otherwise change navigation.
+
+Before the change, a fixture with a hidden first action focused that action on entry.
+The corrected fixtures passed keyboard entry, live visibility, disabled and inert rows,
+vertical navigation under RTL, and submenu focus return. They also confirmed that
+Shift+F10 opens ContextMenu and focuses the first available action. The generated
+manifest lists `createRovingFocus` for Menu.
+
+The targeted simulated DOM and behavior checks passed 25 tests. `bun run check` passed
+1,358 tests. The docs build produced 197 pages, the contract audit found zero violations
+across 456 entries, and all 11 gzip budgets passed. The language sweep found only the
+two approved Meowslides fixtures. Native browser focus and tab order at this revision
+remain unverified.

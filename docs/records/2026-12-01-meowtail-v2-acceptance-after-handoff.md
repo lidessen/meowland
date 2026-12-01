@@ -648,3 +648,32 @@ passed 1,407 unit tests, all 12 gzip checks passed, and the contract audit repor
 zero static violations across 456 entries. The 19 downstream Meowpress snapshots
 changed only their generated stylesheet fingerprint. The language sweep found only
 the approved fixtures.
+
+## Assistant initial transcript placement at `802fdee`
+
+Repeated traces at 375px and 900px showed WebKit moving the initial transcript 18px
+from the bottom with unchanged scroll dimensions and focus. The trace intercepted
+application scroll writes, and the browser's change arrived after the only initial
+write. Adjusting the scrollbar gutter, transcript mask, or synchronous scroll target
+still reproduced the offset. In paired runs on the earlier source, the original timing
+showed the offset in 8 of 18 trials. Moving only the first write to the next animation
+frame reached the exact end in all 18 trials.
+
+The Assistant now schedules its first automatic placement once there is overflow. A
+host or reader position established during mount takes precedence, as do explicit
+scroll commands and dragging the vertical scrollbar. A resize notification that leaves
+the scroll height and viewport height unchanged preserves the existing reading position.
+Actual growth still follows the end for a transcript already within its follow threshold.
+
+The committed source reached the exact end in all 12 repeated WebKit startup probes.
+Chromium and WebKit each passed 28 maintained browser cases covering Assistant startup,
+reading position, prepending, return to the latest message, keyboard focus, fades, and
+the shared ScrollArea. Both engines verified that a non-scrolling pointer press still
+allows first placement and that a host's 18px offset survives mount, then follows the
+next appended message. Browsers ran sequentially with one worker, software rendering,
+and no external network in the isolated Linux container.
+
+The package and docs builds passed, with 197 docs pages generated. `bun run check`
+passed 1,407 unit tests, all 12 gzip checks passed, and the contract audit reported
+zero static violations across 456 entries. The complete story matrix, installed package
+acceptance, and physical-device verification remain open for this revision.

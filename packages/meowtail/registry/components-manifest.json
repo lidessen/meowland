@@ -6981,65 +6981,88 @@
     "options": {},
     "props": [
       {
-        "name": "children",
+        "name": "name",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "description": "Live. The field name used in native form data.",
+        "liveness": "signal"
+      },
+      {
+        "name": "form",
         "type": "string",
         "optional": true,
-        "description": "Legacy static initial text; use defaultValue for new code.",
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Associates the field with a form by its ID.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "rows",
+        "type": "MaybeSignal<number | undefined>",
+        "optional": true,
+        "description": "Live. The number of visible text lines.",
+        "liveness": "signal"
+      },
+      {
+        "name": "required",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "description": "Live. Empty content fails native validation when required.",
+        "liveness": "signal"
       },
       {
         "name": "value",
         "type": "MaybeSignal<string | undefined>",
         "optional": true,
+        "description": "Live when passed a Signal. The caller owns the supplied value.",
         "liveness": "signal"
       },
       {
         "name": "defaultValue",
         "type": "string",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Sets the initial text and reset value.",
+        "liveness": "fixed"
       },
       {
         "name": "disabled",
         "type": "MaybeSignal<boolean>",
         "optional": true,
+        "description": "Live. Disables editing and focus.",
         "liveness": "signal"
       },
       {
         "name": "readOnly",
         "type": "MaybeSignal<boolean>",
         "optional": true,
-        "liveness": "signal"
-      },
-      {
-        "name": "readonly",
-        "type": "MaybeSignal<boolean>",
-        "optional": true,
+        "description": "Live. Prevents editing while allowing keyboard focus and selection.",
         "liveness": "signal"
       },
       {
         "name": "placeholder",
         "type": "MaybeSignal<string | undefined>",
         "optional": true,
+        "description": "Live hint for an empty field. Provide an accessible name separately.",
         "liveness": "signal"
       },
       {
         "name": "onValueChange",
         "type": "(value: string, details: ChangeDetails<TextareaValueChangeReason>) => void",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Receives the normalized proposal and cancelable change details.",
+        "liveness": "fixed"
       },
       {
         "name": "controller",
         "type": "TextareaController",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Binds imperative value and focus operations.",
+        "liveness": "fixed"
       },
       {
         "name": "render",
         "type": "(props: Props, state: TextareaState) => Child",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Forward the bindings to a native textarea.",
+        "liveness": "fixed"
       }
     ],
     "extends": ["Props"],

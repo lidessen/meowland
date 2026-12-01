@@ -130,28 +130,38 @@ export const InputStatesStory = defineStory({
           <Field>
             <FieldLabel>Delivery notes (editable)</FieldLabel>
             <FieldControl>
-              <Textarea id="long-notes" rows={6}>
-                First, confirm every component stays readable on narrow screens. Second, keep user
-                input while switching themes. Third, open a dialog with the keyboard, cancel it and
-                return. Long content should wrap naturally; never drop the evidence for checks to
-                keep the screen tidy.
-              </Textarea>
+              <Textarea
+                id="long-notes"
+                rows={6}
+                defaultValue={
+                  "First, confirm every component stays readable on narrow screens. Second, keep user " +
+                  "input while switching themes. Third, open a dialog with the keyboard, cancel it and " +
+                  "return. Long content should wrap naturally; never drop the evidence for checks to " +
+                  "keep the screen tidy."
+                }
+              />
             </FieldControl>
           </Field>
           <Field>
             <FieldLabel>Last check record (read-only)</FieldLabel>
             <FieldControl>
-              <Textarea id="readonly-notes" rows={3} readonly>
-                The record is kept for checking. Read-only does not mean inaccessible.
-              </Textarea>
+              <Textarea
+                id="readonly-notes"
+                rows={3}
+                readOnly
+                defaultValue="The record is kept for checking. Read-only does not mean inaccessible."
+              />
             </FieldControl>
           </Field>
           <Field>
             <FieldLabel>Waiting for the connection to return</FieldLabel>
             <FieldControl>
-              <Textarea id="disabled-notes" rows={3} disabled>
-                Continue editing once the connection returns.
-              </Textarea>
+              <Textarea
+                id="disabled-notes"
+                rows={3}
+                disabled
+                defaultValue="Continue editing once the connection returns."
+              />
             </FieldControl>
           </Field>
         </section>

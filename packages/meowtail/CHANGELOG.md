@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Breaking: Textarea takes `defaultValue` for initial content and `readOnly` for the read-only
+  state. Its static HTML keeps native textarea content and leading line feeds.
 - Breaking: Badge takes a number or formatted count string, including a Signal of either.
   Use Tag for labels and Status for work states.
 - Breaking: Input types are fixed single-line text modes. Use NumberInput for numeric editing

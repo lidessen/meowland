@@ -160,7 +160,7 @@ test("unthemed base components preserve caller classes and native semantics", ()
           </FieldControl>
           <FieldError id="title-error">Missing</FieldError>
         </Field>
-        <Textarea name="copy">Draft</Textarea>
+        <Textarea name="copy" defaultValue="Draft" />
         <Separator orientation="vertical" />
         <NavItem current>
           <NavItemIcon>{"N"}</NavItemIcon>

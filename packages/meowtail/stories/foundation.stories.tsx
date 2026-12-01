@@ -396,9 +396,11 @@ export const FieldErrorsStory = defineStory({
       <Field>
         <FieldLabel>Additional notes</FieldLabel>
         <FieldControl>
-          <Textarea id="workshop-invalid-notes" rows={3}>
-            A longer description that needs to be added.
-          </Textarea>
+          <Textarea
+            id="workshop-invalid-notes"
+            rows={3}
+            defaultValue="A longer description that needs to be added."
+          />
         </FieldControl>
         <FieldError>
           The description exceeds the length allowed by this sample; shorten it and continue.

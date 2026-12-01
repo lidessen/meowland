@@ -147,6 +147,10 @@ void inlineSlot;
 const badge: JSX.Element = <Badge tone="accent">{3}</Badge>;
 // @ts-expect-error Badge accepts count data, not nested UI.
 <Badge children={<button type="button">Open</button>} />;
+// @ts-expect-error Textarea takes initial text through defaultValue.
+<Textarea>Draft</Textarea>;
+// @ts-expect-error Textarea uses the canonical readOnly prop.
+<Textarea readonly />;
 const field: JSX.Element = (
   <Field>
     <FieldLabel>Name</FieldLabel>

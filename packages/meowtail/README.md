@@ -149,7 +149,7 @@ Unknown languages or failed highlight loads keep a plain-text display.
 `Checkbox`, `Switch`, and `SegmentedControl` provide native form selection; `Tabs` handles switching panels that stay mounted.
 Compose a `CheckboxInput` and an optional `CheckboxLabel` inside `Checkbox`. Its `checked` value can be `true`, `false`, or `"indeterminate"`. A mixed checkbox submits no value until selected. Compose `SwitchInput`, `SwitchTrack`, `SwitchThumb`, and an optional `SwitchLabel` inside `Switch`, whose `checked` value is boolean. Both report cancelable changes through `onCheckedChange` and accept an accessible name through their label part or `aria-label`.
 `Textarea` is a native multiline control. `defaultValue` sets the initial text and the reset
-value; legacy string children also provide an initial value. A supplied `value` remains owned by
+value. A supplied `value` remains owned by
 the host, and `onValueChange` can cancel an edit. `createTextareaController()` exposes the same
 value, clear, and focus operations as `Input`. Native attributes such as `name`, `form`, `rows`,
 `required`, and `readOnly` continue to apply, including through `FieldControl`.

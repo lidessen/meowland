@@ -25,8 +25,8 @@ export const TextareaStory = defineStory({
                 rows={4}
                 value={draft}
                 placeholder="Write a note"
-                onInput={(event: Event) => {
-                  draft.value = (event.currentTarget as HTMLTextAreaElement).value;
+                onValueChange={(value) => {
+                  draft.value = value;
                 }}
               />
             </FieldControl>
@@ -46,18 +46,20 @@ export const TextareaStory = defineStory({
           <Field>
             <FieldLabel>Review record</FieldLabel>
             <FieldControl>
-              <Textarea rows={3} readonly>
-                Review the complete document, including the proposed delivery schedule and the notes
-                from the previous discussion.
-              </Textarea>
+              <Textarea
+                rows={3}
+                readOnly
+                defaultValue={
+                  "Review the complete document, including the proposed delivery schedule and the notes " +
+                  "from the previous discussion."
+                }
+              />
             </FieldControl>
           </Field>
           <Field>
             <FieldLabel>Unavailable draft</FieldLabel>
             <FieldControl>
-              <Textarea rows={3} disabled>
-                Editing will be available later.
-              </Textarea>
+              <Textarea rows={3} disabled defaultValue="Editing will be available later." />
             </FieldControl>
           </Field>
         </Specimen>

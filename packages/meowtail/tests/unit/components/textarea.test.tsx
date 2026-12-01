@@ -11,19 +11,23 @@ test("textarea keeps static initial text in native HTML", () => {
   expect(html).toContain('name="notes"');
   expect(html).toContain('rows="4"');
   expect(html).toContain(">\n\nFirst &amp; second</textarea>");
-  expect(renderToHtml(<Textarea>Legacy draft</Textarea>)).toContain(">Legacy draft</textarea>");
 });
 
 test("textarea controller follows ownership, veto, readonly, and agent action contracts", async () => {
   const value = signal("Saved\nnotes");
-  const readonly = signal(false);
+  const readOnly = signal(false);
+  const name = signal("draft");
+  const rows = signal(3);
   const controller = createTextareaController();
   const changes: string[] = [];
   const view = mountComponent(
     <Textarea
       value={value}
-      readonly={readonly}
+      readOnly={readOnly}
+      name={name}
+      rows={rows}
       controller={controller}
+      render={(bindings) => <textarea {...bindings} />}
       onValueChange={(next, details) => {
         changes.push(`${details.reason}:${details.source}:${next}`);
         if (next === "Refused") details.cancel();
@@ -33,6 +37,8 @@ test("textarea controller follows ownership, veto, readonly, and agent action co
   try {
     const area = view.host.querySelector("textarea")!;
     expect(area.value).toBe("Saved\nnotes");
+    expect(area.name).toBe("draft");
+    expect(area.getAttribute("rows")).toBe("3");
     expect(controller.setValue("Refused")).toBe(false);
     expect(controller.setValue("Proposed")).toBe(true);
     expect(area.value).toBe("Saved\nnotes");
@@ -40,9 +46,13 @@ test("textarea controller follows ownership, veto, readonly, and agent action co
     expect(actions.get("setValue")!("Agent proposal")).toBe(true);
     expect(changes).toContain("imperative:agent:Agent proposal");
     value.value = "Accepted\nsecond line";
+    name.value = "notes";
+    rows.value = 4;
     await Promise.resolve();
     expect(area.value).toBe("Accepted\nsecond line");
-    readonly.value = true;
+    expect(area.name).toBe("notes");
+    expect(area.getAttribute("rows")).toBe("4");
+    readOnly.value = true;
     await Promise.resolve();
     expect(area.readOnly).toBe(true);
     expect(controller.clear()).toBe(false);

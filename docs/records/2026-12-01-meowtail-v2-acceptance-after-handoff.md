@@ -740,3 +740,47 @@ v26.12.0 imported the public runtime entries on arm64 macOS. The consumer passed
 Bundler and NodeNext type checks and verified the installed NativeSelect static markup
 and manifest. The Meowtail 0.4.0-alpha.13 candidate's SHA-256 was
 `0823019fb1749e7800c11a3377619f0d53707f816b3c5892bc43b81e6db6c351`.
+
+## Documentation and registry delivery at `eefa7c9`
+
+The site built 197 pages. All 168 component references carried the nine reference
+sections and installation instructions in HTML and Markdown. Each HTML page
+embedded a story present in the built gallery manifest. The reference pages linked
+193 distinct stories out of the gallery's 209. The static component manifest held
+163 registered component entries and matched the packaged component manifest byte for byte.
+
+The independent consumer used the four offline archives verified for NativeSelect.
+It downloaded the installer and both discovery resources from the built site over
+loopback, then installed all 15 Blocks and three theme presets. All 18 item routes
+matched the registry index, and the 19 distinct installed files matched the served
+source. Strict TypeScript with Bundler resolution checked all 16 source files, and
+Bun bundled their browser entry through the installed packages. The local lookup
+CLI also found ContextMenu by `Shift+F10` and returned NativeSelect's read-only API.
+
+| Static resource      | SHA-256                                                            |
+| -------------------- | ------------------------------------------------------------------ |
+| Component manifest   | `0ce7733e74a6c8631e7df3e3e52c6b44084e5d7726d0b84ef7eeca69142efbe6` |
+| Registry index       | `6ba547803bcccc2a979aa665cc46564ece4573b6758d04125e7b33565a38828e` |
+| Standalone installer | `c9d7b8947f3a87d96b231c5302f656915b1fe70e250bee5b630bbe873c11295d` |
+
+## Complete standard Meowtail browser project at `eefa7c9`
+
+A clean Git archive used the existing Linux dependency install with an identical
+Bun lockfile. Playwright 1.63.0 ran the standard project on isolated arm64 Linux,
+with one worker per engine, software rendering, and no external network. Chromium
+and WebKit ran sequentially. The totals include the project's story matrix and
+follow its configured presentation exclusion.
+
+| Engine   | Passed | Failed | Total |
+| -------- | -----: | -----: | ----: |
+| Chromium |    516 |      0 |   516 |
+| WebKit   |    512 |      4 |   516 |
+
+Both engines passed all 112 story-matrix shards, including all 56 at 390px, and both
+Assistant latest-layout cases. The 26 narrow Select shard failures and two Assistant
+startup failures from `32e329d` did not recur. WebKit's four failures were the
+existing Skeleton screenshot assertions. Text that should be skeletonized rendered
+with the same pixels as the comparison image in each case. The reduced inert-text
+probes above describe the same rendering difference. WebKit still tracks Custom
+Highlight paint on text where selection is disabled.
+[WebKit issue 278455](https://bugs.webkit.org/show_bug.cgi?id=278455)

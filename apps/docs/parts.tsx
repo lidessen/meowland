@@ -352,6 +352,19 @@ export function InteractionApi({ props }: { props?: ComponentProps }): Child {
         />
       </div>
     ) : null,
+    props?.dataAttributes?.length ? (
+      <div>
+        <h3 className="docs-example-title">Data attributes</h3>
+        <Table
+          aria-label="Data attributes"
+          columns={[{ id: "attribute", header: "Attribute", resizable: false }]}
+          rows={props.dataAttributes.map((attribute) => ({
+            id: attribute,
+            cells: [<code>{attribute}</code>],
+          }))}
+        />
+      </div>
+    ) : null,
   ];
 }
 

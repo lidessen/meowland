@@ -300,6 +300,7 @@ describe("the docs pages", () => {
       expect(output).toContain("isPending");
       expect(output).toContain("action-press");
       expect(output).toContain("Render state");
+      expect(output).toContain("Data attributes");
       expect(output).toContain("data-pending");
       expect(output).toContain("--ui-button-press-offset");
     }

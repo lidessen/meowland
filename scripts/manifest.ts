@@ -22,6 +22,7 @@ export interface ComponentEntry {
   parts: string[];
   agentActions?: string[];
   options: Record<string, { values: string[]; default?: string }>;
+  dataAttributes?: string[];
   props: ManifestProp[];
   extends: string[];
   behaviors: string[];
@@ -219,6 +220,7 @@ export async function buildComponentManifest(rootDir: string): Promise<Component
       parts: strings(parts),
       ...(agentActions === undefined ? {} : { agentActions: strings(agentActions) }),
       options,
+      ...(doc?.dataAttributes ? { dataAttributes: doc.dataAttributes } : {}),
       props: props.map((prop) => ({
         ...prop,
         liveness: /\b(?:MaybeSignal|ReadableSignal|Signal)\s*</.test(prop.type)

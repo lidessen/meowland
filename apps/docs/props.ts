@@ -1,6 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, resolve as resolvePath } from "node:path";
 import { blockEnd, splitTopLevel, statementEnd } from "./code";
+import { boundDataAttributes, readSourceBindings } from "./dom-attributes";
 
 /** One prop a component declares, as its source spells it. */
 export interface PropDoc {
@@ -24,6 +25,7 @@ export interface ComponentProps {
   controller?: { name: string; members: PropDoc[] };
   reasons?: { callback: string; values: string[] }[];
   renderState?: PropDoc[];
+  dataAttributes?: string[];
 }
 
 interface ComponentDoc {
@@ -205,8 +207,10 @@ export async function readComponentProps(directory: string): Promise<Map<string,
   const components = new Map<string, ComponentDoc>();
   const aliases = new Map<string, string>();
   const reasonAliases = new Map<string, string>();
-  for (const file of await sourceFiles(directory)) {
+  const bindings = new Map<string, ReturnType<typeof readSourceBindings>>();
+  for (const file of await sourceFiles(resolvePath(directory))) {
     const source = await readFile(file, "utf8");
+    bindings.set(file, readSourceBindings(file, source));
     readPropsSource(source, interfaces, components);
     for (const [name, target] of componentAliases(source)) aliases.set(name, target);
     for (const match of source.matchAll(/\btype (\w+Reason)\s*=\s*/g)) {
@@ -214,6 +218,7 @@ export async function readComponentProps(directory: string): Promise<Map<string,
       reasonAliases.set(match[1]!, source.slice(start, statementEnd(source, start) - 1).trim());
     }
   }
+  const dom = boundDataAttributes(bindings);
   const reasonValues = (name: string, path: ReadonlySet<string> = new Set()): string[] => {
     const source = reasonAliases.get(name);
     if (!source || path.has(name)) return [];
@@ -268,6 +273,7 @@ export async function readComponentProps(directory: string): Promise<Map<string,
     const render = declared.members.find((member) => member.name === "render")?.type;
     const stateName = render && /,\s*state:\s*(\w+)\s*\)/.exec(render)?.[1];
     const renderState = stateName && resolve(stateName, new Set());
+    const dataAttributes = dom.get(name);
     const reasons = declared.members.flatMap((member) => {
       const values = [
         ...new Set(
@@ -290,6 +296,7 @@ export async function readComponentProps(directory: string): Promise<Map<string,
         : {}),
       ...(reasons.length ? { reasons } : {}),
       ...(renderState ? { renderState: renderState.members } : {}),
+      ...(dataAttributes ? { dataAttributes } : {}),
     });
   }
   for (const [name, target] of aliases) {

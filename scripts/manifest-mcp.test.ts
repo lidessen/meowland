@@ -50,6 +50,12 @@ describe("component manifest", () => {
       "focus",
     ]);
     expect(entries.find((entry) => entry.name === "input")?.agentActions).toContain("setValue");
+    expect(entries.find((entry) => entry.name === "input")?.dataAttributes).toEqual([
+      "data-disabled",
+      "data-invalid",
+      "data-readonly",
+      "data-required",
+    ]);
     const generated = JSON.parse(
       await readFile(join(root, "packages/meowtail/registry/components-manifest.json"), "utf8"),
     );

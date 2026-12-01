@@ -392,6 +392,14 @@
     ],
     "agentActions": ["setModel", "setReasoning", "focus"],
     "options": {},
+    "dataAttributes": [
+      "data-activity-open",
+      "data-assistant-back",
+      "data-assistant-dialog",
+      "data-assistant-panel",
+      "data-history-open",
+      "data-open"
+    ],
     "props": [
       {
         "name": "title",
@@ -655,6 +663,7 @@
     ],
     "agentActions": ["setValue", "setOpen", "focus"],
     "options": {},
+    "dataAttributes": ["data-disabled", "data-open", "data-readonly"],
     "props": [
       {
         "name": "id",
@@ -896,6 +905,7 @@
         "default": "default"
       }
     },
+    "dataAttributes": ["data-disabled", "data-error", "data-pending"],
     "props": [
       {
         "name": "disabled",
@@ -950,6 +960,7 @@
         "default": "auto"
       }
     },
+    "dataAttributes": ["data-card-depth"],
     "props": [
       {
         "name": "render",
@@ -1119,6 +1130,7 @@
       "dataToggle"
     ],
     "options": {},
+    "dataAttributes": ["data-highlighted", "data-series", "data-zero"],
     "props": [
       {
         "name": "type",
@@ -1236,6 +1248,7 @@
       "remove"
     ],
     "options": {},
+    "dataAttributes": ["data-kind"],
     "props": [
       {
         "name": "items",
@@ -1268,6 +1281,7 @@
         "default": "auto"
       }
     },
+    "dataAttributes": ["data-chat-role"],
     "props": [],
     "extends": ["Props", "ThemedProps<typeof chatBubbleOptions>"],
     "behaviors": [],
@@ -1311,6 +1325,7 @@
         "default": "default"
       }
     },
+    "dataAttributes": ["data-chat-input", "data-closed", "data-open"],
     "props": [
       {
         "name": "value",
@@ -1560,6 +1575,14 @@
       "footer"
     ],
     "options": {},
+    "dataAttributes": [
+      "data-chat-continuation",
+      "data-chat-role",
+      "data-error",
+      "data-pending",
+      "data-streaming",
+      "data-tone"
+    ],
     "props": [
       {
         "name": "role",
@@ -1689,6 +1712,7 @@
     "status": "Beta",
     "parts": ["root"],
     "options": {},
+    "dataAttributes": ["data-chat-continuation"],
     "props": [],
     "extends": [],
     "behaviors": [],
@@ -1701,6 +1725,7 @@
     "status": "Beta",
     "parts": ["root", "summary", "icon", "expandedIcon", "label", "body"],
     "options": {},
+    "dataAttributes": ["data-process-icon"],
     "props": [
       {
         "name": "summary",
@@ -1754,6 +1779,7 @@
     "status": "Beta",
     "parts": ["root", "summary", "icon", "label", "body", "text"],
     "options": {},
+    "dataAttributes": ["data-active", "data-reasoning-dot"],
     "props": [
       {
         "name": "activity",
@@ -1814,6 +1840,7 @@
     "status": "Beta",
     "parts": ["root", "dot", "label"],
     "options": {},
+    "dataAttributes": ["data-chat-status-label", "data-presence"],
     "props": [
       {
         "name": "children",
@@ -1861,6 +1888,7 @@
       "footer"
     ],
     "options": {},
+    "dataAttributes": ["data-status"],
     "props": [
       {
         "name": "title",
@@ -1942,6 +1970,7 @@
         "default": "auto"
       }
     },
+    "dataAttributes": ["data-status", "data-tool-collapsible", "data-tool-interactive"],
     "props": [
       {
         "name": "tool",
@@ -2092,6 +2121,7 @@
     "parts": ["root", "input", "label"],
     "agentActions": ["setChecked", "focus"],
     "options": {},
+    "dataAttributes": ["data-checked", "data-disabled", "data-indeterminate", "data-readonly"],
     "props": [
       {
         "name": "checked",
@@ -2195,6 +2225,15 @@
         "default": "regular"
       }
     },
+    "dataAttributes": [
+      "data-copied",
+      "data-decorated",
+      "data-error",
+      "data-failed",
+      "data-line-numbers",
+      "data-pending",
+      "data-wrap"
+    ],
     "props": [
       {
         "name": "code",
@@ -2269,6 +2308,7 @@
     ],
     "agentActions": ["setValue", "setOpen", "focus"],
     "options": {},
+    "dataAttributes": ["data-disabled", "data-open", "data-readonly"],
     "props": [
       {
         "name": "id",
@@ -2417,6 +2457,7 @@
     ],
     "agentActions": ["open", "close", "setOpen"],
     "options": {},
+    "dataAttributes": ["data-error", "data-pending"],
     "props": [
       {
         "name": "id",
@@ -2536,6 +2577,7 @@
     "status": "Beta",
     "parts": ["root", "surface", "meta"],
     "options": {},
+    "dataAttributes": ["data-pattern"],
     "props": [
       {
         "name": "value",
@@ -2946,6 +2988,7 @@
     "status": "Beta",
     "parts": ["root", "line", "path"],
     "options": {},
+    "dataAttributes": ["data-diff-kind"],
     "props": [
       {
         "name": "files",
@@ -3155,6 +3198,7 @@
     "status": "Beta",
     "parts": ["root", "label", "description", "error", "control"],
     "options": {},
+    "dataAttributes": ["data-invalid"],
     "props": [
       {
         "name": "invalid",
@@ -3346,6 +3390,7 @@
         "default": "compact"
       }
     },
+    "dataAttributes": ["data-open"],
     "props": [
       {
         "name": "open",
@@ -3514,6 +3559,7 @@
     "status": "Beta",
     "parts": ["root", "image", "status"],
     "options": {},
+    "dataAttributes": ["data-image-state"],
     "props": [
       {
         "name": "src",
@@ -3627,6 +3673,7 @@
     "parts": ["root"],
     "agentActions": ["setValue", "clear", "focus"],
     "options": {},
+    "dataAttributes": ["data-disabled", "data-invalid", "data-readonly", "data-required"],
     "props": [
       {
         "name": "type",
@@ -3742,6 +3789,7 @@
         "default": "plain"
       }
     },
+    "dataAttributes": ["data-current", "data-selected"],
     "props": [
       {
         "name": "render",
@@ -3826,6 +3874,7 @@
       "feedback"
     ],
     "options": {},
+    "dataAttributes": ["data-json-type"],
     "props": [
       {
         "name": "data",
@@ -3871,6 +3920,7 @@
         "default": "plain"
       }
     },
+    "dataAttributes": ["data-separator"],
     "props": [
       {
         "name": "keys",
@@ -4001,6 +4051,7 @@
       "panel"
     ],
     "options": {},
+    "dataAttributes": ["data-closed", "data-open", "data-tone"],
     "props": [
       {
         "name": "tone",
@@ -4088,6 +4139,7 @@
     ],
     "agentActions": ["open", "close", "setOpen", "press"],
     "options": {},
+    "dataAttributes": ["data-open"],
     "props": [
       {
         "name": "id",
@@ -4161,6 +4213,7 @@
       "error"
     ],
     "options": {},
+    "dataAttributes": ["data-error", "data-ready", "data-source"],
     "props": [
       {
         "name": "source",
@@ -4318,6 +4371,7 @@
     "status": "Beta",
     "parts": ["root", "icon", "label", "description", "badge", "meta"],
     "options": {},
+    "dataAttributes": ["data-current", "data-disabled"],
     "props": [
       {
         "name": "current",
@@ -4432,6 +4486,7 @@
     "status": "Experimental",
     "parts": ["root"],
     "options": {},
+    "dataAttributes": ["data-open"],
     "props": [
       {
         "name": "render",
@@ -4470,6 +4525,7 @@
     "status": "Beta",
     "parts": ["root"],
     "options": {},
+    "dataAttributes": ["data-current", "data-dot"],
     "props": [
       {
         "name": "current",
@@ -4561,6 +4617,7 @@
     "status": "Experimental",
     "parts": ["root"],
     "options": {},
+    "dataAttributes": ["data-tone"],
     "props": [
       {
         "name": "render",
@@ -4689,6 +4746,7 @@
     "parts": ["root", "decrement", "control", "increment", "value"],
     "agentActions": ["setValue", "increment", "decrement", "focus"],
     "options": {},
+    "dataAttributes": ["data-disabled", "data-readonly"],
     "props": [
       {
         "name": "value",
@@ -4796,6 +4854,13 @@
     "status": "Beta",
     "parts": ["root", "header", "title", "actions", "body", "line", "fold", "toggle", "feedback"],
     "options": {},
+    "dataAttributes": [
+      "data-error",
+      "data-fold-closed",
+      "data-fold-open",
+      "data-output-wrap",
+      "data-pending"
+    ],
     "props": [
       {
         "name": "rows",
@@ -5134,6 +5199,7 @@
     "parts": ["root"],
     "agentActions": ["setPressed", "toggle", "focus"],
     "options": {},
+    "dataAttributes": ["data-disabled", "data-pressed"],
     "props": [
       {
         "name": "pressed",
@@ -5185,6 +5251,7 @@
     "parts": ["root", "trigger", "content", "title", "description", "close"],
     "agentActions": ["open", "close", "setOpen"],
     "options": {},
+    "dataAttributes": ["data-open"],
     "props": [
       {
         "name": "id",
@@ -5392,6 +5459,7 @@
     "parts": ["root", "label", "item", "itemContent", "itemLabel", "itemDescription"],
     "agentActions": ["setValue"],
     "options": {},
+    "dataAttributes": ["data-disabled"],
     "props": [
       {
         "name": "value",
@@ -5463,6 +5531,7 @@
     "status": "Beta",
     "parts": ["root", "number", "text"],
     "options": {},
+    "dataAttributes": ["data-read-highlight"],
     "props": [
       {
         "name": "lines",
@@ -5507,6 +5576,7 @@
     "status": "Beta",
     "parts": ["root", "back", "grid", "region", "content"],
     "options": {},
+    "dataAttributes": ["data-region"],
     "props": [
       {
         "name": "layout",
@@ -5561,6 +5631,7 @@
       "identity"
     ],
     "options": {},
+    "dataAttributes": ["data-tone"],
     "props": [
       {
         "name": "tone",
@@ -5841,6 +5912,7 @@
     "status": "Beta",
     "parts": ["root", "header", "title", "description", "actions", "content", "footer"],
     "options": {},
+    "dataAttributes": ["data-variant"],
     "props": [
       {
         "name": "titled",
@@ -5972,6 +6044,7 @@
     ],
     "agentActions": ["setValue", "setOpen"],
     "options": {},
+    "dataAttributes": ["data-disabled", "data-open"],
     "props": [
       {
         "name": "items",
@@ -6202,6 +6275,7 @@
     "parts": ["root", "control", "track", "thumb", "value"],
     "agentActions": ["setValue", "focus"],
     "options": {},
+    "dataAttributes": ["data-disabled", "data-readonly"],
     "props": [
       {
         "name": "value",
@@ -6427,6 +6501,7 @@
     "status": "Beta",
     "parts": ["root", "label"],
     "options": {},
+    "dataAttributes": ["data-status"],
     "props": [
       {
         "name": "status",
@@ -6465,6 +6540,7 @@
         "default": "dot"
       }
     },
+    "dataAttributes": ["data-halo", "data-status"],
     "props": [
       {
         "name": "status",
@@ -6503,6 +6579,7 @@
     "parts": ["root", "input", "track", "thumb", "label"],
     "agentActions": ["setChecked", "focus"],
     "options": {},
+    "dataAttributes": ["data-checked", "data-disabled", "data-readonly"],
     "props": [
       {
         "name": "checked",
@@ -6601,6 +6678,7 @@
     ],
     "agentActions": ["setSort", "setSelected"],
     "options": {},
+    "dataAttributes": ["data-align", "data-row-id", "data-selected", "data-table-select"],
     "props": [
       {
         "name": "aria-label",
@@ -6690,6 +6768,7 @@
     "parts": ["root", "list", "indicator", "tab", "panel"],
     "agentActions": ["setValue"],
     "options": {},
+    "dataAttributes": ["data-orientation"],
     "props": [
       {
         "name": "value",
@@ -6756,6 +6835,7 @@
         "default": "default"
       }
     },
+    "dataAttributes": ["data-removable"],
     "props": [
       {
         "name": "render",
@@ -6803,6 +6883,7 @@
       "progress"
     ],
     "options": {},
+    "dataAttributes": ["data-status"],
     "props": [
       {
         "name": "title",
@@ -6853,6 +6934,13 @@
       "span"
     ],
     "options": {},
+    "dataAttributes": [
+      "data-ansi-bold",
+      "data-ansi-color",
+      "data-status",
+      "data-terminal-body",
+      "data-terminal-error"
+    ],
     "props": [
       {
         "name": "command",
@@ -6954,6 +7042,7 @@
     "status": "Beta",
     "parts": ["root", "content", "decoration"],
     "options": {},
+    "dataAttributes": ["data-active"],
     "props": [
       {
         "name": "text",
@@ -7000,6 +7089,7 @@
     "parts": ["root"],
     "agentActions": ["setValue", "clear", "focus"],
     "options": {},
+    "dataAttributes": ["data-disabled", "data-invalid", "data-readonly", "data-required"],
     "props": [
       {
         "name": "name",
@@ -7116,6 +7206,7 @@
     "status": "Beta",
     "parts": ["root", "marker", "content", "head", "title", "state", "description", "actions"],
     "options": {},
+    "dataAttributes": ["data-status"],
     "props": [
       {
         "name": "render",
@@ -7142,6 +7233,7 @@
     "status": "Beta",
     "parts": ["root", "title", "description", "action", "close"],
     "options": {},
+    "dataAttributes": ["data-priority"],
     "props": [
       {
         "name": "priority",
@@ -7168,6 +7260,7 @@
     "status": "Experimental",
     "parts": ["root"],
     "options": {},
+    "dataAttributes": ["data-align", "data-side"],
     "props": [
       {
         "name": "side",
@@ -7207,6 +7300,7 @@
     "status": "Beta",
     "parts": ["root", "control", "list", "token", "label", "invalid", "remove", "input"],
     "options": {},
+    "dataAttributes": ["data-invalid"],
     "props": [
       {
         "name": "id",
@@ -7320,6 +7414,7 @@
     "status": "Beta",
     "parts": ["root", "group", "separator", "item"],
     "options": {},
+    "dataAttributes": ["data-orientation"],
     "props": [
       {
         "name": "orientation",
@@ -7348,6 +7443,7 @@
     "parts": ["root", "trigger", "content"],
     "agentActions": ["setOpen"],
     "options": {},
+    "dataAttributes": ["data-open"],
     "props": [
       {
         "name": "open",
@@ -7424,6 +7520,7 @@
     "parts": ["root", "item", "row", "toggle", "icon", "label", "description", "group"],
     "agentActions": ["setValue", "setExpanded", "focus"],
     "options": {},
+    "dataAttributes": ["data-disabled", "data-open", "data-selected", "data-tree-id"],
     "props": [
       {
         "name": "items",
@@ -7508,6 +7605,7 @@
     "status": "Beta",
     "parts": ["root", "answer", "sources", "source", "link", "snippet", "meta"],
     "options": {},
+    "dataAttributes": ["data-web-kind"],
     "props": [
       {
         "name": "kind",
@@ -7579,6 +7677,7 @@
     "status": "Beta",
     "parts": ["root", "icon", "copy", "title", "status", "statusText", "detail", "action"],
     "options": {},
+    "dataAttributes": ["data-status"],
     "props": [
       {
         "name": "render",

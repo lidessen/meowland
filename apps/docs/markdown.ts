@@ -293,6 +293,16 @@ export function componentMarkdown(component: CatalogComponent, state: DocsState)
       ),
     );
   }
+  if (props?.dataAttributes?.length) {
+    lines.push(
+      "",
+      "### Data attributes",
+      "",
+      "| Attribute |",
+      "| --- |",
+      ...props.dataAttributes.map((attribute) => `| ${codeCell(attribute)} |`),
+    );
+  }
   const variables = themeVariables(component.meta);
   if (variables.length) {
     lines.push(

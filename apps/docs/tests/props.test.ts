@@ -86,6 +86,21 @@ describe("the props reader", () => {
     ).toContain("escape-key");
   });
 
+  test("reads data bindings on a component and on its shared control", async () => {
+    const props = await readComponentProps(
+      resolve(import.meta.dir, "../../../packages/meowtail/src"),
+    );
+    expect(props.get("Button")?.dataAttributes).toEqual([
+      "data-disabled",
+      "data-error",
+      "data-pending",
+    ]);
+    const textAttributes = ["data-disabled", "data-invalid", "data-readonly", "data-required"];
+    expect(props.get("Input")?.dataAttributes).toEqual(textAttributes);
+    expect(props.get("Textarea")?.dataAttributes).toEqual(textAttributes);
+    expect(props.get("Badge")?.dataAttributes).toBeUndefined();
+  });
+
   test("reads a named part alias from its shared implementation", async () => {
     const props = await readComponentProps(
       resolve(import.meta.dir, "../../../packages/meowtail/src"),

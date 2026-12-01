@@ -503,3 +503,32 @@ unprefixed `user-select`, including `all`, and `interactivity: auto` still left 
 highlight unpainted. Focus remained outside the inert region in each of these probes.
 The full browser matrix and native macOS Safari acceptance remain open.
 [WebKit issue 278455](https://bugs.webkit.org/show_bug.cgi?id=278455)
+
+## Skeleton text paint follow-up
+
+In isolated Linux WebKit, the inert text remained unpainted with Range boundaries on the
+text itself, its parent offsets, the enclosing element, or an existing comment marker.
+An independent review identified a DOM change caused by inserting an inline wrapper for
+the text. The probe confirmed that an excluded sibling span stopped matching
+`:first-child` and changed from `rgb(180, 0, 0)` to `rgb(0, 0, 0)`. A renderer projection
+would still leave the wrapper visible to CSS selectors and host DOM observers. The four
+Skeleton failures remain open.
+
+## Suggestion form acceptance at `fddecd8`
+
+The baseline kept the old controller value after resetting a replacement form and hid
+the Combobox native select when the editable input was absent. Autocomplete now binds
+reset to the visible input, and Combobox binds to the select that submits the confirmed
+choice. The native select remains visible until the editable input mounts and returns
+when that input unmounts.
+
+In isolated Linux Chromium and WebKit, the temporary DOM fixture verified replacement
+owners, default restoration, an accepted Autocomplete write after `form.reset()`, and
+a Combobox draft typed in a reset listener. The Combobox retained that draft and rejected
+submission of the earlier confirmed choice. The native fallback submitted its default
+through the replacement form without an editable input. The maintained browser suites
+passed six tests per engine. Reset overlapping an active IME composition remains open.
+
+The targeted unit suites passed 33 tests and `bun run check` passed 1,385. The docs build
+produced 197 pages. All 12 gzip checks passed, the static contract audit found zero
+violations across 456 entries, and the language sweep found only the approved fixtures.

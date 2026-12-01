@@ -624,3 +624,27 @@ under both resolutions and verified `readOnly` in the installed public component
 | `meowbook-0.3.0-alpha.2.tgz`           | `922b4a8ab472e257113b381fad9b84bb59340bbd3e93c1f167a2e63d42de7739` |
 | Meowtail `0.4.0-alpha.13` at `f917993` | `41ba8ddc1a2090ea882736efcb7cb1267f5a2bb94ba564935bb7c6fc5993413b` |
 | Meowtail `0.4.0-alpha.13` at `c581221` | `e73a79a33c07ed9ad4d20bede58274aa58557fcd19d43fe700eebcaf605abf51` |
+
+## Select narrow layout acceptance at `34ccede`
+
+In Linux WebKit, the Standard theme initially produced document widths of 481px for
+`choice-select` and 421px for `choice-select-width` in a 390px viewport. The validation
+select had a one-pixel box, but hiding it removed the extra scrollable width. A fresh
+page confirmed that paint containment within that box kept both initial widths at
+390px. Repositioning the select or setting its minimum width still let the document
+overflow on initial render. The regression assertions failed at 481px and 421px on
+the earlier stylesheet and passed after adding containment.
+
+Chromium and WebKit each passed 47 tests in the isolated Linux container. The runs
+included 28 live combinations of the two stories, seven themes, and two appearances.
+Each opened the popup and checked width before and after opening. The remaining 19
+tests exercised Popover and Select, including native required validation, focus,
+submission, reset, and read-only behavior. WebKit also passed both previously failing
+Standard light 390px story matrix shards. The complete matrix at this revision remains
+unverified.
+
+The package and docs builds passed and the latter produced 197 pages. `bun run check`
+passed 1,407 unit tests, all 12 gzip checks passed, and the contract audit reported
+zero static violations across 456 entries. The 19 downstream Meowpress snapshots
+changed only their generated stylesheet fingerprint. The language sweep found only
+the approved fixtures.

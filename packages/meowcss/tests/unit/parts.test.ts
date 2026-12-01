@@ -59,6 +59,21 @@ describe("component style props Web adapter", () => {
     expect(html).not.toContain('data-slot="prototype-button"');
   });
 
+  test("MeowJSX alone writes no data-meowcss-part; the MeowCSS adapter does", () => {
+    function PopoverTrigger(_props: Props, context: Context<typeof PopoverTrigger>) {
+      return h(Button, { variant: "quiet", ref: composePartRef(context.parts.trigger) }, "Open");
+    }
+    PopoverTrigger.meta = { name: "prototype-popover", parts: ["trigger"] } as const;
+    const bare = createRuntime({ plugins: [] });
+    const without = renderToHtmlWithRuntime(bare, bare.h(PopoverTrigger, {}));
+    expect(without).toContain('data-slot="prototype-popover-trigger"');
+    expect(without).not.toContain("data-meowcss-part");
+    const rt = runtime();
+    expect(renderToHtmlWithRuntime(rt, rt.h(PopoverTrigger, {}))).toContain(
+      'data-meowcss-part="prototype-button"',
+    );
+  });
+
   test("invalid metadata carrier parts and runtime selections fail explicitly", () => {
     const invalid = defineStyleProps(options, {
       defaults: style.defaults,

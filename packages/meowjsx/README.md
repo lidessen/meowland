@@ -134,7 +134,8 @@ The returned cleanup removes the replacement for future mounts. A plugin can dec
 function pairs in its `replacements` option. For mounted element behavior, compose a ref with
 the part ref and return cleanup from that ref. A part that lets callers supply a component
 through a render callback can forward `composePartRef(part)`. The outer part becomes the
-element identity, and any inner part bindings retain their styling metadata.
+element identity, and any inner part bindings are exposed as `appearanceParts` on the vnode for
+style plugins (the core writes no styling attribute for them).
 
 - Use `renderer.render(node, parent, before?)` on the target-neutral renderer and
   `web.render(node, container)` on the Web renderer. Both return an `unmount()` handle. The `mount`

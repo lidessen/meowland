@@ -131,8 +131,9 @@ parts the composition API uses.
   fields are read-only Signals, so the element binds them like any other Signal. Activating a link
   part from the keyboard calls `el.click()`, so routers and modifier keys work.
   When the element comes from another component, compose its ref with `composePartRef`. The outer
-  part supplies the DOM slot and the descriptor seen by tools. MeowCSS also applies the inner
-  part's styles and options through `data-meowcss-part`.
+  part supplies the DOM slot and the descriptor seen by tools. MeowJSX only records the inner
+  parts as `appearanceParts` on the vnode; the `meowcss/meowjsx` style plugin (installed by
+  `createMeowtail()`) writes `data-meowcss-part` and applies the inner part's styles and options.
 - Each part with state exports `<Component><Part>State`, an object of read-only Signals named like
   its attributes. MeowJSX's part descriptor field that holds the component's props is renamed
   `componentProps`, so `state` means one thing.

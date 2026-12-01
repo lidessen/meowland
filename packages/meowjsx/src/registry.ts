@@ -181,8 +181,6 @@ export function normalizeHostVNode(vnode: VNode): VNode {
   )
     throw new Error("meowjsx host refs cannot bind multiple distinct parts");
   (props as Record<string, unknown>)["data-slot"] = partSlot(normalized.part);
-  if (normalized.appearanceParts)
-    props["data-meowcss-part"] = normalized.appearanceParts.map(partSlot).join(" ");
   return {
     ...vnode,
     raw: true,

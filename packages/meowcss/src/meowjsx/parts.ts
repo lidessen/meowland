@@ -1,6 +1,7 @@
 import {
   createPartDescriptor,
   getPartMeta,
+  partSlot,
   type Component,
   type ComponentMeta,
   type PartDescriptor,
@@ -112,7 +113,11 @@ function selectedValue(
   });
 }
 
-/** Applies style options from the component that declared the part. */
+/**
+ * Applies style options from the component that declared the part, and writes
+ * `data-meowcss-part` for the inner parts a composed part (`composePartRef`) also styles.
+ * MeowJSX only exposes those parts as `appearanceParts` on the vnode.
+ */
 export function createStylePropsPlugin(): RuntimePlugin {
   const checked = new WeakSet<ComponentMeta>();
   return {
@@ -124,6 +129,10 @@ export function createStylePropsPlugin(): RuntimePlugin {
         ? [...vnode.appearanceParts, vnode.componentPart]
         : [vnode.componentPart];
       let props: Props | undefined;
+      if (vnode.appearanceParts) {
+        props = { ...vnode.props };
+        props["data-meowcss-part"] = vnode.appearanceParts.map(partSlot).join(" ");
+      }
       for (const identity of identities) {
         const metadata = getPartMeta(identity);
         const binding = metadata?.style as StylePropsBinding | undefined;

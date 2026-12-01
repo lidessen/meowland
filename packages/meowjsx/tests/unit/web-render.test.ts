@@ -3,6 +3,7 @@ import {
   createRuntime,
   createThemePlugin,
   createPartDescriptor,
+  composePartRef,
   h,
   raw,
   signal,
@@ -17,6 +18,7 @@ import {
   deferStaticAttribute,
   getElementPart,
   renderToHtml,
+  renderToHtmlWithRuntime,
 } from "../../web/index";
 import { createJSXRuntime } from "../../src/jsx-runtime";
 
@@ -950,4 +952,31 @@ test("components scope effects and cleanup with imported signals", async () => {
       "component cleanup",
     ]);
   });
+});
+
+test("a composed part exposes appearanceParts on the vnode without writing a stylesheet attribute", () => {
+  function Inner({ ref, ...props }: Record<string, unknown>, context: Context<typeof Inner>) {
+    return h("button", { ...props, ref: [context.parts.root, ref as never] });
+  }
+  Inner.meta = { name: "inner-button", parts: ["root"] } as const;
+  function Outer(_props: Record<string, unknown>, context: Context<typeof Outer>) {
+    return h(Inner, { ref: composePartRef(context.parts.trigger) }, "Open");
+  }
+  Outer.meta = { name: "outer-popover", parts: ["trigger"] } as const;
+  const seen: unknown[] = [];
+  const runtime = createRuntime({
+    plugins: [
+      {
+        name: "observer",
+        render({ vnode }, next) {
+          if (vnode.appearanceParts) seen.push(vnode.appearanceParts);
+          return next(vnode);
+        },
+      },
+    ],
+  });
+  const html = renderToHtmlWithRuntime(runtime, runtime.h(Outer, {}));
+  expect(html).toContain('data-slot="outer-popover-trigger"');
+  expect(html).not.toContain("data-meowcss");
+  expect(seen).toHaveLength(1);
 });

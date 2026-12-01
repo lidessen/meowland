@@ -90,12 +90,11 @@ export function isDismissal(reason: string): boolean {
 export function createChangeDetails<Reason extends string>(
   reason: Reason,
   event?: Event,
-  source?: "agent",
+  source?: ChangeSource,
 ): ChangeDetails<Reason> {
   let canceled = false;
-  let input: ChangeSource = "programmatic";
-  if (source === "agent") input = "agent";
-  else if (event) {
+  let input = source ?? "programmatic";
+  if (source === undefined && event) {
     const pointer = event as Event & { pointerType?: string; detail?: number };
     if (pointer.pointerType === "touch" || pointer.pointerType === "pen")
       input = pointer.pointerType;

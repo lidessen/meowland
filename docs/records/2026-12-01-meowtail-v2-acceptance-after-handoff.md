@@ -823,3 +823,27 @@ Coordination task `#213` tracked the preflight. The Claude and Pi coordinator ru
 Both Actions reported `needs_reconciliation` after cancellation requests. The
 table reports independently verified static checks in a temporary copy. The real
 console's migrated runtime and its browser authorization check remain open.
+
+### Draft menu authorization in TaskComposer
+
+A menu item activation now carries its source into every menu closure it causes.
+In the nested menu regression, denial leaves both menus open and invokes no
+action. Approval invokes the item and closes both menus with `source: "agent"`.
+The closure callback still receives the click and can prevent native link
+navigation. Selecting an item through a menu controller settles its open request
+with `source: "programmatic"`.
+
+A temporary browser fixture mounted the unmodified registry `TaskComposer` with
+public Meowtail imports and the standard theme. The bridge set the controlled
+draft, then called the confirmation-gated **Save as draft** menu item. Denial
+kept the menu open and called neither host handler. Approval called the draft
+handler once with the current text and `source: "agent"` and closed the menu.
+A separate click on **Create & run** called only the submit handler. The fixture
+recorded host callbacks in memory. The Workcells API acceptance remains open.
+
+The fixture and the menu and composer suites passed all 21 cases in each of
+Chromium and WebKit. Playwright 1.63.0 ran in one Linux container with software
+rendering, no external network, and one worker per engine in sequence.
+`bun run check` passed 1,408 tests. The contract audit reported zero violations
+across 456 entries, all 12 size budgets passed, and the language sweep found only
+the two approved Meowslides fixtures.

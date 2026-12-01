@@ -57,9 +57,10 @@ type ChangeDetails<Reason extends string> = {
   (`trigger-press`, `escape-key`, `outside-press`, `item-press`, `imperative`). Never emit a
   reason such as `none`: every change has a cause. Group dismissals with an exported
   `isDismissal(reason)`.
-- `source` is derived from the event. A change with no event is `programmatic`. The only other
-  input is internal: the agent bridge passes `source: "agent"` through the change options it hands
-  to a controller, and no public API accepts a `source`.
+- `source` is derived from the event. A change with no event is `programmatic`. The agent bridge
+  sets `source: "agent"` internally. When an item press closes a menu and its ancestors, each
+  closure shares the action's source and exposes the event that can still cancel the browser
+  default. No public API accepts a `source`.
 - `cancel()` stops the change: an uncontrolled component skips its write, and a controlled
   component does not ask its owner for the new value. Change callbacks are synchronous so the
   decision is immediate. For asynchronous confirmation, cancel, then use the controller later.

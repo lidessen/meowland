@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { createRuntime, h, type Props } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
+import { createAgentBridge } from "../../../src/agent/bridge";
 import {
   Menu,
   createMenuController,
@@ -15,6 +16,7 @@ import {
   MenuSubTrigger,
   MenuSubContent,
 } from "../../../src/components/menu";
+import { createMeowtail } from "../../../src/registry/factory";
 import { checkSsrPurity } from "../pattern-kit";
 import { mountComponent } from "./mount";
 
@@ -144,6 +146,69 @@ test("nested menu arrows stay with the active surface and close to its trigger",
     expect(document.activeElement?.id).toBe("formats");
     press(formats, "ArrowDown");
     expect(document.activeElement?.id).toBe("copy");
+  } finally {
+    view.unmount();
+  }
+});
+
+test("an approved agent item press keeps its source through both menu closures", async () => {
+  const events: string[] = [];
+  let approved = false;
+  let click: Event | undefined;
+  const view = mountComponent(
+    <Menu
+      defaultOpen
+      onOpenChange={(open, details) => {
+        events.push(`parent:${open}:${details.reason}:${details.source}:${details.event?.type}`);
+      }}
+    >
+      <MenuTrigger>Actions</MenuTrigger>
+      <MenuContent>
+        <Menu
+          defaultOpen
+          onOpenChange={(open, details) => {
+            events.push(
+              `nested:${open}:${details.reason}:${details.source}:${details.event?.type}`,
+            );
+            click = details.event;
+            click?.preventDefault();
+          }}
+        >
+          <MenuTrigger>More creation options</MenuTrigger>
+          <MenuContent>
+            <MenuItem
+              data-agent-confirm=""
+              render={(props) => (
+                <a {...props} href="#draft">
+                  Save as draft
+                </a>
+              )}
+              onAction={(details) => {
+                events.push(`action:${details.reason}:${details.source}:${details.event?.type}`);
+              }}
+            />
+          </MenuContent>
+        </Menu>
+      </MenuContent>
+    </Menu>,
+    createRuntime({ plugins: [createMeowtail()] }),
+    { popover: true },
+  );
+  try {
+    const bridge = createAgentBridge({ root: view.host, authorize: () => approved });
+    const draft = bridge.query({ part: "menu-item", label: "Save as draft" })[0]!;
+    expect(draft.confirm).toBe(true);
+    const action = { targetRef: draft.ref, type: "press" };
+    await expect(bridge.act(action)).rejects.toThrow("permission denied");
+    expect(events).toEqual([]);
+    approved = true;
+    await expect(bridge.act(action)).resolves.toMatchObject({ source: "agent" });
+    expect(events).toEqual([
+      "action:imperative:agent:undefined",
+      "nested:false:close-press:agent:click",
+      "parent:false:close-press:agent:click",
+    ]);
+    expect(click?.defaultPrevented).toBe(true);
   } finally {
     view.unmount();
   }
@@ -331,7 +396,7 @@ test("controller opens, closes and toggles through the cancelable change path", 
   expect(await controller.open()).toEqual({ reason: "unmount", source: "programmatic" });
 });
 
-test("controller select runs an open item by value through its action path", () => {
+test("controller select runs an open item by value through its action path", async () => {
   const controller = createMenuController();
   const actions: string[] = [];
   let block = false;
@@ -364,7 +429,7 @@ test("controller select runs an open item by value through its action path", () 
   );
   try {
     expect(controller.select("rename")).toBe(false);
-    void controller.open();
+    const closed = controller.open();
     expect(controller.select("missing")).toBe(false);
     expect(controller.select("delete")).toBe(false);
     block = true;
@@ -373,6 +438,7 @@ test("controller select runs an open item by value through its action path", () 
     block = false;
     expect(controller.select("rename")).toBe(true);
     expect(controller.isOpen()).toBe(false);
+    expect(await closed).toEqual({ reason: "close-press", source: "programmatic" });
     expect(actions).toEqual(["rename:imperative:programmatic", "rename:imperative:programmatic"]);
   } finally {
     view.unmount();

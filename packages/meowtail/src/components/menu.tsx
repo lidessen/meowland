@@ -25,6 +25,7 @@ import {
   createChangeDetails,
   type ActionChangeReason,
   type ChangeDetails,
+  type ChangeSource,
   type PopupChangeReason,
 } from "../shared/change-details";
 import { activeElementInRoot } from "../shared/dom-root";
@@ -105,8 +106,8 @@ interface MenuScope {
   triggerId: ReturnType<typeof signal<string | undefined>>;
   point?: { x: number; y: number };
   imperativeAnchor?: PopupAnchor;
-  request(next: boolean, reason: PopupChangeReason, event?: Event, source?: "agent"): boolean;
-  closeTree(reason: PopupChangeReason, event?: Event): void;
+  request(next: boolean, reason: PopupChangeReason, event?: Event, source?: ChangeSource): boolean;
+  closeTree(reason: PopupChangeReason, event?: Event, source?: ChangeSource): void;
   focusEdge(last?: boolean): void;
   sync(): void;
   reanchor(): void;
@@ -204,9 +205,9 @@ export function Menu(
       };
       return next ? apply() : session.close(details, apply);
     },
-    closeTree(reason, event) {
-      scope.request(false, reason, event);
-      parent?.closeTree(reason, event);
+    closeTree(reason, event, source) {
+      scope.request(false, reason, event, source);
+      parent?.closeTree(reason, event, source);
     },
     focusEdge(last = false) {
       queueMicrotask(() => {
@@ -622,16 +623,14 @@ export function MenuItem(
         event.preventDefault();
         return;
       }
+      const activation = programmatic;
       if (typeof props.onClick === "function") props.onClick(event);
       if (event.defaultPrevented) return;
+      const clickOrigin = shortcutOrigin(event);
       const details = createChangeDetails(
-        programmatic ? "imperative" : "action-press",
-        programmatic
-          ? undefined
-          : shortcutOrigin(event) === event
-            ? origin.take(event)
-            : shortcutOrigin(event),
-        programmatic?.source,
+        activation ? "imperative" : "action-press",
+        activation ? undefined : clickOrigin === event ? origin.take(event) : clickOrigin,
+        activation?.source,
       );
       let result: void | Promise<void>;
       try {
@@ -659,8 +658,8 @@ export function MenuItem(
             if (alive) pending.value = false;
           });
       }
-      if (programmatic) programmatic.accepted = true;
-      scope.closeTree("close-press", shortcutOrigin(event));
+      if (activation) activation.accepted = true;
+      scope.closeTree("close-press", clickOrigin, details.source);
     },
   };
   return render ? (

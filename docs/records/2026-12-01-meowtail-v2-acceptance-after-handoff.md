@@ -532,3 +532,27 @@ passed six tests per engine. Reset overlapping an active IME composition remains
 The targeted unit suites passed 33 tests and `bun run check` passed 1,385. The docs build
 produced 197 pages. All 12 gzip checks passed, the static contract audit found zero
 violations across 456 entries, and the language sweep found only the approved fixtures.
+
+## Suggestion composition and reset acceptance at `0f43da5`
+
+The baseline replayed a pre-reset composition when the late `compositionend` arrived and
+overwrote newer composing text received during reset. The shared suggestion input code now
+buffers native composing text. A composition ending while reset is pending waits for the
+form's reset decision. Uncanceled reset discards older composition events, canceled reset
+allows the pending commit, and an ordinary edit after either outcome still reaches the
+component. The committed value and composing draft each keep their own update order.
+
+Autocomplete restores the committed default while preserving a newer visible draft.
+Combobox also removes the old confirmed choice from form data while the newer draft is
+unconfirmed. The regression suite covers both reset decisions, repeated resets,
+composition updates during the event, a late `compositionend`, and the final input from a
+composition that ended just before reset. The unit fixture dispatches the cancelable event
+before applying the default because Happy DOM's `reset()` does those steps in reverse.
+
+Isolated Linux Chromium and WebKit each passed 14 scripted composition scenarios using
+native `form.reset()` and `FormData`, plus 21 maintained form and choice browser tests.
+The targeted unit suites passed 45 tests and `bun run check` passed 1,401. The docs build
+produced 197 pages. All 12 gzip checks passed, the static contract audit found zero
+violations across 456 entries, and the language sweep found only the approved fixtures.
+The browser probe uses scripted events. Physical IME devices and the full browser matrix
+remain unverified.

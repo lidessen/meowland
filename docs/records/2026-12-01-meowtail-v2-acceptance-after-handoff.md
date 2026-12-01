@@ -336,3 +336,24 @@ The targeted simulated DOM and behavior checks passed 25 tests. `bun run check` 
 across 456 entries, and all 11 gzip budgets passed. The language sweep found only the
 two approved Meowslides fixtures. Native browser focus and tab order at this revision
 remain unverified.
+
+## Menu controller and submenu state acceptance
+
+At `c73e35f`, Menu and ContextMenu use the same controller session as Dialog, Popover,
+Select, Autocomplete, and Combobox. Before the change, a keyboard close applied inside
+the owner's Signal batch settled as `imperative` with source `programmatic`. Both menus
+now retain `escape-key` and `keyboard` through the batch. Menu retains those details
+through a deferred owner update as well. A pre-aborted request leaves the active session
+and context-menu point in place. A refused open restores that point. Controller selection
+also skips closed submenus when the same action value appears in separate branches.
+
+At `d47bb1b`, menu tree coordination follows committed open state. A deferred submenu
+open leaves its sibling in place, and a deferred parent close leaves its child open.
+When a sibling vetoes a close, it receives one proposal from the committed transition.
+All three regressions reproduced before the change and passed afterward.
+
+The targeted Menu, ContextMenu and popup session suites passed 26 simulated DOM tests.
+`bun run check` passed 1,366 tests. The docs build produced 197 pages, the contract audit
+found zero violations across 456 entries, and all 11 gzip budgets passed. The language
+sweep found only the two approved Meowslides fixtures. Native popup placement and focus
+for these revisions remain unverified.

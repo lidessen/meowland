@@ -1037,3 +1037,36 @@ those positions. The author highlight registry is separate from internal
 highlight registries. Those paths identify where to test independent
 endpoint resolution in the engine while retaining native focus handling.
 [WebKit's VisibleSelection](https://github.com/WebKit/WebKit/blob/main/Source/WebCore/editing/VisibleSelection.cpp#L254-L275)
+
+### Platform reference case
+
+The reduced case compares separate HTML documents containing the same text
+and explicit Custom Highlight ranges. The test disables user selection or
+makes the relevant subtree inert. It also inserts a text node under that
+subtree and leaves a nested span out of the ranges. The reference leaves
+everything selectable. Both documents finish their first highlight paint
+before capture.
+
+Chromium 153.0.8010.12 matched the reference exactly, with 8,529
+highlight-colored pixels on each side. Linux WebKit 26.6 painted zero in the
+test and 11,672 in the reference. This case can exercise an engine change
+without a Meowland dependency.
+
+## Complete standard browser project at `91e232a`
+
+A clean archive of `91e232a4510344c0a81b85d8084f672ae259e8b0` built against an
+offline Linux dependency install with an identical Bun lockfile. The
+standard Meowtail Playwright project ran in the arm64 Linux image with
+software rendering, two CPUs and a 4 GiB limit, networking disabled, and
+one worker per engine in sequence.
+
+| Engine   | Passed | Failed | Skipped | Flaky |
+| -------- | -----: | -----: | ------: | ----: |
+| Chromium |    516 |      0 |       0 |     0 |
+| WebKit   |    512 |      4 |       0 |     0 |
+
+Both engines passed all 13 menu cases and all 113 checks in the story
+matrix file. All four WebKit failures were the existing Skeleton pixel
+comparisons in `skeleton.spec.ts`. The reports recorded zero runner errors.
+The temporary suite container was removed before the platform reference
+case ran.

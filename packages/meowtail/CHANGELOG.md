@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- NumberInput and Slider round decimal ties toward the higher step. Large on-step values
+  retain their precision, and small steps keep their finite results.
 - NumberInput preserves unfinished native drafts when a step or controller write is
   refused. Its committed value follows form resets inside Shadow DOM, and Field errors
   reach the native number input in static HTML.

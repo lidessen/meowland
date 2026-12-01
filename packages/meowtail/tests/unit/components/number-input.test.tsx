@@ -111,6 +111,28 @@ test("controlled refusal and cancellation keep the owner's value", () => {
   }
 });
 
+test.each([
+  [Number.MAX_SAFE_INTEGER, 1, Number.MAX_SAFE_INTEGER],
+  [1e100, 1e-250, 1e100],
+  [1e-323, Number.MIN_VALUE, 1e-323],
+  [Number.MAX_VALUE, 1e308, 1e308],
+  [-Number.MAX_VALUE, 1e308, -1e308],
+])("number controller normalizes %s with step %s to a finite step", (value, step, expected) => {
+  const controller = createNumberInputController();
+  const view = mountComponent(
+    <NumberInput aria-label="Number" controller={controller} step={step}>
+      <NumberInputControl />
+    </NumberInput>,
+  );
+  try {
+    expect(controller.setValue(value)).toBe(true);
+    expect(controller.getValue()).toBe(expected);
+    expect(view.host.querySelector("input")!.value).toBe(String(expected));
+  } finally {
+    view.unmount();
+  }
+});
+
 test("number reset restores the uncontrolled default but not a controlled owner", async () => {
   for (const controlled of [false, true]) {
     const value = signal<number | null>(3);

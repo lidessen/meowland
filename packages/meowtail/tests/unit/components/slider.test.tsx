@@ -46,6 +46,23 @@ test("static slider exposes one labeled native range and visible value", () => {
   expect(html).toContain('data-slot="slider-value">40');
 });
 
+test.each([
+  [0, 1, 0.1, 0.15, 0.2],
+  [-1, 1, 0.1, -0.15, -0.1],
+  [0, 0.88, 0.3, 0.88, 0.6],
+  [0, Number.MAX_SAFE_INTEGER, 1, Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER],
+])(
+  "static slider uses the nearest step in [%s, %s] with step %s and value %s",
+  (min, max, step, value, expected) => {
+    const html = createWebRenderer(createRuntime()).renderToHtml(
+      <Slider aria-label="Range" min={min} max={max} step={step} value={value}>
+        <SliderControl />
+      </Slider>,
+    );
+    expect(html).toContain(`value="${expected}"`);
+  },
+);
+
 test("controlled rejection restores the range and emits no false commit", () => {
   const value = signal(10);
   let accept = false;

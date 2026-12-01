@@ -20,7 +20,7 @@ import {
 import { createListbox, uniqueListboxItems } from "../behaviors";
 import { bindAgentActions } from "../internal/agent-actions";
 import { bindFormReset } from "../internal/native-form";
-import { createSuggestionInput, type SuggestionInput } from "../internal/suggestion-input";
+import { createEditableInput, type EditableInput } from "../internal/editable-input";
 import {
   createPopup,
   registerPopupShortcut,
@@ -159,7 +159,7 @@ interface Scope {
     event?: Event,
     source?: "agent",
   ): boolean;
-  bindReset(input: HTMLInputElement, editing: SuggestionInput): () => void;
+  bindReset(input: HTMLInputElement, editing: EditableInput): () => void;
   recordDraft(): number;
   requestOpen(
     open: boolean,
@@ -563,7 +563,7 @@ export function AutocompleteInput({ render, ref, ...props }: AutocompletePartPro
   if (props.id !== undefined)
     scope.inputIdInput.value = props.id as MaybeSignal<string | undefined>;
   const releaseFieldId = registerFieldControlId(scope.inputId);
-  const editing = createSuggestionInput({
+  const editing = createEditableInput({
     value: scope.state.value,
     props,
     recordDraft: scope.recordDraft,
@@ -603,6 +603,7 @@ export function AutocompleteInput({ render, ref, ...props }: AutocompletePartPro
     "aria-activedescendant": derived(() => scope.activeId()),
     "aria-describedby": props["aria-describedby"] ?? scope.rootProps["aria-describedby"],
     "aria-invalid": invalid,
+    value: editing.displayedValue,
     ...editing.bindings,
     ref: [
       composePartRef(scope.parts.input),

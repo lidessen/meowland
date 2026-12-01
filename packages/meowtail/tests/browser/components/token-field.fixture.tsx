@@ -11,7 +11,9 @@ const readOnly = signal(false);
 const disabled = signal(false);
 const controller = createTokenFieldController();
 let pending: readonly string[] | undefined;
-const host = document.getElementById("host")!;
+const shell = document.getElementById("host")!;
+const host = shell.hasAttribute("data-shadow") ? document.createElement("div") : shell;
+if (host !== shell) shell.attachShadow({ mode: "open" }).append(host);
 const bridge = createAgentBridge({ root: host });
 
 createWebRenderer(createRuntime()).render(

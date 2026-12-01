@@ -4,6 +4,8 @@ import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { createRovingFocus } from "../behaviors/roving-focus";
 import { Icon } from "../icons/icon";
 import { bindAgentActions } from "../internal/agent-actions";
+import { createEditableInput } from "../internal/editable-input";
+import { bindFormReset } from "../internal/native-form";
 import {
   createActivationOrigin,
   createChangeDetails,
@@ -136,10 +138,7 @@ export function TokenField(
     className,
     dir,
     ref,
-    onKeyDown,
     onPaste,
-    onCompositionStart,
-    onCompositionEnd,
     ...props
   }: TokenFieldProps,
   context: Context<typeof TokenField>,
@@ -152,6 +151,10 @@ export function TokenField(
 
   const initial = [...new Set(defaultValue)];
   const local = signal<readonly string[]>(initial);
+  const draft = signal("");
+  let revision = 0;
+  let selectionRevision = 0;
+  let draftRevision = 0;
   const selection = derived(() => (controlled ? [...new Set(unwrap(value))] : local.value));
   const metadata = derived(() => new Map(unwrap(items).map((item) => [item.value, item])));
   const copy = derived(() => ({ ...defaultLabels, ...unwrap(labels) }));
@@ -169,7 +172,6 @@ export function TokenField(
   const delimiters = separators.filter(Boolean);
   const pattern = delimiters.length ? new RegExp(delimiters.map(escapeSeparator).join("|")) : null;
   let input: HTMLInputElement | undefined;
-  let composing = false;
   let backspaceButton: HTMLButtonElement | undefined;
   const buttons = new Map<string, HTMLButtonElement>();
   const roving = createRovingFocus({
@@ -216,7 +218,10 @@ export function TokenField(
     const details = createChangeDetails(reason, event, source);
     onValueChange?.(next, details);
     if (details.canceled) return false;
-    if (!controlled) local.value = next;
+    if (!controlled) {
+      selectionRevision = ++revision;
+      local.value = next;
+    }
     return true;
   };
   const resolve = (text: string, values: readonly string[]) => {
@@ -282,18 +287,29 @@ export function TokenField(
     element.ownerDocument.defaultView?.getComputedStyle(element).direction === "rtl"
       ? "ArrowLeft"
       : "ArrowRight";
+  const rememberDraft = (next: string) => {
+    draftRevision = ++revision;
+    draft.value = next;
+  };
+  const writeDraft = (element: HTMLInputElement, next: string) => {
+    if (element.value === next) return;
+    rememberDraft(next);
+    element.value = next;
+  };
   const draftKeydown = (event: KeyboardEvent) => {
-    if (typeof onKeyDown === "function") onKeyDown(event);
-    if (isModified(event) || composing || event.isComposing || !editable()) return;
+    if (isModified(event) || editing.composing || !editable()) return;
     const element = event.currentTarget as HTMLInputElement;
     if (event.key === "Enter" || delimiters.includes(event.key)) {
       if (event.key === "Enter" && !element.value.trim()) return;
       event.preventDefault();
-      element.value = finishDraft(
-        element.value,
-        event.key === "Enter" ? "enter-key" : "separator-key",
-        event,
-        false,
+      writeDraft(
+        element,
+        finishDraft(
+          element.value,
+          event.key === "Enter" ? "enter-key" : "separator-key",
+          event,
+          false,
+        ),
       );
     } else if (
       (event.key === "Backspace" ||
@@ -306,9 +322,18 @@ export function TokenField(
       if (last !== undefined && roving.focus(last)) event.preventDefault();
     }
   };
+  const editing = createEditableInput({
+    value: draft,
+    props,
+    recordDraft: () => ++revision,
+    propose(next) {
+      if (editable()) rememberDraft(next);
+    },
+    onNavigate: draftKeydown,
+  });
   const paste = (event: ClipboardEvent) => {
     if (typeof onPaste === "function") onPaste(event);
-    if (event.defaultPrevented || composing || !editable()) return;
+    if (event.defaultPrevented || editing.composing || !editable()) return;
     const text = event.clipboardData?.getData("text") ?? "";
     if (!pattern?.test(text)) return;
     event.preventDefault();
@@ -316,7 +341,7 @@ export function TokenField(
     const start = element.selectionStart ?? element.value.length;
     const end = element.selectionEnd ?? start;
     const combined = element.value.slice(0, start) + text + element.value.slice(end);
-    element.value = finishDraft(combined, "draft-paste", event, true);
+    writeDraft(element, finishDraft(combined, "draft-paste", event, true));
   };
 
   const tokenKeydown = (event: KeyboardEvent, key: string) => {
@@ -442,16 +467,8 @@ export function TokenField(
           data-required={required}
           data-invalid={deferStaticAttribute(derived(() => invalidAttribute.value === "true"))}
           autoComplete="off"
-          onKeyDown={draftKeydown}
+          {...editing.bindings}
           onPaste={paste}
-          onCompositionStart={(event: CompositionEvent) => {
-            composing = true;
-            if (typeof onCompositionStart === "function") onCompositionStart(event);
-          }}
-          onCompositionEnd={(event: CompositionEvent) => {
-            composing = false;
-            if (typeof onCompositionEnd === "function") onCompositionEnd(event);
-          }}
           ref={[
             context.parts.input,
             (element: HTMLInputElement) => {
@@ -464,20 +481,21 @@ export function TokenField(
                 clear: () => request([], "imperative", undefined, "agent"),
                 focus: focusDraft,
               });
-              let timer: ReturnType<typeof setTimeout> | undefined;
-              const reset = (event: Event) => {
-                if (event.target !== element.form) return;
-                clearTimeout(timer);
-                timer = setTimeout(() => {
-                  if (event.defaultPrevented) return;
-                  if (!controlled) local.value = initial;
-                  element.value = "";
-                });
-              };
-              element.ownerDocument.addEventListener("reset", reset, true);
+              const releaseReset = bindFormReset(
+                element,
+                () => revision,
+                (_, capturedRevision) => {
+                  if (input !== element) return;
+                  if (!controlled && selectionRevision <= capturedRevision) local.value = initial;
+                  if (draftRevision <= capturedRevision) draft.value = "";
+                  editing.reset(element, capturedRevision);
+                  validate();
+                },
+                { defer: "task", track: editing.trackReset },
+              );
               return () => {
-                clearTimeout(timer);
-                element.ownerDocument.removeEventListener("reset", reset, true);
+                releaseReset();
+                editing.dispose();
                 unbind?.();
                 input = undefined;
               };

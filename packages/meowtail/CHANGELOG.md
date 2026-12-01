@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- TokenField restores selected values through its current form, including in Shadow DOM.
+  Reset keeps newer selections and draft edits independently and discards old composition events.
 - Autocomplete and Combobox discard reset drafts without replaying late composition events.
   A newer composition survives reset, and a canceled reset keeps the active draft.
 - Autocomplete and Combobox reset with their current form owner and retain newer accepted edits.

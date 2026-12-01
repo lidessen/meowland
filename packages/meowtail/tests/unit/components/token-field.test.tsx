@@ -1,7 +1,9 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
+import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { TokenField, createMeowtail } from "../../../src/index";
+import { TokenField, createMeowtail, createTokenFieldController } from "../../../src/index";
+import { mountComponent } from "./mount";
 
 function html(view: unknown) {
   const runtime = createRuntime();
@@ -36,4 +38,167 @@ test("tokens are a labelled list with one tab stop, named removals and submitted
   expect(output).toContain('<input type="hidden" name="to" value="ada">');
   expect(output).toContain('<input type="hidden" name="to" value="x value">');
   expect(output).toMatch(/<input [^>]*id="to"/);
+});
+
+test("TokenField restores selected values through a form in its shadow root", async () => {
+  const controller = createTokenFieldController();
+  const carrier = mountComponent(<div />);
+  const document = carrier.host.ownerDocument;
+  const container = document.createElement("div");
+  carrier.host.attachShadow({ mode: "open" }).append(container);
+  const view = createWebRenderer(createRuntime()).render(
+    <form>
+      <TokenField name="to" defaultValue={["first", "second"]} controller={controller} />
+    </form>,
+    container,
+  );
+  try {
+    await Promise.resolve();
+    const form = container.querySelector("form")!;
+    const formValues = () => new document.defaultView!.FormData(form).getAll("to");
+    expect(controller.setValue(["temporary"])).toBe(true);
+    await Promise.resolve();
+    expect(formValues()).toEqual(["temporary"]);
+    form.reset();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(controller.getValue()).toEqual(["first", "second"]);
+    expect(formValues()).toEqual(["first", "second"]);
+  } finally {
+    view.unmount();
+    carrier.unmount();
+  }
+});
+
+test("TokenField reconciles newer selected values and draft text independently", async () => {
+  const controller = createTokenFieldController();
+  const view = mountComponent(
+    <form>
+      <TokenField name="to" defaultValue={["initial"]} controller={controller} />
+    </form>,
+  );
+  try {
+    await Promise.resolve();
+    const form = view.host.querySelector("form")!;
+    const draft = form.querySelector<HTMLInputElement>('input[type="text"]')!;
+    const win = draft.ownerDocument.defaultView!;
+    const type = (value: string) => {
+      draft.value = value;
+      draft.dispatchEvent(new win.InputEvent("input", { bubbles: true, inputType: "insertText" }));
+    };
+
+    expect(controller.setValue(["previous selection"])).toBe(true);
+    type("Previous draft");
+    form.reset();
+    type("New draft");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(controller.getValue()).toEqual(["initial"]);
+    expect(draft.value).toBe("New draft");
+
+    form.reset();
+    expect(controller.setValue(["new selection"])).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(draft.value).toBe("");
+    expect(new win.FormData(form).getAll("to")).toEqual(["new selection"]);
+  } finally {
+    view.unmount();
+  }
+});
+
+test("TokenField does not revive or tokenize a composition discarded by reset", async () => {
+  const controller = createTokenFieldController();
+  const view = mountComponent(
+    <form>
+      <TokenField name="to" defaultValue={["initial"]} controller={controller} />
+    </form>,
+  );
+  try {
+    await Promise.resolve();
+    const form = view.host.querySelector("form")!;
+    const draft = form.querySelector<HTMLInputElement>('input[type="text"]')!;
+    const win = draft.ownerDocument.defaultView!;
+    draft.dispatchEvent(new win.CompositionEvent("compositionstart", { bubbles: true }));
+    draft.value = "Old composition";
+    draft.dispatchEvent(new win.InputEvent("input", { bubbles: true, isComposing: true }));
+    form.reset();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    draft.value = "Old composition";
+    draft.dispatchEvent(new win.CompositionEvent("compositionend", { bubbles: true }));
+    draft.value = "Old composition";
+    draft.dispatchEvent(
+      new win.InputEvent("input", { bubbles: true, inputType: "insertFromComposition" }),
+    );
+    expect(draft.value).toBe("");
+    expect(controller.getValue()).toEqual(["initial"]);
+
+    draft.value = "Fresh";
+    draft.dispatchEvent(new win.InputEvent("input", { bubbles: true, inputType: "insertText" }));
+    draft.dispatchEvent(
+      new win.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }),
+    );
+    expect(controller.getValue()).toEqual(["initial", "Fresh"]);
+    expect(draft.value).toBe("");
+  } finally {
+    view.unmount();
+  }
+});
+
+test("TokenField cannot tokenize a pending composition before reset is settled", async () => {
+  const value = signal<readonly string[]>(["owner"]);
+  const proposals: string[][] = [];
+  const view = mountComponent(
+    <form>
+      <TokenField
+        name="to"
+        value={value}
+        onValueChange={(next) => {
+          proposals.push([...next]);
+          value.value = next;
+        }}
+      />
+    </form>,
+  );
+  try {
+    await Promise.resolve();
+    const form = view.host.querySelector("form")!;
+    const draft = form.querySelector<HTMLInputElement>('input[type="text"]')!;
+    const win = draft.ownerDocument.defaultView!;
+    const enter = () =>
+      draft.dispatchEvent(
+        new win.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }),
+      );
+    const type = (text: string, isComposing = false) => {
+      draft.value = text;
+      draft.dispatchEvent(
+        new win.InputEvent("input", { bubbles: true, isComposing, inputType: "insertText" }),
+      );
+    };
+    draft.dispatchEvent(new win.CompositionEvent("compositionstart", { bubbles: true }));
+    type("Old composition", true);
+    form.addEventListener(
+      "reset",
+      () => {
+        draft.value = "Old composition";
+        draft.dispatchEvent(new win.CompositionEvent("compositionend", { bubbles: true }));
+        enter();
+        value.value = ["new owner"];
+      },
+      { once: true },
+    );
+    form.reset();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(proposals).toEqual([]);
+    expect(new win.FormData(form).getAll("to")).toEqual(["new owner"]);
+    expect(draft.value).toBe("");
+
+    draft.dispatchEvent(new win.CompositionEvent("compositionstart", { bubbles: true }));
+    type("No final composition event", true);
+    form.reset();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    type("New token");
+    enter();
+    expect(proposals).toEqual([["new owner", "New token"]]);
+  } finally {
+    view.unmount();
+  }
 });

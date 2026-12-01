@@ -20,7 +20,7 @@ import {
 import { createListbox, uniqueListboxItems } from "../behaviors";
 import { bindAgentActions } from "../internal/agent-actions";
 import { bindFormReset } from "../internal/native-form";
-import { createSuggestionInput, type SuggestionInput } from "../internal/suggestion-input";
+import { createEditableInput, type EditableInput } from "../internal/editable-input";
 import {
   createPopup,
   registerPopupShortcut,
@@ -149,7 +149,7 @@ interface Scope {
   records: ReadableSignal<readonly ComboboxItemData[]>;
   active: ReturnType<typeof signal<string | null>>;
   input: HTMLInputElement | null;
-  editing?: SuggestionInput;
+  editing?: EditableInput;
   recordDraft(): number;
   native: HTMLSelectElement | null;
   enhanced: ReturnType<typeof signal<boolean>>;
@@ -737,7 +737,7 @@ export function ComboboxInput({ render, ref, ...props }: ComboboxPartProps) {
   if (props.id !== undefined)
     scope.inputIdInput.value = props.id as MaybeSignal<string | undefined>;
   const releaseFieldId = registerFieldControlId(scope.inputId);
-  const editing = createSuggestionInput({
+  const editing = createEditableInput({
     value: scope.state.inputValue,
     props,
     recordDraft: scope.recordDraft,
@@ -786,6 +786,7 @@ export function ComboboxInput({ render, ref, ...props }: ComboboxPartProps) {
         unwrap(props["aria-invalid"] ?? scope.rootProps["aria-invalid"]) ??
         (scope.invalid.value ? "true" : undefined),
     ),
+    value: editing.displayedValue,
     ...editing.bindings,
     ref: [
       composePartRef(scope.parts.input),

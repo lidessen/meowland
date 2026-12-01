@@ -15,8 +15,8 @@ function isCompositionInput(event: InputEvent) {
   );
 }
 
-/** Coordinates the displayed draft and native input events for editable suggestions. */
-export function createSuggestionInput({
+/** Coordinates an editable text draft with native composition and reset events. */
+export function createEditableInput({
   value,
   props,
   recordDraft,
@@ -29,7 +29,7 @@ export function createSuggestionInput({
   props: Props;
   recordDraft: () => number;
   propose: (value: string, event: Event) => void;
-  onEdit: (event: Event) => void;
+  onEdit?: (event: Event) => void;
   onNavigate: (event: KeyboardEvent) => void;
   onCompositionChange?: (draft: string | null) => void;
 }) {
@@ -61,7 +61,7 @@ export function createSuggestionInput({
         );
     }
     selection = undefined;
-    onEdit(event);
+    onEdit?.(event);
   };
   const clearComposition = () => {
     const wasComposing = composition !== undefined;
@@ -87,7 +87,6 @@ export function createSuggestionInput({
   };
 
   const bindings = {
-    value: derived(() => displayedComposition.value ?? value.value),
     onBeforeInput(event: InputEvent) {
       if (typeof props.onBeforeInput === "function") props.onBeforeInput(event);
       const input = event.currentTarget as HTMLInputElement;
@@ -165,6 +164,10 @@ export function createSuggestionInput({
   };
   return {
     bindings,
+    displayedValue: derived(() => displayedComposition.value ?? value.value),
+    get composing() {
+      return composition !== undefined;
+    },
     trackReset(revision: number) {
       const reset = { revision };
       resets.add(reset);
@@ -196,4 +199,4 @@ export function createSuggestionInput({
   };
 }
 
-export type SuggestionInput = ReturnType<typeof createSuggestionInput>;
+export type EditableInput = ReturnType<typeof createEditableInput>;

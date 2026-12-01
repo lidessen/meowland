@@ -134,6 +134,64 @@ test("TokenField batches paste and preserves draft, focus and form ownership", a
   expect(await data("controlled")).toEqual(["red", "blue", "yellow", "grace-id"]);
 });
 
+test("TokenField reconciles Shadow DOM reset and later draft edits through native form data", async ({
+  page,
+}) => {
+  const compiled = await bundle;
+  expect(compiled.success).toBe(true);
+  await page.setContent('<div id="host" data-shadow></div>');
+  await page.addScriptTag({ content: await compiled.outputs[0]!.text() });
+  const draft = page.getByRole("textbox", { name: "Local tokens" });
+  const form = page.locator("#token-form");
+  const values = () =>
+    form.evaluate((element: HTMLFormElement) => new FormData(element).getAll("local"));
+
+  await draft.fill("temporary");
+  await draft.press("Enter");
+  await expect.poll(values).toEqual(["seed", "temporary"]);
+  await form.evaluate((element: HTMLFormElement) => {
+    const root = element.getRootNode() as ShadowRoot;
+    const input = root.querySelector<HTMLInputElement>('input[aria-label="Local tokens"]')!;
+    element.addEventListener(
+      "reset",
+      () => {
+        input.value = "Fresh draft";
+        input.dispatchEvent(new InputEvent("input", { inputType: "insertText", bubbles: true }));
+      },
+      { once: true },
+    );
+    element.reset();
+  });
+  await expect.poll(values).toEqual(["seed"]);
+  await expect(draft).toHaveValue("Fresh draft");
+
+  await draft.focus();
+  await draft.evaluate((element: HTMLInputElement) => element.setSelectionRange(6, 6));
+  await draft.pressSequentially("new ");
+  await expect(draft).toHaveValue("Fresh new draft");
+  await expect(draft).toHaveJSProperty("selectionStart", 10);
+  await draft.press("Enter");
+  await expect.poll(values).toEqual(["seed", "Fresh new draft"]);
+
+  await form.evaluate((element: HTMLFormElement) => {
+    const root = element.getRootNode() as ShadowRoot;
+    const input = root.querySelector<HTMLInputElement>('input[aria-label="Local tokens"]')!;
+    input.dispatchEvent(new CompositionEvent("compositionstart", { bubbles: true }));
+    element.addEventListener(
+      "reset",
+      () => {
+        input.value = "Expired composition";
+        input.dispatchEvent(new CompositionEvent("compositionend", { bubbles: true }));
+        input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", cancelable: true }));
+      },
+      { once: true },
+    );
+    element.reset();
+  });
+  await expect(draft).toHaveValue("");
+  await expect.poll(values).toEqual(["seed"]);
+});
+
 test("token field adds, steps back into tokens and repairs focus after the host removes one", async ({
   page,
 }) => {

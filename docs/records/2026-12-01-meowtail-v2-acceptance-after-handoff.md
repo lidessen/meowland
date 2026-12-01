@@ -191,3 +191,23 @@ itself still owns its anchor, focus, modality, presence and native controls.
 
 The host did not expose an iOS device tool or `adb`, and the local USB inventory reported
 no matching phone or tablet. Physical keyboard and screen-reader acceptance remains unknown.
+
+## Shared popup controller acceptance at `3baecc2`
+
+Autocomplete, Combobox, Dialog, Popover and Select now share controller settlement. The
+owner's actual close resolves the session. The result retains the accepted cause and input
+source, and Dialog and Popover retain the accepted proposal's return value. Tests cover
+controlled batches, deferred and canceled closes, a replaced session and abort handling.
+The Dialog story batches owner updates when a native form submits.
+
+`bun run check` passed 1,345 tests. Chromium and WebKit passed 50 targeted cases each. The
+docs build produced 197 pages, and all 11 gzip budgets passed. Four exact local candidates
+installed offline. The Meowtail SHA-256 is
+`776d7ac915119c34a31707cb9f708d058b0aa5a9c2d8a1edca0e1d5b9922097a`. The peer tarballs match
+`058a1b9`. In both browsers, the installed public exports preserved `form-submit` and `saved`
+through a native Dialog form and `escape-key` and `keyboard` through Popover and Select.
+
+The earlier Workcells action eventually delivered a terminal runner response. The runner
+reported a hard timeout, termination by `SIGTERM` and zero bytes on both output streams.
+The coordinator received that response. The handler produced no task-host fixture receipt,
+so the Workcells acceptance remains unknown.

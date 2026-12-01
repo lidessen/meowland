@@ -946,3 +946,35 @@ the main JavaScript chunk was 617.67 kB minified and 162.68 kB gzipped.
 All 20 Bun console tests passed, including checks of server-rendered route
 markup and API requests. Browser authorization against the Workcells Task
 host and dependency cutover on Workcells `main` remain open in task `#214`.
+
+### Mounted draft authorization at `123dc94`
+
+Workcells `123dc946f8f76056b940b443d9d074c703cbaf90` verifies that the v2 filter
+label omits the count when task data is unavailable and shows zero when the
+list is empty. TypeScript 5.9.3 reported zero diagnostics and all 20 Bun
+console tests passed with the same three candidate archives. Preflight
+matched their SHA-256 digests and the arm64 Linux Bun executable's digest.
+
+The verifier built the actual Workcells console with Vite. Its only browser
+fixture code attached the public Meowtail agent bridge to the console in the
+same module graph. Chromium 153.0.8010.12 ran headlessly in an arm64 Linux
+container with software rendering, no external network, two CPUs, and a
+4 GiB memory limit. A Go build overlay restricted the built-in package list
+to Task for the test distribution. The Web host, route handlers, task client,
+and the Task plugin's executable and store used the Workcells source.
+
+The bridge set the mounted composer value with source `agent`. Denying
+**Save as draft** kept the menu open, sent zero task creation requests, and
+left the real Task list empty. Approving the action closed the menu and sent
+exactly one `POST /api/v1/tasks`. The host returned HTTP 200 with outcome
+`applied`. The list and detail returned the same task ID and title in
+`draft` status. No dispatch request was sent. The host and daemon exited
+and the container was removed. The result receipt SHA-256 was
+`43cced45fe38341c87711c936c31ce1b06f6b6dff725284fc338e3bf84b8f125`.
+Coordinator run `1a2e454a-9090-4ca3-9954-1737219781f7` delivered the result.
+
+The official npm registry returned HTTP 404 for the exact MeowJSX
+`0.3.0-alpha.5`, MeowCSS `0.3.0-alpha.5`, and Meowtail `0.4.0-alpha.13`
+versions during this verification. The mounted acceptance passed with the
+local artifacts. The dependency cutover and registry installation check
+remain open in task `#214`.

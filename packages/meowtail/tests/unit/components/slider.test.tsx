@@ -12,6 +12,7 @@ import {
   SliderValue,
   Field,
   FieldControl,
+  FieldError,
   FieldLabel,
   createMeowtail,
   createSliderController,
@@ -44,6 +45,23 @@ test("static slider exposes one labeled native range and visible value", () => {
   expect(html).toContain('<label for="volume"');
   expect(html).toContain('value="40"');
   expect(html).toContain('data-slot="slider-value">40');
+});
+
+test("a late Field error marks the static native range", () => {
+  const html = createWebRenderer(createRuntime()).renderToHtml(
+    <Field>
+      <FieldControl>
+        <Slider aria-label="Range">
+          <SliderControl />
+        </Slider>
+      </FieldControl>
+      <FieldError>Choose another value.</FieldError>
+    </Field>,
+  );
+  const control = html.match(/<input\b[^>]*>/)?.[0];
+  expect(control).toContain('type="range"');
+  expect(control).toContain('aria-invalid="true"');
+  expect(control).toMatch(/\sdata-invalid(?=\s|>)/);
 });
 
 test.each([
@@ -185,6 +203,70 @@ test("cancelled reset retains the range value", async () => {
     await new Promise((resolve) => setTimeout(resolve, 5));
     expect(input.value).toBe("50");
     expect(controller.getValue()).toBe(50);
+  } finally {
+    view.unmount();
+  }
+});
+
+test("a reset in Shadow DOM restores the range controller and native value", async () => {
+  const controller = createSliderController();
+  const carrier = mountComponent(<div />);
+  const host = carrier.host.firstElementChild!;
+  const shadow = host.attachShadow({ mode: "open" });
+  const content = host.ownerDocument.createElement("div");
+  shadow.append(content);
+  const view = createWebRenderer(createRuntime()).render(
+    <form>
+      <Slider aria-label="Range" name="range" defaultValue={20} controller={controller}>
+        <SliderControl />
+      </Slider>
+    </form>,
+    content,
+  );
+  try {
+    const input = content.querySelector<HTMLInputElement>('input[type="range"]')!;
+    const form = content.querySelector("form")!;
+    expect(input.form === form).toBe(true);
+    expect(controller.setValue(50)).toBe(true);
+    await Promise.resolve();
+    expect(input.value).toBe("50");
+    const Event = form.ownerDocument.defaultView!.Event;
+    form.addEventListener("reset", (event) => event.preventDefault(), { once: true });
+    expect(form.dispatchEvent(new Event("reset", { bubbles: true, cancelable: true }))).toBe(false);
+    await Promise.resolve();
+    expect(controller.getValue()).toBe(50);
+
+    form.reset();
+    await Promise.resolve();
+    expect(input.value).toBe("20");
+    expect(controller.getValue()).toBe(20);
+
+    expect(controller.setValue(50)).toBe(true);
+    form.reset();
+    expect(controller.setValue(70)).toBe(true);
+    await Promise.resolve();
+    expect(input.value).toBe("70");
+    expect(controller.getValue()).toBe(70);
+  } finally {
+    view.unmount();
+    carrier.unmount();
+  }
+});
+
+test("a document form can reset the range before the first mount microtask", async () => {
+  const controller = createSliderController();
+  const view = mountComponent(
+    <form>
+      <Slider aria-label="Range" defaultValue={20} controller={controller}>
+        <SliderControl />
+      </Slider>
+    </form>,
+  );
+  try {
+    expect(controller.setValue(50)).toBe(true);
+    view.host.querySelector("form")!.reset();
+    await Promise.resolve();
+    expect(controller.getValue()).toBe(20);
   } finally {
     view.unmount();
   }

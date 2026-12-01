@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Slider keeps its committed value in sync after a form reset inside Shadow DOM. A late
+  Field error marks the native range even in static HTML.
 - Menu and ContextMenu keep accepted close details through controlled updates. A
   pre-aborted `open()` leaves the active controller session in place. Menu selection
   only searches open branches. Submenu opening and parent closure affect related menus

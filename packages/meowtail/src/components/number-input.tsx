@@ -11,7 +11,8 @@ import { deferStaticAttribute } from "meowjsx/web";
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { Icon } from "../icons/icon";
 import { bindAgentActions } from "../internal/agent-actions";
-import { registerFieldControlId } from "../internal/field-control-context";
+import { fieldInvalidAttributes, registerFieldControlId } from "../internal/field-control-context";
+import { bindNumericFormReset } from "../internal/native-form";
 import { normalizeNumeric } from "../internal/numeric";
 import { activeElementInRoot } from "../shared/dom-root";
 import {
@@ -355,25 +356,17 @@ export function NumberInput(
               );
           }),
         );
-      let attached = true;
-      let resetRoot: Node | undefined;
-      const reset = (event: Event) => {
-        if (event.target !== element.form) return;
-        const before = revision;
-        queueMicrotask(() => {
-          if (!alive || !attached || event.defaultPrevented || revision !== before) return;
+      const releaseReset = bindNumericFormReset(
+        element,
+        () => revision,
+        () => {
+          if (!alive) return;
           if (value === undefined) local.value = initial;
           settleDraft();
-        });
-      };
-      queueMicrotask(() => {
-        if (!attached) return;
-        resetRoot = element.getRootNode();
-        resetRoot.addEventListener("reset", reset, true);
-      });
+        },
+      );
       return () => {
-        attached = false;
-        resetRoot?.removeEventListener("reset", reset, true);
+        releaseReset();
         if (input === element) input = null;
       };
     },
@@ -439,12 +432,7 @@ export function NumberInputControl({ render, ref, ...props }: NumberInputPartPro
     scope.controlIdInput.value = props.id as MaybeSignal<string | undefined>;
   const release = registerFieldControlId(scope.controlId);
   let keyboard: KeyboardEvent | undefined;
-  const invalid = deferStaticAttribute(
-    derived(() => {
-      const value = unwrap(props["aria-invalid"] ?? scope.rootProps["aria-invalid"]);
-      return typeof value === "boolean" ? String(value) : value;
-    }),
-  );
+  const invalid = fieldInvalidAttributes(props["aria-invalid"] ?? scope.rootProps["aria-invalid"]);
   const bindings: Props = {
     ...scope.rootProps,
     ...props,
@@ -462,8 +450,8 @@ export function NumberInputControl({ render, ref, ...props }: NumberInputPartPro
     "data-disabled": scope.state.disabled,
     "data-readonly": scope.state.readOnly,
     "data-required": derived(() => !!unwrap(scope.required)),
-    "aria-invalid": invalid,
-    "data-invalid": deferStaticAttribute(derived(() => invalid.value === "true")),
+    "aria-invalid": invalid.aria,
+    "data-invalid": invalid.data,
     onInput(event: Event) {
       if (!scope.state.disabled.value && !scope.state.readOnly.value) {
         scope.editing = true;

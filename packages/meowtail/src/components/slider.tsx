@@ -17,7 +17,8 @@ import {
   type ReadableSignal,
 } from "meowjsx/signal";
 import { bindAgentActions } from "../internal/agent-actions";
-import { registerFieldControlId } from "../internal/field-control-context";
+import { fieldInvalidAttributes, registerFieldControlId } from "../internal/field-control-context";
+import { bindNumericFormReset } from "../internal/native-form";
 import { normalizeNumeric } from "../internal/numeric";
 import { activeElementInRoot } from "../shared/dom-root";
 import {
@@ -210,20 +211,17 @@ export function Slider(
           }),
         );
       element.defaultValue = String(initial);
-      let attached = true;
-      const reset = (event: Event) => {
-        if (event.target !== element.form) return;
-        const before = revision;
-        queueMicrotask(() => {
-          if (!alive || !attached || event.defaultPrevented || revision !== before) return;
+      const releaseReset = bindNumericFormReset(
+        element,
+        () => revision,
+        () => {
+          if (!alive) return;
           if (value === undefined) local.value = normalize(initial);
           element.value = String(state.value.value);
-        });
-      };
-      element.ownerDocument.addEventListener("reset", reset, true);
+        },
+      );
       return () => {
-        attached = false;
-        element.ownerDocument.removeEventListener("reset", reset, true);
+        releaseReset();
         if (input === element) input = null;
       };
     },
@@ -292,6 +290,7 @@ export function SliderControl({ render, ref, ...props }: SliderPartProps) {
   const release = registerFieldControlId(scope.controlId);
   let origin: Event | undefined;
   let accepted: number | undefined;
+  const invalid = fieldInvalidAttributes(props["aria-invalid"] ?? scope.rootProps["aria-invalid"]);
   const bindings: Props = {
     ...scope.rootProps,
     ...props,
@@ -309,10 +308,8 @@ export function SliderControl({ render, ref, ...props }: SliderPartProps) {
     "data-disabled": scope.state.disabled,
     "data-readonly": scope.state.readOnly,
     "data-required": derived(() => !!unwrap(scope.required)),
-    "data-invalid": derived(() => {
-      const invalid = unwrap(props["aria-invalid"] ?? scope.rootProps["aria-invalid"]);
-      return invalid === true || invalid === "true";
-    }),
+    "aria-invalid": invalid.aria,
+    "data-invalid": invalid.data,
     onPointerDown(event: PointerEvent) {
       const handler = props.onPointerDown ?? scope.rootProps.onPointerDown;
       if (typeof handler === "function") handler(event);

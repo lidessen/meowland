@@ -930,3 +930,19 @@ are tracked in Workcells task `#214`.
 The first task-view worker hit its stdout cap before altering the worktree. The
 alternate FX worker exited with code 1 and no changes. A pinned source command
 then delivered `5e8b09d` on an isolated branch. This slice used static checks only.
+
+### Workcells Web build and console tests at `c308019`
+
+Workcells `2041713` ports the task and run views, using a shared v2 Select for
+the project filters. It brings the remaining compiler diagnostics from 59 to 30. Workcells `7cea32d` ports Cells and the remaining pages, including the
+Cells dialog, native selects, and action menus. Workcells `7aecc43` and
+`c308019` move the console tests to the v2 runtime and check the v2 filter
+labels. These commits are on an isolated branch.
+
+A clean archive of `c308019c5e7f54ce6b5aad1742d888fbadbf352b` installed the same
+three local candidate archives as `c7bc185`. TypeScript 5.9.3 reported zero
+diagnostics, and the Vite 7.3.8 production build succeeded. Vite warned that
+the main JavaScript chunk was 617.67 kB minified and 162.68 kB gzipped.
+All 20 Bun console tests passed, including checks of server-rendered route
+markup and API requests. Browser authorization against the Workcells Task
+host and dependency cutover on Workcells `main` remain open in task `#214`.

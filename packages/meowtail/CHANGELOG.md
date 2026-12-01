@@ -9,6 +9,7 @@
   loses focus.
 - Document Button's live props, controller, change reasons and render state. Add a gallery example
   for pending actions, failure announcements and right-to-left action order.
+- Promote Button to Stable after testing its native, controller and agent activation paths.
 - Share one syntax grammar between JSX and TSX code blocks while keeping both language labels.
 
 - `MenuItem` takes an optional `value`, and `MenuController.select(value)` runs that open item

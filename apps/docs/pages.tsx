@@ -581,12 +581,7 @@ function ComponentPage({
     {
       id: "anatomy",
       title: "Anatomy",
-      children: [
-        <PartList meta={component.meta} />,
-        component.meta?.agent?.length ? (
-          <p>Agent actions include {component.meta.agent.join(", ")}.</p>
-        ) : null,
-      ],
+      children: <PartList meta={component.meta} />,
     },
     {
       id: "usage",
@@ -706,10 +701,13 @@ function ComponentPage({
     {
       id: "agent-notes",
       title: "Agent notes",
-      children: (
+      children: component.meta?.agent?.length ? (
+        <InlineCodeNote
+          text={`The mounted component declares ${component.meta.agent.map((action) => "`" + action + "`").join(", ")} through the agent bridge.`}
+        />
+      ) : (
         <Note>
-          Use <code>data-slot</code> to identify documented DOM parts. The JSON entry supports a
-          finite catalog; check its documented schema before describing a component for an agent.
+          Use <code>data-slot</code> to locate the documented DOM parts.
         </Note>
       ),
     },

@@ -57,7 +57,7 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `breadcrumb-link`                  | Experimental | None detected by these rules |
 | `breadcrumb-list`                  | Experimental | None detected by these rules |
 | `breadcrumb-separator`             | Experimental | None detected by these rules |
-| `button`                           | Beta         | None detected by these rules |
+| `button`                           | Stable       | None detected by these rules |
 | `card`                             | Beta         | None detected by these rules |
 | `card-action`                      | Beta         | None detected by these rules |
 | `card-content`                     | Beta         | None detected by these rules |

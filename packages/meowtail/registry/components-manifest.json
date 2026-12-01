@@ -872,7 +872,7 @@
     "name": "button",
     "symbol": "Button",
     "description": "A native button by default, with independent visual treatment and color.",
-    "status": "Beta",
+    "status": "Stable",
     "parts": ["root"],
     "agentActions": ["press", "focus"],
     "options": {

@@ -162,7 +162,13 @@ test("controller select runs an open item by value through its action path", () 
         >
           Rename
         </MenuItem>
-        <MenuItem value="delete" disabled onAction={() => actions.push("delete")}>
+        <MenuItem
+          value="delete"
+          disabled
+          onAction={() => {
+            actions.push("delete");
+          }}
+        >
           Delete
         </MenuItem>
       </MenuContent>

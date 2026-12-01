@@ -375,3 +375,31 @@ The Slider, NumberInput and Field unit suites passed 41 tests. `bun run check` p
 across 456 entries, and all 11 gzip budgets passed. The language sweep found only the
 two approved Meowslides fixtures. Native browser acceptance at this revision remains
 unverified. The Shadow DOM reset fixture runs after the first mount microtask.
+
+## Keyboard reference and manifest delivery
+
+At `df0b7ea`, keyboard rows come from the owning declaration's JSDoc. The docs reader
+resolves explicit delegation such as ContextMenu sharing MenuContent navigation. It keeps
+the keyboard tags out of component summaries. Component HTML, Markdown, the generated
+manifest and local CLI lookup use those rows. The build writes `/components-manifest.json`
+alongside the existing `/registry/registry.json` for Blocks. The agent guide links to both.
+
+The build produced 197 pages. The static component JSON matched the checked-in manifest
+byte for byte. All 155 rows in 50 of the 163 manifest entries appeared in the corresponding
+HTML and Markdown sections. Every entry with declared agent actions had keyboard rows.
+The other 113 entries carry an empty keyboard array. Their docs use an explicit undocumented
+state where no keyboard rows are present. The CLI found ContextMenu by `Shift+F10` and
+returned its rows on `view`.
+
+At `3fe0ebc`, `meowtail/components-manifest.json` became a versioned package export. The four
+exact local candidates installed offline. Bun `1.4.2` and Node `26.12.0` imported the JSON,
+and strict TypeScript resolved it under Bundler and NodeNext. The installed file matched
+the checked-in bytes. Its SHA-256 is
+`82ff077e3a07daf943fb0b5178580dab7372bc706a49ba7a8a9129f43f2b2061`. The
+`meowtail-0.4.0-alpha.13.tgz` SHA-256 is
+`54427a0bad013e7387ebaede965deb17ad4832c3c12eadebd3c9ae270543bc98`.
+
+`bun run check` passed 1,370 tests. The 456-entry contract audit found zero violations.
+All 12 gzip checks passed. The JSON resource was 33,729 bytes under a 40,000-byte budget.
+The language sweep found only the two approved Meowslides fixtures. Browser rendering,
+public site deployment and registry publication remain unverified for these revisions.

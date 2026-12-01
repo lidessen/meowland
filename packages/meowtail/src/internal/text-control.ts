@@ -11,6 +11,11 @@ import type {
   InputValueChangeReason,
 } from "../components/input";
 
+/** Native single-line input values discard carriage returns and line feeds. */
+export function normalizeSingleLineText(value: string): string {
+  return value.replace(/[\r\n]/g, "");
+}
+
 const controllers = new WeakMap<InputController, InputController>();
 
 export function createTextController(): InputController {

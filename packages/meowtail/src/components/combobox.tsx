@@ -26,6 +26,7 @@ import {
   type PopupAnchor,
 } from "../internal/popup";
 import { shortcutOrigin } from "../internal/shortcuts";
+import { createSuggestionPopupSession } from "../internal/suggestion-popup-session";
 import { activeElementInRoot } from "../shared/dom-root";
 import { registerFieldControlId } from "../internal/field-control-context";
 import {
@@ -302,16 +303,10 @@ export function Combobox(
           submitted.value === null));
   };
   let alive = true;
-  let pending: ((result: ComboboxResult) => void) | undefined;
-  let pendingCleanup = () => {};
-  let closeResult: ComboboxResult | undefined;
-  const finish = (result: ComboboxResult) => {
-    const resolve = pending;
-    pending = undefined;
-    pendingCleanup();
-    pendingCleanup = () => {};
-    resolve?.(result);
-  };
+  const session = createSuggestionPopupSession<typeof state.value.value, ComboboxOpenChangeReason>(
+    requested,
+    () => state.value.value,
+  );
   const elements = new Map<string, Set<HTMLElement>>();
   const elementRevision = signal(0);
   const elementFor = (key: string) => {
@@ -391,17 +386,14 @@ export function Combobox(
       if (!unwrap(dismissible)) return false;
     }
     const details = createChangeDetails(reason, event, source);
-    onOpenChange?.(next, details);
-    if (details.canceled) return false;
-    if (!next) closeResult = { reason, source: details.source, value: state.value.value };
-    if (open === undefined) localOpen.value = next;
-    if (!next) active.value = null;
-    popup.sync();
-    if (!next && !state.open.value && pending) {
-      finish(closeResult!);
-      closeResult = undefined;
-    }
-    return true;
+    const apply = () => {
+      onOpenChange?.(next, details);
+      if (details.canceled) return false;
+      if (open === undefined) localOpen.value = next;
+      popup.sync();
+      return true;
+    };
+    return next ? apply() : session.close(details, apply);
   };
   const reveal = (key: string) =>
     queueMicrotask(() => {
@@ -518,13 +510,8 @@ export function Combobox(
     },
   };
   const offOpen = state.open.subscribe((next) => {
+    if (!next) active.value = null;
     popup.sync();
-    if (!next && pending && !unwrap(requested)) {
-      finish(
-        closeResult ?? { reason: "imperative", source: "programmatic", value: state.value.value },
-      );
-      closeResult = undefined;
-    }
   });
   const offItems = isSignal(items)
     ? items.subscribe(() => {
@@ -577,27 +564,13 @@ export function Combobox(
         requestOpen(next, options?.reason ?? "imperative", options?.event),
       close: () => requestOpen(false, "imperative"),
       focus,
-      open(options) {
-        if (pending) finish({ reason: "abort", source: "programmatic", value: state.value.value });
-        if (options?.signal?.aborted)
-          return Promise.resolve({
-            reason: "abort",
-            source: "programmatic",
-            value: state.value.value,
-          });
-        return new Promise((resolve) => {
-          pending = resolve;
-          const abort = () => {
-            finish({ reason: "abort", source: "programmatic", value: state.value.value });
-            requestOpen(false, "imperative");
-          };
-          options?.signal?.addEventListener("abort", abort, { once: true });
-          pendingCleanup = () => options?.signal?.removeEventListener("abort", abort);
-          if (!unwrap(requested) && !requestOpen(true, "imperative"))
-            finish({ reason: "imperative", source: "programmatic", value: state.value.value });
-          else focus();
-        });
-      },
+      open: (options) =>
+        session.open(
+          options?.signal,
+          () => requestOpen(true, "imperative"),
+          () => requestOpen(false, "imperative"),
+          focus,
+        ),
     });
   }
   component.onCleanup(() => {
@@ -608,7 +581,7 @@ export function Combobox(
     offValue();
     offSubmitted();
     listbox.dispose();
-    finish({ reason: "unmount", source: "programmatic", value: state.value.value });
+    session.dispose();
     if (controller) controllers.delete(controller);
   });
   const bindings: Props = {

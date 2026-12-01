@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Autocomplete and Combobox settle the controller's open promise when the owner closes
+  the popup, including when its suggestions are already hidden. The result carries the
+  accepted close reason and input source. Autocomplete uses the native single-line text
+  value for controller writes, suggestions, static forms and reset.
 - Breaking: TokenField uses `value`, `defaultValue` and `onValueChange` for selected form
   values. `items` supplies labels and validity, and `resolveValue` converts draft text.
   A paste proposes completed entries together. The controller and agent actions use the

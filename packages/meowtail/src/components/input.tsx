@@ -1,6 +1,10 @@
 import { h, type Child, type Context, type Props } from "meowjsx";
 import type { MaybeSignal, ReadableSignal } from "meowjsx/signal";
-import { createTextControl, createTextController } from "../internal/text-control";
+import {
+  createTextControl,
+  createTextController,
+  normalizeSingleLineText,
+} from "../internal/text-control";
 import { type ChangeDetails, type InputChangeReason } from "../shared/change-details";
 
 export type InputValueChangeReason = InputChangeReason;
@@ -61,7 +65,7 @@ export interface InputProps extends Props {
 const trimAscii = (value: string) => value.replace(/^[ \t\f]+|[ \t\f]+$/g, "");
 
 function normalizeInput(value: string, type: InputType, multiple: boolean): string {
-  const text = value.replace(/[\r\n]/g, "");
+  const text = normalizeSingleLineText(value);
   if (type === "email" && multiple) return text.split(",").map(trimAscii).join(",");
   return type === "email" || type === "url" ? trimAscii(text) : text;
 }

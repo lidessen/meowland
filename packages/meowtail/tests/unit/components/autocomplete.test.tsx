@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { checkPattern, checkSsrPurity } from "../pattern-kit";
 import { createRuntime, h } from "meowjsx";
-import { signal } from "meowjsx/signal";
+import { batch, signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import {
   Autocomplete,
@@ -357,10 +357,11 @@ test("a later FieldLabel resolves the deferred input id in static output", () =>
 test("native form reset restores uncontrolled text and preserves controlled ownership", async () => {
   for (const controlled of [false, true]) {
     const value = signal("owner");
+    const name = signal("path");
     const view = mount(
       <form>
         <Autocomplete
-          name="path"
+          name={name}
           items={[]}
           defaultValue="initial"
           value={controlled ? value : undefined}
@@ -387,6 +388,11 @@ test("native form reset restores uncontrolled text and preserves controlled owne
       expect(new input.ownerDocument.defaultView!.FormData(input.form!).get("path")).toBe(
         input.value,
       );
+      name.value = "renamed";
+      await Promise.resolve();
+      expect([...new input.ownerDocument.defaultView!.FormData(input.form!).entries()]).toEqual([
+        ["renamed", input.value],
+      ]);
     } finally {
       await view.unmount();
     }
@@ -420,6 +426,187 @@ test("controller changes share cancellation and refuse disabled writes", async (
     disabled.value = true;
     expect(controller.setValue("two")).toBe(false);
     expect(controller.setOpen(true)).toBe(false);
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("controlled close keeps the reason and source when the owner updates synchronously", async () => {
+  const controller = createAutocompleteController();
+  const open = signal(false);
+  const view = mount(
+    <Autocomplete
+      items={[{ value: "one" }]}
+      controller={controller}
+      open={open}
+      onOpenChange={(next) =>
+        batch(() => {
+          open.value = next;
+        })
+      }
+    >
+      <AutocompleteInput />
+      <AutocompleteContent>
+        <AutocompleteList />
+      </AutocompleteContent>
+    </Autocomplete>,
+  );
+  try {
+    const input = view.root.querySelector("input")!;
+    const result = controller.open();
+    expect(controller.isOpen()).toBe(true);
+    view.key(input, "Escape");
+    expect(await result).toEqual({ reason: "escape-key", source: "keyboard", value: "" });
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("a deferred controlled close settles even if suggestions are no longer visible", async () => {
+  const controller = createAutocompleteController();
+  const open = signal(false);
+  const items = signal<readonly { value: string }[]>([{ value: "one" }]);
+  const view = mount(
+    <Autocomplete
+      items={items}
+      controller={controller}
+      open={open}
+      onOpenChange={(next) => {
+        if (next) open.value = true;
+      }}
+    >
+      <AutocompleteInput />
+      <AutocompleteContent>
+        <AutocompleteList />
+      </AutocompleteContent>
+    </Autocomplete>,
+  );
+  try {
+    const results: unknown[] = [];
+    void controller.open().then((result) => results.push(result));
+    const input = view.root.querySelector("input")!;
+    view.key(input, "ArrowDown");
+    await Promise.resolve();
+    const active = input.getAttribute("aria-activedescendant");
+    expect(active).toBeTruthy();
+    view.key(input, "Escape");
+    await Promise.resolve();
+    expect(input.getAttribute("aria-activedescendant")).toBe(active);
+    items.value = [];
+    expect(controller.isOpen()).toBe(false);
+    await Promise.resolve();
+    expect(results).toEqual([]);
+    open.value = false;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(results).toEqual([{ reason: "escape-key", source: "keyboard", value: "" }]);
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("a hidden popup waits for a close proposal, and abort and unmount each settle once", async () => {
+  const controller = createAutocompleteController();
+  const open = signal(false);
+  let acceptClose = false;
+  const view = mount(
+    <Autocomplete
+      items={[]}
+      controller={controller}
+      open={open}
+      onOpenChange={(next) => {
+        if (next || acceptClose) open.value = next;
+      }}
+    >
+      <AutocompleteInput />
+      <AutocompleteContent>
+        <AutocompleteList />
+      </AutocompleteContent>
+    </Autocomplete>,
+  );
+  let removed = false;
+  try {
+    const results: unknown[] = [];
+    void controller.open().then((result) => results.push(result));
+    expect(controller.close()).toBe(true);
+    await Promise.resolve();
+    expect(results).toEqual([]);
+    open.value = false;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(results).toEqual([{ reason: "imperative", source: "programmatic", value: "" }]);
+
+    acceptClose = true;
+    const request = new AbortController();
+    const aborted = controller.open({ signal: request.signal });
+    request.abort();
+    expect(open.value).toBe(false);
+    expect(await aborted).toEqual({ reason: "abort", source: "programmatic", value: "" });
+
+    const unmounted = controller.open({ signal: request.signal });
+    expect(await unmounted).toEqual({ reason: "abort", source: "programmatic", value: "" });
+    const pending = controller.open();
+    await view.unmount();
+    removed = true;
+    expect(await pending).toEqual({ reason: "unmount", source: "programmatic", value: "" });
+  } finally {
+    if (!removed) await view.unmount();
+  }
+});
+
+test("an owner's synchronous close is programmatic when the keyboard proposal was canceled", async () => {
+  const controller = createAutocompleteController();
+  const open = signal(false);
+  const view = mount(
+    <Autocomplete
+      items={[{ value: "one" }]}
+      controller={controller}
+      open={open}
+      onOpenChange={(next, details) => {
+        batch(() => {
+          open.value = next;
+        });
+        if (!next) details.cancel();
+      }}
+    >
+      <AutocompleteInput />
+      <AutocompleteContent>
+        <AutocompleteList />
+      </AutocompleteContent>
+    </Autocomplete>,
+  );
+  try {
+    const result = controller.open();
+    view.key(view.root.querySelector("input")!, "Escape");
+    expect(await result).toEqual({ reason: "imperative", source: "programmatic", value: "" });
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("controller proposals and the native free-text value use the same single-line text", async () => {
+  const controller = createAutocompleteController();
+  const proposals: string[] = [];
+  const view = mount(
+    <Autocomplete
+      items={[]}
+      controller={controller}
+      defaultValue={"initial\nline"}
+      onValueChange={(next) => {
+        proposals.push(next);
+      }}
+    >
+      <AutocompleteInput />
+      <AutocompleteContent>
+        <AutocompleteList />
+      </AutocompleteContent>
+    </Autocomplete>,
+  );
+  try {
+    const input = view.root.querySelector("input")!;
+    expect(controller.getValue()).toBe(input.value);
+    expect(controller.setValue("free\r\ntext")).toBe(true);
+    expect(proposals).toEqual(["freetext"]);
+    await Promise.resolve();
+    expect(controller.getValue()).toBe(input.value);
   } finally {
     await view.unmount();
   }

@@ -123,6 +123,40 @@ const parts = (
   </>
 );
 
+test("the open result follows the controlled request when the suggestion surface is unavailable", async () => {
+  const controller = createComboboxController();
+  const open = signal(false);
+  const disabled = signal(false);
+  const view = mount(
+    <Combobox
+      items={items}
+      controller={controller}
+      open={open}
+      disabled={disabled}
+      onOpenChange={(next) => {
+        if (next) open.value = true;
+      }}
+    >
+      {parts}
+    </Combobox>,
+  );
+  try {
+    const results: unknown[] = [];
+    void controller.open().then((result) => results.push(result));
+    const input = view.root.querySelector('input[role="combobox"]')!;
+    view.key(input, "Escape");
+    disabled.value = true;
+    expect(controller.isOpen()).toBe(false);
+    await Promise.resolve();
+    expect(results).toEqual([]);
+    open.value = false;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(results).toEqual([{ reason: "escape-key", source: "keyboard", value: null }]);
+  } finally {
+    await view.unmount();
+  }
+});
+
 test("static output exposes one labeled native select with a disabled placeholder", () => {
   const runtime = createRuntime();
   runtime.use(createMeowtail());

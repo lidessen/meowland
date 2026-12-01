@@ -756,15 +756,17 @@
       },
       {
         "name": "name",
-        "type": "string",
+        "type": "MaybeSignal<string | undefined>",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Live. The field name used in native form data.",
+        "liveness": "signal"
       },
       {
         "name": "form",
         "type": "string",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Fixed for the mount. Associates the field with a form by its ID.",
+        "liveness": "fixed"
       },
       {
         "name": "controller",

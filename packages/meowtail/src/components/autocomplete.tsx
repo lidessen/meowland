@@ -26,6 +26,8 @@ import {
   type PopupAnchor,
 } from "../internal/popup";
 import { shortcutOrigin } from "../internal/shortcuts";
+import { createSuggestionPopupSession } from "../internal/suggestion-popup-session";
+import { normalizeSingleLineText } from "../internal/text-control";
 import { activeElementInRoot } from "../shared/dom-root";
 import { registerFieldControlId } from "../internal/field-control-context";
 import {
@@ -114,7 +116,9 @@ export interface AutocompleteProps extends Props {
   readOnly?: MaybeSignal<boolean>;
   required?: MaybeSignal<boolean>;
   loading?: MaybeSignal<boolean>;
-  name?: string;
+  /** Live. The field name used in native form data. */
+  name?: MaybeSignal<string | undefined>;
+  /** Fixed for the mount. Associates the field with a form by its ID. */
   form?: string;
   controller?: AutocompleteController;
   render?: (props: Props, state: AutocompleteState) => Child;
@@ -139,7 +143,7 @@ interface Scope {
   inputIdInput: ReturnType<typeof signal<MaybeSignal<string | undefined>>>;
   listId: ReturnType<typeof signal<string>>;
   rootProps: Props;
-  name?: string;
+  name?: AutocompleteProps["name"];
   form?: string;
   required: MaybeSignal<boolean>;
   loading: MaybeSignal<boolean>;
@@ -219,7 +223,7 @@ export function Autocomplete(
     console.warn("Autocomplete received both value and defaultValue; value owns the state.");
   if (development && open !== undefined && authoredDefaultOpen !== undefined)
     console.warn("Autocomplete received both open and defaultOpen; open owns the state.");
-  const defaultValue = authoredDefaultValue ?? "";
+  const defaultValue = normalizeSingleLineText(authoredDefaultValue ?? "");
   const defaultOpen = authoredDefaultOpen ?? false;
   const base = typeof providedId === "string" ? providedId : elementId("autocomplete");
   const inputIdInput = signal<MaybeSignal<string | undefined>>(providedId ?? base);
@@ -244,8 +248,11 @@ export function Autocomplete(
       );
     return data.items;
   });
+  const text = derived(() =>
+    value === undefined ? localValue.value : normalizeSingleLineText(unwrap(value)),
+  );
   const state: AutocompleteState = {
-    value: derived(() => unwrap(value === undefined ? localValue : value)),
+    value: text,
     open: derived(
       () =>
         !!unwrap(requested) &&
@@ -253,23 +260,16 @@ export function Autocomplete(
         !unwrap(readOnly) &&
         (records.value.length > 0 ||
           !!unwrap(loading) ||
-          (hasEmpty.value &&
-            (value === undefined ? localValue.value : unwrap(value)).trim() !== "")),
+          (hasEmpty.value && text.value.trim() !== "")),
     ),
     disabled: derived(() => !!unwrap(disabled)),
     readOnly: derived(() => !!unwrap(readOnly)),
   };
   let alive = true;
-  let pending: ((result: AutocompleteResult) => void) | undefined;
-  let pendingCleanup = () => {};
-  let closeResult: AutocompleteResult | undefined;
-  const finish = (result: AutocompleteResult) => {
-    const resolve = pending;
-    pending = undefined;
-    pendingCleanup();
-    pendingCleanup = () => {};
-    resolve?.(result);
-  };
+  const session = createSuggestionPopupSession<
+    typeof state.value.value,
+    AutocompleteOpenChangeReason
+  >(requested, () => state.value.value);
   const elements = new Map<string, Set<HTMLElement>>();
   const elementRevision = signal(0);
   const elementFor = (key: string) => {
@@ -300,6 +300,7 @@ export function Autocomplete(
     event?: Event,
     source?: "agent",
   ) => {
+    next = normalizeSingleLineText(next);
     if (!canWrite() || next === state.value.value || (value !== undefined && !onValueChange))
       return false;
     const details = createChangeDetails(reason, event, source);
@@ -328,17 +329,14 @@ export function Autocomplete(
       if (!unwrap(dismissible)) return false;
     }
     const details = createChangeDetails(reason, event, source);
-    onOpenChange?.(next, details);
-    if (details.canceled) return false;
-    if (!next) closeResult = { reason, source: details.source, value: state.value.value };
-    if (open === undefined) localOpen.value = next;
-    if (!next) active.value = null;
-    popup.sync();
-    if (!next && !state.open.value && pending) {
-      finish(closeResult!);
-      closeResult = undefined;
-    }
-    return true;
+    const apply = () => {
+      onOpenChange?.(next, details);
+      if (details.canceled) return false;
+      if (open === undefined) localOpen.value = next;
+      popup.sync();
+      return true;
+    };
+    return next ? apply() : session.close(details, apply);
   };
   const reveal = (key: string) =>
     queueMicrotask(() => {
@@ -432,8 +430,8 @@ export function Autocomplete(
     accept(key, event) {
       const item = records.value.find((item) => item.value === key && !item.disabled);
       if (!item || !elementFor(key)) return;
-      const accepted =
-        item.value === state.value.value || requestValue(item.value, "item-press", event);
+      const next = normalizeSingleLineText(item.value);
+      const accepted = next === state.value.value || requestValue(next, "item-press", event);
       if (scope.input) scope.input.value = state.value.value;
       if (accepted) requestOpen(false, "item-press", event);
     },
@@ -443,13 +441,8 @@ export function Autocomplete(
     },
   };
   const offOpen = state.open.subscribe((next) => {
+    if (!next) active.value = null;
     popup.sync();
-    if (!next && pending && !unwrap(requested)) {
-      finish(
-        closeResult ?? { reason: "imperative", source: "programmatic", value: state.value.value },
-      );
-      closeResult = undefined;
-    }
   });
   const offItems = isSignal(items)
     ? items.subscribe(() => {
@@ -484,27 +477,13 @@ export function Autocomplete(
         requestOpen(next, options?.reason ?? "imperative", options?.event),
       close: () => requestOpen(false, "imperative"),
       focus,
-      open(options) {
-        if (pending) finish({ reason: "abort", source: "programmatic", value: state.value.value });
-        if (options?.signal?.aborted)
-          return Promise.resolve({
-            reason: "abort",
-            source: "programmatic",
-            value: state.value.value,
-          });
-        return new Promise((resolve) => {
-          pending = resolve;
-          const abort = () => {
-            finish({ reason: "abort", source: "programmatic", value: state.value.value });
-            requestOpen(false, "imperative");
-          };
-          options?.signal?.addEventListener("abort", abort, { once: true });
-          pendingCleanup = () => options?.signal?.removeEventListener("abort", abort);
-          if (!unwrap(requested) && !requestOpen(true, "imperative"))
-            finish({ reason: "imperative", source: "programmatic", value: state.value.value });
-          else focus();
-        });
-      },
+      open: (options) =>
+        session.open(
+          options?.signal,
+          () => requestOpen(true, "imperative"),
+          () => requestOpen(false, "imperative"),
+          focus,
+        ),
     });
   }
   component.onCleanup(() => {
@@ -512,7 +491,7 @@ export function Autocomplete(
     offOpen();
     offItems();
     listbox.dispose();
-    finish({ reason: "unmount", source: "programmatic", value: state.value.value });
+    session.dispose();
     if (controller) controllers.delete(controller);
   });
   const bindings: Props = {
@@ -561,6 +540,12 @@ export function AutocompleteInput({ render, ref, ...props }: AutocompletePartPro
   const compositionValue = signal(scope.state.value.value);
   const displayedValue = derived(() =>
     composingState.value ? compositionValue.value : scope.state.value.value,
+  );
+  const invalid = deferStaticAttribute(
+    derived(() => {
+      const value = unwrap(props["aria-invalid"] ?? scope.rootProps["aria-invalid"]);
+      return typeof value === "boolean" ? String(value) : value;
+    }),
   );
   let compositionFinished = false;
   let previousSelection:
@@ -612,17 +597,14 @@ export function AutocompleteInput({ render, ref, ...props }: AutocompletePartPro
     "data-required": derived(() => !!unwrap(scope.required)),
     "data-disabled": scope.state.disabled,
     "data-readonly": scope.state.readOnly,
-    "data-invalid": derived(() => {
-      const invalid = unwrap(props["aria-invalid"] ?? scope.rootProps["aria-invalid"]);
-      return invalid === true || invalid === "true";
-    }),
+    "data-invalid": deferStaticAttribute(derived(() => invalid.value === "true")),
     "aria-autocomplete": "list",
     "aria-haspopup": "listbox",
     "aria-expanded": derived(() => String(scope.state.open.value)),
     "aria-controls": deferStaticAttribute(scope.listId),
     "aria-activedescendant": derived(() => scope.activeId()),
     "aria-describedby": props["aria-describedby"] ?? scope.rootProps["aria-describedby"],
-    "aria-invalid": props["aria-invalid"] ?? scope.rootProps["aria-invalid"],
+    "aria-invalid": invalid,
     value: displayedValue,
     onBeforeInput(event: InputEvent) {
       if (typeof props.onBeforeInput === "function") props.onBeforeInput(event);

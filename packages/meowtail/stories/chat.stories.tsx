@@ -22,6 +22,9 @@ import {
   Icon,
   IconButton,
   AssistantMark,
+  ChatMessageAvatar,
+  ChatComposerHint,
+  ChatToolCallDetail,
 } from "meowtail";
 import { Note } from "./specimen";
 
@@ -65,8 +68,11 @@ export const MessagePartsStory = defineStory({
             role="assistant"
             author="Assistant handling the component review"
             timestamp="09:41"
-            avatar={<AssistantMark />}
           >
+            <ChatMessageAvatar>
+              <AssistantMark />
+            </ChatMessageAvatar>
+
             <p>
               The title, author, and actions must keep the reading order together. Longer paths
               should also stay inside the current container:
@@ -93,17 +99,17 @@ export const MessagePartsStory = defineStory({
             author="Assistant handling the component review"
             continuation
             timestamp="09:42"
-            avatar={<AssistantMark />}
           >
+            <ChatMessageAvatar>
+              <AssistantMark />
+            </ChatMessageAvatar>
             Continues the previous reply in the same column: the avatar slot stays but goes blank,
             and the author line keeps the turn attributed.
           </ChatMessage>
-          <ChatMessage
-            role="user"
-            author="You"
-            timestamp="09:43"
-            avatar={<Icon name="user-round" />}
-          >
+          <ChatMessage role="user" author="You" timestamp="09:43">
+            <ChatMessageAvatar>
+              <Icon name="user-round" />
+            </ChatMessageAvatar>
             Keep the relationship between input, messages, and attachments, and make sure long
             content stays fully readable.
           </ChatMessage>
@@ -222,9 +228,12 @@ export const ComposerRecoveryStory = defineStory({
           onValueChange={edit}
           onSubmit={submit}
           submitLabel="Submit check"
-          hint="Local send simulation: you can keep writing while waiting, and the latest draft is not cleared."
-          hintId="recovery-hint"
         >
+          <ChatComposerHint id="recovery-hint">
+            Local send simulation: you can keep writing while waiting, and the latest draft is not
+            cleared.
+          </ChatComposerHint>
+
           <IconButton aria-label="Attachments not available yet" disabled>
             <Icon name="plus" />
           </IconButton>
@@ -288,19 +297,19 @@ export const ExecutionDetailsStory = defineStory({
       </ChatProcess>
       {(["running", "success", "waiting", "error"] as const).map((state) => (
         <section className="workshop-section" aria-label={`${state} execution state`}>
-          <ChatToolCall
-            icon="list-checks"
-            tool={`Component check · ${state}`}
-            status={state}
-            detail="The plain carrier shows the evidence directly."
-          ></ChatToolCall>
+          <ChatToolCall icon="list-checks" tool={`Component check · ${state}`} status={state}>
+            <ChatToolCallDetail>The plain carrier shows the evidence directly.</ChatToolCallDetail>
+          </ChatToolCall>
           <ChatToolCall
             icon="list-checks"
             tool={`Expand the full check details and follow-up notes for ${state}`}
             status={state}
             collapsible
-            detail="The summary and details belong to the same execution."
           >
+            <ChatToolCallDetail>
+              The summary and details belong to the same execution.
+            </ChatToolCallDetail>
+
             <p>
               Continue checking how the long path
               packages/meowtail/src/theme/components-and-conversation-state-review.ts is displayed.
@@ -415,8 +424,9 @@ Exit code 0`}</code>
             status="running"
             collapsible
             open
-            detail="Started checking Meowtail; no final result yet."
           >
+            <ChatToolCallDetail>Started checking Meowtail; no final result yet.</ChatToolCallDetail>
+
             <pre>
               <code>{`$ bun run --filter meowtail typecheck
 Checking packages/meowtail/src/chat/tool-call.tsx`}</code>
@@ -427,8 +437,11 @@ Checking packages/meowtail/src/chat/tool-call.tsx`}</code>
             tool="Install project dependencies"
             status="waiting"
             collapsible
-            detail="Waiting for permission to access the dependency repository; nothing installed yet."
           >
+            <ChatToolCallDetail>
+              Waiting for permission to access the dependency repository; nothing installed yet.
+            </ChatToolCallDetail>
+
             <p>
               <code>bun install</code> needs to download the missing dependencies. During the wait,
               file changes that are already done are kept.

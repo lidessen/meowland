@@ -3,7 +3,7 @@ import { derived, signal, unwrap, type ReadableSignal, type Signal } from "meowj
 // Fragment is required by the classic JSX transform for process status content.
 // eslint-disable-next-line no-unused-vars
 import { Fragment } from "meowjsx";
-import { ChatMessage, ChatMessageActionGroup } from "./message";
+import { ChatMessage, ChatMessageActionGroup, ChatMessageHeader } from "./message";
 import { ChatBubble } from "./bubble";
 import { ChatAttachments } from "./attachments";
 import { ChatToolCall } from "./tool-call";
@@ -299,10 +299,8 @@ export function AssistantMessageView(
       data-assistant-role={value.value.role}
       ref={context.parts.root}
     >
-      <ChatMessage
-        role={value.value.role}
-        author=""
-        header={
+      <ChatMessage role={value.value.role} author="" surface="none">
+        <ChatMessageHeader>
           <div data-assistant-message-header>
             <strong>{derived(() => value.value.author)}</strong>
             <time>{derived(() => value.value.timestamp ?? "")}</time>
@@ -312,9 +310,7 @@ export function AssistantMessageView(
               )}
             </span>
           </div>
-        }
-        surface="none"
-      >
+        </ChatMessageHeader>
         {keyed(
           parts,
           (part) => `${part.id}:${part.kind}`,

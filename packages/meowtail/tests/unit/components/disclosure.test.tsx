@@ -1,22 +1,16 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { Disclosure, createMeowtail } from "meowtail";
+import { Disclosure, DisclosureSummary, createMeowtail } from "meowtail";
 
 test("Disclosure retains native semantics and host slots through its stable part contract", () => {
   const runtime = createRuntime();
   runtime.use(createMeowtail());
   const web = createWebRenderer(runtime);
   const view = (
-    <Disclosure
-      summary="Execution details"
-      open
-      id="run-details"
-      className="host"
-      summaryClassName="host-summary"
-      contentClassName="host-content"
-    >
+    <Disclosure open id="run-details" className="host" contentClassName="host-content">
       <p>Check results</p>
+      <DisclosureSummary className="host-summary">Execution details</DisclosureSummary>
     </Disclosure>
   );
   const html = web.renderToHtml(view);
@@ -26,4 +20,16 @@ test("Disclosure retains native semantics and host slots through its stable part
   expect(html).toContain('class="host-content"');
   expect(html).toContain('data-slot="disclosure-summary"');
   expect(html).toContain('id="run-details"');
+  expect(html.indexOf("<summary")).toBeLessThan(html.indexOf("Check results"));
+});
+
+test("a disclosure without a summary part keeps native details valid", () => {
+  const runtime = createRuntime();
+  runtime.use(createMeowtail());
+  const html = createWebRenderer(runtime).renderToHtml(
+    <Disclosure>
+      <p>Body</p>
+    </Disclosure>,
+  );
+  expect(html).toMatch(/<details[^>]*><summary[^>]*>/);
 });

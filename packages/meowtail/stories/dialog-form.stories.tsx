@@ -22,6 +22,7 @@ import {
   Icon,
   IconButton,
   Input,
+  PageFrameHeader,
 } from "meowtail";
 import { Note } from "./specimen";
 
@@ -56,10 +57,8 @@ export const DialogFormStory = defineStory({
           The local sample has not been modified yet.
         </Note>
         <DialogContent keepMounted>
-          <DialogPanel
-            render={(part) => <form {...part} />}
-            method="dialog"
-            header={
+          <DialogPanel render={(part) => <form {...part} />} method="dialog">
+            <PageFrameHeader>
               <DialogHeader>
                 <DialogHeaderIdentity>
                   <DialogHeaderEyebrow>{"Pre-delivery check"}</DialogHeaderEyebrow>
@@ -88,8 +87,8 @@ export const DialogFormStory = defineStory({
                   }
                 </DialogHeaderActions>
               </DialogHeader>
-            }
-          >
+            </PageFrameHeader>
+
             <Field>
               <FieldLabel>Description title</FieldLabel>
               <FieldControl>

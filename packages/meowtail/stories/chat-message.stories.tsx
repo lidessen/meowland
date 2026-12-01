@@ -17,6 +17,10 @@ import {
   ChatToolCall,
   Stack,
   AssistantMark,
+  ChatMessageFooter,
+  ChatMessageHeader,
+  ChatToolCallDetail,
+  ChatMessageAvatar,
 } from "meowtail";
 import { Measure, Note } from "./specimen";
 
@@ -199,13 +203,11 @@ export const ChatMessageCompositionStory = defineStory({
       <Stack>
         <ChatFrame>
           <ChatMessageList ariaLabel="Message composition example">
-            <ChatMessage
-              role="user"
-              author="You"
-              timestamp="14:20"
-              surface="none"
-              footer={<span>Delivered</span>}
-            >
+            <ChatMessage role="user" author="You" timestamp="14:20" surface="none">
+              <ChatMessageFooter>
+                <span>Delivered</span>
+              </ChatMessageFooter>
+
               <ChatAttachments
                 items={[
                   {
@@ -224,18 +226,17 @@ export const ChatMessageCompositionStory = defineStory({
                 </p>
               </ChatBubble>
             </ChatMessage>
-            <ChatMessage
-              role="assistant"
-              author="Assistant"
-              surface="none"
-              header={
+            <ChatMessage role="assistant" author="Assistant" surface="none">
+              <ChatMessageHeader>
                 <>
                   <strong>Assistant</strong>
                   <span>Investigation record · Static example</span>
                 </>
-              }
-              footer={<span>No real request ran; the suggestion waits for your confirmation.</span>}
-            >
+              </ChatMessageHeader>
+              <ChatMessageFooter>
+                <span>No real request ran; the suggestion waits for your confirmation.</span>
+              </ChatMessageFooter>
+
               <ChatBubble>
                 <p>
                   <strong>
@@ -246,13 +247,11 @@ export const ChatMessageCompositionStory = defineStory({
                 </p>
               </ChatBubble>
               <ChatProcess summary="View investigation evidence · 2 items">
-                <ChatToolCall
-                  icon="file-text"
-                  tool="Read request log"
-                  status="success"
-                  collapsible
-                  detail="In this example the second request finished first."
-                >
+                <ChatToolCall icon="file-text" tool="Read request log" status="success" collapsible>
+                  <ChatToolCallDetail>
+                    In this example the second request finished first.
+                  </ChatToolCallDetail>
+
                   <p>
                     14:20:01 searched for “components”; 14:20:02 searched for “component library”.
                   </p>
@@ -262,8 +261,11 @@ export const ChatMessageCompositionStory = defineStory({
                   tool="Check the result write path"
                   status="success"
                   collapsible
-                  detail="The callback replaces the list directly, without an identity check."
                 >
+                  <ChatToolCallDetail>
+                    The callback replaces the list directly, without an identity check.
+                  </ChatToolCallDetail>
+
                   <p>Fix location: the result submission callback.</p>
                 </ChatToolCall>
               </ChatProcess>
@@ -298,13 +300,11 @@ export const ChatMessageCompositionStory = defineStory({
                 </ChatMessageActions>
               </ChatMessageActionGroup>
             </ChatMessage>
-            <ChatMessage
-              role="user"
-              author="You"
-              status="error"
-              surface="none"
-              footer={<span>Send failed; the draft is still local.</span>}
-            >
+            <ChatMessage role="user" author="You" status="error" surface="none">
+              <ChatMessageFooter>
+                <span>Send failed; the draft is still local.</span>
+              </ChatMessageFooter>
+
               <ChatBubble variant="filled">
                 <p>Apply this fix, and add a test for out-of-order responses while you're at it.</p>
               </ChatBubble>
@@ -360,8 +360,9 @@ export const ChatProcessDetailStory = defineStory({
             icon="search"
             tool="Verify quick successive input and list recovery after clearing the search term"
             status="waiting"
-            detail="Requires a connection to the real service."
-          ></ChatToolCall>
+          >
+            <ChatToolCallDetail>Requires a connection to the real service.</ChatToolCallDetail>
+          </ChatToolCall>
         </ChatProcess>
       </Stack>
     </Measure>
@@ -413,7 +414,11 @@ const rows = (wrap: boolean): Child[] => {
     ),
     shape(
       <ChatMessageListItem>
-        <ChatMessage role="assistant" author="Assistant" avatar={<AssistantMark />} surface="none">
+        <ChatMessage role="assistant" author="Assistant" surface="none">
+          <ChatMessageAvatar>
+            <AssistantMark />
+          </ChatMessageAvatar>
+
           <ChatBubble>
             <p>Consecutive messages stay compact.</p>
           </ChatBubble>
@@ -422,13 +427,11 @@ const rows = (wrap: boolean): Child[] => {
     ),
     shape(
       <ChatMessageListItem continuation>
-        <ChatMessage
-          role="assistant"
-          author="Assistant"
-          avatar={<AssistantMark />}
-          continuation
-          surface="none"
-        >
+        <ChatMessage role="assistant" author="Assistant" continuation surface="none">
+          <ChatMessageAvatar>
+            <AssistantMark />
+          </ChatMessageAvatar>
+
           <ChatBubble>
             <p>The next part of the same answer is only a small step away.</p>
           </ChatBubble>

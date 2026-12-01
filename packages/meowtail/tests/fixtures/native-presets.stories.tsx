@@ -19,6 +19,7 @@ import {
   ImageLightboxCaption,
   ImageLightboxClose,
   PageFrame,
+  PageFrameHeader,
 } from "meowtail";
 
 const image =
@@ -58,11 +59,11 @@ export const NativePresetsStory = defineStory({
         >
           <DrawerTrigger>Open drawer</DrawerTrigger>
           <DrawerContent aria-label="Test navigation">
-            <PageFrame
-              variant="workspace"
-              scrollOwner="layout"
-              header={<DrawerClose>Close drawer</DrawerClose>}
-            >
+            <PageFrame variant="workspace" scrollOwner="layout">
+              <PageFrameHeader>
+                <DrawerClose>Close drawer</DrawerClose>
+              </PageFrameHeader>
+
               <Dialog>
                 <DialogTrigger>Open nested dialog</DialogTrigger>
                 <DialogContent aria-label="Nested dialog">

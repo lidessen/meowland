@@ -2,13 +2,22 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { unwrap } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { ChatComposer } from "../../../src/chat/composer";
+import {
+  ChatComposer,
+  ChatComposerAttachments,
+  ChatComposerTrailing,
+  ChatComposerHint,
+} from "../../../src/chat/composer";
 import { ChatAttachments } from "../../../src/chat/attachments";
 import { createMeowtail } from "meowtail";
 
 test("composer places supplied attachments within the form without owning uploads", () => {
   const html = createWebRenderer(createRuntime()).renderToHtml(
-    <ChatComposer inputLabel="Work draft" attachments={<span>Materials to send</span>}>
+    <ChatComposer inputLabel="Work draft">
+      <ChatComposerAttachments>
+        <span>Materials to send</span>
+      </ChatComposerAttachments>
+
       <button type="button">Add materials</button>
     </ChatComposer>,
   );
@@ -56,13 +65,15 @@ test("composer keeps writing controls on one surface and its hint after the surf
   const runtime = createRuntime();
   runtime.use(createMeowtail());
   const html = createWebRenderer(runtime).renderToHtml(
-    <ChatComposer
-      inputLabel="Work draft"
-      attachments={<span>Materials to send</span>}
-      trailing={<span>Selected model</span>}
-      hint="Use Send to submit"
-      hintId="work-draft-hint"
-    >
+    <ChatComposer inputLabel="Work draft">
+      <ChatComposerAttachments>
+        <span>Materials to send</span>
+      </ChatComposerAttachments>
+      <ChatComposerTrailing>
+        <span>Selected model</span>
+      </ChatComposerTrailing>
+      <ChatComposerHint id="work-draft-hint">Use Send to submit</ChatComposerHint>
+
       <button type="button">Add materials</button>
     </ChatComposer>,
   );

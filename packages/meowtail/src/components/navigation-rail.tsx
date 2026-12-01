@@ -16,6 +16,7 @@ import {
   type ReadableSignal,
 } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
+import { takeParts } from "../internal/part-scope";
 import { elementId } from "../shared/element-id";
 
 export interface NavigationRailState {
@@ -44,8 +45,7 @@ export interface NavigationRailItemProps extends Props {
   current?: MaybeSignal<boolean>;
   /** An attention marker shown in the compact rail. */
   dot?: MaybeSignal<"warning" | "accent" | undefined>;
-  /** Replaces the default decorative indicator; this structural slot is fixed for the mount. */
-  indicator?: Child;
+  indicator?: never;
   render?: PartRender<NavigationRailItemState>;
   as?: never;
   href?: never;
@@ -184,9 +184,11 @@ NavigationRailFooter.meta = { name: "navigation-rail-footer", parts: ["root"] } 
 
 /** A native button by default. Use render to supply a link or router element. */
 export function NavigationRailItem(
-  { current = false, dot, indicator, render, children, ref, ...props }: NavigationRailItemProps,
+  { current = false, dot, render, children, ref, ...props }: NavigationRailItemProps,
   context: Context<typeof NavigationRailItem>,
 ) {
+  // An author's own indicator part replaces the default one.
+  const custom = takeParts(children, NavigationRailItemIndicator).parts[0].length > 0;
   const state: NavigationRailItemState = { current: derived(() => Boolean(unwrap(current))) };
   const bindings: Props = {
     ...props,
@@ -195,7 +197,7 @@ export function NavigationRailItem(
     "data-current": derived(() => (state.current.value ? "" : undefined)),
     "data-dot": dot,
     ref: [composePartRef(context.parts.root), ref],
-    children: [children, indicator === undefined ? <NavigationRailItemIndicator /> : indicator],
+    children: custom ? children : [children, <NavigationRailItemIndicator />],
   };
   return render ? render(bindings, state) : <button type="button" {...bindings} />;
 }

@@ -61,32 +61,11 @@
   {
     "name": "action-rail",
     "symbol": "ActionRail",
-    "description": "An action row with wrapping groups. The rail owns order, start/end anchoring, the gap between groups and the rule that the submit action stays visible; callers pass actions.",
+    "description": "An action row with wrapping groups. Compose it from `ActionRailLeading`, `ActionRailTrailing` and `ActionRailSubmit` as direct children, in any order: the rail lifts them out by component identity, keeps each group in its own column (an omitted one stays an empty column) and owns order, start/end anchoring, the gap between groups and the rule that the submit action stays visible. Any other child is not rendered.",
     "status": "Beta",
     "parts": ["root", "leading", "trailing", "submit"],
     "options": {},
     "props": [
-      {
-        "name": "leading",
-        "type": "Child",
-        "optional": true,
-        "description": "Actions anchored to the start of the row.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "trailing",
-        "type": "Child",
-        "optional": true,
-        "description": "Selection or secondary actions that stay together before the submit action.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "submit",
-        "type": "Child",
-        "optional": true,
-        "description": "The final action; flexible leading and trailing actions wrap to keep it visible.",
-        "liveness": "unknown"
-      },
       {
         "name": "className",
         "type": "Props[\"className\"]",
@@ -288,12 +267,6 @@
         "liveness": "unknown"
       },
       {
-        "name": "trailing",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
         "name": "bind",
         "type": "(binding: AssistantComposerBinding) => void",
         "optional": true,
@@ -301,7 +274,7 @@
         "liveness": "unknown"
       }
     ],
-    "extends": [],
+    "extends": ["Props"],
     "behaviors": [],
     "examples": []
   },
@@ -1292,7 +1265,7 @@
   {
     "name": "chat-composer",
     "symbol": "ChatComposer",
-    "description": "The message input of a conversation, with attachments, choices, suggestions and send.",
+    "description": "The message input of a conversation, with attachments, choices, suggestions and send. Compose its regions as direct children: a `ChatComposerAttachments` above the field, a `ChatComposerTrailing` with the choices beside send, a `ChatComposerHint` below the surface (the textarea is described by it automatically) and a `ChatComposerSubmitContent` for the send button's visible content. The composer lifts them out by component identity; every other child is an action in front of them, such as an attach button.",
     "status": "Beta",
     "parts": [
       "root",
@@ -1304,6 +1277,7 @@
       "actions",
       "trailing",
       "submit",
+      "submitContent",
       "suggestions",
       "suggestionList",
       "suggestion",
@@ -1368,45 +1342,11 @@
         "liveness": "signal"
       },
       {
-        "name": "attachments",
-        "type": "Child",
-        "optional": true,
-        "description": "Draft attachments belong to the same writing surface; upload ownership stays with the host.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "trailing",
-        "type": "Child",
-        "optional": true,
-        "description": "Choices the draft is submitted with (model, project, priority) beside the send action, usually host-controlled Selects; options and state belong to the host.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "hint",
-        "type": "Child",
-        "optional": true,
-        "description": "Supporting instructions below the writing surface, associated through hintId.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "hintId",
-        "type": "string",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
         "name": "submitLabel",
         "type": "MaybeSignal<string>",
         "optional": true,
         "default": "\"Send\"",
         "liveness": "signal"
-      },
-      {
-        "name": "submitContent",
-        "type": "Child",
-        "optional": true,
-        "description": "Visible action content; the accessible name always comes from submitLabel.",
-        "liveness": "unknown"
       },
       {
         "name": "disabled",
@@ -1593,7 +1533,7 @@
   {
     "name": "chat-message",
     "symbol": "ChatMessage",
-    "description": "One message in a conversation: the author, the time, the body and its actions. Put the actions in a `ChatMessageActionGroup` among the children; it renders after the content and footer instead of inside the message surface.",
+    "description": "One message in a conversation: the author, the time, the body and its actions. Compose the regions as direct children: a `ChatMessageAvatar` in front of the body, a `ChatMessageHeader` that replaces the author line, a `ChatMessageFooter` after the content and a `ChatMessageActionGroup` after the footer. The message lifts them out by component identity; every other child is the content inside the message surface.",
     "status": "Beta",
     "parts": [
       "root",
@@ -1646,24 +1586,6 @@
         "type": "MaybeSignal<Partial<ChatMessageLabels>>",
         "optional": true,
         "liveness": "signal"
-      },
-      {
-        "name": "avatar",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "header",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "footer",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
       },
       {
         "name": "surface",
@@ -1910,7 +1832,7 @@
   {
     "name": "chat-task",
     "symbol": "ChatTask",
-    "description": "A task record, not an executable task or a whole-card control.",
+    "description": "A task record, not an executable task or a whole-card control. Put a `ChatTaskFooter` among the children for buttons and resource links; the task lifts it out below its content, and every other child is the content.",
     "status": "Beta",
     "parts": [
       "root",
@@ -1974,13 +1896,6 @@
         "optional": true,
         "description": "Explicit host progress only. Missing progress does not imply zero progress.",
         "liveness": "signal"
-      },
-      {
-        "name": "footer",
-        "type": "Child",
-        "optional": true,
-        "description": "Compose ordinary buttons and resource links outside the task's content.",
-        "liveness": "unknown"
       }
     ],
     "extends": ["Props"],
@@ -1990,7 +1905,7 @@
   {
     "name": "chat-tool-call",
     "symbol": "ChatToolCall",
-    "description": "One tool call in an assistant's work: what ran, on what, and how it ended.",
+    "description": "One tool call in an assistant's work: what ran, on what, and how it ended. Put a `ChatToolCallDetail` among the children for a line under the header; the call lifts it out in front of the body, and every other child is the body.",
     "status": "Beta",
     "parts": [
       "root",
@@ -2051,12 +1966,6 @@
         "optional": true,
         "description": "The host's account of the state (who or what is being waited on, why it failed).",
         "liveness": "signal"
-      },
-      {
-        "name": "detail",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
       },
       {
         "name": "icon",
@@ -2612,7 +2521,7 @@
   {
     "name": "composer-panel",
     "symbol": "ComposerPanel",
-    "description": "A ChatComposer and optional page-level meta row. The composer keeps its single writing surface and external hint; this panel owns the surrounding composition.",
+    "description": "A ChatComposer and optional page-level meta row. The composer keeps its single writing surface and external hint; this panel owns the surrounding composition. Its children are the composer's, plus an optional `ComposerPanelMeta` that the panel lifts out below the writing surface.",
     "status": "Beta",
     "parts": ["root", "surface", "meta"],
     "options": {},
@@ -2656,44 +2565,10 @@
         "liveness": "signal"
       },
       {
-        "name": "attachments",
-        "type": "Child",
-        "optional": true,
-        "description": "Draft attachments belong to the same writing surface; upload ownership stays with the host.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "trailing",
-        "type": "Child",
-        "optional": true,
-        "description": "Choices the draft is submitted with (model, project, priority) beside the send action, usually host-controlled Selects; options and state belong to the host.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "hint",
-        "type": "Child",
-        "optional": true,
-        "description": "Supporting instructions below the writing surface, associated through hintId.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "hintId",
-        "type": "string",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
         "name": "submitLabel",
         "type": "MaybeSignal<string>",
         "optional": true,
         "liveness": "signal"
-      },
-      {
-        "name": "submitContent",
-        "type": "Child",
-        "optional": true,
-        "description": "Visible action content; the accessible name always comes from submitLabel.",
-        "liveness": "unknown"
       },
       {
         "name": "disabled",
@@ -2752,13 +2627,6 @@
         "name": "onInput",
         "type": "ChatComposerInput",
         "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "meta",
-        "type": "Child",
-        "optional": true,
-        "description": "Page-level facts below the writing surface, usually a MetaRow.",
         "liveness": "unknown"
       }
     ],
@@ -2861,17 +2729,11 @@
   {
     "name": "description-item",
     "symbol": "DescriptionItem",
-    "description": "A native description group; its value can compose text and existing layout components.",
+    "description": "A native description group. Put a `DescriptionItemTerm` among the children; the item lifts it out in front of the value, and every other child composes the value from text and existing layout components.",
     "status": "Beta",
     "parts": ["root", "term", "value"],
     "options": {},
     "props": [
-      {
-        "name": "term",
-        "type": "Child",
-        "optional": false,
-        "liveness": "unknown"
-      },
       {
         "name": "className",
         "type": "Props[\"className\"]",
@@ -3044,7 +2906,7 @@
   {
     "name": "dialog-panel",
     "symbol": "DialogPanel",
-    "description": "The body of a dialog, with an optional header that stays in place while the body scrolls.",
+    "description": "The body of a dialog. Its children are those of a `PageFrame`: put a `PageFrameHeader` among them for a header that stays in place while the body scrolls.",
     "status": "Beta",
     "parts": ["root"],
     "options": {},
@@ -3052,12 +2914,6 @@
       {
         "name": "render",
         "type": "(props: Props) => Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "header",
-        "type": "Child",
         "optional": true,
         "liveness": "unknown"
       },
@@ -3106,17 +2962,11 @@
   {
     "name": "disclosure",
     "symbol": "Disclosure",
-    "description": "A section the reader can expand and collapse. Native details owns expansion and keyboard behavior, independently of the theme.",
+    "description": "A section the reader can expand and collapse. Native details owns expansion and keyboard behavior, independently of the theme. Put a `DisclosureSummary` among the children: the disclosure lifts it out as the first child, as native details requires, and every other child is the content.",
     "status": "Beta",
     "parts": ["root", "summary", "icon", "content"],
     "options": {},
     "props": [
-      {
-        "name": "summary",
-        "type": "Child",
-        "optional": false,
-        "liveness": "unknown"
-      },
       {
         "name": "open",
         "type": "MaybeSignal<boolean>",
@@ -3131,12 +2981,6 @@
       },
       {
         "name": "className",
-        "type": "Props[\"className\"]",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "summaryClassName",
         "type": "Props[\"className\"]",
         "optional": true,
         "liveness": "unknown"
@@ -3217,7 +3061,7 @@
   {
     "name": "empty-state",
     "symbol": "EmptyState",
-    "description": "What a region shows while it has nothing: artwork, a title, a line of help and an optional next step.",
+    "description": "What a region shows while it has nothing: optional artwork, a title, a line of help and an optional next step. Add an `EmptyStateIllustration` above the title and an `EmptyStateAction` below the help as direct children; the state lifts them out by component identity and places them around the title, so the order of the children does not matter.",
     "status": "Beta",
     "parts": ["root", "illustration", "title", "description", "action"],
     "options": {
@@ -3238,19 +3082,6 @@
         "type": "string",
         "optional": true,
         "liveness": "unknown"
-      },
-      {
-        "name": "action",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "illustration",
-        "type": "Child",
-        "optional": true,
-        "description": "Artwork above the title. Omitted uses `EmptyStack`. `null` and `false` leave the illustration part out. Presence is fixed for the mount.",
-        "liveness": "fixed"
       },
       {
         "name": "className",
@@ -4608,13 +4439,6 @@
         "liveness": "signal"
       },
       {
-        "name": "indicator",
-        "type": "Child",
-        "optional": true,
-        "description": "Replaces the default decorative indicator; this structural slot is fixed for the mount.",
-        "liveness": "fixed"
-      },
-      {
         "name": "render",
         "type": "PartRender<NavigationRailItemState>",
         "optional": true,
@@ -5015,7 +4839,7 @@
   {
     "name": "page-frame",
     "symbol": "PageFrame",
-    "description": "A frame with fixed chrome and a body that takes the remaining space; the parent owns the chrome.",
+    "description": "A frame with fixed chrome and a body that takes the remaining space; the parent owns the chrome. Compose the chrome as direct children: a `PageFrameToolbar`, a `PageFrameHeader`, a `PageFrameNotice` and a `PageFrameFooter`. The frame lifts them out by component identity and lays them around the body in that order, whatever order they were written in; every other child is the body.",
     "status": "Beta",
     "parts": ["root", "toolbar", "header", "notice", "body", "footer"],
     "options": {
@@ -5037,32 +4861,6 @@
       }
     },
     "props": [
-      {
-        "name": "header",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "toolbar",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "notice",
-        "type": "Child",
-        "optional": true,
-        "description": "A full-width status or alert row between the header and the body.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "footer",
-        "type": "Child",
-        "optional": true,
-        "description": "A persistent region after the body, typically a composer or action bar.",
-        "liveness": "unknown"
-      },
       {
         "name": "className",
         "type": "Props[\"className\"]",

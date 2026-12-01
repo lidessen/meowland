@@ -28,6 +28,7 @@ import {
   DialogHeaderIdentity,
   DialogHeaderActions,
   Stack,
+  PageFrameHeader,
 } from "meowtail";
 import { Note } from "./specimen";
 
@@ -64,8 +65,8 @@ export const PopoverEscapeStory = defineStory({
           }}
         >
           <DialogContent keepMounted>
-            <DialogPanel
-              header={
+            <DialogPanel>
+              <PageFrameHeader>
                 <DialogHeader>
                   <DialogHeaderIdentity>
                     <DialogTitle
@@ -88,8 +89,8 @@ export const PopoverEscapeStory = defineStory({
                     }
                   </DialogHeaderActions>
                 </DialogHeader>
-              }
-            >
+              </PageFrameHeader>
+
               <Stack gap="section">
                 <p>
                   Input controls handle their own Escape first; if it is unhandled, the current

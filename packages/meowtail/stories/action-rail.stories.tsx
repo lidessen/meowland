@@ -1,6 +1,12 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { ActionRail, Button } from "meowtail";
+import {
+  ActionRail,
+  ActionRailLeading,
+  ActionRailSubmit,
+  ActionRailTrailing,
+  Button,
+} from "meowtail";
 import { Specimen, Specimens } from "./specimen";
 
 export const ActionRailStory = defineStory({
@@ -14,22 +20,30 @@ export const ActionRailStory = defineStory({
   render: () => (
     <Specimens>
       <Specimen label="Composer actions">
-        <ActionRail
-          role="group"
-          aria-label="Composer actions"
-          leading={<Button variant="quiet">Attach</Button>}
-          trailing={<Button variant="quiet">Options</Button>}
-          submit={<Button>Send</Button>}
-        />
+        <ActionRail role="group" aria-label="Composer actions">
+          <ActionRailLeading>
+            <Button variant="quiet">Attach</Button>
+          </ActionRailLeading>
+          <ActionRailTrailing>
+            <Button variant="quiet">Options</Button>
+          </ActionRailTrailing>
+          <ActionRailSubmit>
+            <Button>Send</Button>
+          </ActionRailSubmit>
+        </ActionRail>
       </Specimen>
       <Specimen label="Long actions and unavailable submit" width="narrow">
-        <ActionRail
-          role="group"
-          aria-label="Draft actions"
-          leading={<Button variant="quiet">Add a reference document</Button>}
-          trailing={<Button variant="quiet">Choose a delivery option</Button>}
-          submit={<Button disabled>Send</Button>}
-        />
+        <ActionRail role="group" aria-label="Draft actions">
+          <ActionRailLeading>
+            <Button variant="quiet">Add a reference document</Button>
+          </ActionRailLeading>
+          <ActionRailTrailing>
+            <Button variant="quiet">Choose a delivery option</Button>
+          </ActionRailTrailing>
+          <ActionRailSubmit>
+            <Button disabled>Send</Button>
+          </ActionRailSubmit>
+        </ActionRail>
       </Specimen>
     </Specimens>
   ),

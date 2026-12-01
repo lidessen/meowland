@@ -84,7 +84,13 @@ export {
   DialogHeaderActions,
   type DialogHeaderPartProps,
 } from "./dialog-header";
-export { EmptyState, type EmptyStateProps, emptyStateOptions } from "./empty-state";
+export {
+  EmptyState,
+  EmptyStateAction,
+  EmptyStateIllustration,
+  type EmptyStateProps,
+  emptyStateOptions,
+} from "./empty-state";
 export {
   Field,
   FieldControl,
@@ -107,7 +113,13 @@ export {
   type ToolbarPartProps,
   type ToolbarItemProps,
 } from "./toolbar";
-export { ActionRail, type ActionRailProps } from "./action-rail";
+export {
+  ActionRail,
+  ActionRailLeading,
+  ActionRailTrailing,
+  ActionRailSubmit,
+  type ActionRailProps,
+} from "./action-rail";
 export { ActionRow, type ActionRowProps, actionRowOptions } from "./action-row";
 export {
   MetaRow,
@@ -255,7 +267,12 @@ export {
   type PathPickerProps,
   type PathPickerValueChangeReason,
 } from "./path-picker";
-export { Disclosure, type DisclosureProps } from "./disclosure";
+export {
+  Disclosure,
+  DisclosureSummary,
+  type DisclosureProps,
+  type DisclosureSummaryProps,
+} from "./disclosure";
 export {
   Accordion,
   AccordionContent,
@@ -317,7 +334,15 @@ export {
   type TextareaValueChangeReason,
 } from "./textarea";
 export { Stack, type StackProps } from "./stack";
-export { PageFrame, type PageFrameProps, pageFrameOptions } from "./page-frame";
+export {
+  PageFrame,
+  PageFrameFooter,
+  PageFrameHeader,
+  PageFrameNotice,
+  PageFrameToolbar,
+  type PageFrameProps,
+  pageFrameOptions,
+} from "./page-frame";
 export {
   AppBar,
   AppBarIdentity,
@@ -343,6 +368,7 @@ export { LayoutItem, type LayoutItemProps } from "./layout-item";
 export {
   DescriptionList,
   DescriptionItem,
+  DescriptionItemTerm,
   type DescriptionListProps,
   type DescriptionItemProps,
   descriptionListOptions,

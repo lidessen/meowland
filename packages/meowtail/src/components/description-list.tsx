@@ -1,4 +1,5 @@
-import { type Child, type Props, type Context, h } from "meowjsx";
+import { type Props, type Context, h } from "meowjsx";
+import { createPartScope, takeParts, type PartProps } from "../internal/part-scope";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 
 import { descriptionListOptions } from "./description-list.options";
@@ -26,20 +27,36 @@ DescriptionList.meta = {
 } as const;
 
 export interface DescriptionItemProps extends Props {
-  term: Child;
+  term?: never;
   className?: Props["className"];
 }
 
-/** A native description group; its value can compose text and existing layout components. */
+const descriptionItem =
+  createPartScope<Context<typeof DescriptionItem>["parts"]>("DescriptionItem");
+
+/**
+ * A native description group. Put a `DescriptionItemTerm` among the children; the item lifts it
+ * out in front of the value, and every other child composes the value from text and existing
+ * layout components.
+ */
 export function DescriptionItem(
-  { term, children, ...props }: DescriptionItemProps,
+  { children, ...props }: DescriptionItemProps,
   context: Context<typeof DescriptionItem>,
 ) {
+  const {
+    parts: [term],
+    rest,
+  } = takeParts(children, DescriptionItemTerm);
   return (
     <div {...props} ref={[context.parts.root, props.ref]}>
-      <dt ref={[context.parts.term]}>{term}</dt>
-      <dd ref={[context.parts.value]}>{children}</dd>
+      <descriptionItem.Provider value={context.parts}>{term}</descriptionItem.Provider>
+      <dd ref={[context.parts.value]}>{rest}</dd>
     </div>
   );
 }
 DescriptionItem.meta = { name: "description-item", parts: ["root", "term", "value"] } as const;
+
+/** The name of the fact, rendered as the group's native `dt`. */
+export function DescriptionItemTerm(props: PartProps) {
+  return descriptionItem.part("term", "dt", props);
+}

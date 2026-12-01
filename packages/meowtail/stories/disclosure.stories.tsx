@@ -1,6 +1,6 @@
 import { h } from "meowjsx/runtime";
 import { defineStory } from "meowbook";
-import { Disclosure } from "meowtail";
+import { Disclosure, DisclosureSummary } from "meowtail";
 import { Note } from "./specimen";
 
 export const DisclosureStory = defineStory({
@@ -21,7 +21,6 @@ export const DisclosureStory = defineStory({
       </header>
       <div className="workshop-section">
         <Disclosure
-          summary="View execution details"
           data-disclosure="execution"
           onToggle={(event) => {
             const details = event.currentTarget as HTMLDetailsElement;
@@ -34,12 +33,14 @@ export const DisclosureStory = defineStory({
                 : "Execution details collapsed";
           }}
         >
+          <DisclosureSummary>View execution details</DisclosureSummary>
           <div className="workshop-disclosure-detail">
             <p>Checked messages, attachments, and tool results. Review file:</p>
             <code className="workshop-disclosure-path">
               packages/meowtail/stories/review-of-component-typography-and-interaction-states.tsx
             </code>
-            <Disclosure summary="View review scope" data-disclosure="nested">
+            <Disclosure data-disclosure="nested">
+              <DisclosureSummary>View review scope</DisclosureSummary>
               <p>
                 Covers text hierarchy, keyboard focus, and content wrapping on desktop and narrow
                 screens.
@@ -48,13 +49,14 @@ export const DisclosureStory = defineStory({
           </div>
         </Disclosure>
         <Disclosure
-          summary="Limitations to confirm"
           open
           data-disclosure="open"
           className="review-note"
-          summaryClassName="review-note-heading"
           contentClassName="review-note-body"
         >
+          <DisclosureSummary className="review-note-heading">
+            Limitations to confirm
+          </DisclosureSummary>
           <p>
             Component verification does not mean a real service is connected. Integration acceptance
             needs a separate check of data sources and failure recovery.

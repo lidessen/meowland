@@ -36,6 +36,9 @@ import {
   Text,
   type SelectItemData,
   type ComposerTrigger,
+  ChatComposerHint,
+  ChatComposerAttachments,
+  ChatComposerTrailing,
 } from "meowtail";
 import { PageHeaderCopy, PageHeaderTitle } from "meowtail";
 import {
@@ -305,13 +308,14 @@ export function TaskComposer(props: TaskComposerProps) {
         submitDisabled={derived(() => busy.value || empty.value)}
         triggers={props.triggers}
         suggestionSide="bottom"
-        hint={props.hint}
         onSubmit={(event: SubmitEvent) => {
           event.preventDefault();
           if (!busy.value && !empty.value) props.onSubmit();
         }}
-        attachments={
-          props.chips ? (
+      >
+        <ChatComposerHint>{props.hint}</ChatComposerHint>
+        <ChatComposerAttachments>
+          {props.chips ? (
             <Inline gap="group" wrap role="group" aria-label="Context">
               {keyed(
                 props.chips,
@@ -327,9 +331,9 @@ export function TaskComposer(props: TaskComposerProps) {
                 ),
               )}
             </Inline>
-          ) : undefined
-        }
-        trailing={
+          ) : undefined}
+        </ChatComposerAttachments>
+        <ChatComposerTrailing>
           <Inline gap="group" align="center" wrap>
             {/* With the choices, not beside the text: a narrow composer keeps the whole row for writing. */}
             {mention ? (
@@ -393,8 +397,8 @@ export function TaskComposer(props: TaskComposerProps) {
               </Menu>
             ) : null}
           </Inline>
-        }
-      />
+        </ChatComposerTrailing>
+      </ComposerPanel>
       {props.children}
       {props.feedback}
       {props.starters?.length ? (

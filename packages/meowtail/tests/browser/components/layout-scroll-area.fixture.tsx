@@ -4,7 +4,7 @@ import { createWebRenderer } from "meowjsx/web";
 import { themeAttributes } from "meowcss";
 import { createMeowtail } from "../../../src/registry/factory";
 import { standardOptions, standardTheme } from "../../../src/theme";
-import { PageFrame } from "../../../src/components/page-frame";
+import { PageFrame, PageFrameHeader, PageFrameFooter } from "../../../src/components/page-frame";
 import { mountRegionLayout } from "../../../src/components/region-layout";
 
 const plugin = createMeowtail();
@@ -21,13 +21,14 @@ const owner = signal<"content" | "layout">("content");
 const frameHost = document.createElement("div");
 host.append(frameHost);
 const frame = createWebRenderer(createRuntime({ plugins: [plugin] })).render(
-  <PageFrame
-    variant="workspace"
-    scrollOwner={owner}
-    style="height:180px;width:320px"
-    header={<h2>Header</h2>}
-    footer={<button>Footer</button>}
-  >
+  <PageFrame variant="workspace" scrollOwner={owner} style="height:180px;width:320px">
+    <PageFrameHeader>
+      <h2>Header</h2>
+    </PageFrameHeader>
+    <PageFrameFooter>
+      <button>Footer</button>
+    </PageFrameFooter>
+
     <div id="frame-child" style="height:40px;min-height:40px">
       Frame content
     </div>

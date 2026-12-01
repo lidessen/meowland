@@ -1,7 +1,15 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { ChatBubble, ChatMessage, ChatProcess, ChatSources, createMeowtail } from "meowtail";
+import {
+  ChatBubble,
+  ChatMessage,
+  ChatProcess,
+  ChatSources,
+  createMeowtail,
+  ChatMessageFooter,
+  ChatMessageHeader,
+} from "meowtail";
 
 test("message role travels through wrappers to independent bubbles without leaking to siblings", () => {
   const runtime = createRuntime();
@@ -14,7 +22,9 @@ test("message role travels through wrappers to independent bubbles without leaki
     </div>
   );
   const view = [
-    <ChatMessage role="user" author="You" surface="none" footer="Not delivered">
+    <ChatMessage role="user" author="You" surface="none">
+      <ChatMessageFooter>Not delivered</ChatMessageFooter>
+
       <Wrapped />
     </ChatMessage>,
     <ChatBubble>Standalone content</ChatBubble>,
@@ -45,12 +55,10 @@ test("default messages retain a single automatic surface and datetime while cust
   expect(html).toContain('data-chat-role="user"');
   expect(html).toContain('datetime="2026-09-21T14:20:00+08:00"');
   const custom = web.renderToHtml(
-    <ChatMessage
-      role="assistant"
-      author="Assistant"
-      header={<strong>Custom identity</strong>}
-      surface="none"
-    >
+    <ChatMessage role="assistant" author="Assistant" surface="none">
+      <ChatMessageHeader>
+        <strong>Custom identity</strong>
+      </ChatMessageHeader>
       Standalone content
     </ChatMessage>,
   );

@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- Breaking: every remaining region prop that carried markup becomes a part, lifted out of the
+  owner's children by component identity (the new `takeParts` helper), with the rendered layout
+  unchanged. PageFrame takes `PageFrameHeader`, `PageFrameToolbar`, `PageFrameNotice` and
+  `PageFrameFooter`, and DialogPanel puts a `PageFrameHeader` among its children; ActionRail takes
+  `ActionRailLeading`, `ActionRailTrailing` and `ActionRailSubmit`; EmptyState takes
+  `EmptyStateIllustration` (no part means no artwork; without children it shows the default
+  stack) and `EmptyStateAction`; Disclosure takes `DisclosureSummary` (its `summaryClassName`
+  moves to the part's `className`); DescriptionItem takes `DescriptionItemTerm`;
+  NavigationRailItem takes a composed `NavigationRailItemIndicator`; ChatMessage takes
+  `ChatMessageAvatar`, `ChatMessageHeader` and `ChatMessageFooter`; ChatTask takes
+  `ChatTaskFooter`; ChatToolCall takes `ChatToolCallDetail`; ChatComposer takes
+  `ChatComposerAttachments`, `ChatComposerTrailing`, `ChatComposerHint` (which describes the
+  input automatically, so `hintId` is gone, and an `id` on the part wins) and
+  `ChatComposerSubmitContent`; ComposerPanel takes `ComposerPanelMeta`.
+
 - Breaking: Sidebar takes `SidebarHeader`, `SidebarSearch` and `SidebarFooter` parts
   instead of its `header`, `search` and `footer` props. The sidebar lifts the parts out
   of its children by component identity and lays them around the scrolling body, so the

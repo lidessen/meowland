@@ -12,6 +12,8 @@ import {
   DialogPanel,
   Alert,
   EmptyState,
+  EmptyStateAction,
+  EmptyStateIllustration,
   Field,
   FieldControl,
   FieldDescription,
@@ -61,6 +63,7 @@ import {
   PageFrame,
   Drawer,
   DrawerContent,
+  PageFrameHeader,
 } from "../../src/components";
 import { AlertDescription } from "../../src/components";
 
@@ -115,13 +118,22 @@ const invalidAlert: JSX.Element = (
   </Alert>
 );
 void invalidAlert;
-const emptyState: JSX.Element = <EmptyState title="Empty" action={addButton} />;
-const illustratedEmptyState: JSX.Element = (
-  <EmptyState title="Empty" illustration={<span>Mark</span>} />
+const emptyState: JSX.Element = (
+  <EmptyState title="Empty">
+    <EmptyStateAction>{addButton}</EmptyStateAction>
+  </EmptyState>
 );
-const quietEmptyState: JSX.Element = <EmptyState title="Empty" illustration={null} />;
+const illustratedEmptyState: JSX.Element = (
+  <EmptyState title="Empty">
+    <EmptyStateIllustration>
+      <span>Mark</span>
+    </EmptyStateIllustration>
+  </EmptyState>
+);
+// @ts-expect-error The action is a part, not a prop.
+const propEmptyState: JSX.Element = <EmptyState title="Empty" action={addButton} />;
 void illustratedEmptyState;
-void quietEmptyState;
+void propEmptyState;
 const compactEmptyState: JSX.Element = <EmptyState title="Empty" size="compact" />;
 // @ts-expect-error Empty-state sizes describe two supported presentation roles.
 const invalidEmptyState: JSX.Element = <EmptyState title="Empty" size="tiny" />;
@@ -256,16 +268,15 @@ void invalidAvatar;
 const dialog: JSX.Element = (
   <Dialog>
     <DialogContent aria-labelledby="dialog-title">
-      <DialogPanel
-        render={(part) => <form {...part} />}
-        header={
+      <DialogPanel render={(part) => <form {...part} />}>
+        <PageFrameHeader>
           <DialogHeader>
             <DialogHeaderIdentity>
               <DialogHeaderTitle>{"Confirm"}</DialogHeaderTitle>
             </DialogHeaderIdentity>
           </DialogHeader>
-        }
-      >
+        </PageFrameHeader>
+
         <Textarea name="reason" />
         <DialogActions>
           <Button variant="quiet">Cancel</Button>
@@ -275,34 +286,28 @@ const dialog: JSX.Element = (
   </Dialog>
 );
 const framedBody: JSX.Element = (
-  <PageFrame
-    variant="workspace"
-    scrollOwner="layout"
-    header={
+  <PageFrame variant="workspace" scrollOwner="layout">
+    <PageFrameHeader>
       <DialogHeader>
         <DialogHeaderIdentity>
           <DialogHeaderTitle>{"Body"}</DialogHeaderTitle>
         </DialogHeaderIdentity>
       </DialogHeader>
-    }
-  >
+    </PageFrameHeader>
     Content
   </PageFrame>
 );
 const drawer: JSX.Element = (
   <Drawer open={false} onOpenChange={() => {}}>
     <DrawerContent aria-label="Navigation">
-      <PageFrame
-        variant="workspace"
-        scrollOwner="layout"
-        header={
+      <PageFrame variant="workspace" scrollOwner="layout">
+        <PageFrameHeader>
           <DialogHeader>
             <DialogHeaderIdentity>
               <DialogHeaderTitle>{"Navigation"}</DialogHeaderTitle>
             </DialogHeaderIdentity>
           </DialogHeader>
-        }
-      >
+        </PageFrameHeader>
         Content
       </PageFrame>
     </DrawerContent>

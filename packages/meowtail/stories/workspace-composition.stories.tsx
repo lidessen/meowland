@@ -30,6 +30,7 @@ import {
   Stack,
   Toolbar,
   Status,
+  PageFrameHeader,
 } from "meowtail";
 import { PageHeaderCopy, PageHeaderTitle, PageHeaderDescription } from "meowtail";
 
@@ -58,10 +59,8 @@ export const WorkspaceCompositionStory = defineStory({
         style={{ height: "min(640px, var(--workshop-story-height))" }}
         data-workspace-composition
       >
-        <PageFrame
-          variant="page"
-          scrollOwner="layout"
-          header={
+        <PageFrame variant="page" scrollOwner="layout">
+          <PageFrameHeader>
             <Container width="content">
               <PageHeader>
                 <PageHeaderCopy>
@@ -72,8 +71,8 @@ export const WorkspaceCompositionStory = defineStory({
                 </PageHeaderCopy>
               </PageHeader>
             </Container>
-          }
-        >
+          </PageFrameHeader>
+
           <Container width="content">
             <Stack gap="panel">
               <Card>

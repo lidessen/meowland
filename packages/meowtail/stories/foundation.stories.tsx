@@ -19,6 +19,8 @@ import {
   DialogHeaderIdentity,
   DialogPanel,
   EmptyState,
+  EmptyStateAction,
+  EmptyStateIllustration,
   Field,
   FieldControl,
   FieldDescription,
@@ -38,6 +40,7 @@ import {
   NativeSelect,
   Stack,
   Textarea,
+  PageFrameHeader,
 } from "meowtail";
 import { Measure, Note, Specimen, Specimens } from "./specimen";
 import { defineStory } from "meowbook";
@@ -410,20 +413,27 @@ export const EmptyStateStory = defineStory({
         <EmptyState
           title="No work outcomes yet"
           copy="Tell Assistant what you want to move forward; completed outcomes appear here."
-          action={<Button data-empty-start>Start a conversation</Button>}
-        />
+        >
+          <EmptyStateIllustration />
+          <EmptyStateAction>
+            <Button data-empty-start>Start a conversation</Button>
+          </EmptyStateAction>
+        </EmptyState>
         <Note data-feedback role="status" />
       </section>
       <section className="workshop-foundation-empty-sample">
         <h2 className="workshop-section-title">All handled · No action needed</h2>
-        <EmptyState title="No changes are awaiting review" />
+        <EmptyState title="No changes are awaiting review">
+          <EmptyStateIllustration />
+        </EmptyState>
       </section>
       <section className="workshop-foundation-empty-sample">
         <h2 className="workshop-section-title">Custom mark · Caller artwork</h2>
         <EmptyState
           title="Nothing in this folder"
           copy="Choose another place, or add the first file."
-          illustration={
+        >
+          <EmptyStateIllustration>
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path
                 d="M4 8h6l2 2h8v8H4z"
@@ -432,8 +442,8 @@ export const EmptyStateStory = defineStory({
                 stroke-linejoin="round"
               />
             </svg>
-          }
-        />
+          </EmptyStateIllustration>
+        </EmptyState>
       </section>
     </div>
   ),
@@ -473,22 +483,32 @@ export const CompactEmptyStateStory = defineStory({
             size="compact"
             title="Select a file"
             copy="Select from the file list on the left to view full content and a local editing draft here."
-          />
+          >
+            <EmptyStateIllustration />
+          </EmptyState>
         </Card>
         <Card>
           <EmptyState
             size="compact"
             title="No file changes"
             copy="There are no displayable changes in the working directory or the staging area. You can still view history; long paths do not change the reading scope of the empty state."
-            action={<Button variant="outline">View history</Button>}
-          />
+          >
+            <EmptyStateIllustration />
+            <EmptyStateAction>
+              <Button variant="outline">View history</Button>
+            </EmptyStateAction>
+          </EmptyState>
         </Card>
       </Grid>
       <EmptyState
         title="The workspace is still empty"
         copy="Open an existing directory or create the first file."
-        action={<Button>Create file</Button>}
-      />
+      >
+        <EmptyStateIllustration />
+        <EmptyStateAction>
+          <Button>Create file</Button>
+        </EmptyStateAction>
+      </EmptyState>
     </Stack>
   ),
 });
@@ -526,8 +546,8 @@ export const DialogStory = defineStory({
           The current work is still in progress.
         </Note>
         <DialogContent keepMounted>
-          <DialogPanel
-            header={
+          <DialogPanel>
+            <PageFrameHeader>
               <DialogHeader>
                 <DialogHeaderIdentity>
                   <DialogTitle
@@ -546,8 +566,8 @@ export const DialogStory = defineStory({
                   </DialogDescription>
                 </DialogHeaderIdentity>
               </DialogHeader>
-            }
-          >
+            </PageFrameHeader>
+
             <DialogActions>
               <DialogClose
                 value="cancel"

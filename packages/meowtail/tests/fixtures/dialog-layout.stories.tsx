@@ -8,6 +8,7 @@ import {
   DialogClose,
   DialogPanel,
   Stack,
+  PageFrameHeader,
 } from "meowtail";
 
 export const DialogContentInsetsStory = defineStory({
@@ -20,9 +21,11 @@ export const DialogContentInsetsStory = defineStory({
           <Dialog>
             <DialogTrigger render={(props) => <Button {...props}>Open {kind}</Button>} />
             <DialogContent keepMounted aria-label={kind}>
-              <DialogPanel
-                header={kind === "custom-header" ? <strong>Custom header</strong> : undefined}
-              >
+              <DialogPanel>
+                <PageFrameHeader>
+                  {kind === "custom-header" ? <strong>Custom header</strong> : undefined}
+                </PageFrameHeader>
+
                 <Stack gap="section">
                   <Button>First action</Button>
                   {kind !== "headerless-short"

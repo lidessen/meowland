@@ -16,6 +16,11 @@ import {
   AppBarTitle,
   AppBarStatus,
   AppBarActions,
+  PageFrameHeader,
+  PageFrameNotice,
+  PageFrameFooter,
+  ChatComposerHint,
+  ChatComposerSubmitContent,
 } from "meowtail";
 import { AlertDescription, AlertActions } from "meowtail";
 
@@ -25,9 +30,8 @@ import { AlertDescription, AlertActions } from "meowtail";
  */
 export function MobilePage(): Child {
   return (
-    <PageFrame
-      variant="workspace"
-      header={
+    <PageFrame variant="workspace">
+      <PageFrameHeader>
         <AppBar>
           <AppBarIdentity>
             <AppBarTitle>{"Studio MacBook"}</AppBarTitle>
@@ -46,8 +50,8 @@ export function MobilePage(): Child {
             ]}
           </AppBarActions>
         </AppBar>
-      }
-      notice={
+      </PageFrameHeader>
+      <PageFrameNotice>
         <Alert layout="bar" tone="warning">
           <AlertDescription>Last submission unverified; draft kept.</AlertDescription>
           <AlertActions>
@@ -56,22 +60,22 @@ export function MobilePage(): Child {
             </Button>
           </AlertActions>
         </Alert>
-      }
-      footer={
-        <ComposerPanel
-          hint="Enter for a new line · Use Send to submit"
-          hintId="mobile-composer-hint"
-          placeholder="Type a message"
-          inputLabel="Message"
-          submitLabel="Send message"
-          submitContent={<Icon name="arrow-up" />}
-        >
+      </PageFrameNotice>
+      <PageFrameFooter>
+        <ComposerPanel placeholder="Type a message" inputLabel="Message" submitLabel="Send message">
+          <ChatComposerHint id="mobile-composer-hint">
+            Enter for a new line · Use Send to submit
+          </ChatComposerHint>
+          <ChatComposerSubmitContent>
+            <Icon name="arrow-up" />
+          </ChatComposerSubmitContent>
+
           <IconButton aria-label="Add">
             <Icon name="plus" />
           </IconButton>
         </ComposerPanel>
-      }
-    >
+      </PageFrameFooter>
+
       <ChatConversation ariaLabel="Conversation">
         <ChatMessageList ariaLabel="Messages">
           <ChatMessageListDate>Today 20:40</ChatMessageListDate>

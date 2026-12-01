@@ -21,6 +21,7 @@ import {
   PageFrame,
   mountRegionLayout,
   createMeowtail,
+  PageFrameHeader,
 } from "meowtail";
 
 const LabelContext = createContext("missing-context");
@@ -147,9 +148,8 @@ function InspectorApp() {
       <Dialog>
         <DialogTrigger render={(props) => <Button {...props}>Open short dialog</Button>} />
         <DialogContent keepMounted>
-          <DialogPanel
-            style={{ height: "220px", width: "400px" }}
-            header={
+          <DialogPanel style={{ height: "220px", width: "400px" }}>
+            <PageFrameHeader>
               <DialogHeader>
                 <DialogHeaderIdentity>
                   <DialogTitle
@@ -163,8 +163,8 @@ function InspectorApp() {
                   {<DialogClose render={(props) => <Button {...props}>Close dialog</Button>} />}
                 </DialogHeaderActions>
               </DialogHeader>
-            }
-          >
+            </PageFrameHeader>
+
             {rows}
             <input aria-label="Inspector draft" />
           </DialogPanel>

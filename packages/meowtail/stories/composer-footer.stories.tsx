@@ -16,6 +16,9 @@ import {
   IconButton,
   Inline,
   Stack,
+  ChatComposerHint,
+  ChatComposerTrailing,
+  ChatComposerAttachments,
 } from "meowtail";
 import { Measure } from "./specimen";
 
@@ -101,21 +104,31 @@ export const ComposerFooterStory = defineStory({
           <ChatComposer
             value={draft}
             inputLabel="Footer draft"
-            hintId="stacked-footer-hint"
-            hint={[
-              "Enter for a new line · Use Send to submit. ",
-              <a
-                href="#footer-help"
-                onClick={(event: MouseEvent) => {
-                  event.preventDefault();
-                  helpCount.value++;
-                }}
-              >
-                Keyboard help
-              </a>,
-            ]}
-            trailing={trailing}
-            attachments={
+            onValueChange={(next) => {
+              draft.value = next;
+            }}
+            onSubmit={(event) => {
+              event.preventDefault();
+              sentCount.value++;
+            }}
+            submitLabel="Send draft"
+          >
+            <ChatComposerHint id="stacked-footer-hint">
+              {[
+                "Enter for a new line · Use Send to submit. ",
+                <a
+                  href="#footer-help"
+                  onClick={(event: MouseEvent) => {
+                    event.preventDefault();
+                    helpCount.value++;
+                  }}
+                >
+                  Keyboard help
+                </a>,
+              ]}
+            </ChatComposerHint>
+            <ChatComposerTrailing>{trailing}</ChatComposerTrailing>
+            <ChatComposerAttachments>
               <div hidden={attachmentsHidden}>
                 <ChatAttachments
                   items={[
@@ -128,16 +141,8 @@ export const ComposerFooterStory = defineStory({
                   ]}
                 />
               </div>
-            }
-            onValueChange={(next) => {
-              draft.value = next;
-            }}
-            onSubmit={(event) => {
-              event.preventDefault();
-              sentCount.value++;
-            }}
-            submitLabel="Send draft"
-          >
+            </ChatComposerAttachments>
+
             <IconButton aria-label="Attach files">
               <Icon name="plus" />
             </IconButton>

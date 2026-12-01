@@ -1,7 +1,17 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { ActionRail, Button, Icon, IconButton, MetaRow, createMeowtail } from "meowtail";
+import {
+  ActionRail,
+  ActionRailLeading,
+  ActionRailSubmit,
+  ActionRailTrailing,
+  Button,
+  Icon,
+  IconButton,
+  MetaRow,
+  createMeowtail,
+} from "meowtail";
 import { MetaRowItem, MetaRowLabel, MetaRowIcon, MetaRowProgress } from "meowtail";
 
 function web() {
@@ -12,17 +22,19 @@ function web() {
 
 test("ActionRail keeps leading, trailing and submit in named parts", () => {
   const html = web().renderToHtml(
-    <ActionRail
-      aria-label="Composer actions"
-      role="group"
-      leading={<Button>Add</Button>}
-      trailing={<Button variant="quiet">Review</Button>}
-      submit={
+    <ActionRail aria-label="Composer actions" role="group">
+      <ActionRailSubmit>
         <IconButton aria-label="Send">
           <Icon name="arrow-up" />
         </IconButton>
-      }
-    />,
+      </ActionRailSubmit>
+      <ActionRailLeading>
+        <Button>Add</Button>
+      </ActionRailLeading>
+      <ActionRailTrailing>
+        <Button variant="quiet">Review</Button>
+      </ActionRailTrailing>
+    </ActionRail>,
   );
   expect(html).toContain('aria-label="Composer actions"');
   expect(html).toContain('role="group"');
@@ -35,6 +47,18 @@ test("ActionRail keeps leading, trailing and submit in named parts", () => {
     expect(html).toContain(`data-slot="${part}"`);
   expect(html.indexOf("action-rail-leading")).toBeLessThan(html.indexOf("action-rail-trailing"));
   expect(html.indexOf("action-rail-trailing")).toBeLessThan(html.indexOf("action-rail-submit"));
+});
+
+test("ActionRail keeps an omitted group as an empty column", () => {
+  const html = web().renderToHtml(
+    <ActionRail aria-label="Actions" role="group">
+      <ActionRailSubmit>
+        <Button>Send</Button>
+      </ActionRailSubmit>
+    </ActionRail>,
+  );
+  expect(html).toContain('<div data-slot="action-rail-leading"></div>');
+  expect(html).toContain('<div data-slot="action-rail-trailing"></div>');
 });
 
 test("MetaRow exposes facts, progress semantics and decorative separators", () => {

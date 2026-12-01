@@ -21,6 +21,7 @@ import {
   NavItemBadge,
   Stack,
   StatusDot,
+  PageFrameHeader,
 } from "meowtail";
 
 export const InitiallyOpenDrawerStory = defineStory({
@@ -44,17 +45,15 @@ export const InitiallyOpenDrawerStory = defineStory({
         >
           <DrawerTrigger render={(bindings) => <Button {...bindings}>Reopen drawer</Button>} />
           <DrawerContent aria-label="Initially open navigation">
-            <PageFrame
-              variant="workspace"
-              scrollOwner="layout"
-              header={
+            <PageFrame variant="workspace" scrollOwner="layout">
+              <PageFrameHeader>
                 <DialogHeader>
                   <DialogHeaderIdentity>
                     <DialogHeaderTitle>{"Navigation"}</DialogHeaderTitle>
                   </DialogHeaderIdentity>
                 </DialogHeader>
-              }
-            >
+              </PageFrameHeader>
+
               <NavItem
                 onClick={() => {
                   open.value = false;
@@ -100,10 +99,8 @@ export const DrawerStory = defineStory({
             )}
           />
           <DrawerContent aria-label="Main navigation">
-            <PageFrame
-              variant="workspace"
-              scrollOwner="layout"
-              header={
+            <PageFrame variant="workspace" scrollOwner="layout">
+              <PageFrameHeader>
                 <DialogHeader>
                   <DialogHeaderIdentity>
                     <DialogHeaderTitle>{"Meowland"}</DialogHeaderTitle>
@@ -120,8 +117,8 @@ export const DrawerStory = defineStory({
                     }
                   </DialogHeaderActions>
                 </DialogHeader>
-              }
-            >
+              </PageFrameHeader>
+
               <Stack gap="group">
                 <NavItem
                   onClick={() => {

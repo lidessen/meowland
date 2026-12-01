@@ -8,6 +8,7 @@ import {
   SearchInput,
   NativeSelect,
   Disclosure,
+  DisclosureSummary,
   Popover,
   PopoverTrigger,
   PopoverContent,
@@ -919,9 +920,10 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
           id="inspection-panel"
           contentClassName="inspection-body"
           inert={covered}
-          summary={[
-            <Icon name="list-checks" size={15} />,
-            <strong>Checks and notes</strong>,
+        >
+          <DisclosureSummary>
+            <Icon name="list-checks" size={15} />
+            <strong>Checks and notes</strong>
             <span
               id="latest-event"
               role="status"
@@ -929,7 +931,7 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
               title={mapSignal(events, (items) => items[0]?.message)}
             >
               {mapSignal(events, (items) => items[0]?.message ?? "")}
-            </span>,
+            </span>
             <span
               id="inspection"
               role="status"
@@ -938,9 +940,8 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
               )}
             >
               {mapSignal(inspection, (state) => state.text)}
-            </span>,
-          ]}
-        >
+            </span>
+          </DisclosureSummary>
           <section className="workshop-description" aria-label="Sample description">
             <p id="description">
               {label(

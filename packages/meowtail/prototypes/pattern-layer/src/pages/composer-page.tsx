@@ -1,5 +1,16 @@
 import { h, type Child } from "meowjsx";
-import { Badge, Button, ComposerPanel, Icon, IconButton, MetaRow } from "meowtail";
+import {
+  Badge,
+  Button,
+  ComposerPanel,
+  Icon,
+  IconButton,
+  MetaRow,
+  ChatComposerHint,
+  ChatComposerSubmitContent,
+  ChatComposerTrailing,
+  ComposerPanelMeta,
+} from "meowtail";
 import { MetaRowItem, MetaRowLabel, MetaRowIcon, MetaRowProgress } from "meowtail";
 
 /**
@@ -12,22 +23,26 @@ export function ComposerPage(): Child {
       value="Continue — I'm wondering whether the component set is still too thin, especially for containers. Here's a simple example: if we want to write one…"
       placeholder="Continue, type a message…"
       inputLabel="Message"
-      hint="Enter for a new line · Use Send to submit"
-      hintId="reference-composer-hint"
       submitLabel="Send message"
-      submitContent={<Icon name="arrow-up" />}
-      trailing={[
+    >
+      <ChatComposerHint id="reference-composer-hint">
+        Enter for a new line · Use Send to submit
+      </ChatComposerHint>
+      <ChatComposerSubmitContent>
+        <Icon name="arrow-up" />
+      </ChatComposerSubmitContent>
+      <ChatComposerTrailing>
         <Button variant="quiet" size="small">
           DeepSeek-V4.1-Flash <Badge tone="accent">1017</Badge>
-        </Button>,
+        </Button>
         <Button variant="quiet" size="small">
           Max <Icon name="chevron-down" />
-        </Button>,
+        </Button>
         <IconButton aria-label="Voice input">
           <Icon name="mic" />
-        </IconButton>,
-      ]}
-      meta={
+        </IconButton>
+      </ChatComposerTrailing>
+      <ComposerPanelMeta>
         <MetaRow align="center">
           <MetaRowItem>
             <MetaRowIcon>{<Icon name="gauge" />}</MetaRowIcon>
@@ -43,8 +58,8 @@ export function ComposerPage(): Child {
           </MetaRowItem>
           <MetaRowProgress value={45} aria-label={"Cache progress"} />
         </MetaRow>
-      }
-    >
+      </ComposerPanelMeta>
+
       <IconButton aria-label="Add attachment">
         <Icon name="plus" />
       </IconButton>

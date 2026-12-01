@@ -1,6 +1,18 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { Badge, Button, ComposerPanel, Icon, IconButton, MetaRow, Stack } from "meowtail";
+import {
+  Badge,
+  Button,
+  ComposerPanel,
+  Icon,
+  IconButton,
+  MetaRow,
+  Stack,
+  ChatComposerHint,
+  ChatComposerSubmitContent,
+  ChatComposerTrailing,
+  ComposerPanelMeta,
+} from "meowtail";
 import { MetaRowItem, MetaRowLabel, MetaRowIcon, MetaRowProgress } from "meowtail";
 import { Measure } from "./specimen";
 
@@ -28,19 +40,23 @@ export const ComposerPanelStory = defineStory({
           value="Continue — I'm wondering whether the component set is still too thin, especially for containers."
           placeholder="Continue, type a message…"
           inputLabel="Message"
-          hint="Enter for a new line · Use Send to submit"
-          hintId="panel-composer-hint"
           submitLabel="Send message"
-          submitContent={<Icon name="arrow-up" />}
-          trailing={[
+        >
+          <ChatComposerHint id="panel-composer-hint">
+            Enter for a new line · Use Send to submit
+          </ChatComposerHint>
+          <ChatComposerSubmitContent>
+            <Icon name="arrow-up" />
+          </ChatComposerSubmitContent>
+          <ChatComposerTrailing>
             <IconButton aria-label="Auto review">
               <Icon name="shield-check" />
-            </IconButton>,
+            </IconButton>
             <Button variant="quiet" size="small">
               DeepSeek-V4.1-Flash <Badge tone="accent">1017</Badge>
-            </Button>,
-          ]}
-          meta={
+            </Button>
+          </ChatComposerTrailing>
+          <ComposerPanelMeta>
             <MetaRow align="center">
               <MetaRowItem>
                 <MetaRowIcon>{<Icon name="refresh-cw" />}</MetaRowIcon>
@@ -51,8 +67,8 @@ export const ComposerPanelStory = defineStory({
               </MetaRowItem>
               <MetaRowProgress value={45} aria-label={"Cache progress"} />
             </MetaRow>
-          }
-        >
+          </ComposerPanelMeta>
+
           <IconButton aria-label="Add">
             <Icon name="plus" />
           </IconButton>

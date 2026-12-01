@@ -49,6 +49,8 @@ import {
   DialogDescription,
   DialogPanel,
   EmptyState,
+  EmptyStateAction,
+  EmptyStateIllustration,
   Field,
   FieldControl,
   FieldDescription,
@@ -174,7 +176,10 @@ test("unthemed base components preserve caller classes and native semantics", ()
         <Button variant="quiet" size="small">
           Add
         </Button>
-        <EmptyState title="Empty" copy="Add a note" action="Create" />
+        <EmptyState title="Empty" copy="Add a note">
+          <EmptyStateIllustration />
+          <EmptyStateAction>Create</EmptyStateAction>
+        </EmptyState>
       </Card>
       <Dialog open>
         <DialogContent keepMounted>
@@ -285,7 +290,10 @@ test("registered components expose stable parts without a visual plugin", () => 
       ],
     ],
     [
-      <EmptyState title="Empty" copy="Add a note" action="Create" />,
+      <EmptyState title="Empty" copy="Add a note">
+        <EmptyStateIllustration />
+        <EmptyStateAction>Create</EmptyStateAction>
+      </EmptyState>,
       [
         "empty-state",
         "empty-state-illustration",
@@ -368,18 +376,26 @@ test("empty states preserve caller status semantics and identity", () => {
   expect(html).not.toContain(' size="compact"');
 });
 
-test("empty states keep the card stack unless the caller supplies artwork", () => {
+test("empty states show artwork only when the caller composes an illustration", () => {
   const app = web();
-  const stack = app.renderToHtml(<EmptyState title="Empty" />);
+  const stack = app.renderToHtml(
+    <EmptyState title="Empty">
+      <EmptyStateIllustration />
+    </EmptyState>,
+  );
   expect(stack).toContain("meow-empty-stack");
   expect(stack).toContain('data-slot="empty-state-illustration"');
   const custom = app.renderToHtml(
-    <EmptyState title="Empty" illustration={<span data-mark>Mark</span>} />,
+    <EmptyState title="Empty">
+      <EmptyStateIllustration>
+        <span data-mark>Mark</span>
+      </EmptyStateIllustration>
+    </EmptyState>,
   );
   expect(custom).toContain("data-mark");
   expect(custom).toContain('data-slot="empty-state-illustration"');
   expect(custom).not.toContain("meow-empty-stack");
-  const quiet = app.renderToHtml(<EmptyState title="Empty" illustration={false} />);
+  const quiet = app.renderToHtml(<EmptyState title="Empty" />);
   expect(quiet).not.toContain('data-slot="empty-state-illustration"');
   expect(quiet).toContain('data-slot="empty-state-title"');
 });

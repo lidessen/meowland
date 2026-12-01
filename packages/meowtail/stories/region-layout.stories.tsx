@@ -30,6 +30,9 @@ import {
   Icon,
   IconButton,
   Grid,
+  PageFrameHeader,
+  PageFrameToolbar,
+  ChatComposerTrailing,
 } from "meowtail";
 import { PageHeaderCopy, PageHeaderTitle, PageHeaderDescription } from "meowtail";
 import { NavItemLabel } from "meowtail";
@@ -54,8 +57,8 @@ export const RegionLayoutStory = defineStory({
   ],
   render: () => (
     <div style={{ height: "min(680px, var(--workshop-story-height))", minHeight: 0 }}>
-      <PageFrame
-        header={
+      <PageFrame>
+        <PageFrameHeader>
           <PageHeader>
             <PageHeaderCopy>
               <PageHeaderTitle>{"Messages"}</PageHeaderTitle>
@@ -64,8 +67,8 @@ export const RegionLayoutStory = defineStory({
               </PageHeaderDescription>
             </PageHeaderCopy>
           </PageHeader>
-        }
-      >
+        </PageFrameHeader>
+
         <div
           ref={(host: HTMLElement) => {
             const surface = mountRegionLayout(
@@ -253,9 +256,8 @@ export const WorkspaceRegionStory = defineStory({
   covers: ["workspace frame", "content row", "long draft", "short window", "popover"],
   render: () => (
     <ChatFrame style={{ height: "var(--workshop-story-height)", minHeight: 0 }}>
-      <PageFrame
-        variant="workspace"
-        toolbar={
+      <PageFrame variant="workspace">
+        <PageFrameToolbar>
           <Inline gap="group" style={{ position: "relative", zIndex: 2 }}>
             <strong>Assistant</strong>
             {/* A host's own inline expansion: a quiet trigger and a floating panel over the content. */}
@@ -302,11 +304,11 @@ export const WorkspaceRegionStory = defineStory({
               Stop
             </Button>
           </Inline>
-        }
-        header={
+        </PageFrameToolbar>
+        <PageFrameHeader>
           <span role="status">Shared layout example · Fixed content, no real model requests</span>
-        }
-      >
+        </PageFrameHeader>
+
         <div
           ref={(host: HTMLElement) => {
             const surface = mountRegionLayout(host, {
@@ -341,7 +343,9 @@ export const WorkspaceRegionStory = defineStory({
                     draft.value = next;
                   }}
                   onSubmit={(event: Event) => event.preventDefault()}
-                  trailing={
+                  submitLabel="Send"
+                >
+                  <ChatComposerTrailing>
                     <Select
                       id="workspace-model"
                       label="Example model"
@@ -359,9 +363,8 @@ export const WorkspaceRegionStory = defineStory({
                         <SelectList />
                       </SelectContent>
                     </Select>
-                  }
-                  submitLabel="Send"
-                >
+                  </ChatComposerTrailing>
+
                   <IconButton aria-label="Add material">
                     <Icon name="plus" />
                   </IconButton>

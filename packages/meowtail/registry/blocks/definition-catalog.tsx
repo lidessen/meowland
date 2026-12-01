@@ -8,6 +8,7 @@ import {
   CardHeader,
   CardTitle,
   DescriptionItem,
+  DescriptionItemTerm,
   DescriptionList,
   Grid,
   Icon,
@@ -188,7 +189,10 @@ export function DefinitionDetail(props: {
           <CardContent>
             <DescriptionList layout="properties">
               {props.properties.map(([term, value]) => (
-                <DescriptionItem term={term}>{value}</DescriptionItem>
+                <DescriptionItem>
+                  <DescriptionItemTerm>{term}</DescriptionItemTerm>
+                  {value}
+                </DescriptionItem>
               ))}
             </DescriptionList>
           </CardContent>

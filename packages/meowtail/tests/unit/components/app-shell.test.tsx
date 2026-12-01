@@ -12,6 +12,9 @@ import {
   AppBarTitle,
   AppBarStatus,
   AppBarActions,
+  PageFrameHeader,
+  PageFrameNotice,
+  PageFrameFooter,
 } from "meowtail";
 import { AlertDescription } from "meowtail";
 
@@ -23,23 +26,24 @@ function web() {
 
 test("PageFrame puts notice and footer in named parts around the body", () => {
   const html = web().renderToHtml(
-    <PageFrame
-      variant="workspace"
-      header={
+    <PageFrame variant="workspace">
+      <PageFrameHeader>
         <AppBar>
           <AppBarIdentity>
             <AppBarTitle>{"Studio"}</AppBarTitle>
             <AppBarStatus>{<ChatStatus>Offline</ChatStatus>}</AppBarStatus>
           </AppBarIdentity>
         </AppBar>
-      }
-      notice={
+      </PageFrameHeader>
+      <PageFrameNotice>
         <Alert tone="warning">
           <AlertDescription>Saved</AlertDescription>
         </Alert>
-      }
-      footer={<ComposerPanel placeholder="Message" />}
-    >
+      </PageFrameNotice>
+      <PageFrameFooter>
+        <ComposerPanel placeholder="Message" />
+      </PageFrameFooter>
+
       <p>Body</p>
     </PageFrame>,
   );

@@ -1,6 +1,10 @@
 export { ChatAttachments, type ChatAttachmentItem, type ChatAttachmentsProps } from "./attachments";
 export {
   ChatComposer,
+  ChatComposerAttachments,
+  ChatComposerHint,
+  ChatComposerSubmitContent,
+  ChatComposerTrailing,
   createChatComposerController,
   type ChatComposerController,
   type ChatComposerValueChangeReason,
@@ -20,6 +24,7 @@ export {
 export { chatComposerOptions } from "./composer.options";
 export {
   ComposerPanel,
+  ComposerPanelMeta,
   createComposerPanelController,
   type ComposerPanelController,
   type ComposerPanelProps,
@@ -59,6 +64,9 @@ export {
 export {
   ChatMessage,
   ChatMessageActionGroup,
+  ChatMessageAvatar,
+  ChatMessageFooter,
+  ChatMessageHeader,
   type ChatMessageProps,
   type ChatMessageRole,
   type ChatMessageStatus,
@@ -82,11 +90,12 @@ export {
 } from "./status";
 export {
   ChatToolCall,
+  ChatToolCallDetail,
   chatToolCallOptions,
   type ChatToolCallProps,
   type ChatToolCallLabels,
 } from "./tool-call";
-export { ChatTask, type ChatTaskProps, type ChatTaskProgress } from "./task";
+export { ChatTask, ChatTaskFooter, type ChatTaskProps, type ChatTaskProgress } from "./task";
 export { ChatProcess, type ChatProcessProps } from "./process";
 export { ChatReasoning, type ChatReasoningProps } from "./reasoning";
 export {

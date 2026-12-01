@@ -32,6 +32,7 @@ import {
   type AssistantMessage,
   type AssistantQuestion,
   type ChatTaskProgress,
+  ChatTaskFooter,
 } from "meowtail/chat";
 
 const payload = [
@@ -215,7 +216,8 @@ export function agentWorkflowDemo(narrow = false): Child {
         statusLabel="Succeeded · Waiting for public reply"
         executionText="The delegated execution returned and checked 5 interaction entry points."
         replyText={publicReply}
-        footer={
+      >
+        <ChatTaskFooter>
           <Button
             variant="outline"
             size="small"
@@ -226,8 +228,8 @@ export function agentWorkflowDemo(narrow = false): Child {
           >
             Receive public reply
           </Button>
-        }
-      >
+        </ChatTaskFooter>
+
         <ChatProcess summary="Subtask record · 1 item">
           <ChatTask
             title="Check focus order"

@@ -1,9 +1,15 @@
-import { h, type Child, type Context } from "meowjsx";
+import { h, type Context, type Props } from "meowjsx";
 import { derived, isSignal, signal, unwrap } from "meowjsx/signal";
 // Fragment is required by the classic JSX transform for conditional attachment controls.
 // eslint-disable-next-line no-unused-vars
 import { Fragment } from "meowjsx";
-import { ChatComposer, createChatComposerController } from "./composer";
+import {
+  ChatComposer,
+  ChatComposerAttachments,
+  ChatComposerHint,
+  ChatComposerTrailing,
+  createChatComposerController,
+} from "./composer";
 import type { AssistantViewBinding } from "./assistant-controller";
 import { ChatAttachments } from "./attachments";
 import { IconButton } from "../components/icon-button";
@@ -28,15 +34,14 @@ import {
 /** What the composer contributes to an AssistantView controller. */
 export type AssistantComposerBinding = Omit<AssistantViewBinding, "scrollToEnd">;
 
-interface AssistantComposerProps {
+interface AssistantComposerProps extends Props {
   options: AssistantViewProps;
-  trailing?: Child;
   /** Hands the view the composer's draft and choice methods; called once during setup. */
   bind?: (binding: AssistantComposerBinding) => void;
 }
 
 export function AssistantComposer(
-  { options, trailing, bind }: AssistantComposerProps,
+  { options, children, bind }: AssistantComposerProps,
   context: Context<typeof AssistantComposer>,
 ) {
   const assistantCopy = derived(() => ({ ...defaultAssistantCopy, ...unwrap(options.labels) }));
@@ -265,7 +270,7 @@ export function AssistantComposer(
         </Select>
       ) : null}
       {options.composerTrailing}
-      {trailing}
+      {children}
     </div>
   );
   return (
@@ -280,8 +285,16 @@ export function AssistantComposer(
         disabled={disabled}
         readOnly={derived(() => Boolean(unwrap(options.readOnly)))}
         submitDisabled={submitDisabled}
-        trailing={choices}
-        attachments={
+        onSubmit={send}
+        onValueChange={(value, details) => {
+          const previous = draft.value.text;
+          if (change({ ...draft.value, text: value }, details) && draft.value.text !== previous)
+            textVersion++;
+        }}
+        submitOn="enter"
+        triggers={options.composerTriggers}
+      >
+        <ChatComposerAttachments>
           <ChatAttachments
             hidden={derived(() => draft.value.attachments.length === 0)}
             items={derived(() =>
@@ -302,17 +315,11 @@ export function AssistantComposer(
               })),
             )}
           />
-        }
-        hint={derived(() => unwrap(options.disabledReason ?? ""))}
-        onSubmit={send}
-        onValueChange={(value, details) => {
-          const previous = draft.value.text;
-          if (change({ ...draft.value, text: value }, details) && draft.value.text !== previous)
-            textVersion++;
-        }}
-        submitOn="enter"
-        triggers={options.composerTriggers}
-      >
+        </ChatComposerAttachments>
+        {options.disabledReason !== undefined ? (
+          <ChatComposerHint>{derived(() => unwrap(options.disabledReason ?? ""))}</ChatComposerHint>
+        ) : null}
+        <ChatComposerTrailing>{choices}</ChatComposerTrailing>
         {options.allowAttachments === false ? null : (
           <>
             <IconButton

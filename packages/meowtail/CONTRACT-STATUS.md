@@ -1,6 +1,6 @@
 # Component contract status
 
-This table is generated from the v2 static audit: 431 component entries and no findings. The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
+This table is generated from the v2 static audit: 455 component entries and no findings. The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
 
 The audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness, owned JSX state, markup props, label string props and feature booleans. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).
 
@@ -12,6 +12,9 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `accordion-item`                   | Experimental | None detected by these rules |
 | `accordion-trigger`                | Experimental | None detected by these rules |
 | `action-rail`                      | Beta         | None detected by these rules |
+| `action-rail-leading`              | Experimental | None detected by these rules |
+| `action-rail-submit`               | Experimental | None detected by these rules |
+| `action-rail-trailing`             | Experimental | None detected by these rules |
 | `action-row`                       | Beta         | None detected by these rules |
 | `alert`                            | Beta         | None detected by these rules |
 | `alert-actions`                    | Experimental | None detected by these rules |
@@ -66,6 +69,10 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `chat-attachments`                 | Beta         | None detected by these rules |
 | `chat-bubble`                      | Beta         | None detected by these rules |
 | `chat-composer`                    | Beta         | None detected by these rules |
+| `chat-composer-attachments`        | Experimental | None detected by these rules |
+| `chat-composer-hint`               | Experimental | None detected by these rules |
+| `chat-composer-submit-content`     | Experimental | None detected by these rules |
+| `chat-composer-trailing`           | Experimental | None detected by these rules |
 | `chat-conversation`                | Beta         | None detected by these rules |
 | `chat-conversation-latest`         | Beta         | None detected by these rules |
 | `chat-frame`                       | Beta         | None detected by these rules |
@@ -76,6 +83,9 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `chat-message`                     | Beta         | None detected by these rules |
 | `chat-message-action-group`        | Experimental | None detected by these rules |
 | `chat-message-actions`             | Beta         | None detected by these rules |
+| `chat-message-avatar`              | Experimental | None detected by these rules |
+| `chat-message-footer`              | Experimental | None detected by these rules |
+| `chat-message-header`              | Experimental | None detected by these rules |
 | `chat-message-list`                | Beta         | None detected by these rules |
 | `chat-message-list-content`        | Beta         | None detected by these rules |
 | `chat-message-list-date`           | Beta         | None detected by these rules |
@@ -92,7 +102,9 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `chat-sources`                     | Beta         | None detected by these rules |
 | `chat-status`                      | Beta         | None detected by these rules |
 | `chat-task`                        | Beta         | None detected by these rules |
+| `chat-task-footer`                 | Experimental | None detected by these rules |
 | `chat-tool-call`                   | Beta         | None detected by these rules |
+| `chat-tool-call-detail`            | Experimental | None detected by these rules |
 | `checkbox`                         | Beta         | None detected by these rules |
 | `checkbox-input`                   | Experimental | None detected by these rules |
 | `checkbox-label`                   | Experimental | None detected by these rules |
@@ -117,11 +129,13 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `command-palette-trigger`          | Experimental | None detected by these rules |
 | `command-trigger`                  | Experimental | None detected by these rules |
 | `composer-panel`                   | Beta         | None detected by these rules |
+| `composer-panel-meta`              | Experimental | None detected by these rules |
 | `container`                        | Beta         | None detected by these rules |
 | `context-menu`                     | Beta         | None detected by these rules |
 | `context-menu-trigger`             | Experimental | None detected by these rules |
 | `credential-source`                | Beta         | None detected by these rules |
 | `description-item`                 | Beta         | None detected by these rules |
+| `description-item-term`            | Experimental | None detected by these rules |
 | `description-list`                 | Beta         | None detected by these rules |
 | `detail-section`                   | Beta         | None detected by these rules |
 | `detail-section-aside`             | Experimental | None detected by these rules |
@@ -144,6 +158,7 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `dialog-trigger`                   | Experimental | None detected by these rules |
 | `diff-block`                       | Beta         | None detected by these rules |
 | `disclosure`                       | Beta         | None detected by these rules |
+| `disclosure-summary`               | Experimental | None detected by these rules |
 | `drawer`                           | Beta         | None detected by these rules |
 | `drawer-close`                     | Experimental | None detected by these rules |
 | `drawer-content`                   | Experimental | None detected by these rules |
@@ -151,6 +166,8 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `drawer-title`                     | Experimental | None detected by these rules |
 | `drawer-trigger`                   | Experimental | None detected by these rules |
 | `empty-state`                      | Beta         | None detected by these rules |
+| `empty-state-action`               | Experimental | None detected by these rules |
+| `empty-state-illustration`         | Experimental | None detected by these rules |
 | `entry`                            | Beta         | None detected by these rules |
 | `entry-description`                | Experimental | None detected by these rules |
 | `entry-eyebrow`                    | Experimental | None detected by these rules |
@@ -272,6 +289,10 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `page`                             | Beta         | None detected by these rules |
 | `page-eyebrow`                     | Experimental | None detected by these rules |
 | `page-frame`                       | Beta         | None detected by these rules |
+| `page-frame-footer`                | Experimental | None detected by these rules |
+| `page-frame-header`                | Experimental | None detected by these rules |
+| `page-frame-notice`                | Experimental | None detected by these rules |
+| `page-frame-toolbar`               | Experimental | None detected by these rules |
 | `page-header`                      | Beta         | None detected by these rules |
 | `page-header-actions`              | Experimental | None detected by these rules |
 | `page-header-copy`                 | Experimental | None detected by these rules |
@@ -367,6 +388,9 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `select-value`                     | Experimental | None detected by these rules |
 | `separator`                        | Beta         | None detected by these rules |
 | `sidebar`                          | Experimental | None detected by these rules |
+| `sidebar-footer`                   | Experimental | None detected by these rules |
+| `sidebar-header`                   | Experimental | None detected by these rules |
+| `sidebar-search`                   | Experimental | None detected by these rules |
 | `skeleton`                         | Beta         | None detected by these rules |
 | `skeleton-boundary`                | Beta         | None detected by these rules |
 | `slider`                           | Beta         | None detected by these rules |

@@ -3,7 +3,7 @@ import { derived, signal, unwrap, type Signal } from "meowjsx/signal";
 // Fragment is required by the classic JSX transform for header actions.
 // eslint-disable-next-line no-unused-vars
 import { Fragment } from "meowjsx";
-import { PageFrame } from "../components/page-frame";
+import { PageFrame, PageFrameHeader } from "../components/page-frame";
 import {
   ScrollArea,
   ScrollAreaContent,
@@ -512,9 +512,8 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
       data-history-open={derived(() => String(historyOpen.value))}
       ref={[parts.root, rootRef, options.ref]}
     >
-      <PageFrame
-        variant="workspace"
-        header={
+      <PageFrame variant="workspace">
+        <PageFrameHeader>
           <ChatHeader
             title={(options.title ?? derived(() => assistantCopy.value.title)) as unknown as string}
             description={options.description}
@@ -542,8 +541,7 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
               </ChatHeaderActions>
             </ChatHeaderControls>
           </ChatHeader>
-        }
-      >
+        </PageFrameHeader>
         <div ref={parts.layout}>
           {messagesRegion}
           <div
@@ -560,38 +558,37 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
               bind={(binding) => {
                 composer = binding;
               }}
-              trailing={
-                historyEnabled ? (
-                  <span hidden={derived(() => asked.value.length === 0)} ref={parts.historyTrigger}>
-                    <IconButton
-                      aria-label={derived(() =>
-                        historyOpen.value
-                          ? assistantCopy.value.closeHistory
-                          : assistantCopy.value.history,
-                      )}
-                      aria-expanded={derived(() => String(historyOpen.value))}
-                      aria-controls={historyId}
-                      ref={(element: HTMLElement) => {
-                        historyTrigger = element;
-                      }}
-                      onClick={() => {
-                        historyOpen.value = !historyOpen.value;
-                        if (historyOpen.value)
-                          queueMicrotask(() => {
-                            if (disposed) return;
-                            const items = historyList?.querySelectorAll<HTMLElement>("button");
-                            if (historyList) historyList.scrollTop = historyList.scrollHeight;
-                            items?.[items.length - 1]?.focus({ preventScroll: true });
-                          });
-                      }}
-                    >
-                      <Icon name="history" className="assistant-history-closed" />
-                      <Icon name="x" className="assistant-history-open" />
-                    </IconButton>
-                  </span>
-                ) : undefined
-              }
-            />
+            >
+              {historyEnabled ? (
+                <span hidden={derived(() => asked.value.length === 0)} ref={parts.historyTrigger}>
+                  <IconButton
+                    aria-label={derived(() =>
+                      historyOpen.value
+                        ? assistantCopy.value.closeHistory
+                        : assistantCopy.value.history,
+                    )}
+                    aria-expanded={derived(() => String(historyOpen.value))}
+                    aria-controls={historyId}
+                    ref={(element: HTMLElement) => {
+                      historyTrigger = element;
+                    }}
+                    onClick={() => {
+                      historyOpen.value = !historyOpen.value;
+                      if (historyOpen.value)
+                        queueMicrotask(() => {
+                          if (disposed) return;
+                          const items = historyList?.querySelectorAll<HTMLElement>("button");
+                          if (historyList) historyList.scrollTop = historyList.scrollHeight;
+                          items?.[items.length - 1]?.focus({ preventScroll: true });
+                        });
+                    }}
+                  >
+                    <Icon name="history" className="assistant-history-closed" />
+                    <Icon name="x" className="assistant-history-open" />
+                  </IconButton>
+                </span>
+              ) : undefined}
+            </AssistantComposer>
           </div>
           {activityPanel}
         </div>

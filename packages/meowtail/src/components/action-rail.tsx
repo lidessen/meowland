@@ -1,29 +1,36 @@
-import { h, type Child, type Props, type Context } from "meowjsx";
+import { h, type Props, type Context } from "meowjsx";
+import { createPartScope, takeParts, type PartProps } from "../internal/part-scope";
 
 export interface ActionRailProps extends Props {
-  /** Actions anchored to the start of the row. */
-  leading?: Child;
-  /** Selection or secondary actions that stay together before the submit action. */
-  trailing?: Child;
-  /** The final action; flexible leading and trailing actions wrap to keep it visible. */
-  submit?: Child;
+  leading?: never;
+  trailing?: never;
+  submit?: never;
   className?: Props["className"];
 }
 
+const rail = createPartScope<Context<typeof ActionRail>["parts"]>("ActionRail");
+
 /**
- * An action row with wrapping groups. The rail owns order, start/end anchoring, the gap between
- * groups and the rule that the submit action stays visible; callers pass actions.
+ * An action row with wrapping groups. Compose it from `ActionRailLeading`, `ActionRailTrailing`
+ * and `ActionRailSubmit` as direct children, in any order: the rail lifts them out by component
+ * identity, keeps each group in its own column (an omitted one stays an empty column) and owns
+ * order, start/end anchoring, the gap between groups and the rule that the submit action stays
+ * visible. Any other child is not rendered.
  */
 export function ActionRail(
-  { leading, trailing, submit, children, className, ref, ...props }: ActionRailProps,
+  { children, className, ref, ...props }: ActionRailProps,
   context: Context<typeof ActionRail>,
 ) {
-  void children;
+  const {
+    parts: [leading, trailing, submit],
+  } = takeParts(children, ActionRailLeading, ActionRailTrailing, ActionRailSubmit);
   return (
     <div {...props} className={className} ref={[context.parts.root, ref]}>
-      <div ref={context.parts.leading}>{leading}</div>
-      <div ref={context.parts.trailing}>{trailing}</div>
-      <div ref={context.parts.submit}>{submit}</div>
+      <rail.Provider value={context.parts}>
+        {leading.length ? leading : <div ref={context.parts.leading} />}
+        {trailing.length ? trailing : <div ref={context.parts.trailing} />}
+        {submit.length ? submit : <div ref={context.parts.submit} />}
+      </rail.Provider>
     </div>
   );
 }
@@ -31,3 +38,16 @@ ActionRail.meta = {
   name: "action-rail",
   parts: ["root", "leading", "trailing", "submit"],
 } as const;
+
+/** Actions anchored to the start of the row. */
+export function ActionRailLeading(props: PartProps) {
+  return rail.part("leading", "div", props);
+}
+/** Selection or secondary actions that stay together before the submit action. */
+export function ActionRailTrailing(props: PartProps) {
+  return rail.part("trailing", "div", props);
+}
+/** The final action; flexible leading and trailing actions wrap to keep it visible. */
+export function ActionRailSubmit(props: PartProps) {
+  return rail.part("submit", "div", props);
+}

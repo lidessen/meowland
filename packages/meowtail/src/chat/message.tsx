@@ -1,5 +1,5 @@
-import { h, type Child, type Context, type Props } from "meowjsx";
-import { createPartScope, type PartProps } from "../internal/part-scope";
+import { h, type Context, type Props } from "meowjsx";
+import { createPartScope, takeParts, type PartProps } from "../internal/part-scope";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { ChatBubble } from "./bubble";
 import { StatusDot } from "../components/status-dot";
@@ -26,10 +26,10 @@ export interface ChatMessageProps extends Props {
   dateTime?: string;
   status?: MaybeSignal<ChatMessageStatus>;
   labels?: MaybeSignal<Partial<ChatMessageLabels>>;
-  avatar?: Child;
+  avatar?: never;
   actions?: never;
-  header?: Child;
-  footer?: Child;
+  header?: never;
+  footer?: never;
   /** Omit the automatic surface when composing multiple bubbles, files or process blocks. */
   surface?: "auto" | "none";
   /** Joins a reply, retaining its author and the column of a supplied avatar. */
@@ -42,29 +42,12 @@ const messageStatusTone = (status: ChatMessageStatus) =>
 
 const message = createPartScope<Context<typeof ChatMessage>["parts"]>("ChatMessage");
 
-/** Splits `ChatMessageActionGroup` children from the content so the group sits after it. */
-function splitActionGroup(children: Child): { content: Child[]; groups: Child[] } {
-  const content: Child[] = [];
-  const groups: Child[] = [];
-  const visit = (child: Child) => {
-    if (Array.isArray(child)) child.forEach(visit);
-    else if (
-      typeof child === "object" &&
-      child !== null &&
-      "type" in child &&
-      child.type === ChatMessageActionGroup
-    )
-      groups.push(child);
-    else content.push(child);
-  };
-  visit(children);
-  return { content, groups };
-}
-
 /**
- * One message in a conversation: the author, the time, the body and its actions. Put the actions
- * in a `ChatMessageActionGroup` among the children; it renders after the content and footer
- * instead of inside the message surface.
+ * One message in a conversation: the author, the time, the body and its actions. Compose the
+ * regions as direct children: a `ChatMessageAvatar` in front of the body, a `ChatMessageHeader`
+ * that replaces the author line, a `ChatMessageFooter` after the content and a
+ * `ChatMessageActionGroup` after the footer. The message lifts them out by component identity;
+ * every other child is the content inside the message surface.
  */
 export function ChatMessage(
   {
@@ -75,9 +58,6 @@ export function ChatMessage(
     dateTime,
     status = "complete",
     labels,
-    avatar,
-    header,
-    footer,
     surface = "auto",
     continuation = false,
     ref,
@@ -86,7 +66,16 @@ export function ChatMessage(
   context: Context<typeof ChatMessage>,
 ) {
   const parts = context.parts;
-  const { content, groups } = splitActionGroup(children);
+  const {
+    parts: [avatar, header, footer, groups],
+    rest: content,
+  } = takeParts(
+    children,
+    ChatMessageAvatar,
+    ChatMessageHeader,
+    ChatMessageFooter,
+    ChatMessageActionGroup,
+  );
   const lifecycle = derived(() => unwrap(status));
   const badge = derived(() => {
     const state = lifecycle.value;
@@ -111,10 +100,10 @@ export function ChatMessage(
         data-chat-continuation={continuation}
         ref={[parts.root, ref]}
       >
-        {avatar !== undefined && avatar !== null ? <div ref={parts.avatar}>{avatar}</div> : null}
+        <message.Provider value={parts}>{avatar}</message.Provider>
         <div ref={parts.body}>
-          {header !== undefined ? (
-            <div ref={parts.header}>{header}</div>
+          {header.length ? (
+            <message.Provider value={parts}>{header}</message.Provider>
           ) : (
             <div ref={parts.meta}>
               <strong ref={parts.author}>{author}</strong>
@@ -129,8 +118,10 @@ export function ChatMessage(
           <div ref={parts.content}>
             {surface === "none" ? content : <ChatBubble>{content}</ChatBubble>}
           </div>
-          {footer !== undefined ? <div ref={parts.footer}>{footer}</div> : null}
-          <message.Provider value={parts}>{groups}</message.Provider>
+          <message.Provider value={parts}>
+            {footer}
+            {groups}
+          </message.Provider>
         </div>
       </article>
     </messageRoleContext.Provider>
@@ -157,4 +148,17 @@ ChatMessage.meta = {
 /** The row of actions under a message, shown on hover or focus. */
 export function ChatMessageActionGroup(props: PartProps) {
   return message.part("actionGroup", "div", props);
+}
+
+/** The column in front of the message body, such as an Avatar. */
+export function ChatMessageAvatar(props: PartProps) {
+  return message.part("avatar", "div", props);
+}
+/** Replaces the author, time and status line. */
+export function ChatMessageHeader(props: PartProps) {
+  return message.part("header", "div", props);
+}
+/** Facts or controls after the content, such as sources. */
+export function ChatMessageFooter(props: PartProps) {
+  return message.part("footer", "div", props);
 }

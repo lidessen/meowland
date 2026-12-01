@@ -17,6 +17,10 @@ import {
   AppBarTitle,
   AppBarStatus,
   AppBarActions,
+  PageFrameHeader,
+  PageFrameNotice,
+  PageFrameFooter,
+  ChatComposerSubmitContent,
 } from "meowtail";
 import { AlertDescription, AlertActions } from "meowtail";
 
@@ -46,9 +50,8 @@ export const AppShellStory = defineStory({
         borderRadius: "14px",
       }}
     >
-      <PageFrame
-        variant="workspace"
-        header={
+      <PageFrame variant="workspace">
+        <PageFrameHeader>
           <AppBar>
             <AppBarIdentity>
               <AppBarTitle>{"Studio MacBook"}</AppBarTitle>
@@ -67,8 +70,8 @@ export const AppShellStory = defineStory({
               ]}
             </AppBarActions>
           </AppBar>
-        }
-        notice={
+        </PageFrameHeader>
+        <PageFrameNotice>
           <Alert layout="bar" tone="warning">
             <AlertDescription>Last submission unverified; draft kept.</AlertDescription>
             <AlertActions>
@@ -77,20 +80,23 @@ export const AppShellStory = defineStory({
               </Button>
             </AlertActions>
           </Alert>
-        }
-        footer={
+        </PageFrameNotice>
+        <PageFrameFooter>
           <ComposerPanel
             placeholder="Type a message"
             inputLabel="Message"
             submitLabel="Send message"
-            submitContent={<Icon name="arrow-up" />}
           >
+            <ChatComposerSubmitContent>
+              <Icon name="arrow-up" />
+            </ChatComposerSubmitContent>
+
             <IconButton aria-label="Add">
               <Icon name="plus" />
             </IconButton>
           </ComposerPanel>
-        }
-      >
+        </PageFrameFooter>
+
         <ChatConversation ariaLabel="Conversation">
           <ChatMessageList ariaLabel="Messages">
             <ChatMessageListDate>Today 20:40</ChatMessageListDate>

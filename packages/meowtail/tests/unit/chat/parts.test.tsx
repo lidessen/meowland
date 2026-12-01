@@ -20,6 +20,9 @@ import {
   type ChatMessageStatus,
   type PresenceStatus,
   createMeowtail,
+  ChatMessageAvatar,
+  ChatToolCallDetail,
+  ChatComposerHint,
 } from "meowtail";
 
 test("real chat parts expose stable selectors while retaining caller markup", () => {
@@ -39,15 +42,11 @@ test("real chat parts expose stable selectors while retaining caller markup", ()
         </ChatHeaderControls>
       </ChatHeader>
       <ChatMessageList>
-        <ChatMessage
-          role="assistant"
-          author="Assistant"
-          timestamp="12:00"
-          status="streaming"
-          avatar="A"
-        >
+        <ChatMessage role="assistant" author="Assistant" timestamp="12:00" status="streaming">
+          <ChatMessageAvatar>A</ChatMessageAvatar>
           Hello
-          <ChatToolCall tool="Read" detail="Details">
+          <ChatToolCall tool="Read">
+            <ChatToolCallDetail>Details</ChatToolCallDetail>
             Result
           </ChatToolCall>
           <ChatAttachments
@@ -67,7 +66,9 @@ test("real chat parts expose stable selectors while retaining caller markup", ()
           </ChatMessageActionGroup>
         </ChatMessage>
       </ChatMessageList>
-      <ChatComposer hint="Enter to send" />
+      <ChatComposer>
+        <ChatComposerHint>Enter to send</ChatComposerHint>
+      </ChatComposer>
     </ChatFrame>
   );
   const html = web.renderToHtml(view);

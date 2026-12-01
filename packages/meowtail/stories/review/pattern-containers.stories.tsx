@@ -1,6 +1,16 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { ActionRail, Button, Icon, IconButton, MetaRow, Stack } from "meowtail";
+import {
+  ActionRail,
+  ActionRailLeading,
+  ActionRailSubmit,
+  ActionRailTrailing,
+  Button,
+  Icon,
+  IconButton,
+  MetaRow,
+  Stack,
+} from "meowtail";
 import { MetaRowItem, MetaRowLabel, MetaRowIcon, MetaRowProgress } from "meowtail";
 import { Measure } from "../specimen";
 
@@ -29,50 +39,46 @@ export const PatternContainersStory = defineStory({
             end. Flexible actions wrap so the submit action remains visible.
           </span>
         </Stack>
-        <ActionRail
-          aria-label="Composer actions"
-          role="group"
-          leading={
+        <ActionRail aria-label="Composer actions" role="group">
+          <ActionRailLeading>
             <Button variant="quiet" size="small">
               Add
             </Button>
-          }
-          trailing={[
+          </ActionRailLeading>
+          <ActionRailTrailing>
             <Button variant="quiet" size="small">
               Auto review
-            </Button>,
+            </Button>
             <IconButton aria-label="Voice input">
               <Icon name="message-square" />
-            </IconButton>,
-          ]}
-          submit={
+            </IconButton>
+          </ActionRailTrailing>
+          <ActionRailSubmit>
             <Button size="small" aria-label="Send message">
               <Icon name="arrow-up" />
             </Button>
-          }
-        />
-        <ActionRail
-          aria-label="Long action rail"
-          role="group"
-          leading={
+          </ActionRailSubmit>
+        </ActionRail>
+        <ActionRail aria-label="Long action rail" role="group">
+          <ActionRailLeading>
             <IconButton aria-label="Add an attachment">
               <Icon name="plus" />
             </IconButton>
-          }
-          trailing={[
+          </ActionRailLeading>
+          <ActionRailTrailing>
             <Button variant="quiet" size="small">
               A long provider or model selection to inspect
-            </Button>,
+            </Button>
             <IconButton aria-label="Voice input">
               <Icon name="message-square" />
-            </IconButton>,
-          ]}
-          submit={
+            </IconButton>
+          </ActionRailTrailing>
+          <ActionRailSubmit>
             <Button size="small" aria-label="Send message">
               <Icon name="arrow-up" />
             </Button>
-          }
-        />
+          </ActionRailSubmit>
+        </ActionRail>
 
         <Stack gap="group">
           <strong>Meta row</strong>

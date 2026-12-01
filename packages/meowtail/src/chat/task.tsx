@@ -1,4 +1,5 @@
-import { h, type Child, type Context, type Props } from "meowjsx";
+import { h, type Context, type Props } from "meowjsx";
+import { createPartScope, takeParts, type PartProps } from "../internal/part-scope";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Progress } from "../components/progress";
 import { StatusDot } from "../components/status-dot";
@@ -24,9 +25,10 @@ export interface ChatTaskProps extends Props {
   replyText?: MaybeSignal<string | undefined>;
   /** Explicit host progress only. Missing progress does not imply zero progress. */
   progress?: MaybeSignal<ChatTaskProgress | undefined>;
-  /** Compose ordinary buttons and resource links outside the task's content. */
-  footer?: Child;
+  footer?: never;
 }
+
+const task = createPartScope<Context<typeof ChatTask>["parts"]>("ChatTask");
 
 function checkedProgress(value: ChatTaskProgress | undefined) {
   if (
@@ -44,7 +46,11 @@ function checkedProgress(value: ChatTaskProgress | undefined) {
   return value;
 }
 
-/** A task record, not an executable task or a whole-card control. */
+/**
+ * A task record, not an executable task or a whole-card control. Put a `ChatTaskFooter` among
+ * the children for buttons and resource links; the task lifts it out below its content, and
+ * every other child is the content.
+ */
 export function ChatTask(
   {
     title,
@@ -54,7 +60,6 @@ export function ChatTask(
     executionText,
     replyText,
     progress,
-    footer,
     children,
     ref,
     ...props
@@ -62,6 +67,10 @@ export function ChatTask(
   context: Context<typeof ChatTask>,
 ) {
   const currentProgress = derived(() => checkedProgress(unwrap(progress)));
+  const {
+    parts: [footer],
+    rest: content,
+  } = takeParts(children, ChatTaskFooter);
   const parts = context.parts;
   const text = (
     part: "description" | "execution" | "reply",
@@ -117,8 +126,10 @@ export function ChatTask(
           />
         </div>
       </div>
-      <div ref={parts.body}>{children}</div>
-      <div ref={parts.footer}>{footer}</div>
+      <div ref={parts.body}>{content}</div>
+      <task.Provider value={parts}>
+        {footer.length ? footer : <div ref={parts.footer} />}
+      </task.Provider>
     </section>
   );
 }
@@ -141,3 +152,8 @@ ChatTask.meta = {
     "footer",
   ],
 } as const;
+
+/** Ordinary buttons and resource links outside the task's content. */
+export function ChatTaskFooter(props: PartProps) {
+  return task.part("footer", "div", props);
+}

@@ -18,6 +18,7 @@ import {
   ChatToolCall,
   ComposerPanel,
   DescriptionItem,
+  DescriptionItemTerm,
   DescriptionList,
   Icon,
   Inline,
@@ -36,6 +37,7 @@ import {
   Text,
   type WorkStatus,
   type TaskListEntry,
+  ChatComposerTrailing,
 } from "meowtail";
 import { PageHeaderCopy, PageHeaderTitle, PageHeaderDescription } from "meowtail";
 
@@ -310,7 +312,10 @@ export function PropertiesPanel(props: {
       <Text variant="caption">{props.label}</Text>
       <DescriptionList layout="properties">
         {props.rows.map(([term, value]) => (
-          <DescriptionItem term={term}>{value}</DescriptionItem>
+          <DescriptionItem>
+            <DescriptionItemTerm>{term}</DescriptionItemTerm>
+            {value}
+          </DescriptionItem>
         ))}
       </DescriptionList>
     </Stack>
@@ -414,21 +419,22 @@ export function FollowUp(props: {
         draft.value = value;
       }}
       submitLabel="Send follow-up"
-      trailing={
-        props.agent ? (
-          <Inline gap="group" align="center">
-            <Icon name="terminal" size={14} />
-            <Text variant="caption">{props.agent}</Text>
-          </Inline>
-        ) : undefined
-      }
       onSubmit={(event: SubmitEvent) => {
         event.preventDefault();
         if (!draft.value.trim()) return;
         props.onSend?.(draft.value);
         draft.value = "";
       }}
-    />
+    >
+      <ChatComposerTrailing>
+        {props.agent ? (
+          <Inline gap="group" align="center">
+            <Icon name="terminal" size={14} />
+            <Text variant="caption">{props.agent}</Text>
+          </Inline>
+        ) : undefined}
+      </ChatComposerTrailing>
+    </ComposerPanel>
   );
 }
 

@@ -85,7 +85,7 @@ const view = (
 
 ```tsx
 import { h } from "meowjsx";
-import { ChatTask, ChatToolCall } from "meowtail/chat";
+import { ChatTask, ChatTaskFooter, ChatToolCall } from "meowtail/chat";
 import { Button, Inline } from "meowtail";
 
 const view = (
@@ -96,12 +96,12 @@ const view = (
     executionText="Execution returned; 5 checks completed."
     replyText="Public reply not yet received."
     progress={{ value: 5, max: 5, label: "Checked 5 / 5 items" }}
-    footer={
+  >
+    <ChatTaskFooter>
       <Inline>
         <Button variant="outline">View review record</Button>
       </Inline>
-    }
-  >
+    </ChatTaskFooter>
     <ChatToolCall tool="Check focus order" status="success" summary="5 interaction entry points" />
   </ChatTask>
 );

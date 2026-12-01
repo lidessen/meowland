@@ -22,6 +22,7 @@ import {
   AppBarIdentity,
   AppBarTitle,
   AppBarActions,
+  PageFrameHeader,
 } from "meowtail";
 
 export interface ConsoleShellProps {
@@ -112,20 +113,16 @@ export function ConsoleShell(props: ConsoleShellProps, context: ComponentRenderC
     </Sidebar>
   );
   const panel = (
-    <PageFrame
-      variant="inset"
-      scrollOwner="layout"
-      headerPlacement="panel"
-      bodyInset="panel"
-      header={
+    <PageFrame variant="inset" scrollOwner="layout" headerPlacement="panel" bodyInset="panel">
+      <PageFrameHeader>
         <AppBar surface="none">
           <AppBarIdentity>
             <AppBarTitle>{props.title}</AppBarTitle>
           </AppBarIdentity>
           {props.actions ? <AppBarActions>{props.actions}</AppBarActions> : null}
         </AppBar>
-      }
-    >
+      </PageFrameHeader>
+
       {props.children}
     </PageFrame>
   );

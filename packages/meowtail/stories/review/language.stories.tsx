@@ -42,6 +42,9 @@ import {
   Separator,
   Status,
   Toolbar,
+  ChatToolCallDetail,
+  ChatComposerHint,
+  PageFrameHeader,
 } from "meowtail";
 import { AlertTitle, AlertDescription } from "meowtail";
 import { NavItemIcon, NavItemLabel, NavItemBadge } from "meowtail";
@@ -396,8 +399,12 @@ export const DesignLanguageStory = defineStory({
                       icon="file-text"
                       tool="Calibrate component boundaries"
                       status="success"
-                      detail="Structure, state and accessibility come from components; size, material and motion come from themes."
-                    ></ChatToolCall>
+                    >
+                      <ChatToolCallDetail>
+                        Structure, state and accessibility come from components; size, material and
+                        motion come from themes.
+                      </ChatToolCallDetail>
+                    </ChatToolCall>
                   </ChatProcess>
                   <ChatMessageActionGroup>
                     <ChatMessageActions>
@@ -408,11 +415,11 @@ export const DesignLanguageStory = defineStory({
                   </ChatMessageActionGroup>
                 </ChatMessage>
               </ChatMessageList>
-              <ChatComposer
-                placeholder="Keep describing what you want to improve…"
-                hint="Local example; nothing is sent to a service"
-                hintId="language-hint"
-              >
+              <ChatComposer placeholder="Keep describing what you want to improve…">
+                <ChatComposerHint id="language-hint">
+                  Local example; nothing is sent to a service
+                </ChatComposerHint>
+
                 <Button variant="quiet" aria-label="Add attachment">
                   Attachment
                 </Button>
@@ -527,8 +534,8 @@ export const ContentCarriersStory = defineStory({
         />
         <Dialog id="attachment-preview" controller={controller}>
           <DialogContent keepMounted>
-            <DialogPanel
-              header={
+            <DialogPanel>
+              <PageFrameHeader>
                 <DialogHeader>
                   <DialogHeaderIdentity>
                     <DialogTitle
@@ -545,8 +552,8 @@ export const ContentCarriersStory = defineStory({
                     </DialogDescription>
                   </DialogHeaderIdentity>
                 </DialogHeader>
-              }
-            >
+              </PageFrameHeader>
+
               <article className="workshop-document">
                 <h3>Keep content in the foreground</h3>
                 <p>
@@ -560,12 +567,11 @@ export const ContentCarriersStory = defineStory({
             </DialogPanel>
           </DialogContent>
         </Dialog>
-        <ChatToolCall
-          icon="file-text"
-          tool="Check component states"
-          status="running"
-          detail="This is a fixed-state example; no background task runs."
-        ></ChatToolCall>
+        <ChatToolCall icon="file-text" tool="Check component states" status="running">
+          <ChatToolCallDetail>
+            This is a fixed-state example; no background task runs.
+          </ChatToolCallDetail>
+        </ChatToolCall>
         <ChatToolCall
           icon="file-text"
           tool="Waiting to confirm the change scope"
@@ -574,12 +580,9 @@ export const ContentCarriersStory = defineStory({
         >
           <p>The component contract stays stable, and themes can evolve independently.</p>
         </ChatToolCall>
-        <ChatToolCall
-          icon="network"
-          tool="Example connection lost"
-          status="error"
-          detail="Input is kept; retry once the connection returns."
-        ></ChatToolCall>
+        <ChatToolCall icon="network" tool="Example connection lost" status="error">
+          <ChatToolCallDetail>Input is kept; retry once the connection returns.</ChatToolCallDetail>
+        </ChatToolCall>
         <ChatSources
           items={[
             {

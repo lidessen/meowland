@@ -10,6 +10,7 @@ import {
   ResourceLinkTrailing,
   type ChatTaskProgress,
   type WorkStatus,
+  ChatTaskFooter,
 } from "../../src/index";
 
 const state = signal<WorkStatus>("queued");
@@ -22,8 +23,11 @@ const task = (
     progress={progress}
     executionText="The execution has not started."
     replyText="A public reply has not been requested."
-    footer={<Button>Inspect task</Button>}
   >
+    <ChatTaskFooter>
+      <Button>Inspect task</Button>
+    </ChatTaskFooter>
+
     <ResourceLink render={(part) => <a {...part} href="/review.txt" />}>
       <ResourceLinkIcon />
       <ResourceLinkCopy>

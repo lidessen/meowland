@@ -18,6 +18,9 @@ import {
   Icon,
   Inline,
   Stack,
+  ChatComposerHint,
+  ChatComposerAttachments,
+  PageFrameHeader,
 } from "meowtail";
 import { Measure, Note } from "./specimen";
 
@@ -48,12 +51,11 @@ export const InlineComposer = defineStory({
     "A short draft shares one row with its actions and grows into more lines as you write. The keyboard hint appears under the field while it has focus.",
   render: () => (
     <Measure width="content">
-      <ChatComposer
-        layout="inline"
-        hint="Enter for a new line · Use Send to submit"
-        hintId="inline-composer-hint"
-        onSubmit={(event) => event.preventDefault()}
-      >
+      <ChatComposer layout="inline" onSubmit={(event) => event.preventDefault()}>
+        <ChatComposerHint id="inline-composer-hint">
+          Enter for a new line · Use Send to submit
+        </ChatComposerHint>
+
         <Button variant="quiet" size="small" aria-label="Add attachment">
           <Icon name="plus" />
         </Button>
@@ -121,11 +123,8 @@ export const ComposerAttachments = defineStory({
           </Stack>
           <ChatComposer
             value={draft}
-            attachments={attachments}
             submitDisabled={pending}
             inputLabel="Working draft"
-            hint="You can keep editing while waiting for a result; removing an attachment only affects the next submission."
-            hintId="input-attachment-hint"
             onValueChange={(next) => {
               draft.value = next;
             }}
@@ -138,6 +137,12 @@ export const ComposerAttachments = defineStory({
                 "Simulating locally; you can keep editing the next draft while waiting.";
             }}
           >
+            <ChatComposerAttachments>{attachments}</ChatComposerAttachments>
+            <ChatComposerHint id="input-attachment-hint">
+              You can keep editing while waiting for a result; removing an attachment only affects
+              the next submission.
+            </ChatComposerHint>
+
             <Button
               variant="quiet"
               size="small"
@@ -188,8 +193,8 @@ export const ComposerAttachments = defineStory({
             }}
           >
             <DialogContent keepMounted>
-              <DialogPanel
-                header={
+              <DialogPanel>
+                <PageFrameHeader>
                   <DialogHeader>
                     <DialogHeaderIdentity>
                       <DialogTitle
@@ -203,8 +208,8 @@ export const ComposerAttachments = defineStory({
                       </DialogHeaderDescription>
                     </DialogHeaderIdentity>
                   </DialogHeader>
-                }
-              >
+                </PageFrameHeader>
+
                 <Stack gap="section">
                   {previewContent}
                   <Inline justify="end">

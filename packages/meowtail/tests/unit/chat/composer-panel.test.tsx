@@ -1,7 +1,14 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { Button, ComposerPanel, MetaRow, createMeowtail } from "meowtail";
+import {
+  Button,
+  ComposerPanel,
+  MetaRow,
+  createMeowtail,
+  ChatComposerHint,
+  ComposerPanelMeta,
+} from "meowtail";
 import { MetaRowItem, MetaRowLabel, MetaRowProgress } from "meowtail";
 
 function web() {
@@ -12,20 +19,17 @@ function web() {
 
 test("ComposerPanel keeps one ChatComposer surface with supporting hint and meta slots", () => {
   const html = web().renderToHtml(
-    <ComposerPanel
-      value="Draft"
-      placeholder="Type a message"
-      inputLabel="Message"
-      hint="Use Send to submit"
-      meta={
+    <ComposerPanel value="Draft" placeholder="Type a message" inputLabel="Message">
+      <ChatComposerHint>Use Send to submit</ChatComposerHint>
+      <ComposerPanelMeta>
         <MetaRow>
           <MetaRowItem>
             <MetaRowLabel>{"45%"}</MetaRowLabel>
           </MetaRowItem>
           <MetaRowProgress value={45} />
         </MetaRow>
-      }
-    >
+      </ComposerPanelMeta>
+
       <Button>Add</Button>
     </ComposerPanel>,
   );

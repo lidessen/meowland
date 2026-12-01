@@ -14,6 +14,8 @@ import {
   AppBarTitle,
   AppBarStatus,
   AppBarActions,
+  PageFrameHeader,
+  PageFrameToolbar,
 } from "meowtail";
 
 export interface WorkbenchShellProps {
@@ -33,9 +35,8 @@ export interface WorkbenchShellProps {
 /** A workbench frame; the host owns navigation, actions and the main content. */
 export function WorkbenchShell(props: WorkbenchShellProps) {
   return (
-    <PageFrame
-      variant="workspace"
-      header={
+    <PageFrame variant="workspace">
+      <PageFrameHeader>
         <AppBar>
           <AppBarIdentity>
             <AppBarTitle>{props.title}</AppBarTitle>
@@ -45,13 +46,13 @@ export function WorkbenchShell(props: WorkbenchShellProps) {
           </AppBarIdentity>
           {props.actions ? <AppBarActions>{props.actions}</AppBarActions> : null}
         </AppBar>
-      }
-      toolbar={
-        props.toolbar ? (
+      </PageFrameHeader>
+      <PageFrameToolbar>
+        {props.toolbar ? (
           <Toolbar aria-label={props.toolbarLabel}>{props.toolbar}</Toolbar>
-        ) : undefined
-      }
-    >
+        ) : undefined}
+      </PageFrameToolbar>
+
       <Grid minColumnWidth="compact">
         <NavigationData
           label={props.navigationLabel}

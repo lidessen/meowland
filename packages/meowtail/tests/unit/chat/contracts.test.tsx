@@ -10,6 +10,9 @@ import {
   Card,
   ChatMessageListItem,
   ChatToolCall,
+  ChatComposerSubmitContent,
+  ChatToolCallDetail,
+  ChatComposerHint,
 } from "../../../src/index";
 
 const { renderToHtml } = createWebRenderer(createRuntime({ plugins: [createMeowtail()] }));
@@ -20,7 +23,11 @@ test("composer uses a labelled icon action and accepts alternate visible content
   expect(html).toContain("<svg");
   expect(html).not.toContain(">Send message</button>");
   const stopped = renderToHtml(
-    <ChatComposer submitLabel="Stop execution" submitContent={<span aria-hidden="true">■</span>} />,
+    <ChatComposer submitLabel="Stop execution">
+      <ChatComposerSubmitContent>
+        <span aria-hidden="true">■</span>
+      </ChatComposerSubmitContent>
+    </ChatComposer>,
   );
   expect(stopped).toContain('aria-label="Stop execution"');
   expect(stopped).toContain("■</span>");
@@ -153,13 +160,8 @@ test("unknown tool result is explicitly unconfirmed", () => {
 
 test("tool target remains in its native disclosure summary while details stay outside", () => {
   const html = renderToHtml(
-    <ChatToolCall
-      tool="Read"
-      status="success"
-      summary="src/request.ts"
-      detail="Read range 1–20"
-      collapsible
-    >
+    <ChatToolCall tool="Read" status="success" summary="src/request.ts" collapsible>
+      <ChatToolCallDetail>Read range 1–20</ChatToolCallDetail>
       Complete result
     </ChatToolCall>,
   );
@@ -223,13 +225,13 @@ test("unthemed composer preserves caller events, input semantics and disabled co
       className="host"
       value="Draft"
       placeholder="Write here"
-      hint="Hint"
-      hintId="composer-hint"
       submitLabel="Send now"
       disabled
       onSubmit={onSubmit}
       onInput={onInput}
     >
+      <ChatComposerHint id="composer-hint">Hint</ChatComposerHint>
+
       <button type="button">Attach</button>
     </ChatComposer>,
   );

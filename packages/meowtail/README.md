@@ -116,8 +116,8 @@ and installation entry point, not a shadcn-style source distribution directory.
 
 ## Current components
 
-`PageFrame` accepts header, toolbar, notice, footer, and children, allocates available height between the page header and body, and provides the shared page outer edge.
-The optional `notice` sits between the header and the scrolling body; the optional `footer` stays after the body, so a composer or action bar does not need to float over content.
+`PageFrame` is composed from `PageFrameHeader`, `PageFrameToolbar`, `PageFrameNotice`, `PageFrameFooter`, and body children, allocates available height between the page header and body, and provides the shared page outer edge.
+The optional `PageFrameNotice` sits between the header and the scrolling body; the optional `PageFrameFooter` stays after the body, so a composer or action bar does not need to float over content.
 Business content and iframes go into the body and no longer each subtract the header height from the viewport.
 The default `variant="page"` provides a bounded width and the page outer edge; `variant="workspace"` is for full-width toolbars and continuous reading/input workspaces, where the shell does not add another page inset and content components keep owning reading width and a safe bottom edge. `variant="inset"` is for a console shell: the frame is canvas and the body is one raised panel inset from it, with the header, toolbar, notice and footer on the canvas around it.
 Both shells constrain the body height; the header takes its natural height, actions can wrap, and content expanded in place can overlay the main region.
@@ -369,7 +369,7 @@ no new serializable recursive layout template or second layout engine was added.
 Use this set of layout primitives and do not reimplement direction, alignment, and spacing in applications. Stack/Inline/Grid `rowGap` and
 `columnGap` default to auto (following gap) and can use the same semantic spacing independently. Use the `render` callback to choose a semantic element such as a header or footer and spread the supplied bindings onto it.
 
-`ActionRow` is the row for any set of actions: it stays on one line while it fits, and when it does not, the whole row stacks at once, each text action on a full-width line in DOM order and the icon actions together on one line, so a row never wraps ragged or leaves one action alone. `align` is `start` (default) or `end`. `CardFooter`, `DialogActions` and `ChatQuestion` actions follow the same rule. The fit is measured on the client; server-rendered and static output keeps a plain wrapping row. `ActionRail` is one action row with named `leading`, `trailing`, and `submit` slots. The rail owns start/end anchoring and the rule that the submit action stays visible while flexible leading and trailing actions wrap; callers pass actions rather than layout classes. `MetaRow` is one page-level fact row: compose `MetaRowItem`, `MetaRowIcon`, and `MetaRowLabel` for each fact. Optional `MetaRowProgress` accepts a finite percentage and its own `tone`; values clamp to 0–100, while non-finite or missing values omit the progress part. Decorative separators stay with their facts as the row wraps; `align` selects the row alignment. Neither component owns business state or actions.
+`ActionRow` is the row for any set of actions: it stays on one line while it fits, and when it does not, the whole row stacks at once, each text action on a full-width line in DOM order and the icon actions together on one line, so a row never wraps ragged or leaves one action alone. `align` is `start` (default) or `end`. `CardFooter`, `DialogActions` and `ChatQuestion` actions follow the same rule. The fit is measured on the client; server-rendered and static output keeps a plain wrapping row. `ActionRail` is one action row composed from `ActionRailLeading`, `ActionRailTrailing`, and `ActionRailSubmit` parts, in any order. The rail owns start/end anchoring and the rule that the submit action stays visible while flexible leading and trailing actions wrap; callers pass actions rather than layout classes. `MetaRow` is one page-level fact row: compose `MetaRowItem`, `MetaRowIcon`, and `MetaRowLabel` for each fact. Optional `MetaRowProgress` accepts a finite percentage and its own `tone`; values clamp to 0–100, while non-finite or missing values omit the progress part. Decorative separators stay with their facts as the row wraps; `align` selects the row alignment. Neither component owns business state or actions.
 
 `SegmentedControl` composes the same native radio behavior as `RadioGroup`. Use a
 `SegmentedControlLabel` for the group name, `SegmentedControlList` for the track, and an
@@ -508,7 +508,7 @@ by default; use its `render` binding if the surrounding document needs a differe
 
 `Prose` holds long-form reading content: native `h2`–`h4`, paragraphs, lists, quotes, `pre`/`code`, rules, tables, links and images inside it take one reading rhythm, shared with chat message content and rendered assistant markdown. `measure="reading"` (default) caps lines at `uiTokens.layout.measure`; `measure="fill"` takes the parent's width. The default element is a div. Use `render` for an article or section. Arranging controls and cards stays with Stack, Inline and Grid. Neither component joins the JSON catalog, and Meowslides keeps its own presentation typography.
 
-`DescriptionList` / `DescriptionItem term={...}` organize related labels and values with native `dl` / `dt` / `dd`.
+`DescriptionList` / `DescriptionItem` (with a `DescriptionItemTerm` part) organize related labels and values with native `dl` / `dt` / `dd`.
 Labels in the same group take their natural width up to a cap, and values share a column start; when the local container is too narrow, each item stacks label above value
 based on the local width, not the whole window. By default it keeps semantic font sizes and wrappable long text, and provides no surface, padding, or independent scrolling.
 It needs the parent container to allocate available width and does not promise a layout that tightens width to content; the current Web theme uses CSS subgrid and container queries.
@@ -690,7 +690,7 @@ polite and assertive live regions; actual spoken output depends on assistive tec
 
 `EmptyState size="compact"` is for a local empty list or an unselected content region, keeping the title, description, and actions while removing decorative artwork.
 The default `size="default"` keeps the full-page empty state; loading and failure still use their existing feedback and do not become empty states.
-`illustration` replaces the default `EmptyStack`, three receding cards painted from the surface ladder with one accent spark. `null` and `false` leave the illustration part out. Presence is fixed for the mount, and compact size still hides that part when it is present.
+`EmptyStateIllustration` adds the artwork above the title: without children it shows the default `EmptyStack`, three receding cards painted from the surface ladder with one accent spark, and children replace it. Without the part there is no artwork, and compact size hides the part when it is present. `EmptyStateAction` holds the next step below the help text.
 
 `ChatAttachments` accepts `items: readonly ChatAttachmentItem[]`, where each item has
 `id`, `name`, `url`, `mediaType`, and an optional `sizeBytes`; `aria-label` defaults to "Message attachments".
@@ -700,16 +700,16 @@ The theme uses the `root/entry/image/preview/file/icon/details/name/size/preview
 through `parts<typeof ChatAttachments>("chat-attachments")` descriptors.
 Each item can provide `onRemove`, passed only when a draft needs a remove action; upload, file deletion, and URL lifecycles still belong to the host.
 
-`ComposerPanel` composes one `ChatComposer` and an optional page-level meta row, usually a `MetaRow`. It refines the same internal writing surface rather than wrapping the whole form in a second surface. Draft, actions, submission and the external supporting hint stay in `ChatComposer`. Narrow composition stays with `ChatComposer`'s own layout and the page/footer edge; the panel has no device variant.
+`ComposerPanel` composes one `ChatComposer` and an optional `ComposerPanelMeta` page-level row, usually a `MetaRow`. It refines the same internal writing surface rather than wrapping the whole form in a second surface. Draft, actions, submission and the external supporting hint stay in `ChatComposer`. Narrow composition stays with `ChatComposer`'s own layout and the page/footer edge; the panel has no device variant.
 
 `ChatFrame` provides reading margins only for a direct `ChatComposer`; if a footer, Card, or other wrapper container owns that region's space,
 the Composer inside uses its natural width within that container and is no longer narrowed or margined by an ancestor Frame.
 
-`ChatComposer`'s `hintId` associates the hint node with the input through `aria-describedby`;
+`ChatComposerHint` is the supporting hint; the input is described by it through `aria-describedby` automatically, and an `id` on the part wins;
 `onValueChange(value, details)` reports edits and accepted suggestions; call `details.cancel()` to refuse a change. `onInput` observes the native textarea event, and `onSubmit` belongs to the outer form. A controlled owner must apply an accepted suggestion synchronously for its `onAccept` to run. A native form reset silently restores the local default or the controlled owner's current value. `createChatComposerController()` exposes `getValue`, `setValue`, `clear` and `focus`. `value` supports Signals, and
 `submitDisabled` only prevents submission, which suits continued editing while waiting for a result; `disabled` prevents both editing and submission.
-Request state, submitted snapshots, and the latest draft are managed by the caller. `attachments` holds materials to send, and `inputLabel` provides the input name.
-The form groups a writing `surface` and its supporting `hint`. Attachments, input and actions stay inside the surface; the hint follows outside its rounded edge and focus outline, associated with the textarea by `hintId`. Page-level metadata follows the whole composer.
+Request state, submitted snapshots, and the latest draft are managed by the caller. `ChatComposerAttachments` holds materials to send, and `inputLabel` provides the input name.
+The form groups a writing `surface` and its supporting `ChatComposerHint`. Attachments, input and actions stay inside the surface; the hint follows outside its rounded edge and focus outline, associated with the textarea automatically. Page-level metadata follows the whole composer.
 `surface="none"` removes only the internal writing surface's chrome and padding for explicit bare embedding; it does not move the hint back inside a surface.
 
 #### Extending the composer: choices, triggers and keyboard submit
@@ -724,9 +724,9 @@ share one keyboard order and one place for state. The design record is
 - **Keyboard submit.** `submitOn="enter"` submits on Enter (Shift+Enter for a newline);
   `"mod-enter"` on Cmd or Ctrl+Enter; the default `"none"` leaves Enter to the textarea. The key
   goes through the form's submit button, so a `submitDisabled` composer swallows it, and IME
-  composition never submits. State the key in `hint`.
+  composition never submits. State the key in a `ChatComposerHint`.
 - **Choices** are values the whole draft is sent with: model, reasoning, project, priority. Put
-  host-controlled `Select`s in `trailing`, with a `SelectSearch` part when the list can grow; option
+  host-controlled `Select`s in a `ChatComposerTrailing`, with a `SelectSearch` part when the list can grow; option
   `description` carries a supporting line and `disabled` accepts a Signal for a pending send.
   One-off actions (save as draft) are a `Menu` beside them.
 - **Triggers** are characters that turn into text: `@` mentions, `/` commands, `#` paths. Each
@@ -738,15 +738,13 @@ share one keyboard order and one place for state. The design record is
   then calls `onAccept`. Focus stays in the textarea, pastes never open a list, and a live region
   announces counts. `triggers` is fixed for the mount; turn one off with its `disabled` Signal.
 - **References stay with the host.** The draft holds plain text (`@t-105`). Record structured
-  references in `onAccept`, show them in `attachments`, and drop one when its token leaves the text.
+  references in `onAccept`, show them in a `ChatComposerAttachments`, and drop one when its token leaves the text.
 
 ```tsx
 <ChatComposer
   value={draft}
   onValueChange={(text) => (draft.value = text)}
   submitOn="enter"
-  hint="Enter to send · Shift+Enter for a new line"
-  hintId="draft-hint"
   triggers={[
     {
       char: "@",
@@ -758,7 +756,10 @@ share one keyboard order and one place for state. The design record is
       onAccept: (suggestion) => (refs.value = [...refs.value, suggestion.id]),
     },
   ]}
-  trailing={
+  onSubmit={send}
+>
+  <ChatComposerHint>Enter to send · Shift+Enter for a new line</ChatComposerHint>
+  <ChatComposerTrailing>
     <Select
       aria-label="Model"
       items={models}
@@ -777,9 +778,8 @@ share one keyboard order and one place for state. The design record is
         <SelectEmpty />
       </SelectContent>
     </Select>
-  }
-  onSubmit={send}
-/>
+  </ChatComposerTrailing>
+</ChatComposer>
 ```
 
 `AssistantView` passes `composerTriggers` to its composer and submits on Enter through the same
@@ -788,14 +788,14 @@ reasoning choice through the host's cancelable callbacks (`setDraft`, `setModel`
 provides `focus` and `scrollToEnd`; the root declares `setModel`, `setReasoning` and `focus` for the agent
 bridge. `ComposerPanel` takes `createComposerPanelController()`, the same controller as its `ChatComposer`.
 `layout="inline"` puts short drafts and actions on the same row, and long drafts keep growing; its external hint appears on focus. The default `stacked` keeps the tool row at the bottom of the writing surface. On narrow screens, attach/input/send share the writing row and model selection sits below it; the supporting hint remains outside the surface and wraps. The `hero` hint retains its visually hidden presentation.
-`layout="hero"` uses the input height of the desktop master blank conversation. `trailing` composes selection entry points such as provider and model to the left of the send button;
+`layout="hero"` uses the input height of the desktop master blank conversation. `ChatComposerTrailing` composes selection entry points such as provider and model to the left of the send button;
 a controlled `Select` can be passed, placing its content upward with `side="top"` and `align="end"`.
 Option sources, current values, and the actual switching of runtime configuration are still the host's responsibility.
 
 `ChatMessage` handles identity, arrangement, and state, wrapping `ChatBubble` around content by default and keeping the original call style.
 To show attachments, processes, and text separately, set `surface="none"` and compose `ChatBubble` with other components yourself.
 Bubble's `auto` reads the message role through Context and the theme decides the background; `plain` / `filled` can also be chosen explicitly.
-`header` / `footer` are slots for supplementary material and delivery feedback, and business state still comes from the host.
+`ChatMessageHeader` / `ChatMessageFooter` / `ChatMessageAvatar` are parts for supplementary material, delivery feedback and the identity column, and business state still comes from the host.
 
 `ScrollArea` provides a native viewport for a constrained region. Compose its parts and give the
 root a definite height, or allocate that height in a surrounding layout:
@@ -885,8 +885,8 @@ only determines the button text, and the host injects the actual selection capab
 The component handles waiting, failure feedback, and ignoring results after unmount; it temporarily locks the input while in flight and does not write back an old selection after the parent value or disabled/read-only state changes.
 Choosing only fills in the path; it does not read files, upload files, or grant access. Descriptions, validation, and saving remain the caller's responsibility. `onValueChange(value, details)` reports `input-edit`, `action-press` (a chosen path) or `imperative`; `createPathPickerController()` provides `getValue`, `setValue` and `focus`.
 
-`Disclosure` uses native details/summary, accepts `summary: Child` and content children, and supports
-`open/name/onToggle` and other native attributes. `summaryClassName` and `contentClassName` are for host layout;
+`Disclosure` uses native details/summary: put a `DisclosureSummary` among the content children, and it supports
+`open/name/onToggle` and other native attributes. A `className` on `DisclosureSummary` and `contentClassName` are for host layout;
 the parts are `root/summary/icon/content`. Compose Accordion with `AccordionItem`, `AccordionTrigger`,
 `AccordionIndicator` and `AccordionContent`. Use `mode="single"` or `mode="multiple"`
 and a controlled or default selection. `createAccordionController()` changes the

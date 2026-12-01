@@ -20,6 +20,7 @@ import {
   DialogHeaderActions,
   DialogActions,
   Stack,
+  PageFrameHeader,
 } from "meowtail";
 
 export const ModalStory = defineStory({
@@ -51,8 +52,8 @@ export const ModalStory = defineStory({
           }}
         >
           <DialogContent keepMounted>
-            <DialogPanel
-              header={
+            <DialogPanel>
+              <PageFrameHeader>
                 <DialogHeader>
                   <DialogHeaderIdentity>
                     <DialogTitle
@@ -72,8 +73,8 @@ export const ModalStory = defineStory({
                     {<DialogClose aria-label="Close">×</DialogClose>}
                   </DialogHeaderActions>
                 </DialogHeader>
-              }
-            >
+              </PageFrameHeader>
+
               <Field>
                 <FieldLabel>Workspace name</FieldLabel>
                 <FieldControl>
@@ -135,8 +136,8 @@ export const ModalLongBodyStory = defineStory({
           }}
         >
           <DialogContent keepMounted>
-            <DialogPanel
-              header={
+            <DialogPanel>
+              <PageFrameHeader>
                 <DialogHeader>
                   <DialogHeaderIdentity>
                     <DialogTitle
@@ -156,8 +157,8 @@ export const ModalLongBodyStory = defineStory({
                     {<DialogClose aria-label="Close">×</DialogClose>}
                   </DialogHeaderActions>
                 </DialogHeader>
-              }
-            >
+              </PageFrameHeader>
+
               <Stack gap="group">
                 {Array.from({ length: 24 }, (_, index) => (
                   <p>
@@ -222,8 +223,8 @@ export const ModalNonDismissibleStory = defineStory({
           dismissible={false}
         >
           <DialogContent keepMounted>
-            <DialogPanel
-              header={
+            <DialogPanel>
+              <PageFrameHeader>
                 <DialogHeader>
                   <DialogHeaderIdentity>
                     <DialogTitle
@@ -240,8 +241,8 @@ export const ModalNonDismissibleStory = defineStory({
                     </DialogDescription>
                   </DialogHeaderIdentity>
                 </DialogHeader>
-              }
-            >
+              </PageFrameHeader>
+
               <p>
                 Finishing the review records the current summary. The dialog closes only from the
                 explicit action so an accidental Escape does not lose the review.

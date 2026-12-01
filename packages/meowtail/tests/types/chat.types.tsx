@@ -15,6 +15,8 @@ import {
   ChatStatus,
   ChatToolCall,
   ChatSources,
+  ChatToolCallDetail,
+  ChatComposerHint,
 } from "../../src/index";
 
 const chat: JSX.Element = (
@@ -32,7 +34,9 @@ const chat: JSX.Element = (
     <ChatMessageList>
       <ChatMessage role="assistant" author="Assistant" timestamp="Just now">
         <p>One message</p>
-        <ChatToolCall tool="search" status="success" detail="Completed" />
+        <ChatToolCall tool="search" status="success">
+          <ChatToolCallDetail>Completed</ChatToolCallDetail>
+        </ChatToolCall>
         <ChatMessageActionGroup>
           <ChatMessageActions>
             <button type="button">Copy</button>
@@ -40,11 +44,9 @@ const chat: JSX.Element = (
         </ChatMessageActionGroup>
       </ChatMessage>
     </ChatMessageList>
-    <ChatComposer
-      placeholder="Input"
-      onSubmit={(event) => event.preventDefault()}
-      hint="Enter to send"
-    />
+    <ChatComposer placeholder="Input" onSubmit={(event) => event.preventDefault()}>
+      <ChatComposerHint>Enter to send</ChatComposerHint>
+    </ChatComposer>
   </ChatFrame>
 );
 

@@ -3,6 +3,7 @@ import { defineStory } from "meowbook";
 import {
   Button,
   DescriptionItem,
+  DescriptionItemTerm,
   DescriptionList,
   Inline,
   Input,
@@ -44,8 +45,12 @@ export const DescriptionListStory = defineStory({
       <Stack gap="panel">
         <span>{copy.purpose}</span>
         <DescriptionList aria-label="Work information" data-description-wide>
-          <DescriptionItem term={copy.version}>{copy.versionValue}</DescriptionItem>
-          <DescriptionItem term={copy.identity}>
+          <DescriptionItem>
+            <DescriptionItemTerm>copy.version</DescriptionItemTerm>
+            {copy.versionValue}
+          </DescriptionItem>
+          <DescriptionItem>
+            <DescriptionItemTerm>{copy.identity}</DescriptionItemTerm>
             <Inline wrap={false} gap="group" align="start">
               <LayoutItem grow>
                 <code>{copy.identityValue}</code>
@@ -57,7 +62,10 @@ export const DescriptionListStory = defineStory({
               </LayoutItem>
             </Inline>
           </DescriptionItem>
-          <DescriptionItem term={<label htmlFor="description-draft">{copy.draft}</label>}>
+          <DescriptionItem>
+            <DescriptionItemTerm>
+              <label htmlFor="description-draft">{copy.draft}</label>
+            </DescriptionItemTerm>
             <Input id="description-draft" placeholder="Type to adjust the local width" />
           </DescriptionItem>
         </DescriptionList>
@@ -65,8 +73,12 @@ export const DescriptionListStory = defineStory({
           <Stack gap="group">
             <strong>{copy.narrow}</strong>
             <DescriptionList aria-label="Narrow region information">
-              <DescriptionItem term={copy.version}>{copy.versionValue}</DescriptionItem>
-              <DescriptionItem term={copy.identity}>
+              <DescriptionItem>
+                <DescriptionItemTerm>copy.version</DescriptionItemTerm>
+                {copy.versionValue}
+              </DescriptionItem>
+              <DescriptionItem>
+                <DescriptionItemTerm>{copy.identity}</DescriptionItemTerm>
                 <code>{copy.identityValue}</code>
               </DescriptionItem>
             </DescriptionList>

@@ -22,6 +22,7 @@ import {
   AppBarIdentity,
   AppBarTitle,
   AppBarActions,
+  PageFrameHeader,
 } from "meowtail";
 import { ui } from "meowtail/theme";
 import { NavigationData } from "../registry/blocks/navigation-data";
@@ -104,10 +105,8 @@ export const PageFrameInsetStory = defineStory({
           height: "min(600px, var(--workshop-story-height))",
         }}
       >
-        <PageFrame
-          variant="inset"
-          scrollOwner="layout"
-          header={
+        <PageFrame variant="inset" scrollOwner="layout">
+          <PageFrameHeader>
             <AppBar>
               <AppBarIdentity>
                 <AppBarTitle>{"Tasks"}</AppBarTitle>
@@ -120,8 +119,8 @@ export const PageFrameInsetStory = defineStory({
                 ]}
               </AppBarActions>
             </AppBar>
-          }
-        >
+          </PageFrameHeader>
+
           <Stack gap="section" style={{ padding: "16px" }}>
             <Records />
             {Array.from({ length: 8 }, (_, index) => (

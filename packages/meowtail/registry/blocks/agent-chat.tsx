@@ -20,6 +20,10 @@ import {
   TextShimmer,
   type WorkStatus,
   type TaskListEntry,
+  ChatMessageAvatar,
+  ChatTaskFooter,
+  ChatComposerHint,
+  ChatComposerTrailing,
 } from "meowtail";
 import type { RunStep } from "./console-parts";
 
@@ -138,13 +142,11 @@ function TurnView({ turn }: { turn: AgentTurn }) {
       </ChatMessage>
     );
   return (
-    <ChatMessage
-      role="assistant"
-      author={turn.author}
-      timestamp={turn.timestamp}
-      surface="none"
-      avatar={<Icon name="terminal" size={14} />}
-    >
+    <ChatMessage role="assistant" author={turn.author} timestamp={turn.timestamp} surface="none">
+      <ChatMessageAvatar>
+        <Icon name="terminal" size={14} />
+      </ChatMessageAvatar>
+
       <Stack gap="section">
         {turn.process ? <ProcessView process={turn.process} /> : null}
         {turn.plan ? (
@@ -157,8 +159,9 @@ function TurnView({ turn }: { turn: AgentTurn }) {
             status={turn.result.state}
             statusLabel={turn.result.statusLabel}
             replyText={turn.result.summary}
-            footer={turn.result.actions}
-          />
+          >
+            <ChatTaskFooter>{turn.result.actions}</ChatTaskFooter>
+          </ChatTask>
         ) : null}
       </Stack>
     </ChatMessage>
@@ -278,18 +281,19 @@ export function AgentChat(props: AgentChatProps) {
             submitLabel="Send"
             submitOn="enter"
             submitDisabled={sending}
-            hint={props.composerHint}
-            trailing={
-              <Inline gap="group" align="center">
-                <Icon name="terminal" size={14} />
-                <Text variant="caption">{derived(() => unwrap(props.agent))}</Text>
-              </Inline>
-            }
             onSubmit={(event: SubmitEvent) => {
               event.preventDefault();
               send();
             }}
-          />
+          >
+            <ChatComposerHint>{props.composerHint}</ChatComposerHint>
+            <ChatComposerTrailing>
+              <Inline gap="group" align="center">
+                <Icon name="terminal" size={14} />
+                <Text variant="caption">{derived(() => unwrap(props.agent))}</Text>
+              </Inline>
+            </ChatComposerTrailing>
+          </ComposerPanel>
         </Stack>
       ) : null}
     </Stack>

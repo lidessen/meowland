@@ -14,6 +14,7 @@ import {
   Stack,
   type WorkStatus,
   type ChatTaskProgress,
+  ChatTaskFooter,
 } from "meowtail";
 
 export const ChatTaskFixture = defineStory({
@@ -67,32 +68,34 @@ export const ChatTaskFixture = defineStory({
           executionText={execution}
           replyText={reply}
           progress={progress}
-          footer={[
+        >
+          <ChatTaskFooter>
             <Button
               size="small"
               onClick={() => (feedback.value = "Retry intent delivered to the host.")}
             >
               Retry task
-            </Button>,
+            </Button>
             <Button
               size="small"
               onClick={() => (feedback.value = "Cancellation intent delivered to the host.")}
             >
               Cancel task
-            </Button>,
-          ]}
-        >
+            </Button>
+          </ChatTaskFooter>
+
           <ChatTask
             title={"SubtaskIdentifier".repeat(12)}
             status="waiting"
             statusLabel={"WaitingForTheSourceOwner".repeat(6)}
             description="Waiting for a source owner is not an execution failure."
-            footer={
+          >
+            <ChatTaskFooter>
               <Button size="small" onClick={() => (feedback.value = "Opened child task.")}>
                 Open child task
               </Button>
-            }
-          >
+            </ChatTaskFooter>
+
             <ResourceLink render={(part) => <a {...part} href="#task-review-notes" />}>
               <ResourceLinkIcon />
               <ResourceLinkCopy>

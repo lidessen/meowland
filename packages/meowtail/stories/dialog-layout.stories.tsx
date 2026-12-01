@@ -24,6 +24,7 @@ import {
   PageFrame,
   PageHeader,
   SegmentedControl,
+  PageFrameHeader,
 } from "meowtail";
 import {
   PageHeaderCopy,
@@ -87,10 +88,8 @@ export const DialogLayoutStory = defineStory({
                         : undefined
                   }
                 >
-                  <DialogPanel
-                    render={(part) => <form {...part} />}
-                    method="dialog"
-                    header={
+                  <DialogPanel render={(part) => <form {...part} />} method="dialog">
+                    <PageFrameHeader>
                       <DialogHeader>
                         <DialogHeaderIdentity>
                           <DialogTitle
@@ -111,8 +110,8 @@ export const DialogLayoutStory = defineStory({
                           }
                         </DialogHeaderActions>
                       </DialogHeader>
-                    }
-                  >
+                    </PageFrameHeader>
+
                     <Stack gap="group">
                       <Field>
                         <FieldLabel>{`${name} draft`}</FieldLabel>
@@ -168,9 +167,8 @@ export const CatalogFrameStory = defineStory({
     const selected = signal("all");
     return (
       <div style={{ height: "var(--workshop-story-height)", minHeight: 0 }}>
-        <PageFrame
-          scrollOwner="layout"
-          header={
+        <PageFrame scrollOwner="layout">
+          <PageFrameHeader>
             <Stack gap="group">
               <PageHeader>
                 <PageHeaderCopy>
@@ -208,8 +206,8 @@ export const CatalogFrameStory = defineStory({
                 </SegmentedControlList>
               </SegmentedControl>
             </Stack>
-          }
-        >
+          </PageFrameHeader>
+
           <Stack>
             {Array.from({ length: 20 }, (_, index) => (
               <p>Catalog content {index + 1}: The main region keeps its own scroll range.</p>

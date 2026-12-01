@@ -1,4 +1,5 @@
-import { h, type Child, type Context, type Props } from "meowjsx";
+import { h, type Context, type Props } from "meowjsx";
+import { createPartScope, takeParts, type PartProps } from "../internal/part-scope";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { chatToolCallOptions } from "./tool-call.options";
 export { chatToolCallOptions } from "./tool-call.options";
@@ -33,7 +34,7 @@ export interface ChatToolCallProps extends Props, ThemedProps<typeof chatToolCal
   state?: never;
   /** The host's account of the state (who or what is being waited on, why it failed). */
   statusLabel?: MaybeSignal<string | undefined>;
-  detail?: Child;
+  detail?: never;
   /** The leading glyph that names the tool's type; unknown tools take `box`. */
   icon?: IconName;
   /** Tool payloads are inert text. Undefined omits a region; an empty string is explicit empty data. */
@@ -56,7 +57,13 @@ export interface ChatToolCallProps extends Props, ThemedProps<typeof chatToolCal
   labels?: MaybeSignal<Partial<ChatToolCallLabels>>;
 }
 
-/** One tool call in an assistant's work: what ran, on what, and how it ended. */
+const toolCall = createPartScope<Context<typeof ChatToolCall>["parts"]>("ChatToolCall");
+
+/**
+ * One tool call in an assistant's work: what ran, on what, and how it ended. Put a
+ * `ChatToolCallDetail` among the children for a line under the header; the call lifts it out in
+ * front of the body, and every other child is the body.
+ */
 export function ChatToolCall(
   {
     children,
@@ -65,7 +72,6 @@ export function ChatToolCall(
     duration,
     status = "unknown",
     statusLabel,
-    detail,
     icon,
     input,
     output,
@@ -95,6 +101,10 @@ export function ChatToolCall(
     ...unwrap(labels),
   }));
   const parts = context.parts;
+  const {
+    parts: [detail],
+    rest: body,
+  } = takeParts(children, ChatToolCallDetail);
   const stateWord = derived(() =>
     unwrap(statusLabel) === "" ? "" : workStatusLabel(unwrap(status)),
   );
@@ -119,7 +129,7 @@ export function ChatToolCall(
     </div>
   );
   const hasBody =
-    children !== undefined ||
+    body.length > 0 ||
     input !== undefined ||
     output !== undefined ||
     outputSummary !== undefined ||
@@ -172,7 +182,7 @@ export function ChatToolCall(
           ) : null}
         </>,
       )}
-      {detail ? <p ref={parts.detail}>{detail}</p> : null}
+      <toolCall.Provider value={parts}>{detail}</toolCall.Provider>
       {hasBody ? (
         <div ref={parts.body}>
           {input !== undefined ? payload("input", input) : null}
@@ -182,7 +192,7 @@ export function ChatToolCall(
             </p>
           ) : null}
           {output !== undefined ? payload("output", output) : null}
-          {children}
+          {body}
           {onRetry || onCancel ? (
             <div
               hidden={derived(
@@ -242,3 +252,8 @@ ChatToolCall.meta = {
   ],
   style: defineStyleProps(chatToolCallOptions, { defaults: { density: "auto" } }),
 } as const;
+
+/** A short note under the header that stays visible while the call is collapsed. */
+export function ChatToolCallDetail(props: PartProps) {
+  return toolCall.part("detail", "p", props);
+}

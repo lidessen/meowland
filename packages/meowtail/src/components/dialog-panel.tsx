@@ -4,19 +4,22 @@ import { PageFrame } from "./page-frame";
 export interface DialogPanelProps extends Props {
   as?: never;
   render?: (props: Props) => Child;
-  header?: Child;
+  header?: never;
   className?: Props["className"];
 }
 
-/** The body of a dialog, with an optional header that stays in place while the body scrolls. */
+/**
+ * The body of a dialog. Its children are those of a `PageFrame`: put a `PageFrameHeader` among
+ * them for a header that stays in place while the body scrolls.
+ */
 export function DialogPanel(
-  { render, header, children, ref, ...props }: DialogPanelProps,
+  { render, children, ref, ...props }: DialogPanelProps,
   context: Context<typeof DialogPanel>,
 ) {
   const bindings: Props = {
     ...props,
     ref: [composePartRef(context.parts.root), ref],
-    children: h(PageFrame, { variant: "workspace", scrollOwner: "layout", header }, children),
+    children: h(PageFrame, { variant: "workspace", scrollOwner: "layout" }, children),
   };
   return render ? render(bindings) : <div {...bindings} />;
 }

@@ -1,29 +1,37 @@
-import { type Child, type Props, type Context, h } from "meowjsx";
+import { type Props, type Context, h } from "meowjsx";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { isSignal, unwrap } from "meowjsx/signal";
 import { attachExistingScrollArea } from "../internal/existing-scroll-area";
+import { createPartScope, takeParts, type PartProps } from "../internal/part-scope";
 
 import { pageFrameOptions } from "./page-frame.options";
 export { pageFrameOptions } from "./page-frame.options";
 
 export interface PageFrameProps extends Props, ThemedProps<typeof pageFrameOptions> {
-  header?: Child;
-  toolbar?: Child;
-  /** A full-width status or alert row between the header and the body. */
-  notice?: Child;
-  /** A persistent region after the body, typically a composer or action bar. */
-  footer?: Child;
+  header?: never;
+  toolbar?: never;
+  notice?: never;
+  footer?: never;
   className?: Props["className"];
 }
 
+const frame = createPartScope<Context<typeof PageFrame>["parts"]>("PageFrame");
+
 /**
  * A frame with fixed chrome and a body that takes the remaining space; the parent owns the
- * chrome.
+ * chrome. Compose the chrome as direct children: a `PageFrameToolbar`, a `PageFrameHeader`, a
+ * `PageFrameNotice` and a `PageFrameFooter`. The frame lifts them out by component identity and
+ * lays them around the body in that order, whatever order they were written in; every other
+ * child is the body.
  */
 export function PageFrame(
-  { header, toolbar, notice, footer, children, className, ...props }: PageFrameProps,
+  { children, className, ...props }: PageFrameProps,
   context: Context<typeof PageFrame>,
 ) {
+  const {
+    parts: [toolbar, header, notice, footer],
+    rest: body,
+  } = takeParts(children, PageFrameToolbar, PageFrameHeader, PageFrameNotice, PageFrameFooter);
   const scrollOwner = props.scrollOwner;
   const attachBody = (element: HTMLElement) => {
     let detach: (() => void) | undefined;
@@ -44,11 +52,13 @@ export function PageFrame(
   };
   return (
     <section {...props} className={className} ref={[context.parts.root, props.ref]}>
-      {toolbar ? <div ref={[context.parts.toolbar]}>{toolbar}</div> : null}
-      {header ? <div ref={[context.parts.header]}>{header}</div> : null}
-      {notice ? <div ref={[context.parts.notice]}>{notice}</div> : null}
-      {<div ref={[context.parts.body, attachBody]}>{children}</div>}
-      {footer ? <div ref={[context.parts.footer]}>{footer}</div> : null}
+      <frame.Provider value={context.parts}>
+        {toolbar}
+        {header}
+        {notice}
+        <div ref={[context.parts.body, attachBody]}>{body}</div>
+        {footer}
+      </frame.Provider>
     </section>
   );
 }
@@ -64,3 +74,20 @@ PageFrame.meta = {
     },
   }),
 } as const;
+
+/** A bar above the header for navigation or view controls. */
+export function PageFrameToolbar(props: PartProps) {
+  return frame.part("toolbar", "div", props);
+}
+/** The frame's title block. */
+export function PageFrameHeader(props: PartProps) {
+  return frame.part("header", "div", props);
+}
+/** A full-width status or alert row between the header and the body. */
+export function PageFrameNotice(props: PartProps) {
+  return frame.part("notice", "div", props);
+}
+/** A persistent region after the body, typically a composer or action bar. */
+export function PageFrameFooter(props: PartProps) {
+  return frame.part("footer", "div", props);
+}

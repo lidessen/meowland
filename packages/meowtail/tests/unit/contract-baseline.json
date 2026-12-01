@@ -32,6 +32,21 @@
       "source": "src/components/action-rail.tsx"
     },
     {
+      "name": "action-rail-leading",
+      "symbol": "ActionRailLeading",
+      "source": "src/components/action-rail.tsx"
+    },
+    {
+      "name": "action-rail-submit",
+      "symbol": "ActionRailSubmit",
+      "source": "src/components/action-rail.tsx"
+    },
+    {
+      "name": "action-rail-trailing",
+      "symbol": "ActionRailTrailing",
+      "source": "src/components/action-rail.tsx"
+    },
+    {
       "name": "action-row",
       "symbol": "ActionRow",
       "source": "src/components/action-row.tsx"
@@ -302,6 +317,26 @@
       "source": "src/chat/composer.tsx"
     },
     {
+      "name": "chat-composer-attachments",
+      "symbol": "ChatComposerAttachments",
+      "source": "src/chat/composer.tsx"
+    },
+    {
+      "name": "chat-composer-hint",
+      "symbol": "ChatComposerHint",
+      "source": "src/chat/composer.tsx"
+    },
+    {
+      "name": "chat-composer-submit-content",
+      "symbol": "ChatComposerSubmitContent",
+      "source": "src/chat/composer.tsx"
+    },
+    {
+      "name": "chat-composer-trailing",
+      "symbol": "ChatComposerTrailing",
+      "source": "src/chat/composer.tsx"
+    },
+    {
       "name": "chat-conversation",
       "symbol": "ChatConversation",
       "source": "src/chat/conversation.tsx"
@@ -350,6 +385,21 @@
       "name": "chat-message-actions",
       "symbol": "ChatMessageActions",
       "source": "src/chat/message-actions.tsx"
+    },
+    {
+      "name": "chat-message-avatar",
+      "symbol": "ChatMessageAvatar",
+      "source": "src/chat/message.tsx"
+    },
+    {
+      "name": "chat-message-footer",
+      "symbol": "ChatMessageFooter",
+      "source": "src/chat/message.tsx"
+    },
+    {
+      "name": "chat-message-header",
+      "symbol": "ChatMessageHeader",
+      "source": "src/chat/message.tsx"
     },
     {
       "name": "chat-message-list",
@@ -432,8 +482,18 @@
       "source": "src/chat/task.tsx"
     },
     {
+      "name": "chat-task-footer",
+      "symbol": "ChatTaskFooter",
+      "source": "src/chat/task.tsx"
+    },
+    {
       "name": "chat-tool-call",
       "symbol": "ChatToolCall",
+      "source": "src/chat/tool-call.tsx"
+    },
+    {
+      "name": "chat-tool-call-detail",
+      "symbol": "ChatToolCallDetail",
       "source": "src/chat/tool-call.tsx"
     },
     {
@@ -557,6 +617,11 @@
       "source": "src/chat/composer-panel.tsx"
     },
     {
+      "name": "composer-panel-meta",
+      "symbol": "ComposerPanelMeta",
+      "source": "src/chat/composer-panel.tsx"
+    },
+    {
       "name": "container",
       "symbol": "Container",
       "source": "src/components/container.tsx"
@@ -579,6 +644,11 @@
     {
       "name": "description-item",
       "symbol": "DescriptionItem",
+      "source": "src/components/description-list.tsx"
+    },
+    {
+      "name": "description-item-term",
+      "symbol": "DescriptionItemTerm",
       "source": "src/components/description-list.tsx"
     },
     {
@@ -692,6 +762,11 @@
       "source": "src/components/disclosure.tsx"
     },
     {
+      "name": "disclosure-summary",
+      "symbol": "DisclosureSummary",
+      "source": "src/components/disclosure.tsx"
+    },
+    {
       "name": "drawer",
       "symbol": "Drawer",
       "source": "src/components/drawer.tsx"
@@ -724,6 +799,16 @@
     {
       "name": "empty-state",
       "symbol": "EmptyState",
+      "source": "src/components/empty-state.tsx"
+    },
+    {
+      "name": "empty-state-action",
+      "symbol": "EmptyStateAction",
+      "source": "src/components/empty-state.tsx"
+    },
+    {
+      "name": "empty-state-illustration",
+      "symbol": "EmptyStateIllustration",
       "source": "src/components/empty-state.tsx"
     },
     {
@@ -1332,6 +1417,26 @@
       "source": "src/components/page-frame.tsx"
     },
     {
+      "name": "page-frame-footer",
+      "symbol": "PageFrameFooter",
+      "source": "src/components/page-frame.tsx"
+    },
+    {
+      "name": "page-frame-header",
+      "symbol": "PageFrameHeader",
+      "source": "src/components/page-frame.tsx"
+    },
+    {
+      "name": "page-frame-notice",
+      "symbol": "PageFrameNotice",
+      "source": "src/components/page-frame.tsx"
+    },
+    {
+      "name": "page-frame-toolbar",
+      "symbol": "PageFrameToolbar",
+      "source": "src/components/page-frame.tsx"
+    },
+    {
       "name": "page-header",
       "symbol": "PageHeader",
       "source": "src/components/page-header.tsx"
@@ -1804,6 +1909,21 @@
     {
       "name": "sidebar",
       "symbol": "Sidebar",
+      "source": "src/components/sidebar.tsx"
+    },
+    {
+      "name": "sidebar-footer",
+      "symbol": "SidebarFooter",
+      "source": "src/components/sidebar.tsx"
+    },
+    {
+      "name": "sidebar-header",
+      "symbol": "SidebarHeader",
+      "source": "src/components/sidebar.tsx"
+    },
+    {
+      "name": "sidebar-search",
+      "symbol": "SidebarSearch",
       "source": "src/components/sidebar.tsx"
     },
     {

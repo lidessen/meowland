@@ -1,5 +1,5 @@
 import { defineStyleProps } from "meowcss/meowjsx";
-import { Fragment, h, keyed, type Child, type Context, type Props } from "meowjsx";
+import { createContext, Fragment, h, keyed, useContext, type Context, type Props } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { createListbox } from "../behaviors";
 import { createPopup } from "../internal/popup";
@@ -20,6 +20,7 @@ import {
 } from "./composer-triggers";
 import { chatComposerOptions } from "./composer.options";
 import { Icon } from "../icons/icon";
+import { createPartScope, takeParts, type PartProps } from "../internal/part-scope";
 
 export type ChatComposerSubmit = (event: SubmitEvent) => void;
 export type ChatComposerInput = (event: Event) => void;
@@ -54,21 +55,12 @@ export interface ChatComposerProps extends Props {
   controller?: ChatComposerController;
   placeholder?: MaybeSignal<string>;
   inputLabel?: MaybeSignal<string>;
-  /** Inline keeps a short draft and its actions on one row; long drafts still grow.
-   * Bar is one rounded row: attach, text, trailing choices, send. */
-  /** Draft attachments belong to the same writing surface; upload ownership stays with the host. */
-  attachments?: Child;
-  /**
-   * Choices the draft is submitted with (model, project, priority) beside the send action, usually
-   * host-controlled Selects; options and state belong to the host.
-   */
-  trailing?: Child;
-  /** Supporting instructions below the writing surface, associated through hintId. */
-  hint?: Child;
-  hintId?: string;
+  attachments?: never;
+  trailing?: never;
+  hint?: never;
+  hintId?: never;
+  submitContent?: never;
   submitLabel?: MaybeSignal<string>;
-  /** Visible action content; the accessible name always comes from submitLabel. */
-  submitContent?: Child;
   disabled?: MaybeSignal<boolean>;
   readOnly?: MaybeSignal<boolean>;
   /** Prevent another submission while keeping the draft editable. */
@@ -90,6 +82,9 @@ export interface ChatComposerProps extends Props {
   onInput?: ChatComposerInput;
 }
 
+const composer = createPartScope<Context<typeof ChatComposer>["parts"]>("ChatComposer");
+const composerHint = createContext<string | undefined>(undefined);
+
 interface ActiveTrigger extends ComposerTriggerMatch {
   trigger: ComposerTrigger;
 }
@@ -97,7 +92,14 @@ interface ActiveTrigger extends ComposerTriggerMatch {
 const sameMatch = (a: ActiveTrigger | null, b: ActiveTrigger | null) =>
   a === b || (!!a && !!b && a.index === b.index && a.char === b.char && a.query === b.query);
 
-/** The message input of a conversation, with attachments, choices, suggestions and send. */
+/**
+ * The message input of a conversation, with attachments, choices, suggestions and send. Compose
+ * its regions as direct children: a `ChatComposerAttachments` above the field, a
+ * `ChatComposerTrailing` with the choices beside send, a `ChatComposerHint` below the surface
+ * (the textarea is described by it automatically) and a `ChatComposerSubmitContent` for the
+ * send button's visible content. The composer lifts them out by component identity; every other
+ * child is an action in front of them, such as an attach button.
+ */
 export function ChatComposer(
   {
     value,
@@ -106,12 +108,7 @@ export function ChatComposer(
     controller,
     placeholder = "Write a message…",
     inputLabel = "Message",
-    attachments,
-    trailing,
-    hint,
-    hintId,
     submitLabel = "Send",
-    submitContent,
     disabled = false,
     readOnly = false,
     submitDisabled = false,
@@ -420,6 +417,21 @@ export function ChatComposer(
   };
 
   const parts = context.parts;
+  const {
+    parts: [attachments, trailing, hint, submitContent],
+    rest: leading,
+  } = takeParts(
+    children,
+    ChatComposerAttachments,
+    ChatComposerTrailing,
+    ChatComposerHint,
+    ChatComposerSubmitContent,
+  );
+  // An author's own id on the hint part wins; the textarea references whichever id it has.
+  const hintId = hint.length
+    ? (((hint[0] as { props: Props }).props.id as string | undefined) ??
+      elementId("chat-composer-hint"))
+    : undefined;
   const inputRef = (textarea: HTMLTextAreaElement) => {
     field = textarea;
     const stop = context.effect(() => {
@@ -503,192 +515,200 @@ export function ChatComposer(
           }),
       ]}
     >
-      <div
-        ref={[
-          parts.surface,
-          (element: HTMLElement) => {
-            surface = element;
-            return () => {
-              if (surface === element) surface = undefined;
-            };
-          },
-        ]}
-      >
-        {attachments ? <div ref={parts.attachments}>{attachments}</div> : null}
-        <div ref={parts.field}>
-          <textarea
-            data-chat-input
-            name="message"
-            rows={1}
-            value={current}
-            placeholder={placeholder}
-            aria-label={inputLabel}
-            aria-describedby={hint && hintId ? hintId : undefined}
-            aria-autocomplete={hasTriggers ? "list" : undefined}
-            aria-haspopup={hasTriggers ? "listbox" : undefined}
-            aria-controls={
-              hasTriggers ? derived(() => (open.value ? listId : undefined)) : undefined
-            }
-            aria-activedescendant={
-              hasTriggers
-                ? derived(
-                    () => (
-                      domVersion!.value,
-                      open.value && activeId.value !== undefined
-                        ? listbox!.activeId(activeId.value)
-                        : undefined
-                    ),
-                  )
-                : undefined
-            }
-            disabled={disabled}
-            readOnly={readOnly}
-            onBeforeInput={(event: Event) => {
-              const element = event.currentTarget as HTMLTextAreaElement;
-              beforeEdit = {
-                value: element.value,
-                start: element.selectionStart,
-                end: element.selectionEnd,
-                direction: element.selectionDirection,
+      <composer.Provider value={parts}>
+        <div
+          ref={[
+            parts.surface,
+            (element: HTMLElement) => {
+              surface = element;
+              return () => {
+                if (surface === element) surface = undefined;
               };
-            }}
-            onInput={(event: Event) => {
-              const element = event.currentTarget as HTMLTextAreaElement;
-              const text = element.value;
-              onInput?.(event);
-              const original =
-                keyboard && event.timeStamp - keyboard.timeStamp < 750 ? keyboard : event;
-              keyboard = undefined;
-              const accepted = !event.defaultPrevented && write(text, "input-edit", original);
-              const actual = unwrap(current);
-              if (element.value !== actual) {
-                element.value = actual;
-                if (beforeEdit && (!accepted || beforeEdit.value === actual))
-                  element.setSelectionRange(beforeEdit.start, beforeEdit.end, beforeEdit.direction);
+            },
+          ]}
+        >
+          {attachments}
+          <div ref={parts.field}>
+            <textarea
+              data-chat-input
+              name="message"
+              rows={1}
+              value={current}
+              placeholder={placeholder}
+              aria-label={inputLabel}
+              aria-describedby={hintId}
+              aria-autocomplete={hasTriggers ? "list" : undefined}
+              aria-haspopup={hasTriggers ? "listbox" : undefined}
+              aria-controls={
+                hasTriggers ? derived(() => (open.value ? listId : undefined)) : undefined
               }
-              beforeEdit = undefined;
-              resize();
-              evaluate((event as InputEvent).inputType === "insertFromPaste");
-            }}
-            onKeyDown={(event: KeyboardEvent) => {
-              keyboard = event;
-              keydown(event);
-              if (event.defaultPrevented) keyboard = undefined;
-            }}
-            onKeyUp={(event: KeyboardEvent) => {
-              if (
-                ["ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"].includes(event.key)
-              )
-                evaluate();
-              else if (!open.value && (event.key === "ArrowUp" || event.key === "ArrowDown"))
-                evaluate();
-            }}
-            onPointerUp={() => evaluate()}
-            onSelect={() => evaluate()}
-            onFocus={() => evaluate()}
-            onBlur={() => {
-              match.value = null;
-            }}
-            ref={[parts.input, inputRef]}
-          />
-        </div>
-        <div ref={parts.actions}>
-          {children}
-          {trailing ? <div ref={parts.trailing}>{trailing}</div> : null}
-          <button
-            type="submit"
-            disabled={submitBlocked}
-            aria-label={submitLabel}
-            ref={[
-              parts.submit,
-              (element: HTMLButtonElement) => {
-                submitButton = element;
-              },
-            ]}
-          >
-            {submitContent ?? <Icon name="arrow-up" />}
-          </button>
-        </div>
-      </div>
-      {hasTriggers ? (
-        <Fragment>
-          <div
-            popover="manual"
-            data-open={derived(() => (open.value ? "" : undefined))}
-            data-closed={derived(() => (open.value ? undefined : ""))}
-            ref={[parts.suggestions, popup!.attach]}
-          >
-            <div
-              id={listId}
-              role="listbox"
-              aria-label={derived(() => match.value?.trigger.label ?? "Suggestions")}
-              ref={parts.suggestionList}
-            >
-              {keyed(
-                items,
-                (item) => item.id,
-                (item) => {
-                  let pointer: PointerEvent | undefined;
-                  return (
-                    <div
-                      id={listbox!.idForKey(item.value.id)}
-                      role="option"
-                      aria-selected={derived(() => String(activeId.value === item.value.id))}
-                      aria-disabled={derived(() => (item.value.disabled ? "true" : undefined))}
-                      // Keep focus in the textarea; a pointer choice does not blur it.
-                      onPointerDown={(event: PointerEvent) => {
-                        pointer = event;
-                      }}
-                      onMouseDown={(event: MouseEvent) => event.preventDefault()}
-                      onClick={(event: MouseEvent) => {
-                        const origin =
-                          event.detail !== 0 && pointer && event.timeStamp - pointer.timeStamp < 750
-                            ? pointer
-                            : event;
-                        pointer = undefined;
-                        accept(item.value, origin);
-                      }}
-                      ref={parts.suggestion}
-                    >
-                      {derived(() =>
-                        item.value.leading !== undefined && item.value.leading !== null ? (
-                          <span ref={parts.suggestionLeading}>{item.value.leading}</span>
-                        ) : null,
-                      )}
-                      <span ref={parts.suggestionCopy}>
-                        <span ref={parts.suggestionLabel}>{derived(() => item.value.label)}</span>
-                        <span
-                          hidden={derived(() => !item.value.description)}
-                          ref={parts.suggestionDescription}
-                        >
-                          {derived(() => item.value.description ?? "")}
-                        </span>
-                      </span>
-                      <span hidden={derived(() => !item.value.meta)} ref={parts.suggestionMeta}>
-                        {derived(() => item.value.meta ?? "")}
-                      </span>
-                    </div>
-                  );
-                },
-              )}
-            </div>
-            <p
-              hidden={derived(() => !loading.value && !showEmpty.value)}
-              ref={parts.suggestionStatus}
-            >
-              {derived(() => (loading.value ? unwrap(loadingMessage) : (emptyMessage.value ?? "")))}
-            </p>
+              aria-activedescendant={
+                hasTriggers
+                  ? derived(
+                      () => (
+                        domVersion!.value,
+                        open.value && activeId.value !== undefined
+                          ? listbox!.activeId(activeId.value)
+                          : undefined
+                      ),
+                    )
+                  : undefined
+              }
+              disabled={disabled}
+              readOnly={readOnly}
+              onBeforeInput={(event: Event) => {
+                const element = event.currentTarget as HTMLTextAreaElement;
+                beforeEdit = {
+                  value: element.value,
+                  start: element.selectionStart,
+                  end: element.selectionEnd,
+                  direction: element.selectionDirection,
+                };
+              }}
+              onInput={(event: Event) => {
+                const element = event.currentTarget as HTMLTextAreaElement;
+                const text = element.value;
+                onInput?.(event);
+                const original =
+                  keyboard && event.timeStamp - keyboard.timeStamp < 750 ? keyboard : event;
+                keyboard = undefined;
+                const accepted = !event.defaultPrevented && write(text, "input-edit", original);
+                const actual = unwrap(current);
+                if (element.value !== actual) {
+                  element.value = actual;
+                  if (beforeEdit && (!accepted || beforeEdit.value === actual))
+                    element.setSelectionRange(
+                      beforeEdit.start,
+                      beforeEdit.end,
+                      beforeEdit.direction,
+                    );
+                }
+                beforeEdit = undefined;
+                resize();
+                evaluate((event as InputEvent).inputType === "insertFromPaste");
+              }}
+              onKeyDown={(event: KeyboardEvent) => {
+                keyboard = event;
+                keydown(event);
+                if (event.defaultPrevented) keyboard = undefined;
+              }}
+              onKeyUp={(event: KeyboardEvent) => {
+                if (
+                  ["ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"].includes(
+                    event.key,
+                  )
+                )
+                  evaluate();
+                else if (!open.value && (event.key === "ArrowUp" || event.key === "ArrowDown"))
+                  evaluate();
+              }}
+              onPointerUp={() => evaluate()}
+              onSelect={() => evaluate()}
+              onFocus={() => evaluate()}
+              onBlur={() => {
+                match.value = null;
+              }}
+              ref={[parts.input, inputRef]}
+            />
           </div>
-          <span role="status" aria-live="polite" ref={parts.announcement}>
-            {announcement}
-          </span>
-        </Fragment>
-      ) : null}
-      {hint ? (
-        <span id={hintId} ref={parts.hint}>
-          {hint}
-        </span>
-      ) : null}
+          <div ref={parts.actions}>
+            {leading}
+            {trailing}
+            <button
+              type="submit"
+              disabled={submitBlocked}
+              aria-label={submitLabel}
+              ref={[
+                parts.submit,
+                (element: HTMLButtonElement) => {
+                  submitButton = element;
+                },
+              ]}
+            >
+              {submitContent.length ? submitContent : <Icon name="arrow-up" />}
+            </button>
+          </div>
+        </div>
+        {hasTriggers ? (
+          <Fragment>
+            <div
+              popover="manual"
+              data-open={derived(() => (open.value ? "" : undefined))}
+              data-closed={derived(() => (open.value ? undefined : ""))}
+              ref={[parts.suggestions, popup!.attach]}
+            >
+              <div
+                id={listId}
+                role="listbox"
+                aria-label={derived(() => match.value?.trigger.label ?? "Suggestions")}
+                ref={parts.suggestionList}
+              >
+                {keyed(
+                  items,
+                  (item) => item.id,
+                  (item) => {
+                    let pointer: PointerEvent | undefined;
+                    return (
+                      <div
+                        id={listbox!.idForKey(item.value.id)}
+                        role="option"
+                        aria-selected={derived(() => String(activeId.value === item.value.id))}
+                        aria-disabled={derived(() => (item.value.disabled ? "true" : undefined))}
+                        // Keep focus in the textarea; a pointer choice does not blur it.
+                        onPointerDown={(event: PointerEvent) => {
+                          pointer = event;
+                        }}
+                        onMouseDown={(event: MouseEvent) => event.preventDefault()}
+                        onClick={(event: MouseEvent) => {
+                          const origin =
+                            event.detail !== 0 &&
+                            pointer &&
+                            event.timeStamp - pointer.timeStamp < 750
+                              ? pointer
+                              : event;
+                          pointer = undefined;
+                          accept(item.value, origin);
+                        }}
+                        ref={parts.suggestion}
+                      >
+                        {derived(() =>
+                          item.value.leading !== undefined && item.value.leading !== null ? (
+                            <span ref={parts.suggestionLeading}>{item.value.leading}</span>
+                          ) : null,
+                        )}
+                        <span ref={parts.suggestionCopy}>
+                          <span ref={parts.suggestionLabel}>{derived(() => item.value.label)}</span>
+                          <span
+                            hidden={derived(() => !item.value.description)}
+                            ref={parts.suggestionDescription}
+                          >
+                            {derived(() => item.value.description ?? "")}
+                          </span>
+                        </span>
+                        <span hidden={derived(() => !item.value.meta)} ref={parts.suggestionMeta}>
+                          {derived(() => item.value.meta ?? "")}
+                        </span>
+                      </div>
+                    );
+                  },
+                )}
+              </div>
+              <p
+                hidden={derived(() => !loading.value && !showEmpty.value)}
+                ref={parts.suggestionStatus}
+              >
+                {derived(() =>
+                  loading.value ? unwrap(loadingMessage) : (emptyMessage.value ?? ""),
+                )}
+              </p>
+            </div>
+            <span role="status" aria-live="polite" ref={parts.announcement}>
+              {announcement}
+            </span>
+          </Fragment>
+        ) : null}
+        <composerHint.Provider value={hintId}>{hint}</composerHint.Provider>
+      </composer.Provider>
     </form>
   );
 }
@@ -706,6 +726,7 @@ ChatComposer.meta = {
     "actions",
     "trailing",
     "submit",
+    "submitContent",
     "suggestions",
     "suggestionList",
     "suggestion",
@@ -721,3 +742,24 @@ ChatComposer.meta = {
     defaults: { layout: "stacked", surface: "default" },
   }),
 } as const;
+
+/** Draft attachments belong to the same writing surface; upload ownership stays with the host. */
+export function ChatComposerAttachments(props: PartProps) {
+  return composer.part("attachments", "div", props);
+}
+/**
+ * Choices the draft is submitted with (model, project, priority) beside the send action, usually
+ * host-controlled Selects; options and state belong to the host.
+ */
+export function ChatComposerTrailing(props: PartProps) {
+  return composer.part("trailing", "div", props);
+}
+/** Supporting instructions below the writing surface; the textarea is described by it. */
+export function ChatComposerHint(props: PartProps) {
+  const id = useContext(composerHint) as string | undefined;
+  return composer.part("hint", "span", { id, ...props });
+}
+/** Visible send content; the accessible name always comes from `submitLabel`. */
+export function ChatComposerSubmitContent(props: PartProps) {
+  return composer.part("submitContent", "span", props);
+}

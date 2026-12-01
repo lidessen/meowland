@@ -2,12 +2,19 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { createMeowtail } from "../../../src/registry/factory";
-import { PageFrame } from "../../../src/components/page-frame";
+import { PageFrame, PageFrameHeader, PageFrameFooter } from "../../../src/components/page-frame";
 
 test("PageFrame server output keeps its body and host content as direct children", () => {
   const runtime = createRuntime({ plugins: [createMeowtail()] });
   const html = createWebRenderer(runtime).renderToHtml(
-    <PageFrame scrollOwner="layout" header={<h1>Heading</h1>} footer={<button>Action</button>}>
+    <PageFrame scrollOwner="layout">
+      <PageFrameHeader>
+        <h1>Heading</h1>
+      </PageFrameHeader>
+      <PageFrameFooter>
+        <button>Action</button>
+      </PageFrameFooter>
+
       <article>Content</article>
     </PageFrame>,
   );

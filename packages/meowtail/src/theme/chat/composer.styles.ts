@@ -288,6 +288,11 @@ export const chatComposerStyles = css`
     height: ${uiTokens.icon.large};
   }
 
+  /* A host's send content sits in the button as if it were the button's own children. */
+  ${chatComposerPartRefs.submitContent} {
+    display: contents;
+  }
+
   ${chatComposerPartRefs.trailing} + ${chatComposerPartRefs.submit} {
     margin-inline-start: 0;
   }

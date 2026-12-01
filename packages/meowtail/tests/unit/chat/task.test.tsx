@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { ChatTask } from "../../../src/chat/task";
+import { ChatTask, ChatTaskFooter } from "../../../src/chat/task";
 
 const html = (props: Parameters<typeof ChatTask>[0]) =>
   createWebRenderer(createRuntime()).renderToHtml(<ChatTask {...props} />);
@@ -22,8 +22,12 @@ test("execution success and a missing public reply remain independent", () => {
     status: "success",
     executionText: "The reader returned successfully.",
     replyText: "The author has not published a reply yet.",
-    footer: <button type="button">Open result</button>,
-    children: <p>Existing result content</p>,
+    children: [
+      <ChatTaskFooter>
+        <button type="button">Open result</button>
+      </ChatTaskFooter>,
+      <p>Existing result content</p>,
+    ],
   });
   expect(output).toContain('data-status="success"');
   expect(output).toContain("The reader returned successfully.");

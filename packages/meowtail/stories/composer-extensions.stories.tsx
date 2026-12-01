@@ -22,6 +22,9 @@ import {
   StatusDot,
   type ComposerSuggestion,
   type ComposerTrigger,
+  ChatComposerHint,
+  ChatComposerAttachments,
+  ChatComposerTrailing,
 } from "meowtail";
 import { Measure } from "./specimen";
 
@@ -152,23 +155,37 @@ export const ComposerExtensionsStory = defineStory({
             }}
             inputLabel="Task draft"
             placeholder="Describe the work. @ a task, / a command, # a file."
-            hint="Enter to send · Shift+Enter for a new line"
-            hintId="composer-extensions-hint"
             submitLabel="Send draft"
             submitOn="enter"
             submitDisabled={derived(() => pending.value || !draft.value.trim())}
             suggestionSide="bottom"
             triggers={[mention, commands, paths]}
-            attachments={derived(() =>
-              visibleRefs.value.length ? (
-                <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
-                  {visibleRefs.value.map((id) => (
-                    <Badge>@{id}</Badge>
-                  ))}
-                </div>
-              ) : null,
-            )}
-            trailing={[
+            onSubmit={(event: SubmitEvent) => {
+              event.preventDefault();
+              pending.value = true;
+              log.value = `Sent to ${project.value} with ${model.value}: ${draft.value.trim()} (references: ${visibleRefs.value.join(", ") || "none"})`;
+              setTimeout(() => {
+                draft.value = "";
+                refs.value = [];
+                pending.value = false;
+              }, 400);
+            }}
+          >
+            <ChatComposerHint id="composer-extensions-hint">
+              Enter to send · Shift+Enter for a new line
+            </ChatComposerHint>
+            <ChatComposerAttachments>
+              {derived(() =>
+                visibleRefs.value.length ? (
+                  <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                    {visibleRefs.value.map((id) => (
+                      <Badge>@{id}</Badge>
+                    ))}
+                  </div>
+                ) : null,
+              )}
+            </ChatComposerAttachments>
+            <ChatComposerTrailing>
               <Select
                 aria-label="Project"
                 items={projects}
@@ -190,7 +207,7 @@ export const ComposerExtensionsStory = defineStory({
                   <SelectList />
                   <SelectEmpty />
                 </SelectContent>
-              </Select>,
+              </Select>
               <Select
                 aria-label="Model"
                 items={models}
@@ -210,7 +227,7 @@ export const ComposerExtensionsStory = defineStory({
                 <SelectContent side="bottom" style={{ width: "max-content" }}>
                   <SelectList />
                 </SelectContent>
-              </Select>,
+              </Select>
               <Menu>
                 <MenuTrigger
                   render={(bindings) => (
@@ -233,19 +250,9 @@ export const ComposerExtensionsStory = defineStory({
                     Save as draft
                   </MenuItem>
                 </MenuContent>
-              </Menu>,
-            ]}
-            onSubmit={(event: SubmitEvent) => {
-              event.preventDefault();
-              pending.value = true;
-              log.value = `Sent to ${project.value} with ${model.value}: ${draft.value.trim()} (references: ${visibleRefs.value.join(", ") || "none"})`;
-              setTimeout(() => {
-                draft.value = "";
-                refs.value = [];
-                pending.value = false;
-              }, 400);
-            }}
-          >
+              </Menu>
+            </ChatComposerTrailing>
+
             <IconButton aria-label="Attach">
               <Icon name="paperclip" />
             </IconButton>

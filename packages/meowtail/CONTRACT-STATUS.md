@@ -1,6 +1,6 @@
 # Component contract status
 
-This table is generated from the v2 static audit: 432 component entries and no findings. The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
+This table is generated from the v2 static audit: 431 component entries and no findings. The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
 
 The audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness, owned JSX state, markup props, label string props and feature booleans. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).
 
@@ -72,7 +72,6 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `chat-header`                      | Beta         | None detected by these rules |
 | `chat-header-actions`              | Experimental | None detected by these rules |
 | `chat-header-controls`             | Experimental | None detected by these rules |
-| `chat-header-description`          | Experimental | None detected by these rules |
 | `chat-header-status`               | Experimental | None detected by these rules |
 | `chat-message`                     | Beta         | None detected by these rules |
 | `chat-message-action-group`        | Experimental | None detected by these rules |

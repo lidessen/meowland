@@ -10,7 +10,6 @@ import {
   ChatHeader,
   ChatHeaderActions,
   ChatHeaderControls,
-  ChatHeaderDescription,
   ChatHeaderStatus,
   ChatMessage,
   ChatMessageActionGroup,
@@ -29,8 +28,7 @@ test("real chat parts expose stable selectors while retaining caller markup", ()
   const web = createWebRenderer(runtime);
   const view = (
     <ChatFrame className="host">
-      <ChatHeader eyebrow="Chat" title="Assistant">
-        <ChatHeaderDescription>Description</ChatHeaderDescription>
+      <ChatHeader eyebrow="Chat" title="Assistant" description="Description">
         <ChatHeaderControls>
           <ChatHeaderStatus>
             <ChatStatus>Online</ChatStatus>

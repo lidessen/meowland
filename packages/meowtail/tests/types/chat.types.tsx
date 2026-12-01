@@ -7,7 +7,6 @@ import {
   ChatHeader,
   ChatHeaderActions,
   ChatHeaderControls,
-  ChatHeaderDescription,
   ChatHeaderStatus,
   ChatMessage,
   ChatMessageActionGroup,
@@ -20,8 +19,7 @@ import {
 
 const chat: JSX.Element = (
   <ChatFrame>
-    <ChatHeader title="Assistant">
-      <ChatHeaderDescription>Optional description</ChatHeaderDescription>
+    <ChatHeader title="Assistant" description="Optional description">
       <ChatHeaderControls>
         <ChatHeaderStatus>
           <ChatStatus presence="online">Online</ChatStatus>

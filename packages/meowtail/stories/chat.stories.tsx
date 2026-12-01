@@ -10,7 +10,6 @@ import {
   ChatHeader,
   ChatHeaderActions,
   ChatHeaderControls,
-  ChatHeaderDescription,
   ChatHeaderStatus,
   ChatMessage,
   ChatMessageActionGroup,
@@ -48,10 +47,8 @@ export const MessagePartsStory = defineStory({
         <ChatHeader
           eyebrow="Current project"
           title="Review the component's text, icons, dark surfaces, and narrow-screen interactions"
+          description="The title and description wrap when space runs out without hiding the work context."
         >
-          <ChatHeaderDescription>
-            The title and description wrap when space runs out without hiding the work context.
-          </ChatHeaderDescription>
           <ChatHeaderControls>
             <ChatHeaderStatus>
               <ChatStatus presence="waiting">Waiting for review</ChatStatus>

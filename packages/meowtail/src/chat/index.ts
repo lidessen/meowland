@@ -44,7 +44,6 @@ export {
   ChatHeader,
   ChatHeaderActions,
   ChatHeaderControls,
-  ChatHeaderDescription,
   ChatHeaderStatus,
   type ChatHeaderProps,
 } from "./header";

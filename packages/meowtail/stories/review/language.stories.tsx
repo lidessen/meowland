@@ -22,7 +22,6 @@ import {
   ChatFrame,
   ChatHeader,
   ChatHeaderControls,
-  ChatHeaderDescription,
   ChatHeaderStatus,
   ChatMessage,
   ChatMessageActionGroup,
@@ -373,8 +372,10 @@ export const DesignLanguageStory = defineStory({
         <div className="language-compositions">
           <div className="language-conversation">
             <div className="workshop-stack">
-              <ChatHeader title="Organize the component design language">
-                <ChatHeaderDescription>meowtail · Local demo</ChatHeaderDescription>
+              <ChatHeader
+                title="Organize the component design language"
+                description="meowtail · Local demo"
+              >
                 <ChatHeaderControls>
                   <ChatHeaderStatus>
                     <ChatStatus presence="online">Ready</ChatStatus>

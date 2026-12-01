@@ -1532,7 +1532,7 @@
   {
     "name": "chat-header",
     "symbol": "ChatHeader",
-    "description": "The top of a conversation: its title, with optional `ChatHeaderDescription` and `ChatHeaderControls` (holding `ChatHeaderStatus` and `ChatHeaderActions`) as children.",
+    "description": "The top of a conversation: its title and description, with optional `ChatHeaderControls` (holding `ChatHeaderStatus` and `ChatHeaderActions`) as children.",
     "status": "Beta",
     "parts": [
       "root",
@@ -1556,6 +1556,13 @@
         "name": "title",
         "type": "string",
         "optional": false,
+        "liveness": "unknown"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "optional": true,
+        "description": "One line of purpose under the title.",
         "liveness": "unknown"
       },
       {

@@ -332,11 +332,6 @@
       "source": "src/chat/header.tsx"
     },
     {
-      "name": "chat-header-description",
-      "symbol": "ChatHeaderDescription",
-      "source": "src/chat/header.tsx"
-    },
-    {
       "name": "chat-header-status",
       "symbol": "ChatHeaderStatus",
       "source": "src/chat/header.tsx"

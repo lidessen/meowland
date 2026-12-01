@@ -7,7 +7,6 @@ import {
   Stack,
   ChatHeaderActions,
   ChatHeaderControls,
-  ChatHeaderDescription,
   ChatHeaderStatus,
 } from "meowtail";
 
@@ -26,10 +25,8 @@ export const ChatHeaderStory = defineStory({
       <ChatHeader
         eyebrow="Current project"
         title="Review the component's text, icons, dark surfaces, and narrow-screen interactions"
+        description="Keeps the work context; status and actions wrap naturally on narrow screens."
       >
-        <ChatHeaderDescription>
-          Keeps the work context; status and actions wrap naturally on narrow screens.
-        </ChatHeaderDescription>
         <ChatHeaderControls>
           <ChatHeaderStatus>
             <ChatStatus presence="busy">Processing</ChatStatus>

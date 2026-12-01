@@ -211,3 +211,40 @@ The earlier Workcells action eventually delivered a terminal runner response. Th
 reported a hard timeout, termination by `SIGTERM` and zero bytes on both output streams.
 The coordinator received that response. The handler produced no task-host fixture receipt,
 so the Workcells acceptance remains unknown.
+
+## Search input and text control acceptance at `408e216`
+
+SearchInput uses the same cancelable value path as Input and Textarea. Meowbook, Task
+Workbench and List and Detail now receive query values through that path. The shared
+control keeps composition text visible while the host updates a controlled value, proposes
+the completed edit once, and restores the selection after a veto. It checks the current
+form owner at reset time, including after the external form is replaced.
+
+`bun run check` passed 1,345 tests. Chromium and WebKit passed 13 targeted cases each,
+including composition, cancellation, Field associations, native reset and disabled
+fieldset behavior. The Meowbook browser suite passed 19 cases in Chromium. The docs build
+produced 197 pages, the contract audit found zero findings in 456 entries, and all 11 gzip
+budgets passed.
+
+Four exact local candidates installed offline. Chromium and WebKit verified composition,
+agent writes, external reset and the built docs sidebar. The same consumer installed eight
+Registry Blocks and their shared source dependency. The mounted Task Workbench and List and
+Detail both passed the controlled search callback check in both browsers.
+
+| Local tarball                 | SHA-256                                                            |
+| ----------------------------- | ------------------------------------------------------------------ |
+| `meowtail-0.4.0-alpha.13.tgz` | `2a3f7d091b2b9df5d9af4318b01397b8bcece04243cee104b09bf1b6871c53fd` |
+| `meowbook-0.3.0-alpha.2.tgz`  | `922b4a8ab472e257113b381fad9b84bb59340bbd3e93c1f167a2e63d42de7739` |
+
+The MeowJSX and MeowCSS tarball hashes match those tested at `5f1636f`.
+
+The WebKit Skeleton probe found that per-element highlight rules with a selectable prefix
+still left inert text unpainted in a rotated, clipped block. A separate MeowJSX renderer
+probe temporarily wrapped the text of a keyed row. Removing that row left the wrapper in
+the surviving list. Both approaches remain unfit for the current layout and cleanup contract.
+[WebKit issue 278455](https://bugs.webkit.org/show_bug.cgi?id=278455)
+
+The alternate Workcells runner was killed after reaching a 2 MiB stdout limit. Workcells
+reported the runner's terminal response with incomplete output. The coordinator's delivery
+file was empty, and no fixture receipt was confirmed. The isolated task-host result remains
+unknown.

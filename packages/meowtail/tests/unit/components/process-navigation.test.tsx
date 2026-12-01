@@ -179,7 +179,7 @@ test("process disclosures follow signal changes and retain native interaction wh
         </ProcessGroupSummary>
         <ProcessGroupBody>Step</ProcessGroupBody>
       </ProcessGroup>
-      <ChatProcess label="Process" open={processOpen}>
+      <ChatProcess summary="Process" open={processOpen}>
         Step
       </ChatProcess>
       <ProcessGroup>
@@ -225,7 +225,7 @@ test("tool call labels update after mount", async () => {
   const host = document.createElement("div");
   document.body.append(host);
   const mounted = createWebRenderer(runtime).render(
-    <ChatToolCall label="Tool" input="" onRetry={() => {}} labels={labels} />,
+    <ChatToolCall tool="Tool" input="" onRetry={() => {}} labels={labels} />,
     host,
   );
   expect(host.textContent).toContain("Empty one");

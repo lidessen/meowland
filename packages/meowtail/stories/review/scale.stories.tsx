@@ -9,6 +9,10 @@ import {
   CardContent,
   CardFooter,
   ChatQuestion,
+  ChatQuestionActions,
+  ChatQuestionContent,
+  ChatQuestionEyebrow,
+  ChatQuestionTitle,
   RadioGroup,
   RadioGroupLabel,
   RadioGroupItem,
@@ -102,36 +106,39 @@ export const ScaleStory = defineStory({
             <Button variant="quiet">Restore defaults</Button>
           </CardFooter>
         </Card>
-        <ChatQuestion
-          question="How should this question be handled next?"
-          questionId="scale-question"
-          actions={[
-            <Button>Submit answer</Button>,
-            <Button variant="quiet">Answer in text</Button>,
-            <Button variant="quiet">Cancel question</Button>,
-          ]}
-        >
-          <RadioGroup id="scale-choice">
-            <RadioGroupLabel data-hidden="true">How to proceed</RadioGroupLabel>
+        <ChatQuestion questionId="scale-question">
+          <ChatQuestionEyebrow />
+          <ChatQuestionTitle>How should this question be handled next?</ChatQuestionTitle>
+          <ChatQuestionContent>
+            <RadioGroup id="scale-choice">
+              <RadioGroupLabel data-hidden="true">How to proceed</RadioGroupLabel>
+              {[
+                { value: "continue", label: "Keep investigating and preserve the existing work" },
+                {
+                  value: "review",
+                  label:
+                    "Review the existing results first, then decide whether to continue with the unfinished parts",
+                },
+              ].map((option) => (
+                <RadioGroupItem
+                  value={option.value}
+                  disabled={"disabled" in option && option.disabled === true}
+                >
+                  <RadioGroupItemLabel>{option.label}</RadioGroupItemLabel>
+                  {"description" in option && typeof option.description === "string" ? (
+                    <RadioGroupItemDescription>{option.description}</RadioGroupItemDescription>
+                  ) : null}
+                </RadioGroupItem>
+              ))}
+            </RadioGroup>
+          </ChatQuestionContent>
+          <ChatQuestionActions>
             {[
-              { value: "continue", label: "Keep investigating and preserve the existing work" },
-              {
-                value: "review",
-                label:
-                  "Review the existing results first, then decide whether to continue with the unfinished parts",
-              },
-            ].map((option) => (
-              <RadioGroupItem
-                value={option.value}
-                disabled={"disabled" in option && option.disabled === true}
-              >
-                <RadioGroupItemLabel>{option.label}</RadioGroupItemLabel>
-                {"description" in option && typeof option.description === "string" ? (
-                  <RadioGroupItemDescription>{option.description}</RadioGroupItemDescription>
-                ) : null}
-              </RadioGroupItem>
-            ))}
-          </RadioGroup>
+              <Button>Submit answer</Button>,
+              <Button variant="quiet">Answer in text</Button>,
+              <Button variant="quiet">Cancel question</Button>,
+            ]}
+          </ChatQuestionActions>
         </ChatQuestion>
       </Stack>
     </Measure>

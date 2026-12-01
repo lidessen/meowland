@@ -108,8 +108,8 @@ export const ChatReasoningStory = defineStory({
         <Specimens>
           <Specimen label="Streaming">
             <ChatReasoning
-              label="Drafting the rollout policy"
-              doneLabel="Thought for 12s"
+              activity="Drafting the rollout policy"
+              doneActivity="Thought for 12s"
               text={text}
               active={active}
             />
@@ -139,8 +139,8 @@ export const ChatReasoningStory = defineStory({
           </Specimen>
           <Specimen label="Finished">
             <ChatReasoning
-              label="Comparing the rollout options"
-              doneLabel="Thought for 8s"
+              activity="Comparing the rollout options"
+              doneActivity="Thought for 8s"
               text={reasoning.join("\n\n")}
             />
           </Specimen>

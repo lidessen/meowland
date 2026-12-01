@@ -20,7 +20,8 @@ export interface ChartProps extends Props {
   /** Bars compare categories; a line follows a trend. Fixed for the mount. */
   type: "bar" | "line";
   /** Names the figure; shown as its caption. */
-  label: string;
+  title: string;
+  label?: never;
   description?: string;
   categories: MaybeSignal<readonly string[]>;
   /** At most eight series, in the fixed color order; later ones are not drawn. */
@@ -49,7 +50,7 @@ const defaultWidth = 600;
 export function Chart(
   {
     type,
-    label,
+    title,
     description,
     categories,
     series,
@@ -78,7 +79,7 @@ export function Chart(
     const given = unwrap(series);
     if (given.length > chartSeriesLimit && !warned) {
       warned = true;
-      console.warn(`Chart "${label}" draws ${chartSeriesLimit} series; the rest are left out.`);
+      console.warn(`Chart "${title}" draws ${chartSeriesLimit} series; the rest are left out.`);
     }
     return admitSeries(given, names.value.length);
   });
@@ -186,7 +187,7 @@ export function Chart(
   return (
     <figure {...props} className={className} ref={[context.parts.root, ref]}>
       <figcaption ref={context.parts.caption}>
-        <span ref={context.parts.title}>{label}</span>
+        <span ref={context.parts.title}>{title}</span>
         {description ? <span ref={context.parts.description}>{description}</span> : null}
       </figcaption>
       <ul
@@ -220,7 +221,7 @@ export function Chart(
       </ul>
       <div
         role="group"
-        aria-label={label}
+        aria-label={title}
         aria-describedby={hintId}
         tabIndex={0}
         onKeyDown={keydown}
@@ -424,7 +425,7 @@ export function Chart(
           (signature) => signature,
           () => (
             <Table
-              aria-label={label}
+              aria-label={title}
               columns={[
                 { id: "category", header: categoryLabel },
                 ...admitted.value.map((entry) => ({

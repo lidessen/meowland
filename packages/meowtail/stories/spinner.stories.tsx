@@ -19,7 +19,7 @@ export const Spinners = defineStory({
       <Stack align="start">
         {mapSignal(loading, (value) =>
           value ? (
-            <Spinner label="Organizing the file list…" />
+            <Spinner>Organizing the file list…</Spinner>
           ) : (
             <Note role="status">The file list is ready.</Note>
           ),

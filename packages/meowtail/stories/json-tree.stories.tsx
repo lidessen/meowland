@@ -16,7 +16,7 @@ export const JsonTreeStory = defineStory({
     <Specimens>
       <Specimen label="Nested result">
         <JsonTree
-          label="Result"
+          name="Result"
           data={{
             name: "Example",
             enabled: true,
@@ -28,14 +28,14 @@ export const JsonTreeStory = defineStory({
       </Specimen>
       <Specimen label="Initially collapsed">
         <JsonTree
-          label="Details"
+          name="Details"
           defaultOpen={false}
           data={{ message: "Open this branch to inspect its contents." }}
         />
       </Specimen>
       <Specimen label="Copy failure">
         <JsonTree
-          label="Value"
+          name="Value"
           data="Clipboard unavailable"
           onCopy={async () => {
             throw new Error("Clipboard unavailable");

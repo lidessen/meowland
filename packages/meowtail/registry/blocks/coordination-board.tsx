@@ -142,7 +142,7 @@ export function CoordinationBoard(props: CoordinationBoardProps) {
                     <Stack gap="group">
                       <Inline gap="group" align="center" justify="between" wrap={false}>
                         <Text variant="label">{goal.title}</Text>
-                        <Status status={goal.health.state} label={goal.health.label} />
+                        <Status status={goal.health.state}>{goal.health.label}</Status>
                       </Inline>
                       <GoalProgress
                         done={goal.done}

@@ -25,7 +25,7 @@ import {
 } from "../components/work-card";
 import { StatusDot } from "../components/status-dot";
 import { Dialog, DialogContent } from "../components/dialog";
-import { ChatHeader } from "./header";
+import { ChatHeader, ChatHeaderActions, ChatHeaderControls, ChatHeaderDescription } from "./header";
 import { ChatMessageList } from "./message-list";
 import { AssistantComposer } from "./assistant-composer";
 import { AssistantMessageView, AssistantSteps } from "./assistant-content";
@@ -492,26 +492,31 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
         header={
           <ChatHeader
             title={(options.title ?? derived(() => assistantCopy.value.title)) as unknown as string}
-            description={options.description}
-            actions={
-              <>
-                {options.headerActions}
-                <Button
-                  variant="quiet"
-                  size="small"
-                  aria-expanded={derived(() => String(panelOpen.value))}
-                  ref={(element: HTMLElement) => {
-                    activityTrigger = element;
-                  }}
-                  onClick={() => {
-                    panelOpen.value = !panelOpen.value;
-                  }}
-                >
-                  {derived(() => assistantCopy.value.activity)}
-                </Button>
-              </>
-            }
-          />
+          >
+            <ChatHeaderDescription>{options.description}</ChatHeaderDescription>
+            <ChatHeaderControls>
+              <ChatHeaderActions>
+                {
+                  <>
+                    {options.headerActions}
+                    <Button
+                      variant="quiet"
+                      size="small"
+                      aria-expanded={derived(() => String(panelOpen.value))}
+                      ref={(element: HTMLElement) => {
+                        activityTrigger = element;
+                      }}
+                      onClick={() => {
+                        panelOpen.value = !panelOpen.value;
+                      }}
+                    >
+                      {derived(() => assistantCopy.value.activity)}
+                    </Button>
+                  </>
+                }
+              </ChatHeaderActions>
+            </ChatHeaderControls>
+          </ChatHeader>
         }
       >
         <div ref={parts.layout}>

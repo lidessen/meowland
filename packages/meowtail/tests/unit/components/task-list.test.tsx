@@ -81,8 +81,8 @@ test("reasoning stays open while active and folds to its done label afterwards",
   const text = signal("Reading the timeline.");
   const view = mount(
     <ChatReasoning
-      label="Drafting the rollout policy"
-      doneLabel="Thought for 12s"
+      activity="Drafting the rollout policy"
+      doneActivity="Thought for 12s"
       text={text}
       active={active}
     />,

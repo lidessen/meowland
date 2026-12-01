@@ -5,7 +5,12 @@ import {
   type ChatAttachmentItem,
   ChatFrame,
   ChatHeader,
+  ChatHeaderActions,
+  ChatHeaderControls,
+  ChatHeaderDescription,
+  ChatHeaderStatus,
   ChatMessage,
+  ChatMessageActionGroup,
   ChatMessageActions,
   ChatMessageList,
   ChatStatus,
@@ -15,25 +20,26 @@ import {
 
 const chat: JSX.Element = (
   <ChatFrame>
-    <ChatHeader
-      title="Assistant"
-      description="Optional description"
-      status={<ChatStatus presence="online">Online</ChatStatus>}
-      actions={<button type="button">Run</button>}
-    />
+    <ChatHeader title="Assistant">
+      <ChatHeaderDescription>Optional description</ChatHeaderDescription>
+      <ChatHeaderControls>
+        <ChatHeaderStatus>
+          <ChatStatus presence="online">Online</ChatStatus>
+        </ChatHeaderStatus>
+        <ChatHeaderActions>
+          <button type="button">Run</button>
+        </ChatHeaderActions>
+      </ChatHeaderControls>
+    </ChatHeader>
     <ChatMessageList>
-      <ChatMessage
-        role="assistant"
-        author="Assistant"
-        timestamp="Just now"
-        actions={
+      <ChatMessage role="assistant" author="Assistant" timestamp="Just now">
+        <p>One message</p>
+        <ChatToolCall tool="search" status="success" detail="Completed" />
+        <ChatMessageActionGroup>
           <ChatMessageActions>
             <button type="button">Copy</button>
           </ChatMessageActions>
-        }
-      >
-        <p>One message</p>
-        <ChatToolCall label="search" status="success" detail="Completed" />
+        </ChatMessageActionGroup>
       </ChatMessage>
     </ChatMessageList>
     <ChatComposer
@@ -55,13 +61,13 @@ const missingMessageIdentity = <ChatMessage>Content</ChatMessage>;
 
 const children: Child = chat;
 const sources = <ChatSources items={[{ title: "Document", url: "https://example.com" }]} />;
-const tool = <ChatToolCall label="Read" status="running" collapsible />;
-const unconfirmedTool = <ChatToolCall label="Unconfirmed result" status="unknown" />;
+const tool = <ChatToolCall tool="Read" status="running" collapsible />;
+const unconfirmedTool = <ChatToolCall tool="Unconfirmed result" status="unknown" />;
 const sourceRules = { "chat-sources": { summary: { className: "summary" } } } satisfies ThemeRules;
 // @ts-expect-error A source must have a URL.
 const invalidSource = <ChatSources items={[{ title: "Missing address" }]} />;
 // @ts-expect-error Tool state is a finite lifecycle.
-const invalidTool = <ChatToolCall label="Read" status="magic" />;
+const invalidTool = <ChatToolCall tool="Read" status="magic" />;
 void sources;
 void tool;
 void unconfirmedTool;

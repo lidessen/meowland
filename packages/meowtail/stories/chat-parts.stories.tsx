@@ -5,7 +5,10 @@ import {
   ChatComposer,
   ChatFrame,
   ChatHeader,
+  ChatHeaderControls,
+  ChatHeaderStatus,
   ChatMessage,
+  ChatMessageActionGroup,
   ChatMessageActions,
   ChatMessageList,
   ChatStatus,
@@ -28,10 +31,13 @@ export const ChatFrameStory = defineStory({
     <Measure>
       <div style={{ height: "460px" }}>
         <ChatFrame>
-          <ChatHeader
-            title="Release checklist"
-            status={<ChatStatus presence="online">Connected</ChatStatus>}
-          />
+          <ChatHeader title="Release checklist">
+            <ChatHeaderControls>
+              <ChatHeaderStatus>
+                <ChatStatus presence="online">Connected</ChatStatus>
+              </ChatHeaderStatus>
+            </ChatHeaderControls>
+          </ChatHeader>
           <ChatMessageList ariaLabel="Release checklist conversation">
             <ChatMessage role="user" author="You">
               <p>What is left before we can tag the release?</p>
@@ -106,10 +112,12 @@ export const ChatMessageActionsStory = defineStory({
     <Measure>
       <Specimen label="Under a reply" note="Point at the reply, or press Tab, to show its actions.">
         <ChatMessageList ariaLabel="Message with actions">
-          <ChatMessage
-            role="assistant"
-            author="Assistant"
-            actions={
+          <ChatMessage role="assistant" author="Assistant">
+            <p>
+              The import fails because the package exports only its built files. Run the build once,
+              then start the dev server again.
+            </p>
+            <ChatMessageActionGroup>
               <ChatMessageActions>
                 <IconButton aria-label="Copy reply">
                   <Icon name="copy" />
@@ -124,12 +132,7 @@ export const ChatMessageActionsStory = defineStory({
                   <Icon name="thumbs-down" />
                 </IconButton>
               </ChatMessageActions>
-            }
-          >
-            <p>
-              The import fails because the package exports only its built files. Run the build once,
-              then start the dev server again.
-            </p>
+            </ChatMessageActionGroup>
           </ChatMessage>
         </ChatMessageList>
       </Specimen>
@@ -158,10 +161,13 @@ export const ChatStatusStory = defineStory({
         </Inline>
       </Specimen>
       <Specimen label="In a header" width="content">
-        <ChatHeader
-          title="Data import"
-          status={<ChatStatus presence="busy">Importing 3 of 12 files</ChatStatus>}
-        />
+        <ChatHeader title="Data import">
+          <ChatHeaderControls>
+            <ChatHeaderStatus>
+              <ChatStatus presence="busy">Importing 3 of 12 files</ChatStatus>
+            </ChatHeaderStatus>
+          </ChatHeaderControls>
+        </ChatHeader>
       </Specimen>
     </Specimens>
   ),

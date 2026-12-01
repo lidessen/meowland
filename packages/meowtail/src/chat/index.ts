@@ -40,9 +40,17 @@ export {
   type AssistantChoice,
   type AssistantLabels,
 } from "./assistant";
-export { ChatHeader, type ChatHeaderProps } from "./header";
+export {
+  ChatHeader,
+  ChatHeaderActions,
+  ChatHeaderControls,
+  ChatHeaderDescription,
+  ChatHeaderStatus,
+  type ChatHeaderProps,
+} from "./header";
 export {
   ChatMessage,
+  ChatMessageActionGroup,
   type ChatMessageProps,
   type ChatMessageRole,
   type ChatMessageStatus,
@@ -73,7 +81,16 @@ export {
 export { ChatTask, type ChatTaskProps, type ChatTaskProgress } from "./task";
 export { ChatProcess, type ChatProcessProps } from "./process";
 export { ChatReasoning, type ChatReasoningProps } from "./reasoning";
-export { ChatQuestion, type ChatQuestionProps } from "./question";
+export {
+  ChatQuestion,
+  ChatQuestionActions,
+  ChatQuestionContent,
+  ChatQuestionDescription,
+  ChatQuestionEyebrow,
+  ChatQuestionFeedback,
+  ChatQuestionTitle,
+  type ChatQuestionProps,
+} from "./question";
 export { ChatSources, type ChatSourcesProps, type ChatSource } from "./sources";
 export { ChatBubble, type ChatBubbleProps } from "./bubble";
 export { chatBubbleOptions } from "./bubble.options";

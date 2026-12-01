@@ -12,7 +12,6 @@ export const ReadHighlightStory = defineStory({
   render: () => (
     <Stack>
       <ReadBlock
-        label="src/example.ts"
         lang="typescript"
         totalLines={120}
         maxLines={6}
@@ -27,12 +26,15 @@ export const ReadHighlightStory = defineStory({
           "",
           "export { result };",
         ].map((text, index) => ({ number: index + 41, text }))}
-      />
+      >
+        src/example.ts
+      </ReadBlock>
       <ReadBlock
-        label="unknown.grammar"
         lang="not-a-supported-language"
         lines={[{ number: 7, text: "  <script> plain text  " }]}
-      />
+      >
+        unknown.grammar
+      </ReadBlock>
     </Stack>
   ),
 });

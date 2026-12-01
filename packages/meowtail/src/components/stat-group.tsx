@@ -1,3 +1,4 @@
+import { warnWithoutName } from "../internal/accessible-name";
 import { h, type Child, type Context, type Props } from "meowjsx";
 
 export interface StatGroupProps extends Props {
@@ -23,6 +24,7 @@ export function StatGroup(
   { className, children, ref, ...props }: StatGroupProps,
   context: Context<typeof StatGroup>,
 ) {
+  warnWithoutName("StatGroup", props);
   return (
     <div {...props} role="group" className={className} ref={[context.parts.root, ref]}>
       {items(children).map((child) => (

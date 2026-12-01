@@ -21,7 +21,11 @@ import {
   ChatComposer,
   ChatFrame,
   ChatHeader,
+  ChatHeaderControls,
+  ChatHeaderDescription,
+  ChatHeaderStatus,
   ChatMessage,
+  ChatMessageActionGroup,
   ChatMessageActions,
   ChatMessageList,
   ChatProcess,
@@ -322,32 +326,35 @@ export const DesignLanguageStory = defineStory({
             </h3>
             <div className="workshop-navigation">
               <NavItem current>
-                <NavItemIcon>{<Icon name="folder" />}</NavItemIcon>
+                <NavItemIcon>
+                  <Icon name="folder" />
+                </NavItemIcon>
                 <NavItemLabel>{"Design component language"}</NavItemLabel>
-                <NavItemBadge>{<Badge>3</Badge>}</NavItemBadge>
+                <NavItemBadge>
+                  <Badge>3</Badge>
+                </NavItemBadge>
               </NavItem>
               <NavItem>
-                <NavItemIcon>{<Icon name="file" />}</NavItemIcon>
+                <NavItemIcon>
+                  <Icon name="file" />
+                </NavItemIcon>
                 <NavItemLabel>{"Review today's changes"}</NavItemLabel>
               </NavItem>
             </div>
             <Separator />
             <div className="workshop-row">
-              <Status status="idle" label="Draft" />
-              <Status status="running" label="Syncing" />
-              <Status status="success" label="Synced" />
-              <Status status="warning" label="In review" />
-              <Status status="error" label="Failed" />
+              <Status status="idle">Draft</Status>
+              <Status status="running">Syncing</Status>
+              <Status status="success">Synced</Status>
+              <Status status="warning">In review</Status>
+              <Status status="error">Failed</Status>
             </div>
             <div className="language-samples" aria-label="Execution state meanings">
-              <Status status="running" label="Processing · Work is happening now" />
-              <Status status="success" label="Success · The goal is confirmed complete" />
-              <Status
-                status="returned"
-                label="Returned · Execution ended; the goal needs checking"
-              />
-              <Status status="unknown" label="Unknown · Current state has not been verified" />
-              <Status status="idle" label="Idle · Known to be standing by" />
+              <Status status="running">Processing · Work is happening now</Status>
+              <Status status="success">Success · The goal is confirmed complete</Status>
+              <Status status="returned">Returned · Execution ended; the goal needs checking</Status>
+              <Status status="unknown">Unknown · Current state has not been verified</Status>
+              <Status status="idle">Idle · Known to be standing by</Status>
             </div>
             <Alert tone="info">
               <AlertTitle>{"Keep the current work"}</AlertTitle>
@@ -366,38 +373,38 @@ export const DesignLanguageStory = defineStory({
         <div className="language-compositions">
           <div className="language-conversation">
             <div className="workshop-stack">
-              <ChatHeader
-                title="Organize the component design language"
-                description="meowtail · Local demo"
-                status={<ChatStatus presence="online">Ready</ChatStatus>}
-              />
+              <ChatHeader title="Organize the component design language">
+                <ChatHeaderDescription>meowtail · Local demo</ChatHeaderDescription>
+                <ChatHeaderControls>
+                  <ChatHeaderStatus>
+                    <ChatStatus presence="online">Ready</ChatStatus>
+                  </ChatHeaderStatus>
+                </ChatHeaderControls>
+              </ChatHeader>
               <ChatMessageList>
                 <ChatMessage role="user" author="You">
                   Make the next action clear, and keep the current work easy to find.
                 </ChatMessage>
-                <ChatMessage
-                  role="assistant"
-                  author="Assistant"
-                  actions={
+                <ChatMessage role="assistant" author="Assistant">
+                  <p>
+                    Save leads the action group. The accent marks current activity, while
+                    conversation uses a little more reading space than the surrounding controls.
+                  </p>
+                  <ChatProcess summary="Checked 3 kinds of components">
+                    <ChatToolCall
+                      icon="file-text"
+                      tool="Calibrate component boundaries"
+                      status="success"
+                      detail="Structure, state and accessibility come from components; size, material and motion come from themes."
+                    ></ChatToolCall>
+                  </ChatProcess>
+                  <ChatMessageActionGroup>
                     <ChatMessageActions>
                       <Button variant="quiet" size="small">
                         View changes
                       </Button>
                     </ChatMessageActions>
-                  }
-                >
-                  <p>
-                    Save leads the action group. The accent marks current activity, while
-                    conversation uses a little more reading space than the surrounding controls.
-                  </p>
-                  <ChatProcess label="Checked 3 kinds of components">
-                    <ChatToolCall
-                      icon={<Icon name="file-text" />}
-                      label="Calibrate component boundaries"
-                      status="success"
-                      detail="Structure, state and accessibility come from components; size, material and motion come from themes."
-                    />
-                  </ChatProcess>
+                  </ChatMessageActionGroup>
                 </ChatMessage>
               </ChatMessageList>
               <ChatComposer
@@ -425,7 +432,7 @@ export const DesignLanguageStory = defineStory({
                 </p>
                 <Separator />
                 <div className="workshop-row">
-                  <Status status="success" label="Synced" />
+                  <Status status="success">Synced</Status>
                   <span className="language-note">Updated just now</span>
                 </div>
                 <Button variant="outline">View project</Button>
@@ -553,25 +560,25 @@ export const ContentCarriersStory = defineStory({
           </DialogContent>
         </Dialog>
         <ChatToolCall
-          icon={<Icon name="file-text" />}
-          label="Check component states"
+          icon="file-text"
+          tool="Check component states"
           status="running"
           detail="This is a fixed-state example; no background task runs."
-        />
+        ></ChatToolCall>
         <ChatToolCall
-          icon={<Icon name="file-text" />}
-          label="Waiting to confirm the change scope"
+          icon="file-text"
+          tool="Waiting to confirm the change scope"
           status="waiting"
           collapsible
         >
           <p>The component contract stays stable, and themes can evolve independently.</p>
         </ChatToolCall>
         <ChatToolCall
-          icon={<Icon name="network" />}
-          label="Example connection lost"
+          icon="network"
+          tool="Example connection lost"
           status="error"
           detail="Input is kept; retry once the connection returns."
-        />
+        ></ChatToolCall>
         <ChatSources
           items={[
             {

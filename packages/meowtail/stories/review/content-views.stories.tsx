@@ -60,7 +60,7 @@ export const JsonTreeStatesStory = defineStory({
   render: () => (
     <Stack>
       <JsonTree
-        label="Result"
+        name="Result"
         data={{
           path: "/workspace/meowland/src/main.ts",
           count: 3,
@@ -70,7 +70,7 @@ export const JsonTreeStatesStory = defineStory({
         }}
       />
       <JsonTree
-        label="Copy failure example"
+        name="Copy failure example"
         data={{ message: "You can select the text to copy" }}
         onCopy={async () => {
           throw new Error("clipboard unavailable");

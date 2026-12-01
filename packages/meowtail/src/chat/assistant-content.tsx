@@ -3,7 +3,7 @@ import { derived, signal, unwrap, type ReadableSignal, type Signal } from "meowj
 // Fragment is required by the classic JSX transform for process status content.
 // eslint-disable-next-line no-unused-vars
 import { Fragment } from "meowjsx";
-import { ChatMessage } from "./message";
+import { ChatMessage, ChatMessageActionGroup } from "./message";
 import { ChatBubble } from "./bubble";
 import { ChatAttachments } from "./attachments";
 import { ChatToolCall } from "./tool-call";
@@ -109,8 +109,8 @@ export function AssistantPartView(
     const tool = () => value.value as typeof initial;
     fallback = (
       <ChatToolCall
-        icon={initial.icon ? <Icon name={initial.icon} /> : undefined}
-        label={derived(() => tool().label)}
+        icon={initial.icon}
+        tool={derived(() => tool().label)}
         summary={derived(() => tool().summary)}
         status={derived(() => tool().status ?? "unknown")}
         statusLabel={derived(() => tool().statusLabel)}
@@ -165,10 +165,9 @@ export function AssistantPartView(
         statusText
       ) : (
         <>
-          <Status
-            status={derived(() => processPart().status ?? "unknown")}
-            label={derived(() => workStatusLabel(processPart().status ?? "unknown"))}
-          />
+          <Status status={derived(() => processPart().status ?? "unknown")}>
+            {derived(() => workStatusLabel(processPart().status ?? "unknown"))}
+          </Status>
           <span hidden={derived(() => !processPart().statusText)}>{statusText}</span>
         </>
       );
@@ -315,20 +314,6 @@ export function AssistantMessageView(
           </div>
         }
         surface="none"
-        actions={
-          reply ? (
-            <div
-              data-assistant-actions
-              hidden={derived(() => !!value.value.status && value.value.status !== "complete")}
-            >
-              <AssistantReplyActions
-                value={value}
-                labels={reply}
-                onMessageAction={onMessageAction}
-              />
-            </div>
-          ) : undefined
-        }
       >
         {keyed(
           parts,
@@ -342,6 +327,20 @@ export function AssistantMessageView(
             />
           ),
         )}
+        <ChatMessageActionGroup>
+          {reply ? (
+            <div
+              data-assistant-actions
+              hidden={derived(() => !!value.value.status && value.value.status !== "complete")}
+            >
+              <AssistantReplyActions
+                value={value}
+                labels={reply}
+                onMessageAction={onMessageAction}
+              />
+            </div>
+          ) : undefined}
+        </ChatMessageActionGroup>
       </ChatMessage>
     </div>
   );

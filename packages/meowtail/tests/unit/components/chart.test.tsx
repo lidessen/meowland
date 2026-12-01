@@ -48,7 +48,7 @@ test("the figure is labelled, the drawing is hidden and the plot is the focus ta
   const output = createWebRenderer(runtime).renderToHtml(
     <Chart
       type="bar"
-      label="Tasks"
+      title="Tasks"
       categories={["A", "B"]}
       series={[{ id: "x", label: "X", values: [1, 2] }]}
     />,

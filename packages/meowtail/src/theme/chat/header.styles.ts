@@ -7,7 +7,7 @@ export const chatHeaderStyles = css`
   ${chatHeaderPartRefs.root} {
     display: flex;
     flex-wrap: wrap;
-    gap: ${uiTokens.space.section};
+    gap: ${uiTokens.space.group} ${uiTokens.space.section};
     align-items: center;
     padding: 10px 28px 10px 20px;
     border-bottom: 1px solid ${uiTokens.line.edge};
@@ -26,6 +26,7 @@ export const chatHeaderStyles = css`
     gap: ${uiTokens.space.group};
     margin-inline-start: auto;
     min-width: 0;
+    order: 1;
   }
 
   ${chatHeaderPartRefs.eyebrow} {
@@ -45,8 +46,13 @@ export const chatHeaderStyles = css`
   }
 
   ${chatHeaderPartRefs.description} {
-    max-width: 560px;
-    margin: 4px 0 0;
+    /* The description sorts after the controls and takes its own row under the title. */
+    order: 2;
+    flex: 1 1 100%;
+    box-sizing: border-box;
+    /* The line length stays capped at 560px while the row itself spans the header. */
+    padding-inline-end: max(0px, calc(100% - 560px));
+    margin: calc(4px - ${uiTokens.space.group}) 0 0;
     color: ${uiTokens.ink.tertiary};
     font-size: ${uiTokens.type.label};
     line-height: ${uiTokens.type.line.label};

@@ -152,7 +152,9 @@ export const WorkspaceCompositionStory = defineStory({
                               }
                             </ListRowDescription>
                           </ListRowCopy>
-                          <ListRowStatus>{<Status status="success" label="Ready" />}</ListRowStatus>
+                          <ListRowStatus>
+                            <Status status="success">Ready</Status>
+                          </ListRowStatus>
                         </ListRowLine>
                       </ListRow>
                     )),

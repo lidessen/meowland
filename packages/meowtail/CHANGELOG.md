@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- Breaking: take region content through composition parts instead of props that
+  carry markup. Page is composed from PageHeading, PageEyebrow, PageToolbar,
+  PageNotice and the PageHeader parts; ResourceCard, WindowTitleBar,
+  DetailSection, ProcessStep, ChatHeader, ChatQuestion and Form (FormActions)
+  gain parts for their title, description, actions and icon regions; CodeBlock
+  and MermaidDiagram take their title, caption and actions as parts of a header
+  composed in their children; ChatMessage takes ChatMessageActionGroup instead
+  of actions. Components named by a label now use aria-label (IconButton,
+  Progress, Sidebar, StatGroup, Table, PathPicker, SkeletonBoundary,
+  ChatAttachments) or their children (Spinner, Status, ChatSources, JsonBlock,
+  ReadBlock, ChatMessageListDate); Chart, ChatToolCall, ChatProcess,
+  ChatReasoning and JsonTree rename the text prop to title, tool, summary,
+  activity and name. ChatToolCall and ChatProcess take an icon name. Retired
+  props are no longer stripped at runtime, Badge sizes are small and default,
+  and Tag variants are default and mono.
+
 - Measure TaskWorkbench and AgentChat from their mounted containers. Keep
   narrow previews within their available width and retain the chat draft.
 

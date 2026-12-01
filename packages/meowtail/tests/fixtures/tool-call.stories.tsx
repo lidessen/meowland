@@ -63,7 +63,7 @@ export const ToolCallContract = defineStory({
         </Button>
         <div style={{ width: "320px", maxWidth: "100%" }}>
           <ChatToolCall
-            label={"check_" + "VeryLongToolNameWithoutSpaces".repeat(6)}
+            tool={"check_" + "VeryLongToolNameWithoutSpaces".repeat(6)}
             summary={summary}
             status={state}
             statusLabel={status}
@@ -95,7 +95,7 @@ export const ToolCallContract = defineStory({
         </div>
         <ChatToolCall
           data-wide-tool
-          label="Read long source material"
+          tool="Read long source material"
           summary={"/very-long-source-name".repeat(50)}
           status="canceled"
           statusLabel="Canceled"

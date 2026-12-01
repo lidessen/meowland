@@ -134,7 +134,7 @@ See unified Extension region layout (historical reference in the original produc
 cross-module contracts and shared use between built-ins and extensions.
 The original product's wiring and UI acceptance are historical evidence and cannot replace independent verification after this library's migration.
 
-`CodeBlock` accepts raw `code` and an optional `language`, loads Shiki highlighting on demand for known syntaxes, and provides independent copy and soft-wrap toggles.
+`CodeBlock` accepts raw `code` and an optional `language`, loads Shiki highlighting on demand for known syntaxes, and provides independent copy and soft-wrap toggles. Its children replace the default header: compose `CodeBlockHeading` (`CodeBlockTitle`, `CodeBlockCaption`, `CodeBlockLanguage`) and `CodeBlockActions` (host buttons followed by the built-in controls). `MermaidDiagram` takes `MermaidDiagramTitle`, `MermaidDiagramCaption` and `MermaidDiagramActions` the same way.
 Shiki is reached only from the `CodeBlock` and `ReadBlock` modules. `JsonBlock` and `AssistantView` render a code surface, so importing either one pulls the same highlighter. Importing `standardTheme`, `createMeowtail`, or any other component does not. The package declares `sideEffects: false`, which lets a bundler drop those modules when their exports are unused. The highlighter stays on demand for a mounted code surface; it is not registered as a side effect of the theme.
 
 `MermaidDiagram` draws Mermaid `source` as themed SVG with [Pele](https://pele.run), loaded on demand when a diagram mounts (each diagram type is its own chunk), so a host that never draws one does not bundle it. Pele's variables take the library's roles: shapes on the overlay rung with the control hairline, groups on the canvas rung, connectors in tertiary ink, emphasis in the accent and charts in `chartTokens` order. Charts follow the data-visualization rules: a pie reads as a donut with surface gaps and round legend dots, bars narrow to thin marks with a rounded end, line points are ringed in the surface, and grid and axes recede; text draws at the body size, and colors follow the scheme without a redraw. A Signal `source` redraws in place. Before the client mounts it, in server or static output, and when the source cannot be drawn, the component shows the source as text, with one error line on failure. Links, images and icons inside diagrams are off, and `limits` bounds the source (50,000 characters) and the edges (2,000) because drawing is synchronous. `title`, `caption`, `actions` and `onCopy` work as on `CodeBlock`; `zoom` (`"auto"` by default, fixed for the mount) shows zoom controls when the diagram is larger than its frame.
@@ -154,7 +154,7 @@ the host, and `onValueChange` can cancel an edit. `createTextareaController()` e
 value, clear, and focus operations as `Input`. Native attributes such as `name`, `form`, `rows`,
 `required`, and `readOnly` continue to apply, including through `FieldControl`.
 `NumberInput` uses a native number field. Compose `NumberInputControl` with optional `NumberInputDecrement` and `NumberInputIncrement`; its value is a number or `null` when empty. On commit it clamps to the range and nearest step. `Slider` uses a native range: compose `SliderControl`, `SliderTrack`, `SliderThumb`, and an optional `SliderValue`. Its effective value follows the current bounds and step. Both expose cancelable `onValueChange`, report completed interaction through `onValueCommit`, and keep native form validation and reset.
-`Progress` is a labeled native progress bar, determinate or indeterminate; `Spinner` remains the wait with no known amount. `ChatTask` reuses `Progress` for explicit host progress.
+`Progress` is a native progress bar named through `aria-label`, determinate or indeterminate; `Spinner` remains the wait with no known amount. `ChatTask` reuses `Progress` for explicit host progress.
 `Avatar` shows a picture or initials; `ChatMessage` still takes any avatar child in its identity column, because that slot already hosts icons and other artwork.
 `Link` is a themed inline text link. It is not `ResourceLink`, which remains the whole-row reference to an openable object.
 `Table` shows host rows in columns that the user can sort, resize, and multi-select; row order and records stay with the caller.
@@ -216,10 +216,10 @@ Shared components added by the UI revision (system design draft (historical refe
 `StatusDot` takes a `WorkStatus` in `status` and uses `variant="dot"`, `"glyph"`, or `"step"`.
 Its `returned` status means an execution came back, not that its goal is complete; `unknown`
 does not imply a known result. The marker is decorative, so its owner supplies visible status text.
-`Status` accepts `status: WorkStatus` and a required `label`, treating the decorative dot and visible state text as one content unit; the standard theme fixes the dot at 7px
-and exposes no `size` or `halo`. `label` keeps `Child` composition and excludes direct empty values and booleans; callers must ensure
+`Status` accepts `status: WorkStatus` and its visible text as children, treating the decorative dot and visible state text as one content unit; the standard theme fixes the dot at 7px
+and exposes no `size` or `halo`. The children keep `Child` composition and exclude direct empty values and booleans; callers must ensure
 strings, arrays, and dynamic content are actually non-empty and visible, and use content suitable for inline presentation. `ListRowStatus` and
-`ResourceCard.status` can take `Status`; `WorkCard`, `Timeline`, and similar components keep their internal markers
+`ResourceCardStatus` can hold a `Status`; `WorkCard`, `Timeline`, and similar components keep their internal markers
 and are not mechanically replaced with imperative rewrites, per-signal dots, or decorative dot matrices without per-dot text. The caller still reviews the non-empty semantics of status text.
 `Tag` is a static fact next to content
 (neutral, emphasized, or monospace path). `Badge` shows counts and `Pill` handles filtering; `ProcessGroup` and `ProcessStep` are collapsible step records;
@@ -298,11 +298,11 @@ render it as an anchor when the entry has a destination. The heading follows
 the surrounding `Page` or `Section`. In `EntryList` the entry is a list item;
 on its own it is an article.
 
-`ChatToolCall` uses `label` for the action and `summary` for the short target still visible when collapsed; input/output are reactive lazy text,
+`ChatToolCall` uses `tool` for the action and `summary` for the short target still visible when collapsed; input/output are reactive lazy text,
 and overlong results collapse through the shared `OutputBlock` and copy in full. queued/running/waiting/success/error/cancelled/unknown
 each represent host facts, and complete stays for compatibility. onRetry/onCancel only notify the host; the component does not execute tools or update business state automatically.
 `TaskList` is an ordered plan an agent works through: `items` is a list of `{ id, label, status, progress? }`, where `status` is the same `WorkStatus` ChatTask uses and `progress` is checked host progress (`{ value, max }`, shown as a percent; out-of-range values throw `RangeError`). The header shows `title` (default "Tasks"), a neutral progress ring and the confirmed success count (`1/5`, announced as "1 of 5 done"); native details collapses the list (`defaultOpen`, default true). Rows keep their DOM by `id`; the running row's label shimmers, done and canceled rows are struck through, and every row also states its state in text. It is a display of host facts, not an executable task or a ChatTask record.
-`ChatReasoning` shows a model's visible reasoning: `label` names the current activity (shimmering while `active`), `doneLabel` is the folded summary the host measures (for example "Thought for 12s"), and `text` is plain streamed text whose blank lines separate paragraphs. While active it stays open and shows only the newest lines under a fading top edge, with no script measuring or scrolling; when the host clears `active` it folds into one disclosure row. It is unrelated to the composer's reasoning-effort choice (`reasoningOptions`). Neither component is in the JSON catalog or `AssistantMessagePart` yet.
+`ChatReasoning` shows a model's visible reasoning: `activity` names the current activity (shimmering while `active`), `doneActivity` is the folded summary the host measures (for example "Thought for 12s"), and `text` is plain streamed text whose blank lines separate paragraphs. While active it stays open and shows only the newest lines under a fading top edge, with no script measuring or scrolling; when the host clears `active` it folds into one disclosure row. It is unrelated to the composer's reasoning-effort choice (`reasoningOptions`). Neither component is in the JSON catalog or `AssistantMessagePart` yet.
 `ChatTask` provides a title, status, public execution summary, separate executionText/replyText, optional native progress, and children/footer;
 execution success without a received public reply is still presented accurately. It defaults to unknown; unknown progress is omitted rather than faking percentages.
 `ChatProcess` aggregates records with native details, and tasks and tools continue to reuse Stack/Inline/Grid, sources, attachments, artifacts, and code components.
@@ -347,7 +347,7 @@ A complete UI regression also requires running the Meowbook tests and the browse
 
 `RadioGroup` composes a small set of native radio choices from `RadioGroupLabel` and `RadioGroupItem` parts. It participates in form submission, required validation, and reset; `value` can be a Signal, and its controller shares the cancelable change path.
 It supports option descriptions, disabled options, controlled values, and form reset; it does not handle submission.
-`ChatQuestion` lays out the question, supporting description, answer content, feedback, and actions; the meaning of answer modes, asynchronous submission, and cancellation
+`ChatQuestion` is composed from `ChatQuestionEyebrow`, `ChatQuestionTitle`, `ChatQuestionDescription`, `ChatQuestionContent`, `ChatQuestionFeedback` and `ChatQuestionActions`; the meaning of answer modes, asynchronous submission, and cancellation
 is the host's responsibility. The standard theme follows the compact work scale and keeps related actions grouped rather than stretching them to the container edges by default.
 
 ### Layout and content composition
@@ -561,7 +561,7 @@ Pass a custom anchor to the content when the preview aligns to a region rather
 than its trigger. `HoverCardCopy` adds copy feedback to selectable preview text.
 
 `Skeleton` is an aria-hidden placeholder; the caller provides the content region's aria-busy and loading copy.
-`SkeletonBoundary active={loading} label="Updating details"` applies skeleton presentation to already mounted content;
+`SkeletonBoundary active={loading} aria-label="Updating details"` applies skeleton presentation to already mounted content;
 `active` accepts a boolean or Signal, and toggling does not unmount children, preserving input drafts and component state.
 While loading, the region is marked aria-busy and its content is inert, and screen readers get the caller-provided loading copy from a status outside the region.
 Focus inside the content is released when loading starts and is not automatically reclaimed when it finishes. Callers should put available actions such as cancel and retry outside the boundary.
@@ -570,7 +570,7 @@ start requests, time anything, or decide completion. When there is no content ge
 When the host explicitly wires an `observation` hub into the Web renderer, the boundary gets its source from the render tree Context and subscribes to its own
 component subtree; nested boundaries are located by contract and node ownership, not by function name. An ordinary unobserved renderer still uses the local DOM
 approach and does not force the component index on. Both approaches keep supplementary listeners for external DOM and theme changes.
-`Spinner label` provides a readable loading state and does not claim real progress.
+`Spinner` with its children as the visible label provides a readable loading state and does not claim real progress.
 
 The native select control `NativeSelect` reuses browser option, keyboard, and form semantics and provides a `root` part; the theme decides visuals. It is used both for the Meowbook tool appearance and for scene theme selection. The control keeps native `size` (row count) semantics and does not reuse it as a visual size.
 
@@ -654,7 +654,7 @@ DOM position, and disappear from the accessible description when empty. Use
 </Field>
 ```
 
-`Form onSubmit` wraps the fields in a native form: constraint validation runs first and focuses the first invalid control (a hidden carrier such as Select's select hands focus to its visible control), then `onSubmit(data, event)` receives the `FormData` with the submitter. `busy` sets `aria-busy` and ignores further submits, `error` shows a danger alert and `status` a polite receipt; nothing is reset. Field and the host own `aria-invalid`. `onCancel` adds a `type="button"` Cancel, and `actions` replaces the row.
+`Form onSubmit` wraps the fields in a native form: constraint validation runs first and focuses the first invalid control (a hidden carrier such as Select's select hands focus to its visible control), then `onSubmit(data, event)` receives the `FormData` with the submitter. `busy` sets `aria-busy` and ignores further submits, `error` shows a danger alert and `status` a polite receipt; nothing is reset. Field and the host own `aria-invalid`. `FormActions` places the action row last in the form: with no children it shows the submit button and, when `onCancel` is set, a `type="button"` Cancel; children replace both.
 `Dialog` composes a native `<dialog>` from `DialogTrigger`, `DialogContent`, `DialogTitle`,
 `DialogDescription` and `DialogClose`. It opens modally by default, owns Escape and focus return,
 and accepts the controlled `open` / `onOpenChange` pair or `defaultOpen`. A changing `modal`
@@ -688,7 +688,7 @@ The default `size="default"` keeps the full-page empty state; loading and failur
 `illustration` replaces the default `EmptyStack`, three receding cards painted from the surface ladder with one accent spark. `null` and `false` leave the illustration part out. Presence is fixed for the mount, and compact size still hides that part when it is present.
 
 `ChatAttachments` accepts `items: readonly ChatAttachmentItem[]`, where each item has
-`id`, `name`, `url`, `mediaType`, and an optional `sizeBytes`; `label` defaults to "Message attachments".
+`id`, `name`, `url`, `mediaType`, and an optional `sizeBytes`; `aria-label` defaults to "Message attachments".
 The caller provides URLs, and the component does not fetch data. Images are shown by default as accessible new-window links with lazy-loaded previews and become preview buttons when `onPreview` is provided;
 file links download with the original file name and show B / KB / MB when a valid size is available.
 The theme uses the `root/entry/image/preview/file/icon/details/name/size/previewButton/remove` parts of `chat-attachments`
@@ -872,7 +872,7 @@ and events all pass to the input, keeping Field descriptions and error associati
 The parts are `root/icon/control`, and the theme decides the default surface, focus, and error boundary.
 
 `PathPicker` composes a controlled path input with an optional browse button. The caller provides `value/onValueChange`,
-the accessible name `label`, and an async `onChoose` that returns a path or `null` (canceled); `kind="file" | "directory"`
+the accessible name `aria-label`, and an async `onChoose` that returns a path or `null` (canceled); `kind="file" | "directory"`
 only determines the button text, and the host injects the actual selection capability. Without `onChoose`, manual entry still works.
 The component handles waiting, failure feedback, and ignoring results after unmount; it temporarily locks the input while in flight and does not write back an old selection after the parent value or disabled/read-only state changes.
 Choosing only fills in the path; it does not read files, upload files, or grant access. Descriptions, validation, and saving remain the caller's responsibility.
@@ -1085,7 +1085,7 @@ and soft selected surfaces. An accent action belongs to that activity rather tha
 action everywhere. Use `stop` to interrupt running work and `danger` for a destructive action; the
 latter has its own filled-action foreground/background pair.
 
-Status includes visible words. `Status` pairs a decorative marker with the caller's label; the host
+Status includes visible words. `Status` pairs a decorative marker with the caller's text; the host
 decides which state its evidence supports.
 
 | State                | Marker             | Meaning                                                           |

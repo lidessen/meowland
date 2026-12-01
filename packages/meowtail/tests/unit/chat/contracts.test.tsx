@@ -144,7 +144,7 @@ test("attachment sizes are optional and use compact reference formatting", () =>
 });
 
 test("unknown tool result is explicitly unconfirmed", () => {
-  const html = renderToHtml(<ChatToolCall label="Run action" status="unknown" />);
+  const html = renderToHtml(<ChatToolCall tool="Run action" status="unknown" />);
   expect(html).toContain('data-status="unknown"');
   expect(html).toContain("Unconfirmed result");
   for (const misleading of ["Waiting", "Error", "Completed"])
@@ -154,7 +154,7 @@ test("unknown tool result is explicitly unconfirmed", () => {
 test("tool target remains in its native disclosure summary while details stay outside", () => {
   const html = renderToHtml(
     <ChatToolCall
-      label="Read"
+      tool="Read"
       status="success"
       summary="src/request.ts"
       detail="Read range 1–20"
@@ -174,21 +174,21 @@ test("tool target remains in its native disclosure summary while details stay ou
 });
 
 test("the default result is unknown and explicit success remains visible", () => {
-  const unknown = renderToHtml(<ChatToolCall label="Read" collapsible />);
+  const unknown = renderToHtml(<ChatToolCall tool="Read" collapsible />);
   expect(unknown).toContain('data-status="unknown"');
   expect(unknown).toContain("Unconfirmed result");
   expect(unknown).not.toContain("Completed");
-  const success = renderToHtml(<ChatToolCall label="Read" status="success" collapsible />);
+  const success = renderToHtml(<ChatToolCall tool="Read" status="success" collapsible />);
   expect(success).toContain('data-status="success"');
   expect(success).toContain("Completed");
-  const fact = renderToHtml(<ChatToolCall label="Execute" status="error" statusLabel="Stopped" />);
+  const fact = renderToHtml(<ChatToolCall tool="Execute" status="error" statusLabel="Stopped" />);
   expect(fact).toContain("Stopped");
   expect(fact).toContain("Error");
 });
 
 test("an explicit empty status label hides the state text", () => {
   for (const status of ["success", "running"] as const) {
-    const html = renderToHtml(<ChatToolCall label="Read" status={status} statusLabel="" />);
+    const html = renderToHtml(<ChatToolCall tool="Read" status={status} statusLabel="" />);
     expect(html).toContain(`data-status="${status}"`);
     expect(html).not.toContain(status === "success" ? "Completed" : "Running");
   }
@@ -250,12 +250,12 @@ test("unthemed composer preserves caller events, input semantics and disabled co
 });
 
 test("an activating row is one button and never discloses, even when both modes are asked for", () => {
-  const activating = renderToHtml(<ChatToolCall label="Run command" onActivate={() => {}} />);
+  const activating = renderToHtml(<ChatToolCall tool="Run command" onActivate={() => {}} />);
   expect(activating).toContain('data-tool-interactive="true"');
   expect(activating).toContain('<button type="button" data-slot="chat-tool-call-header">');
   expect(activating).not.toContain("data-tool-collapsible");
   expect(activating).not.toContain("<details");
-  const both = renderToHtml(<ChatToolCall label="Read" collapsible onActivate={() => {}} />);
+  const both = renderToHtml(<ChatToolCall tool="Read" collapsible onActivate={() => {}} />);
   expect(both).not.toContain("<details");
   expect(both).not.toContain("data-tool-collapsible");
 });

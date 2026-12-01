@@ -7,6 +7,7 @@ import {
   ChatBubble,
   ChatFrame,
   ChatMessage,
+  ChatMessageActionGroup,
   ChatMessageActions,
   ChatMessageList,
   ChatMessageListContent,
@@ -14,7 +15,6 @@ import {
   ChatProcess,
   ChatSources,
   ChatToolCall,
-  Icon,
   Stack,
   AssistantMark,
 } from "meowtail";
@@ -47,12 +47,12 @@ export const ChatToolSequenceStory = defineStory({
             <ChatBubble>
               <p>I'll first look at where requests and results are submitted.</p>
             </ChatBubble>
-            <ChatProcess label="Read, search · 3 calls" icon={<Icon name="search" />}>
+            <ChatProcess summary="Read, search · 3 calls" icon="search">
               <ChatToolCall
-                label="Read"
+                tool="Read"
                 summary="src/search/request.ts"
                 status="success"
-                icon={<Icon name="file-text" />}
+                icon="file-text"
                 collapsible
               >
                 <pre>
@@ -60,19 +60,19 @@ export const ChatToolSequenceStory = defineStory({
                 </pre>
               </ChatToolCall>
               <ChatToolCall
-                label="Search"
+                tool="Search"
                 summary="currentRequest · src/search"
                 status="success"
-                icon={<Icon name="search" />}
+                icon="search"
                 collapsible
               >
                 <p>Found 2 request identity checks.</p>
               </ChatToolCall>
               <ChatToolCall
-                label="Read"
+                tool="Read"
                 summary="src/search/results.ts"
                 status="success"
-                icon={<Icon name="file-text" />}
+                icon="file-text"
                 collapsible
               >
                 <p>The request identity is not checked before submitting results.</p>
@@ -83,10 +83,10 @@ export const ChatToolSequenceStory = defineStory({
                 The result write path is missing an identity check; the verification states follow.
               </p>
             </ChatBubble>
-            <ChatProcess label="Run verification · 4 items" open>
+            <ChatProcess summary="Run verification · 4 items" open>
               <ChatToolCall
-                icon={<Icon name="terminal" />}
-                label="Run"
+                icon="terminal"
+                tool="Run"
                 summary="bun test search/request.test.ts"
                 status="running"
                 collapsible
@@ -94,8 +94,8 @@ export const ChatToolSequenceStory = defineStory({
                 <p>Waiting for process output.</p>
               </ChatToolCall>
               <ChatToolCall
-                icon={<Icon name="file-text" />}
-                label="Read"
+                icon="file-text"
+                tool="Read"
                 summary="Restricted workspace configuration"
                 status="waiting"
                 collapsible
@@ -103,8 +103,8 @@ export const ChatToolSequenceStory = defineStory({
                 <p>Waiting for permission confirmation.</p>
               </ChatToolCall>
               <ChatToolCall
-                icon={<Icon name="terminal" />}
-                label="Run"
+                icon="terminal"
+                tool="Run"
                 summary="Remote connection check"
                 status="error"
                 collapsible
@@ -112,8 +112,8 @@ export const ChatToolSequenceStory = defineStory({
                 <p>The connection failed; nothing on the remote was changed.</p>
               </ChatToolCall>
               <ChatToolCall
-                icon={<Icon name="terminal" />}
-                label="Run"
+                icon="terminal"
+                tool="Run"
                 summary="Previous interrupted verification"
                 status="unknown"
                 collapsible
@@ -146,28 +146,28 @@ export const ChatToolCallActionStory = defineStory({
           <ChatFrame>
             <ChatMessageList ariaLabel="The two interactions of a tool row">
               <ChatToolCall
-                label="Run command"
+                tool="Run command"
                 summary="bun test search/request.test.ts"
-                icon={<Icon name="terminal" />}
+                icon="terminal"
                 onActivate={() => {
                   feedback.value = "Activated: the host opens the record for this command.";
                 }}
                 data-tool-action="demo"
-              />
+              ></ChatToolCall>
               <ChatToolCall
-                label="Read"
+                tool="Read"
                 summary="src/search/request.ts"
-                icon={<Icon name="file-text" />}
+                icon="file-text"
                 collapsible
               >
                 <p>The expanded row leaves the result in place.</p>
               </ChatToolCall>
               <ChatToolCall
-                label="Run"
+                tool="Run"
                 summary="Remote connection check"
-                icon={<Icon name="terminal" />}
+                icon="terminal"
                 status="error"
-              />
+              ></ChatToolCall>
             </ChatMessageList>
           </ChatFrame>
           <Note role="status" data-tool-action-result>
@@ -235,24 +235,6 @@ export const ChatMessageCompositionStory = defineStory({
                 </>
               }
               footer={<span>No real request ran; the suggestion waits for your confirmation.</span>}
-              actions={
-                <ChatMessageActions>
-                  <Button
-                    variant="outline"
-                    size="small"
-                    data-message-choice="Kept the fix suggestion"
-                  >
-                    Keep suggestion
-                  </Button>
-                  <Button
-                    variant="quiet"
-                    size="small"
-                    data-message-choice="Marked for further checking"
-                  >
-                    Keep checking
-                  </Button>
-                </ChatMessageActions>
-              }
             >
               <ChatBubble>
                 <p>
@@ -263,10 +245,10 @@ export const ChatMessageCompositionStory = defineStory({
                   Keep the interface and check the request identity before submitting results.
                 </p>
               </ChatBubble>
-              <ChatProcess label="View investigation evidence · 2 items">
+              <ChatProcess summary="View investigation evidence · 2 items">
                 <ChatToolCall
-                  icon={<Icon name="file-text" />}
-                  label="Read request log"
+                  icon="file-text"
+                  tool="Read request log"
                   status="success"
                   collapsible
                   detail="In this example the second request finished first."
@@ -276,8 +258,8 @@ export const ChatMessageCompositionStory = defineStory({
                   </p>
                 </ChatToolCall>
                 <ChatToolCall
-                  icon={<Icon name="file-text" />}
-                  label="Check the result write path"
+                  icon="file-text"
+                  tool="Check the result write path"
                   status="success"
                   collapsible
                   detail="The callback replaces the list directly, without an identity check."
@@ -297,6 +279,24 @@ export const ChatMessageCompositionStory = defineStory({
                 </pre>
               </ChatBubble>
               <ChatSources items={[reference]} />
+              <ChatMessageActionGroup>
+                <ChatMessageActions>
+                  <Button
+                    variant="outline"
+                    size="small"
+                    data-message-choice="Kept the fix suggestion"
+                  >
+                    Keep suggestion
+                  </Button>
+                  <Button
+                    variant="quiet"
+                    size="small"
+                    data-message-choice="Marked for further checking"
+                  >
+                    Keep checking
+                  </Button>
+                </ChatMessageActions>
+              </ChatMessageActionGroup>
             </ChatMessage>
             <ChatMessage
               role="user"
@@ -304,7 +304,11 @@ export const ChatMessageCompositionStory = defineStory({
               status="error"
               surface="none"
               footer={<span>Send failed; the draft is still local.</span>}
-              actions={
+            >
+              <ChatBubble variant="filled">
+                <p>Apply this fix, and add a test for out-of-order responses while you're at it.</p>
+              </ChatBubble>
+              <ChatMessageActionGroup>
                 <ChatMessageActions>
                   <Button
                     variant="quiet"
@@ -314,11 +318,7 @@ export const ChatMessageCompositionStory = defineStory({
                     Retry send
                   </Button>
                 </ChatMessageActions>
-              }
-            >
-              <ChatBubble variant="filled">
-                <p>Apply this fix, and add a test for out-of-order responses while you're at it.</p>
-              </ChatBubble>
+              </ChatMessageActionGroup>
             </ChatMessage>
           </ChatMessageList>
         </ChatFrame>
@@ -351,17 +351,17 @@ export const ChatProcessDetailStory = defineStory({
   render: () => (
     <Measure>
       <Stack>
-        <ChatProcess label="Check request order · Completed">
+        <ChatProcess summary="Check request order · Completed">
           <p>Queries are sent in input order, but responses return in network completion order.</p>
           <p>Submit only the current request's results to avoid overwrites from old responses.</p>
         </ChatProcess>
-        <ChatProcess label="Waiting for verification · 1 item" open>
+        <ChatProcess summary="Waiting for verification · 1 item" open>
           <ChatToolCall
-            icon={<Icon name="search" />}
-            label="Verify quick successive input and list recovery after clearing the search term"
+            icon="search"
+            tool="Verify quick successive input and list recovery after clearing the search term"
             status="waiting"
             detail="Requires a connection to the real service."
-          />
+          ></ChatToolCall>
         </ChatProcess>
       </Stack>
     </Measure>

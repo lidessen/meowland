@@ -3,7 +3,7 @@ import { signal } from "meowjsx/signal";
 import { CodeBlock } from "./code-block";
 
 export type JsonBlockProps = Props & {
-  label?: string;
+  label?: never;
   defaultOpen?: boolean;
   onCopy?: (text: string) => Promise<void>;
 } & ({ text: string; payload?: never } | { payload: unknown; text?: never });
@@ -12,7 +12,7 @@ export type JsonBlockProps = Props & {
  * expansion. Invalid text remains verbatim.
  */
 export function JsonBlock(
-  { text, payload, label = "JSON", defaultOpen = false, onCopy, ...props }: JsonBlockProps,
+  { text, payload, children, defaultOpen = false, onCopy, ...props }: JsonBlockProps,
   context: Context<typeof JsonBlock>,
 ) {
   const body = signal<Child>(null);
@@ -52,7 +52,7 @@ export function JsonBlock(
       ref={[context.parts.root, props.ref]}
     >
       {[
-        <summary ref={[context.parts.summary]}>{label}</summary>,
+        <summary ref={[context.parts.summary]}>{children ?? "JSON"}</summary>,
         <div ref={[context.parts.body]}>{body}</div>,
       ]}
     </details>

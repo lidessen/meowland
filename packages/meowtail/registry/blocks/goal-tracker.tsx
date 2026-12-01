@@ -60,7 +60,7 @@ function GoalCard({ goal }: { goal: TrackedGoal }) {
             </Stack>
           </LayoutItem>
           {goal.status ? (
-            <Status status={statusMark(goal.status)} label={sentence(goal.status)} />
+            <Status status={statusMark(goal.status)}>{sentence(goal.status)}</Status>
           ) : null}
         </Inline>
       </CardHeader>

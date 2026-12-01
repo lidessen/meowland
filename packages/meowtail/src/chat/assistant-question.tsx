@@ -3,7 +3,15 @@ import { derived, signal, unwrap, type MaybeSignal, type Signal } from "meowjsx/
 // Fragment is required by the classic JSX transform for question actions.
 // eslint-disable-next-line no-unused-vars
 import { Fragment } from "meowjsx";
-import { ChatQuestion } from "./question";
+import {
+  ChatQuestion,
+  ChatQuestionActions,
+  ChatQuestionContent,
+  ChatQuestionDescription,
+  ChatQuestionEyebrow,
+  ChatQuestionFeedback,
+  ChatQuestionTitle,
+} from "./question";
 import { Button } from "../components/button";
 import { NativeSelect } from "../components/native-select";
 import {
@@ -49,77 +57,82 @@ export function AssistantQuestionView(
   const parts = context.parts;
   return (
     <form onSubmit={submit} ref={parts.root}>
-      <ChatQuestion
-        question={derived(() => value.value.title)}
-        label={derived(() => assistantCopy.value.questions)}
-        description={derived(() => value.value.description)}
-        feedback={derived(
-          () =>
-            (error.value ? assistantCopy.value.answerError : "") ||
-            value.value.feedback ||
-            (value.value.state === "submitting"
-              ? assistantCopy.value.questionSubmitting
-              : value.value.state === "answered"
-                ? assistantCopy.value.questionAnswered
-                : value.value.state === "unavailable"
-                  ? assistantCopy.value.questionUnavailable
-                  : ""),
-        )}
-        actions={
-          <>
-            <Button
-              type="submit"
-              size="small"
-              disabled={derived(() => disabled.value || !answer.value.trim())}
+      <ChatQuestion>
+        <ChatQuestionEyebrow>{derived(() => assistantCopy.value.questions)}</ChatQuestionEyebrow>
+        <ChatQuestionTitle>{derived(() => value.value.title)}</ChatQuestionTitle>
+        <ChatQuestionDescription>{derived(() => value.value.description)}</ChatQuestionDescription>
+        <ChatQuestionContent>
+          <div hidden={derived(() => !value.value.options?.length)} ref={parts.options}>
+            <NativeSelect
+              value={answer}
+              disabled={disabled}
+              aria-label={derived(() => value.value.title)}
+              onChange={(event: Event) => {
+                answer.value = (event.currentTarget as HTMLSelectElement).value;
+              }}
             >
-              {derived(() => assistantCopy.value.answer)}
-            </Button>
-            {onDismiss ? (
-              <Button
-                type="button"
-                variant="quiet"
-                size="small"
-                disabled={derived(() => sending.value || value.value.state !== "open")}
-                onClick={() => onDismiss(value.value.id)}
-              >
-                {derived(() => assistantCopy.value.dismiss)}
-              </Button>
-            ) : null}
-          </>
-        }
-      >
-        <div hidden={derived(() => !value.value.options?.length)} ref={parts.options}>
-          <NativeSelect
+              <option value="">{derived(() => assistantCopy.value.answerPlaceholder)}</option>
+              {keyed(
+                derived(() => value.value.options ?? []),
+                (option) => option.value,
+                (option) => (
+                  <option value={derived(() => option.value.value)}>
+                    {derived(() => option.value.label)}
+                  </option>
+                ),
+              )}
+            </NativeSelect>
+          </div>
+          <textarea
             value={answer}
+            rows={2}
+            aria-label={derived(() => `${assistantCopy.value.answer}: ${value.value.title}`)}
+            placeholder={derived(() => assistantCopy.value.answerPlaceholder)}
             disabled={disabled}
-            aria-label={derived(() => value.value.title)}
-            onChange={(event: Event) => {
-              answer.value = (event.currentTarget as HTMLSelectElement).value;
+            onInput={(event: Event) => {
+              answer.value = (event.currentTarget as HTMLTextAreaElement).value;
             }}
-          >
-            <option value="">{derived(() => assistantCopy.value.answerPlaceholder)}</option>
-            {keyed(
-              derived(() => value.value.options ?? []),
-              (option) => option.value,
-              (option) => (
-                <option value={derived(() => option.value.value)}>
-                  {derived(() => option.value.label)}
-                </option>
-              ),
-            )}
-          </NativeSelect>
-        </div>
-        <textarea
-          value={answer}
-          rows={2}
-          aria-label={derived(() => `${assistantCopy.value.answer}: ${value.value.title}`)}
-          placeholder={derived(() => assistantCopy.value.answerPlaceholder)}
-          disabled={disabled}
-          onInput={(event: Event) => {
-            answer.value = (event.currentTarget as HTMLTextAreaElement).value;
-          }}
-          ref={parts.answer}
-        />
+            ref={parts.answer}
+          />
+        </ChatQuestionContent>
+        <ChatQuestionFeedback>
+          {derived(
+            () =>
+              (error.value ? assistantCopy.value.answerError : "") ||
+              value.value.feedback ||
+              (value.value.state === "submitting"
+                ? assistantCopy.value.questionSubmitting
+                : value.value.state === "answered"
+                  ? assistantCopy.value.questionAnswered
+                  : value.value.state === "unavailable"
+                    ? assistantCopy.value.questionUnavailable
+                    : ""),
+          )}
+        </ChatQuestionFeedback>
+        <ChatQuestionActions>
+          {
+            <>
+              <Button
+                type="submit"
+                size="small"
+                disabled={derived(() => disabled.value || !answer.value.trim())}
+              >
+                {derived(() => assistantCopy.value.answer)}
+              </Button>
+              {onDismiss ? (
+                <Button
+                  type="button"
+                  variant="quiet"
+                  size="small"
+                  disabled={derived(() => sending.value || value.value.state !== "open")}
+                  onClick={() => onDismiss(value.value.id)}
+                >
+                  {derived(() => assistantCopy.value.dismiss)}
+                </Button>
+              ) : null}
+            </>
+          }
+        </ChatQuestionActions>
       </ChatQuestion>
     </form>
   );

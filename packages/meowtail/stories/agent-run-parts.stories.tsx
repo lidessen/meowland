@@ -53,21 +53,21 @@ export const ToolCallRowStory = defineStory({
       <Stack gap="group">
         <ChatToolCall
           density="row"
-          label="task.get"
+          tool="task.get"
           summary="t-101"
           duration="0.4s"
           status="success"
         />
         <ChatToolCall
           density="row"
-          label="resource.read"
+          tool="resource.read"
           summary="task://local/t-101/followups"
           duration="1.1s"
           status="success"
         />
         <ChatToolCall
           density="row"
-          label="agent.interactive"
+          tool="agent.interactive"
           summary="herdr pane web/2"
           duration="3m 11s"
           status="running"
@@ -76,7 +76,7 @@ export const ToolCallRowStory = defineStory({
           }
           maxLines={6}
         />
-        <ChatToolCall density="row" label="task.result.submit" status="queued" />
+        <ChatToolCall density="row" tool="task.result.submit" status="queued" />
       </Stack>
     </Measure>
   ),

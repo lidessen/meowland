@@ -60,7 +60,7 @@ const output = signal<string | undefined>(undefined);
 
 const view = (
   <ChatToolCall
-    label="Read file"
+    tool="Read file"
     summary="docs/layout.md"
     status={state}
     input={'{"path":"docs/layout.md"}'}
@@ -102,7 +102,7 @@ const view = (
       </Inline>
     }
   >
-    <ChatToolCall label="Check focus order" status="success" summary="5 interaction entry points" />
+    <ChatToolCall tool="Check focus order" status="success" summary="5 interaction entry points" />
   </ChatTask>
 );
 ```

@@ -48,7 +48,7 @@ test("feedback and breadcrumb keep their semantic contracts without theme", () =
     ),
   ).toContain('role="alert"');
   expect(web.renderToHtml(<Skeleton />)).toContain('aria-hidden="true"');
-  const spinner = web.renderToHtml(<Spinner label="Reading" />);
+  const spinner = web.renderToHtml(<Spinner>Reading</Spinner>);
   expect(spinner).toContain('role="status"');
   expect(spinner).toContain("Reading");
   expect(spinner).not.toContain("progressbar");

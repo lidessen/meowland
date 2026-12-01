@@ -1,16 +1,19 @@
-import { h, type Child, type Context, type Props } from "meowjsx";
+import { h, type Context, type Props } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { Icon } from "../icons/icon";
+import { Icon, type IconName } from "../icons/icon";
 
 export interface ChatProcessProps extends Props {
-  label: string;
-  icon?: Child;
+  /** The summary line that stays visible while the process is collapsed. */
+  summary: string;
+  label?: never;
+  /** A leading glyph that replaces the chevron; the chevron turns up while open. */
+  icon?: IconName;
   open?: MaybeSignal<boolean>;
 }
 
 /** A collapsible row for work that happened between messages, with its details inside. */
 export function ChatProcess(
-  { label, icon, children, open, ref, ...props }: ChatProcessProps,
+  { summary, icon, children, open, ref, ...props }: ChatProcessProps,
   context: Context<typeof ChatProcess>,
 ) {
   const parts = context.parts;
@@ -23,14 +26,14 @@ export function ChatProcess(
     >
       <summary ref={parts.summary}>
         <span aria-hidden="true" ref={parts.icon}>
-          {icon ?? <Icon name="chevron-right" />}
+          <Icon name={icon ?? "chevron-right"} />
         </span>
         {icon ? (
           <span aria-hidden="true" ref={parts.expandedIcon}>
             <Icon name="chevron-up" />
           </span>
         ) : null}
-        <span ref={parts.label}>{label}</span>
+        <span ref={parts.label}>{summary}</span>
       </summary>
       <div ref={parts.body}>{children}</div>
     </details>

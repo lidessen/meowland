@@ -42,7 +42,7 @@ export const ProcessGroupStory = defineStory({
               <ProcessGroupSummary>
                 <ProcessGroupTitle>{"Process · 3 steps"}</ProcessGroupTitle>
                 <ProcessGroupStatus>
-                  <Status status="success" label="Completed" />
+                  <Status status="success">Completed</Status>
                 </ProcessGroupStatus>
                 <ProcessGroupTrailing>{"4.2s"}</ProcessGroupTrailing>
               </ProcessGroupSummary>
@@ -80,7 +80,7 @@ export const ProcessGroupStory = defineStory({
               <ProcessGroupSummary>
                 <ProcessGroupTitle>{"Process · 4 steps"}</ProcessGroupTitle>
                 <ProcessGroupStatus>
-                  <Status status="running" label="Running" />
+                  <Status status="running">Running</Status>
                 </ProcessGroupStatus>
                 <ProcessGroupTrailing>{"2 / 4"}</ProcessGroupTrailing>
               </ProcessGroupSummary>
@@ -100,7 +100,7 @@ export const ProcessGroupStory = defineStory({
               <ProcessGroupSummary>
                 <ProcessGroupTitle>{"Process · 1 step"}</ProcessGroupTitle>
                 <ProcessGroupStatus>
-                  <Status status="unknown" label="Unconfirmed" />
+                  <Status status="unknown">Unconfirmed</Status>
                 </ProcessGroupStatus>
               </ProcessGroupSummary>
               <ProcessGroupBody>
@@ -150,7 +150,7 @@ export const ProcessGroupNarrowStory = defineStory({
             <ProcessGroupSummary>
               <ProcessGroupTitle>{"Process · 13 steps"}</ProcessGroupTitle>
               <ProcessGroupStatus>
-                <Status status="success" label="Completed" />
+                <Status status="success">Completed</Status>
               </ProcessGroupStatus>
               <ProcessGroupTrailing>{"12.4s"}</ProcessGroupTrailing>
             </ProcessGroupSummary>

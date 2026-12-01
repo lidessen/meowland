@@ -8,7 +8,12 @@ import {
   ChatComposer,
   ChatFrame,
   ChatHeader,
+  ChatHeaderActions,
+  ChatHeaderControls,
+  ChatHeaderDescription,
+  ChatHeaderStatus,
   ChatMessage,
+  ChatMessageActionGroup,
   ChatMessageActions,
   ChatMessageList,
   ChatStatus,
@@ -24,13 +29,17 @@ test("real chat parts expose stable selectors while retaining caller markup", ()
   const web = createWebRenderer(runtime);
   const view = (
     <ChatFrame className="host">
-      <ChatHeader
-        eyebrow="Chat"
-        title="Assistant"
-        description="Description"
-        status={<ChatStatus>Online</ChatStatus>}
-        actions={<button>Settings</button>}
-      />
+      <ChatHeader eyebrow="Chat" title="Assistant">
+        <ChatHeaderDescription>Description</ChatHeaderDescription>
+        <ChatHeaderControls>
+          <ChatHeaderStatus>
+            <ChatStatus>Online</ChatStatus>
+          </ChatHeaderStatus>
+          <ChatHeaderActions>
+            <button>Settings</button>
+          </ChatHeaderActions>
+        </ChatHeaderControls>
+      </ChatHeader>
       <ChatMessageList>
         <ChatMessage
           role="assistant"
@@ -38,10 +47,9 @@ test("real chat parts expose stable selectors while retaining caller markup", ()
           timestamp="12:00"
           status="streaming"
           avatar="A"
-          actions={<ChatMessageActions>Copy</ChatMessageActions>}
         >
           Hello
-          <ChatToolCall label="Read" detail="Details">
+          <ChatToolCall tool="Read" detail="Details">
             Result
           </ChatToolCall>
           <ChatAttachments
@@ -56,6 +64,9 @@ test("real chat parts expose stable selectors while retaining caller markup", ()
               },
             ]}
           />
+          <ChatMessageActionGroup>
+            <ChatMessageActions>Copy</ChatMessageActions>
+          </ChatMessageActionGroup>
         </ChatMessage>
       </ChatMessageList>
       <ChatComposer hint="Enter to send" />
@@ -135,7 +146,7 @@ test("theme variants use original props while components retain semantic state",
     ["waiting", "Waiting"],
     ["error", "Error"],
   ] as const) {
-    const html = web.renderToHtml(<ChatToolCall label="Tool" status={state} />);
+    const html = web.renderToHtml(<ChatToolCall tool="Tool" status={state} />);
     expect(html).toContain('data-status="' + state + '"');
     expect(html).toContain(label);
   }

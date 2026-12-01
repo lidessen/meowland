@@ -5,8 +5,9 @@ import { StatusDot, type WorkStatus } from "./status-dot";
 export interface StatusProps extends Props {
   status?: MaybeSignal<WorkStatus>;
   state?: never;
+  label?: never;
   /** Supply visible, non-empty content, including when the Child is dynamic. */
-  label: Exclude<Child, null | undefined | boolean>;
+  children: Exclude<Child, null | undefined | boolean>;
   size?: never;
   halo?: never;
   className?: Props["className"];
@@ -14,7 +15,7 @@ export interface StatusProps extends Props {
 
 /** The state badge: a decorative dot and the state in a word or two, on a soft tint of the state's ink. Use as slot content; composed markers remain owned by WorkCard and Timeline. */
 export function Status(
-  { status = "unknown", label, className, children: _children, ...props }: StatusProps,
+  { status = "unknown", children, className, ...props }: StatusProps,
   context: Context<typeof Status>,
 ) {
   return (
@@ -24,8 +25,8 @@ export function Status(
       data-status={status}
       ref={[context.parts.root, props.ref]}
     >
-      {<StatusDot status={status} />}
-      {<span ref={[context.parts.label]}>{label}</span>}
+      <StatusDot status={status} />
+      {<span ref={[context.parts.label]}>{children}</span>}
     </span>
   );
 }

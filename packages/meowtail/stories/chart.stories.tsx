@@ -25,7 +25,7 @@ export const ChartStory = defineStory({
         <Specimen label="Comparison">
           <Chart
             type="bar"
-            label="Tasks completed by team"
+            title="Tasks completed by team"
             description="This quarter; Support has not reported March yet."
             categories={["Design", "Platform", "Support", "Research"]}
             series={[
@@ -38,7 +38,7 @@ export const ChartStory = defineStory({
         <Specimen label="Trend">
           <Chart
             type="line"
-            label="Monthly active readers"
+            title="Monthly active readers"
             unit="k"
             categories={months}
             series={[
@@ -56,7 +56,7 @@ export const ChartStory = defineStory({
         >
           <Chart
             type="line"
-            label="Response time"
+            title="Response time"
             unit=" ms"
             height={200}
             categories={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]}

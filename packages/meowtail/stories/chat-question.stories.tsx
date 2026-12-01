@@ -3,6 +3,12 @@ import { defineStory } from "meowbook";
 import {
   Button,
   ChatQuestion,
+  ChatQuestionActions,
+  ChatQuestionContent,
+  ChatQuestionDescription,
+  ChatQuestionEyebrow,
+  ChatQuestionFeedback,
+  ChatQuestionTitle,
   RadioGroup,
   RadioGroupLabel,
   RadioGroupItem,
@@ -31,67 +37,74 @@ export const ChatQuestionStory = defineStory({
   ],
   render: () => (
     <form data-question-form>
-      <ChatQuestion
-        question="Before you chose to retry, had the Meowland host already been rebuilt or restarted?"
-        questionId="restart-question"
-        description="The Cell retry still did not succeed, so the current host state needs confirmation."
-        actions={[
-          <Button type="submit">Submit answer</Button>,
-          <Button variant="quiet" size="small" data-question-mode>
-            Answer in writing
-          </Button>,
-          <Button variant="quiet" size="small" data-question-cancel>
-            Cancel question
-          </Button>,
-        ]}
-      >
-        <div data-question-choices>
-          <RadioGroup
-            id="restart-choice"
-            name="answer"
+      <ChatQuestion questionId="restart-question">
+        <ChatQuestionEyebrow />
+        <ChatQuestionTitle>
+          Before you chose to retry, had the Meowland host already been rebuilt or restarted?
+        </ChatQuestionTitle>
+        <ChatQuestionDescription>
+          The Cell retry still did not succeed, so the current host state needs confirmation.
+        </ChatQuestionDescription>
+        <ChatQuestionContent>
+          <div data-question-choices>
+            <RadioGroup
+              id="restart-choice"
+              name="answer"
 
-            required
-          >
-            <RadioGroupLabel data-hidden="true">Choose an answer</RadioGroupLabel>
-            {[
-              {
-                value: "restarted",
-                label: "Already restarted",
-                description: "The host was rebuilt and restarted; investigation can continue.",
-              },
-              {
-                value: "not-yet",
-                label: "Not restarted yet",
-                description: "Preserve the current state first and explain what to do next.",
-              },
-              {
-                value: "unsure",
-                label: "Not sure",
-                description: "Help me confirm which version is currently running.",
-              },
-            ].map((option) => (
-              <RadioGroupItem
-                value={option.value}
-                disabled={"disabled" in option && option.disabled === true}
-              >
-                <RadioGroupItemLabel>{option.label}</RadioGroupItemLabel>
-                {"description" in option && typeof option.description === "string" ? (
-                  <RadioGroupItemDescription>{option.description}</RadioGroupItemDescription>
-                ) : null}
-              </RadioGroupItem>
-            ))}
-          </RadioGroup>
-        </div>
-        <div data-question-text hidden>
-          <Textarea
-            aria-label="Your answer"
-            name="freeAnswer"
-            rows={3}
-            placeholder="Describe the current situation…"
-            disabled
-          />
-        </div>
-        <Note data-question-feedback role="status" hidden />
+              required
+            >
+              <RadioGroupLabel data-hidden="true">Choose an answer</RadioGroupLabel>
+              {[
+                {
+                  value: "restarted",
+                  label: "Already restarted",
+                  description: "The host was rebuilt and restarted; investigation can continue.",
+                },
+                {
+                  value: "not-yet",
+                  label: "Not restarted yet",
+                  description: "Preserve the current state first and explain what to do next.",
+                },
+                {
+                  value: "unsure",
+                  label: "Not sure",
+                  description: "Help me confirm which version is currently running.",
+                },
+              ].map((option) => (
+                <RadioGroupItem
+                  value={option.value}
+                  disabled={"disabled" in option && option.disabled === true}
+                >
+                  <RadioGroupItemLabel>{option.label}</RadioGroupItemLabel>
+                  {"description" in option && typeof option.description === "string" ? (
+                    <RadioGroupItemDescription>{option.description}</RadioGroupItemDescription>
+                  ) : null}
+                </RadioGroupItem>
+              ))}
+            </RadioGroup>
+          </div>
+          <div data-question-text hidden>
+            <Textarea
+              aria-label="Your answer"
+              name="freeAnswer"
+              rows={3}
+              placeholder="Describe the current situation…"
+              disabled
+            />
+          </div>
+          <Note data-question-feedback role="status" hidden />
+        </ChatQuestionContent>
+        <ChatQuestionActions>
+          {[
+            <Button type="submit">Submit answer</Button>,
+            <Button variant="quiet" size="small" data-question-mode>
+              Answer in writing
+            </Button>,
+            <Button variant="quiet" size="small" data-question-cancel>
+              Cancel question
+            </Button>,
+          ]}
+        </ChatQuestionActions>
       </ChatQuestion>
     </form>
   ),
@@ -150,47 +163,57 @@ export const ChatQuestionConflictStory = defineStory({
     "A long question with long options, and the notice shown when the question changes before your answer is sent: the answer is kept so you can copy it.",
   covers: ["long question", "long options", "static conflict feedback"],
   render: () => (
-    <ChatQuestion
-      question="The service still returns 503. If the host cannot be restarted for now, do you want to preserve the current state and keep investigating, or look at the component source and verification notes that are already done?"
-      questionId="conflict-question"
-      feedback="The question was updated and this answer has not been submitted. The content is kept; you can copy it and then read the new question."
-      actions={[
-        <Button>View new question</Button>,
-        <Button variant="quiet" size="small">
-          Copy answer
-        </Button>,
-      ]}
-    >
-      <RadioGroup
-        id="long-answer"
-        name="longAnswer"
+    <ChatQuestion questionId="conflict-question">
+      <ChatQuestionEyebrow />
+      <ChatQuestionTitle>
+        The service still returns 503. If the host cannot be restarted for now, do you want to
+        preserve the current state and keep investigating, or look at the component source and
+        verification notes that are already done?
+      </ChatQuestionTitle>
+      <ChatQuestionContent>
+        <RadioGroup
+          id="long-answer"
+          name="longAnswer"
 
-        defaultValue="keep"
-      >
-        <RadioGroupLabel data-hidden="true">Your answer</RadioGroupLabel>
+          defaultValue="keep"
+        >
+          <RadioGroupLabel data-hidden="true">Your answer</RadioGroupLabel>
+          {[
+            {
+              value: "keep",
+              label:
+                "Keep the service's current state and logs, keep investigating why activation failed, and do not restart the running host for now",
+            },
+            {
+              value: "source",
+              label:
+                "Look at the component source and test notes first; handle the service runtime problem later",
+            },
+          ].map((option) => (
+            <RadioGroupItem
+              value={option.value}
+              disabled={"disabled" in option && option.disabled === true}
+            >
+              <RadioGroupItemLabel>{option.label}</RadioGroupItemLabel>
+              {"description" in option && typeof option.description === "string" ? (
+                <RadioGroupItemDescription>{option.description}</RadioGroupItemDescription>
+              ) : null}
+            </RadioGroupItem>
+          ))}
+        </RadioGroup>
+      </ChatQuestionContent>
+      <ChatQuestionFeedback>
+        The question was updated and this answer has not been submitted. The content is kept; you
+        can copy it and then read the new question.
+      </ChatQuestionFeedback>
+      <ChatQuestionActions>
         {[
-          {
-            value: "keep",
-            label:
-              "Keep the service's current state and logs, keep investigating why activation failed, and do not restart the running host for now",
-          },
-          {
-            value: "source",
-            label:
-              "Look at the component source and test notes first; handle the service runtime problem later",
-          },
-        ].map((option) => (
-          <RadioGroupItem
-            value={option.value}
-            disabled={"disabled" in option && option.disabled === true}
-          >
-            <RadioGroupItemLabel>{option.label}</RadioGroupItemLabel>
-            {"description" in option && typeof option.description === "string" ? (
-              <RadioGroupItemDescription>{option.description}</RadioGroupItemDescription>
-            ) : null}
-          </RadioGroupItem>
-        ))}
-      </RadioGroup>
+          <Button>View new question</Button>,
+          <Button variant="quiet" size="small">
+            Copy answer
+          </Button>,
+        ]}
+      </ChatQuestionActions>
     </ChatQuestion>
   ),
 });

@@ -102,7 +102,7 @@ export const ContentBoundariesStory = defineStory({
               <ResourceCardTitle>{title}</ResourceCardTitle>
             </ResourceCardCopy>
             <ResourceCardStatus>
-              <Status status="warning" label={status} />
+              <Status status="warning">{status}</Status>
             </ResourceCardStatus>
           </ResourceCardHead>
           <ResourceCardActions>
@@ -116,7 +116,7 @@ export const ContentBoundariesStory = defineStory({
               <ResourceCardTitle>Short title</ResourceCardTitle>
             </ResourceCardCopy>
             <ResourceCardStatus>
-              <Status status="idle" label={identity} />
+              <Status status="idle">{identity}</Status>
             </ResourceCardStatus>
           </ResourceCardHead>
         </ResourceCard>
@@ -132,7 +132,7 @@ export const ContentBoundariesStory = defineStory({
                 </ListRowDescription>
               </ListRowCopy>
               <ListRowStatus>
-                <Status status="warning" label={status} />
+                <Status status="warning">{status}</Status>
               </ListRowStatus>
               <ListRowActions>
                 <Inline gap="group">

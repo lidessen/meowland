@@ -50,7 +50,9 @@ export const StatStory = defineStory({
               <Stat>
                 <StatLabel>{"Daemon"}</StatLabel>
                 <StatValue>{"3h 12m"}</StatValue>
-                <StatDetail>{<Status status="success" label="Running" />}</StatDetail>
+                <StatDetail>
+                  <Status status="success">Running</Status>
+                </StatDetail>
               </Stat>
             </Card>
             <Card>

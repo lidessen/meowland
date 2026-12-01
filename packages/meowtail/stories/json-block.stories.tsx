@@ -15,17 +15,17 @@ export const JsonBlockStory = defineStory({
   render: () => (
     <Specimens>
       <Specimen label="Collapsed payload">
-        <JsonBlock label="Response" payload={{ status: "ready", items: ["one", "two"] }} />
+        <JsonBlock payload={{ status: "ready", items: ["one", "two"] }}>Response</JsonBlock>
       </Specimen>
       <Specimen label="Expanded payload">
-        <JsonBlock
-          label="Settings"
-          defaultOpen
-          payload={{ theme: "standard", enabled: true, nested: { count: 3 } }}
-        />
+        <JsonBlock defaultOpen payload={{ theme: "standard", enabled: true, nested: { count: 3 } }}>
+          Settings
+        </JsonBlock>
       </Specimen>
       <Specimen label="Invalid text">
-        <JsonBlock label="Raw response" defaultOpen text={'{"incomplete":'} />
+        <JsonBlock defaultOpen text={'{"incomplete":'}>
+          Raw response
+        </JsonBlock>
       </Specimen>
     </Specimens>
   ),

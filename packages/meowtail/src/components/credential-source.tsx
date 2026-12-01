@@ -106,7 +106,9 @@ export function CredentialSource(props: CredentialSourceProps) {
                   <ListRowLine>
                     <ListRowCopy>
                       <ListRowHeading>
-                        <ListRowTitle>{<code>{variable.name}</code>}</ListRowTitle>
+                        <ListRowTitle>
+                          <code>{variable.name}</code>
+                        </ListRowTitle>
                       </ListRowHeading>
                       {variable.available === null ? (
                         <ListRowDescription>
@@ -118,11 +120,11 @@ export function CredentialSource(props: CredentialSourceProps) {
                     </ListRowCopy>
                     <ListRowStatus>
                       {variable.available === null ? (
-                        <Status status="unknown" label="At runtime" />
+                        <Status status="unknown">At runtime</Status>
                       ) : variable.available ? (
-                        <Status status="success" label="Available" />
+                        <Status status="success">Available</Status>
                       ) : (
-                        <Status status="warning" label="Not set" />
+                        <Status status="warning">Not set</Status>
                       )}
                     </ListRowStatus>
                   </ListRowLine>
@@ -142,21 +144,21 @@ export function CredentialSource(props: CredentialSourceProps) {
                 {"Kept in the credential store; never shown again."}
               </ListRowDescription>
             </ListRowCopy>
-            <ListRowStatus>{<Status status="success" label="Saved" />}</ListRowStatus>
+            <ListRowStatus>
+              <Status status="success">Saved</Status>
+            </ListRowStatus>
             <ListRowActions>
-              {
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="small"
-                  disabled={disabled}
-                  onClick={() => {
-                    if (!unwrap(disabled)) props.onReplace();
-                  }}
-                >
-                  Replace API Key
-                </Button>
-              }
+              <Button
+                type="button"
+                variant="outline"
+                size="small"
+                disabled={disabled}
+                onClick={() => {
+                  if (!unwrap(disabled)) props.onReplace();
+                }}
+              >
+                Replace API Key
+              </Button>
             </ListRowActions>
           </ListRowLine>
         </ListRow>

@@ -42,22 +42,22 @@ export function ChatMessageListContent(
 ChatMessageListContent.meta = { name: "chat-message-list-content", parts: ["root"] } as const;
 
 export interface ChatMessageListDateProps extends Props {
-  label: string;
+  label?: never;
 }
 
-/** A date separator that keeps its visual treatment in the Chat theme. */
+/** A date separator that keeps its visual treatment in the Chat theme; its children are the date. */
 export function ChatMessageListDate(
-  { label, children, ref, ...props }: ChatMessageListDateProps,
+  { children, ref, ...props }: ChatMessageListDateProps,
   context: Context<typeof ChatMessageListDate>,
 ) {
   return (
     <div
       {...props}
       role="separator"
-      aria-label={props["aria-label"] ?? label}
+      aria-label={props["aria-label"] ?? (typeof children === "string" ? children : undefined)}
       ref={[context.parts.root, ref]}
     >
-      {children ?? label}
+      {children}
     </div>
   );
 }

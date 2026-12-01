@@ -1,3 +1,4 @@
+import { warnWithoutName } from "../internal/accessible-name";
 import { h, type Child, type Props, type Context } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
@@ -29,6 +30,7 @@ export function Progress(
     if (current === undefined || !Number.isFinite(current) || !(total > 0)) return "0";
     return String(Math.min(1, Math.max(0, current / total)));
   });
+  warnWithoutName("Progress", props);
   return (
     <div
       className={className}

@@ -46,11 +46,11 @@ export const StatusStory = defineStory({
       {(scheme) => (
         <Stack gap="panel">
           <Inline gap="section">
-            <Status status="running" label="In progress" />
-            <Status status="returned" label="Run returned" />
-            <Status status="waiting" label="Waiting for answer" />
-            <Status status="error" label="Connection failed" />
-            <Status status="unknown" label="Status unconfirmed" />
+            <Status status="running">In progress</Status>
+            <Status status="returned">Run returned</Status>
+            <Status status="waiting">Waiting for answer</Status>
+            <Status status="error">Connection failed</Status>
+            <Status status="unknown">Status unconfirmed</Status>
           </Inline>
           <ListGroup>
             <ListRow>
@@ -62,7 +62,7 @@ export const StatusStory = defineStory({
                   <ListRowDescription>{"Choose an executable model connection"}</ListRowDescription>
                 </ListRowCopy>
                 <ListRowStatus>
-                  <Status status="success" label="In use" />
+                  <Status status="success">In use</Status>
                 </ListRowStatus>
                 <ListRowActions>
                   <Button size="small" variant="quiet">
@@ -79,7 +79,7 @@ export const StatusStory = defineStory({
                   </ListRowHeading>
                 </ListRowCopy>
                 <ListRowStatus>
-                  <Status status="unknown" label="No version yet" />
+                  <Status status="unknown">No version yet</Status>
                 </ListRowStatus>
               </ListRowLine>
             </ListRow>
@@ -91,17 +91,17 @@ export const StatusStory = defineStory({
                 <ResourceCardSubtitle>Channel</ResourceCardSubtitle>
               </ResourceCardCopy>
               <ResourceCardStatus>
-                <Status status="success" label="Enabled" />
+                <Status status="success">Enabled</Status>
               </ResourceCardStatus>
             </ResourceCardHead>
             <ResourceCardActions>
               <Button size="small">View settings</Button>
             </ResourceCardActions>
           </ResourceCard>
-          <Status
-            status="error"
-            label="Connection failed for development-workspace-with-a-long-identifier; retry after checking its configuration."
-          />
+          <Status status="error">
+            Connection failed for development-workspace-with-a-long-identifier; retry after checking
+            its configuration.
+          </Status>
           <Field>
             <FieldLabel>Connection name</FieldLabel>
             <FieldControl>

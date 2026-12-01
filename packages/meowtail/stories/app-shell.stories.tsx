@@ -53,7 +53,7 @@ export const AppShellStory = defineStory({
             <AppBarIdentity>
               <AppBarTitle>{"Studio MacBook"}</AppBarTitle>
               <AppBarStatus>
-                {<ChatStatus presence="waiting">Offline · Draft saved</ChatStatus>}
+                <ChatStatus presence="waiting">Offline · Draft saved</ChatStatus>
               </AppBarStatus>
             </AppBarIdentity>
             <AppBarActions>
@@ -72,11 +72,9 @@ export const AppShellStory = defineStory({
           <Alert layout="bar" tone="warning">
             <AlertDescription>Last submission unverified; draft kept.</AlertDescription>
             <AlertActions>
-              {
-                <Button variant="quiet" size="small">
-                  View receipt
-                </Button>
-              }
+              <Button variant="quiet" size="small">
+                View receipt
+              </Button>
             </AlertActions>
           </Alert>
         }
@@ -95,7 +93,7 @@ export const AppShellStory = defineStory({
       >
         <ChatConversation ariaLabel="Conversation">
           <ChatMessageList ariaLabel="Messages">
-            <ChatMessageListDate label="Today 20:40" />
+            <ChatMessageListDate>Today 20:40</ChatMessageListDate>
             <ChatMessage role="assistant" author="Assistant" timestamp="20:40">
               <p>
                 You do not have to clear the desk completely. Keep a small “in progress” area so

@@ -147,15 +147,13 @@ export function RecordList(props: {
             <ItemDescription>{field((value) => value.facts.join(" · "))}</ItemDescription>
           </ItemContent>
           <ItemTrailing>
-            {
-              <Inline gap="group" align="center">
-                {mapSignal(
-                  field((value) => value.tag),
-                  (tag) => (tag ? <Tag tone={tag.tone}>{tag.label}</Tag> : null),
-                )}
-                <span>{field((value) => value.age ?? "")}</span>
-              </Inline>
-            }
+            <Inline gap="group" align="center">
+              {mapSignal(
+                field((value) => value.tag),
+                (tag) => (tag ? <Tag tone={tag.tone}>{tag.label}</Tag> : null),
+              )}
+              <span>{field((value) => value.age ?? "")}</span>
+            </Inline>
           </ItemTrailing>
         </Item>
       </div>
@@ -382,7 +380,7 @@ export function AgentRun(props: {
           {props.steps.map((step) => (
             <ChatToolCall
               density="row"
-              label={step.label}
+              tool={step.label}
               summary={step.summary}
               duration={step.duration}
               status={step.state}

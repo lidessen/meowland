@@ -27,14 +27,15 @@ export const OutputBlocksStory = defineStory({
         }
       />
       <ReadBlock
-        label="src/main.ts"
         totalLines={120}
         lines={Array.from({ length: 24 }, (_, i) => ({
           number: i + 41,
           text: `const item${i} = ${i};`,
           highlighted: i === 2,
         }))}
-      />
+      >
+        src/main.ts
+      </ReadBlock>
       <DiffBlock
         files={[
           {

@@ -1387,7 +1387,7 @@ export const ConsoleSystemBlockStory = defineStory({
           figures={[
             {
               label: "Daemon",
-              value: <Status status="success" label="Running" />,
+              value: <Status status="success">Running</Status>,
               detail: "Uptime 3h 12m",
             },
             { label: "Needs you", value: "3", detail: "Review, blocked or failed" },

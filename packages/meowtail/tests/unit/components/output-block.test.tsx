@@ -55,11 +55,9 @@ test("output copy retains raw payload independently of cap and deduplicates pend
 
 test("read window keeps supplied numbers and escapes payload markup", () => {
   const html = createWebRenderer(createRuntime()).renderToHtml(
-    <ReadBlock
-      label="file"
-      totalLines={100}
-      lines={[{ number: 42, text: "<script>  text", highlighted: true }]}
-    />,
+    <ReadBlock totalLines={100} lines={[{ number: 42, text: "<script>  text", highlighted: true }]}>
+      file
+    </ReadBlock>,
   );
   expect(html).toContain("Showing 1 / 100 lines");
   expect(html).toContain("42");

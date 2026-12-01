@@ -5,7 +5,6 @@ import {
   ActionRow,
   Button,
   DiffBlock,
-  Icon,
   Inline,
   ResourceLink,
   ResourceLinkIcon,
@@ -21,6 +20,11 @@ import {
   AssistantView,
   ChatProcess,
   ChatQuestion,
+  ChatQuestionActions,
+  ChatQuestionContent,
+  ChatQuestionDescription,
+  ChatQuestionEyebrow,
+  ChatQuestionTitle,
   ChatSources,
   ChatTask,
   ChatToolCall,
@@ -137,8 +141,8 @@ export function agentWorkflowDemo(narrow = false): Child {
         progress={progress}
       >
         <ChatToolCall
-          icon={<Icon name="file-text" />}
-          label="Read file"
+          icon="file-text"
+          tool="Read file"
           summary="chat/agent-workflow-with-a-very-long-unbroken-file-name.tsx"
           status={state}
           statusLabel={status}
@@ -152,16 +156,16 @@ export function agentWorkflowDemo(narrow = false): Child {
             status.value = "Canceled further checks; existing output is kept";
             progress.value = undefined;
           }}
-        />
+        ></ChatToolCall>
         <ChatToolCall
-          icon={<Icon name="file-text" />}
-          label="Generate check report"
+          icon="file-text"
+          tool="Generate check report"
           summary="Waiting for the file check to finish"
           status="queued"
           statusLabel="Not started yet"
           input="Summarize only confirmed findings."
           collapsible
-        />
+        ></ChatToolCall>
       </ChatTask>
     ),
     "scope-task": () => (
@@ -171,11 +175,14 @@ export function agentWorkflowDemo(narrow = false): Child {
         statusLabel={answer}
         executionText="Execution paused, waiting for the user's answer."
       >
-        <ChatQuestion
-          question="Which areas should this round check?"
-          questionId={narrow ? "agent-scope-narrow" : "agent-scope-wide"}
-          description="This is an ordinary scope choice; it stays waiting until answered."
-          actions={
+        <ChatQuestion questionId={narrow ? "agent-scope-narrow" : "agent-scope-wide"}>
+          <ChatQuestionEyebrow />
+          <ChatQuestionTitle>Which areas should this round check?</ChatQuestionTitle>
+          <ChatQuestionDescription>
+            This is an ordinary scope choice; it stays waiting until answered.
+          </ChatQuestionDescription>
+          <ChatQuestionContent></ChatQuestionContent>
+          <ChatQuestionActions>
             <ActionRow>
               <Button
                 size="small"
@@ -197,8 +204,8 @@ export function agentWorkflowDemo(narrow = false): Child {
                 Cancel confirmation
               </Button>
             </ActionRow>
-          }
-        />
+          </ChatQuestionActions>
+        </ChatQuestion>
       </ChatTask>
     ),
     "review-task": () => (
@@ -221,7 +228,7 @@ export function agentWorkflowDemo(narrow = false): Child {
           </Button>
         }
       >
-        <ChatProcess label="Subtask record · 1 item">
+        <ChatProcess summary="Subtask record · 1 item">
           <ChatTask
             title="Check focus order"
             status="success"
@@ -234,8 +241,8 @@ export function agentWorkflowDemo(narrow = false): Child {
     "index-tools": () => (
       <Stack gap="group">
         <ChatToolCall
-          icon={<Icon name="database" />}
-          label="Read local index"
+          icon="database"
+          tool="Read local index"
           status={retryState}
           statusLabel={retryStatus}
           input="index.json"
@@ -249,15 +256,15 @@ export function agentWorkflowDemo(narrow = false): Child {
               retryStatus.value = "Local simulation retry succeeded";
             });
           }}
-        />
+        ></ChatToolCall>
         <ChatToolCall
-          icon={<Icon name="search" />}
-          label="Extra network search"
+          icon="search"
+          tool="Extra network search"
           status="canceled"
           statusLabel="No network request was sent"
           outputSummary="Cancellation is a separate fact and is not shown as an execution error."
           collapsible
-        />
+        ></ChatToolCall>
         <ResourceLink
           onClick={() => {
             feedback.value =

@@ -64,7 +64,7 @@ test("process and sources retain native disclosures and reject unsafe source URL
   runtime.use(createMeowtail());
   const web = createWebRenderer(runtime);
   const html = web.renderToHtml([
-    <ChatProcess label="Investigation process" open>
+    <ChatProcess summary="Investigation process" open>
       Details
     </ChatProcess>,
     <ChatSources

@@ -1,3 +1,4 @@
+import { warnWithoutName } from "../internal/accessible-name";
 import { h, type Child, type Context, type Props } from "meowjsx";
 
 export interface SidebarProps extends Props {
@@ -22,6 +23,7 @@ export function Sidebar(
   { header, search, footer, className, children, ref, ...props }: SidebarProps,
   context: Context<typeof Sidebar>,
 ) {
+  warnWithoutName("Sidebar", props);
   return (
     <aside {...props} className={className} ref={[context.parts.root, ref]}>
       {header ? <div ref={[context.parts.header]}>{header}</div> : null}

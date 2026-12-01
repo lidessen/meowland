@@ -203,7 +203,7 @@ export function DefinitionDetail(props: {
           />
         ) : null}
       </Grid>
-      <JsonBlock label="Stored definition" payload={props.source} />
+      <JsonBlock payload={props.source}>Stored definition</JsonBlock>
     </RecordDocument>
   );
 }

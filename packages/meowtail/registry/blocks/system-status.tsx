@@ -112,7 +112,7 @@ export function SystemStatus(props: {
                 cells: [
                   component.name,
                   component.enabled === undefined ? "unknown" : component.enabled ? "Yes" : "No",
-                  <Status status={component.state} label={component.stateLabel} />,
+                  <Status status={component.state}>{component.stateLabel}</Status>,
                 ],
               }))}
             />

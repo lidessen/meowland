@@ -82,7 +82,7 @@ function ResourceRow(props: { entry: ResourceEntry }) {
           </Inline>
         </LayoutItem>
         <Inline gap="group" align="center" wrap={false}>
-          <Status status={entry.state} label={entry.stateLabel} />
+          <Status status={entry.state}>{entry.stateLabel}</Status>
           {entry.actions}
         </Inline>
       </Inline>

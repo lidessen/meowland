@@ -26,18 +26,18 @@ test("tool execution states distinguish queued, waiting, cancelled and unknown f
     "warning",
     "idle",
   ] as const satisfies readonly WorkStatus[]) {
-    const html = render({ label: "Read", status: state });
+    const html = render({ tool: "Read", status: state });
     expect(html).toContain(`data-status="${state}"`);
     expect(html).toContain(workStatusLabel(state));
   }
   expect(
-    render({ label: "Read", status: "waiting", statusLabel: "Waiting for approval" }),
+    render({ tool: "Read", status: "waiting", statusLabel: "Waiting for approval" }),
   ).toContain("Waiting for approval");
 });
 
 test("tool payloads are inert text, with explicit empty output and optional missing output", () => {
   const empty = render({
-    label: "Read",
+    tool: "Read",
     input: "<script>alert('x')</script>\n<script>",
     output: "",
     collapsible: true,
@@ -46,14 +46,14 @@ test("tool payloads are inert text, with explicit empty output and optional miss
   expect(empty).not.toContain("<script>");
   expect(empty).toContain("Empty output");
   expect(empty).toContain('data-output-wrap="true"');
-  expect(render({ label: "Read" })).not.toContain('data-slot="chat-tool-call-output"');
-  const absent = render({ label: "Read", output: signal<string | undefined>(undefined) });
+  expect(render({ tool: "Read" })).not.toContain('data-slot="chat-tool-call-output"');
+  const absent = render({ tool: "Read", output: signal<string | undefined>(undefined) });
   expect(absent).toContain('hidden data-slot="chat-tool-call-output"');
 });
 
 test("tool intents remain native buttons outside the disclosure summary", () => {
   const html = render({
-    label: "Read",
+    tool: "Read",
     status: "error",
     collapsible: true,
     onRetry: () => {},
@@ -70,13 +70,13 @@ test("tool intents remain native buttons outside the disclosure summary", () => 
 });
 
 test("a tool of unknown type takes the neutral box glyph, and a typed tool keeps its own", () => {
-  const unknown = render({ label: "Call", summary: "integration.lookup" });
+  const unknown = render({ tool: "Call", summary: "integration.lookup" });
   expect(unknown).toContain('data-icon="box"');
   expect(unknown).not.toContain('data-icon="wrench"');
   const typed = render({
-    label: "Run",
+    tool: "Run",
     summary: "bun test",
-    icon: h("svg", { "data-icon": "terminal" }),
+    icon: "terminal",
   });
   expect(typed).toContain('data-icon="terminal"');
   expect(typed).not.toContain('data-icon="box"');

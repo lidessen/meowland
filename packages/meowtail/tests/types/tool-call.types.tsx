@@ -9,7 +9,7 @@ const output = signal<string | undefined>(undefined);
 const flag = signal(true);
 const tool = (
   <ChatToolCall
-    label={signal("Read")}
+    tool={signal("Read")}
     status={state}
     statusLabel={signal("Waiting for approval")}
     input="data"
@@ -31,9 +31,9 @@ const block = (
   </OutputBlock>
 );
 // @ts-expect-error Tool payloads are inert text, not executable or raw HTML objects.
-const invalidPayload = <ChatToolCall label="Read" output={{ html: "<b>unsafe</b>" }} />;
+const invalidPayload = <ChatToolCall tool="Read" output={{ html: "<b>unsafe</b>" }} />;
 // @ts-expect-error Execution state is a finite display contract.
-const invalidState = <ChatToolCall label="Read" status="not-replied" />;
+const invalidState = <ChatToolCall tool="Read" status="not-replied" />;
 void tool;
 void block;
 void invalidPayload;

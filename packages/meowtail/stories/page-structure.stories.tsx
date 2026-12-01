@@ -168,7 +168,7 @@ export const PageStructureLongContentStory = defineStory({
             <ResourceCardSubtitle>{longContentCopy.category}</ResourceCardSubtitle>
           </ResourceCardCopy>
           <ResourceCardStatus>
-            <Status status="success" label={longContentCopy.status} />
+            <Status status="success">{longContentCopy.status}</Status>
           </ResourceCardStatus>
         </ResourceCardHead>
         <ResourceCardDescription>{longContentCopy.description}</ResourceCardDescription>

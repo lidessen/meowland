@@ -1,54 +1,39 @@
-import { h, type Child, type Context, type Props } from "meowjsx";
+import { createContext, h, useContext, type Context, type Props } from "meowjsx";
 import { actionRowRef } from "../shared/action-row-fit";
+import { createPartScope, type PartProps } from "../internal/part-scope";
 
 export interface ChatQuestionProps extends Props {
-  label?: Child;
-  question?: Child;
+  label?: never;
+  question?: never;
+  description?: never;
+  feedback?: never;
+  actions?: never;
+  /** The id of the title element, which names the question section. */
   questionId?: string;
-  description?: Child;
-  feedback?: Child;
-  actions?: Child;
 }
 
+const question = createPartScope<Context<typeof ChatQuestion>["parts"]>("ChatQuestion");
+const questionIdContext = createContext<string | undefined>(undefined);
+
 /**
- * A question the assistant asks the user, with choices and a written answer. Presentation only:
- * submission, cancellation and question lifetime belong to the host.
+ * A question the assistant asks the user, with choices and a written answer, composed from
+ * `ChatQuestionEyebrow`, `ChatQuestionTitle`, `ChatQuestionDescription`, `ChatQuestionContent`,
+ * `ChatQuestionFeedback` and `ChatQuestionActions`. Presentation only: submission, cancellation
+ * and question lifetime belong to the host.
  */
 export function ChatQuestion(
-  {
-    label = "Needs your answer",
-    question,
-    questionId,
-    description,
-    feedback,
-    actions,
-    children,
-    ref,
-    ...props
-  }: ChatQuestionProps,
+  { questionId, children, ref, ...props }: ChatQuestionProps,
   context: Context<typeof ChatQuestion>,
 ) {
-  const parts = context.parts;
   return (
     <section
       {...props}
       aria-labelledby={questionId ?? props["aria-labelledby"]}
-      ref={[parts.root, ref]}
+      ref={[context.parts.root, ref]}
     >
-      <div ref={parts.eyebrow}>{label}</div>
-      {question ? (
-        <p id={questionId} ref={parts.title}>
-          {question}
-        </p>
-      ) : null}
-      {description ? <p ref={parts.description}>{description}</p> : null}
-      <div ref={parts.content}>{children}</div>
-      {feedback ? (
-        <div role="status" ref={parts.feedback}>
-          {feedback}
-        </div>
-      ) : null}
-      {actions ? <div ref={[parts.actions, actionRowRef()]}>{actions}</div> : null}
+      <question.Provider value={context.parts}>
+        <questionIdContext.Provider value={questionId}>{children}</questionIdContext.Provider>
+      </question.Provider>
     </section>
   );
 }
@@ -57,3 +42,28 @@ ChatQuestion.meta = {
   name: "chat-question",
   parts: ["root", "eyebrow", "title", "description", "content", "feedback", "actions"],
 } as const;
+
+/** A small label above the question; with no children it reads "Needs your answer". */
+export function ChatQuestionEyebrow({ children, ...props }: PartProps) {
+  return question.part("eyebrow", "div", { ...props, children: children ?? "Needs your answer" });
+}
+/** The question itself; it names the section through `questionId`. */
+export function ChatQuestionTitle(props: PartProps) {
+  const id = useContext(questionIdContext);
+  return question.part("title", "p", { id, ...props });
+}
+export function ChatQuestionDescription(props: PartProps) {
+  return question.part("description", "p", props);
+}
+/** The choices and fields that answer the question. */
+export function ChatQuestionContent(props: PartProps) {
+  return question.part("content", "div", props);
+}
+/** A polite status line under the content, such as a submit error. */
+export function ChatQuestionFeedback(props: PartProps) {
+  return question.part("feedback", "div", { role: "status", ...props });
+}
+/** The question's buttons; the row keeps whole actions on one line while they fit. */
+export function ChatQuestionActions({ ref, ...props }: PartProps) {
+  return question.part("actions", "div", { ...props, ref: [ref, actionRowRef()] });
+}

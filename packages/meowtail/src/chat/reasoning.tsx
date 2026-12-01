@@ -5,9 +5,11 @@ import { TextShimmer } from "../components/text-shimmer";
 
 export interface ChatReasoningProps extends Props {
   /** What the model is doing now, for example "Drafting the rollout policy". */
-  label: MaybeSignal<string>;
+  activity: MaybeSignal<string>;
+  label?: never;
   /** The summary once the work stops, for example "Thought for 12s"; the host measures it. */
-  doneLabel?: MaybeSignal<string>;
+  doneActivity?: MaybeSignal<string>;
+  doneLabel?: never;
   /** The reasoning text the host streams in; shown as plain text, never as markup. */
   text: MaybeSignal<string>;
   active?: MaybeSignal<boolean>;
@@ -20,7 +22,7 @@ export interface ChatReasoningProps extends Props {
  * reasoning-effort picker (`reasoningOptions`), which chooses how much to reason.
  */
 export function ChatReasoning(
-  { label, doneLabel, text, active = false, children, ref, ...props }: ChatReasoningProps,
+  { activity, doneActivity, text, active = false, children, ref, ...props }: ChatReasoningProps,
   context: Context<typeof ChatReasoning>,
 ) {
   void children;
@@ -53,7 +55,7 @@ export function ChatReasoning(
         <span ref={context.parts.label}>
           <TextShimmer
             text={derived(() =>
-              isActive.value ? unwrap(label) : (unwrap(doneLabel) ?? unwrap(label)),
+              isActive.value ? unwrap(activity) : (unwrap(doneActivity) ?? unwrap(activity)),
             )}
             active={isActive}
           />

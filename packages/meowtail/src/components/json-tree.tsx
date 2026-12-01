@@ -13,7 +13,9 @@ export type JsonValue =
 
 export interface JsonTreeProps extends Props {
   data: JsonValue;
-  label?: string;
+  /** The property name shown before the value; defaults to "JSON" at the root. */
+  name?: string;
+  label?: never;
   defaultOpen?: boolean;
   onCopy?: (text: string) => Promise<void>;
 }
@@ -23,7 +25,7 @@ export interface JsonTreeProps extends Props {
  * expanded.
  */
 export function JsonTree(
-  { data, label = "JSON", defaultOpen = true, onCopy, ...props }: JsonTreeProps,
+  { data, name = "JSON", defaultOpen = true, onCopy, ...props }: JsonTreeProps,
   context: Context<typeof JsonTree>,
 ) {
   const container = data !== null && typeof data === "object";
@@ -38,7 +40,7 @@ export function JsonTree(
     if (loaded || !container) return;
     loaded = true;
     children.value = Object.entries(data).map(([key, value]) => (
-      <JsonTree data={value} label={key} defaultOpen={false} onCopy={onCopy} />
+      <JsonTree data={value} name={key} defaultOpen={false} onCopy={onCopy} />
     ));
   };
   if (defaultOpen) load();
@@ -57,17 +59,17 @@ export function JsonTree(
         event.stopPropagation();
         void copy();
       }}
-      aria-label={`Copy ${label}`}
+      aria-label={`Copy ${name}`}
       ref={[context.parts.copy]}
     >
-      {<Icon name="copy" size={12} />}
+      <Icon name="copy" size={12} />
     </button>
   );
   const summary = container
     ? `${Array.isArray(data) ? "Array" : "Object"}(${Object.keys(data).length})`
     : JSON.stringify(data);
   const row = [
-    <span ref={[context.parts.property]}>{label}</span>,
+    <span ref={[context.parts.property]}>{name}</span>,
     <span ref={[context.parts.punctuation]}>{": "}</span>,
     <span
       data-json-type={container ? "object" : data === null ? "null" : typeof data}
@@ -86,16 +88,14 @@ export function JsonTree(
               if ((event.currentTarget as HTMLDetailsElement).open) load();
             }}
           >
-            {
-              <summary ref={[context.parts.summary]}>
-                {[
-                  <span aria-hidden={"true"} ref={[context.parts.expander]}>
-                    {<Icon name="chevron-right" size={12} />}
-                  </span>,
-                  ...row,
-                ]}
-              </summary>
-            }
+            <summary ref={[context.parts.summary]}>
+              {[
+                <span aria-hidden={"true"} ref={[context.parts.expander]}>
+                  {<Icon name="chevron-right" size={12} />}
+                </span>,
+                ...row,
+              ]}
+            </summary>
             {<div ref={[context.parts.children]}>{children}</div>}
           </details>
         ) : (

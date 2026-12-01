@@ -60,7 +60,7 @@ export const CardCompositionStory = defineStory({
                   Body text wrapping and local code scrolling are handled separately.
                 </CardDescription>
                 <CardAction>
-                  <Status status="warning" label="Pending" />
+                  <Status status="warning">Pending</Status>
                 </CardAction>
               </CardHeader>
               <CardContent>

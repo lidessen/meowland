@@ -6,7 +6,7 @@ import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 // Fragment is required by the classic JSX transform for tool header content.
 // eslint-disable-next-line no-unused-vars
 import { Fragment } from "meowjsx";
-import { Icon } from "../icons/icon";
+import { Icon, type IconName } from "../icons/icon";
 import { Button } from "../components/button";
 import { OutputBlock, OutputBlockTitle } from "../components/output-block";
 import { workStatusLabel } from "../shared/work-status";
@@ -22,7 +22,9 @@ export interface ChatToolCallLabels {
 }
 
 export interface ChatToolCallProps extends Props, ThemedProps<typeof chatToolCallOptions> {
-  label: MaybeSignal<string>;
+  /** The tool's name, such as "Read" or "Run"; the verb leads the header line. */
+  tool: MaybeSignal<string>;
+  label?: never;
   /** Short target or action summary, visible while collapsed. */
   summary?: MaybeSignal<string | undefined>;
   /** How long the call took or has been running, such as "3m 11s"; it ends the header line. */
@@ -32,7 +34,8 @@ export interface ChatToolCallProps extends Props, ThemedProps<typeof chatToolCal
   /** The host's account of the state (who or what is being waited on, why it failed). */
   statusLabel?: MaybeSignal<string | undefined>;
   detail?: Child;
-  icon?: Child;
+  /** The leading glyph that names the tool's type; unknown tools take `box`. */
+  icon?: IconName;
   /** Tool payloads are inert text. Undefined omits a region; an empty string is explicit empty data. */
   input?: MaybeSignal<string | undefined>;
   output?: MaybeSignal<string | undefined>;
@@ -57,7 +60,7 @@ export interface ChatToolCallProps extends Props, ThemedProps<typeof chatToolCal
 export function ChatToolCall(
   {
     children,
-    label,
+    tool,
     summary,
     duration,
     status = "unknown",
@@ -139,12 +142,12 @@ export function ChatToolCall(
         { ...headerProps, ref: parts.header },
         <>
           <span aria-hidden="true" ref={parts.icon}>
-            {icon ?? <Icon name="box" />}
+            <Icon name={icon ?? "box"} />
           </span>
           <span aria-hidden="true" ref={parts.mark}>
             <StatusDot variant="glyph" status={status} />
           </span>
-          <strong ref={parts.label}>{label}</strong>
+          <strong ref={parts.label}>{tool}</strong>
           {summary !== undefined ? (
             <span title={summary} hidden={derived(() => !unwrap(summary))} ref={parts.summary}>
               {summary}

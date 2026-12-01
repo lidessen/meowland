@@ -93,16 +93,14 @@ export interface AgentChatProps {
 function ProcessView({ process }: { process: AgentProcess }) {
   return (
     <ChatProcess
-      label={process.label}
+      summary={process.label}
       open={process.active ?? false}
-      icon={
-        process.active ? <Icon name="loader-circle" size={14} /> : <Icon name="check" size={14} />
-      }
+      icon={process.active ? "loader-circle" : "check"}
     >
       <Stack gap="group">
         {process.reasoning ? (
           <ChatReasoning
-            label={process.reasoning.label}
+            activity={process.reasoning.label}
             text={process.reasoning.text}
             active={process.reasoning.active ?? false}
           />
@@ -110,7 +108,7 @@ function ProcessView({ process }: { process: AgentProcess }) {
         {process.steps.map((step) => (
           <ChatToolCall
             density="row"
-            label={step.label}
+            tool={step.label}
             summary={step.summary}
             duration={step.duration}
             status={step.state}
@@ -240,7 +238,7 @@ export function AgentChat(props: AgentChatProps) {
       <LayoutItem grow shrink style={{ display: "flex", flexDirection: "column", minHeight: 0 }}>
         <ChatConversation ariaLabel={props.label}>
           <ChatMessageList ariaLabel={props.label}>
-            {props.dateLabel ? <ChatMessageListDate label={props.dateLabel} /> : null}
+            {props.dateLabel ? <ChatMessageListDate>{props.dateLabel}</ChatMessageListDate> : null}
             {keyed(
               props.turns,
               (turn) => `${turn.id}:${turn.version ?? ""}`,

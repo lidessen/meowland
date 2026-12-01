@@ -1,4 +1,5 @@
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
+import { warnWithoutName } from "../internal/accessible-name";
 import { h, type Props, type Context } from "meowjsx";
 import { type MaybeSignal } from "meowjsx/signal";
 
@@ -17,6 +18,7 @@ export function IconButton(
   { children, className, ...props }: IconButtonProps,
   context: Context<typeof IconButton>,
 ) {
+  warnWithoutName("IconButton", props);
   return (
     <button
       {...props}

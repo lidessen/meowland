@@ -1,17 +1,23 @@
-import { h, type Context, type Child, type Props } from "meowjsx";
+import { h, type Context, type Props } from "meowjsx";
+import { createPartScope, type PartProps } from "../internal/part-scope";
 
 export interface ChatHeaderProps extends Props {
   eyebrow?: string;
   title: string;
-  description?: Child;
-  status?: Child;
-  actions?: Child;
+  description?: never;
+  status?: never;
+  actions?: never;
   className?: Props["className"];
 }
 
-/** The top of a conversation: its title, status and actions. */
+const header = createPartScope<Context<typeof ChatHeader>["parts"]>("ChatHeader");
+
+/**
+ * The top of a conversation: its title, with optional `ChatHeaderDescription` and
+ * `ChatHeaderControls` (holding `ChatHeaderStatus` and `ChatHeaderActions`) as children.
+ */
 export function ChatHeader(
-  { eyebrow, title, description, status, actions, className, ref, ...props }: ChatHeaderProps,
+  { eyebrow, title, className, children, ref, ...props }: ChatHeaderProps,
   context: Context<typeof ChatHeader>,
 ) {
   const parts = context.parts;
@@ -20,14 +26,8 @@ export function ChatHeader(
       <div ref={parts.identity}>
         {eyebrow ? <span ref={parts.eyebrow}>{eyebrow}</span> : null}
         <h2 ref={parts.title}>{title}</h2>
-        {description ? <p ref={parts.description}>{description}</p> : null}
       </div>
-      {status || actions ? (
-        <div ref={parts.controls}>
-          {status ? <div ref={parts.status}>{status}</div> : null}
-          {actions ? <div ref={parts.actions}>{actions}</div> : null}
-        </div>
-      ) : null}
+      <header.Provider value={parts}>{children}</header.Provider>
     </header>
   );
 }
@@ -36,3 +36,20 @@ ChatHeader.meta = {
   name: "chat-header",
   parts: ["root", "identity", "eyebrow", "title", "description", "controls", "status", "actions"],
 } as const;
+
+/** One line of purpose under the title. */
+export function ChatHeaderDescription(props: PartProps) {
+  return header.part("description", "p", props);
+}
+/** Groups the status and the actions at the header's end. */
+export function ChatHeaderControls(props: PartProps) {
+  return header.part("controls", "div", props);
+}
+/** The conversation's state, such as a connection badge. */
+export function ChatHeaderStatus(props: PartProps) {
+  return header.part("status", "div", props);
+}
+/** Conversation-level actions. */
+export function ChatHeaderActions(props: PartProps) {
+  return header.part("actions", "div", props);
+}

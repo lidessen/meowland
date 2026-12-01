@@ -3,7 +3,7 @@ import { Icon } from "../icons/icon";
 
 export interface ChatSourcesProps extends Props {
   items: readonly ChatSource[];
-  label?: string;
+  label?: never;
 }
 
 export interface ChatSource {
@@ -12,9 +12,12 @@ export interface ChatSource {
   description?: string;
 }
 
-/** The sources an answer cites, as a collapsible list of links. */
+/**
+ * The sources an answer cites, as a collapsible list of links. Children name the disclosure and
+ * default to "Sources"; the link count follows.
+ */
 export function ChatSources(
-  { items, label = "Sources", ref, ...props }: ChatSourcesProps,
+  { items, children, ref, ...props }: ChatSourcesProps,
   context: Context<typeof ChatSources>,
 ) {
   const links = items.filter(({ url }) => {
@@ -32,7 +35,8 @@ export function ChatSources(
         <span aria-hidden="true" ref={parts.icon}>
           <Icon name="chevron-right" />
         </span>
-        {`${label} · ${links.length}`}
+        {children ?? "Sources"}
+        {` · ${links.length}`}
       </summary>
       <ul ref={parts.list}>
         {links.map(({ title, url, description }) => (

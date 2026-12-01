@@ -9,7 +9,7 @@ export interface ReadBlockLine {
   highlighted?: boolean;
 }
 export interface ReadBlockProps extends Props {
-  label?: string;
+  label?: never;
   lines: readonly ReadBlockLine[];
   totalLines?: number;
   /** Grammar hint for the entire supplied window; unknown grammars retain plain text. */
@@ -30,7 +30,7 @@ export function readHighlightLines(spans: readonly HighlightSpan[]): HighlightSp
 }
 /** Displays a supplied file window; never opens the named path. */
 export function ReadBlock(
-  { label = "File content", lines, totalLines, lang, maxLines, onCopy, ...props }: ReadBlockProps,
+  { children, lines, totalLines, lang, maxLines, onCopy, ...props }: ReadBlockProps,
   context: Context<typeof ReadBlock>,
 ) {
   const raw = lines.map((line) => line.text).join("\n");
@@ -95,32 +95,30 @@ export function ReadBlock(
         },
       ]}
     >
-      {
-        <OutputBlock
-          maxLines={maxLines}
-          onCopy={onCopy}
-          copyText={raw}
-          rows={lines.map((line, index) => (
-            <div data-read-highlight={line.highlighted ? "true" : undefined}>
-              {
-                <span aria-hidden={"true"} ref={[context.parts.number]}>
-                  {String(line.number)}
-                </span>
-              }
-              {<span ref={[context.parts.text]}>{content[index]!}</span>}
-            </div>
-          ))}
-        >
-          <OutputBlockTitle>
+      <OutputBlock
+        maxLines={maxLines}
+        onCopy={onCopy}
+        copyText={raw}
+        rows={lines.map((line, index) => (
+          <div data-read-highlight={line.highlighted ? "true" : undefined}>
             {
-              <span>
-                {label}
-                {totalLines !== undefined ? ` · Showing ${lines.length} / ${totalLines} lines` : ""}
+              <span aria-hidden={"true"} ref={[context.parts.number]}>
+                {String(line.number)}
               </span>
             }
-          </OutputBlockTitle>
-        </OutputBlock>
-      }
+            {<span ref={[context.parts.text]}>{content[index]!}</span>}
+          </div>
+        ))}
+      >
+        <OutputBlockTitle>
+          {
+            <span>
+              {children ?? "File content"}
+              {totalLines !== undefined ? ` · Showing ${lines.length} / ${totalLines} lines` : ""}
+            </span>
+          }
+        </OutputBlockTitle>
+      </OutputBlock>
     </div>
   );
 }

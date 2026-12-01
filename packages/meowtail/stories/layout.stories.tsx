@@ -99,7 +99,7 @@ export const StackStory = defineStory({
           </span>
         </Stack>
         <Inline gap="group">
-          <Status status="success" label="Checked" />
+          <Status status="success">Checked</Status>
           <span>2 changes awaiting review</span>
         </Inline>
         <Inline>
@@ -134,7 +134,7 @@ export const InlineStory = defineStory({
           <Button variant="quiet">Keep the current results for now</Button>
         </Inline>
         <Inline align="start">
-          <Status status="warning" label="Needs review" />
+          <Status status="warning">Needs review</Status>
           <Stack gap="group">
             <strong>Check the change scope</strong>
             <span>Confirm that no files outside the current task are included.</span>
@@ -159,13 +159,13 @@ export const GridStory = defineStory({
     <Measure width="wide">
       <Grid gap="panel">
         <Stack gap="group" align="start">
-          <Status status="success" label="Completed" />
+          <Status status="success">Completed</Status>
           <strong>Search result order and stale request handling</strong>
           <span>Keep newer results and ignore older ones that arrive late.</span>
           <Button variant="outline">View changes</Button>
         </Stack>
         <Stack gap="group" align="start">
-          <Status status="warning" label="Needs review" />
+          <Status status="warning">Needs review</Status>
           <strong>Code reading and source checks in narrow-screen conversations</strong>
           <span>Code scrolls locally while the body stays readable.</span>
           <Button variant="outline">View record</Button>

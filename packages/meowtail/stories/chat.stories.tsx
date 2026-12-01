@@ -8,7 +8,12 @@ import {
   ChatComposer,
   ChatFrame,
   ChatHeader,
+  ChatHeaderActions,
+  ChatHeaderControls,
+  ChatHeaderDescription,
+  ChatHeaderStatus,
   ChatMessage,
+  ChatMessageActionGroup,
   ChatMessageActions,
   ChatMessageList,
   ChatProcess,
@@ -43,21 +48,36 @@ export const MessagePartsStory = defineStory({
         <ChatHeader
           eyebrow="Current project"
           title="Review the component's text, icons, dark surfaces, and narrow-screen interactions"
-          description="The title and description wrap when space runs out without hiding the work context."
-          status={<ChatStatus presence="waiting">Waiting for review</ChatStatus>}
-          actions={
-            <IconButton aria-label="View conversation information" data-message-info>
-              <Icon name="eye" />
-            </IconButton>
-          }
-        />
+        >
+          <ChatHeaderDescription>
+            The title and description wrap when space runs out without hiding the work context.
+          </ChatHeaderDescription>
+          <ChatHeaderControls>
+            <ChatHeaderStatus>
+              <ChatStatus presence="waiting">Waiting for review</ChatStatus>
+            </ChatHeaderStatus>
+            <ChatHeaderActions>
+              <IconButton aria-label="View conversation information" data-message-info>
+                <Icon name="eye" />
+              </IconButton>
+            </ChatHeaderActions>
+          </ChatHeaderControls>
+        </ChatHeader>
         <ChatMessageList ariaLabel="Component review sample messages">
           <ChatMessage
             role="assistant"
             author="Assistant handling the component review"
             timestamp="09:41"
             avatar={<AssistantMark />}
-            actions={
+          >
+            <p>
+              The title, author, and actions must keep the reading order together. Longer paths
+              should also stay inside the current container:
+            </p>
+            <p>
+              packages/meowtail/stories/review-of-typography-and-component-interaction-states.tsx
+            </p>
+            <ChatMessageActionGroup>
               <ChatMessageActions>
                 <Button variant="quiet" size="small" data-message-action="Marked this reply.">
                   Mark reply
@@ -69,15 +89,7 @@ export const MessagePartsStory = defineStory({
                   Waiting for check results
                 </Button>
               </ChatMessageActions>
-            }
-          >
-            <p>
-              The title, author, and actions must keep the reading order together. Longer paths
-              should also stay inside the current container:
-            </p>
-            <p>
-              packages/meowtail/stories/review-of-typography-and-component-interaction-states.tsx
-            </p>
+            </ChatMessageActionGroup>
           </ChatMessage>
           <ChatMessage
             role="assistant"
@@ -98,11 +110,12 @@ export const MessagePartsStory = defineStory({
             Keep the relationship between input, messages, and attachments, and make sure long
             content stays fully readable.
           </ChatMessage>
-          <ChatMessage
-            role="assistant"
-            author="Assistant"
-            timestamp="09:44"
-            actions={
+          <ChatMessage role="assistant" author="Assistant" timestamp="09:44">
+            <p>
+              The check record is ready. You can review the suggestion first and then decide whether
+              to adopt it, or keep the record and handle it later.
+            </p>
+            <ChatMessageActionGroup>
               <ChatMessageActions>
                 <Button data-message-action="Opened the local suggestion sample.">
                   Review suggestion
@@ -117,12 +130,7 @@ export const MessagePartsStory = defineStory({
                   Handle later
                 </button>
               </ChatMessageActions>
-            }
-          >
-            <p>
-              The check record is ready. You can review the suggestion first and then decide whether
-              to adopt it, or keep the record and handle it later.
-            </p>
+            </ChatMessageActionGroup>
           </ChatMessage>
         </ChatMessageList>
       </ChatFrame>
@@ -273,25 +281,25 @@ export const ExecutionDetailsStory = defineStory({
   ],
   render: () => (
     <div className="workshop-composition">
-      <ChatProcess label="Expanded check evidence" open>
+      <ChatProcess summary="Expanded check evidence" open>
         <p>
           This content shows only component states; it does not mean a real project was checked.
         </p>
       </ChatProcess>
-      <ChatProcess label="Supporting process you expand when needed">
+      <ChatProcess summary="Supporting process you expand when needed">
         <p>Tab to the heading, then use Enter or Space to expand and the same keys to collapse.</p>
       </ChatProcess>
       {(["running", "success", "waiting", "error"] as const).map((state) => (
         <section className="workshop-section" aria-label={`${state} execution state`}>
           <ChatToolCall
-            icon={<Icon name="list-checks" />}
-            label={`Component check · ${state}`}
+            icon="list-checks"
+            tool={`Component check · ${state}`}
             status={state}
             detail="The plain carrier shows the evidence directly."
-          />
+          ></ChatToolCall>
           <ChatToolCall
-            icon={<Icon name="list-checks" />}
-            label={`Expand the full check details and follow-up notes for ${state}`}
+            icon="list-checks"
+            tool={`Expand the full check details and follow-up notes for ${state}`}
             status={state}
             collapsible
             detail="The summary and details belong to the same execution."
@@ -304,7 +312,6 @@ export const ExecutionDetailsStory = defineStory({
         </section>
       ))}
       <ChatSources
-        label="Design evidence"
         open
         items={[
           {
@@ -318,7 +325,9 @@ export const ExecutionDetailsStory = defineStory({
             url: "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
           },
         ]}
-      />
+      >
+        Design evidence
+      </ChatSources>
       <ChatSources items={[]} />
     </div>
   ),
@@ -352,10 +361,10 @@ export const ExecutionWorkflowStory = defineStory({
             I'll check the summary logic first, then review the test results for special key names
             and empty orders.
           </p>
-          <ChatProcess label="Checks and changes · 3 items" open>
+          <ChatProcess summary="Checks and changes · 3 items" open>
             <ChatToolCall
-              icon={<Icon name="file-text" />}
-              label="Read the order summary and tests"
+              icon="file-text"
+              tool="Read the order summary and tests"
               status="success"
               collapsible
             >
@@ -366,8 +375,8 @@ export const ExecutionWorkflowStory = defineStory({
               </p>
             </ChatToolCall>
             <ChatToolCall
-              icon={<Icon name="file-text" />}
-              label="Fix the summary for special SKUs"
+              icon="file-text"
+              tool="Fix the summary for special SKUs"
               status="success"
               collapsible
             >
@@ -378,8 +387,8 @@ export const ExecutionWorkflowStory = defineStory({
               </p>
             </ChatToolCall>
             <ChatToolCall
-              icon={<Icon name="terminal" />}
-              label="Run the order summary tests"
+              icon="terminal"
+              tool="Run the order summary tests"
               status="success"
               collapsible
               open
@@ -404,8 +413,8 @@ Exit code 0`}</code>
         </ChatMessage>
         <ChatMessage role="assistant" author="Assistant" continuation>
           <ChatToolCall
-            icon={<Icon name="file-text" />}
-            label="Check component library types"
+            icon="file-text"
+            tool="Check component library types"
             status="running"
             collapsible
             open
@@ -417,8 +426,8 @@ Checking packages/meowtail/src/chat/tool-call.tsx`}</code>
             </pre>
           </ChatToolCall>
           <ChatToolCall
-            icon={<Icon name="terminal" />}
-            label="Install project dependencies"
+            icon="terminal"
+            tool="Install project dependencies"
             status="waiting"
             collapsible
             detail="Waiting for permission to access the dependency repository; nothing installed yet."
@@ -429,8 +438,8 @@ Checking packages/meowtail/src/chat/tool-call.tsx`}</code>
             </p>
           </ChatToolCall>
           <ChatToolCall
-            icon={<Icon name="terminal" />}
-            label="Check formatting across the repository"
+            icon="terminal"
+            tool="Check formatting across the repository"
             status="error"
             collapsible
             open

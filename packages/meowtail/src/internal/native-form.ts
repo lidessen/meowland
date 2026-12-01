@@ -6,7 +6,6 @@ export function bindFormReset(
   defer: "microtask" | "task" = "microtask",
 ) {
   let active = true;
-  let timer: ReturnType<typeof setTimeout> | undefined;
   let root: Node = control.ownerDocument;
   const reset = (event: Event) => {
     if (event.target !== control.form) return;
@@ -14,10 +13,8 @@ export function bindFormReset(
     const finish = () => {
       if (active && !event.defaultPrevented) afterReset(readRevision() !== revision);
     };
-    if (defer === "task") {
-      clearTimeout(timer);
-      timer = setTimeout(finish, 0);
-    } else queueMicrotask(finish);
+    if (defer === "task") setTimeout(finish, 0);
+    else queueMicrotask(finish);
   };
   root.addEventListener("reset", reset, true);
   // Refs can run before insertion. Once mounted, use the tree receiving the native event.
@@ -31,7 +28,6 @@ export function bindFormReset(
   });
   return () => {
     active = false;
-    clearTimeout(timer);
     root.removeEventListener("reset", reset, true);
   };
 }

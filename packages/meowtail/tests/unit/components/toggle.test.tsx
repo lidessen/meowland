@@ -310,3 +310,28 @@ test("a later accepted toggle write wins over a deferred reset", async () => {
     view.unmount();
   }
 });
+
+test("a canceled toggle reset leaves an earlier accepted reset pending", async () => {
+  const controller = createSwitchController();
+  const view = mountComponent(
+    <form>
+      <Switch controller={controller}>
+        <SwitchInput aria-label="Setting" />
+      </Switch>
+    </form>,
+  );
+  try {
+    const form = view.host.querySelector("form")!;
+    const input = form.querySelector("input")!;
+    expect(controller.setChecked(true)).toBe(true);
+    form.reset();
+    const Event = form.ownerDocument.defaultView!.Event;
+    form.addEventListener("reset", (event) => event.preventDefault(), { once: true });
+    expect(form.dispatchEvent(new Event("reset", { bubbles: true, cancelable: true }))).toBe(false);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(controller.getChecked()).toBe(false);
+    expect(input.checked).toBe(false);
+  } finally {
+    view.unmount();
+  }
+});

@@ -15,7 +15,8 @@ import {
 } from "../shared/change-details";
 import { activeElementInRoot } from "../shared/dom-root";
 import { elementId } from "../shared/element-id";
-import { registerFieldControlId } from "./field-control-context";
+import { fieldInvalidAttributes, registerFieldControlId } from "./field-control-context";
+import { bindFormReset } from "./native-form";
 
 export type ToggleChecked = boolean | "indeterminate";
 export interface ToggleState<T extends ToggleChecked> {
@@ -101,6 +102,7 @@ export function createToggle<T extends ToggleChecked>(
   const inputId = derived(() => unwrap(inputIdInput.value) ?? generated);
   let input: HTMLInputElement | null = null;
   let alive = true;
+  let revision = 0;
   const sync = () => {
     if (input) {
       input.checked = state.checked.value === true;
@@ -120,7 +122,10 @@ export function createToggle<T extends ToggleChecked>(
     const details = createChangeDetails(reason, event, source);
     onCheckedChange?.(next, details);
     if (details.canceled) return false;
-    if (checked === undefined) local.value = next;
+    if (checked === undefined) {
+      revision++;
+      local.value = next;
+    }
     return true;
   };
   const off = state.checked.subscribe(sync);
@@ -165,20 +170,18 @@ export function createToggle<T extends ToggleChecked>(
               console.warn(`${name} has no accessible name; add a Label part or an aria label.`);
           }),
         );
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      const reset = (event: Event) => {
-        if (event.target !== element.form) return;
-        clearTimeout(timer);
-        timer = setTimeout(() => {
-          if (!alive || event.defaultPrevented) return;
-          if (checked === undefined) local.value = initial;
+      const releaseReset = bindFormReset(
+        element,
+        () => revision,
+        (superseded) => {
+          if (!alive) return;
+          if (checked === undefined && !superseded) local.value = initial;
           sync();
-        }, 0);
-      };
-      element.ownerDocument.addEventListener("reset", reset, true);
+        },
+        "task",
+      );
       return () => {
-        clearTimeout(timer);
-        element.ownerDocument.removeEventListener("reset", reset, true);
+        releaseReset();
         if (input === element) input = null;
       };
     },
@@ -209,6 +212,7 @@ export function toggleInputBindings(
   const releaseFieldId = registerFieldControlId(scope.inputId);
   const origin = createActivationOrigin();
   let activation: Event | undefined;
+  const invalid = fieldInvalidAttributes(props["aria-invalid"] ?? scope.rootProps["aria-invalid"]);
   const bindings: Props = {
     ...scope.rootProps,
     ...props,
@@ -231,10 +235,8 @@ export function toggleInputBindings(
     "data-disabled": scope.state.disabled,
     "data-readonly": scope.state.readOnly,
     "data-required": derived(() => !!unwrap(scope.required)),
-    "data-invalid": derived(() => {
-      const value = unwrap(props["aria-invalid"] ?? scope.rootProps["aria-invalid"]);
-      return value === true || value === "true";
-    }),
+    "aria-invalid": invalid.aria,
+    "data-invalid": invalid.data,
     onKeyDown(event: KeyboardEvent) {
       const handler = props.onKeyDown ?? scope.rootProps.onKeyDown;
       if (typeof handler === "function") handler(event);

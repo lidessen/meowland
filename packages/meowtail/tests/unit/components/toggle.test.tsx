@@ -14,7 +14,9 @@ import {
   Field,
   FieldLabel,
   FieldControl,
+  FieldError,
   createMeowtail,
+  createCheckboxController,
   createSwitchController,
 } from "../../../src/index";
 import { createAgentBridge } from "../../../src/agent/bridge";
@@ -44,6 +46,26 @@ test("native controls render labeled, submittable markup and mixed state", () =>
   expect(html).toContain('<label for="remember"');
   expect(html).toContain('role="switch"');
   expect(html).toContain('<label for="notify"');
+});
+
+test.each([
+  <Checkbox aria-label="Choice">
+    <CheckboxInput />
+  </Checkbox>,
+  <Switch aria-label="Setting">
+    <SwitchInput />
+  </Switch>,
+])("a late Field error marks the static native toggle", (toggle) => {
+  const html = createWebRenderer(createRuntime()).renderToHtml(
+    <Field>
+      <FieldControl>{toggle}</FieldControl>
+      <FieldError>Review this setting.</FieldError>
+    </Field>,
+  );
+  const control = html.match(/<input\b[^>]*>/)?.[0];
+  expect(control).toContain('type="checkbox"');
+  expect(control).toContain('aria-invalid="true"');
+  expect(control).toMatch(/\sdata-invalid(?=\s|>)/);
 });
 
 test("checkbox mixed is unchecked for forms, click selects, and reset restores mixed", async () => {
@@ -200,5 +222,91 @@ test("controlled reset follows its form owner and releases its listener", async 
     expect(input.checked).toBe(false);
   } finally {
     form.remove();
+  }
+});
+
+test("a shadow form reset restores the native toggles and their controllers", async () => {
+  const checkbox = createCheckboxController();
+  const switchController = createSwitchController();
+  const carrier = mountComponent(<div />);
+  const host = carrier.host.firstElementChild!;
+  const shadow = host.attachShadow({ mode: "open" });
+  const content = host.ownerDocument.createElement("div");
+  shadow.append(content);
+  const view = createWebRenderer(createRuntime()).render(
+    <form>
+      <Checkbox name="choice" defaultChecked="indeterminate" controller={checkbox}>
+        <CheckboxInput aria-label="Choice" />
+      </Checkbox>
+      <Switch name="setting" defaultChecked controller={switchController}>
+        <SwitchInput aria-label="Setting" />
+      </Switch>
+    </form>,
+    content,
+  );
+  try {
+    const form = content.querySelector("form")!;
+    const choice = form.querySelector<HTMLInputElement>('[name="choice"]')!;
+    const setting = form.querySelector<HTMLInputElement>('[name="setting"]')!;
+    expect(checkbox.setChecked(true)).toBe(true);
+    expect(switchController.setChecked(false)).toBe(true);
+    await Promise.resolve();
+    expect(choice.checked).toBe(true);
+    expect(setting.checked).toBe(false);
+    const Event = form.ownerDocument.defaultView!.Event;
+    form.addEventListener("reset", (event) => event.preventDefault(), { once: true });
+    expect(form.dispatchEvent(new Event("reset", { bubbles: true, cancelable: true }))).toBe(false);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(checkbox.getChecked()).toBe(true);
+    expect(switchController.getChecked()).toBe(false);
+
+    form.reset();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(checkbox.getChecked()).toBe("indeterminate");
+    expect(choice.checked).toBe(false);
+    expect(choice.indeterminate).toBe(true);
+    expect(switchController.getChecked()).toBe(true);
+    expect(setting.checked).toBe(true);
+  } finally {
+    view.unmount();
+    carrier.unmount();
+  }
+});
+
+test("a later accepted toggle write wins over a deferred reset", async () => {
+  const controller = createCheckboxController();
+  const view = mountComponent(
+    <form>
+      <Checkbox controller={controller}>
+        <CheckboxInput aria-label="Choice" />
+      </Checkbox>
+    </form>,
+  );
+  try {
+    const form = view.host.querySelector("form")!;
+    const input = form.querySelector("input")!;
+    expect(controller.setChecked(true)).toBe(true);
+    form.reset();
+    expect(controller.setChecked("indeterminate")).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(controller.getChecked()).toBe("indeterminate");
+    expect(input.indeterminate).toBe(true);
+
+    form.addEventListener(
+      "reset",
+      () => {
+        expect(controller.setChecked(true)).toBe(true);
+      },
+      { once: true },
+    );
+    const Event = form.ownerDocument.defaultView!.Event;
+    form.dispatchEvent(new Event("reset", { bubbles: true, cancelable: true }));
+    // Model browser reset ordering. Happy DOM resets the value before dispatching the event.
+    input.checked = input.defaultChecked;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(controller.getChecked()).toBe(true);
+    expect(input.checked).toBe(true);
+  } finally {
+    view.unmount();
   }
 });

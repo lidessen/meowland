@@ -12,7 +12,7 @@ import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "
 import { Icon } from "../icons/icon";
 import { bindAgentActions } from "../internal/agent-actions";
 import { fieldInvalidAttributes, registerFieldControlId } from "../internal/field-control-context";
-import { bindNumericFormReset } from "../internal/native-form";
+import { bindFormReset } from "../internal/native-form";
 import { normalizeNumeric } from "../internal/numeric";
 import { activeElementInRoot } from "../shared/dom-root";
 import {
@@ -361,11 +361,11 @@ export function NumberInput(
               );
           }),
         );
-      const releaseReset = bindNumericFormReset(
+      const releaseReset = bindFormReset(
         element,
         () => revision,
-        () => {
-          if (!alive) return;
+        (superseded) => {
+          if (!alive || superseded) return;
           if (value === undefined) local.value = initial;
           settleDraft();
         },

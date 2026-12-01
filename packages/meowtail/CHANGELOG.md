@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Checkbox and Switch restore committed state after a Shadow DOM form reset and retain
+  later accepted writes. Field errors mark their native inputs in static HTML.
 - The generated component manifest and documentation include component keyboard tables.
   The package exposes its version's manifest at `meowtail/components-manifest.json`.
 - Slider keeps its committed value in sync after a form reset inside Shadow DOM. A late

@@ -18,7 +18,7 @@ import {
 } from "meowjsx/signal";
 import { bindAgentActions } from "../internal/agent-actions";
 import { fieldInvalidAttributes, registerFieldControlId } from "../internal/field-control-context";
-import { bindNumericFormReset } from "../internal/native-form";
+import { bindFormReset } from "../internal/native-form";
 import { normalizeNumeric } from "../internal/numeric";
 import { activeElementInRoot } from "../shared/dom-root";
 import {
@@ -216,11 +216,11 @@ export function Slider(
           }),
         );
       element.defaultValue = String(initial);
-      const releaseReset = bindNumericFormReset(
+      const releaseReset = bindFormReset(
         element,
         () => revision,
-        () => {
-          if (!alive) return;
+        (superseded) => {
+          if (!alive || superseded) return;
           if (value === undefined) local.value = normalize(initial);
           element.value = String(state.value.value);
         },

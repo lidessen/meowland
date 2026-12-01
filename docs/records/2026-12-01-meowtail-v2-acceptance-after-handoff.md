@@ -117,3 +117,17 @@ The tested source commit was `72476707dc2b06dc7e3c0e32543ccfbb392cfffb`.
 | `meowcss-0.3.0-alpha.5.tgz`   | `2a73a3df3d4f44bd71fab00f20272bc4fb033073d3e43a273457adf9f2de4102` |
 | `meowtail-0.4.0-alpha.13.tgz` | `fc819ecdeb21d5fbe02b93ab24e6fd6fd67f8526dd0d76a1ffb245f88f47fc7e` |
 | `meowbook-0.3.0-alpha.2.tgz`  | `283d23c56b8272ae6109687f04be5cd05a9f549d3e97aac3f2bb1c4bed2dafac` |
+
+## Skeleton and Workcells follow-up
+
+The WebKit paint probe used clipped, rotated text with an inline exclusion. A thick
+decoration painted over excluded text. A wide text stroke preserved the excluded pixels
+but left visible glyph outlines. A separate probe using `-webkit-text-security` changed line
+breaks and moved the excluded text. The four browser failures remain open.
+
+The Workcells coordinator accepted an isolated loopback task-host run at Workcells
+`eff3072`, using the candidate packages above. Its acceptance criteria require zero tasks
+after a denied bridge submission and exactly one synthetic draft after an approved
+submission. The four-minute wait timed out. The coordinator marked the run stalled, with
+the underlying action still running and no delivery receipt. The actual task-host result
+remains unknown.

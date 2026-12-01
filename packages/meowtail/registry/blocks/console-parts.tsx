@@ -172,7 +172,7 @@ export function RecordList(props: {
             <Stack gap="none">
               <Inline gap="group" align="center">
                 <Text variant="eyebrow">{derived(() => group.value.label)}</Text>
-                <Badge size="small">{derived(() => String(group.value.records.length))}</Badge>
+                <Badge size="small">{derived(() => group.value.records.length)}</Badge>
               </Inline>
               <Stack gap="none" role="list" aria-label={derived(() => group.value.label)}>
                 {keyed(records, (record) => record.id, row)}
@@ -197,7 +197,7 @@ export function RecordRow({ record }: { record: ConsoleRecord }) {
       >
         <ItemLeading>
           {record.rank !== undefined ? (
-            <Badge size="small">{String(record.rank)}</Badge>
+            <Tag variant="mono">{record.rank}</Tag>
           ) : (
             <StateMark state={record.state} />
           )}
@@ -231,7 +231,7 @@ export function CardRow(props: { title: Child; count?: number; end?: Child }) {
       <LayoutItem grow shrink>
         <Inline gap="group" align="center" wrap={false}>
           <CardTitle>{props.title}</CardTitle>
-          {props.count ? <Badge size="small">{String(props.count)}</Badge> : null}
+          {props.count ? <Badge size="small">{props.count}</Badge> : null}
         </Inline>
       </LayoutItem>
       {/* The title wraps first; the control keeps its one line. */}

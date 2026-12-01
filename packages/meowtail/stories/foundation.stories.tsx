@@ -410,53 +410,58 @@ export const FieldErrorsStory = defineStory({
 
 export const BadgesStory = defineStory({
   id: "badges",
-  title: "Badge · Category labels and long names",
+  title: "Badge · Counts",
   group: "Feedback and labels",
   groupOrder: 80,
   component: "Badge",
-  variant: "Category labels and long names",
-  description:
-    "Shows how Badge actually renders. A badge is a dot-less category label; a state uses Status, the dot-led state badge.",
+  variant: "Counts",
+  description: "Badge displays a count. The host can supply a formatted count such as 99+.",
   covers: [
     "Badge",
     "neutral / accent / success / warning / danger",
     "small / default",
-    "long label",
+    "zero / formatted counts / live updates",
   ],
-  render: () => (
-    <Specimens>
-      <Specimen
-        label="Regular badges"
-        note="Words name a category, never a state; tone only groups them."
-      >
-        <Inline gap="group">
-          <Badge tone="neutral">Docs</Badge>
-          <Badge tone="accent">New</Badge>
-          <Badge tone="success">Stable</Badge>
-          <Badge tone="warning">Beta</Badge>
-          <Badge tone="danger">Deprecated</Badge>
-          <Badge>A longer category name to check on a narrow screen</Badge>
-        </Inline>
-      </Specimen>
-      <Specimen label="Compact badges">
-        <Inline gap="group">
-          <Badge size="small">Docs</Badge>
-          <Badge size="small" tone="accent">
-            New
-          </Badge>
-          <Badge size="small" tone="success">
-            Stable
-          </Badge>
-          <Badge size="small" tone="warning">
-            Beta
-          </Badge>
-          <Badge size="small" tone="danger">
-            Deprecated
-          </Badge>
-        </Inline>
-      </Specimen>
-    </Specimens>
-  ),
+  render: () => {
+    const count = signal(0);
+    return (
+      <Specimens>
+        <Specimen label="Live count">
+          <Inline gap="group">
+            <span>Unread</span>
+            <Badge tone="accent">{count}</Badge>
+            <Button onClick={() => count.value++}>Add unread item</Button>
+          </Inline>
+        </Specimen>
+        <Specimen label="Regular badges">
+          <Inline gap="group">
+            <Badge>{0}</Badge>
+            <Badge tone="accent">{3}</Badge>
+            <Badge tone="success">{24}</Badge>
+            <Badge tone="warning">99+</Badge>
+            <Badge tone="danger">12,345</Badge>
+          </Inline>
+        </Specimen>
+        <Specimen label="Compact badges">
+          <Inline gap="group">
+            <Badge size="small">{0}</Badge>
+            <Badge size="small" tone="accent">
+              {3}
+            </Badge>
+            <Badge size="small" tone="success">
+              {24}
+            </Badge>
+            <Badge size="small" tone="warning">
+              99+
+            </Badge>
+            <Badge size="small" tone="danger">
+              12,345
+            </Badge>
+          </Inline>
+        </Specimen>
+      </Specimens>
+    );
+  },
 });
 
 export const EmptyStateStory = defineStory({

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Breaking: Badge takes a number or formatted count string, including a Signal of either.
+  Use Tag for labels and Status for work states.
 - Breaking: Input types are fixed single-line text modes. Use NumberInput for numeric editing
   and a native file input for file selection. JSX and JSON use the same type list. Native values,
   controller proposals, controlled Signals and reset use the same text normalization.

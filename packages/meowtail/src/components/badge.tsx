@@ -1,14 +1,17 @@
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { composePartRef, h, type Child, type Props, type Context } from "meowjsx";
+import type { MaybeSignal } from "meowjsx/signal";
 
 import { badgeOptions } from "./badge.options";
 export { badgeOptions } from "./badge.options";
 
 export interface BadgeProps extends Props, ThemedProps<typeof badgeOptions> {
+  /** A numeric count or the host's formatted count, such as "99+". */
+  children?: MaybeSignal<number | string>;
   render?: (props: Props) => Child;
 }
 
-/** A non-interactive count or short label. */
+/** A non-interactive count. */
 export function Badge(
   { children, render, ref, ...props }: BadgeProps,
   context: Context<typeof Badge>,

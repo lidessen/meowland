@@ -1,6 +1,6 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { Badge, Button, Container, Grid, Inline, LayoutItem, Stack } from "meowtail";
+import { Button, Container, Grid, Inline, LayoutItem, Stack, Status } from "meowtail";
 
 export const LayoutCompositionStory = defineStory({
   id: "layout-composition",
@@ -86,7 +86,7 @@ export const StackStory = defineStory({
           </span>
         </Stack>
         <Inline gap="group">
-          <Badge tone="success">Check completed</Badge>
+          <Status status="success">Check completed</Status>
           <span>2 changes awaiting review</span>
         </Inline>
         <Inline>
@@ -116,7 +116,7 @@ export const InlineStory = defineStory({
           <small>3 items · last updated at 10:24</small>
         </Inline>
         <Inline align="start">
-          <Badge tone="warning">Needs confirmation</Badge>
+          <Status status="warning">Needs confirmation</Status>
           <Stack gap="group">
             <strong>Check the change scope</strong>
             <span>Confirm that no files outside the current task are included.</span>
@@ -146,13 +146,13 @@ export const GridStory = defineStory({
     <Container width="wide">
       <Grid gap="panel">
         <Stack gap="group" align="start">
-          <Badge tone="success">Completed</Badge>
+          <Status status="success">Completed</Status>
           <strong>Search result order and stale request handling</strong>
           <span>Keep newer results and ignore older ones that arrive late.</span>
           <Button variant="outline">View changes</Button>
         </Stack>
         <Stack gap="group" align="start">
-          <Badge tone="warning">Needs confirmation</Badge>
+          <Status status="warning">Needs confirmation</Status>
           <strong>Code reading and source checks in narrow-screen conversations</strong>
           <span>Code scrolls locally while the body stays readable.</span>
           <Button variant="outline">View record</Button>

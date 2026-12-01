@@ -144,7 +144,9 @@ const inlineSlot: JSX.Element = (
   <Inline render={(part) => <span {...part} />}>Inline slot content</Inline>
 );
 void inlineSlot;
-const badge: JSX.Element = <Badge tone="accent">Demo</Badge>;
+const badge: JSX.Element = <Badge tone="accent">{3}</Badge>;
+// @ts-expect-error Badge accepts count data, not nested UI.
+<Badge children={<button type="button">Open</button>} />;
 const field: JSX.Element = (
   <Field>
     <FieldLabel>Name</FieldLabel>

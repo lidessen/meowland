@@ -820,7 +820,7 @@
   {
     "name": "badge",
     "symbol": "Badge",
-    "description": "A non-interactive count or short label.",
+    "description": "A non-interactive count.",
     "status": "Beta",
     "parts": ["root"],
     "options": {
@@ -838,6 +838,13 @@
       }
     },
     "props": [
+      {
+        "name": "children",
+        "type": "MaybeSignal<number | string>",
+        "optional": true,
+        "description": "A numeric count or the host's formatted count, such as \"99+\".",
+        "liveness": "signal"
+      },
       {
         "name": "render",
         "type": "(props: Props) => Child",

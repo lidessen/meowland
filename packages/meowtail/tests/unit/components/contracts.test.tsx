@@ -106,7 +106,7 @@ test("icon and badge selections accept signals and restore per-instance defaults
     <IconButton aria-label="Close" size={size} disabled>
       ×
     </IconButton>,
-    <Badge tone={tone}>Status</Badge>,
+    <Badge tone={tone}>{3}</Badge>,
   ];
   const html = app.renderToHtml(view);
   expect(html).toContain('aria-label="Close"');
@@ -150,7 +150,7 @@ test("unthemed base components preserve caller classes and native semantics", ()
     <main>
       <Card render={(part) => <article {...part} />} className="feature-card">
         <Badge tone="accent" size="small" className="host-badge">
-          Demo
+          {2}
         </Badge>
         <Field>
           <FieldLabel>Title</FieldLabel>
@@ -324,7 +324,7 @@ test("theme sees original visual props while native elements do not", () => {
   );
   const html = app.renderToHtml(
     <Badge tone="warning" size="small" className="host">
-      Alert
+      {5}
     </Badge>,
   );
   expect(seen).toEqual([

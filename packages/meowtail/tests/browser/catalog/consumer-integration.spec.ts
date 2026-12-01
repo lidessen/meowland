@@ -1,5 +1,19 @@
 import { expect, test } from "@playwright/test";
 
+test("Badge displays zero, formatted counts, and live changes as plain text", async ({ page }) => {
+  await page.goto("/canvas.html?story=badges");
+  await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+  const badges = page.locator('[data-slot="badge"]');
+  const count = badges.first();
+  await expect(count).toHaveText("0");
+  await expect(count).not.toHaveAttribute("tabindex");
+  await expect(badges.filter({ hasText: "99+" })).toHaveCount(2);
+  const add = page.getByRole("button", { name: "Add unread item" });
+  await add.press("Enter");
+  await expect(count).toHaveText("1");
+  await expect(add).toBeFocused();
+});
+
 test("Meowtail appearance changes presentation without replacing content or interaction state", async ({
   page,
 }) => {

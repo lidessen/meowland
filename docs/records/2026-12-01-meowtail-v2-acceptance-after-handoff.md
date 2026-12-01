@@ -883,3 +883,29 @@ rendering, no external network, and one worker per engine in sequence.
 `bun run check` passed 1,408 tests. The contract audit reported zero violations
 across 456 entries, all 12 size budgets passed, and the language sweep found only
 the two approved Meowslides fixtures.
+
+### Workcells registry and runtime cutover at `c7bc185`
+
+The Workcells migration uses separate artifacts for the runtime and registry.
+The Meowtail npm tarball includes the component manifest. The Meowland registry
+installer supplied 12 Block files for the ten installed entries, including their
+shared parts and `navigation-data.tsx`. Each installed file matched the source at
+`8bda00a` byte for byte. The registry archive SHA-256 is
+`3f7f68578101173823c39241db550ed95fc4267e6e4fc6266c9f9a1fcd1db5ba`.
+
+Workcells `c7bc1856c414f79efc7924097b71ba46cac84b8d` updates those 12 files,
+installs the v2 runtime and theme factories in `web/src/main.tsx`, and removes
+the curated component list from `web/src/App.tsx`. The commit is on an isolated
+branch. The Pi worker reached the Herdr 2 MiB output limit after it committed the
+slice. The committed files and registry bytes were checked independently.
+
+A clean archive of that Workcells commit installed the two pinned MeowJSX and
+MeowCSS packages from the NativeSelect acceptance and Meowtail
+`0.4.0-alpha.13` with the menu fix at `8bda00a`, SHA-256
+`9e8fa4ce334434ab16ff4ef5ffafb7d2935a8e5179395ce29afa9887d8ec78cb`.
+TypeScript 5.9.3 reported zero diagnostics in the registry files and the entry
+point. The 78 remaining diagnostics were in seven application files. The Vite
+build stopped at the removed `ChoiceSelect` import in `src/tasks.tsx`.
+The console tests also still import the removed curated list. The host adapter,
+dependency cutover, and authorized draft request from the mounted Workcells
+console remain open in coordination task `#214`.

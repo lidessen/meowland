@@ -1099,3 +1099,30 @@ Linux Playwright image. Compilation and rendering in a patched WebKit
 build remain unverified. All four application Skeleton failures remain
 open.
 [Pinned WebKit source](https://github.com/WebKit/WebKit/commit/922fc4c7669188077a5ce49c938fe5905b622544)
+
+## Orca speech through installed Meowtail packages
+
+Orca read the required Project name field and its help text when Tab reached the input.
+After validation, Shift+Tab returned to the same input and Orca read its invalid state and
+error message. Activating Refresh account produced the live announcement “Loading account
+details”. The next Tab skipped the inert content and reached Select. ArrowDown moved focus
+to Production cluster and Orca read that option. Enter selected it and returned focus to
+the Select trigger.
+
+Meowtail Dialog and two native `<dialog>` references exposed the same accessible name and
+description. One reference was already mounted and the other was inserted on open. In all
+three fixtures, Orca read “Keep current access” on opening and “Review access” after Escape
+returned focus to the trigger. The opening speech contained only the focused button in all
+three fixtures. Automatic announcement of the title and description remains unverified.
+
+The fixture used the public exports of MeowJSX `0.3.0-alpha.5`, MeowCSS
+`0.3.0-alpha.5`, and Meowtail `0.4.0-alpha.13` from the exact local tarballs at
+`8bda00a`. Chromium `153.0.8010.12` ran with Orca `46.1-1ubuntu1`, AT-SPI
+`2.52.0-1build1`, and Speech Dispatcher `0.12.0~rc2-2build3` inside Xvfb in the
+offline arm64 Linux container. The harness recorded Orca's line-buffered speech output
+and checked DOM focus after each keyboard action. Speech Dispatcher used a dummy audio
+sink. VoiceOver, NVDA, and physical mobile keyboard behavior remain unverified.
+
+The local evidence is in `artifacts/orca-chromium-acceptance/`. Its receipt SHA-256 is
+`9d2c7efc71fdad95ab46caa0608451cf299bdea017bb55641832ca790d852ac4`. The provenance
+file records the image, fixture, and package hashes.

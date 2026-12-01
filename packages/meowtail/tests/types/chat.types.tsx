@@ -77,7 +77,7 @@ const attachments: readonly ChatAttachmentItem[] = [
   { id: "image", name: "cat.png", url: "/cat.png", mediaType: "image/png" },
   { id: "file", name: "notes.txt", url: "/notes.txt", mediaType: "text/plain", sizeBytes: 1024 },
 ];
-const attachmentView: JSX.Element = <ChatAttachments items={attachments} label="Files" />;
+const attachmentView: JSX.Element = <ChatAttachments items={attachments} aria-label="Files" />;
 const attachmentRules = {
   "chat-attachments": {
     root: {},

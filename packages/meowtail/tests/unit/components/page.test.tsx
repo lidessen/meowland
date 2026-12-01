@@ -6,6 +6,17 @@ import {
   Alert,
   Button,
   Page,
+  PageEyebrow,
+  PageHeader,
+  PageHeaderActions,
+  PageHeaderCopy,
+  PageHeaderDescription,
+  PageHeaderHeading,
+  PageHeaderLeading,
+  PageHeaderTitle,
+  PageHeading,
+  PageNotice,
+  PageToolbar,
   Section,
   SectionContent,
   SectionHeader,
@@ -23,26 +34,38 @@ function web() {
 
 test("Page arranges the identity block, toolbar, notice and content column", () => {
   const html = web().renderToHtml(
-    <Page
-      className="host-page"
-      title="Build a page from regions"
-      eyebrow="Guide · Composition"
-      description="Page arranges the identity block and the page content rhythm."
-      actions={<Button>Copy page link</Button>}
-      leading={<span data-mark>M</span>}
-      toolbar={
+    <Page className="host-page">
+      <PageHeading>
+        <PageEyebrow>Guide · Composition</PageEyebrow>
+        <PageHeader>
+          <PageHeaderCopy>
+            <PageHeaderHeading>
+              <PageHeaderLeading>
+                <span data-mark>M</span>
+              </PageHeaderLeading>
+              <PageHeaderTitle>Build a page from regions</PageHeaderTitle>
+            </PageHeaderHeading>
+            <PageHeaderDescription>
+              Page arranges the identity block and the page content rhythm.
+            </PageHeaderDescription>
+          </PageHeaderCopy>
+          <PageHeaderActions>
+            <Button>Copy page link</Button>
+          </PageHeaderActions>
+        </PageHeader>
+      </PageHeading>
+      <PageToolbar>
         <Toolbar aria-label="Page tools">
           <Button size="small" variant="quiet">
             Filter
           </Button>
         </Toolbar>
-      }
-      notice={
+      </PageToolbar>
+      <PageNotice>
         <Alert layout="bar">
           <AlertDescription>The draft is read-only while it is checked.</AlertDescription>
         </Alert>
-      }
-    >
+      </PageNotice>
       <Section titled>
         <SectionHeader>
           <SectionTitle>{"Overview"}</SectionTitle>
@@ -68,7 +91,7 @@ test("Page arranges the identity block, toolbar, notice and content column", () 
   expect(html).toContain("data-mark");
   expect(html).toContain('data-slot="toolbar"');
   expect(html).toContain('role="status"');
-  // The identity comes first, then the page tools and status, then the content.
+  // The content column holds every region in source order: identity, tools, status, sections.
   expect(html.indexOf('data-slot="page-eyebrow"')).toBeLessThan(
     html.indexOf('data-slot="page-header-title"'),
   );
@@ -78,23 +101,21 @@ test("Page arranges the identity block, toolbar, notice and content column", () 
   expect(html.indexOf('data-slot="page-toolbar"')).toBeLessThan(
     html.indexOf('data-slot="page-notice"'),
   );
-  expect(html.indexOf('data-slot="page-notice"')).toBeLessThan(
-    html.indexOf('data-slot="page-content"'),
-  );
+  expect(html.indexOf('data-slot="page-notice"')).toBeLessThan(html.indexOf('data-slot="section"'));
   expect(html.indexOf('data-slot="page-content"')).toBeLessThan(
-    html.indexOf('data-slot="section"'),
+    html.indexOf('data-slot="page-heading"'),
   );
 });
 
-test("Page's header escape replaces the identity and needs no title", () => {
+test("Page's identity region can hold host chrome and needs no PageHeader", () => {
   const html = web().renderToHtml(
-    <Page
-      eyebrow="Ignored eyebrow"
-      description="Ignored description"
-      actions={<Button>Ignored action</Button>}
-      toolbar={<Button size="small">Filter</Button>}
-      header={<nav aria-label="Page chrome">Host chrome</nav>}
-    >
+    <Page>
+      <PageHeading>
+        <nav aria-label="Page chrome">Host chrome</nav>
+      </PageHeading>
+      <PageToolbar>
+        <Button size="small">Filter</Button>
+      </PageToolbar>
       Content
     </Page>,
   );
@@ -111,11 +132,7 @@ test("Page's header escape replaces the identity and needs no title", () => {
 
 test("Page without a title or header renders no identity block", () => {
   const html = web().renderToHtml(
-    <Page
-      eyebrow="Ignored eyebrow"
-      description="Ignored description"
-      actions={<Button>Ignored action</Button>}
-    >
+    <Page>
       <Section titled>
         <SectionHeader>
           <SectionTitle>{"Direct section"}</SectionTitle>
@@ -138,17 +155,42 @@ test("Page without a title or header renders no identity block", () => {
 test("Page forwards its width to the existing Container and defaults to content", () => {
   const app = web();
   for (const width of ["narrow", "content", "wide", "full"] as const) {
-    const html = app.renderToHtml(<Page title="Width" width={width} />);
+    const html = app.renderToHtml(
+      <Page width={width}>
+        <PageHeader>
+          <PageHeaderCopy>
+            <PageHeaderTitle>Width</PageHeaderTitle>
+          </PageHeaderCopy>
+        </PageHeader>
+      </Page>,
+    );
     expect(html).toContain('data-slot="container"');
     expect(html).toContain(`data-option-container-width="${width}"`);
     expect(html).not.toContain(` width="${width}"`);
   }
-  const defaultWidth = app.renderToHtml(<Page title="Default width" />);
+  const defaultWidth = app.renderToHtml(
+    <Page>
+      <PageHeader>
+        <PageHeaderCopy>
+          <PageHeaderTitle>Default width</PageHeaderTitle>
+        </PageHeaderCopy>
+      </PageHeader>
+    </Page>,
+  );
   expect(defaultWidth).toContain('data-option-container-width="content"');
 });
 
 test("Page is a content composition: it renders no frame, viewport or scroll owner", () => {
-  const html = web().renderToHtml(<Page title="Content only">Body</Page>);
+  const html = web().renderToHtml(
+    <Page>
+      <PageHeader>
+        <PageHeaderCopy>
+          <PageHeaderTitle>Content only</PageHeaderTitle>
+        </PageHeaderCopy>
+      </PageHeader>
+      Body
+    </Page>,
+  );
   expect(html).toMatch(/^<div[^>]*data-slot="page"/);
   expect(html).not.toContain('data-slot="page-frame"');
   // The host shell owns the viewport and scrolling; the page region adds neither.
@@ -157,7 +199,12 @@ test("Page is a content composition: it renders no frame, viewport or scroll own
 
 test("Page provides the level-1 section context to its content", () => {
   const html = web().renderToHtml(
-    <Page title="Page title">
+    <Page>
+      <PageHeader>
+        <PageHeaderCopy>
+          <PageHeaderTitle>Page title</PageHeaderTitle>
+        </PageHeaderCopy>
+      </PageHeader>
       <Section titled>
         <SectionHeader>
           <SectionTitle>{"Direct section"}</SectionTitle>

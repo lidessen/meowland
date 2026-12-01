@@ -776,7 +776,15 @@ export {
   ResourceLinkTrailing,
   type ResourceLinkPartProps,
 } from "./resource-link";
-export { Page, type PageProps, type PageWidth } from "./page";
+export {
+  Page,
+  PageEyebrow,
+  PageHeading,
+  PageNotice,
+  PageToolbar,
+  type PageProps,
+  type PageWidth,
+} from "./page";
 export {
   PageHeader,
   PageHeaderCopy,

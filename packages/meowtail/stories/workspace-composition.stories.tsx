@@ -104,7 +104,7 @@ export const WorkspaceCompositionStory = defineStory({
                     <Popover id="workspace-review-options">
                       <PopoverTrigger
                         render={(bindings) => (
-                          <IconButton {...bindings} label="Check options">
+                          <IconButton {...bindings} aria-label="Check options">
                             <Icon name="settings" />
                           </IconButton>
                         )}

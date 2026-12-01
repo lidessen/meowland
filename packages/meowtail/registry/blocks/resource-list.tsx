@@ -61,7 +61,7 @@ function Meter(props: { meter: ResourceMeter }) {
           {meter.detail ? `${percent(meter)} · ${meter.detail}` : percent(meter)}
         </Text>
       </Inline>
-      <Progress tone={tone(meter)} label={meter.label} value={meter.value} max={meter.max} />
+      <Progress tone={tone(meter)} aria-label={meter.label} value={meter.value} max={meter.max} />
     </Stack>
   );
 }

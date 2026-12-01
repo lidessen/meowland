@@ -224,7 +224,7 @@ function AssistantReplyActions(
   ) => (
     <IconButton
       size="small"
-      label={label}
+      aria-label={label}
       onClick={() => onMessageAction?.(value.value.id, action)}
     >
       <Icon name={icon} />
@@ -234,7 +234,7 @@ function AssistantReplyActions(
     <ChatMessageActions>
       <IconButton
         size="small"
-        label={derived(() => (copied.value ? labels.value.copied : labels.value.copy))}
+        aria-label={derived(() => (copied.value ? labels.value.copied : labels.value.copy))}
         hidden={derived(() => !text())}
         onClick={async () => {
           try {

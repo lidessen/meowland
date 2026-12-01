@@ -5,6 +5,9 @@ import {
   Button,
   Link,
   Page,
+  PageEyebrow,
+  PageHeaderActions,
+  PageHeading,
   PageHeader,
   Prose,
   Section,
@@ -229,70 +232,65 @@ function CoverageSummary({ catalog }: { catalog: Catalog }): Child {
 function HomePage({ state }: { state: DocsState }): Child {
   const componentCount = state.catalog.components.length;
   return (
-    <Page
-      className="docs-home-page"
-      header={
-        <div className="docs-home-hero">
-          <div className="docs-home-intro">
-            <p className="docs-home-eyebrow">{SITE_NAME}</p>
-            <PageHeader>
-              <PageHeaderCopy>
-                <PageHeaderTitle>{"Build interfaces with Meowland"}</PageHeaderTitle>
-                <PageHeaderDescription>
-                  {
-                    "Build interfaces with a signal-driven runtime, a shared style system and components that fit together."
-                  }
-                </PageHeaderDescription>
-              </PageHeaderCopy>
-            </PageHeader>
-            <div className="docs-home-actions">
-              <Button
-                size="large"
-                render={(bindings) => <a {...bindings} href="/packages/meowtail/" />}
-              >
-                Start with Meowtail
-              </Button>
-              <Link href="/packages/meowtail/#components">Browse components</Link>
-            </div>
+    <Page className="docs-home-page" width={PAGE_WIDTH}>
+      <div className="docs-home-hero">
+        <div className="docs-home-intro">
+          <p className="docs-home-eyebrow">{SITE_NAME}</p>
+          <PageHeader>
+            <PageHeaderCopy>
+              <PageHeaderTitle>{"Build interfaces with Meowland"}</PageHeaderTitle>
+              <PageHeaderDescription>
+                {
+                  "Build interfaces with a signal-driven runtime, a shared style system and components that fit together."
+                }
+              </PageHeaderDescription>
+            </PageHeaderCopy>
+          </PageHeader>
+          <div className="docs-home-actions">
+            <Button
+              size="large"
+              render={(bindings) => <a {...bindings} href="/packages/meowtail/" />}
+            >
+              Start with Meowtail
+            </Button>
+            <Link href="/packages/meowtail/#components">Browse components</Link>
           </div>
-          <aside className="docs-home-route" aria-label="Start building">
-            <p className="docs-home-route-label">Start building</p>
-            <h2>From a component to your interface</h2>
-            <InstallLine command={componentInstall(state)} />
-            <ol>
-              <li>
-                <a href="/packages/meowtail/">
-                  <span className="docs-route-step">01</span>
-                  <span>
-                    <strong>Set up Meowtail</strong>
-                    <span>Install the library and connect its theme.</span>
-                  </span>
-                </a>
-              </li>
-              <li>
-                <a href="/components/button/">
-                  <span className="docs-route-step">02</span>
-                  <span>
-                    <strong>Explore a component</strong>
-                    <span>See its live preview, source and API.</span>
-                  </span>
-                </a>
-              </li>
-              <li>
-                <a href="/gallery/">
-                  <span className="docs-route-step">03</span>
-                  <span>
-                    <strong>Open the playground</strong>
-                    <span>Try the stories and composed interfaces.</span>
-                  </span>
-                </a>
-              </li>
-            </ol>
-          </aside>
         </div>
-      }
-      width={PAGE_WIDTH}
-    >
+        <aside className="docs-home-route" aria-label="Start building">
+          <p className="docs-home-route-label">Start building</p>
+          <h2>From a component to your interface</h2>
+          <InstallLine command={componentInstall(state)} />
+          <ol>
+            <li>
+              <a href="/packages/meowtail/">
+                <span className="docs-route-step">01</span>
+                <span>
+                  <strong>Set up Meowtail</strong>
+                  <span>Install the library and connect its theme.</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href="/components/button/">
+                <span className="docs-route-step">02</span>
+                <span>
+                  <strong>Explore a component</strong>
+                  <span>See its live preview, source and API.</span>
+                </span>
+              </a>
+            </li>
+            <li>
+              <a href="/gallery/">
+                <span className="docs-route-step">03</span>
+                <span>
+                  <strong>Open the playground</strong>
+                  <span>Try the stories and composed interfaces.</span>
+                </span>
+              </a>
+            </li>
+          </ol>
+        </aside>
+      </div>
       <Section titled id="packages">
         <SectionHeader>
           <SectionTitle>{"Six packages"}</SectionTitle>
@@ -525,18 +523,21 @@ function PackagePage({
     });
   }
   return (
-    <Page
-      className="docs-reference-page"
-      eyebrow="Package guide"
-      title={entry.title}
-      description={entry.summary}
-      actions={
-        <Badge variant="outline" size="small">
-          {entry.version === "unpublished" ? "Unpublished" : `Source v${entry.version}`}
-        </Badge>
-      }
-      width={PAGE_WIDTH}
-    >
+    <Page className="docs-reference-page" width={PAGE_WIDTH}>
+      <PageHeading>
+        <PageEyebrow>Package guide</PageEyebrow>
+        <PageHeader>
+          <PageHeaderCopy>
+            <PageHeaderTitle>{entry.title}</PageHeaderTitle>
+            <PageHeaderDescription>{entry.summary}</PageHeaderDescription>
+          </PageHeaderCopy>
+          <PageHeaderActions>
+            <Badge variant="outline" size="small">
+              {entry.version === "unpublished" ? "Unpublished" : `Source v${entry.version}`}
+            </Badge>
+          </PageHeaderActions>
+        </PageHeader>
+      </PageHeading>
       <ReadingSections sections={sections} />
     </Page>
   );
@@ -694,18 +695,21 @@ function ComponentPage({
     },
   ];
   return (
-    <Page
-      className="docs-reference-page"
-      eyebrow="Component reference"
-      title={displayName(component.title)}
-      description={
-        component.summary ??
-        (primary
-          ? "Shown below inside the stories that use it. Its props and DOM parts follow."
-          : "No story covers this component yet. Its props and DOM parts are listed below.")
-      }
-      width={PAGE_WIDTH}
-    >
+    <Page className="docs-reference-page" width={PAGE_WIDTH}>
+      <PageHeading>
+        <PageEyebrow>Component reference</PageEyebrow>
+        <PageHeader>
+          <PageHeaderCopy>
+            <PageHeaderTitle>{displayName(component.title)}</PageHeaderTitle>
+            <PageHeaderDescription>
+              {component.summary ??
+                (primary
+                  ? "Shown below inside the stories that use it. Its props and DOM parts follow."
+                  : "No story covers this component yet. Its props and DOM parts are listed below.")}
+            </PageHeaderDescription>
+          </PageHeaderCopy>
+        </PageHeader>
+      </PageHeading>
       <ReadingSections sections={sections} />
     </Page>
   );
@@ -714,13 +718,16 @@ function ComponentPage({
 function ExamplePage({ example, state }: { example: CatalogExample; state: DocsState }): Child {
   const { source, file, line } = sourceFor(state, example.story);
   return (
-    <Page
-      className="docs-reference-page"
-      eyebrow="Composition example"
-      title={example.name}
-      description={example.story.description}
-      width={PAGE_WIDTH}
-    >
+    <Page className="docs-reference-page" width={PAGE_WIDTH}>
+      <PageHeading>
+        <PageEyebrow>Composition example</PageEyebrow>
+        <PageHeader>
+          <PageHeaderCopy>
+            <PageHeaderTitle>{example.name}</PageHeaderTitle>
+            <PageHeaderDescription>{example.story.description}</PageHeaderDescription>
+          </PageHeaderCopy>
+        </PageHeader>
+      </PageHeading>
       <ReadingSections
         sections={[
           {
@@ -760,12 +767,13 @@ export const COMPONENTS_SUMMARY =
 /** The components index: every group with its components and one line on each. */
 function ComponentsPage({ state }: { state: DocsState }): Child {
   return (
-    <Page
-      className="docs-reference-page"
-      title="Components"
-      description={COMPONENTS_SUMMARY}
-      width={PAGE_WIDTH}
-    >
+    <Page className="docs-reference-page" width={PAGE_WIDTH}>
+      <PageHeader>
+        <PageHeaderCopy>
+          <PageHeaderTitle>Components</PageHeaderTitle>
+          <PageHeaderDescription>{COMPONENTS_SUMMARY}</PageHeaderDescription>
+        </PageHeaderCopy>
+      </PageHeader>
       <ComponentList state={state} />
     </Page>
   );

@@ -20,7 +20,7 @@ export const ProgressStory = defineStory({
         <Stack>
           <Stack gap="group">
             <span>Reviewed 2 of 5 files</span>
-            <Progress label="Reviewed 2 of 5 files" value={value} max={5} />
+            <Progress aria-label="Reviewed 2 of 5 files" value={value} max={5} />
           </Stack>
           <ActionRow>
             <Button
@@ -44,7 +44,7 @@ export const ProgressStory = defineStory({
           </ActionRow>
           <Stack gap="group">
             <span>Connecting to the workspace</span>
-            <Progress label="Connecting to the workspace" />
+            <Progress aria-label="Connecting to the workspace" />
           </Stack>
         </Stack>
       </Measure>

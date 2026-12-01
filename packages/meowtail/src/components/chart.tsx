@@ -424,7 +424,7 @@ export function Chart(
           (signature) => signature,
           () => (
             <Table
-              label={label}
+              aria-label={label}
               columns={[
                 { id: "category", header: categoryLabel },
                 ...admitted.value.map((entry) => ({

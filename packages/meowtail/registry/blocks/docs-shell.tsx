@@ -9,6 +9,11 @@ import {
   AppBar,
   Grid,
   Page,
+  PageHeader,
+  PageHeaderActions,
+  PageHeaderCopy,
+  PageHeaderDescription,
+  PageHeaderTitle,
   Section,
   SectionContent,
   SectionHeader,
@@ -54,7 +59,14 @@ export function DocsShell(props: DocsShellProps) {
           onSelect={props.onSelect}
         />
         <main>
-          <Page title={props.title} description={props.description} actions={props.actions}>
+          <Page>
+            <PageHeader>
+              <PageHeaderCopy>
+                <PageHeaderTitle>{props.title}</PageHeaderTitle>
+                <PageHeaderDescription>{props.description}</PageHeaderDescription>
+              </PageHeaderCopy>
+              <PageHeaderActions>{props.actions}</PageHeaderActions>
+            </PageHeader>
             <Section titled={hasSectionTitle}>
               {hasSectionTitle ? (
                 <SectionHeader>

@@ -266,10 +266,10 @@ export const DesignLanguageStory = defineStory({
                 </Button>
               </div>
               <Toolbar aria-label="Board tools">
-                <IconButton label="Search">
+                <IconButton aria-label="Search">
                   <Icon name="search" />
                 </IconButton>
-                <IconButton label="View file">
+                <IconButton aria-label="View file">
                   <Icon name="file" />
                 </IconButton>
                 <Separator orientation="vertical" style={{ height: "20px" }} />

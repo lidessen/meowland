@@ -12,7 +12,9 @@ const messages = {
 };
 
 export interface PathPickerProps extends Props {
-  label: string;
+  /** The accessible name of the path field. */
+  "aria-label": string;
+  label?: never;
   value: MaybeSignal<string>;
   onValueChange(value: string): void;
   /** Selection only supplies a path. Access and persistence belong to the host. */
@@ -26,7 +28,7 @@ export interface PathPickerProps extends Props {
 /** Controlled path editing with an optional host-owned chooser. */
 export function PathPicker(
   {
-    label,
+    "aria-label": ariaLabel,
     value,
     onValueChange,
     onChoose,
@@ -106,7 +108,7 @@ export function PathPicker(
                   value={value}
                   disabled={disabled}
                   readOnly={locked}
-                  aria-label={label}
+                  aria-label={ariaLabel}
                   aria-describedby={describedBy}
                   onValueChange={(next: string) => {
                     feedback.value = "";

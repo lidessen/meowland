@@ -97,7 +97,7 @@ const button: JSX.Element = (
   </Button>
 );
 const iconButton: JSX.Element = (
-  <IconButton label="Close" size="small">
+  <IconButton aria-label="Close" size="small">
     ×
   </IconButton>
 );
@@ -142,7 +142,7 @@ const field: JSX.Element = (
     </FieldControl>
   </Field>
 );
-const progress: JSX.Element = <Progress label="Copying" value={1} max={4} />;
+const progress: JSX.Element = <Progress aria-label="Copying" value={1} max={4} />;
 const avatar: JSX.Element = <Avatar name="Ada Lovelace" size="small" />;
 const link: JSX.Element = <Link href="#docs">Docs</Link>;
 const slider: JSX.Element = (
@@ -206,7 +206,7 @@ void tree;
 void invalidTree;
 const table: JSX.Element = (
   <Table
-    label="Files"
+    aria-label="Files"
     columns={[{ id: "name", header: "Name", sortable: true }]}
     rows={[{ id: "a", cells: ["alpha.md"] }]}
   />

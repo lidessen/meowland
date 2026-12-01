@@ -68,7 +68,12 @@ export function GoalProgress(props: {
   return (
     <Stack gap="group">
       {known(props.done, props.total) ? (
-        <Progress label="Milestones" value={props.done!} max={props.total!} tone={props.tone} />
+        <Progress
+          aria-label="Milestones"
+          value={props.done!}
+          max={props.total!}
+          tone={props.tone}
+        />
       ) : null}
       <Text variant="caption">{props.facts ? `${count} · ${props.facts}` : count}</Text>
     </Stack>
@@ -86,7 +91,7 @@ export function CoordinationBoard(props: CoordinationBoardProps) {
   return (
     <Stack gap="panel">
       {props.notices}
-      <StatGroup label="Board summary">
+      <StatGroup aria-label="Board summary">
         <Stat size="compact">
           <StatLabel>{"Goals off track"}</StatLabel>
           <StatValue>{`${offTrack.length}/${props.goals.length}`}</StatValue>

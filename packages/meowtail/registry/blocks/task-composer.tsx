@@ -335,7 +335,9 @@ export function TaskComposer(props: TaskComposerProps) {
             {mention ? (
               <IconButton
                 size="small"
-                label={mention.label ? `Reference ${mention.label.toLowerCase()}` : "Reference"}
+                aria-label={
+                  mention.label ? `Reference ${mention.label.toLowerCase()}` : "Reference"
+                }
                 disabled={busy}
                 onClick={openMention}
               >
@@ -380,7 +382,7 @@ export function TaskComposer(props: TaskComposerProps) {
                     <IconButton
                       {...bindings}
                       size="small"
-                      label={props.more!.label}
+                      aria-label={props.more!.label}
                       disabled={busy}
                     >
                       <IconSource source={Ellipsis} size={16} />

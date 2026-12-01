@@ -7,7 +7,8 @@ export { progressOptions } from "./progress.options";
 
 export interface ProgressProps extends Props, ThemedProps<typeof progressOptions> {
   /** Accessible name. Spinner remains the wait with no known amount. */
-  label: MaybeSignal<string>;
+  "aria-label": MaybeSignal<string>;
+  label?: never;
   /** Omit for an indeterminate bar. Finite values are handed to the native progress element. */
   value?: MaybeSignal<number>;
   max?: MaybeSignal<number>;
@@ -18,7 +19,7 @@ export interface ProgressProps extends Props, ThemedProps<typeof progressOptions
 
 /** Native progress: a known amount, or an indeterminate bar when value is omitted. */
 export function Progress(
-  { label, value, max = 1, className, children, ref, ...props }: ProgressProps,
+  { value, max = 1, className, children, ref, ...props }: ProgressProps,
   context: Context<typeof Progress>,
 ) {
   // The ring paints from this share; the bar keeps the native element's own rendering.
@@ -38,7 +39,6 @@ export function Progress(
         {...props}
         {...(value === undefined ? {} : { value })}
         max={max}
-        aria-label={label}
         ref={context.parts.bar}
       />
       {children !== undefined ? (

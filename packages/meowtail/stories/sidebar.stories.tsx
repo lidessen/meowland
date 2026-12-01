@@ -24,11 +24,11 @@ export const SidebarStory = defineStory({
       }}
     >
       <Sidebar
-        label="Workspace"
+        aria-label="Workspace"
         header={[
           <Icon name="box" size={18} />,
           <Text variant="label">Workcells</Text>,
-          <IconButton size="small" label="New task" style={{ marginInlineStart: "auto" }}>
+          <IconButton size="small" aria-label="New task" style={{ marginInlineStart: "auto" }}>
             <Icon name="plus" size={16} />
           </IconButton>,
         ]}

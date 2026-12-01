@@ -37,7 +37,7 @@ function fixture(options: Partial<PathPickerProps> = {}) {
       <FieldControl>
         <PathPicker
           id="directory"
-          label="Directory"
+          aria-label="Directory"
           value={value}
           onValueChange={(next) => {
             value.value = next;

@@ -38,7 +38,7 @@ export const PathPickerStory = defineStory({
           <FieldControl>
             <PathPicker
               id="picker-directory"
-              label="Local directory"
+              aria-label="Local directory"
               value={value}
               kind="directory"
               onValueChange={(next) => {
@@ -83,7 +83,7 @@ export const PathPickerStory = defineStory({
           <FieldControl>
             <PathPicker
               id="picker-file"
-              label="File path"
+              aria-label="File path"
               value="/tmp/report.md"
               onValueChange={() => {}}
               onChoose={async () => null}
@@ -96,7 +96,7 @@ export const PathPickerStory = defineStory({
           <FieldControl>
             <PathPicker
               id="picker-disabled"
-              label="Waiting to save"
+              aria-label="Waiting to save"
               value="/tmp/project"
               kind="directory"
               onValueChange={() => {}}
@@ -113,7 +113,7 @@ export const PathPickerStory = defineStory({
           <FieldControl>
             <PathPicker
               id="picker-manual"
-              label="Enter a directory manually"
+              aria-label="Enter a directory manually"
               value={value}
               onValueChange={(next) => {
                 value.value = next;

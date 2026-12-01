@@ -101,7 +101,7 @@ test("icon and badge selections accept signals and restore per-instance defaults
   const size = signal<"small" | undefined>("small");
   const tone = signal<"danger" | undefined>("danger");
   const view = [
-    <IconButton label="Close" size={size} disabled>
+    <IconButton aria-label="Close" size={size} disabled>
       ×
     </IconButton>,
     <Badge tone={tone}>Status</Badge>,
@@ -165,11 +165,11 @@ test("unthemed base components preserve caller classes and native semantics", ()
           <NavItemLabel>{"Notes"}</NavItemLabel>
           <NavItemBadge>{"2"}</NavItemBadge>
         </NavItem>
-        <IconButton label="Close" type="submit" disabled>
+        <IconButton aria-label="Close" type="submit" disabled>
           ×
         </IconButton>
         <Toolbar aria-label="Edit tools">
-          <IconButton label="Search">⌕</IconButton>
+          <IconButton aria-label="Search">⌕</IconButton>
         </Toolbar>
         <Button variant="quiet" size="small">
           Add
@@ -214,7 +214,7 @@ test("unthemed base components preserve caller classes and native semantics", ()
   );
   expect(html).toContain('role="separator" aria-orientation="vertical"');
   expect(html).toContain('aria-current="page"');
-  expect(html).toContain('type="submit" disabled aria-label="Close"');
+  expect(html).toContain('aria-label="Close" type="submit" disabled');
   expect(html).toMatch(
     /<div(?=[^>]*aria-label="Edit tools")(?=[^>]*role="toolbar")(?=[^>]*aria-orientation="horizontal")/,
   );
@@ -236,12 +236,12 @@ test("registered components expose stable parts without a visual plugin", () => 
     [<Card />, ["card"]],
     [<Badge />, ["badge"]],
     [<Input />, ["input"]],
-    [<Progress label="Copying" value={1} max={4} />, ["progress", "progress-bar"]],
+    [<Progress aria-label="Copying" value={1} max={4} />, ["progress", "progress-bar"]],
     [<Link href="#docs">Docs</Link>, ["link"]],
     [<Text />, ["text"]],
     [<Prose />, ["prose"]],
     [<Textarea />, ["textarea"]],
-    [<IconButton label="Close">×</IconButton>, ["icon-button"]],
+    [<IconButton aria-label="Close">×</IconButton>, ["icon-button"]],
     [<Toolbar aria-label="Edit tools" />, ["toolbar"]],
     [<Separator />, ["separator"]],
     [

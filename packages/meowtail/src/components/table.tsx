@@ -45,7 +45,9 @@ export interface TableRow {
 }
 
 export interface TableProps extends Props {
-  label: string;
+  /** The table's accessible name. */
+  "aria-label": string;
+  label?: never;
   columns: readonly TableColumn[];
   rows: MaybeSignal<readonly TableRow[]>;
   sort?: MaybeSignal<TableSort | undefined>;
@@ -79,7 +81,7 @@ function ariaSort(column: TableColumn, current: TableSort | undefined): string |
 /** Data table. Sorting and selection are reported; row order and records stay with the caller. */
 export function Table(
   {
-    label,
+    "aria-label": ariaLabel,
     columns,
     rows,
     sort,
@@ -229,7 +231,7 @@ export function Table(
         <div ref={[context.parts.scroller]}>
           {
             <table
-              aria-label={label}
+              aria-label={ariaLabel}
               style={derived(() => ({ [tableMinWidth.name]: minTableWidth.value }))}
               ref={[context.parts.table]}
             >

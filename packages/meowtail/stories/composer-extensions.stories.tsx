@@ -218,7 +218,7 @@ export const ComposerExtensionsStory = defineStory({
                       {...bindings}
                       variant="quiet"
                       size="small"
-                      label="More send options"
+                      aria-label="More send options"
                     >
                       <Icon name="chevron-down" />
                     </IconButton>
@@ -246,7 +246,7 @@ export const ComposerExtensionsStory = defineStory({
               }, 400);
             }}
           >
-            <IconButton label="Attach">
+            <IconButton aria-label="Attach">
               <Icon name="paperclip" />
             </IconButton>
           </ComposerPanel>

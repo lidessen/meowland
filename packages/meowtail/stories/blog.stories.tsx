@@ -23,6 +23,13 @@ import {
   Input,
   MetaRow,
   Page,
+  PageEyebrow,
+  PageHeader,
+  PageHeaderActions,
+  PageHeaderCopy,
+  PageHeaderDescription,
+  PageHeaderTitle,
+  PageHeading,
   Prose,
   Section,
   SectionContent,
@@ -50,11 +57,18 @@ export const BlogArticleStory = defineStory({
   covers: ["page header", "meta row", "prose", "blockquote", "code", "card", "field"],
   render: () => (
     <Container width="content">
-      <Page
-        eyebrow="Essays · Interfaces"
-        title="Write the meaning once, paint it many ways"
-        description="Why a component library should keep what a screen says apart from how it looks."
-      >
+      <Page>
+        <PageHeading>
+          <PageEyebrow>Essays · Interfaces</PageEyebrow>
+          <PageHeader>
+            <PageHeaderCopy>
+              <PageHeaderTitle>Write the meaning once, paint it many ways</PageHeaderTitle>
+              <PageHeaderDescription>
+                Why a component library should keep what a screen says apart from how it looks.
+              </PageHeaderDescription>
+            </PageHeaderCopy>
+          </PageHeader>
+        </PageHeading>
         <Stack gap="panel">
           <MetaRow>
             {byline.map((item) => (
@@ -171,12 +185,21 @@ export const BlogIndexStory = defineStory({
   covers: ["page header", "entry", "entry list", "meta row"],
   render: () => (
     <Container width="content">
-      <Page
-        eyebrow="Field notes"
-        title="Notes on interfaces"
-        description="Essays on components, type and the space between them."
-        actions={<Button variant="outline">Subscribe</Button>}
-      >
+      <Page>
+        <PageHeading>
+          <PageEyebrow>Field notes</PageEyebrow>
+          <PageHeader>
+            <PageHeaderCopy>
+              <PageHeaderTitle>Notes on interfaces</PageHeaderTitle>
+              <PageHeaderDescription>
+                Essays on components, type and the space between them.
+              </PageHeaderDescription>
+            </PageHeaderCopy>
+            <PageHeaderActions>
+              <Button variant="outline">Subscribe</Button>
+            </PageHeaderActions>
+          </PageHeader>
+        </PageHeading>
         <Entry size="feature">
           <EntryEyebrow>{posts[0]!.date}</EntryEyebrow>
           <EntryTitle>
@@ -186,17 +209,15 @@ export const BlogIndexStory = defineStory({
           </EntryTitle>
           <EntryDescription>{posts[0]!.description}</EntryDescription>
           <EntryMeta>
-            {
-              <MetaRow>
-                <MetaRowItem>
-                  <MetaRowIcon>{author.icon}</MetaRowIcon>
-                  <MetaRowLabel>{author.label}</MetaRowLabel>
-                </MetaRowItem>
-                <MetaRowItem>
-                  <MetaRowLabel>{posts[0]!.readingTime}</MetaRowLabel>
-                </MetaRowItem>
-              </MetaRow>
-            }
+            <MetaRow>
+              <MetaRowItem>
+                <MetaRowIcon>{author.icon}</MetaRowIcon>
+                <MetaRowLabel>{author.label}</MetaRowLabel>
+              </MetaRowItem>
+              <MetaRowItem>
+                <MetaRowLabel>{posts[0]!.readingTime}</MetaRowLabel>
+              </MetaRowItem>
+            </MetaRow>
           </EntryMeta>
         </Entry>
         <Section titled>
@@ -217,17 +238,15 @@ export const BlogIndexStory = defineStory({
                     <EntryDescription>{post.description}</EntryDescription>
                   ) : null}
                   <EntryMeta>
-                    {
-                      <MetaRow>
-                        <MetaRowItem>
-                          <MetaRowIcon>{author.icon}</MetaRowIcon>
-                          <MetaRowLabel>{author.label}</MetaRowLabel>
-                        </MetaRowItem>
-                        <MetaRowItem>
-                          <MetaRowLabel>{post.readingTime}</MetaRowLabel>
-                        </MetaRowItem>
-                      </MetaRow>
-                    }
+                    <MetaRow>
+                      <MetaRowItem>
+                        <MetaRowIcon>{author.icon}</MetaRowIcon>
+                        <MetaRowLabel>{author.label}</MetaRowLabel>
+                      </MetaRowItem>
+                      <MetaRowItem>
+                        <MetaRowLabel>{post.readingTime}</MetaRowLabel>
+                      </MetaRowItem>
+                    </MetaRow>
                   </EntryMeta>
                 </Entry>
               ))}

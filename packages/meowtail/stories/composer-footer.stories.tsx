@@ -138,7 +138,7 @@ export const ComposerFooterStory = defineStory({
             }}
             submitLabel="Send draft"
           >
-            <IconButton label="Attach files">
+            <IconButton aria-label="Attach files">
               <Icon name="plus" />
             </IconButton>
           </ChatComposer>

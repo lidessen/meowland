@@ -41,7 +41,7 @@ export const PatternContainersStory = defineStory({
             <Button variant="quiet" size="small">
               Auto review
             </Button>,
-            <IconButton label="Voice input">
+            <IconButton aria-label="Voice input">
               <Icon name="message-square" />
             </IconButton>,
           ]}
@@ -55,7 +55,7 @@ export const PatternContainersStory = defineStory({
           aria-label="Long action rail"
           role="group"
           leading={
-            <IconButton label="Add an attachment">
+            <IconButton aria-label="Add an attachment">
               <Icon name="plus" />
             </IconButton>
           }
@@ -63,7 +63,7 @@ export const PatternContainersStory = defineStory({
             <Button variant="quiet" size="small">
               A long provider or model selection to inspect
             </Button>,
-            <IconButton label="Voice input">
+            <IconButton aria-label="Voice input">
               <Icon name="message-square" />
             </IconButton>,
           ]}

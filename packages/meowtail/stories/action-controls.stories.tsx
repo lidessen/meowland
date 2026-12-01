@@ -31,16 +31,16 @@ export const IconButtonStory = defineStory({
   render: () => (
     <Stack gap="panel" className="workshop-constrained">
       <Toolbar aria-label="Attachment and view actions">
-        <IconButton size="small" label="Add attachment">
+        <IconButton size="small" aria-label="Add attachment">
           <Icon name="paperclip" />
         </IconButton>
-        <IconButton size="small" label="Search">
+        <IconButton size="small" aria-label="Search">
           <Icon name="search" />
         </IconButton>
-        <IconButton label="Open details">
+        <IconButton aria-label="Open details">
           <Icon name="arrow-up-right" />
         </IconButton>
-        <IconButton label="Unavailable action" disabled>
+        <IconButton aria-label="Unavailable action" disabled>
           <Icon name="settings" />
         </IconButton>
       </Toolbar>
@@ -69,7 +69,7 @@ export const ToolbarStory = defineStory({
           <Button variant="quiet" size="small">
             Mobile
           </Button>
-          <IconButton size="small" label="Reset preview">
+          <IconButton size="small" aria-label="Reset preview">
             <Icon name="refresh-cw" />
           </IconButton>
         </Toolbar>
@@ -122,10 +122,10 @@ export const ToolbarStory = defineStory({
             Programmatic entry point
           </Button>
           <Toolbar aria-label="Canvas zoom">
-            <IconButton size="small" label="Zoom out preview">
+            <IconButton size="small" aria-label="Zoom out preview">
               <Icon name="minus" />
             </IconButton>
-            <IconButton size="small" label="Zoom in preview">
+            <IconButton size="small" aria-label="Zoom in preview">
               <Icon name="plus" />
             </IconButton>
           </Toolbar>
@@ -136,10 +136,10 @@ export const ToolbarStory = defineStory({
       </Specimen>
       <Specimen label="Vertical toolbar" align="start">
         <Toolbar aria-label="Canvas actions" orientation="vertical">
-          <IconButton size="small" label="Zoom out canvas">
+          <IconButton size="small" aria-label="Zoom out canvas">
             <Icon name="minus" />
           </IconButton>
-          <IconButton size="small" label="Zoom in canvas">
+          <IconButton size="small" aria-label="Zoom in canvas">
             <Icon name="plus" />
           </IconButton>
         </Toolbar>

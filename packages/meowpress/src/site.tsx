@@ -17,6 +17,9 @@ import {
   MetaRowItem,
   MetaRowLabel,
   Page,
+  PageEyebrow,
+  PageHeading,
+  PageToolbar,
   PageHeader,
   PageHeaderCopy,
   PageHeaderDescription,
@@ -419,7 +422,9 @@ function PostCard({ item, locale }: { item: ContentItem; locale: PageLocale }): 
         </EntryLink>
       </EntryTitle>
       <EntryDescription>{item.excerpt || text(locale, M.noSummary)}</EntryDescription>
-      <EntryMeta>{<ReadingMeta item={item} locale={locale} />}</EntryMeta>
+      <EntryMeta>
+        <ReadingMeta item={item} locale={locale} />
+      </EntryMeta>
       <Tags item={item} />
     </Entry>
   );
@@ -540,8 +545,8 @@ export function homePage(
     page: staticPage(locale, "/"),
     styleHref: styleHref(depth, stylesheet),
     children: (
-      <Page
-        header={
+      <Page>
+        <PageHeading>
           <div className="home-heading">
             <div className="home-heading-copy">
               <Text variant="eyebrow">{text(locale, M.journal)}</Text>
@@ -561,15 +566,14 @@ export function homePage(
               />
             ) : null}
           </div>
-        }
-        toolbar={
+        </PageHeading>
+        <PageToolbar>
           <Filter
             posts={items.filter((item) => item.kind === "post").length}
             thoughts={items.filter((item) => item.kind === "thought").length}
             locale={locale}
           />
-        }
-      >
+        </PageToolbar>
         <Feed
           items={items}
           locale={locale}
@@ -601,11 +605,18 @@ export function listPage(
     page: staticPage(locale, path),
     styleHref: styleHref(1 + localeDepth(locale), stylesheet),
     children: (
-      <Page
-        title={title}
-        eyebrow={text(locale, M.archive)}
-        description={text(locale, isPost ? M.postsDescription : M.thoughtsDescription)}
-      >
+      <Page>
+        <PageHeading>
+          <PageEyebrow>{text(locale, M.archive)}</PageEyebrow>
+          <PageHeader>
+            <PageHeaderCopy>
+              <PageHeaderTitle>{title}</PageHeaderTitle>
+              <PageHeaderDescription>
+                {text(locale, isPost ? M.postsDescription : M.thoughtsDescription)}
+              </PageHeaderDescription>
+            </PageHeaderCopy>
+          </PageHeader>
+        </PageHeading>
         {items.length ? (
           <EntryList>
             {items.map((item) =>
@@ -646,7 +657,16 @@ export function notFoundPage(
     styleHref: styleHref(localeDepth(locale), stylesheet),
     baseHref: locale.isSource ? "/" : `/${locale.segment}/`,
     children: (
-      <Page eyebrow="404" title={title} description={message}>
+      <Page>
+        <PageHeading>
+          <PageEyebrow>404</PageEyebrow>
+          <PageHeader>
+            <PageHeaderCopy>
+              <PageHeaderTitle>{title}</PageHeaderTitle>
+              <PageHeaderDescription>{message}</PageHeaderDescription>
+            </PageHeaderCopy>
+          </PageHeader>
+        </PageHeading>
         <Prose>
           <a href={localePath(locale, "/")}>{homeLabel}</a>
         </Prose>
@@ -683,11 +703,9 @@ function PostNavigation({
       {older ? (
         <Entry>
           <EntryEyebrow>
-            {
-              <span className="site-icon-label">
-                <Icon name="chevron-left" size={14} /> {text(locale, M.previousPost)}
-              </span>
-            }
+            <span className="site-icon-label">
+              <Icon name="chevron-left" size={14} /> {text(locale, M.previousPost)}
+            </span>
           </EntryEyebrow>
           <EntryTitle>
             <EntryLink render={(part) => <a {...part} href={itemUrl(locale, older)} />}>
@@ -701,11 +719,9 @@ function PostNavigation({
       {newer ? (
         <Entry>
           <EntryEyebrow>
-            {
-              <span className="site-icon-label">
-                {text(locale, M.nextPost)} <Icon name="chevron-right" size={14} />
-              </span>
-            }
+            <span className="site-icon-label">
+              {text(locale, M.nextPost)} <Icon name="chevron-right" size={14} />
+            </span>
           </EntryEyebrow>
           <EntryTitle>
             <EntryLink render={(part) => <a {...part} href={itemUrl(locale, newer)} />}>
@@ -801,7 +817,15 @@ export function postPage(
     page: contentPage(locale, item),
     styleHref: styleHref(1 + slugDepth(item.slug) + localeDepth(locale), stylesheet),
     children: (
-      <Page title={item.title} eyebrow={category}>
+      <Page>
+        <PageHeading>
+          <PageEyebrow>{category}</PageEyebrow>
+          <PageHeader>
+            <PageHeaderCopy>
+              <PageHeaderTitle>{item.title}</PageHeaderTitle>
+            </PageHeaderCopy>
+          </PageHeader>
+        </PageHeading>
         <TranslationNotices item={item} locale={locale} />
         <ReadingMeta item={item} locale={locale} />
         <Prose
@@ -833,7 +857,15 @@ export function thoughtPage(
     page: contentPage(locale, item),
     styleHref: styleHref(1 + slugDepth(item.slug) + localeDepth(locale), stylesheet),
     children: (
-      <Page title={item.title} eyebrow={text(locale, M.thought)}>
+      <Page>
+        <PageHeading>
+          <PageEyebrow>{text(locale, M.thought)}</PageEyebrow>
+          <PageHeader>
+            <PageHeaderCopy>
+              <PageHeaderTitle>{item.title}</PageHeaderTitle>
+            </PageHeaderCopy>
+          </PageHeader>
+        </PageHeading>
         <TranslationNotices item={item} locale={locale} />
         <MetaRow>
           <MetaRowItem>
@@ -873,7 +905,15 @@ export function aboutPage(
     page: staticPage(locale, "/about/"),
     styleHref: styleHref(1 + depth, stylesheet),
     children: (
-      <Page eyebrow={text(locale, M.about)} title={about?.heading ?? view.name}>
+      <Page>
+        <PageHeading>
+          <PageEyebrow>{text(locale, M.about)}</PageEyebrow>
+          <PageHeader>
+            <PageHeaderCopy>
+              <PageHeaderTitle>{about?.heading ?? view.name}</PageHeaderTitle>
+            </PageHeaderCopy>
+          </PageHeader>
+        </PageHeading>
         <div className="site-avatar" aria-hidden="true">
           {site.images?.about ? (
             <img src={assetHref(1 + depth, site.images.about)} alt="" decoding="async" />
@@ -899,16 +939,14 @@ export function aboutPage(
                   <Entry>
                     {link.label != null ? <EntryEyebrow>{link.label}</EntryEyebrow> : null}
                     <EntryTitle>
-                      {
-                        <a
-                          className="site-icon-label site-link"
-                          href={link.href}
-                          target="_blank"
-                          rel="me noopener noreferrer"
-                        >
-                          {link.handle} <Icon name="arrow-up-right" size={16} />
-                        </a>
-                      }
+                      <a
+                        className="site-icon-label site-link"
+                        href={link.href}
+                        target="_blank"
+                        rel="me noopener noreferrer"
+                      >
+                        {link.handle} <Icon name="arrow-up-right" size={16} />
+                      </a>
                     </EntryTitle>
                   </Entry>
                 ))}
@@ -968,20 +1006,18 @@ function SkillCard({
         {lang ? <span lang={lang}>{skill.description}</span> : skill.description}
       </EntryDescription>
       <EntryMeta>
-        {
-          <MetaRow>
-            <MetaRowItem>
-              <MetaRowLabel>
-                {text(locale, M.markdownFiles, { count: count(skill.files.length) })}
-              </MetaRowLabel>
-            </MetaRowItem>
-            <MetaRowItem>
-              <MetaRowLabel>
-                {text(locale, M.references, { count: count(skill.relations.length) })}
-              </MetaRowLabel>
-            </MetaRowItem>
-          </MetaRow>
-        }
+        <MetaRow>
+          <MetaRowItem>
+            <MetaRowLabel>
+              {text(locale, M.markdownFiles, { count: count(skill.files.length) })}
+            </MetaRowLabel>
+          </MetaRowItem>
+          <MetaRowItem>
+            <MetaRowLabel>
+              {text(locale, M.references, { count: count(skill.relations.length) })}
+            </MetaRowLabel>
+          </MetaRowItem>
+        </MetaRow>
       </EntryMeta>
       <Text variant="caption">
         <code className="skill-command-text">
@@ -1375,11 +1411,16 @@ export function skillsIndexPage(
     page: staticPage(locale, "/skills/"),
     styleHref: styleHref(1 + localeDepth(locale), stylesheet),
     children: (
-      <Page
-        eyebrow="~/skills"
-        title={text(locale, M.skills)}
-        description={text(locale, M.skillsIntro)}
-      >
+      <Page>
+        <PageHeading>
+          <PageEyebrow>~/skills</PageEyebrow>
+          <PageHeader>
+            <PageHeaderCopy>
+              <PageHeaderTitle>{text(locale, M.skills)}</PageHeaderTitle>
+              <PageHeaderDescription>{text(locale, M.skillsIntro)}</PageHeaderDescription>
+            </PageHeaderCopy>
+          </PageHeader>
+        </PageHeading>
         <Section titled>
           <SectionHeader>
             <SectionTitle>{text(locale, M.publicSkills)}</SectionTitle>
@@ -1442,13 +1483,20 @@ export function skillPage(
         ? styleHref(1 + slugDepth(skill.slug) + localeDepth(locale), stylesheet)
         : styleHref(2 + slugDepth(skill.slug) + localeDepth(locale), stylesheet),
     children: (
-      <Page
-        width="full"
-        className="skill-page"
-        title={lang ? <span lang={lang}>{skill.name}</span> : skill.name}
-        eyebrow={text(locale, M.skill)}
-        description={lang ? <span lang={lang}>{skill.description}</span> : skill.description}
-      >
+      <Page width="full" className="skill-page">
+        <PageHeading>
+          <PageEyebrow>{text(locale, M.skill)}</PageEyebrow>
+          <PageHeader>
+            <PageHeaderCopy>
+              <PageHeaderTitle>
+                {lang ? <span lang={lang}>{skill.name}</span> : skill.name}
+              </PageHeaderTitle>
+              <PageHeaderDescription>
+                {lang ? <span lang={lang}>{skill.description}</span> : skill.description}
+              </PageHeaderDescription>
+            </PageHeaderCopy>
+          </PageHeader>
+        </PageHeading>
         <a className="skill-back site-icon-label" href={localePath(locale, "/skills/")}>
           <Icon name="arrow-left" size={14} /> {text(locale, M.allSkills)}
         </a>

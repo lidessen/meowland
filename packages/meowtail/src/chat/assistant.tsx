@@ -531,7 +531,7 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
                 historyEnabled ? (
                   <span hidden={derived(() => asked.value.length === 0)} ref={parts.historyTrigger}>
                     <IconButton
-                      label={derived(() =>
+                      aria-label={derived(() =>
                         historyOpen.value
                           ? assistantCopy.value.closeHistory
                           : assistantCopy.value.history,

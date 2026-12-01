@@ -1247,10 +1247,10 @@
         "liveness": "signal"
       },
       {
-        "name": "label",
+        "name": "aria-label",
         "type": "string",
         "optional": true,
-        "default": "\"Message attachments\"",
+        "description": "The group's accessible name; defaults to \"Message attachments\".",
         "liveness": "unknown"
       }
     ],
@@ -3664,7 +3664,7 @@
     },
     "props": [
       {
-        "name": "label",
+        "name": "aria-label",
         "type": "MaybeSignal<string>",
         "optional": false,
         "description": "The accessible name; a Signal keeps it live (e.g. Copy → Copied).",
@@ -5087,67 +5087,11 @@
   {
     "name": "page",
     "symbol": "Page",
-    "description": "A content page inside an existing host region: it arranges the identity block, an optional toolbar and notice, and the page content column. It creates no viewport and owns no scrolling; `PageFrame` stays the frame primitive for shells and dialogs. The identity block needs a `title` or a `header`; without either the page is only its toolbar, notice and content. Slots are fixed for the mount: presence decides whether a region renders, while a Signal passed as slot content still updates its text.",
+    "description": "A content page inside an existing host region. Compose the page from its children in reading order: an identity block (`PageHeading` with `PageEyebrow` above a `PageHeader`, or a bare `PageHeader`), then `PageToolbar` and `PageNotice` when needed, then the content. The page owns the vertical rhythm between those regions. It creates no viewport and owns no scrolling; `PageFrame` stays the frame primitive for shells and dialogs.",
     "status": "Beta",
     "parts": ["root", "heading", "eyebrow", "toolbar", "notice", "content"],
     "options": {},
     "props": [
-      {
-        "name": "title",
-        "type": "Child",
-        "optional": true,
-        "description": "The page name; `PageHeader` renders it as the h1. Required unless `header` is given: with neither, the page renders no identity block and keeps only its toolbar, notice and content.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "description",
-        "type": "Child",
-        "optional": true,
-        "description": "One line of purpose under the title. Ignored without a title or header.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "eyebrow",
-        "type": "Child",
-        "optional": true,
-        "description": "Optional small label above the title. Ignored without a title or header.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "actions",
-        "type": "Child",
-        "optional": true,
-        "description": "Page-level actions, placed in the header. Ignored without a title or header.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "leading",
-        "type": "Child",
-        "optional": true,
-        "description": "A mark before the title, forwarded to `PageHeader`. Ignored without a title or when `header` replaces the identity block. Presence is fixed for the mount.",
-        "liveness": "fixed"
-      },
-      {
-        "name": "header",
-        "type": "Child",
-        "optional": true,
-        "description": "Escape hatch: replaces the eyebrow and the `PageHeader` identity block with host chrome, and needs no `title`. `title`, `description`, `eyebrow`, `leading` and `actions` are then unused.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "toolbar",
-        "type": "Child",
-        "optional": true,
-        "description": "Optional bar below the header for filters or view controls.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "notice",
-        "type": "Child",
-        "optional": true,
-        "description": "A status row between the header and the content.",
-        "liveness": "unknown"
-      },
       {
         "name": "width",
         "type": "PageWidth",
@@ -5372,9 +5316,10 @@
     "options": {},
     "props": [
       {
-        "name": "label",
+        "name": "aria-label",
         "type": "string",
         "optional": false,
+        "description": "The accessible name of the path field.",
         "liveness": "unknown"
       },
       {
@@ -5631,7 +5576,7 @@
     },
     "props": [
       {
-        "name": "label",
+        "name": "aria-label",
         "type": "MaybeSignal<string>",
         "optional": false,
         "description": "Accessible name. Spinner remains the wait with no known amount.",
@@ -6486,7 +6431,7 @@
     "options": {},
     "props": [
       {
-        "name": "label",
+        "name": "aria-label",
         "type": "string",
         "optional": false,
         "description": "The landmark name; the sidebar renders as an `aside` with this label.",
@@ -6563,9 +6508,10 @@
         "liveness": "signal"
       },
       {
-        "name": "label",
+        "name": "aria-label",
         "type": "string",
         "optional": false,
+        "description": "What is loading; announced to assistive technology while `active`.",
         "liveness": "unknown"
       },
       {
@@ -6794,7 +6740,7 @@
     "options": {},
     "props": [
       {
-        "name": "label",
+        "name": "aria-label",
         "type": "string",
         "optional": false,
         "description": "The group's accessible name, such as \"Run summary\".",
@@ -6993,9 +6939,10 @@
     "options": {},
     "props": [
       {
-        "name": "label",
+        "name": "aria-label",
         "type": "string",
         "optional": false,
+        "description": "The table's accessible name.",
         "liveness": "unknown"
       },
       {

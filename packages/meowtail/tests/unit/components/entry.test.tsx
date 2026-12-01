@@ -9,6 +9,9 @@ import {
   EntryDescription,
   EntryList,
   Page,
+  PageHeader,
+  PageHeaderCopy,
+  PageHeaderTitle,
   Section,
   SectionContent,
   SectionHeader,
@@ -47,7 +50,12 @@ test("an entry is a list item in an EntryList and an article on its own", () => 
 
 test("an entry heading follows the surrounding region and links only when given href", () => {
   const page = html(
-    <Page title="Notes">
+    <Page>
+      <PageHeader>
+        <PageHeaderCopy>
+          <PageHeaderTitle>Notes</PageHeaderTitle>
+        </PageHeaderCopy>
+      </PageHeader>
       <Entry>
         <EntryEyebrow>{"Oct 26"}</EntryEyebrow>
         <EntryTitle>

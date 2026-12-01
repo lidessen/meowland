@@ -12,7 +12,7 @@ export const SkeletonLifecycle = defineStory({
     const secondActive = signal(false);
     const appended = signal<Child>(null);
     const first = signal<Child>(
-      <SkeletonBoundary id="first-boundary" active={active} label="Loading first panel">
+      <SkeletonBoundary id="first-boundary" active={active} aria-label="Loading first panel">
         <div id="first-content" style="padding:20px;width:320px;background:#fff;color:#111">
           <p id="first-text">MMMMMMMM WWWWWWWW</p>
           <input
@@ -157,7 +157,11 @@ export const SkeletonLifecycle = defineStory({
           Stop plugin
         </button>
         {first}
-        <SkeletonBoundary id="second-boundary" active={secondActive} label="Loading second panel">
+        <SkeletonBoundary
+          id="second-boundary"
+          active={secondActive}
+          aria-label="Loading second panel"
+        >
           <p id="second-text">Second independent panel</p>
         </SkeletonBoundary>
         <div

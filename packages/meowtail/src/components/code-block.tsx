@@ -288,7 +288,7 @@ export function CodeBlock(
           {provided(actions) ? actions : null}
           <IconButton
             size="small"
-            label="Soft wrap"
+            aria-label="Soft wrap"
             aria-pressed={wrap}
             onClick={() => {
               wrap.value = wrap.value === "true" ? "false" : "true";
@@ -298,7 +298,7 @@ export function CodeBlock(
           </IconButton>
           <IconButton
             size="small"
-            label={derived(() => (copied.value ? "Copied" : "Copy code"))}
+            aria-label={derived(() => (copied.value ? "Copied" : "Copy code"))}
             aria-busy={derived(() => (copying.value ? "true" : undefined))}
             data-pending={copying}
             data-error={derived(() => Boolean(failure.value))}

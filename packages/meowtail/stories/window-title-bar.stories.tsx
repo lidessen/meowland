@@ -74,14 +74,14 @@ function Window({
         title={title}
         leading={
           actions ? (
-            <IconButton size="small" label="Back">
+            <IconButton size="small" aria-label="Back">
               <Icon name="chevron-left" />
             </IconButton>
           ) : null
         }
         trailing={
           actions ? (
-            <IconButton size="small" label="Search">
+            <IconButton size="small" aria-label="Search">
               <Icon name="search" />
             </IconButton>
           ) : null
@@ -166,7 +166,7 @@ export const WindowTitleBarRoomStory = defineStory({
           <WindowTitleBar
             title="No shell variables · Fallback"
             trailing={
-              <IconButton size="small" label="Search">
+              <IconButton size="small" aria-label="Search">
                 <Icon name="search" />
               </IconButton>
             }

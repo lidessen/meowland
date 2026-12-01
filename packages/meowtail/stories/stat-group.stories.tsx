@@ -13,7 +13,7 @@ export const StatGroupStory = defineStory({
     "Related figures in one outlined strip divided by hairlines. The Stats inside use the compact size; the strip wraps to more rows on a narrow screen.",
   covers: ["hairline cells", "compact Stat", "a state as a value", "wrapping on a phone"],
   render: () => (
-    <StatGroup label="Run summary">
+    <StatGroup aria-label="Run summary">
       <Stat size="compact">
         <StatLabel>{"Status"}</StatLabel>
         <StatValue>

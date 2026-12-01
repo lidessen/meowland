@@ -2,7 +2,8 @@ import { h, type Child, type Context, type Props } from "meowjsx";
 
 export interface StatGroupProps extends Props {
   /** The group's accessible name, such as "Run summary". */
-  label: string;
+  "aria-label": string;
+  label?: never;
   className?: Props["className"];
 }
 
@@ -19,17 +20,11 @@ function items(children: Child | undefined): Child[] {
  * when it runs out of width.
  */
 export function StatGroup(
-  { label, className, children, ref, ...props }: StatGroupProps,
+  { className, children, ref, ...props }: StatGroupProps,
   context: Context<typeof StatGroup>,
 ) {
   return (
-    <div
-      {...props}
-      role="group"
-      aria-label={label}
-      className={className}
-      ref={[context.parts.root, ref]}
-    >
+    <div {...props} role="group" className={className} ref={[context.parts.root, ref]}>
       {items(children).map((child) => (
         <div ref={[context.parts.item]}>{child}</div>
       ))}

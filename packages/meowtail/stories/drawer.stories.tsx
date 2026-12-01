@@ -112,7 +112,7 @@ export const DrawerStory = defineStory({
                     {
                       <DrawerClose
                         render={(bindings) => (
-                          <IconButton {...bindings} label="Close navigation">
+                          <IconButton {...bindings} aria-label="Close navigation">
                             <Icon name="x" />
                           </IconButton>
                         )}

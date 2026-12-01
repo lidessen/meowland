@@ -66,7 +66,7 @@ export function ConsoleShell(props: ConsoleShellProps, context: ComponentRenderC
   }
   const sidebar = (
     <Sidebar
-      label={props.workspace}
+      aria-label={props.workspace}
       header={
         <Inline gap="group" align="center" justify="between" style={{ flex: "1" }}>
           <Inline gap="group" align="center">
@@ -74,7 +74,11 @@ export function ConsoleShell(props: ConsoleShellProps, context: ComponentRenderC
             <Text variant="label">{props.workspace}</Text>
           </Inline>
           {props.onCreate ? (
-            <IconButton size="small" label={props.createLabel ?? "New"} onClick={props.onCreate}>
+            <IconButton
+              size="small"
+              aria-label={props.createLabel ?? "New"}
+              onClick={props.onCreate}
+            >
               <Icon name="plus" size={16} />
             </IconButton>
           ) : null}

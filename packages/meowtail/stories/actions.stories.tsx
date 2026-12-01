@@ -56,7 +56,7 @@ export const ActionMatrixStory = defineStory({
               ))}
               <IconButton
                 size={size}
-                label={`${size} search`}
+                aria-label={`${size} search`}
                 onClick={() => {
                   feedback.value = `Selected search (${size})`;
                 }}
@@ -70,7 +70,7 @@ export const ActionMatrixStory = defineStory({
                   {label}
                 </Button>
               ))}
-              <IconButton size={size} label={`${size} search unavailable`} disabled>
+              <IconButton size={size} aria-label={`${size} search unavailable`} disabled>
                 <Icon name="search" />
               </IconButton>
             </div>

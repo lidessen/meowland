@@ -1207,6 +1207,11 @@
       "source": "src/components/page.tsx"
     },
     {
+      "name": "page-eyebrow",
+      "symbol": "PageEyebrow",
+      "source": "src/components/page.tsx"
+    },
+    {
       "name": "page-frame",
       "symbol": "PageFrame",
       "source": "src/components/page-frame.tsx"
@@ -1245,6 +1250,21 @@
       "name": "page-header-title",
       "symbol": "PageHeaderTitle",
       "source": "src/components/page-header.tsx"
+    },
+    {
+      "name": "page-heading",
+      "symbol": "PageHeading",
+      "source": "src/components/page.tsx"
+    },
+    {
+      "name": "page-notice",
+      "symbol": "PageNotice",
+      "source": "src/components/page.tsx"
+    },
+    {
+      "name": "page-toolbar",
+      "symbol": "PageToolbar",
+      "source": "src/components/page.tsx"
     },
     {
       "name": "pagination",
@@ -1947,5 +1967,161 @@
       "source": "src/components/work-card.tsx"
     }
   ],
-  "violations": []
+  "violations": [
+    {
+      "component": "chart",
+      "kind": "label-prop",
+      "detail": "label"
+    },
+    {
+      "component": "chat-header",
+      "kind": "markup-prop",
+      "detail": "actions"
+    },
+    {
+      "component": "chat-header",
+      "kind": "markup-prop",
+      "detail": "description"
+    },
+    {
+      "component": "chat-message-list-date",
+      "kind": "label-prop",
+      "detail": "label"
+    },
+    {
+      "component": "chat-message",
+      "kind": "markup-prop",
+      "detail": "actions"
+    },
+    {
+      "component": "chat-process",
+      "kind": "label-prop",
+      "detail": "label"
+    },
+    {
+      "component": "chat-process",
+      "kind": "markup-prop",
+      "detail": "icon"
+    },
+    {
+      "component": "chat-question",
+      "kind": "markup-prop",
+      "detail": "actions"
+    },
+    {
+      "component": "chat-question",
+      "kind": "markup-prop",
+      "detail": "description"
+    },
+    {
+      "component": "chat-question",
+      "kind": "markup-prop",
+      "detail": "label"
+    },
+    {
+      "component": "chat-reasoning",
+      "kind": "label-prop",
+      "detail": "label"
+    },
+    {
+      "component": "chat-sources",
+      "kind": "label-prop",
+      "detail": "label"
+    },
+    {
+      "component": "chat-tool-call",
+      "kind": "label-prop",
+      "detail": "label"
+    },
+    {
+      "component": "chat-tool-call",
+      "kind": "markup-prop",
+      "detail": "icon"
+    },
+    {
+      "component": "code-block",
+      "kind": "markup-prop",
+      "detail": "actions"
+    },
+    {
+      "component": "code-block",
+      "kind": "markup-prop",
+      "detail": "title"
+    },
+    {
+      "component": "detail-section",
+      "kind": "markup-prop",
+      "detail": "title"
+    },
+    {
+      "component": "form",
+      "kind": "markup-prop",
+      "detail": "actions"
+    },
+    {
+      "component": "json-block",
+      "kind": "label-prop",
+      "detail": "label"
+    },
+    {
+      "component": "json-tree",
+      "kind": "label-prop",
+      "detail": "label"
+    },
+    {
+      "component": "mermaid-diagram",
+      "kind": "markup-prop",
+      "detail": "actions"
+    },
+    {
+      "component": "mermaid-diagram",
+      "kind": "markup-prop",
+      "detail": "title"
+    },
+    {
+      "component": "process-step",
+      "kind": "markup-prop",
+      "detail": "icon"
+    },
+    {
+      "component": "read-block",
+      "kind": "label-prop",
+      "detail": "label"
+    },
+    {
+      "component": "resource-card",
+      "kind": "markup-prop",
+      "detail": "actions"
+    },
+    {
+      "component": "resource-card",
+      "kind": "markup-prop",
+      "detail": "description"
+    },
+    {
+      "component": "resource-card",
+      "kind": "markup-prop",
+      "detail": "icon"
+    },
+    {
+      "component": "resource-card",
+      "kind": "markup-prop",
+      "detail": "title"
+    },
+    {
+      "component": "spinner",
+      "kind": "label-prop",
+      "detail": "label"
+    },
+    {
+      "component": "status",
+      "kind": "markup-prop",
+      "detail": "label"
+    },
+    {
+      "component": "window-title-bar",
+      "kind": "markup-prop",
+      "detail": "title"
+    }
+  ]
 }

@@ -10,10 +10,10 @@ function publishRow() {
       <Button variant="quiet">Discard draft</Button>
       <Button variant="outline">Preview changes</Button>
       <Button>Publish to workspace</Button>
-      <IconButton label="Copy link">
+      <IconButton aria-label="Copy link">
         <Icon name="copy" />
       </IconButton>
-      <IconButton label="More actions">
+      <IconButton aria-label="More actions">
         <Icon name="menu" />
       </IconButton>
     </ActionRow>

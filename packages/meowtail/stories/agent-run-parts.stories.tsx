@@ -16,22 +16,22 @@ export const ProgressRingStory = defineStory({
   render: () => (
     <Stack>
       <Inline gap="panel" align="center">
-        <Progress shape="ring" label="5-hour window" value={42} max={100}>
+        <Progress shape="ring" aria-label="5-hour window" value={42} max={100}>
           42%
         </Progress>
-        <Progress shape="ring" tone="warning" label="5-hour window" value={91} max={100}>
+        <Progress shape="ring" tone="warning" aria-label="5-hour window" value={91} max={100}>
           91%
         </Progress>
-        <Progress shape="ring" tone="danger" label="Weekly" value={100} max={100}>
+        <Progress shape="ring" tone="danger" aria-label="Weekly" value={100} max={100}>
           100%
         </Progress>
       </Inline>
       <Measure width="narrow">
         <Stack gap="group">
           <Text variant="caption">Weekly · 63%</Text>
-          <Progress label="Weekly" value={63} max={100} />
+          <Progress aria-label="Weekly" value={63} max={100} />
           <Text variant="caption">5-hour window · 91%</Text>
-          <Progress tone="warning" label="5-hour window" value={91} max={100} />
+          <Progress tone="warning" aria-label="5-hour window" value={91} max={100} />
         </Stack>
       </Measure>
     </Stack>

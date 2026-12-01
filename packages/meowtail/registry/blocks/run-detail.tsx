@@ -33,7 +33,7 @@ export interface RunDetailProps {
 export function RunDetail(props: RunDetailProps) {
   return (
     <Stack gap="section">
-      <StatGroup label="Run summary">
+      <StatGroup aria-label="Run summary">
         {props.stats.map((stat) => (
           <Stat size="compact">
             <StatLabel>{stat.label}</StatLabel>
@@ -43,7 +43,7 @@ export function RunDetail(props: RunDetailProps) {
         ))}
       </StatGroup>
       <Progress
-        label={props.progress.label}
+        aria-label={props.progress.label}
         value={props.progress.value}
         max={props.progress.max}
         tone={props.progress.tone}

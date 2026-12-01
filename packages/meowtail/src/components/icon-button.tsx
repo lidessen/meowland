@@ -7,13 +7,14 @@ export { iconButtonOptions } from "./icon-button.options";
 
 export interface IconButtonProps extends Props, ThemedProps<typeof iconButtonOptions> {
   /** The accessible name; a Signal keeps it live (e.g. Copy → Copied). */
-  label: MaybeSignal<string>;
+  "aria-label": MaybeSignal<string>;
+  label?: never;
   className?: Props["className"];
 }
 
 /** A button that shows only an icon and carries its name for assistive technology. */
 export function IconButton(
-  { children, className, label, ...props }: IconButtonProps,
+  { children, className, ...props }: IconButtonProps,
   context: Context<typeof IconButton>,
 ) {
   return (
@@ -21,7 +22,6 @@ export function IconButton(
       {...props}
       type={props.type ?? "button"}
       className={className}
-      aria-label={label}
       ref={[context.parts.root, props.ref]}
     >
       {children}

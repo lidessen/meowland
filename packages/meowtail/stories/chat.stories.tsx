@@ -46,7 +46,7 @@ export const MessagePartsStory = defineStory({
           description="The title and description wrap when space runs out without hiding the work context."
           status={<ChatStatus presence="waiting">Waiting for review</ChatStatus>}
           actions={
-            <IconButton label="View conversation information" data-message-info>
+            <IconButton aria-label="View conversation information" data-message-info>
               <Icon name="eye" />
             </IconButton>
           }
@@ -62,7 +62,7 @@ export const MessagePartsStory = defineStory({
                 <Button variant="quiet" size="small" data-message-action="Marked this reply.">
                   Mark reply
                 </Button>
-                <IconButton label="Reply details" data-message-info>
+                <IconButton aria-label="Reply details" data-message-info>
                   <Icon name="eye" />
                 </IconButton>
                 <Button variant="quiet" size="small" disabled>
@@ -220,7 +220,7 @@ export const ComposerRecoveryStory = defineStory({
           hint="Local send simulation: you can keep writing while waiting, and the latest draft is not cleared."
           hintId="recovery-hint"
         >
-          <IconButton label="Attachments not available yet" disabled>
+          <IconButton aria-label="Attachments not available yet" disabled>
             <Icon name="plus" />
           </IconButton>
         </ChatComposer>
@@ -474,7 +474,7 @@ export const AttachmentScaleStory = defineStory({
     return (
       <div className="workshop-composition">
         <ChatAttachments
-          label="Image ratio samples"
+          aria-label="Image ratio samples"
           items={[
             {
               id: "wide",
@@ -499,7 +499,7 @@ export const AttachmentScaleStory = defineStory({
           ]}
         />
         <ChatAttachments
-          label="File size samples"
+          aria-label="File size samples"
           items={[
             {
               id: "zero",
@@ -535,7 +535,7 @@ export const AttachmentScaleStory = defineStory({
           downloaded content.
         </Note>
         <ChatAttachments
-          label="Host download callback sample"
+          aria-label="Host download callback sample"
           items={[
             {
               id: "host-download",
@@ -550,7 +550,7 @@ export const AttachmentScaleStory = defineStory({
         <Note role="status" data-attachment-download-feedback>
           {downloadFeedback}
         </Note>
-        <ChatAttachments label="No attachments" items={[]} />
+        <ChatAttachments aria-label="No attachments" items={[]} />
       </div>
     );
   },

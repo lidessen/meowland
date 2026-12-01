@@ -67,7 +67,7 @@ export const ThemeWorkbench = defineStory({
               <div>
                 <strong>72 / 100</strong> responses
               </div>
-              <Progress label="Responses used" max={100} value={72} />
+              <Progress aria-label="Responses used" max={100} value={72} />
               <div>Resets at the start of next month.</div>
             </CardContent>
           </Card>

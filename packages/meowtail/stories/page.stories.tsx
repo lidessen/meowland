@@ -15,6 +15,15 @@ import {
   ListRowStatus,
   ListRowTitle,
   Page,
+  PageEyebrow,
+  PageHeader,
+  PageHeaderActions,
+  PageHeaderCopy,
+  PageHeaderDescription,
+  PageHeaderTitle,
+  PageHeading,
+  PageNotice,
+  PageToolbar,
   Section,
   SectionActions,
   SectionContent,
@@ -48,15 +57,26 @@ export const PageStory = defineStory({
   ],
   render: () => (
     <Container width="page">
-      <Page
-        eyebrow="Guide · Composition"
-        title="Build a page from regions"
-        description="Page arranges the page identity, optional tools and the content rhythm; Section names one part of that content and keeps its heading level."
-        actions={[
-          <Button variant="outline">Copy page link</Button>,
-          <Button variant="quiet">Edit this page</Button>,
-        ]}
-        toolbar={
+      <Page>
+        <PageHeading>
+          <PageEyebrow>Guide · Composition</PageEyebrow>
+          <PageHeader>
+            <PageHeaderCopy>
+              <PageHeaderTitle>Build a page from regions</PageHeaderTitle>
+              <PageHeaderDescription>
+                Page arranges the page identity, optional tools and the content rhythm; Section
+                names one part of that content and keeps its heading level.
+              </PageHeaderDescription>
+            </PageHeaderCopy>
+            <PageHeaderActions>
+              {[
+                <Button variant="outline">Copy page link</Button>,
+                <Button variant="quiet">Edit this page</Button>,
+              ]}
+            </PageHeaderActions>
+          </PageHeader>
+        </PageHeading>
+        <PageToolbar>
           <Toolbar aria-label="Page tools">
             <Button variant="quiet" size="small">
               <Icon name="list-checks" />
@@ -67,8 +87,8 @@ export const PageStory = defineStory({
               Outline
             </Button>
           </Toolbar>
-        }
-        notice={
+        </PageToolbar>
+        <PageNotice>
           <Alert layout="bar" tone="info">
             <AlertDescription>
               This guide is generated from the authoring templates; only the local controls run
@@ -82,8 +102,7 @@ export const PageStory = defineStory({
               }
             </AlertActions>
           </Alert>
-        }
-      >
+        </PageNotice>
         <Section titled>
           <SectionHeader>
             <SectionTitle>{"Overview"}</SectionTitle>
@@ -105,11 +124,9 @@ export const PageStory = defineStory({
               {"Eyebrow, title, description and actions form one block."}
             </SectionDescription>
             <SectionActions>
-              {
-                <Button variant="quiet" size="small">
-                  Open example
-                </Button>
-              }
+              <Button variant="quiet" size="small">
+                Open example
+              </Button>
             </SectionActions>
           </SectionHeader>
           <SectionContent>
@@ -165,11 +182,9 @@ export const PageStory = defineStory({
             <SectionTitle>{"Keep one section rhythm"}</SectionTitle>
             <SectionDescription>{"Sections stack at the page's spacing step."}</SectionDescription>
             <SectionActions>
-              {
-                <Button variant="quiet" size="small">
-                  Reset
-                </Button>
-              }
+              <Button variant="quiet" size="small">
+                Reset
+              </Button>
             </SectionActions>
           </SectionHeader>
           <SectionContent>
@@ -242,15 +257,23 @@ export const PageLongContentStory = defineStory({
   covers: ["long title", "long description", "action row", "toolbar", "notice", "narrow window"],
   render: () => (
     <Container width="page">
-      <Page
-        eyebrow={longPageCopy.eyebrow}
-        title={longPageCopy.title}
-        description={longPageCopy.description}
-        actions={[
-          <Button variant="outline">{longPageCopy.actionA}</Button>,
-          <Button variant="quiet">{longPageCopy.actionB}</Button>,
-        ]}
-        toolbar={
+      <Page>
+        <PageHeading>
+          <PageEyebrow>{longPageCopy.eyebrow}</PageEyebrow>
+          <PageHeader>
+            <PageHeaderCopy>
+              <PageHeaderTitle>{longPageCopy.title}</PageHeaderTitle>
+              <PageHeaderDescription>{longPageCopy.description}</PageHeaderDescription>
+            </PageHeaderCopy>
+            <PageHeaderActions>
+              {[
+                <Button variant="outline">{longPageCopy.actionA}</Button>,
+                <Button variant="quiet">{longPageCopy.actionB}</Button>,
+              ]}
+            </PageHeaderActions>
+          </PageHeader>
+        </PageHeading>
+        <PageToolbar>
           <Toolbar aria-label="Page view tools">
             <Button variant="quiet" size="small">
               <Icon name="list" />
@@ -261,8 +284,8 @@ export const PageLongContentStory = defineStory({
               Appearance: follow system
             </Button>
           </Toolbar>
-        }
-        notice={
+        </PageToolbar>
+        <PageNotice>
           <Alert layout="bar" tone="warning">
             <AlertDescription>{longPageCopy.notice}</AlertDescription>
             <AlertActions>
@@ -273,8 +296,7 @@ export const PageLongContentStory = defineStory({
               }
             </AlertActions>
           </Alert>
-        }
-      >
+        </PageNotice>
         <Section titled>
           <SectionHeader>
             <SectionTitle>{longPageCopy.overviewTitle}</SectionTitle>

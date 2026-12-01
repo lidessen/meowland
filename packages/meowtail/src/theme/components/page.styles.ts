@@ -42,11 +42,8 @@ export const pageStyles = css`
     min-width: 0;
   }
 
-  /* The page owns the vertical rhythm: one section step between regions and
-     between the sections in the content column. */
-  ${page("heading")}, ${page("toolbar")}, ${page("notice")} {
-    margin-bottom: ${uiTokens.space.section};
-  }
+  /* The page owns the vertical rhythm: one section step between its regions and
+     between the sections in the content. */
   ${page("content")} {
     display: grid;
     gap: ${uiTokens.space.section};

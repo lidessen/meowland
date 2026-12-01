@@ -4,7 +4,9 @@ import { createSkeletonController, useWebObservation } from "meowjsx/web";
 
 export interface SkeletonBoundaryProps extends Props {
   active: MaybeSignal<boolean>;
-  label: string;
+  /** What is loading; announced to assistive technology while `active`. */
+  "aria-label": string;
+  label?: never;
   className?: Props["className"];
 }
 
@@ -13,14 +15,14 @@ export interface SkeletonBoundaryProps extends Props {
  * subtree; the caller owns request state.
  */
 export function SkeletonBoundary(
-  { active, label, children, ...props }: SkeletonBoundaryProps,
+  { active, "aria-label": ariaLabel, children, ...props }: SkeletonBoundaryProps,
   context: Context<typeof SkeletonBoundary>,
 ) {
   const observation = useWebObservation();
   const mounted = signal<HTMLElement | null>(null);
   const busy = derived(() => unwrap(active));
   const busyAttribute = derived(() => String(unwrap(active)));
-  const announcement = derived(() => (unwrap(active) ? label : ""));
+  const announcement = derived(() => (unwrap(active) ? ariaLabel : ""));
   let controller: ReturnType<typeof createSkeletonController> | undefined;
   const clear = () => {
     controller?.dispose();

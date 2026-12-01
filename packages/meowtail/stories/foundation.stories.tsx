@@ -161,10 +161,10 @@ export const ButtonSizesStory = defineStory({
             <Button size={size} variant="outline">
               View work outcomes
             </Button>
-            <IconButton size={size} label={`${size} search`}>
+            <IconButton size={size} aria-label={`${size} search`}>
               <Icon name="search" />
             </IconButton>
-            <IconButton size={size} label={`${size} close`} disabled>
+            <IconButton size={size} aria-label={`${size} close`} disabled>
               <Icon name="x" />
             </IconButton>
           </div>

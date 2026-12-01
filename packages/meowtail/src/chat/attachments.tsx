@@ -21,17 +21,19 @@ export interface ChatAttachmentItem {
 export interface ChatAttachmentsProps extends Props {
   /** Plain arrays are fixed for the mount. A signal updates rows in place. */
   items: MaybeSignal<readonly ChatAttachmentItem[]>;
-  label?: string;
+  /** The group's accessible name; defaults to "Message attachments". */
+  "aria-label"?: string;
+  label?: never;
 }
 
 /** Files attached to a message or a draft, with preview, download and remove actions. */
 export function ChatAttachments(
-  { items, label = "Message attachments", ref, ...props }: ChatAttachmentsProps,
+  { items, "aria-label": ariaLabel = "Message attachments", ref, ...props }: ChatAttachmentsProps,
   context: Context<typeof ChatAttachments>,
 ) {
   const parts = context.parts;
   return (
-    <div {...props} role="group" aria-label={label} ref={[parts.root, ref]}>
+    <div {...props} role="group" aria-label={ariaLabel} ref={[parts.root, ref]}>
       {keyed(
         items,
         (item) =>

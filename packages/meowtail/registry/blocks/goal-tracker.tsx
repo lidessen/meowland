@@ -47,7 +47,7 @@ function GoalCard({ goal }: { goal: TrackedGoal }) {
       <CardHeader>
         <Inline gap="section" align="center" wrap={false}>
           {total ? (
-            <Progress shape="ring" label={`${goal.title} milestones`} value={done} max={total}>
+            <Progress shape="ring" aria-label={`${goal.title} milestones`} value={done} max={total}>
               {percent(done, total)}
             </Progress>
           ) : null}
@@ -135,7 +135,7 @@ export function GoalTracker(props: {
         {milestones.length ? (
           <Inline gap="group" align="center" wrap={false}>
             <div style={{ width: "160px" }}>
-              <Progress label="Milestones across goals" value={done} max={milestones.length} />
+              <Progress aria-label="Milestones across goals" value={done} max={milestones.length} />
             </div>
             <Text variant="secondary">{`${done} of ${milestones.length} milestones`}</Text>
           </Inline>

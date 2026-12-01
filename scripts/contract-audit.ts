@@ -49,6 +49,31 @@ const retiredProps = new Set([
   "matchTriggerWidth",
 ]);
 
+/** Props that name a region the component lays out; the contract makes each one a part. */
+const markupPropNames = new Set([
+  "title",
+  "description",
+  "actions",
+  "message",
+  "icon",
+  "label",
+  "error",
+]);
+/** Boolean props that switch a feature on instead of rendering a part for it. */
+const featureBoolean =
+  /^(?:searchable|clearable|collapsible|closable|copyable|expandable|resizable|removable|(?:show|hide|with|enable)[A-Z]\w*)$/;
+/**
+ * Reviewed exceptions to the feature-boolean rule, as `Symbol.prop`. Keep this list exact and
+ * explain each entry in CONTRACT.md "Exceptions":
+ * - `CodeBlock.showLineNumbers`: the numbers are generated gutter content of the same code
+ *   surface, not an element a host composes.
+ * - `ChatToolCall.collapsible`: it toggles the presentation of parts the row already has.
+ */
+export const featureBooleanAllowlist: ReadonlySet<string> = new Set([
+  "CodeBlock.showLineNumbers",
+  "ChatToolCall.collapsible",
+]);
+
 /** Detect parts that only accept the shared element props and declare no component props. */
 export function hasOnlyNativeProps(body: string): boolean {
   const end = body.indexOf("context:");
@@ -62,6 +87,7 @@ export function auditComponent(
   symbol: string,
   body: string,
   props: PropDoc[],
+  allowlist: ReadonlySet<string> = featureBooleanAllowlist,
 ): Finding[] {
   const findings = new Map<string, Finding>();
   const add = (kind: string, detail: string) =>
@@ -77,6 +103,15 @@ export function auditComponent(
     if (retiredProps.has(name) || (name === "href" && symbol !== "Link")) add("retired-prop", name);
     if (/^on[A-Z]\w*Change$/.test(name) && /^\([^,)]*\)\s*=>/.test(type))
       add("change-details", name);
+    if (markupPropNames.has(name) && /\bChild\b/.test(type)) add("markup-prop", name);
+    if (name === "label" && /\bstring\b/.test(type) && !/\bChild\b/.test(type))
+      add("label-prop", name);
+    if (
+      featureBoolean.test(name) &&
+      /^(?:MaybeSignal<)?boolean\b/.test(type) &&
+      !allowlist.has(`${symbol}.${name}`)
+    )
+      add("feature-boolean", name);
   }
   if (
     /(?:\bdata-state\s*=|["']data-state["']\s*:|\bsetAttribute\(\s*["']data-state["'])/.test(body)

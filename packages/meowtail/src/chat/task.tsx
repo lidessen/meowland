@@ -113,7 +113,7 @@ export function ChatTask(
           <Progress
             value={derived(() => currentProgress.value?.value ?? 0)}
             max={derived(() => currentProgress.value?.max ?? 1)}
-            label={derived(() => currentProgress.value?.label ?? "")}
+            aria-label={derived(() => currentProgress.value?.label ?? "")}
           />
         </div>
       </div>

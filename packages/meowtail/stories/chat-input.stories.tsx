@@ -98,7 +98,7 @@ export const ComposerAttachments = defineStory({
     const refresh = () => {
       attachments.value = files.length ? (
         <ChatAttachments
-          label="Pending attachments"
+          aria-label="Pending attachments"
           items={files.map((file) => ({
             ...file,
             onPreview: () => show(file),
@@ -243,7 +243,7 @@ export const SentAttachments = defineStory({
           The attachments are the basis for this discussion. Open the image to see its original
           proportions, and download the record to revisit the checked items.
         </p>
-        <ChatAttachments label="Sent materials" items={sampleFiles} />
+        <ChatAttachments aria-label="Sent materials" items={sampleFiles} />
       </Stack>
     </Measure>
   ),

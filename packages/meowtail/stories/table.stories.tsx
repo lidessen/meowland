@@ -52,7 +52,7 @@ export const TableStory = defineStory({
     return (
       <Stack>
         <Table
-          label="Workspace files"
+          aria-label="Workspace files"
           selectable
           columns={[
             { id: "name", header: "Name", sortable: true, width: 180 },
@@ -103,7 +103,7 @@ export const TableRequestsStory = defineStory({
           Allow changes
         </button>
         <Table
-          label="Request files"
+          aria-label="Request files"
           selectable
           rows={rowsFor(undefined)}
           columns={[

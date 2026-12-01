@@ -142,13 +142,13 @@ export const IconSizesStory = defineStory({
         <div className="workshop-row">
           <span className="workshop-note">Meowtail standard theme</span>
           <span className="workshop-icon-state-sample">
-            <IconButton label="studio search" data-icon-action="studio">
+            <IconButton aria-label="studio search" data-icon-action="studio">
               <Icon name="search" />
             </IconButton>
             <span className="workshop-note">Available</span>
           </span>
           <span className="workshop-icon-state-sample">
-            <IconButton label="studio search unavailable" disabled>
+            <IconButton aria-label="studio search unavailable" disabled>
               <Icon name="search" />
             </IconButton>
             <span className="workshop-note">Unavailable</span>

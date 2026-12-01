@@ -82,7 +82,7 @@ test("composer separates pending submission from editing and forwards reactive v
 test("attachments preserve image accessibility and file download markup", () => {
   const html = renderToHtml(
     <ChatAttachments
-      label="Shared files"
+      aria-label="Shared files"
       className="custom"
       items={[
         { id: "photo", name: "Cat & dog.png", url: "/photo.png", mediaType: "image/png" },

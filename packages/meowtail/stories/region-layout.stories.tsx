@@ -362,7 +362,7 @@ export const WorkspaceRegionStory = defineStory({
                   }
                   submitLabel="Send"
                 >
-                  <IconButton label="Add material">
+                  <IconButton aria-label="Add material">
                     <Icon name="plus" />
                   </IconButton>
                 </ChatComposer>,

@@ -22,7 +22,7 @@ export const PathPickerLifecycle = defineStory({
               <FieldControl>
                 <PathPicker
                   id="path"
-                  label="Directory"
+                  aria-label="Directory"
                   kind="directory"
                   value={value}
                   disabled={disabled}

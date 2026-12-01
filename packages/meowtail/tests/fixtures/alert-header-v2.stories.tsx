@@ -10,6 +10,10 @@ import {
   Button,
   Form,
   Page,
+  PageHeader,
+  PageHeaderCopy,
+  PageHeaderDescription,
+  PageHeaderTitle,
   Section,
   SectionContent,
   SectionHeader,
@@ -21,7 +25,13 @@ export const AlertHeaderContract = defineStory({
   render: () => {
     const error = signal<string | undefined>(undefined);
     return (
-      <Page title="Review workspace" description="One page title and nested sections.">
+      <Page>
+        <PageHeader>
+          <PageHeaderCopy>
+            <PageHeaderTitle>Review workspace</PageHeaderTitle>
+            <PageHeaderDescription>One page title and nested sections.</PageHeaderDescription>
+          </PageHeaderCopy>
+        </PageHeader>
         <Section titled>
           <SectionHeader>
             <SectionTitle>Review details</SectionTitle>

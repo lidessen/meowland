@@ -18,7 +18,7 @@ test("ActionRail keeps leading, trailing and submit in named parts", () => {
       leading={<Button>Add</Button>}
       trailing={<Button variant="quiet">Review</Button>}
       submit={
-        <IconButton label="Send">
+        <IconButton aria-label="Send">
           <Icon name="arrow-up" />
         </IconButton>
       }

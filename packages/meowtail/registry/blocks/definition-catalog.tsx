@@ -98,7 +98,7 @@ export function DefinitionCatalog(props: {
         <CardContent>
           {props.definitions.length ? (
             <Table
-              label={props.title}
+              aria-label={props.title}
               columns={[
                 { id: "name", header: "Name", minWidth: 180 },
                 { id: "trigger", header: "Trigger", minWidth: 200 },

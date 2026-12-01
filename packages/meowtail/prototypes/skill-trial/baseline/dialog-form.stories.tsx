@@ -76,7 +76,7 @@ export const DialogFormStory = defineStory({
                   <DialogClose
                     value="cancel"
                     render={(props) => (
-                      <IconButton {...props} label="Close editing">
+                      <IconButton {...props} aria-label="Close editing">
                         <Icon name="x" />
                       </IconButton>
                     )}

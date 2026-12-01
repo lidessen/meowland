@@ -55,7 +55,7 @@ export function SystemStatus(props: {
   const title = props.componentsTitle ?? "Plugin instances";
   return (
     <Stack gap="panel">
-      <StatGroup label="System summary">
+      <StatGroup aria-label="System summary">
         {props.figures.map((figure) => (
           <Stat
             render={
@@ -101,7 +101,7 @@ export function SystemStatus(props: {
             </Alert>
           ) : props.components.length ? (
             <Table
-              label={title}
+              aria-label={title}
               columns={[
                 { id: "instance", header: "Instance" },
                 { id: "enabled", header: "Enabled", width: 96 },
@@ -151,7 +151,7 @@ export function WorkSummary(props: {
           </Inline>
         </CardContent>
       </Card>
-      <StatGroup label="Now">
+      <StatGroup aria-label="Now">
         {props.figures.map((figure) => (
           <Stat
             size="compact"

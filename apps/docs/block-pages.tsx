@@ -3,6 +3,12 @@ import {
   Button,
   Link,
   Page,
+  PageEyebrow,
+  PageHeader,
+  PageHeaderCopy,
+  PageHeaderDescription,
+  PageHeaderTitle,
+  PageHeading,
   Section,
   SectionContent,
   SectionDescription,
@@ -35,12 +41,15 @@ export function groupedBlocks(blocks: readonly BlockEntry[]) {
 export function BlocksIndex({ blocks }: { blocks: readonly BlockEntry[] }): Child {
   const featured = blocks.find((block) => block.name === "task-workbench");
   return (
-    <Page
-      className="docs-reference-page docs-blocks-index"
-      title="Blocks"
-      description="Explore complete interfaces built from Meowtail components."
-      width="full"
-    >
+    <Page className="docs-reference-page docs-blocks-index" width="full">
+      <PageHeader>
+        <PageHeaderCopy>
+          <PageHeaderTitle>Blocks</PageHeaderTitle>
+          <PageHeaderDescription>
+            Explore complete interfaces built from Meowtail components.
+          </PageHeaderDescription>
+        </PageHeaderCopy>
+      </PageHeader>
       <Stack gap="panel">
         {featured ? (
           <Section titled>
@@ -118,13 +127,16 @@ export function BlockPage({ block }: { block: BlockEntry }): Child {
   const ownFiles = block.files.filter((file) => file.item === block.name);
   const sharedFiles = block.files.filter((file) => file.item !== block.name);
   return (
-    <Page
-      className="docs-reference-page docs-block-page"
-      eyebrow="Block"
-      title={block.title}
-      description={block.description}
-      width="full"
-    >
+    <Page className="docs-reference-page docs-block-page" width="full">
+      <PageHeading>
+        <PageEyebrow>Block</PageEyebrow>
+        <PageHeader>
+          <PageHeaderCopy>
+            <PageHeaderTitle>{block.title}</PageHeaderTitle>
+            <PageHeaderDescription>{block.description}</PageHeaderDescription>
+          </PageHeaderCopy>
+        </PageHeader>
+      </PageHeading>
       <Stack gap="panel">
         <Section titled id="preview">
           <SectionHeader>

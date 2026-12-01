@@ -40,7 +40,7 @@ export function MobilePage(): Child {
               <Button variant="quiet" size="small">
                 Reconnect
               </Button>,
-              <IconButton label="Conversation actions">
+              <IconButton aria-label="Conversation actions">
                 <Icon name="menu" />
               </IconButton>,
             ]}
@@ -68,7 +68,7 @@ export function MobilePage(): Child {
           submitLabel="Send message"
           submitContent={<Icon name="arrow-up" />}
         >
-          <IconButton label="Add">
+          <IconButton aria-label="Add">
             <Icon name="plus" />
           </IconButton>
         </ComposerPanel>

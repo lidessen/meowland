@@ -43,7 +43,7 @@ export const CardCompositionStory = defineStory({
             </CardDescription>
             <CardAction>
               <IconButton
-                label="View project record"
+                aria-label="View project record"
                 data-card-action="Selected this project record"
               >
                 <Icon name="eye" />

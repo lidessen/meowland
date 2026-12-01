@@ -12,6 +12,9 @@ import {
   DialogHeaderTitle,
   DialogHeaderIdentity,
   Page,
+  PageHeader,
+  PageHeaderCopy,
+  PageHeaderTitle,
   ResourceCard,
   Section,
   SectionActions,
@@ -36,11 +39,9 @@ test("Section renders title, description, actions, content and footer as named p
         <SectionTitle>{"Notifications"}</SectionTitle>
         <SectionDescription>{"Choose how the project reaches you."}</SectionDescription>
         <SectionActions>
-          {
-            <Button size="small" variant="quiet">
-              Reset
-            </Button>
-          }
+          <Button size="small" variant="quiet">
+            Reset
+          </Button>
         </SectionActions>
       </SectionHeader>
       <SectionContent>
@@ -82,7 +83,12 @@ test("Section derives its heading level from the surrounding region", () => {
   expect(standalone).toContain('<h2 data-slot="section-title">Standalone</h2>');
 
   const nested = web().renderToHtml(
-    <Page title="Page title">
+    <Page>
+      <PageHeader>
+        <PageHeaderCopy>
+          <PageHeaderTitle>Page title</PageHeaderTitle>
+        </PageHeaderCopy>
+      </PageHeader>
       <Section titled>
         <SectionHeader>
           <SectionTitle>{"Direct section"}</SectionTitle>
@@ -112,7 +118,12 @@ test("Section derives its heading level from the surrounding region", () => {
 
 test("Section heading depth stops at h6 instead of producing invalid heading tags", () => {
   const html = web().renderToHtml(
-    <Page title="Page title">
+    <Page>
+      <PageHeader>
+        <PageHeaderCopy>
+          <PageHeaderTitle>Page title</PageHeaderTitle>
+        </PageHeaderCopy>
+      </PageHeader>
       <Section titled>
         <SectionHeader>
           <SectionTitle>{"Two"}</SectionTitle>
@@ -163,7 +174,12 @@ test("Section heading depth stops at h6 instead of producing invalid heading tag
 
 test("A title-less grouping wrapper passes the heading level through", () => {
   const grouped = web().renderToHtml(
-    <Page title="Page title">
+    <Page>
+      <PageHeader>
+        <PageHeaderCopy>
+          <PageHeaderTitle>Page title</PageHeaderTitle>
+        </PageHeaderCopy>
+      </PageHeader>
       <Section>
         <SectionContent>
           <Section titled>
@@ -198,7 +214,12 @@ test("A title-less grouping wrapper passes the heading level through", () => {
   expect(grouped).not.toMatch(/<h3[\s>]/);
 
   const doubleGrouped = web().renderToHtml(
-    <Page title="Page title">
+    <Page>
+      <PageHeader>
+        <PageHeaderCopy>
+          <PageHeaderTitle>Page title</PageHeaderTitle>
+        </PageHeaderCopy>
+      </PageHeader>
       <Section>
         <SectionContent>
           <Section>
@@ -307,7 +328,12 @@ test("card titles, detail sections and resource cards take the next level below 
   const headingOf = (html: string, text: string) =>
     new RegExp(`<(h[1-6])[^>]*>${text}</h[1-6]>`).exec(html)?.[1];
   const html = web().renderToHtml(
-    <Page title="Workspace">
+    <Page>
+      <PageHeader>
+        <PageHeaderCopy>
+          <PageHeaderTitle>Workspace</PageHeaderTitle>
+        </PageHeaderCopy>
+      </PageHeader>
       <Section titled>
         <SectionHeader>
           <SectionTitle>{"Overview"}</SectionTitle>
@@ -399,7 +425,12 @@ test("SectionTitle requires a titled parent even through an author wrapper", () 
     ),
   ).toThrow("SectionTitle requires a titled Section");
   const html = web().renderToHtml(
-    <Page title="Page">
+    <Page>
+      <PageHeader>
+        <PageHeaderCopy>
+          <PageHeaderTitle>Page</PageHeaderTitle>
+        </PageHeaderCopy>
+      </PageHeader>
       <Section>
         <Section titled>
           <AuthorHeading />

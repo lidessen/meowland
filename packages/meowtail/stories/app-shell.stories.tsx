@@ -61,7 +61,7 @@ export const AppShellStory = defineStory({
                 <Button variant="quiet" size="small">
                   Reconnect
                 </Button>,
-                <IconButton label="Conversation actions">
+                <IconButton aria-label="Conversation actions">
                   <Icon name="menu" />
                 </IconButton>,
               ]}
@@ -87,7 +87,7 @@ export const AppShellStory = defineStory({
             submitLabel="Send message"
             submitContent={<Icon name="arrow-up" />}
           >
-            <IconButton label="Add">
+            <IconButton aria-label="Add">
               <Icon name="plus" />
             </IconButton>
           </ComposerPanel>

@@ -253,7 +253,7 @@ export function AssistantComposer(
         {options.allowAttachments === false ? null : (
           <>
             <IconButton
-              label={derived(() => assistantCopy.value.attach)}
+              aria-label={derived(() => assistantCopy.value.attach)}
               disabled={derived(() => disabled.value || attaching.value)}
               onPointerDown={(event: PointerEvent) => {
                 attachPointer = event;

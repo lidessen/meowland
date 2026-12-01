@@ -46,7 +46,7 @@ export const PaginationStory = defineStory({
       <Specimens>
         <Specimen label="Known total" note="A table page with numbered pages beneath it.">
           <Table
-            label="Build runs"
+            aria-label="Build runs"
             columns={[
               { id: "name", header: "Run", width: 200 },
               { id: "result", header: "Result", width: 120 },

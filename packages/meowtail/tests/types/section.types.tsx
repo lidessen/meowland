@@ -2,6 +2,9 @@ import { h } from "meowjsx";
 import {
   Button,
   Page,
+  PageHeader,
+  PageHeaderCopy,
+  PageHeaderTitle,
   Section,
   SectionActions,
   SectionContent,
@@ -16,7 +19,9 @@ const plain: JSX.Element = (
     <SectionHeader>
       <SectionTitle>{"Notifications"}</SectionTitle>
       <SectionDescription>{"Choose how the project reaches you."}</SectionDescription>
-      <SectionActions>{<Button size="small">Reset</Button>}</SectionActions>
+      <SectionActions>
+        <Button size="small">Reset</Button>
+      </SectionActions>
     </SectionHeader>
     <SectionContent>
       <p>Email digests are sent once a day.</p>
@@ -40,7 +45,12 @@ const grouping: JSX.Element = (
   </Section>
 );
 const nested: JSX.Element = (
-  <Page title="Page title">
+  <Page>
+    <PageHeader>
+      <PageHeaderCopy>
+        <PageHeaderTitle>Page title</PageHeaderTitle>
+      </PageHeaderCopy>
+    </PageHeader>
     <Section titled>
       <SectionHeader>
         <SectionTitle>{"Outer section"}</SectionTitle>

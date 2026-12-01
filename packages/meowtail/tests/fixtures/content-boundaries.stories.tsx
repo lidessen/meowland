@@ -58,7 +58,7 @@ export const ContentBoundariesStory = defineStory({
             <CardAction>
               {(["eye", "folder", "search", "settings", "list-checks"] as const).map(
                 (name, index) => (
-                  <IconButton label={`Inspect ${index + 1}`}>
+                  <IconButton aria-label={`Inspect ${index + 1}`}>
                     <Icon name={name} />
                   </IconButton>
                 ),
@@ -70,7 +70,7 @@ export const ContentBoundariesStory = defineStory({
               <CardHeader>
                 <CardTitle>Nested record</CardTitle>
                 <CardAction>
-                  <IconButton label="Inspect nested record">
+                  <IconButton aria-label="Inspect nested record">
                     <Icon name="eye" />
                   </IconButton>
                 </CardAction>

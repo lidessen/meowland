@@ -136,7 +136,12 @@ export function InstallLine({ command }: { command: string }): Child {
       <Icon name="terminal" size={14} />
       <code data-docs-install-command="">{command}</code>
       {/* Wired by the page script; without it the command is still selectable text. */}
-      <IconButton className="docs-install-copy" size="small" label="Copy install command" hidden>
+      <IconButton
+        className="docs-install-copy"
+        size="small"
+        aria-label="Copy install command"
+        hidden
+      >
         <Icon name="copy" size={14} />
         <Icon name="check" size={14} />
       </IconButton>
@@ -249,7 +254,7 @@ export function PropsTable({
   return (
     <Stack gap="group">
       <Table
-        label="Props"
+        aria-label="Props"
         columns={[
           { id: "prop", header: "Prop", width: 288, resizable: false },
           { id: "type", header: "Type", width: 272, resizable: false },

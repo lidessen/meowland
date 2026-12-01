@@ -33,7 +33,7 @@ export const ComposerPanelStory = defineStory({
           submitLabel="Send message"
           submitContent={<Icon name="arrow-up" />}
           trailing={[
-            <IconButton label="Auto review">
+            <IconButton aria-label="Auto review">
               <Icon name="shield-check" />
             </IconButton>,
             <Button variant="quiet" size="small">
@@ -53,7 +53,7 @@ export const ComposerPanelStory = defineStory({
             </MetaRow>
           }
         >
-          <IconButton label="Add">
+          <IconButton aria-label="Add">
             <Icon name="plus" />
           </IconButton>
         </ComposerPanel>

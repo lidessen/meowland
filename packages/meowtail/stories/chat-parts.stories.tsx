@@ -111,16 +111,16 @@ export const ChatMessageActionsStory = defineStory({
             author="Assistant"
             actions={
               <ChatMessageActions>
-                <IconButton label="Copy reply">
+                <IconButton aria-label="Copy reply">
                   <Icon name="copy" />
                 </IconButton>
-                <IconButton label="Regenerate reply">
+                <IconButton aria-label="Regenerate reply">
                   <Icon name="refresh-cw" />
                 </IconButton>
-                <IconButton label="Good reply">
+                <IconButton aria-label="Good reply">
                   <Icon name="thumbs-up" />
                 </IconButton>
-                <IconButton label="Bad reply">
+                <IconButton aria-label="Bad reply">
                   <Icon name="thumbs-down" />
                 </IconButton>
               </ChatMessageActions>

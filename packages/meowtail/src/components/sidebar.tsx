@@ -2,7 +2,8 @@ import { h, type Child, type Context, type Props } from "meowjsx";
 
 export interface SidebarProps extends Props {
   /** The landmark name; the sidebar renders as an `aside` with this label. */
-  label: string;
+  "aria-label": string;
+  label?: never;
   /** The top row, such as a workspace name and a create action. */
   header?: Child;
   /** A search or command entry under the header, usually a CommandTrigger. */
@@ -18,11 +19,11 @@ export interface SidebarProps extends Props {
  * (rail or tab bar) stay with the host.
  */
 export function Sidebar(
-  { label, header, search, footer, className, children, ref, ...props }: SidebarProps,
+  { header, search, footer, className, children, ref, ...props }: SidebarProps,
   context: Context<typeof Sidebar>,
 ) {
   return (
-    <aside {...props} aria-label={label} className={className} ref={[context.parts.root, ref]}>
+    <aside {...props} className={className} ref={[context.parts.root, ref]}>
       {header ? <div ref={[context.parts.header]}>{header}</div> : null}
       {search ? <div ref={[context.parts.search]}>{search}</div> : null}
       <div ref={[context.parts.body]}>{children}</div>

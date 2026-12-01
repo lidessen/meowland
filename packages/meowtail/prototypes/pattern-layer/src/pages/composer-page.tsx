@@ -23,7 +23,7 @@ export function ComposerPage(): Child {
         <Button variant="quiet" size="small">
           Max <Icon name="chevron-down" />
         </Button>,
-        <IconButton label="Voice input">
+        <IconButton aria-label="Voice input">
           <Icon name="mic" />
         </IconButton>,
       ]}
@@ -45,7 +45,7 @@ export function ComposerPage(): Child {
         </MetaRow>
       }
     >
-      <IconButton label="Add attachment">
+      <IconButton aria-label="Add attachment">
         <Icon name="plus" />
       </IconButton>
       <Button variant="quiet" size="small">

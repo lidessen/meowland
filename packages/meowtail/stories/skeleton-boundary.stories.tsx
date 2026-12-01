@@ -59,7 +59,7 @@ export const SkeletonBoundaryStory = defineStory({
         const id = scheme === "light" ? "skeleton-boundary-demo" : "skeleton-boundary-other";
         return (
           <Stack gap="section">
-            <SkeletonBoundary id={id} active={active} label={copy.loading}>
+            <SkeletonBoundary id={id} active={active} aria-label={copy.loading}>
               <Card>
                 <CardHeader>
                   <CardTitle>{copy.project}</CardTitle>

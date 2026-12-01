@@ -496,7 +496,8 @@ default dot only when no `AlertIcon` is present; set `marker="none"` to omit tha
 `PageHeader` composes `PageHeaderCopy`, `PageHeaderTitle`, optional `PageHeaderHeading` and
 `PageHeaderLeading`, `PageHeaderDescription`, and `PageHeaderActions`. The title is an `h1`
 by default; use its `render` binding if the surrounding document needs a different heading.
-`Page` remains the ready-made page composition and supplies these same header parts.
+`Page` is the content column: compose it from `PageHeading` (an optional `PageEyebrow` above a
+`PageHeader`), `PageToolbar`, `PageNotice` and the content, in reading order.
 
 `Text` is one run of copy in a theme text role: `variant` is `body` (default), `secondary`, `caption`, or `eyebrow` (the small-caps group label used by menus and specimen labels), and renders a paragraph by default. Supply a span through `render` for inline text. Emphasis and fine print keep their native `strong`, `em` and `small` inside it. Headings stay with `PageHeader`, `Page` and `Section`, field labels with `Field`, and code with the code components; Use `Status` or `Alert` for a state with a non-color cue.
 

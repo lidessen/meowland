@@ -157,7 +157,7 @@ export const BasicQualityControlsStory = defineStory({
             </SegmentedControl>
             <Button variant="outline">Reset</Button>
             <Button>Apply</Button>
-            <IconButton label="Refresh">
+            <IconButton aria-label="Refresh">
               <Icon name="refresh-cw" />
             </IconButton>
           </Inline>
@@ -170,7 +170,7 @@ export const BasicQualityControlsStory = defineStory({
               <Icon name="search" />
               Search
             </Button>
-            <IconButton label="Search" data-batch1="icon-button">
+            <IconButton aria-label="Search" data-batch1="icon-button">
               <Icon name="search" />
             </IconButton>
           </div>

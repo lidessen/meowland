@@ -20,7 +20,7 @@ test("table names the grid and marks the active sort", () => {
   runtime.use(createMeowtail());
   const html = createWebRenderer(runtime).renderToHtml(
     <Table
-      label="Workspace files"
+      aria-label="Workspace files"
       columns={columns}
       rows={rows}
       defaultSort={{ columnId: "name", direction: "asc" }}
@@ -36,7 +36,7 @@ test("sortable headers report the next direction to the caller", async () => {
   const seen: string[] = [];
   const view = mountComponent(
     <Table
-      label="Files"
+      aria-label="Files"
       columns={columns}
       rows={rows}
       defaultSort={{ columnId: "name", direction: "asc" }}
@@ -58,7 +58,13 @@ test("selectable tables toggle rows and the header mixed state", () => {
   const runtime = createRuntime();
   runtime.use(createMeowtail());
   const html = createWebRenderer(runtime).renderToHtml(
-    <Table label="Files" selectable columns={columns} rows={rows} defaultSelected={["alpha"]} />,
+    <Table
+      aria-label="Files"
+      selectable
+      columns={columns}
+      rows={rows}
+      defaultSelected={["alpha"]}
+    />,
   );
   expect(html).toContain("Select all rows");
   expect(html).toContain("Select alpha.md");
@@ -67,7 +73,13 @@ test("selectable tables toggle rows and the header mixed state", () => {
 
 test("table selection does not expose child checkbox agent actions", () => {
   const view = mountComponent(
-    <Table label="Files" selectable columns={columns} rows={rows} defaultSelected={["alpha"]} />,
+    <Table
+      aria-label="Files"
+      selectable
+      columns={columns}
+      rows={rows}
+      defaultSelected={["alpha"]}
+    />,
   );
   try {
     const bridge = createAgentBridge({ root: view.host });
@@ -95,7 +107,7 @@ test("the last column fills the row while the table keeps a minimum width", () =
   runtime.use(createMeowtail());
   const html = createWebRenderer(runtime).renderToHtml(
     <Table
-      label="Files"
+      aria-label="Files"
       selectable
       columns={[columns[0]!, { ...columns[1]!, width: 120 }]}
       rows={rows}
@@ -111,7 +123,7 @@ test("selection and sort callbacks run before local writes and may reject them",
   const seen: string[] = [];
   const view = mountComponent(
     <Table
-      label="Files"
+      aria-label="Files"
       selectable
       columns={columns}
       rows={rows}
@@ -152,7 +164,7 @@ test("a controlled owner can apply selection and sorting on the next microtask",
   const sort = signal<{ columnId: string; direction: "asc" | "desc" } | undefined>(undefined);
   const view = mountComponent(
     <Table
-      label="Files"
+      aria-label="Files"
       selectable
       columns={columns}
       rows={rows}
@@ -194,7 +206,7 @@ test("selection excludes disabled rows and all exposed checkbox actions stay sup
   const data = [...rows, { id: "locked", label: "Locked", cells: ["locked", "0"], disabled: true }];
   const view = mountComponent(
     <Table
-      label="Files"
+      aria-label="Files"
       selectable
       columns={columns}
       rows={data}

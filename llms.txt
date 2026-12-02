@@ -63,6 +63,7 @@ Blocks are complete screens: host code that composes Meowtail components and kee
 ### Login
 
 - login-01 — Sign-in card: A sign-in card: email, password, error and pending states. Packages: meowjsx, meowtail; files: blocks/login-01.tsx.
+- login-02 — Sign-in with product panel: Two columns: the form beside a product panel, with provider buttons. Packages: meowjsx, meowtail; files: blocks/login-02.tsx.
 
 ### Docs
 

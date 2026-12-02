@@ -301,6 +301,16 @@ export const blocks: readonly BlockDefinition[] = [
     dependencies: PACKAGES,
   },
   {
+    name: "login-02",
+    title: "Sign-in with product panel",
+    description: "Two columns: the form beside a product panel, with provider buttons.",
+    category: "login",
+    height: 640,
+    host: "Supply the providers, the sign-in request and the product copy for the side panel.",
+    files: ["blocks/login-02.tsx"],
+    dependencies: PACKAGES,
+  },
+  {
     name: "docs-01",
     title: "Documentation layout",
     description: "Documentation navigation, content and outline.",

@@ -15,7 +15,7 @@ test("textarea story keeps controlled and readonly fields usable", async ({ page
 });
 
 test("FormCard retains its native textarea entry", async ({ page }) => {
-  await page.goto("/canvas.html?story=console-block-form");
+  await page.goto("/canvas.html?story=block-settings-02");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   const prompt = page.getByRole("textbox", { name: "Prompt" });
   await expect(prompt).toHaveJSProperty("required", true);

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { resolve } from "node:path";
+import { blocks } from "../packages/meowtail/blocks/catalog";
 import { generate } from "./llms";
 
 const root = resolve(import.meta.dir, "..");
@@ -16,25 +17,13 @@ describe("llms index", () => {
 
   test("indexes every block and every catalog component", async () => {
     const index = await generate();
-    const registry = await Bun.file(
-      resolve(root, "packages/meowtail/registry/registry.json"),
-    ).json();
     const catalog = await Bun.file(
       resolve(root, "packages/meowtail/registry/components-manifest.json"),
     ).json();
-    for (const item of registry.items.filter(
-      (item: { type: string }) => item.type === "registry:block",
-    )) {
-      expect(index).toContain(`- ${item.name} — ${item.title}:`);
-      expect(index).toContain(`bun run meowland add ${item.name}`);
-      for (const dependency of [
-        ...(item.dependencies ?? []),
-        ...(item.registryDependencies ?? []),
-      ]) {
-        expect(index.split("\n").find((line) => line.startsWith(`- ${item.name} —`))).toContain(
-          dependency,
-        );
-      }
+    for (const block of blocks) {
+      expect(index).toContain(`- ${block.name} — ${block.title}:`);
+      const line = index.split("\n").find((entry) => entry.startsWith(`- ${block.name} —`))!;
+      for (const file of block.files) expect(line).toContain(file);
     }
     for (const item of catalog) expect(index).toContain(`- ${item.symbol} (${item.name}):`);
   });

@@ -79,6 +79,13 @@ function SiteMark({ depth }: { depth: number }): Child {
   ];
 }
 
+/** A Blocks category page the sidebar links to. */
+export interface BlockPageLink {
+  /** Site path without slashes at the ends. */
+  path: string;
+  title: string;
+}
+
 /** One level of the trail that says where the reader is. */
 export interface TrailItem {
   label: string;
@@ -92,6 +99,8 @@ export interface DocumentOptions {
   catalog: Catalog;
   /** The workspace packages, used by the sidebar. */
   packages: DocsPackage[];
+  /** The block category pages, used by the sidebar and the pager. */
+  blockPages?: readonly BlockPageLink[];
   /** Site path of the current page, without a leading slash. */
   path: string;
   /** The page title, without the site name. */
@@ -702,7 +711,12 @@ interface SidebarGroup {
 }
 
 /** The sidebar groups, in the order the rail shows them. The home item id is the empty path. */
-function sidebarGroups(catalog: Catalog, packages: DocsPackage[], path: string): SidebarGroup[] {
+function sidebarGroups(
+  catalog: Catalog,
+  packages: DocsPackage[],
+  path: string,
+  blockPages: readonly BlockPageLink[],
+): SidebarGroup[] {
   const groups: NavigationGroup[] = catalog.navigation;
   return [
     {
@@ -716,17 +730,26 @@ function sidebarGroups(catalog: Catalog, packages: DocsPackage[], path: string):
           icon: navIcon(PAGE_ICONS.components),
         },
         {
-          id: "blocks",
-          href: "/blocks/",
-          label: "Blocks",
-          icon: navIcon(PAGE_ICONS.blocks),
-        },
-        {
           id: "playground",
           href: "/playground/",
           label: "Playground",
           icon: navIcon(PAGE_ICONS.playground),
         },
+      ],
+    },
+    {
+      label: "Blocks",
+      items: [
+        {
+          id: "blocks",
+          href: "/blocks/",
+          label: "Featured",
+        },
+        ...blockPages.map((page) => ({
+          id: page.path,
+          href: `/${page.path}/`,
+          label: page.title,
+        })),
       ],
     },
     {
@@ -756,11 +779,13 @@ function sidebarGroups(catalog: Catalog, packages: DocsPackage[], path: string):
 function sidebarPages(
   catalog: Catalog,
   packages: DocsPackage[],
+  blockPages: readonly BlockPageLink[],
 ): { href: string; label: string }[] {
   return [
     { href: "/", label: "Home" },
     { href: "/components/", label: "Components" },
     { href: "/blocks/", label: "Blocks" },
+    ...blockPages.map((page) => ({ href: `/${page.path}/`, label: `${page.title} blocks` })),
     ...packages.map((entry) => ({ href: `/${entry.path}/`, label: entry.title })),
     ...catalog.navigation.flatMap((group) =>
       group.entries.map((entry) => ({ href: entry.href, label: entry.label })),
@@ -776,12 +801,14 @@ function Pager({
   catalog,
   packages,
   path,
+  blockPages,
 }: {
   catalog: Catalog;
   packages: DocsPackage[];
   path: string;
+  blockPages: readonly BlockPageLink[];
 }): Child {
-  const pages = sidebarPages(catalog, packages);
+  const pages = sidebarPages(catalog, packages, blockPages);
   const index = pages.findIndex((page) => page.href === (path ? `/${path}/` : "/"));
   if (index < 0) return null;
   const previous = pages[index - 1];
@@ -817,10 +844,12 @@ function Sidebar({
   catalog,
   packages,
   path,
+  blockPages,
 }: {
   catalog: Catalog;
   packages: DocsPackage[];
   path: string;
+  blockPages: readonly BlockPageLink[];
 }): Child {
   return (
     <aside className="docs-sidebar" id="docs-navigation" aria-label="Documentation navigation">
@@ -841,7 +870,7 @@ function Sidebar({
       </div>
       <div className="docs-catalog" id="docs-catalog">
         <SidebarContent aria-label="Documentation">
-          {sidebarGroups(catalog, packages, path).map((group) => (
+          {sidebarGroups(catalog, packages, path, blockPages).map((group) => (
             <SidebarGroup>
               <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
               <SidebarMenu>
@@ -893,6 +922,7 @@ function Document({
   theme,
   catalog,
   packages,
+  blockPages = [],
   path,
   title,
   description,
@@ -933,7 +963,7 @@ function Document({
               Navigation
             </button>
           </div>
-          <Sidebar catalog={catalog} packages={packages} path={path} />
+          <Sidebar catalog={catalog} packages={packages} path={path} blockPages={blockPages} />
           <div className="docs-main">
             <header className="docs-header">
               <Breadcrumb aria-label="Breadcrumb">
@@ -1019,7 +1049,7 @@ function Document({
             </header>
             <main className={path === "" ? "docs-content docs-content-home" : "docs-content"}>
               <article className="docs-article">{children}</article>
-              <Pager catalog={catalog} packages={packages} path={path} />
+              <Pager catalog={catalog} packages={packages} path={path} blockPages={blockPages} />
               <footer className="docs-footer">
                 <span>Meowland documentation</span>
                 <span>

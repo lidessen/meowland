@@ -1,5 +1,4 @@
 import { expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
 import { auditCSS } from "meowcss";
 import { css } from "meowcss/meowjsx";
 import {
@@ -188,23 +187,4 @@ test("each status ink reads on its soft tint over the raised surface in every th
     }
   }
   expect(failures).toEqual([]);
-});
-
-test("registry theme presets carry the same values as the theme files", () => {
-  const registered = { ottr: ottrUiTokenValues, pine: pineUiTokenValues };
-  const fonts = {
-    ottr: [],
-    pine: [{ family: "Inter Variable", package: "@fontsource-variable/inter", styles: ["normal"] }],
-  };
-  for (const [name, values] of Object.entries(registered)) {
-    const file = JSON.parse(
-      readFileSync(new URL(`../../../registry/themes/${name}.json`, import.meta.url), "utf8"),
-    );
-    expect(file).toEqual({
-      name,
-      type: "registry:theme",
-      fonts: fonts[name as keyof typeof fonts],
-      tokens: JSON.parse(JSON.stringify(values)),
-    });
-  }
 });

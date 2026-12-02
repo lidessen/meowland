@@ -114,7 +114,7 @@ describe("the page document", () => {
 
   test("the rail leads entry pages and packages with icons and marks component groups", () => {
     const html = document("components/button");
-    expect(html.match(/data-slot="sidebar-content-menu-icon"/g)).toHaveLength(4 + packages.length);
+    expect(html.match(/data-slot="sidebar-content-menu-icon"/g)).toHaveLength(3 + packages.length);
     expect(html).toContain('class="meow-icon docs-nav-group-icon"');
     expect(html).toMatch(
       /sidebar-content-group-label"><button[^>]*aria-expanded="true"[^>]*><svg[^>]*docs-nav-group-icon[\s\S]*?<span>Basic controls<\/span>/,

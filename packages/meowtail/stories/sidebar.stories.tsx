@@ -1,4 +1,4 @@
-import { NavigationData } from "../registry/blocks/navigation-data";
+import { NavigationData } from "../blocks/navigation-data";
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
 import {

@@ -1,5 +1,4 @@
 import { expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
 import { auditCSS } from "meowcss";
 import {
   irisFonts,
@@ -37,16 +36,4 @@ test("Iris lists every web font its stacks name", () => {
     .flatMap((stack) => [...stack.matchAll(/"([^"]+)"/g)].map((match) => match[1]!))
     .filter((family) => family.endsWith("Variable"));
   expect([...new Set(named)].sort()).toEqual(irisFonts.map((font) => font.family).sort());
-});
-
-test("the registry carries the Iris values and fonts", () => {
-  const file = JSON.parse(
-    readFileSync(new URL("../../../registry/themes/iris.json", import.meta.url), "utf8"),
-  );
-  expect(file).toEqual({
-    name: "iris",
-    type: "registry:theme",
-    fonts: JSON.parse(JSON.stringify(irisFonts)),
-    tokens: JSON.parse(JSON.stringify(irisUiTokenValues)),
-  });
 });

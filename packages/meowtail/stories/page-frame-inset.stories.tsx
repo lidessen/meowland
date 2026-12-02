@@ -25,7 +25,7 @@ import {
   PageFrameHeader,
 } from "meowtail";
 import { ui } from "meowtail/theme";
-import { NavigationData } from "../registry/blocks/navigation-data";
+import { NavigationData } from "../blocks/navigation-data";
 
 const sidebar = (
   <NavigationData

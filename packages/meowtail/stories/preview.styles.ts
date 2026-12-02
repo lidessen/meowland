@@ -37,6 +37,26 @@ export const previewStyles = css`
   [data-workshop-embedded] .meowui-story {
     --workshop-story-height: calc(100dvh - 2 * var(--workshop-story-inset));
   }
+  /* A full-screen view fills the window: no inset around the story. */
+  [data-workshop-view] .meowui-story {
+    --workshop-story-inset: 0px;
+    padding: 0;
+  }
+  /* The frame a block story draws in; a full-screen view shows the block alone. */
+  [data-block-frame] {
+    height: var(--workshop-story-height);
+    min-height: 0;
+    overflow: auto;
+    padding: 8px;
+    background: ${uiTokens.surface.canvas};
+    border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
+    border-radius: ${uiTokens.radius.card};
+  }
+  [data-workshop-view] [data-block-frame] {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+  }
   /* A slim strip above the specimen, ruled by the same divider as the gallery. */
   .workshop-theme-controls {
     display: flex;

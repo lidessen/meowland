@@ -121,7 +121,7 @@ test("the TaskComposer block uses one value path for mention and starter actions
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/canvas.html?story=console-block-composer");
+  await page.goto("/canvas.html?story=block-chat-03");
   const field = page.getByRole("textbox", { name: "Task description" });
   await field.fill("");
   await page.getByRole("button", { name: "Reference tasks" }).click();

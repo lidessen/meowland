@@ -1,22 +1,30 @@
 import { describe, expect, test } from "bun:test";
 import { h } from "meowjsx";
 import { renderToHtml } from "../runtime";
-import { BlockPage, BlocksIndex, blockMarkdown, blocksIndexMarkdown } from "../block-pages";
+import {
+  BlockCategoryPage,
+  BlockViewer,
+  BlocksIndex,
+  blockCategoryMarkdown,
+  blocksIndexMarkdown,
+  fileTree,
+  renderViewPage,
+} from "../block-pages";
 import type { BlockEntry } from "../blocks";
 import { buildCatalog } from "../catalog";
 import { withMarkdown } from "../markdown";
 import { buildPages, type DocsState } from "../pages";
-import { searchEntryFor } from "../search";
 import { docsTheme } from "../theme";
 
 const block: BlockEntry = {
-  name: "task-workbench",
-  path: "blocks/task-workbench",
-  title: "Task Workbench",
-  description: "A task list and detail.",
-  categories: ["tasks"],
+  name: "list-detail-02",
+  title: "Task workbench",
+  description: "Grouped records beside a document and its properties.",
+  category: "list-detail",
+  categoryTitle: "List-detail",
+  height: 700,
   story: {
-    id: "console-block-tasks",
+    id: "block-list-detail-02",
     title: "Task Workbench",
     file: "/stories/task-workbench.stories.tsx",
     exportName: "TaskStory",
@@ -24,42 +32,78 @@ const block: BlockEntry = {
   },
   host: "Supply records and selection handling.",
   files: [
-    { path: "blocks/console-parts.tsx", item: "console-parts", source: "export const shared = 1;" },
-    { path: "blocks/task-workbench.tsx", item: "task-workbench", source: "export const task = 1;" },
+    { path: "blocks/task-workbench.tsx", shared: false, source: "export const task = 1;" },
+    { path: "blocks/console-parts.tsx", shared: true, source: "export const shared = 1;" },
   ],
   dependencies: ["meowjsx", "meowtail"],
-  registryDependencies: ["console-parts"],
 };
+const category = { id: "list-detail", title: "List-detail", description: "Records beside detail." };
 
 describe("block pages", () => {
-  test("provides the same registry source and preview in the page and Markdown", () => {
-    const html = renderToHtml(h(BlockPage, { block }));
-    const markdown = blockMarkdown(block);
-    expect(html).toContain("console-block-tasks");
+  test("a viewer carries the toolbar, a lazy frame of the declared height and the code view", () => {
+    const html = renderToHtml(h(BlockViewer, { block }));
+    expect(html).toContain('id="list-detail-02"');
+    expect(html).toContain('href="#list-detail-02"');
+    expect(html).toContain("story=block-list-detail-02");
+    expect(html).toContain('loading="lazy"');
+    expect(html).toContain("height:700px");
+    for (const label of ["Preview", "Code", "Desktop 100%", "Tablet 768", "Mobile 390"])
+      expect(html).toContain(label);
+    expect(html).toContain('href="/view/list-detail-02/"');
+    expect(html).toContain("Open full screen");
+    expect(html).toContain("Reload preview");
+    expect(html).toContain("Copy file");
+    expect(html).toContain('role="separator"');
     expect(html).toContain("Supply records and selection handling.");
-    expect(html).toContain('data-block-preview-mode="phone"');
-    expect(html).toContain('data-block-preview-mode="embedded"');
-    expect(html).toContain("blocks/task-workbench.tsx");
     expect(html).toContain("blocks/console-parts.tsx");
-    expect(markdown).toContain("export const task = 1;");
-    expect(markdown).toContain("export const shared = 1;");
-    expect(markdown).toContain("console-block-tasks");
+    expect(html).toContain("shared");
   });
 
-  test("lists registry blocks by task in the index and agent Markdown", () => {
-    const html = renderToHtml(h(BlocksIndex, { blocks: [block] }));
-    expect(html).toContain('href="/blocks/task-workbench/"');
-    expect(html).toContain("Workspaces");
-    expect(blocksIndexMarkdown([block])).toContain("[Task Workbench](/blocks/task-workbench.md)");
+  test("the file tree lists the files at their import paths and marks shared ones", () => {
+    const tree = fileTree(block);
+    expect(tree).toHaveLength(1);
+    expect(tree[0]!.label).toBe("blocks");
+    expect(tree[0]!.children!.map((item) => [item.id, item.description])).toEqual([
+      ["blocks/task-workbench.tsx", undefined],
+      ["blocks/console-parts.tsx", "shared"],
+    ]);
+  });
+
+  test("category and index pages stream their blocks", () => {
+    const page = renderToHtml(
+      h(BlockCategoryPage, { category, blocks: [block], entries: [block] }),
+    );
+    expect(page).toContain("List-detail");
+    expect(page).toContain('href="/blocks/list-detail/"');
+    expect(renderToHtml(h(BlocksIndex, { blocks: [block] }))).toContain("Featured");
+  });
+
+  test("the full-screen page shows the block alone and follows the appearance", () => {
+    const html = renderViewPage(block);
+    expect(html).toContain("story=block-list-detail-02&amp;view=1");
+    expect(html).toContain("data-meowcss-color-scheme");
+    expect(html).not.toContain("docs-sidebar");
+  });
+
+  test("Markdown carries the host contract, the files and their source per category", () => {
+    const markdown = blockCategoryMarkdown(category, [block]);
+    expect(markdown).toContain("## list-detail-02");
+    expect(markdown).toContain("Supply records and selection handling.");
+    expect(markdown).toContain("blocks/console-parts.tsx");
+    expect(markdown).toContain("export const task = 1;");
+    expect(markdown).toContain("(shared with other blocks)");
+    expect(blocksIndexMarkdown([block])).toContain("(/blocks/list-detail.md#list-detail-02)");
   });
 
   test("keeps source containing code fences intact in Markdown", () => {
     const source = "const example = ````sample````;";
-    const output = blockMarkdown({ ...block, files: [{ ...block.files[0]!, source }] });
-    expect(output).toContain(`\`\`\`\`tsx\n${source}\n\`\`\`\``);
+    const output = blockCategoryMarkdown(category, [
+      { ...block, files: [{ ...block.files[0]!, source }] },
+    ]);
+    expect(output).toContain(`\`\`\`\`\`tsx\n${source}\n\`\`\`\`\``);
   });
 
-  test("publishes the block page, Markdown, and searchable reading text from one entry", () => {
+  test("publishes the index, the category page and its Markdown", () => {
     const state: DocsState = {
       catalog: buildCatalog([]),
       packages: [],
@@ -67,17 +111,12 @@ describe("block pages", () => {
       blocks: [block],
     };
     const pages = withMarkdown(buildPages(state, [], docsTheme), state, []);
-    const index = pages.find((entry) => entry.path === "blocks");
-    const page = pages.find((entry) => entry.path === block.path);
-    expect(index?.markdown).toContain("/blocks/task-workbench.md");
+    expect(pages.find((entry) => entry.path === "blocks")?.markdown).toContain(
+      "/blocks/list-detail.md",
+    );
+    const page = pages.find((entry) => entry.path === "blocks/list-detail");
     expect(page?.markdown).toContain("export const task = 1;");
-    const entry = searchEntryFor("/blocks/task-workbench/", page!.html);
-    expect(entry?.title).toBe("Task Workbench");
-    expect(entry?.text).toContain("Supply records and selection handling.");
-    expect(entry?.sections.map((section) => section.title)).toEqual([
-      "Preview",
-      "Connect your app",
-      "Source",
-    ]);
+    expect(page?.html).toContain("Task workbench");
+    expect(pages.some((entry) => entry.path.startsWith("view/"))).toBe(false);
   });
 });

@@ -27,7 +27,7 @@ test("a native label focuses the control while live help and error update in pla
 test("the FormCard block forwards Field help and validity to its native inputs", async ({
   page,
 }) => {
-  await page.goto("/canvas.html?story=console-block-form");
+  await page.goto("/canvas.html?story=block-settings-02");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   const directory = page.getByRole("textbox", { name: "Working directory" });
   await expect(directory).toHaveAccessibleDescription(

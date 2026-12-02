@@ -1,77 +1,100 @@
 import { describe, expect, test } from "bun:test";
 import type { StoryEntry } from "meowbook";
-import type { RegistryManifest } from "../../../scripts/registry";
-import { BLOCK_PREVIEWS, buildBlockCatalog } from "../blocks";
+import {
+  blockCategories,
+  blocks as definitions,
+  featuredBlocks,
+  type BlockDefinition,
+} from "../../../packages/meowtail/blocks/catalog";
+import { buildBlockCatalog, blocksByCategory } from "../blocks";
 
-function fixture() {
-  const stories: StoryEntry[] = Object.values(BLOCK_PREVIEWS).map(({ story }) => ({
-    id: story,
-    title: story,
-    file: `/stories/${story}.stories.tsx`,
-    exportName: "Story",
-    line: 1,
-  }));
-  const items: RegistryManifest["items"] = Object.keys(BLOCK_PREVIEWS).map((name) => ({
-    name,
-    type: "registry:block",
-    title: name,
-    description: `The ${name} block.`,
-    files: [{ path: `blocks/${name}.tsx`, type: "registry:block" }],
-    dependencies: ["meowtail"],
-  }));
-  items.push({
-    name: "shared",
-    type: "registry:block",
-    files: [{ path: "blocks/shared.tsx", target: "ui/shared.tsx", type: "registry:block" }],
-    dependencies: ["meowjsx"],
-  });
-  items.find((item) => item.name === "task-workbench")!.registryDependencies = ["shared"];
-  const registry: RegistryManifest = { name: "test", homepage: "https://example.org", items };
-  return { stories, registry };
-}
+const story = (id: string): StoryEntry => ({
+  id,
+  title: id,
+  file: `/stories/${id}.stories.tsx`,
+  exportName: "Story",
+  line: 1,
+});
+const storiesFor = (list: readonly BlockDefinition[]) =>
+  list.map((block) => story(`block-${block.name}`));
 
 describe("the block catalog", () => {
-  test("joins each preview to its registry entry and includes installed dependency files", async () => {
-    const { registry, stories } = fixture();
-    const entries = await buildBlockCatalog(registry, stories, async (path) => `Source ${path}`);
-    const block = entries.find((entry) => entry.name === "task-workbench")!;
-    expect(block.path).toBe("blocks/task-workbench");
-    expect(block.story.id).toBe("console-block-tasks");
-    expect(block.registryDependencies).toEqual(["shared"]);
-    expect(block.dependencies).toEqual(["meowjsx", "meowtail"]);
-    expect(block.files).toEqual([
-      { path: "ui/shared.tsx", source: "Source blocks/shared.tsx", item: "shared" },
-      {
-        path: "blocks/task-workbench.tsx",
-        source: "Source blocks/task-workbench.tsx",
-        item: "task-workbench",
-      },
+  test("joins every block to its story and marks the shared files", async () => {
+    const entries = await buildBlockCatalog(
+      definitions,
+      blockCategories,
+      storiesFor(definitions),
+      async (path) => `Source of ${path}`,
+    );
+    expect(entries).toHaveLength(definitions.length);
+    const block = entries.find((entry) => entry.name === "list-detail-02")!;
+    expect(block.story.id).toBe("block-list-detail-02");
+    expect(block.files.map((file) => [file.path, file.shared])).toEqual([
+      ["blocks/task-workbench.tsx", false],
+      ["blocks/console-parts.tsx", true],
     ]);
-    expect(entries.some((entry) => entry.name === "shared")).toBe(false);
+    expect(block.files[0]!.source).toBe("Source of blocks/task-workbench.tsx");
   });
 
-  test("fails if a preview disappears", async () => {
-    const { registry, stories } = fixture();
-    await expect(buildBlockCatalog(registry, [], async () => "")).rejects.toThrow("has no story");
-    registry.items = registry.items.filter((item) => item.name !== "console-shell");
-    await expect(buildBlockCatalog(registry, stories, async () => "")).rejects.toThrow(
-      "has no registry block",
+  test("lists the categories that have blocks in the catalog order", async () => {
+    const entries = await buildBlockCatalog(
+      definitions,
+      blockCategories,
+      storiesFor(definitions),
+      async () => "",
     );
+    const order = blockCategories.map((category) => category.id as string);
+    const listed = blocksByCategory(entries).map((group) => group.category.id as string);
+    expect(listed).toEqual(order.filter((id) => listed.includes(id)));
   });
 
-  test("fails if registry dependencies cannot produce an unambiguous installed file set", async () => {
-    const { registry, stories } = fixture();
-    registry.items.find((item) => item.name === "shared")!.registryDependencies = [
-      "task-workbench",
-    ];
-    await expect(buildBlockCatalog(registry, stories, async () => "")).rejects.toThrow(
-      "Circular registry dependency",
-    );
-    registry.items.find((item) => item.name === "shared")!.registryDependencies = [];
-    registry.items.find((item) => item.name === "task-workbench")!.files[0]!.target =
-      "ui/shared.tsx";
-    await expect(buildBlockCatalog(registry, stories, async () => "")).rejects.toThrow(
-      "Duplicate block file target",
-    );
+  test("fails when a block has no story", async () => {
+    await expect(
+      buildBlockCatalog(definitions, blockCategories, [], async () => ""),
+    ).rejects.toThrow("has no story");
+  });
+
+  test("fails when a block has no category", async () => {
+    await expect(
+      buildBlockCatalog(
+        definitions,
+        blockCategories.filter((category) => category.id !== "sidebar"),
+        storiesFor(definitions),
+        async () => "",
+      ),
+    ).rejects.toThrow("has no category");
+  });
+
+  test("fails when a block lists a file that does not exist", async () => {
+    await expect(
+      buildBlockCatalog(definitions, blockCategories, storiesFor(definitions), async (path) => {
+        if (path.endsWith("navigation-data.tsx")) throw new Error("ENOENT");
+        return "";
+      }),
+    ).rejects.toThrow("lists a file that does not exist: blocks/navigation-data.tsx");
+  });
+
+  test("fails for a block story the catalog does not list and a missing featured block", async () => {
+    await expect(
+      buildBlockCatalog(
+        definitions,
+        blockCategories,
+        [...storiesFor(definitions), story("block-sidebar-99")],
+        async () => "",
+      ),
+    ).rejects.toThrow('Story "block-sidebar-99" has no block');
+    await expect(
+      buildBlockCatalog(definitions, blockCategories, storiesFor(definitions), async () => "", [
+        "sidebar-99",
+      ]),
+    ).rejects.toThrow('Featured block "sidebar-99"');
+  });
+
+  test("keeps names unique, numbered by category and featured blocks listed", () => {
+    const names = definitions.map((block) => block.name);
+    expect(new Set(names).size).toBe(names.length);
+    for (const block of definitions)
+      expect(block.name).toMatch(new RegExp(`^${block.category}-\\d\\d$`));
+    for (const name of featuredBlocks) expect(names).toContain(name);
   });
 });

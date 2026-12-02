@@ -63,7 +63,12 @@ function chosenTheme(): GalleryTheme {
  * leaves it out and follows the reader's system scheme.
  */
 function isEmbedded(): boolean {
-  return new URLSearchParams(location.search).has("embedded");
+  const query = new URLSearchParams(location.search);
+  return query.has("embedded") || query.has("view");
+}
+/** A full-screen view shows one story at page size, with no inset and no gallery chrome. */
+function isView(): boolean {
+  return new URLSearchParams(location.search).has("view");
 }
 const embeddedThemeTokens: ReadonlyArray<readonly [Exclude<GalleryTheme, "standard">, TokenSet]> = [
   ["journal", journalUiTokens],
@@ -153,9 +158,11 @@ const preview: PreviewEnvironment = ({ root, onCleanup }) => {
   }
   if (embedded) {
     scope.dataset.workshopEmbedded = "";
+    if (isView()) scope.dataset.workshopView = "";
     onCleanup(() => {
       root.classList.remove("meowui-story");
       delete scope.dataset.workshopEmbedded;
+      delete scope.dataset.workshopView;
     });
     return defaultRuntime;
   }

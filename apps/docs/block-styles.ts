@@ -1,77 +1,169 @@
 import { css } from "meowcss/meowjsx";
 import { uiTokens } from "meowtail/theme";
 
-/** Layout owned by the documentation site's block catalog. */
+/** Layout owned by the documentation site's Blocks pages and their viewer. */
 export const blockStyles = css`
-  .docs-block-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-    gap: ${uiTokens.space.section};
+  .docs-block-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: ${uiTokens.space.group};
+    margin-block-end: ${uiTokens.space.section};
   }
-  .docs-block-card {
-    min-width: 0;
-    padding: ${uiTokens.space.panel};
-    border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
-    border-radius: ${uiTokens.radius.card};
-    background: ${uiTokens.surface.raised};
-  }
-  .docs-block-card-title {
-    margin: 0 0 ${uiTokens.space.group};
-    font-size: ${uiTokens.type.body};
-  }
-  .docs-block-card-description {
-    margin: 0;
+  .docs-block-category {
+    padding: 4px 12px;
+    border-radius: ${uiTokens.radius.controlSmall};
     color: ${uiTokens.ink.secondary};
     font-size: ${uiTokens.type.label};
   }
-  .docs-block-preview {
-    overflow: hidden;
+  .docs-block-category:hover {
+    color: ${uiTokens.ink.primary};
+  }
+  .docs-block-category[aria-current] {
+    background: ${uiTokens.surface.fill};
+    color: ${uiTokens.ink.primary};
+    font-weight: ${uiTokens.type.weight.medium};
+  }
+  .docs-block-list {
+    min-width: 0;
+  }
+  .docs-block {
+    min-width: 0;
+    scroll-margin-top: ${uiTokens.space.panel};
     border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
     border-radius: ${uiTokens.radius.card};
-    background: ${uiTokens.surface.canvas};
+    background: ${uiTokens.surface.raised};
+    overflow: hidden;
   }
-  .docs-block-preview-bar {
+  .docs-block-tabs {
+    display: block;
+  }
+  .docs-block-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: ${uiTokens.space.group};
-    padding: ${uiTokens.space.group};
+    gap: ${uiTokens.space.group} ${uiTokens.space.section};
+    padding: ${uiTokens.space.group} ${uiTokens.space.section};
     border-bottom: ${uiTokens.line.width} solid ${uiTokens.line.divider};
   }
-  .docs-block-preview-modes {
+  .docs-block-heading {
+    flex: 1 1 220px;
+    min-width: 0;
+  }
+  .docs-block-title {
+    margin: 0;
+    font-size: ${uiTokens.type.body};
+    font-weight: ${uiTokens.type.weight.semibold};
+  }
+  .docs-block-description {
+    margin: 0;
+    color: ${uiTokens.ink.secondary};
+    font-size: ${uiTokens.type.label};
+    line-height: ${uiTokens.type.line.label};
+  }
+  .docs-block-tools {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: ${uiTokens.space.group};
-  }
-  .docs-block-preview-choice[data-active] {
-    background: ${uiTokens.surface.fill};
-    border-radius: ${uiTokens.radius.controlSmall};
-  }
-  .docs-block-preview-window {
-    overflow: auto;
     min-width: 0;
+  }
+  .docs-block-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  [data-block-action="copy"] > svg:last-child,
+  [data-block-action="copy"][data-copied] > svg:first-child {
+    display: none;
+  }
+  [data-block-action="copy"][data-copied] > svg:last-child {
+    display: block;
+    color: ${uiTokens.status.success};
+  }
+  /* Without the page script both panels stay readable and the controls that need it stay out. */
+  [data-docs-tabs=""].docs-block-tabs .docs-block-tools > [role="tablist"],
+  [data-docs-tabs=""].docs-block-tabs .docs-block-viewports {
+    display: none;
+  }
+  [data-docs-tabs=""].docs-block-tabs [role="tabpanel"][hidden] {
+    display: block !important;
+  }
+  /* The viewport controls and reload belong to the preview. */
+  .docs-block[data-view="code"] .docs-block-viewports,
+  .docs-block[data-view="code"] [data-block-action="reload"] {
+    display: none;
+  }
+  .docs-block-stage {
+    padding: ${uiTokens.space.group} 20px ${uiTokens.space.group} ${uiTokens.space.group};
     background: ${uiTokens.surface.canvas};
   }
-  .docs-block-preview-frame {
+  .docs-block-window {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+  }
+  .docs-block-frame {
     display: block;
     width: 100%;
-    height: 680px;
-    border: 0;
+    border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
+    border-radius: ${uiTokens.radius.card};
+    background: ${uiTokens.surface.canvas};
   }
-  .docs-block-preview[data-preview-mode="phone"] .docs-block-preview-frame {
-    width: min(100%, 390px);
-    margin-inline: auto;
+  .docs-block[data-resizing] .docs-block-frame {
+    pointer-events: none;
   }
-  .docs-block-preview[data-preview-mode="embedded"] .docs-block-preview-frame {
-    min-width: 900px;
+  .docs-block-handle {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: -16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    cursor: ew-resize;
+    touch-action: none;
   }
-  .docs-block-dependency {
+  .docs-block-handle::before {
+    content: "";
+    width: 4px;
+    height: 48px;
+    border-radius: ${uiTokens.radius.full};
+    background: ${uiTokens.line.control};
+  }
+  .docs-block-handle:hover::before,
+  .docs-block-handle:focus-visible::before,
+  .docs-block[data-resizing] .docs-block-handle::before {
+    background: ${uiTokens.accent.base};
+  }
+  .docs-block-code {
+    display: grid;
+    gap: ${uiTokens.space.group};
+    padding: ${uiTokens.space.group};
     min-width: 0;
   }
-  .docs-block-dependency-title {
-    cursor: pointer;
-    padding-block: ${uiTokens.space.group};
+  .docs-block-contract p {
+    margin: 0;
+    color: ${uiTokens.ink.secondary};
+    font-size: ${uiTokens.type.label};
+    line-height: ${uiTokens.type.line.label};
+  }
+  .docs-block-contract strong {
+    color: ${uiTokens.ink.primary};
+    font-weight: ${uiTokens.type.weight.medium};
+  }
+  .docs-block-files {
+    display: grid;
+    grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+    gap: ${uiTokens.space.group};
+    align-items: start;
+  }
+  .docs-block-sources {
+    min-width: 0;
+  }
+  @media (max-width: 720px) {
+    .docs-block-files {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 `;

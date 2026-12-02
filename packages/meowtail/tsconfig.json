@@ -9,7 +9,8 @@
     "tests/**/*.tsx",
     "prototypes/**/*.ts",
     "prototypes/**/*.tsx",
-    "registry/**/*.tsx",
+    "blocks/**/*.ts",
+    "blocks/**/*.tsx",
     "*.ts"
   ]
 }

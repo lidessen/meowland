@@ -7,7 +7,7 @@ import { createMeowtail } from "meowtail";
 import {
   NavigationData as SidebarContent,
   type BlockNavigationItem,
-} from "../../../registry/blocks/navigation-data";
+} from "../../../blocks/navigation-data";
 
 const dom = new Window() as unknown as Record<string, unknown>;
 for (const key of [

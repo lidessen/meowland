@@ -1,0 +1,263 @@
+/**
+ * The block catalog: every complete screen the documentation site shows under Blocks.
+ *
+ * A block is host code. It composes public Meowtail components, keeps its own scenario data and
+ * is copied into an application as source. The docs build, `llms.txt` and the checks read this
+ * list; nothing else describes a block. Names are stable once published: `<category>-<nn>`.
+ */
+
+export type BlockCategoryId =
+  | "sidebar"
+  | "dashboard"
+  | "chat"
+  | "list-detail"
+  | "table"
+  | "settings"
+  | "login"
+  | "status"
+  | "docs";
+
+export interface BlockCategory {
+  id: BlockCategoryId;
+  title: string;
+  description: string;
+}
+
+/** The categories in the order the site lists them. */
+export const blockCategories: readonly BlockCategory[] = [
+  {
+    id: "sidebar",
+    title: "Sidebar",
+    description: "Application frames built around navigation.",
+  },
+  {
+    id: "dashboard",
+    title: "Dashboard",
+    description: "Overview pages: figures, charts, queues and progress.",
+  },
+  {
+    id: "chat",
+    title: "Chat",
+    description: "Conversations with an agent, prompt composers and run detail.",
+  },
+  {
+    id: "list-detail",
+    title: "List-detail",
+    description: "A list of records beside the one record that is open.",
+  },
+  {
+    id: "table",
+    title: "Table",
+    description: "Tabular pages with filters, selection and row actions.",
+  },
+  {
+    id: "settings",
+    title: "Settings",
+    description: "Forms for preferences and operational settings.",
+  },
+  {
+    id: "login",
+    title: "Login",
+    description: "Sign-in pages.",
+  },
+  {
+    id: "status",
+    title: "Status",
+    description: "Not found, error and empty-workspace pages.",
+  },
+  {
+    id: "docs",
+    title: "Docs",
+    description: "Documentation layouts.",
+  },
+];
+
+/** The packages every block imports. */
+const PACKAGES = ["meowjsx", "meowtail"] as const;
+
+export interface BlockDefinition {
+  /** `<category>-<nn>`. The story id is `block-<name>` and the full-screen page is `/view/<name>/`. */
+  name: string;
+  title: string;
+  description: string;
+  category: BlockCategoryId;
+  /** The height, in pixels, of the preview frame on a category page. */
+  height: number;
+  /** What the host connects: data, actions and navigation. */
+  host: string;
+  /**
+   * The files the block needs, relative to the Meowtail package. The first is the block's own file;
+   * the rest are shared with other blocks and listed on every block that imports them.
+   */
+  files: readonly [string, ...string[]];
+  dependencies: readonly string[];
+}
+
+/** The Meowbook story that renders a block. */
+export function blockStoryId(name: string): string {
+  return `block-${name}`;
+}
+
+/** The blocks the index shows first, in order. */
+export const featuredBlocks: readonly string[] = ["chat-01"];
+
+const NAVIGATION = "blocks/navigation-data.tsx";
+const CONSOLE_PARTS = "blocks/console-parts.tsx";
+
+export const blocks: readonly BlockDefinition[] = [
+  {
+    name: "sidebar-01",
+    title: "Workbench with grouped navigation",
+    description: "Grouped navigation and a main content region.",
+    category: "sidebar",
+    height: 640,
+    host: "Supply the navigation groups, the active destination, the header actions and the main content.",
+    files: ["blocks/workbench-shell.tsx", NAVIGATION],
+    dependencies: PACKAGES,
+  },
+  {
+    name: "sidebar-04",
+    title: "Console frame",
+    description: "The console frame: sidebar on the canvas, content on an inset panel.",
+    category: "sidebar",
+    height: 680,
+    host: "Supply navigation, the active destination, page content, and navigation actions.",
+    files: ["blocks/console-shell.tsx", NAVIGATION],
+    dependencies: PACKAGES,
+  },
+  {
+    name: "dashboard-02",
+    title: "System status",
+    description: "System figures, waiting work and recent runs.",
+    category: "dashboard",
+    height: 760,
+    host: "Supply system figures, waiting work, recent runs, component instances, and actions.",
+    files: ["blocks/system-status.tsx", CONSOLE_PARTS],
+    dependencies: PACKAGES,
+  },
+  {
+    name: "dashboard-03",
+    title: "Coordination board",
+    description: "Goals off track and findings beside active runs and the queue.",
+    category: "dashboard",
+    height: 760,
+    host: "Supply goals, findings, active runs, queue entries, and the corresponding actions.",
+    files: ["blocks/coordination-board.tsx", CONSOLE_PARTS],
+    dependencies: PACKAGES,
+  },
+  {
+    name: "dashboard-04",
+    title: "Goal tracker",
+    description: "Goal cards with milestones, filtered by status.",
+    category: "dashboard",
+    height: 720,
+    host: "Supply goals, milestones, status choices, and actions for opening a goal.",
+    files: ["blocks/goal-tracker.tsx"],
+    dependencies: PACKAGES,
+  },
+  {
+    name: "chat-01",
+    title: "Agent chat",
+    description: "A conversation with a coding agent: reasoning, tools, plan.",
+    category: "chat",
+    height: 780,
+    host: "Supply conversation turns, agent activity, optional context, and message submission.",
+    files: ["blocks/agent-chat.tsx", CONSOLE_PARTS],
+    dependencies: PACKAGES,
+  },
+  {
+    name: "chat-03",
+    title: "Task composer",
+    description: "Starting work from one prompt, with references and run choices.",
+    category: "chat",
+    height: 720,
+    host: "Supply the draft, context references, execution choices, and submission handling.",
+    files: ["blocks/task-composer.tsx"],
+    dependencies: PACKAGES,
+  },
+  {
+    name: "chat-04",
+    title: "Run detail",
+    description: "One agent run: figures, progress, steps and the step log.",
+    category: "chat",
+    height: 720,
+    host: "Supply run statistics, progress, steps, and the selected step's output.",
+    files: ["blocks/run-detail.tsx", CONSOLE_PARTS],
+    dependencies: PACKAGES,
+  },
+  {
+    name: "list-detail-01",
+    title: "Searchable list with detail",
+    description: "A searchable list with a detail pane.",
+    category: "list-detail",
+    height: 560,
+    host: "Supply the list groups, the selection and search state, and the detail content.",
+    files: ["blocks/list-and-detail.tsx", NAVIGATION],
+    dependencies: PACKAGES,
+  },
+  {
+    name: "list-detail-02",
+    title: "Task workbench",
+    description: "Grouped records beside a document and its properties.",
+    category: "list-detail",
+    height: 760,
+    host: "Supply grouped records, selection and search state, detail content, and back navigation.",
+    files: ["blocks/task-workbench.tsx", CONSOLE_PARTS],
+    dependencies: PACKAGES,
+  },
+  {
+    name: "list-detail-03",
+    title: "Definition catalog",
+    description: "Definitions with load problems and one definition's detail.",
+    category: "list-detail",
+    height: 760,
+    host: "Supply definitions, load problems, selected details, and the host's navigation actions.",
+    files: ["blocks/definition-catalog.tsx", CONSOLE_PARTS],
+    dependencies: PACKAGES,
+  },
+  {
+    name: "list-detail-04",
+    title: "Inbox triage",
+    description: "An inbox that puts decisions first.",
+    category: "list-detail",
+    height: 760,
+    host: "Supply the inbox records grouped by what needs a decision, the selection, and the open record's actions.",
+    files: ["blocks/task-workbench.tsx", CONSOLE_PARTS],
+    dependencies: PACKAGES,
+  },
+  {
+    name: "table-02",
+    title: "Resource list",
+    description: "Capacity-limited resources counted by state, with row actions.",
+    category: "table",
+    height: 760,
+    host: "Supply resource records, their limits and states, and the actions available for each.",
+    files: ["blocks/resource-list.tsx"],
+    dependencies: PACKAGES,
+  },
+  {
+    name: "settings-02",
+    title: "Operational form",
+    description: "A short operational form in a card.",
+    category: "settings",
+    height: 640,
+    host: "Supply fields and their values, submission handling, and optional cancel behavior.",
+    files: ["blocks/form-card.tsx"],
+    dependencies: PACKAGES,
+  },
+  {
+    name: "docs-01",
+    title: "Documentation layout",
+    description: "Documentation navigation, content and outline.",
+    category: "docs",
+    height: 640,
+    host: "Supply the navigation and outline groups, the active page, and the page content.",
+    files: ["blocks/docs-shell.tsx", NAVIGATION],
+    dependencies: PACKAGES,
+  },
+];
+
+/** A block by name, or undefined. */
+export function findBlock(name: string): BlockDefinition | undefined {
+  return blocks.find((block) => block.name === name);
+}

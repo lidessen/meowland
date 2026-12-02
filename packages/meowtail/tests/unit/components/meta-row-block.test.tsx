@@ -4,7 +4,7 @@ import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { createMeowtail } from "meowtail";
-import { ListAndDetail } from "../../../registry/blocks/list-and-detail";
+import { ListAndDetail } from "../../../blocks/list-and-detail";
 
 const dom = new Window();
 for (const key of ["document", "HTMLElement", "Element", "Node", "MutationObserver"])

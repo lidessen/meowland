@@ -1,7 +1,7 @@
 import type {
   BlockNavigationGroup as SidebarGroup,
   BlockNavigationItem,
-} from "../registry/blocks/navigation-data";
+} from "../blocks/navigation-data";
 import { h, type Child } from "meowjsx";
 import { derived, mapSignal, signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
@@ -28,17 +28,18 @@ import {
   SegmentedControlItemLabel,
   SegmentedControlItemCount,
 } from "meowtail";
-import { ConsoleShell } from "../registry/blocks/console-shell";
-import { TaskWorkbench } from "../registry/blocks/task-workbench";
-import { RunDetail } from "../registry/blocks/run-detail";
-import { ResourceList } from "../registry/blocks/resource-list";
-import { AgentChat, type AgentTurn } from "../registry/blocks/agent-chat";
-import { TaskComposer, type ComposerChip } from "../registry/blocks/task-composer";
-import { CoordinationBoard } from "../registry/blocks/coordination-board";
-import { GoalTracker } from "../registry/blocks/goal-tracker";
-import { DefinitionCatalog, DefinitionDetail } from "../registry/blocks/definition-catalog";
-import { SystemStatus, WorkSummary } from "../registry/blocks/system-status";
-import { FormCard } from "../registry/blocks/form-card";
+import { BlockFrame } from "./block-frame";
+import { ConsoleShell } from "../blocks/console-shell";
+import { TaskWorkbench } from "../blocks/task-workbench";
+import { RunDetail } from "../blocks/run-detail";
+import { ResourceList } from "../blocks/resource-list";
+import { AgentChat, type AgentTurn } from "../blocks/agent-chat";
+import { TaskComposer, type ComposerChip } from "../blocks/task-composer";
+import { CoordinationBoard } from "../blocks/coordination-board";
+import { GoalTracker } from "../blocks/goal-tracker";
+import { DefinitionCatalog, DefinitionDetail } from "../blocks/definition-catalog";
+import { SystemStatus, WorkSummary } from "../blocks/system-status";
+import { FormCard } from "../blocks/form-card";
 import { IconSource } from "meowtail/icons";
 import { Cpu, Folder } from "meowtail/icons/lucide";
 import {
@@ -49,7 +50,7 @@ import {
   RecordDocument,
   StateMark,
   type ConsoleRecordGroup,
-} from "../registry/blocks/console-parts";
+} from "../blocks/console-parts";
 
 /* Example records from an agent console; the blocks take any host data of this shape. */
 const navigation: SidebarGroup[] = [
@@ -123,24 +124,6 @@ const agentsNow = (
     <Text variant="caption">Daemon up 3h 12m</Text>
   </Stack>
 );
-
-function Frame(props: { children?: Child }) {
-  return (
-    <div
-      style={{
-        height: "min(780px, var(--workshop-story-height))",
-        minHeight: 0,
-        overflow: "auto",
-        padding: "8px",
-        background: "var(--ui-surface-canvas)",
-        border: "1px solid var(--ui-line-edge)",
-        borderRadius: "var(--ui-radius-card)",
-      }}
-    >
-      {props.children}
-    </div>
-  );
-}
 
 const taskGroups: ConsoleRecordGroup[] = [
   {
@@ -258,8 +241,8 @@ function Filters(props: { options: readonly [string, string, number][]; value: s
 }
 
 export const ConsoleTasksBlockStory = defineStory({
-  id: "console-block-tasks",
-  title: "Console Blocks · Tasks",
+  id: "block-list-detail-02",
+  title: "Task Workbench · Task list, document and properties",
   group: "Composition examples",
   groupOrder: 110,
   variant: "Task list, document and properties",
@@ -278,7 +261,7 @@ export const ConsoleTasksBlockStory = defineStory({
     const selected = signal(taskGroups[0]!.records[0]!);
     const open = signal(true);
     return (
-      <Frame>
+      <BlockFrame>
         <ConsoleShell
           workspace="Workcells"
           navigationLabel="Console"
@@ -406,13 +389,13 @@ export const ConsoleTasksBlockStory = defineStory({
             )}
           />
         </ConsoleShell>
-      </Frame>
+      </BlockFrame>
     );
   },
 });
 
 export const ConsoleInboxBlockStory = defineStory({
-  id: "console-block-inbox",
+  id: "block-list-detail-04",
   title: "Inbox Triage · Decisions first",
   group: "Composition examples",
   groupOrder: 110,
@@ -421,7 +404,7 @@ export const ConsoleInboxBlockStory = defineStory({
     "An inbox grouped by what needs a decision; the open record leads with the failed run and its next actions.",
   covers: ["ConsoleShell", "TaskWorkbench", "Alert with an excerpt", "AcceptancePlan", "FollowUp"],
   render: () => (
-    <Frame>
+    <BlockFrame>
       <ConsoleShell
         workspace="Workcells"
         navigationLabel="Console"
@@ -538,13 +521,13 @@ export const ConsoleInboxBlockStory = defineStory({
           ])}
         />
       </ConsoleShell>
-    </Frame>
+    </BlockFrame>
   ),
 });
 
 export const ConsoleRunBlockStory = defineStory({
-  id: "console-block-run",
-  title: "Console Blocks · Run detail",
+  id: "block-chat-04",
+  title: "Run Detail · Steps and step log",
   group: "Composition examples",
   groupOrder: 110,
   variant: "Running run with steps and log",
@@ -552,7 +535,7 @@ export const ConsoleRunBlockStory = defineStory({
     "RunDetail inside the console shell: summary figures, a progress strip, the steps as tool calls and the log of the running step.",
   covers: ["ConsoleShell", "RunDetail", "Stat", "Progress", "Tool", "Terminal"],
   render: () => (
-    <Frame>
+    <BlockFrame>
       <ConsoleShell
         workspace="Workcells"
         navigationLabel="Console"
@@ -604,13 +587,13 @@ export const ConsoleRunBlockStory = defineStory({
           ]}
         />
       </ConsoleShell>
-    </Frame>
+    </BlockFrame>
   ),
 });
 
 export const ConsoleCellsBlockStory = defineStory({
-  id: "console-block-cells",
-  title: "Console Blocks · Cells",
+  id: "block-table-02",
+  title: "Resource List · Cells by state",
   group: "Composition examples",
   groupOrder: 110,
   variant: "Agent cells with allowance meters",
@@ -618,7 +601,7 @@ export const ConsoleCellsBlockStory = defineStory({
     "ResourceList inside the console shell: cells counted by state beside the page actions, then one row per cell with its tags, state, actions, a bar per allowance window, its facts and what needs doing.",
   covers: ["ConsoleShell", "ResourceList", "Status", "StatusDot", "Progress", "Badge", "Separator"],
   render: () => (
-    <Frame>
+    <BlockFrame>
       <ConsoleShell
         workspace="Workcells"
         navigationLabel="Console"
@@ -697,13 +680,13 @@ export const ConsoleCellsBlockStory = defineStory({
           ]}
         />
       </ConsoleShell>
-    </Frame>
+    </BlockFrame>
   ),
 });
 
 export const ConsoleChatBlockStory = defineStory({
-  id: "console-block-chat",
-  title: "Console Blocks · Agent chat",
+  id: "block-chat-01",
+  title: "Agent Chat · Reasoning, tools and plan",
   group: "Composition examples",
   groupOrder: 110,
   variant: "A conversation with a working agent",
@@ -853,7 +836,7 @@ export const ConsoleChatBlockStory = defineStory({
       },
     ]);
     return (
-      <Frame>
+      <BlockFrame>
         <ConsoleShell
           workspace="Workcells"
           navigationLabel="Console"
@@ -908,7 +891,7 @@ export const ConsoleChatBlockStory = defineStory({
             ])}
           />
         </ConsoleShell>
-      </Frame>
+      </BlockFrame>
     );
   },
 });
@@ -1128,8 +1111,8 @@ function ComposerExample() {
 }
 
 export const ConsoleComposerBlockStory = defineStory({
-  id: "console-block-composer",
-  title: "Console Blocks · Task composer",
+  id: "block-chat-03",
+  title: "Task Composer · References and run choices",
   group: "Composition examples",
   groupOrder: 110,
   variant: "Starting agent work from one prompt",
@@ -1137,7 +1120,7 @@ export const ConsoleComposerBlockStory = defineStory({
     "TaskComposer inside the console shell: a heading for where the task goes, the composer with context chips for its parent and references, project, runner and model choices in its bottom row, more ways to submit behind a menu, and starter prompts while the draft is empty.",
   covers: ["TaskComposer", "ComposerPanel", "Select", "context chips", "starter prompts"],
   render: () => (
-    <Frame>
+    <BlockFrame>
       <ConsoleShell
         workspace="Workcells"
         navigationLabel="Console"
@@ -1150,13 +1133,13 @@ export const ConsoleComposerBlockStory = defineStory({
       >
         <ComposerExample />
       </ConsoleShell>
-    </Frame>
+    </BlockFrame>
   ),
 });
 
 /* The remaining console pages as blocks: board, goals, definitions, system and forms. */
 const shell = (activeId: string, title: string, children: Child) => (
-  <Frame>
+  <BlockFrame>
     <ConsoleShell
       workspace="Workcells"
       navigationLabel="Console"
@@ -1169,12 +1152,12 @@ const shell = (activeId: string, title: string, children: Child) => (
     >
       {children}
     </ConsoleShell>
-  </Frame>
+  </BlockFrame>
 );
 
 export const ConsoleBoardBlockStory = defineStory({
-  id: "console-block-board",
-  title: "Console Blocks · Coordination board",
+  id: "block-dashboard-03",
+  title: "Coordination Board · Goals, findings and runs",
   group: "Composition examples",
   groupOrder: 110,
   variant: "Attention beside what is moving",
@@ -1251,8 +1234,8 @@ export const ConsoleBoardBlockStory = defineStory({
 });
 
 export const ConsoleGoalsBlockStory = defineStory({
-  id: "console-block-goals",
-  title: "Console Blocks · Goal tracker",
+  id: "block-dashboard-04",
+  title: "Goal Tracker · Milestones by status",
   group: "Composition examples",
   groupOrder: 110,
   variant: "Goals with their milestones",
@@ -1297,8 +1280,8 @@ export const ConsoleGoalsBlockStory = defineStory({
 });
 
 export const ConsoleDefinitionsBlockStory = defineStory({
-  id: "console-block-definitions",
-  title: "Console Blocks · Definitions",
+  id: "block-list-detail-03",
+  title: "Definition Catalog · Load problems and detail",
   group: "Composition examples",
   groupOrder: 110,
   variant: "A catalog and one definition",
@@ -1370,8 +1353,8 @@ export const ConsoleDefinitionsBlockStory = defineStory({
 });
 
 export const ConsoleSystemBlockStory = defineStory({
-  id: "console-block-system",
-  title: "Console Blocks · System status",
+  id: "block-dashboard-02",
+  title: "System Status · Figures and recent runs",
   group: "Composition examples",
   groupOrder: 110,
   variant: "The host at a glance",
@@ -1450,8 +1433,8 @@ export const ConsoleSystemBlockStory = defineStory({
 });
 
 export const ConsoleFormBlockStory = defineStory({
-  id: "console-block-form",
-  title: "Console Blocks · Form card",
+  id: "block-settings-02",
+  title: "Operational Form · Short form in a card",
   group: "Composition examples",
   groupOrder: 110,
   variant: "An operational form",

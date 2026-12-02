@@ -24,7 +24,7 @@ test("the Agent Chat preview reflows inside a wide page and sends a follow-up", 
   page,
 }) => {
   await page.setViewportSize({ width: 1540, height: 844 });
-  await openStory(page, "console-block-chat");
+  await openStory(page, "block-chat-01");
   const properties = page.locator('[aria-label="Properties"]');
   const draft = page.getByRole("textbox", { name: "Message claude" });
   await expect(properties).toBeVisible();
@@ -53,7 +53,7 @@ test("task and inbox previews fit 390px and Run Detail keeps its log in the layo
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 820 });
-  for (const story of ["console-block-tasks", "console-block-inbox", "console-block-run"]) {
+  for (const story of ["block-list-detail-02", "block-list-detail-04", "block-chat-04"]) {
     await openStory(page, story);
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -161,7 +161,7 @@ for (const density of ["comfortable", "compact"] as const) {
     page,
   }) => {
     await page.setViewportSize({ width: 430, height: 844 });
-    await openStory(page, "console-block-tasks");
+    await openStory(page, "block-list-detail-02");
     await setDensity(page, density);
 
     const input = page.locator('input[aria-label="Search tasks"]');
@@ -229,7 +229,7 @@ for (const density of ["comfortable", "compact"] as const) {
 
 test("TaskWorkbench lets a reader open a record and return to the list", async ({ page }) => {
   await page.setViewportSize({ width: 430, height: 844 });
-  await openStory(page, "console-block-tasks");
+  await openStory(page, "block-list-detail-02");
 
   const back = page.getByRole("button", { name: "Tasks", exact: true });
   const search = page.getByRole("searchbox", { name: "Search tasks", exact: true });
@@ -262,7 +262,7 @@ test("TaskWorkbench keeps a focused list visible when its container narrows", as
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.setViewportSize({ width: 1280, height: 844 });
-  await openStory(page, "console-block-tasks");
+  await openStory(page, "block-list-detail-02");
 
   const search = page.getByRole("searchbox", { name: "Search tasks", exact: true });
   const first = page.getByRole("button", { name: /Redesign the settings page layout/ });

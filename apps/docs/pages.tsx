@@ -51,8 +51,8 @@ import {
   StoryExample,
 } from "./parts";
 import { renderDocument, SITE_DESCRIPTION, SITE_NAME, type TrailItem } from "./document";
-import { BlockPage, BlocksIndex } from "./block-pages";
-import type { BlockEntry } from "./blocks";
+import { BlockCategoryPage, BlocksIndex } from "./block-pages";
+import { blocksByCategory, type BlockEntry } from "./blocks";
 
 /** Everything the page builders need that is not part of the Meowpress context. */
 export interface DocsState {
@@ -61,13 +61,15 @@ export interface DocsState {
   sources: Map<string, StorySource>;
   /** The props each component declares, by component name. */
   props?: Map<string, ComponentProps>;
-  /** Registry-backed blocks with their installed files and preview stories. */
+  /** The block catalog joined to its stories and sources. */
   blocks?: BlockEntry[];
 }
 
 /** The index of every component page. */
 export const COMPONENTS_PATH = "components";
 export const BLOCKS_PATH = "blocks";
+export const BLOCKS_SUMMARY =
+  "Complete screens built from Meowtail components, previewed at three widths and copied as source.";
 
 /** The package that owns the component library. */
 export const COMPONENT_PACKAGE = "meowtail";
@@ -94,7 +96,7 @@ const TALL_TITLES = ["complete", "matrix", "panorama"];
  * so a composed scene needs more room than a single control.
  */
 export function isTallStory(story: StoryEntry): boolean {
-  if (story.id.startsWith("console-block-")) return true;
+  if (story.id.startsWith("block-")) return true;
   if (story.group && TALL_GROUPS.has(story.group)) return true;
   const label = `${story.id} ${story.title}`.toLowerCase();
   return TALL_TITLES.some((marker) => label.includes(marker));
@@ -102,7 +104,7 @@ export function isTallStory(story: StoryEntry): boolean {
 
 function isWideStory(story: StoryEntry): boolean {
   return (
-    story.id.startsWith("console-block-") ||
+    story.id.startsWith("block-") ||
     (isTallStory(story) &&
       (story.group === "Composition examples" ||
         story.id.includes("app-shell") ||
@@ -150,8 +152,8 @@ function trailFor(path: string, state: DocsState): TrailItem[] {
   if (path === COMPONENTS_PATH) return [{ label: "Components" }];
   if (path === BLOCKS_PATH) return [{ label: "Blocks" }];
   if (path.startsWith("blocks/")) {
-    const block = state.blocks?.find((candidate) => candidate.path === path);
-    return [{ label: "Blocks", href: "/blocks/" }, { label: block?.title ?? "Block" }];
+    const group = blocksByCategory(state.blocks ?? []).find((candidate) => candidate.path === path);
+    return [{ label: "Blocks", href: "/blocks/" }, { label: group?.category.title ?? "Blocks" }];
   }
   if (path.startsWith("components/")) {
     const component = state.catalog.components.find((candidate) => candidate.path === path);
@@ -612,7 +614,6 @@ function ComponentPage({
               description={component.summary === story.description ? undefined : story.description}
               tall={isTallStory(story)}
               wide={isWideStory(story)}
-              theme={story.id.startsWith("console-block-") ? "iris" : "standard"}
               {...sourceFor(state, story)}
             />
           ))}
@@ -753,7 +754,6 @@ function ExamplePage({ example, state }: { example: CatalogExample; state: DocsS
                 title={example.title}
                 tall
                 wide={isWideStory(example.story)}
-                theme={example.story.id.startsWith("console-block-") ? "iris" : "standard"}
               />
             ),
           },
@@ -800,8 +800,16 @@ export function renderPageBody(
   if (path === COMPONENTS_PATH) return <ComponentsPage state={state} />;
   if (path === BLOCKS_PATH) return <BlocksIndex blocks={state.blocks ?? []} />;
   if (path.startsWith("blocks/")) {
-    const block = state.blocks?.find((candidate) => candidate.path === path);
-    return block ? <BlockPage block={block} /> : <Note>Unknown block.</Note>;
+    const group = blocksByCategory(state.blocks ?? []).find((candidate) => candidate.path === path);
+    return group ? (
+      <BlockCategoryPage
+        category={group.category}
+        blocks={group.blocks}
+        entries={state.blocks ?? []}
+      />
+    ) : (
+      <Note>Unknown block category.</Note>
+    );
   }
   if (path.startsWith("packages/")) {
     const name = path.slice("packages/".length);
@@ -849,6 +857,10 @@ export function buildPages(
         theme,
         catalog: state.catalog,
         packages: state.packages,
+        blockPages: blocksByCategory(state.blocks ?? []).map((group) => ({
+          path: group.path,
+          title: group.category.title,
+        })),
         path,
         title: pageTitle,
         description,
@@ -860,9 +872,9 @@ export function buildPages(
 
   add("", SITE_NAME, SITE_DESCRIPTION, "Overview", 0);
   add(COMPONENTS_PATH, "Components", COMPONENTS_SUMMARY, "Overview", 5);
-  add(BLOCKS_PATH, "Blocks", "Complete interfaces built from Meowtail components.", "Overview", 6);
-  for (const block of state.blocks ?? []) {
-    add(block.path, block.title, block.description, "Blocks", 25);
+  add(BLOCKS_PATH, "Blocks", BLOCKS_SUMMARY, "Overview", 6);
+  for (const group of blocksByCategory(state.blocks ?? [])) {
+    add(group.path, `${group.category.title} blocks`, group.category.description, "Blocks", 25);
   }
   for (const entry of state.packages) {
     add(entry.path, entry.title, entry.summary, "Packages", 10);

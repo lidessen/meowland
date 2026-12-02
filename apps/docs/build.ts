@@ -1,4 +1,4 @@
-import { cp, mkdir, readdir } from "node:fs/promises";
+import { cp, mkdir, readdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { buildStories, discoverStories } from "meowbook/bun";
 import { buildSite } from "meowpress/build";
@@ -13,8 +13,8 @@ import { readPackages } from "./packages";
 import { readComponentProps, splitSummary } from "./props";
 import { createSiteConfig } from "./site.config";
 import { type DocsState } from "./pages";
-import { readBlockCatalog } from "./blocks";
-import { buildStaticRegistry } from "../../scripts/static-registry";
+import { blockHref, readBlockCatalog } from "./blocks";
+import { renderViewPage } from "./block-pages";
 import { writeComponentManifest } from "../../scripts/manifest";
 import { DARK_LOGO, LIGHT_LOGO, SITE_NAME } from "./document";
 import { DOCS_APPEARANCE_STORE, DOCS_THEME_STORE, DOCS_THEMES, DOCS_THEME_LABELS } from "./theme";
@@ -80,10 +80,13 @@ export async function buildDocs(): Promise<void> {
   const state: DocsState = { catalog, packages, sources, props, blocks };
   await buildSite(createSiteConfig(state, outputDirectory));
   await writeComponentManifest(root, resolve(outputDirectory, "components-manifest.json"));
-  await buildStaticRegistry({
-    registryPath: resolve(root, "packages/meowtail/registry/registry.json"),
-    outputDir: resolve(outputDirectory, "registry"),
-  });
+  // Each block also has a page that shows it alone at page size. These are not site pages, so
+  // they stay out of the agent indexes and the search.
+  for (const block of blocks) {
+    const directory = resolve(outputDirectory, "view", block.name);
+    await mkdir(directory, { recursive: true });
+    await writeFile(resolve(directory, "index.html"), renderViewPage(block));
+  }
   await removeEmptyScriptChunks(outputDirectory);
   await highlightStaticCode(outputDirectory);
   await writeSearchIndex(outputDirectory);
@@ -108,7 +111,7 @@ export async function buildDocs(): Promise<void> {
   // Each story's docs page is known only once the catalog is built, so the link joins here.
   const pages = new Map<string, string>();
   for (const example of catalog.examples) pages.set(example.story.id, `/${example.path}/`);
-  for (const block of blocks) pages.set(block.story.id, `/${block.path}/`);
+  for (const block of blocks) pages.set(block.story.id, blockHref(block));
   for (const component of catalog.components)
     for (const story of component.stories)
       if (!pages.has(story.id)) pages.set(story.id, `/${component.path}/`);

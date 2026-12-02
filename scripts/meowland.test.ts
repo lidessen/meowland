@@ -14,24 +14,13 @@ async function run(...args: string[]) {
 }
 
 describe("meowland discovery", () => {
-  test("searches registry categories and component behaviors", async () => {
-    const block = await run("search", "forms");
-    expect(block.exitCode).toBe(0);
-    expect(block.stdout).toContain("[block] form-card");
+  test("searches component behaviors", async () => {
     const component = await run("search", "createListbox");
     expect(component.exitCode).toBe(0);
     expect(component.stdout).toContain("[component] select");
-    expect((await run("search", "workbench", "frame")).stdout).toContain("[block] workbench-shell");
-    expect((await run("search", "theme")).stdout).toContain("[theme] ottr");
   });
 
-  test("views a registry block and a component by symbol", async () => {
-    const block = await run("view", "task-workbench");
-    expect(block.exitCode).toBe(0);
-    expect(block.stdout).toContain("Title: Task Workbench");
-    expect(block.stdout).toContain("Categories: workbench, tasks");
-    expect(block.stdout).toContain("Registry dependencies: console-parts");
-    expect(block.stdout).toContain("blocks/task-workbench.tsx");
+  test("views a component by symbol or name and rejects an unknown one", async () => {
     const component = await run("view", "Select");
     expect(component.exitCode).toBe(0);
     expect(component.stdout).toContain("Symbol: Select");
@@ -41,5 +30,9 @@ describe("meowland discovery", () => {
     expect(component.stdout).toContain("Example: choice-select");
     expect((await run("view", "select")).stdout).toContain("Symbol: Select");
     expect((await run("view", "missing")).exitCode).toBe(1);
+  });
+
+  test("no longer installs blocks", async () => {
+    expect((await run("add", "form-card")).exitCode).toBe(1);
   });
 });

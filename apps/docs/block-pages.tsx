@@ -1,245 +1,499 @@
 import { h, type Child } from "meowjsx";
 import {
   Button,
-  Link,
   Page,
-  PageEyebrow,
   PageHeader,
   PageHeaderCopy,
   PageHeaderDescription,
   PageHeaderTitle,
-  PageHeading,
-  Section,
-  SectionContent,
-  SectionDescription,
-  SectionHeader,
-  SectionTitle,
+  SegmentedControl,
+  SegmentedControlItem,
+  SegmentedControlItemLabel,
+  SegmentedControlLabel,
+  SegmentedControlList,
   Stack,
+  Tabs,
+  TabsIndicator,
+  TabsList,
+  TabsPanel,
+  TabsTab,
+  Tree,
+  type TreeItem,
 } from "meowtail";
-import type { BlockEntry } from "./blocks";
+import { Icon } from "meowtail/icons";
+import { blockHref, blocksByCategory, featuredEntries, viewHref, type BlockEntry } from "./blocks";
 import { CodeSample } from "./parts";
 
-const GROUPS = [
-  { title: "Workspaces", names: ["console-shell", "task-workbench"] },
-  { title: "Agent work", names: ["agent-chat", "task-composer", "run-detail"] },
-  { title: "Dashboards", names: ["coordination-board", "goal-tracker", "system-status"] },
-  { title: "Lists and forms", names: ["resource-list", "definition-catalog", "form-card"] },
+/** The narrowest width the drag handle sets, in pixels. */
+export const MIN_BLOCK_WIDTH = 320;
+
+/** The preset widths of the viewport toggle; Desktop is the full content width. */
+export const BLOCK_VIEWPORTS = [
+  { value: "desktop", label: "Desktop", width: undefined },
+  { value: "tablet", label: "Tablet", width: 768 },
+  { value: "mobile", label: "Mobile", width: 390 },
 ] as const;
 
-/** The catalog's groups describe tasks while the registry owns each entry and its source. */
-export function groupedBlocks(blocks: readonly BlockEntry[]) {
-  const byName = new Map(blocks.map((block) => [block.name, block]));
-  return GROUPS.map(({ title, names }) => ({
-    title,
-    blocks: names.flatMap((name) => {
-      const block = byName.get(name);
-      return block ? [block] : [];
-    }),
-  })).filter((group) => group.blocks.length > 0);
+/** The address of the live canvas that draws a block, in the page's frames. */
+export function frameSource(block: Pick<BlockEntry, "story">): string {
+  return `/playground/canvas.html?story=${encodeURIComponent(block.story.id)}&view=1&theme=standard&liveTheme=1`;
 }
 
-export function BlocksIndex({ blocks }: { blocks: readonly BlockEntry[] }): Child {
-  const featured = blocks.find((block) => block.name === "task-workbench");
+/** The categories as links: Featured first, then one page per category. */
+function CategoryNav({ current, entries }: { current: string; entries: BlockEntry[] }): Child {
+  const items = [
+    { href: "/blocks/", label: "Featured", id: "" },
+    ...blocksByCategory(entries).map((group) => ({
+      href: `/${group.path}/`,
+      label: group.category.title,
+      id: group.category.id as string,
+    })),
+  ];
   return (
-    <Page className="docs-reference-page docs-blocks-index" width="full">
+    <nav className="docs-block-categories" aria-label="Block categories">
+      {items.map((item) => (
+        <a
+          className="docs-block-category"
+          href={item.href}
+          aria-current={item.id === current ? "page" : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+/** The Blocks index: the featured blocks, each in its viewer. */
+export function BlocksIndex({ blocks }: { blocks: readonly BlockEntry[] }): Child {
+  return (
+    <Page className="docs-reference-page docs-blocks-page" width="full">
       <PageHeader>
         <PageHeaderCopy>
           <PageHeaderTitle>Blocks</PageHeaderTitle>
           <PageHeaderDescription>
-            Explore complete interfaces built from Meowtail components.
+            Complete screens built from Meowtail components. Preview each at three widths, then copy
+            its source into your app.
           </PageHeaderDescription>
         </PageHeaderCopy>
       </PageHeader>
-      <Stack gap="panel">
-        {featured ? (
-          <Section titled>
-            <SectionHeader>
-              <SectionTitle>{featured.title}</SectionTitle>
-              <SectionDescription>{featured.description}</SectionDescription>
-            </SectionHeader>
-            <SectionContent>
-              <BlockPreview block={featured} />
-              <Link href={`/${featured.path}/`}>View block and source</Link>
-            </SectionContent>
-          </Section>
-        ) : null}
-        {groupedBlocks(blocks).map((group) => (
-          <Section titled id={group.title.toLowerCase().replaceAll(" ", "-")}>
-            <SectionHeader>
-              <SectionTitle>{group.title}</SectionTitle>
-            </SectionHeader>
-            <SectionContent>
-              <div className="docs-block-grid">
-                {group.blocks.map((block) => (
-                  <div className="docs-block-card">
-                    <h3 className="docs-block-card-title">
-                      <Link className="docs-quiet-link" href={`/${block.path}/`}>
-                        {block.title}
-                      </Link>
-                    </h3>
-                    <p className="docs-block-card-description">{block.description}</p>
+      <CategoryNav current="" entries={[...blocks]} />
+      <Stack gap="panel" className="docs-block-list">
+        {featuredEntries(blocks).map((block) => (
+          <BlockViewer block={block} />
+        ))}
+      </Stack>
+      <script dangerouslySetInnerHTML={{ __html: BLOCK_VIEWER }} />
+    </Page>
+  );
+}
+
+/** One category: every block in it, one after another. */
+export function BlockCategoryPage({
+  category,
+  blocks,
+  entries,
+}: {
+  category: { id: string; title: string; description: string };
+  blocks: readonly BlockEntry[];
+  entries: readonly BlockEntry[];
+}): Child {
+  return (
+    <Page className="docs-reference-page docs-blocks-page" width="full">
+      <PageHeader>
+        <PageHeaderCopy>
+          <PageHeaderTitle>{category.title}</PageHeaderTitle>
+          <PageHeaderDescription>{category.description}</PageHeaderDescription>
+        </PageHeaderCopy>
+      </PageHeader>
+      <CategoryNav current={category.id} entries={[...entries]} />
+      <Stack gap="panel" className="docs-block-list">
+        {blocks.map((block) => (
+          <BlockViewer block={block} />
+        ))}
+      </Stack>
+      <script dangerouslySetInnerHTML={{ __html: BLOCK_VIEWER }} />
+    </Page>
+  );
+}
+
+/** The files of a block as a tree rooted at the directories they import from. */
+export function fileTree(block: Pick<BlockEntry, "files">): TreeItem[] {
+  const roots: TreeItem[] = [];
+  for (const file of block.files) {
+    const parts = file.path.split("/");
+    let level = roots;
+    parts.slice(0, -1).forEach((directory, index) => {
+      const id = `dir:${parts.slice(0, index + 1).join("/")}`;
+      let node = level.find((item) => item.id === id);
+      if (!node) {
+        node = { id, label: directory, icon: "folder-open", children: [] };
+        level.push(node);
+      }
+      level = node.children as TreeItem[];
+    });
+    level.push({
+      id: file.path,
+      label: parts[parts.length - 1]!,
+      icon: "file",
+      description: file.shared ? "shared" : undefined,
+    });
+  }
+  return roots;
+}
+
+function directoryIds(items: readonly TreeItem[]): string[] {
+  return items.flatMap((item) => (item.children ? [item.id, ...directoryIds(item.children)] : []));
+}
+
+/**
+ * One block: its toolbar, the live preview at the chosen width and the code behind it. The page
+ * script binds the toolbar; without it the preview and the source stay readable.
+ */
+export function BlockViewer({ block }: { block: BlockEntry }): Child {
+  const tree = fileTree(block);
+  const own = block.files[0]!;
+  return (
+    <section
+      className="docs-block"
+      id={block.name}
+      data-docs-block=""
+      data-view="preview"
+      data-viewport="desktop"
+      data-file={own.path}
+    >
+      <Tabs data-docs-tabs="" className="docs-block-tabs">
+        <div className="docs-block-bar">
+          <div className="docs-block-heading">
+            <h2 className="docs-block-title">
+              <a href={`#${block.name}`}>{block.title}</a>
+            </h2>
+            <p className="docs-block-description">{block.description}</p>
+          </div>
+          <div className="docs-block-tools">
+            <TabsList aria-label={`${block.title}: preview or code`}>
+              <TabsIndicator />
+              <TabsTab value="preview">Preview</TabsTab>
+              <TabsTab value="code">Code</TabsTab>
+            </TabsList>
+            <SegmentedControl
+              className="docs-block-viewports"
+              defaultValue="desktop"
+              name={`viewport-${block.name}`}
+            >
+              <SegmentedControlLabel>Preview width</SegmentedControlLabel>
+              <SegmentedControlList>
+                {BLOCK_VIEWPORTS.map((viewport) => (
+                  <SegmentedControlItem value={viewport.value}>
+                    <SegmentedControlItemLabel>
+                      {viewport.label}
+                      {viewport.width ? ` ${viewport.width}` : " 100%"}
+                    </SegmentedControlItemLabel>
+                  </SegmentedControlItem>
+                ))}
+              </SegmentedControlList>
+            </SegmentedControl>
+            <div className="docs-block-actions">
+              <Button
+                variant="quiet"
+                size="icon-small"
+                aria-label="Copy file"
+                data-block-action="copy"
+                hidden
+              >
+                <Icon name="copy" size={14} />
+                <Icon name="check" size={14} />
+              </Button>
+              <Button
+                variant="quiet"
+                size="icon-small"
+                aria-label="Open full screen"
+                title="Open full screen"
+                render={(props) => <a {...props} href={viewHref(block.name)} target="_blank" />}
+              >
+                <Icon name="arrow-up-right" size={14} />
+              </Button>
+              <Button
+                variant="quiet"
+                size="icon-small"
+                aria-label="Reload preview"
+                data-block-action="reload"
+                hidden
+              >
+                <Icon name="refresh-cw" size={14} />
+              </Button>
+            </div>
+          </div>
+        </div>
+        <TabsPanel value="preview" className="docs-block-panel">
+          <div className="docs-block-stage" data-block-stage="">
+            <div className="docs-block-window" data-block-window="">
+              <iframe
+                className="docs-block-frame"
+                src={frameSource(block)}
+                title={`${block.title} preview`}
+                loading="lazy"
+                style={{ height: `${block.height}px` }}
+              />
+              <div
+                className="docs-block-handle"
+                role="separator"
+                aria-orientation="vertical"
+                aria-label="Resize preview"
+                aria-valuemin={MIN_BLOCK_WIDTH}
+                tabindex={0}
+                data-block-handle=""
+                hidden
+              />
+            </div>
+          </div>
+        </TabsPanel>
+        <TabsPanel value="code" className="docs-block-panel">
+          <div className="docs-block-code">
+            <div className="docs-block-contract">
+              <p>
+                <strong>Packages</strong> <code>{block.dependencies.join(", ")}</code>
+              </p>
+              <p>
+                <strong>Connect your app</strong> {block.host}
+              </p>
+            </div>
+            <div className="docs-block-files">
+              <Tree
+                aria-label={`${block.title} files`}
+                items={tree}
+                defaultValue={own.path}
+                defaultExpanded={directoryIds(tree)}
+                className="docs-block-tree"
+              />
+              <div className="docs-block-sources">
+                {block.files.map((file) => (
+                  <div
+                    className="docs-block-source"
+                    data-block-file={file.path}
+                    hidden={file !== own}
+                  >
+                    <CodeSample source={file.source} file={file.path} />
                   </div>
                 ))}
               </div>
-            </SectionContent>
-          </Section>
-        ))}
-      </Stack>
-    </Page>
+            </div>
+          </div>
+        </TabsPanel>
+      </Tabs>
+    </section>
   );
 }
 
 /**
- * The iframe retains a desktop viewport for the embedded mode. Its story root is constrained
- * after the canvas mounts, so components can distinguish container width from viewport width.
+ * The viewer's behavior. It binds the view toggle, the width presets and the drag handle,
+ * reloads and fits the frame, copies the shown file and picks the file in the tree.
  */
-export const BLOCK_PREVIEW_SCRIPT = `(() => {
-  for (const preview of document.querySelectorAll("[data-block-preview]")) {
-    const frame = preview.querySelector("iframe");
-    const controls = preview.querySelectorAll("[data-block-preview-mode]");
-    if (!frame) continue;
-    let mode = "desktop";
-    const apply = () => {
-      preview.setAttribute("data-preview-mode", mode);
-      for (const button of controls) {
-        const active = button.dataset.blockPreviewMode === mode;
-        button.setAttribute("aria-pressed", String(active));
-        button.parentElement?.toggleAttribute("data-active", active);
-      }
-      try {
-        const root = frame.contentDocument?.getElementById("story-root");
-        if (!root) return;
-        root.style.width = mode === "embedded" ? "390px" : "";
-        root.style.maxWidth = mode === "embedded" ? "100%" : "";
-        root.style.marginInline = mode === "embedded" ? "auto" : "";
-      } catch {}
+export const BLOCK_VIEWER = `(() => {
+  const MIN = ${MIN_BLOCK_WIDTH};
+  const PRESETS = ${JSON.stringify(Object.fromEntries(BLOCK_VIEWPORTS.map((v) => [v.value, v.width ?? null])))};
+  const scheme = () => document.documentElement.getAttribute("data-meowcss-color-scheme");
+  const paint = (frame) => {
+    try {
+      const root = frame.contentDocument && frame.contentDocument.documentElement;
+      if (!root) return;
+      const choice = scheme();
+      if (choice) root.setAttribute("data-meowcss-color-scheme", choice);
+      else root.removeAttribute("data-meowcss-color-scheme");
+    } catch {}
+  };
+  const frames = Array.from(document.querySelectorAll(".docs-block-frame"));
+  for (const frame of frames) frame.addEventListener("load", () => paint(frame));
+  new MutationObserver(() => frames.forEach(paint)).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-meowcss-color-scheme"],
+  });
+  for (const block of document.querySelectorAll("[data-docs-block]")) {
+    const stage = block.querySelector("[data-block-stage]");
+    const win = block.querySelector("[data-block-window]");
+    const frame = block.querySelector(".docs-block-frame");
+    const handle = block.querySelector("[data-block-handle]");
+    const setWidth = (width) => {
+      if (width == null) win.style.removeProperty("width");
+      else win.style.width = Math.max(MIN, Math.round(width)) + "px";
+      if (handle) handle.setAttribute("aria-valuenow", String(Math.round(win.getBoundingClientRect().width)));
     };
-    for (const button of controls) {
-      button.addEventListener("click", () => {
-        mode = button.dataset.blockPreviewMode;
-        apply();
+    const setViewport = (value) => {
+      block.setAttribute("data-viewport", value);
+      setWidth(PRESETS[value] ?? null);
+    };
+    // The view follows the selected tab: the first tab is the preview.
+    const syncView = () => {
+      const tabs = Array.from(block.querySelectorAll('[role="tab"]'));
+      const index = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
+      block.setAttribute("data-view", index === 1 ? "code" : "preview");
+    };
+    for (const tab of block.querySelectorAll('[role="tab"]')) {
+      tab.addEventListener("click", () => setTimeout(syncView, 0));
+      tab.addEventListener("keydown", () => setTimeout(syncView, 0));
+    }
+    block.querySelector(".docs-block-viewports")?.addEventListener("change", (event) => {
+      if (event.target && event.target.value) setViewport(event.target.value);
+    });
+    if (handle) {
+      handle.hidden = false;
+      handle.setAttribute("aria-valuenow", String(Math.round(win.getBoundingClientRect().width)));
+      const limit = () => Math.floor(stage.getBoundingClientRect().width);
+      handle.setAttribute("aria-valuemax", String(limit()));
+      handle.addEventListener("pointerdown", (event) => {
+        event.preventDefault();
+        handle.setPointerCapture(event.pointerId);
+        block.setAttribute("data-resizing", "");
+        const start = event.clientX;
+        const from = win.getBoundingClientRect().width;
+        const move = (next) => {
+          block.setAttribute("data-viewport", "custom");
+          for (const radio of block.querySelectorAll(".docs-block-viewports input")) radio.checked = false;
+          setWidth(Math.min(limit(), from + (next.clientX - start)));
+        };
+        const stop = () => {
+          block.removeAttribute("data-resizing");
+          handle.removeEventListener("pointermove", move);
+          handle.removeEventListener("pointerup", stop);
+          handle.removeEventListener("pointercancel", stop);
+        };
+        handle.addEventListener("pointermove", move);
+        handle.addEventListener("pointerup", stop);
+        handle.addEventListener("pointercancel", stop);
+      });
+      handle.addEventListener("keydown", (event) => {
+        const step = event.shiftKey ? 64 : 16;
+        const delta = event.key === "ArrowRight" ? step : event.key === "ArrowLeft" ? -step : 0;
+        if (!delta) return;
+        event.preventDefault();
+        block.setAttribute("data-viewport", "custom");
+        for (const radio of block.querySelectorAll(".docs-block-viewports input")) radio.checked = false;
+        setWidth(Math.min(limit(), win.getBoundingClientRect().width + delta));
       });
     }
-    frame.addEventListener("load", apply);
-    apply();
+    const reload = block.querySelector('[data-block-action="reload"]');
+    if (reload) {
+      reload.hidden = false;
+      reload.addEventListener("click", () => {
+        try { frame.contentWindow.location.reload(); } catch { frame.src = frame.src; }
+      });
+    }
+    // The tree picks the file the code view shows and the copy button copies.
+    const tree = block.querySelector('[role="tree"]');
+    const select = (id) => {
+      block.setAttribute("data-file", id);
+      for (const source of block.querySelectorAll("[data-block-file]"))
+        source.hidden = source.getAttribute("data-block-file") !== id;
+      for (const item of tree ? tree.querySelectorAll('[role="treeitem"][data-tree-id]') : []) {
+        const on = item.getAttribute("data-tree-id") === id;
+        item.setAttribute("aria-selected", String(on));
+        if (on) item.setAttribute("data-selected", ""); else item.removeAttribute("data-selected");
+        item.tabIndex = on ? 0 : -1;
+      }
+    };
+    if (tree) {
+      const files = () => Array.from(tree.querySelectorAll('[role="treeitem"]')).filter((item) => !item.hasAttribute("aria-expanded"));
+      tree.addEventListener("click", (event) => {
+        const item = event.target.closest('[role="treeitem"]');
+        if (item && !item.hasAttribute("aria-expanded")) select(item.getAttribute("data-tree-id"));
+      });
+      tree.addEventListener("keydown", (event) => {
+        const list = files();
+        const at = list.findIndex((item) => item === document.activeElement);
+        const move = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+        if (move && at >= 0) {
+          event.preventDefault();
+          const next = list[Math.max(0, Math.min(list.length - 1, at + move))];
+          next.focus();
+        } else if ((event.key === "Enter" || event.key === " ") && at >= 0) {
+          event.preventDefault();
+          select(list[at].getAttribute("data-tree-id"));
+        }
+      });
+    }
+    const copy = block.querySelector('[data-block-action="copy"]');
+    if (copy) {
+      copy.hidden = false;
+      const label = copy.getAttribute("aria-label");
+      copy.addEventListener("click", async () => {
+        const panel = block.querySelector('[data-block-file="' + CSS.escape(block.getAttribute("data-file")) + '"]');
+        const code = panel && panel.querySelector('[data-slot="code-block-code"]');
+        try {
+          const lines = code ? [...code.querySelectorAll("[data-line-text]")] : [];
+          const source = lines.length ? lines.map((line) => line.textContent || "").join("") : (code && code.textContent) || "";
+          await navigator.clipboard.writeText(source);
+          copy.setAttribute("data-copied", "");
+          copy.setAttribute("aria-label", "Copied");
+        } catch {
+          copy.setAttribute("aria-label", "Copy failed");
+        }
+        setTimeout(() => {
+          copy.removeAttribute("data-copied");
+          copy.setAttribute("aria-label", label || "Copy file");
+        }, 1600);
+      });
+    }
+    block.setAttribute("data-block-ready", "");
   }
+  // A block address opens with the block in view; the browser scrolls once the frames reserve their height.
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 })();`;
 
-export function BlockPage({ block }: { block: BlockEntry }): Child {
-  const ownFiles = block.files.filter((file) => file.item === block.name);
-  const sharedFiles = block.files.filter((file) => file.item !== block.name);
-  return (
-    <Page className="docs-reference-page docs-block-page" width="full">
-      <PageHeading>
-        <PageEyebrow>Block</PageEyebrow>
-        <PageHeader>
-          <PageHeaderCopy>
-            <PageHeaderTitle>{block.title}</PageHeaderTitle>
-            <PageHeaderDescription>{block.description}</PageHeaderDescription>
-          </PageHeaderCopy>
-        </PageHeader>
-      </PageHeading>
-      <Stack gap="panel">
-        <Section titled id="preview">
-          <SectionHeader>
-            <SectionTitle>{"Preview"}</SectionTitle>
-          </SectionHeader>
-          <SectionContent>
-            <BlockPreview block={block} />
-          </SectionContent>
-        </Section>
-        <Section titled id="connect-your-app">
-          <SectionHeader>
-            <SectionTitle>{"Connect your app"}</SectionTitle>
-          </SectionHeader>
-          <SectionContent>
-            <p>{block.host}</p>
-            <p>
-              Packages: <code>{block.dependencies.join(", ")}</code>
-            </p>
-            <p>
-              <Link href={`/registry/${block.name}.json`}>View registry item</Link>
-            </p>
-          </SectionContent>
-        </Section>
-        <Section titled id="source">
-          <SectionHeader>
-            <SectionTitle>{"Source"}</SectionTitle>
-          </SectionHeader>
-          <SectionContent>
-            <Stack gap="section">
-              {ownFiles.map((file) => (
-                <CodeSample source={file.source} file={file.path} />
-              ))}
-              {sharedFiles.map((file) => (
-                <details className="docs-block-dependency">
-                  <summary className="docs-block-dependency-title">
-                    {file.path} · {file.item}
-                  </summary>
-                  <CodeSample source={file.source} file={file.path} />
-                </details>
-              ))}
-            </Stack>
-          </SectionContent>
-        </Section>
-      </Stack>
-    </Page>
-  );
+/** The page that shows a block alone, at page size, in the reader's appearance. */
+export function renderViewPage(block: BlockEntry): string {
+  const source = `/playground/canvas.html?story=${encodeURIComponent(block.story.id)}&view=1&theme=standard&liveTheme=1`;
+  const script = `(() => {
+    const root = document.documentElement;
+    try {
+      const scheme = localStorage.getItem("meowland-docs-appearance");
+      if (scheme === "light" || scheme === "dark") root.setAttribute("data-meowcss-color-scheme", scheme);
+      const theme = localStorage.getItem("meowland-docs-theme");
+      if (theme) root.setAttribute("data-docs-theme", theme);
+    } catch {}
+    const frame = document.querySelector("iframe");
+    const paint = () => {
+      try {
+        const doc = frame.contentDocument && frame.contentDocument.documentElement;
+        const scheme = root.getAttribute("data-meowcss-color-scheme");
+        if (!doc) return;
+        if (scheme) doc.setAttribute("data-meowcss-color-scheme", scheme);
+        else doc.removeAttribute("data-meowcss-color-scheme");
+      } catch {}
+    };
+    frame.addEventListener("load", paint);
+    addEventListener("storage", () => {
+      try {
+        const scheme = localStorage.getItem("meowland-docs-appearance");
+        if (scheme === "light" || scheme === "dark") root.setAttribute("data-meowcss-color-scheme", scheme);
+        else root.removeAttribute("data-meowcss-color-scheme");
+      } catch {}
+      paint();
+    });
+  })();`;
+  const title = `${block.title} · Meowland`;
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>${escapeHtml(title)}</title>
+<style>html,body{margin:0;height:100%}iframe{display:block;width:100%;height:100%;border:0}</style>
+<script>${script}</script>
+</head>
+<body>
+<iframe src="${escapeHtml(source)}" title="${escapeHtml(block.title)}"></iframe>
+</body>
+</html>
+`;
 }
 
-function BlockPreview({ block }: { block: BlockEntry }): Child {
-  const previewUrl = `/playground/canvas.html?story=${encodeURIComponent(block.story.id)}&embedded=1&theme=standard&liveTheme=1`;
-  const fullUrl = `/playground/canvas.html?story=${encodeURIComponent(block.story.id)}&theme=standard`;
-  return (
-    <div className="docs-block-preview" data-block-preview="" data-preview-mode="desktop">
-      <div className="docs-block-preview-bar">
-        <div className="docs-block-preview-modes" aria-label="Preview width" role="group">
-          <span className="docs-block-preview-choice" data-active="">
-            <Button
-              size="small"
-              variant="quiet"
-              data-block-preview-mode="desktop"
-              aria-pressed="true"
-            >
-              Desktop
-            </Button>
-          </span>
-          <span className="docs-block-preview-choice">
-            <Button
-              size="small"
-              variant="quiet"
-              data-block-preview-mode="phone"
-              aria-pressed="false"
-            >
-              Phone
-            </Button>
-          </span>
-          <span className="docs-block-preview-choice">
-            <Button
-              size="small"
-              variant="quiet"
-              data-block-preview-mode="embedded"
-              aria-pressed="false"
-            >
-              Narrow container
-            </Button>
-          </span>
-        </div>
-        <Link className="docs-quiet-link" href={fullUrl} target="_blank">
-          Open full screen
-        </Link>
-      </div>
-      <div className="docs-block-preview-window">
-        <iframe
-          className="docs-block-preview-frame docs-preview-frame"
-          src={previewUrl}
-          title={`${block.title} preview`}
-          loading="lazy"
-        />
-      </div>
-      <script dangerouslySetInnerHTML={{ __html: BLOCK_PREVIEW_SCRIPT }} />
-    </div>
-  );
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 function codeFence(source: string, language = "tsx") {
@@ -248,39 +502,57 @@ function codeFence(source: string, language = "tsx") {
   return `${marker}${language}\n${source}\n${marker}`;
 }
 
+/** The Markdown index of the Blocks: the categories, each with its blocks and their pages. */
 export function blocksIndexMarkdown(blocks: readonly BlockEntry[]): string {
   return [
     "# Blocks",
     "",
-    "Complete interfaces built from Meowtail components.",
+    "Complete screens built from Meowtail components. Each block is host code: copy its files into your app and connect your own data and actions. Each category has one Markdown page with the source of every block in it.",
     "",
-    ...groupedBlocks(blocks).flatMap((group) => [
-      `## ${group.title}`,
+    ...blocksByCategory(blocks).flatMap((group) => [
+      `## [${group.category.title}](/${group.path}.md)`,
       "",
-      ...group.blocks.map((block) => `- [${block.title}](/${block.path}.md): ${block.description}`),
+      group.category.description,
+      "",
+      ...group.blocks.map(
+        (block) =>
+          `- [${block.name}](/${group.path}.md#${block.name}): ${block.title}. ${block.description}`,
+      ),
       "",
     ]),
   ].join("\n");
 }
 
-export function blockMarkdown(block: BlockEntry): string {
+/** The Markdown page of one category: every block with its host contract, files and source. */
+export function blockCategoryMarkdown(
+  category: { title: string; description: string },
+  blocks: readonly BlockEntry[],
+): string {
   return [
-    `# ${block.title}`,
+    `# ${category.title} blocks`,
     "",
-    block.description,
+    category.description,
     "",
-    `[Open the live preview](/playground/canvas.html?story=${encodeURIComponent(block.story.id)}&theme=standard)`,
-    "",
-    "## Connect your app",
-    "",
-    block.host,
-    "",
-    `Packages: ${block.dependencies.map((name) => `\`${name}\``).join(", ")}.`,
-    "",
-    `[Registry item](/registry/${block.name}.json)`,
-    "",
-    "## Source",
-    "",
-    ...block.files.flatMap((file) => [`### ${file.path}`, "", codeFence(file.source), ""]),
+    ...blocks.flatMap((block) => [
+      `## ${block.name}`,
+      "",
+      `**${block.title}.** ${block.description}`,
+      "",
+      `[Open the live block](${viewHref(block.name)}) · [Preview in the gallery](${blockHref(block)})`,
+      "",
+      "### Connect your app",
+      "",
+      block.host,
+      "",
+      `Packages: ${block.dependencies.map((name) => `\`${name}\``).join(", ")}.`,
+      "",
+      "### Files",
+      "",
+      ...block.files.map(
+        (file) => `- \`${file.path}\`${file.shared ? " (shared with other blocks)" : ""}`,
+      ),
+      "",
+      ...block.files.flatMap((file) => [`#### ${file.path}`, "", codeFence(file.source), ""]),
+    ]),
   ].join("\n");
 }

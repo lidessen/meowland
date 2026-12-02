@@ -25,7 +25,8 @@ import { componentSlots, themeVariables } from "./component-theme";
 import * as meowtail from "meowtail";
 import * as meowtailIcons from "meowtail/icons";
 import { SITE_DESCRIPTION, SITE_NAME } from "./document";
-import { blockMarkdown, blocksIndexMarkdown } from "./block-pages";
+import { blockCategoryMarkdown, blocksIndexMarkdown } from "./block-pages";
+import { blocksByCategory } from "./blocks";
 
 /**
  * The Markdown an agent reads in place of a page. Each copy says what the HTML page says, minus
@@ -488,8 +489,8 @@ function markdownFor(
   if (path === "") return homeMarkdown(state);
   if (path === COMPONENTS_PATH) return componentsIndexMarkdown(state);
   if (path === "blocks") return blocksIndexMarkdown(state.blocks ?? []);
-  const block = state.blocks?.find((candidate) => candidate.path === path);
-  if (block) return blockMarkdown(block);
+  const group = blocksByCategory(state.blocks ?? []).find((candidate) => candidate.path === path);
+  if (group) return blockCategoryMarkdown(group.category, group.blocks);
   const entry = state.packages.find((candidate) => candidate.path === path);
   if (entry) return packageMarkdown(entry, contentBySlug.get(path));
   const component = state.catalog.components.find((candidate) => candidate.path === path);

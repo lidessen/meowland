@@ -1,154 +1,133 @@
 import { readFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { resolve } from "node:path";
 import type { StoryEntry } from "meowbook";
-import { validateRegistry, type RegistryItem, type RegistryManifest } from "../../scripts/registry";
+import {
+  blockCategories,
+  blockStoryId,
+  blocks as definitions,
+  featuredBlocks,
+  type BlockCategory,
+  type BlockDefinition,
+} from "../../packages/meowtail/blocks/catalog";
 
+/** One file of a block, at the path a host imports it from. */
 export interface BlockFile {
-  /** The destination created when the block is installed. */
   path: string;
   source: string;
-  /** The registry item that owns this file. */
-  item: string;
+  /** Another block imports the same file; only the first file of a block is its own. */
+  shared: boolean;
 }
 
-export interface BlockEntry {
-  name: string;
-  path: string;
-  title: string;
-  description: string;
-  categories: string[];
+/** A catalog block joined to its story and its sources. */
+export interface BlockEntry extends Omit<BlockDefinition, "files"> {
   story: StoryEntry;
-  host: string;
+  categoryTitle: string;
   files: BlockFile[];
-  dependencies: string[];
-  registryDependencies: string[];
 }
 
-/**
- * A block joins the public catalog when its registry item has a real preview. The story may
- * include its surrounding shell, so the page can demonstrate how the block fits in a product.
- */
-export const BLOCK_PREVIEWS = {
-  "console-shell": {
-    story: "console-block-tasks",
-    host: "Supply navigation, the active destination, page content, and navigation actions.",
-  },
-  "task-workbench": {
-    story: "console-block-tasks",
-    host: "Supply grouped records, selection and search state, detail content, and back navigation.",
-  },
-  "run-detail": {
-    story: "console-block-run",
-    host: "Supply run statistics, progress, steps, and the selected step's output.",
-  },
-  "resource-list": {
-    story: "console-block-cells",
-    host: "Supply resource records, their limits and states, and the actions available for each.",
-  },
-  "task-composer": {
-    story: "console-block-composer",
-    host: "Supply the draft, context references, execution choices, and submission handling.",
-  },
-  "coordination-board": {
-    story: "console-block-board",
-    host: "Supply goals, findings, active runs, queue entries, and the corresponding actions.",
-  },
-  "goal-tracker": {
-    story: "console-block-goals",
-    host: "Supply goals, milestones, status choices, and actions for opening a goal.",
-  },
-  "definition-catalog": {
-    story: "console-block-definitions",
-    host: "Supply definitions, load problems, selected details, and the host's navigation actions.",
-  },
-  "system-status": {
-    story: "console-block-system",
-    host: "Supply system figures, waiting work, recent runs, component instances, and actions.",
-  },
-  "form-card": {
-    story: "console-block-form",
-    host: "Supply fields and their values, submission handling, and optional cancel behavior.",
-  },
-  "agent-chat": {
-    story: "console-block-chat",
-    host: "Supply conversation turns, agent activity, optional context, and message submission.",
-  },
-} as const;
+/** The site path of a category page, without slashes at the ends. */
+export function categoryPath(category: string): string {
+  return `blocks/${category}`;
+}
+
+/** The page address of one block: its category page, scrolled to the block. */
+export function blockHref(block: Pick<BlockDefinition, "name" | "category">): string {
+  return `/${categoryPath(block.category)}/#${block.name}`;
+}
+
+/** The full-screen address of a block: only the block, at page size. */
+export function viewHref(name: string): string {
+  return `/view/${name}/`;
+}
 
 type ReadSource = (path: string) => Promise<string>;
 
 /**
- * Resolve each catalog entry from the same dependency graph used by the registry installer.
- * Missing items, files, or stories fail the build so a page cannot promise a different artifact.
+ * Join the catalog to the stories and the files it names. A block without a story, without a
+ * category or with a file that does not exist fails the build, so a page cannot promise a block
+ * the package does not have. A story named `block-*` without a catalog entry fails too.
  */
 export async function buildBlockCatalog(
-  registry: RegistryManifest,
+  list: readonly BlockDefinition[],
+  categories: readonly BlockCategory[],
   stories: readonly StoryEntry[],
   readSource: ReadSource,
+  featured: readonly string[] = featuredBlocks,
 ): Promise<BlockEntry[]> {
-  const items = new Map(registry.items.map((item) => [item.name, item]));
   const storiesById = new Map(stories.map((story) => [story.id, story]));
+  const categoryById = new Map(categories.map((category) => [category.id as string, category]));
+  const names = new Set<string>();
   const entries: BlockEntry[] = [];
 
-  for (const [name, preview] of Object.entries(BLOCK_PREVIEWS)) {
-    const item = items.get(name);
-    if (!item || item.type !== "registry:block") {
-      throw new Error(`Block preview "${name}" has no registry block.`);
+  for (const definition of list) {
+    const { name } = definition;
+    if (names.has(name)) throw new Error(`Block "${name}" is listed twice.`);
+    names.add(name);
+    const category = categoryById.get(definition.category);
+    if (!category) {
+      throw new Error(`Block "${name}" has no category: "${String(definition.category)}".`);
     }
-    const story = storiesById.get(preview.story);
-    if (!story) throw new Error(`Block "${name}" has no story "${preview.story}".`);
-
-    const resolved: RegistryItem[] = [];
-    const visiting = new Set<string>();
-    const visited = new Set<string>();
-    const visit = (dependencyName: string) => {
-      if (visited.has(dependencyName)) return;
-      if (visiting.has(dependencyName)) {
-        throw new Error(`Circular registry dependency at "${dependencyName}".`);
-      }
-      const dependency = items.get(dependencyName);
-      if (!dependency) throw new Error(`Unknown registry dependency "${dependencyName}".`);
-      visiting.add(dependencyName);
-      for (const child of dependency.registryDependencies ?? []) visit(child);
-      visiting.delete(dependencyName);
-      visited.add(dependencyName);
-      resolved.push(dependency);
-    };
-    visit(name);
+    if (!name.startsWith(`${definition.category}-`)) {
+      throw new Error(`Block "${name}" is not named <category>-<nn> for "${definition.category}".`);
+    }
+    const story = storiesById.get(blockStoryId(name));
+    if (!story) throw new Error(`Block "${name}" has no story "${blockStoryId(name)}".`);
 
     const files: BlockFile[] = [];
-    const targets = new Set<string>();
-    for (const sourceItem of resolved) {
-      for (const file of sourceItem.files) {
-        const path = file.target ?? file.path;
-        if (targets.has(path)) throw new Error(`Duplicate block file target "${path}".`);
-        targets.add(path);
-        files.push({ path, source: await readSource(file.path), item: sourceItem.name });
+    for (const [index, path] of definition.files.entries()) {
+      let source: string;
+      try {
+        source = await readSource(path);
+      } catch {
+        throw new Error(`Block "${name}" lists a file that does not exist: ${path}.`);
       }
+      files.push({ path, source, shared: index > 0 });
     }
-
     entries.push({
-      name,
-      path: `blocks/${name}`,
-      title: item.title ?? name,
-      description: item.description ?? "",
-      categories: item.categories ?? [],
-      story,
-      host: preview.host,
+      ...definition,
       files,
-      dependencies: [...new Set(resolved.flatMap((entry) => entry.dependencies ?? []))],
-      registryDependencies: resolved
-        .filter((entry) => entry.name !== name)
-        .map((entry) => entry.name),
+      story,
+      categoryTitle: category.title,
     });
+  }
+
+  for (const story of stories) {
+    if (story.id.startsWith("block-") && !names.has(story.id.slice("block-".length))) {
+      throw new Error(`Story "${story.id}" has no block in the catalog.`);
+    }
+  }
+  for (const name of featured) {
+    if (!names.has(name)) throw new Error(`Featured block "${name}" is not in the catalog.`);
   }
   return entries;
 }
 
-/** Read the source that the local registry installation command copies into an app. */
+/** Read the catalog's sources from the Meowtail package. */
 export async function readBlockCatalog(root: string, stories: readonly StoryEntry[]) {
-  const registryPath = resolve(root, "packages/meowtail/registry/registry.json");
-  const registry = await validateRegistry(registryPath);
-  const directory = dirname(registryPath);
-  return buildBlockCatalog(registry, stories, (path) => readFile(resolve(directory, path), "utf8"));
+  const directory = resolve(root, "packages/meowtail");
+  return buildBlockCatalog(definitions, blockCategories, stories, (path) =>
+    readFile(resolve(directory, path), "utf8"),
+  );
+}
+
+/** The categories that have blocks, in the catalog's order, each with its blocks. */
+export function blocksByCategory(
+  entries: readonly BlockEntry[],
+  categories: readonly BlockCategory[] = blockCategories,
+): { category: BlockCategory; path: string; blocks: BlockEntry[] }[] {
+  return categories
+    .map((category) => ({
+      category,
+      path: categoryPath(category.id),
+      blocks: entries.filter((entry) => entry.category === category.id),
+    }))
+    .filter((group) => group.blocks.length > 0);
+}
+
+/** The featured blocks that exist, in the catalog's order. */
+export function featuredEntries(
+  entries: readonly BlockEntry[],
+  featured: readonly string[] = featuredBlocks,
+): BlockEntry[] {
+  return featured.flatMap((name) => entries.filter((entry) => entry.name === name));
 }

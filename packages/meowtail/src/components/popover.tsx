@@ -1,3 +1,4 @@
+import { defineController } from "../internal/controller";
 import { registerElementShortcut, shortcutOrigin } from "../internal/shortcuts";
 import { shortcutLayerPriority } from "../internal/popup";
 import {
@@ -49,36 +50,15 @@ export interface PopoverController {
   setOpen(value: boolean, options?: { reason?: PopoverOpenChangeReason; event?: Event }): boolean;
   isOpen(): boolean;
 }
-interface ControllerBinding {
-  open(options?: {
-    payload?: unknown;
-    anchor?: PopoverAnchor;
-    signal?: AbortSignal;
-  }): Promise<PopoverResult>;
-  setOpen(
-    value: boolean,
-    options?: { reason?: PopoverOpenChangeReason; event?: Event },
-    returnValue?: unknown,
-  ): boolean;
-  isOpen(): boolean;
-}
-const controllerBindings = new WeakMap<PopoverController, ControllerBinding>();
+const popoverController = defineController<PopoverController>("Popover", {
+  open: () => Promise.resolve({ reason: "unmount", source: "programmatic" }),
+  close: false,
+  toggle: false,
+  setOpen: false,
+  isOpen: false,
+});
 export function createPopoverController(): PopoverController {
-  const controller: PopoverController = {
-    open: (options) =>
-      controllerBindings.get(controller)?.open(options) ??
-      Promise.resolve({ reason: "unmount", source: "programmatic" }),
-    close: (returnValue) =>
-      controllerBindings.get(controller)?.setOpen(false, undefined, returnValue) ?? false,
-    toggle: () => {
-      const binding = controllerBindings.get(controller);
-      return binding ? binding.setOpen(!binding.isOpen()) : false;
-    },
-    setOpen: (value, options) =>
-      controllerBindings.get(controller)?.setOpen(value, options) ?? false,
-    isOpen: () => controllerBindings.get(controller)?.isOpen() ?? false,
-  };
-  return controller;
+  return popoverController.create();
 }
 export interface PopoverProps extends Props {
   /** These v1 props are replaced by parts and content positioning. */
@@ -378,35 +358,36 @@ export function Popover(
           previousDefined = defined;
         })
       : () => {};
-  if (controller)
-    controllerBindings.set(controller, {
-      isOpen: () => unwrap(current),
-      setOpen: (next, options, result) =>
-        scope.request(next, options?.reason ?? "imperative", options?.event, result),
-      open: (options) =>
-        session.open(options?.signal, {
-          prepare() {
-            const previousAnchor = scope.imperativeAnchor;
-            const previousPayload = payload.value;
-            scope.imperativeAnchor = options?.anchor;
-            payload.value = options?.payload;
-            if (unwrap(current)) popup.reanchor();
-            return () => {
-              scope.imperativeAnchor = previousAnchor;
-              payload.value = previousPayload;
-            };
-          },
-          show: () => scope.request(true, "imperative"),
-          hide: () => scope.request(false, "imperative"),
-        }),
-    });
+  const unbindController = popoverController.bind(controller, {
+    isOpen: () => unwrap(current),
+    setOpen: (next, options) =>
+      scope.request(next, options?.reason ?? "imperative", options?.event),
+    close: (returnValue) => scope.request(false, "imperative", undefined, returnValue),
+    toggle: () => scope.request(!unwrap(current), "imperative"),
+    open: (options) =>
+      session.open(options?.signal, {
+        prepare() {
+          const previousAnchor = scope.imperativeAnchor;
+          const previousPayload = payload.value;
+          scope.imperativeAnchor = options?.anchor;
+          payload.value = options?.payload;
+          if (unwrap(current)) popup.reanchor();
+          return () => {
+            scope.imperativeAnchor = previousAnchor;
+            payload.value = previousPayload;
+          };
+        },
+        show: () => scope.request(true, "imperative"),
+        hide: () => scope.request(false, "imperative"),
+      }),
+  });
   context.onCleanup(() => {
     unsubscribe();
     unsubscribePresentation();
     unsubscribeModal();
     unsubscribeOpenDiagnostic();
     session.dispose();
-    if (controller) controllerBindings.delete(controller);
+    unbindController();
   });
   const bindings: Props = {
     ...props,

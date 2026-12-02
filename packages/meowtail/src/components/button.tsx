@@ -1,6 +1,7 @@
 import { composePartRef, h, type Child, type Props, type Context } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
+import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import { createAnnouncements } from "../internal/announcer";
 import {
@@ -33,15 +34,14 @@ export interface ButtonController {
   isPending(): boolean;
 }
 
-const controllers = new WeakMap<ButtonController, ButtonController>();
+const buttonController = defineController<ButtonController>("Button", {
+  press: false,
+  focus: false,
+  isPending: false,
+});
 
 export function createButtonController(): ButtonController {
-  const controller: ButtonController = {
-    press: () => controllers.get(controller)?.press() ?? false,
-    focus: () => controllers.get(controller)?.focus() ?? false,
-    isPending: () => controllers.get(controller)?.isPending() ?? false,
-  };
-  return controller;
+  return buttonController.create();
 }
 
 export interface ButtonProps extends Props, ThemedProps<typeof buttonOptions> {
@@ -158,14 +158,14 @@ export function Button(
     element.focus();
     return activeElementInRoot(element) === element;
   };
-  if (controller) {
-    if (controllers.has(controller))
-      throw new Error("A Button controller can control one mounted Button");
-    controllers.set(controller, { press, focus, isPending: () => pending.value });
-  }
+  const unbindController = buttonController.bind(controller, {
+    press,
+    focus,
+    isPending: () => pending.value,
+  });
   context.onCleanup(() => {
     alive = false;
-    if (controller) controllers.delete(controller);
+    unbindController();
   });
   const bindings: Props = {
     ...props,

@@ -10,6 +10,7 @@ import {
 import { derived, mapSignal, signal, unwrap, type MaybeSignal, type Signal } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
 import { createRovingFocus, createTypeahead, isTypeaheadKey } from "../behaviors";
+import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import { createAnnouncements } from "../internal/announcer";
 import {
@@ -55,29 +56,16 @@ export interface MenuController {
    */
   select(value: string): boolean;
 }
-interface ControllerBinding {
-  open(options?: { anchor?: PopupAnchor; signal?: AbortSignal }): Promise<MenuResult>;
-  setOpen(value: boolean, options?: { reason?: MenuOpenChangeReason; event?: Event }): boolean;
-  isOpen(): boolean;
-  select(value: string): boolean;
-}
-const controllerBindings = new WeakMap<MenuController, ControllerBinding>();
+const menuController = defineController<MenuController>("Menu", {
+  open: () => Promise.resolve({ reason: "unmount", source: "programmatic" }),
+  close: false,
+  toggle: false,
+  setOpen: false,
+  isOpen: false,
+  select: false,
+});
 export function createMenuController(): MenuController {
-  const controller: MenuController = {
-    open: (options) =>
-      controllerBindings.get(controller)?.open(options) ??
-      Promise.resolve({ reason: "unmount", source: "programmatic" }),
-    close: () => controllerBindings.get(controller)?.setOpen(false) ?? false,
-    toggle: () => {
-      const binding = controllerBindings.get(controller);
-      return binding ? binding.setOpen(!binding.isOpen()) : false;
-    },
-    setOpen: (value, options) =>
-      controllerBindings.get(controller)?.setOpen(value, options) ?? false,
-    isOpen: () => controllerBindings.get(controller)?.isOpen() ?? false,
-    select: (value) => controllerBindings.get(controller)?.select(value) ?? false,
-  };
-  return controller;
+  return menuController.create();
 }
 
 export interface MenuProps extends Props {
@@ -255,9 +243,8 @@ export function Menu(
       });
     popup.sync();
   });
+  let unbindController = () => {};
   if (controller) {
-    if (controllerBindings.has(controller))
-      throw new Error("A Menu controller can control one mounted Menu");
     const find = (level: MenuScope, value: string): ((source?: "agent") => boolean) | undefined => {
       if (!level.state.value) return undefined;
       const own = level.items.get(value);
@@ -268,11 +255,13 @@ export function Menu(
       }
       return undefined;
     };
-    controllerBindings.set(controller, {
+    unbindController = menuController.bind(controller, {
       isOpen: () => state.value,
       select: (value) => find(scope, value)?.() ?? false,
       setOpen: (next, options) =>
         scope.request(next, options?.reason ?? "imperative", options?.event),
+      close: () => scope.request(false, "imperative"),
+      toggle: () => scope.request(!state.value, "imperative"),
       open: (options) =>
         session.open(options?.signal, {
           prepare() {
@@ -296,7 +285,7 @@ export function Menu(
     roving.dispose();
     parent?.children.delete(scope);
     session.dispose();
-    if (controller) controllerBindings.delete(controller);
+    unbindController();
   });
   const bindings: Props = {
     ...props,

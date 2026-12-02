@@ -3,6 +3,7 @@ import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "
 import { createRovingFocus, createTypeahead, isTypeaheadKey } from "../behaviors";
 import { Icon, type IconName } from "../icons/icon";
 import { bindAgentActions } from "../internal/agent-actions";
+import { defineController } from "../internal/controller";
 import {
   createChangeDetails,
   type ChangeDetails,
@@ -48,26 +49,22 @@ export interface TreeViewController<Value extends TreeViewValue = string | null>
 }
 
 type Mode = "single" | "multiple";
-const controllers = new WeakMap<
-  object,
-  { mode: Mode; mounted?: TreeViewController<TreeViewValue> }
->();
+const modes = new WeakMap<object, Mode>();
+const treeViewController = defineController<TreeViewController<TreeViewValue>>("TreeView", {
+  getValue: null,
+  setValue: false,
+  getExpanded: () => [],
+  setExpanded: false,
+  focus: false,
+});
 
 export function createTreeViewController(mode?: "single"): TreeViewController;
 export function createTreeViewController(
   mode: "multiple",
 ): TreeViewController<readonly string[] | null>;
 export function createTreeViewController(mode: Mode = "single"): TreeViewController<TreeViewValue> {
-  const controller: TreeViewController<TreeViewValue> = {
-    getValue: () => controllers.get(controller)?.mounted?.getValue() ?? null,
-    setValue: (value, options) =>
-      controllers.get(controller)?.mounted?.setValue(value, options) ?? false,
-    getExpanded: () => controllers.get(controller)?.mounted?.getExpanded() ?? [],
-    setExpanded: (ids, options) =>
-      controllers.get(controller)?.mounted?.setExpanded(ids, options) ?? false,
-    focus: (id) => controllers.get(controller)?.mounted?.focus(id) ?? false,
-  };
-  controllers.set(controller, { mode });
+  const controller = treeViewController.create();
+  modes.set(controller, mode);
   return controller;
 }
 
@@ -322,22 +319,19 @@ export function TreeView(input: TreeViewProps, context: Context<typeof TreeView>
     return activeElementInRoot(element) === element;
   };
   if (controller) {
-    const registration = controllers.get(controller);
-    if (registration?.mode !== mode)
+    if (modes.get(controller) !== mode)
       throw new Error("A TreeView controller must match the selection mode");
-    if (registration.mounted) throw new Error("A TreeView controller can control one mounted tree");
-    registration.mounted = {
-      getValue: () => current.value,
-      setValue: (next, options) =>
-        requestValue(next, options?.reason ?? "imperative", options?.event),
-      getExpanded: () => expandedIds.value,
-      setExpanded: (ids, options) =>
-        requestExpanded(ids, options?.reason ?? "imperative", options?.event),
-      focus,
-    };
-    context.onCleanup(() => {
-      delete registration.mounted;
-    });
+    context.onCleanup(
+      treeViewController.bind(controller, {
+        getValue: () => current.value,
+        setValue: (next, options) =>
+          requestValue(next, options?.reason ?? "imperative", options?.event),
+        getExpanded: () => expandedIds.value,
+        setExpanded: (ids, options) =>
+          requestExpanded(ids, options?.reason ?? "imperative", options?.event),
+        focus,
+      }),
+    );
   }
   // Focus that was inside the tree and lost its item moves to the nearest visible ancestor.
   const repair = () => {

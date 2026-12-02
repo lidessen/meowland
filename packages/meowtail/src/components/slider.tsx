@@ -16,6 +16,7 @@ import {
   type MaybeSignal,
   type ReadableSignal,
 } from "meowjsx/signal";
+import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import { fieldInvalidAttributes, registerFieldControlId } from "../internal/field-control-context";
 import { bindFormReset } from "../internal/native-form";
@@ -41,14 +42,14 @@ export interface SliderController {
   setValue(value: number, options?: { reason?: SliderValueChangeReason; event?: Event }): boolean;
   focus(): boolean;
 }
-const controllers = new WeakMap<SliderController, SliderController>();
+const sliderController = defineController<SliderController>("Slider", {
+  getValue: 0,
+  setValue: false,
+  focus: false,
+});
+
 export function createSliderController(): SliderController {
-  const controller: SliderController = {
-    getValue: () => controllers.get(controller)?.getValue() ?? 0,
-    setValue: (next, options) => controllers.get(controller)?.setValue(next, options) ?? false,
-    focus: () => controllers.get(controller)?.focus() ?? false,
-  };
-  return controller;
+  return sliderController.create();
 }
 export interface SliderProps extends Props {
   value?: MaybeSignal<number>;
@@ -242,16 +243,13 @@ export function Slider(
       return activeElementInRoot(input) === input;
     },
   };
-  if (controller) {
-    if (controllers.has(controller))
-      throw new Error("A Slider controller can control one mounted Slider");
-    controllers.set(controller, {
+  component.onCleanup(
+    sliderController.bind(controller, {
       getValue: () => state.value.value,
       setValue: (next, options) => request(next, options?.reason ?? "imperative", options?.event),
       focus: scope.focus,
-    });
-    component.onCleanup(() => controllers.delete(controller));
-  }
+    }),
+  );
   component.onCleanup(() => {
     alive = false;
     subscriptions.forEach((off) => off());

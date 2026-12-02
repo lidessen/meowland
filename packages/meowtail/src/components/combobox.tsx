@@ -18,6 +18,7 @@ import {
   type ReadableSignal,
 } from "meowjsx/signal";
 import { createListbox, uniqueListboxItems } from "../behaviors";
+import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import { bindFormReset } from "../internal/native-form";
 import { createEditableInput, type EditableInput } from "../internal/editable-input";
@@ -81,20 +82,18 @@ export interface ComboboxController {
   close(): boolean;
   focus(): boolean;
 }
-const controllers = new WeakMap<ComboboxController, ComboboxController>();
+const comboboxController = defineController<ComboboxController>("Combobox", {
+  getValue: null,
+  isOpen: false,
+  setValue: false,
+  setOpen: false,
+  open: () => Promise.resolve({ reason: "unmount", source: "programmatic", value: null }),
+  close: false,
+  focus: false,
+});
+
 export function createComboboxController(): ComboboxController {
-  const controller: ComboboxController = {
-    getValue: () => controllers.get(controller)?.getValue() ?? null,
-    isOpen: () => controllers.get(controller)?.isOpen() ?? false,
-    setValue: (next, options) => controllers.get(controller)?.setValue(next, options) ?? false,
-    setOpen: (next, options) => controllers.get(controller)?.setOpen(next, options) ?? false,
-    open: (options) =>
-      controllers.get(controller)?.open(options) ??
-      Promise.resolve({ reason: "unmount", source: "programmatic", value: null }),
-    close: () => controllers.get(controller)?.close() ?? false,
-    focus: () => controllers.get(controller)?.focus() ?? false,
-  };
-  return controller;
+  return comboboxController.create();
 }
 export interface ComboboxProps extends Props {
   id?: MaybeSignal<string | undefined>;
@@ -559,26 +558,21 @@ export function Combobox(
     input.focus();
     return activeElementInRoot(input) === input;
   };
-  if (controller) {
-    if (controllers.has(controller))
-      throw new Error("An Combobox controller can control one mounted Combobox");
-    controllers.set(controller, {
-      getValue: () => state.value.value,
-      isOpen: () => state.open.value,
-      setValue: (next, options) =>
-        requestValue(next, options?.reason ?? "imperative", options?.event),
-      setOpen: (next, options) =>
-        requestOpen(next, options?.reason ?? "imperative", options?.event),
-      close: () => requestOpen(false, "imperative"),
-      focus,
-      open: (options) =>
-        session.open(options?.signal, {
-          show: () => requestOpen(true, "imperative"),
-          hide: () => requestOpen(false, "imperative"),
-          focus,
-        }),
-    });
-  }
+  const unbindController = comboboxController.bind(controller, {
+    getValue: () => state.value.value,
+    isOpen: () => state.open.value,
+    setValue: (next, options) =>
+      requestValue(next, options?.reason ?? "imperative", options?.event),
+    setOpen: (next, options) => requestOpen(next, options?.reason ?? "imperative", options?.event),
+    close: () => requestOpen(false, "imperative"),
+    focus,
+    open: (options) =>
+      session.open(options?.signal, {
+        show: () => requestOpen(true, "imperative"),
+        hide: () => requestOpen(false, "imperative"),
+        focus,
+      }),
+  });
   component.onCleanup(() => {
     alive = false;
     offOpen();
@@ -588,7 +582,7 @@ export function Combobox(
     offSubmitted();
     listbox.dispose();
     session.dispose();
-    if (controller) controllers.delete(controller);
+    unbindController();
   });
   const bindings: Props = {
     "data-disabled": state.disabled,

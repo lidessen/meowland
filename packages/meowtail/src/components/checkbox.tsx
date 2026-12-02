@@ -1,6 +1,7 @@
 import { composePartRef, h, useContext, type Child, type Context, type Props } from "meowjsx";
 import { deferStaticAttribute } from "meowjsx/web";
 import { derived, type MaybeSignal } from "meowjsx/signal";
+import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import {
   createToggle,
@@ -19,14 +20,14 @@ export type CheckboxChecked = ToggleChecked;
 export type CheckboxCheckedChangeReason = ToggleChangeReason;
 export type CheckboxState = ToggleState<CheckboxChecked>;
 export type CheckboxController = ToggleController<CheckboxChecked>;
-const controllers = new WeakMap<CheckboxController, CheckboxController>();
+const checkboxController = defineController<CheckboxController>("Checkbox", {
+  getChecked: false,
+  setChecked: false,
+  focus: false,
+});
+
 export function createCheckboxController(): CheckboxController {
-  const controller: CheckboxController = {
-    getChecked: () => controllers.get(controller)?.getChecked() ?? false,
-    setChecked: (next, options) => controllers.get(controller)?.setChecked(next, options) ?? false,
-    focus: () => controllers.get(controller)?.focus() ?? false,
-  };
-  return controller;
+  return checkboxController.create();
 }
 export interface CheckboxProps extends Props {
   checked?: MaybeSignal<CheckboxChecked>;
@@ -98,17 +99,14 @@ export function Checkbox(
     false,
   );
   const suppressed = useContext(suppressToggleAgentContext);
-  if (controller) {
-    if (controllers.has(controller))
-      throw new Error("A Checkbox controller can control one mounted Checkbox");
-    controllers.set(controller, {
+  component.onCleanup(
+    checkboxController.bind(controller, {
       getChecked: () => scope.state.checked.value,
       setChecked: (next, options) =>
         scope.request(next, options?.reason ?? "imperative", options?.event),
       focus: scope.focus,
-    });
-    component.onCleanup(() => controllers.delete(controller));
-  }
+    }),
+  );
   const bindings: Props = {
     className,
     "data-checked": derived(() => scope.state.checked.value === true),

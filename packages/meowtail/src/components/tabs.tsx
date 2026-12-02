@@ -10,6 +10,7 @@ import {
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
 import { createRovingFocus, type FocusItem } from "../behaviors";
+import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import {
   createActivationOrigin,
@@ -32,16 +33,14 @@ export interface TabsController {
   focus(value: string): boolean;
 }
 
-const controllerBindings = new WeakMap<TabsController, TabsController>();
+const tabsController = defineController<TabsController>("Tabs", {
+  getValue: null,
+  setValue: false,
+  focus: false,
+});
 
 export function createTabsController(): TabsController {
-  const controller: TabsController = {
-    getValue: () => controllerBindings.get(controller)?.getValue() ?? null,
-    setValue: (value, options) =>
-      controllerBindings.get(controller)?.setValue(value, options) ?? false,
-    focus: (value) => controllerBindings.get(controller)?.focus(value) ?? false,
-  };
-  return controller;
+  return tabsController.create();
 }
 
 export interface TabsState {
@@ -231,16 +230,13 @@ export function Tabs(
       stop.value = active;
   });
   context.onCleanup(() => roving.dispose());
-  if (controller) {
-    if (controllerBindings.has(controller))
-      throw new Error("A Tabs controller can control one mounted Tabs");
-    controllerBindings.set(controller, {
+  context.onCleanup(
+    tabsController.bind(controller, {
       getValue: () => state.value.value,
       setValue: (next, options) => select(next, options?.reason ?? "imperative", options?.event),
       focus: roving.focus,
-    });
-    context.onCleanup(() => controllerBindings.delete(controller));
-  }
+    }),
+  );
   const bindings: Props = {
     ...props,
     id,

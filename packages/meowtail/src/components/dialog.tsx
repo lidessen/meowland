@@ -1,3 +1,4 @@
+import { defineController } from "../internal/controller";
 import { registerElementShortcut, shortcutOrigin } from "../internal/shortcuts";
 import { shortcutLayerPriority } from "../internal/popup";
 import {
@@ -53,34 +54,15 @@ export interface DialogController {
   setOpen(value: boolean, options?: { reason?: DialogOpenChangeReason; event?: Event }): boolean;
   isOpen(): boolean;
 }
-interface ControllerBinding {
-  open(options?: {
-    payload?: unknown;
-    anchor?: HTMLElement;
-    signal?: AbortSignal;
-  }): Promise<DialogResult>;
-  setOpen(
-    value: boolean,
-    options?: { reason?: DialogOpenChangeReason; event?: Event },
-    result?: unknown,
-  ): boolean;
-  isOpen(): boolean;
-}
-const bindings = new WeakMap<DialogController, ControllerBinding>();
+const dialogController = defineController<DialogController>("Dialog", {
+  open: () => Promise.resolve({ reason: "unmount", source: "programmatic" }),
+  close: false,
+  toggle: false,
+  setOpen: false,
+  isOpen: false,
+});
 export function createDialogController(): DialogController {
-  const controller: DialogController = {
-    open: (options) =>
-      bindings.get(controller)?.open(options) ??
-      Promise.resolve({ reason: "unmount", source: "programmatic" }),
-    close: (value, options) => bindings.get(controller)?.setOpen(false, options, value) ?? false,
-    toggle: () => {
-      const bound = bindings.get(controller);
-      return bound ? bound.setOpen(!bound.isOpen()) : false;
-    },
-    setOpen: (value, options) => bindings.get(controller)?.setOpen(value, options) ?? false,
-    isOpen: () => bindings.get(controller)?.isOpen() ?? false,
-  };
-  return controller;
+  return dialogController.create();
 }
 export interface DialogPartState {
   readonly open: Signal<boolean>;
@@ -256,40 +238,42 @@ export function Dialog(
     if (!value) scope.opener = null;
   });
   const stopModal = isSignal(modal) ? modal.subscribe(() => popup.sync()) : () => {};
-  if (controller)
-    bindings.set(controller, {
-      isOpen: () => unwrap(current),
-      setOpen: (value, options, result) =>
-        scope.request(value, options?.reason ?? "imperative", options?.event, result),
-      open: (options) =>
-        session.open(options?.signal, {
-          prepare() {
-            const previousOpener = scope.opener;
-            const previousPayload = payload.value;
-            if (options?.anchor) scope.opener = options.anchor;
-            payload.value = options?.payload;
-            return () => {
-              scope.opener = previousOpener;
-              payload.value = previousPayload;
-            };
-          },
-          show: () =>
-            scope.request(
-              true,
-              "imperative",
-              undefined,
-              undefined,
-              undefined,
-              Boolean(options?.anchor),
-            ),
-          hide: () => scope.request(false, "imperative"),
-        }),
-    });
+  const unbindController = dialogController.bind(controller, {
+    isOpen: () => unwrap(current),
+    setOpen: (value, options) =>
+      scope.request(value, options?.reason ?? "imperative", options?.event),
+    close: (result, options) =>
+      scope.request(false, options?.reason ?? "imperative", options?.event, result),
+    toggle: () => scope.request(!unwrap(current), "imperative"),
+    open: (options) =>
+      session.open(options?.signal, {
+        prepare() {
+          const previousOpener = scope.opener;
+          const previousPayload = payload.value;
+          if (options?.anchor) scope.opener = options.anchor;
+          payload.value = options?.payload;
+          return () => {
+            scope.opener = previousOpener;
+            payload.value = previousPayload;
+          };
+        },
+        show: () =>
+          scope.request(
+            true,
+            "imperative",
+            undefined,
+            undefined,
+            undefined,
+            Boolean(options?.anchor),
+          ),
+        hide: () => scope.request(false, "imperative"),
+      }),
+  });
   context.onCleanup(() => {
     stopOpen();
     stopModal();
     session.dispose();
-    if (controller) bindings.delete(controller);
+    unbindController();
   });
   const root: Props = {
     ...props,

@@ -9,6 +9,7 @@ import {
 } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
+import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import { bindFormReset } from "../internal/native-form";
 import {
@@ -33,16 +34,15 @@ export interface NativeSelectController {
   focus(): boolean;
 }
 
-const controllers = new WeakMap<NativeSelectController, NativeSelectController>();
+const nativeSelectController = defineController<NativeSelectController>("NativeSelect", {
+  getValue: null,
+  setValue: false,
+  clear: false,
+  focus: false,
+});
 
 export function createNativeSelectController(): NativeSelectController {
-  const controller: NativeSelectController = {
-    getValue: () => controllers.get(controller)?.getValue() ?? null,
-    setValue: (value, options) => controllers.get(controller)?.setValue(value, options) ?? false,
-    clear: () => controllers.get(controller)?.clear() ?? false,
-    focus: () => controllers.get(controller)?.focus() ?? false,
-  };
-  return controller;
+  return nativeSelectController.create();
 }
 
 export interface NativeSelectState {
@@ -309,12 +309,7 @@ export function NativeSelect(
     event.preventDefault();
     mounted.focus();
   };
-  if (controller) {
-    if (controllers.has(controller))
-      throw new Error("A controller can control one mounted NativeSelect");
-    controllers.set(controller, mounted);
-    context.onCleanup(() => controllers.delete(controller));
-  }
+  context.onCleanup(nativeSelectController.bind(controller, mounted));
   context.effect(() => {
     const next = desired();
     if (element) sync(element, next);

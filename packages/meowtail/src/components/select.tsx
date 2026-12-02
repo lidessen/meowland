@@ -18,6 +18,7 @@ import {
   type ReadableSignal,
 } from "meowjsx/signal";
 import { createListbox, isTypeaheadKey, uniqueListboxItems } from "../behaviors";
+import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import { bindFormReset } from "../internal/native-form";
 import {
@@ -65,20 +66,18 @@ export interface SelectController {
   close(): boolean;
   focus(): boolean;
 }
-const controllers = new WeakMap<SelectController, SelectController>();
+const selectController = defineController<SelectController>("Select", {
+  getValue: null,
+  isOpen: false,
+  setValue: false,
+  setOpen: false,
+  open: () => Promise.resolve({ reason: "unmount", source: "programmatic", value: null }),
+  close: false,
+  focus: false,
+});
+
 export function createSelectController(): SelectController {
-  const controller: SelectController = {
-    getValue: () => controllers.get(controller)?.getValue() ?? null,
-    isOpen: () => controllers.get(controller)?.isOpen() ?? false,
-    setValue: (value, options) => controllers.get(controller)?.setValue(value, options) ?? false,
-    setOpen: (open, options) => controllers.get(controller)?.setOpen(open, options) ?? false,
-    open: (options) =>
-      controllers.get(controller)?.open(options) ??
-      Promise.resolve({ reason: "unmount", source: "programmatic", value: null }),
-    close: () => controllers.get(controller)?.close() ?? false,
-    focus: () => controllers.get(controller)?.focus() ?? false,
-  };
-  return controller;
+  return selectController.create();
 }
 
 export interface SelectState {
@@ -561,33 +560,28 @@ export function Select(
     scope.trigger.focus();
     return scope.trigger === activeElementInRoot(scope.trigger);
   };
-  if (controller) {
-    if (controllers.has(controller))
-      throw new Error("A Select controller can control one mounted Select");
-    controllers.set(controller, {
-      getValue: () => state.value.value,
-      isOpen: () => state.open.value,
-      setValue: (next, options) =>
-        requestValue(next, options?.reason ?? "imperative", options?.event),
-      setOpen: (next, options) =>
-        requestOpen(next, options?.reason ?? "imperative", options?.event),
-      close: () => requestOpen(false, "imperative"),
-      focus,
-      open: (options) => {
-        if (!canInteract())
-          return Promise.resolve({
-            reason: options?.signal?.aborted ? "abort" : "imperative",
-            source: "programmatic",
-            value: state.value.value,
-          });
-        return session.open(options?.signal, {
-          show: () => requestOpen(true, "imperative"),
-          hide: () => requestOpen(false, "imperative"),
-          focus: focusInitial,
+  const unbindController = selectController.bind(controller, {
+    getValue: () => state.value.value,
+    isOpen: () => state.open.value,
+    setValue: (next, options) =>
+      requestValue(next, options?.reason ?? "imperative", options?.event),
+    setOpen: (next, options) => requestOpen(next, options?.reason ?? "imperative", options?.event),
+    close: () => requestOpen(false, "imperative"),
+    focus,
+    open: (options) => {
+      if (!canInteract())
+        return Promise.resolve({
+          reason: options?.signal?.aborted ? "abort" : "imperative",
+          source: "programmatic",
+          value: state.value.value,
         });
-      },
-    });
-  }
+      return session.open(options?.signal, {
+        show: () => requestOpen(true, "imperative"),
+        hide: () => requestOpen(false, "imperative"),
+        focus: focusInitial,
+      });
+    },
+  });
   context.onCleanup(() => {
     disposed = true;
     unsubscribeOpen();
@@ -596,7 +590,7 @@ export function Select(
     unsubscribeReadOnly();
     listbox.dispose();
     session.dispose();
-    if (controller) controllers.delete(controller);
+    unbindController();
   });
   const nativeRef = (element: HTMLSelectElement) => {
     scope.native = element;

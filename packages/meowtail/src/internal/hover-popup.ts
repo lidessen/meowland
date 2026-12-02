@@ -7,6 +7,7 @@ import {
   type PopupChangeReason,
 } from "../shared/change-details";
 import { createPopup } from "./popup";
+import { defineController } from "./controller";
 
 export type HoverPopupChangeReason = PopupChangeReason | "hover-enter" | "hover-leave" | "focus-in";
 
@@ -15,14 +16,13 @@ export interface HoverPopupController {
   setOpen(open: boolean): boolean;
 }
 
-const bindings = new WeakMap<HoverPopupController, HoverPopupController>();
+const hoverPopupController = defineController<HoverPopupController>("hover popup", {
+  isOpen: false,
+  setOpen: false,
+});
 
 export function createHoverPopupController(): HoverPopupController {
-  const controller: HoverPopupController = {
-    isOpen: () => bindings.get(controller)?.isOpen() ?? false,
-    setOpen: (open) => bindings.get(controller)?.setOpen(open) ?? false,
-  };
-  return controller;
+  return hoverPopupController.create();
 }
 
 export interface HoverPopupOptions {
@@ -95,15 +95,10 @@ export function createHoverPopup(options: HoverPopupOptions) {
       if (options.open === undefined) local.value = false;
     }
   });
-  const controller = options.controller;
-  if (controller) {
-    if (bindings.has(controller))
-      throw new Error("A hover popup controller can control one mounted popup");
-    bindings.set(controller, {
-      isOpen: () => open.value,
-      setOpen: (next) => request(next, "imperative"),
-    });
-  }
+  const unbindController = hoverPopupController.bind(options.controller, {
+    isOpen: () => open.value,
+    setOpen: (next) => request(next, "imperative"),
+  });
   const schedule = (next: boolean, reason: HoverPopupChangeReason, event: Event, delay: number) => {
     clear();
     if (next && (disabled.value || dismissed)) return;
@@ -186,7 +181,7 @@ export function createHoverPopup(options: HoverPopupOptions) {
       clear();
       releaseOpen();
       releaseDisabled();
-      if (controller) bindings.delete(controller);
+      unbindController();
     },
   };
 }

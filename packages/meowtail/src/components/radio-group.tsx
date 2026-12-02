@@ -11,6 +11,7 @@ import {
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
 import { createRovingFocus } from "../behaviors/roving-focus";
+import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import { fieldInvalidAttributes } from "../internal/field-control-context";
 import { bindFormReset } from "../internal/native-form";
@@ -38,21 +39,12 @@ export interface RadioGroupController {
     options?: { reason?: RadioGroupValueChangeReason; event?: Event },
   ): boolean;
 }
-interface ControllerBinding {
-  getValue(): string | null;
-  setValue(
-    value: string | null,
-    options?: { reason?: RadioGroupValueChangeReason; event?: Event },
-  ): boolean;
-}
-const controllerBindings = new WeakMap<RadioGroupController, ControllerBinding>();
+const radioGroupController = defineController<RadioGroupController>("RadioGroup", {
+  getValue: null,
+  setValue: false,
+});
 export function createRadioGroupController(): RadioGroupController {
-  const controller: RadioGroupController = {
-    getValue: () => controllerBindings.get(controller)?.getValue() ?? null,
-    setValue: (value, options) =>
-      controllerBindings.get(controller)?.setValue(value, options) ?? false,
-  };
-  return controller;
+  return radioGroupController.create();
 }
 
 export interface RadioGroupProps extends Props {
@@ -245,15 +237,12 @@ export function RadioGroup(
       return true;
     },
   };
-  if (controller) {
-    if (controllerBindings.has(controller))
-      throw new Error("RadioGroup controller is already mounted");
-    controllerBindings.set(controller, {
+  context.onCleanup(
+    radioGroupController.bind(controller, {
       getValue: () => state.value.value,
       setValue: (next, options) => request(next, options?.reason ?? "imperative", options?.event),
-    });
-    context.onCleanup(() => controllerBindings.delete(controller));
-  }
+    }),
+  );
   context.onCleanup(() => roving.dispose());
   const rootRef = (root: HTMLFieldSetElement) =>
     bindFormReset(

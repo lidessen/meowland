@@ -1,5 +1,6 @@
 import { composePartRef, h, type Child, type Props, type Context } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
+import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import {
   createActivationOrigin,
@@ -21,17 +22,15 @@ export interface PillController {
   focus(): boolean;
 }
 
-const controllers = new WeakMap<PillController, PillController>();
+const pillController = defineController<PillController>("Pill", {
+  isPressed: false,
+  setPressed: false,
+  toggle: false,
+  focus: false,
+});
 
 export function createPillController(): PillController {
-  const controller: PillController = {
-    isPressed: () => controllers.get(controller)?.isPressed() ?? false,
-    setPressed: (value, options) =>
-      controllers.get(controller)?.setPressed(value, options) ?? false,
-    toggle: () => controllers.get(controller)?.toggle() ?? false,
-    focus: () => controllers.get(controller)?.focus() ?? false,
-  };
-  return controller;
+  return pillController.create();
 }
 
 export interface PillState {
@@ -101,18 +100,15 @@ export function Pill(
     element.focus();
     return activeElementInRoot(element) === element;
   };
-  if (controller) {
-    if (controllers.has(controller))
-      throw new Error("A Pill controller can control one mounted Pill");
-    controllers.set(controller, {
+  context.onCleanup(
+    pillController.bind(controller, {
       isPressed: () => state.pressed.value,
       setPressed: (value, options) =>
         request(value, options?.reason ?? "imperative", options?.event),
       toggle: () => request(!state.pressed.value, "imperative"),
       focus,
-    });
-    context.onCleanup(() => controllers.delete(controller));
-  }
+    }),
+  );
   const bindings: Props = {
     ...props,
     "data-pressed": state.pressed,

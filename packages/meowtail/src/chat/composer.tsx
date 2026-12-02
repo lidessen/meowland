@@ -2,6 +2,7 @@ import { defineStyleProps } from "meowcss/meowjsx";
 import { createContext, Fragment, h, keyed, useContext, type Context, type Props } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { createListbox } from "../behaviors";
+import { defineController } from "../internal/controller";
 import { createPopup } from "../internal/popup";
 import { bindAgentActions } from "../internal/agent-actions";
 import {
@@ -34,16 +35,15 @@ export interface ChatComposerController {
   clear(): boolean;
   focus(): boolean;
 }
-const composerControllers = new WeakMap<ChatComposerController, ChatComposerController>();
+const chatComposerController = defineController<ChatComposerController>("ChatComposer", {
+  getValue: "",
+  setValue: false,
+  clear: false,
+  focus: false,
+});
+
 export function createChatComposerController(): ChatComposerController {
-  const controller: ChatComposerController = {
-    getValue: () => composerControllers.get(controller)?.getValue() ?? "",
-    setValue: (value, options) =>
-      composerControllers.get(controller)?.setValue(value, options) ?? false,
-    clear: () => composerControllers.get(controller)?.clear() ?? false,
-    focus: () => composerControllers.get(controller)?.focus() ?? false,
-  };
-  return controller;
+  return chatComposerController.create();
 }
 
 export interface ChatComposerProps extends Props {
@@ -341,12 +341,7 @@ export function ChatComposer(
       return focused;
     },
   };
-  if (controller) {
-    if (composerControllers.has(controller))
-      throw new Error("A ChatComposer controller can control one mounted ChatComposer");
-    composerControllers.set(controller, binding);
-    context.onCleanup(() => composerControllers.delete(controller));
-  }
+  context.onCleanup(chatComposerController.bind(controller, binding));
   const accept = (suggestion: ComposerSuggestion, event: Event) => {
     const active = match.value;
     const element = field;

@@ -2,6 +2,7 @@ import { h, keyed, type Child, type Props, type Context } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import type { JsonValue } from "meowjsx/json";
 import { Checkbox, CheckboxInput } from "./checkbox";
+import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import { suppressToggleAgentContext } from "../internal/toggle";
 import { Icon } from "../icons/icon";
@@ -57,16 +58,15 @@ export interface TableController {
     options?: { reason?: TableSelectedChangeReason; event?: Event },
   ): boolean;
 }
-const controllerBindings = new WeakMap<TableController, TableController>();
+const tableController = defineController<TableController>("Table", {
+  getSort: undefined,
+  setSort: false,
+  getSelected: () => [],
+  setSelected: false,
+});
+
 export function createTableController(): TableController {
-  const controller: TableController = {
-    getSort: () => controllerBindings.get(controller)?.getSort(),
-    setSort: (sort, options) => controllerBindings.get(controller)?.setSort(sort, options) ?? false,
-    getSelected: () => controllerBindings.get(controller)?.getSelected() ?? [],
-    setSelected: (ids, options) =>
-      controllerBindings.get(controller)?.setSelected(ids, options) ?? false,
-  };
-  return controller;
+  return tableController.create();
 }
 
 export interface TableProps extends Props {
@@ -211,19 +211,16 @@ export function Table(
     if (next.length === current.length && next.every((id) => current.includes(id))) return false;
     return requestSelected(next, reason, event, source);
   };
-  if (controller) {
-    if (controllerBindings.has(controller))
-      throw new Error("A Table controller can control one mounted Table");
-    controllerBindings.set(controller, {
+  context.onCleanup(
+    tableController.bind(controller, {
       getSort: () => sortState.value,
       setSort: (next, options) =>
         setSortValue(next, options?.reason ?? "imperative", options?.event),
       getSelected: () => selectedState.value,
       setSelected: (ids, options) =>
         setSelectedIds(ids, options?.reason ?? "imperative", options?.event),
-    });
-    context.onCleanup(() => controllerBindings.delete(controller));
-  }
+    }),
+  );
   const agentSort = (value?: JsonValue) => {
     if (!value || typeof value !== "object" || Array.isArray(value)) return false;
     const { columnId, direction } = value as { columnId?: JsonValue; direction?: JsonValue };

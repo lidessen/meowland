@@ -2,6 +2,7 @@ import { composePartRef, type PartDescriptor, type Props } from "meowjsx";
 import { derived, signal, unwrap } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
 import { bindAgentActions } from "./agent-actions";
+import { defineController } from "./controller";
 import { activeElementInRoot } from "../shared/dom-root";
 import { createChangeDetails } from "../shared/change-details";
 import type {
@@ -16,16 +17,15 @@ export function normalizeSingleLineText(value: string): string {
   return value.replace(/[\r\n]/g, "");
 }
 
-const controllers = new WeakMap<InputController, InputController>();
+const textController = defineController<InputController>("text control", {
+  getValue: "",
+  setValue: false,
+  clear: false,
+  focus: false,
+});
 
 export function createTextController(): InputController {
-  const controller: InputController = {
-    getValue: () => controllers.get(controller)?.getValue() ?? "",
-    setValue: (value, options) => controllers.get(controller)?.setValue(value, options) ?? false,
-    clear: () => controllers.get(controller)?.clear() ?? false,
-    focus: () => controllers.get(controller)?.focus() ?? false,
-  };
-  return controller;
+  return textController.create();
 }
 
 export function createTextControl(
@@ -111,12 +111,7 @@ export function createTextControl(
       return activeElementInRoot(element) === element;
     },
   };
-  if (controller) {
-    if (controllers.has(controller))
-      throw new Error(`A controller can control one mounted ${componentName}`);
-    controllers.set(controller, mountBinding);
-    context.onCleanup(() => controllers.delete(controller));
-  }
+  context.onCleanup(textController.bind(controller, mountBinding, componentName));
   const commit = (
     control: HTMLInputElement | HTMLTextAreaElement,
     event: Event,

@@ -10,6 +10,7 @@ import {
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { createRovingFocus } from "../behaviors";
 import { Icon } from "../icons/icon";
+import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import {
   createActivationOrigin,
@@ -29,14 +30,14 @@ export interface AccordionController {
   toggle(value: string): boolean;
 }
 
-const controllers = new WeakMap<AccordionController, AccordionController>();
+const accordionController = defineController<AccordionController>("Accordion", {
+  getValue: null,
+  setValue: false,
+  toggle: false,
+});
+
 export function createAccordionController(): AccordionController {
-  const controller: AccordionController = {
-    getValue: () => controllers.get(controller)?.getValue() ?? null,
-    setValue: (value) => controllers.get(controller)?.setValue(value) ?? false,
-    toggle: (value) => controllers.get(controller)?.toggle(value) ?? false,
-  };
-  return controller;
+  return accordionController.create();
 }
 
 export interface AccordionState {
@@ -209,16 +210,13 @@ export function Accordion(
     },
   };
   context.onCleanup(() => roving.dispose());
-  if (controller) {
-    if (controllers.has(controller))
-      throw new Error("An Accordion controller can control one mounted Accordion");
-    controllers.set(controller, {
+  context.onCleanup(
+    accordionController.bind(controller, {
       getValue: () => state.value.value,
       setValue: (next) => update(next, "imperative"),
       toggle: (key) => toggle(key, "imperative"),
-    });
-    context.onCleanup(() => controllers.delete(controller));
-  }
+    }),
+  );
   const bindings: Props = {
     ...props,
     id,

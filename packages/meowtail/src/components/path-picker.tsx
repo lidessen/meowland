@@ -4,6 +4,7 @@ import { deferStaticAttribute } from "meowjsx/web";
 import { createChangeDetails, type ChangeDetails } from "../shared/change-details";
 import { Button } from "./button";
 import { Input, createInputController, type InputValueChangeReason } from "./input";
+import { defineController } from "../internal/controller";
 
 const messages = {
   file: "Browse files…",
@@ -20,15 +21,14 @@ export interface PathPickerController {
   setValue(value: string, options?: { reason?: InputValueChangeReason; event?: Event }): boolean;
   focus(): boolean;
 }
-const controllerBindings = new WeakMap<PathPickerController, PathPickerController>();
+const pathPickerController = defineController<PathPickerController>("PathPicker", {
+  getValue: "",
+  setValue: false,
+  focus: false,
+});
+
 export function createPathPickerController(): PathPickerController {
-  const controller: PathPickerController = {
-    getValue: () => controllerBindings.get(controller)?.getValue() ?? "",
-    setValue: (value, options) =>
-      controllerBindings.get(controller)?.setValue(value, options) ?? false,
-    focus: () => controllerBindings.get(controller)?.focus() ?? false,
-  };
-  return controller;
+  return pathPickerController.create();
 }
 
 export interface PathPickerProps extends Props {
@@ -78,16 +78,13 @@ export function PathPicker(
     disposed = true;
   });
   const input = createInputController();
-  if (controller) {
-    if (controllerBindings.has(controller))
-      throw new Error("A PathPicker controller can control one mounted PathPicker");
-    controllerBindings.set(controller, {
+  context.onCleanup(
+    pathPickerController.bind(controller, {
       getValue: () => unwrap(value),
       setValue: (next, options) => input.setValue(next, options),
       focus: () => input.focus(),
-    });
-    context.onCleanup(() => controllerBindings.delete(controller));
-  }
+    }),
+  );
   const choose = async (event: Event) => {
     if (!onChoose || disposed || buttonDisabled.value) return;
     const startingValue = unwrap(value);

@@ -18,6 +18,7 @@ import {
   type ReadableSignal,
 } from "meowjsx/signal";
 import { createListbox, uniqueListboxItems } from "../behaviors";
+import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import { bindFormReset } from "../internal/native-form";
 import { createEditableInput, type EditableInput } from "../internal/editable-input";
@@ -83,20 +84,18 @@ export interface AutocompleteController {
   close(): boolean;
   focus(): boolean;
 }
-const controllers = new WeakMap<AutocompleteController, AutocompleteController>();
+const autocompleteController = defineController<AutocompleteController>("Autocomplete", {
+  getValue: "",
+  isOpen: false,
+  setValue: false,
+  setOpen: false,
+  open: () => Promise.resolve({ reason: "unmount", source: "programmatic", value: "" }),
+  close: false,
+  focus: false,
+});
+
 export function createAutocompleteController(): AutocompleteController {
-  const controller: AutocompleteController = {
-    getValue: () => controllers.get(controller)?.getValue() ?? "",
-    isOpen: () => controllers.get(controller)?.isOpen() ?? false,
-    setValue: (next, options) => controllers.get(controller)?.setValue(next, options) ?? false,
-    setOpen: (next, options) => controllers.get(controller)?.setOpen(next, options) ?? false,
-    open: (options) =>
-      controllers.get(controller)?.open(options) ??
-      Promise.resolve({ reason: "unmount", source: "programmatic", value: "" }),
-    close: () => controllers.get(controller)?.close() ?? false,
-    focus: () => controllers.get(controller)?.focus() ?? false,
-  };
-  return controller;
+  return autocompleteController.create();
 }
 export interface AutocompleteProps extends Props {
   id?: MaybeSignal<string | undefined>;
@@ -494,33 +493,28 @@ export function Autocomplete(
     input.focus();
     return activeElementInRoot(input) === input;
   };
-  if (controller) {
-    if (controllers.has(controller))
-      throw new Error("An Autocomplete controller can control one mounted Autocomplete");
-    controllers.set(controller, {
-      getValue: () => state.value.value,
-      isOpen: () => state.open.value,
-      setValue: (next, options) =>
-        requestValue(next, options?.reason ?? "imperative", options?.event),
-      setOpen: (next, options) =>
-        requestOpen(next, options?.reason ?? "imperative", options?.event),
-      close: () => requestOpen(false, "imperative"),
-      focus,
-      open: (options) =>
-        session.open(options?.signal, {
-          show: () => requestOpen(true, "imperative"),
-          hide: () => requestOpen(false, "imperative"),
-          focus,
-        }),
-    });
-  }
+  const unbindController = autocompleteController.bind(controller, {
+    getValue: () => state.value.value,
+    isOpen: () => state.open.value,
+    setValue: (next, options) =>
+      requestValue(next, options?.reason ?? "imperative", options?.event),
+    setOpen: (next, options) => requestOpen(next, options?.reason ?? "imperative", options?.event),
+    close: () => requestOpen(false, "imperative"),
+    focus,
+    open: (options) =>
+      session.open(options?.signal, {
+        show: () => requestOpen(true, "imperative"),
+        hide: () => requestOpen(false, "imperative"),
+        focus,
+      }),
+  });
   component.onCleanup(() => {
     alive = false;
     offOpen();
     offItems();
     listbox.dispose();
     session.dispose();
-    if (controller) controllers.delete(controller);
+    unbindController();
   });
   const bindings: Props = {
     "data-disabled": state.disabled,

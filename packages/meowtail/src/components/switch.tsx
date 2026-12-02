@@ -1,6 +1,7 @@
 import { composePartRef, h, useContext, type Child, type Context, type Props } from "meowjsx";
 import { deferStaticAttribute } from "meowjsx/web";
 import { derived, type MaybeSignal } from "meowjsx/signal";
+import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import {
   createToggle,
@@ -18,14 +19,14 @@ import type { ChangeDetails, ToggleChangeReason } from "../shared/change-details
 export type SwitchCheckedChangeReason = ToggleChangeReason;
 export type SwitchState = ToggleState<boolean>;
 export type SwitchController = ToggleController<boolean>;
-const controllers = new WeakMap<SwitchController, SwitchController>();
+const switchController = defineController<SwitchController>("Switch", {
+  getChecked: false,
+  setChecked: false,
+  focus: false,
+});
+
 export function createSwitchController(): SwitchController {
-  const controller: SwitchController = {
-    getChecked: () => controllers.get(controller)?.getChecked() ?? false,
-    setChecked: (next, options) => controllers.get(controller)?.setChecked(next, options) ?? false,
-    focus: () => controllers.get(controller)?.focus() ?? false,
-  };
-  return controller;
+  return switchController.create();
 }
 export interface SwitchProps extends Props {
   checked?: MaybeSignal<boolean>;
@@ -93,17 +94,14 @@ export function Switch(
     false,
   );
   const suppressed = useContext(suppressToggleAgentContext);
-  if (controller) {
-    if (controllers.has(controller))
-      throw new Error("A Switch controller can control one mounted Switch");
-    controllers.set(controller, {
+  component.onCleanup(
+    switchController.bind(controller, {
       getChecked: () => scope.state.checked.value,
       setChecked: (next, options) =>
         scope.request(next, options?.reason ?? "imperative", options?.event),
       focus: scope.focus,
-    });
-    component.onCleanup(() => controllers.delete(controller));
-  }
+    }),
+  );
   const bindings: Props = {
     className,
     "data-checked": scope.state.checked,

@@ -10,6 +10,7 @@ import {
 import { deferStaticAttribute } from "meowjsx/web";
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { Icon } from "../icons/icon";
+import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import { fieldInvalidAttributes, registerFieldControlId } from "../internal/field-control-context";
 import { bindFormReset } from "../internal/native-form";
@@ -41,16 +42,16 @@ export interface NumberInputController {
   decrement(): boolean;
   focus(): boolean;
 }
-const controllers = new WeakMap<NumberInputController, NumberInputController>();
+const numberInputController = defineController<NumberInputController>("NumberInput", {
+  getValue: null,
+  setValue: false,
+  increment: false,
+  decrement: false,
+  focus: false,
+});
+
 export function createNumberInputController(): NumberInputController {
-  const controller: NumberInputController = {
-    getValue: () => controllers.get(controller)?.getValue() ?? null,
-    setValue: (next, options) => controllers.get(controller)?.setValue(next, options) ?? false,
-    increment: () => controllers.get(controller)?.increment() ?? false,
-    decrement: () => controllers.get(controller)?.decrement() ?? false,
-    focus: () => controllers.get(controller)?.focus() ?? false,
-  };
-  return controller;
+  return numberInputController.create();
 }
 export interface NumberInputProps extends Props {
   /** Live when passed a Signal. The caller owns the committed value. */
@@ -387,18 +388,15 @@ export function NumberInput(
       return activeElementInRoot(input) === input;
     },
   };
-  if (controller) {
-    if (controllers.has(controller))
-      throw new Error("A NumberInput controller can control one mounted NumberInput");
-    controllers.set(controller, {
+  component.onCleanup(
+    numberInputController.bind(controller, {
       getValue: () => state.value.value,
       setValue: (next, options) => setValue(next, options?.reason ?? "imperative", options?.event),
       increment: () => nudge(1),
       decrement: () => nudge(-1),
       focus: scope.focus,
-    });
-    component.onCleanup(() => controllers.delete(controller));
-  }
+    }),
+  );
   component.onCleanup(() => {
     alive = false;
     off();

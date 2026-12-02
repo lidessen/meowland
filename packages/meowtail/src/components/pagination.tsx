@@ -1,6 +1,7 @@
 import { composePartRef, h, keyed, type Child, type Context, type Props } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Icon } from "../icons/icon";
+import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import {
   createActivationOrigin,
@@ -19,13 +20,12 @@ export interface PaginationController {
   setPage(page: number): boolean;
 }
 
-const pageControllers = new WeakMap<PaginationController, PaginationController["setPage"]>();
+const paginationController = defineController<PaginationController>("Pagination", {
+  setPage: false,
+});
 
 export function createPaginationController(): PaginationController {
-  const controller: PaginationController = {
-    setPage: (page) => pageControllers.get(controller)?.(page) ?? false,
-  };
-  return controller;
+  return paginationController.create();
 }
 
 export interface PaginationLabels {
@@ -168,12 +168,9 @@ export function Pagination(
     onPageChange(target, details);
     return !details.canceled;
   };
-  if (controller) {
-    if (pageControllers.has(controller))
-      throw new Error("Pagination controller is already mounted");
-    pageControllers.set(controller, (page) => go(page, "imperative"));
-    context.onCleanup(() => pageControllers.delete(controller));
-  }
+  context.onCleanup(
+    paginationController.bind(controller, { setPage: (page) => go(page, "imperative") }),
+  );
   const controlEvents = (target: () => number, reason: PaginationChangeReason): Props => {
     const origin = createActivationOrigin();
     return {

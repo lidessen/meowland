@@ -1,3 +1,4 @@
+import { defineController } from "../internal/controller";
 import type {
   AssistantChoiceChangeReason,
   AssistantDraft,
@@ -53,21 +54,22 @@ export interface AssistantViewBinding {
   scrollToEnd(): boolean;
 }
 
-const bindings = new WeakMap<AssistantViewController, AssistantViewBinding>();
+const assistantViewController = defineController<AssistantViewController, AssistantViewBinding>(
+  "AssistantView",
+  {
+    getDraft: () => ({ text: "", attachments: [] }),
+    setDraft: false,
+    getModel: null,
+    setModel: false,
+    getReasoning: null,
+    setReasoning: false,
+    focus: false,
+    scrollToEnd: false,
+  },
+);
 
 export function createAssistantViewController(): AssistantViewController {
-  const controller: AssistantViewController = {
-    getDraft: () => bindings.get(controller)?.getDraft() ?? { text: "", attachments: [] },
-    setDraft: (draft, options) => bindings.get(controller)?.setDraft(draft, options) ?? false,
-    getModel: () => bindings.get(controller)?.getModel() ?? null,
-    setModel: (value, options) => bindings.get(controller)?.setModel(value, options) ?? false,
-    getReasoning: () => bindings.get(controller)?.getReasoning() ?? null,
-    setReasoning: (value, options) =>
-      bindings.get(controller)?.setReasoning(value, options) ?? false,
-    focus: () => bindings.get(controller)?.focus() ?? false,
-    scrollToEnd: () => bindings.get(controller)?.scrollToEnd() ?? false,
-  };
-  return controller;
+  return assistantViewController.create();
 }
 
 /** Binds a controller to one mounted view; the returned function releases it. */
@@ -75,10 +77,5 @@ export function bindAssistantViewController(
   controller: AssistantViewController,
   binding: AssistantViewBinding,
 ): () => void {
-  if (bindings.has(controller))
-    throw new Error("An AssistantView controller can control one mounted AssistantView");
-  bindings.set(controller, binding);
-  return () => {
-    if (bindings.get(controller) === binding) bindings.delete(controller);
-  };
+  return assistantViewController.bind(controller, binding);
 }

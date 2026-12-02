@@ -1,3 +1,5 @@
+import { defineController } from "./controller";
+
 export type ScrollAreaVisibility = "auto" | "always" | "scroll" | "hover";
 export type ScrollAreaAxis = "x" | "y";
 
@@ -37,7 +39,13 @@ function registerGeometry(element: HTMLElement): void {
   configuredRealms.add(css);
 }
 
-const controllers = new WeakMap<ScrollAreaController, Binding>();
+const scrollAreaController = defineController<ScrollAreaController, Binding>("ScrollArea", {
+  scrollToEnd: false,
+  scrollToStart: false,
+  isAtEnd: true,
+  isAtStart: true,
+  isSticking: false,
+});
 const controllerConfiguration = new WeakMap<
   ScrollAreaController,
   { endThreshold: number; onUpdate: () => void; deferInitialPlacement?: boolean }
@@ -54,17 +62,10 @@ export function configureScrollAreaForChat(
 
 /** A reading action can temporarily suspend following without moving the viewport. */
 export function pauseScrollAreaFollowing(controller: ScrollAreaController) {
-  controllers.get(controller)?.pauseFollowing();
+  scrollAreaController.get(controller)?.pauseFollowing();
 }
 export function createScrollAreaController(): ScrollAreaController {
-  const controller: ScrollAreaController = {
-    scrollToEnd: (options) => controllers.get(controller)?.scrollToEnd(options) ?? false,
-    scrollToStart: (options) => controllers.get(controller)?.scrollToStart(options) ?? false,
-    isAtEnd: () => controllers.get(controller)?.isAtEnd() ?? true,
-    isAtStart: () => controllers.get(controller)?.isAtStart() ?? true,
-    isSticking: () => controllers.get(controller)?.isSticking() ?? false,
-  };
-  return controller;
+  return scrollAreaController.create();
 }
 
 /** The DOM-facing scrolling engine is owned by one mounted ScrollArea. */
@@ -292,11 +293,7 @@ export function createScrollAreaEngine(options: {
       update();
     },
   };
-  if (options.controller) {
-    if (controllers.has(options.controller))
-      throw new Error("A ScrollArea controller can control one mounted ScrollArea");
-    controllers.set(options.controller, binding);
-  }
+  const unbindController = scrollAreaController.bind(options.controller, binding);
   return {
     attachRoot(element: HTMLElement) {
       registerGeometry(element);
@@ -451,8 +448,7 @@ export function createScrollAreaEngine(options: {
       clearTimeout(timer);
       observer?.disconnect();
       for (const stop of activeDrags.values()) stop();
-      if (options.controller && controllers.get(options.controller) === binding)
-        controllers.delete(options.controller);
+      unbindController();
     },
   };
 }

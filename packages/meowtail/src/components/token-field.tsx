@@ -3,6 +3,7 @@ import { deferStaticAttribute } from "meowjsx/web";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { createRovingFocus } from "../behaviors/roving-focus";
 import { Icon } from "../icons/icon";
+import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import { createEditableInput } from "../internal/editable-input";
 import { bindFormReset } from "../internal/native-form";
@@ -48,18 +49,17 @@ export interface TokenFieldController {
   focus(): boolean;
 }
 
-const controllers = new WeakMap<TokenFieldController, TokenFieldController>();
+const tokenFieldController = defineController<TokenFieldController>("TokenField", {
+  getValue: () => [],
+  setValue: false,
+  add: false,
+  remove: false,
+  clear: false,
+  focus: false,
+});
 
 export function createTokenFieldController(): TokenFieldController {
-  const controller: TokenFieldController = {
-    getValue: () => controllers.get(controller)?.getValue() ?? [],
-    setValue: (value, options) => controllers.get(controller)?.setValue(value, options) ?? false,
-    add: (text, options) => controllers.get(controller)?.add(text, options) ?? false,
-    remove: (value, options) => controllers.get(controller)?.remove(value, options) ?? false,
-    clear: () => controllers.get(controller)?.clear() ?? false,
-    focus: () => controllers.get(controller)?.focus() ?? false,
-  };
-  return controller;
+  return tokenFieldController.create();
 }
 
 export interface TokenFieldProps extends Props {
@@ -254,12 +254,7 @@ export function TokenField(
     clear: () => request([], "imperative"),
     focus: focusDraft,
   };
-  if (controller) {
-    if (controllers.has(controller))
-      throw new Error("A controller can control one mounted TokenField");
-    controllers.set(controller, binding);
-    context.onCleanup(() => controllers.delete(controller));
-  }
+  context.onCleanup(tokenFieldController.bind(controller, binding));
 
   const finishDraft = (
     draft: string,

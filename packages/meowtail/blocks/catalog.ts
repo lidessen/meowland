@@ -331,6 +331,16 @@ export const blocks: readonly BlockDefinition[] = [
     dependencies: PACKAGES,
   },
   {
+    name: "status-01",
+    title: "Status pages",
+    description: "Not found, error and empty-workspace pages built on Empty.",
+    category: "status",
+    height: 560,
+    host: "Supply the route or data state that selects a page, the retry handler and the error reference.",
+    files: ["blocks/status-01.tsx"],
+    dependencies: PACKAGES,
+  },
+  {
     name: "docs-01",
     title: "Documentation layout",
     description: "Documentation navigation, content and outline.",

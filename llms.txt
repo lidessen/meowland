@@ -67,6 +67,10 @@ Blocks are complete screens: host code that composes Meowtail components and kee
 - login-01 — Sign-in card: A sign-in card: email, password, error and pending states. Packages: meowjsx, meowtail; files: blocks/login-01.tsx.
 - login-02 — Sign-in with product panel: Two columns: the form beside a product panel, with provider buttons. Packages: meowjsx, meowtail; files: blocks/login-02.tsx.
 
+### Status
+
+- status-01 — Status pages: Not found, error and empty-workspace pages built on Empty. Packages: meowjsx, meowtail; files: blocks/status-01.tsx.
+
 ### Docs
 
 - docs-01 — Documentation layout: Documentation navigation, content and outline. Packages: meowjsx, meowtail; files: blocks/docs-shell.tsx, blocks/navigation-data.tsx.

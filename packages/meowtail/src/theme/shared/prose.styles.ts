@@ -2,7 +2,7 @@ import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 import type { AssistantMarkdown } from "../../chat/assistant-markdown";
 import type { ChatBubble } from "../../chat/bubble";
-import type { ChatMessage } from "../../chat/message";
+import type { Message } from "../../chat/message";
 import type { Markdown } from "../../components/markdown";
 import type { Prose } from "../../components/prose";
 import { proseOptions } from "../../components/prose.options";
@@ -10,7 +10,7 @@ import { ui } from "../utilities";
 import { selectorForPart } from "../selectors";
 const assistantMarkdownPartRefs = parts<typeof AssistantMarkdown>("assistant-markdown");
 const chatBubblePartRefs = parts<typeof ChatBubble>("chat-bubble");
-const chatMessagePartRefs = parts<typeof ChatMessage>("chat-message");
+const messagePartRefs = parts<typeof Message>("message");
 const prosePartRefs = parts<typeof Prose>("prose");
 const markdownPartRefs = parts<typeof Markdown>("markdown");
 /*
@@ -22,7 +22,7 @@ const markdownPartRefs = parts<typeof Markdown>("markdown");
 const prose = selectorForPart(prosePartRefs.root);
 const markdown = selectorForPart(assistantMarkdownPartRefs.root);
 const markdownRoot = selectorForPart(markdownPartRefs.root);
-const scope = `:where(${prose}, ${selectorForPart(chatMessagePartRefs.content)}, ${selectorForPart(chatBubblePartRefs.root)}, ${markdown}, ${markdownRoot})`;
+const scope = `:where(${prose}, ${selectorForPart(messagePartRefs.content)}, ${selectorForPart(chatBubblePartRefs.root)}, ${markdown}, ${markdownRoot})`;
 
 export const proseStyles = css`
   ${prose} {

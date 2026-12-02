@@ -23,10 +23,10 @@ import {
   ChatHeader,
   ChatHeaderControls,
   ChatHeaderStatus,
-  ChatMessage,
-  ChatMessageActionGroup,
-  ChatMessageActions,
-  ChatMessageList,
+  Message,
+  MessageActionGroup,
+  MessageActions,
+  MessageList,
   ChatProcess,
   ChatSources,
   ChatStatus,
@@ -388,11 +388,11 @@ export const DesignLanguageStory = defineStory({
                   </ChatHeaderStatus>
                 </ChatHeaderControls>
               </ChatHeader>
-              <ChatMessageList>
-                <ChatMessage role="user" author="You">
+              <MessageList>
+                <Message role="user" author="You">
                   Make the next action clear, and keep the current work easy to find.
-                </ChatMessage>
-                <ChatMessage role="assistant" author="Assistant">
+                </Message>
+                <Message role="assistant" author="Assistant">
                   <p>
                     Save leads the action group. The accent marks current activity, while
                     conversation uses a little more reading space than the surrounding controls.
@@ -409,15 +409,15 @@ export const DesignLanguageStory = defineStory({
                       </ChatToolCallDetail>
                     </ChatToolCall>
                   </ChatProcess>
-                  <ChatMessageActionGroup>
-                    <ChatMessageActions>
+                  <MessageActionGroup>
+                    <MessageActions>
                       <Button variant="quiet" size="small">
                         View changes
                       </Button>
-                    </ChatMessageActions>
-                  </ChatMessageActionGroup>
-                </ChatMessage>
-              </ChatMessageList>
+                    </MessageActions>
+                  </MessageActionGroup>
+                </Message>
+              </MessageList>
               <ChatComposer placeholder="Keep describing what you want to improve…">
                 <ChatComposerHint id="language-hint">
                   Local example; nothing is sent to a service
@@ -610,7 +610,7 @@ export const ConversationStatesStory = defineStory({
   description:
     "Fixed-state examples: online, waiting, error and generating. There is no background task or model call.",
   covers: [
-    "ChatMessage roles",
+    "Message roles",
     "complete / pending / streaming / error",
     "ChatStatus all tones",
     "continuation",
@@ -625,26 +625,26 @@ export const ConversationStatesStory = defineStory({
         <ChatStatus presence="idle">Not started</ChatStatus>
       </div>
       <ChatFrame>
-        <ChatMessageList>
-          <ChatMessage role="system" author="System" timestamp="09:41">
+        <MessageList>
+          <Message role="system" author="System" timestamp="09:41">
             Connected to the current project.
-          </ChatMessage>
-          <ChatMessage role="user" author="You" status="pending">
+          </Message>
+          <Message role="user" author="You" status="pending">
             Check how the components behave on a narrow screen. (Waiting to send)
-          </ChatMessage>
-          <ChatMessage role="assistant" author="Assistant" status="streaming">
+          </Message>
+          <Message role="assistant" author="Assistant" status="streaming">
             Checking the layout of buttons, inputs and dialogs…
-          </ChatMessage>
-          <ChatMessage role="tool" author="Browser check">
+          </Message>
+          <Message role="tool" author="Browser check">
             Opened the 390px canvas and kept the original content.
-          </ChatMessage>
-          <ChatMessage role="assistant" author="Assistant" status="error">
+          </Message>
+          <Message role="assistant" author="Assistant" status="error">
             The connection was lost and the check did not finish. Input is still kept.
-          </ChatMessage>
-          <ChatMessage role="assistant" author="Assistant" continuation>
+          </Message>
+          <Message role="assistant" author="Assistant" continuation>
             Checking can continue once the connection returns.
-          </ChatMessage>
-        </ChatMessageList>
+          </Message>
+        </MessageList>
       </ChatFrame>
     </div>
   ),

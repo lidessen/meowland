@@ -1,12 +1,7 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { Button, Inline, Stack } from "meowtail";
-import {
-  ChatConversation,
-  ChatConversationLatest,
-  ChatMessageList,
-  ChatMessageListContent,
-} from "meowtail/chat";
+import { Conversation, ConversationLatest, MessageList, MessageListContent } from "meowtail/chat";
 import { defineStory } from "meowbook";
 
 const sentence =
@@ -21,16 +16,16 @@ function conversationFixture(complete: boolean, latestLabel = "Return to latest"
       hidden.value = viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop <= 24;
   };
   const contents = (
-    <ChatMessageList>
-      <ChatMessageListContent>
+    <MessageList>
+      <MessageListContent>
         <p data-latest-reading style={{ margin: 0 }}>
           {sentence.repeat(70)}
         </p>
         <p data-latest-reading style={{ margin: 0 }}>
           {appended}
         </p>
-      </ChatMessageListContent>
-    </ChatMessageList>
+      </MessageListContent>
+    </MessageList>
   );
   return (
     <Stack>
@@ -44,14 +39,14 @@ function conversationFixture(complete: boolean, latestLabel = "Return to latest"
         </Button>
       </Inline>
       {complete ? (
-        <ChatConversation
+        <Conversation
           labels={{ viewport: "Latest reading viewport", latest: latestLabel }}
           data-latest-frame
 
           style={{ height: "420px" }}
         >
           {contents}
-        </ChatConversation>
+        </Conversation>
       ) : (
         <section
           data-latest-frame
@@ -84,7 +79,7 @@ function conversationFixture(complete: boolean, latestLabel = "Return to latest"
           >
             {contents}
           </div>
-          <ChatConversationLatest
+          <ConversationLatest
             hidden={hidden}
             onClick={() => {
               if (viewport) {
@@ -95,7 +90,7 @@ function conversationFixture(complete: boolean, latestLabel = "Return to latest"
             }}
           >
             {latestLabel}
-          </ChatConversationLatest>
+          </ConversationLatest>
         </section>
       )}
     </Stack>

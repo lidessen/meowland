@@ -7,9 +7,9 @@ import type { AssistantQuestionView } from "../../chat/assistant-question";
 import type { AssistantSteps } from "../../chat/assistant-content";
 import type { ChatComposer } from "../../chat/composer";
 import type { ChatHeader } from "../../chat/header";
-import type { ChatMessage } from "../../chat/message";
-import type { ChatMessageActions } from "../../chat/message-actions";
-import type { ChatMessageList } from "../../chat/message-list";
+import type { Message } from "../../chat/message";
+import type { MessageActions } from "../../chat/message-actions";
+import type { MessageList } from "../../chat/message-list";
 import type { Button } from "../../components/button";
 import type { IconButton } from "../../components/icon-button";
 import type { PageFrame } from "../../components/page-frame";
@@ -24,9 +24,9 @@ const assistantViewPartRefs = parts<typeof AssistantView>("assistant-view");
 const buttonPartRefs = parts<typeof Button>("button");
 const chatComposerPartRefs = parts<typeof ChatComposer>("chat-composer");
 const chatHeaderPartRefs = parts<typeof ChatHeader>("chat-header");
-const chatMessageActionsPartRefs = parts<typeof ChatMessageActions>("chat-message-actions");
-const chatMessagePartRefs = parts<typeof ChatMessage>("chat-message");
-const chatMessageListPartRefs = parts<typeof ChatMessageList>("chat-message-list");
+const messageActionsPartRefs = parts<typeof MessageActions>("message-actions");
+const messagePartRefs = parts<typeof Message>("message");
+const messageListPartRefs = parts<typeof MessageList>("message-list");
 const iconButtonPartRefs = parts<typeof IconButton>("icon-button");
 const pageFramePartRefs = parts<typeof PageFrame>("page-frame");
 const workCardPartRefs = parts<typeof WorkCard>("work-card");
@@ -111,7 +111,7 @@ export const assistantStyles = css`
     box-sizing: border-box;
   }
   /* The content column already holds the reading inset and scroll; the list only stacks turns. */
-  ${content} ${chatMessageListPartRefs.root} {
+  ${content} ${messageListPartRefs.root} {
     gap: 0;
     padding: 0;
     overflow: visible;
@@ -121,7 +121,7 @@ export const assistantStyles = css`
   ${content} [data-assistant-message-id] {
     padding-block: calc(${chatTokens.listGap} / 2);
   }
-  ${content} [data-assistant-message-id] ${chatMessagePartRefs.header} {
+  ${content} [data-assistant-message-id] ${messagePartRefs.header} {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -129,12 +129,12 @@ export const assistantStyles = css`
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  ${content} [data-assistant-role="assistant"] ${chatMessagePartRefs.actionGroup} {
+  ${content} [data-assistant-role="assistant"] ${messagePartRefs.actionGroup} {
     margin-top: ${uiTokens.space.group};
     margin-inline-start: -6px;
     opacity: 1;
   }
-  ${content} [data-assistant-actions] ${chatMessageActionsPartRefs.root} {
+  ${content} [data-assistant-actions] ${messageActionsPartRefs.root} {
     gap: 2px;
   }
   ${content} [data-assistant-actions] ${iconButtonPartRefs.root} .assistant-copy-done,

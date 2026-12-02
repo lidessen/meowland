@@ -1,10 +1,10 @@
 import { h, keyed, type Child } from "meowjsx";
 import { derived, mapSignal, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import {
-  ChatConversation,
-  ChatMessage,
-  ChatMessageList,
-  ChatMessageListDate,
+  Conversation,
+  Message,
+  MessageList,
+  MessageListDate,
   ChatProcess,
   ChatReasoning,
   ChatTask,
@@ -20,7 +20,7 @@ import {
   TextShimmer,
   type WorkStatus,
   type TaskListEntry,
-  ChatMessageAvatar,
+  MessageAvatar,
   ChatTaskFooter,
   ChatComposerHint,
   ChatComposerTrailing,
@@ -130,7 +130,7 @@ function ProcessView({ process }: { process: AgentProcess }) {
 function TurnView({ turn }: { turn: AgentTurn }) {
   if (turn.role === "user")
     return (
-      <ChatMessage role="user" author={turn.author} timestamp={turn.timestamp}>
+      <Message role="user" author={turn.author} timestamp={turn.timestamp}>
         {turn.body}
         {turn.context?.length ? (
           <Inline gap="group" wrap justify="end">
@@ -139,13 +139,13 @@ function TurnView({ turn }: { turn: AgentTurn }) {
             ))}
           </Inline>
         ) : null}
-      </ChatMessage>
+      </Message>
     );
   return (
-    <ChatMessage role="assistant" author={turn.author} timestamp={turn.timestamp} surface="none">
-      <ChatMessageAvatar>
+    <Message role="assistant" author={turn.author} timestamp={turn.timestamp} surface="none">
+      <MessageAvatar>
         <Icon name="terminal" size={14} />
-      </ChatMessageAvatar>
+      </MessageAvatar>
 
       <Stack gap="section">
         {turn.process ? <ProcessView process={turn.process} /> : null}
@@ -164,7 +164,7 @@ function TurnView({ turn }: { turn: AgentTurn }) {
           </ChatTask>
         ) : null}
       </Stack>
-    </ChatMessage>
+    </Message>
   );
 }
 
@@ -239,9 +239,9 @@ export function AgentChat(props: AgentChatProps) {
   const conversation = (
     <Stack gap="section" style={{ height: "100%" }}>
       <LayoutItem grow shrink style={{ display: "flex", flexDirection: "column", minHeight: 0 }}>
-        <ChatConversation labels={{ viewport: props.label }}>
-          <ChatMessageList aria-label={props.label}>
-            {props.dateLabel ? <ChatMessageListDate>{props.dateLabel}</ChatMessageListDate> : null}
+        <Conversation labels={{ viewport: props.label }}>
+          <MessageList aria-label={props.label}>
+            {props.dateLabel ? <MessageListDate>{props.dateLabel}</MessageListDate> : null}
             {keyed(
               props.turns,
               (turn) => `${turn.id}:${turn.version ?? ""}`,
@@ -249,8 +249,8 @@ export function AgentChat(props: AgentChatProps) {
                 <TurnView turn={turn.value} />
               ),
             )}
-          </ChatMessageList>
-        </ChatConversation>
+          </MessageList>
+        </Conversation>
       </LayoutItem>
       {/* Without a way to send, a read-only transcript shows no composer. */}
       {props.onSend ? (

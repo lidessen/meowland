@@ -47,7 +47,7 @@ test("prose wraps native reading content and caps the measure by default", () =>
 test("prose, chat content and assistant markdown share one reading rhythm", () => {
   const css = standardTheme.cssText;
   expect(css).toContain("prose");
-  expect(css).toContain("chat-message-content");
+  expect(css).toContain("message-content");
   expect(css).toContain("assistant-markdown");
   expect(css).toContain("--ui-layout-measure");
   expect(css).toContain("--ui-space-prose");

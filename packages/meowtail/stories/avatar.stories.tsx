@@ -16,7 +16,7 @@ export const AvatarStory = defineStory({
   groupOrder: 70,
   component: "Avatar",
   description:
-    "A person's picture, or the initials that remain when the image is missing. ChatMessage still takes any avatar child in its identity column rather than requiring this control.",
+    "A person's picture, or the initials that remain when the image is missing. Message still takes any avatar child in its identity column rather than requiring this control.",
   covers: ["Avatar image", "Avatar initials", "Avatar sizes", "image fallback"],
   render: () => (
     <Specimens>

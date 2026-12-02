@@ -7,7 +7,7 @@ import type { IconName } from "../icons/icon";
 import type { Child, Props } from "meowjsx";
 import type { MaybeSignal } from "meowjsx/signal";
 import type { ChatAttachmentItem } from "./attachments";
-import type { ChatMessageRole, ChatMessageStatus } from "./message";
+import type { MessageRole, MessageStatus } from "./message";
 import type { WorkStatus } from "../components/status-dot";
 
 export interface AssistantAttachment extends Omit<ChatAttachmentItem, "onRemove"> {
@@ -94,10 +94,10 @@ export type AssistantMessagePart =
 
 export interface AssistantMessage {
   id: string;
-  role: ChatMessageRole;
+  role: MessageRole;
   author: string;
   timestamp?: string;
-  status?: ChatMessageStatus;
+  status?: MessageStatus;
   parts: readonly AssistantMessagePart[];
 }
 

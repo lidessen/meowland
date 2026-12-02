@@ -1421,7 +1421,7 @@
   {
     "name": "chat-bubble",
     "symbol": "ChatBubble",
-    "description": "A message surface; placement and author metadata belong to ChatMessage.",
+    "description": "A message surface; placement and author metadata belong to Message.",
     "status": "Beta",
     "parts": ["root"],
     "options": {
@@ -1609,48 +1609,6 @@
     ]
   },
   {
-    "name": "chat-conversation",
-    "symbol": "ChatConversation",
-    "description": "A scrolling transcript that follows new messages. Optional scroll owner for append-only transcripts. Give the root a constrained height, or place it in a height-constrained flex column, where it takes the free space. Do not combine with an application-owned scroll controller. Children can use ChatMessageList.",
-    "status": "Beta",
-    "parts": ["root", "viewport", "content"],
-    "options": {},
-    "props": [
-      {
-        "name": "labels",
-        "type": "MaybeSignal<ChatConversationLabels>",
-        "optional": true,
-        "description": "Live built-in copy: the reading area's name and the return-to-latest button.",
-        "liveness": "signal"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": ["chat-conversation"]
-  },
-  {
-    "name": "chat-conversation-latest",
-    "symbol": "ChatConversationLatest",
-    "description": "A normal-flow action for hosts that already own transcript scrolling. Place it beside the host viewport in a height-constrained column; the host owns visibility, returning to the end and restoring viewport focus.",
-    "status": "Beta",
-    "parts": ["root"],
-    "options": {},
-    "props": [
-      {
-        "name": "labels",
-        "type": "MaybeSignal<Pick<ChatConversationLabels, \"latest\">>",
-        "optional": true,
-        "description": "Live built-in copy: the button's text when there are no children.",
-        "liveness": "signal"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": []
-  },
-  {
     "name": "chat-frame",
     "symbol": "ChatFrame",
     "description": "The outer surface of a conversation that holds its header, messages and composer.",
@@ -1717,174 +1675,6 @@
     "behaviors": [],
     "keyboard": [],
     "examples": ["chat-header"]
-  },
-  {
-    "name": "chat-message",
-    "symbol": "ChatMessage",
-    "description": "One message in a conversation: the author, the time, the body and its actions. Compose the regions as direct children: a `ChatMessageAvatar` in front of the body, a `ChatMessageHeader` that replaces the author line, a `ChatMessageFooter` after the content and a `ChatMessageActionGroup` after the footer. The message lifts them out by component identity; every other child is the content inside the message surface.",
-    "status": "Beta",
-    "parts": [
-      "root",
-      "avatar",
-      "body",
-      "meta",
-      "author",
-      "time",
-      "status",
-      "content",
-      "actionGroup",
-      "header",
-      "footer"
-    ],
-    "options": {},
-    "dataAttributes": [
-      "data-chat-continuation",
-      "data-chat-role",
-      "data-error",
-      "data-pending",
-      "data-status",
-      "data-streaming"
-    ],
-    "props": [
-      {
-        "name": "role",
-        "type": "ChatMessageRole",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "author",
-        "type": "string",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "timestamp",
-        "type": "string",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "dateTime",
-        "type": "string",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "status",
-        "type": "MaybeSignal<ChatMessageStatus>",
-        "optional": true,
-        "default": "\"complete\"",
-        "liveness": "signal"
-      },
-      {
-        "name": "labels",
-        "type": "MaybeSignal<Partial<ChatMessageLabels>>",
-        "optional": true,
-        "liveness": "signal"
-      },
-      {
-        "name": "surface",
-        "type": "\"auto\" | \"none\"",
-        "optional": true,
-        "description": "Omit the automatic surface when composing multiple bubbles, files or process blocks.",
-        "default": "\"auto\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "continuation",
-        "type": "boolean",
-        "optional": true,
-        "description": "Joins a reply, retaining its author and the column of a supplied avatar.",
-        "default": "false",
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": ["chat-message-composition", "message-parts"]
-  },
-  {
-    "name": "chat-message-actions",
-    "symbol": "ChatMessageActions",
-    "description": "The row of actions under a message, such as copy or retry.",
-    "status": "Beta",
-    "parts": ["root"],
-    "options": {},
-    "props": [
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": ["chat-message-actions"]
-  },
-  {
-    "name": "chat-message-list",
-    "symbol": "ChatMessageList",
-    "description": "The ordered messages of a conversation, announced as a log.",
-    "status": "Beta",
-    "parts": ["root"],
-    "options": {},
-    "props": [
-      {
-        "name": "labels",
-        "type": "MaybeSignal<ChatMessageListLabels>",
-        "optional": true,
-        "description": "Live built-in copy for the log.",
-        "liveness": "signal"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": ["chat-message-rows"]
-  },
-  {
-    "name": "chat-message-list-content",
-    "symbol": "ChatMessageListContent",
-    "description": "The independently rendered message target inside a ChatMessageList.",
-    "status": "Beta",
-    "parts": ["root"],
-    "options": {},
-    "props": [],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": []
-  },
-  {
-    "name": "chat-message-list-date",
-    "symbol": "ChatMessageListDate",
-    "description": "A date separator that keeps its visual treatment in the Chat theme; its children are the date.",
-    "status": "Beta",
-    "parts": ["root"],
-    "options": {},
-    "props": [],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": []
-  },
-  {
-    "name": "chat-message-list-item",
-    "symbol": "ChatMessageListItem",
-    "description": "Hosts one message; the caller determines continuity from its own message identity.",
-    "status": "Beta",
-    "parts": ["root"],
-    "options": {},
-    "dataAttributes": ["data-chat-continuation"],
-    "props": [],
-    "extends": [],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": []
   },
   {
     "name": "chat-process",
@@ -2296,10 +2086,10 @@
     "keyboard": [],
     "examples": [
       "chat-tool-call-row",
-      "chat-tool-sequence",
-      "chat-tool-call-action",
       "execution-details",
-      "execution-workflow"
+      "execution-workflow",
+      "chat-tool-sequence",
+      "chat-tool-call-action"
     ]
   },
   {
@@ -3136,6 +2926,48 @@
       }
     ],
     "examples": ["context-menu"]
+  },
+  {
+    "name": "conversation",
+    "symbol": "Conversation",
+    "description": "A scrolling transcript that follows new messages. Optional scroll owner for append-only transcripts. Give the root a constrained height, or place it in a height-constrained flex column, where it takes the free space. Do not combine with an application-owned scroll controller. Children can use MessageList.",
+    "status": "Beta",
+    "parts": ["root", "viewport", "content"],
+    "options": {},
+    "props": [
+      {
+        "name": "labels",
+        "type": "MaybeSignal<ConversationLabels>",
+        "optional": true,
+        "description": "Live built-in copy: the reading area's name and the return-to-latest button.",
+        "liveness": "signal"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": ["chat-conversation"]
+  },
+  {
+    "name": "conversation-latest",
+    "symbol": "ConversationLatest",
+    "description": "A normal-flow action for hosts that already own transcript scrolling. Place it beside the host viewport in a height-constrained column; the host owns visibility, returning to the end and restoring viewport focus.",
+    "status": "Beta",
+    "parts": ["root"],
+    "options": {},
+    "props": [
+      {
+        "name": "labels",
+        "type": "MaybeSignal<Pick<ConversationLabels, \"latest\">>",
+        "optional": true,
+        "description": "Live built-in copy: the button's text when there are no children.",
+        "liveness": "signal"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": []
   },
   {
     "name": "description-item",
@@ -4735,6 +4567,174 @@
     "behaviors": [],
     "keyboard": [],
     "examples": ["mermaid-diagram"]
+  },
+  {
+    "name": "message",
+    "symbol": "Message",
+    "description": "One message in a conversation: the author, the time, the body and its actions. Compose the regions as direct children: a `MessageAvatar` in front of the body, a `MessageHeader` that replaces the author line, a `MessageFooter` after the content and a `MessageActionGroup` after the footer. The message lifts them out by component identity; every other child is the content inside the message surface.",
+    "status": "Beta",
+    "parts": [
+      "root",
+      "avatar",
+      "body",
+      "meta",
+      "author",
+      "time",
+      "status",
+      "content",
+      "actionGroup",
+      "header",
+      "footer"
+    ],
+    "options": {},
+    "dataAttributes": [
+      "data-chat-continuation",
+      "data-chat-role",
+      "data-error",
+      "data-pending",
+      "data-status",
+      "data-streaming"
+    ],
+    "props": [
+      {
+        "name": "role",
+        "type": "MessageRole",
+        "optional": false,
+        "liveness": "unknown"
+      },
+      {
+        "name": "author",
+        "type": "string",
+        "optional": false,
+        "liveness": "unknown"
+      },
+      {
+        "name": "timestamp",
+        "type": "string",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "dateTime",
+        "type": "string",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "status",
+        "type": "MaybeSignal<MessageStatus>",
+        "optional": true,
+        "default": "\"complete\"",
+        "liveness": "signal"
+      },
+      {
+        "name": "labels",
+        "type": "MaybeSignal<Partial<MessageLabels>>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "surface",
+        "type": "\"auto\" | \"none\"",
+        "optional": true,
+        "description": "Omit the automatic surface when composing multiple bubbles, files or process blocks.",
+        "default": "\"auto\"",
+        "liveness": "unknown"
+      },
+      {
+        "name": "continuation",
+        "type": "boolean",
+        "optional": true,
+        "description": "Joins a reply, retaining its author and the column of a supplied avatar.",
+        "default": "false",
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": ["message-parts", "chat-message-composition"]
+  },
+  {
+    "name": "message-actions",
+    "symbol": "MessageActions",
+    "description": "The row of actions under a message, such as copy or retry.",
+    "status": "Beta",
+    "parts": ["root"],
+    "options": {},
+    "props": [
+      {
+        "name": "className",
+        "type": "Props[\"className\"]",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": ["chat-message-actions"]
+  },
+  {
+    "name": "message-list",
+    "symbol": "MessageList",
+    "description": "The ordered messages of a conversation, announced as a log.",
+    "status": "Beta",
+    "parts": ["root"],
+    "options": {},
+    "props": [
+      {
+        "name": "labels",
+        "type": "MaybeSignal<MessageListLabels>",
+        "optional": true,
+        "description": "Live built-in copy for the log.",
+        "liveness": "signal"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": ["chat-message-rows"]
+  },
+  {
+    "name": "message-list-content",
+    "symbol": "MessageListContent",
+    "description": "The independently rendered message target inside a MessageList.",
+    "status": "Beta",
+    "parts": ["root"],
+    "options": {},
+    "props": [],
+    "extends": ["Props"],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": []
+  },
+  {
+    "name": "message-list-date",
+    "symbol": "MessageListDate",
+    "description": "A date separator that keeps its visual treatment in the Chat theme; its children are the date.",
+    "status": "Beta",
+    "parts": ["root"],
+    "options": {},
+    "props": [],
+    "extends": ["Props"],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": []
+  },
+  {
+    "name": "message-list-item",
+    "symbol": "MessageListItem",
+    "description": "Hosts one message; the caller determines continuity from its own message identity.",
+    "status": "Beta",
+    "parts": ["root"],
+    "options": {},
+    "dataAttributes": ["data-chat-continuation"],
+    "props": [],
+    "extends": [],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": []
   },
   {
     "name": "meta-row",

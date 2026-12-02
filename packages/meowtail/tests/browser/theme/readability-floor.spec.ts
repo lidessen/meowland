@@ -39,7 +39,7 @@ test("metadata and warning text keep the normal-text contrast floor in both sche
       };
       return [
         ["status", '[data-slot="chat-status-label"]'],
-        ["time", '[data-slot="chat-message-time"]'],
+        ["time", '[data-slot="message-time"]'],
       ].map(([role, selector]) => {
         const element = document.querySelector<HTMLElement>(selector);
         if (!element) return { role, color: "", background: "", text: "" };

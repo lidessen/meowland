@@ -35,7 +35,7 @@ labels, fixtures or mixed-language sections.
   exports, story `id`s or `data-*` names/values, and keep numbers, dates, versions, commands, links and
   the strength of claims unchanged.
 - Reviewed migration exception (2026-10-18): the 15 `data-card-action`, `data-message-choice`,
-  `data-message-action` and `data-action` display-copy payloads in the Tail card, chat-message, chat
+  `data-message-action` and `data-action` display-copy payloads in the Tail card, message, chat
   and foundation stories may be translated to English. Their attribute names stay unchanged and
   their values are only copied into visible feedback, never used as machine identifiers. This
   exception does not authorize changes to other `data-*` values.

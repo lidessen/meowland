@@ -3,7 +3,7 @@ import { derived, signal, unwrap, type ReadableSignal, type Signal } from "meowj
 // Fragment is required by the classic JSX transform for process status content.
 // eslint-disable-next-line no-unused-vars
 import { Fragment } from "meowjsx";
-import { ChatMessage, ChatMessageActionGroup, ChatMessageHeader } from "./message";
+import { Message, MessageActionGroup, MessageHeader } from "./message";
 import { ChatBubble } from "./bubble";
 import { ChatAttachments } from "./attachments";
 import { ChatToolCall } from "./tool-call";
@@ -20,7 +20,7 @@ import { Status } from "../components/status";
 import { StatusDot } from "../components/status-dot";
 import { workStatusLabel } from "../shared/work-status";
 import { AssistantMarkdown } from "./assistant-markdown";
-import { ChatMessageActions } from "./message-actions";
+import { MessageActions } from "./message-actions";
 import { IconButton } from "../components/icon-button";
 import { Icon, type IconName } from "../icons/icon";
 import type {
@@ -230,7 +230,7 @@ function AssistantReplyActions(
     </IconButton>
   );
   return (
-    <ChatMessageActions>
+    <MessageActions>
       <IconButton
         size="small"
         aria-label={derived(() => (copied.value ? labels.value.copied : labels.value.copy))}
@@ -271,7 +271,7 @@ function AssistantReplyActions(
             ),
           ]
         : null}
-    </ChatMessageActions>
+    </MessageActions>
   );
 }
 
@@ -299,8 +299,8 @@ export function AssistantMessageView(
       data-assistant-role={value.value.role}
       ref={context.parts.root}
     >
-      <ChatMessage role={value.value.role} author="" surface="none">
-        <ChatMessageHeader>
+      <Message role={value.value.role} author="" surface="none">
+        <MessageHeader>
           <div data-assistant-message-header>
             <strong>{derived(() => value.value.author)}</strong>
             <time>{derived(() => value.value.timestamp ?? "")}</time>
@@ -310,7 +310,7 @@ export function AssistantMessageView(
               )}
             </span>
           </div>
-        </ChatMessageHeader>
+        </MessageHeader>
         {keyed(
           parts,
           (part) => `${part.id}:${part.kind}`,
@@ -323,7 +323,7 @@ export function AssistantMessageView(
             />
           ),
         )}
-        <ChatMessageActionGroup>
+        <MessageActionGroup>
           {reply ? (
             <div
               data-assistant-actions
@@ -336,8 +336,8 @@ export function AssistantMessageView(
               />
             </div>
           ) : undefined}
-        </ChatMessageActionGroup>
-      </ChatMessage>
+        </MessageActionGroup>
+      </Message>
     </div>
   );
 }

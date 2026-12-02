@@ -8,10 +8,10 @@ import {
   ChatHeaderActions,
   ChatHeaderControls,
   ChatHeaderStatus,
-  ChatMessage,
-  ChatMessageActionGroup,
-  ChatMessageActions,
-  ChatMessageList,
+  Message,
+  MessageActionGroup,
+  MessageActions,
+  MessageList,
   ChatStatus,
   ChatToolCall,
   ChatSources,
@@ -31,19 +31,19 @@ const chat: JSX.Element = (
         </ChatHeaderActions>
       </ChatHeaderControls>
     </ChatHeader>
-    <ChatMessageList>
-      <ChatMessage role="assistant" author="Assistant" timestamp="Just now">
+    <MessageList>
+      <Message role="assistant" author="Assistant" timestamp="Just now">
         <p>One message</p>
         <ChatToolCall tool="search" status="success">
           <ChatToolCallDetail>Completed</ChatToolCallDetail>
         </ChatToolCall>
-        <ChatMessageActionGroup>
-          <ChatMessageActions>
+        <MessageActionGroup>
+          <MessageActions>
             <button type="button">Copy</button>
-          </ChatMessageActions>
-        </ChatMessageActionGroup>
-      </ChatMessage>
-    </ChatMessageList>
+          </MessageActions>
+        </MessageActionGroup>
+      </Message>
+    </MessageList>
     <ChatComposer placeholder="Input" onSubmit={(event) => event.preventDefault()}>
       <ChatComposerHint>Enter to send</ChatComposerHint>
     </ChatComposer>
@@ -56,8 +56,8 @@ const missingTitle = <ChatHeader />;
 // @ts-expect-error ChatStatus requires visible content.
 const missingStatusLabel = <ChatStatus />;
 
-// @ts-expect-error ChatMessage needs a role and an author.
-const missingMessageIdentity = <ChatMessage>Content</ChatMessage>;
+// @ts-expect-error Message needs a role and an author.
+const missingMessageIdentity = <Message>Content</Message>;
 
 const children: Child = chat;
 const sources = <ChatSources items={[{ title: "Document", url: "https://example.com" }]} />;

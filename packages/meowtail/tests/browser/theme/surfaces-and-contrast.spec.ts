@@ -50,14 +50,14 @@ for (const scheme of ["light", "dark"]) {
     await page.goto("/canvas.html?story=design-language");
     await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
     await page.getByRole("combobox", { name: "Appearance", exact: true }).selectOption(scheme);
-    const actions = page.locator('[data-slot="chat-message-actions"] button');
+    const actions = page.locator('[data-slot="message-actions"] button');
     expect(await actions.count()).toBeGreaterThan(0);
     for (const action of await actions.all()) {
       // Actions are deliberately quiet until hover or keyboard focus. Check
       // their fully revealed state, including the ancestor opacity.
       await action.focus();
       await expect(
-        action.locator("xpath=ancestor::*[@data-slot='chat-message-action-group']"),
+        action.locator("xpath=ancestor::*[@data-slot='message-action-group']"),
       ).toHaveCSS("opacity", "1");
       const checks = await page.evaluate(
         (tokens) => {
@@ -104,8 +104,8 @@ for (const scheme of ["light", "dark"]) {
             ratio: contrast(token(tokens.onDanger), token(tokens.danger)),
           });
           for (const selector of [
-            '[data-slot="chat-message-time"]',
-            '[data-slot="chat-message-actions"] button:focus',
+            '[data-slot="message-time"]',
+            '[data-slot="message-actions"] button:focus',
           ]) {
             for (const element of document.querySelectorAll<HTMLElement>(selector)) {
               const foreground = rgb(getComputedStyle(element).color);

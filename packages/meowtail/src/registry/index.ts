@@ -39,8 +39,8 @@ export const MeowtailComponent = {
   MermaidDiagram: "mermaid-diagram",
   Item: "item",
   ChatBubble: "chat-bubble",
-  ChatConversation: "chat-conversation",
-  ChatConversationLatest: "chat-conversation-latest",
+  Conversation: "conversation",
+  ConversationLatest: "conversation-latest",
   Tabs: "tabs",
   Breadcrumb: "breadcrumb",
   Pagination: "pagination",
@@ -121,12 +121,12 @@ export const MeowtailComponent = {
   ChatSources: "chat-sources",
   ChatHeader: "chat-header",
   ChatStatus: "chat-status",
-  ChatMessageList: "chat-message-list",
-  ChatMessageListContent: "chat-message-list-content",
-  ChatMessageListDate: "chat-message-list-date",
-  ChatMessageListItem: "chat-message-list-item",
-  ChatMessage: "chat-message",
-  ChatMessageActions: "chat-message-actions",
+  MessageList: "message-list",
+  MessageListContent: "message-list-content",
+  MessageListDate: "message-list-date",
+  MessageListItem: "message-list-item",
+  Message: "message",
+  MessageActions: "message-actions",
   ChatComposer: "chat-composer",
   ComposerPanel: "composer-panel",
   ChatToolCall: "chat-tool-call",
@@ -216,8 +216,8 @@ export const meowtailComponents = [
   Chat.ChatQuestion,
   Components.Item,
   Chat.ChatBubble,
-  Chat.ChatConversation,
-  Chat.ChatConversationLatest,
+  Chat.Conversation,
+  Chat.ConversationLatest,
   Components.Tabs,
   Components.Breadcrumb,
   Components.Pagination,
@@ -290,12 +290,12 @@ export const meowtailComponents = [
   Chat.ChatSources,
   Chat.ChatHeader,
   Chat.ChatStatus,
-  Chat.ChatMessageList,
-  Chat.ChatMessageListContent,
-  Chat.ChatMessageListDate,
-  Chat.ChatMessageListItem,
-  Chat.ChatMessage,
-  Chat.ChatMessageActions,
+  Chat.MessageList,
+  Chat.MessageListContent,
+  Chat.MessageListDate,
+  Chat.MessageListItem,
+  Chat.Message,
+  Chat.MessageActions,
   Chat.ChatComposer,
   Chat.ComposerPanel,
   Chat.ChatToolCall,
@@ -500,11 +500,11 @@ declare module "meowjsx" {
     };
     "nav-item": { parts: ComponentParts<typeof import("../components/nav-item").NavItem> };
     "chat-frame": { parts: ComponentParts<typeof import("../chat/frame").ChatFrame> };
-    "chat-conversation": {
-      parts: ComponentParts<typeof import("../chat/conversation").ChatConversation>;
+    conversation: {
+      parts: ComponentParts<typeof import("../chat/conversation").Conversation>;
     };
-    "chat-conversation-latest": {
-      parts: ComponentParts<typeof import("../chat/conversation").ChatConversationLatest>;
+    "conversation-latest": {
+      parts: ComponentParts<typeof import("../chat/conversation").ConversationLatest>;
     };
     "assistant-view": { parts: ComponentParts<typeof import("../chat/assistant").AssistantView> };
     "chat-attachments": {
@@ -515,21 +515,21 @@ declare module "meowjsx" {
     "chat-sources": { parts: ComponentParts<typeof import("../chat/sources").ChatSources> };
     "chat-header": { parts: ComponentParts<typeof import("../chat/header").ChatHeader> };
     "chat-status": { parts: ComponentParts<typeof import("../chat/status").ChatStatus> };
-    "chat-message-list": {
-      parts: ComponentParts<typeof import("../chat/message-list").ChatMessageList>;
+    "message-list": {
+      parts: ComponentParts<typeof import("../chat/message-list").MessageList>;
     };
-    "chat-message-list-content": {
-      parts: ComponentParts<typeof import("../chat/message-list").ChatMessageListContent>;
+    "message-list-content": {
+      parts: ComponentParts<typeof import("../chat/message-list").MessageListContent>;
     };
-    "chat-message-list-date": {
-      parts: ComponentParts<typeof import("../chat/message-list").ChatMessageListDate>;
+    "message-list-date": {
+      parts: ComponentParts<typeof import("../chat/message-list").MessageListDate>;
     };
-    "chat-message-list-item": {
-      parts: ComponentParts<typeof import("../chat/message-list").ChatMessageListItem>;
+    "message-list-item": {
+      parts: ComponentParts<typeof import("../chat/message-list").MessageListItem>;
     };
-    "chat-message": { parts: ComponentParts<typeof import("../chat/message").ChatMessage> };
-    "chat-message-actions": {
-      parts: ComponentParts<typeof import("../chat/message-actions").ChatMessageActions>;
+    message: { parts: ComponentParts<typeof import("../chat/message").Message> };
+    "message-actions": {
+      parts: ComponentParts<typeof import("../chat/message-actions").MessageActions>;
     };
     "chat-composer": { parts: ComponentParts<typeof import("../chat/composer").ChatComposer> };
     "composer-panel": {

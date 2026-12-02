@@ -8,25 +8,25 @@ import {
 } from "../components/scroll-area";
 import { configureScrollAreaForChat } from "../internal/scroll-area";
 
-export interface ChatConversationLabels {
+export interface ConversationLabels {
   /** The reading area's accessible name. Defaults to "Conversation reading area". */
   viewport?: string;
   /** The return-to-latest button's text. Defaults to "Back to latest message". */
   latest?: string;
 }
 
-export interface ChatConversationProps extends Props {
+export interface ConversationProps extends Props {
   /** Live built-in copy: the reading area's name and the return-to-latest button. */
-  labels?: MaybeSignal<ChatConversationLabels>;
+  labels?: MaybeSignal<ConversationLabels>;
   /** Retired. Use `labels.viewport`. */
   ariaLabel?: never;
   /** Retired. Use `labels.latest`. */
   latestLabel?: never;
 }
 
-export interface ChatConversationLatestProps extends Props {
+export interface ConversationLatestProps extends Props {
   /** Live built-in copy: the button's text when there are no children. */
-  labels?: MaybeSignal<Pick<ChatConversationLabels, "latest">>;
+  labels?: MaybeSignal<Pick<ConversationLabels, "latest">>;
 }
 
 /**
@@ -34,9 +34,9 @@ export interface ChatConversationLatestProps extends Props {
  * Place it beside the host viewport in a height-constrained column; the host
  * owns visibility, returning to the end and restoring viewport focus.
  */
-export function ChatConversationLatest(
-  { children, labels, ref, ...props }: ChatConversationLatestProps,
-  context: Context<typeof ChatConversationLatest>,
+export function ConversationLatest(
+  { children, labels, ref, ...props }: ConversationLatestProps,
+  context: Context<typeof ConversationLatest>,
 ) {
   return (
     <button type="button" {...props} ref={[context.parts.root, ref]}>
@@ -49,11 +49,11 @@ export function ChatConversationLatest(
  * A scrolling transcript that follows new messages.
  * Optional scroll owner for append-only transcripts. Give the root a constrained height, or place
  * it in a height-constrained flex column, where it takes the free space.
- * Do not combine with an application-owned scroll controller. Children can use ChatMessageList.
+ * Do not combine with an application-owned scroll controller. Children can use MessageList.
  */
-export function ChatConversation(
-  { children, labels, ref, ...props }: ChatConversationProps,
-  context: Context<typeof ChatConversation>,
+export function Conversation(
+  { children, labels, ref, ...props }: ConversationProps,
+  context: Context<typeof Conversation>,
 ) {
   const hidden = signal(true);
   const controller = createScrollAreaController();
@@ -87,7 +87,7 @@ export function ChatConversation(
           {children}
         </ScrollAreaContent>
       </ScrollAreaViewport>
-      <ChatConversationLatest
+      <ConversationLatest
         labels={labels}
         hidden={hidden}
         onClick={() => {
@@ -100,8 +100,8 @@ export function ChatConversation(
 }
 
 const conversationMeta = {
-  name: "chat-conversation",
+  name: "conversation",
   parts: ["root", "viewport", "content"],
 } as const;
-ChatConversation.meta = conversationMeta;
-ChatConversationLatest.meta = { name: "chat-conversation-latest", parts: ["root"] } as const;
+Conversation.meta = conversationMeta;
+ConversationLatest.meta = { name: "conversation-latest", parts: ["root"] } as const;

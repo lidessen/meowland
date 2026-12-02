@@ -2,21 +2,21 @@ import { uiTokens } from "meowtail/theme";
 import { h, keyed, type Child } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { ChatConversation, ChatMessageList, ChatMessage, Button, Stack, Inline } from "meowtail";
+import { Conversation, MessageList, Message, Button, Stack, Inline } from "meowtail";
 
 export const ConversationReading = defineStory({
   id: "chat-conversation",
-  title: "Chat Conversation · Following new replies",
+  title: "Conversation · Following new replies",
   group: "Agent and conversation",
   groupOrder: 90,
-  component: "ChatConversation",
+  component: "Conversation",
   variant: "Reading continuity",
   description:
     "Scroll up and add replies: your reading position stays put. Back to latest message floats over the bottom edge, and once used the view follows new replies again.",
   covers: [
-    "ChatConversation",
-    "ChatConversationLatest",
-    "ChatMessageList",
+    "Conversation",
+    "ConversationLatest",
+    "MessageList",
     "streaming",
     "scroll",
     "floating latest",
@@ -26,7 +26,7 @@ export const ConversationReading = defineStory({
     const messages = signal(Array.from({ length: 8 }, (_, index) => index));
     const latestText = signal("");
     const makeView = () => (
-      <ChatConversation
+      <Conversation
         labels={{ viewport: "Example conversation reading area" }}
 
         style={{
@@ -35,14 +35,14 @@ export const ConversationReading = defineStory({
           borderRadius: `${uiTokens.radius.lg}`,
         }}
       >
-        <ChatMessageList>
+        <MessageList>
           {keyed(
             messages,
             (index) => index,
             (message) => {
               const index = message.value;
               return (
-                <ChatMessage
+                <Message
                   role={index % 2 ? "assistant" : "user"}
                   author={index % 2 ? "Assistant" : "You"}
                 >
@@ -58,13 +58,13 @@ export const ConversationReading = defineStory({
                       reading position; return to the latest message when you are ready.
                     </p>
                   ) : null}
-                </ChatMessage>
+                </Message>
               );
             },
           )}
           <p>{latestText}</p>
-        </ChatMessageList>
-      </ChatConversation>
+        </MessageList>
+      </Conversation>
     );
     const view = signal<Child>(makeView());
     let mounted = true;

@@ -37,7 +37,7 @@ import { metaRowStyles } from "./components/meta-row.styles";
 import { popoverStyles } from "./components/popover.styles";
 import { tabsStyles } from "./components/tabs.styles";
 import { radioGroupStyles } from "./components/radio-group.styles";
-import { chatConversationStyles } from "./chat/conversation.styles";
+import { conversationStyles } from "./chat/conversation.styles";
 import { collapsibleStyles } from "./components/collapsible.styles";
 import { searchInputStyles } from "./components/search-input.styles";
 import { pathPickerStyles } from "./components/path-picker.styles";
@@ -47,7 +47,7 @@ import { skeletonStyles } from "./components/skeleton.styles";
 import { chatHeaderStyles } from "./chat/header.styles";
 import { chatStatusStyles } from "./chat/status.styles";
 import { chatFrameStyles } from "./chat/frame.styles";
-import { chatMessageStyles } from "./chat/message.styles";
+import { messageStyles } from "./chat/message.styles";
 import { chatComposerStyles } from "./chat/composer.styles";
 import { composerPanelStyles } from "./chat/composer-panel.styles";
 import { chatRecordsStyles } from "./chat/records.styles";
@@ -253,14 +253,14 @@ export const standardThemeStyles = [
   chatHeaderStyles,
   chatStatusStyles,
   chatFrameStyles,
-  chatMessageStyles,
+  messageStyles,
   proseStyles,
   chatReasoningStyles,
   chatComposerStyles,
   composerPanelStyles,
   chatRecordsStyles,
   chatQuestionStyles,
-  chatConversationStyles,
+  conversationStyles,
   chatAttachmentsStyles,
   imagePreviewStyles,
   iconsStyles,

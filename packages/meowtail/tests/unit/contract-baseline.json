@@ -337,16 +337,6 @@
       "source": "src/chat/composer.tsx"
     },
     {
-      "name": "chat-conversation",
-      "symbol": "ChatConversation",
-      "source": "src/chat/conversation.tsx"
-    },
-    {
-      "name": "chat-conversation-latest",
-      "symbol": "ChatConversationLatest",
-      "source": "src/chat/conversation.tsx"
-    },
-    {
       "name": "chat-frame",
       "symbol": "ChatFrame",
       "source": "src/chat/frame.tsx"
@@ -370,56 +360,6 @@
       "name": "chat-header-status",
       "symbol": "ChatHeaderStatus",
       "source": "src/chat/header.tsx"
-    },
-    {
-      "name": "chat-message",
-      "symbol": "ChatMessage",
-      "source": "src/chat/message.tsx"
-    },
-    {
-      "name": "chat-message-action-group",
-      "symbol": "ChatMessageActionGroup",
-      "source": "src/chat/message.tsx"
-    },
-    {
-      "name": "chat-message-actions",
-      "symbol": "ChatMessageActions",
-      "source": "src/chat/message-actions.tsx"
-    },
-    {
-      "name": "chat-message-avatar",
-      "symbol": "ChatMessageAvatar",
-      "source": "src/chat/message.tsx"
-    },
-    {
-      "name": "chat-message-footer",
-      "symbol": "ChatMessageFooter",
-      "source": "src/chat/message.tsx"
-    },
-    {
-      "name": "chat-message-header",
-      "symbol": "ChatMessageHeader",
-      "source": "src/chat/message.tsx"
-    },
-    {
-      "name": "chat-message-list",
-      "symbol": "ChatMessageList",
-      "source": "src/chat/message-list.tsx"
-    },
-    {
-      "name": "chat-message-list-content",
-      "symbol": "ChatMessageListContent",
-      "source": "src/chat/message-list.tsx"
-    },
-    {
-      "name": "chat-message-list-date",
-      "symbol": "ChatMessageListDate",
-      "source": "src/chat/message-list.tsx"
-    },
-    {
-      "name": "chat-message-list-item",
-      "symbol": "ChatMessageListItem",
-      "source": "src/chat/message-list.tsx"
     },
     {
       "name": "chat-process",
@@ -645,6 +585,16 @@
       "name": "context-menu-trigger",
       "symbol": "ContextMenuTrigger",
       "source": "src/components/context-menu.tsx"
+    },
+    {
+      "name": "conversation",
+      "symbol": "Conversation",
+      "source": "src/chat/conversation.tsx"
+    },
+    {
+      "name": "conversation-latest",
+      "symbol": "ConversationLatest",
+      "source": "src/chat/conversation.tsx"
     },
     {
       "name": "credential-source",
@@ -1185,6 +1135,56 @@
       "name": "mermaid-diagram-title",
       "symbol": "MermaidDiagramTitle",
       "source": "src/components/mermaid-diagram.tsx"
+    },
+    {
+      "name": "message",
+      "symbol": "Message",
+      "source": "src/chat/message.tsx"
+    },
+    {
+      "name": "message-action-group",
+      "symbol": "MessageActionGroup",
+      "source": "src/chat/message.tsx"
+    },
+    {
+      "name": "message-actions",
+      "symbol": "MessageActions",
+      "source": "src/chat/message-actions.tsx"
+    },
+    {
+      "name": "message-avatar",
+      "symbol": "MessageAvatar",
+      "source": "src/chat/message.tsx"
+    },
+    {
+      "name": "message-footer",
+      "symbol": "MessageFooter",
+      "source": "src/chat/message.tsx"
+    },
+    {
+      "name": "message-header",
+      "symbol": "MessageHeader",
+      "source": "src/chat/message.tsx"
+    },
+    {
+      "name": "message-list",
+      "symbol": "MessageList",
+      "source": "src/chat/message-list.tsx"
+    },
+    {
+      "name": "message-list-content",
+      "symbol": "MessageListContent",
+      "source": "src/chat/message-list.tsx"
+    },
+    {
+      "name": "message-list-date",
+      "symbol": "MessageListDate",
+      "source": "src/chat/message-list.tsx"
+    },
+    {
+      "name": "message-list-item",
+      "symbol": "MessageListItem",
+      "source": "src/chat/message-list.tsx"
     },
     {
       "name": "meta-row",

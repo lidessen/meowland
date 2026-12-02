@@ -26,7 +26,7 @@ import {
 import { StatusDot } from "../components/status-dot";
 import { Dialog, DialogContent } from "../components/dialog";
 import { ChatHeader, ChatHeaderActions, ChatHeaderControls } from "./header";
-import { ChatMessageList } from "./message-list";
+import { MessageList } from "./message-list";
 import { AssistantComposer, type AssistantComposerBinding } from "./assistant-composer";
 import { bindAssistantViewController } from "./assistant-controller";
 import { bindAgentActions } from "../internal/agent-actions";
@@ -337,9 +337,9 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
             <h2>{derived(() => assistantCopy.value.empty)}</h2>
             <p>{derived(() => assistantCopy.value.emptyDescription)}</p>
           </div>
-          <ChatMessageList labels={derived(() => ({ log: assistantCopy.value.messages }))}>
+          <MessageList labels={derived(() => ({ log: assistantCopy.value.messages }))}>
             {transcript}
-          </ChatMessageList>
+          </MessageList>
         </ScrollAreaContent>
       </ScrollAreaViewport>
       <div hidden={latestHidden} ref={parts.latest}>

@@ -217,6 +217,6 @@ describe("the kebab case of a name", () => {
   test("a display name becomes a URL segment", () => {
     expect(kebabCase("IconButton")).toBe("icon-button");
     expect(kebabCase("Brand icons")).toBe("brand-icons");
-    expect(kebabCase("ChatMessageList")).toBe("chat-message-list");
+    expect(kebabCase("MessageList")).toBe("message-list");
   });
 });

@@ -1,22 +1,22 @@
 import { h, type Context, type Props } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 
-export interface ChatMessageListLabels {
+export interface MessageListLabels {
   /** The log's accessible name when `aria-label` is not given. Defaults to "Message log". */
   log?: string;
 }
 
-export interface ChatMessageListProps extends Props {
+export interface MessageListProps extends Props {
   /** Live built-in copy for the log. */
-  labels?: MaybeSignal<ChatMessageListLabels>;
+  labels?: MaybeSignal<MessageListLabels>;
   /** Retired. Use `aria-label`. */
   ariaLabel?: never;
 }
 
 /** The ordered messages of a conversation, announced as a log. */
-export function ChatMessageList(
-  { children, labels, ref, ...props }: ChatMessageListProps,
-  context: Context<typeof ChatMessageList>,
+export function MessageList(
+  { children, labels, ref, ...props }: MessageListProps,
+  context: Context<typeof MessageList>,
 ) {
   return (
     <div
@@ -30,17 +30,17 @@ export function ChatMessageList(
     </div>
   );
 }
-ChatMessageList.meta = {
-  name: "chat-message-list",
+MessageList.meta = {
+  name: "message-list",
   parts: ["root"],
 } as const;
 
-export interface ChatMessageListContentProps extends Props {}
+export interface MessageListContentProps extends Props {}
 
-/** The independently rendered message target inside a ChatMessageList. */
-export function ChatMessageListContent(
-  { children, ref, ...props }: ChatMessageListContentProps,
-  context: Context<typeof ChatMessageListContent>,
+/** The independently rendered message target inside a MessageList. */
+export function MessageListContent(
+  { children, ref, ...props }: MessageListContentProps,
+  context: Context<typeof MessageListContent>,
 ) {
   return (
     <div {...props} ref={[context.parts.root, ref]}>
@@ -48,16 +48,16 @@ export function ChatMessageListContent(
     </div>
   );
 }
-ChatMessageListContent.meta = { name: "chat-message-list-content", parts: ["root"] } as const;
+MessageListContent.meta = { name: "message-list-content", parts: ["root"] } as const;
 
-export interface ChatMessageListDateProps extends Props {
+export interface MessageListDateProps extends Props {
   label?: never;
 }
 
 /** A date separator that keeps its visual treatment in the Chat theme; its children are the date. */
-export function ChatMessageListDate(
-  { children, ref, ...props }: ChatMessageListDateProps,
-  context: Context<typeof ChatMessageListDate>,
+export function MessageListDate(
+  { children, ref, ...props }: MessageListDateProps,
+  context: Context<typeof MessageListDate>,
 ) {
   return (
     <div
@@ -70,12 +70,12 @@ export function ChatMessageListDate(
     </div>
   );
 }
-ChatMessageListDate.meta = { name: "chat-message-list-date", parts: ["root"] } as const;
+MessageListDate.meta = { name: "message-list-date", parts: ["root"] } as const;
 
 /** Hosts one message; the caller determines continuity from its own message identity. */
-export function ChatMessageListItem(
+export function MessageListItem(
   { children, continuation = false, ref, ...props }: Props & { continuation?: boolean },
-  context: Context<typeof ChatMessageListItem>,
+  context: Context<typeof MessageListItem>,
 ) {
   return (
     <div {...props} data-chat-continuation={String(continuation)} ref={[context.parts.root, ref]}>
@@ -83,4 +83,4 @@ export function ChatMessageListItem(
     </div>
   );
 }
-ChatMessageListItem.meta = { name: "chat-message-list-item", parts: ["root"] } as const;
+MessageListItem.meta = { name: "message-list-item", parts: ["root"] } as const;

@@ -12,15 +12,15 @@ test("conversation keeps its slots, near-end threshold, reading position, and fo
   const result = await bundle;
   expect(result.success).toBe(true);
   await page.setContent(`<style>
-    [data-slot="chat-conversation"] { display:flex; position:relative; flex-direction:column; min-height:0 }
-    [data-slot="chat-conversation-viewport"] { flex:1 1 auto; min-height:0; overflow:auto }
+    [data-slot="conversation"] { display:flex; position:relative; flex-direction:column; min-height:0 }
+    [data-slot="conversation-viewport"] { flex:1 1 auto; min-height:0; overflow:auto }
   </style><div id="host"></div>`);
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addScriptTag({ content: await result.outputs[0]!.text() });
   expect(errors).toEqual([]);
-  const viewport = page.locator('[data-slot="chat-conversation-viewport"]');
-  const root = page.locator('[data-slot="chat-conversation"]');
+  const viewport = page.locator('[data-slot="conversation-viewport"]');
+  const root = page.locator('[data-slot="conversation"]');
   const latest = page.getByRole("button", { name: "Back to latest message" });
   await expect(viewport).toHaveAttribute("data-meowcss-part", "scroll-area-viewport");
   await expect(root).toHaveAttribute("data-meowcss-part", "scroll-area");

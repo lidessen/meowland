@@ -68,26 +68,26 @@ export {
   type ChatHeaderProps,
 } from "./header";
 export {
-  ChatMessage,
-  ChatMessageActionGroup,
-  ChatMessageAvatar,
-  ChatMessageFooter,
-  ChatMessageHeader,
-  type ChatMessageProps,
-  type ChatMessageRole,
-  type ChatMessageStatus,
-  type ChatMessageLabels,
+  Message,
+  MessageActionGroup,
+  MessageAvatar,
+  MessageFooter,
+  MessageHeader,
+  type MessageProps,
+  type MessageRole,
+  type MessageStatus,
+  type MessageLabels,
 } from "./message";
-export { ChatMessageActions, type ChatMessageActionsProps } from "./message-actions";
+export { MessageActions, type MessageActionsProps } from "./message-actions";
 export {
-  ChatMessageList,
-  ChatMessageListContent,
-  ChatMessageListItem,
-  ChatMessageListDate,
-  type ChatMessageListContentProps,
-  type ChatMessageListDateProps,
-  type ChatMessageListLabels,
-  type ChatMessageListProps,
+  MessageList,
+  MessageListContent,
+  MessageListItem,
+  MessageListDate,
+  type MessageListContentProps,
+  type MessageListDateProps,
+  type MessageListLabels,
+  type MessageListProps,
 } from "./message-list";
 export {
   ChatStatus,
@@ -125,9 +125,9 @@ export {
 export { ChatBubble, type ChatBubbleProps } from "./bubble";
 export { chatBubbleOptions } from "./bubble.options";
 export {
-  ChatConversation,
-  ChatConversationLatest,
-  type ChatConversationLabels,
-  type ChatConversationLatestProps,
-  type ChatConversationProps,
+  Conversation,
+  ConversationLatest,
+  type ConversationLabels,
+  type ConversationLatestProps,
+  type ConversationProps,
 } from "./conversation";

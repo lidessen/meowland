@@ -1,7 +1,7 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
-import type { ChatMessage } from "../../chat/message";
+import type { Message } from "../../chat/message";
 import type { ChatStatus } from "../../chat/status";
 import type { ChatTask } from "../../chat/task";
 import type { ChatToolCall } from "../../chat/tool-call";
@@ -9,7 +9,7 @@ import type { Status } from "../../components/status";
 import type { StatusDot } from "../../components/status-dot";
 import type { TerminalBlock } from "../../components/terminal-block";
 import { selectorForPart } from "../selectors";
-const chatMessagePartRefs = parts<typeof ChatMessage>("chat-message");
+const messagePartRefs = parts<typeof Message>("message");
 const chatStatusPartRefs = parts<typeof ChatStatus>("chat-status");
 const chatTaskPartRefs = parts<typeof ChatTask>("chat-task");
 const chatToolCallPartRefs = parts<typeof ChatToolCall>("chat-tool-call");
@@ -27,7 +27,7 @@ const badges = `:where(${[
   selectorForPart(chatToolCallPartRefs.status),
   selectorForPart(chatTaskPartRefs.status),
   selectorForPart(chatStatusPartRefs.root),
-  selectorForPart(chatMessagePartRefs.status),
+  selectorForPart(messagePartRefs.status),
   selectorForPart(terminalBlockPartRefs.status),
 ].join(", ")})`;
 const dot = statusDotPartRefs.root;
@@ -35,7 +35,7 @@ const workBadges = `:where(${[
   selectorForPart(statusPartRefs.root),
   selectorForPart(chatToolCallPartRefs.status),
   selectorForPart(chatTaskPartRefs.status),
-  selectorForPart(chatMessagePartRefs.status),
+  selectorForPart(messagePartRefs.status),
   selectorForPart(terminalBlockPartRefs.status),
 ].join(", ")})`;
 const work = (name: string) => `:where(${workBadges}[data-status="${name}"])`;

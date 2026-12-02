@@ -2,16 +2,16 @@ import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
 import { ui } from "../utilities";
-import type { ChatConversation, ChatConversationLatest } from "../../chat/conversation";
-import type { ChatMessageList } from "../../chat/message-list";
-const chatConversationPartRefs = parts<typeof ChatConversation>("chat-conversation");
-const latest = parts<typeof ChatConversationLatest>("chat-conversation-latest").root;
-const messageList = parts<typeof ChatMessageList>("chat-message-list").root;
-export const chatConversationStyles = css`
+import type { Conversation, ConversationLatest } from "../../chat/conversation";
+import type { MessageList } from "../../chat/message-list";
+const conversationPartRefs = parts<typeof Conversation>("conversation");
+const latest = parts<typeof ConversationLatest>("conversation-latest").root;
+const messageList = parts<typeof MessageList>("message-list").root;
+export const conversationStyles = css`
   /* Inside a flex parent the transcript takes the free space; the viewport's zero basis would
   otherwise collapse a content-sized root. An explicit height stays the basis. */
-  ${chatConversationPartRefs.root} {
-    container: chat-conversation / inline-size;
+  ${conversationPartRefs.root} {
+    container: conversation / inline-size;
     flex: 1 1 auto;
     position: relative;
     display: flex;
@@ -23,7 +23,7 @@ export const chatConversationStyles = css`
   }
   /* An auto basis lets a transcript in an unconstrained column take its content height (the page
   scrolls); in a constrained one it still shrinks and scrolls on its own. */
-  ${chatConversationPartRefs.viewport} {
+  ${conversationPartRefs.viewport} {
     flex: 1 1 auto;
     width: auto;
     height: auto;
@@ -32,10 +32,10 @@ export const chatConversationStyles = css`
     scrollbar-gutter: stable;
     overscroll-behavior-y: contain;
   }
-  ${chatConversationPartRefs.viewport}:focus-visible {
+  ${conversationPartRefs.viewport}:focus-visible {
     ${ui.focus.inset}
   }
-  ${chatConversationPartRefs.content} ${messageList} {
+  ${conversationPartRefs.content} ${messageList} {
     overflow: visible;
   }
   ${latest} {
@@ -64,8 +64,8 @@ export const chatConversationStyles = css`
     cursor: pointer;
   }
   /* The owned action floats over the viewport's lower edge, so showing it never resizes the
-  transcript. A host's standalone ChatConversationLatest keeps the normal flow above. */
-  ${chatConversationPartRefs.root} > ${latest} {
+  transcript. A host's standalone ConversationLatest keeps the normal flow above. */
+  ${conversationPartRefs.root} > ${latest} {
     position: absolute;
     inset-block-end: ${uiTokens.space.group};
     inset-inline-start: 50%;

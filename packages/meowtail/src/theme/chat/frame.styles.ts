@@ -2,19 +2,19 @@ import { css, parts } from "meowcss/meowjsx";
 import { chatTokens, uiTokens } from "../tokens";
 
 import type { ChatFrame } from "../../chat/frame";
-import type { ChatMessage } from "../../chat/message";
+import type { Message } from "../../chat/message";
 import type {
-  ChatMessageList,
-  ChatMessageListContent,
-  ChatMessageListDate,
-  ChatMessageListItem,
+  MessageList,
+  MessageListContent,
+  MessageListDate,
+  MessageListItem,
 } from "../../chat/message-list";
 const chatFramePartRefs = parts<typeof ChatFrame>("chat-frame");
-const chatMessagePartRefs = parts<typeof ChatMessage>("chat-message");
-const chatMessageListPartRefs = parts<typeof ChatMessageList>("chat-message-list");
-const listContent = parts<typeof ChatMessageListContent>("chat-message-list-content").root;
-const listDate = parts<typeof ChatMessageListDate>("chat-message-list-date").root;
-const listItem = parts<typeof ChatMessageListItem>("chat-message-list-item").root;
+const messagePartRefs = parts<typeof Message>("message");
+const messageListPartRefs = parts<typeof MessageList>("message-list");
+const listContent = parts<typeof MessageListContent>("message-list-content").root;
+const listDate = parts<typeof MessageListDate>("message-list-date").root;
+const listItem = parts<typeof MessageListItem>("message-list-item").root;
 /** Space above one list row, declared by the column on that row and read by the item itself. */
 const rowPitch = "--chat-row-pitch";
 
@@ -31,8 +31,8 @@ export const chatFrameStyles = css`
   }
 
   /* The list is the container its messages query, so a narrow column drops avatar gutters. */
-  ${chatMessageListPartRefs.root} {
-    container: chat-message-list / inline-size;
+  ${messageListPartRefs.root} {
+    container: message-list / inline-size;
     flex: 1 1 auto;
     display: grid;
     align-content: start;
@@ -94,7 +94,7 @@ export const chatFrameStyles = css`
 
   /* Rows reporting the work itself stay attached to the answer they belong to. */
   ${listItem}:has(
-  ${chatMessagePartRefs.root}[data-chat-role="tool"]
+  ${messagePartRefs.root}[data-chat-role="tool"]
   ) {
     ${rowPitch}: 6px;
   }
@@ -104,7 +104,7 @@ export const chatFrameStyles = css`
       ${chatTokens.readingInset.name}: ${uiTokens.space.section};
     }
 
-    ${chatMessageListPartRefs.root} {
+    ${messageListPartRefs.root} {
       scrollbar-width: none;
       scrollbar-gutter: auto;
       padding: ${uiTokens.space.section} ${chatTokens.readingInset} 24px;
@@ -116,13 +116,13 @@ export const chatFrameStyles = css`
   }
 
   @media (max-width: 360px) and (max-height: 700px) {
-    ${chatMessageListPartRefs.root} {
+    ${messageListPartRefs.root} {
       padding: ${uiTokens.space.group} ${uiTokens.space.section} ${uiTokens.space.panel};
     }
   }
   /* A phone-width transcript keeps a slim inset so cards and code keep their line length. */
-  @container chat-conversation (max-width: 480px) {
-    ${chatMessageListPartRefs.root} {
+  @container conversation (max-width: 480px) {
+    ${messageListPartRefs.root} {
       padding-inline: 4px;
     }
   }

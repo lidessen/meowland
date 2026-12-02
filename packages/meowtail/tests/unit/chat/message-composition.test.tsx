@@ -3,12 +3,12 @@ import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import {
   ChatBubble,
-  ChatMessage,
+  Message,
   ChatProcess,
   ChatSources,
   createMeowtail,
-  ChatMessageFooter,
-  ChatMessageHeader,
+  MessageFooter,
+  MessageHeader,
 } from "meowtail";
 
 test("message role travels through wrappers to independent bubbles without leaking to siblings", () => {
@@ -22,11 +22,11 @@ test("message role travels through wrappers to independent bubbles without leaki
     </div>
   );
   const view = [
-    <ChatMessage role="user" author="You" surface="none">
-      <ChatMessageFooter>Not delivered</ChatMessageFooter>
+    <Message role="user" author="You" surface="none">
+      <MessageFooter>Not delivered</MessageFooter>
 
       <Wrapped />
-    </ChatMessage>,
+    </Message>,
     <ChatBubble>Standalone content</ChatBubble>,
   ];
   const html = web.renderToHtml(view);
@@ -38,7 +38,7 @@ test("message role travels through wrappers to independent bubbles without leaki
   ]);
   expect(html.match(/data-option-chat-bubble-variant="auto"/g)).toHaveLength(2);
   expect(html.match(/data-option-chat-bubble-variant="plain"/g)).toHaveLength(1);
-  expect(html).toContain('data-slot="chat-message-footer"');
+  expect(html).toContain('data-slot="message-footer"');
   expect(html).toContain("Not delivered");
 });
 
@@ -47,23 +47,23 @@ test("default messages retain a single automatic surface and datetime while cust
   runtime.use(createMeowtail());
   const web = createWebRenderer(runtime);
   const html = web.renderToHtml(
-    <ChatMessage role="user" author="You" timestamp="14:20" dateTime="2026-09-21T14:20:00+08:00">
+    <Message role="user" author="You" timestamp="14:20" dateTime="2026-09-21T14:20:00+08:00">
       Content
-    </ChatMessage>,
+    </Message>,
   );
   expect(html.match(/data-slot="chat-bubble"/g)).toHaveLength(1);
   expect(html).toContain('data-chat-role="user"');
   expect(html).toContain('datetime="2026-09-21T14:20:00+08:00"');
   const custom = web.renderToHtml(
-    <ChatMessage role="assistant" author="Assistant" surface="none">
-      <ChatMessageHeader>
+    <Message role="assistant" author="Assistant" surface="none">
+      <MessageHeader>
         <strong>Custom identity</strong>
-      </ChatMessageHeader>
+      </MessageHeader>
       Standalone content
-    </ChatMessage>,
+    </Message>,
   );
   expect(custom).toContain("Custom identity");
-  expect(custom).not.toContain('data-slot="chat-message-meta"');
+  expect(custom).not.toContain('data-slot="message-meta"');
   expect(custom).not.toContain('data-slot="chat-bubble"');
 });
 

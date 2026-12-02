@@ -104,7 +104,7 @@ See [Component installation and style delivery](#component-installation-and-styl
 ```text
 src/
   components/   # Base components such as Button, Card, Input, and Dialog; one component per file
-  chat/         # Conversation components such as ChatFrame, ChatMessage, and ChatComposer
+  chat/         # Conversation components such as ChatFrame, Message, and ChatComposer
   icons/        # Brand marks and small icons; one icon per file
   registry/     # Component catalog, meowjsx type declarations, and the installation entry point
   shared/       # Small utilities shared inside components
@@ -163,7 +163,7 @@ value, clear, and focus operations as `Input`. Native attributes such as `name`,
 `required`, and `readOnly` continue to apply, including through `FieldControl`.
 `NumberInput` uses a native number field. Compose `NumberInputControl` with optional `NumberInputDecrement` and `NumberInputIncrement`; its value is a number or `null` when empty. On commit it clamps to the range and nearest step. `Slider` uses a native range: compose `SliderControl`, `SliderTrack`, `SliderThumb`, and an optional `SliderValue`. Its effective value follows the current bounds and step. Both expose cancelable `onValueChange`, report completed interaction through `onValueCommit`, and keep native form validation and reset.
 `Progress` is a native progress bar named through `aria-label`, determinate or indeterminate; `Spinner` remains the wait with no known amount. `ChatTask` reuses `Progress` for explicit host progress.
-`Avatar` shows a picture or initials; `ChatMessage` still takes any avatar child in its identity column, because that slot already hosts icons and other artwork.
+`Avatar` shows a picture or initials; `Message` still takes any avatar child in its identity column, because that slot already hosts icons and other artwork.
 `Link` is a themed inline text link. It is not `ResourceLink`, which remains the whole-row reference to an openable object.
 `Table` shows host rows in columns that the user can sort, resize, and multi-select; row order and records stay with the caller.
 `onSelectedChange` and `onSortChange` receive cancelable details before an uncontrolled change is applied. A controlled host decides when to update its selection or sort Signal. `createTableController()` reads and writes both through the same callbacks (`setSort`, `setSelected`); it refuses an unsortable column, an unknown or disabled row and an unchanged value.
@@ -323,7 +323,7 @@ for real default compositions, see agent-workflow, agent-workflow-narrow, and ag
 The existing AssistantView JSON catalog also gains finite tool/task parts and onToolAction while reusing the same components;
 it adds no separate ChatTask/ChatToolCall JSON entry, recursive task tree, or arbitrary object interpretation. See the [JSON contract](JSON.md) for the supported set.
 
-`ChatMessageList` row spacing is declared by the column and read by the rows: the column sets `--chat-row-pitch` on every non-first row, and rows use it for their
+`MessageList` row spacing is declared by the column and read by the rows: the column sets `--chat-row-pitch` on every non-first row, and rows use it for their
 top margin, with the first row's top margin coming from the list's own inset. When the host mounts messages one by one, it can insert a layout-free container
 (`display: contents`) between the column and the rows, and row spacing matches that of direct children. Tool calls, process groups, and sources share one set of row metrics
 (leading box, gaps, and row box) and scale with the `--chat-font-body` delta relative to 14px: changing the conversation font size
@@ -645,8 +645,8 @@ refuses edits, and excludes the validation carrier from form constraints while a
   Textarea, NativeSelect, Field, SearchInput, Slider, Progress, Link, Collapsible, Accordion, Table,
   Separator, NavItem, Empty.
 - Dialogs: Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose.
-- Chat: ChatFrame, ChatHeader, ChatStatus, ChatConversation, ChatMessageList, ChatMessage, ChatBubble,
-  ChatMessageActions, ChatComposer, ChatToolCall, ChatAttachments, ChatProcess, ChatSources.
+- Chat: ChatFrame, ChatHeader, ChatStatus, Conversation, MessageList, Message, ChatBubble,
+  MessageActions, ChatComposer, ChatToolCall, ChatAttachments, ChatProcess, ChatSources.
 - Icons: the finite semantic set `Icon` and `iconNames` sourced from the pinned Lucide dependency, caller-supplied `IconSource` and `IconNode`, and the `meowtail/icons/lucide` pass-through for application icons, plus MeowlandMark, AssistantMark, EmptyStack, NotesIcon, TasksIcon, SearchIcon, PlusIcon, GithubIcon, ExternalArrowIcon.
 
 Icons outside the semantic set go through `IconSource` with structural `IconNode` data from a trusted source. The pinned pass-through at `meowtail/icons/lucide` re-exports the installed Lucide version, so an application can use any Lucide icon without adding its own icon dependency; JSON surfaces keep only the finite `iconNames` set:
@@ -821,10 +821,10 @@ bridge. `ComposerPanel` takes `createComposerPanelController()`, the same contro
 a controlled `Select` can be passed, placing its content upward with `side="top"` and `align="end"`.
 Option sources, current values, and the actual switching of runtime configuration are still the host's responsibility.
 
-`ChatMessage` handles identity, arrangement, and state, wrapping `ChatBubble` around content by default and keeping the original call style.
+`Message` handles identity, arrangement, and state, wrapping `ChatBubble` around content by default and keeping the original call style.
 To show attachments, processes, and text separately, set `surface="none"` and compose `ChatBubble` with other components yourself.
 Bubble's `auto` reads the message role through Context and the theme decides the background; `plain` / `filled` can also be chosen explicitly.
-`ChatMessageHeader` / `ChatMessageFooter` / `ChatMessageAvatar` are parts for supplementary material, delivery feedback and the identity column, and business state still comes from the host.
+`MessageHeader` / `MessageFooter` / `MessageAvatar` are parts for supplementary material, delivery feedback and the identity column, and business state still comes from the host.
 
 `ScrollArea` provides a native viewport for a constrained region. Compose its parts and give the
 root a definite height, or allocate that height in a surrounding layout:
@@ -868,19 +868,19 @@ from the root so its own styles and pseudo-elements can use them; another descen
 with an explicit `inherit`. Each part also accepts a `render` function for composing its bindings
 onto a different element.
 
-`ChatConversation` is an optional scroll container, and the host must provide a constrained height.
+`Conversation` is an optional scroll container, and the host must provide a constrained height.
 It follows appended content when near the bottom, keeps position when scrolled up, and provides a return-to-latest button.
 The return action floats over the lower edge of the viewport, so showing or hiding it never resizes the transcript; while history is being read it may cover the bottom of one line.
 It does not implement history prepending, per-message anchors, or persisted reading restoration. Do not stack it on top of an existing application scroll controller;
-the Dashboard keeps using its own controller. `ChatMessageList` still provides only message-record semantics.
+the Dashboard keeps using its own controller. `MessageList` still provides only message-record semantics.
 
-A host that already has a scroll owner can use `ChatConversationLatest` alone. It is a normal-flow button that installs no controller, sets no positioning container, and does not allocate height to an arbitrary host viewport on its own.
+A host that already has a scroll owner can use `ConversationLatest` alone. It is a normal-flow button that installs no controller, sets no positioning container, and does not allocate height to an arbitrary host viewport on its own.
 For example, the following `transcript`, `latestHidden`, and three callbacks all come from the host's existing controller:
 
 ```tsx
 import { h } from "meowjsx";
 import { Stack, LayoutItem } from "meowtail";
-import { ChatMessageList, ChatConversationLatest } from "meowtail/chat";
+import { MessageList, ConversationLatest } from "meowtail/chat";
 
 <Stack gap="none" style={{ height: "100%" }}>
   <LayoutItem
@@ -893,9 +893,9 @@ import { ChatMessageList, ChatConversationLatest } from "meowtail/chat";
     ref={connectTranscriptViewport}
     onScroll={readTranscriptPosition}
   >
-    <ChatMessageList>{transcript}</ChatMessageList>
+    <MessageList>{transcript}</MessageList>
   </LayoutItem>
-  <ChatConversationLatest hidden={latestHidden} onClick={returnToLatest} />
+  <ConversationLatest hidden={latestHidden} onClick={returnToLatest} />
 </Stack>;
 ```
 

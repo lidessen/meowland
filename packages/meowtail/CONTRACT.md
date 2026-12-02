@@ -115,7 +115,7 @@ parts the composition API uses.
   `data-meowui-part` and its `component/part` values.
 - Slot values are unique across the library. A first-use check and a unit test fail when
   two parts produce the same value. Today `page/header` and `page-header`, and
-  `chat-message/actions` and `chat-message-actions`, collide; the colliding part is renamed, or
+  `message/actions` and `message-actions`, collide; the colliding part is renamed, or
   removed where it only wraps the component of the same name.
 - `data-slot` is for CSS and for people reading the DOM. Code never parses it: the agent bridge,
   Meowslides diagnostics and Meowbook capture read the part descriptor MeowJSX associates with the

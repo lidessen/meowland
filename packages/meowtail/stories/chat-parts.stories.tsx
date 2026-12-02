@@ -7,10 +7,10 @@ import {
   ChatHeader,
   ChatHeaderControls,
   ChatHeaderStatus,
-  ChatMessage,
-  ChatMessageActionGroup,
-  ChatMessageActions,
-  ChatMessageList,
+  Message,
+  MessageActionGroup,
+  MessageActions,
+  MessageList,
   ChatStatus,
   Icon,
   IconButton,
@@ -38,17 +38,17 @@ export const ChatFrameStory = defineStory({
               </ChatHeaderStatus>
             </ChatHeaderControls>
           </ChatHeader>
-          <ChatMessageList aria-label="Release checklist conversation">
-            <ChatMessage role="user" author="You">
+          <MessageList aria-label="Release checklist conversation">
+            <Message role="user" author="You">
               <p>What is left before we can tag the release?</p>
-            </ChatMessage>
-            <ChatMessage role="assistant" author="Assistant">
+            </Message>
+            <Message role="assistant" author="Assistant">
               <p>
                 Two things: the changelog entry for the composer fix, and a final run of the browser
                 tests on the release branch.
               </p>
-            </ChatMessage>
-          </ChatMessageList>
+            </Message>
+          </MessageList>
           <ChatComposer placeholder="Ask about the release…" />
         </ChatFrame>
       </div>
@@ -69,56 +69,56 @@ export const ChatBubbleStory = defineStory({
     <Measure>
       <Specimens>
         <Specimen label="Automatic" note="The surface follows the role of the message around it.">
-          <ChatMessageList aria-label="Automatic bubbles">
-            <ChatMessage role="user" author="You" surface="none">
+          <MessageList aria-label="Automatic bubbles">
+            <Message role="user" author="You" surface="none">
               <ChatBubble>
                 <p>Can you shorten the onboarding email?</p>
               </ChatBubble>
-            </ChatMessage>
-            <ChatMessage role="assistant" author="Assistant" surface="none">
+            </Message>
+            <Message role="assistant" author="Assistant" surface="none">
               <ChatBubble>
                 <p>Here is a version at half the length, keeping the three setup steps.</p>
               </ChatBubble>
-            </ChatMessage>
-          </ChatMessageList>
+            </Message>
+          </MessageList>
         </Specimen>
         <Specimen label="Plain and filled" note="Chosen explicitly, whatever the role.">
-          <ChatMessageList aria-label="Plain and filled bubbles">
-            <ChatMessage role="assistant" author="Assistant" surface="none">
+          <MessageList aria-label="Plain and filled bubbles">
+            <Message role="assistant" author="Assistant" surface="none">
               <ChatBubble variant="plain">
                 <p>A plain bubble reads like part of the page.</p>
               </ChatBubble>
               <ChatBubble variant="filled">
                 <p>A filled bubble sets one passage apart, such as a quoted draft.</p>
               </ChatBubble>
-            </ChatMessage>
-          </ChatMessageList>
+            </Message>
+          </MessageList>
         </Specimen>
       </Specimens>
     </Measure>
   ),
 });
 
-export const ChatMessageActionsStory = defineStory({
+export const MessageActionsStory = defineStory({
   id: "chat-message-actions",
-  title: "Chat Message Actions · Copy, retry and feedback",
+  title: "Message Actions · Copy, retry and feedback",
   group: "Agent and conversation",
   groupOrder: 90,
-  component: "ChatMessageActions",
+  component: "MessageActions",
   variant: "Actions under a reply",
   description:
     "The actions that belong to one message sit under it as a quiet row of icon buttons, each named for what it does to that message. They appear when the pointer rests on the message or focus enters it, and stay visible on touch screens.",
   render: () => (
     <Measure>
       <Specimen label="Under a reply" note="Point at the reply, or press Tab, to show its actions.">
-        <ChatMessageList aria-label="Message with actions">
-          <ChatMessage role="assistant" author="Assistant">
+        <MessageList aria-label="Message with actions">
+          <Message role="assistant" author="Assistant">
             <p>
               The import fails because the package exports only its built files. Run the build once,
               then start the dev server again.
             </p>
-            <ChatMessageActionGroup>
-              <ChatMessageActions>
+            <MessageActionGroup>
+              <MessageActions>
                 <IconButton aria-label="Copy reply">
                   <Icon name="copy" />
                 </IconButton>
@@ -131,10 +131,10 @@ export const ChatMessageActionsStory = defineStory({
                 <IconButton aria-label="Bad reply">
                   <Icon name="thumbs-down" />
                 </IconButton>
-              </ChatMessageActions>
-            </ChatMessageActionGroup>
-          </ChatMessage>
-        </ChatMessageList>
+              </MessageActions>
+            </MessageActionGroup>
+          </Message>
+        </MessageList>
       </Specimen>
     </Measure>
   ),

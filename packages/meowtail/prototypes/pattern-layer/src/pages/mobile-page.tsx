@@ -3,10 +3,10 @@ import {
   Alert,
   AppBar,
   Button,
-  ChatConversation,
-  ChatMessage,
-  ChatMessageList,
-  ChatMessageListDate,
+  Conversation,
+  Message,
+  MessageList,
+  MessageListDate,
   ChatStatus,
   ComposerPanel,
   Icon,
@@ -79,10 +79,10 @@ export function MobilePage(): Child {
         </ComposerPanel>
       </PageFrameFooter>
 
-      <ChatConversation labels={{ viewport: "Conversation" }}>
-        <ChatMessageList aria-label="Messages">
-          <ChatMessageListDate>Today 20:40</ChatMessageListDate>
-          <ChatMessage role="assistant" author="Assistant" timestamp="20:40">
+      <Conversation labels={{ viewport: "Conversation" }}>
+        <MessageList aria-label="Messages">
+          <MessageListDate>Today 20:40</MessageListDate>
+          <Message role="assistant" author="Assistant" timestamp="20:40">
             <p>
               You do not have to clear the desk completely. Keep a small “in progress” area so
               things have a fixed home without having to dig them out every time.
@@ -92,21 +92,21 @@ export function MobilePage(): Child {
               books you are reading; keep the cable you are using in place and tuck the extra length
               behind the desk.
             </p>
-          </ChatMessage>
-          <ChatMessage role="user" author="You" timestamp="20:41">
+          </Message>
+          <Message role="user" author="You" timestamp="20:41">
             <p>
               A few more conditions: the desk is by the window and gets afternoon sun; I want my
               usual pen, headphones and two current books within reach.
             </p>
-          </ChatMessage>
-          <ChatMessage role="assistant" author="Assistant" timestamp="20:42">
+          </Message>
+          <Message role="assistant" author="Assistant" timestamp="20:42">
             <p>
               That works. Keep the window side for the pen, headphones and those two books; split
               cables into “in use / spare / archive” in three places.
             </p>
-          </ChatMessage>
-        </ChatMessageList>
-      </ChatConversation>
+          </Message>
+        </MessageList>
+      </Conversation>
     </PageFrame>
   );
 }

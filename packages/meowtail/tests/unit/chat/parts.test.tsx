@@ -11,16 +11,16 @@ import {
   ChatHeaderActions,
   ChatHeaderControls,
   ChatHeaderStatus,
-  ChatMessage,
-  ChatMessageActionGroup,
-  ChatMessageActions,
-  ChatMessageList,
+  Message,
+  MessageActionGroup,
+  MessageActions,
+  MessageList,
   ChatStatus,
   ChatToolCall,
-  type ChatMessageStatus,
+  type MessageStatus,
   type PresenceStatus,
   createMeowtail,
-  ChatMessageAvatar,
+  MessageAvatar,
   ChatToolCallDetail,
   ChatComposerHint,
 } from "meowtail";
@@ -41,9 +41,9 @@ test("real chat parts expose stable selectors while retaining caller markup", ()
           </ChatHeaderActions>
         </ChatHeaderControls>
       </ChatHeader>
-      <ChatMessageList>
-        <ChatMessage role="assistant" author="Assistant" timestamp="12:00" status="streaming">
-          <ChatMessageAvatar>A</ChatMessageAvatar>
+      <MessageList>
+        <Message role="assistant" author="Assistant" timestamp="12:00" status="streaming">
+          <MessageAvatar>A</MessageAvatar>
           Hello
           <ChatToolCall tool="Read">
             <ChatToolCallDetail>Details</ChatToolCallDetail>
@@ -61,11 +61,11 @@ test("real chat parts expose stable selectors while retaining caller markup", ()
               },
             ]}
           />
-          <ChatMessageActionGroup>
-            <ChatMessageActions>Copy</ChatMessageActions>
-          </ChatMessageActionGroup>
-        </ChatMessage>
-      </ChatMessageList>
+          <MessageActionGroup>
+            <MessageActions>Copy</MessageActions>
+          </MessageActionGroup>
+        </Message>
+      </MessageList>
       <ChatComposer>
         <ChatComposerHint>Enter to send</ChatComposerHint>
       </ChatComposer>
@@ -84,17 +84,17 @@ test("real chat parts expose stable selectors while retaining caller markup", ()
     "chat-status",
     "chat-status-dot",
     "chat-status-label",
-    "chat-message-list",
-    "chat-message",
-    "chat-message-avatar",
-    "chat-message-body",
-    "chat-message-meta",
-    "chat-message-author",
-    "chat-message-time",
-    "chat-message-status",
-    "chat-message-content",
-    "chat-message-action-group",
-    "chat-message-actions",
+    "message-list",
+    "message",
+    "message-avatar",
+    "message-body",
+    "message-meta",
+    "message-author",
+    "message-time",
+    "message-status",
+    "message-content",
+    "message-action-group",
+    "message-actions",
     "chat-tool-call",
     "chat-tool-call-header",
     "chat-tool-call-icon",
@@ -131,7 +131,7 @@ test("theme variants use original props while components retain semantic state",
   runtime.use(createMeowtail());
   const web = createWebRenderer(runtime);
   for (const role of ["user", "assistant", "system", "tool"] as const) {
-    const html = web.renderToHtml(<ChatMessage role={role} author="Author" />);
+    const html = web.renderToHtml(<Message role={role} author="Author" />);
     expect(html).toContain('data-chat-role="' + role + '"');
     expect(html).not.toMatch(/\bdata-(pending|streaming|error)\b/);
   }
@@ -159,38 +159,36 @@ test("individual metadata parts can be themed without touching nested caller con
     createThemePlugin({
       name: "host-author",
       resolve({ component }) {
-        return component.component === "chat-message" && component.part === "author"
+        return component.component === "message" && component.part === "author"
           ? { className: "custom-author" }
           : null;
       },
     }),
   );
   const html = web.renderToHtml(
-    <ChatMessage role="user" author="Me" timestamp="12:00">
+    <Message role="user" author="Me" timestamp="12:00">
       <strong>Nested content</strong>
-    </ChatMessage>,
+    </Message>,
   );
-  expect(html).toContain(
-    '<strong data-slot="chat-message-author" class="custom-author">Me</strong>',
-  );
-  expect(html).toContain('<time data-slot="chat-message-time">12:00</time>');
+  expect(html).toContain('<strong data-slot="message-author" class="custom-author">Me</strong>');
+  expect(html).toContain('<time data-slot="message-time">12:00</time>');
   expect(html).toContain("<strong>Nested content</strong>");
 });
 
 test("presence and message lifecycle change without replacing the message", async () => {
   const presence = signal<PresenceStatus>("idle");
-  const status = signal<ChatMessageStatus>("pending");
+  const status = signal<MessageStatus>("pending");
   const view = mountComponent(
     <div>
       <ChatStatus presence={presence}>Assistant</ChatStatus>
-      <ChatMessage
+      <Message
         role="assistant"
         author="Assistant"
         status={status}
         labels={{ error: "Interrupted" }}
       >
         Retained content
-      </ChatMessage>
+      </Message>
     </div>,
     createRuntime(),
   );

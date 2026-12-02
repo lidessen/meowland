@@ -5,7 +5,7 @@ import { messageRoleContext } from "./message-context";
 
 export interface ChatBubbleProps extends Props, ThemedProps<typeof chatBubbleOptions> {}
 
-/** A message surface; placement and author metadata belong to ChatMessage. */
+/** A message surface; placement and author metadata belong to Message. */
 export function ChatBubble(
   { children, ref, ...props }: ChatBubbleProps,
   context: Context<typeof ChatBubble>,

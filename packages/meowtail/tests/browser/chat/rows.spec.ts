@@ -83,7 +83,7 @@ async function readRow(page: Page) {
 /** Distance between each pair of neighbouring rows, read from the painted boxes. */
 async function rowPitch(list: Locator): Promise<number[]> {
   const boxes = await list.evaluate((root) =>
-    Array.from(root.querySelectorAll('[data-slot="chat-message-list-item"]'), (item) => {
+    Array.from(root.querySelectorAll('[data-slot="message-list-item"]'), (item) => {
       const box = item.getBoundingClientRect();
       return { top: box.top, bottom: box.bottom };
     }),
@@ -114,8 +114,8 @@ test("the first row takes the list inset instead of a row pitch", async ({ page 
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   const list = page.getByRole("log", { name: "Message list mounted row by row" });
   const offset = await list.evaluate((root) => {
-    const content = root.querySelector('[data-slot="chat-message-list-content"]')!;
-    const item = root.querySelector('[data-slot="chat-message-list-item"]')!;
+    const content = root.querySelector('[data-slot="message-list-content"]')!;
+    const item = root.querySelector('[data-slot="message-list-item"]')!;
     return item.getBoundingClientRect().top - content.getBoundingClientRect().top;
   });
   expect(offset).toBe(0);

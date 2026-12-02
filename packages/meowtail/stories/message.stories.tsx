@@ -6,21 +6,21 @@ import {
   ChatAttachments,
   ChatBubble,
   ChatFrame,
-  ChatMessage,
-  ChatMessageActionGroup,
-  ChatMessageActions,
-  ChatMessageList,
-  ChatMessageListContent,
-  ChatMessageListItem,
+  Message,
+  MessageActionGroup,
+  MessageActions,
+  MessageList,
+  MessageListContent,
+  MessageListItem,
   ChatProcess,
   ChatSources,
   ChatToolCall,
   Stack,
   AssistantMark,
-  ChatMessageFooter,
-  ChatMessageHeader,
+  MessageFooter,
+  MessageHeader,
   ChatToolCallDetail,
-  ChatMessageAvatar,
+  MessageAvatar,
 } from "meowtail";
 import { Measure, Note } from "./specimen";
 
@@ -41,13 +41,13 @@ export const ChatToolSequenceStory = defineStory({
   render: () => (
     <Measure>
       <ChatFrame>
-        <ChatMessageList aria-label="Tool call sequence">
-          <ChatMessage role="user" author="You" surface="none">
+        <MessageList aria-label="Tool call sequence">
+          <Message role="user" author="You" surface="none">
             <ChatBubble>
               Check whether an old response still writes to the list after a request is canceled.
             </ChatBubble>
-          </ChatMessage>
-          <ChatMessage role="assistant" author="Assistant" surface="none">
+          </Message>
+          <Message role="assistant" author="Assistant" surface="none">
             <ChatBubble>
               <p>I'll first look at where requests and results are submitted.</p>
             </ChatBubble>
@@ -125,8 +125,8 @@ export const ChatToolSequenceStory = defineStory({
                 <p>There is no final receipt, so the execution result cannot be confirmed.</p>
               </ChatToolCall>
             </ChatProcess>
-          </ChatMessage>
-        </ChatMessageList>
+          </Message>
+        </MessageList>
       </ChatFrame>
     </Measure>
   ),
@@ -148,7 +148,7 @@ export const ChatToolCallActionStory = defineStory({
       <Measure>
         <Stack>
           <ChatFrame>
-            <ChatMessageList aria-label="The two interactions of a tool row">
+            <MessageList aria-label="The two interactions of a tool row">
               <ChatToolCall
                 tool="Run command"
                 summary="bun test search/request.test.ts"
@@ -172,7 +172,7 @@ export const ChatToolCallActionStory = defineStory({
                 icon="terminal"
                 status="error"
               ></ChatToolCall>
-            </ChatMessageList>
+            </MessageList>
           </ChatFrame>
           <Note role="status" data-tool-action-result>
             {feedback}
@@ -183,30 +183,30 @@ export const ChatToolCallActionStory = defineStory({
   },
 });
 
-export const ChatMessageCompositionStory = defineStory({
+export const MessageCompositionStory = defineStory({
   id: "chat-message-composition",
-  title: "Chat Message · Text, files and evidence",
+  title: "Message · Text, files and evidence",
   group: "Agent and conversation",
   groupOrder: 90,
-  component: "ChatMessage",
+  component: "Message",
   variant: "Composition and surface",
   description:
     "A message keeps its author, arrangement and actions while bubbles carry the text. Attachments, process and sources sit beside the bubbles in the same message.",
   covers: [
-    "ChatMessage header/footer/surface",
+    "Message header/footer/surface",
     "ChatBubble auto/plain/filled",
-    "ChatMessageActions",
+    "MessageActions",
     "mixed content",
   ],
   render: () => (
     <Measure>
       <Stack>
         <ChatFrame>
-          <ChatMessageList aria-label="Message composition example">
-            <ChatMessage role="user" author="You" timestamp="14:20" surface="none">
-              <ChatMessageFooter>
+          <MessageList aria-label="Message composition example">
+            <Message role="user" author="You" timestamp="14:20" surface="none">
+              <MessageFooter>
                 <span>Delivered</span>
-              </ChatMessageFooter>
+              </MessageFooter>
 
               <ChatAttachments
                 items={[
@@ -225,17 +225,17 @@ export const ChatMessageCompositionStory = defineStory({
                   overwrote a new one; give me a suggestion first.
                 </p>
               </ChatBubble>
-            </ChatMessage>
-            <ChatMessage role="assistant" author="Assistant" surface="none">
-              <ChatMessageHeader>
+            </Message>
+            <Message role="assistant" author="Assistant" surface="none">
+              <MessageHeader>
                 <>
                   <strong>Assistant</strong>
                   <span>Investigation record · Static example</span>
                 </>
-              </ChatMessageHeader>
-              <ChatMessageFooter>
+              </MessageHeader>
+              <MessageFooter>
                 <span>No real request ran; the suggestion waits for your confirmation.</span>
-              </ChatMessageFooter>
+              </MessageFooter>
 
               <ChatBubble>
                 <p>
@@ -281,8 +281,8 @@ export const ChatMessageCompositionStory = defineStory({
                 </pre>
               </ChatBubble>
               <ChatSources items={[reference]} />
-              <ChatMessageActionGroup>
-                <ChatMessageActions>
+              <MessageActionGroup>
+                <MessageActions>
                   <Button
                     variant="outline"
                     size="small"
@@ -297,19 +297,19 @@ export const ChatMessageCompositionStory = defineStory({
                   >
                     Keep checking
                   </Button>
-                </ChatMessageActions>
-              </ChatMessageActionGroup>
-            </ChatMessage>
-            <ChatMessage role="user" author="You" status="error" surface="none">
-              <ChatMessageFooter>
+                </MessageActions>
+              </MessageActionGroup>
+            </Message>
+            <Message role="user" author="You" status="error" surface="none">
+              <MessageFooter>
                 <span>Send failed; the draft is still local.</span>
-              </ChatMessageFooter>
+              </MessageFooter>
 
               <ChatBubble variant="filled">
                 <p>Apply this fix, and add a test for out-of-order responses while you're at it.</p>
               </ChatBubble>
-              <ChatMessageActionGroup>
-                <ChatMessageActions>
+              <MessageActionGroup>
+                <MessageActions>
                   <Button
                     variant="quiet"
                     size="small"
@@ -317,10 +317,10 @@ export const ChatMessageCompositionStory = defineStory({
                   >
                     Retry send
                   </Button>
-                </ChatMessageActions>
-              </ChatMessageActionGroup>
-            </ChatMessage>
-          </ChatMessageList>
+                </MessageActions>
+              </MessageActionGroup>
+            </Message>
+          </MessageList>
         </ChatFrame>
         <Note role="status" data-message-result>
           Actions only report back to the local example.
@@ -406,62 +406,62 @@ const rows = (wrap: boolean): Child[] => {
     wrap ? <div style={{ display: "contents" }}>{item}</div> : item;
   return [
     shape(
-      <ChatMessageListItem>
-        <ChatMessage role="user" author="You" surface="none">
+      <MessageListItem>
+        <Message role="user" author="You" surface="none">
           <ChatBubble>Consecutive replies don't need that much space.</ChatBubble>
-        </ChatMessage>
-      </ChatMessageListItem>,
+        </Message>
+      </MessageListItem>,
     ),
     shape(
-      <ChatMessageListItem>
-        <ChatMessage role="assistant" author="Assistant" surface="none">
-          <ChatMessageAvatar>
+      <MessageListItem>
+        <Message role="assistant" author="Assistant" surface="none">
+          <MessageAvatar>
             <AssistantMark />
-          </ChatMessageAvatar>
+          </MessageAvatar>
 
           <ChatBubble>
             <p>Consecutive messages stay compact.</p>
           </ChatBubble>
-        </ChatMessage>
-      </ChatMessageListItem>,
+        </Message>
+      </MessageListItem>,
     ),
     shape(
-      <ChatMessageListItem continuation>
-        <ChatMessage role="assistant" author="Assistant" continuation surface="none">
-          <ChatMessageAvatar>
+      <MessageListItem continuation>
+        <Message role="assistant" author="Assistant" continuation surface="none">
+          <MessageAvatar>
             <AssistantMark />
-          </ChatMessageAvatar>
+          </MessageAvatar>
 
           <ChatBubble>
             <p>The next part of the same answer is only a small step away.</p>
           </ChatBubble>
-        </ChatMessage>
-      </ChatMessageListItem>,
+        </Message>
+      </MessageListItem>,
     ),
     shape(
-      <ChatMessageListItem>
-        <ChatMessage role="tool" author="worker" surface="none">
+      <MessageListItem>
+        <Message role="tool" author="worker" surface="none">
           <ChatBubble variant="plain">
             <p>A delegated row sits close to the work it reports.</p>
           </ChatBubble>
-        </ChatMessage>
-      </ChatMessageListItem>,
+        </Message>
+      </MessageListItem>,
     ),
   ];
 };
 
-export const ChatMessageRowsStory = defineStory({
+export const MessageRowsStory = defineStory({
   id: "chat-message-rows",
-  title: "Chat Message List · Turns and continued replies",
+  title: "Message List · Turns and continued replies",
   group: "Agent and conversation",
   groupOrder: 90,
-  component: "ChatMessageList",
+  component: "MessageList",
   variant: "Two mounting shapes",
   description:
     "Spacing follows the conversation: a new question starts a new turn, a continued reply sits close to the one before, and a tool row sits close to the work it reports.",
   covers: [
-    "ChatMessageListItem",
-    "ChatMessageListContent",
+    "MessageListItem",
+    "MessageListContent",
     "continuation",
     "tool row pitch",
     "layout-neutral wrapper",
@@ -470,14 +470,14 @@ export const ChatMessageRowsStory = defineStory({
     <Measure>
       <Stack>
         <ChatFrame>
-          <ChatMessageList aria-label="Message list with direct children">
-            <ChatMessageListContent>{rows(false)}</ChatMessageListContent>
-          </ChatMessageList>
+          <MessageList aria-label="Message list with direct children">
+            <MessageListContent>{rows(false)}</MessageListContent>
+          </MessageList>
         </ChatFrame>
         <ChatFrame>
-          <ChatMessageList aria-label="Message list mounted row by row">
-            <ChatMessageListContent>{rows(true)}</ChatMessageListContent>
-          </ChatMessageList>
+          <MessageList aria-label="Message list mounted row by row">
+            <MessageListContent>{rows(true)}</MessageListContent>
+          </MessageList>
         </ChatFrame>
       </Stack>
     </Measure>

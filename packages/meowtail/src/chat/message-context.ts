@@ -1,4 +1,4 @@
 import { createContext } from "meowjsx";
-import type { ChatMessageRole } from "./message";
+import type { MessageRole } from "./message";
 
-export const messageRoleContext = createContext<ChatMessageRole>("assistant");
+export const messageRoleContext = createContext<MessageRole>("assistant");

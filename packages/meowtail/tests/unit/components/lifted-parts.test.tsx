@@ -16,10 +16,10 @@ import {
   ChatComposerHint,
   ChatComposerSubmitContent,
   ChatComposerTrailing,
-  ChatMessage,
-  ChatMessageAvatar,
-  ChatMessageFooter,
-  ChatMessageHeader,
+  Message,
+  MessageAvatar,
+  MessageFooter,
+  MessageHeader,
   ChatTask,
   ChatTaskFooter,
   ChatToolCall,
@@ -71,20 +71,18 @@ test("PageFrame lays its chrome around the body whatever order the parts were wr
   expect(html).toContain('<div data-slot="page-frame-body"><p>Body</p></div>');
 });
 
-test("ChatMessage lifts its avatar, header and footer around the content", () => {
+test("Message lifts its avatar, header and footer around the content", () => {
   const html = render(
-    <ChatMessage role="assistant" author="Assistant">
-      <ChatMessageFooter>Delivered</ChatMessageFooter>
+    <Message role="assistant" author="Assistant">
+      <MessageFooter>Delivered</MessageFooter>
       <p>Reply</p>
-      <ChatMessageHeader>Custom header</ChatMessageHeader>
-      <ChatMessageAvatar>AI</ChatMessageAvatar>
-    </ChatMessage>,
+      <MessageHeader>Custom header</MessageHeader>
+      <MessageAvatar>AI</MessageAvatar>
+    </Message>,
   );
   inOrder(html, "AI", "Custom header", "Reply", "Delivered");
-  expect(html).not.toContain('data-slot="chat-message-author"');
-  expect(render(<ChatMessage role="user" author="Ada" />)).toContain(
-    'data-slot="chat-message-author"',
-  );
+  expect(html).not.toContain('data-slot="message-author"');
+  expect(render(<Message role="user" author="Ada" />)).toContain('data-slot="message-author"');
 });
 
 test("ChatTask and ChatToolCall lift a footer and a detail out of their content", () => {
@@ -206,13 +204,13 @@ test("a lifted part inside a wrapper element, Fragment or Signal throws and name
   ).toThrow("ChatComposerHint must be a direct child of ChatComposer");
   expect(() =>
     render(
-      <ChatMessage role="user" author="Ada">
+      <Message role="user" author="Ada">
         <p>
-          <ChatMessageFooter>Delivered</ChatMessageFooter>
+          <MessageFooter>Delivered</MessageFooter>
         </p>
-      </ChatMessage>,
+      </Message>,
     ),
-  ).toThrow("ChatMessageFooter must be a direct child of ChatMessage");
+  ).toThrow("MessageFooter must be a direct child of Message");
   expect(() =>
     render(
       <DescriptionItem>

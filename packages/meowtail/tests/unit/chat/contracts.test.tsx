@@ -6,9 +6,9 @@ import { createMeowtail } from "../../../src/registry";
 import {
   ChatAttachments,
   ChatComposer,
-  ChatConversationLatest,
+  ConversationLatest,
   Card,
-  ChatMessageListItem,
+  MessageListItem,
   ChatToolCall,
   ChatComposerSubmitContent,
   ChatToolCallDetail,
@@ -36,9 +36,9 @@ test("composer uses a labelled icon action and accepts alternate visible content
 
 test("presentation-only latest action and actionable card keep native button semantics", () => {
   const latest = renderToHtml(
-    <ChatConversationLatest data-latest-message hidden>
+    <ConversationLatest data-latest-message hidden>
       Latest
-    </ChatConversationLatest>,
+    </ConversationLatest>,
   );
   expect(latest).toContain('type="button"');
   expect(latest).toContain("data-latest-message");
@@ -49,10 +49,10 @@ test("presentation-only latest action and actionable card keep native button sem
 });
 
 test("message list continuity is an explicit string state for theme selectors", () => {
-  expect(renderToHtml(<ChatMessageListItem continuation>Next</ChatMessageListItem>)).toContain(
+  expect(renderToHtml(<MessageListItem continuation>Next</MessageListItem>)).toContain(
     'data-chat-continuation="true"',
   );
-  expect(renderToHtml(<ChatMessageListItem>First</ChatMessageListItem>)).toContain(
+  expect(renderToHtml(<MessageListItem>First</MessageListItem>)).toContain(
     'data-chat-continuation="false"',
   );
 });

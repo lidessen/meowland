@@ -4,7 +4,7 @@ import { render } from "meowjsx/web";
 import { defineStory } from "meowbook";
 import {
   NavItem,
-  ChatConversation,
+  Conversation,
   Input,
   PageFrame,
   PageHeader,
@@ -126,14 +126,14 @@ export const RegionLayoutStory = defineStory({
                 surface.regions.thread!,
               ),
               render(
-                <ChatConversation labels={{ viewport: "Message reading area" }}>
+                <Conversation labels={{ viewport: "Message reading area" }}>
                   {Array.from({ length: 40 }, (_, i) => (
                     <p>
                       Message {i + 1}: Content stays readable; history and drafts are not lost when
                       the window changes.
                     </p>
                   ))}
-                </ChatConversation>,
+                </Conversation>,
                 surface.regions.messages!,
               ),
               render(
@@ -325,14 +325,14 @@ export const WorkspaceRegionStory = defineStory({
             const draft = signal("");
             const mounts = [
               render(
-                <ChatConversation labels={{ viewport: "Workspace messages" }}>
+                <Conversation labels={{ viewport: "Workspace messages" }}>
                   {Array.from({ length: 30 }, (_, i) => (
                     <p>
                       Message {i + 1}: The same reading area keeps its position, so long content can
                       still be checked after the window changes.
                     </p>
                   ))}
-                </ChatConversation>,
+                </Conversation>,
                 surface.regions.messages!,
               ),
               render(

@@ -103,7 +103,7 @@ for (const [theme, label] of galleryThemes) {
                   await page.getByRole("button", { name: "Reject request" }).click();
                   await expect(page.getByRole("alert")).toHaveText("The report could not be sent.");
                 }
-                if (entry.id === "chat-conversation") {
+                if (entry.id === "conversation") {
                   await page
                     .getByRole("region", { name: "Example conversation reading area" })
                     .evaluate((element) => (element.scrollTop = 0));

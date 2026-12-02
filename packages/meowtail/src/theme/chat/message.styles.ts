@@ -1,54 +1,54 @@
 import { css, parts } from "meowcss/meowjsx";
 import { chatTokens, uiTokens, logoTokens } from "../tokens";
 import type { ChatBubble } from "../../chat/bubble";
-import type { ChatMessage } from "../../chat/message";
-import type { ChatMessageActions } from "../../chat/message-actions";
+import type { Message } from "../../chat/message";
+import type { MessageActions } from "../../chat/message-actions";
 import type { Button } from "../../components/button";
 import type { IconButton } from "../../components/icon-button";
 import { chatBubbleOptions } from "../../chat/bubble.options";
 import { ui } from "../utilities";
 const buttonPartRefs = parts<typeof Button>("button");
 const chatBubblePartRefs = parts<typeof ChatBubble>("chat-bubble");
-const chatMessageActionsPartRefs = parts<typeof ChatMessageActions>("chat-message-actions");
-const chatMessagePartRefs = parts<typeof ChatMessage>("chat-message");
+const messageActionsPartRefs = parts<typeof MessageActions>("message-actions");
+const messagePartRefs = parts<typeof Message>("message");
 const iconButtonPartRefs = parts<typeof IconButton>("icon-button");
-export const chatMessageStyles = css`
-  ${chatMessagePartRefs.root}[data-chat-role="tool"] {
+export const messageStyles = css`
+  ${messagePartRefs.root}[data-chat-role="tool"] {
     width: 100%;
     padding-inline-start: 42px;
   }
 
-  ${chatMessagePartRefs.root} {
+  ${messagePartRefs.root} {
     display: block;
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
   }
 
-  ${chatMessagePartRefs.root}[data-chat-role="user"] {
+  ${messagePartRefs.root}[data-chat-role="user"] {
     width: fit-content;
     max-width: ${chatTokens.userMaxWidth};
     margin-inline-start: auto;
   }
 
-  ${chatMessagePartRefs.root}[data-chat-role="assistant"] {
+  ${messagePartRefs.root}[data-chat-role="assistant"] {
     width: 100%;
   }
 
-  ${chatMessagePartRefs.body} {
+  ${messagePartRefs.body} {
     min-width: 0;
   }
 
   /* Avatars belong to the message, aligned with its identity rather than floating
   above the reading column. Keep caller-provided artwork within this slot. */
-  ${chatMessagePartRefs.root}:has(> ${chatMessagePartRefs.avatar}) {
+  ${messagePartRefs.root}:has(> ${messagePartRefs.avatar}) {
     display: grid;
     grid-template-columns: 28px minmax(0, 1fr);
     align-items: start;
     column-gap: 14px;
   }
 
-  ${chatMessagePartRefs.avatar} {
+  ${messagePartRefs.avatar} {
     display: grid;
     place-items: center;
     width: 28px;
@@ -68,36 +68,36 @@ export const chatMessageStyles = css`
     ${logoTokens.ink.name}: ${uiTokens.ink.primary};
   }
 
-  ${chatMessagePartRefs.avatar} svg {
+  ${messagePartRefs.avatar} svg {
     width: ${uiTokens.icon.size};
     height: ${uiTokens.icon.size};
   }
 
-  ${chatMessagePartRefs.avatar} img {
+  ${messagePartRefs.avatar} img {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
 
-  ${chatMessagePartRefs.root}[data-chat-role="user"]:has(> ${chatMessagePartRefs.avatar}) {
+  ${messagePartRefs.root}[data-chat-role="user"]:has(> ${messagePartRefs.avatar}) {
     grid-template-columns: minmax(0, 1fr) 28px;
   }
 
-  ${chatMessagePartRefs.root}[data-chat-role="user"] > ${chatMessagePartRefs.avatar} {
+  ${messagePartRefs.root}[data-chat-role="user"] > ${messagePartRefs.avatar} {
     grid-column: 2;
     grid-row: 1;
   }
 
-  ${chatMessagePartRefs.root}[data-chat-role="user"]:has(> ${chatMessagePartRefs.avatar}) > ${chatMessagePartRefs.body} {
+  ${messagePartRefs.root}[data-chat-role="user"]:has(> ${messagePartRefs.avatar}) > ${messagePartRefs.body} {
     grid-column: 1;
     grid-row: 1;
   }
 
-  ${chatMessagePartRefs.root}[data-chat-continuation] > ${chatMessagePartRefs.avatar} {
+  ${messagePartRefs.root}[data-chat-continuation] > ${messagePartRefs.avatar} {
     visibility: hidden;
   }
 
-  ${chatMessagePartRefs.meta} {
+  ${messagePartRefs.meta} {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
@@ -105,7 +105,7 @@ export const chatMessageStyles = css`
     min-height: 0;
   }
 
-  ${chatMessagePartRefs.root}[data-chat-role="user"] ${chatMessagePartRefs.meta} {
+  ${messagePartRefs.root}[data-chat-role="user"] ${messagePartRefs.meta} {
     justify-content: flex-end;
     grid-column: 2;
     grid-row: 2;
@@ -114,7 +114,7 @@ export const chatMessageStyles = css`
 
   /* Speaker and time are the message's own identity, not hover-only chrome, so a
   reader can tell who said what and when without inspecting a tooltip. */
-  ${chatMessagePartRefs.author} {
+  ${messagePartRefs.author} {
     color: ${uiTokens.ink.secondary};
     font-size: ${uiTokens.type.caption};
     font-weight: ${uiTokens.type.weight.semibold};
@@ -122,7 +122,7 @@ export const chatMessageStyles = css`
     white-space: nowrap;
   }
 
-  ${chatMessagePartRefs.root}[data-chat-role="user"] ${chatMessagePartRefs.author} {
+  ${messagePartRefs.root}[data-chat-role="user"] ${messagePartRefs.author} {
     color: ${uiTokens.ink.tertiary};
     position: absolute;
     width: 1px;
@@ -131,19 +131,19 @@ export const chatMessageStyles = css`
     clip-path: inset(50%);
   }
 
-  ${chatMessagePartRefs.time},
-  ${chatMessagePartRefs.status} {
+  ${messagePartRefs.time},
+  ${messagePartRefs.status} {
     flex-shrink: 0;
     color: ${uiTokens.ink.tertiary};
     font-size: ${uiTokens.type.caption};
     font-variant-numeric: tabular-nums;
   }
 
-  ${chatMessagePartRefs.status} {
+  ${messagePartRefs.status} {
     min-height: 20px;
   }
 
-  ${chatMessagePartRefs.content},
+  ${messagePartRefs.content},
   ${chatBubblePartRefs.root} {
     min-width: 0;
     overflow-wrap: anywhere;
@@ -152,7 +152,7 @@ export const chatMessageStyles = css`
     line-height: ${chatTokens.leading};
   }
 
-  ${chatMessagePartRefs.content} {
+  ${messagePartRefs.content} {
     display: grid;
     /* A wide part (a diff, a long path) scrolls inside itself, never widens the column. */
     grid-template-columns: minmax(0, 1fr);
@@ -171,14 +171,14 @@ export const chatMessageStyles = css`
     background: ${uiTokens.surface.fill};
   }
 
-  ${chatMessagePartRefs.root}[data-chat-role="user"] ${chatBubblePartRefs.root}:is([${chatBubbleOptions.attribute("variant")}="filled"], [${chatBubbleOptions.attribute("variant")}="auto"][data-chat-role="user"]) {
+  ${messagePartRefs.root}[data-chat-role="user"] ${chatBubblePartRefs.root}:is([${chatBubbleOptions.attribute("variant")}="filled"], [${chatBubbleOptions.attribute("variant")}="auto"][data-chat-role="user"]) {
     /* A fill takes no edge; the question reads as one soft pill. */
     background: ${uiTokens.surface.fill};
     color: ${uiTokens.ink.primary};
     border-radius: ${chatTokens.bubbleRadius};
   }
 
-  ${chatMessagePartRefs.content} p,
+  ${messagePartRefs.content} p,
   ${chatBubblePartRefs.root} p {
     margin: 0;
     white-space: pre-wrap;
@@ -187,8 +187,8 @@ export const chatMessageStyles = css`
   /* Block spacing, headings, lists, code, quotes and links inside content take
      the shared reading rhythm from shared/prose.styles.ts. */
 
-  ${chatMessagePartRefs.header},
-  ${chatMessagePartRefs.footer} {
+  ${messagePartRefs.header},
+  ${messagePartRefs.footer} {
     display: flex;
     align-items: baseline;
     flex-wrap: wrap;
@@ -197,39 +197,39 @@ export const chatMessageStyles = css`
     font-size: ${uiTokens.type.caption};
   }
 
-  ${chatMessagePartRefs.footer} {
+  ${messagePartRefs.footer} {
     margin-top: ${uiTokens.space.group};
   }
 
-  ${chatMessagePartRefs.root}[data-chat-role="user"] ${chatMessagePartRefs.footer} {
+  ${messagePartRefs.root}[data-chat-role="user"] ${messagePartRefs.footer} {
     justify-content: flex-end;
     grid-column: 1 / -1;
     grid-row: 3;
   }
 
-  ${chatMessagePartRefs.root}[data-error] ${chatMessagePartRefs.status} {
+  ${messagePartRefs.root}[data-error] ${messagePartRefs.status} {
     color: ${uiTokens.status.danger};
   }
 
   /* Message actions keep a fixed, normal-flow placeholder so copy/expand never
   sit on top of the next message and never shift the reading position on
   engagement. Their space is compact and stable; touch/keyboard stay in flow. */
-  ${chatMessagePartRefs.actionGroup} {
+  ${messagePartRefs.actionGroup} {
     margin-top: 6px;
     opacity: 0;
     transition: opacity ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
 
-  ${chatMessagePartRefs.root}[data-chat-role="assistant"] ${chatMessagePartRefs.actionGroup} {
+  ${messagePartRefs.root}[data-chat-role="assistant"] ${messagePartRefs.actionGroup} {
     margin-inline-start: -6px;
   }
 
-  ${chatMessagePartRefs.root}:hover ${chatMessagePartRefs.actionGroup},
-  ${chatMessagePartRefs.root}:focus-within ${chatMessagePartRefs.actionGroup} {
+  ${messagePartRefs.root}:hover ${messagePartRefs.actionGroup},
+  ${messagePartRefs.root}:focus-within ${messagePartRefs.actionGroup} {
     opacity: 1;
   }
 
-  ${chatMessageActionsPartRefs.root} {
+  ${messageActionsPartRefs.root} {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -237,13 +237,13 @@ export const chatMessageStyles = css`
     min-height: 28px;
   }
 
-  ${chatMessagePartRefs.root}[data-chat-role="user"] ${chatMessageActionsPartRefs.root} {
+  ${messagePartRefs.root}[data-chat-role="user"] ${messageActionsPartRefs.root} {
     justify-content: flex-end;
   }
 
   /* Native action buttons get a quiet fallback. Registered controls keep their
   own variants, sizes and disabled feedback when composed into this slot. */
-  :where(${chatMessageActionsPartRefs.root} button:not(${iconButtonPartRefs.root}, ${buttonPartRefs.root})) {
+  :where(${messageActionsPartRefs.root} button:not(${iconButtonPartRefs.root}, ${buttonPartRefs.root})) {
     display: inline-flex;
     align-items: center;
     gap: ${uiTokens.space.group};
@@ -259,13 +259,13 @@ export const chatMessageStyles = css`
     font-size: ${uiTokens.type.caption};
   }
 
-  :where(${chatMessageActionsPartRefs.root} button:not(${iconButtonPartRefs.root}, ${buttonPartRefs.root})):hover:not(:disabled) {
+  :where(${messageActionsPartRefs.root} button:not(${iconButtonPartRefs.root}, ${buttonPartRefs.root})):hover:not(:disabled) {
     background: ${uiTokens.state.hover};
     color: ${uiTokens.ink.secondary};
   }
 
-  ${chatMessageActionsPartRefs.root} ${iconButtonPartRefs.root},
-  ${chatMessageActionsPartRefs.root} button[aria-label]:has(> svg) {
+  ${messageActionsPartRefs.root} ${iconButtonPartRefs.root},
+  ${messageActionsPartRefs.root} button[aria-label]:has(> svg) {
     box-sizing: border-box;
     width: 28px;
     height: 28px;
@@ -278,7 +278,7 @@ export const chatMessageStyles = css`
     color: ${uiTokens.ink.tertiary};
   }
 
-  ${chatMessageActionsPartRefs.root} button[aria-label]:has(> svg) > span {
+  ${messageActionsPartRefs.root} button[aria-label]:has(> svg) > span {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -287,13 +287,13 @@ export const chatMessageStyles = css`
     white-space: nowrap;
   }
 
-  ${chatMessageActionsPartRefs.root} button svg {
+  ${messageActionsPartRefs.root} button svg {
     width: ${uiTokens.icon.size};
     height: ${uiTokens.icon.size};
   }
 
-  ${chatMessageActionsPartRefs.root} button[aria-label]:has(> svg):hover:not(:disabled),
-  ${chatMessageActionsPartRefs.root} ${iconButtonPartRefs.root}:hover:not(:disabled) {
+  ${messageActionsPartRefs.root} button[aria-label]:has(> svg):hover:not(:disabled),
+  ${messageActionsPartRefs.root} ${iconButtonPartRefs.root}:hover:not(:disabled) {
     background: ${uiTokens.state.hover};
     color: ${uiTokens.ink.secondary};
   }
@@ -301,7 +301,7 @@ export const chatMessageStyles = css`
   /* A continued message groups under its turn through spacing alone. Its author
   and time stay visible so a run of consecutive replies never loses who is
   speaking; dropping the author made later deliveries read as anonymous. */
-  :where(${chatMessageActionsPartRefs.root} button:not(${iconButtonPartRefs.root}, ${buttonPartRefs.root})):focus-visible {
+  :where(${messageActionsPartRefs.root} button:not(${iconButtonPartRefs.root}, ${buttonPartRefs.root})):focus-visible {
     ${ui.focus.ring}
   }
 
@@ -311,41 +311,41 @@ export const chatMessageStyles = css`
     flex: 0 0 auto;
   }
 
-  ${chatMessagePartRefs.time} {
+  ${messagePartRefs.time} {
     font-family: ${uiTokens.type.sans};
     font-size: ${uiTokens.type.caption};
   }
 
-  @container chat-message-list (max-width: 600px) {
-    ${chatMessagePartRefs.root}[data-chat-role="user"] {
+  @container message-list (max-width: 600px) {
+    ${messagePartRefs.root}[data-chat-role="user"] {
       max-width: min(90%, 580px);
     }
   }
 
   @media (pointer: coarse) {
-    ${chatMessagePartRefs.actionGroup} {
+    ${messagePartRefs.actionGroup} {
       opacity: 1;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    ${chatMessageActionsPartRefs.root} {
+    ${messageActionsPartRefs.root} {
       transition: none;
     }
   }
 
-  ${chatMessagePartRefs.root}[data-chat-role="assistant"] ${chatMessagePartRefs.author} {
+  ${messagePartRefs.root}[data-chat-role="assistant"] ${messagePartRefs.author} {
     color: ${uiTokens.ink.primary};
   }
 
-  ${chatMessagePartRefs.root}[data-chat-role="assistant"] ${chatMessagePartRefs.body} {
+  ${messagePartRefs.root}[data-chat-role="assistant"] ${messagePartRefs.body} {
     display: grid;
     gap: 14px;
   }
 
   /* Copy and the time share the row under the bubble, so the reserved action
   placeholder does not add a second row between this message and the next. */
-  ${chatMessagePartRefs.root}[data-chat-role="user"] ${chatMessagePartRefs.body} {
+  ${messagePartRefs.root}[data-chat-role="user"] ${messagePartRefs.body} {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     justify-items: end;
@@ -353,27 +353,27 @@ export const chatMessageStyles = css`
     row-gap: 6px;
   }
 
-  ${chatMessagePartRefs.root}[data-chat-role="user"] ${chatMessagePartRefs.content} {
+  ${messagePartRefs.root}[data-chat-role="user"] ${messagePartRefs.content} {
     grid-column: 1 / -1;
     grid-row: 1;
   }
 
-  ${chatMessagePartRefs.root}[data-chat-role="user"] ${chatMessagePartRefs.actionGroup} {
+  ${messagePartRefs.root}[data-chat-role="user"] ${messagePartRefs.actionGroup} {
     grid-column: 1;
     grid-row: 2;
     margin-top: 0;
   }
 
-  ${chatMessagePartRefs.root}[data-chat-role="user"] ${chatMessagePartRefs.time} {
+  ${messagePartRefs.root}[data-chat-role="user"] ${messagePartRefs.time} {
     color: ${uiTokens.ink.tertiary};
   }
   /* In a narrow list the avatar gutter would take a sixth of the line; the author line already
   names who speaks, so the body takes the full width. */
-  @container chat-message-list (max-width: 400px) {
-    ${chatMessagePartRefs.root}:has(> ${chatMessagePartRefs.avatar}) {
+  @container message-list (max-width: 400px) {
+    ${messagePartRefs.root}:has(> ${messagePartRefs.avatar}) {
       display: block;
     }
-    ${chatMessagePartRefs.avatar} {
+    ${messagePartRefs.avatar} {
       display: none;
     }
   }

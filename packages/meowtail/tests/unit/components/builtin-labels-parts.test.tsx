@@ -50,8 +50,8 @@ import {
 import {
   ChatAttachments,
   ChatComposer,
-  ChatConversation,
-  ChatMessageList,
+  Conversation,
+  MessageList,
   ChatQuestion,
   ChatQuestionEyebrow,
   ChatSources,
@@ -284,15 +284,15 @@ test("chat copy comes from labels", () => {
   expect(translated).toContain('aria-label="Look at a.txt"');
   expect(translated).toContain(">Look</button>");
 
-  expect(html(<ChatConversation />)).toContain('aria-label="Conversation reading area"');
-  expect(html(<ChatConversation />)).toContain("Back to latest message");
-  const conversation = html(<ChatConversation labels={{ viewport: "Thread", latest: "Newest" }} />);
+  expect(html(<Conversation />)).toContain('aria-label="Conversation reading area"');
+  expect(html(<Conversation />)).toContain("Back to latest message");
+  const conversation = html(<Conversation labels={{ viewport: "Thread", latest: "Newest" }} />);
   expect(conversation).toContain('aria-label="Thread"');
   expect(conversation).toContain("Newest");
 
-  expect(html(<ChatMessageList />)).toContain('aria-label="Message log"');
-  expect(html(<ChatMessageList labels={{ log: "Messages" }} />)).toContain('aria-label="Messages"');
-  expect(html(<ChatMessageList aria-label="Mine" labels={{ log: "Messages" }} />)).toContain(
+  expect(html(<MessageList />)).toContain('aria-label="Message log"');
+  expect(html(<MessageList labels={{ log: "Messages" }} />)).toContain('aria-label="Messages"');
+  expect(html(<MessageList aria-label="Mine" labels={{ log: "Messages" }} />)).toContain(
     'aria-label="Mine"',
   );
 

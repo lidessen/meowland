@@ -11,10 +11,10 @@ import {
   ChatHeaderActions,
   ChatHeaderControls,
   ChatHeaderStatus,
-  ChatMessage,
-  ChatMessageActionGroup,
-  ChatMessageActions,
-  ChatMessageList,
+  Message,
+  MessageActionGroup,
+  MessageActions,
+  MessageList,
   ChatProcess,
   ChatSources,
   ChatStatus,
@@ -22,7 +22,7 @@ import {
   Icon,
   IconButton,
   AssistantMark,
-  ChatMessageAvatar,
+  MessageAvatar,
   ChatComposerHint,
   ChatToolCallDetail,
 } from "meowtail";
@@ -30,18 +30,18 @@ import { Note } from "./specimen";
 
 export const MessagePartsStory = defineStory({
   id: "message-parts",
-  title: "Chat Message · Avatar, long title, and actions",
+  title: "Message · Avatar, long title, and actions",
   group: "Agent and conversation",
   groupOrder: 90,
-  component: "ChatMessage",
+  component: "Message",
   variant: "Avatar and actions",
   description:
     "Avatar, author, time, body and actions of one message. Long names and long content wrap without crowding out the actions.",
   covers: [
     "ChatHeader all parts",
-    "ChatMessage avatar/time/actions",
+    "Message avatar/time/actions",
     "ChatFrame",
-    "ChatMessageList custom label",
+    "MessageList custom label",
     "long text",
   ],
   render: () => (
@@ -63,15 +63,15 @@ export const MessagePartsStory = defineStory({
             </ChatHeaderActions>
           </ChatHeaderControls>
         </ChatHeader>
-        <ChatMessageList aria-label="Component review sample messages">
-          <ChatMessage
+        <MessageList aria-label="Component review sample messages">
+          <Message
             role="assistant"
             author="Assistant handling the component review"
             timestamp="09:41"
           >
-            <ChatMessageAvatar>
+            <MessageAvatar>
               <AssistantMark />
-            </ChatMessageAvatar>
+            </MessageAvatar>
 
             <p>
               The title, author, and actions must keep the reading order together. Longer paths
@@ -80,8 +80,8 @@ export const MessagePartsStory = defineStory({
             <p>
               packages/meowtail/stories/review-of-typography-and-component-interaction-states.tsx
             </p>
-            <ChatMessageActionGroup>
-              <ChatMessageActions>
+            <MessageActionGroup>
+              <MessageActions>
                 <Button variant="quiet" size="small" data-message-action="Marked this reply.">
                   Mark reply
                 </Button>
@@ -91,35 +91,35 @@ export const MessagePartsStory = defineStory({
                 <Button variant="quiet" size="small" disabled>
                   Waiting for check results
                 </Button>
-              </ChatMessageActions>
-            </ChatMessageActionGroup>
-          </ChatMessage>
-          <ChatMessage
+              </MessageActions>
+            </MessageActionGroup>
+          </Message>
+          <Message
             role="assistant"
             author="Assistant handling the component review"
             continuation
             timestamp="09:42"
           >
-            <ChatMessageAvatar>
+            <MessageAvatar>
               <AssistantMark />
-            </ChatMessageAvatar>
+            </MessageAvatar>
             Continues the previous reply in the same column: the avatar slot stays but goes blank,
             and the author line keeps the turn attributed.
-          </ChatMessage>
-          <ChatMessage role="user" author="You" timestamp="09:43">
-            <ChatMessageAvatar>
+          </Message>
+          <Message role="user" author="You" timestamp="09:43">
+            <MessageAvatar>
               <Icon name="user-round" />
-            </ChatMessageAvatar>
+            </MessageAvatar>
             Keep the relationship between input, messages, and attachments, and make sure long
             content stays fully readable.
-          </ChatMessage>
-          <ChatMessage role="assistant" author="Assistant" timestamp="09:44">
+          </Message>
+          <Message role="assistant" author="Assistant" timestamp="09:44">
             <p>
               The check record is ready. You can review the suggestion first and then decide whether
               to adopt it, or keep the record and handle it later.
             </p>
-            <ChatMessageActionGroup>
-              <ChatMessageActions>
+            <MessageActionGroup>
+              <MessageActions>
                 <Button data-message-action="Opened the local suggestion sample.">
                   Review suggestion
                 </Button>
@@ -132,10 +132,10 @@ export const MessagePartsStory = defineStory({
                 >
                   Handle later
                 </button>
-              </ChatMessageActions>
-            </ChatMessageActionGroup>
-          </ChatMessage>
-        </ChatMessageList>
+              </MessageActions>
+            </MessageActionGroup>
+          </Message>
+        </MessageList>
       </ChatFrame>
       <ChatHeader title="Compact conversation with a title only" />
       <Note role="status" data-message-feedback>
@@ -357,12 +357,12 @@ export const ExecutionWorkflowStory = defineStory({
   ],
   render: () => (
     <ChatFrame>
-      <ChatMessageList aria-label="Order summary fix sample">
-        <ChatMessage role="user" author="You">
+      <MessageList aria-label="Order summary fix sample">
+        <Message role="user" author="You">
           Fix how the order summary handles special SKUs, add regression tests, and update the
           changelog.
-        </ChatMessage>
-        <ChatMessage role="assistant" author="Assistant">
+        </Message>
+        <Message role="assistant" author="Assistant">
           <p>
             I'll check the summary logic first, then review the test results for special key names
             and empty orders.
@@ -416,8 +416,8 @@ Exit code 0`}</code>
             The fix and regression tests are complete. Expand the process to check the change
             evidence and test output.
           </p>
-        </ChatMessage>
-        <ChatMessage role="assistant" author="Assistant" continuation>
+        </Message>
+        <Message role="assistant" author="Assistant" continuation>
           <ChatToolCall
             icon="file-text"
             tool="Check component library types"
@@ -465,8 +465,8 @@ Exit code 1`}</code>
               after fixing the formatting.
             </p>
           </ChatToolCall>
-        </ChatMessage>
-      </ChatMessageList>
+        </Message>
+      </MessageList>
     </ChatFrame>
   ),
 });

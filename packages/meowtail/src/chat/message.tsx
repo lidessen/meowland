@@ -5,27 +5,27 @@ import { ChatBubble } from "./bubble";
 import { StatusDot } from "../components/status-dot";
 import { messageRoleContext } from "./message-context";
 
-export type ChatMessageRole = "user" | "assistant" | "system" | "tool";
-export type ChatMessageStatus = "complete" | "streaming" | "error" | "pending";
-export interface ChatMessageLabels {
+export type MessageRole = "user" | "assistant" | "system" | "tool";
+export type MessageStatus = "complete" | "streaming" | "error" | "pending";
+export interface MessageLabels {
   pending: string;
   streaming: string;
   error: string;
 }
 
-const defaultLabels: ChatMessageLabels = {
+const defaultLabels: MessageLabels = {
   pending: "Waiting",
   streaming: "Generating",
   error: "Incomplete",
 };
 
-export interface ChatMessageProps extends Props {
-  role: ChatMessageRole;
+export interface MessageProps extends Props {
+  role: MessageRole;
   author: string;
   timestamp?: string;
   dateTime?: string;
-  status?: MaybeSignal<ChatMessageStatus>;
-  labels?: MaybeSignal<Partial<ChatMessageLabels>>;
+  status?: MaybeSignal<MessageStatus>;
+  labels?: MaybeSignal<Partial<MessageLabels>>;
   avatar?: never;
   actions?: never;
   header?: never;
@@ -36,16 +36,16 @@ export interface ChatMessageProps extends Props {
   continuation?: boolean;
 }
 
-const message = createPartScope<Context<typeof ChatMessage>["parts"]>("ChatMessage");
+const message = createPartScope<Context<typeof Message>["parts"]>("Message");
 
 /**
  * One message in a conversation: the author, the time, the body and its actions. Compose the
- * regions as direct children: a `ChatMessageAvatar` in front of the body, a `ChatMessageHeader`
- * that replaces the author line, a `ChatMessageFooter` after the content and a
- * `ChatMessageActionGroup` after the footer. The message lifts them out by component identity;
+ * regions as direct children: a `MessageAvatar` in front of the body, a `MessageHeader`
+ * that replaces the author line, a `MessageFooter` after the content and a
+ * `MessageActionGroup` after the footer. The message lifts them out by component identity;
  * every other child is the content inside the message surface.
  */
-export function ChatMessage(
+export function Message(
   {
     children,
     role,
@@ -58,20 +58,14 @@ export function ChatMessage(
     continuation = false,
     ref,
     ...props
-  }: ChatMessageProps,
-  context: Context<typeof ChatMessage>,
+  }: MessageProps,
+  context: Context<typeof Message>,
 ) {
   const parts = context.parts;
   const {
     parts: [avatar, header, footer, groups],
     rest: content,
-  } = takeParts(
-    children,
-    ChatMessageAvatar,
-    ChatMessageHeader,
-    ChatMessageFooter,
-    ChatMessageActionGroup,
-  );
+  } = takeParts(children, MessageAvatar, MessageHeader, MessageFooter, MessageActionGroup);
   const lifecycle = derived(() => unwrap(status));
   const badge = derived(() => {
     const state = lifecycle.value;
@@ -124,8 +118,8 @@ export function ChatMessage(
   );
 }
 
-ChatMessage.meta = {
-  name: "chat-message",
+Message.meta = {
+  name: "message",
   parts: [
     "root",
     "avatar",
@@ -142,19 +136,19 @@ ChatMessage.meta = {
 } as const;
 
 /** The row of actions under a message, shown on hover or focus. */
-export function ChatMessageActionGroup(props: PartProps) {
+export function MessageActionGroup(props: PartProps) {
   return message.lifted("actionGroup", "div", props);
 }
 
 /** The column in front of the message body, such as an Avatar. */
-export function ChatMessageAvatar(props: PartProps) {
+export function MessageAvatar(props: PartProps) {
   return message.lifted("avatar", "div", props);
 }
 /** Replaces the author, time and status line. */
-export function ChatMessageHeader(props: PartProps) {
+export function MessageHeader(props: PartProps) {
   return message.lifted("header", "div", props);
 }
 /** Facts or controls after the content, such as sources. */
-export function ChatMessageFooter(props: PartProps) {
+export function MessageFooter(props: PartProps) {
   return message.lifted("footer", "div", props);
 }

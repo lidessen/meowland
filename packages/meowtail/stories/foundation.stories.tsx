@@ -11,7 +11,7 @@ import {
   DialogTrigger,
   DialogContent,
   DialogClose,
-  DialogActions,
+  DialogFooter,
   DialogHeader,
   DialogTitle,
   DialogHeaderTitle,
@@ -641,7 +641,7 @@ export const DialogStory = defineStory({
               </DialogHeader>
             </PageFrameHeader>
 
-            <DialogActions>
+            <DialogFooter>
               <DialogClose
                 value="cancel"
                 render={(props) => (
@@ -658,7 +658,7 @@ export const DialogStory = defineStory({
                   </Button>
                 )}
               />
-            </DialogActions>
+            </DialogFooter>
           </DialogPanel>
         </DialogContent>
       </Dialog>

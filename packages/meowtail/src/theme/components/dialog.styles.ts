@@ -1,9 +1,9 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
-import type { Dialog, DialogActions, DialogHeader, DialogPanel } from "../../components/dialog";
+import type { Dialog, DialogFooter, DialogHeader, DialogPanel } from "../../components/dialog";
 import type { PageFrame } from "../../components/page-frame";
-const dialogActionsPartRefs = parts<typeof DialogActions>("dialog-actions");
+const dialogFooterPartRefs = parts<typeof DialogFooter>("dialog-footer");
 const dialogPartRefs = parts<typeof Dialog>("dialog");
 const dialogHeaderPartRefs = parts<typeof DialogHeader>("dialog-header");
 const dialogPanelPartRefs = parts<typeof DialogPanel>("dialog-panel");
@@ -82,7 +82,7 @@ export const dialogStyles = css`
       animation: none;
     }
   }
-  :where(${dialogHeaderPartRefs.root}, ${dialogActionsPartRefs.root}) {
+  :where(${dialogHeaderPartRefs.root}, ${dialogFooterPartRefs.root}) {
     display: flex;
     align-items: center;
     gap: ${uiTokens.space.group};
@@ -96,7 +96,7 @@ export const dialogStyles = css`
   ${dialogPanelPartRefs.root} > ${pageFramePartRefs.root} > ${pageFramePartRefs.header} > ${dialogHeaderPartRefs.root} {
     margin-bottom: 0;
   }
-  ${dialogActionsPartRefs.root} {
+  ${dialogFooterPartRefs.root} {
     justify-content: flex-end;
     margin-top: ${uiTokens.space.section};
     flex-wrap: wrap;
@@ -128,7 +128,7 @@ export const dialogStyles = css`
   }
 
   @media (pointer: coarse) {
-    ${dialogActionsPartRefs.root}[data-slot] > * {
+    ${dialogFooterPartRefs.root}[data-slot] > * {
       min-width: 44px;
       min-height: 44px;
     }

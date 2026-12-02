@@ -697,11 +697,6 @@
       "source": "src/components/dialog.tsx"
     },
     {
-      "name": "dialog-actions",
-      "symbol": "DialogActions",
-      "source": "src/components/dialog-actions.tsx"
-    },
-    {
       "name": "dialog-close",
       "symbol": "DialogClose",
       "source": "src/components/dialog.tsx"
@@ -715,6 +710,11 @@
       "name": "dialog-description",
       "symbol": "DialogDescription",
       "source": "src/components/dialog.tsx"
+    },
+    {
+      "name": "dialog-footer",
+      "symbol": "DialogFooter",
+      "source": "src/components/dialog-footer.tsx"
     },
     {
       "name": "dialog-header",

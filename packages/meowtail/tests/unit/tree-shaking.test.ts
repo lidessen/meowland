@@ -55,7 +55,7 @@ test("the assembled standard theme still carries its rules", async () => {
 
 test("a Dialog import leaves the other dialog pieces out", async () => {
   const text = await bundle("meowtail", ["Dialog"]);
-  expect(
-    found(text, ['"dialog"', '"dialog-panel"', '"dialog-header"', '"dialog-actions"']),
-  ).toEqual(['"dialog"']);
+  expect(found(text, ['"dialog"', '"dialog-panel"', '"dialog-header"', '"dialog-footer"'])).toEqual(
+    ['"dialog"'],
+  );
 });

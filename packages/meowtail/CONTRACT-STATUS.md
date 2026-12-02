@@ -145,10 +145,10 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `detail-section-header`            | Experimental | None detected by these rules |
 | `detail-section-title`             | Experimental | None detected by these rules |
 | `dialog`                           | Beta         | None detected by these rules |
-| `dialog-actions`                   | Beta         | None detected by these rules |
 | `dialog-close`                     | Experimental | None detected by these rules |
 | `dialog-content`                   | Experimental | None detected by these rules |
 | `dialog-description`               | Experimental | None detected by these rules |
+| `dialog-footer`                    | Beta         | None detected by these rules |
 | `dialog-header`                    | Beta         | None detected by these rules |
 | `dialog-header-actions`            | Experimental | None detected by these rules |
 | `dialog-header-description`        | Experimental | None detected by these rules |

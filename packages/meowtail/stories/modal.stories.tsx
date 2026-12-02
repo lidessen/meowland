@@ -18,7 +18,7 @@ import {
   DialogHeaderDescription,
   DialogHeaderIdentity,
   DialogHeaderActions,
-  DialogActions,
+  DialogFooter,
   Stack,
   PageFrameHeader,
 } from "meowtail";
@@ -81,7 +81,7 @@ export const ModalStory = defineStory({
                   <Input id="modal-workspace-name" defaultValue="Meowland workspace" />
                 </FieldControl>
               </Field>
-              <DialogActions>
+              <DialogFooter>
                 {[
                   <Button
                     variant="quiet"
@@ -99,7 +99,7 @@ export const ModalStory = defineStory({
                     Save name
                   </Button>,
                 ]}
-              </DialogActions>
+              </DialogFooter>
             </DialogPanel>
           </DialogContent>
         </Dialog>
@@ -167,7 +167,7 @@ export const ModalLongBodyStory = defineStory({
                   </p>
                 ))}
               </Stack>
-              <DialogActions>
+              <DialogFooter>
                 {[
                   <Button
                     variant="quiet"
@@ -185,7 +185,7 @@ export const ModalLongBodyStory = defineStory({
                     Accept summary
                   </Button>,
                 ]}
-              </DialogActions>
+              </DialogFooter>
             </DialogPanel>
           </DialogContent>
         </Dialog>
@@ -247,7 +247,7 @@ export const ModalNonDismissibleStory = defineStory({
                 Finishing the review records the current summary. The dialog closes only from the
                 explicit action so an accidental Escape does not lose the review.
               </p>
-              <DialogActions>
+              <DialogFooter>
                 {
                   <Button
                     onClick={() => {
@@ -257,7 +257,7 @@ export const ModalNonDismissibleStory = defineStory({
                     Mark review complete
                   </Button>
                 }
-              </DialogActions>
+              </DialogFooter>
             </DialogPanel>
           </DialogContent>
         </Dialog>

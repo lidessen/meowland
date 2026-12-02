@@ -4,14 +4,14 @@ import { uiTokens } from "../tokens";
 import type { ChatQuestion } from "../../chat/question";
 import type { ActionRow } from "../../components/action-row";
 import type { CardFooter } from "../../components/card-footer";
-import type { DialogActions } from "../../components/dialog";
+import type { DialogFooter } from "../../components/dialog";
 import type { IconButton } from "../../components/icon-button";
 import { actionRowOptions } from "../../components/action-row.options";
 import { selectorForPart } from "../selectors";
 const actionRowPartRefs = parts<typeof ActionRow>("action-row");
 const cardFooterPartRefs = parts<typeof CardFooter>("card-footer");
 const chatQuestionPartRefs = parts<typeof ChatQuestion>("chat-question");
-const dialogActionsPartRefs = parts<typeof DialogActions>("dialog-actions");
+const dialogFooterPartRefs = parts<typeof DialogFooter>("dialog-footer");
 const iconButtonPartRefs = parts<typeof IconButton>("icon-button");
 /*
  * One rule for every row of actions: it stays on one line while it fits and stacks whole when
@@ -22,7 +22,7 @@ const iconButtonPartRefs = parts<typeof IconButton>("icon-button");
 const rows = `:where(${[
   selectorForPart(actionRowPartRefs.root),
   selectorForPart(cardFooterPartRefs.root),
-  selectorForPart(dialogActionsPartRefs.root),
+  selectorForPart(dialogFooterPartRefs.root),
   selectorForPart(chatQuestionPartRefs.actions),
 ].join(", ")})`;
 const row = actionRowPartRefs.root;

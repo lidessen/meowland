@@ -16,7 +16,7 @@ import {
   DialogDescription,
   DialogHeaderDescription,
   DialogHeaderIdentity,
-  DialogActions,
+  DialogFooter,
   ChatAttachments,
   ChatComposer,
   ChatFrame,
@@ -564,9 +564,9 @@ export const ContentCarriersStory = defineStory({
                 </p>
                 <p>When changing scheme, work in progress stays in place.</p>
               </article>
-              <DialogActions>
+              <DialogFooter>
                 <DialogClose render={(props) => <Button {...props}>Back to attachments</Button>} />
-              </DialogActions>
+              </DialogFooter>
             </DialogPanel>
           </DialogContent>
         </Dialog>

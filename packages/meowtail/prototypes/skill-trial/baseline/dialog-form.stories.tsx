@@ -15,7 +15,7 @@ import {
   DialogHeaderDescription,
   DialogHeaderIdentity,
   DialogHeaderActions,
-  DialogActions,
+  DialogFooter,
   Field,
   FieldControl,
   FieldLabel,
@@ -36,7 +36,7 @@ export const DialogFormStory = defineStory({
   covers: [
     "DialogPanel form",
     "DialogHeader eyebrow/actions/long title",
-    "DialogActions",
+    "DialogFooter",
     "native validation",
     "Escape/focus return",
     "long content",
@@ -106,7 +106,7 @@ export const DialogFormStory = defineStory({
                 <p>{copy}</p>
               ))}
             </section>
-            <DialogActions>
+            <DialogFooter>
               <DialogClose
                 value="cancel"
                 render={(props) => (
@@ -118,7 +118,7 @@ export const DialogFormStory = defineStory({
               <Button type="submit" value="save">
                 Save description
               </Button>
-            </DialogActions>
+            </DialogFooter>
           </DialogPanel>
         </DialogContent>
       </Dialog>

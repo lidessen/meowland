@@ -426,7 +426,7 @@ relationships, not numbers; values come from `uiTokens`.
 - **Label every group.** When a region shows more than one group of things (variants, states,
   settings), each group gets an eyebrow label; groups sit a panel step apart.
 - **Actions sit in a row that fits or stacks whole.** A row of buttons is an `ActionRow` (or a
-  container that already is one: `CardFooter`, `DialogActions`, `ChatQuestion` actions). It stays on
+  container that already is one: `CardFooter`, `DialogFooter`, `ChatQuestion` actions). It stays on
   one line while it fits; otherwise every text action becomes a full-width line and icon actions stay
   together, never a ragged wrap or an orphan. One primary action per row, last in DOM order, which is
   also the visual and focus order; group actions by intent rather than interleaving them. Header
@@ -550,7 +550,7 @@ Inside a kept module, esbuild and Bun drop an unused top-level value only when i
 The MeowCSS factories carry `@__NO_SIDE_EFFECTS__`, which only Rollup applies across modules. Several
 components in one module are kept together by esbuild because `X.meta = …` is a statement, so a
 component a host can use alone gets its own module (`dialog.tsx` re-exports `dialog-panel.tsx`,
-`dialog-header.tsx` and `dialog-actions.tsx`). A compound family used as one (Timeline with its
+`dialog-header.tsx` and `dialog-footer.tsx`). A compound family used as one (Timeline with its
 items) or a parent's internal pieces may share a module. `tests/unit/tree-shaking.test.ts` guards
 the token, `ui`, Signal-only, presentation-options and Dialog bundles.
 `standardTheme.cssText` is handed to the host for explicit composition: static builds generate CSS

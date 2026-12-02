@@ -38,7 +38,7 @@ import {
   Card,
   Dialog,
   DialogContent,
-  DialogActions,
+  DialogFooter,
   DialogHeader,
   DialogHeaderEyebrow,
   DialogHeaderTitle,
@@ -199,7 +199,7 @@ test("unthemed base components preserve caller classes and native semantics", ()
               </DialogHeaderIdentity>
               <DialogHeaderActions>{"Close"}</DialogHeaderActions>
             </DialogHeader>
-            <DialogActions>Actions</DialogActions>
+            <DialogFooter>Actions</DialogFooter>
           </DialogPanel>
         </DialogContent>
       </Dialog>
@@ -270,7 +270,7 @@ test("registered components expose stable parts without a visual plugin", () => 
     ],
     [<Dialog />, ["dialog"]],
     [<DialogPanel />, ["dialog-panel"]],
-    [<DialogActions />, ["dialog-actions"]],
+    [<DialogFooter />, ["dialog-footer"]],
     [
       <DialogHeader>
         <DialogHeaderIdentity>

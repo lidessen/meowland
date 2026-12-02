@@ -478,4 +478,4 @@ export function DialogClose({ render, children, ref, ...props }: DialogPartProps
 
 export { DialogPanel, type DialogPanelProps } from "./dialog-panel";
 export { DialogHeader, type DialogHeaderProps } from "./dialog-header";
-export { DialogActions, type DialogActionsProps } from "./dialog-actions";
+export { DialogFooter, type DialogFooterProps } from "./dialog-footer";

@@ -111,7 +111,7 @@ export const MeowtailComponent = {
   Dialog: "dialog",
   DialogPanel: "dialog-panel",
   DialogHeader: "dialog-header",
-  DialogActions: "dialog-actions",
+  DialogFooter: "dialog-footer",
   NavItem: "nav-item",
   ChatFrame: "chat-frame",
   AssistantView: "assistant-view",
@@ -276,7 +276,7 @@ export const meowtailComponents = [
   Components.Dialog,
   Components.DialogPanel,
   Components.DialogHeader,
-  Components.DialogActions,
+  Components.DialogFooter,
   Components.NavItem,
   Chat.ChatFrame,
   Chat.AssistantView,
@@ -495,8 +495,8 @@ declare module "meowjsx" {
     dialog: { parts: ComponentParts<typeof import("../components/dialog").Dialog> };
     "dialog-panel": { parts: ComponentParts<typeof import("../components/dialog").DialogPanel> };
     "dialog-header": { parts: ComponentParts<typeof import("../components/dialog").DialogHeader> };
-    "dialog-actions": {
-      parts: ComponentParts<typeof import("../components/dialog").DialogActions>;
+    "dialog-footer": {
+      parts: ComponentParts<typeof import("../components/dialog").DialogFooter>;
     };
     "nav-item": { parts: ComponentParts<typeof import("../components/nav-item").NavItem> };
     "chat-frame": { parts: ComponentParts<typeof import("../chat/frame").ChatFrame> };

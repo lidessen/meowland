@@ -5,7 +5,7 @@ import {
   Card,
   Dialog,
   DialogContent,
-  DialogActions,
+  DialogFooter,
   DialogHeader,
   DialogHeaderTitle,
   DialogHeaderIdentity,
@@ -284,9 +284,9 @@ const dialog: JSX.Element = (
         </PageFrameHeader>
 
         <Textarea name="reason" />
-        <DialogActions>
+        <DialogFooter>
           <Button variant="quiet">Cancel</Button>
-        </DialogActions>
+        </DialogFooter>
       </DialogPanel>
     </DialogContent>
   </Dialog>

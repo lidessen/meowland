@@ -3301,8 +3301,8 @@
     ]
   },
   {
-    "name": "dialog-actions",
-    "symbol": "DialogActions",
+    "name": "dialog-footer",
+    "symbol": "DialogFooter",
     "description": "The row of buttons that ends a dialog; it stacks whole when it does not fit, like ActionRow.",
     "status": "Beta",
     "parts": ["root"],

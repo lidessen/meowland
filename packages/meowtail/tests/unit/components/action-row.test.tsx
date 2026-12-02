@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { renderToHtmlWithRuntime } from "meowjsx/web";
-import { ActionRow, Button, CardFooter, createMeowtail, DialogActions } from "meowtail";
+import { ActionRow, Button, CardFooter, createMeowtail, DialogFooter } from "meowtail";
 
 test("action rows render as plain rows; only a client measurement stacks them", () => {
   const html = renderToHtmlWithRuntime(
@@ -12,7 +12,7 @@ test("action rows render as plain rows; only a client measurement stacks them", 
         h(Button, null, "Save"),
       ]),
       h(CardFooter, null, h(Button, null, "Open")),
-      h(DialogActions, null, h(Button, null, "Close")),
+      h(DialogFooter, null, h(Button, null, "Close")),
     ]),
   );
   expect(html).toContain('data-slot="action-row"');

@@ -5,7 +5,7 @@ import { mountComponent } from "../components/mount";
 import { createWebRenderer } from "meowjsx/web";
 import {
   ChatAttachments,
-  ChatComposer,
+  PromptInput,
   ChatFrame,
   ChatHeader,
   ChatHeaderActions,
@@ -22,7 +22,7 @@ import {
   createMeowtail,
   MessageAvatar,
   ChatToolCallDetail,
-  ChatComposerHint,
+  PromptInputHint,
 } from "meowtail";
 
 test("real chat parts expose stable selectors while retaining caller markup", () => {
@@ -66,9 +66,9 @@ test("real chat parts expose stable selectors while retaining caller markup", ()
           </MessageActionGroup>
         </Message>
       </MessageList>
-      <ChatComposer>
-        <ChatComposerHint>Enter to send</ChatComposerHint>
-      </ChatComposer>
+      <PromptInput>
+        <PromptInputHint>Enter to send</PromptInputHint>
+      </PromptInput>
     </ChatFrame>
   );
   const html = web.renderToHtml(view);
@@ -110,12 +110,12 @@ test("real chat parts expose stable selectors while retaining caller markup", ()
     "chat-attachments-details",
     "chat-attachments-name",
     "chat-attachments-size",
-    "chat-composer",
-    "chat-composer-field",
-    "chat-composer-input",
-    "chat-composer-hint",
-    "chat-composer-actions",
-    "chat-composer-submit",
+    "prompt-input",
+    "prompt-input-field",
+    "prompt-input-input",
+    "prompt-input-hint",
+    "prompt-input-actions",
+    "prompt-input-submit",
   ])
     expect(html).toContain(`data-slot="${part}"`);
   expect(html).toContain('class="host"');

@@ -4,16 +4,16 @@ import { defineStory } from "meowbook";
 import {
   AssistantView,
   Button,
-  ChatComposer,
+  PromptInput,
   createChatComposerController,
   type AssistantDraft,
   type ComposerTrigger,
 } from "meowtail";
 
-export const ChatComposerV2Story = defineStory({
+export const PromptInputV2Story = defineStory({
   id: "chat-composer-v2",
   title: "Composer · controlled edits and reset",
-  component: "ChatComposer",
+  component: "PromptInput",
   render() {
     const value = signal(""),
       veto = signal(false),
@@ -62,7 +62,7 @@ export const ChatComposerV2Story = defineStory({
         >
           Controller set
         </Button>
-        <ChatComposer
+        <PromptInput
           labels={{ input: "Veto draft" }}
 
           value={value}
@@ -82,7 +82,7 @@ export const ChatComposerV2Story = defineStory({
             else if (!ignore.value) value.value = next;
           }}
         />
-        <ChatComposer
+        <PromptInput
           labels={{ input: "Local reset" }}
 
           defaultValue="Initial"
@@ -92,8 +92,8 @@ export const ChatComposerV2Story = defineStory({
           }}
         >
           <button type="reset">Reset local</button>
-        </ChatComposer>
-        <ChatComposer
+        </PromptInput>
+        <PromptInput
           labels={{ input: "Controlled reset" }}
 
           value={controlled}
@@ -104,15 +104,15 @@ export const ChatComposerV2Story = defineStory({
           }}
         >
           <button type="reset">Reset controlled</button>
-        </ChatComposer>
-        <ChatComposer
+        </PromptInput>
+        <PromptInput
           labels={{ input: "Canceled reset" }}
 
           defaultValue="Initial"
           onReset={(event: Event) => event.preventDefault()}
         >
           <button type="reset">Reset canceled</button>
-        </ChatComposer>
+        </PromptInput>
         <output aria-label="Change receipt">{changes}</output>
         <output aria-label="Accept count">{accepted}</output>
         <output aria-label="Input count">{inputs}</output>

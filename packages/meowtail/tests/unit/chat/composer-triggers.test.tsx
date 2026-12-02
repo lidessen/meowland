@@ -3,7 +3,7 @@ import { Window } from "happy-dom";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import {
-  ChatComposer,
+  PromptInput,
   composerQueryLimit,
   findComposerTrigger,
   insertComposerSuggestion,
@@ -82,17 +82,17 @@ test("accepting replaces the trigger text and places the caret after it", () => 
 test("a composer with triggers wires list semantics only while the list is open", () => {
   const trigger: ComposerTrigger = { char: "@", label: "Tasks", suggest: () => [] };
   const web = createWebRenderer(createRuntime());
-  const html = web.renderToHtml(<ChatComposer labels={{ input: "Task" }} triggers={[trigger]} />);
+  const html = web.renderToHtml(<PromptInput labels={{ input: "Task" }} triggers={[trigger]} />);
   expect(html).toContain('aria-autocomplete="list"');
   expect(html).toContain('aria-haspopup="listbox"');
   expect(html).not.toContain("aria-controls");
   expect(html).not.toContain("aria-activedescendant");
   expect(html).toMatch(/role="status" aria-live="polite"/);
-  expect(html).toMatch(/<div[^>]+popover="manual"[^>]+data-slot="chat-composer-suggestions"/);
-  const plain = web.renderToHtml(<ChatComposer labels={{ input: "Plain" }} />);
+  expect(html).toMatch(/<div[^>]+popover="manual"[^>]+data-slot="prompt-input-suggestions"/);
+  const plain = web.renderToHtml(<PromptInput labels={{ input: "Plain" }} />);
   expect(plain).not.toContain("aria-autocomplete");
   expect(plain).not.toContain('role="listbox"');
-  expect(plain).not.toContain('data-slot="chat-composer-suggestions"');
+  expect(plain).not.toContain('data-slot="prompt-input-suggestions"');
 });
 
 function mount(view: unknown, shadow = false) {
@@ -189,11 +189,11 @@ function mount(view: unknown, shadow = false) {
 test("renders trigger and plain composers without browser globals or nondeterminism", () => {
   const web = createWebRenderer(createRuntime());
   const trigger: ComposerTrigger = { char: "@", label: "Tasks", suggest: () => [] };
-  expect(checkSsrPurity(() => web.renderToHtml(<ChatComposer triggers={[trigger]} />))).toContain(
+  expect(checkSsrPurity(() => web.renderToHtml(<PromptInput triggers={[trigger]} />))).toContain(
     'aria-autocomplete="list"',
   );
-  expect(checkSsrPurity(() => web.renderToHtml(<ChatComposer />))).not.toMatch(
-    /id="chat-composer-\d+-surface"/,
+  expect(checkSsrPurity(() => web.renderToHtml(<PromptInput />))).not.toMatch(
+    /id="prompt-input-\d+-surface"/,
   );
 });
 
@@ -208,7 +208,7 @@ for (const shadow of [false, true]) {
         { id: "last", label: "Last" },
       ],
     };
-    const view = mount(<ChatComposer triggers={[trigger]} />, shadow);
+    const view = mount(<PromptInput triggers={[trigger]} />, shadow);
     try {
       await Promise.resolve();
       const input = view.root.querySelector<HTMLTextAreaElement>("textarea")!;

@@ -13,7 +13,7 @@ async function expectAllocated(composer: Locator) {
         height: r.height,
       };
     };
-    const part = (name: string) => element.querySelector(`[data-slot="chat-composer-${name}"]`)!;
+    const part = (name: string) => element.querySelector(`[data-slot="prompt-input-${name}"]`)!;
     const hint = part("hint") as HTMLElement;
     return {
       root: rect(element),
@@ -95,9 +95,9 @@ for (const viewport of [
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/canvas.html?story=composer-footer");
     await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-    const composer = page.locator('[data-slot="chat-composer"]');
+    const composer = page.locator('[data-slot="prompt-input"]');
     const input = page.getByRole("textbox", { name: "Footer draft" });
-    const hint = composer.locator('[data-slot="chat-composer-hint"]');
+    const hint = composer.locator('[data-slot="prompt-input-hint"]');
     await expect(input).toHaveAttribute("aria-describedby", "stacked-footer-hint");
     for (const model of ["Disconnected model", "Long status", "Long model name"]) {
       await page.getByRole("button", { name: model, exact: true }).click();

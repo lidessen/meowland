@@ -18,7 +18,7 @@ import {
   DialogHeaderIdentity,
   DialogFooter,
   ChatAttachments,
-  ChatComposer,
+  PromptInput,
   ChatFrame,
   ChatHeader,
   ChatHeaderControls,
@@ -44,7 +44,7 @@ import {
   Status,
   Toolbar,
   ChatToolCallDetail,
-  ChatComposerHint,
+  PromptInputHint,
   PageFrameHeader,
 } from "meowtail";
 import { AlertTitle, AlertDescription } from "meowtail";
@@ -418,15 +418,15 @@ export const DesignLanguageStory = defineStory({
                   </MessageActionGroup>
                 </Message>
               </MessageList>
-              <ChatComposer placeholder="Keep describing what you want to improve…">
-                <ChatComposerHint id="language-hint">
+              <PromptInput placeholder="Keep describing what you want to improve…">
+                <PromptInputHint id="language-hint">
                   Local example; nothing is sent to a service
-                </ChatComposerHint>
+                </PromptInputHint>
 
                 <Button variant="quiet" aria-label="Add attachment">
                   Attachment
                 </Button>
-              </ChatComposer>
+              </PromptInput>
             </div>
             <Note role="status" data-feedback>
               A local receipt appears after sending; no model is called.

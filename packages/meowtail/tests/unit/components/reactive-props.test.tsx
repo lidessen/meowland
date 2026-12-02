@@ -6,7 +6,7 @@ import { createWebRenderer } from "meowjsx/web";
 import { AssistantComposer } from "../../../src/chat/assistant-composer";
 import { AssistantView } from "../../../src/chat/assistant";
 import type { AssistantDraft } from "../../../src/chat/assistant-types";
-import { ChatComposer } from "../../../src/chat/composer";
+import { PromptInput } from "../../../src/chat/prompt-input";
 import { Checkbox, CheckboxInput, CheckboxLabel } from "../../../src/components/checkbox";
 import {
   RadioGroup,
@@ -279,11 +279,7 @@ test("composer keeps the same field, draft, and caret while surrounding signals 
   const disabled = signal(false);
   const view = mount(
     <div>
-      <ChatComposer
-        labels={{ input: "Plain draft" }}
-        value={draft.value.text}
-        disabled={disabled}
-      />
+      <PromptInput labels={{ input: "Plain draft" }} value={draft.value.text} disabled={disabled} />
       <AssistantComposer
         options={{
           messages: [],

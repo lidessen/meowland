@@ -5,29 +5,29 @@ import { createWebRenderer } from "meowjsx/web";
 import { createMeowtail } from "../../../src/registry";
 import {
   ChatAttachments,
-  ChatComposer,
+  PromptInput,
   ConversationLatest,
   Card,
   MessageListItem,
   ChatToolCall,
-  ChatComposerSubmitContent,
+  PromptInputSubmitContent,
   ChatToolCallDetail,
-  ChatComposerHint,
+  PromptInputHint,
 } from "../../../src/index";
 
 const { renderToHtml } = createWebRenderer(createRuntime({ plugins: [createMeowtail()] }));
 
 test("composer uses a labelled icon action and accepts alternate visible content", () => {
-  const html = renderToHtml(<ChatComposer labels={{ submit: "Send message" }} />);
+  const html = renderToHtml(<PromptInput labels={{ submit: "Send message" }} />);
   expect(html).toContain('aria-label="Send message"');
   expect(html).toContain("<svg");
   expect(html).not.toContain(">Send message</button>");
   const stopped = renderToHtml(
-    <ChatComposer labels={{ submit: "Stop execution" }}>
-      <ChatComposerSubmitContent>
+    <PromptInput labels={{ submit: "Stop execution" }}>
+      <PromptInputSubmitContent>
         <span aria-hidden="true">■</span>
-      </ChatComposerSubmitContent>
-    </ChatComposer>,
+      </PromptInputSubmitContent>
+    </PromptInput>,
   );
   expect(stopped).toContain('aria-label="Stop execution"');
   expect(stopped).toContain("■</span>");
@@ -75,13 +75,13 @@ test("composer separates pending submission from editing and forwards reactive v
       return next(vnode);
     },
   });
-  const html = web.renderToHtml(<ChatComposer value={value} submitDisabled={pending} />);
+  const html = web.renderToHtml(<PromptInput value={value} submitDisabled={pending} />);
   expect(inputValue).toBe(value);
   expect(inputDisabled).toBe(false);
   expect(submitDisabled).toBe(pending);
   expect(html.match(/ disabled/g)).toHaveLength(1);
   pending.value = false;
-  web.renderToHtml(<ChatComposer value={value} submitDisabled={pending} disabled />);
+  web.renderToHtml(<PromptInput value={value} submitDisabled={pending} disabled />);
   expect(inputDisabled).toBe(true);
   expect(submitDisabled).toBe(true);
 });
@@ -221,7 +221,7 @@ test("unthemed composer preserves caller events, input semantics and disabled co
     },
   });
   const html = web.renderToHtml(
-    <ChatComposer
+    <PromptInput
       labels={{ submit: "Send now" }}
       className="host"
       value="Draft"
@@ -231,10 +231,10 @@ test("unthemed composer preserves caller events, input semantics and disabled co
       onSubmit={onSubmit}
       onInput={onInput}
     >
-      <ChatComposerHint id="composer-hint">Hint</ChatComposerHint>
+      <PromptInputHint id="composer-hint">Hint</PromptInputHint>
 
       <button type="button">Attach</button>
-    </ChatComposer>,
+    </PromptInput>,
   );
   expect(renderedSubmit).toBe(onSubmit);
   // The composer reads the text first, then hands the caller the same native event.
@@ -245,7 +245,7 @@ test("unthemed composer preserves caller events, input semantics and disabled co
   expect(html).toContain('name="message"');
   expect(html).toContain('aria-label="Message"');
   expect(html).toContain('aria-describedby="composer-hint"');
-  expect(html).toContain('id="composer-hint" data-slot="chat-composer-hint">Hint</span>');
+  expect(html).toContain('id="composer-hint" data-slot="prompt-input-hint">Hint</span>');
   expect(html).toContain('placeholder="Write here"');
   expect(html).toContain('aria-label="Send now"');
   expect(html.match(/ disabled/g)).toHaveLength(2);

@@ -21,9 +21,9 @@ test("page-level app shell actions keep a 44px touch area", async ({ page }) => 
       ...measure('[data-slot="app-bar-actions"] > *'),
       ...measure('[data-slot="alert-actions"] > *'),
       ...measure(
-        '[data-slot="composer-panel-surface"] [data-slot="chat-composer-actions"] > button',
+        '[data-slot="composer-panel-surface"] [data-slot="prompt-input-actions"] > button',
       ),
-      ...measure('[data-slot="composer-panel-surface"] [data-slot="chat-composer-submit"]'),
+      ...measure('[data-slot="composer-panel-surface"] [data-slot="prompt-input-submit"]'),
     ];
   });
 

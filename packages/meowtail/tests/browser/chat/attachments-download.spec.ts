@@ -51,16 +51,14 @@ test("a composer image tile shows its image and a file's preview joins its card"
   await page.setViewportSize({ width: 1000, height: 900 });
   await page.goto("/canvas.html?story=composer-attachments");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  const geometry = await page
-    .locator('[data-slot="chat-composer-attachments"]')
-    .evaluate((rail) => {
-      const box = (selector: string) => rail.querySelector(selector)!.getBoundingClientRect();
-      const tile = box('[data-slot="chat-attachments-image"]');
-      const image = box('[data-slot="image-preview-image"]');
-      const file = box('[data-slot="chat-attachments-file"]');
-      const preview = box('[data-slot="chat-attachments-preview-button"]');
-      return { tile, image, file, preview };
-    });
+  const geometry = await page.locator('[data-slot="prompt-input-attachments"]').evaluate((rail) => {
+    const box = (selector: string) => rail.querySelector(selector)!.getBoundingClientRect();
+    const tile = box('[data-slot="chat-attachments-image"]');
+    const image = box('[data-slot="image-preview-image"]');
+    const file = box('[data-slot="chat-attachments-file"]');
+    const preview = box('[data-slot="chat-attachments-preview-button"]');
+    return { tile, image, file, preview };
+  });
   // The image fills the 64px tile instead of centering a 220px frame inside it.
   expect(geometry.image.left).toBeGreaterThanOrEqual(geometry.tile.left - 1);
   expect(geometry.image.right).toBeLessThanOrEqual(geometry.tile.right + 1);

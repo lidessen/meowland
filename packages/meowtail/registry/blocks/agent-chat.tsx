@@ -22,8 +22,8 @@ import {
   type TaskListEntry,
   MessageAvatar,
   ChatTaskFooter,
-  ChatComposerHint,
-  ChatComposerTrailing,
+  PromptInputHint,
+  PromptInputTrailing,
 } from "meowtail";
 import type { RunStep } from "./console-parts";
 
@@ -287,13 +287,13 @@ export function AgentChat(props: AgentChatProps) {
               send();
             }}
           >
-            <ChatComposerHint>{props.composerHint}</ChatComposerHint>
-            <ChatComposerTrailing>
+            <PromptInputHint>{props.composerHint}</PromptInputHint>
+            <PromptInputTrailing>
               <Inline gap="group" align="center">
                 <Icon name="terminal" size={14} />
                 <Text variant="caption">{derived(() => unwrap(props.agent))}</Text>
               </Inline>
-            </ChatComposerTrailing>
+            </PromptInputTrailing>
           </ComposerPanel>
         </Stack>
       ) : null}

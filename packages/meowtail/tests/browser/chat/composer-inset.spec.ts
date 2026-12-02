@@ -11,7 +11,7 @@ test("a direct frame composer keeps its reading inset while nested composers use
       .getByRole("region", { name: "Direct composer frame" })
       .evaluate((frame) => {
         const bounds = frame.getBoundingClientRect();
-        const composer = frame.querySelector('[data-slot="chat-composer"]')!;
+        const composer = frame.querySelector('[data-slot="prompt-input"]')!;
         const rect = composer.getBoundingClientRect();
         const css = getComputedStyle(composer);
         return {
@@ -29,7 +29,7 @@ test("a direct frame composer keeps its reading inset while nested composers use
         .evaluate((container) => {
           const bounds = container.getBoundingClientRect();
           const box = getComputedStyle(container);
-          const composer = container.querySelector('[data-slot="chat-composer"]')!;
+          const composer = container.querySelector('[data-slot="prompt-input"]')!;
           const rect = composer.getBoundingClientRect();
           const css = getComputedStyle(composer);
           return {
@@ -61,11 +61,11 @@ test("a labeled action in a narrow stacked composer takes its own row instead of
   await page.setViewportSize({ width: 480, height: 900 });
   await page.goto("/canvas.html?story=composer-attachments");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  const geometry = await page.locator('[data-slot="chat-composer-surface"]').evaluate((surface) => {
+  const geometry = await page.locator('[data-slot="prompt-input-surface"]').evaluate((surface) => {
     const rect = (selector: string) => surface.querySelector(selector)!.getBoundingClientRect();
-    const input = rect('[data-slot="chat-composer-input"]');
-    const action = rect('[data-slot="chat-composer-actions"] > [data-slot="button"]');
-    const submit = rect('[data-slot="chat-composer-submit"]');
+    const input = rect('[data-slot="prompt-input-input"]');
+    const action = rect('[data-slot="prompt-input-actions"] > [data-slot="button"]');
+    const submit = rect('[data-slot="prompt-input-submit"]');
     return { input, action, submit, surface: surface.getBoundingClientRect() };
   });
   // The text keeps the writing row beside send, starting at the surface's leading edge.

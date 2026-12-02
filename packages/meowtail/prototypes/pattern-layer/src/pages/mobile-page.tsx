@@ -19,8 +19,8 @@ import {
   PageFrameHeader,
   PageFrameNotice,
   PageFrameFooter,
-  ChatComposerHint,
-  ChatComposerSubmitContent,
+  PromptInputHint,
+  PromptInputSubmitContent,
 } from "meowtail";
 import { AlertDescription, AlertActions } from "meowtail";
 
@@ -66,12 +66,12 @@ export function MobilePage(): Child {
           labels={{ input: "Message", submit: "Send message" }}
           placeholder="Type a message"
         >
-          <ChatComposerHint id="mobile-composer-hint">
+          <PromptInputHint id="mobile-composer-hint">
             Enter for a new line · Use Send to submit
-          </ChatComposerHint>
-          <ChatComposerSubmitContent>
+          </PromptInputHint>
+          <PromptInputSubmitContent>
             <Icon name="arrow-up" />
-          </ChatComposerSubmitContent>
+          </PromptInputSubmitContent>
 
           <IconButton aria-label="Add">
             <Icon name="plus" />

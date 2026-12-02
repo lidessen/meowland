@@ -3,11 +3,11 @@ import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
 import type { ChatAttachments } from "../../chat/attachments";
-import type { ChatComposer } from "../../chat/composer";
+import type { PromptInput } from "../../chat/prompt-input";
 import type { ImageLightbox } from "../../components/image-lightbox";
 import type { ImagePreview } from "../../components/image-preview";
 const chatAttachmentsPartRefs = parts<typeof ChatAttachments>("chat-attachments");
-const chatComposerPartRefs = parts<typeof ChatComposer>("chat-composer");
+const promptInputPartRefs = parts<typeof PromptInput>("prompt-input");
 const imageLightboxPartRefs = parts<typeof ImageLightbox>("image-lightbox");
 const imagePreviewPartRefs = parts<typeof ImagePreview>("image-preview");
 export const imagePreviewStyles = css`
@@ -72,11 +72,11 @@ export const imagePreviewStyles = css`
     max-width: 220px;
     max-height: 180px;
   }
-  ${chatComposerPartRefs.attachments} ${chatAttachmentsPartRefs.preview} > ${imagePreviewPartRefs.root}[data-image-state="ready"] {
+  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.preview} > ${imagePreviewPartRefs.root}[data-image-state="ready"] {
     width: 100%;
     height: 100%;
   }
-  ${chatComposerPartRefs.attachments} ${chatAttachmentsPartRefs.preview} > ${imagePreviewPartRefs.root}[data-image-state="ready"] > ${imagePreviewPartRefs.image} {
+  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.preview} > ${imagePreviewPartRefs.root}[data-image-state="ready"] > ${imagePreviewPartRefs.image} {
     width: 100%;
     height: 100%;
     max-width: none;

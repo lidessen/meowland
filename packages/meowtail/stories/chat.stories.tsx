@@ -5,7 +5,7 @@ import {
   Button,
   createButtonController,
   ChatAttachments,
-  ChatComposer,
+  PromptInput,
   ChatFrame,
   ChatHeader,
   ChatHeaderActions,
@@ -23,7 +23,7 @@ import {
   IconButton,
   AssistantMark,
   MessageAvatar,
-  ChatComposerHint,
+  PromptInputHint,
   ChatToolCallDetail,
 } from "meowtail";
 import { Note } from "./specimen";
@@ -160,15 +160,15 @@ export const MessagePartsStory = defineStory({
 
 export const ComposerRecoveryStory = defineStory({
   id: "composer-recovery",
-  title: "Chat Composer · Sending, failure and recovery",
+  title: "Prompt Input · Sending, failure and recovery",
   group: "Agent and conversation",
   groupOrder: 90,
-  component: "ChatComposer",
+  component: "PromptInput",
   variant: "Sending and recovery",
   description:
     "Send the draft, then use the buttons to play out a failure or a success. You can keep writing while a send is pending, and what you sent stays separate from what you are editing.",
   covers: [
-    "ChatComposer value/placeholder/hint/submitLabel/submitDisabled",
+    "PromptInput value/placeholder/hint/submitLabel/submitDisabled",
     "onInput/onSubmit",
     "pending/error/recovery",
     "long hint",
@@ -219,7 +219,7 @@ export const ComposerRecoveryStory = defineStory({
     };
     return (
       <div className="workshop-composition">
-        <ChatComposer
+        <PromptInput
           labels={{ submit: "Submit check" }}
           ref={(element: HTMLFormElement) => {
             composer = element;
@@ -229,15 +229,15 @@ export const ComposerRecoveryStory = defineStory({
           onValueChange={edit}
           onSubmit={submit}
         >
-          <ChatComposerHint id="recovery-hint">
+          <PromptInputHint id="recovery-hint">
             Local send simulation: you can keep writing while waiting, and the latest draft is not
             cleared.
-          </ChatComposerHint>
+          </PromptInputHint>
 
           <IconButton aria-label="Attachments not available yet" disabled>
             <Icon name="plus" />
           </IconButton>
-        </ChatComposer>
+        </PromptInput>
         <Note data-composer-submitted>{submitted}</Note>
         <div className="workshop-row">
           <Button

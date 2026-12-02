@@ -11,7 +11,7 @@ test("the complete Assistant keeps attachment, short draft and send on one mobil
     await page.goto("/canvas.html?story=assistant-complete");
     await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
     await page.getByRole("textbox", { name: "Message", exact: true }).fill("Short draft");
-    const composer = page.locator('[data-slot="chat-composer"]');
+    const composer = page.locator('[data-slot="prompt-input"]');
     const geometry = await composer.evaluate((element) => {
       const measure = (target: Element) => {
         const bounds = target.getBoundingClientRect();
@@ -28,7 +28,7 @@ test("the complete Assistant keeps attachment, short draft and send on one mobil
         attach: measure(element.querySelector('[aria-label="Attach files"]')!),
         input: measure(element.querySelector("textarea")!),
         send: measure(element.querySelector('[aria-label="Send message"]')!),
-        choices: measure(element.querySelector('[data-slot="chat-composer-trailing"]')!),
+        choices: measure(element.querySelector('[data-slot="prompt-input-trailing"]')!),
       };
     });
     // One writing row at every width: attach, short draft and send share a center line.
@@ -89,7 +89,7 @@ test("the bar composer keeps its trailing choices on one row beside send", async
     await page.goto("/canvas.html?story=assistant-complete");
     await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
     const geometry = await page
-      .locator('[data-slot="chat-composer-trailing"]')
+      .locator('[data-slot="prompt-input-trailing"]')
       .evaluate((trailing) => {
         const model = trailing.querySelector('[data-slot="select-trigger"]')!;
         const history = trailing.querySelector('[data-slot="icon-button"]')!;

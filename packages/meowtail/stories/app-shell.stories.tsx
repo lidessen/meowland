@@ -20,7 +20,7 @@ import {
   PageFrameHeader,
   PageFrameNotice,
   PageFrameFooter,
-  ChatComposerSubmitContent,
+  PromptInputSubmitContent,
 } from "meowtail";
 import { AlertDescription, AlertActions } from "meowtail";
 
@@ -86,9 +86,9 @@ export const AppShellStory = defineStory({
             labels={{ input: "Message", submit: "Send message" }}
             placeholder="Type a message"
           >
-            <ChatComposerSubmitContent>
+            <PromptInputSubmitContent>
               <Icon name="arrow-up" />
-            </ChatComposerSubmitContent>
+            </PromptInputSubmitContent>
 
             <IconButton aria-label="Add">
               <Icon name="plus" />

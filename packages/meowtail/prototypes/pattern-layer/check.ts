@@ -77,15 +77,15 @@ async function pageFor(path: string, options: Record<string, unknown>) {
       const box = element.getBoundingClientRect();
       return { x: box.x, y: box.y, width: box.width, height: box.height };
     };
-    const surface = document.querySelector<HTMLElement>('[data-slot="chat-composer-surface"]');
+    const surface = document.querySelector<HTMLElement>('[data-slot="prompt-input-surface"]');
     return {
       panel: rect('[data-slot="composer-panel"]'),
-      surface: rect('[data-slot="chat-composer-surface"]'),
-      editor: rect('[data-slot="chat-composer-input"]'),
-      actions: rect('[data-slot="chat-composer-actions"]'),
-      trailing: rect('[data-slot="chat-composer-trailing"]'),
-      submit: rect('[data-slot="chat-composer-submit"]'),
-      hint: rect('[data-slot="chat-composer-hint"]'),
+      surface: rect('[data-slot="prompt-input-surface"]'),
+      editor: rect('[data-slot="prompt-input-input"]'),
+      actions: rect('[data-slot="prompt-input-actions"]'),
+      trailing: rect('[data-slot="prompt-input-trailing"]'),
+      submit: rect('[data-slot="prompt-input-submit"]'),
+      hint: rect('[data-slot="prompt-input-hint"]'),
       meta: rect('[data-slot="composer-panel-meta"]'),
       overflow: document.documentElement.scrollWidth > innerWidth + 1,
       surfaceBackground: surface ? getComputedStyle(surface).backgroundColor : "",
@@ -154,7 +154,7 @@ async function pageFor(path: string, options: Record<string, unknown>) {
         body: rect('[data-slot="page-frame-body"]'),
         notice: rect('[data-slot="alert"]'),
         footer: rect('[data-slot="page-frame-footer"]'),
-        composer: rect('[data-slot="chat-composer-surface"]'),
+        composer: rect('[data-slot="prompt-input-surface"]'),
         overflow: document.documentElement.scrollWidth > innerWidth + 1,
         notices: document.querySelectorAll('[data-slot="alert"]').length,
         reading: rect('[role="log"]'),

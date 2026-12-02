@@ -312,31 +312,6 @@
       "source": "src/chat/bubble.tsx"
     },
     {
-      "name": "chat-composer",
-      "symbol": "ChatComposer",
-      "source": "src/chat/composer.tsx"
-    },
-    {
-      "name": "chat-composer-attachments",
-      "symbol": "ChatComposerAttachments",
-      "source": "src/chat/composer.tsx"
-    },
-    {
-      "name": "chat-composer-hint",
-      "symbol": "ChatComposerHint",
-      "source": "src/chat/composer.tsx"
-    },
-    {
-      "name": "chat-composer-submit-content",
-      "symbol": "ChatComposerSubmitContent",
-      "source": "src/chat/composer.tsx"
-    },
-    {
-      "name": "chat-composer-trailing",
-      "symbol": "ChatComposerTrailing",
-      "source": "src/chat/composer.tsx"
-    },
-    {
       "name": "chat-frame",
       "symbol": "ChatFrame",
       "source": "src/chat/frame.tsx"
@@ -1592,6 +1567,31 @@
       "source": "src/components/progress.tsx"
     },
     {
+      "name": "prompt-input",
+      "symbol": "PromptInput",
+      "source": "src/chat/prompt-input.tsx"
+    },
+    {
+      "name": "prompt-input-attachments",
+      "symbol": "PromptInputAttachments",
+      "source": "src/chat/prompt-input.tsx"
+    },
+    {
+      "name": "prompt-input-hint",
+      "symbol": "PromptInputHint",
+      "source": "src/chat/prompt-input.tsx"
+    },
+    {
+      "name": "prompt-input-submit-content",
+      "symbol": "PromptInputSubmitContent",
+      "source": "src/chat/prompt-input.tsx"
+    },
+    {
+      "name": "prompt-input-trailing",
+      "symbol": "PromptInputTrailing",
+      "source": "src/chat/prompt-input.tsx"
+    },
+    {
       "name": "prose",
       "symbol": "Prose",
       "source": "src/components/prose.tsx"
@@ -2287,6 +2287,11 @@
       "component": "image-lightbox-image",
       "kind": "liveness",
       "detail": "labels"
+    },
+    {
+      "component": "prompt-input",
+      "kind": "missing-controller",
+      "detail": "createPromptInputController"
     }
   ]
 }

@@ -2,7 +2,7 @@ import { h } from "meowjsx";
 import { defineStory } from "meowbook";
 import {
   ChatBubble,
-  ChatComposer,
+  PromptInput,
   ChatFrame,
   ChatHeader,
   ChatHeaderControls,
@@ -49,7 +49,7 @@ export const ChatFrameStory = defineStory({
               </p>
             </Message>
           </MessageList>
-          <ChatComposer placeholder="Ask about the release…" />
+          <PromptInput placeholder="Ask about the release…" />
         </ChatFrame>
       </div>
     </Measure>

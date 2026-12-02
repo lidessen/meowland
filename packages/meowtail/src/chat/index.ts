@@ -5,19 +5,19 @@ export {
   type ChatAttachmentsProps,
 } from "./attachments";
 export {
-  ChatComposer,
-  ChatComposerAttachments,
-  ChatComposerHint,
-  ChatComposerSubmitContent,
-  ChatComposerTrailing,
+  PromptInput,
+  PromptInputAttachments,
+  PromptInputHint,
+  PromptInputSubmitContent,
+  PromptInputTrailing,
   createChatComposerController,
-  type ChatComposerController,
-  type ChatComposerValueChangeReason,
-  type ChatComposerProps,
-  type ChatComposerLabels,
-  type ChatComposerInput,
-  type ChatComposerSubmit,
-} from "./composer";
+  type PromptInputController,
+  type PromptInputValueChangeReason,
+  type PromptInputProps,
+  type PromptInputLabels,
+  type PromptInputInput,
+  type PromptInputSubmit,
+} from "./prompt-input";
 export {
   findComposerTrigger,
   insertComposerSuggestion,
@@ -27,7 +27,7 @@ export {
   type ComposerTrigger,
   type ComposerTriggerMatch,
 } from "./composer-triggers";
-export { chatComposerOptions } from "./composer.options";
+export { promptInputOptions } from "./prompt-input.options";
 export {
   ComposerPanel,
   ComposerPanelMeta,

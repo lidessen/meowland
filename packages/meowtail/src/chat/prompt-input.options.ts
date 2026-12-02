@@ -1,6 +1,6 @@
 import { defineOptions } from "meowcss";
 
-export const chatComposerOptions = defineOptions("chat-composer", {
+export const promptInputOptions = defineOptions("prompt-input", {
   layout: ["stacked", "inline", "hero", "bar"],
   surface: ["default", "none"],
 });

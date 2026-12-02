@@ -2,9 +2,9 @@ import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
 import type { Popover } from "../../components/popover";
-import type { ChatComposer } from "../../chat/composer";
+import type { PromptInput } from "../../chat/prompt-input";
 const popoverPartRefs = parts<typeof Popover>("popover");
-const composer = parts<typeof ChatComposer>("chat-composer");
+const composer = parts<typeof PromptInput>("prompt-input");
 export const popoverStyles = css`
   ${popoverPartRefs.root} {
     min-width: 0;

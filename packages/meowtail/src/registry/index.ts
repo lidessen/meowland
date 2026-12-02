@@ -127,7 +127,7 @@ export const MeowtailComponent = {
   MessageListItem: "message-list-item",
   Message: "message",
   MessageActions: "message-actions",
-  ChatComposer: "chat-composer",
+  PromptInput: "prompt-input",
   ComposerPanel: "composer-panel",
   ChatToolCall: "chat-tool-call",
   ChatTask: "chat-task",
@@ -296,7 +296,7 @@ export const meowtailComponents = [
   Chat.MessageListItem,
   Chat.Message,
   Chat.MessageActions,
-  Chat.ChatComposer,
+  Chat.PromptInput,
   Chat.ComposerPanel,
   Chat.ChatToolCall,
   Chat.ChatTask,
@@ -531,7 +531,7 @@ declare module "meowjsx" {
     "message-actions": {
       parts: ComponentParts<typeof import("../chat/message-actions").MessageActions>;
     };
-    "chat-composer": { parts: ComponentParts<typeof import("../chat/composer").ChatComposer> };
+    "prompt-input": { parts: ComponentParts<typeof import("../chat/prompt-input").PromptInput> };
     "composer-panel": {
       parts: ComponentParts<typeof import("../chat/composer-panel").ComposerPanel>;
     };

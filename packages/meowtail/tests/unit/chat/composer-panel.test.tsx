@@ -6,7 +6,7 @@ import {
   ComposerPanel,
   MetaRow,
   createMeowtail,
-  ChatComposerHint,
+  PromptInputHint,
   ComposerPanelMeta,
 } from "meowtail";
 import { MetaRowItem, MetaRowLabel, MetaRowProgress } from "meowtail";
@@ -17,10 +17,10 @@ function web() {
   return createWebRenderer(runtime);
 }
 
-test("ComposerPanel keeps one ChatComposer surface with supporting hint and meta slots", () => {
+test("ComposerPanel keeps one PromptInput surface with supporting hint and meta slots", () => {
   const html = web().renderToHtml(
     <ComposerPanel labels={{ input: "Message" }} value="Draft" placeholder="Type a message">
-      <ChatComposerHint>Use Send to submit</ChatComposerHint>
+      <PromptInputHint>Use Send to submit</PromptInputHint>
       <ComposerPanelMeta>
         <MetaRow>
           <MetaRowItem>
@@ -36,10 +36,10 @@ test("ComposerPanel keeps one ChatComposer surface with supporting hint and meta
   expect(html).toContain('data-slot="composer-panel"');
   expect(html).toContain('data-slot="composer-panel-surface"');
   expect(html).toContain('data-slot="composer-panel-meta"');
-  expect(html).toContain('data-slot="chat-composer"');
-  expect(html).toContain('data-option-chat-composer-surface="default"');
-  expect(html.match(/data-slot="chat-composer-surface"/g)).toHaveLength(1);
-  expect(html).not.toContain('data-option-chat-composer-surface="none"');
+  expect(html).toContain('data-slot="prompt-input"');
+  expect(html).toContain('data-option-prompt-input-surface="default"');
+  expect(html.match(/data-slot="prompt-input-surface"/g)).toHaveLength(1);
+  expect(html).not.toContain('data-option-prompt-input-surface="none"');
   expect(html.indexOf("Use Send to submit")).toBeLessThan(
     html.indexOf('data-slot="composer-panel-meta"'),
   );
@@ -53,5 +53,5 @@ test("ComposerPanel disabled composer remains one composition", () => {
   );
   expect(html).toContain("disabled");
   expect(html).not.toContain('data-slot="composer-panel-meta"');
-  expect(html).toContain('data-slot="chat-composer-submit"');
+  expect(html).toContain('data-slot="prompt-input-submit"');
 });

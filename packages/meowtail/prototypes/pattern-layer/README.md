@@ -6,7 +6,7 @@ Status: 2026-10-19. This directory is now a **no-style reference scene**, not a 
 
 - `ComposerPanel` + `MetaRow` for a 720 dark composer page, plus public `Button`, `IconButton`, `Badge`, and `Icon` for its actions.
 - `PageFrame` + `AppBar` + `Alert` + `ComposerPanel` for a 375 light conversation page, plus the public conversation components for its body.
-- `ActionRail` remains a public composition primitive; this scene gets the same action row through `ChatComposer`.
+- `ActionRail` remains a public composition primitive; this scene gets the same action row through `PromptInput`.
 
 The author pages are [composer-page.tsx](src/pages/composer-page.tsx) and [mobile-page.tsx](src/pages/mobile-page.tsx). They contain no `style`, `className`, `class`, CSS import, or raw layout elements. The check statically scans both pages and then uses Chromium to assert the composition relationships. [styles.ts](src/styles.ts) is scene chrome only (the page background and the 720 stage); it does not implement any component.
 
@@ -19,7 +19,7 @@ The prototype originally carried local `SurfacePanel`, `ComposerPanel`, `ActionR
 - `Toolbar` became the public `AppBar`.
 - `Notice` became `Alert` with `layout="bar"` and its existing `actions` slot.
 - `SurfacePanel` is covered by `ComposerPanel` and `Card`.
-- The intent leaves are covered by public `Button`, `IconButton`, `Badge`, and `ChatComposer` slots; no duplicate chat leaves were added.
+- The intent leaves are covered by public `Button`, `IconButton`, `Badge`, and `PromptInput` slots; no duplicate chat leaves were added.
 
 ## Run
 

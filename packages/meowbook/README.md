@@ -343,7 +343,7 @@ bunx --no-install meowbook capture \
 # Compare the edges, center and width of the reading area and the input box
 bunx --no-install meowbook capture \
   --config meowbook.config.ts --story conversation-layout \
-  --guide 'article[data-chat-role="assistant"], [data-slot="chat-composer"]' \
+  --guide 'article[data-chat-role="assistant"], [data-slot="prompt-input"]' \
   --guide-lines left,right,center-x --json
 ```
 

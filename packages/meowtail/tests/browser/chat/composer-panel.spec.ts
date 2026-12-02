@@ -23,15 +23,15 @@ test("ComposerPanel keeps one surface, the editor actions and the meta row witho
       return {
         root: { top: root.top, bottom: root.bottom, left: root.left, right: root.right },
         wrapper: box("composer-panel-surface"),
-        surface: box("chat-composer-surface"),
-        hint: box("chat-composer-hint"),
+        surface: box("prompt-input-surface"),
+        hint: box("prompt-input-hint"),
         externalHint: !element
-          .querySelector('[data-slot="chat-composer-surface"]')!
-          .contains(element.querySelector('[data-slot="chat-composer-hint"]')),
+          .querySelector('[data-slot="prompt-input-surface"]')!
+          .contains(element.querySelector('[data-slot="prompt-input-hint"]')),
         meta: box("composer-panel-meta"),
-        input: box("chat-composer-input"),
-        trailing: box("chat-composer-trailing"),
-        submit: box("chat-composer-submit"),
+        input: box("prompt-input-input"),
+        trailing: box("prompt-input-trailing"),
+        submit: box("prompt-input-submit"),
       };
     });
     expect(geometry.surface.top).toBeGreaterThanOrEqual(geometry.root.top);
@@ -41,8 +41,8 @@ test("ComposerPanel keeps one surface, the editor actions and the meta row witho
     expect(geometry.meta.top).toBeGreaterThanOrEqual(geometry.hint.bottom);
     expect(geometry.input.top).toBeGreaterThan(geometry.surface.top);
     expect(geometry.submit.right).toBeLessThanOrEqual(geometry.surface.right + 1);
-    const form = panel.locator('[data-slot="chat-composer"]');
-    const surface = panel.locator('[data-slot="chat-composer-surface"]');
+    const form = panel.locator('[data-slot="prompt-input"]');
+    const surface = panel.locator('[data-slot="prompt-input-surface"]');
     const wrapper = panel.locator('[data-slot="composer-panel-surface"]');
     await expect(wrapper).toHaveCSS("box-shadow", "none");
     await expect(wrapper).toHaveCSS("border-top-width", "0px");
@@ -65,7 +65,7 @@ test("ComposerPanel keeps keyboard focus paint inside a clipping form with an ex
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/canvas.html?story=composer-panel");
     await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-    const form = page.locator('[data-slot="chat-composer"]');
+    const form = page.locator('[data-slot="prompt-input"]');
     await form.evaluate((element) => {
       element.style.overflow = "hidden";
       element.style.padding = "0";
@@ -76,8 +76,8 @@ test("ComposerPanel keeps keyboard focus paint inside a clipping form with an ex
     await page.keyboard.press("Tab");
     await expect(input).toBeFocused();
     const geometry = await form.evaluate((element) => {
-      const surface = element.querySelector<HTMLElement>('[data-slot="chat-composer-surface"]')!;
-      const hint = element.querySelector('[data-slot="chat-composer-hint"]')!;
+      const surface = element.querySelector<HTMLElement>('[data-slot="prompt-input-surface"]')!;
+      const hint = element.querySelector('[data-slot="prompt-input-hint"]')!;
       const bounds = surface.getBoundingClientRect();
       const style = getComputedStyle(surface);
       const outlineWidth = parseFloat(style.outlineWidth);
@@ -128,7 +128,7 @@ test("ComposerPanel keeps keyboard focus paint inside a clipping form with an ex
     expect(geometry.outlineWidth).toBeGreaterThan(0);
     expect(geometry.outlineColor).not.toBe("transparent");
     expect(geometry.outlineAlpha).toBeGreaterThan(0);
-    expect(geometry.clips.some((clip) => clip.part === "chat-composer")).toBe(true);
+    expect(geometry.clips.some((clip) => clip.part === "prompt-input")).toBe(true);
     for (const clip of geometry.clips) {
       if (clip.clipX) {
         expect(geometry.paint.left).toBeGreaterThanOrEqual(clip.left - 0.5);

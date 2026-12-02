@@ -129,7 +129,7 @@ parts the composition API uses.
   - `Row`: one horizontal line inside an item or a record (a tree item's row, a table row).
   - `Option`: a choice in a listbox or a native select (`NativeSelectOption`).
 
-  `surface` in `ChatComposer` and `ComposerPanel`, the bordered writing area that holds the field
+  `surface` in `PromptInput` and `ComposerPanel`, the bordered writing area that holds the field
   and its actions, stays: no name above fits it, and `Panel` would read as `composer-panel-panel`.
 
 - Every part changes its element through `render`, never through `as` or a component-specific

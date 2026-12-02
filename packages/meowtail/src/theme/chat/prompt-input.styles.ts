@@ -1,24 +1,24 @@
 import { css, parts } from "meowcss/meowjsx";
 import { chatTokens, uiTokens } from "../tokens";
 import type { ChatAttachments } from "../../chat/attachments";
-import type { ChatComposer } from "../../chat/composer";
+import type { PromptInput } from "../../chat/prompt-input";
 import type { ChatFrame } from "../../chat/frame";
 import type { Select } from "../../components/select";
 import type { IconButton } from "../../components/icon-button";
 import type { NativeSelect } from "../../components/native-select";
-import { chatComposerOptions } from "../../chat/composer.options";
+import { promptInputOptions } from "../../chat/prompt-input.options";
 import { ui } from "../utilities";
 const chatAttachmentsPartRefs = parts<typeof ChatAttachments>("chat-attachments");
-const chatComposerPartRefs = parts<typeof ChatComposer>("chat-composer");
+const promptInputPartRefs = parts<typeof PromptInput>("prompt-input");
 const chatFramePartRefs = parts<typeof ChatFrame>("chat-frame");
 const choiceSelectPartRefs = parts<typeof Select>("select");
 const iconButtonPartRefs = parts<typeof IconButton>("icon-button");
 const selectPartRefs = parts<typeof NativeSelect>("native-select");
-export const chatComposerStyles = css`
+export const promptInputStyles = css`
   /* Trailing choices wrap onto another line instead of shrinking under their neighbors: a host
   with several choices (project, runner, model, a menu) never paints one over another or over send.
   A long choice value still ends in an ellipsis inside its own trigger. */
-  ${chatComposerPartRefs.trailing} {
+  ${promptInputPartRefs.trailing} {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -29,16 +29,16 @@ export const chatComposerStyles = css`
     max-width: 100%;
   }
 
-  ${chatComposerPartRefs.trailing} > * {
+  ${promptInputPartRefs.trailing} > * {
     flex: none;
     max-width: 100%;
   }
 
-  ${chatComposerPartRefs.trailing} ${choiceSelectPartRefs.trigger} {
+  ${promptInputPartRefs.trailing} ${choiceSelectPartRefs.trigger} {
     max-width: 240px;
   }
 
-  ${chatComposerPartRefs.trailing} ${choiceSelectPartRefs.trigger} {
+  ${promptInputPartRefs.trailing} ${choiceSelectPartRefs.trigger} {
     min-height: 28px;
     border: 0;
     border-radius: ${uiTokens.radius.md};
@@ -49,32 +49,32 @@ export const chatComposerStyles = css`
     line-height: ${uiTokens.type.line.label};
   }
 
-  ${chatComposerPartRefs.trailing} ${choiceSelectPartRefs.trigger}:hover:not(:disabled) {
+  ${promptInputPartRefs.trailing} ${choiceSelectPartRefs.trigger}:hover:not(:disabled) {
     background: ${uiTokens.state.hover};
     color: ${uiTokens.ink.primary};
   }
   /* Open, the quiet trigger holds the active overlay that anchors its menu. */
-  ${chatComposerPartRefs.trailing} ${choiceSelectPartRefs.trigger}[aria-expanded="true"]:not(:disabled) {
+  ${promptInputPartRefs.trailing} ${choiceSelectPartRefs.trigger}[aria-expanded="true"]:not(:disabled) {
     background: ${uiTokens.state.active};
     color: ${uiTokens.ink.primary};
   }
 
-  ${chatComposerPartRefs.trailing} ${choiceSelectPartRefs.groupLabel}:not(:first-child) {
+  ${promptInputPartRefs.trailing} ${choiceSelectPartRefs.groupLabel}:not(:first-child) {
     border: 0;
     margin-top: 0;
   }
 
-  ${chatComposerPartRefs.trailing} ${choiceSelectPartRefs.item} {
+  ${promptInputPartRefs.trailing} ${choiceSelectPartRefs.item} {
     padding: 6px;
     font-size: ${uiTokens.type.body};
     line-height: ${uiTokens.type.line.body};
   }
 
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="hero"] ${chatComposerPartRefs.input} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="hero"] ${promptInputPartRefs.input} {
     min-height: 52px;
   }
 
-  ${chatComposerPartRefs.actions} ${selectPartRefs.root} {
+  ${promptInputPartRefs.actions} ${selectPartRefs.root} {
     width: auto;
     max-width: min(220px, 55%);
     height: 28px;
@@ -94,15 +94,15 @@ export const chatComposerStyles = css`
     cursor: pointer;
   }
 
-  ${chatComposerPartRefs.actions} ${selectPartRefs.root}:hover:not(:disabled) {
+  ${promptInputPartRefs.actions} ${selectPartRefs.root}:hover:not(:disabled) {
     background-color: ${uiTokens.state.hover};
   }
 
   /* The form groups the writing surface and its external supporting instructions. */
   /* The composer is the container its narrow layouts query. */
-  ${chatComposerPartRefs.root} {
+  ${promptInputPartRefs.root} {
     position: relative;
-    container: chat-composer / inline-size;
+    container: prompt-input / inline-size;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 6px;
@@ -113,7 +113,7 @@ export const chatComposerStyles = css`
     box-shadow: none;
   }
 
-  ${chatComposerPartRefs.surface} {
+  ${promptInputPartRefs.surface} {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
@@ -127,7 +127,7 @@ export const chatComposerStyles = css`
   }
 
   /* The frame owns its direct writing surface; a footer or card owns its own inset. */
-  ${chatFramePartRefs.root} > ${chatComposerPartRefs.root} {
+  ${chatFramePartRefs.root} > ${promptInputPartRefs.root} {
     flex: 0 0 auto;
     box-sizing: border-box;
     width: calc(100% - 2 * ${chatTokens.readingInset});
@@ -135,11 +135,11 @@ export const chatComposerStyles = css`
     margin: ${uiTokens.space.section} auto max(${uiTokens.space.section}, env(safe-area-inset-bottom));
   }
 
-  ${chatComposerPartRefs.field} {
+  ${promptInputPartRefs.field} {
     display: contents;
   }
 
-  ${chatComposerPartRefs.attachments} {
+  ${promptInputPartRefs.attachments} {
     grid-row: 1;
     min-width: 0;
     padding: 2px 6px 0;
@@ -147,30 +147,30 @@ export const chatComposerStyles = css`
   }
 
   /* Hosts may retain a hidden mount point while their attachment list is empty. */
-  ${chatComposerPartRefs.attachments}:empty,
-  ${chatComposerPartRefs.attachments}:has(> [hidden]:only-child) {
+  ${promptInputPartRefs.attachments}:empty,
+  ${promptInputPartRefs.attachments}:has(> [hidden]:only-child) {
     display: none;
   }
 
-  ${chatComposerPartRefs.surface}:has(> ${chatComposerPartRefs.attachments}:not(:empty)):not(
-  :has(> ${chatComposerPartRefs.attachments} > [hidden]:only-child)
+  ${promptInputPartRefs.surface}:has(> ${promptInputPartRefs.attachments}:not(:empty)):not(
+  :has(> ${promptInputPartRefs.attachments} > [hidden]:only-child)
   )
-  ${chatComposerPartRefs.input} {
+  ${promptInputPartRefs.input} {
     grid-row: 2;
   }
 
-  ${chatComposerPartRefs.surface}:has(> ${chatComposerPartRefs.attachments}:not(:empty)):not(
-  :has(> ${chatComposerPartRefs.attachments} > [hidden]:only-child)
+  ${promptInputPartRefs.surface}:has(> ${promptInputPartRefs.attachments}:not(:empty)):not(
+  :has(> ${promptInputPartRefs.attachments} > [hidden]:only-child)
   )
-  ${chatComposerPartRefs.actions} {
+  ${promptInputPartRefs.actions} {
     grid-row: 3;
   }
 
-  ${chatComposerPartRefs.attachments} ${chatAttachmentsPartRefs.file} {
+  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.file} {
     min-height: 64px;
   }
 
-  ${chatComposerPartRefs.input} {
+  ${promptInputPartRefs.input} {
     color: ${uiTokens.ink.primary};
     font-family: ${uiTokens.type.sans};
     box-sizing: border-box;
@@ -192,51 +192,51 @@ export const chatComposerStyles = css`
   }
 
   /* Focus paint stays inside the surface when an embedding form clips overflow. */
-  ${chatComposerPartRefs.surface}:has(${chatComposerPartRefs.input}:focus:not(:disabled)) {
+  ${promptInputPartRefs.surface}:has(${promptInputPartRefs.input}:focus:not(:disabled)) {
     outline: 1px solid color-mix(in srgb, ${uiTokens.action.primary} 45%, transparent);
     outline-offset: -1px;
   }
 
   @media (hover: hover) {
-    ${chatComposerPartRefs.surface}:has(${chatComposerPartRefs.input}:hover:not(:disabled):not(:focus)) {
+    ${promptInputPartRefs.surface}:has(${promptInputPartRefs.input}:hover:not(:disabled):not(:focus)) {
       border-color: transparent;
     }
   }
 
-  ${chatComposerPartRefs.submit}:focus-visible {
+  ${promptInputPartRefs.submit}:focus-visible {
     ${ui.focus.ring}
   }
 
-  ${chatComposerPartRefs.input}:focus-visible {
+  ${promptInputPartRefs.input}:focus-visible {
     outline: none;
   }
 
-  ${chatComposerPartRefs.surface}:has(${chatComposerPartRefs.input}:focus-visible) {
+  ${promptInputPartRefs.surface}:has(${promptInputPartRefs.input}:focus-visible) {
     ${ui.focus.inset}
   }
 
   @supports (field-sizing: content) {
-    ${chatComposerPartRefs.input} {
+    ${promptInputPartRefs.input} {
       field-sizing: content;
     }
   }
 
-  ${chatComposerPartRefs.input}::placeholder {
+  ${promptInputPartRefs.input}::placeholder {
     color: ${uiTokens.ink.secondary};
     font-size: ${uiTokens.type.body};
   }
 
-  ${chatComposerPartRefs.input}:disabled {
+  ${promptInputPartRefs.input}:disabled {
     cursor: not-allowed;
     color: ${uiTokens.ink.tertiary};
   }
 
-  ${chatComposerPartRefs.surface}:has(${chatComposerPartRefs.input}:disabled) {
+  ${promptInputPartRefs.surface}:has(${promptInputPartRefs.input}:disabled) {
     background: ${uiTokens.surface.fill};
     box-shadow: none;
   }
 
-  ${chatComposerPartRefs.hint} {
+  ${promptInputPartRefs.hint} {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -246,7 +246,7 @@ export const chatComposerStyles = css`
     white-space: nowrap;
   }
 
-  ${chatComposerPartRefs.actions} {
+  ${promptInputPartRefs.actions} {
     grid-row: 2;
     display: flex;
     flex-wrap: wrap;
@@ -256,7 +256,7 @@ export const chatComposerStyles = css`
     min-height: 32px;
   }
 
-  ${chatComposerPartRefs.submit} {
+  ${promptInputPartRefs.submit} {
     display: grid;
     place-items: center;
     margin-inline-start: auto;
@@ -283,21 +283,21 @@ export const chatComposerStyles = css`
     box-shadow: none;
   }
 
-  ${chatComposerPartRefs.submit} svg {
+  ${promptInputPartRefs.submit} svg {
     width: ${uiTokens.icon.large};
     height: ${uiTokens.icon.large};
   }
 
   /* A host's send content sits in the button as if it were the button's own children. */
-  ${chatComposerPartRefs.submitContent} {
+  ${promptInputPartRefs.submitContent} {
     display: contents;
   }
 
-  ${chatComposerPartRefs.trailing} + ${chatComposerPartRefs.submit} {
+  ${promptInputPartRefs.trailing} + ${promptInputPartRefs.submit} {
     margin-inline-start: 0;
   }
 
-  ${chatComposerPartRefs.actions} > ${iconButtonPartRefs.root} {
+  ${promptInputPartRefs.actions} > ${iconButtonPartRefs.root} {
     width: 28px;
     height: 28px;
     min-width: 28px;
@@ -308,29 +308,29 @@ export const chatComposerStyles = css`
     color: ${uiTokens.ink.primary};
   }
 
-  ${chatComposerPartRefs.submit}:hover:not(:disabled) {
+  ${promptInputPartRefs.submit}:hover:not(:disabled) {
     background: ${uiTokens.action.primaryHover};
   }
 
-  ${chatComposerPartRefs.submit}:disabled {
+  ${promptInputPartRefs.submit}:disabled {
     cursor: not-allowed;
     border-color: transparent;
     opacity: 0.4;
     box-shadow: none;
   }
 
-  @container chat-composer (max-width: 560px) {
-    ${chatComposerPartRefs.surface} {
+  @container prompt-input (max-width: 560px) {
+    ${promptInputPartRefs.surface} {
       grid-template-columns: minmax(0, 1fr);
       padding: 8px 0 0;
     }
 
-    ${chatComposerPartRefs.hint} {
+    ${promptInputPartRefs.hint} {
       font-size: ${uiTokens.type.caption};
     }
   }
 
-  ${chatComposerPartRefs.submit}:active:not(:disabled) {
+  ${promptInputPartRefs.submit}:active:not(:disabled) {
     box-shadow: ${uiTokens.shadow.pressed};
     transition-duration: ${uiTokens.motion.instant};
   }
@@ -339,73 +339,73 @@ export const chatComposerStyles = css`
   The inline row keeps the one-line text and the send action on the optical
   center: equal block padding around the 24px line, a symmetric action row, and
   no base-layout nudge on the submit button. */
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="inline"] > ${chatComposerPartRefs.surface} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="inline"] > ${promptInputPartRefs.surface} {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     padding: ${uiTokens.control.inset} ${uiTokens.space.section};
   }
 
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="inline"] ${chatComposerPartRefs.input} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="inline"] ${promptInputPartRefs.input} {
     grid-column: 1;
     grid-row: 1;
     min-height: 40px;
     padding-block: 8px;
   }
 
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="inline"] ${chatComposerPartRefs.actions} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="inline"] ${promptInputPartRefs.actions} {
     grid-column: 2;
     grid-row: 1;
     flex-wrap: nowrap;
     padding-block: 4px;
   }
 
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="inline"] ${chatComposerPartRefs.submit} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="inline"] ${promptInputPartRefs.submit} {
     transform: none;
   }
 
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="inline"] ${chatComposerPartRefs.attachments} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="inline"] ${promptInputPartRefs.attachments} {
     grid-column: 1 / -1;
   }
 
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="inline"] > ${chatComposerPartRefs.surface}:has(> ${chatComposerPartRefs.attachments}:not(:empty)):not(
-  :has(> ${chatComposerPartRefs.attachments} > [hidden]:only-child)
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="inline"] > ${promptInputPartRefs.surface}:has(> ${promptInputPartRefs.attachments}:not(:empty)):not(
+  :has(> ${promptInputPartRefs.attachments} > [hidden]:only-child)
   )
-  :is(${chatComposerPartRefs.input}, ${chatComposerPartRefs.actions}) {
+  :is(${promptInputPartRefs.input}, ${promptInputPartRefs.actions}) {
     grid-row: 2;
   }
 
   @media (pointer: coarse) {
-    ${chatComposerPartRefs.input} {
+    ${promptInputPartRefs.input} {
       font-size: max(${uiTokens.type.touchField}, ${uiTokens.type.body});
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    ${chatComposerPartRefs.surface},
-    ${chatComposerPartRefs.input},
-    ${chatComposerPartRefs.submit} {
+    ${promptInputPartRefs.surface},
+    ${promptInputPartRefs.input},
+    ${promptInputPartRefs.submit} {
       transition: none;
     }
   }
 
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] > ${chatComposerPartRefs.surface} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] > ${promptInputPartRefs.surface} {
     position: relative;
     gap: 4px;
     padding: 12px 12px 10px;
     border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
   }
 
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] ${chatComposerPartRefs.input} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.input} {
     padding: 2px 6px 6px;
   }
 
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] ${chatComposerPartRefs.actions} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.actions} {
     gap: 6px;
     padding: 0;
     min-height: 34px;
   }
 
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] ${chatComposerPartRefs.actions} > ${iconButtonPartRefs.root} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.actions} > ${iconButtonPartRefs.root} {
     width: 32px;
     height: 32px;
     min-width: 32px;
@@ -416,27 +416,27 @@ export const chatComposerStyles = css`
     color: ${uiTokens.ink.secondary};
   }
 
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] ${chatComposerPartRefs.actions} > ${iconButtonPartRefs.root}:hover:not(:disabled) {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.actions} > ${iconButtonPartRefs.root}:hover:not(:disabled) {
     background: ${uiTokens.state.hover};
     color: ${uiTokens.ink.primary};
   }
 
   /* The model and its supporting choices stay beside send, not stranded after attach. */
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] ${chatComposerPartRefs.actions} > ${chatComposerPartRefs.trailing} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.actions} > ${promptInputPartRefs.trailing} {
     margin-inline-start: auto;
     min-width: 0;
     max-width: 100%;
   }
 
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] ${chatComposerPartRefs.actions} > ${chatComposerPartRefs.submit} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.actions} > ${promptInputPartRefs.submit} {
     margin-inline-start: 0;
   }
 
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] ${chatComposerPartRefs.actions}:not(:has(> ${chatComposerPartRefs.trailing})) > ${chatComposerPartRefs.submit} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.actions}:not(:has(> ${promptInputPartRefs.trailing})) > ${promptInputPartRefs.submit} {
     margin-inline-start: auto;
   }
 
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] ${chatComposerPartRefs.submit} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.submit} {
     width: 34px;
     height: 34px;
     min-width: 34px;
@@ -447,17 +447,17 @@ export const chatComposerStyles = css`
     transform: none;
   }
 
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] ${chatComposerPartRefs.submit}:hover:not(:disabled) {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.submit}:hover:not(:disabled) {
     background: ${uiTokens.action.primaryHover};
   }
 
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] ${chatComposerPartRefs.submit}:disabled {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.submit}:disabled {
     opacity: 0.35;
   }
 
   /* Supporting text is outside the writing surface and never joins its action grid. */
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] > ${chatComposerPartRefs.hint},
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="inline"]:focus-within > ${chatComposerPartRefs.hint} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] > ${promptInputPartRefs.hint},
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="inline"]:focus-within > ${promptInputPartRefs.hint} {
     position: static;
     min-width: 0;
     width: auto;
@@ -474,15 +474,15 @@ export const chatComposerStyles = css`
   }
 
   /* The inline draft starts after the surface's section inset and the input's own 14px. */
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="inline"]:focus-within > ${chatComposerPartRefs.hint} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="inline"]:focus-within > ${promptInputPartRefs.hint} {
     padding-inline: calc(${uiTokens.space.section} + 14px);
   }
 
   /* A narrow composer writes on one row: attach, text, send. The model choice keeps a quiet row
      beneath. The composer's own width decides, not the viewport, so a composer in a side pane or an
      embedded preview keeps the layout its room allows. */
-  @container chat-composer (max-width: 560px) {
-    ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] > ${chatComposerPartRefs.surface} {
+  @container prompt-input (max-width: 560px) {
+    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] > ${promptInputPartRefs.surface} {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr) auto;
       align-items: end;
@@ -491,12 +491,12 @@ export const chatComposerStyles = css`
       border-radius: ${chatTokens.composerRadius};
       }
 
-    ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] ${chatComposerPartRefs.attachments} {
+    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.attachments} {
       grid-column: 1 / -1;
       grid-row: 1;
     }
 
-    ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] ${chatComposerPartRefs.input} {
+    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.input} {
       grid-column: 2;
       grid-row: 2;
       min-height: 36px;
@@ -505,11 +505,11 @@ export const chatComposerStyles = css`
       line-height: ${uiTokens.type.line.reading};
     }
 
-    ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] ${chatComposerPartRefs.actions} {
+    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.actions} {
       display: contents;
     }
 
-    ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] ${chatComposerPartRefs.actions} > ${iconButtonPartRefs.root} {
+    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.actions} > ${iconButtonPartRefs.root} {
       grid-column: 1;
       grid-row: 2;
       width: 36px;
@@ -522,7 +522,7 @@ export const chatComposerStyles = css`
       color: ${uiTokens.ink.primary};
     }
 
-    ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] ${chatComposerPartRefs.actions} > ${chatComposerPartRefs.trailing} {
+    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.actions} > ${promptInputPartRefs.trailing} {
       grid-column: 2 / -1;
       grid-row: 3;
       margin-inline-start: 0;
@@ -533,22 +533,22 @@ export const chatComposerStyles = css`
 
     /* Any other action (a labeled button, a host control) cannot share the one writing row:
     it takes the quiet row beneath, so the text keeps its column. */
-    ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] ${chatComposerPartRefs.actions} > :not(${iconButtonPartRefs.root}, ${chatComposerPartRefs.trailing}, ${chatComposerPartRefs.submit}) {
+    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.actions} > :not(${iconButtonPartRefs.root}, ${promptInputPartRefs.trailing}, ${promptInputPartRefs.submit}) {
       grid-column: 1 / -1;
       grid-row: 3;
       justify-self: start;
       margin-top: 2px;
     }
 
-    ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] ${chatComposerPartRefs.actions}:has(> :not(${iconButtonPartRefs.root}, ${chatComposerPartRefs.trailing}, ${chatComposerPartRefs.submit})) > ${chatComposerPartRefs.trailing} {
+    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.actions}:has(> :not(${iconButtonPartRefs.root}, ${promptInputPartRefs.trailing}, ${promptInputPartRefs.submit})) > ${promptInputPartRefs.trailing} {
       grid-row: 4;
     }
 
-    ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] > ${chatComposerPartRefs.hint} {
+    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] > ${promptInputPartRefs.hint} {
       padding-inline: 12px;
     }
 
-    ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="stacked"] ${chatComposerPartRefs.actions} > ${chatComposerPartRefs.submit} {
+    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.actions} > ${promptInputPartRefs.submit} {
       grid-column: 3;
       grid-row: 2;
       width: 36px;
@@ -563,7 +563,7 @@ export const chatComposerStyles = css`
 
   /* Explicit bare embedding removes only the writing surface chrome. The form
      and external supporting instructions keep their normal layout. */
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("surface")}="none"] > ${chatComposerPartRefs.surface} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("surface")}="none"] > ${promptInputPartRefs.surface} {
     padding: 0;
     border: 0;
     border-radius: 0;
@@ -572,7 +572,7 @@ export const chatComposerStyles = css`
   }
 
   /* Bar: one rounded row (attach, text, trailing choices, send) that grows with the draft. */
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="bar"] > ${chatComposerPartRefs.surface} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] > ${promptInputPartRefs.surface} {
     /* Beside a fractional text column an auto track would shrink to min-content and fold the
     trailing choices into a column; they keep one row up to the trailing cap instead. */
     grid-template-columns: auto minmax(0, 1fr) fit-content(280px) auto;
@@ -582,23 +582,23 @@ export const chatComposerStyles = css`
     border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
     border-radius: ${chatTokens.composerRadius};
   }
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="bar"] ${chatComposerPartRefs.attachments} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.attachments} {
     grid-column: 1 / -1;
     grid-row: 1;
     padding: 4px 4px ${uiTokens.space.group};
   }
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="bar"] ${chatComposerPartRefs.input} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.input} {
     grid-column: 2;
     grid-row: 2;
     min-height: ${uiTokens.control.regular};
     padding: 6px 4px;
     line-height: ${uiTokens.type.line.reading};
   }
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="bar"] ${chatComposerPartRefs.actions} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.actions} {
     display: contents;
   }
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="bar"] ${chatComposerPartRefs.actions} > ${iconButtonPartRefs.root},
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="bar"] ${chatComposerPartRefs.trailing} ${iconButtonPartRefs.root} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.actions} > ${iconButtonPartRefs.root},
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.trailing} ${iconButtonPartRefs.root} {
     width: ${uiTokens.control.regular};
     height: ${uiTokens.control.regular};
     min-width: ${uiTokens.control.regular};
@@ -609,18 +609,18 @@ export const chatComposerStyles = css`
     background: transparent;
     color: ${uiTokens.ink.secondary};
   }
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="bar"] ${chatComposerPartRefs.actions} > ${iconButtonPartRefs.root} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.actions} > ${iconButtonPartRefs.root} {
     grid-column: 1;
     grid-row: 2;
   }
   @media (hover: hover) {
-    ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="bar"] ${chatComposerPartRefs.actions} > ${iconButtonPartRefs.root}:hover:not(:disabled),
-    ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="bar"] ${chatComposerPartRefs.trailing} ${iconButtonPartRefs.root}:hover:not(:disabled) {
+    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.actions} > ${iconButtonPartRefs.root}:hover:not(:disabled),
+    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.trailing} ${iconButtonPartRefs.root}:hover:not(:disabled) {
       background: ${uiTokens.state.hover};
       color: ${uiTokens.ink.primary};
     }
   }
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="bar"] ${chatComposerPartRefs.trailing} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.trailing} {
     grid-column: 3;
     grid-row: 2;
     display: flex;
@@ -631,7 +631,7 @@ export const chatComposerStyles = css`
     max-width: none;
     min-height: ${uiTokens.control.regular};
   }
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="bar"] ${chatComposerPartRefs.submit} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.submit} {
     grid-column: 4;
     grid-row: 2;
     width: ${uiTokens.control.regular};
@@ -645,10 +645,10 @@ export const chatComposerStyles = css`
     color: ${uiTokens.action.onPrimary};
     transform: none;
   }
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="bar"] ${chatComposerPartRefs.submit}:disabled {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.submit}:disabled {
     opacity: 0.35;
   }
-  ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="bar"] > ${chatComposerPartRefs.hint} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] > ${promptInputPartRefs.hint} {
     position: static;
     width: auto;
     height: auto;
@@ -661,7 +661,7 @@ export const chatComposerStyles = css`
   }
   /* In a narrow container the choices take a quiet row under the text. */
   @container (max-width: 480px) {
-    ${chatComposerPartRefs.root}[${chatComposerOptions.attribute("layout")}="bar"] ${chatComposerPartRefs.trailing}:has(${choiceSelectPartRefs.trigger}:not([hidden])) {
+    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.trailing}:has(${choiceSelectPartRefs.trigger}:not([hidden])) {
       grid-column: 2 / 4;
       grid-row: 3;
     }
@@ -669,7 +669,7 @@ export const chatComposerStyles = css`
 
   /* Suggestions add no box of their own: the panel lives in the top layer, the announcement is
      read but not shown, and the root grid keeps its rows. */
-  ${chatComposerPartRefs.announcement} {
+  ${promptInputPartRefs.announcement} {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -677,18 +677,18 @@ export const chatComposerStyles = css`
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  ${chatComposerPartRefs.suggestions} {
+  ${promptInputPartRefs.suggestions} {
     width: var(--anchor-width);
     padding: 6px;
   }
-  ${chatComposerPartRefs.suggestionList} {
+  ${promptInputPartRefs.suggestionList} {
     display: grid;
     gap: 1px;
   }
-  ${chatComposerPartRefs.suggestionList}:empty {
+  ${promptInputPartRefs.suggestionList}:empty {
     display: none;
   }
-  ${chatComposerPartRefs.suggestion} {
+  ${promptInputPartRefs.suggestion} {
     box-sizing: border-box;
     display: flex;
     align-items: flex-start;
@@ -701,62 +701,62 @@ export const chatComposerStyles = css`
     cursor: pointer;
   }
   /* The active option is where the arrow keys are; it is painted like a focused menu item. */
-  ${chatComposerPartRefs.suggestion}[aria-selected="true"] {
+  ${promptInputPartRefs.suggestion}[aria-selected="true"] {
     background: ${uiTokens.state.hover};
   }
   @media (hover: hover) {
-    ${chatComposerPartRefs.suggestion}:hover {
+    ${promptInputPartRefs.suggestion}:hover {
       background: ${uiTokens.state.hover};
     }
   }
-  ${chatComposerPartRefs.suggestion}[aria-disabled="true"] {
+  ${promptInputPartRefs.suggestion}[aria-disabled="true"] {
     color: ${uiTokens.ink.tertiary};
     cursor: not-allowed;
     background: none;
   }
-  ${chatComposerPartRefs.suggestionLeading} {
+  ${promptInputPartRefs.suggestionLeading} {
     display: inline-flex;
     align-items: center;
     flex: 0 0 auto;
     height: 1lh;
     color: ${uiTokens.ink.secondary};
   }
-  ${chatComposerPartRefs.suggestionCopy} {
+  ${promptInputPartRefs.suggestionCopy} {
     display: grid;
     flex: 1 1 auto;
     min-width: 0;
   }
-  ${chatComposerPartRefs.suggestionLabel} {
+  ${promptInputPartRefs.suggestionLabel} {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  ${chatComposerPartRefs.suggestionDescription},
-  ${chatComposerPartRefs.suggestionMeta} {
+  ${promptInputPartRefs.suggestionDescription},
+  ${promptInputPartRefs.suggestionMeta} {
     color: ${uiTokens.ink.secondary};
     font-size: ${uiTokens.type.caption};
     line-height: ${uiTokens.type.line.bodyCompact};
   }
-  ${chatComposerPartRefs.suggestionDescription} {
+  ${promptInputPartRefs.suggestionDescription} {
     overflow-wrap: anywhere;
   }
-  ${chatComposerPartRefs.suggestionMeta} {
+  ${promptInputPartRefs.suggestionMeta} {
     flex: 0 0 auto;
     font-family: ${uiTokens.type.mono};
   }
-  ${chatComposerPartRefs.suggestionDescription}[hidden],
-  ${chatComposerPartRefs.suggestionMeta}[hidden],
-  ${chatComposerPartRefs.suggestionStatus}[hidden] {
+  ${promptInputPartRefs.suggestionDescription}[hidden],
+  ${promptInputPartRefs.suggestionMeta}[hidden],
+  ${promptInputPartRefs.suggestionStatus}[hidden] {
     display: none;
   }
-  ${chatComposerPartRefs.suggestionStatus} {
+  ${promptInputPartRefs.suggestionStatus} {
     margin: 0;
     padding: 6px 10px;
     color: ${uiTokens.ink.secondary};
     font-size: ${uiTokens.type.label};
   }
   @media (pointer: coarse) {
-    ${chatComposerPartRefs.suggestion} {
+    ${promptInputPartRefs.suggestion} {
       min-height: 44px;
       align-items: center;
     }

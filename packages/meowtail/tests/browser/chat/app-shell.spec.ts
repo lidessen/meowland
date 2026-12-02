@@ -13,7 +13,7 @@ test("App shell keeps the bar, notice, scrolling body and composer in one page",
     await expect(page.locator('[data-slot="app-bar"]')).toBeVisible();
     await expect(page.locator('[data-slot="alert"]')).toBeVisible();
     await expect(page.locator('[data-slot="page-frame-footer"]')).toBeVisible();
-    await expect(page.locator('[data-slot="chat-composer-surface"]')).toBeVisible();
+    await expect(page.locator('[data-slot="prompt-input-surface"]')).toBeVisible();
     const geometry = await page.evaluate(() => {
       const box = (selector: string) => {
         const element = document.querySelector<HTMLElement>(selector);
@@ -26,7 +26,7 @@ test("App shell keeps the bar, notice, scrolling body and composer in one page",
         notice: box('[data-slot="alert"]'),
         body: box('[data-slot="page-frame-body"]'),
         footer: box('[data-slot="page-frame-footer"]'),
-        surface: box('[data-slot="chat-composer-surface"]'),
+        surface: box('[data-slot="prompt-input-surface"]'),
         overflow: document.documentElement.scrollWidth > innerWidth + 1,
       };
     });

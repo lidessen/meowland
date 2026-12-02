@@ -4,12 +4,12 @@ import { derived, isSignal, signal, unwrap } from "meowjsx/signal";
 // eslint-disable-next-line no-unused-vars
 import { Fragment } from "meowjsx";
 import {
-  ChatComposer,
-  ChatComposerAttachments,
-  ChatComposerHint,
-  ChatComposerTrailing,
+  PromptInput,
+  PromptInputAttachments,
+  PromptInputHint,
+  PromptInputTrailing,
   createChatComposerController,
-} from "./composer";
+} from "./prompt-input";
 import type { AssistantViewBinding } from "./assistant-controller";
 import { ChatAttachments } from "./attachments";
 import { IconButton } from "../components/icon-button";
@@ -282,7 +282,7 @@ export function AssistantComposer(
   );
   return (
     <div ref={context.parts.root}>
-      <ChatComposer
+      <PromptInput
         layout="bar"
         controller={field}
         value={text}
@@ -303,7 +303,7 @@ export function AssistantComposer(
         submitOn="enter"
         triggers={options.composerTriggers}
       >
-        <ChatComposerAttachments>
+        <PromptInputAttachments>
           <ChatAttachments
             hidden={derived(() => draft.value.attachments.length === 0)}
             items={derived(() =>
@@ -324,11 +324,11 @@ export function AssistantComposer(
               })),
             )}
           />
-        </ChatComposerAttachments>
+        </PromptInputAttachments>
         {options.disabledReason !== undefined ? (
-          <ChatComposerHint>{derived(() => unwrap(options.disabledReason ?? ""))}</ChatComposerHint>
+          <PromptInputHint>{derived(() => unwrap(options.disabledReason ?? ""))}</PromptInputHint>
         ) : null}
-        <ChatComposerTrailing>{choices}</ChatComposerTrailing>
+        <PromptInputTrailing>{choices}</PromptInputTrailing>
         {options.allowAttachments === false ? null : (
           <>
             <IconButton
@@ -374,7 +374,7 @@ export function AssistantComposer(
             />
           </>
         )}
-      </ChatComposer>
+      </PromptInput>
       <p role="status" hidden={derived(() => !feedback.value)} ref={context.parts.feedback}>
         {derived(() => (feedback.value ? assistantCopy.value[feedback.value] : ""))}
       </p>

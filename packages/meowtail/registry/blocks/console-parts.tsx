@@ -37,7 +37,7 @@ import {
   Text,
   type WorkStatus,
   type TaskListEntry,
-  ChatComposerTrailing,
+  PromptInputTrailing,
 } from "meowtail";
 import { PageHeaderCopy, PageHeaderTitle, PageHeaderDescription } from "meowtail";
 
@@ -427,14 +427,14 @@ export function FollowUp(props: {
         draft.value = "";
       }}
     >
-      <ChatComposerTrailing>
+      <PromptInputTrailing>
         {props.agent ? (
           <Inline gap="group" align="center">
             <Icon name="terminal" size={14} />
             <Text variant="caption">{props.agent}</Text>
           </Inline>
         ) : undefined}
-      </ChatComposerTrailing>
+      </PromptInputTrailing>
     </ComposerPanel>
   );
 }

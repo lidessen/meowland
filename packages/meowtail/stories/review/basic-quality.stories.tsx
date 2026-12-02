@@ -3,7 +3,7 @@ import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import {
   Button,
-  ChatComposer,
+  PromptInput,
   Checkbox,
   CheckboxInput,
   CheckboxLabel,
@@ -195,7 +195,7 @@ export const BasicQualityControlsStory = defineStory({
 
         <Specimen label="Inline input" align="start">
           <div style={{ width: "100%" }}>
-            <ChatComposer
+            <PromptInput
               labels={{ input: "Message", submit: "Send" }}
               layout="inline"
               placeholder="Write a message…"

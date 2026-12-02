@@ -22,9 +22,9 @@ import {
   StatusDot,
   type ComposerSuggestion,
   type ComposerTrigger,
-  ChatComposerHint,
-  ChatComposerAttachments,
-  ChatComposerTrailing,
+  PromptInputHint,
+  PromptInputAttachments,
+  PromptInputTrailing,
 } from "meowtail";
 import { Measure } from "./specimen";
 
@@ -47,16 +47,16 @@ const projects = ["Global", "meowland", "workcells", "rossovia"].map((name) => (
 
 export const ComposerExtensionsStory = defineStory({
   id: "composer-extensions",
-  title: "Chat Composer · Mentions, commands and choices",
+  title: "Prompt Input · Mentions, commands and choices",
   group: "Agent and conversation",
   groupOrder: 90,
-  component: "ChatComposer",
+  component: "PromptInput",
   variant: "Triggers, keyboard submit and draft choices",
   description:
     "Triggers turn @, / and # into host suggestions with one keyboard order; choices the whole draft is sent with sit beside Send. The host keeps the text, the references and every value.",
   covers: [
-    "ChatComposer triggers",
-    "ChatComposer submitOn",
+    "PromptInput triggers",
+    "PromptInput submitOn",
     "Select description",
     "Select live disabled",
   ],
@@ -172,10 +172,10 @@ export const ComposerExtensionsStory = defineStory({
               }, 400);
             }}
           >
-            <ChatComposerHint id="composer-extensions-hint">
+            <PromptInputHint id="composer-extensions-hint">
               Enter to send · Shift+Enter for a new line
-            </ChatComposerHint>
-            <ChatComposerAttachments>
+            </PromptInputHint>
+            <PromptInputAttachments>
               {derived(() =>
                 visibleRefs.value.length ? (
                   <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
@@ -185,8 +185,8 @@ export const ComposerExtensionsStory = defineStory({
                   </div>
                 ) : null,
               )}
-            </ChatComposerAttachments>
-            <ChatComposerTrailing>
+            </PromptInputAttachments>
+            <PromptInputTrailing>
               <Select
                 aria-label="Project"
                 items={projects}
@@ -252,7 +252,7 @@ export const ComposerExtensionsStory = defineStory({
                   </MenuItem>
                 </MenuContent>
               </Menu>
-            </ChatComposerTrailing>
+            </PromptInputTrailing>
 
             <IconButton aria-label="Attach">
               <Icon name="paperclip" />

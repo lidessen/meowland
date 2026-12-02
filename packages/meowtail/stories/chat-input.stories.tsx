@@ -5,7 +5,7 @@ import {
   ActionRow,
   Button,
   ChatAttachments,
-  ChatComposer,
+  PromptInput,
   Dialog,
   DialogContent,
   DialogClose,
@@ -18,8 +18,8 @@ import {
   Icon,
   Inline,
   Stack,
-  ChatComposerHint,
-  ChatComposerAttachments,
+  PromptInputHint,
+  PromptInputAttachments,
   PageFrameHeader,
 } from "meowtail";
 import { Measure, Note } from "./specimen";
@@ -42,34 +42,34 @@ const sampleFiles = [
 
 export const InlineComposer = defineStory({
   id: "composer-inline",
-  title: "Chat Composer · Inline layout for short drafts",
+  title: "Prompt Input · Inline layout for short drafts",
   group: "Agent and conversation",
   groupOrder: 90,
-  component: "ChatComposer",
+  component: "PromptInput",
   variant: "Inline editing",
   description:
     "A short draft shares one row with its actions and grows into more lines as you write. The keyboard hint appears under the field while it has focus.",
   render: () => (
     <Measure width="content">
-      <ChatComposer layout="inline" onSubmit={(event) => event.preventDefault()}>
-        <ChatComposerHint id="inline-composer-hint">
+      <PromptInput layout="inline" onSubmit={(event) => event.preventDefault()}>
+        <PromptInputHint id="inline-composer-hint">
           Enter for a new line · Use Send to submit
-        </ChatComposerHint>
+        </PromptInputHint>
 
         <Button variant="quiet" size="small" aria-label="Add attachment">
           <Icon name="plus" />
         </Button>
-      </ChatComposer>
+      </PromptInput>
     </Measure>
   ),
 });
 
 export const ComposerAttachments = defineStory({
   id: "composer-attachments",
-  title: "Chat Composer · Attachments in the draft",
+  title: "Prompt Input · Attachments in the draft",
   group: "Agent and conversation",
   groupOrder: 90,
-  component: "ChatComposer",
+  component: "PromptInput",
   variant: "Attachments and draft",
   description:
     "Images show as thumbnails and files keep their names. Removing one only changes the next send, and the draft stays while a send is pending or after it fails.",
@@ -121,7 +121,7 @@ export const ComposerAttachments = defineStory({
             <strong>Check the reading order in the workspace</strong>
             <span>Confirm the attached materials first, then write down what to move forward.</span>
           </Stack>
-          <ChatComposer
+          <PromptInput
             labels={{ input: "Working draft" }}
             value={draft}
             submitDisabled={pending}
@@ -138,11 +138,11 @@ export const ComposerAttachments = defineStory({
                 "Simulating locally; you can keep editing the next draft while waiting.";
             }}
           >
-            <ChatComposerAttachments>{attachments}</ChatComposerAttachments>
-            <ChatComposerHint id="input-attachment-hint">
+            <PromptInputAttachments>{attachments}</PromptInputAttachments>
+            <PromptInputHint id="input-attachment-hint">
               You can keep editing while waiting for a result; removing an attachment only affects
               the next submission.
-            </ChatComposerHint>
+            </PromptInputHint>
 
             <Button
               variant="quiet"
@@ -156,7 +156,7 @@ export const ComposerAttachments = defineStory({
               <Icon name="paperclip" />
               Restore sample attachments
             </Button>
-          </ChatComposer>
+          </PromptInput>
           <Stack gap="group">
             <p data-submitted-snapshot>{submitted}</p>
             <ActionRow>

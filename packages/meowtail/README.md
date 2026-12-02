@@ -104,7 +104,7 @@ See [Component installation and style delivery](#component-installation-and-styl
 ```text
 src/
   components/   # Base components such as Button, Card, Input, and Dialog; one component per file
-  chat/         # Conversation components such as ChatFrame, Message, and ChatComposer
+  chat/         # Conversation components such as ChatFrame, Message, and PromptInput
   icons/        # Brand marks and small icons; one icon per file
   registry/     # Component catalog, meowjsx type declarations, and the installation entry point
   shared/       # Small utilities shared inside components
@@ -300,7 +300,7 @@ Details and page structures added in the second stage: `DetailSection` (a block 
 `ResourceLink` (a whole-row reference to an openable object), `Item` (a row for navigation or selection), and `Stat` (a summary figure for overview strips). `ResourceLink` defaults to a button. Use `render={(bindings) => <a {...bindings} href="/records/a" />}` on any of these roots when it has a destination. `Item` exposes separate `current` and `selected` states. Compose an item with `ItemContent`, `ItemTitle` and optional supporting parts. Use `StatLabel`, `StatValue` and `StatDetail` inside a stat. `PageHeader` (page name, one-sentence purpose, an optional `leading` mark before the title, and page-level actions; `Page` forwards `leading` into that header), `ListGroup` and `ListRow` (sibling entries share one
 outline, an editing area can expand below a row, and a standalone row with `tone="accent"` is a summary row), `ResourceCard` (a capability on an overview page, with a dashed
 low-contrast disabled state); `Drawer` is a native modal panel that slides in from the start edge. Compose its trigger, content and close parts; a `PageFrame` inside the content can keep its header fixed while its body scrolls. It supports local or controlled `open`, and reports backdrop and Escape dismissal through `onOpenChange`. `SegmentedControl`
-tightens its track and selected state to match the design draft. The narrow-screen `ChatComposer` stacked layout puts "add, input, send" on one row and keeps model selection below.
+tightens its track and selected state to match the design draft. The narrow-screen `PromptInput` stacked layout puts "add, input, send" on one row and keeps model selection below.
 Every color, size, radius, shadow and duration is a role in one tree, `uiTokens` in `theme/tokens.ts` (surface, inverse, line, ink, state, action, control, accent, status, type, space, icon, radius, shadow, motion, layout, glyph; CSS names `--ui-<group>-<key>`). Accent expresses only "happening now" and "where you are", while the main action stays black and white. The rules for each group are in [AGENTS.md](AGENTS.md#design-system).
 
 `EntryList` and `Entry` present content entries such as posts, notes, releases or results. An
@@ -646,7 +646,7 @@ refuses edits, and excludes the validation carrier from form constraints while a
   Separator, NavItem, Empty.
 - Dialogs: Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose.
 - Chat: ChatFrame, ChatHeader, ChatStatus, Conversation, MessageList, Message, ChatBubble,
-  MessageActions, ChatComposer, ChatToolCall, ChatAttachments, ChatProcess, ChatSources.
+  MessageActions, PromptInput, ChatToolCall, ChatAttachments, ChatProcess, ChatSources.
 - Icons: the finite semantic set `Icon` and `iconNames` sourced from the pinned Lucide dependency, caller-supplied `IconSource` and `IconNode`, and the `meowtail/icons/lucide` pass-through for application icons, plus MeowlandMark, AssistantMark, EmptyStack, NotesIcon, TasksIcon, SearchIcon, PlusIcon, GithubIcon, ExternalArrowIcon.
 
 Icons outside the semantic set go through `IconSource` with structural `IconNode` data from a trusted source. The pinned pass-through at `meowtail/icons/lucide` re-exports the installed Lucide version, so an application can use any Lucide icon without adding its own icon dependency; JSON surfaces keep only the finite `iconNames` set:
@@ -729,21 +729,21 @@ The theme uses the `root/entry/image/preview/file/icon/details/name/size/preview
 through `parts<typeof ChatAttachments>("chat-attachments")` descriptors.
 Each item can provide `onRemove`, passed only when a draft needs a remove action; upload, file deletion, and URL lifecycles still belong to the host.
 
-`ComposerPanel` composes one `ChatComposer` and an optional `ComposerPanelMeta` page-level row, usually a `MetaRow`. It refines the same internal writing surface rather than wrapping the whole form in a second surface. Draft, actions, submission and the external supporting hint stay in `ChatComposer`. Narrow composition stays with `ChatComposer`'s own layout and the page/footer edge; the panel has no device variant.
+`ComposerPanel` composes one `PromptInput` and an optional `ComposerPanelMeta` page-level row, usually a `MetaRow`. It refines the same internal writing surface rather than wrapping the whole form in a second surface. Draft, actions, submission and the external supporting hint stay in `PromptInput`. Narrow composition stays with `PromptInput`'s own layout and the page/footer edge; the panel has no device variant.
 
-`ChatFrame` provides reading margins only for a direct `ChatComposer`; if a footer, Card, or other wrapper container owns that region's space,
+`ChatFrame` provides reading margins only for a direct `PromptInput`; if a footer, Card, or other wrapper container owns that region's space,
 the Composer inside uses its natural width within that container and is no longer narrowed or margined by an ancestor Frame.
 
-`ChatComposerHint` is the supporting hint; the input is described by it through `aria-describedby` automatically, and an `id` on the part wins;
+`PromptInputHint` is the supporting hint; the input is described by it through `aria-describedby` automatically, and an `id` on the part wins;
 `onValueChange(value, details)` reports edits and accepted suggestions; call `details.cancel()` to refuse a change. `onInput` observes the native textarea event, and `onSubmit` belongs to the outer form. A controlled owner must apply an accepted suggestion synchronously for its `onAccept` to run. A native form reset silently restores the local default or the controlled owner's current value. `createChatComposerController()` exposes `getValue`, `setValue`, `clear` and `focus`. `value` supports Signals, and
 `submitDisabled` only prevents submission, which suits continued editing while waiting for a result; `disabled` prevents both editing and submission.
-Request state, submitted snapshots, and the latest draft are managed by the caller. `ChatComposerAttachments` holds materials to send, and `labels` (`input`, `submit`, `placeholder`, `loading`, `suggestions`, `suggestionCount`) provides the built-in names and copy with English defaults.
-The form groups a writing `surface` and its supporting `ChatComposerHint`. Attachments, input and actions stay inside the surface; the hint follows outside its rounded edge and focus outline, associated with the textarea automatically. Page-level metadata follows the whole composer.
+Request state, submitted snapshots, and the latest draft are managed by the caller. `PromptInputAttachments` holds materials to send, and `labels` (`input`, `submit`, `placeholder`, `loading`, `suggestions`, `suggestionCount`) provides the built-in names and copy with English defaults.
+The form groups a writing `surface` and its supporting `PromptInputHint`. Attachments, input and actions stay inside the surface; the hint follows outside its rounded edge and focus outline, associated with the textarea automatically. Page-level metadata follows the whole composer.
 `surface="none"` removes only the internal writing surface's chrome and padding for explicit bare embedding; it does not move the hint back inside a surface.
 
 #### Extending the composer: choices, triggers and keyboard submit
 
-One `ChatComposer` takes every extension, so model choice, project choice, mentions and commands
+One `PromptInput` takes every extension, so model choice, project choice, mentions and commands
 share one keyboard order and one place for state. The design record is
 [Composer extensions](../../docs/designs/2026-11-27-composer-extensions.md).
 
@@ -753,9 +753,9 @@ share one keyboard order and one place for state. The design record is
 - **Keyboard submit.** `submitOn="enter"` submits on Enter (Shift+Enter for a newline);
   `"mod-enter"` on Cmd or Ctrl+Enter; the default `"none"` leaves Enter to the textarea. The key
   goes through the form's submit button, so a `submitDisabled` composer swallows it, and IME
-  composition never submits. State the key in a `ChatComposerHint`.
+  composition never submits. State the key in a `PromptInputHint`.
 - **Choices** are values the whole draft is sent with: model, reasoning, project, priority. Put
-  host-controlled `Select`s in a `ChatComposerTrailing`, with a `SelectSearch` part when the list can grow; option
+  host-controlled `Select`s in a `PromptInputTrailing`, with a `SelectSearch` part when the list can grow; option
   `description` carries a supporting line and `disabled` accepts a Signal for a pending send.
   One-off actions (save as draft) are a `Menu` beside them.
 - **Triggers** are characters that turn into text: `@` mentions, `/` commands, `#` paths. Each
@@ -767,10 +767,10 @@ share one keyboard order and one place for state. The design record is
   then calls `onAccept`. Focus stays in the textarea, pastes never open a list, and a live region
   announces counts. `triggers` is fixed for the mount; turn one off with its `disabled` Signal.
 - **References stay with the host.** The draft holds plain text (`@t-105`). Record structured
-  references in `onAccept`, show them in a `ChatComposerAttachments`, and drop one when its token leaves the text.
+  references in `onAccept`, show them in a `PromptInputAttachments`, and drop one when its token leaves the text.
 
 ```tsx
-<ChatComposer
+<PromptInput
   value={draft}
   onValueChange={(text) => (draft.value = text)}
   submitOn="enter"
@@ -787,8 +787,8 @@ share one keyboard order and one place for state. The design record is
   ]}
   onSubmit={send}
 >
-  <ChatComposerHint>Enter to send · Shift+Enter for a new line</ChatComposerHint>
-  <ChatComposerTrailing>
+  <PromptInputHint>Enter to send · Shift+Enter for a new line</PromptInputHint>
+  <PromptInputTrailing>
     <Select
       aria-label="Model"
       items={models}
@@ -807,17 +807,17 @@ share one keyboard order and one place for state. The design record is
         <SelectEmpty />
       </SelectContent>
     </Select>
-  </ChatComposerTrailing>
-</ChatComposer>
+  </PromptInputTrailing>
+</PromptInput>
 ```
 
 `AssistantView` passes `composerTriggers` to its composer and submits on Enter through the same
 `submitOn` path. `createAssistantViewController()` reads and writes the draft, the model and the
 reasoning choice through the host's cancelable callbacks (`setDraft`, `setModel`, `setReasoning`), and
 provides `focus` and `scrollToEnd`; the root declares `setModel`, `setReasoning` and `focus` for the agent
-bridge. `ComposerPanel` takes `createComposerPanelController()`, the same controller as its `ChatComposer`.
+bridge. `ComposerPanel` takes `createComposerPanelController()`, the same controller as its `PromptInput`.
 `layout="inline"` puts short drafts and actions on the same row, and long drafts keep growing; its external hint appears on focus. The default `stacked` keeps the tool row at the bottom of the writing surface. On narrow screens, attach/input/send share the writing row and model selection sits below it; the supporting hint remains outside the surface and wraps. The `hero` hint retains its visually hidden presentation.
-`layout="hero"` uses the input height of the desktop master blank conversation. `ChatComposerTrailing` composes selection entry points such as provider and model to the left of the send button;
+`layout="hero"` uses the input height of the desktop master blank conversation. `PromptInputTrailing` composes selection entry points such as provider and model to the left of the send button;
 a controlled `Select` can be passed, placing its content upward with `side="top"` and `align="end"`.
 Option sources, current values, and the actual switching of runtime configuration are still the host's responsibility.
 

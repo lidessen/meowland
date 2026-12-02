@@ -138,7 +138,7 @@ test("Assistant draft agent edits use the cancelable host change path", async ()
   );
   try {
     const bridge = createAgentBridge({ root });
-    const composer = bridge.query({ part: "chat-composer" })[0]!;
+    const composer = bridge.query({ part: "prompt-input" })[0]!;
     expect(composer.actions).toContain("setValue");
     expect(composer.actions).not.toContain("submit");
     await expect(

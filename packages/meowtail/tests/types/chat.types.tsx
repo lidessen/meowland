@@ -1,6 +1,6 @@
 import { h, type Child, type ThemeRules } from "meowjsx";
 import {
-  ChatComposer,
+  PromptInput,
   ChatAttachments,
   type ChatAttachmentItem,
   ChatFrame,
@@ -16,7 +16,7 @@ import {
   ChatToolCall,
   ChatSources,
   ChatToolCallDetail,
-  ChatComposerHint,
+  PromptInputHint,
 } from "../../src/index";
 
 const chat: JSX.Element = (
@@ -44,9 +44,9 @@ const chat: JSX.Element = (
         </MessageActionGroup>
       </Message>
     </MessageList>
-    <ChatComposer placeholder="Input" onSubmit={(event) => event.preventDefault()}>
-      <ChatComposerHint>Enter to send</ChatComposerHint>
-    </ChatComposer>
+    <PromptInput placeholder="Input" onSubmit={(event) => event.preventDefault()}>
+      <PromptInputHint>Enter to send</PromptInputHint>
+    </PromptInput>
   </ChatFrame>
 );
 

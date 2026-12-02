@@ -6,9 +6,9 @@ import {
   Icon,
   IconButton,
   MetaRow,
-  ChatComposerHint,
-  ChatComposerSubmitContent,
-  ChatComposerTrailing,
+  PromptInputHint,
+  PromptInputSubmitContent,
+  PromptInputTrailing,
   ComposerPanelMeta,
 } from "meowtail";
 import { MetaRowItem, MetaRowLabel, MetaRowIcon, MetaRowProgress } from "meowtail";
@@ -24,13 +24,13 @@ export function ComposerPage(): Child {
       value="Continue — I'm wondering whether the component set is still too thin, especially for containers. Here's a simple example: if we want to write one…"
       placeholder="Continue, type a message…"
     >
-      <ChatComposerHint id="reference-composer-hint">
+      <PromptInputHint id="reference-composer-hint">
         Enter for a new line · Use Send to submit
-      </ChatComposerHint>
-      <ChatComposerSubmitContent>
+      </PromptInputHint>
+      <PromptInputSubmitContent>
         <Icon name="arrow-up" />
-      </ChatComposerSubmitContent>
-      <ChatComposerTrailing>
+      </PromptInputSubmitContent>
+      <PromptInputTrailing>
         <Button variant="quiet" size="small">
           DeepSeek-V4.1-Flash <Badge tone="accent">1017</Badge>
         </Button>
@@ -40,7 +40,7 @@ export function ComposerPage(): Child {
         <IconButton aria-label="Voice input">
           <Icon name="mic" />
         </IconButton>
-      </ChatComposerTrailing>
+      </PromptInputTrailing>
       <ComposerPanelMeta>
         <MetaRow align="center">
           <MetaRowItem>

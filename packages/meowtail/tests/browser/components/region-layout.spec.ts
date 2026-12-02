@@ -96,7 +96,7 @@ test("workspace regions retain long drafts and reachable input actions in short 
   const geometry = () =>
     page.evaluate(() => {
       const compose = document.querySelector<HTMLElement>('[data-region="compose"]')!;
-      const composer = compose.querySelector<HTMLElement>('[data-slot="chat-composer"]')!;
+      const composer = compose.querySelector<HTMLElement>('[data-slot="prompt-input"]')!;
       const input = compose.querySelector("textarea")!;
       const reading = document.querySelector('[aria-label="Workspace messages"]')!;
       const bounds = compose.getBoundingClientRect();

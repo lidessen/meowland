@@ -98,8 +98,8 @@ for (const scheme of ["light", "dark"]) {
     await expect(selected).toHaveCSS("background-color", selectedSurface);
 
     const input = page.getByRole("textbox", { name: "Message", exact: true });
-    const composer = page.locator('[data-slot="chat-composer"]');
-    const surface = composer.locator('[data-slot="chat-composer-surface"]');
+    const composer = page.locator('[data-slot="prompt-input"]');
+    const surface = composer.locator('[data-slot="prompt-input-surface"]');
     await input.scrollIntoViewIfNeeded();
     await page.mouse.move(0, 0);
     await surface.evaluate(async (element) => {

@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
-import { ChatComposer, ComposerPanel, createChatComposerController } from "../../../src";
+import { PromptInput, ComposerPanel, createChatComposerController } from "../../../src";
 import { createAgentBridge } from "../../../src/agent/bridge";
 import { mountComponent } from "../components/mount";
 
@@ -31,7 +31,7 @@ test("composer controller follows the cancelable input path and disabled state",
   expect(controller.clear()).toBe(false);
   disabled.value = false;
   const bridge = createAgentBridge({ root: view.host });
-  const root = bridge.snapshot().find((node) => node.part === "chat-composer")!;
+  const root = bridge.snapshot().find((node) => node.part === "prompt-input")!;
   expect(root.actions).toContain("setValue");
   expect(root.actions).not.toContain("submit");
   await bridge.act({ targetRef: root.ref, type: "setValue", value: "agent" });
@@ -43,7 +43,7 @@ test("composer controller follows the cancelable input path and disabled state",
 
 test("a controlled composer without an owner callback refuses controller writes", () => {
   const controller = createChatComposerController();
-  const view = mountComponent(<ChatComposer controller={controller} value="host" />);
+  const view = mountComponent(<PromptInput controller={controller} value="host" />);
   expect(controller.setValue("other")).toBe(false);
   expect(controller.getValue()).toBe("host");
   view.unmount();

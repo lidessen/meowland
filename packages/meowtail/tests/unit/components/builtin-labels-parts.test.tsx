@@ -49,7 +49,7 @@ import {
 } from "../../../src/components";
 import {
   ChatAttachments,
-  ChatComposer,
+  PromptInput,
   Conversation,
   MessageList,
   ChatQuestion,
@@ -310,17 +310,17 @@ test("chat copy comes from labels", () => {
   expect(question()).toContain("Needs your answer");
   expect(question({ eyebrow: "Question" })).toContain("Question");
 
-  const composer = html(<ChatComposer />);
+  const composer = html(<PromptInput />);
   expect(composer).toContain('aria-label="Message"');
   expect(composer).toContain('aria-label="Send"');
   expect(composer).toContain('placeholder="Write a message…"');
   const translatedComposer = html(
-    <ChatComposer labels={{ input: "Draft", submit: "Post", placeholder: "Say something" }} />,
+    <PromptInput labels={{ input: "Draft", submit: "Post", placeholder: "Say something" }} />,
   );
   expect(translatedComposer).toContain('aria-label="Draft"');
   expect(translatedComposer).toContain('aria-label="Post"');
   expect(translatedComposer).toContain('placeholder="Say something"');
-  expect(html(<ChatComposer placeholder="Mine" labels={{ placeholder: "Theirs" }} />)).toContain(
+  expect(html(<PromptInput placeholder="Mine" labels={{ placeholder: "Theirs" }} />)).toContain(
     'placeholder="Mine"',
   );
 });

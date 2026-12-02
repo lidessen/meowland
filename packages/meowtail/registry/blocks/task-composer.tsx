@@ -13,7 +13,7 @@ import {
   SelectEmpty,
   ComposerPanel,
   createChatComposerController,
-  type ChatComposerProps,
+  type PromptInputProps,
   Icon,
   IconButton,
   Grid,
@@ -36,9 +36,9 @@ import {
   Text,
   type SelectItemData,
   type ComposerTrigger,
-  ChatComposerHint,
-  ChatComposerAttachments,
-  ChatComposerTrailing,
+  PromptInputHint,
+  PromptInputAttachments,
+  PromptInputTrailing,
 } from "meowtail";
 import { PageHeaderCopy, PageHeaderTitle } from "meowtail";
 import {
@@ -100,7 +100,7 @@ export interface TaskComposerProps {
   placeholder: string;
   /** The draft; the host owns it so it can read references and clear it after creating. */
   value: MaybeSignal<string>;
-  onValueChange: NonNullable<ChatComposerProps["onValueChange"]>;
+  onValueChange: NonNullable<PromptInputProps["onValueChange"]>;
   /** Inline suggestions, such as `@` to reference another record. */
   triggers?: readonly ComposerTrigger[];
   chips?: MaybeSignal<readonly ComposerChip[]>;
@@ -314,8 +314,8 @@ export function TaskComposer(props: TaskComposerProps) {
           if (!busy.value && !empty.value) props.onSubmit();
         }}
       >
-        <ChatComposerHint>{props.hint}</ChatComposerHint>
-        <ChatComposerAttachments>
+        <PromptInputHint>{props.hint}</PromptInputHint>
+        <PromptInputAttachments>
           {props.chips ? (
             <Inline gap="group" wrap role="group" aria-label="Context">
               {keyed(
@@ -333,8 +333,8 @@ export function TaskComposer(props: TaskComposerProps) {
               )}
             </Inline>
           ) : undefined}
-        </ChatComposerAttachments>
-        <ChatComposerTrailing>
+        </PromptInputAttachments>
+        <PromptInputTrailing>
           <Inline gap="group" align="center" wrap>
             {/* With the choices, not beside the text: a narrow composer keeps the whole row for writing. */}
             {mention ? (
@@ -398,7 +398,7 @@ export function TaskComposer(props: TaskComposerProps) {
               </Menu>
             ) : null}
           </Inline>
-        </ChatComposerTrailing>
+        </PromptInputTrailing>
       </ComposerPanel>
       {props.children}
       {props.feedback}

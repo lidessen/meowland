@@ -1,30 +1,30 @@
 import { h, type Context } from "meowjsx";
 import { createPartScope, takeParts, type PartProps } from "../internal/part-scope";
 import {
-  ChatComposer,
+  PromptInput,
   createChatComposerController,
-  type ChatComposerController,
-  type ChatComposerProps,
-} from "./composer";
+  type PromptInputController,
+  type PromptInputProps,
+} from "./prompt-input";
 
-/** Reads and writes the draft; the panel's writing surface is a ChatComposer. */
-export type ComposerPanelController = ChatComposerController;
+/** Reads and writes the draft; the panel's writing surface is a PromptInput. */
+export type ComposerPanelController = PromptInputController;
 export function createComposerPanelController(): ComposerPanelController {
   return createChatComposerController();
 }
 
-export interface ComposerPanelProps extends ChatComposerProps {
+export interface ComposerPanelProps extends PromptInputProps {
   meta?: never;
 }
 
 const panel = createPartScope<Context<typeof ComposerPanel>["parts"]>("ComposerPanel");
 
 /**
- * A ChatComposer and optional page-level meta row. The composer keeps its single
+ * A PromptInput and optional page-level meta row. The composer keeps its single
  * writing surface and external hint; this panel owns the surrounding composition. Its children are
  * the composer's, plus an optional `ComposerPanelMeta` that the panel lifts out below the writing
  * surface.
- * @keyboardFrom ChatComposer
+ * @keyboardFrom PromptInput
  */
 export function ComposerPanel(
   { children, className, ref, ...props }: ComposerPanelProps,
@@ -38,7 +38,7 @@ export function ComposerPanel(
   return (
     <div className={className} data-pattern="composer-panel" ref={[parts.root, ref]}>
       <div ref={parts.surface}>
-        <ChatComposer {...props}>{rest}</ChatComposer>
+        <PromptInput {...props}>{rest}</PromptInput>
       </div>
       <panel.Lift parts={parts}>{meta}</panel.Lift>
     </div>

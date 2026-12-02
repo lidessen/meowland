@@ -7,7 +7,7 @@ const repository = resolve(import.meta.dir, "../../../..");
 // Literals that only appear when the default runtime, a style-props binding or the theme rules stay in.
 const runtimeMarker = "meowjsx renderer received an invalid child";
 const stylePropsMarker = "Invalid style option";
-const themeRulesMarker = '"chat-composer"';
+const themeRulesMarker = '"prompt-input"';
 
 /** The markers a bundle contains, so a failure names them instead of printing the bundle. */
 function found(text: string, markers: readonly string[]): string[] {

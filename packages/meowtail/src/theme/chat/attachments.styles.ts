@@ -1,11 +1,11 @@
 import { css, parts } from "meowcss/meowjsx";
 import { chatTokens, uiTokens } from "../tokens";
 import type { ChatAttachments } from "../../chat/attachments";
-import type { ChatComposer } from "../../chat/composer";
+import type { PromptInput } from "../../chat/prompt-input";
 import type { ImagePreview } from "../../components/image-preview";
 import { ui } from "../utilities";
 const chatAttachmentsPartRefs = parts<typeof ChatAttachments>("chat-attachments");
-const chatComposerPartRefs = parts<typeof ChatComposer>("chat-composer");
+const promptInputPartRefs = parts<typeof PromptInput>("prompt-input");
 const imagePreviewPartRefs = parts<typeof ImagePreview>("image-preview");
 export const chatAttachmentsStyles = css`
   /* Inherit the host's chat palette; do not reset it at the attachment root. */
@@ -244,24 +244,24 @@ export const chatAttachmentsStyles = css`
     }
   }
   /* Composer thumbnails form a rail; sent-message media retains its natural preview. */
-  ${chatComposerPartRefs.attachments} ${chatAttachmentsPartRefs.root} {
+  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.root} {
     margin-top: 0;
     flex-wrap: nowrap;
     gap: 10px;
     overflow-x: auto;
     scrollbar-width: none;
   }
-  ${chatComposerPartRefs.attachments} ${chatAttachmentsPartRefs.root}::-webkit-scrollbar {
+  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.root}::-webkit-scrollbar {
     display: none;
   }
-  ${chatComposerPartRefs.attachments} ${chatAttachmentsPartRefs.entry} {
+  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.entry} {
     flex: none;
   }
-  ${chatComposerPartRefs.attachments} ${chatAttachmentsPartRefs.file} {
+  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.file} {
     border-radius: ${uiTokens.radius.xl};
   }
-  ${chatComposerPartRefs.attachments} ${chatAttachmentsPartRefs.image},
-  ${chatComposerPartRefs.attachments} ${chatAttachmentsPartRefs.preview} {
+  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.image},
+  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.preview} {
     width: 64px;
     height: 64px;
     max-width: 64px;
@@ -269,18 +269,18 @@ export const chatAttachmentsStyles = css`
     object-fit: cover;
   }
   /* The 64px tile is a thumbnail: the preview fills it and crops; the lightbox shows the whole image. */
-  ${chatComposerPartRefs.attachments} ${chatAttachmentsPartRefs.preview} > ${imagePreviewPartRefs.root} {
+  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.preview} > ${imagePreviewPartRefs.root} {
     width: 100%;
     height: 100%;
   }
-  ${chatComposerPartRefs.attachments} ${chatAttachmentsPartRefs.preview} > ${imagePreviewPartRefs.root} > ${imagePreviewPartRefs.image} {
+  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.preview} > ${imagePreviewPartRefs.root} > ${imagePreviewPartRefs.image} {
     object-fit: cover;
   }
-  ${chatComposerPartRefs.attachments} ${chatAttachmentsPartRefs.file}:has(+ ${chatAttachmentsPartRefs.previewButton}) {
+  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.file}:has(+ ${chatAttachmentsPartRefs.previewButton}) {
     border-start-end-radius: 0;
     border-end-end-radius: 0;
   }
-  ${chatComposerPartRefs.attachments} ${chatAttachmentsPartRefs.previewButton} {
+  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.previewButton} {
     border-start-end-radius: ${uiTokens.radius.xl};
     border-end-end-radius: ${uiTokens.radius.xl};
   }

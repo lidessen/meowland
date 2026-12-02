@@ -1,6 +1,6 @@
 import type { AssistantViewController } from "./assistant-controller";
 import type { ComposerTrigger } from "./composer-triggers";
-import type { ChatComposerValueChangeReason } from "./composer";
+import type { PromptInputValueChangeReason } from "./prompt-input";
 import type { SelectValueChangeReason } from "../components/select";
 import type { ChangeDetails } from "../shared/change-details";
 import type { IconName } from "../icons/icon";
@@ -21,7 +21,7 @@ export interface AssistantDraft {
 }
 
 export type AssistantDraftChangeReason =
-  | ChatComposerValueChangeReason
+  | PromptInputValueChangeReason
   | "attachment-add"
   | "attachment-remove"
   | "submit-accepted";

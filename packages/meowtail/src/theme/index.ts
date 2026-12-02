@@ -48,7 +48,7 @@ import { chatHeaderStyles } from "./chat/header.styles";
 import { chatStatusStyles } from "./chat/status.styles";
 import { chatFrameStyles } from "./chat/frame.styles";
 import { messageStyles } from "./chat/message.styles";
-import { chatComposerStyles } from "./chat/composer.styles";
+import { promptInputStyles } from "./chat/prompt-input.styles";
 import { composerPanelStyles } from "./chat/composer-panel.styles";
 import { chatRecordsStyles } from "./chat/records.styles";
 import { codeBlockStyles } from "./components/code-block.styles";
@@ -256,7 +256,7 @@ export const standardThemeStyles = [
   messageStyles,
   proseStyles,
   chatReasoningStyles,
-  chatComposerStyles,
+  promptInputStyles,
   composerPanelStyles,
   chatRecordsStyles,
   chatQuestionStyles,

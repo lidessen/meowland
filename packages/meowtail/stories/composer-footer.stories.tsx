@@ -4,7 +4,7 @@ import { defineStory } from "meowbook";
 import {
   Button,
   ChatAttachments,
-  ChatComposer,
+  PromptInput,
   ChatStatus,
   Select,
   SelectContent,
@@ -16,18 +16,18 @@ import {
   IconButton,
   Inline,
   Stack,
-  ChatComposerHint,
-  ChatComposerTrailing,
-  ChatComposerAttachments,
+  PromptInputHint,
+  PromptInputTrailing,
+  PromptInputAttachments,
 } from "meowtail";
 import { Measure } from "./specimen";
 
 export const ComposerFooterStory = defineStory({
   id: "composer-footer",
-  title: "Chat Composer · Model choice and keyboard hint",
+  title: "Prompt Input · Model choice and keyboard hint",
   group: "Agent and conversation",
   groupOrder: 90,
-  component: "ChatComposer",
+  component: "PromptInput",
   variant: "Stacked footer allocation",
   description:
     "Model choice and a keyboard hint around the writing surface; the hint sits outside its rounded edge.",
@@ -101,7 +101,7 @@ export const ComposerFooterStory = defineStory({
               Toggle attachments
             </Button>
           </Inline>
-          <ChatComposer
+          <PromptInput
             labels={{ input: "Footer draft", submit: "Send draft" }}
             value={draft}
 
@@ -113,7 +113,7 @@ export const ComposerFooterStory = defineStory({
               sentCount.value++;
             }}
           >
-            <ChatComposerHint id="stacked-footer-hint">
+            <PromptInputHint id="stacked-footer-hint">
               {[
                 "Enter for a new line · Use Send to submit. ",
                 <a
@@ -126,9 +126,9 @@ export const ComposerFooterStory = defineStory({
                   Keyboard help
                 </a>,
               ]}
-            </ChatComposerHint>
-            <ChatComposerTrailing>{trailing}</ChatComposerTrailing>
-            <ChatComposerAttachments>
+            </PromptInputHint>
+            <PromptInputTrailing>{trailing}</PromptInputTrailing>
+            <PromptInputAttachments>
               <div hidden={attachmentsHidden}>
                 <ChatAttachments
                   items={[
@@ -141,12 +141,12 @@ export const ComposerFooterStory = defineStory({
                   ]}
                 />
               </div>
-            </ChatComposerAttachments>
+            </PromptInputAttachments>
 
             <IconButton aria-label="Attach files">
               <Icon name="plus" />
             </IconButton>
-          </ChatComposer>
+          </PromptInput>
           <p id="footer-help">
             Help opened: {helpCount}. Submissions: {sentCount}.
           </p>

@@ -8,9 +8,9 @@ import {
   IconButton,
   MetaRow,
   Stack,
-  ChatComposerHint,
-  ChatComposerSubmitContent,
-  ChatComposerTrailing,
+  PromptInputHint,
+  PromptInputSubmitContent,
+  PromptInputTrailing,
   ComposerPanelMeta,
 } from "meowtail";
 import { MetaRowItem, MetaRowLabel, MetaRowIcon, MetaRowProgress } from "meowtail";
@@ -41,20 +41,20 @@ export const ComposerPanelStory = defineStory({
           value="Continue — I'm wondering whether the component set is still too thin, especially for containers."
           placeholder="Continue, type a message…"
         >
-          <ChatComposerHint id="panel-composer-hint">
+          <PromptInputHint id="panel-composer-hint">
             Enter for a new line · Use Send to submit
-          </ChatComposerHint>
-          <ChatComposerSubmitContent>
+          </PromptInputHint>
+          <PromptInputSubmitContent>
             <Icon name="arrow-up" />
-          </ChatComposerSubmitContent>
-          <ChatComposerTrailing>
+          </PromptInputSubmitContent>
+          <PromptInputTrailing>
             <IconButton aria-label="Auto review">
               <Icon name="shield-check" />
             </IconButton>
             <Button variant="quiet" size="small">
               DeepSeek-V4.1-Flash <Badge tone="accent">1017</Badge>
             </Button>
-          </ChatComposerTrailing>
+          </PromptInputTrailing>
           <ComposerPanelMeta>
             <MetaRow align="center">
               <MetaRowItem>

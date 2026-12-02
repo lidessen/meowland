@@ -11,11 +11,11 @@ import {
   ActionRailSubmit,
   ActionRailTrailing,
   Button,
-  ChatComposer,
-  ChatComposerAttachments,
-  ChatComposerHint,
-  ChatComposerSubmitContent,
-  ChatComposerTrailing,
+  PromptInput,
+  PromptInputAttachments,
+  PromptInputHint,
+  PromptInputSubmitContent,
+  PromptInputTrailing,
   Message,
   MessageAvatar,
   MessageFooter,
@@ -103,38 +103,38 @@ test("ChatTask and ChatToolCall lift a footer and a detail out of their content"
   expect(call).not.toContain('data-slot="chat-tool-call-body"');
 });
 
-test("ChatComposer describes its input by the hint part and honors an author id", () => {
+test("PromptInput describes its input by the hint part and honors an author id", () => {
   const generated = render(
-    <ChatComposer>
-      <ChatComposerHint>Enter to send</ChatComposerHint>
-      <ChatComposerAttachments>Files</ChatComposerAttachments>
-      <ChatComposerTrailing>Choices</ChatComposerTrailing>
-      <ChatComposerSubmitContent>Go</ChatComposerSubmitContent>
-    </ChatComposer>,
+    <PromptInput>
+      <PromptInputHint>Enter to send</PromptInputHint>
+      <PromptInputAttachments>Files</PromptInputAttachments>
+      <PromptInputTrailing>Choices</PromptInputTrailing>
+      <PromptInputSubmitContent>Go</PromptInputSubmitContent>
+    </PromptInput>,
   );
   const id = generated.match(/aria-describedby="([^"]+)"/)?.[1];
   expect(id).toBeTruthy();
   expect(generated).toContain(
-    `<span id="${id}" data-slot="chat-composer-hint">Enter to send</span>`,
+    `<span id="${id}" data-slot="prompt-input-hint">Enter to send</span>`,
   );
   inOrder(generated, "Files", "<textarea", "Choices", "Go", "Enter to send");
   const authored = render(
-    <ChatComposer>
-      <ChatComposerHint id="my-hint">Enter to send</ChatComposerHint>
-    </ChatComposer>,
+    <PromptInput>
+      <PromptInputHint id="my-hint">Enter to send</PromptInputHint>
+    </PromptInput>,
   );
   expect(authored).toContain('aria-describedby="my-hint"');
   expect(authored).toContain('id="my-hint"');
-  const bare = render(<ChatComposer />);
+  const bare = render(<PromptInput />);
   expect(bare).not.toContain("aria-describedby");
-  expect(bare).toContain('data-slot="chat-composer-submit"');
+  expect(bare).toContain('data-slot="prompt-input-submit"');
 });
 
 test("ComposerPanel lifts its meta below the writing surface and passes the rest to the composer", () => {
   const html = render(
     <ComposerPanel>
       <ComposerPanelMeta>Facts</ComposerPanelMeta>
-      <ChatComposerHint>Hint</ChatComposerHint>
+      <PromptInputHint>Hint</PromptInputHint>
     </ComposerPanel>,
   );
   inOrder(html, "composer-panel-surface", "Hint", "Facts");
@@ -195,13 +195,13 @@ test("a lifted part inside a wrapper element, Fragment or Signal throws and name
   ).toThrow(message);
   expect(() =>
     render(
-      <ChatComposer>
+      <PromptInput>
         <div>
-          <ChatComposerHint>Hint</ChatComposerHint>
+          <PromptInputHint>Hint</PromptInputHint>
         </div>
-      </ChatComposer>,
+      </PromptInput>,
     ),
-  ).toThrow("ChatComposerHint must be a direct child of ChatComposer");
+  ).toThrow("PromptInputHint must be a direct child of PromptInput");
   expect(() =>
     render(
       <Message role="user" author="Ada">

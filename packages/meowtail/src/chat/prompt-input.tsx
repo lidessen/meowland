@@ -19,34 +19,34 @@ import {
   type ComposerTrigger,
   type ComposerTriggerMatch,
 } from "./composer-triggers";
-import { chatComposerOptions } from "./composer.options";
+import { promptInputOptions } from "./prompt-input.options";
 import { Icon } from "../icons/icon";
 import { createPartScope, takeParts, type PartProps } from "../internal/part-scope";
 
-export type ChatComposerSubmit = (event: SubmitEvent) => void;
-export type ChatComposerInput = (event: Event) => void;
-export type ChatComposerValueChangeReason = InputChangeReason | "suggestion-accept";
-export interface ChatComposerController {
+export type PromptInputSubmit = (event: SubmitEvent) => void;
+export type PromptInputInput = (event: Event) => void;
+export type PromptInputValueChangeReason = InputChangeReason | "suggestion-accept";
+export interface PromptInputController {
   getValue(): string;
   setValue(
     value: string,
-    options?: { reason?: ChatComposerValueChangeReason; event?: Event },
+    options?: { reason?: PromptInputValueChangeReason; event?: Event },
   ): boolean;
   clear(): boolean;
   focus(): boolean;
 }
-const chatComposerController = defineController<ChatComposerController>("ChatComposer", {
+const promptInputController = defineController<PromptInputController>("PromptInput", {
   getValue: "",
   setValue: false,
   clear: false,
   focus: false,
 });
 
-export function createChatComposerController(): ChatComposerController {
-  return chatComposerController.create();
+export function createChatComposerController(): PromptInputController {
+  return promptInputController.create();
 }
 
-export interface ChatComposerLabels {
+export interface PromptInputLabels {
   /** The field's placeholder when `placeholder` is not given. Defaults to "Write a message…". */
   placeholder?: string;
   /** The field's accessible name. Defaults to "Message". */
@@ -61,15 +61,15 @@ export interface ChatComposerLabels {
   suggestionCount?: (label: string, count: number) => string;
 }
 
-export interface ChatComposerProps extends Props {
+export interface PromptInputProps extends Props {
   /** Live built-in copy: the placeholder, accessible names and suggestion status text. */
-  labels?: MaybeSignal<ChatComposerLabels>;
+  labels?: MaybeSignal<PromptInputLabels>;
   /** Controlled text; a Signal stays live. Omit it to keep a local draft that starts at defaultValue. */
   value?: MaybeSignal<string>;
   defaultValue?: string;
   /** Called before an edit, accepted suggestion or controller write; form reset is silent. */
-  onValueChange?: (value: string, details: ChangeDetails<ChatComposerValueChangeReason>) => void;
-  controller?: ChatComposerController;
+  onValueChange?: (value: string, details: ChangeDetails<PromptInputValueChangeReason>) => void;
+  controller?: PromptInputController;
   /** Wins over `labels.placeholder`. */
   placeholder?: MaybeSignal<string>;
   inputLabel?: never;
@@ -95,11 +95,11 @@ export interface ChatComposerProps extends Props {
   suggestionSide?: "top" | "bottom";
   suggestionPlacement?: never;
   loadingMessage?: never;
-  onSubmit?: ChatComposerSubmit;
-  onInput?: ChatComposerInput;
+  onSubmit?: PromptInputSubmit;
+  onInput?: PromptInputInput;
 }
 
-const composer = createPartScope<Context<typeof ChatComposer>["parts"]>("ChatComposer");
+const composer = createPartScope<Context<typeof PromptInput>["parts"]>("PromptInput");
 const composerHint = createContext<string | undefined>(undefined);
 
 interface ActiveTrigger extends ComposerTriggerMatch {
@@ -111,9 +111,9 @@ const sameMatch = (a: ActiveTrigger | null, b: ActiveTrigger | null) =>
 
 /**
  * The message input of a conversation, with attachments, choices, suggestions and send. Compose
- * its regions as direct children: a `ChatComposerAttachments` above the field, a
- * `ChatComposerTrailing` with the choices beside send, a `ChatComposerHint` below the surface
- * (the textarea is described by it automatically) and a `ChatComposerSubmitContent` for the
+ * its regions as direct children: a `PromptInputAttachments` above the field, a
+ * `PromptInputTrailing` with the choices beside send, a `PromptInputHint` below the surface
+ * (the textarea is described by it automatically) and a `PromptInputSubmitContent` for the
  * send button's visible content. The composer lifts them out by component identity; every other
  * child is an action in front of them, such as an attach button.
  * @keyboard ArrowDown, ArrowUp | Move the highlighted suggestion while the list is open.
@@ -122,7 +122,7 @@ const sameMatch = (a: ActiveTrigger | null, b: ActiveTrigger | null) =>
  * @keyboard Enter | Request submission in `submitOn="enter"` mode when no modifier is pressed and no suggestion is accepted.
  * @keyboard Ctrl+Enter, Meta+Enter | Request submission in `submitOn="mod-enter"` mode when Alt is released and no suggestion is accepted.
  */
-export function ChatComposer(
+export function PromptInput(
   {
     value,
     defaultValue,
@@ -142,8 +142,8 @@ export function ChatComposer(
     className,
     ref,
     ...props
-  }: ChatComposerProps,
-  context: Context<typeof ChatComposer>,
+  }: PromptInputProps,
+  context: Context<typeof PromptInput>,
 ) {
   const words = derived(() => unwrap(labels));
   const loadingMessage = derived(() => words.value?.loading ?? "Loading suggestions");
@@ -152,7 +152,7 @@ export function ChatComposer(
   const nodeEnv = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
     ?.NODE_ENV;
   if (controlled && defaultValue !== undefined && nodeEnv !== "production")
-    console.warn("ChatComposer received both value and defaultValue; value owns the state.");
+    console.warn("PromptInput received both value and defaultValue; value owns the state.");
   const local = signal(initial);
   const current = controlled ? value : local;
   const submitBlocked =
@@ -165,7 +165,7 @@ export function ChatComposer(
     Boolean(unwrap(disabled)) || Boolean(unwrap(readOnly)) || Boolean(unwrap(submitDisabled));
   const hasTriggers = triggers.length > 0;
   // Ids only exist where the suggestion list needs them, so plain composers render as before.
-  const baseId = hasTriggers ? elementId("chat-composer") : "";
+  const baseId = hasTriggers ? elementId("prompt-input") : "";
   const listId = `${baseId}-suggestions`;
   let surface: HTMLElement | undefined;
   let field: HTMLTextAreaElement | undefined;
@@ -328,7 +328,7 @@ export function ChatComposer(
 
   const write = (
     text: string,
-    reason: ChatComposerValueChangeReason,
+    reason: PromptInputValueChangeReason,
     event?: Event,
     source?: "agent",
   ) => {
@@ -346,7 +346,7 @@ export function ChatComposer(
     if (!controlled) local.value = text;
     return true;
   };
-  const binding: ChatComposerController = {
+  const binding: PromptInputController = {
     getValue: () => unwrap(current),
     setValue: (text, options) => write(text, options?.reason ?? "imperative", options?.event),
     clear: () => write("", "imperative"),
@@ -362,7 +362,7 @@ export function ChatComposer(
       return focused;
     },
   };
-  context.onCleanup(chatComposerController.bind(controller, binding));
+  context.onCleanup(promptInputController.bind(controller, binding));
   const accept = (suggestion: ComposerSuggestion, event: Event) => {
     const active = match.value;
     const element = field;
@@ -443,15 +443,15 @@ export function ChatComposer(
     rest: leading,
   } = takeParts(
     children,
-    ChatComposerAttachments,
-    ChatComposerTrailing,
-    ChatComposerHint,
-    ChatComposerSubmitContent,
+    PromptInputAttachments,
+    PromptInputTrailing,
+    PromptInputHint,
+    PromptInputSubmitContent,
   );
   // An author's own id on the hint part wins; the textarea references whichever id it has.
   const hintId = hint.length
     ? (((hint[0] as { props: Props }).props.id as string | undefined) ??
-      elementId("chat-composer-hint"))
+      elementId("prompt-input-hint"))
     : undefined;
   const inputRef = (textarea: HTMLTextAreaElement) => {
     field = textarea;
@@ -744,8 +744,8 @@ export function ChatComposer(
   );
 }
 
-ChatComposer.meta = {
-  name: "chat-composer",
+PromptInput.meta = {
+  name: "prompt-input",
   agent: ["setValue", "clear", "focus"],
   parts: [
     "root",
@@ -769,28 +769,28 @@ ChatComposer.meta = {
     "suggestionStatus",
     "announcement",
   ],
-  style: defineStyleProps(chatComposerOptions, {
+  style: defineStyleProps(promptInputOptions, {
     defaults: { layout: "stacked", surface: "default" },
   }),
 } as const;
 
 /** Draft attachments belong to the same writing surface; upload ownership stays with the host. */
-export function ChatComposerAttachments(props: PartProps) {
+export function PromptInputAttachments(props: PartProps) {
   return composer.lifted("attachments", "div", props);
 }
 /**
  * Choices the draft is submitted with (model, project, priority) beside the send action, usually
  * host-controlled Selects; options and state belong to the host.
  */
-export function ChatComposerTrailing(props: PartProps) {
+export function PromptInputTrailing(props: PartProps) {
   return composer.lifted("trailing", "div", props);
 }
 /** Supporting instructions below the writing surface; the textarea is described by it. */
-export function ChatComposerHint(props: PartProps) {
+export function PromptInputHint(props: PartProps) {
   const id = useContext(composerHint) as string | undefined;
   return composer.lifted("hint", "span", { id, ...props });
 }
 /** Visible send content; the accessible name always comes from `labels.submit`. */
-export function ChatComposerSubmitContent(props: PartProps) {
+export function PromptInputSubmitContent(props: PartProps) {
   return composer.lifted("submitContent", "span", props);
 }

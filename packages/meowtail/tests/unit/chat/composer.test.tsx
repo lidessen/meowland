@@ -3,23 +3,23 @@ import { createRuntime, h } from "meowjsx";
 import { unwrap } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import {
-  ChatComposer,
-  ChatComposerAttachments,
-  ChatComposerTrailing,
-  ChatComposerHint,
-} from "../../../src/chat/composer";
+  PromptInput,
+  PromptInputAttachments,
+  PromptInputTrailing,
+  PromptInputHint,
+} from "../../../src/chat/prompt-input";
 import { ChatAttachments } from "../../../src/chat/attachments";
 import { createMeowtail } from "meowtail";
 
 test("composer places supplied attachments within the form without owning uploads", () => {
   const html = createWebRenderer(createRuntime()).renderToHtml(
-    <ChatComposer labels={{ input: "Work draft" }}>
-      <ChatComposerAttachments>
+    <PromptInput labels={{ input: "Work draft" }}>
+      <PromptInputAttachments>
         <span>Materials to send</span>
-      </ChatComposerAttachments>
+      </PromptInputAttachments>
 
       <button type="button">Add materials</button>
-    </ChatComposer>,
+    </PromptInput>,
   );
   expect(html).toContain('aria-label="Work draft"');
   expect(html.indexOf("Materials to send")).toBeLessThan(html.indexOf("<textarea"));
@@ -65,22 +65,22 @@ test("composer keeps writing controls on one surface and its hint after the surf
   const runtime = createRuntime();
   runtime.use(createMeowtail());
   const html = createWebRenderer(runtime).renderToHtml(
-    <ChatComposer labels={{ input: "Work draft" }}>
-      <ChatComposerAttachments>
+    <PromptInput labels={{ input: "Work draft" }}>
+      <PromptInputAttachments>
         <span>Materials to send</span>
-      </ChatComposerAttachments>
-      <ChatComposerTrailing>
+      </PromptInputAttachments>
+      <PromptInputTrailing>
         <span>Selected model</span>
-      </ChatComposerTrailing>
-      <ChatComposerHint id="work-draft-hint">Use Send to submit</ChatComposerHint>
+      </PromptInputTrailing>
+      <PromptInputHint id="work-draft-hint">Use Send to submit</PromptInputHint>
 
       <button type="button">Add materials</button>
-    </ChatComposer>,
+    </PromptInput>,
   );
-  expect(html).toContain('data-slot="chat-composer-surface"');
-  expect(html.match(/data-slot="chat-composer-surface"/g)).toHaveLength(1);
+  expect(html).toContain('data-slot="prompt-input-surface"');
+  expect(html.match(/data-slot="prompt-input-surface"/g)).toHaveLength(1);
   expect(html).toContain('aria-describedby="work-draft-hint"');
-  expect(html).toMatch(/<\/button><\/div><\/div><span(?=[^>]*data-slot="chat-composer-hint")/);
+  expect(html).toMatch(/<\/button><\/div><\/div><span(?=[^>]*data-slot="prompt-input-hint")/);
   expect(html.indexOf("Materials to send")).toBeLessThan(html.indexOf("<textarea"));
   expect(html.indexOf("Selected model")).toBeLessThan(html.indexOf("Use Send to submit"));
   expect(html.endsWith("</span></form>")).toBe(true);

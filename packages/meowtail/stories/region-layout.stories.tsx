@@ -25,14 +25,14 @@ import {
   SelectTrigger,
   SelectValue,
   ChatFrame,
-  ChatComposer,
+  PromptInput,
   Inline,
   Icon,
   IconButton,
   Grid,
   PageFrameHeader,
   PageFrameToolbar,
-  ChatComposerTrailing,
+  PromptInputTrailing,
 } from "meowtail";
 import { PageHeaderCopy, PageHeaderTitle, PageHeaderDescription } from "meowtail";
 import { NavItemLabel } from "meowtail";
@@ -336,7 +336,7 @@ export const WorkspaceRegionStory = defineStory({
                 surface.regions.messages!,
               ),
               render(
-                <ChatComposer
+                <PromptInput
                   labels={{ input: "Workspace draft", submit: "Send" }}
                   layout="stacked"
 
@@ -347,7 +347,7 @@ export const WorkspaceRegionStory = defineStory({
                   }}
                   onSubmit={(event: Event) => event.preventDefault()}
                 >
-                  <ChatComposerTrailing>
+                  <PromptInputTrailing>
                     <Select
                       id="workspace-model"
                       label="Example model"
@@ -365,12 +365,12 @@ export const WorkspaceRegionStory = defineStory({
                         <SelectList />
                       </SelectContent>
                     </Select>
-                  </ChatComposerTrailing>
+                  </PromptInputTrailing>
 
                   <IconButton aria-label="Add material">
                     <Icon name="plus" />
                   </IconButton>
-                </ChatComposer>,
+                </PromptInput>,
                 surface.regions.compose!,
               ),
             ];

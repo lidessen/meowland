@@ -1438,177 +1438,6 @@
     "examples": ["chat-bubble"]
   },
   {
-    "name": "chat-composer",
-    "symbol": "ChatComposer",
-    "description": "The message input of a conversation, with attachments, choices, suggestions and send. Compose its regions as direct children: a `ChatComposerAttachments` above the field, a `ChatComposerTrailing` with the choices beside send, a `ChatComposerHint` below the surface (the textarea is described by it automatically) and a `ChatComposerSubmitContent` for the send button's visible content. The composer lifts them out by component identity; every other child is an action in front of them, such as an attach button.",
-    "status": "Beta",
-    "parts": [
-      "root",
-      "surface",
-      "attachments",
-      "field",
-      "input",
-      "hint",
-      "actions",
-      "trailing",
-      "submit",
-      "submitContent",
-      "suggestions",
-      "suggestionList",
-      "suggestion",
-      "suggestionLeading",
-      "suggestionCopy",
-      "suggestionLabel",
-      "suggestionDescription",
-      "suggestionMeta",
-      "suggestionStatus",
-      "announcement"
-    ],
-    "agentActions": ["setValue", "clear", "focus"],
-    "options": {
-      "layout": {
-        "values": ["stacked", "inline", "hero", "bar"],
-        "default": "stacked"
-      },
-      "surface": {
-        "values": ["default", "none"],
-        "default": "default"
-      }
-    },
-    "dataAttributes": ["data-chat-input", "data-closed", "data-open"],
-    "props": [
-      {
-        "name": "labels",
-        "type": "MaybeSignal<ChatComposerLabels>",
-        "optional": true,
-        "description": "Live built-in copy: the placeholder, accessible names and suggestion status text.",
-        "liveness": "signal"
-      },
-      {
-        "name": "value",
-        "type": "MaybeSignal<string>",
-        "optional": true,
-        "description": "Controlled text; a Signal stays live. Omit it to keep a local draft that starts at defaultValue.",
-        "liveness": "signal"
-      },
-      {
-        "name": "defaultValue",
-        "type": "string",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "onValueChange",
-        "type": "(value: string, details: ChangeDetails<ChatComposerValueChangeReason>) => void",
-        "optional": true,
-        "description": "Called before an edit, accepted suggestion or controller write; form reset is silent.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "controller",
-        "type": "ChatComposerController",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "placeholder",
-        "type": "MaybeSignal<string>",
-        "optional": true,
-        "description": "Wins over `labels.placeholder`.",
-        "liveness": "signal"
-      },
-      {
-        "name": "disabled",
-        "type": "MaybeSignal<boolean>",
-        "optional": true,
-        "default": "false",
-        "liveness": "signal"
-      },
-      {
-        "name": "readOnly",
-        "type": "MaybeSignal<boolean>",
-        "optional": true,
-        "default": "false",
-        "liveness": "signal"
-      },
-      {
-        "name": "submitDisabled",
-        "type": "MaybeSignal<boolean>",
-        "optional": true,
-        "description": "Prevent another submission while keeping the draft editable.",
-        "default": "false",
-        "liveness": "signal"
-      },
-      {
-        "name": "submitOn",
-        "type": "\"none\" | \"enter\" | \"mod-enter\"",
-        "optional": true,
-        "description": "Which key submits: \"none\" (Enter inserts a newline), \"enter\" (Shift+Enter for a newline) or \"mod-enter\" (Cmd+Enter or Ctrl+Enter). A blocked composer swallows the key; IME composition never submits. Fixed for the mount.",
-        "default": "\"none\"",
-        "liveness": "fixed"
-      },
-      {
-        "name": "triggers",
-        "type": "readonly ComposerTrigger[]",
-        "optional": true,
-        "description": "Characters that open host suggestions while writing. Fixed for the mount; use `disabled` on one.",
-        "default": "[]",
-        "liveness": "fixed"
-      },
-      {
-        "name": "suggestionSide",
-        "type": "\"top\" | \"bottom\"",
-        "optional": true,
-        "description": "Where the suggestion list opens relative to the writing surface; it flips when there is no room.",
-        "default": "\"top\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "onSubmit",
-        "type": "ChatComposerSubmit",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "onInput",
-        "type": "ChatComposerInput",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": ["createListbox"],
-    "keyboard": [
-      {
-        "keys": ["ArrowDown", "ArrowUp"],
-        "action": "Move the highlighted suggestion while the list is open."
-      },
-      {
-        "keys": ["Enter", "Tab"],
-        "action": "Accept an available suggestion while the list is open."
-      },
-      {
-        "keys": ["Escape"],
-        "action": "Close the open suggestions."
-      },
-      {
-        "keys": ["Enter"],
-        "action": "Request submission in `submitOn=\"enter\"` mode when no modifier is pressed and no suggestion is accepted."
-      },
-      {
-        "keys": ["Ctrl+Enter", "Meta+Enter"],
-        "action": "Request submission in `submitOn=\"mod-enter\"` mode when Alt is released and no suggestion is accepted."
-      }
-    ],
-    "examples": [
-      "composer-inline",
-      "composer-attachments",
-      "composer-recovery",
-      "composer-extensions",
-      "composer-footer"
-    ]
-  },
-  {
     "name": "chat-frame",
     "symbol": "ChatFrame",
     "description": "The outer surface of a conversation that holds its header, messages and composer.",
@@ -2671,7 +2500,7 @@
   {
     "name": "composer-panel",
     "symbol": "ComposerPanel",
-    "description": "A ChatComposer and optional page-level meta row. The composer keeps its single writing surface and external hint; this panel owns the surrounding composition. Its children are the composer's, plus an optional `ComposerPanelMeta` that the panel lifts out below the writing surface.",
+    "description": "A PromptInput and optional page-level meta row. The composer keeps its single writing surface and external hint; this panel owns the surrounding composition. Its children are the composer's, plus an optional `ComposerPanelMeta` that the panel lifts out below the writing surface.",
     "status": "Beta",
     "parts": ["root", "surface", "meta"],
     "options": {},
@@ -2679,7 +2508,7 @@
     "props": [
       {
         "name": "labels",
-        "type": "MaybeSignal<ChatComposerLabels>",
+        "type": "MaybeSignal<PromptInputLabels>",
         "optional": true,
         "description": "Live built-in copy: the placeholder, accessible names and suggestion status text.",
         "liveness": "signal"
@@ -2699,14 +2528,14 @@
       },
       {
         "name": "onValueChange",
-        "type": "(value: string, details: ChangeDetails<ChatComposerValueChangeReason>) => void",
+        "type": "(value: string, details: ChangeDetails<PromptInputValueChangeReason>) => void",
         "optional": true,
         "description": "Called before an edit, accepted suggestion or controller write; form reset is silent.",
         "liveness": "unknown"
       },
       {
         "name": "controller",
-        "type": "ChatComposerController",
+        "type": "PromptInputController",
         "optional": true,
         "liveness": "unknown"
       },
@@ -2759,13 +2588,13 @@
       },
       {
         "name": "onSubmit",
-        "type": "ChatComposerSubmit",
+        "type": "PromptInputSubmit",
         "optional": true,
         "liveness": "unknown"
       },
       {
         "name": "onInput",
-        "type": "ChatComposerInput",
+        "type": "PromptInputInput",
         "optional": true,
         "liveness": "unknown"
       }
@@ -6028,6 +5857,177 @@
     "behaviors": [],
     "keyboard": [],
     "examples": ["progress-ring", "progress"]
+  },
+  {
+    "name": "prompt-input",
+    "symbol": "PromptInput",
+    "description": "The message input of a conversation, with attachments, choices, suggestions and send. Compose its regions as direct children: a `PromptInputAttachments` above the field, a `PromptInputTrailing` with the choices beside send, a `PromptInputHint` below the surface (the textarea is described by it automatically) and a `PromptInputSubmitContent` for the send button's visible content. The composer lifts them out by component identity; every other child is an action in front of them, such as an attach button.",
+    "status": "Beta",
+    "parts": [
+      "root",
+      "surface",
+      "attachments",
+      "field",
+      "input",
+      "hint",
+      "actions",
+      "trailing",
+      "submit",
+      "submitContent",
+      "suggestions",
+      "suggestionList",
+      "suggestion",
+      "suggestionLeading",
+      "suggestionCopy",
+      "suggestionLabel",
+      "suggestionDescription",
+      "suggestionMeta",
+      "suggestionStatus",
+      "announcement"
+    ],
+    "agentActions": ["setValue", "clear", "focus"],
+    "options": {
+      "layout": {
+        "values": ["stacked", "inline", "hero", "bar"],
+        "default": "stacked"
+      },
+      "surface": {
+        "values": ["default", "none"],
+        "default": "default"
+      }
+    },
+    "dataAttributes": ["data-chat-input", "data-closed", "data-open"],
+    "props": [
+      {
+        "name": "labels",
+        "type": "MaybeSignal<PromptInputLabels>",
+        "optional": true,
+        "description": "Live built-in copy: the placeholder, accessible names and suggestion status text.",
+        "liveness": "signal"
+      },
+      {
+        "name": "value",
+        "type": "MaybeSignal<string>",
+        "optional": true,
+        "description": "Controlled text; a Signal stays live. Omit it to keep a local draft that starts at defaultValue.",
+        "liveness": "signal"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string, details: ChangeDetails<PromptInputValueChangeReason>) => void",
+        "optional": true,
+        "description": "Called before an edit, accepted suggestion or controller write; form reset is silent.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "controller",
+        "type": "PromptInputController",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "placeholder",
+        "type": "MaybeSignal<string>",
+        "optional": true,
+        "description": "Wins over `labels.placeholder`.",
+        "liveness": "signal"
+      },
+      {
+        "name": "disabled",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "readOnly",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "submitDisabled",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "description": "Prevent another submission while keeping the draft editable.",
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "submitOn",
+        "type": "\"none\" | \"enter\" | \"mod-enter\"",
+        "optional": true,
+        "description": "Which key submits: \"none\" (Enter inserts a newline), \"enter\" (Shift+Enter for a newline) or \"mod-enter\" (Cmd+Enter or Ctrl+Enter). A blocked composer swallows the key; IME composition never submits. Fixed for the mount.",
+        "default": "\"none\"",
+        "liveness": "fixed"
+      },
+      {
+        "name": "triggers",
+        "type": "readonly ComposerTrigger[]",
+        "optional": true,
+        "description": "Characters that open host suggestions while writing. Fixed for the mount; use `disabled` on one.",
+        "default": "[]",
+        "liveness": "fixed"
+      },
+      {
+        "name": "suggestionSide",
+        "type": "\"top\" | \"bottom\"",
+        "optional": true,
+        "description": "Where the suggestion list opens relative to the writing surface; it flips when there is no room.",
+        "default": "\"top\"",
+        "liveness": "unknown"
+      },
+      {
+        "name": "onSubmit",
+        "type": "PromptInputSubmit",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "onInput",
+        "type": "PromptInputInput",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": ["createListbox"],
+    "keyboard": [
+      {
+        "keys": ["ArrowDown", "ArrowUp"],
+        "action": "Move the highlighted suggestion while the list is open."
+      },
+      {
+        "keys": ["Enter", "Tab"],
+        "action": "Accept an available suggestion while the list is open."
+      },
+      {
+        "keys": ["Escape"],
+        "action": "Close the open suggestions."
+      },
+      {
+        "keys": ["Enter"],
+        "action": "Request submission in `submitOn=\"enter\"` mode when no modifier is pressed and no suggestion is accepted."
+      },
+      {
+        "keys": ["Ctrl+Enter", "Meta+Enter"],
+        "action": "Request submission in `submitOn=\"mod-enter\"` mode when Alt is released and no suggestion is accepted."
+      }
+    ],
+    "examples": [
+      "composer-inline",
+      "composer-attachments",
+      "composer-recovery",
+      "composer-extensions",
+      "composer-footer"
+    ]
   },
   {
     "name": "prose",

@@ -5,7 +5,7 @@ import type { AssistantComposer } from "../../chat/assistant-composer";
 import type { AssistantMarkdown } from "../../chat/assistant-markdown";
 import type { AssistantQuestionView } from "../../chat/assistant-question";
 import type { AssistantSteps } from "../../chat/assistant-content";
-import type { ChatComposer } from "../../chat/composer";
+import type { PromptInput } from "../../chat/prompt-input";
 import type { ChatHeader } from "../../chat/header";
 import type { Message } from "../../chat/message";
 import type { MessageActions } from "../../chat/message-actions";
@@ -22,7 +22,7 @@ const assistantQuestionPartRefs = parts<typeof AssistantQuestionView>("assistant
 const assistantStepsPartRefs = parts<typeof AssistantSteps>("assistant-steps");
 const assistantViewPartRefs = parts<typeof AssistantView>("assistant-view");
 const buttonPartRefs = parts<typeof Button>("button");
-const chatComposerPartRefs = parts<typeof ChatComposer>("chat-composer");
+const promptInputPartRefs = parts<typeof PromptInput>("prompt-input");
 const chatHeaderPartRefs = parts<typeof ChatHeader>("chat-header");
 const messageActionsPartRefs = parts<typeof MessageActions>("message-actions");
 const messagePartRefs = parts<typeof Message>("message");
@@ -200,7 +200,7 @@ export const assistantStyles = css`
     min-width: 0;
   }
   /* A docked bar: the fill rung with a faint lift off the reading surface. */
-  ${composer} ${chatComposerPartRefs.surface} {
+  ${composer} ${promptInputPartRefs.surface} {
     box-shadow: ${uiTokens.shadow.dock};
   }
   ${trigger} {
@@ -298,7 +298,7 @@ export const assistantStyles = css`
       transition: none;
     }
   }
-  ${composer} ${chatComposerPartRefs.input} {
+  ${composer} ${promptInputPartRefs.input} {
     min-height: 1.6em;
     max-height: min(30dvh, 240px);
     overflow-y: auto;

@@ -1,13 +1,13 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
-import type { NavList } from "../../components/nav-list";
-import { navListOptions } from "../../components/nav-list.options";
+import type { SidebarContent } from "../../components/sidebar-content";
+import { sidebarContentOptions } from "../../components/sidebar-content.options";
 import { ui } from "../utilities";
-const navListPartRefs = parts<typeof NavList>("nav-list");
-const list = (part: keyof typeof navListPartRefs) => navListPartRefs[part];
-const layout = navListOptions.attribute("layout");
+const sidebarContentPartRefs = parts<typeof SidebarContent>("sidebar-content");
+const list = (part: keyof typeof sidebarContentPartRefs) => sidebarContentPartRefs[part];
+const layout = sidebarContentOptions.attribute("layout");
 
-export const navListStyles = css`
+export const sidebarContentStyles = css`
   ${list("root")} {
     box-sizing: border-box;
     display: grid;
@@ -25,7 +25,7 @@ export const navListStyles = css`
     gap: ${uiTokens.space.group};
     min-width: 0;
   }
-  ${list("groupTitle")} {
+  ${list("groupLabel")} {
     margin: 0;
     min-width: 0;
     padding-inline: ${uiTokens.space.group};
@@ -37,7 +37,7 @@ export const navListStyles = css`
     line-height: ${uiTokens.type.line.caption};
     overflow-wrap: anywhere;
   }
-  ${list("list")} {
+  ${list("menu")} {
     display: grid;
     gap: 2px;
     margin: 0;
@@ -46,12 +46,12 @@ export const navListStyles = css`
     list-style: none;
   }
   /* The native list item is structural only; the row itself is the labelled part. */
-  ${list("list")} > li {
+  ${list("menu")} > li {
     display: grid;
     min-width: 0;
   }
 
-  ${list("item")} {
+  ${list("menuButton")} {
     box-sizing: border-box;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto auto;
@@ -73,28 +73,28 @@ export const navListStyles = css`
     text-decoration: none;
     cursor: pointer;
   }
-  ${list("item")}:focus-visible {
+  ${list("menuButton")}:focus-visible {
     ${ui.focus.ring}
   }
-  ${list("item")}:is([aria-current="page"], [aria-current="location"], [aria-current="true"]) {
+  ${list("menuButton")}:is([aria-current="page"], [aria-current="location"], [aria-current="true"]) {
     color: ${uiTokens.ink.primary};
     background: ${uiTokens.accent.selected};
     font-weight: ${uiTokens.type.weight.medium};
   }
   @media (hover: hover) {
-    ${list("item")}:hover:not(:disabled):not([aria-disabled="true"]):not(:is([aria-current="page"], [aria-current="location"], [aria-current="true"])) {
+    ${list("menuButton")}:hover:not(:disabled):not([aria-disabled="true"]):not(:is([aria-current="page"], [aria-current="location"], [aria-current="true"])) {
       background: ${uiTokens.state.hover};
     }
   }
-  ${list("item")}:is(:disabled, [aria-disabled="true"]) {
+  ${list("menuButton")}:is(:disabled, [aria-disabled="true"]) {
     color: ${uiTokens.ink.tertiary};
     cursor: not-allowed;
   }
-  ${list("item")}:is(:disabled, [aria-disabled="true"]) ${list("description")} {
+  ${list("menuButton")}:is(:disabled, [aria-disabled="true"]) ${list("menuDescription")} {
     color: inherit;
   }
 
-  ${list("icon")} {
+  ${list("menuIcon")} {
     grid-area: icon;
     display: inline-flex;
     align-items: center;
@@ -107,18 +107,18 @@ export const navListStyles = css`
     margin-inline-end: ${uiTokens.space.group};
     color: inherit;
   }
-  ${list("icon")} svg {
+  ${list("menuIcon")} svg {
     display: block;
     width: ${uiTokens.icon.size};
     height: ${uiTokens.icon.size};
   }
-  ${list("label")} {
+  ${list("menuLabel")} {
     grid-area: label;
     align-self: center;
     min-width: 0;
     overflow-wrap: anywhere;
   }
-  ${list("description")} {
+  ${list("menuDescription")} {
     grid-area: description;
     align-self: start;
     min-width: 0;
@@ -128,7 +128,7 @@ export const navListStyles = css`
     line-height: ${uiTokens.type.line.caption};
     overflow-wrap: anywhere;
   }
-  ${list("badge")} {
+  ${list("menuBadge")} {
     grid-area: badge;
     align-self: center;
     justify-self: end;
@@ -139,7 +139,7 @@ export const navListStyles = css`
     line-height: ${uiTokens.type.line.caption};
     overflow-wrap: anywhere;
   }
-  ${list("meta")} {
+  ${list("menuMeta")} {
     grid-area: meta;
     align-self: center;
     justify-self: end;
@@ -153,24 +153,24 @@ export const navListStyles = css`
   }
 
   @media (pointer: coarse) {
-    ${list("item")} {
+    ${list("menuButton")} {
       min-height: 44px;
     }
   }
 
   /* Rail and bar drop badge, meta, description and group titles; the label stays the item's
      accessible name (the item carries it as aria-label). */
-  ${list("root")}:is([${layout}="rail"], [${layout}="bar"]) :is(${list("badge")}, ${list("meta")}, ${list("description")}, ${list("groupTitle")}) {
+  ${list("root")}:is([${layout}="rail"], [${layout}="bar"]) :is(${list("menuBadge")}, ${list("menuMeta")}, ${list("menuDescription")}, ${list("groupLabel")}) {
     display: none;
   }
-  ${list("root")}:is([${layout}="rail"], [${layout}="bar"]) ${list("icon")} {
+  ${list("root")}:is([${layout}="rail"], [${layout}="bar"]) ${list("menuIcon")} {
     align-self: center;
     margin: 0;
     height: ${uiTokens.icon.size};
   }
 
   /* Rail: one square icon target per item in a narrow column. */
-  ${list("root")}[${layout}="rail"] ${list("item")} {
+  ${list("root")}[${layout}="rail"] ${list("menuButton")} {
     grid-template-columns: auto;
     grid-template-areas: "icon";
     place-content: center;
@@ -182,12 +182,12 @@ export const navListStyles = css`
     justify-self: center;
   }
   @media (pointer: coarse) {
-    ${list("root")}[${layout}="rail"] ${list("item")} {
+    ${list("root")}[${layout}="rail"] ${list("menuButton")} {
       width: ${uiTokens.control.large};
       height: ${uiTokens.control.large};
     }
   }
-  ${list("root")}[${layout}="rail"] ${list("label")} {
+  ${list("root")}[${layout}="rail"] ${list("menuLabel")} {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -195,7 +195,7 @@ export const navListStyles = css`
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  ${list("root")}[${layout}="rail"] ${list("list")} > li {
+  ${list("root")}[${layout}="rail"] ${list("menu")} > li {
     justify-items: center;
   }
 
@@ -214,17 +214,17 @@ export const navListStyles = css`
   ${list("root")}[${layout}="bar"]::-webkit-scrollbar {
     display: none;
   }
-  ${list("root")}[${layout}="bar"] :is(${list("group")}, ${list("list")}) {
+  ${list("root")}[${layout}="bar"] :is(${list("group")}, ${list("menu")}) {
     display: flex;
     flex: 1 0 auto;
     align-items: stretch;
     gap: 0;
   }
-  ${list("root")}[${layout}="bar"] ${list("list")} > li {
+  ${list("root")}[${layout}="bar"] ${list("menu")} > li {
     display: flex;
     flex: 1 0 auto;
   }
-  ${list("root")}[${layout}="bar"] ${list("item")} {
+  ${list("root")}[${layout}="bar"] ${list("menuButton")} {
     grid-template-columns: auto;
     grid-template-areas:
       "icon"
@@ -236,14 +236,14 @@ export const navListStyles = css`
     min-height: ${uiTokens.control.large};
     padding: 4px 2px;
   }
-  ${list("root")}[${layout}="bar"] ${list("label")} {
+  ${list("root")}[${layout}="bar"] ${list("menuLabel")} {
     color: ${uiTokens.ink.secondary};
     font-size: ${uiTokens.type.micro};
     line-height: ${uiTokens.type.line.micro};
     white-space: nowrap;
     overflow-wrap: normal;
   }
-  ${list("root")}[${layout}="bar"] ${list("item")}:is([aria-current="page"], [aria-current="location"], [aria-current="true"]) ${list("label")} {
+  ${list("root")}[${layout}="bar"] ${list("menuButton")}:is([aria-current="page"], [aria-current="location"], [aria-current="true"]) ${list("menuLabel")} {
     color: ${uiTokens.ink.primary};
   }
 `;

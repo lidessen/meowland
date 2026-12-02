@@ -63,8 +63,6 @@ const retiredProps = new Set([
  */
 export const retiredPropMarkers: Readonly<Record<string, readonly string[]>> = {
   Chart: ["missingLabel", "dataLabel", "categoryLabel", "hint"],
-  NavItemBadge: ["tone"],
-  NavListItemBadge: ["tone"],
   ResourceCard: ["tone"],
 };
 

@@ -14,10 +14,10 @@ import {
   DialogHeaderIdentity,
   DialogHeaderActions,
   Icon,
-  NavItem,
-  NavItemIcon,
-  NavItemLabel,
-  NavItemBadge,
+  SidebarMenuButton,
+  SidebarMenuIcon,
+  SidebarMenuLabel,
+  SidebarMenuBadge,
   Stack,
   StatusDot,
   PageFrameHeader,
@@ -53,14 +53,14 @@ export const InitiallyOpenDrawerStory = defineStory({
                 </DialogHeader>
               </PageFrameHeader>
 
-              <NavItem
+              <SidebarMenuButton
                 onClick={() => {
                   open.value = false;
                 }}
                 current
               >
-                <NavItemLabel>{"Current workspace"}</NavItemLabel>
-              </NavItem>
+                <SidebarMenuLabel>{"Current workspace"}</SidebarMenuLabel>
+              </SidebarMenuButton>
             </PageFrame>
           </DrawerContent>
         </Drawer>
@@ -124,75 +124,75 @@ export const DrawerStory = defineStory({
               </PageFrameHeader>
 
               <Stack gap="group">
-                <NavItem
+                <SidebarMenuButton
                   onClick={() => {
                     open.value = false;
                   }}
                   current
                 >
-                  <NavItemIcon>{<Icon name="message-square" />}</NavItemIcon>
-                  <NavItemLabel>{"Chat"}</NavItemLabel>
-                </NavItem>
-                <NavItem
+                  <SidebarMenuIcon>{<Icon name="message-square" />}</SidebarMenuIcon>
+                  <SidebarMenuLabel>{"Chat"}</SidebarMenuLabel>
+                </SidebarMenuButton>
+                <SidebarMenuButton
                   onClick={() => {
                     open.value = false;
                   }}
                 >
-                  <NavItemIcon>{<Icon name="file-text" />}</NavItemIcon>
-                  <NavItemLabel>{"Memory and knowledge"}</NavItemLabel>
-                </NavItem>
-                <NavItem
+                  <SidebarMenuIcon>{<Icon name="file-text" />}</SidebarMenuIcon>
+                  <SidebarMenuLabel>{"Memory and knowledge"}</SidebarMenuLabel>
+                </SidebarMenuButton>
+                <SidebarMenuButton
                   onClick={() => {
                     open.value = false;
                   }}
                 >
-                  <NavItemIcon>{<Icon name="network" />}</NavItemIcon>
-                  <NavItemLabel>{"Services"}</NavItemLabel>
-                </NavItem>
-                <NavItem
+                  <SidebarMenuIcon>{<Icon name="network" />}</SidebarMenuIcon>
+                  <SidebarMenuLabel>{"Services"}</SidebarMenuLabel>
+                </SidebarMenuButton>
+                <SidebarMenuButton
                   onClick={() => {
                     open.value = false;
                   }}
                 >
-                  <NavItemIcon>{<Icon name="message-square" />}</NavItemIcon>
-                  <NavItemLabel>{"Messaging"}</NavItemLabel>
-                </NavItem>
-                <NavItem
+                  <SidebarMenuIcon>{<Icon name="message-square" />}</SidebarMenuIcon>
+                  <SidebarMenuLabel>{"Messaging"}</SidebarMenuLabel>
+                </SidebarMenuButton>
+                <SidebarMenuButton
                   onClick={() => {
                     open.value = false;
                   }}
                 >
-                  <NavItemIcon>{<Icon name="list-checks" />}</NavItemIcon>
-                  <NavItemLabel>{"Reminders"}</NavItemLabel>
-                  <NavItemBadge>
+                  <SidebarMenuIcon>{<Icon name="list-checks" />}</SidebarMenuIcon>
+                  <SidebarMenuLabel>{"Reminders"}</SidebarMenuLabel>
+                  <SidebarMenuBadge>
                     {
                       <Badge size="small" tone="warning">
                         1
                       </Badge>
                     }
-                  </NavItemBadge>
-                </NavItem>
+                  </SidebarMenuBadge>
+                </SidebarMenuButton>
                 {Array.from({ length: 8 }, (_, i) => (
-                  <NavItem
+                  <SidebarMenuButton
                     onClick={() => {
                       open.value = false;
                     }}
                   >
-                    <NavItemIcon>{<Icon name="file-text" />}</NavItemIcon>
-                    <NavItemLabel>{`Authorized sample extension ${i + 1}`}</NavItemLabel>
-                  </NavItem>
+                    <SidebarMenuIcon>{<Icon name="file-text" />}</SidebarMenuIcon>
+                    <SidebarMenuLabel>{`Authorized sample extension ${i + 1}`}</SidebarMenuLabel>
+                  </SidebarMenuButton>
                 ))}
                 <span>
                   <StatusDot status="success" /> Runtime connected
                 </span>
-                <NavItem
+                <SidebarMenuButton
                   onClick={() => {
                     open.value = false;
                   }}
                 >
-                  <NavItemIcon>{<Icon name="settings" />}</NavItemIcon>
-                  <NavItemLabel>{"Settings"}</NavItemLabel>
-                </NavItem>
+                  <SidebarMenuIcon>{<Icon name="settings" />}</SidebarMenuIcon>
+                  <SidebarMenuLabel>{"Settings"}</SidebarMenuLabel>
+                </SidebarMenuButton>
               </Stack>
             </PageFrame>
           </DrawerContent>

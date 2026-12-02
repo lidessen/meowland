@@ -22,8 +22,14 @@ export const SidebarStory = defineStory({
   component: "Sidebar",
   variant: "Header, search, groups and footer",
   description:
-    "A sidebar on the canvas: the workspace row, a command trigger, a NavList whose Inbox count asks for attention, and a status card pinned at the bottom while the list scrolls. Routing and the narrow-screen layout stay with the host.",
-  covers: ["header", "search", "scrolling body", "pinned footer", "NavList badgeTone accent"],
+    "A sidebar on the canvas: the workspace row, a command trigger, a SidebarContent whose Inbox count asks for attention, and a status card pinned at the bottom while the list scrolls. Routing and the narrow-screen layout stay with the host.",
+  covers: [
+    "header",
+    "search",
+    "scrolling body",
+    "pinned footer",
+    "SidebarContent badgeTone accent",
+  ],
   render: () => (
     <div
       style={{

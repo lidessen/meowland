@@ -18,7 +18,7 @@ The source component or host remains responsible for the underlying fact.
 
 ## List entries: keep with distinct jobs
 
-Use `Item` for a selectable or navigable item in a `NavList`, menu, or other list, and for a
+Use `Item` for a selectable or navigable item in a `SidebarContent`, menu, or other list, and for a
 key/value or expandable detail row (`ItemLine` and `ItemPanel`) inside `ItemGroup` or alone as a summary.
 Use `ResourceLink` for an actionable reference to an openable file, record, or artifact.
 

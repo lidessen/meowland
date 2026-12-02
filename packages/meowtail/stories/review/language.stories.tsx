@@ -36,7 +36,7 @@ import {
   FieldError,
   FieldLabel,
   Input,
-  NavItem,
+  SidebarMenuButton,
   NativeSelect,
   NativeSelectOption,
   Separator,
@@ -47,7 +47,7 @@ import {
   PageFrameHeader,
 } from "meowtail";
 import { AlertTitle, AlertDescription } from "meowtail";
-import { NavItemIcon, NavItemLabel, NavItemBadge } from "meowtail";
+import { SidebarMenuIcon, SidebarMenuLabel, SidebarMenuBadge } from "meowtail";
 import { Note } from "../specimen";
 import { Icon } from "meowtail/icons";
 import { chatTokens, uiTokens } from "meowtail/theme";
@@ -60,7 +60,14 @@ export const DesignLanguageStory = defineStory({
   variant: "Design overview",
   description:
     "One standard theme: light and dark are explicit schemes; auto follows the system preference. Compare action hierarchy, current activity and readable states without losing input.",
-  covers: ["theme switching", "retained input", "Card", "NavItem", "Separator", "icon Button"],
+  covers: [
+    "theme switching",
+    "retained input",
+    "Card",
+    "SidebarMenuButton",
+    "Separator",
+    "icon Button",
+  ],
   render: () => (
     <div className="language-board">
       <header className="language-heading">
@@ -329,21 +336,21 @@ export const DesignLanguageStory = defineStory({
               Navigation and feedback <small>Navigation & feedback</small>
             </h3>
             <div className="workshop-navigation">
-              <NavItem current>
-                <NavItemIcon>
+              <SidebarMenuButton current>
+                <SidebarMenuIcon>
                   <Icon name="folder" />
-                </NavItemIcon>
-                <NavItemLabel>{"Design component language"}</NavItemLabel>
-                <NavItemBadge>
+                </SidebarMenuIcon>
+                <SidebarMenuLabel>{"Design component language"}</SidebarMenuLabel>
+                <SidebarMenuBadge>
                   <Badge>3</Badge>
-                </NavItemBadge>
-              </NavItem>
-              <NavItem>
-                <NavItemIcon>
+                </SidebarMenuBadge>
+              </SidebarMenuButton>
+              <SidebarMenuButton>
+                <SidebarMenuIcon>
                   <Icon name="file" />
-                </NavItemIcon>
-                <NavItemLabel>{"Review today's changes"}</NavItemLabel>
-              </NavItem>
+                </SidebarMenuIcon>
+                <SidebarMenuLabel>{"Review today's changes"}</SidebarMenuLabel>
+              </SidebarMenuButton>
             </div>
             <Separator />
             <div className="workshop-row">

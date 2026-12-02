@@ -1,7 +1,7 @@
 import {
   NavigationData,
-  type BlockNavigationGroup as NavListGroup,
-  type BlockNavigationItem as NavListItem,
+  type BlockNavigationGroup as SidebarGroup,
+  type BlockNavigationItem,
 } from "./navigation-data";
 import { h, type Child, type ComponentRenderContext } from "meowjsx";
 import { isSignal, mapSignal, signal, type MaybeSignal } from "meowjsx/signal";
@@ -30,13 +30,13 @@ export interface ConsoleShellProps {
   workspace: string;
   navigationLabel: string;
   /** Sidebar groups (for example work, setup, projects); fixed for the mount. */
-  navigation: readonly NavListGroup[];
+  navigation: readonly SidebarGroup[];
   /** The phone tab bar: at most five destinations, each with an icon and a short label. */
-  tabs: readonly NavListItem[];
+  tabs: readonly BlockNavigationItem[];
   /** The tab that stands for every destination the tab bar leaves out, such as More. */
   overflowTabId?: string;
   activeId?: MaybeSignal<string>;
-  onSelect?: (item: NavListItem) => void;
+  onSelect?: (item: BlockNavigationItem) => void;
   onCreate?: () => void;
   createLabel?: string;
   onCommand?: () => void;

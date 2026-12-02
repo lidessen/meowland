@@ -11,15 +11,16 @@ import {
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
 import { elementId } from "../shared/element-id";
+import { useSidebarMenuParts } from "./sidebar-content";
 
-type NavItemParts = {
-  [K in keyof Context<typeof NavItem>["parts"]]: PartDescriptor<string, string>;
+type MenuButtonParts = {
+  [K in keyof Context<typeof SidebarMenuButton>["parts"]]: PartDescriptor<string, string>;
 };
-export interface NavItemState {
+export interface SidebarMenuButtonState {
   readonly current: ReadableSignal<boolean>;
   readonly disabled: ReadableSignal<boolean>;
 }
-export interface NavItemProps extends Props {
+export interface SidebarMenuButtonProps extends Props {
   current?: MaybeSignal<boolean>;
   disabled?: MaybeSignal<boolean>;
   active?: never;
@@ -28,27 +29,22 @@ export interface NavItemProps extends Props {
   badge?: never;
   href?: never;
   as?: never;
-  render?: (props: Props, state: NavItemState) => Child;
+  render?: (props: Props, state: SidebarMenuButtonState) => Child;
 }
-export interface NavItemPartProps extends Props {
-  render?: (props: Props, state: NavItemState) => Child;
-}
-export interface NavItemBadgeProps extends NavItemPartProps {
-  /** Retired. Render an accent `Badge` inside the part instead. */
-  tone?: never;
+export interface SidebarMenuPartProps extends Props {
+  render?: (props: Props, state: SidebarMenuButtonState) => Child;
 }
 interface ItemScope {
-  parts: NavItemParts;
-  state: NavItemState;
+  parts: MenuButtonParts;
+  state: SidebarMenuButtonState;
   labels: ReturnType<typeof signal<readonly MaybeSignal<string>[]>>;
   descriptions: ReturnType<typeof signal<readonly MaybeSignal<string>[]>>;
   add(target: "labels" | "descriptions", id: MaybeSignal<string>): () => void;
 }
-export const navItemPresentation = createContext<NavItemParts | null>(null);
 const itemContext = createContext<ItemScope | null>(null);
 function useItem(): ItemScope {
   const item = useContext(itemContext);
-  if (!item) throw new Error("NavItem parts require a NavItem");
+  if (!item) throw new Error("SidebarMenuButton parts require a SidebarMenuButton");
   return item;
 }
 
@@ -57,12 +53,12 @@ function useItem(): ItemScope {
  * @keyboard Enter, Space | Activate an enabled default navigation button.
  * @keyboard Enter | Follow an enabled item rendered as a native link.
  */
-export function NavItem(
-  { children, current = false, disabled = false, render, ref, ...props }: NavItemProps,
-  context: Context<typeof NavItem>,
+export function SidebarMenuButton(
+  { children, current = false, disabled = false, render, ref, ...props }: SidebarMenuButtonProps,
+  context: Context<typeof SidebarMenuButton>,
 ) {
-  const parts = useContext(navItemPresentation) ?? context.parts;
-  const state: NavItemState = {
+  const parts = useSidebarMenuParts() ?? context.parts;
+  const state: SidebarMenuButtonState = {
     current: derived(() => !!unwrap(current)),
     disabled: derived(() => !!unwrap(disabled)),
   };
@@ -117,11 +113,7 @@ export function NavItem(
     "data-disabled": derived(() => (state.disabled.value ? "" : undefined)),
     onClick,
     ref: [composePartRef(parts.root), ref],
-    children: (
-      <navItemPresentation.Provider value={null}>
-        <itemContext.Provider value={scope}>{children}</itemContext.Provider>
-      </navItemPresentation.Provider>
-    ),
+    children: <itemContext.Provider value={scope}>{children}</itemContext.Provider>,
   };
   if (render)
     return render(
@@ -136,12 +128,12 @@ export function NavItem(
     );
   return <button {...bindings} type={props.type ?? "button"} disabled={state.disabled} />;
 }
-NavItem.meta = {
-  name: "nav-item",
+SidebarMenuButton.meta = {
+  name: "sidebar-menu-button",
   parts: ["root", "icon", "label", "description", "badge", "meta"],
 } as const;
 
-function part(name: "icon" | "badge" | "meta", props: NavItemPartProps) {
+function part(name: "icon" | "badge" | "meta", props: SidebarMenuPartProps) {
   const item = useItem();
   const { render, ref, ...rest } = props;
   const bindings: Props = {
@@ -151,18 +143,21 @@ function part(name: "icon" | "badge" | "meta", props: NavItemPartProps) {
   };
   return render ? render(bindings, item.state) : <span {...bindings} />;
 }
-export function NavItemIcon(props: NavItemPartProps) {
+export function SidebarMenuIcon(props: SidebarMenuPartProps) {
   return part("icon", props);
 }
-export function NavItemBadge(props: NavItemBadgeProps) {
+export function SidebarMenuBadge(props: SidebarMenuPartProps) {
   return part("badge", props);
 }
-export function NavItemMeta(props: NavItemPartProps) {
+export function SidebarMenuMeta(props: SidebarMenuPartProps) {
   return part("meta", props);
 }
-function textPart(name: "label" | "description", { render, ref, id, ...props }: NavItemPartProps) {
+function textPart(
+  name: "label" | "description",
+  { render, ref, id, ...props }: SidebarMenuPartProps,
+) {
   const item = useItem();
-  const idValue = (id ?? elementId(`nav-item-${name}`)) as MaybeSignal<string>;
+  const idValue = (id ?? elementId(`sidebar-menu-button-${name}`)) as MaybeSignal<string>;
   const release = item.add(name === "label" ? "labels" : "descriptions", idValue);
   const bindings: Props = {
     ...props,
@@ -176,9 +171,9 @@ function textPart(name: "label" | "description", { render, ref, id, ...props }: 
     throw error;
   }
 }
-export function NavItemLabel(props: NavItemPartProps) {
+export function SidebarMenuLabel(props: SidebarMenuPartProps) {
   return textPart("label", props);
 }
-export function NavItemDescription(props: NavItemPartProps) {
+export function SidebarMenuDescription(props: SidebarMenuPartProps) {
   return textPart("description", props);
 }

@@ -2,16 +2,17 @@ import { h, type Child } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import {
   Badge,
-  NavList,
-  NavListGroup,
-  NavListGroupTitle,
-  NavListList,
-  NavListItem,
-  NavListItemIcon,
-  NavListItemLabel,
-  NavListItemDescription,
-  NavListItemBadge,
-  NavListItemMeta,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarMenuIcon,
+  SidebarMenuLabel,
+  SidebarMenuDescription,
+  SidebarMenuBadge,
+  SidebarMenuMeta,
 } from "meowtail";
 
 /** Data owned by the block host; the primitive itself remains composable. */
@@ -40,51 +41,53 @@ export function NavigationData(props: {
   className?: string;
 }) {
   return (
-    <NavList aria-label={props.label} layout={props.layout} className={props.className}>
+    <SidebarContent aria-label={props.label} layout={props.layout} className={props.className}>
       {props.groups.map((group) => (
-        <NavListGroup id={group.id}>
+        <SidebarGroup id={group.id}>
           {group.label !== undefined && group.label !== null && group.label !== false ? (
-            <NavListGroupTitle>{group.label}</NavListGroupTitle>
+            <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
           ) : null}
-          <NavListList>
+          <SidebarMenu>
             {group.items.map((item) => (
-              <NavListItem
-                current={derived(() => unwrap(props.activeId) === item.id)}
-                disabled={item.disabled}
-                onClick={item.href === undefined ? () => props.onSelect?.(item) : undefined}
-                render={
-                  item.href !== undefined
-                    ? (bindings) => <a {...bindings} href={item.href} />
-                    : undefined
-                }
-              >
-                {item.icon !== undefined && item.icon !== null && item.icon !== false ? (
-                  <NavListItemIcon>{item.icon}</NavListItemIcon>
-                ) : null}
-                <NavListItemLabel>{item.label}</NavListItemLabel>
-                {item.description !== undefined &&
-                item.description !== null &&
-                item.description !== false ? (
-                  <NavListItemDescription>{item.description}</NavListItemDescription>
-                ) : null}
-                {item.badge !== undefined && item.badge !== null && item.badge !== false ? (
-                  <NavListItemBadge>
-                    {item.badgeTone === "accent" &&
-                    (typeof item.badge === "string" || typeof item.badge === "number") ? (
-                      <Badge tone="accent">{item.badge}</Badge>
-                    ) : (
-                      item.badge
-                    )}
-                  </NavListItemBadge>
-                ) : null}
-                {item.meta !== undefined && item.meta !== null && item.meta !== false ? (
-                  <NavListItemMeta>{item.meta}</NavListItemMeta>
-                ) : null}
-              </NavListItem>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  current={derived(() => unwrap(props.activeId) === item.id)}
+                  disabled={item.disabled}
+                  onClick={item.href === undefined ? () => props.onSelect?.(item) : undefined}
+                  render={
+                    item.href !== undefined
+                      ? (bindings) => <a {...bindings} href={item.href} />
+                      : undefined
+                  }
+                >
+                  {item.icon !== undefined && item.icon !== null && item.icon !== false ? (
+                    <SidebarMenuIcon>{item.icon}</SidebarMenuIcon>
+                  ) : null}
+                  <SidebarMenuLabel>{item.label}</SidebarMenuLabel>
+                  {item.description !== undefined &&
+                  item.description !== null &&
+                  item.description !== false ? (
+                    <SidebarMenuDescription>{item.description}</SidebarMenuDescription>
+                  ) : null}
+                  {item.badge !== undefined && item.badge !== null && item.badge !== false ? (
+                    <SidebarMenuBadge>
+                      {item.badgeTone === "accent" &&
+                      (typeof item.badge === "string" || typeof item.badge === "number") ? (
+                        <Badge tone="accent">{item.badge}</Badge>
+                      ) : (
+                        item.badge
+                      )}
+                    </SidebarMenuBadge>
+                  ) : null}
+                  {item.meta !== undefined && item.meta !== null && item.meta !== false ? (
+                    <SidebarMenuMeta>{item.meta}</SidebarMenuMeta>
+                  ) : null}
+                </SidebarMenuButton>
+              </SidebarMenuItem>
             ))}
-          </NavListList>
-        </NavListGroup>
+          </SidebarMenu>
+        </SidebarGroup>
       ))}
-    </NavList>
+    </SidebarContent>
   );
 }

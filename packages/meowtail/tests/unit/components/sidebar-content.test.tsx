@@ -5,8 +5,8 @@ import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { createMeowtail } from "meowtail";
 import {
-  NavigationData as NavList,
-  type BlockNavigationItem as NavListItem,
+  NavigationData as SidebarContent,
+  type BlockNavigationItem,
 } from "../../../registry/blocks/navigation-data";
 
 const dom = new Window() as unknown as Record<string, unknown>;
@@ -47,11 +47,13 @@ function mount(node: unknown) {
   };
 }
 
-const navGroups = (items: readonly NavListItem[], label = "Components") => [{ label, items }];
+const navGroups = (items: readonly BlockNavigationItem[], label = "Components") => [
+  { label, items },
+];
 
-test("NavList renders a labelled nav landmark with groups and item slots", () => {
+test("SidebarContent renders a labelled nav landmark with groups and item slots", () => {
   const html = renderer().renderToHtml(
-    <NavList
+    <SidebarContent
       label="Documentation"
       className="host-nav"
       groups={[
@@ -80,51 +82,51 @@ test("NavList renders a labelled nav landmark with groups and item slots", () =>
   );
   expect(html).toContain('class="host-nav"');
   expect(html).toContain('aria-label="Documentation"');
-  expect(html).toContain('data-slot="nav-list"');
+  expect(html).toContain('data-slot="sidebar-content"');
   for (const part of [
     "root",
     "group",
-    "groupTitle",
-    "list",
-    "item",
-    "icon",
-    "label",
-    "badge",
-    "meta",
-    "description",
+    "group-label",
+    "menu",
+    "menu-button",
+    "menu-icon",
+    "menu-label",
+    "menu-badge",
+    "menu-meta",
+    "menu-description",
   ])
     expect(html).toContain(
-      `data-slot="${part === "root" ? "nav-list" : part === "groupTitle" ? "nav-list-group-title" : `nav-list-${part}`}"`,
+      `data-slot="${part === "root" ? "sidebar-content" : `sidebar-content-${part}`}"`,
     );
-  expect(html).toContain('<section id="overview" data-slot="nav-list-group">');
-  expect(html).toContain('<h2 data-slot="nav-list-group-title">Overview</h2>');
-  expect([...html.matchAll(/data-slot="nav-list-group-title"/g)]).toHaveLength(2);
-  expect([...html.matchAll(/data-slot="nav-list-item"/g)]).toHaveLength(3);
+  expect(html).toContain('<section id="overview" data-slot="sidebar-content-group">');
+  expect(html).toContain('<h2 data-slot="sidebar-content-group-label">Overview</h2>');
+  expect([...html.matchAll(/data-slot="sidebar-content-group-label"/g)]).toHaveLength(2);
+  expect([...html.matchAll(/data-slot="sidebar-content-menu-button"/g)]).toHaveLength(3);
   expect(html).toMatch(/<a(?=[^>]*href="#home")/);
   expect(html).toContain('type="button"');
-  expect(html.indexOf('data-slot="nav-list-group-title"')).toBeLessThan(
-    html.indexOf('data-slot="nav-list-list"'),
+  expect(html.indexOf('data-slot="sidebar-content-group-label"')).toBeLessThan(
+    html.indexOf('data-slot="sidebar-content-menu"'),
   );
-  expect(html.indexOf('data-slot="nav-list-list"')).toBeLessThan(
-    html.indexOf('data-slot="nav-list-item"'),
+  expect(html.indexOf('data-slot="sidebar-content-menu"')).toBeLessThan(
+    html.indexOf('data-slot="sidebar-content-menu-button"'),
   );
   expect(html).toContain("Start here.");
 });
 
 test("activeId marks exactly one item as the current page", () => {
-  const items: readonly NavListItem[] = [
+  const items: readonly BlockNavigationItem[] = [
     { id: "page", label: "Page", href: "#page" },
     { id: "section", label: "Section", href: "#section" },
     { id: "palette", label: "Open command palette" },
   ];
   const link = renderer().renderToHtml(
-    <NavList label="Components" activeId="section" groups={navGroups(items)} />,
+    <SidebarContent label="Components" activeId="section" groups={navGroups(items)} />,
   );
   expect([...link.matchAll(/aria-current="page"/g)]).toHaveLength(1);
   expect(link).toMatch(/<a(?=[^>]*href="#section")(?=[^>]*aria-current="page")/);
 
   const button = renderer().renderToHtml(
-    <NavList label="Actions" activeId="palette" groups={navGroups(items, "Actions")} />,
+    <SidebarContent label="Actions" activeId="palette" groups={navGroups(items, "Actions")} />,
   );
   expect([...button.matchAll(/aria-current="page"/g)]).toHaveLength(1);
   expect(button).toMatch(/<button(?=[^>]*type="button")(?=[^>]*aria-current="page")/);
@@ -133,7 +135,7 @@ test("activeId marks exactly one item as the current page", () => {
 test("activeId accepts a Signal and keeps aria-current live without rebuilding the rows", async () => {
   const active = signal("page");
   const view = mount(
-    <NavList
+    <SidebarContent
       label="Components"
       activeId={active}
       groups={navGroups([
@@ -157,9 +159,9 @@ test("activeId accepts a Signal and keeps aria-current live without rebuilding t
 });
 
 test("items without href are buttons that call onSelect; anchors leave routing to the host", () => {
-  const selected: NavListItem[] = [];
+  const selected: BlockNavigationItem[] = [];
   const view = mount(
-    <NavList
+    <SidebarContent
       label="Actions"
       onSelect={(item) => selected.push(item)}
       groups={navGroups(
@@ -171,11 +173,15 @@ test("items without href are buttons that call onSelect; anchors leave routing t
       )}
     />,
   );
-  const button = view.host.querySelector<HTMLButtonElement>('button[data-slot="nav-list-item"]')!;
+  const button = view.host.querySelector<HTMLButtonElement>(
+    'button[data-slot="sidebar-content-menu-button"]',
+  )!;
   button.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
   expect(selected.map((item) => item.id)).toEqual(["palette"]);
 
-  const anchor = view.host.querySelector<HTMLAnchorElement>('a[data-slot="nav-list-item"]')!;
+  const anchor = view.host.querySelector<HTMLAnchorElement>(
+    'a[data-slot="sidebar-content-menu-button"]',
+  )!;
   const click = new MouseEvent("click", { bubbles: true, cancelable: true });
   anchor.dispatchEvent(click);
   expect(click.defaultPrevented).toBe(false);
@@ -184,9 +190,9 @@ test("items without href are buttons that call onSelect; anchors leave routing t
 });
 
 test("disabled items keep their place, leave the tab order and ignore activation", () => {
-  const selected: NavListItem[] = [];
+  const selected: BlockNavigationItem[] = [];
   const view = mount(
-    <NavList
+    <SidebarContent
       label="Workspaces"
       onSelect={(item) => selected.push(item)}
       groups={navGroups(
@@ -200,7 +206,7 @@ test("disabled items keep their place, leave the tab order and ignore activation
     />,
   );
   const blockedLink = view.host.querySelector<HTMLAnchorElement>(
-    'a[data-slot="nav-list-item"][aria-disabled="true"]',
+    'a[data-slot="sidebar-content-menu-button"][aria-disabled="true"]',
   )!;
   expect(blockedLink.getAttribute("tabindex")).toBe("-1");
   expect(blockedLink.textContent).toContain("Blocked link");
@@ -210,14 +216,14 @@ test("disabled items keep their place, leave the tab order and ignore activation
   expect(selected).toHaveLength(0);
 
   const blockedButton = view.host.querySelector<HTMLButtonElement>(
-    'button[data-slot="nav-list-item"][disabled]',
+    'button[data-slot="sidebar-content-menu-button"][disabled]',
   )!;
   expect(blockedButton.disabled).toBe(true);
   blockedButton.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
   expect(selected).toHaveLength(0);
 
   const openButton = view.host.querySelector<HTMLButtonElement>(
-    'button[data-slot="nav-list-item"]:not([disabled])',
+    'button[data-slot="sidebar-content-menu-button"]:not([disabled])',
   )!;
   openButton.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
   expect(selected.map((item) => item.id)).toEqual(["open"]);
@@ -230,7 +236,7 @@ test("long labels, descriptions and child labels stay inside the item", () => {
   const longDescription =
     "A supporting description that is also long enough to wrap inside a narrow sidebar.";
   const html = renderer().renderToHtml(
-    <NavList
+    <SidebarContent
       label="Long labels"
       groups={navGroups([
         { id: "long", label: longLabel, href: "#long", description: longDescription },
@@ -243,26 +249,26 @@ test("long labels, descriptions and child labels stay inside the item", () => {
   expect(html).toContain("<strong>Rich label</strong>");
 });
 
-test("an empty nav list still exposes its landmark", () => {
-  const html = renderer().renderToHtml(<NavList label="Empty navigation" groups={[]} />);
+test("an empty sidebar content still exposes its landmark", () => {
+  const html = renderer().renderToHtml(<SidebarContent label="Empty navigation" groups={[]} />);
   expect(html).toContain('aria-label="Empty navigation"');
-  expect(html).not.toContain('data-slot="nav-list-item"');
+  expect(html).not.toContain('data-slot="sidebar-content-menu-button"');
 });
 
-test("NavList layout is a live style option on the root", async () => {
+test("SidebarContent layout is a live style option on the root", async () => {
   const layout = signal<"list" | "rail" | "bar">("list");
   const { host, unmount } = mount(
-    h(NavList, {
+    h(SidebarContent, {
       label: "Main",
       layout,
       groups: [{ items: [{ id: "a", label: "Alpha", href: "/a", icon: "A" }] }],
     }),
   );
-  const root = host.querySelector('[data-slot="nav-list"]')!;
-  expect(root.getAttribute("data-option-nav-list-layout")).toBe("list");
+  const root = host.querySelector('[data-slot="sidebar-content"]')!;
+  expect(root.getAttribute("data-option-sidebar-content-layout")).toBe("list");
   layout.value = "bar";
   await Promise.resolve();
-  expect(root.getAttribute("data-option-nav-list-layout")).toBe("bar");
+  expect(root.getAttribute("data-option-sidebar-content-layout")).toBe("bar");
   // A compact layout keeps the label as the item's accessible name.
   const labelledBy = host.querySelector("a")!.getAttribute("aria-labelledby");
   expect(labelledBy).not.toBeNull();

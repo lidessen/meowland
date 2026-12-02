@@ -3,7 +3,7 @@ import { signal, mapSignal } from "meowjsx/signal";
 import { render } from "meowjsx/web";
 import { defineStory } from "meowbook";
 import {
-  NavItem,
+  SidebarMenuButton,
   Conversation,
   Input,
   PageFrame,
@@ -34,7 +34,7 @@ import {
   PromptInputTrailing,
 } from "meowtail";
 import { PageHeaderCopy, PageHeaderTitle, PageHeaderDescription } from "meowtail";
-import { NavItemLabel } from "meowtail";
+import { SidebarMenuLabel } from "meowtail";
 import { standardTheme, uiTokens } from "meowtail/theme";
 import { applyTheme } from "meowcss/web";
 
@@ -104,15 +104,15 @@ export const RegionLayoutStory = defineStory({
               render(
                 <Stack gap="group">
                   {Array.from({ length: 35 }, (_, i) => (
-                    <NavItem
+                    <SidebarMenuButton
                       onClick={() => {
                         selected.value = i;
                         surface.showGroup("detail");
                       }}
                       current={mapSignal(selected, (value) => value === i)}
                     >
-                      <NavItemLabel>{`Conversation ${i + 1}`}</NavItemLabel>
-                    </NavItem>
+                      <SidebarMenuLabel>{`Conversation ${i + 1}`}</SidebarMenuLabel>
+                    </SidebarMenuButton>
                   ))}
                 </Stack>,
                 surface.regions.list!,
@@ -425,14 +425,14 @@ export const NavigationRegionStory = defineStory({
               render(
                 <Grid minColumnWidth="compact" gap="group">
                   {Array.from({ length: 5 }, (_, i) => (
-                    <NavItem
+                    <SidebarMenuButton
                       onClick={() => {
                         selected.value = i;
                       }}
                       current={mapSignal(selected, (value) => value === i)}
                     >
-                      <NavItemLabel>{`Category ${i + 1}`}</NavItemLabel>
-                    </NavItem>
+                      <SidebarMenuLabel>{`Category ${i + 1}`}</SidebarMenuLabel>
+                    </SidebarMenuButton>
                   ))}
                 </Grid>,
                 surface.regions.navigation!,

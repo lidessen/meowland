@@ -1,7 +1,7 @@
 import {
   NavigationData,
-  type BlockNavigationGroup as NavListGroup,
-  type BlockNavigationItem as NavListItem,
+  type BlockNavigationGroup as SidebarGroup,
+  type BlockNavigationItem,
 } from "./navigation-data";
 import { h, keyed, type Child } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
@@ -29,9 +29,9 @@ export interface ListAndDetailProps {
   onSearchValueChange?: SearchInputProps["onValueChange"];
   listLabel: string;
   /** Groups are fixed for the mount; the host owns filtering and remounting. */
-  groups: readonly NavListGroup[];
+  groups: readonly SidebarGroup[];
   activeId?: MaybeSignal<string>;
-  onSelect?: (item: NavListItem) => void;
+  onSelect?: (item: BlockNavigationItem) => void;
   detailTitle: Child;
   metadata: MaybeSignal<readonly BlockMetaItem[]>;
   actions?: Child;

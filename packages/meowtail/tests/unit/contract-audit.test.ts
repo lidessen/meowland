@@ -351,12 +351,7 @@ test("a retired prop must stay typed never on the symbol's props type", () => {
 });
 
 test("every retired prop of the published release is marked in the current sources", async () => {
-  expect(Object.keys(retiredPropMarkers).sort()).toEqual([
-    "Chart",
-    "NavItemBadge",
-    "NavListItemBadge",
-    "ResourceCard",
-  ]);
+  expect(Object.keys(retiredPropMarkers).sort()).toEqual(["Chart", "ResourceCard"]);
   const current = await audit();
   expect(current.violations.filter((finding) => finding.kind === "retired-marker")).toEqual([]);
 });

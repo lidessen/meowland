@@ -413,24 +413,26 @@ Name a `Toolbar` with `aria-label` or `aria-labelledby`. `ToolbarGroup` groups a
 `ToolbarSeparator` divides them, and `ToolbarItem` reuses Button; its `render` can forward
 the bindings to a native link. Ordinary native buttons and links also work as children.
 
-`NavList` composes navigation landmarks from groups and lists. Each `NavListItem` uses
-the same behavior as a standalone `NavItem`: it is a button by default and can forward its
-bindings through `render` to a native link. `NavListItemLabel` supplies its accessible name,
+`SidebarContent` composes navigation landmarks from groups and lists. Each `SidebarMenuItem` wraps a
+`SidebarMenuButton`, which works the same standalone: it is a button by default and can forward its
+bindings through `render` to a native link. `SidebarMenuLabel` supplies its accessible name,
 including in the compact rail layout. Use `current` for the current page, or set
 `aria-current="location"` explicitly for an in-page location. The `list`, `rail`, and `bar`
 layouts retain the same destinations; the bar scrolls horizontally when needed.
 
 ```tsx
-<NavList aria-label="Documentation" layout="list">
-  <NavListGroup>
-    <NavListGroupTitle>Getting started</NavListGroupTitle>
-    <NavListList>
-      <NavListItem current render={(props) => <a {...props} href="/guide" />}>
-        <NavListItemLabel>Guide</NavListItemLabel>
-      </NavListItem>
-    </NavListList>
-  </NavListGroup>
-</NavList>
+<SidebarContent aria-label="Documentation" layout="list">
+  <SidebarGroup>
+    <SidebarGroupLabel>Getting started</SidebarGroupLabel>
+    <SidebarMenu>
+      <SidebarMenuItem>
+        <SidebarMenuButton current render={(props) => <a {...props} href="/guide" />}>
+          <SidebarMenuLabel>Guide</SidebarMenuLabel>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+    </SidebarMenu>
+  </SidebarGroup>
+</SidebarContent>
 ```
 
 `Toolbar` is horizontal by default and allows wrapping; `orientation="vertical"` arranges it vertically; orientation is fixed for the mount. It provides one Tab stop for its own buttons and for the action set of native input-like buttons and links with href; arrow keys, Home / End move within the current set, and horizontal orientation respects RTL. Native Input, Textarea, NativeSelect, and composite controls that manage their own keyboard keep independent Tab stops and editing keys; nested Toolbars do not consume them twice. Entries that are hidden, disabled, inert, or explicitly set to `tabIndex=-1` by the author are excluded from the action set, and dynamic membership changes do not steal focus. Enter / Space still activate along native control behavior, and complex inputs are not automatically folded into an overflow menu; unmounting restores the tabindex values this component managed and preserves the caller's subsequent valid attributes.
@@ -643,7 +645,7 @@ refuses edits, and excludes the validation carrier from form constraints while a
 
 - Basics: Button, Card, Badge, Avatar, Input, NumberInput,
   Textarea, NativeSelect, Field, SearchInput, Slider, Progress, Link, Collapsible, Accordion, Table,
-  Separator, NavItem, Empty.
+  Separator, SidebarMenuButton, Empty.
 - Dialogs: Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose.
 - Chat: ChatFrame, ChatHeader, ChatStatus, Conversation, MessageList, Message, ChatBubble,
   MessageActions, PromptInput, Tool, Attachments, ChatProcess, ChatSources.
@@ -971,7 +973,7 @@ mint actions and selected rows, compact system typography, quiet borders, and so
 It supports light, dark and system appearance, with no additional fonts or business-specific markup.
 It shares the standard component styles; the theme supplies `ottrUiTokenValues` (compiled as
 `ottrUiTokens`) and keeps the large control size available for touch layouts. A workbench built on
-it composes `NavList` and `AppBar` for the shell, `Item` links with a leading `StatusDot` for
+it composes `SidebarContent` and `AppBar` for the shell, `Item` links with a leading `StatusDot` for
 master-detail lists, `Status` beside detail titles, `Stat` in `Card`s for overview figures and
 `ComposerPanel` with menu actions for record creation.
 

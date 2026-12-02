@@ -1112,86 +1112,6 @@
       "source": "src/components/native-select.tsx"
     },
     {
-      "name": "nav-item",
-      "symbol": "NavItem",
-      "source": "src/components/nav-item.tsx"
-    },
-    {
-      "name": "nav-item-badge",
-      "symbol": "NavItemBadge",
-      "source": "src/components/nav-item.tsx"
-    },
-    {
-      "name": "nav-item-description",
-      "symbol": "NavItemDescription",
-      "source": "src/components/nav-item.tsx"
-    },
-    {
-      "name": "nav-item-icon",
-      "symbol": "NavItemIcon",
-      "source": "src/components/nav-item.tsx"
-    },
-    {
-      "name": "nav-item-label",
-      "symbol": "NavItemLabel",
-      "source": "src/components/nav-item.tsx"
-    },
-    {
-      "name": "nav-item-meta",
-      "symbol": "NavItemMeta",
-      "source": "src/components/nav-item.tsx"
-    },
-    {
-      "name": "nav-list",
-      "symbol": "NavList",
-      "source": "src/components/nav-list.tsx"
-    },
-    {
-      "name": "nav-list-group",
-      "symbol": "NavListGroup",
-      "source": "src/components/nav-list.tsx"
-    },
-    {
-      "name": "nav-list-group-title",
-      "symbol": "NavListGroupTitle",
-      "source": "src/components/nav-list.tsx"
-    },
-    {
-      "name": "nav-list-item",
-      "symbol": "NavListItem",
-      "source": "src/components/nav-list.tsx"
-    },
-    {
-      "name": "nav-list-item-badge",
-      "symbol": "NavListItemBadge",
-      "source": "src/components/nav-list.tsx"
-    },
-    {
-      "name": "nav-list-item-description",
-      "symbol": "NavListItemDescription",
-      "source": "src/components/nav-list.tsx"
-    },
-    {
-      "name": "nav-list-item-icon",
-      "symbol": "NavListItemIcon",
-      "source": "src/components/nav-list.tsx"
-    },
-    {
-      "name": "nav-list-item-label",
-      "symbol": "NavListItemLabel",
-      "source": "src/components/nav-list.tsx"
-    },
-    {
-      "name": "nav-list-item-meta",
-      "symbol": "NavListItemMeta",
-      "source": "src/components/nav-list.tsx"
-    },
-    {
-      "name": "nav-list-list",
-      "symbol": "NavListList",
-      "source": "src/components/nav-list.tsx"
-    },
-    {
       "name": "navigation-rail",
       "symbol": "NavigationRail",
       "source": "src/components/navigation-rail.tsx"
@@ -1872,14 +1792,69 @@
       "source": "src/components/sidebar.tsx"
     },
     {
+      "name": "sidebar-content",
+      "symbol": "SidebarContent",
+      "source": "src/components/sidebar-content.tsx"
+    },
+    {
       "name": "sidebar-footer",
       "symbol": "SidebarFooter",
       "source": "src/components/sidebar.tsx"
     },
     {
+      "name": "sidebar-group",
+      "symbol": "SidebarGroup",
+      "source": "src/components/sidebar-content.tsx"
+    },
+    {
+      "name": "sidebar-group-label",
+      "symbol": "SidebarGroupLabel",
+      "source": "src/components/sidebar-content.tsx"
+    },
+    {
       "name": "sidebar-header",
       "symbol": "SidebarHeader",
       "source": "src/components/sidebar.tsx"
+    },
+    {
+      "name": "sidebar-menu",
+      "symbol": "SidebarMenu",
+      "source": "src/components/sidebar-content.tsx"
+    },
+    {
+      "name": "sidebar-menu-badge",
+      "symbol": "SidebarMenuBadge",
+      "source": "src/components/sidebar-menu-button.tsx"
+    },
+    {
+      "name": "sidebar-menu-button",
+      "symbol": "SidebarMenuButton",
+      "source": "src/components/sidebar-menu-button.tsx"
+    },
+    {
+      "name": "sidebar-menu-description",
+      "symbol": "SidebarMenuDescription",
+      "source": "src/components/sidebar-menu-button.tsx"
+    },
+    {
+      "name": "sidebar-menu-icon",
+      "symbol": "SidebarMenuIcon",
+      "source": "src/components/sidebar-menu-button.tsx"
+    },
+    {
+      "name": "sidebar-menu-item",
+      "symbol": "SidebarMenuItem",
+      "source": "src/components/sidebar-content.tsx"
+    },
+    {
+      "name": "sidebar-menu-label",
+      "symbol": "SidebarMenuLabel",
+      "source": "src/components/sidebar-menu-button.tsx"
+    },
+    {
+      "name": "sidebar-menu-meta",
+      "symbol": "SidebarMenuMeta",
+      "source": "src/components/sidebar-menu-button.tsx"
     },
     {
       "name": "sidebar-search",

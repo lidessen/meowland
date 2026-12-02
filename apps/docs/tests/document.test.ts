@@ -111,10 +111,10 @@ describe("the page document", () => {
 
   test("the rail leads entry pages and packages with icons and marks component groups", () => {
     const html = document("components/button");
-    expect(html.match(/data-slot="nav-list-icon"/g)).toHaveLength(4 + packages.length);
+    expect(html.match(/data-slot="sidebar-content-menu-icon"/g)).toHaveLength(4 + packages.length);
     expect(html).toContain('class="meow-icon docs-nav-group-icon"');
     expect(html).toMatch(
-      /nav-list-group-title"><button[^>]*aria-expanded="true"[^>]*><svg[^>]*docs-nav-group-icon[\s\S]*?<span>Basic controls<\/span>/,
+      /sidebar-content-group-label"><button[^>]*aria-expanded="true"[^>]*><svg[^>]*docs-nav-group-icon[\s\S]*?<span>Basic controls<\/span>/,
     );
   });
 
@@ -130,21 +130,21 @@ describe("the page document", () => {
     expect(html).toContain('.replace(/\\s+/g, "")');
   });
 
-  test("the rail is one NavList landmark with labelled groups", () => {
+  test("the rail is one SidebarContent landmark with labelled groups", () => {
     const html = document("components/button");
-    expect(html).toContain('data-slot="nav-list"');
+    expect(html).toContain('data-slot="sidebar-content"');
     expect(html).toContain('aria-label="Documentation"');
-    expect(html).toContain('data-slot="nav-list-group-title"');
+    expect(html).toContain('data-slot="sidebar-content-group-label"');
     expect(html).toContain("Start here");
     expect(html).toContain("Packages");
     expect(html).toContain("Basic controls");
-    expect(html).toContain('data-slot="nav-list-item"');
+    expect(html).toContain('data-slot="sidebar-content-menu-button"');
   });
 
   test("the current page is marked in the rail", () => {
     const html = document("components/button");
     expect(html).toMatch(/<a(?=[^>]*href="\/components\/button\/")(?=[^>]*aria-current="page")/);
-    const navStart = html.indexOf('data-slot="nav-list"');
+    const navStart = html.indexOf('data-slot="sidebar-content"');
     const nav = html.slice(navStart, html.indexOf("</nav>", navStart));
     expect([...nav.matchAll(/aria-current="page"/g)]).toHaveLength(1);
   });
@@ -155,12 +155,12 @@ describe("the page document", () => {
     expect(html).toContain("Basic controls");
   });
 
-  test("the catalog filter runs against the NavList DOM in the page", () => {
+  test("the catalog filter runs against the SidebarContent DOM in the page", () => {
     const html = document("components/button");
     expect(html).toContain("docs-catalog-empty");
     expect(html).toMatch(/<script>[\s\S]*search-input-control[\s\S]*<\/script>/);
-    expect(html).toMatch(/<script>[\s\S]*nav-list-item[\s\S]*<\/script>/);
-    expect(html).toMatch(/<script>[\s\S]*nav-list-group[\s\S]*<\/script>/);
+    expect(html).toMatch(/<script>[\s\S]*sidebar-content-menu-button[\s\S]*<\/script>/);
+    expect(html).toMatch(/<script>[\s\S]*sidebar-content-group[\s\S]*<\/script>/);
   });
 
   test("navigation stays reachable without JavaScript and has one disclosure control", () => {
@@ -168,7 +168,7 @@ describe("the page document", () => {
     expect(html).toMatch(/<aside[^>]*id="docs-navigation"[^>]*>/);
     expect(html).not.toMatch(/<aside[^>]*\shidden/);
     expect(html).toMatch(/<button[^>]*aria-controls="docs-navigation"[^>]*hidden/);
-    expect([...html.matchAll(/data-slot="nav-list"/g)]).toHaveLength(1);
+    expect([...html.matchAll(/data-slot="sidebar-content"/g)]).toHaveLength(1);
   });
 });
 

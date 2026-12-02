@@ -10,13 +10,13 @@ import {
   standardOptions,
   uiTokens,
 } from "meowtail/theme";
-import type { Button, Collapsible, NavList, SearchInput } from "meowtail";
+import type { Button, Collapsible, SidebarContent, SearchInput } from "meowtail";
 import { buttonOptions } from "meowtail";
 export const inspectionHeight = tokenRef("workshop", "inspection", "height");
 
 const button = parts<typeof Button>("button");
 const collapsible = parts<typeof Collapsible>("collapsible");
-const navList = parts<typeof NavList>("nav-list");
+const sidebarContent = parts<typeof SidebarContent>("sidebar-content");
 const searchInput = parts<typeof SearchInput>("search-input");
 
 /** The Meowtail themes that can paint the gallery's own chrome; standard when none is named. */
@@ -186,22 +186,22 @@ a {
   scrollbar-width: thin;
   scrollbar-color: ${uiTokens.line.edge} transparent;
 }
-/* NavList keeps its rows, titles and selection; the catalog only sets the density. */
-#catalog ${navList.root} {
+/* SidebarContent keeps its rows, titles and selection; the catalog only sets the density. */
+#catalog ${sidebarContent.root} {
   gap: 20px;
   font-size: ${uiTokens.type.label};
 }
-#catalog ${navList.group} {
+#catalog ${sidebarContent.group} {
   gap: 2px;
 }
-#catalog ${navList.groupTitle} {
+#catalog ${sidebarContent.groupLabel} {
   padding-block: 0 6px;
 }
-#catalog ${navList.item} {
+#catalog ${sidebarContent.menuButton} {
   min-height: 32px;
   color: ${uiTokens.ink.secondary};
 }
-#catalog ${navList.item}[aria-current="page"] {
+#catalog ${sidebarContent.menuButton}[aria-current="page"] {
   color: ${uiTokens.ink.primary};
 }
 .catalog-empty {

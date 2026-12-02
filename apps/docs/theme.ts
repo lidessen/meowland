@@ -4,7 +4,7 @@ import { blockStyles } from "./block-styles";
 import type {
   Breadcrumb,
   CodeBlock,
-  NavList,
+  SidebarContent,
   Page,
   PageHeader,
   Prose,
@@ -27,7 +27,7 @@ import {
 
 const breadcrumb = parts<typeof Breadcrumb>("breadcrumb");
 const codeBlock = parts<typeof CodeBlock>("code-block");
-const navList = parts<typeof NavList>("nav-list");
+const sidebarContent = parts<typeof SidebarContent>("sidebar-content");
 const page = parts<typeof Page>("page");
 const pageHeader = parts<typeof PageHeader>("page-header");
 const prose = parts<typeof Prose>("prose");
@@ -215,49 +215,49 @@ export const docsStyles = css`
     scrollbar-width: thin;
     scrollbar-color: ${uiTokens.line.edge} transparent;
   }
-  /* NavList keeps its own rows, group titles, radius and selection; the
+  /* SidebarContent keeps its own rows, group titles, radius and selection; the
      sidebar only sets density. */
-  .docs-catalog ${navList.root} {
+  .docs-catalog ${sidebarContent.root} {
     gap: 4px;
     font-size: ${uiTokens.type.label};
   }
   /* Entry pages and packages keep their own breathing room; folded groups sit close together. */
-  .docs-catalog ${navList.group}:not(:has(.docs-nav-toggle)) {
+  .docs-catalog ${sidebarContent.group}:not(:has(.docs-nav-toggle)) {
     margin-bottom: 16px;
   }
-  .docs-catalog ${navList.group}:has(.docs-nav-toggle) ${navList.list} {
+  .docs-catalog ${sidebarContent.group}:has(.docs-nav-toggle) ${sidebarContent.menu} {
     margin-bottom: 12px;
   }
-  .docs-catalog ${navList.group} {
+  .docs-catalog ${sidebarContent.group} {
     gap: 2px;
   }
-  .docs-catalog ${navList.groupTitle} {
+  .docs-catalog ${sidebarContent.groupLabel} {
     padding-block: 0 6px;
   }
-  .docs-catalog ${navList.item} {
+  .docs-catalog ${sidebarContent.menuButton} {
     min-height: 32px;
     color: ${uiTokens.ink.secondary};
   }
-  .docs-catalog ${navList.item}[aria-current="page"] {
+  .docs-catalog ${sidebarContent.menuButton}[aria-current="page"] {
     color: ${uiTokens.ink.primary};
   }
   /* Entry pages and packages lead with their icon; it takes the accent where the reader is. */
-  .docs-catalog ${navList.icon} {
+  .docs-catalog ${sidebarContent.menuIcon} {
     color: ${uiTokens.ink.tertiary};
     transition: color ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
-  .docs-catalog ${navList.item}:hover ${navList.icon} {
+  .docs-catalog ${sidebarContent.menuButton}:hover ${sidebarContent.menuIcon} {
     color: ${uiTokens.ink.secondary};
   }
-  .docs-catalog ${navList.item}[aria-current="page"] ${navList.icon} {
+  .docs-catalog ${sidebarContent.menuButton}[aria-current="page"] ${sidebarContent.menuIcon} {
     color: ${uiTokens.accent.ink};
   }
   /* A component group names itself with an icon and hangs its rows on a guide line. */
   /* A component group title is a disclosure button that keeps the small-caps label role. */
-  .docs-catalog ${navList.groupTitle}:has(.docs-nav-toggle) {
+  .docs-catalog ${sidebarContent.groupLabel}:has(.docs-nav-toggle) {
     padding: 0;
   }
-  /* A folding title keeps the NavList navigation-heading role; the button only adds the disclosure. */
+  /* A folding title keeps the SidebarContent navigation-heading role; the button only adds the disclosure. */
   .docs-nav-toggle {
     display: flex;
     align-items: center;
@@ -302,31 +302,31 @@ export const docsStyles = css`
   }
   :root[data-docs-navigation-folds]
   .docs-catalog:not([data-docs-filtering])
-  ${navList.group}:has(.docs-nav-toggle[aria-expanded="false"])
-  ${navList.list} {
+  ${sidebarContent.group}:has(.docs-nav-toggle[aria-expanded="false"])
+  ${sidebarContent.menu} {
     display: none;
   }
   .docs-nav-group-icon {
     flex: none;
     color: ${uiTokens.ink.secondary};
   }
-  .docs-catalog ${navList.group}:has(.docs-nav-group-icon) ${navList.list} {
+  .docs-catalog ${sidebarContent.group}:has(.docs-nav-group-icon) ${sidebarContent.menu} {
     margin-left: 14px;
     padding-left: 6px;
     border-left: ${uiTokens.line.width} solid ${uiTokens.line.divider};
   }
   /* A family part sits one step in from its owner, in the quieter size. */
-  .docs-catalog ${navList.item}:has(.docs-nav-part) {
+  .docs-catalog ${sidebarContent.menuButton}:has(.docs-nav-part) {
     min-height: 28px;
     padding-inline-start: 22px;
     font-size: ${uiTokens.type.caption};
   }
-  .docs-catalog ${navList.group}:has(.docs-nav-group-icon) ${navList.item}[aria-current="page"] {
+  .docs-catalog ${sidebarContent.group}:has(.docs-nav-group-icon) ${sidebarContent.menuButton}[aria-current="page"] {
     position: relative;
   }
   .docs-catalog
-  ${navList.group}:has(.docs-nav-group-icon)
-  ${navList.item}[aria-current="page"]::before {
+  ${sidebarContent.group}:has(.docs-nav-group-icon)
+  ${sidebarContent.menuButton}[aria-current="page"]::before {
     content: "";
     position: absolute;
     top: 7px;
@@ -1392,7 +1392,7 @@ export const docsStyles = css`
     .docs-header ${breadcrumb.item}:not(:first-child):not(:last-child) {
       display: none;
     }
-    .docs-catalog ${navList.item} {
+    .docs-catalog ${sidebarContent.menuButton} {
       min-height: 40px;
     }
     .docs-header {

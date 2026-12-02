@@ -1,6 +1,6 @@
 import { defineOptions } from "meowcss";
 
-export const navListOptions = defineOptions("nav-list", {
+export const sidebarContentOptions = defineOptions("sidebar-content", {
   /**
    * list: rows with icon, label, badge and meta. rail: a narrow column of icon targets, the label
    * kept only as the accessible name. bar: a tab bar, each item an icon over a short caption,

@@ -4,7 +4,7 @@ import { batch as flush, derived, mapSignal, signal } from "meowjsx/signal";
 import {
   createMeowtail,
   Button,
-  NavList,
+  SidebarContent,
   SearchInput,
   NativeSelect,
   NativeSelectOption,
@@ -14,11 +14,12 @@ import {
   PopoverTrigger,
   PopoverContent,
   Toolbar,
-  NavListGroup,
-  NavListGroupTitle,
-  NavListList,
-  NavListItem,
-  NavListItemLabel,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarMenuLabel,
 } from "meowtail";
 import { Icon, IconSource } from "meowtail/icons";
 import { BookOpen, Monitor, Moon, Sun, Type } from "meowtail/icons/lucide";
@@ -599,7 +600,7 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
             choose(story, event);
           }}
         >
-          {/* NavList takes its groups for the mount, so each catalog state is a new list. */}
+          {/* SidebarContent takes its groups for the mount, so each catalog state is a new list. */}
           {keyed(
             derived(() => [loaded.value ? catalog.value : undefined]),
             (view) => JSON.stringify(view ?? null),
@@ -607,23 +608,25 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
               const { groups, activeId, empty } = view.value ?? {};
               if (!groups) return <p className="catalog-empty">Loading samples…</p>;
               return groups.length ? (
-                <NavList className="workshop-catalog" aria-label="Component samples">
+                <SidebarContent className="workshop-catalog" aria-label="Component samples">
                   {groups.map((group) => (
-                    <NavListGroup>
-                      <NavListGroupTitle>{group.label}</NavListGroupTitle>
-                      <NavListList>
+                    <SidebarGroup>
+                      <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+                      <SidebarMenu>
                         {group.items.map((item) => (
-                          <NavListItem
-                            current={activeId === item.id}
-                            render={(bindings) => <a {...bindings} href={item.href} />}
-                          >
-                            <NavListItemLabel>{item.label}</NavListItemLabel>
-                          </NavListItem>
+                          <SidebarMenuItem>
+                            <SidebarMenuButton
+                              current={activeId === item.id}
+                              render={(bindings) => <a {...bindings} href={item.href} />}
+                            >
+                              <SidebarMenuLabel>{item.label}</SidebarMenuLabel>
+                            </SidebarMenuButton>
+                          </SidebarMenuItem>
                         ))}
-                      </NavListList>
-                    </NavListGroup>
+                      </SidebarMenu>
+                    </SidebarGroup>
                   ))}
-                </NavList>
+                </SidebarContent>
               ) : (
                 <p className="catalog-empty">{empty}</p>
               );

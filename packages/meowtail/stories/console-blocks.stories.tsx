@@ -1,6 +1,6 @@
 import type {
-  BlockNavigationGroup as NavListGroup,
-  BlockNavigationItem as NavListItem,
+  BlockNavigationGroup as SidebarGroup,
+  BlockNavigationItem,
 } from "../registry/blocks/navigation-data";
 import { h, type Child } from "meowjsx";
 import { derived, mapSignal, signal } from "meowjsx/signal";
@@ -52,7 +52,7 @@ import {
 } from "../registry/blocks/console-parts";
 
 /* Example records from an agent console; the blocks take any host data of this shape. */
-const navigation: NavListGroup[] = [
+const navigation: SidebarGroup[] = [
   {
     id: "work",
     items: [
@@ -106,7 +106,7 @@ const navigation: NavListGroup[] = [
     })),
   },
 ];
-const tabs: NavListItem[] = [
+const tabs: BlockNavigationItem[] = [
   { id: "inbox", label: "Inbox", href: "#inbox", icon: <Icon name="message-square" /> },
   { id: "tasks", label: "Tasks", href: "#tasks", icon: <Icon name="list-checks" /> },
   { id: "runs", label: "Runs", href: "#runs", icon: <Icon name="history" /> },

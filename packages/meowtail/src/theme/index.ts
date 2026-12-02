@@ -65,7 +65,7 @@ import { fieldStyles } from "./components/field.styles";
 import { badgeStyles } from "./components/badge.styles";
 import { separatorStyles } from "./components/separator.styles";
 import { emptyStyles } from "./components/empty.styles";
-import { navItemStyles } from "./components/nav-item.styles";
+import { sidebarMenuButtonStyles } from "./components/sidebar-menu-button.styles";
 import { iconsStyles } from "./icons/icons.styles";
 import { breadcrumbStyles } from "./components/breadcrumb.styles";
 import { paginationStyles } from "./components/pagination.styles";
@@ -101,7 +101,7 @@ import { resourceLinkStyles } from "./components/resource-link.styles";
 import { pageHeaderStyles } from "./components/page-header.styles";
 import { pageStyles } from "./components/page.styles";
 import { sectionStyles } from "./components/section.styles";
-import { navListStyles } from "./components/nav-list.styles";
+import { sidebarContentStyles } from "./components/sidebar-content.styles";
 import { sidebarStyles } from "./components/sidebar.styles";
 import { commandTriggerStyles } from "./components/command-trigger.styles";
 import { itemGroupStyles } from "./components/item-group.styles";
@@ -175,7 +175,7 @@ export const standardThemeStyles = [
   pageHeaderStyles,
   pageStyles,
   sectionStyles,
-  navListStyles,
+  sidebarContentStyles,
   sidebarStyles,
   itemGroupStyles,
   resourceCardStyles,
@@ -214,7 +214,7 @@ export const standardThemeStyles = [
   badgeStyles,
   separatorStyles,
   emptyStyles,
-  navItemStyles,
+  sidebarMenuButtonStyles,
   checkboxSwitchStyles,
   sliderStyles,
   codeBlockStyles,

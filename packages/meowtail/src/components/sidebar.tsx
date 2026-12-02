@@ -16,7 +16,7 @@ const sidebar = createPartScope<Context<typeof Sidebar>["parts"]>("Sidebar");
 
 /**
  * An application sidebar on the canvas: a `SidebarHeader`, an optional `SidebarSearch`, a
- * scrolling body (usually a NavList) and a pinned `SidebarFooter`. Compose the regions as direct
+ * scrolling body (usually a SidebarContent) and a pinned `SidebarFooter`. Compose the regions as direct
  * children in any order; the sidebar lifts them out of its children by component identity and
  * lays them around the body, so every other child scrolls with the body. A region wrapped in
  * another element, Fragment or Signal throws in development. Navigation, routing and the narrow-screen layout

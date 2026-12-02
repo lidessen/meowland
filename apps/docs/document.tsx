@@ -8,15 +8,16 @@ import {
   BreadcrumbLink,
   BreadcrumbCurrent,
   BreadcrumbSeparator,
-  NavList,
+  SidebarContent,
   SearchInput,
   tabsIndex,
-  NavListGroup,
-  NavListGroupTitle,
-  NavListList,
-  NavListItem,
-  NavListItemIcon,
-  NavListItemLabel,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarMenuIcon,
+  SidebarMenuLabel,
 } from "meowtail";
 import { Icon, IconSource, type IconSourceProps } from "meowtail/icons";
 import { focusModalityScript } from "meowtail/web";
@@ -121,7 +122,7 @@ const CATALOG_FILTER = `(() => {
   const catalog = document.getElementById("docs-catalog");
   if (!input || !catalog) return;
   const groups = Array.from(
-    catalog.querySelectorAll('[data-slot="nav-list-group"]'),
+    catalog.querySelectorAll('[data-slot="sidebar-content-group"]'),
   );
   const empty = document.getElementById("docs-catalog-empty");
   // Spaces do not count, so "card action", "cardaction" and "CardAction" find Card Action.
@@ -131,11 +132,11 @@ const CATALOG_FILTER = `(() => {
     let visible = 0;
     for (const group of groups) {
       let shown = 0;
-      const title = group.querySelector('[data-slot="nav-list-group-title"]');
+      const title = group.querySelector('[data-slot="sidebar-content-group-label"]');
       // A query that names the group shows the whole group.
       const named = !!query && !!title && plain(title.textContent || "").includes(query);
       const items = Array.from(
-        group.querySelectorAll('[data-slot="nav-list-item"]'),
+        group.querySelectorAll('[data-slot="sidebar-content-menu-button"]'),
       );
       for (const item of items) {
         const terms = item.querySelector("[data-docs-terms]");
@@ -670,7 +671,7 @@ const NAVIGATION_DISCLOSURE = `(() => {
   button.hidden = false;
 })();`;
 
-/** A sidebar row icon, sized to the NavList icon slot. */
+/** A sidebar row icon, sized to the SidebarContent icon slot. */
 function navIcon(source: IconSourceProps["source"]): Child {
   return <IconSource source={source} size={16} />;
 }
@@ -849,24 +850,26 @@ function Sidebar({
         </kbd>
       </div>
       <div className="docs-catalog" id="docs-catalog">
-        <NavList aria-label="Documentation">
+        <SidebarContent aria-label="Documentation">
           {sidebarGroups(catalog, packages, path).map((group) => (
-            <NavListGroup>
-              <NavListGroupTitle>{group.label}</NavListGroupTitle>
-              <NavListList>
+            <SidebarGroup>
+              <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
+              <SidebarMenu>
                 {group.items.map((item) => (
-                  <NavListItem
-                    current={path === item.id}
-                    render={(bindings) => <a {...bindings} href={item.href} />}
-                  >
-                    {item.icon ? <NavListItemIcon>{item.icon}</NavListItemIcon> : null}
-                    <NavListItemLabel>{item.label}</NavListItemLabel>
-                  </NavListItem>
+                  <SidebarMenuItem>
+                    <SidebarMenuButton
+                      current={path === item.id}
+                      render={(bindings) => <a {...bindings} href={item.href} />}
+                    >
+                      {item.icon ? <SidebarMenuIcon>{item.icon}</SidebarMenuIcon> : null}
+                      <SidebarMenuLabel>{item.label}</SidebarMenuLabel>
+                    </SidebarMenuButton>
+                  </SidebarMenuItem>
                 ))}
-              </NavListList>
-            </NavListGroup>
+              </SidebarMenu>
+            </SidebarGroup>
           ))}
-        </NavList>
+        </SidebarContent>
         <p className="docs-catalog-empty" id="docs-catalog-empty" hidden>
           No navigation entries match that filter.
         </p>

@@ -37,16 +37,18 @@ test("one appearance paints tool and canvas, persists and auto follows the syste
   await expect(page.locator("#standalone")).not.toHaveAttribute("href", /embedded/);
 });
 
-test("catalog is a labelled NavList with groups, anchors, current story and search that keeps focus", async ({
+test("catalog is a labelled SidebarContent with groups, anchors, current story and search that keeps focus", async ({
   page,
 }) => {
   await page.goto("/?story=runtime/input");
   const catalog = page.locator("#catalog");
   const manifest = (await (await page.request.get("/manifest.json")).json()) as { id: string }[];
   await expect(page.getByRole("navigation", { name: "Component samples" })).toHaveCount(1);
-  await expect(catalog.locator('[data-slot="nav-list"]')).toHaveCount(1);
-  await expect(catalog.locator('[data-slot="nav-list-group"]')).toHaveCount(1);
-  await expect(catalog.locator('[data-slot="nav-list-group-title"]')).toHaveText("Components");
+  await expect(catalog.locator('[data-slot="sidebar-content"]')).toHaveCount(1);
+  await expect(catalog.locator('[data-slot="sidebar-content-group"]')).toHaveCount(1);
+  await expect(catalog.locator('[data-slot="sidebar-content-group-label"]')).toHaveText(
+    "Components",
+  );
   await expect(catalog.locator("a")).toHaveCount(manifest.length);
   const current = catalog.locator('a[aria-current="page"]');
   await expect(current).toHaveCount(1);
@@ -68,7 +70,7 @@ test("catalog is a labelled NavList with groups, anchors, current story and sear
   await expect(catalog.locator('a[aria-current="page"]')).toHaveText("Input and cleanup");
 });
 
-test("mobile catalog opens as NavList, filters, closes and selects through one delegated handler", async ({
+test("mobile catalog opens as SidebarContent, filters, closes and selects through one delegated handler", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -79,13 +81,13 @@ test("mobile catalog opens as NavList, filters, closes and selects through one d
   const search = page.getByRole("searchbox", { name: "Find components" });
   await expect(search).toBeFocused();
   await expect(page.getByRole("navigation", { name: "Component samples" })).toBeVisible();
-  await expect(catalog.locator('[data-slot="nav-list"]')).toHaveCount(1);
+  await expect(catalog.locator('[data-slot="sidebar-content"]')).toHaveCount(1);
   await expect(catalog.locator('a[aria-current="page"]')).toHaveText("Input and cleanup");
 
   await search.fill("a component that does not exist");
   await expect(search).toBeFocused();
   await expect(catalog).toContainText("No results");
-  await expect(catalog.locator('[data-slot="nav-list"]')).toHaveCount(0);
+  await expect(catalog.locator('[data-slot="sidebar-content"]')).toHaveCount(0);
   await expect(page.locator("#story-count")).toContainText("0 /");
   await expect(page.locator(".workshop-stage")).toHaveJSProperty("inert", true);
   await expect(toggle).toBeEnabled();

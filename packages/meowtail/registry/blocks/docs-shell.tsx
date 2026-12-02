@@ -1,7 +1,7 @@
 import {
   NavigationData,
-  type BlockNavigationGroup as NavListGroup,
-  type BlockNavigationItem as NavListItem,
+  type BlockNavigationGroup as SidebarGroup,
+  type BlockNavigationItem,
 } from "./navigation-data";
 import { h, type Child } from "meowjsx";
 import type { MaybeSignal } from "meowjsx/signal";
@@ -28,15 +28,15 @@ export interface DocsShellProps {
   siteActions?: Child;
   navigationLabel: string;
   /** Navigation and outline groups are fixed for the mount. */
-  navigation: readonly NavListGroup[];
+  navigation: readonly SidebarGroup[];
   activeId?: MaybeSignal<string>;
-  onSelect?: (item: NavListItem) => void;
+  onSelect?: (item: BlockNavigationItem) => void;
   title: Child;
   description?: Child;
   actions?: Child;
   sectionTitle?: Child;
   outlineLabel?: string;
-  outline?: readonly NavListGroup[];
+  outline?: readonly SidebarGroup[];
   children?: Child;
 }
 

@@ -1,15 +1,15 @@
 import { h } from "meowjsx";
 import { signal, mapSignal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Badge, Icon, NavItem, Stack } from "meowtail";
-import { NavItemIcon, NavItemLabel, NavItemBadge } from "meowtail";
+import { Badge, Icon, SidebarMenuButton, Stack } from "meowtail";
+import { SidebarMenuIcon, SidebarMenuLabel, SidebarMenuBadge } from "meowtail";
 
 export const NavigationItemsStory = defineStory({
   id: "navigation-cards",
-  title: "Nav Item · Selected, disabled, and long labels",
+  title: "Sidebar Menu Button · Selected, disabled, and long labels",
   group: "Navigation",
   groupOrder: 20,
-  component: "NavItem",
+  component: "SidebarMenuButton",
   variant: "Item states",
   description: "Selection is driven by local gallery props; no business page is switched.",
   render() {
@@ -17,33 +17,33 @@ export const NavigationItemsStory = defineStory({
     return (
       <Stack>
         {mapSignal(active, (value) => (
-          <NavItem
+          <SidebarMenuButton
             onClick={() => {
               active.value = "first";
             }}
             current={value === "first"}
           >
-            <NavItemIcon>{<Icon name="file" />}</NavItemIcon>
-            <NavItemLabel>{"Sample item"}</NavItemLabel>
-            <NavItemBadge>{<Badge size="small">3</Badge>}</NavItemBadge>
-          </NavItem>
+            <SidebarMenuIcon>{<Icon name="file" />}</SidebarMenuIcon>
+            <SidebarMenuLabel>{"Sample item"}</SidebarMenuLabel>
+            <SidebarMenuBadge>{<Badge size="small">3</Badge>}</SidebarMenuBadge>
+          </SidebarMenuButton>
         ))}
         {mapSignal(active, (value) => (
-          <NavItem
+          <SidebarMenuButton
             onClick={() => {
               active.value = "second";
             }}
             current={value === "second"}
           >
-            <NavItemLabel>
+            <SidebarMenuLabel>
               {"A longer navigation item label to observe wrapping behavior"}
-            </NavItemLabel>
-          </NavItem>
+            </SidebarMenuLabel>
+          </SidebarMenuButton>
         ))}
-        <NavItem disabled>
-          <NavItemIcon>{<Icon name="folder" />}</NavItemIcon>
-          <NavItemLabel>{"Disabled item"}</NavItemLabel>
-        </NavItem>
+        <SidebarMenuButton disabled>
+          <SidebarMenuIcon>{<Icon name="folder" />}</SidebarMenuIcon>
+          <SidebarMenuLabel>{"Disabled item"}</SidebarMenuLabel>
+        </SidebarMenuButton>
       </Stack>
     );
   },
@@ -51,10 +51,10 @@ export const NavigationItemsStory = defineStory({
 
 export const FileNavigationStory = defineStory({
   id: "navigation-file-metadata",
-  title: "Nav Item · Long file names and metadata",
+  title: "Sidebar Menu Button · Long file names and metadata",
   group: "Navigation",
   groupOrder: 20,
-  component: "NavItem",
+  component: "SidebarMenuButton",
   variant: "Limited outline width",
   description:
     "File names wrap naturally and sizes keep their own position; selected and disabled states use the same navigation component.",
@@ -62,34 +62,34 @@ export const FileNavigationStory = defineStory({
     const selected = signal("long");
     return (
       <Stack style={{ width: "min(100%, 240px)" }} gap="group">
-        <NavItem
+        <SidebarMenuButton
           onClick={() => {
             selected.value = "long";
           }}
           current={mapSignal(selected, (value) => value === "long")}
         >
-          <NavItemIcon>{<Icon name="file" />}</NavItemIcon>
-          <NavItemLabel>
+          <SidebarMenuIcon>{<Icon name="file" />}</SidebarMenuIcon>
+          <SidebarMenuLabel>
             {"long-component-layout-review-and-source-reference.test.tsx"}
-          </NavItemLabel>
-          <NavItemBadge>{"24.5 KB"}</NavItemBadge>
-        </NavItem>
-        <NavItem
+          </SidebarMenuLabel>
+          <SidebarMenuBadge>{"24.5 KB"}</SidebarMenuBadge>
+        </SidebarMenuButton>
+        <SidebarMenuButton
           onClick={() => {
             selected.value = "readme";
           }}
           current={mapSignal(selected, (value) => value === "readme")}
         >
-          <NavItemIcon>{<Icon name="file" />}</NavItemIcon>
-          <NavItemLabel>{"README.md"}</NavItemLabel>
-          <NavItemBadge>{"1.2 KB"}</NavItemBadge>
-        </NavItem>
-        <NavItem disabled>
-          <NavItemLabel>
+          <SidebarMenuIcon>{<Icon name="file" />}</SidebarMenuIcon>
+          <SidebarMenuLabel>{"README.md"}</SidebarMenuLabel>
+          <SidebarMenuBadge>{"1.2 KB"}</SidebarMenuBadge>
+        </SidebarMenuButton>
+        <SidebarMenuButton disabled>
+          <SidebarMenuLabel>
             {"unreadable-long-name-sample-file-with-unavailable-content.txt"}
-          </NavItemLabel>
-          <NavItemBadge>{"Unknown"}</NavItemBadge>
-        </NavItem>
+          </SidebarMenuLabel>
+          <SidebarMenuBadge>{"Unknown"}</SidebarMenuBadge>
+        </SidebarMenuButton>
       </Stack>
     );
   },

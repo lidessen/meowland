@@ -111,7 +111,7 @@ export const MeowtailComponent = {
   DialogPanel: "dialog-panel",
   DialogHeader: "dialog-header",
   DialogFooter: "dialog-footer",
-  NavItem: "nav-item",
+  SidebarMenuButton: "sidebar-menu-button",
   ChatFrame: "chat-frame",
   AssistantView: "assistant-view",
   Attachments: "attachments",
@@ -160,7 +160,7 @@ export const MeowtailComponent = {
   Page: "page",
   PageHeader: "page-header",
   Section: "section",
-  NavList: "nav-list",
+  SidebarContent: "sidebar-content",
   WindowTitleBar: "window-title-bar",
   ItemGroup: "item-group",
   ResourceCard: "resource-card",
@@ -273,7 +273,7 @@ export const meowtailComponents = [
   Components.DialogPanel,
   Components.DialogHeader,
   Components.DialogFooter,
-  Components.NavItem,
+  Components.SidebarMenuButton,
   Chat.ChatFrame,
   Chat.AssistantView,
   AssistantSteps,
@@ -324,7 +324,7 @@ export const meowtailComponents = [
   Components.Page,
   Components.PageHeader,
   Components.Section,
-  Components.NavList,
+  Components.SidebarContent,
   Components.WindowTitleBar,
   Components.ItemGroup,
   Components.ResourceCard,
@@ -491,7 +491,9 @@ declare module "meowjsx" {
     "dialog-footer": {
       parts: ComponentParts<typeof import("../components/dialog").DialogFooter>;
     };
-    "nav-item": { parts: ComponentParts<typeof import("../components/nav-item").NavItem> };
+    "sidebar-menu-button": {
+      parts: ComponentParts<typeof import("../components/sidebar-menu-button").SidebarMenuButton>;
+    };
     "chat-frame": { parts: ComponentParts<typeof import("../chat/frame").ChatFrame> };
     conversation: {
       parts: ComponentParts<typeof import("../chat/conversation").Conversation>;
@@ -610,7 +612,9 @@ declare module "meowjsx" {
     page: { parts: ComponentParts<typeof import("../components/page").Page> };
     "page-header": { parts: ComponentParts<typeof import("../components/page-header").PageHeader> };
     section: { parts: ComponentParts<typeof import("../components/section").Section> };
-    "nav-list": { parts: ComponentParts<typeof import("../components/nav-list").NavList> };
+    "sidebar-content": {
+      parts: ComponentParts<typeof import("../components/sidebar-content").SidebarContent>;
+    };
     "window-title-bar": {
       parts: ComponentParts<typeof import("../components/window-title-bar").WindowTitleBar>;
     };

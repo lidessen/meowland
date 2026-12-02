@@ -324,17 +324,16 @@ export {
   type TableSortChangeReason,
 } from "./table";
 export {
-  NavItem,
-  NavItemIcon,
-  NavItemLabel,
-  NavItemDescription,
-  NavItemBadge,
-  NavItemMeta,
-  type NavItemProps,
-  type NavItemState,
-  type NavItemPartProps,
-  type NavItemBadgeProps,
-} from "./nav-item";
+  SidebarMenuButton,
+  SidebarMenuIcon,
+  SidebarMenuLabel,
+  SidebarMenuDescription,
+  SidebarMenuBadge,
+  SidebarMenuMeta,
+  type SidebarMenuButtonProps,
+  type SidebarMenuButtonState,
+  type SidebarMenuPartProps,
+} from "./sidebar-menu-button";
 export { Separator, type SeparatorProps } from "./separator";
 export {
   Stat,
@@ -931,20 +930,15 @@ export {
 export { Sidebar, SidebarHeader, SidebarSearch, SidebarFooter, type SidebarProps } from "./sidebar";
 export { CommandTrigger, type CommandTriggerProps } from "./command-trigger";
 export {
-  NavList,
-  NavListGroup,
-  NavListGroupTitle,
-  NavListList,
-  NavListItem,
-  NavListItemIcon,
-  NavListItemLabel,
-  NavListItemDescription,
-  NavListItemBadge,
-  NavListItemMeta,
-  navListOptions,
-  type NavListProps,
-  type NavListPartProps,
-} from "./nav-list";
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuItem,
+  sidebarContentOptions,
+  type SidebarContentProps,
+  type SidebarContentPartProps,
+} from "./sidebar-content";
 export {
   WindowTitleBar,
   WindowTitleBarLeading,

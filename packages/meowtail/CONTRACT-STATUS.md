@@ -1,6 +1,6 @@
 # Component contract status
 
-This table is generated from the v2 static audit: 450 component entries and 3 findings (literal-copy: 1, liveness: 1, missing-controller: 1). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
+This table is generated from the v2 static audit: 445 component entries and 3 findings (literal-copy: 1, liveness: 1, missing-controller: 1). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
 
 The audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness, owned JSX state, retired props that must stay typed `never` on the symbols that dropped them, markup props, label string props, feature booleans, hand-written system attributes (`data-tone`, `data-variant`, `data-active`, `data-option-*`, `data-slot`) and literal built-in copy in accessible names, placeholders, titles, announcements, fallbacks, label-like defaults and JSX text. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).
 
@@ -228,22 +228,6 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `meta-row-progress`                | Experimental | None detected by these rules                      |
 | `native-select`                    | Beta         | None detected by these rules                      |
 | `native-select-option`             | Experimental | None detected by these rules                      |
-| `nav-item`                         | Beta         | None detected by these rules                      |
-| `nav-item-badge`                   | Experimental | None detected by these rules                      |
-| `nav-item-description`             | Experimental | None detected by these rules                      |
-| `nav-item-icon`                    | Experimental | None detected by these rules                      |
-| `nav-item-label`                   | Experimental | None detected by these rules                      |
-| `nav-item-meta`                    | Experimental | None detected by these rules                      |
-| `nav-list`                         | Beta         | None detected by these rules                      |
-| `nav-list-group`                   | Experimental | None detected by these rules                      |
-| `nav-list-group-title`             | Experimental | None detected by these rules                      |
-| `nav-list-item`                    | Experimental | None detected by these rules                      |
-| `nav-list-item-badge`              | Experimental | None detected by these rules                      |
-| `nav-list-item-description`        | Experimental | None detected by these rules                      |
-| `nav-list-item-icon`               | Experimental | None detected by these rules                      |
-| `nav-list-item-label`              | Experimental | None detected by these rules                      |
-| `nav-list-item-meta`               | Experimental | None detected by these rules                      |
-| `nav-list-list`                    | Experimental | None detected by these rules                      |
 | `navigation-rail`                  | Beta         | None detected by these rules                      |
 | `navigation-rail-brand`            | Experimental | None detected by these rules                      |
 | `navigation-rail-drawer`           | Experimental | None detected by these rules                      |
@@ -380,8 +364,19 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `separator`                        | Beta         | None detected by these rules                      |
 | `shimmer`                          | Beta         | None detected by these rules                      |
 | `sidebar`                          | Experimental | None detected by these rules                      |
+| `sidebar-content`                  | Beta         | None detected by these rules                      |
 | `sidebar-footer`                   | Experimental | None detected by these rules                      |
+| `sidebar-group`                    | Experimental | None detected by these rules                      |
+| `sidebar-group-label`              | Experimental | None detected by these rules                      |
 | `sidebar-header`                   | Experimental | None detected by these rules                      |
+| `sidebar-menu`                     | Experimental | None detected by these rules                      |
+| `sidebar-menu-badge`               | Experimental | None detected by these rules                      |
+| `sidebar-menu-button`              | Beta         | None detected by these rules                      |
+| `sidebar-menu-description`         | Experimental | None detected by these rules                      |
+| `sidebar-menu-icon`                | Experimental | None detected by these rules                      |
+| `sidebar-menu-item`                | Experimental | None detected by these rules                      |
+| `sidebar-menu-label`               | Experimental | None detected by these rules                      |
+| `sidebar-menu-meta`                | Experimental | None detected by these rules                      |
 | `sidebar-search`                   | Experimental | None detected by these rules                      |
 | `skeleton`                         | Beta         | None detected by these rules                      |
 | `skeleton-boundary`                | Beta         | None detected by these rules                      |

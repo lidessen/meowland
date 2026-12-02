@@ -1,7 +1,7 @@
 import {
   NavigationData,
-  type BlockNavigationGroup as NavListGroup,
-  type BlockNavigationItem as NavListItem,
+  type BlockNavigationGroup as SidebarGroup,
+  type BlockNavigationItem,
 } from "./navigation-data";
 import { h, type Child } from "meowjsx";
 import type { MaybeSignal } from "meowjsx/signal";
@@ -24,9 +24,9 @@ export interface WorkbenchShellProps {
   actions?: Child;
   navigationLabel: string;
   /** Navigation groups are fixed for the mount. */
-  navigation: readonly NavListGroup[];
+  navigation: readonly SidebarGroup[];
   activeId?: MaybeSignal<string>;
-  onSelect?: (item: NavListItem) => void;
+  onSelect?: (item: BlockNavigationItem) => void;
   toolbarLabel: string;
   toolbar?: Child;
   children?: Child;

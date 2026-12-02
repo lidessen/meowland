@@ -61,13 +61,13 @@ import {
   Text,
   Prose,
   Progress,
-  NavItem,
+  SidebarMenuButton,
   Separator,
   Textarea,
   Toolbar,
 } from "../../../src/components";
 import { AlertTitle, AlertDescription } from "../../../src/components";
-import { NavItemIcon, NavItemLabel, NavItemBadge } from "../../../src/components";
+import { SidebarMenuIcon, SidebarMenuLabel, SidebarMenuBadge } from "../../../src/components";
 
 function web() {
   const result = createRuntime();
@@ -161,11 +161,11 @@ test("unthemed base components preserve caller classes and native semantics", ()
         </Field>
         <Textarea name="copy" defaultValue="Draft" />
         <Separator orientation="vertical" />
-        <NavItem current>
-          <NavItemIcon>{"N"}</NavItemIcon>
-          <NavItemLabel>{"Notes"}</NavItemLabel>
-          <NavItemBadge>{"2"}</NavItemBadge>
-        </NavItem>
+        <SidebarMenuButton current>
+          <SidebarMenuIcon>{"N"}</SidebarMenuIcon>
+          <SidebarMenuLabel>{"Notes"}</SidebarMenuLabel>
+          <SidebarMenuBadge>{"2"}</SidebarMenuBadge>
+        </SidebarMenuButton>
         <Button variant="quiet" size="icon" type="submit" aria-label="Close">
           ×
         </Button>
@@ -256,12 +256,17 @@ test("registered components expose stable parts without a visual plugin", () => 
     [<Toolbar aria-label="Edit tools" />, ["toolbar"]],
     [<Separator />, ["separator"]],
     [
-      <NavItem current>
-        <NavItemIcon>{"N"}</NavItemIcon>
-        <NavItemLabel>{"Notes"}</NavItemLabel>
-        <NavItemBadge>{"2"}</NavItemBadge>
-      </NavItem>,
-      ["nav-item", "nav-item-icon", "nav-item-label", "nav-item-badge"],
+      <SidebarMenuButton current>
+        <SidebarMenuIcon>{"N"}</SidebarMenuIcon>
+        <SidebarMenuLabel>{"Notes"}</SidebarMenuLabel>
+        <SidebarMenuBadge>{"2"}</SidebarMenuBadge>
+      </SidebarMenuButton>,
+      [
+        "sidebar-menu-button",
+        "sidebar-menu-button-icon",
+        "sidebar-menu-button-label",
+        "sidebar-menu-button-badge",
+      ],
     ],
     [
       <Field>
@@ -333,9 +338,9 @@ test("theme sees original visual props while native elements do not", () => {
   expect(html).toContain('class="host custom-warning"');
   expect(html).toContain('data-option-badge-tone="warning"');
   const nav = app.renderToHtml(
-    <NavItem className="host" current>
-      <NavItemLabel>{"Notes"}</NavItemLabel>
-    </NavItem>,
+    <SidebarMenuButton className="host" current>
+      <SidebarMenuLabel>{"Notes"}</SidebarMenuLabel>
+    </SidebarMenuButton>,
   );
   expect(nav).toContain('class="host" aria-current="page"');
 });
@@ -344,19 +349,19 @@ test("navigation retains zero as meaningful badge content", () => {
   const app = web();
   expect(
     app.renderToHtml(
-      <NavItem>
-        <NavItemLabel>{"Waiting for review"}</NavItemLabel>
-        <NavItemBadge>{0}</NavItemBadge>
-      </NavItem>,
+      <SidebarMenuButton>
+        <SidebarMenuLabel>{"Waiting for review"}</SidebarMenuLabel>
+        <SidebarMenuBadge>{0}</SidebarMenuBadge>
+      </SidebarMenuButton>,
     ),
-  ).toContain('<span data-slot="nav-item-badge">0</span>');
+  ).toContain('<span data-slot="sidebar-menu-button-badge">0</span>');
   expect(
     app.renderToHtml(
-      <NavItem>
-        <NavItemLabel>{"Waiting for review"}</NavItemLabel>
-      </NavItem>,
+      <SidebarMenuButton>
+        <SidebarMenuLabel>{"Waiting for review"}</SidebarMenuLabel>
+      </SidebarMenuButton>,
     ),
-  ).not.toContain('data-slot="nav-item-badge"');
+  ).not.toContain('data-slot="sidebar-menu-button-badge"');
 });
 
 test("empty states preserve caller status semantics and identity", () => {

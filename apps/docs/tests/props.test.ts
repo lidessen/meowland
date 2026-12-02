@@ -133,8 +133,8 @@ describe("the props reader", () => {
     const props = await readComponentProps(
       resolve(import.meta.dir, "../../../packages/meowtail/src"),
     );
-    expect(props.get("NavListItemBadge")).toEqual(props.get("NavItemBadge"));
-    expect(props.get("NavListItemBadge")?.props.map(({ name }) => name)).toContain("render");
+    expect(props.get("SidebarMenuBadge")).toEqual(props.get("SidebarMenuBadge"));
+    expect(props.get("SidebarMenuBadge")?.props.map(({ name }) => name)).toContain("render");
   });
 
   test("pairs an ordinary function declaration with its props interface and setup defaults", () => {

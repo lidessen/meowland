@@ -51,9 +51,9 @@ import {
   MenuItem,
   ContextMenuTrigger,
   ContextMenu,
-  NavItem,
-  NavItemLabel,
-  NavItemBadge,
+  SidebarMenuButton,
+  SidebarMenuLabel,
+  SidebarMenuBadge,
   Separator,
   Textarea,
   Toolbar,
@@ -322,10 +322,10 @@ void framedBody;
 void drawer;
 void invalidFrame;
 const navItem: JSX.Element = (
-  <NavItem current>
-    <NavItemLabel>Event stream</NavItemLabel>
-    <NavItemBadge>3</NavItemBadge>
-  </NavItem>
+  <SidebarMenuButton current>
+    <SidebarMenuLabel>Event stream</SidebarMenuLabel>
+    <SidebarMenuBadge>3</SidebarMenuBadge>
+  </SidebarMenuButton>
 );
 const separator: JSX.Element = <Separator orientation="vertical" />;
 const toolbar: JSX.Element = (

@@ -29,7 +29,7 @@ import {
   MetaRowLabel,
   MetaRowProgress,
 } from "../../../src/components/meta-row";
-import { NavItem, NavItemLabel } from "../../../src/components/nav-item";
+import { SidebarMenuButton, SidebarMenuLabel } from "../../../src/components/sidebar-menu-button";
 import {
   NumberInput,
   NumberInputDecrement,
@@ -235,9 +235,9 @@ test("segmented control, navigation, and shimmer follow later signal values", as
           </SegmentedControlItem>
         </SegmentedControlList>
       </SegmentedControl>
-      <NavItem current={active}>
-        <NavItemLabel>Inbox</NavItemLabel>
-      </NavItem>
+      <SidebarMenuButton current={active}>
+        <SidebarMenuLabel>Inbox</SidebarMenuLabel>
+      </SidebarMenuButton>
       <Shimmer active={active}>Working</Shimmer>
       <RadioGroup value={selected}>
         <RadioGroupLabel>Mode</RadioGroupLabel>
@@ -253,7 +253,7 @@ test("segmented control, navigation, and shimmer follow later signal values", as
   const radios = [...view.host.querySelectorAll<HTMLInputElement>("input[type='radio']")];
   expect(radios.map((radio) => radio.checked)).toEqual([true, false, true, false]);
   expect(
-    view.host.querySelector("[data-slot='nav-item']")!.getAttribute("aria-current"),
+    view.host.querySelector("[data-slot='sidebar-menu-button']")!.getAttribute("aria-current"),
   ).toBeNull();
   expect(view.host.querySelector("[data-slot='shimmer']")!.hasAttribute("data-pending")).toBe(
     false,
@@ -264,9 +264,9 @@ test("segmented control, navigation, and shimmer follow later signal values", as
   await Promise.resolve();
 
   expect(radios.map((radio) => radio.checked)).toEqual([false, true, false, true]);
-  expect(view.host.querySelector("[data-slot='nav-item']")!.getAttribute("aria-current")).toBe(
-    "page",
-  );
+  expect(
+    view.host.querySelector("[data-slot='sidebar-menu-button']")!.getAttribute("aria-current"),
+  ).toBe("page");
   expect(view.host.querySelector("[data-slot='shimmer']")!.hasAttribute("data-pending")).toBe(true);
   view.unmount();
 });

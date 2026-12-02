@@ -5,12 +5,12 @@ import { defineStory } from "meowbook";
 import { Icon, Stack, Badge } from "meowtail";
 import { Measure } from "./specimen";
 
-export const NavListStory = defineStory({
+export const SidebarContentStory = defineStory({
   id: "nav-list",
-  title: "Nav List · Documentation sidebar groups",
+  title: "Sidebar Content · Documentation sidebar groups",
   group: "Navigation",
   groupOrder: 20,
-  component: "NavList",
+  component: "SidebarContent",
   variant: "Docs-like groups and actions",
   description:
     "A labelled navigation landmark with grouped links, icons, badges and action rows. The host owns routing; the action rows here only update a local receipt, and the active page is fixed example data.",
@@ -42,13 +42,13 @@ export const NavListStory = defineStory({
                   {
                     id: "home",
                     label: "Home",
-                    href: "#nav-list-home",
+                    href: "#sidebar-content-home",
                     icon: <Icon name="file" />,
                   },
                   {
                     id: "workbench",
                     label: "Component workbench",
-                    href: "#nav-list-workbench",
+                    href: "#sidebar-content-workbench",
                     icon: <Icon name="list" />,
                     badge: <Badge>New</Badge>,
                   },
@@ -61,20 +61,20 @@ export const NavListStory = defineStory({
                   {
                     id: "page",
                     label: "Page",
-                    href: "#nav-list-page",
+                    href: "#sidebar-content-page",
                     icon: <Icon name="file-text" />,
                   },
                   {
                     id: "section",
                     label: "Section",
-                    href: "#nav-list-section",
+                    href: "#sidebar-content-section",
                     icon: <Icon name="notebook-tabs" />,
                     meta: "12",
                   },
                   {
-                    id: "nav-list",
-                    label: "NavList",
-                    href: "#nav-list-self",
+                    id: "sidebar-content",
+                    label: "SidebarContent",
+                    href: "#sidebar-content-self",
                     icon: <Icon name="list-checks" />,
                     badge: "Current",
                     description: "Grouped site navigation with link and action rows.",
@@ -82,7 +82,7 @@ export const NavListStory = defineStory({
                   {
                     id: "modal",
                     label: "Modal",
-                    href: "#nav-list-modal",
+                    href: "#sidebar-content-modal",
                     icon: <Icon name="panel-left" />,
                     badge: "Beta",
                   },
@@ -95,13 +95,13 @@ export const NavListStory = defineStory({
                   {
                     id: "authoring",
                     label: "Authoring pages from regions",
-                    href: "#nav-list-authoring",
+                    href: "#sidebar-content-authoring",
                     meta: "14 min",
                   },
                   {
                     id: "adoption",
                     label: "Adopting the components",
-                    href: "#nav-list-adoption",
+                    href: "#sidebar-content-adoption",
                   },
                 ],
               },
@@ -132,12 +132,12 @@ export const NavListStory = defineStory({
   },
 });
 
-export const NavListLongLabelStory = defineStory({
+export const SidebarContentLongLabelStory = defineStory({
   id: "nav-list-long-labels",
-  title: "Nav List · Long labels in a narrow sidebar",
+  title: "Sidebar Content · Long labels in a narrow sidebar",
   group: "Navigation",
   groupOrder: 20,
-  component: "NavList",
+  component: "SidebarContent",
   variant: "Long labels and narrow sidebar",
   description:
     "The same public navigation inside a narrow sidebar: long labels and an unbroken identifier wrap instead of widening the column, descriptions stack under the label, and disabled rows keep their place without activation.",
@@ -165,7 +165,7 @@ export const NavListLongLabelStory = defineStory({
                     id: "long",
                     label:
                       "Navigation item with a long descriptive label that has to wrap inside the sidebar",
-                    href: "#nav-list-long",
+                    href: "#sidebar-content-long",
                     icon: <Icon name="file-text" />,
                     badge: "Updated",
                     description: "The description wraps under the label without widening the list.",
@@ -173,13 +173,13 @@ export const NavListLongLabelStory = defineStory({
                   {
                     id: "unbroken",
                     label: `unbroken-identifier-${"x".repeat(60)}`,
-                    href: "#nav-list-unbroken",
+                    href: "#sidebar-content-unbroken",
                     meta: "12",
                   },
                   {
                     id: "disabled-link",
                     label: "Disabled anchor with a long label that keeps its place",
-                    href: "#nav-list-disabled",
+                    href: "#sidebar-content-disabled",
                     disabled: true,
                     badge: "Unavailable",
                   },

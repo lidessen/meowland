@@ -89,7 +89,7 @@ for (const scheme of ["light", "dark"]) {
     await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
     await page.getByRole("combobox", { name: "Appearance", exact: true }).selectOption(scheme);
 
-    const selected = page.locator('[data-slot="nav-item"][aria-current="page"]');
+    const selected = page.locator('[data-slot="sidebar-menu-button"][aria-current="page"]');
     const selectedSurface = await selected.evaluate(
       (element) => getComputedStyle(element).backgroundColor,
     );

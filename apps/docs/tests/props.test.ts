@@ -134,7 +134,7 @@ describe("the props reader", () => {
       resolve(import.meta.dir, "../../../packages/meowtail/src"),
     );
     expect(props.get("NavListItemBadge")).toEqual(props.get("NavItemBadge"));
-    expect(props.get("NavListItemBadge")?.props.map(({ name }) => name)).toContain("tone");
+    expect(props.get("NavListItemBadge")?.props.map(({ name }) => name)).toContain("render");
   });
 
   test("pairs an ordinary function declaration with its props interface and setup defaults", () => {

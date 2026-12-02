@@ -1,5 +1,8 @@
 import { expect, test } from "bun:test";
-import { createRuntime, Fragment, h } from "meowjsx";
+import { createRuntime, h } from "meowjsx";
+// Fragment is required by the classic JSX transform.
+// eslint-disable-next-line no-unused-vars
+import { Fragment } from "meowjsx";
 import { derived } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import {

@@ -264,24 +264,29 @@ export async function buildStories(
         .replace("</head>", '<link rel="stylesheet" href="./gallery.css"></head>'),
     );
     await mkdir(resolve(outdir), { recursive: true });
-    const result = await Bun.build({
-      entrypoints: [
-        join(prepared.directory, "index.html"),
-        join(prepared.directory, "canvas.html"),
-      ],
-      root: prepared.directory,
-      outdir: resolve(outdir),
-      target: "browser",
-      splitting: true,
-      minify: options.capture
-        ? { whitespace: true, syntax: true, identifiers: false, keepNames: true }
-        : true,
-    });
-    if (!result.success) throw new Error(result.logs.map(String).join("\n"));
-    // Bun writes legacy :-webkit-any()/:-moz-any() copies of every :is() rule; Safari misreads them.
-    for (const output of result.outputs)
-      if (output.path.endsWith(".css"))
-        await writeFile(output.path, removeLegacyIsFallbacks(await readFile(output.path, "utf8")));
+    // The gallery and the canvas build apart. One build with `splitting` would share a chunk
+    // between them, and the canvas entry calls `bootCanvas` at its top level: the gallery would
+    // import that chunk and boot a second, bare copy of the current story above its own shell.
+    for (const entry of ["index.html", "canvas.html"]) {
+      const result = await Bun.build({
+        entrypoints: [join(prepared.directory, entry)],
+        root: prepared.directory,
+        outdir: resolve(outdir),
+        target: "browser",
+        splitting: true,
+        minify: options.capture
+          ? { whitespace: true, syntax: true, identifiers: false, keepNames: true }
+          : true,
+      });
+      if (!result.success) throw new Error(result.logs.map(String).join("\n"));
+      // Bun writes legacy :-webkit-any()/:-moz-any() copies of every :is() rule; Safari misreads them.
+      for (const output of result.outputs)
+        if (output.path.endsWith(".css"))
+          await writeFile(
+            output.path,
+            removeLegacyIsFallbacks(await readFile(output.path, "utf8")),
+          );
+    }
     // The published manifest names each story file from the config root, so a deployed gallery
     // does not carry the build machine's directories.
     const published = entries.map((entry) => ({

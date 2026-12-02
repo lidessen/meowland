@@ -37,6 +37,15 @@ test("one appearance paints tool and canvas, persists and auto follows the syste
   await expect(page.locator("#standalone")).not.toHaveAttribute("href", /embedded/);
 });
 
+test("the gallery document never boots a canvas of its own", async ({ page }) => {
+  await page.goto("/?story=runtime/input");
+  await expect(page.locator("#canvas")).toBeVisible();
+  // The story renders only inside the embedded canvas frame, never above the gallery shell.
+  await expect(page.locator("#story-root")).toHaveCount(0);
+  await expect(page.locator("#story-state")).toHaveCount(0);
+  await expect(page.frameLocator("#canvas").locator("#story-root")).toHaveCount(1);
+});
+
 test("catalog is a labelled SidebarContent with groups, anchors, current story and search that keeps focus", async ({
   page,
 }) => {

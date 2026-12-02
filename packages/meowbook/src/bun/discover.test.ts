@@ -277,6 +277,22 @@ test("build emits a static gallery, independent canvas and manifest, then remove
     expect(entries[0]?.id).toBe("build/button");
     expect(await readFile(join(outdir, "index.html"), "utf8")).toContain("Meowbook");
     expect(await readFile(join(outdir, "canvas.html"), "utf8")).toContain("story-root");
+    // The gallery document has no story root and loads no script that boots the canvas: its
+    // scripts and the chunks they import never mention the canvas root.
+    const galleryHtml = await readFile(join(outdir, "index.html"), "utf8");
+    expect(galleryHtml).not.toContain("story-root");
+    const seen = new Set<string>();
+    const pending = [...galleryHtml.matchAll(/<script[^>]*\ssrc="\.\/([^"]+)"/g)].map((m) => m[1]!);
+    while (pending.length) {
+      const name = pending.pop()!;
+      if (seen.has(name)) continue;
+      seen.add(name);
+      const code = await readFile(join(outdir, name), "utf8");
+      expect(code).not.toContain("story-root");
+      for (const match of code.matchAll(/from\s*"\.\/([^"]+\.js)"|import\("\.\/([^"]+\.js)"\)/g))
+        pending.push((match[1] ?? match[2])!);
+    }
+    expect(seen.size).toBeGreaterThan(0);
     // Bun's legacy :-webkit-any()/:-moz-any() copies are gone; Safari misreads them.
     const stylesheets = (await readdir(outdir)).filter((name) => name.endsWith(".css"));
     expect(stylesheets.length).toBeGreaterThan(0);

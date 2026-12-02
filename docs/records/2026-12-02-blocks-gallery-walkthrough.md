@@ -10,6 +10,10 @@ bun scripts/site-walkthrough.ts --base http://127.0.0.1:13014/ --out <dir> \
   --compare docs/records/site-walkthrough/2026-12-02-pages.json
 ```
 
+The facts of this run are saved as
+[2026-12-02-blocks-pages.json](site-walkthrough/2026-12-02-blocks-pages.json), the baseline for the
+next comparison.
+
 Result: 172 pages crawled, no non-200 page, no non-200 file, no horizontal overflow at 1280 or 390
 pixels and no console error.
 

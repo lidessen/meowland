@@ -3,17 +3,17 @@ import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Button } from "./button";
 import { Field, FieldControl, FieldDescription, FieldLabel } from "./field";
 import { Input } from "./input";
+import { ItemGroup } from "./item-group";
 import {
-  ListGroup,
-  ListRow,
-  ListRowActions,
-  ListRowCopy,
-  ListRowDescription,
-  ListRowHeading,
-  ListRowLine,
-  ListRowStatus,
-  ListRowTitle,
-} from "./list-group";
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemHeading,
+  ItemLine,
+  ItemStatus,
+  ItemTitle,
+} from "./item";
 import { NativeSelect, NativeSelectOption } from "./native-select";
 import { Stack } from "./stack";
 import { Status } from "./status";
@@ -129,21 +129,21 @@ export function CredentialSource(props: CredentialSourceProps) {
           </Button>
           {props.variables?.length ? (
             // The host's check result: one row per variable, its state as the shared badge.
-            <ListGroup aria-label={word("variables")}>
+            <ItemGroup aria-label={word("variables")}>
               {props.variables.map((variable) => (
-                <ListRow>
-                  <ListRowLine>
-                    <ListRowCopy>
-                      <ListRowHeading>
-                        <ListRowTitle>
+                <Item>
+                  <ItemLine>
+                    <ItemContent>
+                      <ItemHeading>
+                        <ItemTitle>
                           <code>{variable.name}</code>
-                        </ListRowTitle>
-                      </ListRowHeading>
+                        </ItemTitle>
+                      </ItemHeading>
                       {variable.available === null ? (
-                        <ListRowDescription>{word("runtimeNote")}</ListRowDescription>
+                        <ItemDescription>{word("runtimeNote")}</ItemDescription>
                       ) : null}
-                    </ListRowCopy>
-                    <ListRowStatus>
+                    </ItemContent>
+                    <ItemStatus>
                       {variable.available === null ? (
                         <Status status="unknown">{word("runtime")}</Status>
                       ) : variable.available ? (
@@ -151,26 +151,26 @@ export function CredentialSource(props: CredentialSourceProps) {
                       ) : (
                         <Status status="warning">{word("missing")}</Status>
                       )}
-                    </ListRowStatus>
-                  </ListRowLine>
-                </ListRow>
+                    </ItemStatus>
+                  </ItemLine>
+                </Item>
               ))}
-            </ListGroup>
+            </ItemGroup>
           ) : null}
         </Stack>
       ) : props.keepStored && props.hasStored ? (
-        <ListRow>
-          <ListRowLine>
-            <ListRowCopy>
-              <ListRowHeading>
-                <ListRowTitle>{word("savedTitle")}</ListRowTitle>
-              </ListRowHeading>
-              <ListRowDescription>{word("savedHelp")}</ListRowDescription>
-            </ListRowCopy>
-            <ListRowStatus>
+        <Item>
+          <ItemLine>
+            <ItemContent>
+              <ItemHeading>
+                <ItemTitle>{word("savedTitle")}</ItemTitle>
+              </ItemHeading>
+              <ItemDescription>{word("savedHelp")}</ItemDescription>
+            </ItemContent>
+            <ItemStatus>
               <Status status="success">{word("saved")}</Status>
-            </ListRowStatus>
-            <ListRowActions>
+            </ItemStatus>
+            <ItemActions>
               <Button
                 type="button"
                 variant="outline"
@@ -182,9 +182,9 @@ export function CredentialSource(props: CredentialSourceProps) {
               >
                 {word("replace")}
               </Button>
-            </ListRowActions>
-          </ListRowLine>
-        </ListRow>
+            </ItemActions>
+          </ItemLine>
+        </Item>
       ) : (
         <Field>
           <FieldLabel>{word("keyLabel")}</FieldLabel>

@@ -42,7 +42,7 @@ test("long content and action groups stay within a narrow container in a wide wi
     await assertContained();
   }
   await page.getByRole("button", { name: "Toggle details", exact: true }).click();
-  await expect(scope.locator('[data-slot="list-row-description"]')).toHaveText(
+  await expect(scope.locator('[data-slot="item-description"]')).toHaveText(
     "WORKSPACEIDENTIFIER".repeat(8),
   );
   await assertContained();

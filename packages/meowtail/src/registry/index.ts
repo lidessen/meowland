@@ -163,8 +163,7 @@ export const MeowtailComponent = {
   Section: "section",
   NavList: "nav-list",
   WindowTitleBar: "window-title-bar",
-  ListGroup: "list-group",
-  ListRow: "list-row",
+  ItemGroup: "item-group",
   ResourceCard: "resource-card",
   Drawer: "drawer",
 } as const satisfies Record<string, string>;
@@ -329,8 +328,7 @@ export const meowtailComponents = [
   Components.Section,
   Components.NavList,
   Components.WindowTitleBar,
-  Components.ListGroup,
-  Components.ListRow,
+  Components.ItemGroup,
   Components.ResourceCard,
   Components.Drawer,
 ] as const satisfies readonly RegisteredComponent[];
@@ -619,8 +617,7 @@ declare module "meowjsx" {
     "window-title-bar": {
       parts: ComponentParts<typeof import("../components/window-title-bar").WindowTitleBar>;
     };
-    "list-group": { parts: ComponentParts<typeof import("../components/list-group").ListGroup> };
-    "list-row": { parts: ComponentParts<typeof import("../components/list-group").ListRow> };
+    "item-group": { parts: ComponentParts<typeof import("../components/item-group").ItemGroup> };
     "resource-card": {
       parts: ComponentParts<typeof import("../components/resource-card").ResourceCard>;
     };

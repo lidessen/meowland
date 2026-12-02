@@ -105,7 +105,7 @@ import { sectionStyles } from "./components/section.styles";
 import { navListStyles } from "./components/nav-list.styles";
 import { sidebarStyles } from "./components/sidebar.styles";
 import { commandTriggerStyles } from "./components/command-trigger.styles";
-import { listGroupStyles } from "./components/list-group.styles";
+import { itemGroupStyles } from "./components/item-group.styles";
 import { resourceCardStyles } from "./components/resource-card.styles";
 import { drawerStyles } from "./components/drawer.styles";
 import { windowTitleBarStyles } from "./components/window-title-bar.styles";
@@ -179,7 +179,7 @@ export const standardThemeStyles = [
   sectionStyles,
   navListStyles,
   sidebarStyles,
-  listGroupStyles,
+  itemGroupStyles,
   resourceCardStyles,
   windowTitleBarStyles,
   progressStyles,

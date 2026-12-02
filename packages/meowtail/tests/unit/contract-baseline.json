@@ -847,6 +847,11 @@
       "source": "src/components/item.tsx"
     },
     {
+      "name": "item-actions",
+      "symbol": "ItemActions",
+      "source": "src/components/item.tsx"
+    },
+    {
       "name": "item-content",
       "symbol": "ItemContent",
       "source": "src/components/item.tsx"
@@ -857,13 +862,43 @@
       "source": "src/components/item.tsx"
     },
     {
+      "name": "item-group",
+      "symbol": "ItemGroup",
+      "source": "src/components/item-group.tsx"
+    },
+    {
+      "name": "item-heading",
+      "symbol": "ItemHeading",
+      "source": "src/components/item.tsx"
+    },
+    {
       "name": "item-leading",
       "symbol": "ItemLeading",
       "source": "src/components/item.tsx"
     },
     {
+      "name": "item-line",
+      "symbol": "ItemLine",
+      "source": "src/components/item.tsx"
+    },
+    {
       "name": "item-meta",
       "symbol": "ItemMeta",
+      "source": "src/components/item.tsx"
+    },
+    {
+      "name": "item-panel",
+      "symbol": "ItemPanel",
+      "source": "src/components/item.tsx"
+    },
+    {
+      "name": "item-status",
+      "symbol": "ItemStatus",
+      "source": "src/components/item.tsx"
+    },
+    {
+      "name": "item-tags",
+      "symbol": "ItemTags",
       "source": "src/components/item.tsx"
     },
     {
@@ -900,61 +935,6 @@
       "name": "link",
       "symbol": "Link",
       "source": "src/components/link.tsx"
-    },
-    {
-      "name": "list-group",
-      "symbol": "ListGroup",
-      "source": "src/components/list-group.tsx"
-    },
-    {
-      "name": "list-row",
-      "symbol": "ListRow",
-      "source": "src/components/list-group.tsx"
-    },
-    {
-      "name": "list-row-actions",
-      "symbol": "ListRowActions",
-      "source": "src/components/list-group.tsx"
-    },
-    {
-      "name": "list-row-copy",
-      "symbol": "ListRowCopy",
-      "source": "src/components/list-group.tsx"
-    },
-    {
-      "name": "list-row-description",
-      "symbol": "ListRowDescription",
-      "source": "src/components/list-group.tsx"
-    },
-    {
-      "name": "list-row-heading",
-      "symbol": "ListRowHeading",
-      "source": "src/components/list-group.tsx"
-    },
-    {
-      "name": "list-row-line",
-      "symbol": "ListRowLine",
-      "source": "src/components/list-group.tsx"
-    },
-    {
-      "name": "list-row-panel",
-      "symbol": "ListRowPanel",
-      "source": "src/components/list-group.tsx"
-    },
-    {
-      "name": "list-row-status",
-      "symbol": "ListRowStatus",
-      "source": "src/components/list-group.tsx"
-    },
-    {
-      "name": "list-row-tags",
-      "symbol": "ListRowTags",
-      "source": "src/components/list-group.tsx"
-    },
-    {
-      "name": "list-row-title",
-      "symbol": "ListRowTitle",
-      "source": "src/components/list-group.tsx"
     },
     {
       "name": "markdown",

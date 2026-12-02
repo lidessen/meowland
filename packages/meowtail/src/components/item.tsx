@@ -9,6 +9,7 @@ import {
   type Context,
 } from "meowjsx";
 import { derived, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
+import { itemGroupScope } from "./item-group";
 import { itemOptions } from "./item.options";
 
 export { itemOptions } from "./item.options";
@@ -16,6 +17,8 @@ export { itemOptions } from "./item.options";
 export interface ItemState {
   readonly selected: ReadableSignal<boolean>;
   readonly current: ReadableSignal<boolean>;
+  /** Whether an `ItemPanel` is open. Always false for an item that sets no `expanded`. */
+  readonly expanded: ReadableSignal<boolean>;
 }
 
 export interface ItemPartProps extends Props {
@@ -32,23 +35,38 @@ export interface ItemProps extends ItemPartProps, ThemedProps<typeof itemOptions
   meta?: never;
   selected?: MaybeSignal<boolean>;
   current?: MaybeSignal<boolean>;
+  /** Opens the `ItemPanel` below the row. The root carries `data-open` or `data-closed`. */
+  expanded?: MaybeSignal<boolean>;
 }
 
 const itemScope = createContext<{ parts: Context<typeof Item>["parts"]; state: ItemState } | null>(
   null,
 );
 
-/** A selectable or navigable row. Native action elements come from the host via render. */
+/**
+ * A selectable, navigable or expandable row. Native action elements come from the host via
+ * render. Inside an `ItemGroup` a row is a list item unless `role` says otherwise. An `ItemLine` holds the
+ * row's content, status and actions, and an `ItemPanel` below it shows detail while `expanded`.
+ */
 export function Item(
-  { selected = false, current = false, render, children, ref, ...props }: ItemProps,
+  { selected = false, current = false, expanded, render, children, ref, ...props }: ItemProps,
   context: Context<typeof Item>,
 ) {
+  const grouped = useContext(itemGroupScope);
   const state: ItemState = {
     selected: derived(() => unwrap(selected)),
     current: derived(() => unwrap(current)),
+    expanded: derived(() => Boolean(unwrap(expanded))),
   };
   const bindings: Props = {
+    ...(grouped ? { role: "listitem" } : {}),
     ...props,
+    ...(expanded === undefined
+      ? {}
+      : {
+          "data-open": derived(() => (state.expanded.value ? "" : undefined)),
+          "data-closed": derived(() => (state.expanded.value ? undefined : "")),
+        }),
     "aria-current":
       props["aria-current"] ?? derived(() => (state.current.value ? "page" : undefined)),
     "data-current": derived(() => (state.current.value ? "" : undefined)),
@@ -62,8 +80,24 @@ export function Item(
 }
 Item.meta = {
   name: "item",
-  parts: ["root", "leading", "content", "meta", "title", "description", "trailing"],
-  style: defineStyleProps(itemOptions, { defaults: { size: "medium", variant: "plain" } }),
+  parts: [
+    "root",
+    "leading",
+    "line",
+    "content",
+    "heading",
+    "title",
+    "tags",
+    "description",
+    "meta",
+    "status",
+    "actions",
+    "trailing",
+    "panel",
+  ],
+  style: defineStyleProps(itemOptions, {
+    defaults: { size: "default", density: "default", variant: "plain", tone: "neutral" },
+  }),
 } as const;
 
 function itemPart(
@@ -72,8 +106,14 @@ function itemPart(
 ) {
   const scope = useContext(itemScope);
   if (!scope) throw new Error("Item parts require Item");
-  const bindings: Props = { ...props, ref: [composePartRef(scope.parts[name]), ref] };
-  return render ? render(bindings, scope.state) : <span {...bindings} />;
+  const bindings: Props = {
+    ...props,
+    ...(name === "panel" ? { hidden: derived(() => !scope.state.expanded.value) } : {}),
+    ref: [composePartRef(scope.parts[name]), ref],
+  };
+  return render
+    ? render(bindings, scope.state)
+    : h(name === "line" || name === "panel" ? "div" : "span", bindings);
 }
 export function ItemLeading(props: ItemPartProps) {
   return itemPart("leading", props);
@@ -92,4 +132,22 @@ export function ItemDescription(props: ItemPartProps) {
 }
 export function ItemTrailing(props: ItemPartProps) {
   return itemPart("trailing", props);
+}
+export function ItemLine(props: ItemPartProps) {
+  return itemPart("line", props);
+}
+export function ItemHeading(props: ItemPartProps) {
+  return itemPart("heading", props);
+}
+export function ItemTags(props: ItemPartProps) {
+  return itemPart("tags", props);
+}
+export function ItemStatus(props: ItemPartProps) {
+  return itemPart("status", props);
+}
+export function ItemActions(props: ItemPartProps) {
+  return itemPart("actions", props);
+}
+export function ItemPanel(props: ItemPartProps) {
+  return itemPart("panel", props);
 }

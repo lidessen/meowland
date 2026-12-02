@@ -289,7 +289,7 @@ export const standardUiTokenValues = {
     field: uiRole("radius", "lg"),
     /** A selectable or linked row: Item and navigation items. */
     row: uiRole("radius", "lg"),
-    /** A raised in-flow surface: Card, ListGroup, TaskList, ResourceCard, Table. */
+    /** A raised in-flow surface: Card, ItemGroup, TaskList, ResourceCard, Table. */
     card: uiRole("radius", "xl"),
     /** The inset content panel of a PageFrame. */
     panel: uiRole("radius", "xl"),

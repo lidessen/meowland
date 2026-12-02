@@ -16,15 +16,15 @@ import {
   FieldLabel,
   Icon,
   Input,
-  ListGroup,
-  ListRow,
-  ListRowActions,
-  ListRowCopy,
-  ListRowDescription,
-  ListRowHeading,
-  ListRowLine,
-  ListRowStatus,
-  ListRowTitle,
+  ItemGroup,
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemHeading,
+  ItemLine,
+  ItemStatus,
+  ItemTitle,
   ResourceCard,
   ResourceCardActions,
   ResourceCardCopy,
@@ -119,31 +119,31 @@ export const ContentBoundariesStory = defineStory({
             </ResourceCardStatus>
           </ResourceCardHead>
         </ResourceCard>
-        <ListGroup>
-          <ListRow>
-            <ListRowLine>
-              <ListRowCopy>
-                <ListRowHeading>
-                  <ListRowTitle>{title}</ListRowTitle>
-                </ListRowHeading>
-                <ListRowDescription>
+        <ItemGroup>
+          <Item>
+            <ItemLine>
+              <ItemContent>
+                <ItemHeading>
+                  <ItemTitle>{title}</ItemTitle>
+                </ItemHeading>
+                <ItemDescription>
                   {mapSignal(expanded, (value) => (value ? identity : "A short description"))}
-                </ListRowDescription>
-              </ListRowCopy>
-              <ListRowStatus>
+                </ItemDescription>
+              </ItemContent>
+              <ItemStatus>
                 <Status status="warning">{status}</Status>
-              </ListRowStatus>
-              <ListRowActions>
+              </ItemStatus>
+              <ItemActions>
                 <Inline gap="group">
                   <Button size="small" onClick={() => (expanded.value = !expanded.value)}>
                     Toggle details
                   </Button>
                   <Button size="small">Inspect record</Button>
                 </Inline>
-              </ListRowActions>
-            </ListRowLine>
-          </ListRow>
-        </ListGroup>
+              </ItemActions>
+            </ItemLine>
+          </Item>
+        </ItemGroup>
       </Stack>
     );
   },

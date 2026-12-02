@@ -185,7 +185,7 @@ sits on by one cue: a fill step or an edge. A new component picks a rung; it nev
 | --------- | ----------------- | ---------------------------------------------------- | ------------------------------------------------------------- |
 | `canvas`  | #fafafa / #121212 | regions split by `line.edge`, no new fill            | page ground, sidebars, headers, AppBar                        |
 | `reading` | #fff / #121212    | none                                                 | the full-bleed chat transcript                                |
-| `raised`  | #fff / #1a1a1a    | `line.edge`; `shadow.raised` (none in light)         | Card, ListGroup, Table, TaskList, Question                    |
+| `raised`  | #fff / #1a1a1a    | `line.edge`; `shadow.raised` (none in light)         | Card, ItemGroup, Table, TaskList, Question                    |
 | `overlay` | #fff / #202020    | `shadow.float` (ring + drop)                         | Dialog, Modal, Popover, Menu, HoverCard, Toast                |
 | `fill`    | #f2f2f2 / #242424 | none (the composer is the exception: it is operated) | code, chips, tracks, avatars, bubbles, ProcessGroup, composer |
 | `field`   | #fff / #161616    | `line.control`, `line.controlHover` on hover         | Input, NativeSelect, Select, SearchInput                      |

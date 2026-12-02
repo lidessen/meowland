@@ -3,15 +3,15 @@ import { defineStory } from "meowbook";
 import {
   Button,
   Icon,
-  ListGroup,
-  ListRow,
-  ListRowCopy,
-  ListRowDescription,
-  ListRowHeading,
-  ListRowLine,
-  ListRowPanel,
-  ListRowTags,
-  ListRowTitle,
+  ItemGroup,
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemHeading,
+  ItemLine,
+  ItemPanel,
+  ItemTags,
+  ItemTitle,
   PageHeader,
   ResourceCard,
   ResourceCardActions,
@@ -81,43 +81,43 @@ export const PageStructureStory = defineStory({
         </ResourceCardHead>
         <ResourceCardDescription>Component example in the disabled state.</ResourceCardDescription>
       </ResourceCard>
-      <ListRow tone="accent">
-        <ListRowLine>
-          <ListRowCopy>
-            <ListRowHeading>
-              <ListRowTitle>{"Summary row"}</ListRowTitle>
-              <ListRowTags>
+      <Item tone="accent">
+        <ItemLine>
+          <ItemContent>
+            <ItemHeading>
+              <ItemTitle>{"Summary row"}</ItemTitle>
+              <ItemTags>
                 <Tag tone="accent">Selected</Tag>
-              </ListRowTags>
-            </ListRowHeading>
-            <ListRowDescription>{"Standalone item"}</ListRowDescription>
-          </ListRowCopy>
-        </ListRowLine>
-      </ListRow>
-      <ListGroup>
-        <ListRow>
-          <ListRowLine>
-            <ListRowCopy>
-              <ListRowHeading>
-                <ListRowTitle>{"First item"}</ListRowTitle>
-              </ListRowHeading>
-              <ListRowDescription>{"The caller provides the content"}</ListRowDescription>
-            </ListRowCopy>
-          </ListRowLine>
-        </ListRow>
-        <ListRow expanded>
-          <ListRowLine>
-            <ListRowCopy>
-              <ListRowHeading>
-                <ListRowTitle>{"Expanded item"}</ListRowTitle>
-              </ListRowHeading>
-            </ListRowCopy>
-          </ListRowLine>
-          <ListRowPanel>
+              </ItemTags>
+            </ItemHeading>
+            <ItemDescription>{"Standalone item"}</ItemDescription>
+          </ItemContent>
+        </ItemLine>
+      </Item>
+      <ItemGroup>
+        <Item>
+          <ItemLine>
+            <ItemContent>
+              <ItemHeading>
+                <ItemTitle>{"First item"}</ItemTitle>
+              </ItemHeading>
+              <ItemDescription>{"The caller provides the content"}</ItemDescription>
+            </ItemContent>
+          </ItemLine>
+        </Item>
+        <Item expanded>
+          <ItemLine>
+            <ItemContent>
+              <ItemHeading>
+                <ItemTitle>{"Expanded item"}</ItemTitle>
+              </ItemHeading>
+            </ItemContent>
+          </ItemLine>
+          <ItemPanel>
             <p>Expanded content slot</p>
-          </ListRowPanel>
-        </ListRow>
-      </ListGroup>
+          </ItemPanel>
+        </Item>
+      </ItemGroup>
     </Stack>
   ),
 });

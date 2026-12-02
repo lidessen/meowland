@@ -6,14 +6,14 @@ import {
   Button,
   Container,
   Icon,
-  ListGroup,
-  ListRow,
-  ListRowCopy,
-  ListRowDescription,
-  ListRowHeading,
-  ListRowLine,
-  ListRowStatus,
-  ListRowTitle,
+  ItemGroup,
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemHeading,
+  ItemLine,
+  ItemStatus,
+  ItemTitle,
   Page,
   PageEyebrow,
   PageHeader,
@@ -134,46 +134,46 @@ export const PageStory = defineStory({
               PageHeader renders the h1 and its supporting copy. The eyebrow names the area the page
               belongs to, and the actions act on the page rather than on one section.
             </p>
-            <ListGroup>
-              <ListRow>
-                <ListRowLine>
-                  <ListRowCopy>
-                    <ListRowHeading>
-                      <ListRowTitle>{"Eyebrow"}</ListRowTitle>
-                    </ListRowHeading>
-                    <ListRowDescription>
+            <ItemGroup>
+              <Item>
+                <ItemLine>
+                  <ItemContent>
+                    <ItemHeading>
+                      <ItemTitle>{"Eyebrow"}</ItemTitle>
+                    </ItemHeading>
+                    <ItemDescription>
                       {"A small label for the area the page belongs to."}
-                    </ListRowDescription>
-                  </ListRowCopy>
-                  <ListRowStatus>{"Optional"}</ListRowStatus>
-                </ListRowLine>
-              </ListRow>
-              <ListRow>
-                <ListRowLine>
-                  <ListRowCopy>
-                    <ListRowHeading>
-                      <ListRowTitle>{"Actions"}</ListRowTitle>
-                    </ListRowHeading>
-                    <ListRowDescription>
+                    </ItemDescription>
+                  </ItemContent>
+                  <ItemStatus>{"Optional"}</ItemStatus>
+                </ItemLine>
+              </Item>
+              <Item>
+                <ItemLine>
+                  <ItemContent>
+                    <ItemHeading>
+                      <ItemTitle>{"Actions"}</ItemTitle>
+                    </ItemHeading>
+                    <ItemDescription>
                       {"Controls that act on the whole page, aligned with the title."}
-                    </ListRowDescription>
-                  </ListRowCopy>
-                </ListRowLine>
-              </ListRow>
-              <ListRow>
-                <ListRowLine>
-                  <ListRowCopy>
-                    <ListRowHeading>
-                      <ListRowTitle>{"Notice"}</ListRowTitle>
-                    </ListRowHeading>
-                    <ListRowDescription>
+                    </ItemDescription>
+                  </ItemContent>
+                </ItemLine>
+              </Item>
+              <Item>
+                <ItemLine>
+                  <ItemContent>
+                    <ItemHeading>
+                      <ItemTitle>{"Notice"}</ItemTitle>
+                    </ItemHeading>
+                    <ItemDescription>
                       {"A status row between the identity and the content."}
-                    </ListRowDescription>
-                  </ListRowCopy>
-                  <ListRowStatus>{[<Tag tone="accent">Current</Tag>]}</ListRowStatus>
-                </ListRowLine>
-              </ListRow>
-            </ListGroup>
+                    </ItemDescription>
+                  </ItemContent>
+                  <ItemStatus>{[<Tag tone="accent">Current</Tag>]}</ItemStatus>
+                </ItemLine>
+              </Item>
+            </ItemGroup>
           </SectionContent>
         </Section>
 

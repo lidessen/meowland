@@ -11,19 +11,19 @@ import {
   DetailSectionTitle,
 } from "../../../src/components/detail-section";
 import { Drawer, DrawerContent } from "../../../src/components/drawer";
+import { ItemGroup } from "../../../src/components/item-group";
 import {
-  ListGroup,
-  ListRow,
-  ListRowActions,
-  ListRowStatus,
-  ListRowTags,
-  ListRowCopy,
-  ListRowDescription,
-  ListRowHeading,
-  ListRowLine,
-  ListRowPanel,
-  ListRowTitle,
-} from "../../../src/components/list-group";
+  Item,
+  ItemActions,
+  ItemStatus,
+  ItemTags,
+  ItemContent,
+  ItemDescription,
+  ItemHeading,
+  ItemLine,
+  ItemPanel,
+  ItemTitle,
+} from "../../../src/components/item";
 import { PageHeader } from "../../../src/components/page-header";
 import {
   PageHeaderCopy,
@@ -201,65 +201,65 @@ test("a page header can lead the title with a mark", () => {
 
 test("list rows open their editor only when expanded", () => {
   const closed = renderToHtml(
-    <ListGroup>
-      <ListRow>
-        <ListRowLine>
-          <ListRowCopy>
-            <ListRowHeading>
-              <ListRowTitle>{"Codex"}</ListRowTitle>
-            </ListRowHeading>
-            <ListRowDescription>{"model-a"}</ListRowDescription>
-          </ListRowCopy>
-        </ListRowLine>
-        <ListRowPanel>
+    <ItemGroup>
+      <Item>
+        <ItemLine>
+          <ItemContent>
+            <ItemHeading>
+              <ItemTitle>{"Codex"}</ItemTitle>
+            </ItemHeading>
+            <ItemDescription>{"model-a"}</ItemDescription>
+          </ItemContent>
+        </ItemLine>
+        <ItemPanel>
           <p>Editor</p>
-        </ListRowPanel>
-      </ListRow>
-    </ListGroup>,
+        </ItemPanel>
+      </Item>
+    </ItemGroup>,
   );
   expect(closed).toContain('role="list"');
   expect(closed).toContain('role="listitem"');
-  expect(closed).toContain('hidden data-slot="list-row-panel"');
+  expect(closed).toContain('hidden data-slot="item-panel"');
   const open = renderToHtml(
-    <ListRow expanded>
-      <ListRowLine>
-        <ListRowCopy>
-          <ListRowHeading>
-            <ListRowTitle>{"Codex"}</ListRowTitle>
-          </ListRowHeading>
-        </ListRowCopy>
-      </ListRowLine>
-      <ListRowPanel>
+    <Item expanded>
+      <ItemLine>
+        <ItemContent>
+          <ItemHeading>
+            <ItemTitle>{"Codex"}</ItemTitle>
+          </ItemHeading>
+        </ItemContent>
+      </ItemLine>
+      <ItemPanel>
         <p>Editor</p>
-      </ListRowPanel>
-    </ListRow>,
+      </ItemPanel>
+    </Item>,
   );
   expect(open).toContain("Editor");
   expect(open).toContain('data-open=""');
 });
 
-test("list rows follow expanded signals and preserve their panel", async () => {
+test("expandable items follow expanded signals and preserve their panel", async () => {
   const expanded = signal(false);
   const runtime = createRuntime();
   runtime.use(createMeowtail());
   const view = mountComponent(
-    <ListRow expanded={expanded}>
-      <ListRowLine>
-        <ListRowCopy>
-          <ListRowHeading>
-            <ListRowTitle>{"Codex"}</ListRowTitle>
-          </ListRowHeading>
-        </ListRowCopy>
-      </ListRowLine>
-      <ListRowPanel>
+    <Item expanded={expanded}>
+      <ItemLine>
+        <ItemContent>
+          <ItemHeading>
+            <ItemTitle>{"Codex"}</ItemTitle>
+          </ItemHeading>
+        </ItemContent>
+      </ItemLine>
+      <ItemPanel>
         <input value="Draft" />
-      </ListRowPanel>
-    </ListRow>,
+      </ItemPanel>
+    </Item>,
     runtime,
   );
   try {
-    const row = view.host.querySelector('[role="listitem"]')!;
-    const panel = view.host.querySelector<HTMLElement>('[data-slot="list-row-panel"]')!;
+    const row = view.host.querySelector('[data-slot="item"]')!;
+    const panel = view.host.querySelector<HTMLElement>('[data-slot="item-panel"]')!;
     const input = panel.querySelector("input")!;
     expect(row.hasAttribute("data-closed")).toBe(true);
     expect(panel.hidden).toBe(true);
@@ -333,43 +333,41 @@ test("timeline parts can render host elements while retaining status and marker"
   expect(html).toContain("Waiting for input");
 });
 
-test("list row parts forward render bindings and retain their expanded state", () => {
+test("item parts forward render bindings and retain their expanded state", () => {
   const html = renderToHtml(
-    <ListGroup render={(props) => <ul {...props} />}>
-      <ListRow expanded render={(props) => <li {...props} />}>
-        <ListRowLine render={(props) => <div {...props} />}>
-          <ListRowCopy render={(props) => <div {...props} />}>
-            <ListRowHeading render={(props) => <div {...props} />}>
-              <ListRowTitle render={(props) => <b {...props} />}>Title</ListRowTitle>
-              <ListRowTags render={(props) => <span {...props} />}>Tag</ListRowTags>
-            </ListRowHeading>
-            <ListRowDescription render={(props) => <p {...props} />}>
-              Description
-            </ListRowDescription>
-          </ListRowCopy>
-          <ListRowStatus render={(props) => <span {...props} />}>Ready</ListRowStatus>
-          <ListRowActions render={(props) => <nav {...props} />}>Actions</ListRowActions>
-        </ListRowLine>
-        <ListRowPanel render={(props) => <section {...props} />}>Panel</ListRowPanel>
-      </ListRow>
-    </ListGroup>,
+    <ItemGroup render={(props) => <ul {...props} />}>
+      <Item expanded render={(props) => <li {...props} />}>
+        <ItemLine render={(props) => <div {...props} />}>
+          <ItemContent render={(props) => <div {...props} />}>
+            <ItemHeading render={(props) => <div {...props} />}>
+              <ItemTitle render={(props) => <b {...props} />}>Title</ItemTitle>
+              <ItemTags render={(props) => <span {...props} />}>Tag</ItemTags>
+            </ItemHeading>
+            <ItemDescription render={(props) => <p {...props} />}>Description</ItemDescription>
+          </ItemContent>
+          <ItemStatus render={(props) => <span {...props} />}>Ready</ItemStatus>
+          <ItemActions render={(props) => <nav {...props} />}>Actions</ItemActions>
+        </ItemLine>
+        <ItemPanel render={(props) => <section {...props} />}>Panel</ItemPanel>
+      </Item>
+    </ItemGroup>,
   );
   for (const part of [
-    "list-group",
-    "list-row",
-    "list-row-line",
-    "list-row-copy",
-    "list-row-heading",
-    "list-row-title",
-    "list-row-tags",
-    "list-row-description",
-    "list-row-status",
-    "list-row-actions",
-    "list-row-panel",
+    "item-group",
+    "item",
+    "item-line",
+    "item-content",
+    "item-heading",
+    "item-title",
+    "item-tags",
+    "item-description",
+    "item-status",
+    "item-actions",
+    "item-panel",
   ]) {
     expect(html).toContain(`data-slot="${part}"`);
   }
   expect(html).toContain('role="list"');
   expect(html).toContain('role="listitem"');
-  expect(html).toContain('<section data-slot="list-row-panel">Panel</section>');
+  expect(html).toContain('<section data-slot="item-panel">Panel</section>');
 });

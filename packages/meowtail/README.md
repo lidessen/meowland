@@ -230,7 +230,7 @@ Its `returned` status means an execution came back, not that its goal is complet
 does not imply a known result. The marker is decorative, so its owner supplies visible status text.
 `Status` accepts `status: WorkStatus` and its visible text as children, treating the decorative dot and visible state text as one content unit; the standard theme fixes the dot at 7px
 and exposes no `size` or `halo`. The children keep `Child` composition and exclude direct empty values and booleans; callers must ensure
-strings, arrays, and dynamic content are actually non-empty and visible, and use content suitable for inline presentation. `ListRowStatus` and
+strings, arrays, and dynamic content are actually non-empty and visible, and use content suitable for inline presentation. `ItemStatus` and
 `ResourceCardStatus` can hold a `Status`; `WorkCard`, `Timeline`, and similar components keep their internal markers
 and are not mechanically replaced with imperative rewrites, per-signal dots, or decorative dot matrices without per-dot text. The caller still reviews the non-empty semantics of status text.
 `Tag` is a static fact next to content
@@ -297,7 +297,7 @@ bindings through `render={(props) => <a {...props} href="/guide/" />}`. A promis
 `onAction` keeps the control focused and blocks repeat activations until it settles.
 Details and page structures added in the second stage: `DetailSection` (a block with a hairline; its title is a small label rather than a page title), `Timeline` and
 `TimelineItem` (compose its marker, content, head, title, optional status, description, and actions; its status marker follows `StatusDot` semantics),
-`ResourceLink` (a whole-row reference to an openable object), `Item` (a row for navigation or selection), and `Stat` (a summary figure for overview strips). `ResourceLink` defaults to a button. Use `render={(bindings) => <a {...bindings} href="/records/a" />}` on any of these roots when it has a destination. `Item` exposes separate `current` and `selected` states. Compose an item with `ItemContent`, `ItemTitle` and optional supporting parts. Use `StatLabel`, `StatValue` and `StatDetail` inside a stat. `PageHeader` (page name, one-sentence purpose, an optional `leading` mark before the title, and page-level actions; `Page` forwards `leading` into that header), `ListGroup` and `ListRow` (sibling entries share one
+`ResourceLink` (a whole-row reference to an openable object), `Item` (a row for navigation or selection), and `Stat` (a summary figure for overview strips). `ResourceLink` defaults to a button. Use `render={(bindings) => <a {...bindings} href="/records/a" />}` on any of these roots when it has a destination. `Item` exposes separate `current` and `selected` states. Compose an item with `ItemContent`, `ItemTitle` and optional supporting parts. Use `StatLabel`, `StatValue` and `StatDetail` inside a stat. `PageHeader` (page name, one-sentence purpose, an optional `leading` mark before the title, and page-level actions; `Page` forwards `leading` into that header), `ItemGroup` and `Item` (sibling entries share one
 outline, an editing area can expand below a row, and a standalone row with `tone="accent"` is a summary row), `ResourceCard` (a capability on an overview page, with a dashed
 low-contrast disabled state); `Drawer` is a native modal panel that slides in from the start edge. Compose its trigger, content and close parts; a `PageFrame` inside the content can keep its header fixed while its body scrolls. It supports local or controlled `open`, and reports backdrop and Escape dismissal through `onOpenChange`. `SegmentedControl`
 tightens its track and selected state to match the design draft. The narrow-screen `PromptInput` stacked layout puts "add, input, send" on one row and keeps model selection below.
@@ -490,12 +490,12 @@ and forwards its bindings and children. `variant="card"` wraps the region in a C
 </Section>
 ```
 
-### List rows and process groups
+### Expandable items and process groups
 
-Compose `ListRowLine` with `ListRowCopy`, `ListRowHeading`, `ListRowTitle` and optional
-`ListRowTags`, `ListRowDescription`, `ListRowStatus` and `ListRowActions`. Put expandable
-content in `ListRowPanel` and bind the row's `expanded` value; the panel remains mounted while
-hidden. `ListGroup` and `ListRow` provide list and listitem roles by default.
+Compose `ItemLine` with `ItemContent`, `ItemHeading`, `ItemTitle` and optional
+`ItemTags`, `ItemDescription`, `ItemStatus` and `ItemActions`. Put expandable
+content in `ItemPanel` and bind the row's `expanded` value; the panel remains mounted while
+hidden. `ItemGroup` and an `Item` inside it provide list and listitem roles by default.
 
 Compose `ProcessGroupSummary`, `ProcessGroupTitle`, optional `ProcessGroupStatus` and
 `ProcessGroupTrailing`, and `ProcessGroupBody` inside `ProcessGroup`. The root and summary are

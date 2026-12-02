@@ -3,7 +3,7 @@ import { isSignal, mapSignal, type MaybeSignal } from "meowjsx/signal";
 import { css, parts } from "meowcss/meowjsx";
 import { ui, uiTokens } from "meowtail/theme";
 
-export interface ListRowProps extends Props {
+export interface ItemProps extends Props {
   title: string;
   detail?: string;
   leading?: Child;
@@ -14,7 +14,7 @@ export interface ListRowProps extends Props {
   onSelect?: () => void;
 }
 
-export function ListRow(
+export function Item(
   {
     title,
     detail,
@@ -25,8 +25,8 @@ export function ListRow(
     onSelect,
     className,
     ...props
-  }: ListRowProps,
-  context: Context<typeof ListRow>,
+  }: ItemProps,
+  context: Context<typeof Item>,
 ) {
   return (
     <button
@@ -51,12 +51,12 @@ export function ListRow(
     </button>
   );
 }
-ListRow.meta = {
-  name: "app-list-row",
+Item.meta = {
+  name: "app-item",
   parts: ["root", "leading", "title", "detail", "trailing"],
 } as const;
 
-const row = parts<typeof ListRow>("app-list-row");
+const row = parts<typeof Item>("app-item");
 export const listRowStyles = css`
   ${row.root} {
     ${ui.text.body}

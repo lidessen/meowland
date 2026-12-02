@@ -8,7 +8,7 @@ import {
   ItemDescription,
   ItemContent,
   ItemTrailing,
-  ListGroup,
+  ItemGroup,
   Stack,
   Stat,
   StatLabel,
@@ -68,7 +68,7 @@ export const StatStory = defineStory({
           label="Linked rows"
           note="Item with href is a link; the selected row is the current page."
         >
-          <ListGroup>
+          <ItemGroup>
             <Stack gap="none">
               <Item render={(part) => <a {...part} href="#t-101" />} current>
                 <ItemContent>
@@ -85,7 +85,7 @@ export const StatStory = defineStory({
                 <ItemTrailing>{"40m"}</ItemTrailing>
               </Item>
             </Stack>
-          </ListGroup>
+          </ItemGroup>
         </Specimen>
       </Specimens>
     </Measure>

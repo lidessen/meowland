@@ -1,6 +1,6 @@
 # Component contract status
 
-This table is generated from the v2 static audit: 455 component entries and 3 findings (literal-copy: 1, liveness: 1, missing-controller: 1). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
+This table is generated from the v2 static audit: 451 component entries and 3 findings (literal-copy: 1, liveness: 1, missing-controller: 1). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
 
 The audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness, owned JSX state, retired props that must stay typed `never` on the symbols that dropped them, markup props, label string props, feature booleans, hand-written system attributes (`data-tone`, `data-variant`, `data-active`, `data-option-*`, `data-slot`) and literal built-in copy in accessible names, placeholders, titles, announcements, fallbacks, label-like defaults and JSX text. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).
 
@@ -175,10 +175,17 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `inline`                           | Beta         | None detected by these rules                      |
 | `input`                            | Stable       | None detected by these rules                      |
 | `item`                             | Beta         | None detected by these rules                      |
+| `item-actions`                     | Experimental | None detected by these rules                      |
 | `item-content`                     | Experimental | None detected by these rules                      |
 | `item-description`                 | Experimental | None detected by these rules                      |
+| `item-group`                       | Beta         | None detected by these rules                      |
+| `item-heading`                     | Experimental | None detected by these rules                      |
 | `item-leading`                     | Experimental | None detected by these rules                      |
+| `item-line`                        | Experimental | None detected by these rules                      |
 | `item-meta`                        | Experimental | None detected by these rules                      |
+| `item-panel`                       | Experimental | None detected by these rules                      |
+| `item-status`                      | Experimental | None detected by these rules                      |
+| `item-tags`                        | Experimental | None detected by these rules                      |
 | `item-title`                       | Experimental | None detected by these rules                      |
 | `item-trailing`                    | Experimental | None detected by these rules                      |
 | `json-block`                       | Beta         | None detected by these rules                      |
@@ -186,17 +193,6 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `kbd`                              | Experimental | None detected by these rules                      |
 | `layout-item`                      | Beta         | None detected by these rules                      |
 | `link`                             | Beta         | None detected by these rules                      |
-| `list-group`                       | Beta         | None detected by these rules                      |
-| `list-row`                         | Beta         | None detected by these rules                      |
-| `list-row-actions`                 | Experimental | None detected by these rules                      |
-| `list-row-copy`                    | Experimental | None detected by these rules                      |
-| `list-row-description`             | Experimental | None detected by these rules                      |
-| `list-row-heading`                 | Experimental | None detected by these rules                      |
-| `list-row-line`                    | Experimental | None detected by these rules                      |
-| `list-row-panel`                   | Experimental | None detected by these rules                      |
-| `list-row-status`                  | Experimental | None detected by these rules                      |
-| `list-row-tags`                    | Experimental | None detected by these rules                      |
-| `list-row-title`                   | Experimental | None detected by these rules                      |
 | `markdown`                         | Beta         | None detected by these rules                      |
 | `menu`                             | Beta         | None detected by these rules                      |
 | `menu-content`                     | Experimental | None detected by these rules                      |

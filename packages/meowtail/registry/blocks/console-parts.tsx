@@ -112,7 +112,7 @@ export function RecordList(props: {
         style={record.depth ? { paddingInlineStart: `${record.depth * 20}px` } : undefined}
       >
         <Item
-          size="compact"
+          density="compact"
           onClick={
             props.onSelect
               ? (event: MouseEvent) => {
@@ -190,7 +190,7 @@ export function RecordRow({ record }: { record: ConsoleRecord }) {
   return (
     <div role="listitem">
       <Item
-        size="compact"
+        density="compact"
         render={
           record.href === undefined ? undefined : (part) => <a {...part} href={record.href} />
         }

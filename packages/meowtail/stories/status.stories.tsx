@@ -7,15 +7,15 @@ import {
   FieldLabel,
   Inline,
   Input,
-  ListGroup,
-  ListRow,
-  ListRowActions,
-  ListRowCopy,
-  ListRowDescription,
-  ListRowHeading,
-  ListRowLine,
-  ListRowStatus,
-  ListRowTitle,
+  ItemGroup,
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemHeading,
+  ItemLine,
+  ItemStatus,
+  ItemTitle,
   ResourceCard,
   ResourceCardActions,
   ResourceCardCopy,
@@ -36,7 +36,7 @@ export const StatusStory = defineStory({
   component: "Status",
   covers: [
     "required visible label",
-    "ListRow status",
+    "Item status",
     "ResourceCard status",
     "long label",
     "light and dark",
@@ -52,38 +52,38 @@ export const StatusStory = defineStory({
             <Status status="error">Connection failed</Status>
             <Status status="unknown">Status unconfirmed</Status>
           </Inline>
-          <ListGroup>
-            <ListRow>
-              <ListRowLine>
-                <ListRowCopy>
-                  <ListRowHeading>
-                    <ListRowTitle>{"Model source"}</ListRowTitle>
-                  </ListRowHeading>
-                  <ListRowDescription>{"Choose an executable model connection"}</ListRowDescription>
-                </ListRowCopy>
-                <ListRowStatus>
+          <ItemGroup>
+            <Item>
+              <ItemLine>
+                <ItemContent>
+                  <ItemHeading>
+                    <ItemTitle>{"Model source"}</ItemTitle>
+                  </ItemHeading>
+                  <ItemDescription>{"Choose an executable model connection"}</ItemDescription>
+                </ItemContent>
+                <ItemStatus>
                   <Status status="success">In use</Status>
-                </ListRowStatus>
-                <ListRowActions>
+                </ItemStatus>
+                <ItemActions>
                   <Button size="small" variant="quiet">
                     Configure
                   </Button>
-                </ListRowActions>
-              </ListRowLine>
-            </ListRow>
-            <ListRow>
-              <ListRowLine>
-                <ListRowCopy>
-                  <ListRowHeading>
-                    <ListRowTitle>{"Local service"}</ListRowTitle>
-                  </ListRowHeading>
-                </ListRowCopy>
-                <ListRowStatus>
+                </ItemActions>
+              </ItemLine>
+            </Item>
+            <Item>
+              <ItemLine>
+                <ItemContent>
+                  <ItemHeading>
+                    <ItemTitle>{"Local service"}</ItemTitle>
+                  </ItemHeading>
+                </ItemContent>
+                <ItemStatus>
                   <Status status="unknown">No version yet</Status>
-                </ListRowStatus>
-              </ListRowLine>
-            </ListRow>
-          </ListGroup>
+                </ItemStatus>
+              </ItemLine>
+            </Item>
+          </ItemGroup>
           <ResourceCard>
             <ResourceCardHead>
               <ResourceCardCopy>

@@ -108,7 +108,7 @@ test("components paint with the shape roles where one fits", () => {
       ),
       `${part} paints radius.${role}`,
     ).toBe(true);
-  painted("card", "list-group");
+  painted("card", "item-group");
   painted("card", "resource-card");
   painted("row", "item");
   painted("overlay", "popover-content");

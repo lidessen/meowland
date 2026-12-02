@@ -5,7 +5,7 @@ test("composed list rows keep a mounted panel through expand and collapse", asyn
   await page.goto("/canvas.html?story=list-group");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   const row = page.getByRole("listitem").filter({ hasText: "Backup connection" });
-  const panel = row.locator('[data-slot="list-row-panel"]');
+  const panel = row.locator('[data-slot="item-panel"]');
   const original = await panel.elementHandle();
   await expect(panel).toBeHidden();
   await row.getByRole("button", { name: "Toggle details" }).click();

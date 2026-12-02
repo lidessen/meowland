@@ -411,7 +411,7 @@ export function TaskComposer(props: TaskComposerProps) {
             <Grid columns="auto" minColumnWidth="compact" gap="group">
               {props.starters.map((starter) => (
                 <Item
-                  size="compact"
+                  density="compact"
                   onClick={(event: MouseEvent) => {
                     composer.setValue(starter.text, { reason: "imperative", event });
                   }}

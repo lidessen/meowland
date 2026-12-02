@@ -14,7 +14,7 @@ import {
   utilityStyles,
 } from "meowtail/theme";
 import { appStyles, appTheme } from "../../fixtures/authoring/app-theme";
-import { ListRow } from "../../fixtures/authoring/list-row";
+import { Item } from "../../fixtures/authoring/item";
 import { PlanBadge } from "../../fixtures/authoring/plan-badge";
 import { StatCard } from "../../fixtures/authoring/stat-card";
 
@@ -27,7 +27,7 @@ describe("host authoring floor", () => {
       h("div", null, [
         h(PlanBadge, { tone: "pro", children: "Pro" }),
         h(StatCard, { label: "Active users", value: "1,204", delta: "+4%", trend: "up" }),
-        h(ListRow, { title: "Billing", detail: "Plan and invoices", current: true }),
+        h(Item, { title: "Billing", detail: "Plan and invoices", current: true }),
       ]),
     );
     expect(html).toContain('data-slot="app-plan-badge"');
@@ -35,7 +35,7 @@ describe("host authoring floor", () => {
     expect(html).not.toMatch(/\stone=/);
     expect(html).toContain('data-slot="app-stat-card-value"');
     expect(html).toContain('data-trend="up"');
-    expect(html).toContain('data-slot="app-list-row"');
+    expect(html).toContain('data-slot="app-item"');
     expect(html).toContain('aria-current="true"');
   });
 

@@ -32,7 +32,7 @@ export const itemStyles = css`
     }
   }
   ${itemPartRefs.root} {
-    ${itemOptions.when({ size: "compact" })} {
+    ${itemOptions.when({ density: "compact" })} {
       min-height: 0;
       padding: 6px 10px;
       gap: 10px;
@@ -40,15 +40,15 @@ export const itemStyles = css`
   }
   /* A dense row scans down the left edge: one line of title, one of facts, and the trailing
      facts (age, a tag) on the title's line instead of centered on the row. */
-  ${itemPartRefs.root}[${itemOptions.attribute("size")}="compact"] :is(${itemPartRefs.title}, ${itemPartRefs.description}) {
+  ${itemPartRefs.root}[${itemOptions.attribute("density")}="compact"] :is(${itemPartRefs.title}, ${itemPartRefs.description}) {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  ${itemPartRefs.root}[${itemOptions.attribute("size")}="compact"] ${itemPartRefs.content} {
+  ${itemPartRefs.root}[${itemOptions.attribute("density")}="compact"] ${itemPartRefs.content} {
     gap: 0;
   }
-  ${itemPartRefs.root}[${itemOptions.attribute("size")}="compact"] ${itemPartRefs.trailing} {
+  ${itemPartRefs.root}[${itemOptions.attribute("density")}="compact"] ${itemPartRefs.trailing} {
     align-self: flex-start;
     height: 1lh;
     flex-wrap: nowrap;
@@ -58,6 +58,72 @@ export const itemStyles = css`
     ${itemOptions.when({ variant: "outline" })} {
       border-color: ${uiTokens.line.edge};
       background: ${uiTokens.surface.raised};
+    }
+  }
+  /* An item with a line stacks the line over its panel; the line owns the padding. */
+  ${itemPartRefs.root}:has(> ${itemPartRefs.line}) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    min-height: 0;
+    padding: 0;
+  }
+  ${itemPartRefs.line} {
+    display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
+    align-items: center;
+    gap: 8px 16px;
+    padding: 12px 16px;
+  }
+  ${itemPartRefs.line} > ${itemPartRefs.content} {
+    flex: 1 1 ${uiTokens.layout.gridCompact};
+    gap: 1px;
+  }
+  ${itemPartRefs.heading} {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  ${itemPartRefs.tags} {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  ${itemPartRefs.status} {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: 6px;
+    color: ${uiTokens.ink.secondary};
+    font-size: ${uiTokens.type.caption};
+    overflow-wrap: anywhere;
+  }
+  ${itemPartRefs.actions} {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    flex: 0 0 auto;
+    max-width: 100%;
+    gap: 6px;
+  }
+  ${itemPartRefs.panel} {
+    padding: 12px 16px;
+    border-top: ${uiTokens.line.width} solid ${uiTokens.line.divider};
+    background: ${uiTokens.surface.fill};
+  }
+  ${itemPartRefs.root}[data-open] {
+    background: ${uiTokens.surface.fill};
+  }
+  /* An item standing alone with the accent tone is a summary: it carries its own outline. */
+  ${itemPartRefs.root} {
+    ${itemOptions.when({ tone: "accent" })} {
+      border: ${uiTokens.line.width} solid ${uiTokens.accent.line};
+      border-radius: ${uiTokens.radius.card};
+      background: ${uiTokens.accent.soft};
     }
   }
   a${itemPartRefs.root} {

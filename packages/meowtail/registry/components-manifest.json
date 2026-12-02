@@ -3490,20 +3490,42 @@
   {
     "name": "item",
     "symbol": "Item",
-    "description": "A selectable or navigable row. Native action elements come from the host via render.",
+    "description": "A selectable, navigable or expandable row. Native action elements come from the host via render. Inside an `ItemGroup` a row is a list item unless `role` says otherwise. An `ItemLine` holds the row's content, status and actions, and an `ItemPanel` below it shows detail while `expanded`.",
     "status": "Beta",
-    "parts": ["root", "leading", "content", "meta", "title", "description", "trailing"],
+    "parts": [
+      "root",
+      "leading",
+      "line",
+      "content",
+      "heading",
+      "title",
+      "tags",
+      "description",
+      "meta",
+      "status",
+      "actions",
+      "trailing",
+      "panel"
+    ],
     "options": {
       "size": {
-        "values": ["compact", "small", "medium"],
-        "default": "medium"
+        "values": ["small", "default"],
+        "default": "default"
+      },
+      "density": {
+        "values": ["default", "compact"],
+        "default": "default"
       },
       "variant": {
         "values": ["plain", "outline"],
         "default": "plain"
+      },
+      "tone": {
+        "values": ["neutral", "accent"],
+        "default": "neutral"
       }
     },
-    "dataAttributes": ["data-current", "data-selected"],
+    "dataAttributes": ["data-closed", "data-current", "data-open", "data-selected"],
     "props": [
       {
         "name": "render",
@@ -3524,12 +3546,39 @@
         "optional": true,
         "default": "false",
         "liveness": "signal"
+      },
+      {
+        "name": "expanded",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "description": "Opens the `ItemPanel` below the row. The root carries `data-open` or `data-closed`.",
+        "liveness": "signal"
       }
     ],
     "extends": ["Props", "ThemedProps<typeof itemOptions>"],
     "behaviors": [],
     "keyboard": [],
     "examples": ["item-composition"]
+  },
+  {
+    "name": "item-group",
+    "symbol": "ItemGroup",
+    "description": "",
+    "status": "Beta",
+    "parts": ["root"],
+    "options": {},
+    "props": [
+      {
+        "name": "render",
+        "type": "(props: Props) => Child",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": ["list-group"]
   },
   {
     "name": "json-block",
@@ -3754,70 +3803,6 @@
       }
     ],
     "examples": ["text-link"]
-  },
-  {
-    "name": "list-group",
-    "symbol": "ListGroup",
-    "description": "Rows that read as one set: a single rounded outline with hairlines between the rows.",
-    "status": "Beta",
-    "parts": ["root"],
-    "options": {},
-    "props": [
-      {
-        "name": "render",
-        "type": "(props: Props) => Child",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": ["list-group"]
-  },
-  {
-    "name": "list-row",
-    "symbol": "ListRow",
-    "description": "A key/value or expandable detail row in a ListGroup, also usable alone as a summary.",
-    "status": "Beta",
-    "parts": [
-      "root",
-      "line",
-      "copy",
-      "heading",
-      "title",
-      "tags",
-      "description",
-      "status",
-      "actions",
-      "panel"
-    ],
-    "options": {
-      "tone": {
-        "values": ["neutral", "accent"],
-        "default": "neutral"
-      }
-    },
-    "dataAttributes": ["data-closed", "data-open"],
-    "props": [
-      {
-        "name": "expanded",
-        "type": "MaybeSignal<boolean>",
-        "optional": true,
-        "default": "false",
-        "liveness": "signal"
-      },
-      {
-        "name": "render",
-        "type": "(props: Props, state: ListRowState) => Child",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props", "ThemedProps<typeof listRowOptions>"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": []
   },
   {
     "name": "markdown",

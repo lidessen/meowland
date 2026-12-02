@@ -13,14 +13,14 @@ import {
   Icon,
   Inline,
   Input,
-  ListGroup,
-  ListRow,
-  ListRowCopy,
-  ListRowDescription,
-  ListRowHeading,
-  ListRowLine,
-  ListRowStatus,
-  ListRowTitle,
+  ItemGroup,
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemHeading,
+  ItemLine,
+  ItemStatus,
+  ItemTitle,
   PageFrame,
   PageHeader,
   Popover,
@@ -140,29 +140,29 @@ export const WorkspaceCompositionStory = defineStory({
                     </Button>
                   </Toolbar>
                 </Inline>
-                <ListGroup>
+                <ItemGroup>
                   {mapSignal(expanded, (value) =>
                     Array.from({ length: value ? 28 : 10 }, (_, index) => (
-                      <ListRow>
-                        <ListRowLine>
-                          <ListRowCopy>
-                            <ListRowHeading>
-                              <ListRowTitle>{`Check ${index + 1}`}</ListRowTitle>
-                            </ListRowHeading>
-                            <ListRowDescription>
+                      <Item>
+                        <ItemLine>
+                          <ItemContent>
+                            <ItemHeading>
+                              <ItemTitle>{`Check ${index + 1}`}</ItemTitle>
+                            </ItemHeading>
+                            <ItemDescription>
                               {
                                 "Dynamic content grows in the natural text flow; the body keeps scrolling while the page header stays put."
                               }
-                            </ListRowDescription>
-                          </ListRowCopy>
-                          <ListRowStatus>
+                            </ItemDescription>
+                          </ItemContent>
+                          <ItemStatus>
                             <Status status="success">Ready</Status>
-                          </ListRowStatus>
-                        </ListRowLine>
-                      </ListRow>
+                          </ItemStatus>
+                        </ItemLine>
+                      </Item>
                     )),
                   )}
-                </ListGroup>
+                </ItemGroup>
               </Stack>
 
               <Inline render={(part) => <footer {...part} />}>

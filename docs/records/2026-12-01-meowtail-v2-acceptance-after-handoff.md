@@ -25,7 +25,8 @@ Open items:
   through declared actions.
 - Orca with Chromium on Linux was verified. VoiceOver, NVDA, physical phone keyboards, and
   automatic announcement of a dialog's title and description remain unverified.
-- More components need to be taken through the definition of done.
+- Promoting more components to Stable is not the current priority. The current focus is the
+  component architecture and component design: the contract, shared engines and parts.
 
 ## Component and catalog changes
 

@@ -772,11 +772,11 @@ export {
   type DiffBlockLine,
 } from "./diff-block";
 export {
-  SearchBlock,
-  type SearchBlockLabels,
-  type SearchBlockProps,
+  SearchResults,
+  type SearchResultsLabels,
+  type SearchResultsProps,
   type SearchFileGroup,
-} from "./search-block";
+} from "./search-results";
 export {
   Toggle,
   createToggleController,

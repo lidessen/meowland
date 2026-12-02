@@ -11,7 +11,7 @@ export interface SearchFileGroup {
   path: string;
   matches: readonly { lineNumber: number; line: string }[];
 }
-export interface SearchBlockLabels extends OutputBlockLabels {
+export interface SearchResultsLabels extends OutputBlockLabels {
   /** The text shown when nothing matched. Defaults to "No results". */
   empty?: string;
   /** The header summary. Defaults to "Search · showing 3 / 40 · results truncated". */
@@ -19,20 +19,20 @@ export interface SearchBlockLabels extends OutputBlockLabels {
   /** The disclosure for the hidden middle matches of a file. Defaults to "12 matches in the middle". */
   hiddenMatches?: (hidden: number) => string;
 }
-interface SearchBlockCommon extends Props {
+interface SearchResultsCommon extends Props {
   /** Live built-in copy: the empty text, header summary and middle-match disclosure. */
-  labels?: MaybeSignal<SearchBlockLabels>;
+  labels?: MaybeSignal<SearchResultsLabels>;
   total: number;
   truncated?: boolean;
   maxLines?: number;
   onCopy?: (text: string) => Promise<void>;
 }
-export type SearchBlockProps = SearchBlockCommon &
+export type SearchResultsProps = SearchResultsCommon &
   (
     | { kind: "paths"; paths: readonly string[] }
     | { kind: "matches"; files: readonly SearchFileGroup[] }
   );
-export function searchBlockText(props: SearchBlockProps) {
+export function searchResultsText(props: SearchResultsProps) {
   return props.kind === "paths"
     ? props.paths.join("\n")
     : props.files
@@ -44,7 +44,7 @@ export function searchBlockText(props: SearchBlockProps) {
         .join("\n\n");
 }
 /** Search matches grouped by file, with line numbers. */
-export function SearchBlock(props: SearchBlockProps, context: Context<typeof SearchBlock>) {
+export function SearchResults(props: SearchResultsProps, context: Context<typeof SearchResults>) {
   const {
     kind,
     total,
@@ -99,7 +99,7 @@ export function SearchBlock(props: SearchBlockProps, context: Context<typeof Sea
       {
         <OutputBlock
           rows={rows}
-          copyText={searchBlockText(props)}
+          copyText={searchResultsText(props)}
           maxLines={maxLines}
           onCopy={onCopy}
           labels={derived(() => ({
@@ -119,7 +119,7 @@ export function SearchBlock(props: SearchBlockProps, context: Context<typeof Sea
     </div>
   );
 }
-SearchBlock.meta = {
-  name: "search-block",
+SearchResults.meta = {
+  name: "search-results",
   parts: ["root", "file", "path", "match", "number"],
 } as const;

@@ -357,8 +357,8 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `scroll-area-scrollbar`            | Experimental | None detected by these rules |
 | `scroll-area-thumb`                | Experimental | None detected by these rules |
 | `scroll-area-viewport`             | Experimental | None detected by these rules |
-| `search-block`                     | Beta         | None detected by these rules |
 | `search-input`                     | Beta         | None detected by these rules |
+| `search-results`                   | Beta         | None detected by these rules |
 | `section`                          | Beta         | None detected by these rules |
 | `section-actions`                  | Experimental | None detected by these rules |
 | `section-content`                  | Experimental | None detected by these rules |

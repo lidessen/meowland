@@ -34,7 +34,7 @@ export const MeowtailComponent = {
   TerminalBlock: "terminal-block",
   ReadBlock: "read-block",
   DiffBlock: "diff-block",
-  SearchBlock: "search-block",
+  SearchResults: "search-results",
   CodeBlock: "code-block",
   MermaidDiagram: "mermaid-diagram",
   Item: "item",
@@ -197,7 +197,7 @@ export const meowtailComponents = [
   Components.TerminalBlock,
   Components.ReadBlock,
   Components.DiffBlock,
-  Components.SearchBlock,
+  Components.SearchResults,
   Components.Checkbox,
   Components.Switch,
   Components.Slider,
@@ -392,8 +392,8 @@ declare module "meowjsx" {
     };
     "read-block": { parts: ComponentParts<typeof import("../components/read-block").ReadBlock> };
     "diff-block": { parts: ComponentParts<typeof import("../components/diff-block").DiffBlock> };
-    "search-block": {
-      parts: ComponentParts<typeof import("../components/search-block").SearchBlock>;
+    "search-results": {
+      parts: ComponentParts<typeof import("../components/search-results").SearchResults>;
     };
     "code-block": { parts: ComponentParts<typeof import("../components/code-block").CodeBlock> };
     "mermaid-diagram": {

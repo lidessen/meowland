@@ -8,7 +8,7 @@ import { TerminalBlock } from "../../../src/components/terminal-block";
 import { CodeBlock } from "../../../src/components/code-block";
 import { ReadBlock } from "../../../src/components/read-block";
 import { DiffBlock } from "../../../src/components/diff-block";
-import { SearchBlock } from "../../../src/components/search-block";
+import { SearchResults } from "../../../src/components/search-results";
 
 const output = signal(Array.from({ length: 30 }, (_, index) => `Line ${index + 1}`).join("\n"));
 const emptyOutput = signal("");
@@ -58,7 +58,7 @@ renderer.render(
     <DiffBlock
       files={[{ path: "sample.txt", lines: [{ kind: "added", text: "Added content" }] }]}
     />
-    <SearchBlock kind="paths" total={1} paths={["src/sample.txt"]} />
+    <SearchResults kind="paths" total={1} paths={["src/sample.txt"]} />
   </div>,
   host,
 );

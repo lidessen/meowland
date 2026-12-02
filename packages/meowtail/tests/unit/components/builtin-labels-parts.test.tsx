@@ -37,7 +37,7 @@ import {
   ReadBlock,
   RiskConfirmation,
   RiskConfirmationAction,
-  SearchBlock,
+  SearchResults,
   Tag,
   TaskList,
   TerminalBlock,
@@ -187,9 +187,9 @@ test("block, list and form copy come from labels", () => {
   expect(html(<OutputBlock rows={[]} copyText="" labels={{ empty: "Blank" }} />)).toContain(
     "Blank",
   );
-  expect(html(<SearchBlock kind="paths" paths={[]} total={0} />)).toContain("No results");
+  expect(html(<SearchResults kind="paths" paths={[]} total={0} />)).toContain("No results");
   expect(
-    html(<SearchBlock kind="paths" paths={[]} total={0} labels={{ empty: "Nothing found" }} />),
+    html(<SearchResults kind="paths" paths={[]} total={0} labels={{ empty: "Nothing found" }} />),
   ).toContain("Nothing found");
   expect(html(<WebBlock kind="search" sources={[]} />)).toContain("No results");
   expect(html(<WebBlock kind="search" sources={[]} labels={{ empty: "No pages" }} />)).toContain(

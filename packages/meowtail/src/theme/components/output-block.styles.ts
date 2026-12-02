@@ -4,7 +4,7 @@ import { uiTokens } from "../tokens";
 import type { DiffBlock } from "../../components/diff-block";
 import type { OutputBlock } from "../../components/output-block";
 import type { ReadBlock } from "../../components/read-block";
-import type { SearchBlock } from "../../components/search-block";
+import type { SearchResults } from "../../components/search-results";
 import type { StatusDot } from "../../components/status-dot";
 import type { TerminalBlock } from "../../components/terminal-block";
 import type { ScrollArea } from "../../components/scroll-area";
@@ -12,7 +12,7 @@ import { ui } from "../utilities";
 const outputBlockPartRefs = parts<typeof OutputBlock>("output-block");
 const diffBlockPartRefs = parts<typeof DiffBlock>("diff-block");
 const readBlockPartRefs = parts<typeof ReadBlock>("read-block");
-const searchBlockPartRefs = parts<typeof SearchBlock>("search-block");
+const searchResultsPartRefs = parts<typeof SearchResults>("search-results");
 const statusDotPartRefs = parts<typeof StatusDot>("status-dot");
 const terminalBlockPartRefs = parts<typeof TerminalBlock>("terminal-block");
 const scrollAreaPartRefs = parts<typeof ScrollArea>("scroll-area");
@@ -103,7 +103,7 @@ export const outputBlockStyles = css`
     background: color-mix(in srgb, ${uiTokens.status.danger} 10%, transparent);
     box-shadow: inset 3px 0 ${uiTokens.status.danger};
   }
-  ${diffBlockPartRefs.path}, ${searchBlockPartRefs.path} {
+  ${diffBlockPartRefs.path}, ${searchResultsPartRefs.path} {
     font-weight: ${uiTokens.type.weight.medium};
   }
   :where(${readBlockPartRefs.root}, ${diffBlockPartRefs.root}) ${outputBlockPartRefs.header} {
@@ -128,27 +128,27 @@ export const outputBlockStyles = css`
   ${diffBlockPartRefs.line}[data-diff-kind="context"] {
     color: ${uiTokens.ink.secondary};
   }
-  ${searchBlockPartRefs.root} ${outputBlockPartRefs.header} {
+  ${searchResultsPartRefs.root} ${outputBlockPartRefs.header} {
     align-items: center;
     font: ${uiTokens.type.label} / ${uiTokens.type.line.label} ${uiTokens.type.sans};
     color: ${uiTokens.ink.secondary};
   }
-  ${searchBlockPartRefs.root} ${outputBlockPartRefs.title} {
+  ${searchResultsPartRefs.root} ${outputBlockPartRefs.title} {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  ${searchBlockPartRefs.root} ${outputBlockPartRefs.body} {
+  ${searchResultsPartRefs.root} ${outputBlockPartRefs.body} {
     padding: 8px 14px 12px 0;
     font: ${uiTokens.type.code} / ${uiTokens.type.line.code} ${uiTokens.type.mono};
   }
-  ${searchBlockPartRefs.root} ${outputBlockPartRefs.line} {
+  ${searchResultsPartRefs.root} ${outputBlockPartRefs.line} {
     padding-inline-start: 14px;
   }
-  ${searchBlockPartRefs.path}:is(summary) {
+  ${searchResultsPartRefs.path}:is(summary) {
     cursor: pointer;
   }
-  ${searchBlockPartRefs.number} {
+  ${searchResultsPartRefs.number} {
     color: ${uiTokens.ink.tertiary};
   }
   ${terminalBlockPartRefs.root} ${outputBlockPartRefs.root} {

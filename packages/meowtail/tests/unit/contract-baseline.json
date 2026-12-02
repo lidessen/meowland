@@ -1757,14 +1757,14 @@
       "source": "src/components/scroll-area.tsx"
     },
     {
-      "name": "search-block",
-      "symbol": "SearchBlock",
-      "source": "src/components/search-block.tsx"
-    },
-    {
       "name": "search-input",
       "symbol": "SearchInput",
       "source": "src/components/search-input.tsx"
+    },
+    {
+      "name": "search-results",
+      "symbol": "SearchResults",
+      "source": "src/components/search-results.tsx"
     },
     {
       "name": "section",

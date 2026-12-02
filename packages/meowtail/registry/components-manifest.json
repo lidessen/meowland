@@ -6458,69 +6458,6 @@
     "examples": ["scroll-area"]
   },
   {
-    "name": "search-block",
-    "symbol": "SearchBlock",
-    "description": "Search matches grouped by file, with line numbers.",
-    "status": "Beta",
-    "parts": ["root", "file", "path", "match", "number"],
-    "options": {},
-    "props": [
-      {
-        "name": "labels",
-        "type": "MaybeSignal<SearchBlockLabels>",
-        "optional": true,
-        "description": "Live built-in copy: the empty text, header summary and middle-match disclosure.",
-        "liveness": "signal"
-      },
-      {
-        "name": "total",
-        "type": "number",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "truncated",
-        "type": "boolean",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "maxLines",
-        "type": "number",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "onCopy",
-        "type": "(text: string) => Promise<void>",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "kind",
-        "type": "\"paths\" | \"matches\"",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "paths",
-        "type": "readonly string[]",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "files",
-        "type": "readonly SearchFileGroup[]",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": ["search-block"]
-  },
-  {
     "name": "search-input",
     "symbol": "SearchInput",
     "description": "A native search input with a search icon. The host owns filtering.",
@@ -6621,6 +6558,69 @@
       }
     ],
     "examples": ["search-input"]
+  },
+  {
+    "name": "search-results",
+    "symbol": "SearchResults",
+    "description": "Search matches grouped by file, with line numbers.",
+    "status": "Beta",
+    "parts": ["root", "file", "path", "match", "number"],
+    "options": {},
+    "props": [
+      {
+        "name": "labels",
+        "type": "MaybeSignal<SearchResultsLabels>",
+        "optional": true,
+        "description": "Live built-in copy: the empty text, header summary and middle-match disclosure.",
+        "liveness": "signal"
+      },
+      {
+        "name": "total",
+        "type": "number",
+        "optional": false,
+        "liveness": "unknown"
+      },
+      {
+        "name": "truncated",
+        "type": "boolean",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "maxLines",
+        "type": "number",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "onCopy",
+        "type": "(text: string) => Promise<void>",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "kind",
+        "type": "\"paths\" | \"matches\"",
+        "optional": false,
+        "liveness": "unknown"
+      },
+      {
+        "name": "paths",
+        "type": "readonly string[]",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "files",
+        "type": "readonly SearchFileGroup[]",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": ["search-block"]
   },
   {
     "name": "section",

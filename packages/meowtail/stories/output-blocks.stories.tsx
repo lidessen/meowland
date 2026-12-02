@@ -4,7 +4,7 @@ import { Stack } from "../src/components/stack";
 import { TerminalBlock } from "../src/components/terminal-block";
 import { ReadBlock } from "../src/components/read-block";
 import { DiffBlock } from "../src/components/diff-block";
-import { SearchBlock } from "../src/components/search-block";
+import { SearchResults } from "../src/components/search-results";
 
 export const OutputBlocksStory = defineStory({
   id: "output-blocks",
@@ -14,7 +14,7 @@ export const OutputBlocksStory = defineStory({
   component: "OutputBlock",
   description:
     "One titled, capped and copyable surface carries every kind of tool output: a long result hides its middle on screen while Copy keeps the whole payload.",
-  covers: ["output-block", "TerminalBlock", "ReadBlock", "DiffBlock", "SearchBlock"],
+  covers: ["output-block", "TerminalBlock", "ReadBlock", "DiffBlock", "SearchResults"],
   render: () => (
     <Stack>
       <TerminalBlock
@@ -49,7 +49,7 @@ export const OutputBlocksStory = defineStory({
           },
         ]}
       />
-      <SearchBlock
+      <SearchResults
         kind="matches"
         total={20}
         truncated

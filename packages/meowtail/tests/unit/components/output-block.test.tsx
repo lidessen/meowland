@@ -4,7 +4,7 @@ import { createWebRenderer } from "meowjsx/web";
 import { OutputBlock, OutputBlockTitle, outputWindow } from "../../../src/components/output-block";
 import { ReadBlock } from "../../../src/components/read-block";
 import { DiffBlock, diffBlockText } from "../../../src/components/diff-block";
-import { SearchBlock, searchBlockText } from "../../../src/components/search-block";
+import { SearchResults, searchResultsText } from "../../../src/components/search-results";
 import { TerminalBlock, terminalSpans } from "../../../src/components/terminal-block";
 import { createMeowtail } from "../../../src/registry";
 
@@ -85,8 +85,8 @@ test("semantic diff and search copy preserve signs, paths and line numbers", () 
     truncated: true,
     files: [{ path: "a.ts", matches: [{ lineNumber: 42, line: "  match" }] }],
   };
-  expect(searchBlockText(props)).toBe("a.ts\n42:   match");
-  expect(createWebRenderer(createRuntime()).renderToHtml(<SearchBlock {...props} />)).toContain(
+  expect(searchResultsText(props)).toBe("a.ts\n42:   match");
+  expect(createWebRenderer(createRuntime()).renderToHtml(<SearchResults {...props} />)).toContain(
     "results truncated",
   );
 });

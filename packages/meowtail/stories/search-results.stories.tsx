@@ -1,21 +1,21 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { SearchBlock } from "meowtail";
+import { SearchResults } from "meowtail";
 import { Specimen, Specimens } from "./specimen";
 
-export const SearchBlockStory = defineStory({
+export const SearchResultsStory = defineStory({
   id: "search-block",
-  title: "Search Block · Paths and matching lines",
-  component: "SearchBlock",
+  title: "Search Results · Paths and matching lines",
+  component: "SearchResults",
   group: "Content and inspection",
   groupOrder: 70,
   description:
     "Display host-provided paths or matches grouped by file, with the total and truncation state.",
-  covers: ["SearchBlock", "paths", "matches", "truncation", "empty results", "copy"],
+  covers: ["SearchResults", "paths", "matches", "truncation", "empty results", "copy"],
   render: () => (
     <Specimens>
       <Specimen label="Matching lines">
-        <SearchBlock
+        <SearchResults
           kind="matches"
           total={20}
           truncated
@@ -36,10 +36,10 @@ export const SearchBlockStory = defineStory({
         />
       </Specimen>
       <Specimen label="Paths">
-        <SearchBlock kind="paths" total={2} paths={["src/theme.ts", "src/main.ts"]} />
+        <SearchResults kind="paths" total={2} paths={["src/theme.ts", "src/main.ts"]} />
       </Specimen>
       <Specimen label="No results">
-        <SearchBlock kind="matches" total={0} files={[]} />
+        <SearchResults kind="matches" total={0} files={[]} />
       </Specimen>
     </Specimens>
   ),

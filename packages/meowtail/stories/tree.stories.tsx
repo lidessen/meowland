@@ -1,10 +1,10 @@
 import { h } from "meowjsx";
 import { mapSignal, signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { ActionRow, Button, Stack, TreeView, type TreeViewItem } from "meowtail";
+import { ActionRow, Button, Stack, Tree, type TreeItem } from "meowtail";
 import { Measure, Note, Specimen, Specimens } from "./specimen";
 
-const files: readonly TreeViewItem[] = [
+const files: readonly TreeItem[] = [
   {
     id: "src",
     label: "src",
@@ -16,7 +16,7 @@ const files: readonly TreeViewItem[] = [
         icon: "folder",
         children: [
           { id: "button", label: "button.tsx", icon: "file", description: "2 KB" },
-          { id: "tree-view", label: "tree-view.tsx", icon: "file", description: "9 KB" },
+          { id: "tree", label: "tree.tsx", icon: "file", description: "9 KB" },
         ],
       },
       { id: "index", label: "index.ts", icon: "file", description: "1 KB" },
@@ -33,7 +33,7 @@ const files: readonly TreeViewItem[] = [
   { id: "package", label: "package.json", icon: "file" },
 ];
 
-const plan: readonly TreeViewItem[] = [
+const plan: readonly TreeItem[] = [
   {
     id: "research",
     label: "Research",
@@ -52,15 +52,15 @@ const plan: readonly TreeViewItem[] = [
   },
 ];
 
-export const TreeViewStory = defineStory({
+export const TreeStory = defineStory({
   id: "tree-view",
-  title: "Tree View · Explore and select",
+  title: "Tree · Explore and select",
   group: "Navigation",
   groupOrder: 20,
-  component: "TreeView",
+  component: "Tree",
   description:
     "Arrow keys move through visible rows, Right and Left open, close and climb branches, Enter selects and a letter jumps to the next match. The host owns the hierarchy, open branches and the selection it acts on.",
-  covers: ["TreeView keyboard", "TreeView selection", "TreeView controlled expansion", "disabled"],
+  covers: ["Tree keyboard", "Tree selection", "Tree controlled expansion", "disabled"],
   render: () => {
     const selected = signal<string | null>("button");
     const workSelection = signal<readonly string[] | null>(null);
@@ -70,7 +70,7 @@ export const TreeViewStory = defineStory({
         <Specimen label="Files" note="Local expansion; the host records the selection.">
           <Measure width="narrow">
             <Stack gap="group">
-              <TreeView
+              <Tree
                 aria-label="Project files"
                 items={files}
                 defaultExpanded={["src", "components"]}
@@ -88,7 +88,7 @@ export const TreeViewStory = defineStory({
         <Specimen label="Host-owned expansion" note="Collapsing moves focus to a visible branch.">
           <Measure width="narrow">
             <Stack>
-              <TreeView
+              <Tree
                 aria-label="Plan"
                 mode="multiple"
                 items={plan}

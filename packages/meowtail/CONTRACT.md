@@ -174,7 +174,7 @@ A component is assembled from its parts, not configured through props that carry
   `descriptionId` or `errorId` props; an author's own `id` on a part wins and every reference
   follows it.
 - **Names come from content or `aria-*`.** No `label: string` prop names a component (`Tabs`,
-  `Toolbar`, `TreeView`, `Accordion`, `Checkbox`). A component with no visible name takes
+  `Toolbar`, `Tree`, `Accordion`, `Checkbox`). A component with no visible name takes
   `aria-label` or `aria-labelledby` and warns in development when it has neither. A visible label
   is a `Label` part; there is no `labelHidden`.
 - **The pattern fixes the role.** No `role` prop overrides a component's ARIA role (today

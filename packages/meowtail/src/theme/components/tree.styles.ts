@@ -1,9 +1,9 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
-import type { TreeView } from "../../components/tree-view";
-import { treeViewLevel } from "../../components/tree-view.options";
-const tree = parts<typeof TreeView>("tree-view");
-export const treeViewStyles = css`
+import type { Tree } from "../../components/tree";
+import { treeLevel } from "../../components/tree.options";
+const tree = parts<typeof Tree>("tree");
+export const treeStyles = css`
   ${tree.root},
   ${tree.group} {
     margin: 0;
@@ -29,7 +29,7 @@ export const treeViewStyles = css`
     gap: 6px;
     min-height: 32px;
     padding-block: 4px;
-    padding-inline: calc(4px + (${treeViewLevel} - 1) * 20px) 8px;
+    padding-inline: calc(4px + (${treeLevel} - 1) * 20px) 8px;
     border-radius: ${uiTokens.radius.md};
     cursor: pointer;
     transition: background-color ${uiTokens.motion.response} ${uiTokens.motion.ease};

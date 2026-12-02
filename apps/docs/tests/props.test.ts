@@ -72,13 +72,13 @@ describe("the props reader", () => {
     const props = await readComponentProps(
       resolve(import.meta.dir, "../../../packages/meowtail/src"),
     );
-    const tree = new Map(props.get("TreeView")?.props.map((field) => [field.name, field]));
+    const tree = new Map(props.get("Tree")?.props.map((field) => [field.name, field]));
     expect(tree.get("mode")).toMatchObject({ type: '"single" | "multiple"', optional: true });
     expect(tree.get("value")).toMatchObject({
       type: "MaybeSignal<string | null> | MaybeSignal<readonly string[] | null>",
       optional: true,
     });
-    expect(tree.get("onValueChange")?.type).toContain("ChangeDetails<TreeViewValueChangeReason>");
+    expect(tree.get("onValueChange")?.type).toContain("ChangeDetails<TreeValueChangeReason>");
     const native = props.get("NativeSelect");
     expect(native?.extends).toEqual(["Props"]);
     expect(native?.props.find(({ name }) => name === "value")?.type).toContain("readonly string[]");

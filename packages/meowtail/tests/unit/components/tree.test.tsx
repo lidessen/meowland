@@ -5,12 +5,7 @@ import { createWebRenderer } from "meowjsx/web";
 import { checkPattern, checkSsrPurity } from "../pattern-kit";
 import { mountComponent } from "./mount";
 import { createAgentBridge } from "../../../src/agent";
-import {
-  TreeView,
-  createMeowtail,
-  createTreeViewController,
-  type TreeViewItem,
-} from "../../../src/index";
+import { Tree, createMeowtail, createTreeController, type TreeItem } from "../../../src/index";
 
 function html(view: unknown) {
   const runtime = createRuntime();
@@ -20,7 +15,7 @@ function html(view: unknown) {
 
 test("tree items carry level, position, expansion and selection; closed groups stay mounted", () => {
   const output = html(
-    <TreeView
+    <Tree
       aria-label="Files"
       defaultExpanded={["src"]}
       defaultValue="index"
@@ -60,7 +55,7 @@ test("tree items carry level, position, expansion and selection; closed groups s
 test("tree satisfies the composite pattern and disabled items remain focusable but not selectable", async () => {
   const selected: (string | null)[] = [];
   const view = mountComponent(
-    <TreeView
+    <Tree
       aria-label="Files"
       onValueChange={(id) => selected.push(id)}
       items={[
@@ -98,22 +93,20 @@ test("tree satisfies the composite pattern and disabled items remain focusable b
 
 test("tree renders on the server without impure global calls", () => {
   expect(
-    checkSsrPurity(() =>
-      html(<TreeView aria-label="Files" items={[{ id: "one", label: "One" }]} />),
-    ),
+    checkSsrPurity(() => html(<Tree aria-label="Files" items={[{ id: "one", label: "One" }]} />)),
   ).toContain('role="tree"');
 });
 
-test("effective TreeView selection recovers across host refresh and both write paths can be canceled", async () => {
-  const nodes: readonly TreeViewItem[] = [
+test("effective Tree selection recovers across host refresh and both write paths can be canceled", async () => {
+  const nodes: readonly TreeItem[] = [
     { id: "branch", label: "Branch", disabled: true, children: [{ id: "child", label: "Child" }] },
     { id: "other", label: "Other" },
   ];
   const items = signal(nodes);
-  const controller = createTreeViewController("multiple");
+  const controller = createTreeController("multiple");
   const changes: unknown[] = [];
   const view = mountComponent(
-    <TreeView
+    <Tree
       aria-label="Project"
       mode="multiple"
       defaultValue={["child", "other"]}
@@ -142,7 +135,7 @@ test("effective TreeView selection recovers across host refresh and both write p
     expect(controller.getValue()).toEqual(["child", "other"]);
     expect(controller.getExpanded()).toEqual(["branch"]);
     const bridge = createAgentBridge({ root: view.host, authorize: () => true });
-    const target = bridge.query({ part: "tree-view" })[0]!;
+    const target = bridge.query({ part: "tree" })[0]!;
     await expect(
       bridge.act({ targetRef: target.ref, type: "setValue", value: ["other"] }),
     ).rejects.toThrow("refused");

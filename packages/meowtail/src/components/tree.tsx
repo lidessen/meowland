@@ -12,10 +12,10 @@ import {
 } from "../shared/change-details";
 import { activeElementInRoot } from "../shared/dom-root";
 import { elementId } from "../shared/element-id";
-import { treeViewLevel } from "./tree-view.options";
-export { treeViewLevel } from "./tree-view.options";
+import { treeLevel } from "./tree.options";
+export { treeLevel } from "./tree.options";
 
-export interface TreeViewItem {
+export interface TreeItem {
   /** Unique across the whole tree. */
   id: string;
   label: string;
@@ -25,32 +25,32 @@ export interface TreeViewItem {
   /** Focusable but not selectable. */
   disabled?: boolean;
   /** Present, even empty, for a branch. */
-  children?: readonly TreeViewItem[];
+  children?: readonly TreeItem[];
 }
 
-export type TreeViewValue = string | readonly string[] | null;
-export type TreeViewValueChangeReason = SelectionChangeReason;
-export type TreeViewExpandedChangeReason = ExpansionChangeReason;
+export type TreeValue = string | readonly string[] | null;
+export type TreeValueChangeReason = SelectionChangeReason;
+export type TreeExpandedChangeReason = ExpansionChangeReason;
 
-export interface TreeViewState {
-  readonly value: ReadableSignal<TreeViewValue>;
+export interface TreeState {
+  readonly value: ReadableSignal<TreeValue>;
   readonly expanded: ReadableSignal<readonly string[]>;
 }
 
-export interface TreeViewController<Value extends TreeViewValue = string | null> {
+export interface TreeController<Value extends TreeValue = string | null> {
   getValue(): Value;
-  setValue(value: Value, options?: { reason?: TreeViewValueChangeReason; event?: Event }): boolean;
+  setValue(value: Value, options?: { reason?: TreeValueChangeReason; event?: Event }): boolean;
   getExpanded(): readonly string[];
   setExpanded(
     ids: readonly string[],
-    options?: { reason?: TreeViewExpandedChangeReason; event?: Event },
+    options?: { reason?: TreeExpandedChangeReason; event?: Event },
   ): boolean;
   focus(id: string): boolean;
 }
 
 type Mode = "single" | "multiple";
 const modes = new WeakMap<object, Mode>();
-const treeViewController = defineController<TreeViewController<TreeViewValue>>("TreeView", {
+const treeController = defineController<TreeController<TreeValue>>("Tree", {
   getValue: null,
   setValue: false,
   getExpanded: () => [],
@@ -58,35 +58,33 @@ const treeViewController = defineController<TreeViewController<TreeViewValue>>("
   focus: false,
 });
 
-export function createTreeViewController(mode?: "single"): TreeViewController;
-export function createTreeViewController(
-  mode: "multiple",
-): TreeViewController<readonly string[] | null>;
-export function createTreeViewController(mode: Mode = "single"): TreeViewController<TreeViewValue> {
-  const controller = treeViewController.create();
+export function createTreeController(mode?: "single"): TreeController;
+export function createTreeController(mode: "multiple"): TreeController<readonly string[] | null>;
+export function createTreeController(mode: Mode = "single"): TreeController<TreeValue> {
+  const controller = treeController.create();
   modes.set(controller, mode);
   return controller;
 }
 
-interface TreeViewBaseProps extends Props {
+interface TreeBaseProps extends Props {
   label?: never;
   selected?: never;
   defaultSelected?: never;
   onSelectedChange?: never;
   role?: never;
   /** The host owns the hierarchy. Rows keyed by id retain their DOM when items change. */
-  items: MaybeSignal<readonly TreeViewItem[]>;
+  items: MaybeSignal<readonly TreeItem[]>;
   /** Open branch ids. Omit for local state. */
   expanded?: MaybeSignal<readonly string[]>;
   defaultExpanded?: readonly string[];
   onExpandedChange?: (
     ids: readonly string[],
-    details: ChangeDetails<TreeViewExpandedChangeReason>,
+    details: ChangeDetails<TreeExpandedChangeReason>,
   ) => void;
   deselectable?: MaybeSignal<boolean>;
-  render?: (props: Props, state: TreeViewState) => Child;
+  render?: (props: Props, state: TreeState) => Child;
 }
-export type TreeViewProps = TreeViewBaseProps &
+export type TreeProps = TreeBaseProps &
   (
     | {
         mode?: "single";
@@ -94,9 +92,9 @@ export type TreeViewProps = TreeViewBaseProps &
         defaultValue?: string | null;
         onValueChange?: (
           value: string | null,
-          details: ChangeDetails<TreeViewValueChangeReason>,
+          details: ChangeDetails<TreeValueChangeReason>,
         ) => void;
-        controller?: TreeViewController;
+        controller?: TreeController;
       }
     | {
         mode: "multiple";
@@ -104,9 +102,9 @@ export type TreeViewProps = TreeViewBaseProps &
         defaultValue?: readonly string[] | null;
         onValueChange?: (
           value: readonly string[] | null,
-          details: ChangeDetails<TreeViewValueChangeReason>,
+          details: ChangeDetails<TreeValueChangeReason>,
         ) => void;
-        controller?: TreeViewController<readonly string[] | null>;
+        controller?: TreeController<readonly string[] | null>;
       }
   );
 
@@ -116,13 +114,13 @@ function sameIds(a: readonly string[], b: readonly string[]) {
   return b.every((id) => previous.has(id));
 }
 
-function selectionIds(value: TreeViewValue): readonly string[] {
+function selectionIds(value: TreeValue): readonly string[] {
   if (value === null) return [];
   return typeof value === "string" ? [value] : value;
 }
 
 /** Ids of the items a reader can reach: every root, and the children of each open branch. */
-function visibleIds(items: readonly TreeViewItem[], open: ReadonlySet<string>): string[] {
+function visibleIds(items: readonly TreeItem[], open: ReadonlySet<string>): string[] {
   return items.flatMap((item) => [
     item.id,
     ...(item.children && open.has(item.id) ? visibleIds(item.children, open) : []),
@@ -130,7 +128,7 @@ function visibleIds(items: readonly TreeViewItem[], open: ReadonlySet<string>): 
 }
 
 /** The ancestors of an item, nearest first; undefined when the item is not in the tree. */
-function ancestorsOf(items: readonly TreeViewItem[], id: string): string[] | undefined {
+function ancestorsOf(items: readonly TreeItem[], id: string): string[] | undefined {
   for (const item of items) {
     if (item.id === id) return [];
     const below = item.children ? ancestorsOf(item.children, id) : undefined;
@@ -139,7 +137,7 @@ function ancestorsOf(items: readonly TreeViewItem[], id: string): string[] | und
   return undefined;
 }
 
-function find(items: readonly TreeViewItem[], id: string): TreeViewItem | undefined {
+function find(items: readonly TreeItem[], id: string): TreeItem | undefined {
   for (const item of items) {
     if (item.id === id) return item;
     const below = item.children ? find(item.children, id) : undefined;
@@ -158,7 +156,7 @@ function find(items: readonly TreeViewItem[], id: string): TreeViewItem | undefi
  * @keyboard * | Expand branches at the focused row's level.
  * @keyboard Typing | Move to a visible row whose label matches the typed prefix.
  */
-export function TreeView(input: TreeViewProps, context: Context<typeof TreeView>) {
+export function Tree(input: TreeProps, context: Context<typeof Tree>) {
   const {
     items,
     expanded,
@@ -178,12 +176,12 @@ export function TreeView(input: TreeViewProps, context: Context<typeof TreeView>
   const multiple = mode === "multiple";
   const base = elementId("tree");
   const localExpanded = signal<readonly string[]>(defaultExpanded);
-  const localValue = signal<TreeViewValue>(defaultValue);
+  const localValue = signal<TreeValue>(defaultValue);
   const recordMap = derived(() => {
-    const records = new Map<string, TreeViewItem>();
-    const visit = (rows: readonly TreeViewItem[]) => {
+    const records = new Map<string, TreeItem>();
+    const visit = (rows: readonly TreeItem[]) => {
       for (const row of rows) {
-        if (records.has(row.id)) throw new Error(`Duplicate TreeView item id: ${row.id}`);
+        if (records.has(row.id)) throw new Error(`Duplicate Tree item id: ${row.id}`);
         records.set(row.id, row);
         if (row.children) visit(row.children);
       }
@@ -200,19 +198,19 @@ export function TreeView(input: TreeViewProps, context: Context<typeof TreeView>
     ...new Set(unwrap(expanded ?? localExpanded).filter(isBranch)),
   ]);
   const openSet = derived(() => new Set(expandedIds.value));
-  const selection: MaybeSignal<TreeViewValue> = value === undefined ? localValue : value;
+  const selection: MaybeSignal<TreeValue> = value === undefined ? localValue : value;
   const selectedIds = derived(() => [
     ...new Set(selectionIds(unwrap(selection)).filter(selectable)),
   ]);
   const selectedSet = derived(() => new Set(selectedIds.value));
-  const current = derived<TreeViewValue>(() =>
+  const current = derived<TreeValue>(() =>
     multiple
       ? selectedIds.value.length
         ? selectedIds.value
         : null
       : (selectedIds.value[0] ?? null),
   );
-  const state: TreeViewState = { value: current, expanded: expandedIds };
+  const state: TreeState = { value: current, expanded: expandedIds };
   const visible = derived(() => visibleIds(unwrap(items), openSet.value));
   const stop = signal<string | undefined>(undefined);
   // The single tab stop: where the reader last stood, else the selection, else the first item.
@@ -253,7 +251,7 @@ export function TreeView(input: TreeViewProps, context: Context<typeof TreeView>
   };
   const requestExpanded = (
     ids: readonly string[],
-    reason: TreeViewExpandedChangeReason,
+    reason: TreeExpandedChangeReason,
     event?: Event,
     source?: "agent",
   ) => {
@@ -267,12 +265,7 @@ export function TreeView(input: TreeViewProps, context: Context<typeof TreeView>
     if (expanded === undefined) localExpanded.value = next;
     return true;
   };
-  const setOpen = (
-    id: string,
-    open: boolean,
-    reason: TreeViewExpandedChangeReason,
-    event: Event,
-  ) => {
+  const setOpen = (id: string, open: boolean, reason: TreeExpandedChangeReason, event: Event) => {
     const ids = expandedIds.value;
     return requestExpanded(
       open ? [...ids, id] : ids.filter((value) => value !== id),
@@ -281,8 +274,8 @@ export function TreeView(input: TreeViewProps, context: Context<typeof TreeView>
     );
   };
   const requestValue = (
-    next: TreeViewValue,
-    reason: TreeViewValueChangeReason,
+    next: TreeValue,
+    reason: TreeValueChangeReason,
     event?: Event,
     source?: "agent",
   ) => {
@@ -320,9 +313,9 @@ export function TreeView(input: TreeViewProps, context: Context<typeof TreeView>
   };
   if (controller) {
     if (modes.get(controller) !== mode)
-      throw new Error("A TreeView controller must match the selection mode");
+      throw new Error("A Tree controller must match the selection mode");
     context.onCleanup(
-      treeViewController.bind(controller, {
+      treeController.bind(controller, {
         getValue: () => current.value,
         setValue: (next, options) =>
           requestValue(next, options?.reason ?? "imperative", options?.event),
@@ -407,11 +400,11 @@ export function TreeView(input: TreeViewProps, context: Context<typeof TreeView>
     }
   };
 
-  const renderLevel = (level: number, siblings: MaybeSignal<readonly TreeViewItem[]>): Child =>
+  const renderLevel = (level: number, siblings: MaybeSignal<readonly TreeItem[]>): Child =>
     keyed(
       siblings,
       (item) => item.id,
-      (item: ReadableSignal<TreeViewItem>) => {
+      (item: ReadableSignal<TreeItem>) => {
         const id = item.value.id;
         const branch = derived(() => item.value.children !== undefined);
         const open = derived(() => branch.value && openSet.value.has(id));
@@ -455,7 +448,7 @@ export function TreeView(input: TreeViewProps, context: Context<typeof TreeView>
             ]}
           >
             <div
-              style={{ [treeViewLevel.name]: level }}
+              style={{ [treeLevel.name]: level }}
               onClick={(event: MouseEvent) => {
                 // A click inside a nested row belongs to that row.
                 if ((event.target as HTMLElement).closest('[role="treeitem"]') !== elements.get(id))
@@ -505,7 +498,7 @@ export function TreeView(input: TreeViewProps, context: Context<typeof TreeView>
     (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !==
     "production";
   if (development && !unwrap(props["aria-label"]) && !unwrap(props["aria-labelledby"]))
-    console.warn("TreeView requires aria-label or aria-labelledby.");
+    console.warn("Tree requires aria-label or aria-labelledby.");
   const rootProps: Props = {
     ...props,
     role: "tree",
@@ -546,8 +539,8 @@ export function TreeView(input: TreeViewProps, context: Context<typeof TreeView>
   return render ? render(rootProps, state) : <ul {...rootProps} />;
 }
 
-TreeView.meta = {
-  name: "tree-view",
+Tree.meta = {
+  name: "tree",
   agent: ["setValue", "setExpanded", "focus"],
   parts: ["root", "item", "row", "toggle", "icon", "label", "description", "group"],
 } as const;

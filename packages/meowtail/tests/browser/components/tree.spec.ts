@@ -12,7 +12,7 @@ test("tree view follows the tree keyboard model with one tab stop", async ({ pag
   await item("button.tsx 2 KB").focus();
 
   await page.keyboard.press("ArrowDown");
-  await expect(item("tree-view.tsx 9 KB")).toBeFocused();
+  await expect(item("tree.tsx 9 KB")).toBeFocused();
   await page.keyboard.press("ArrowLeft");
   await expect(tree.getByRole("treeitem", { name: /^components/ })).toBeFocused();
   await page.keyboard.press("ArrowLeft");
@@ -47,7 +47,7 @@ test("tree view follows the tree keyboard model with one tab stop", async ({ pag
   // The chevron is pointer-only and toggles without leaving the item.
   await tree
     .getByRole("treeitem", { name: /^docs/ })
-    .locator('[data-slot="tree-view-toggle"]')
+    .locator('[data-slot="tree-toggle"]')
     .first()
     .click();
   await expect(tree.getByRole("treeitem", { name: /^docs/ })).toHaveAttribute(

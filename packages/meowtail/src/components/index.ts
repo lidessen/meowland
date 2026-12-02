@@ -482,17 +482,17 @@ export {
   type CommandContentProps,
 } from "./command";
 export {
-  TreeView,
-  createTreeViewController,
-  treeViewLevel,
-  type TreeViewProps,
-  type TreeViewItem,
-  type TreeViewValue,
-  type TreeViewState,
-  type TreeViewController,
-  type TreeViewValueChangeReason,
-  type TreeViewExpandedChangeReason,
-} from "./tree-view";
+  Tree,
+  createTreeController,
+  treeLevel,
+  type TreeProps,
+  type TreeItem,
+  type TreeValue,
+  type TreeState,
+  type TreeController,
+  type TreeValueChangeReason,
+  type TreeExpandedChangeReason,
+} from "./tree";
 export {
   TokenField,
   createTokenFieldController,

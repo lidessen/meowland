@@ -448,7 +448,7 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `tooltip`                          | Beta         | None detected by these rules |
 | `tooltip-content`                  | Experimental | None detected by these rules |
 | `tooltip-trigger`                  | Experimental | None detected by these rules |
-| `tree-view`                        | Beta         | None detected by these rules |
+| `tree`                             | Beta         | None detected by these rules |
 | `web-block`                        | Beta         | None detected by these rules |
 | `window-title-bar`                 | Beta         | None detected by these rules |
 | `window-title-bar-leading`         | Experimental | None detected by these rules |

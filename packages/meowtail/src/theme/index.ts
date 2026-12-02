@@ -73,7 +73,7 @@ import { markdownStyles } from "./components/markdown.styles";
 import { chartStyles } from "./components/chart.styles";
 import { formStyles } from "./components/form.styles";
 import { commandStyles } from "./components/command.styles";
-import { treeViewStyles } from "./components/tree-view.styles";
+import { treeStyles } from "./components/tree.styles";
 import { tokenFieldStyles } from "./components/token-field.styles";
 import { autocompleteStyles } from "./components/autocomplete.styles";
 import { comboboxStyles } from "./components/combobox.styles";
@@ -233,7 +233,7 @@ export const standardThemeStyles = [
   formStyles,
   commandStyles,
   commandTriggerStyles,
-  treeViewStyles,
+  treeStyles,
   tokenFieldStyles,
   autocompleteStyles,
   comboboxStyles,

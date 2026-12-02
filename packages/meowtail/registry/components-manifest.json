@@ -8543,8 +8543,8 @@
     "examples": ["tooltip"]
   },
   {
-    "name": "tree-view",
-    "symbol": "TreeView",
+    "name": "tree",
+    "symbol": "Tree",
     "description": "A hierarchy to explore and select from, with the tree keyboard model.",
     "status": "Beta",
     "parts": ["root", "item", "row", "toggle", "icon", "label", "description", "group"],
@@ -8554,7 +8554,7 @@
     "props": [
       {
         "name": "items",
-        "type": "MaybeSignal<readonly TreeViewItem[]>",
+        "type": "MaybeSignal<readonly TreeItem[]>",
         "optional": false,
         "description": "The host owns the hierarchy. Rows keyed by id retain their DOM when items change.",
         "liveness": "signal"
@@ -8574,7 +8574,7 @@
       },
       {
         "name": "onExpandedChange",
-        "type": "( ids: readonly string[], details: ChangeDetails<TreeViewExpandedChangeReason>, ) => void",
+        "type": "( ids: readonly string[], details: ChangeDetails<TreeExpandedChangeReason>, ) => void",
         "optional": true,
         "liveness": "unknown"
       },
@@ -8586,7 +8586,7 @@
       },
       {
         "name": "render",
-        "type": "(props: Props, state: TreeViewState) => Child",
+        "type": "(props: Props, state: TreeState) => Child",
         "optional": true,
         "liveness": "unknown"
       },
@@ -8610,13 +8610,13 @@
       },
       {
         "name": "onValueChange",
-        "type": "(( value: string | null, details: ChangeDetails<TreeViewValueChangeReason>, ) => void) | (( value: readonly string[] | null, details: ChangeDetails<TreeViewValueChangeReason>, ) => void)",
+        "type": "(( value: string | null, details: ChangeDetails<TreeValueChangeReason>, ) => void) | (( value: readonly string[] | null, details: ChangeDetails<TreeValueChangeReason>, ) => void)",
         "optional": true,
         "liveness": "unknown"
       },
       {
         "name": "controller",
-        "type": "TreeViewController | TreeViewController<readonly string[] | null>",
+        "type": "TreeController | TreeController<readonly string[] | null>",
         "optional": true,
         "liveness": "unknown"
       }

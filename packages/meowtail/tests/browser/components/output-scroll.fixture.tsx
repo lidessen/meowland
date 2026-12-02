@@ -6,8 +6,6 @@ import { createMeowtail } from "../../../src/registry/factory";
 import { standardOptions, standardTheme } from "../../../src/theme";
 import { Terminal } from "../../../src/components/terminal";
 import { CodeBlock } from "../../../src/components/code-block";
-import { ReadBlock } from "../../../src/components/read-block";
-import { DiffBlock } from "../../../src/components/diff-block";
 import { SearchResults } from "../../../src/components/search-results";
 
 const output = signal(Array.from({ length: 30 }, (_, index) => `Line ${index + 1}`).join("\n"));
@@ -54,10 +52,8 @@ renderer.render(
     </button>
     <Terminal id="empty-terminal" command="run" output={emptyOutput} running />
     <CodeBlock code="A deliberately long code line that should overflow horizontally instead of changing the source." />
-    <ReadBlock lines={[{ number: 1, text: "Read content" }]} />
-    <DiffBlock
-      files={[{ path: "sample.txt", lines: [{ kind: "added", text: "Added content" }] }]}
-    />
+    <CodeBlock code="Read content" />
+    <CodeBlock diff={[{ path: "sample.txt", lines: [{ kind: "added", text: "Added content" }] }]} />
     <SearchResults kind="paths" total={1} paths={["src/sample.txt"]} />
   </div>,
   host,

@@ -7,8 +7,7 @@ import {
   terminalSpans,
   terminalWindow,
 } from "../../../src/components/terminal";
-import { ReadBlock } from "../../../src/components/read-block";
-import { DiffBlock, diffBlockText } from "../../../src/components/diff-block";
+import { CodeBlock, codeBlockDiffText } from "../../../src/components/code-block";
 import { SearchResults, searchResultsText } from "../../../src/components/search-results";
 import { createMeowtail } from "../../../src/registry";
 
@@ -57,15 +56,19 @@ test("output copy retains raw payload independently of cap and deduplicates pend
   }
 });
 
-test("read window keeps supplied numbers and escapes payload markup", () => {
+test("a file window keeps its first line number and escapes payload markup", () => {
   const html = createWebRenderer(createRuntime()).renderToHtml(
-    <ReadBlock totalLines={100} lines={[{ number: 42, text: "<script>  text", highlighted: true }]}>
-      file
-    </ReadBlock>,
+    <CodeBlock
+      totalLines={100}
+      startLine={42}
+      showLineNumbers
+      highlightLines={[42]}
+      code="<script>  text"
+    />,
   );
   expect(html).toContain("Showing 1 / 100 lines");
-  expect(html).toContain("42");
-  expect(html).toContain('data-read-highlight="true"');
+  expect(html).toContain('data-line-number="42"');
+  expect(html).toContain('data-highlighted="true"');
   expect(html).toContain("&lt;script&gt;  text");
 });
 
@@ -79,8 +82,8 @@ test("semantic diff and search copy preserve signs, paths and line numbers", () 
       ],
     },
   ];
-  expect(diffBlockText(files)).toBe("a.ts\n-  old\n+  new");
-  const html = createWebRenderer(createRuntime()).renderToHtml(<DiffBlock files={files} />);
+  expect(codeBlockDiffText(files)).toBe("a.ts\n-  old\n+  new");
+  const html = createWebRenderer(createRuntime()).renderToHtml(<CodeBlock diff={files} />);
   expect(html).toContain('data-diff-kind="added"');
   expect(html).toContain('data-diff-kind="removed"');
   const props = {

@@ -35,7 +35,7 @@ export function RunDetail(props: RunDetailProps) {
     <Stack gap="section">
       <StatGroup aria-label="Run summary">
         {props.stats.map((stat) => (
-          <Stat size="compact">
+          <Stat density="compact">
             <StatLabel>{stat.label}</StatLabel>
             <StatValue>{stat.value}</StatValue>
             {stat.detail != null ? <StatDetail>{stat.detail}</StatDetail> : null}

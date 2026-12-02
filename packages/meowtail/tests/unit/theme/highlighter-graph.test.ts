@@ -248,12 +248,11 @@ test("theme and registry imports do not reach the syntax highlighter", () => {
   ]);
   expect(reached.has(highlighter)).toBe(false);
   expect([...reached].some((file) => file.endsWith(`${path.sep}code-block.tsx`))).toBe(false);
-  expect([...reached].some((file) => file.endsWith(`${path.sep}read-block.tsx`))).toBe(false);
   expect(reached.has(path.join(sourceRoot, "registry/factory.ts"))).toBe(true);
 });
 
 test("code surfaces still reach the syntax highlighter", () => {
-  for (const binding of ["CodeBlock", "ReadBlock", "JsonBlock", "AssistantView"]) {
+  for (const binding of ["CodeBlock", "JsonBlock", "AssistantView"]) {
     expect(reach(entry, [binding]).has(highlighter)).toBe(true);
   }
 });

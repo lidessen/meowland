@@ -1734,20 +1734,30 @@
       "copiedIcon",
       "content",
       "code",
+      "fold",
+      "toggle",
+      "path",
       "feedback"
     ],
     "options": {
-      "size": {
-        "values": ["regular", "compact"],
-        "default": "regular"
+      "density": {
+        "values": ["default", "compact"],
+        "default": "default"
       }
     },
     "dataAttributes": [
       "data-copied",
       "data-decorated",
+      "data-diff",
+      "data-diff-kind",
+      "data-diff-path",
       "data-error",
       "data-failed",
+      "data-fold-closed",
+      "data-fold-open",
+      "data-line",
       "data-line-numbers",
+      "data-line-text",
       "data-pending",
       "data-wrap"
     ],
@@ -1755,7 +1765,9 @@
       {
         "name": "code",
         "type": "MaybeSignal<string>",
-        "optional": false,
+        "optional": true,
+        "description": "The source text. Optional when `diff` supplies semantic rows instead.",
+        "default": "\"\"",
         "liveness": "signal"
       },
       {
@@ -1763,6 +1775,43 @@
         "type": "MaybeSignal<string | undefined>",
         "optional": true,
         "liveness": "signal"
+      },
+      {
+        "name": "diff",
+        "type": "MaybeSignal<readonly CodeBlockDiffFile[]>",
+        "optional": true,
+        "description": "Semantic diff rows from the host, one entry per file. The block shows each path with its signed rows and does not infer changes or apply patches. Replaces `code`.",
+        "liveness": "signal"
+      },
+      {
+        "name": "startLine",
+        "type": "number",
+        "optional": true,
+        "description": "The number of the first line of `code`, for a window of a longer file. Defaults to 1.",
+        "default": "1",
+        "liveness": "unknown"
+      },
+      {
+        "name": "totalLines",
+        "type": "number",
+        "optional": true,
+        "description": "The size of the whole file when `code` is only a window of it; the header says so.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "maxLines",
+        "type": "number",
+        "optional": true,
+        "description": "A display cap: keeps the first and last lines and folds the middle. Copy keeps everything.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "highlight",
+        "type": "\"mount\" | \"visible\"",
+        "optional": true,
+        "description": "When highlighting starts: at mount, or once the block first enters the viewport for long lists of windows. Unknown languages stay plain text either way.",
+        "default": "\"mount\"",
+        "liveness": "unknown"
       },
       {
         "name": "defaultWrap",
@@ -1816,7 +1865,13 @@
         "action": "Activate a focused wrap or copy button when present."
       }
     ],
-    "examples": ["code-block", "code-block-header", "code-block-annotated"]
+    "examples": [
+      "code-block",
+      "code-block-header",
+      "code-block-annotated",
+      "diff-block",
+      "read-highlight"
+    ]
   },
   {
     "name": "collapsible",
@@ -2731,39 +2786,6 @@
     "examples": ["dialog-layout"]
   },
   {
-    "name": "diff-block",
-    "symbol": "DiffBlock",
-    "description": "A file diff: removed and added lines with their context. Hosts provide semantic diff rows; this view does not infer changes or apply patches.",
-    "status": "Beta",
-    "parts": ["root", "line", "path"],
-    "options": {},
-    "dataAttributes": ["data-diff-kind"],
-    "props": [
-      {
-        "name": "files",
-        "type": "readonly DiffBlockFile[]",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "maxLines",
-        "type": "number",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "onCopy",
-        "type": "(text: string) => Promise<void>",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": ["diff-block"]
-  },
-  {
     "name": "drawer",
     "symbol": "Drawer",
     "description": "Modal navigation at the start edge, sharing Dialog's native lifecycle.",
@@ -2853,7 +2875,7 @@
     "status": "Beta",
     "parts": ["root", "illustration", "title", "description", "action"],
     "options": {
-      "size": {
+      "density": {
         "values": ["default", "compact"],
         "default": "default"
       }
@@ -5662,59 +5684,6 @@
     "examples": ["choice-group", "radio-group-controls"]
   },
   {
-    "name": "read-block",
-    "symbol": "ReadBlock",
-    "description": "Displays a supplied file window; never opens the named path.",
-    "status": "Beta",
-    "parts": ["root", "number", "text"],
-    "options": {},
-    "dataAttributes": ["data-read-highlight"],
-    "props": [
-      {
-        "name": "labels",
-        "type": "MaybeSignal<ReadBlockLabels>",
-        "optional": true,
-        "description": "Live built-in copy: the default header and the window summary.",
-        "liveness": "signal"
-      },
-      {
-        "name": "lines",
-        "type": "readonly ReadBlockLine[]",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "totalLines",
-        "type": "number",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "lang",
-        "type": "string",
-        "optional": true,
-        "description": "Grammar hint for the entire supplied window; unknown grammars retain plain text.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "maxLines",
-        "type": "number",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "onCopy",
-        "type": "(text: string) => Promise<void>",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": ["read-highlight"]
-  },
-  {
     "name": "reasoning",
     "symbol": "Reasoning",
     "description": "A model's visible reasoning before it answers. While active it stays open and shows the newest lines under a fading edge; when the host marks it inactive it folds to one disclosure row like ChatProcess. Unrelated to the composer's reasoning-effort picker (`reasoningOptions`), which chooses how much to reason.",
@@ -6942,7 +6911,7 @@
     "status": "Beta",
     "parts": ["root", "label", "value", "detail"],
     "options": {
-      "size": {
+      "density": {
         "values": ["default", "compact"],
         "default": "default"
       }
@@ -6963,7 +6932,7 @@
   {
     "name": "stat-group",
     "symbol": "StatGroup",
-    "description": "Related figures in one outlined strip, divided by hairlines, such as a run's status, duration, agent and steps. Pass `Stat` children, usually at `size=\"compact\"`; the strip wraps to more rows when it runs out of width.",
+    "description": "Related figures in one outlined strip, divided by hairlines, such as a run's status, duration, agent and steps. Pass `Stat` children, usually at `density=\"compact\"`; the strip wraps to more rows when it runs out of width.",
     "status": "Experimental",
     "parts": ["root", "item"],
     "options": {},

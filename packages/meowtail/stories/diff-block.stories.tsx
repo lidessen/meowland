@@ -1,22 +1,22 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { DiffBlock } from "meowtail";
+import { CodeBlock } from "meowtail";
 import { Specimen, Specimens } from "./specimen";
 
-export const DiffBlockStory = defineStory({
+export const SemanticDiffStory = defineStory({
   id: "diff-block",
-  title: "Diff Block · File changes and context",
-  component: "DiffBlock",
+  title: "Code Block · File changes and context",
+  component: "CodeBlock",
   group: "Content and inspection",
   groupOrder: 70,
   description:
     "Review host-provided changes by file, including a long diff whose middle can be expanded.",
-  covers: ["DiffBlock", "added and removed lines", "long output", "copy"],
+  covers: ["CodeBlock diff", "added and removed lines", "long output", "copy"],
   render: () => (
     <Specimens>
       <Specimen label="Changes across files">
-        <DiffBlock
-          files={[
+        <CodeBlock
+          diff={[
             {
               path: "src/theme.ts",
               lines: [
@@ -31,9 +31,9 @@ export const DiffBlockStory = defineStory({
         />
       </Specimen>
       <Specimen label="Long change" note="Expand the hidden middle or copy the full diff.">
-        <DiffBlock
+        <CodeBlock
           maxLines={6}
-          files={[
+          diff={[
             {
               path: "notes.txt",
               lines: Array.from({ length: 16 }, (_, i) => ({
@@ -45,7 +45,7 @@ export const DiffBlockStory = defineStory({
         />
       </Specimen>
       <Specimen label="No files">
-        <DiffBlock files={[]} />
+        <CodeBlock diff={[]} />
       </Specimen>
     </Specimens>
   ),

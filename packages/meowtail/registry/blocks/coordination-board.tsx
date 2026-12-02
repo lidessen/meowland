@@ -92,7 +92,7 @@ export function CoordinationBoard(props: CoordinationBoardProps) {
     <Stack gap="panel">
       {props.notices}
       <StatGroup aria-label="Board summary">
-        <Stat size="compact">
+        <Stat density="compact">
           <StatLabel>{"Goals off track"}</StatLabel>
           <StatValue>{`${offTrack.length}/${props.goals.length}`}</StatValue>
           <StatDetail>
@@ -101,15 +101,15 @@ export function CoordinationBoard(props: CoordinationBoardProps) {
               : "All on track"}
           </StatDetail>
         </Stat>
-        <Stat size="compact">
+        <Stat density="compact">
           <StatLabel>{"Running"}</StatLabel>
           <StatValue>{String(props.running.length)}</StatValue>
         </Stat>
-        <Stat size="compact">
+        <Stat density="compact">
           <StatLabel>{"Queued"}</StatLabel>
           <StatValue>{props.queue ? String(props.queue.length) : "unknown"}</StatValue>
         </Stat>
-        <Stat size="compact">
+        <Stat density="compact">
           <StatLabel>{"Open findings"}</StatLabel>
           <StatValue>{String(props.findings.length)}</StatValue>
         </Stat>

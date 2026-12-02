@@ -42,16 +42,16 @@ export const emptyStyles = css`
     color: ${uiTokens.ink.secondary};
   }
   ${emptyPartRefs.root} {
-    ${emptyOptions.when({ size: "compact" })} {
+    ${emptyOptions.when({ density: "compact" })} {
       gap: ${uiTokens.space.group};
       padding: ${uiTokens.space.section};
     }
   }
-  ${emptyPartRefs.root}[${emptyOptions.attribute("size")}="compact"]
+  ${emptyPartRefs.root}[${emptyOptions.attribute("density")}="compact"]
   ${emptyPartRefs.illustration} {
     display: none;
   }
-  ${emptyPartRefs.root}[${emptyOptions.attribute("size")}="compact"]
+  ${emptyPartRefs.root}[${emptyOptions.attribute("density")}="compact"]
   ${emptyPartRefs.title} {
     font-size: ${uiTokens.type.body};
   }

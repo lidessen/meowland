@@ -154,7 +154,7 @@ export function WorkSummary(props: {
       <StatGroup aria-label="Now">
         {props.figures.map((figure) => (
           <Stat
-            size="compact"
+            density="compact"
             render={
               figure.href === undefined ? undefined : (part) => <a {...part} href={figure.href} />
             }

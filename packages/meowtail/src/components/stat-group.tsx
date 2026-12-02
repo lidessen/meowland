@@ -17,7 +17,7 @@ function items(children: Child | undefined): Child[] {
 
 /**
  * Related figures in one outlined strip, divided by hairlines, such as a run's status, duration,
- * agent and steps. Pass `Stat` children, usually at `size="compact"`; the strip wraps to more rows
+ * agent and steps. Pass `Stat` children, usually at `density="compact"`; the strip wraps to more rows
  * when it runs out of width.
  */
 export function StatGroup(

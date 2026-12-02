@@ -4,11 +4,9 @@ import { uiTokens } from "../tokens";
 import { codeHighlightTokens } from "./code-highlight.tokens";
 
 import type { CodeBlock } from "../../components/code-block";
-import type { ReadBlock } from "../../components/read-block";
 const codeBlockPartRefs = parts<typeof CodeBlock>("code-block");
-const readBlockPartRefs = parts<typeof ReadBlock>("read-block");
 export const codeHighlightStyles = css`
-  ${codeBlockPartRefs.root}, ${readBlockPartRefs.root} {
+  ${codeBlockPartRefs.root} {
     --meowtail-code-foreground: ${uiTokens.ink.primary};
     --meowtail-code-background: ${uiTokens.surface.fill};
     --meowtail-code-token-constant: ${codeHighlightTokens.constant};

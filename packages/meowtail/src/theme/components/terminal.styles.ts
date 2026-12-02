@@ -1,15 +1,11 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
-import type { DiffBlock } from "../../components/diff-block";
-import type { ReadBlock } from "../../components/read-block";
 import type { SearchResults } from "../../components/search-results";
 import type { StatusDot } from "../../components/status-dot";
 import type { Terminal } from "../../components/terminal";
 import type { ScrollArea } from "../../components/scroll-area";
 import { ui } from "../utilities";
-const diffBlockPartRefs = parts<typeof DiffBlock>("diff-block");
-const readBlockPartRefs = parts<typeof ReadBlock>("read-block");
 const searchResultsPartRefs = parts<typeof SearchResults>("search-results");
 const statusDotPartRefs = parts<typeof StatusDot>("status-dot");
 const terminalPartRefs = parts<typeof Terminal>("terminal");
@@ -79,52 +75,8 @@ export const terminalStyles = css`
   ${terminalPartRefs.actions}:focus-visible, ${terminalPartRefs.toggle}:focus-visible, ${terminalPartRefs.body}:focus-visible {
     ${ui.focus.inset}
   }
-  ${readBlockPartRefs.number} {
-    display: inline-block;
-    min-width: 4ch;
-    margin-inline-end: 12px;
-    text-align: right;
-    color: ${uiTokens.ink.tertiary};
-    user-select: none;
-  }
-  ${readBlockPartRefs.root} [data-read-highlight="true"] {
-    background: ${uiTokens.state.hover};
-    box-shadow: inset 3px 0 ${uiTokens.status.info};
-  }
-  ${diffBlockPartRefs.line}[data-diff-kind="added"] {
-    color: ${uiTokens.status.success};
-    background: color-mix(in srgb, ${uiTokens.status.success} 10%, transparent);
-    box-shadow: inset 3px 0 ${uiTokens.status.success};
-  }
-  ${diffBlockPartRefs.line}[data-diff-kind="removed"] {
-    color: ${uiTokens.status.danger};
-    background: color-mix(in srgb, ${uiTokens.status.danger} 10%, transparent);
-    box-shadow: inset 3px 0 ${uiTokens.status.danger};
-  }
-  ${diffBlockPartRefs.path}, ${searchResultsPartRefs.path} {
+  ${searchResultsPartRefs.path} {
     font-weight: ${uiTokens.type.weight.medium};
-  }
-  :where(${readBlockPartRefs.root}, ${diffBlockPartRefs.root}) ${terminalPartRefs.header} {
-    padding: 10px 18px 8px 22px;
-    color: ${uiTokens.ink.secondary};
-  }
-  :where(${readBlockPartRefs.root}, ${diffBlockPartRefs.root}) ${terminalPartRefs.body} {
-    padding: 6px 22px 20px;
-    font: ${uiTokens.type.code} / ${uiTokens.type.line.code} ${uiTokens.type.mono};
-  }
-  :where(${readBlockPartRefs.root}, ${diffBlockPartRefs.root}) ${terminalPartRefs.line} {
-    min-height: 19px;
-  }
-  ${diffBlockPartRefs.root} ${terminalPartRefs.body} {
-    padding-inline: 0;
-    display: grid;
-    grid-template-columns: minmax(max-content, 1fr);
-  }
-  ${diffBlockPartRefs.line}, ${diffBlockPartRefs.path}, ${diffBlockPartRefs.root} ${terminalPartRefs.toggle} {
-    padding-inline: 22px;
-  }
-  ${diffBlockPartRefs.line}[data-diff-kind="context"] {
-    color: ${uiTokens.ink.secondary};
   }
   ${searchResultsPartRefs.root} ${terminalPartRefs.header} {
     align-items: center;

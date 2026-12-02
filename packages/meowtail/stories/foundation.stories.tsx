@@ -561,7 +561,7 @@ export const CompactEmptyStory = defineStory({
       <Grid minColumnWidth="normal">
         <Card>
           <Empty
-            size="compact"
+            density="compact"
             title="Select a file"
             copy="Select from the file list on the left to view full content and a local editing draft here."
           >
@@ -570,7 +570,7 @@ export const CompactEmptyStory = defineStory({
         </Card>
         <Card>
           <Empty
-            size="compact"
+            density="compact"
             title="No file changes"
             copy="There are no displayable changes in the working directory or the staging area. You can still view history; long paths do not change the reading scope of the empty state."
           >

@@ -194,7 +194,7 @@ test("code block supports compact size, line numbers, highlighted lines and diff
   const renderer = createWebRenderer(runtime);
   const html = renderer.renderToHtml(
     <CodeBlock
-      size="compact"
+      density="compact"
       language="typescript"
       code={"const a = 1;\nconst b = 2;\nconst c = 3;"}
       showLineNumbers
@@ -202,7 +202,7 @@ test("code block supports compact size, line numbers, highlighted lines and diff
       diffLines={{ added: [3], removed: [1] }}
     />,
   );
-  expect(html).toContain('data-option-code-block-size="compact"');
+  expect(html).toContain('data-option-code-block-density="compact"');
   expect(html).toContain('data-line-numbers="true"');
   expect(html).toContain('data-decorated="true"');
   expect(html).toContain('data-line="1"');

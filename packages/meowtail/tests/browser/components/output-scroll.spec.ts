@@ -100,7 +100,7 @@ test("code and read, diff, and search retain their labelled native scrolling sur
   await expect
     .poll(() => code.evaluate((element) => element.scrollWidth - element.clientWidth))
     .toBe(0);
-  for (const name of ["read-block", "diff-block", "search-results"]) {
+  for (const name of ["search-results"]) {
     const viewport = page.locator(`[data-slot="${name}"] [data-slot="terminal-body"]`);
     await expect(viewport).toHaveAttribute("data-meowcss-part", "scroll-area-viewport");
     await expect(viewport).toHaveAttribute("aria-label", "Output content");

@@ -366,13 +366,19 @@ test("navigation retains zero as meaningful badge content", () => {
 
 test("empty states preserve caller status semantics and identity", () => {
   const html = web().renderToHtml(
-    <Empty id="empty-records" role="status" aria-live="polite" title="No records" size="compact" />,
+    <Empty
+      id="empty-records"
+      role="status"
+      aria-live="polite"
+      title="No records"
+      density="compact"
+    />,
   );
   expect(html).toContain('id="empty-records"');
   expect(html).toContain('role="status"');
   expect(html).toContain('aria-live="polite"');
-  expect(html).toContain('data-option-empty-size="compact"');
-  expect(html).not.toContain(' size="compact"');
+  expect(html).toContain('data-option-empty-density="compact"');
+  expect(html).not.toContain(' density="compact"');
 });
 
 test("empty states show artwork only when the caller composes an illustration", () => {

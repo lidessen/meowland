@@ -39,7 +39,7 @@ export function Stat(
 Stat.meta = {
   name: "stat",
   parts: ["root", "label", "value", "detail"],
-  style: defineStyleProps(statOptions, { defaults: { size: "default" } }),
+  style: defineStyleProps(statOptions, { defaults: { density: "default" } }),
 } as const;
 
 function statPart(

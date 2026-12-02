@@ -20,7 +20,7 @@ export const codeBlockStyles = css`
     font: ${uiTokens.type.body} / ${uiTokens.type.leading} ${uiTokens.type.sans};
     overflow: hidden;
   }
-  ${codeBlock.root}${codeBlockOptions.when({ size: "compact" })} {
+  ${codeBlock.root}${codeBlockOptions.when({ density: "compact" })} {
     border-radius: ${uiTokens.radius.lg};
   }
   /* Actions sit in the corner, a 6px inset matching the panel item radius; the name wraps beside them. */
@@ -33,7 +33,7 @@ export const codeBlockStyles = css`
     padding-inline: 16px 6px;
     background: transparent;
   }
-  ${codeBlock.root}${codeBlockOptions.when({ size: "compact" })} ${codeBlock.header} {
+  ${codeBlock.root}${codeBlockOptions.when({ density: "compact" })} ${codeBlock.header} {
     padding-block: 4px 0;
     padding-inline: 12px 4px;
   }
@@ -112,7 +112,7 @@ export const codeBlockStyles = css`
     overflow-wrap: normal;
     scrollbar-width: thin;
   }
-  ${codeBlock.root}${codeBlockOptions.when({ size: "compact" })} ${codeBlock.content} {
+  ${codeBlock.root}${codeBlockOptions.when({ density: "compact" })} ${codeBlock.content} {
     padding: 4px 12px 10px;
   }
   ${codeBlock.root} ${codeBlock.content}[data-decorated="true"] {
@@ -136,7 +136,7 @@ export const codeBlockStyles = css`
     padding-inline: 16px;
     border-inline-start: 2px solid transparent;
   }
-  ${codeBlock.root}${codeBlockOptions.when({ size: "compact" })} ${codeBlock.code} [data-line] {
+  ${codeBlock.root}${codeBlockOptions.when({ density: "compact" })} ${codeBlock.code} [data-line] {
     padding-inline: 12px;
   }
   ${codeBlock.root} ${codeBlock.code} [data-line][data-highlighted="true"] {
@@ -163,6 +163,55 @@ export const codeBlockStyles = css`
   ${codeBlock.root} ${codeBlock.code} [data-line-text] {
     flex: 1 1 auto;
     min-width: 0;
+  }
+  /* A semantic diff: each path leads its rows; unchanged rows read quieter. */
+  ${codeBlock.root} ${codeBlock.path} {
+    font-weight: ${uiTokens.type.weight.medium};
+  }
+  ${codeBlock.root} ${codeBlock.code} [data-diff-kind="context"] {
+    color: ${uiTokens.ink.secondary};
+  }
+  /* A display cap folds the middle rows into a native disclosure. */
+  ${codeBlock.root} ${codeBlock.fold} {
+    display: block;
+    white-space: inherit;
+  }
+  ${codeBlock.root} ${codeBlock.toggle} {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 16px;
+    color: ${uiTokens.ink.secondary};
+    font: ${uiTokens.type.caption} / ${uiTokens.type.line.caption} ${uiTokens.type.sans};
+    white-space: normal;
+    list-style: none;
+    cursor: pointer;
+  }
+  ${codeBlock.toggle}::-webkit-details-marker {
+    display: none;
+  }
+  ${codeBlock.toggle}::before {
+    content: "";
+    flex: none;
+    width: 14px;
+    height: 14px;
+    background: currentColor;
+    mask: ${uiTokens.glyph.chevron} center / 14px 14px no-repeat;
+    transition: transform ${uiTokens.motion.settle} ${uiTokens.motion.ease};
+  }
+  ${codeBlock.fold}[open] > ${codeBlock.toggle}::before {
+    transform: rotate(90deg);
+  }
+  ${codeBlock.fold}:not([open]) [data-fold-open], ${codeBlock.fold}[open] [data-fold-closed] {
+    display: none;
+  }
+  ${codeBlock.toggle}:focus-visible {
+    ${ui.focus.inset}
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ${codeBlock.toggle}::before {
+      transition: none;
+    }
   }
   /* Announced always; shown only for a failure, aligned with the code. */
   ${codeBlock.feedback} {

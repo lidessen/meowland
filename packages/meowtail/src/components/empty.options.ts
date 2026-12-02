@@ -1,3 +1,3 @@
 import { defineOptions } from "meowcss";
 
-export const emptyOptions = defineOptions("empty", { size: ["default", "compact"] });
+export const emptyOptions = defineOptions("empty", { density: ["default", "compact"] });

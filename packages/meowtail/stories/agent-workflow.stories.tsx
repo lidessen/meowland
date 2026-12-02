@@ -4,7 +4,7 @@ import { defineStory } from "meowbook";
 import {
   ActionRow,
   Button,
-  DiffBlock,
+  CodeBlock,
   Inline,
   ResourceLink,
   ResourceLinkIcon,
@@ -282,8 +282,8 @@ export function agentWorkflowDemo(narrow = false): Child {
           </ResourceLinkCopy>
           <ResourceLinkTrailing />
         </ResourceLink>
-        <DiffBlock
-          files={[
+        <CodeBlock
+          diff={[
             {
               path: "layout-example.tsx",
               lines: [

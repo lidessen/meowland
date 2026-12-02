@@ -52,7 +52,7 @@ export function Empty(
 Empty.meta = {
   name: "empty",
   parts: ["root", "illustration", "title", "description", "action"],
-  style: defineStyleProps(emptyOptions, { defaults: { size: "default" } }),
+  style: defineStyleProps(emptyOptions, { defaults: { density: "default" } }),
 } as const;
 
 /** Artwork above the title. Without children it shows the default `EmptyStack`. */

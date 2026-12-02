@@ -627,11 +627,6 @@
       "source": "src/components/dialog.tsx"
     },
     {
-      "name": "diff-block",
-      "symbol": "DiffBlock",
-      "source": "src/components/diff-block.tsx"
-    },
-    {
       "name": "drawer",
       "symbol": "Drawer",
       "source": "src/components/drawer.tsx"
@@ -1480,11 +1475,6 @@
       "name": "radio-group-label",
       "symbol": "RadioGroupLabel",
       "source": "src/components/radio-group.tsx"
-    },
-    {
-      "name": "read-block",
-      "symbol": "ReadBlock",
-      "source": "src/components/read-block.tsx"
     },
     {
       "name": "reasoning",

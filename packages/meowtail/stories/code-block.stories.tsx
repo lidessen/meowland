@@ -104,7 +104,7 @@ export const CodeBlockAnnotatedStory = defineStory({
   covers: ["line numbers", "highlighted lines", "diff lines", "compact size"],
   render: () => (
     <CodeBlock
-      size="compact"
+      density="compact"
       language="typescript"
       code={
         'const previous = false;\n  const current = true;\n\nconst description = "A deliberately long line for trying soft wrap without changing the copied source.";'

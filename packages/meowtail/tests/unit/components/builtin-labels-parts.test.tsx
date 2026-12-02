@@ -33,7 +33,7 @@ import {
   Pagination,
   Popover,
   PopoverClose,
-  ReadBlock,
+  CodeBlock,
   RiskConfirmation,
   RiskConfirmationAction,
   SearchResults,
@@ -173,14 +173,21 @@ test("step, suggestion and progress names come from labels", () => {
 });
 
 test("block, list and form copy come from labels", () => {
-  const read = (labels?: Parameters<typeof ReadBlock>[0]["labels"]) =>
-    html(<ReadBlock lines={[{ number: 1, text: "a" }]} totalLines={9} labels={labels} />);
-  expect(read()).toContain("File content");
+  const read = (labels?: Parameters<typeof CodeBlock>[0]["labels"]) =>
+    html(<CodeBlock code="a" totalLines={9} labels={labels} />);
   expect(read()).toContain("Showing 1 / 9 lines");
-  expect(read({ title: "Source", showing: (shown, total) => `${shown} of ${total}` })).toContain(
-    "Source",
-  );
   expect(read({ showing: (shown, total) => `${shown} of ${total}` })).toContain("1 of 9");
+  const changes = (labels?: Parameters<typeof CodeBlock>[0]["labels"]) =>
+    html(
+      <CodeBlock
+        diff={[{ path: "a.ts", lines: [{ kind: "added", text: "x" }] }]}
+        labels={labels}
+      />,
+    );
+  expect(changes()).toContain("Changes · +1 −0");
+  expect(changes({ changes: (added, removed) => `${added} added, ${removed} removed` })).toContain(
+    "1 added, 0 removed",
+  );
 
   expect(html(<Terminal rows={[]} copyText="" />)).toContain("No content");
   expect(html(<Terminal rows={[]} copyText="" labels={{ empty: "Blank" }} />)).toContain("Blank");

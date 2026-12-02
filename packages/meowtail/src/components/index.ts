@@ -603,7 +603,10 @@ export {
   CodeBlockLanguage,
   CodeBlockTitle,
   codeBlockOptions,
+  codeBlockDiffText,
   codeLanguageName,
+  type CodeBlockDiffFile,
+  type CodeBlockDiffLine,
   type CodeBlockDiffLines,
   type CodeBlockProps,
   type CodeBlockLabels,
@@ -762,18 +765,6 @@ export {
   type ToastCloseState,
   type ToastActionState,
 } from "./toast";
-export {
-  ReadBlock,
-  type ReadBlockProps,
-  type ReadBlockLabels,
-  type ReadBlockLine,
-} from "./read-block";
-export {
-  DiffBlock,
-  type DiffBlockProps,
-  type DiffBlockFile,
-  type DiffBlockLine,
-} from "./diff-block";
 export {
   SearchResults,
   type SearchResultsLabels,

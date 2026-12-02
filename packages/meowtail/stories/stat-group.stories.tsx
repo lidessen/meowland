@@ -14,7 +14,7 @@ export const StatGroupStory = defineStory({
   covers: ["hairline cells", "compact Stat", "a state as a value", "wrapping on a phone"],
   render: () => (
     <StatGroup aria-label="Run summary">
-      <Stat size="compact">
+      <Stat density="compact">
         <StatLabel>{"Status"}</StatLabel>
         <StatValue>
           {
@@ -25,16 +25,16 @@ export const StatGroupStory = defineStory({
           }
         </StatValue>
       </Stat>
-      <Stat size="compact">
+      <Stat density="compact">
         <StatLabel>{"Duration"}</StatLabel>
         <StatValue>{"3m 11s"}</StatValue>
       </Stat>
-      <Stat size="compact">
+      <Stat density="compact">
         <StatLabel>{"Agent"}</StatLabel>
         <StatValue>{"claude"}</StatValue>
         <StatDetail>{"cell-claude-1"}</StatDetail>
       </Stat>
-      <Stat size="compact">
+      <Stat density="compact">
         <StatLabel>{"Steps"}</StatLabel>
         <StatValue>{"2 of 4"}</StatValue>
       </Stat>

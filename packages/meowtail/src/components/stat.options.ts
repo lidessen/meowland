@@ -2,5 +2,5 @@ import { defineOptions } from "meowcss";
 
 export const statOptions = defineOptions("stat", {
   /** default: a headline figure. compact: a figure in a summary strip, at title size. */
-  size: ["default", "compact"],
+  density: ["default", "compact"],
 });

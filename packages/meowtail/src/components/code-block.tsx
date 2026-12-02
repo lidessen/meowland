@@ -62,6 +62,37 @@ export interface CodeBlockDiffLines {
   removed?: readonly number[];
 }
 
+/** One semantic row of a file diff: a removed, added or unchanged line. */
+export interface CodeBlockDiffLine {
+  kind: "added" | "removed" | "context";
+  text: string;
+}
+/** The rows of one file in a semantic diff. */
+export interface CodeBlockDiffFile {
+  path: string;
+  lines: readonly CodeBlockDiffLine[];
+}
+const diffMarker = { added: "+", removed: "-", context: " " } as const;
+/** The copy payload of a semantic diff: each path, then its lines with their +, - or space sign. */
+export function codeBlockDiffText(files: readonly CodeBlockDiffFile[]): string {
+  return files
+    .map((file) =>
+      [file.path, ...file.lines.map((line) => diffMarker[line.kind] + line.text)].join("\n"),
+    )
+    .join("\n\n");
+}
+/** A display cap hides only the middle rows; copying always uses the complete payload. */
+function codeWindow(length: number, maxLines: number | undefined) {
+  const limit = Number.isFinite(maxLines ?? Infinity)
+    ? Math.max(2, Math.floor(maxLines ?? length))
+    : length;
+  return {
+    head: Math.ceil(limit / 2),
+    tail: Math.floor(limit / 2),
+    hidden: Math.max(0, length - limit),
+  };
+}
+
 interface HighlightSpan {
   text: string;
   color?: string;
@@ -105,11 +136,12 @@ function renderDecoratedLines(
     highlightSet: ReadonlySet<number>;
     addedSet: ReadonlySet<number>;
     removedSet: ReadonlySet<number>;
+    startLine: number;
   },
 ): Child[] {
-  const { showLineNumbers, highlightSet, addedSet, removedSet } = options;
+  const { showLineNumbers, highlightSet, addedSet, removedSet, startLine } = options;
   return lines.map((lineContent, index) => {
-    const lineNumber = index + 1;
+    const lineNumber = startLine + index;
     const diff = addedSet.has(lineNumber)
       ? "added"
       : removedSet.has(lineNumber)
@@ -143,11 +175,36 @@ export interface CodeBlockLabels {
   copyFailed?: string;
   /** The scrollable code region's accessible name. Defaults to "Code content". */
   content?: string;
+  /** The window summary after the header when `totalLines` is given. Defaults to "Showing 3 / 40 lines". */
+  showing?: (shown: number, total: number) => string;
+  /** The header of a semantic `diff`. Defaults to "Changes · +3 −1". */
+  changes?: (added: number, removed: number) => string;
+  /** The disclosure text for the hidden middle lines. Defaults to "Show the 12 hidden middle lines". */
+  showMiddle?: (hidden: number) => string;
+  /** The disclosure text once the middle lines are open. Defaults to "Hide the middle lines". */
+  hideMiddle?: string;
 }
 
 export interface CodeBlockProps extends Props, ThemedProps<typeof codeBlockOptions> {
-  code: MaybeSignal<string>;
+  /** The source text. Optional when `diff` supplies semantic rows instead. */
+  code?: MaybeSignal<string>;
   language?: MaybeSignal<string | undefined>;
+  /**
+   * Semantic diff rows from the host, one entry per file. The block shows each path with its
+   * signed rows and does not infer changes or apply patches. Replaces `code`.
+   */
+  diff?: MaybeSignal<readonly CodeBlockDiffFile[]>;
+  /** The number of the first line of `code`, for a window of a longer file. Defaults to 1. */
+  startLine?: number;
+  /** The size of the whole file when `code` is only a window of it; the header says so. */
+  totalLines?: number;
+  /** A display cap: keeps the first and last lines and folds the middle. Copy keeps everything. */
+  maxLines?: number;
+  /**
+   * When highlighting starts: at mount, or once the block first enters the viewport for long
+   * lists of windows. Unknown languages stay plain text either way.
+   */
+  highlight?: "mount" | "visible";
   title?: never;
   caption?: never;
   actions?: never;
@@ -176,8 +233,13 @@ const codeBlockState = createContext<{
  */
 export function CodeBlock(
   {
-    code,
+    code = "",
     language,
+    diff,
+    startLine = 1,
+    totalLines,
+    maxLines,
+    highlight = "mount",
     defaultWrap = false,
     showLineNumbers = false,
     highlightLines,
@@ -202,8 +264,24 @@ export function CodeBlock(
     copied: "Copied",
     copyFailed: "Copy failed; select the code and copy it manually.",
     content: "Code content",
+    showing: (shown: number, total: number) => `Showing ${shown} / ${total} lines`,
+    changes: (added: number, removed: number) => `Changes · +${added} −${removed}`,
+    showMiddle: (hidden: number) => `Show the ${hidden} hidden middle lines`,
+    hideMiddle: "Hide the middle lines",
     ...unwrap(labels),
   }));
+  const diffFiles = derived(() => unwrap(diff));
+  const sourceText = () => {
+    const files = diffFiles.value;
+    return files ? codeBlockDiffText(files) : unwrap(code);
+  };
+  const shownLines = derived(() => unwrap(code).replace(/\n$/, "").split("\n").length);
+  const diffCounts = derived(() => {
+    const files = diffFiles.value ?? [];
+    const count = (kind: "added" | "removed") =>
+      files.reduce((sum, file) => sum + file.lines.filter((line) => line.kind === kind).length, 0);
+    return { added: count("added"), removed: count("removed") };
+  });
   const spansState = signal<{
     source: string;
     language: string | undefined;
@@ -211,6 +289,7 @@ export function CodeBlock(
   } | null>(null);
   const languageLabel = derived(() => codeLanguageName(unwrap(language)));
   const hasLineDecoration = derived(() => {
+    if (diffFiles.value || maxLines !== undefined) return true;
     const numbers = Boolean(unwrap(showLineNumbers));
     const highlights = unwrap(highlightLines);
     const diff = unwrap(diffLines);
@@ -227,7 +306,9 @@ export function CodeBlock(
     disposed = true;
     clearTimeout(copiedTimer);
   });
+  const visible = signal(highlight === "mount");
   context.effect(() => {
+    if (diffFiles.value || !visible.value) return;
     const currentCode = unwrap(code);
     const currentLanguage = unwrap(language);
     let active = true;
@@ -239,7 +320,42 @@ export function CodeBlock(
       active = false;
     };
   });
+  const foldRows = (rows: Child[]): Child[] => {
+    const hidden = codeWindow(rows.length, maxLines);
+    if (maxLines === undefined || hidden.hidden === 0) return rows;
+    return [
+      ...rows.slice(0, hidden.head),
+      <details ref={context.parts.fold}>
+        <summary ref={context.parts.toggle}>
+          <span data-fold-closed>{derived(() => words.value.showMiddle(hidden.hidden))}</span>
+          <span data-fold-open>{derived(() => words.value.hideMiddle)}</span>
+        </summary>
+        {rows.slice(hidden.head, rows.length - hidden.tail)}
+      </details>,
+      ...rows.slice(rows.length - hidden.tail),
+    ];
+  };
   const renderedCode = derived<Child>(() => {
+    const files = diffFiles.value;
+    if (files) {
+      const rows: Child[] = files.flatMap((file) => [
+        <span data-line="">
+          <span data-line-text="" data-diff-path="" ref={context.parts.path}>
+            {file.path + "\n"}
+          </span>
+        </span>,
+        ...file.lines.map((line) => (
+          <span
+            data-line=""
+            data-diff={line.kind === "context" ? undefined : line.kind}
+            data-diff-kind={line.kind}
+          >
+            <span data-line-text="">{diffMarker[line.kind] + line.text + "\n"}</span>
+          </span>
+        )),
+      ]);
+      return foldRows(rows);
+    }
     const currentCode = unwrap(code);
     const currentLanguage = unwrap(language);
     const cached = spansState.value;
@@ -261,18 +377,21 @@ export function CodeBlock(
     const diff = unwrap(diffLines);
     const addedSet = new Set(diff?.added ?? []);
     const removedSet = new Set(diff?.removed ?? []);
-    return renderDecoratedLines(lines, {
-      showLineNumbers: Boolean(unwrap(showLineNumbers)),
-      highlightSet,
-      addedSet,
-      removedSet,
-    });
+    return foldRows(
+      renderDecoratedLines(lines, {
+        showLineNumbers: Boolean(unwrap(showLineNumbers)),
+        highlightSet,
+        addedSet,
+        removedSet,
+        startLine,
+      }),
+    );
   });
   const copy = async () => {
     if (copying.value) return;
     copying.value = true;
     failure.value = "";
-    const text = unwrap(code);
+    const text = sourceText();
     try {
       if (onCopy) await onCopy(text);
       else await copyTextToClipboard(text);
@@ -326,14 +445,47 @@ export function CodeBlock(
     <ScrollArea
       {...props}
       render={(bindings) => <figure {...bindings} />}
-      ref={[composePartRef(context.parts.root), announcements.attach, ref]}
+      ref={[
+        composePartRef(context.parts.root),
+        announcements.attach,
+        (element: HTMLElement) => {
+          if (highlight !== "visible") return;
+          const Observer = element.ownerDocument.defaultView?.IntersectionObserver;
+          if (!Observer) {
+            visible.value = true;
+            return;
+          }
+          const observer = new Observer((entries) => {
+            if (entries.some((entry) => entry.isIntersecting)) {
+              visible.value = true;
+              observer.disconnect();
+            }
+          });
+          observer.observe(element);
+          return () => observer.disconnect();
+        },
+        ref,
+      ]}
     >
       <codeBlockScope.Provider value={context.parts}>
         <codeBlockState.Provider value={{ language: languageLabel, controls }}>
           <figcaption ref={context.parts.header}>
             {children ?? [
               <CodeBlockHeading>
-                <CodeBlockLanguage />
+                {diffFiles.value ? (
+                  <CodeBlockTitle>
+                    {derived(() =>
+                      words.value.changes(diffCounts.value.added, diffCounts.value.removed),
+                    )}
+                  </CodeBlockTitle>
+                ) : (
+                  <CodeBlockLanguage />
+                )}
+                {totalLines !== undefined ? (
+                  <CodeBlockCaption>
+                    {derived(() => words.value.showing(shownLines.value, totalLines))}
+                  </CodeBlockCaption>
+                ) : null}
               </CodeBlockHeading>,
               <CodeBlockActions />,
             ]}
@@ -380,9 +532,12 @@ CodeBlock.meta = {
     "copiedIcon",
     "content",
     "code",
+    "fold",
+    "toggle",
+    "path",
     "feedback",
   ],
-  style: defineStyleProps(codeBlockOptions, { defaults: { size: "regular" } }),
+  style: defineStyleProps(codeBlockOptions, { defaults: { density: "default" } }),
 } as const;
 
 /**

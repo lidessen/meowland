@@ -133,9 +133,9 @@ const illustratedEmpty: JSX.Element = (
 const propEmpty: JSX.Element = <Empty title="Empty" action={addButton} />;
 void illustratedEmpty;
 void propEmpty;
-const compactEmpty: JSX.Element = <Empty title="Empty" size="compact" />;
-// @ts-expect-error Empty sizes describe two supported presentation roles.
-const invalidEmpty: JSX.Element = <Empty title="Empty" size="tiny" />;
+const compactEmpty: JSX.Element = <Empty title="Empty" density="compact" />;
+// @ts-expect-error Empty densities describe two supported presentation roles.
+const invalidEmpty: JSX.Element = <Empty title="Empty" density="tiny" />;
 void compactEmpty;
 void invalidEmpty;
 const card: JSX.Element = <Card render={(part) => <article {...part} />}>Content</Card>;

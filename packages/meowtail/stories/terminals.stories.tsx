@@ -2,8 +2,7 @@ import { h } from "meowjsx";
 import { defineStory } from "meowbook";
 import { Stack } from "../src/components/stack";
 import { Terminal } from "../src/components/terminal";
-import { ReadBlock } from "../src/components/read-block";
-import { DiffBlock } from "../src/components/diff-block";
+import { CodeBlock } from "../src/components/code-block";
 import { SearchResults } from "../src/components/search-results";
 
 export const TerminalsStory = defineStory({
@@ -14,7 +13,7 @@ export const TerminalsStory = defineStory({
   component: "Terminal",
   description:
     "One titled, capped and copyable surface carries every kind of tool output: a long result hides its middle on screen while Copy keeps the whole payload.",
-  covers: ["terminal", "Terminal", "ReadBlock", "DiffBlock", "SearchResults"],
+  covers: ["terminal", "Terminal", "CodeBlock window", "CodeBlock diff", "SearchResults"],
   render: () => (
     <Stack>
       <Terminal
@@ -26,18 +25,16 @@ export const TerminalsStory = defineStory({
           Array.from({ length: 24 }, (_, i) => `case ${i + 1}: passed`).join("\n")
         }
       />
-      <ReadBlock
+      <CodeBlock
+        language="typescript"
+        startLine={41}
         totalLines={120}
-        lines={Array.from({ length: 24 }, (_, i) => ({
-          number: i + 41,
-          text: `const item${i} = ${i};`,
-          highlighted: i === 2,
-        }))}
-      >
-        src/main.ts
-      </ReadBlock>
-      <DiffBlock
-        files={[
+        showLineNumbers
+        highlightLines={[43]}
+        code={Array.from({ length: 24 }, (_, i) => `const item${i} = ${i};`).join("\n")}
+      />
+      <CodeBlock
+        diff={[
           {
             path: "theme.ts",
             lines: [

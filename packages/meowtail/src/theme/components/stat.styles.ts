@@ -30,7 +30,7 @@ export const statStyles = css`
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
   }
-  ${stat.root}[${statOptions.attribute("size")}="compact"] ${stat.value} {
+  ${stat.root}[${statOptions.attribute("density")}="compact"] ${stat.value} {
     font-size: ${uiTokens.type.title};
     line-height: ${uiTokens.type.line.title};
     font-weight: ${uiTokens.type.weight.semibold};

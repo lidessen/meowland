@@ -236,7 +236,8 @@ the library.
   state's word on a soft tint of the state's ink, right after the title or target, and the only
   color in its row. Under a title the dot leads the host's fact line (WorkCard, the Assistant
   activity). A longer account of a state is that fact line, never a longer badge or colored prose.
-  A badge carrier writes `data-tone` with the StatusDot state it shows. `Badge` stays a label
+  A badge carrier writes `data-status` with the work status it shows (a message's streaming, error
+  and pending states map to `running`, `error` and `queued`); `ChatStatus` writes `data-presence`. `Badge` stays a label
   without a dot; it names a category, not a state, so stories never put a state word in a `Badge`.
   Timeline keeps its rail dot for color and its state word as a tertiary caption. A sequence is
   summarized as a count or a duration, never a row of one dot per step.

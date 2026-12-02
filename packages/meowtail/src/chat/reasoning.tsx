@@ -44,7 +44,7 @@ export function ChatReasoning(
     <details
       {...props}
       open={isActive}
-      data-active={derived(() => (isActive.value ? "" : undefined))}
+      data-status={derived(() => (isActive.value ? "running" : undefined))}
       aria-busy={derived(() => (isActive.value ? "true" : undefined))}
       ref={[context.parts.root, ref]}
     >

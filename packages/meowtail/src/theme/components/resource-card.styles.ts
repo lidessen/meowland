@@ -2,6 +2,7 @@ import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
 import type { ResourceCard } from "../../components/resource-card";
+import { resourceCardOptions } from "../../components/resource-card.options";
 const resourceCardPartRefs = parts<typeof ResourceCard>("resource-card");
 const card = (part: keyof typeof resourceCardPartRefs) => resourceCardPartRefs[part];
 
@@ -26,10 +27,12 @@ export const resourceCardStyles = css`
       border-color: color-mix(in srgb, ${uiTokens.ink.primary} 22%, transparent);
     }
   }
-  ${card("root")}[data-tone="muted"] {
-    border-style: dashed;
-    background: ${uiTokens.surface.fill};
-    color: ${uiTokens.ink.secondary};
+  ${card("root")} {
+    ${resourceCardOptions.when({ variant: "muted" })} {
+      border-style: dashed;
+      background: ${uiTokens.surface.fill};
+      color: ${uiTokens.ink.secondary};
+    }
   }
   ${card("head")} {
     display: flex;
@@ -48,9 +51,11 @@ export const resourceCardStyles = css`
     background: ${uiTokens.accent.selected};
     color: ${uiTokens.accent.base};
   }
-  ${card("root")}[data-tone="muted"] ${card("icon")} {
-    background: ${uiTokens.surface.fill};
-    color: ${uiTokens.ink.tertiary};
+  ${card("root")} {
+    ${resourceCardOptions.when({ variant: "muted" })} ${card("icon")} {
+      background: ${uiTokens.surface.fill};
+      color: ${uiTokens.ink.tertiary};
+    }
   }
   ${card("icon")} svg {
     width: ${uiTokens.icon.large};

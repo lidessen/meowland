@@ -1,8 +1,12 @@
 import { type Props, type Context, h } from "meowjsx";
+import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { nestedHeadingLevel } from "./heading-level";
 import { createPartScope, type PartProps } from "../internal/part-scope";
+import { resourceCardOptions } from "./resource-card.options";
 
-export interface ResourceCardProps extends Props {
+export { resourceCardOptions } from "./resource-card.options";
+
+export interface ResourceCardProps extends Props, ThemedProps<typeof resourceCardOptions> {
   title?: never;
   subtitle?: never;
   icon?: never;
@@ -10,8 +14,6 @@ export interface ResourceCardProps extends Props {
   description?: never;
   actions?: never;
   identity?: never;
-  /** "muted" is something present but not running: a dashed outline and quieter text. */
-  tone?: "default" | "muted";
   className?: Props["className"];
 }
 
@@ -24,16 +26,11 @@ const card = createPartScope<Context<typeof ResourceCard>["parts"]>("ResourceCar
  * `Page` or `Section`.
  */
 export function ResourceCard(
-  { tone = "default", className, children, ...props }: ResourceCardProps,
+  { className, children, ...props }: ResourceCardProps,
   context: Context<typeof ResourceCard>,
 ) {
   return (
-    <article
-      {...props}
-      className={className}
-      data-tone={tone}
-      ref={[context.parts.root, props.ref]}
-    >
+    <article {...props} className={className} ref={[context.parts.root, props.ref]}>
       <card.Provider value={context.parts}>{children}</card.Provider>
     </article>
   );
@@ -52,6 +49,7 @@ ResourceCard.meta = {
     "actions",
     "identity",
   ],
+  style: defineStyleProps(resourceCardOptions, { defaults: { variant: "default" } }),
 } as const;
 
 /** The top row: an optional icon, the copy block and the state. */

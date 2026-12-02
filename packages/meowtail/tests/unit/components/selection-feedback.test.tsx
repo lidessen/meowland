@@ -66,7 +66,7 @@ test("shimmer keeps its accessible text and marks the copy inert", () => {
   const html = createWebRenderer(createRuntime()).renderToHtml(
     <TextShimmer text="Processing content" active />,
   );
-  expect(html).toContain('data-active=""');
+  expect(html).toContain('data-pending=""');
   expect(html).toContain('aria-hidden="true"');
   expect(html).toContain("inert");
   expect(html.match(/Processing content/g)?.length).toBe(2);
@@ -98,7 +98,7 @@ test("nested shimmer fragments share one inert sweep", () => {
     </TextShimmer>,
   );
   expect(html.match(/aria-hidden="true"/g)?.length).toBe(1);
-  expect(html.match(/data-active=""/g)?.length).toBe(1);
+  expect(html.match(/data-pending=""/g)?.length).toBe(1);
   expect(html.match(/Checking/g)?.length).toBe(2);
 });
 test("confirmation only reports confirm after host acknowledgement and while enabled", () => {

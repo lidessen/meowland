@@ -16,6 +16,10 @@ import {
   type ReadableSignal,
 } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
+import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
+import { navigationRailItemMetaOptions } from "./navigation-rail-item-meta.options";
+
+export { navigationRailItemMetaOptions } from "./navigation-rail-item-meta.options";
 import { development, takeParts } from "../internal/part-scope";
 import { elementId } from "../shared/element-id";
 
@@ -60,10 +64,8 @@ export interface NavigationRailDrawerProps extends Props {
   as?: never;
   href?: never;
 }
-export interface NavigationRailItemMetaProps extends NavigationRailPartProps {
-  /** Accent marks an activity in progress; omitted metadata stays quiet. */
-  tone?: "accent";
-}
+export interface NavigationRailItemMetaProps
+  extends NavigationRailPartProps, ThemedProps<typeof navigationRailItemMetaOptions> {}
 export interface NavigationRailSectionLabelProps extends NavigationRailPartProps {
   id?: MaybeSignal<string | undefined>;
 }
@@ -239,18 +241,21 @@ export function NavigationRailItemLabel(
 }
 NavigationRailItemLabel.meta = { name: "navigation-rail-item-label", parts: ["root"] } as const;
 export function NavigationRailItemMeta(
-  { render, children, ref, tone, ...props }: NavigationRailItemMetaProps,
+  { render, children, ref, ...props }: NavigationRailItemMetaProps,
   context: Context<typeof NavigationRailItemMeta>,
 ) {
   const bindings: Props = {
     ...props,
-    "data-tone": tone,
     ref: [composePartRef(context.parts.root), ref],
     children,
   };
   return render ? render(bindings, {}) : <span {...bindings} />;
 }
-NavigationRailItemMeta.meta = { name: "navigation-rail-item-meta", parts: ["root"] } as const;
+NavigationRailItemMeta.meta = {
+  name: "navigation-rail-item-meta",
+  parts: ["root"],
+  style: defineStyleProps(navigationRailItemMetaOptions, { defaults: { tone: "neutral" } }),
+} as const;
 export function NavigationRailItemIndicator(
   { render, children, ref, ...props }: NavigationRailPartProps,
   context: Context<typeof NavigationRailItemIndicator>,

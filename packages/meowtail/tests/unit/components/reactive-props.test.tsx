@@ -255,7 +255,7 @@ test("segmented control, navigation, and shimmer follow later signal values", as
   expect(
     view.host.querySelector("[data-slot='nav-item']")!.getAttribute("aria-current"),
   ).toBeNull();
-  expect(view.host.querySelector("[data-slot='text-shimmer']")!.hasAttribute("data-active")).toBe(
+  expect(view.host.querySelector("[data-slot='text-shimmer']")!.hasAttribute("data-pending")).toBe(
     false,
   );
 
@@ -267,7 +267,7 @@ test("segmented control, navigation, and shimmer follow later signal values", as
   expect(view.host.querySelector("[data-slot='nav-item']")!.getAttribute("aria-current")).toBe(
     "page",
   );
-  expect(view.host.querySelector("[data-slot='text-shimmer']")!.hasAttribute("data-active")).toBe(
+  expect(view.host.querySelector("[data-slot='text-shimmer']")!.hasAttribute("data-pending")).toBe(
     true,
   );
   view.unmount();

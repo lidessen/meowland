@@ -330,7 +330,6 @@ export {
   type NavItemProps,
   type NavItemState,
   type NavItemPartProps,
-  type NavItemBadgeProps,
 } from "./nav-item";
 export { Separator, type SeparatorProps } from "./separator";
 export {
@@ -806,6 +805,7 @@ export {
   NavigationRailItemIcon,
   NavigationRailItemLabel,
   NavigationRailItemMeta,
+  navigationRailItemMetaOptions,
   NavigationRailItemIndicator,
   NavigationRailSection,
   NavigationRailSectionLabel,
@@ -887,6 +887,7 @@ export {
 } from "./page-header";
 export {
   Section,
+  sectionOptions,
   SectionHeader,
   SectionTitle,
   SectionDescription,
@@ -925,6 +926,7 @@ export {
 export {
   ListGroup,
   ListRow,
+  listRowOptions,
   ListRowLine,
   ListRowCopy,
   ListRowHeading,
@@ -947,6 +949,7 @@ export {
 } from "./output-block";
 export {
   ResourceCard,
+  resourceCardOptions,
   ResourceCardActions,
   ResourceCardCopy,
   ResourceCardDescription,

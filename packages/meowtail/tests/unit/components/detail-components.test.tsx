@@ -281,7 +281,7 @@ test("list rows follow expanded signals and preserve their panel", async () => {
 
 test("resource cards mark a muted capability and keep identity separate", () => {
   const html = renderToHtml(
-    <ResourceCard tone="muted">
+    <ResourceCard variant="muted">
       <ResourceCardHead>
         <ResourceCardCopy>
           <ResourceCardTitle>Kimi Provider</ResourceCardTitle>
@@ -294,7 +294,7 @@ test("resource cards mark a muted capability and keep identity separate", () => 
     </ResourceCard>,
   );
   expect(html.startsWith("<article")).toBe(true);
-  expect(html).toContain('data-tone="muted"');
+  expect(html).toContain('data-option-resource-card-variant="muted"');
   expect(html).toContain("cell:kimi@1");
 });
 

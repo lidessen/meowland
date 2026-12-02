@@ -2,6 +2,7 @@ import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
 import type { ListGroup, ListRow } from "../../components/list-group";
+import { listRowOptions } from "../../components/list-row.options";
 const listGroupPartRefs = parts<typeof ListGroup>("list-group");
 const listRowPartRefs = parts<typeof ListRow>("list-row");
 const group = listGroupPartRefs.root;
@@ -93,9 +94,11 @@ export const listGroupStyles = css`
     background: ${uiTokens.surface.fill};
   }
   /* A row standing alone is a summary: it carries its own outline. */
-  ${row("root")}[data-tone="accent"] {
-    border: ${uiTokens.line.width} solid ${uiTokens.accent.line};
-    border-radius: ${uiTokens.radius.card};
-    background: ${uiTokens.accent.soft};
+  ${row("root")} {
+    ${listRowOptions.when({ tone: "accent" })} {
+      border: ${uiTokens.line.width} solid ${uiTokens.accent.line};
+      border-radius: ${uiTokens.radius.card};
+      background: ${uiTokens.accent.soft};
+    }
   }
 `;

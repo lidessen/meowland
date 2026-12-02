@@ -7,7 +7,11 @@ import {
   type Context,
   h,
 } from "meowjsx";
+import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { derived, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
+import { listRowOptions } from "./list-row.options";
+
+export { listRowOptions } from "./list-row.options";
 
 export interface ListGroupProps extends Props {
   render?: (props: Props) => Child;
@@ -31,8 +35,7 @@ export interface ListRowState {
   readonly expanded: ReadableSignal<boolean>;
 }
 
-export interface ListRowProps extends Props {
-  tone?: "default" | "accent";
+export interface ListRowProps extends Props, ThemedProps<typeof listRowOptions> {
   expanded?: MaybeSignal<boolean>;
   render?: (props: Props, state: ListRowState) => Child;
 }
@@ -48,14 +51,13 @@ const rowScope = createContext<{
 
 /** A key/value or expandable detail row in a ListGroup, also usable alone as a summary. */
 export function ListRow(
-  { tone = "default", expanded = false, render, children, ref, ...props }: ListRowProps,
+  { expanded = false, render, children, ref, ...props }: ListRowProps,
   context: Context<typeof ListRow>,
 ) {
   const state = { expanded: derived(() => Boolean(unwrap(expanded))) };
   const bindings: Props = {
     role: "listitem",
     ...props,
-    "data-tone": tone,
     "data-open": derived(() => (state.expanded.value ? "" : undefined)),
     "data-closed": derived(() => (state.expanded.value ? undefined : "")),
     ref: [composePartRef(context.parts.root), ref],
@@ -79,6 +81,7 @@ ListRow.meta = {
     "actions",
     "panel",
   ],
+  style: defineStyleProps(listRowOptions, { defaults: { tone: "neutral" } }),
 } as const;
 
 type RowPart = Exclude<keyof Context<typeof ListRow>["parts"], "root">;

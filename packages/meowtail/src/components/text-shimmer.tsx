@@ -26,7 +26,7 @@ export function TextShimmer(
     );
   const activity = derived(() => (unwrap(active) ? "" : undefined));
   return (
-    <span {...props} className={className} data-active={activity} ref={[context.parts.root, ref]}>
+    <span {...props} className={className} data-pending={activity} ref={[context.parts.root, ref]}>
       <span className={contentClassName} ref={context.parts.content}>
         <ShimmerContent.Provider value={true}>{content}</ShimmerContent.Provider>
       </span>

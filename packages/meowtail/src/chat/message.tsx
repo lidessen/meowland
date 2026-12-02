@@ -36,10 +36,6 @@ export interface ChatMessageProps extends Props {
   continuation?: boolean;
 }
 
-/** The status badge's tone: work in progress, a failure, or a quiet standby. */
-const messageStatusTone = (status: ChatMessageStatus) =>
-  status === "streaming" ? "processing" : status === "error" ? "danger" : "idle";
-
 const message = createPartScope<Context<typeof ChatMessage>["parts"]>("ChatMessage");
 
 /**
@@ -83,7 +79,7 @@ export function ChatMessage(
     const marker = state === "streaming" ? "running" : state === "error" ? "error" : "queued";
     const label = unwrap(labels)?.[state] ?? defaultLabels[state];
     return (
-      <span data-tone={messageStatusTone(state)} ref={parts.status}>
+      <span data-status={marker} ref={parts.status}>
         <StatusDot status={marker} />
         {label}
       </span>

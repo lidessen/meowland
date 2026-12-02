@@ -56,7 +56,7 @@ test("Section renders title, description, actions, content and footer as named p
       <SectionFooter>{"Saved automatically when you leave the field."}</SectionFooter>
     </Section>,
   );
-  expect(html).toContain('<section data-variant="plain" data-slot="section">');
+  expect(html).toContain('<section data-slot="section" data-option-section-variant="plain">');
   for (const part of [
     "section",
     "section-header",
@@ -290,7 +290,7 @@ test("the card variant wraps the plain section in the existing Card surface", ()
   );
   expect(html.match(/data-slot="card"/g)).toHaveLength(1);
   expect(html).toContain('data-option-card-variant="surface"');
-  expect(html).toContain('data-variant="card"');
+  expect(html).toContain('data-option-section-variant="card"');
   // The Card is the outer surface; the section keeps its own parts inside it.
   expect(html.indexOf('data-slot="card"')).toBeLessThan(html.indexOf('data-slot="section"'));
   expect(html).toContain('data-slot="section-content"');
@@ -312,7 +312,7 @@ test("Section can keep its plain variant inside an existing Card without a secon
     </Card>,
   );
   expect(html.match(/data-slot="card"/g)).toHaveLength(1);
-  expect(html).toContain('<section data-variant="plain" data-slot="section">');
+  expect(html).toContain('<section data-slot="section" data-option-section-variant="plain">');
   expect(html).toContain('<h2 data-slot="section-title">Nested region</h2>');
 });
 
@@ -421,7 +421,7 @@ test("each Section part forwards its bindings and children through render", () =
       <SectionFooter render={(props) => <aside {...props} />}>Footer</SectionFooter>
     </Section>,
   );
-  expect(html).toContain('<article data-variant="plain" data-slot="section">');
+  expect(html).toContain('<article data-slot="section" data-option-section-variant="plain">');
   expect(html).toContain('<div data-slot="section-header">');
   expect(html).toContain('<h2 data-slot="section-title">Title</h2>');
   expect(html).toContain('<span data-slot="section-description">Description</span>');

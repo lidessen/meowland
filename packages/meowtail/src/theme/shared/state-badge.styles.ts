@@ -35,11 +35,10 @@ const workBadges = `:where(${[
   selectorForPart(statusPartRefs.root),
   selectorForPart(chatToolCallPartRefs.status),
   selectorForPart(chatTaskPartRefs.status),
+  selectorForPart(chatMessagePartRefs.status),
   selectorForPart(terminalBlockPartRefs.status),
 ].join(", ")})`;
 const work = (name: string) => `:where(${workBadges}[data-status="${name}"])`;
-const tone = (name: string) =>
-  `:where(${selectorForPart(chatMessagePartRefs.status)}[data-tone="${name}"])`;
 const presence = (name: string) => `:where(${chatStatusPartRefs.root}[data-presence="${name}"])`;
 
 export const stateBadgeStyles = css`
@@ -71,7 +70,6 @@ export const stateBadgeStyles = css`
     margin-top: 5px;
   }
   ${work("running")},
-  ${tone("processing")},
   ${presence("busy")} {
     background: ${uiTokens.accent.soft};
     color: ${uiTokens.accent.ink};
@@ -89,12 +87,11 @@ export const stateBadgeStyles = css`
     color: ${uiTokens.status.warning};
   }
   ${work("error")},
-  ${tone("danger")},
   ${presence("error")} {
     background: color-mix(in srgb, ${uiTokens.status.danger} 10%, transparent);
     color: ${uiTokens.status.danger};
   }
-  ${work("idle")}, ${tone("idle")}, ${presence("idle")} {
+  ${work("idle")}, ${presence("idle")} {
     color: ${uiTokens.ink.tertiary};
   }
 `;

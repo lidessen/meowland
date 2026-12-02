@@ -73,7 +73,7 @@ export const PageStructureStory = defineStory({
         </ResourceCardHead>
         <ResourceCardDescription>The caller provides the description.</ResourceCardDescription>
       </ResourceCard>
-      <ResourceCard tone="muted">
+      <ResourceCard variant="muted">
         <ResourceCardHead>
           <ResourceCardCopy>
             <ResourceCardTitle>Disabled resource</ResourceCardTitle>
@@ -177,7 +177,7 @@ export const PageStructureLongContentStory = defineStory({
           <ResourceCardIdentity>workspace:development-documentation-service</ResourceCardIdentity>
         </ResourceCardActions>
       </ResourceCard>
-      <ResourceCard tone="muted">
+      <ResourceCard variant="muted">
         <ResourceCardHead>
           <ResourceCardCopy>
             <ResourceCardTitle>{longContentCopy.emptyTitle}</ResourceCardTitle>

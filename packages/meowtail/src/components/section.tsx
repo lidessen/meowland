@@ -7,12 +7,16 @@ import {
   type Context,
   type Props,
 } from "meowjsx";
+import { defineStyleProps } from "meowcss/meowjsx";
 import { Card } from "./card";
 import { sectionLevelContext } from "./heading-level";
+import { sectionOptions } from "./section.options";
+
+export { sectionOptions } from "./section.options";
 
 export { sectionLevelContext } from "./heading-level";
 
-export type SectionVariant = "plain" | "card";
+export type SectionVariant = (typeof sectionOptions.axes.variant)[number];
 
 export interface SectionState {
   /** The heading level granted to this section, fixed for the mount. */
@@ -23,7 +27,10 @@ export interface SectionState {
 export interface SectionProps extends Props {
   /** Declare a heading so nested sections advance one level. Fixed for the mount. */
   titled?: boolean;
-  /** The card variant wraps the section in a Card surface. Fixed for the mount. */
+  /**
+   * `card` wraps the section in a Card surface and the theme writes the option on the section.
+   * Fixed for the mount, because it changes the element tree.
+   */
   variant?: SectionVariant;
   render?: (props: Props, state: SectionState) => Child;
 }
@@ -53,7 +60,6 @@ export function Section(
   const state = { level, titled };
   const bindings: Props = {
     ...props,
-    "data-variant": variant,
     className,
     ref: [composePartRef(context.parts.root), ref],
     children: (
@@ -68,6 +74,7 @@ export function Section(
 Section.meta = {
   name: "section",
   parts: ["root", "header", "title", "description", "actions", "content", "footer"],
+  style: defineStyleProps(sectionOptions, { defaults: { variant: "plain" } }),
 } as const;
 
 /** Groups the heading, supporting copy, and actions. */

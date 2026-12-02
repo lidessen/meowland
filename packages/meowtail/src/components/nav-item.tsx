@@ -33,9 +33,6 @@ export interface NavItemProps extends Props {
 export interface NavItemPartProps extends Props {
   render?: (props: Props, state: NavItemState) => Child;
 }
-export interface NavItemBadgeProps extends NavItemPartProps {
-  tone?: "neutral" | "accent";
-}
 interface ItemScope {
   parts: NavItemParts;
   state: NavItemState;
@@ -140,16 +137,12 @@ NavItem.meta = {
   parts: ["root", "icon", "label", "description", "badge", "meta"],
 } as const;
 
-function part(
-  name: "icon" | "badge" | "meta",
-  props: NavItemPartProps & { tone?: "neutral" | "accent" },
-) {
+function part(name: "icon" | "badge" | "meta", props: NavItemPartProps) {
   const item = useItem();
-  const { render, ref, tone, ...rest } = props;
+  const { render, ref, ...rest } = props;
   const bindings: Props = {
     ...rest,
     ...(name === "icon" ? { "aria-hidden": "true" } : {}),
-    ...(tone ? { "data-tone": tone } : {}),
     ref: [composePartRef(item.parts[name]), ref],
   };
   return render ? render(bindings, item.state) : <span {...bindings} />;
@@ -157,7 +150,7 @@ function part(
 export function NavItemIcon(props: NavItemPartProps) {
   return part("icon", props);
 }
-export function NavItemBadge(props: NavItemBadgeProps) {
+export function NavItemBadge(props: NavItemPartProps) {
   return part("badge", props);
 }
 export function NavItemMeta(props: NavItemPartProps) {

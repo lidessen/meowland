@@ -139,15 +139,6 @@ export const navListStyles = css`
     line-height: ${uiTokens.type.line.caption};
     overflow-wrap: anywhere;
   }
-  ${list("badge")}[data-tone="accent"] {
-    min-width: 18px;
-    padding: 0 6px;
-    border-radius: ${uiTokens.radius.full};
-    background: ${uiTokens.accent.soft};
-    color: ${uiTokens.accent.ink};
-    font-weight: ${uiTokens.type.weight.semibold};
-    text-align: center;
-  }
   ${list("meta")} {
     grid-area: meta;
     align-self: center;

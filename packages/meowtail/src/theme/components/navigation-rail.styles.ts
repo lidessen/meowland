@@ -18,6 +18,7 @@ import type {
   NavigationRailSectionShortcut,
   NavigationRailSectionItems,
 } from "../../components/navigation-rail";
+import { navigationRailItemMetaOptions } from "../../components/navigation-rail-item-meta.options";
 const railParts = {
   root: selectorForPart(parts<typeof NavigationRail>("navigation-rail").root),
   drawer: selectorForPart(parts<typeof NavigationRailDrawer>("navigation-rail-drawer").root),
@@ -222,10 +223,12 @@ export const navigationRailStyles = css`
     opacity: 0;
     transition: opacity ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
-  ${item("meta")}[data-tone="accent"] {
-    color: ${uiTokens.accent.base};
-    font-size: ${uiTokens.type.micro};
-    font-weight: ${uiTokens.type.weight.semibold};
+  ${item("meta")} {
+    ${navigationRailItemMetaOptions.when({ tone: "accent" })} {
+      color: ${uiTokens.accent.base};
+      font-size: ${uiTokens.type.micro};
+      font-weight: ${uiTokens.type.weight.semibold};
+    }
   }
   ${openWithin(item("label").toString())},
   ${openWithin(item("meta").toString())} {

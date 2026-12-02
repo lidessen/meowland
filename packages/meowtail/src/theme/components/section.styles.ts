@@ -2,6 +2,7 @@ import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
 import type { Section } from "../../components/section";
+import { sectionOptions } from "../../components/section.options";
 import { ui } from "../utilities";
 const sectionPartRefs = parts<typeof Section>("section");
 const section = (part: keyof typeof sectionPartRefs) => sectionPartRefs[part];
@@ -90,8 +91,10 @@ export const sectionStyles = css`
   /* The card variant's surface and its spacePanel inset belong to the wrapped
      Card component; the section root adds no padding, so one card section never
      double-insets and the card keeps a single visual owner. */
-  ${section("root")}[data-variant="card"] {
-    padding: 0;
+  ${section("root")} {
+    ${sectionOptions.when({ variant: "card" })} {
+      padding: 0;
+    }
   }
 
   @media (pointer: coarse) {

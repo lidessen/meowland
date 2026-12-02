@@ -10,7 +10,7 @@ const render = (ratio?: number | "fill") =>
       alt="All four document corners"
       ratio={ratio}
       caption={<span>Source and an explicit crop description.</span>}
-      failedLabel="Use the written description."
+      labels={{ failed: "Use the written description." }}
     />,
   );
 

@@ -20,10 +20,9 @@ import { MetaRowItem, MetaRowLabel, MetaRowIcon, MetaRowProgress } from "meowtai
 export function ComposerPage(): Child {
   return (
     <ComposerPanel
+      labels={{ input: "Message", submit: "Send message" }}
       value="Continue — I'm wondering whether the component set is still too thin, especially for containers. Here's a simple example: if we want to write one…"
       placeholder="Continue, type a message…"
-      inputLabel="Message"
-      submitLabel="Send message"
     >
       <ChatComposerHint id="reference-composer-hint">
         Enter for a new line · Use Send to submit

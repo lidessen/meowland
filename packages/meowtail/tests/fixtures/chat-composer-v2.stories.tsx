@@ -63,7 +63,8 @@ export const ChatComposerV2Story = defineStory({
           Controller set
         </Button>
         <ChatComposer
-          inputLabel="Veto draft"
+          labels={{ input: "Veto draft" }}
+
           value={value}
           controller={controller}
           triggers={triggers}
@@ -82,7 +83,8 @@ export const ChatComposerV2Story = defineStory({
           }}
         />
         <ChatComposer
-          inputLabel="Local reset"
+          labels={{ input: "Local reset" }}
+
           defaultValue="Initial"
           onValueChange={(_next) => {
             changes.value = "local-change";
@@ -92,7 +94,8 @@ export const ChatComposerV2Story = defineStory({
           <button type="reset">Reset local</button>
         </ChatComposer>
         <ChatComposer
-          inputLabel="Controlled reset"
+          labels={{ input: "Controlled reset" }}
+
           value={controlled}
           onValueChange={(next) => {
             controlled.value = next;
@@ -103,7 +106,8 @@ export const ChatComposerV2Story = defineStory({
           <button type="reset">Reset controlled</button>
         </ChatComposer>
         <ChatComposer
-          inputLabel="Canceled reset"
+          labels={{ input: "Canceled reset" }}
+
           defaultValue="Initial"
           onReset={(event: Event) => event.preventDefault()}
         >

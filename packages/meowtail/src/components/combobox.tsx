@@ -95,7 +95,19 @@ const comboboxController = defineController<ComboboxController>("Combobox", {
 export function createComboboxController(): ComboboxController {
   return comboboxController.create();
 }
+export interface ComboboxLabels {
+  /** The trigger's accessible name. Defaults to "Show suggestions". */
+  trigger?: string;
+  /** The list's accessible name. Defaults to "Suggestions". */
+  list?: string;
+  /** The text of an `ComboboxEmpty` with no children. Defaults to "No matching suggestions". */
+  empty?: string;
+  /** The text of an `ComboboxStatus` with no children. Defaults to "Loading suggestions". */
+  loading?: string;
+}
 export interface ComboboxProps extends Props {
+  /** Live built-in copy for the trigger, list, empty and loading parts. */
+  labels?: MaybeSignal<ComboboxLabels>;
   id?: MaybeSignal<string | undefined>;
   items: MaybeSignal<readonly ComboboxItemData[]>;
   value?: MaybeSignal<string | null>;
@@ -133,6 +145,7 @@ export interface ComboboxItemPartProps extends Props {
 }
 interface Scope {
   parts: Context<typeof Combobox>["parts"];
+  labels: MaybeSignal<ComboboxLabels> | undefined;
   state: ComboboxState;
   base: string;
   inputId: ReadableSignal<string>;
@@ -220,6 +233,7 @@ export function Combobox(
     name,
     form,
     controller,
+    labels,
     render,
     children,
     ref,
@@ -450,6 +464,7 @@ export function Combobox(
   });
   const scope: Scope = {
     parts: component.parts,
+    labels,
     state,
     base,
     inputId: derived(() => unwrap(inputIdInput.value) ?? base),
@@ -821,7 +836,8 @@ export function ComboboxTrigger({
     type: "button",
     disabled: derived(() => scope.state.disabled.value || scope.state.readOnly.value),
     tabIndex: -1,
-    "aria-label": props["aria-label"] ?? "Show suggestions",
+    "aria-label":
+      props["aria-label"] ?? derived(() => unwrap(scope.labels)?.trigger ?? "Show suggestions"),
     "aria-expanded": derived(() => String(scope.state.open.value)),
     onMouseDown: (event: MouseEvent) => event.preventDefault(),
     onClick: (event: MouseEvent) => {
@@ -887,7 +903,7 @@ export function ComboboxList({ render, ref, children, ...props }: ComboboxPartPr
     ...props,
     id: scope.listId,
     role: "listbox",
-    "aria-label": props["aria-label"] ?? "Suggestions",
+    "aria-label": props["aria-label"] ?? derived(() => unwrap(scope.labels)?.list ?? "Suggestions"),
     ref: [composePartRef(scope.parts.list), ref],
     children:
       children ??
@@ -993,7 +1009,7 @@ export function ComboboxEmpty({ render, ref, children, ...props }: ComboboxPartP
         scope.hasEmpty.value = false;
       },
     ],
-    children: children ?? "No matching suggestions",
+    children: children ?? derived(() => unwrap(scope.labels)?.empty ?? "No matching suggestions"),
   };
   return render ? render(bindings, scope.state) : <p {...bindings} />;
 }
@@ -1004,7 +1020,7 @@ export function ComboboxStatus({ render, ref, children, ...props }: ComboboxPart
     role: "status",
     hidden: derived(() => !unwrap(scope.loading)),
     ref: [composePartRef(scope.parts.status), ref],
-    children: children ?? "Loading suggestions",
+    children: children ?? derived(() => unwrap(scope.labels)?.loading ?? "Loading suggestions"),
   };
   return render ? render(bindings, scope.state) : <p {...bindings} />;
 }

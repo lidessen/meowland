@@ -22,12 +22,30 @@ import { elementId } from "../shared/element-id";
 
 export type CredentialSourceChangeReason = InputChangeReason;
 
-export interface CredentialSourceLabels {
-  /** The environment variable field's placeholder. Defaults to "For example, KIMI_API_KEY". */
-  environmentPlaceholder?: string;
-  /** The checked variables list's accessible name. Defaults to "Environment variables". */
-  variables?: string;
-}
+/** Every visible and accessible string of the form, with its English default. */
+const defaultWords = {
+  sourceLabel: "API Key source",
+  storedOption: "Enter an API key",
+  environmentOption: "Use an environment variable",
+  environmentLabel: "Environment variable name",
+  environmentHelp:
+    "Stores only the variable name reference; never copies the key. Reads the service runtime environment, independent of the browser machine.",
+  environmentPlaceholder: "For example, KIMI_API_KEY",
+  check: "Check environment variable",
+  variables: "Environment variables",
+  runtimeNote: "Read from the WorkCell runtime environment",
+  runtime: "At runtime",
+  available: "Available",
+  missing: "Not set",
+  savedTitle: "Saved API Key",
+  savedHelp: "Kept in the credential store; never shown again.",
+  saved: "Saved",
+  replace: "Replace API Key",
+  keyLabel: "API Key",
+  keyHelp: "Saved to the credential store; never shown again after saving.",
+  keep: "Keep the saved API Key",
+};
+export type CredentialSourceLabels = { [K in keyof typeof defaultWords]?: string };
 
 export interface CredentialSourceProps {
   /** Base id for the ARIA references this component wires; generated when omitted. */
@@ -56,10 +74,12 @@ export interface CredentialSourceProps {
 /** Controlled credential editor. Discovery and secret persistence belong to the host. */
 export function CredentialSource(props: CredentialSourceProps) {
   const { id = elementId("credential-source"), disabled } = props;
+  const word = (key: keyof typeof defaultWords) =>
+    derived(() => unwrap(props.labels)?.[key] ?? defaultWords[key]);
   return (
     <Stack gap="group">
       <Field>
-        <FieldLabel>API Key source</FieldLabel>
+        <FieldLabel>{word("sourceLabel")}</FieldLabel>
         <FieldControl>
           <NativeSelect
             id={`${id}-source`}
@@ -69,19 +89,16 @@ export function CredentialSource(props: CredentialSourceProps) {
               if (next === "stored" || next === "environment") props.onSourceChange(next, details);
             }}
           >
-            <NativeSelectOption value="stored">Enter an API key</NativeSelectOption>
-            <NativeSelectOption value="environment">Use an environment variable</NativeSelectOption>
+            <NativeSelectOption value="stored">{word("storedOption")}</NativeSelectOption>
+            <NativeSelectOption value="environment">{word("environmentOption")}</NativeSelectOption>
           </NativeSelect>
         </FieldControl>
       </Field>
       {props.source === "environment" ? (
         <Stack gap="group">
           <Field>
-            <FieldLabel>Environment variable name</FieldLabel>
-            <FieldDescription>
-              Stores only the variable name reference; never copies the key. Reads the service
-              runtime environment, independent of the browser machine.
-            </FieldDescription>
+            <FieldLabel>{word("environmentLabel")}</FieldLabel>
+            <FieldDescription>{word("environmentHelp")}</FieldDescription>
             <FieldControl>
               <Input
                 id={`${id}-environment`}
@@ -89,9 +106,7 @@ export function CredentialSource(props: CredentialSourceProps) {
                 disabled={disabled}
                 autoComplete="off"
                 list={`${id}-variables`}
-                placeholder={derived(
-                  () => unwrap(props.labels)?.environmentPlaceholder ?? "For example, KIMI_API_KEY",
-                )}
+                placeholder={word("environmentPlaceholder")}
                 onValueChange={props.onEnvironmentChange}
               />
             </FieldControl>
@@ -110,13 +125,11 @@ export function CredentialSource(props: CredentialSourceProps) {
               if (!unwrap(disabled)) props.onCheck();
             }}
           >
-            Check environment variable
+            {word("check")}
           </Button>
           {props.variables?.length ? (
             // The host's check result: one row per variable, its state as the shared badge.
-            <ListGroup
-              aria-label={derived(() => unwrap(props.labels)?.variables ?? "Environment variables")}
-            >
+            <ListGroup aria-label={word("variables")}>
               {props.variables.map((variable) => (
                 <ListRow>
                   <ListRowLine>
@@ -127,20 +140,16 @@ export function CredentialSource(props: CredentialSourceProps) {
                         </ListRowTitle>
                       </ListRowHeading>
                       {variable.available === null ? (
-                        <ListRowDescription>
-                          {variable.available === null
-                            ? "Read from the WorkCell runtime environment"
-                            : undefined}
-                        </ListRowDescription>
+                        <ListRowDescription>{word("runtimeNote")}</ListRowDescription>
                       ) : null}
                     </ListRowCopy>
                     <ListRowStatus>
                       {variable.available === null ? (
-                        <Status status="unknown">At runtime</Status>
+                        <Status status="unknown">{word("runtime")}</Status>
                       ) : variable.available ? (
-                        <Status status="success">Available</Status>
+                        <Status status="success">{word("available")}</Status>
                       ) : (
-                        <Status status="warning">Not set</Status>
+                        <Status status="warning">{word("missing")}</Status>
                       )}
                     </ListRowStatus>
                   </ListRowLine>
@@ -154,14 +163,12 @@ export function CredentialSource(props: CredentialSourceProps) {
           <ListRowLine>
             <ListRowCopy>
               <ListRowHeading>
-                <ListRowTitle>{"Saved API Key"}</ListRowTitle>
+                <ListRowTitle>{word("savedTitle")}</ListRowTitle>
               </ListRowHeading>
-              <ListRowDescription>
-                {"Kept in the credential store; never shown again."}
-              </ListRowDescription>
+              <ListRowDescription>{word("savedHelp")}</ListRowDescription>
             </ListRowCopy>
             <ListRowStatus>
-              <Status status="success">Saved</Status>
+              <Status status="success">{word("saved")}</Status>
             </ListRowStatus>
             <ListRowActions>
               <Button
@@ -173,17 +180,15 @@ export function CredentialSource(props: CredentialSourceProps) {
                   if (!unwrap(disabled)) props.onReplace();
                 }}
               >
-                Replace API Key
+                {word("replace")}
               </Button>
             </ListRowActions>
           </ListRowLine>
         </ListRow>
       ) : (
         <Field>
-          <FieldLabel>API Key</FieldLabel>
-          <FieldDescription>
-            Saved to the credential store; never shown again after saving.
-          </FieldDescription>
+          <FieldLabel>{word("keyLabel")}</FieldLabel>
+          <FieldDescription>{word("keyHelp")}</FieldDescription>
           <FieldControl>
             <Input
               id={`${id}-key`}
@@ -203,7 +208,7 @@ export function CredentialSource(props: CredentialSourceProps) {
                 if (!unwrap(disabled)) props.onKeep?.();
               }}
             >
-              Keep the saved API Key
+              {word("keep")}
             </Button>
           ) : null}
         </Field>

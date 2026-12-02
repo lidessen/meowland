@@ -45,11 +45,11 @@ export const FormStory = defineStory({
         >
           <Measure width="narrow">
             <Form
+              labels={{ submit: "Save connection", busy: "Saving connection…" }}
               busy={busy}
               error={error}
               status={status}
-              submitLabel="Save connection"
-              busyLabel="Saving connection…"
+
               onCancel={() => {
                 cancelled.value = "Cancelled; your edits are still here.";
               }}

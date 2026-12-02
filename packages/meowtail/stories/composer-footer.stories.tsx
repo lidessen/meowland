@@ -102,8 +102,9 @@ export const ComposerFooterStory = defineStory({
             </Button>
           </Inline>
           <ChatComposer
+            labels={{ input: "Footer draft", submit: "Send draft" }}
             value={draft}
-            inputLabel="Footer draft"
+
             onValueChange={(next) => {
               draft.value = next;
             }}
@@ -111,7 +112,6 @@ export const ComposerFooterStory = defineStory({
               event.preventDefault();
               sentCount.value++;
             }}
-            submitLabel="Send draft"
           >
             <ChatComposerHint id="stacked-footer-hint">
               {[

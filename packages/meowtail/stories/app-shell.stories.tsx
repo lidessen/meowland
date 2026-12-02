@@ -83,9 +83,8 @@ export const AppShellStory = defineStory({
         </PageFrameNotice>
         <PageFrameFooter>
           <ComposerPanel
+            labels={{ input: "Message", submit: "Send message" }}
             placeholder="Type a message"
-            inputLabel="Message"
-            submitLabel="Send message"
           >
             <ChatComposerSubmitContent>
               <Icon name="arrow-up" />
@@ -97,8 +96,8 @@ export const AppShellStory = defineStory({
           </ComposerPanel>
         </PageFrameFooter>
 
-        <ChatConversation ariaLabel="Conversation">
-          <ChatMessageList ariaLabel="Messages">
+        <ChatConversation labels={{ viewport: "Conversation" }}>
+          <ChatMessageList aria-label="Messages">
             <ChatMessageListDate>Today 20:40</ChatMessageListDate>
             <ChatMessage role="assistant" author="Assistant" timestamp="20:40">
               <p>

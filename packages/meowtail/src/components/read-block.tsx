@@ -1,5 +1,5 @@
 import { h, type Child, type Props, type Context } from "meowjsx";
-import { signal } from "meowjsx/signal";
+import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { OutputBlock, OutputBlockTitle } from "./output-block";
 
 import { highlightCode, type HighlightSpan } from "../syntax-highlight";
@@ -8,8 +8,16 @@ export interface ReadBlockLine {
   text: string;
   highlighted?: boolean;
 }
+export interface ReadBlockLabels {
+  /** The header text when the block has no children. Defaults to "File content". */
+  title?: string;
+  /** The window summary after the header when `totalLines` is given. Defaults to "Showing 3 / 40 lines". */
+  showing?: (shown: number, total: number) => string;
+}
 export interface ReadBlockProps extends Props {
   label?: never;
+  /** Live built-in copy: the default header and the window summary. */
+  labels?: MaybeSignal<ReadBlockLabels>;
   lines: readonly ReadBlockLine[];
   totalLines?: number;
   /** Grammar hint for the entire supplied window; unknown grammars retain plain text. */
@@ -30,7 +38,7 @@ export function readHighlightLines(spans: readonly HighlightSpan[]): HighlightSp
 }
 /** Displays a supplied file window; never opens the named path. */
 export function ReadBlock(
-  { children, lines, totalLines, lang, maxLines, onCopy, ...props }: ReadBlockProps,
+  { children, labels, lines, totalLines, lang, maxLines, onCopy, ...props }: ReadBlockProps,
   context: Context<typeof ReadBlock>,
 ) {
   const raw = lines.map((line) => line.text).join("\n");
@@ -113,8 +121,16 @@ export function ReadBlock(
         <OutputBlockTitle>
           {
             <span>
-              {children ?? "File content"}
-              {totalLines !== undefined ? ` · Showing ${lines.length} / ${totalLines} lines` : ""}
+              {children ?? derived(() => unwrap(labels)?.title ?? "File content")}
+              {totalLines !== undefined
+                ? derived(
+                    () =>
+                      ` · ${
+                        unwrap(labels)?.showing?.(lines.length, totalLines) ??
+                        `Showing ${lines.length} / ${totalLines} lines`
+                      }`,
+                  )
+                : ""}
             </span>
           }
         </OutputBlockTitle>

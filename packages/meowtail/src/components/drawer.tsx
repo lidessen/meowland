@@ -130,7 +130,7 @@ export function DrawerClose({ children, render, ref, ...props }: DrawerCloseProp
       children={children}
       render={(bindings, state) => {
         const value = projectDialogPart(bindings, parts.close, ref);
-        return render ? render(value, state) : <button {...value}>{children ?? "Close"}</button>;
+        return render ? render(value, state) : <button {...value} />;
       }}
     />
   );

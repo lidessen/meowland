@@ -1,7 +1,15 @@
 import { h, type Context, type Props } from "meowjsx";
+import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Icon } from "../icons/icon";
 
+export interface ChatSourcesLabels {
+  /** The disclosure's text when there are no children. Defaults to "Sources". */
+  title?: string;
+}
+
 export interface ChatSourcesProps extends Props {
+  /** Live built-in copy for the disclosure. */
+  labels?: MaybeSignal<ChatSourcesLabels>;
   items: readonly ChatSource[];
   label?: never;
 }
@@ -14,10 +22,10 @@ export interface ChatSource {
 
 /**
  * The sources an answer cites, as a collapsible list of links. Children name the disclosure and
- * default to "Sources"; the link count follows.
+ * default to `labels.title`; the link count follows.
  */
 export function ChatSources(
-  { items, children, ref, ...props }: ChatSourcesProps,
+  { items, labels, children, ref, ...props }: ChatSourcesProps,
   context: Context<typeof ChatSources>,
 ) {
   const links = items.filter(({ url }) => {
@@ -35,7 +43,7 @@ export function ChatSources(
         <span aria-hidden="true" ref={parts.icon}>
           <Icon name="chevron-right" />
         </span>
-        {children ?? "Sources"}
+        {children ?? derived(() => unwrap(labels)?.title ?? "Sources")}
         {` · ${links.length}`}
       </summary>
       <ul ref={parts.list}>

@@ -25,6 +25,7 @@ import {
   type DialogController,
   type DialogContentProps,
   type DialogPartProps,
+  type DialogLabels,
   type DialogProps,
 } from "./dialog";
 import { Kbd } from "./kbd";
@@ -40,7 +41,7 @@ export interface CommandPaletteItem {
   icon?: IconName;
   disabled?: boolean;
 }
-export interface CommandPaletteLabels {
+export interface CommandPaletteLabels extends DialogLabels {
   dialog?: string;
   search?: string;
   placeholder?: string;

@@ -11,10 +11,20 @@ export interface RegionLayoutSurface {
   back(): void;
   dispose(): void;
 }
+export interface RegionLayoutLabels {
+  /** The back button's text. Defaults to "Back". */
+  back?: string;
+  /** Accessible names for the named regions. */
+  regions?: Readonly<Record<string, string>>;
+}
 export interface RegionLayoutOptions {
   isolateContent?: boolean;
-  backLabel?: string;
-  regionLabels?: Readonly<Record<string, string>>;
+  /** Built-in copy: the back button's text and the regions' accessible names. */
+  labels?: RegionLayoutLabels;
+  /** Retired. Use `labels.back`. */
+  backLabel?: never;
+  /** Retired. Use `labels.regions`. */
+  regionLabels?: never;
 }
 
 function gapValue(gap: string | undefined) {
@@ -74,7 +84,7 @@ export function RegionLayoutShell(
             },
           ]}
         >
-          {options.backLabel ?? "Back"}
+          {options.labels?.back ?? "Back"}
         </button>
       }
       {
@@ -123,7 +133,7 @@ export function RegionLayoutShell(
                     content.dataset.scrollOwner = "layout";
                     content.tabIndex = 0;
                   }
-                  const label = options.regionLabels?.[name];
+                  const label = options.labels?.regions?.[name];
                   if (label) {
                     content.setAttribute("role", "region");
                     content.setAttribute("aria-label", label);

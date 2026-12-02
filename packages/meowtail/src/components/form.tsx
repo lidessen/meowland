@@ -5,7 +5,17 @@ import { Alert, AlertDescription } from "./alert";
 import { Button } from "./button";
 import { createPartScope, type PartProps } from "../internal/part-scope";
 
+export interface FormLabels {
+  /** The submit button's text. Defaults to "Save". */
+  submit?: string;
+  /** The submit button's text while `busy`. Defaults to "Saving…". */
+  busy?: string;
+  /** The cancel button's text. Defaults to "Cancel". */
+  cancel?: string;
+}
 export interface FormProps extends Props {
+  /** Live built-in copy for the default actions. */
+  labels?: MaybeSignal<FormLabels>;
   /**
    * Called only after native constraint validation passes, with the form's data including the
    * submitter. The browser's own submission is prevented; the native onSubmit is not forwarded.
@@ -17,11 +27,11 @@ export interface FormProps extends Props {
   error?: MaybeSignal<string | undefined>;
   /** A polite receipt, such as "Saved", shown above the actions. */
   status?: MaybeSignal<string | undefined>;
-  submitLabel?: string;
-  busyLabel?: string;
+  submitLabel?: never;
+  busyLabel?: never;
   /** Adds a Cancel action; the host decides what cancelling keeps. */
   onCancel?: () => void;
-  cancelLabel?: string;
+  cancelLabel?: never;
   actions?: never;
   className?: Props["className"];
 }
@@ -30,9 +40,7 @@ const form = createPartScope<Context<typeof Form>["parts"]>("Form");
 /** What `FormActions` shows when it has no children of its own. */
 const actionsContext = createContext<{
   busy: MaybeSignal<boolean>;
-  submitLabel: string;
-  busyLabel: string;
-  cancelLabel: string;
+  labels: MaybeSignal<FormLabels> | undefined;
   onCancel: (() => void) | undefined;
 } | null>(null);
 
@@ -51,10 +59,8 @@ export function Form(
     busy = false,
     error,
     status,
-    submitLabel = "Save",
-    busyLabel = "Saving…",
+    labels,
     onCancel,
-    cancelLabel = "Cancel",
     className,
     children,
     ref,
@@ -106,7 +112,7 @@ export function Form(
       ref={[context.parts.root, ref]}
     >
       <form.Provider value={context.parts}>
-        <actionsContext.Provider value={{ busy, submitLabel, busyLabel, cancelLabel, onCancel }}>
+        <actionsContext.Provider value={{ busy, labels, onCancel }}>
           <div ref={context.parts.body}>{children}</div>
         </actionsContext.Provider>
       </form.Provider>
@@ -134,7 +140,7 @@ Form.meta = {
 export function FormActions({ children, ...props }: PartProps) {
   const defaults = useContext(actionsContext);
   if (!defaults) throw new Error("Form parts require Form");
-  const { busy, submitLabel, busyLabel, cancelLabel, onCancel } = defaults;
+  const { busy, labels, onCancel } = defaults;
   return form.part("actions", "div", {
     ...props,
     children: (
@@ -142,11 +148,15 @@ export function FormActions({ children, ...props }: PartProps) {
         {children ?? [
           onCancel ? (
             <Button type="button" variant="outline" onClick={() => onCancel()}>
-              {cancelLabel}
+              {derived(() => unwrap(labels)?.cancel ?? "Cancel")}
             </Button>
           ) : null,
           <Button type="submit" aria-disabled={derived(() => (unwrap(busy) ? "true" : undefined))}>
-            {derived(() => (unwrap(busy) ? busyLabel : submitLabel))}
+            {derived(() =>
+              unwrap(busy)
+                ? (unwrap(labels)?.busy ?? "Saving…")
+                : (unwrap(labels)?.submit ?? "Save"),
+            )}
           </Button>,
         ]}
       </ActionRow>

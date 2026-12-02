@@ -67,8 +67,14 @@ export function createDialogController(): DialogController {
 export interface DialogPartState {
   readonly open: Signal<boolean>;
 }
+export interface DialogLabels {
+  /** Text of a `DialogClose` with no children. Defaults to "Close". */
+  close?: string;
+}
 export interface DialogProps extends Props {
   id?: string;
+  /** Live built-in copy for the dialog's parts. */
+  labels?: MaybeSignal<DialogLabels>;
   open?: MaybeSignal<boolean>;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean, details: ChangeDetails<DialogOpenChangeReason>) => void;
@@ -88,6 +94,7 @@ interface DialogScope {
   present: Signal<boolean>;
   payload: Signal<unknown>;
   parts: Context<typeof Dialog>["parts"];
+  labels: MaybeSignal<DialogLabels> | undefined;
   contentId: WritableSignal<string | undefined>;
   titleId: WritableSignal<string | undefined>;
   descriptionId: WritableSignal<string | undefined>;
@@ -133,6 +140,7 @@ export function Dialog(
     onDismissAttempt,
     modal = true,
     controller,
+    labels,
     render,
     children,
     ref,
@@ -175,6 +183,7 @@ export function Dialog(
     present,
     payload,
     parts: context.parts,
+    labels,
     contentId: signal<string | undefined>(id),
     titleId: signal<string | undefined>(undefined),
     descriptionId: signal<string | undefined>(undefined),
@@ -455,7 +464,7 @@ export function DialogClose({ render, children, ref, ...props }: DialogPartProps
   const bindings: Props = {
     ...props,
     type: "button",
-    children: children ?? "Close",
+    children: children ?? derived(() => unwrap(scope.labels)?.close ?? "Close"),
     ref: [composePartRef(scope.parts.close), ref],
     onClick: (event: MouseEvent) => {
       const value = unwrap(props.value);
@@ -464,11 +473,7 @@ export function DialogClose({ render, children, ref, ...props }: DialogPartProps
         scope.request(false, "close-press", event, typeof value === "string" ? value : undefined);
     },
   };
-  return render ? (
-    render(bindings, { open: scope.state })
-  ) : (
-    <button {...bindings}>{children ?? "Close"}</button>
-  );
+  return render ? render(bindings, { open: scope.state }) : <button {...bindings} />;
 }
 
 export { DialogPanel, type DialogPanelProps } from "./dialog-panel";

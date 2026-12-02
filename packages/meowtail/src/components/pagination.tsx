@@ -29,6 +29,8 @@ export function createPaginationController(): PaginationController {
 }
 
 export interface PaginationLabels {
+  /** The navigation landmark's accessible name when no `aria-label` or `aria-labelledby` is given. Defaults to "Pagination". */
+  navigation?: string;
   previous?: string;
   next?: string;
   page?: (page: number) => string;
@@ -255,7 +257,10 @@ export function Pagination(
     ...props,
     className,
     "aria-label":
-      props["aria-label"] ?? (props["aria-labelledby"] === undefined ? "Pagination" : undefined),
+      props["aria-label"] ??
+      (props["aria-labelledby"] === undefined
+        ? derived(() => unwrap(labels)?.navigation ?? "Pagination")
+        : undefined),
     "aria-busy": derived(() => (unwrap(busy) ? "true" : undefined)),
     ref: [
       composePartRef(context.parts.root),

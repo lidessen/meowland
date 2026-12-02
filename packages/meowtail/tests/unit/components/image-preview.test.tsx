@@ -6,10 +6,9 @@ import { ImagePreview } from "../../../src/components/image-preview";
 test("image preview is a passive image with localized loading and failure labels", () => {
   const html = createWebRenderer(createRuntime()).renderToHtml(
     <ImagePreview
+      labels={{ loading: "Loading", failed: "Cannot display" }}
       src="/authorized-image"
       alt="Sample"
-      loadingLabel="Loading"
-      failedLabel="Cannot display"
     />,
   );
   expect(html).toContain('src="/authorized-image"');

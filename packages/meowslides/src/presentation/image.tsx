@@ -24,8 +24,7 @@ export function PresentationImage(
     position = "center",
     caption,
     loading = "eager",
-    loadingLabel,
-    failedLabel,
+    labels,
     onLoad,
     onError,
     children: _children,
@@ -48,11 +47,11 @@ export function PresentationImage(
         }}
       >
         <ImagePreview
+          labels={labels}
           src={src}
           alt={alt}
           loading={loading}
-          loadingLabel={loadingLabel}
-          failedLabel={failedLabel}
+
           onLoad={onLoad}
           onError={onError}
         />

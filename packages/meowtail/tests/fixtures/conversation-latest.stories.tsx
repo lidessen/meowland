@@ -45,9 +45,9 @@ function conversationFixture(complete: boolean, latestLabel = "Return to latest"
       </Inline>
       {complete ? (
         <ChatConversation
+          labels={{ viewport: "Latest reading viewport", latest: latestLabel }}
           data-latest-frame
-          ariaLabel="Latest reading viewport"
-          latestLabel={latestLabel}
+
           style={{ height: "420px" }}
         >
           {contents}

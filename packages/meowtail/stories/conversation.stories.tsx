@@ -27,7 +27,8 @@ export const ConversationReading = defineStory({
     const latestText = signal("");
     const makeView = () => (
       <ChatConversation
-        ariaLabel="Example conversation reading area"
+        labels={{ viewport: "Example conversation reading area" }}
+
         style={{
           height: "360px",
           border: `1px solid ${uiTokens.line.control}`,

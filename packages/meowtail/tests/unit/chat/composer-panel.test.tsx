@@ -19,7 +19,7 @@ function web() {
 
 test("ComposerPanel keeps one ChatComposer surface with supporting hint and meta slots", () => {
   const html = web().renderToHtml(
-    <ComposerPanel value="Draft" placeholder="Type a message" inputLabel="Message">
+    <ComposerPanel labels={{ input: "Message" }} value="Draft" placeholder="Type a message">
       <ChatComposerHint>Use Send to submit</ChatComposerHint>
       <ComposerPanelMeta>
         <MetaRow>

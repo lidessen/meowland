@@ -46,21 +46,39 @@ export function createChatComposerController(): ChatComposerController {
   return chatComposerController.create();
 }
 
+export interface ChatComposerLabels {
+  /** The field's placeholder when `placeholder` is not given. Defaults to "Write a message…". */
+  placeholder?: string;
+  /** The field's accessible name. Defaults to "Message". */
+  input?: string;
+  /** The send button's accessible name. Defaults to "Send". */
+  submit?: string;
+  /** The status shown while a trigger's lookup is pending. Defaults to "Loading suggestions". */
+  loading?: string;
+  /** The suggestion list's accessible name when its trigger has no label. Defaults to "Suggestions". */
+  suggestions?: string;
+  /** The live announcement of the open list. Defaults to "Mentions: 3 suggestions". */
+  suggestionCount?: (label: string, count: number) => string;
+}
+
 export interface ChatComposerProps extends Props {
+  /** Live built-in copy: the placeholder, accessible names and suggestion status text. */
+  labels?: MaybeSignal<ChatComposerLabels>;
   /** Controlled text; a Signal stays live. Omit it to keep a local draft that starts at defaultValue. */
   value?: MaybeSignal<string>;
   defaultValue?: string;
   /** Called before an edit, accepted suggestion or controller write; form reset is silent. */
   onValueChange?: (value: string, details: ChangeDetails<ChatComposerValueChangeReason>) => void;
   controller?: ChatComposerController;
+  /** Wins over `labels.placeholder`. */
   placeholder?: MaybeSignal<string>;
-  inputLabel?: MaybeSignal<string>;
+  inputLabel?: never;
   attachments?: never;
   trailing?: never;
   hint?: never;
   hintId?: never;
   submitContent?: never;
-  submitLabel?: MaybeSignal<string>;
+  submitLabel?: never;
   disabled?: MaybeSignal<boolean>;
   readOnly?: MaybeSignal<boolean>;
   /** Prevent another submission while keeping the draft editable. */
@@ -76,8 +94,7 @@ export interface ChatComposerProps extends Props {
   /** Where the suggestion list opens relative to the writing surface; it flips when there is no room. */
   suggestionSide?: "top" | "bottom";
   suggestionPlacement?: never;
-  /** Status shown while a trigger's lookup is pending. */
-  loadingMessage?: MaybeSignal<string>;
+  loadingMessage?: never;
   onSubmit?: ChatComposerSubmit;
   onInput?: ChatComposerInput;
 }
@@ -111,16 +128,14 @@ export function ChatComposer(
     defaultValue,
     onValueChange,
     controller,
-    placeholder = "Write a message…",
-    inputLabel = "Message",
-    submitLabel = "Send",
+    labels,
+    placeholder,
     disabled = false,
     readOnly = false,
     submitDisabled = false,
     submitOn = "none",
     triggers = [],
     suggestionSide = "top",
-    loadingMessage = "Loading suggestions",
     onSubmit,
     onInput,
     children,
@@ -130,6 +145,8 @@ export function ChatComposer(
   }: ChatComposerProps,
   context: Context<typeof ChatComposer>,
 ) {
+  const words = derived(() => unwrap(labels));
+  const loadingMessage = derived(() => words.value?.loading ?? "Loading suggestions");
   const controlled = value !== undefined;
   const initial = defaultValue ?? "";
   const nodeEnv = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
@@ -302,7 +319,11 @@ export function ChatComposer(
     if (loading.value) return unwrap(loadingMessage);
     if (showEmpty.value) return emptyMessage.value ?? "";
     const count = items.value.length;
-    return `${match.value!.trigger.label}: ${count} ${count === 1 ? "suggestion" : "suggestions"}`;
+    const label = match.value!.trigger.label;
+    return (
+      words.value?.suggestionCount?.(label, count) ??
+      `${label}: ${count} ${count === 1 ? "suggestion" : "suggestions"}`
+    );
   });
 
   const write = (
@@ -534,8 +555,10 @@ export function ChatComposer(
               name="message"
               rows={1}
               value={current}
-              placeholder={placeholder}
-              aria-label={inputLabel}
+              placeholder={
+                placeholder ?? derived(() => words.value?.placeholder ?? "Write a message…")
+              }
+              aria-label={derived(() => words.value?.input ?? "Message")}
               aria-describedby={hintId}
               aria-autocomplete={hasTriggers ? "list" : undefined}
               aria-haspopup={hasTriggers ? "listbox" : undefined}
@@ -617,7 +640,7 @@ export function ChatComposer(
             <button
               type="submit"
               disabled={submitBlocked}
-              aria-label={submitLabel}
+              aria-label={derived(() => words.value?.submit ?? "Send")}
               ref={[
                 parts.submit,
                 (element: HTMLButtonElement) => {
@@ -644,7 +667,9 @@ export function ChatComposer(
               <div
                 id={listId}
                 role="listbox"
-                aria-label={derived(() => match.value?.trigger.label ?? "Suggestions")}
+                aria-label={derived(
+                  () => match.value?.trigger.label ?? words.value?.suggestions ?? "Suggestions",
+                )}
                 ref={parts.suggestionList}
               >
                 {keyed(
@@ -765,7 +790,7 @@ export function ChatComposerHint(props: PartProps) {
   const id = useContext(composerHint) as string | undefined;
   return composer.lifted("hint", "span", { id, ...props });
 }
-/** Visible send content; the accessible name always comes from `submitLabel`. */
+/** Visible send content; the accessible name always comes from `labels.submit`. */
 export function ChatComposerSubmitContent(props: PartProps) {
   return composer.lifted("submitContent", "span", props);
 }

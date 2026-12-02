@@ -2282,5 +2282,11 @@
       "source": "src/components/work-card.tsx"
     }
   ],
-  "violations": []
+  "violations": [
+    {
+      "component": "image-lightbox-image",
+      "kind": "liveness",
+      "detail": "labels"
+    }
+  ]
 }

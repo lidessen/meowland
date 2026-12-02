@@ -122,9 +122,10 @@ export const ComposerAttachments = defineStory({
             <span>Confirm the attached materials first, then write down what to move forward.</span>
           </Stack>
           <ChatComposer
+            labels={{ input: "Working draft" }}
             value={draft}
             submitDisabled={pending}
-            inputLabel="Working draft"
+
             onValueChange={(next) => {
               draft.value = next;
             }}

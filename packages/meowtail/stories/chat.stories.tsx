@@ -63,7 +63,7 @@ export const MessagePartsStory = defineStory({
             </ChatHeaderActions>
           </ChatHeaderControls>
         </ChatHeader>
-        <ChatMessageList ariaLabel="Component review sample messages">
+        <ChatMessageList aria-label="Component review sample messages">
           <ChatMessage
             role="assistant"
             author="Assistant handling the component review"
@@ -220,6 +220,7 @@ export const ComposerRecoveryStory = defineStory({
     return (
       <div className="workshop-composition">
         <ChatComposer
+          labels={{ submit: "Submit check" }}
           ref={(element: HTMLFormElement) => {
             composer = element;
           }}
@@ -227,7 +228,6 @@ export const ComposerRecoveryStory = defineStory({
           submitDisabled={derived(() => phase.value !== "editing")}
           onValueChange={edit}
           onSubmit={submit}
-          submitLabel="Submit check"
         >
           <ChatComposerHint id="recovery-hint">
             Local send simulation: you can keep writing while waiting, and the latest draft is not
@@ -357,7 +357,7 @@ export const ExecutionWorkflowStory = defineStory({
   ],
   render: () => (
     <ChatFrame>
-      <ChatMessageList ariaLabel="Order summary fix sample">
+      <ChatMessageList aria-label="Order summary fix sample">
         <ChatMessage role="user" author="You">
           Fix how the order summary handles special SKUs, add regression tests, and update the
           changelog.

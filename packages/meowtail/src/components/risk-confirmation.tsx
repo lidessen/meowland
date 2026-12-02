@@ -70,7 +70,7 @@ export function RiskConfirmationAction({
   return (
     <AlertDialogAction
       {...props}
-      children={children ?? "Confirm"}
+      children={children}
       disabled={scope.blocked}
       onClick={(event: MouseEvent) => {
         if (scope.blocked.value) event.preventDefault();
@@ -82,11 +82,7 @@ export function RiskConfirmationAction({
           disabled: scope.blocked,
           ref: [bindings.ref, composePartRef(scope.parts.action), ref],
         };
-        return render ? (
-          render(action, state)
-        ) : (
-          <button {...action}>{children ?? "Confirm"}</button>
-        );
+        return render ? render(action, state) : <button {...action} />;
       }}
     />
   );

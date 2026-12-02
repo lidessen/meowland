@@ -82,14 +82,14 @@ test("accepting replaces the trigger text and places the caret after it", () => 
 test("a composer with triggers wires list semantics only while the list is open", () => {
   const trigger: ComposerTrigger = { char: "@", label: "Tasks", suggest: () => [] };
   const web = createWebRenderer(createRuntime());
-  const html = web.renderToHtml(<ChatComposer triggers={[trigger]} inputLabel="Task" />);
+  const html = web.renderToHtml(<ChatComposer labels={{ input: "Task" }} triggers={[trigger]} />);
   expect(html).toContain('aria-autocomplete="list"');
   expect(html).toContain('aria-haspopup="listbox"');
   expect(html).not.toContain("aria-controls");
   expect(html).not.toContain("aria-activedescendant");
   expect(html).toMatch(/role="status" aria-live="polite"/);
   expect(html).toMatch(/<div[^>]+popover="manual"[^>]+data-slot="chat-composer-suggestions"/);
-  const plain = web.renderToHtml(<ChatComposer inputLabel="Plain" />);
+  const plain = web.renderToHtml(<ChatComposer labels={{ input: "Plain" }} />);
   expect(plain).not.toContain("aria-autocomplete");
   expect(plain).not.toContain('role="listbox"');
   expect(plain).not.toContain('data-slot="chat-composer-suggestions"');

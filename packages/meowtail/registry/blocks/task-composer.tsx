@@ -295,15 +295,16 @@ export function TaskComposer(props: TaskComposerProps) {
         {props.lead ? <Text variant="secondary">{props.lead}</Text> : null}
       </Stack>
       <ComposerPanel
+        labels={{ input: props.inputLabel, submit: props.submitLabel }}
         controller={composer}
         ref={(element: HTMLElement) => {
           composerRoot = element;
         }}
         value={props.value}
         onValueChange={props.onValueChange}
-        inputLabel={props.inputLabel}
+
         placeholder={props.placeholder}
-        submitLabel={props.submitLabel}
+
         submitOn="enter"
         submitDisabled={derived(() => busy.value || empty.value)}
         triggers={props.triggers}

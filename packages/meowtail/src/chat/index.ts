@@ -1,4 +1,9 @@
-export { ChatAttachments, type ChatAttachmentItem, type ChatAttachmentsProps } from "./attachments";
+export {
+  ChatAttachments,
+  type ChatAttachmentItem,
+  type ChatAttachmentsLabels,
+  type ChatAttachmentsProps,
+} from "./attachments";
 export {
   ChatComposer,
   ChatComposerAttachments,
@@ -9,6 +14,7 @@ export {
   type ChatComposerController,
   type ChatComposerValueChangeReason,
   type ChatComposerProps,
+  type ChatComposerLabels,
   type ChatComposerInput,
   type ChatComposerSubmit,
 } from "./composer";
@@ -80,6 +86,7 @@ export {
   ChatMessageListDate,
   type ChatMessageListContentProps,
   type ChatMessageListDateProps,
+  type ChatMessageListLabels,
   type ChatMessageListProps,
 } from "./message-list";
 export {
@@ -106,13 +113,21 @@ export {
   ChatQuestionEyebrow,
   ChatQuestionFeedback,
   ChatQuestionTitle,
+  type ChatQuestionLabels,
   type ChatQuestionProps,
 } from "./question";
-export { ChatSources, type ChatSourcesProps, type ChatSource } from "./sources";
+export {
+  ChatSources,
+  type ChatSourcesLabels,
+  type ChatSourcesProps,
+  type ChatSource,
+} from "./sources";
 export { ChatBubble, type ChatBubbleProps } from "./bubble";
 export { chatBubbleOptions } from "./bubble.options";
 export {
   ChatConversation,
   ChatConversationLatest,
+  type ChatConversationLabels,
+  type ChatConversationLatestProps,
   type ChatConversationProps,
 } from "./conversation";

@@ -62,7 +62,10 @@ export function MobilePage(): Child {
         </Alert>
       </PageFrameNotice>
       <PageFrameFooter>
-        <ComposerPanel placeholder="Type a message" inputLabel="Message" submitLabel="Send message">
+        <ComposerPanel
+          labels={{ input: "Message", submit: "Send message" }}
+          placeholder="Type a message"
+        >
           <ChatComposerHint id="mobile-composer-hint">
             Enter for a new line · Use Send to submit
           </ChatComposerHint>
@@ -76,8 +79,8 @@ export function MobilePage(): Child {
         </ComposerPanel>
       </PageFrameFooter>
 
-      <ChatConversation ariaLabel="Conversation">
-        <ChatMessageList ariaLabel="Messages">
+      <ChatConversation labels={{ viewport: "Conversation" }}>
+        <ChatMessageList aria-label="Messages">
           <ChatMessageListDate>Today 20:40</ChatMessageListDate>
           <ChatMessage role="assistant" author="Assistant" timestamp="20:40">
             <p>

@@ -53,7 +53,15 @@ const numberInputController = defineController<NumberInputController>("NumberInp
 export function createNumberInputController(): NumberInputController {
   return numberInputController.create();
 }
+export interface NumberInputLabels {
+  /** The accessible name of the increment button. Defaults to "Increase". */
+  increase?: string;
+  /** The accessible name of the decrement button. Defaults to "Decrease". */
+  decrease?: string;
+}
 export interface NumberInputProps extends Props {
+  /** Live built-in copy for the step buttons' accessible names. */
+  labels?: MaybeSignal<NumberInputLabels>;
   /** Live when passed a Signal. The caller owns the committed value. */
   value?: MaybeSignal<number | null>;
   /** Fixed for the mount. Sets the uncontrolled value and reset target. */
@@ -97,6 +105,7 @@ export interface NumberInputPartProps extends Props {
 }
 interface Scope {
   parts: Context<typeof NumberInput>["parts"];
+  labels: MaybeSignal<NumberInputLabels> | undefined;
   state: NumberInputState;
   controlId: ReadableSignal<string>;
   controlIdInput: ReturnType<typeof signal<MaybeSignal<string | undefined>>>;
@@ -151,6 +160,7 @@ export function NumberInput(
     name,
     form,
     controller,
+    labels,
     render,
     children,
     ref,
@@ -310,6 +320,7 @@ export function NumberInput(
   const offReadOnly = state.readOnly.subscribe(stopEditing);
   const scope: Scope = {
     parts: component.parts,
+    labels,
     state,
     controlId,
     controlIdInput,
@@ -507,7 +518,13 @@ function stepPart(direction: 1 | -1, { render, ref, children, ...props }: Number
     ...props,
     type: "button",
     disabled: derived(() => scope.state.disabled.value || scope.state.readOnly.value),
-    "aria-label": props["aria-label"] ?? (direction > 0 ? "Increase" : "Decrease"),
+    "aria-label":
+      props["aria-label"] ??
+      derived(() =>
+        direction > 0
+          ? (unwrap(scope.labels)?.increase ?? "Increase")
+          : (unwrap(scope.labels)?.decrease ?? "Decrease"),
+      ),
     onKeyDown(event: KeyboardEvent) {
       if (typeof props.onKeyDown === "function") props.onKeyDown(event);
       if (!event.defaultPrevented) origin.remember(event);

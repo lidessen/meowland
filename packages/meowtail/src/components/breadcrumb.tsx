@@ -9,7 +9,13 @@ import {
 } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 
+export interface BreadcrumbLabels {
+  /** The navigation landmark's accessible name when no `aria-label` or `aria-labelledby` is given. Defaults to "Current location". */
+  navigation?: string;
+}
 export interface BreadcrumbProps extends Props {
+  /** Live built-in copy for the landmark. */
+  labels?: MaybeSignal<BreadcrumbLabels>;
   items?: never;
   label?: never;
   render?: (props: Props) => Child;
@@ -33,13 +39,16 @@ function useParts() {
 
 /** An explicitly named path to the current location. */
 export function Breadcrumb(
-  { children, render, ref, ...props }: BreadcrumbProps,
+  { children, labels, render, ref, ...props }: BreadcrumbProps,
   context: Context<typeof Breadcrumb>,
 ) {
   const bindings: Props = {
     ...props,
     "aria-label":
-      props["aria-label"] ?? (props["aria-labelledby"] ? undefined : "Current location"),
+      props["aria-label"] ??
+      (props["aria-labelledby"]
+        ? undefined
+        : derived(() => unwrap(labels)?.navigation ?? "Current location")),
     ref: [composePartRef(context.parts.root), ref],
     children: (
       <breadcrumbContext.Provider value={context.parts}>{children}</breadcrumbContext.Provider>

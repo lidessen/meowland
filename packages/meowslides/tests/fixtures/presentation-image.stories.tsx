@@ -102,7 +102,10 @@ const slides: readonly SlideDefinition[] = [
           src="/presentation-image-unavailable.svg"
           alt="Unavailable document"
           ratio="fill"
-          failedLabel="The image is unavailable. Use the written description and keep the source note in view."
+          labels={{
+            failed:
+              "The image is unavailable. Use the written description and keep the source note in view.",
+          }}
           caption="A source note remains readable when its image fails; no separate state machine is used."
         />
       </PresentationLayout>

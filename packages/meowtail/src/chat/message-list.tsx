@@ -1,19 +1,28 @@
 import { h, type Context, type Props } from "meowjsx";
+import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
+
+export interface ChatMessageListLabels {
+  /** The log's accessible name when `aria-label` is not given. Defaults to "Message log". */
+  log?: string;
+}
 
 export interface ChatMessageListProps extends Props {
-  ariaLabel?: string;
+  /** Live built-in copy for the log. */
+  labels?: MaybeSignal<ChatMessageListLabels>;
+  /** Retired. Use `aria-label`. */
+  ariaLabel?: never;
 }
 
 /** The ordered messages of a conversation, announced as a log. */
 export function ChatMessageList(
-  { children, ariaLabel = "Message log", ref, ...props }: ChatMessageListProps,
+  { children, labels, ref, ...props }: ChatMessageListProps,
   context: Context<typeof ChatMessageList>,
 ) {
   return (
     <div
       {...props}
       role="log"
-      aria-label={ariaLabel}
+      aria-label={props["aria-label"] ?? derived(() => unwrap(labels)?.log ?? "Message log")}
       aria-live="polite"
       ref={[context.parts.root, ref]}
     >

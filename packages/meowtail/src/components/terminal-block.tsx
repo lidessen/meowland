@@ -1,9 +1,25 @@
 import { h, type Context, type Props } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { OutputBlock, OutputBlockTitle } from "./output-block";
+import { OutputBlock, OutputBlockTitle, type OutputBlockLabels } from "./output-block";
 import { StatusDot } from "./status-dot";
 
+export interface TerminalBlockLabels extends OutputBlockLabels {
+  /** The run state while `running`. Defaults to "Running". */
+  running?: string;
+  /** The run state after exit code 0. Defaults to "Completed". */
+  completed?: string;
+  /** The run state after a signal. Defaults to "Signal TERM". */
+  signal?: (signal: string) => string;
+  /** The run state after a non-zero exit. Defaults to "Exit code 1". */
+  exitCode?: (code: number) => string;
+  /** The run state when the exit is unknown. Defaults to "Unknown exit status". */
+  unknown?: string;
+  /** The empty output while `running`; `empty` covers a finished run. Defaults to "Waiting for output". */
+  waiting?: string;
+}
 export interface TerminalBlockProps extends Props {
+  /** Live built-in copy: the run state, the empty output and the output block's own text. */
+  labels?: MaybeSignal<TerminalBlockLabels>;
   command: string;
   cwd?: string;
   /** A Signal streams new output without remounting the terminal. */
@@ -71,20 +87,24 @@ export function TerminalBlock(
     maxLines,
     copyText,
     onCopy,
+    labels,
     ref,
     ...props
   }: TerminalBlockProps,
   context: Context<typeof TerminalBlock>,
 ) {
-  const status = running
-    ? "Running"
-    : signal
-      ? `Signal ${signal}`
-      : exitCode === 0
-        ? "Completed"
-        : typeof exitCode === "number"
-          ? `Exit code ${exitCode}`
-          : "Unknown exit status";
+  const words = derived(() => unwrap(labels));
+  const status = derived(() => {
+    return running
+      ? (words.value?.running ?? "Running")
+      : signal
+        ? (words.value?.signal?.(signal) ?? `Signal ${signal}`)
+        : exitCode === 0
+          ? (words.value?.completed ?? "Completed")
+          : typeof exitCode === "number"
+            ? (words.value?.exitCode?.(exitCode) ?? `Exit code ${exitCode}`)
+            : (words.value?.unknown ?? "Unknown exit status");
+  });
   const failed = !running && (Boolean(signal) || (typeof exitCode === "number" && exitCode !== 0));
   const state = running ? "running" : failed ? "error" : exitCode === 0 ? "success" : "warning";
   const rows = derived(() => {
@@ -114,7 +134,12 @@ export function TerminalBlock(
         scrollHeader
         maxLines={maxLines}
         onCopy={onCopy}
-        emptyText={running ? "Waiting for output" : "No output"}
+        labels={derived(() => ({
+          ...words.value,
+          empty: running
+            ? (words.value?.waiting ?? "Waiting for output")
+            : (words.value?.empty ?? "No output"),
+        }))}
         rows={derived(() =>
           rows.value.length
             ? rows.value.map((row) =>

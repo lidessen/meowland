@@ -18,7 +18,13 @@ export type ToastTitleState = ToastState;
 export type ToastDescriptionState = ToastState;
 export type ToastCloseState = ToastState;
 export type ToastActionState = ButtonState;
+export interface ToastLabels {
+  /** Text of a `ToastClose` with no children. Defaults to "Close". */
+  close?: string;
+}
 export interface ToastProps extends Props {
+  /** Live built-in copy for the toast's parts. */
+  labels?: MaybeSignal<ToastLabels>;
   priority?: MaybeSignal<ToastPriority>;
   render?: (props: Props, state: ToastState) => Child;
   message?: never;
@@ -29,6 +35,7 @@ export interface ToastProps extends Props {
 interface ToastScope {
   parts: Context<typeof Toast>["parts"];
   state: ToastState;
+  labels: MaybeSignal<ToastLabels> | undefined;
 }
 const toastContext = createContext<ToastScope | undefined>(undefined);
 function useToast() {
@@ -42,11 +49,11 @@ function useToast() {
  * @keyboard Enter, Space | Activate the focused action or close button when available.
  */
 export function Toast(
-  { priority = "normal", render, children, ref, ...props }: ToastProps,
+  { priority = "normal", labels, render, children, ref, ...props }: ToastProps,
   context: Context<typeof Toast>,
 ) {
   const state: ToastState = { priority: derived(() => unwrap(priority)) };
-  const scope: ToastScope = { parts: context.parts, state };
+  const scope: ToastScope = { parts: context.parts, state, labels };
   const bindings: Props = {
     ...props,
     "data-priority": state.priority,
@@ -81,7 +88,9 @@ export function ToastClose({ render, children, ref, ...props }: ToastPartProps) 
   return render ? (
     render(bindings, scope.state)
   ) : (
-    <button {...bindings}>{children ?? "Close"}</button>
+    <button {...bindings}>
+      {children ?? derived(() => unwrap(scope.labels)?.close ?? "Close")}
+    </button>
   );
 }
 export function ToastAction({ render, children, ref, ...props }: ButtonProps) {

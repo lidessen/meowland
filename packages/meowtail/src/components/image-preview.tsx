@@ -1,29 +1,28 @@
 import { h, type Props, type Context } from "meowjsx";
-import { mapSignal, signal, type MaybeSignal } from "meowjsx/signal";
+import { derived, mapSignal, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Icon } from "../icons/icon";
 
+export interface ImagePreviewLabels {
+  /** The status text while the image loads. Defaults to "Loading image". */
+  loading?: string;
+  /** The status text when the image fails. Defaults to "Failed to load image". */
+  failed?: string;
+}
 export interface ImagePreviewProps extends Props {
+  /** Live built-in copy for the loading and failed status. */
+  labels?: MaybeSignal<ImagePreviewLabels>;
   src: string;
   alt: MaybeSignal<string>;
   loading?: "lazy" | "eager";
-  loadingLabel?: string;
-  failedLabel?: string;
+  loadingLabel?: never;
+  failedLabel?: never;
   onLoad?: (event: Event) => void;
   onError?: (event: Event) => void;
 }
 
 /** Passive media display; navigation, preview activation and URL authorization belong to the host. */
 export function ImagePreview(
-  {
-    src,
-    alt,
-    loading = "lazy",
-    loadingLabel = "Loading image",
-    failedLabel = "Failed to load image",
-    onLoad,
-    onError,
-    ...props
-  }: ImagePreviewProps,
+  { src, alt, loading = "lazy", labels, onLoad, onError, ...props }: ImagePreviewProps,
   context: Context<typeof ImagePreview>,
 ) {
   const state = signal<"loading" | "ready" | "failed">("loading");
@@ -69,7 +68,11 @@ export function ImagePreview(
                 <Icon name="loader-circle" size={16} aria-hidden="true" />
               ) : null,
             ),
-            mapSignal(state, (value) => (value === "failed" ? failedLabel : loadingLabel)),
+            derived(() =>
+              state.value === "failed"
+                ? (unwrap(labels)?.failed ?? "Failed to load image")
+                : (unwrap(labels)?.loading ?? "Loading image"),
+            ),
           ]}
         </span>,
       ]}

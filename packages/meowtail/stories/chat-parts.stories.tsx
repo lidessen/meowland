@@ -38,7 +38,7 @@ export const ChatFrameStory = defineStory({
               </ChatHeaderStatus>
             </ChatHeaderControls>
           </ChatHeader>
-          <ChatMessageList ariaLabel="Release checklist conversation">
+          <ChatMessageList aria-label="Release checklist conversation">
             <ChatMessage role="user" author="You">
               <p>What is left before we can tag the release?</p>
             </ChatMessage>
@@ -69,7 +69,7 @@ export const ChatBubbleStory = defineStory({
     <Measure>
       <Specimens>
         <Specimen label="Automatic" note="The surface follows the role of the message around it.">
-          <ChatMessageList ariaLabel="Automatic bubbles">
+          <ChatMessageList aria-label="Automatic bubbles">
             <ChatMessage role="user" author="You" surface="none">
               <ChatBubble>
                 <p>Can you shorten the onboarding email?</p>
@@ -83,7 +83,7 @@ export const ChatBubbleStory = defineStory({
           </ChatMessageList>
         </Specimen>
         <Specimen label="Plain and filled" note="Chosen explicitly, whatever the role.">
-          <ChatMessageList ariaLabel="Plain and filled bubbles">
+          <ChatMessageList aria-label="Plain and filled bubbles">
             <ChatMessage role="assistant" author="Assistant" surface="none">
               <ChatBubble variant="plain">
                 <p>A plain bubble reads like part of the page.</p>
@@ -111,7 +111,7 @@ export const ChatMessageActionsStory = defineStory({
   render: () => (
     <Measure>
       <Specimen label="Under a reply" note="Point at the reply, or press Tab, to show its actions.">
-        <ChatMessageList ariaLabel="Message with actions">
+        <ChatMessageList aria-label="Message with actions">
           <ChatMessage role="assistant" author="Assistant">
             <p>
               The import fails because the package exports only its built files. Run the build once,

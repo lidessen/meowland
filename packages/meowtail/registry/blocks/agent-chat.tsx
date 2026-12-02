@@ -239,8 +239,8 @@ export function AgentChat(props: AgentChatProps) {
   const conversation = (
     <Stack gap="section" style={{ height: "100%" }}>
       <LayoutItem grow shrink style={{ display: "flex", flexDirection: "column", minHeight: 0 }}>
-        <ChatConversation ariaLabel={props.label}>
-          <ChatMessageList ariaLabel={props.label}>
+        <ChatConversation labels={{ viewport: props.label }}>
+          <ChatMessageList aria-label={props.label}>
             {props.dateLabel ? <ChatMessageListDate>{props.dateLabel}</ChatMessageListDate> : null}
             {keyed(
               props.turns,
@@ -271,14 +271,15 @@ export function AgentChat(props: AgentChatProps) {
             )}
           </div>
           <ComposerPanel
+            labels={{ input: `Message ${agentName}`, submit: "Send" }}
             layout="bar"
-            inputLabel={`Message ${agentName}`}
+
             placeholder={props.placeholder ?? `Message ${agentName}…`}
             value={draft}
             onValueChange={(value: string) => {
               draft.value = value;
             }}
-            submitLabel="Send"
+
             submitOn="enter"
             submitDisabled={sending}
             onSubmit={(event: SubmitEvent) => {

@@ -1,11 +1,18 @@
 import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
+import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Icon } from "../icons/icon";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 
 import { tagOptions } from "./tag.options";
 export { tagOptions } from "./tag.options";
 
+export interface TagLabels {
+  /** The remove control's accessible name when `removeLabel` is not given. Defaults to "Remove". */
+  remove?: string;
+}
 export interface TagProps extends Props, ThemedProps<typeof tagOptions> {
+  /** Live built-in copy for the remove control. */
+  labels?: MaybeSignal<TagLabels>;
   kind?: never;
   render?: (props: Props) => Child;
   /** Makes the tag removable, such as context attached to a draft; the host removes it. */
@@ -16,7 +23,7 @@ export interface TagProps extends Props, ThemedProps<typeof tagOptions> {
 
 /** A categorical or metadata label; use Pill for interactive filters. */
 export function Tag(
-  { children, render, ref, onRemove, removeLabel, ...props }: TagProps,
+  { children, render, ref, onRemove, removeLabel, labels, ...props }: TagProps,
   context: Context<typeof Tag>,
 ) {
   const bindings: Props = {
@@ -28,7 +35,7 @@ export function Tag(
       onRemove ? (
         <button
           type="button"
-          aria-label={removeLabel ?? "Remove"}
+          aria-label={removeLabel ?? derived(() => unwrap(labels)?.remove ?? "Remove")}
           onClick={() => onRemove()}
           ref={context.parts.remove}
         >

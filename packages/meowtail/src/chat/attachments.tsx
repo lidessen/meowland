@@ -1,5 +1,5 @@
 import { h, keyed, type Context, type Props } from "meowjsx";
-import { derived, type MaybeSignal } from "meowjsx/signal";
+import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Icon } from "../icons/icon";
 import { FileTypeIcon, fileExtension } from "../icons/file-type-icon";
 import { ImagePreview } from "../components/image-preview";
@@ -18,10 +18,25 @@ export interface ChatAttachmentItem {
   onRemove?: (event: Event) => void;
 }
 
+export interface ChatAttachmentsLabels {
+  /** The group's accessible name. Defaults to "Message attachments". */
+  group?: string;
+  /** The remove button's accessible name. Defaults to "Remove {name}". */
+  remove?: (name: string) => string;
+  /** A preview button's accessible name. Defaults to "Preview {name}". */
+  preview?: (name: string) => string;
+  /** An image link's accessible name. Defaults to "Open image {name}". */
+  openImage?: (name: string) => string;
+  /** The visible text of a file's preview button. Defaults to "Preview". */
+  previewAction?: string;
+}
+
 export interface ChatAttachmentsProps extends Props {
+  /** Live built-in copy: the group name and the attachment actions. */
+  labels?: MaybeSignal<ChatAttachmentsLabels>;
   /** Plain arrays are fixed for the mount. A signal updates rows in place. */
   items: MaybeSignal<readonly ChatAttachmentItem[]>;
-  /** The group's accessible name; defaults to "Message attachments". */
+  /** The group's accessible name; wins over `labels.group`. */
   "aria-label"?: string;
   label?: never;
 }
@@ -31,12 +46,18 @@ export interface ChatAttachmentsProps extends Props {
  * @keyboard Enter, Space | Activate a focused remove button when removal is available.
  */
 export function ChatAttachments(
-  { items, "aria-label": ariaLabel = "Message attachments", ref, ...props }: ChatAttachmentsProps,
+  { items, labels, "aria-label": ariaLabel, ref, ...props }: ChatAttachmentsProps,
   context: Context<typeof ChatAttachments>,
 ) {
   const parts = context.parts;
+  const words = derived(() => unwrap(labels));
   return (
-    <div {...props} role="group" aria-label={ariaLabel} ref={[parts.root, ref]}>
+    <div
+      {...props}
+      role="group"
+      aria-label={ariaLabel ?? derived(() => words.value?.group ?? "Message attachments")}
+      ref={[parts.root, ref]}
+    >
       {keyed(
         items,
         (item) =>
@@ -65,7 +86,10 @@ export function ChatAttachments(
                 pointer = undefined;
                 item.value.onRemove?.(source);
               }}
-              aria-label={derived(() => `Remove ${item.value.name}`)}
+              aria-label={derived(() => {
+                const name = item.value.name;
+                return words.value?.remove?.(name) ?? `Remove ${name}`;
+              })}
               ref={parts.remove}
             >
               <Icon name="x" />
@@ -88,7 +112,10 @@ export function ChatAttachments(
                 <button
                   type="button"
                   onClick={() => item.value.onPreview?.()}
-                  aria-label={derived(() => `Preview ${item.value.name}`)}
+                  aria-label={derived(() => {
+                    const name = item.value.name;
+                    return words.value?.preview?.(name) ?? `Preview ${name}`;
+                  })}
                   ref={parts.image}
                 >
                   <span ref={parts.preview}>
@@ -100,7 +127,10 @@ export function ChatAttachments(
                   href={derived(() => item.value.url)}
                   target="_blank"
                   rel="noreferrer"
-                  aria-label={derived(() => `Open image ${item.value.name}`)}
+                  aria-label={derived(() => {
+                    const name = item.value.name;
+                    return words.value?.openImage?.(name) ?? `Open image ${name}`;
+                  })}
                   ref={parts.image}
                 >
                   <span ref={parts.preview}>
@@ -135,10 +165,13 @@ export function ChatAttachments(
                 <button
                   type="button"
                   onClick={() => item.value.onPreview?.()}
-                  aria-label={derived(() => `Preview ${item.value.name}`)}
+                  aria-label={derived(() => {
+                    const name = item.value.name;
+                    return words.value?.preview?.(name) ?? `Preview ${name}`;
+                  })}
                   ref={parts.previewButton}
                 >
-                  Preview
+                  {derived(() => words.value?.previewAction ?? "Preview")}
                 </button>
               ) : null}
               {remove}

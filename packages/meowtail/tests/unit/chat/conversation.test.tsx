@@ -6,7 +6,7 @@ import { ChatConversation } from "../../../src/chat/conversation";
 
 test("SSR emits a labelled focusable viewport without invoking browser lifecycle", () => {
   const html = createWebRenderer(createRuntime({ plugins: [createMeowtail()] })).renderToHtml(
-    <ChatConversation ariaLabel="Project conversation">
+    <ChatConversation labels={{ viewport: "Project conversation" }}>
       <p>Existing content</p>
     </ChatConversation>,
   );

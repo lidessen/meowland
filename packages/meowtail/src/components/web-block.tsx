@@ -1,4 +1,5 @@
 import { h, type Child, type Context, type Props } from "meowjsx";
+import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 
 export interface WebSourceView {
   url: string;
@@ -6,8 +7,15 @@ export interface WebSourceView {
   snippet?: string;
   publishedAt?: string;
 }
-export type WebBlockProps = Props &
-  (
+export interface WebBlockLabels {
+  /** The text shown when a search found nothing. Defaults to "No results". */
+  empty?: string;
+  /** The text after a truncated source list. Defaults to "Source list truncated". */
+  sourcesTruncated?: string;
+  /** The status of a fetched page. Defaults to "HTTP 200 · Content truncated". */
+  status?: (statusCode: number, truncated: boolean) => string;
+}
+export type WebBlockProps = Props & { labels?: MaybeSignal<WebBlockLabels> } & (
     | { kind: "search"; answer?: Child; sources: readonly WebSourceView[]; truncated?: boolean }
     | { kind: "fetch"; url: string; statusCode: number; truncated?: boolean }
   );
@@ -26,6 +34,7 @@ export function WebBlock(props: WebBlockProps, context: Context<typeof WebBlock>
     sources: _sources,
     url: _url,
     statusCode: _status,
+    labels,
     truncated,
     ref,
     ...rest
@@ -48,13 +57,19 @@ export function WebBlock(props: WebBlockProps, context: Context<typeof WebBlock>
         ? [
             link(props.url),
             <div ref={context.parts.meta}>
-              {`HTTP ${props.statusCode}${truncated ? " · Content truncated" : ""}`}
+              {derived(
+                () =>
+                  unwrap(labels)?.status?.(props.statusCode, Boolean(truncated)) ??
+                  `HTTP ${props.statusCode}${truncated ? " · Content truncated" : ""}`,
+              )}
             </div>,
           ]
         : [
             props.answer ? <div ref={context.parts.answer}>{props.answer}</div> : null,
             !props.answer && props.sources.length === 0 ? (
-              <div ref={context.parts.meta}>No results</div>
+              <div ref={context.parts.meta}>
+                {derived(() => unwrap(labels)?.empty ?? "No results")}
+              </div>
             ) : null,
             <ol ref={context.parts.sources}>
               {props.sources.map((source, index) => (
@@ -67,7 +82,11 @@ export function WebBlock(props: WebBlockProps, context: Context<typeof WebBlock>
                 </li>
               ))}
             </ol>,
-            truncated ? <div ref={context.parts.meta}>Source list truncated</div> : null,
+            truncated ? (
+              <div ref={context.parts.meta}>
+                {derived(() => unwrap(labels)?.sourcesTruncated ?? "Source list truncated")}
+              </div>
+            ) : null,
           ]}
     </section>
   );

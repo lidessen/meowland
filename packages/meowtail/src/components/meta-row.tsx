@@ -12,7 +12,13 @@ import { derived, mapSignal, unwrap, type MaybeSignal, type ReadableSignal } fro
 import { metaRowOptions, metaRowProgressOptions } from "./meta-row.options";
 export { metaRowOptions, metaRowProgressOptions } from "./meta-row.options";
 
+export interface MetaRowLabels {
+  /** The accessible name of a `MetaRowProgress` without its own `aria-label`. Defaults to "Progress". */
+  progress?: string;
+}
 export interface MetaRowProps extends Props, ThemedProps<typeof metaRowOptions> {
+  /** Live built-in copy for the row's parts. */
+  labels?: MaybeSignal<MetaRowLabels>;
   items?: never;
   progress?: never;
   progressLabel?: never;
@@ -29,24 +35,35 @@ export interface MetaRowProgressProps extends Props, ThemedProps<typeof metaRowP
   value?: MaybeSignal<number | undefined>;
   render?: (props: Props, state: MetaRowProgressState) => Child;
 }
-const metaRowContext = createContext<Context<typeof MetaRow>["parts"] | null>(null);
+interface MetaRowScope {
+  parts: Context<typeof MetaRow>["parts"];
+  labels: MaybeSignal<MetaRowLabels> | undefined;
+}
+const metaRowContext = createContext<MetaRowScope | null>(null);
+function useScope() {
+  const scope = useContext(metaRowContext);
+  if (!scope) throw new Error("MetaRow parts require a MetaRow");
+  return scope;
+}
 function useParts() {
-  const parts = useContext(metaRowContext);
-  if (!parts) throw new Error("MetaRow parts require a MetaRow");
-  return parts;
+  return useScope().parts;
 }
 function separator(parts: Context<typeof MetaRow>["parts"]) {
   return <span aria-hidden="true" ref={parts.separator} />;
 }
 /** A wrapping line of host-supplied facts and optional progress. */
 export function MetaRow(
-  { children, render, ref, align: _align, ...props }: MetaRowProps,
+  { children, labels, render, ref, align: _align, ...props }: MetaRowProps,
   context: Context<typeof MetaRow>,
 ) {
   const bindings: Props = {
     ...props,
     ref: [composePartRef(context.parts.root), ref],
-    children: <metaRowContext.Provider value={context.parts}>{children}</metaRowContext.Provider>,
+    children: (
+      <metaRowContext.Provider value={{ parts: context.parts, labels }}>
+        {children}
+      </metaRowContext.Provider>
+    ),
   };
   return render ? render(bindings) : <div {...bindings} />;
 }
@@ -83,7 +100,7 @@ export function MetaRowProgress(
   { value, render, ref, tone: _tone, ...props }: MetaRowProgressProps,
   context: Context<typeof MetaRowProgress>,
 ) {
-  const parts = useParts();
+  const { parts, labels } = useScope();
   const percent = derived(() => {
     const next = unwrap(value);
     return next === undefined || !Number.isFinite(next)
@@ -98,7 +115,7 @@ export function MetaRowProgress(
       const bindings: Props = {
         ...props,
         role: "progressbar",
-        "aria-label": props["aria-label"] ?? "Progress",
+        "aria-label": props["aria-label"] ?? derived(() => unwrap(labels)?.progress ?? "Progress"),
         "aria-valuemin": 0,
         "aria-valuemax": 100,
         "aria-valuenow": percent,

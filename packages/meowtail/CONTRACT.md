@@ -228,12 +228,20 @@ The audit rejects a component source that writes `data-tone`, `data-variant`, `d
 `data-option-*` or `data-slot` by hand: style options and parts write them through the shared
 helpers. It also rejects a literal string in `aria-label`, `aria-roledescription`, `title` or
 `placeholder`, and in an `announce("...")` call, inside `src/components` and `src/chat`: built-in
-copy comes from `labels`. One literal is allowlisted by path, attribute and text:
+copy comes from `labels`. It rejects the same copy written another way: a `?? "Text"` fallback
+(also through a ternary branch) that does not follow a `labels` lookup, a label-like destructured
+default (`title = "Text"`), capitalized prose written as JSX text or as a `children` string. A
+fallback after `labels` (or its resolved `words` alias) is the default of that label and stays.
+One literal is allowlisted by path, attribute and text:
 
 - `markdown-blocks.ts`: the escaped title of a Markdown link, the document author's text rather
   than copy the library chose.
 
-The audit also rejects a `label: string` prop and the retired names above. A component with an
+The audit also rejects a `label: string` prop and the retired names above. A prop removed since a
+published release stays typed `name?: never` on the symbol that dropped it, listed by symbol in the
+audit's `retiredPropMarkers`: part props accept native and unknown props, so an unmarked removal
+would compile at a stale call site and reach the DOM as an attribute. A retired prop is added to
+that map in the change that removes it, with a one-line JSDoc naming its replacement. A component with an
 `on<Key>Change` prop must export a `create<Name>Controller`, and each such callback takes
 `(value, details)`. One component is exempt, by name in the audit's `controllerAllowlist`:
 

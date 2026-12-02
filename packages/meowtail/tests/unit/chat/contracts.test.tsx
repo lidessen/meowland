@@ -18,12 +18,12 @@ import {
 const { renderToHtml } = createWebRenderer(createRuntime({ plugins: [createMeowtail()] }));
 
 test("composer uses a labelled icon action and accepts alternate visible content", () => {
-  const html = renderToHtml(<ChatComposer submitLabel="Send message" />);
+  const html = renderToHtml(<ChatComposer labels={{ submit: "Send message" }} />);
   expect(html).toContain('aria-label="Send message"');
   expect(html).toContain("<svg");
   expect(html).not.toContain(">Send message</button>");
   const stopped = renderToHtml(
-    <ChatComposer submitLabel="Stop execution">
+    <ChatComposer labels={{ submit: "Stop execution" }}>
       <ChatComposerSubmitContent>
         <span aria-hidden="true">■</span>
       </ChatComposerSubmitContent>
@@ -222,10 +222,11 @@ test("unthemed composer preserves caller events, input semantics and disabled co
   });
   const html = web.renderToHtml(
     <ChatComposer
+      labels={{ submit: "Send now" }}
       className="host"
       value="Draft"
       placeholder="Write here"
-      submitLabel="Send now"
+
       disabled
       onSubmit={onSubmit}
       onInput={onInput}

@@ -411,14 +411,15 @@ export function FollowUp(props: {
   const draft = signal("");
   return (
     <ComposerPanel
+      labels={{ input: "Follow-up", submit: "Send follow-up" }}
       layout="bar"
-      inputLabel="Follow-up"
+
       placeholder={props.placeholder}
       value={draft}
       onValueChange={(value: string) => {
         draft.value = value;
       }}
-      submitLabel="Send follow-up"
+
       onSubmit={(event: SubmitEvent) => {
         event.preventDefault();
         if (!draft.value.trim()) return;

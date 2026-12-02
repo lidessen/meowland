@@ -598,6 +598,24 @@
   `categoryLabel` and `hint` (use `labels`), `ResourceCard` `tone` (use `variant`), and
   `NavItemBadge` and `NavListItemBadge` `tone`. New export `NavItemBadgeProps`. The contract audit
   checks every listed retired prop.
+- Remaining built-in copy comes from `labels` with English defaults, live where the component
+  reads it: the close text of `Dialog`, `Drawer`, `Popover` and `Toast` parts, `AlertDialog` and
+  `RiskConfirmation` cancel and confirm, `MetaRow` progress, `NumberInput` step names,
+  `Combobox` and `Autocomplete` trigger, list, empty and loading text, `ReadBlock` header and
+  window summary, `ChatAttachments` group and actions, `ChatConversation`, `ChatMessageList`,
+  `ChatSources`, `ChatQuestion` eyebrow, `Tag`, `TaskList`, `WorkCard` action, `JsonBlock`,
+  `Breadcrumb` and `Pagination` landmarks, and the copy of `CredentialSource` (every visible
+  string), `SearchBlock`, `WebBlock` and `TerminalBlock`. Breaking: these props move into `labels`
+  and now have a `never` marker: `ChatComposer` `inputLabel`, `submitLabel` and `loadingMessage`
+  (`labels.input`, `submit` and `loading`), `ChatConversation` `ariaLabel` and `latestLabel`
+  (`labels.viewport` and `latest`), `ChatMessageList` `ariaLabel` (`aria-label` or `labels.log`),
+  `Form` `submitLabel`, `busyLabel` and `cancelLabel`, `ImagePreview` and `ImageLightboxImage`
+  `loadingLabel` and `failedLabel` (`labels.loading` and `failed`), `OutputBlock` `emptyText`
+  (`labels.empty`), and the `mountRegionLayout` options `backLabel` and `regionLabels`
+  (`labels.back` and `labels.regions`). `ChatComposer` `placeholder`, `Tag` `removeLabel`,
+  `TaskList` `title` and an explicit `aria-label` still win over the label default.
+- The contract audit also rejects `?? "Text"` fallbacks that follow no `labels` lookup,
+  label-like destructured defaults, and capitalized JSX text or `children` strings.
 
 ## 0.4.0-alpha.9
 

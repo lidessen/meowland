@@ -286,9 +286,11 @@ export function AssistantComposer(
         layout="bar"
         controller={field}
         value={text}
-        placeholder={derived(() => assistantCopy.value.placeholder)}
-        inputLabel={derived(() => assistantCopy.value.composer)}
-        submitLabel={derived(() => assistantCopy.value.send)}
+        labels={derived(() => ({
+          placeholder: assistantCopy.value.placeholder,
+          input: assistantCopy.value.composer,
+          submit: assistantCopy.value.send,
+        }))}
         disabled={disabled}
         readOnly={derived(() => Boolean(unwrap(options.readOnly)))}
         submitDisabled={submitDisabled}

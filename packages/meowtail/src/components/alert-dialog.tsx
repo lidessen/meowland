@@ -17,16 +17,25 @@ import {
   DialogClose,
   createDialogController,
   type DialogController,
+  type DialogLabels,
   type DialogProps,
   type DialogContentProps,
   type DialogPartProps,
   type DialogPartState,
 } from "./dialog";
 import { Button, type ButtonProps, type ButtonState } from "./button";
-import { unwrap, type MaybeSignal, type Signal } from "meowjsx/signal";
+import { derived, unwrap, type MaybeSignal, type Signal } from "meowjsx/signal";
 
+export interface AlertDialogLabels extends DialogLabels {
+  /** Text of an `AlertDialogCancel` with no children. Defaults to "Cancel". */
+  cancel?: string;
+  /** Text of an `AlertDialogAction` with no children. Defaults to "Confirm". */
+  confirm?: string;
+}
 export interface AlertDialogProps extends DialogProps {
   modal?: never;
+  /** Live built-in copy for the dialog's parts. */
+  labels?: MaybeSignal<AlertDialogLabels>;
 }
 export type AlertDialogController = DialogController;
 export function createAlertDialogController(): AlertDialogController {
@@ -41,6 +50,7 @@ export type AlertDialogActionState = ButtonState;
 interface AlertScope {
   parts: Context<typeof AlertDialog>["parts"];
   cancel: HTMLElement | null;
+  labels: MaybeSignal<AlertDialogLabels> | undefined;
   controller: DialogController;
   open?: Signal<boolean>;
   generation: number;
@@ -59,12 +69,13 @@ function useAlert(): AlertScope {
  * @keyboard Tab, Shift+Tab | Keep focus within the modal dialog.
  */
 export function AlertDialog(
-  { children, render, ref, onOpenChange, controller, ...props }: AlertDialogProps,
+  { children, render, ref, onOpenChange, controller, labels, ...props }: AlertDialogProps,
   context: Context<typeof AlertDialog>,
 ) {
   const scope: AlertScope = {
     parts: context.parts,
     cancel: null,
+    labels,
     controller: controller ?? createDialogController(),
     generation: 0,
   };
@@ -73,6 +84,7 @@ export function AlertDialog(
   return (
     <Dialog
       {...props}
+      labels={labels}
       controller={scope.controller}
       modal={true}
       onOpenChange={(next, details) => {
@@ -189,7 +201,7 @@ export function AlertDialogCancel({ render, children, ref, ...props }: AlertDial
   return (
     <DialogClose
       {...props}
-      children={children ?? "Cancel"}
+      children={children ?? derived(() => unwrap(scope.labels)?.cancel ?? "Cancel")}
       value={props.value ?? "cancel"}
       render={(bindings, state) => {
         const value = project(bindings, scope.parts.cancel, [
@@ -201,7 +213,7 @@ export function AlertDialogCancel({ render, children, ref, ...props }: AlertDial
             };
           },
         ]);
-        return render ? render(value, state) : <button {...value}>{children ?? "Cancel"}</button>;
+        return render ? render(value, state) : <button {...value} />;
       }}
     />
   );
@@ -238,7 +250,7 @@ export function AlertDialogAction(
       }}
       render={render}
     >
-      {children ?? "Confirm"}
+      {children ?? derived(() => unwrap(scope.labels)?.confirm ?? "Confirm")}
     </Button>
   );
 }

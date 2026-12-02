@@ -97,8 +97,10 @@ export function createPandaLesson(options: LessonOptions = {}) {
       alt={alt}
       ratio="fill"
       caption={caption}
-      loadingLabel="Loading observation photo…"
-      failedLabel="Photo unavailable. Use the description below."
+      labels={{
+        loading: "Loading observation photo…",
+        failed: "Photo unavailable. Use the description below.",
+      }}
     />
   );
   const reading = (id: TaskId, group: string) => (
@@ -231,11 +233,14 @@ export function createPandaLesson(options: LessonOptions = {}) {
           </Stack>
           <Stack justify="center" gap="group">
             <ImagePreview
+              labels={{
+                loading: "Loading panda photograph…",
+                failed: "Photo unavailable. Continue with Xiwang’s reading story.",
+              }}
               className="panda-hero"
               src={pandaMedia.adult}
               loading="eager"
-              loadingLabel="Loading panda photograph…"
-              failedLabel="Photo unavailable. Continue with Xiwang’s reading story."
+
               alt="Gao Gao, an adult giant panda, resting over a raised structure at San Diego Zoo"
             />
             <p className="panda-image-note">
@@ -373,8 +378,10 @@ export function createPandaLesson(options: LessonOptions = {}) {
             alt="Forest in Wolong National Nature Reserve"
             ratio="fill"
             fit="cover"
-            loadingLabel="Loading protected forest photograph…"
-            failedLabel="Photo unavailable. Read the forest description below."
+            labels={{
+              loading: "Loading protected forest photograph…",
+              failed: "Photo unavailable. Read the forest description below.",
+            }}
             caption="Forest in Wolong National Nature Reserve · Toni Wöhrl · CC BY-SA 4.0. Cropped context photo; a still photograph cannot show a forest shrinking."
           />
           <PresentationList

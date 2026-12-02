@@ -256,7 +256,53 @@ test("the audit rejects literal built-in copy and accepts labels", () => {
     <ul aria-label={derived(() => words.value.legend)} />
     <input placeholder={labels.placeholder} aria-label={props["aria-label"]} />
     announcements.announce(words.value.copied);
-    const { placeholder = "Write a message" } = props;
+    const { placeholder = props.hint, size = "large" } = props;
+  `;
+  expect(auditSource(compliant)).toEqual([]);
+});
+
+test("the audit rejects fallbacks, defaults and JSX text that bypass labels", () => {
+  const source = `
+    <button>{children ?? "Close"}</button>
+    "aria-label": props["aria-label"] ?? (direction > 0 ? "Increase" : "Decrease"),
+    aria-label={removeLabel ?? "Remove"}
+    "aria-label": props["aria-label"] ?? (props.owned ? undefined : "Current location"),
+    const text = name ?? \`Remove \${name}\`;
+    function Part({ title = "Tasks", "aria-label": name = "Message log" }) {}
+    <NativeSelectOption value="stored">Enter an API key</NativeSelectOption>
+    <summary>
+      Show the middle lines
+    </summary>
+    <small>{"Saved API Key"}</small>
+    return <Part children="Details" />;
+  `;
+  expect(
+    auditSource(source)
+      .filter(({ kind }) => kind === "literal-copy")
+      .map(({ detail }) => detail),
+  ).toEqual([
+    'fallback: "Close"',
+    'fallback: "Increase"',
+    'fallback: "Decrease"',
+    'fallback: "Remove"',
+    'fallback: "Current location"',
+    'fallback: "Remove ${name}"',
+    'default: "Tasks"',
+    'default: "Message log"',
+    'text: "Enter an API key"',
+    'text: "Show the middle lines"',
+    'text: "Saved API Key"',
+    'children: "Details"',
+  ]);
+  const compliant = `
+    <button>{children ?? derived(() => unwrap(scope.labels)?.close ?? "Close")}</button>
+    "aria-label": props["aria-label"] ?? derived(() => unwrap(labels)?.trigger ?? "Show suggestions"),
+    return words.value?.remove?.(name) ?? \`Remove \${name}\`;
+    const state = value === "ArrowUp" || value === "ArrowDown";
+    const { size = "large" } = props;
+    <Icon name="x" />
+    <span>{value}</span>
+    if (a > b && c < d) return;
   `;
   expect(auditSource(compliant)).toEqual([]);
 });

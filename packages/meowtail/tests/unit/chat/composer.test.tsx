@@ -13,7 +13,7 @@ import { createMeowtail } from "meowtail";
 
 test("composer places supplied attachments within the form without owning uploads", () => {
   const html = createWebRenderer(createRuntime()).renderToHtml(
-    <ChatComposer inputLabel="Work draft">
+    <ChatComposer labels={{ input: "Work draft" }}>
       <ChatComposerAttachments>
         <span>Materials to send</span>
       </ChatComposerAttachments>
@@ -65,7 +65,7 @@ test("composer keeps writing controls on one surface and its hint after the surf
   const runtime = createRuntime();
   runtime.use(createMeowtail());
   const html = createWebRenderer(runtime).renderToHtml(
-    <ChatComposer inputLabel="Work draft">
+    <ChatComposer labels={{ input: "Work draft" }}>
       <ChatComposerAttachments>
         <span>Materials to send</span>
       </ChatComposerAttachments>

@@ -149,13 +149,14 @@ export const ComposerExtensionsStory = defineStory({
       <Measure width="content">
         <Stack gap="panel">
           <ComposerPanel
+            labels={{ input: "Task draft", submit: "Send draft" }}
             value={draft}
             onValueChange={(text: string) => {
               draft.value = text;
             }}
-            inputLabel="Task draft"
+
             placeholder="Describe the work. @ a task, / a command, # a file."
-            submitLabel="Send draft"
+
             submitOn="enter"
             submitDisabled={derived(() => pending.value || !draft.value.trim())}
             suggestionSide="bottom"

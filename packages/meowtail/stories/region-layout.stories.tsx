@@ -89,11 +89,13 @@ export const RegionLayoutStory = defineStory({
                 },
               },
               {
-                backLabel: "Back to list",
-                regionLabels: {
-                  list: "Conversation list",
-                  thread: "Current conversation",
-                  compose: "Message input",
+                labels: {
+                  back: "Back to list",
+                  regions: {
+                    list: "Conversation list",
+                    thread: "Current conversation",
+                    compose: "Message input",
+                  },
                 },
               },
             );
@@ -124,7 +126,7 @@ export const RegionLayoutStory = defineStory({
                 surface.regions.thread!,
               ),
               render(
-                <ChatConversation ariaLabel="Message reading area">
+                <ChatConversation labels={{ viewport: "Message reading area" }}>
                   {Array.from({ length: 40 }, (_, i) => (
                     <p>
                       Message {i + 1}: Content stays readable; history and drafts are not lost when
@@ -323,7 +325,7 @@ export const WorkspaceRegionStory = defineStory({
             const draft = signal("");
             const mounts = [
               render(
-                <ChatConversation ariaLabel="Workspace messages">
+                <ChatConversation labels={{ viewport: "Workspace messages" }}>
                   {Array.from({ length: 30 }, (_, i) => (
                     <p>
                       Message {i + 1}: The same reading area keeps its position, so long content can
@@ -335,15 +337,15 @@ export const WorkspaceRegionStory = defineStory({
               ),
               render(
                 <ChatComposer
+                  labels={{ input: "Workspace draft", submit: "Send" }}
                   layout="stacked"
-                  inputLabel="Workspace draft"
+
                   placeholder="What should we push forward together?"
                   value={draft}
                   onValueChange={(next) => {
                     draft.value = next;
                   }}
                   onSubmit={(event: Event) => event.preventDefault()}
-                  submitLabel="Send"
                 >
                   <ChatComposerTrailing>
                     <Select
@@ -410,9 +412,11 @@ export const NavigationRegionStory = defineStory({
                 },
               },
               {
-                regionLabels: {
-                  navigation: "Category navigation",
-                  content: "Category body",
+                labels: {
+                  regions: {
+                    navigation: "Category navigation",
+                    content: "Category body",
+                  },
                 },
               },
             );

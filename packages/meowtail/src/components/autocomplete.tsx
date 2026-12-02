@@ -97,7 +97,19 @@ const autocompleteController = defineController<AutocompleteController>("Autocom
 export function createAutocompleteController(): AutocompleteController {
   return autocompleteController.create();
 }
+export interface AutocompleteLabels {
+  /** The trigger's accessible name. Defaults to "Show suggestions". */
+  trigger?: string;
+  /** The list's accessible name. Defaults to "Suggestions". */
+  list?: string;
+  /** The text of an `AutocompleteEmpty` with no children. Defaults to "No matching suggestions". */
+  empty?: string;
+  /** The text of an `AutocompleteStatus` with no children. Defaults to "Loading suggestions". */
+  loading?: string;
+}
 export interface AutocompleteProps extends Props {
+  /** Live built-in copy for the trigger, list, empty and loading parts. */
+  labels?: MaybeSignal<AutocompleteLabels>;
   id?: MaybeSignal<string | undefined>;
   items: MaybeSignal<readonly AutocompleteItemData[]>;
   suggestions?: never;
@@ -138,6 +150,7 @@ export interface AutocompleteItemPartProps extends Props {
 }
 interface Scope {
   parts: Context<typeof Autocomplete>["parts"];
+  labels: MaybeSignal<AutocompleteLabels> | undefined;
   state: AutocompleteState;
   base: string;
   inputId: ReadableSignal<string>;
@@ -221,6 +234,7 @@ export function Autocomplete(
     name,
     form,
     controller,
+    labels,
     render,
     children,
     ref,
@@ -398,6 +412,7 @@ export function Autocomplete(
   });
   const scope: Scope = {
     parts: component.parts,
+    labels,
     state,
     base,
     inputId: derived(() => unwrap(inputIdInput.value) ?? base),
@@ -624,7 +639,8 @@ export function AutocompleteTrigger({ render, ref, children, ...props }: Autocom
     type: "button",
     disabled: derived(() => scope.state.disabled.value || scope.state.readOnly.value),
     tabIndex: -1,
-    "aria-label": props["aria-label"] ?? "Show suggestions",
+    "aria-label":
+      props["aria-label"] ?? derived(() => unwrap(scope.labels)?.trigger ?? "Show suggestions"),
     "aria-expanded": derived(() => String(scope.state.open.value)),
     onMouseDown: (event: MouseEvent) => event.preventDefault(),
     onClick: (event: MouseEvent) => {
@@ -686,7 +702,7 @@ export function AutocompleteList({ render, ref, children, ...props }: Autocomple
     ...props,
     id: scope.listId,
     role: "listbox",
-    "aria-label": props["aria-label"] ?? "Suggestions",
+    "aria-label": props["aria-label"] ?? derived(() => unwrap(scope.labels)?.list ?? "Suggestions"),
     ref: [composePartRef(scope.parts.list), ref],
     children:
       children ??
@@ -797,7 +813,7 @@ export function AutocompleteEmpty({ render, ref, children, ...props }: Autocompl
         scope.hasEmpty.value = false;
       },
     ],
-    children: children ?? "No matching suggestions",
+    children: children ?? derived(() => unwrap(scope.labels)?.empty ?? "No matching suggestions"),
   };
   return render ? render(bindings, scope.state) : <p {...bindings} />;
 }
@@ -808,7 +824,7 @@ export function AutocompleteStatus({ render, ref, children, ...props }: Autocomp
     role: "status",
     hidden: derived(() => !unwrap(scope.loading)),
     ref: [composePartRef(scope.parts.status), ref],
-    children: children ?? "Loading suggestions",
+    children: children ?? derived(() => unwrap(scope.labels)?.loading ?? "Loading suggestions"),
   };
   return render ? render(bindings, scope.state) : <p {...bindings} />;
 }

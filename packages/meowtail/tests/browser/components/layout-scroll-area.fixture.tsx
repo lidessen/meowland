@@ -45,7 +45,7 @@ const regionHost = document.createElement("div");
 regionHost.style.cssText = "width:600px;height:180px";
 host.append(regionHost);
 const regions = mountRegionLayout(regionHost, layout, {
-  regionLabels: { layout: "Layout region", content: "Content region" },
+  labels: { regions: { layout: "Layout region", content: "Content region" } },
 });
 const shadowHost = document.createElement("div");
 shadowHost.style.cssText = "width:600px;height:180px";

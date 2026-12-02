@@ -21,6 +21,12 @@ export interface OutputBlockLabels {
   copied?: string;
   /** The text and announcement when copying fails. Defaults to a manual-copy hint. */
   copyFailed?: string;
+  /** The text shown when there are no rows. Defaults to "No content". */
+  empty?: string;
+  /** The disclosure text for the hidden middle lines. Defaults to "Show the 12 hidden middle lines". */
+  showMiddle?: (hidden: number) => string;
+  /** The disclosure text once the middle lines are open. Defaults to "Hide the middle lines". */
+  hideMiddle?: string;
 }
 
 export interface OutputBlockProps extends Props {
@@ -29,7 +35,7 @@ export interface OutputBlockProps extends Props {
   maxLines?: number;
   /** Wrap prose-like tool output; code and terminal output keep their existing horizontal scroll. */
   wrap?: boolean;
-  emptyText?: string;
+  emptyText?: never;
   onCopy?: (text: string) => Promise<void>;
   /** Follow appended log output until the reader scrolls away. */
   stickToEnd?: boolean;
@@ -67,7 +73,6 @@ export function OutputBlock(
     copyText,
     maxLines,
     wrap = false,
-    emptyText = "No content",
     onCopy,
     stickToEnd = false,
     scrollHeader = false,
@@ -86,6 +91,9 @@ export function OutputBlock(
     copy: "Copy",
     copied: "Copied",
     copyFailed: "Copy failed; select the text manually.",
+    empty: "No content",
+    showMiddle: (hidden: number) => `Show the ${hidden} hidden middle lines`,
+    hideMiddle: "Hide the middle lines",
     ...unwrap(labels),
   }));
   let disposed = false;
@@ -156,15 +164,15 @@ export function OutputBlock(
           {derived(() => {
             const values = unwrap(rows);
             return values.length === 0
-              ? emptyText
+              ? words.value.empty
               : renderRows(window.value.hidden ? values.slice(0, window.value.head) : values);
           })}
           <details hidden={derived(() => window.value.hidden === 0)} ref={context.parts.fold}>
             <summary ref={context.parts.toggle}>
               <span data-fold-closed>
-                {derived(() => `Show the ${window.value.hidden} hidden middle lines`)}
+                {derived(() => words.value.showMiddle(window.value.hidden))}
               </span>
-              <span data-fold-open>Hide the middle lines</span>
+              <span data-fold-open>{derived(() => words.value.hideMiddle)}</span>
             </summary>
             {derived(() => {
               const values = unwrap(rows);

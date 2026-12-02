@@ -337,9 +337,7 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
             <h2>{derived(() => assistantCopy.value.empty)}</h2>
             <p>{derived(() => assistantCopy.value.emptyDescription)}</p>
           </div>
-          <ChatMessageList
-            ariaLabel={derived(() => assistantCopy.value.messages) as unknown as string}
-          >
+          <ChatMessageList labels={derived(() => ({ log: assistantCopy.value.messages }))}>
             {transcript}
           </ChatMessageList>
         </ScrollAreaContent>

@@ -69,6 +69,7 @@ export {
   type DialogHeaderProps,
   type DialogPanelProps,
   type DialogProps,
+  type DialogLabels,
   type DialogContentProps,
   type DialogPartProps,
   type DialogPartState,
@@ -134,6 +135,7 @@ export {
   metaRowOptions,
   metaRowProgressOptions,
   type MetaRowProps,
+  type MetaRowLabels,
   type MetaRowPartProps,
   type MetaRowProgressProps,
   type MetaRowProgressState,
@@ -155,6 +157,7 @@ export {
   NumberInputValue,
   createNumberInputController,
   type NumberInputProps,
+  type NumberInputLabels,
   type NumberInputPartProps,
   type NumberInputState,
   type NumberInputController,
@@ -195,6 +198,7 @@ export { Prose, type ProseProps, proseOptions } from "./prose";
 export {
   TaskList,
   type TaskListProps,
+  type TaskListLabels,
   type TaskListEntry,
   type TaskListProgress,
 } from "./task-list";
@@ -262,6 +266,7 @@ export {
   PopoverClose,
   createPopoverController,
   type PopoverProps,
+  type PopoverLabels,
   type PopoverTriggerProps,
   type PopoverContentProps,
   type PopoverTriggerState,
@@ -429,6 +434,7 @@ export {
   BreadcrumbCurrent,
   BreadcrumbSeparator,
   type BreadcrumbProps,
+  type BreadcrumbLabels,
   type BreadcrumbPartProps,
   type BreadcrumbLinkProps,
 } from "./breadcrumb";
@@ -461,7 +467,7 @@ export {
   type ChartLabels,
   type ChartSeries,
 } from "./chart";
-export { Form, FormActions, type FormProps } from "./form";
+export { Form, FormActions, type FormLabels, type FormProps } from "./form";
 export {
   CommandPalette,
   CommandPaletteTrigger,
@@ -509,6 +515,7 @@ export {
   AutocompleteStatus,
   createAutocompleteController,
   type AutocompleteProps,
+  type AutocompleteLabels,
   type AutocompletePartProps,
   type AutocompleteItemProps,
   type AutocompleteItemPartProps,
@@ -534,6 +541,7 @@ export {
   ComboboxStatus,
   createComboboxController,
   type ComboboxProps,
+  type ComboboxLabels,
   type ComboboxPartProps,
   type ComboboxTriggerProps,
   type ComboboxItemProps,
@@ -646,6 +654,7 @@ export {
   AlertDialogAction,
   createAlertDialogController,
   type AlertDialogProps,
+  type AlertDialogLabels,
   type AlertDialogActionProps,
   type AlertDialogCancelProps,
   type AlertDialogController,
@@ -656,9 +665,9 @@ export {
   type AlertDialogCancelState,
   type AlertDialogActionState,
 } from "./alert-dialog";
-export { WebBlock, type WebBlockProps, type WebSourceView } from "./web-block";
+export { WebBlock, type WebBlockLabels, type WebBlockProps, type WebSourceView } from "./web-block";
 export { JsonTree, type JsonTreeLabels, type JsonTreeProps, type JsonValue } from "./json-tree";
-export { JsonBlock, type JsonBlockProps } from "./json-block";
+export { JsonBlock, type JsonBlockLabels, type JsonBlockProps } from "./json-block";
 export {
   ImageLightbox,
   createImageLightboxController,
@@ -744,6 +753,7 @@ export {
   ToastClose,
   ToastRegion,
   type ToastProps,
+  type ToastLabels,
   type ToastPartProps,
   type ToastState,
   type ToastPriority,
@@ -754,15 +764,25 @@ export {
   type ToastCloseState,
   type ToastActionState,
 } from "./toast";
-export { TerminalBlock, type TerminalBlockProps } from "./terminal-block";
-export { ReadBlock, type ReadBlockProps, type ReadBlockLine } from "./read-block";
+export { TerminalBlock, type TerminalBlockLabels, type TerminalBlockProps } from "./terminal-block";
+export {
+  ReadBlock,
+  type ReadBlockProps,
+  type ReadBlockLabels,
+  type ReadBlockLine,
+} from "./read-block";
 export {
   DiffBlock,
   type DiffBlockProps,
   type DiffBlockFile,
   type DiffBlockLine,
 } from "./diff-block";
-export { SearchBlock, type SearchBlockProps, type SearchFileGroup } from "./search-block";
+export {
+  SearchBlock,
+  type SearchBlockLabels,
+  type SearchBlockProps,
+  type SearchFileGroup,
+} from "./search-block";
 export {
   Pill,
   createPillController,
@@ -771,10 +791,10 @@ export {
   type PillState,
   type PillPressedChangeReason,
 } from "./pill";
-export { ImagePreview, type ImagePreviewProps } from "./image-preview";
+export { ImagePreview, type ImagePreviewLabels, type ImagePreviewProps } from "./image-preview";
 export { StatusDot, type StatusDotProps, type WorkStatus, statusDotOptions } from "./status-dot";
 export { Status, type StatusProps } from "./status";
-export { Tag, type TagProps, tagOptions } from "./tag";
+export { Tag, type TagLabels, type TagProps, tagOptions } from "./tag";
 export {
   ProcessGroup,
   ProcessGroupSummary,
@@ -802,6 +822,7 @@ export {
   WorkCardDetail,
   WorkCardAction,
   type WorkCardProps,
+  type WorkCardLabels,
   type WorkCardPartProps,
   type WorkCardState,
 } from "./work-card";

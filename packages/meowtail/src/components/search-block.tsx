@@ -1,11 +1,27 @@
 import { h, type Props, type Context } from "meowjsx";
-import { OutputBlock, OutputBlockTitle, outputWindow } from "./output-block";
+import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
+import {
+  OutputBlock,
+  OutputBlockTitle,
+  outputWindow,
+  type OutputBlockLabels,
+} from "./output-block";
 
 export interface SearchFileGroup {
   path: string;
   matches: readonly { lineNumber: number; line: string }[];
 }
+export interface SearchBlockLabels extends OutputBlockLabels {
+  /** The text shown when nothing matched. Defaults to "No results". */
+  empty?: string;
+  /** The header summary. Defaults to "Search · showing 3 / 40 · results truncated". */
+  summary?: (shown: number, total: number, truncated: boolean) => string;
+  /** The disclosure for the hidden middle matches of a file. Defaults to "12 matches in the middle". */
+  hiddenMatches?: (hidden: number) => string;
+}
 interface SearchBlockCommon extends Props {
+  /** Live built-in copy: the empty text, header summary and middle-match disclosure. */
+  labels?: MaybeSignal<SearchBlockLabels>;
   total: number;
   truncated?: boolean;
   maxLines?: number;
@@ -35,6 +51,7 @@ export function SearchBlock(props: SearchBlockProps, context: Context<typeof Sea
     truncated = false,
     maxLines,
     onCopy,
+    labels,
     paths: _paths,
     files: _files,
     ...rest
@@ -62,7 +79,13 @@ export function SearchBlock(props: SearchBlockProps, context: Context<typeof Sea
                 ...(hidden ? file.matches.slice(0, head) : file.matches).map(renderMatch),
                 hidden ? (
                   <details>
-                    <summary>{hidden} matches in the middle</summary>
+                    <summary>
+                      {derived(
+                        () =>
+                          unwrap(labels)?.hiddenMatches?.(hidden) ??
+                          `${hidden} matches in the middle`,
+                      )}
+                    </summary>
                     {file.matches.slice(head, file.matches.length - tail).map(renderMatch)}
                   </details>
                 ) : null,
@@ -79,9 +102,18 @@ export function SearchBlock(props: SearchBlockProps, context: Context<typeof Sea
           copyText={searchBlockText(props)}
           maxLines={maxLines}
           onCopy={onCopy}
-          emptyText="No results"
+          labels={derived(() => ({
+            ...unwrap(labels),
+            empty: unwrap(labels)?.empty ?? "No results",
+          }))}
         >
-          <OutputBlockTitle>{`Search · showing ${shown} / ${total}${truncated ? " · results truncated" : ""}`}</OutputBlockTitle>
+          <OutputBlockTitle>
+            {derived(
+              () =>
+                unwrap(labels)?.summary?.(shown, total, truncated) ??
+                `Search · showing ${shown} / ${total}${truncated ? " · results truncated" : ""}`,
+            )}
+          </OutputBlockTitle>
         </OutputBlock>
       }
     </div>

@@ -37,10 +37,9 @@ export const ComposerPanelStory = defineStory({
           </span>
         </Stack>
         <ComposerPanel
+          labels={{ input: "Message", submit: "Send message" }}
           value="Continue — I'm wondering whether the component set is still too thin, especially for containers."
           placeholder="Continue, type a message…"
-          inputLabel="Message"
-          submitLabel="Send message"
         >
           <ChatComposerHint id="panel-composer-hint">
             Enter for a new line · Use Send to submit

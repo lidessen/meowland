@@ -279,7 +279,11 @@ test("composer keeps the same field, draft, and caret while surrounding signals 
   const disabled = signal(false);
   const view = mount(
     <div>
-      <ChatComposer value={draft.value.text} disabled={disabled} inputLabel="Plain draft" />
+      <ChatComposer
+        labels={{ input: "Plain draft" }}
+        value={draft.value.text}
+        disabled={disabled}
+      />
       <AssistantComposer
         options={{
           messages: [],

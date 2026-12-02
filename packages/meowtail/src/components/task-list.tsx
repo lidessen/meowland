@@ -25,7 +25,16 @@ export interface TaskListEntry {
   claim?: string;
 }
 
+export interface TaskListLabels {
+  /** The header text when `title` is not given. Defaults to "Tasks". */
+  title?: string;
+  /** The finished-step count's accessible name. Defaults to "2 of 5 done". */
+  progress?: (done: number, total: number) => string;
+}
 export interface TaskListProps extends Props {
+  /** Live built-in copy: the default header and the progress name. */
+  labels?: MaybeSignal<TaskListLabels>;
+  /** Wins over `labels.title`. */
   title?: MaybeSignal<string>;
   items: MaybeSignal<readonly TaskListEntry[]>;
   /** Expanded on mount; native details owns expansion afterwards. */
@@ -58,7 +67,7 @@ function checkedProgress(value: TaskListProgress | undefined): number | undefine
  * also carries its state as text for assistive technology.
  */
 export function TaskList(
-  { title = "Tasks", items, defaultOpen = true, className, children, ref, ...props }: TaskListProps,
+  { title, labels, items, defaultOpen = true, className, children, ref, ...props }: TaskListProps,
   context: Context<typeof TaskList>,
 ) {
   void children;
@@ -108,9 +117,15 @@ export function TaskList(
           )}
           ref={context.parts.marker}
         />
-        <span ref={context.parts.title}>{title}</span>
+        <span ref={context.parts.title}>
+          {title ?? derived(() => unwrap(labels)?.title ?? "Tasks")}
+        </span>
         <span
-          aria-label={derived(() => `${done.value} of ${total.value} done`)}
+          aria-label={derived(
+            () =>
+              unwrap(labels)?.progress?.(done.value, total.value) ??
+              `${done.value} of ${total.value} done`,
+          )}
           ref={context.parts.count}
         >
           {derived(() => `${done.value}/${total.value}`)}

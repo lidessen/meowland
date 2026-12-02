@@ -172,6 +172,29 @@ const literalCopy = new RegExp(
   "gm",
 );
 
+/** Capitalized prose, the shape of built-in copy: a capital, a letter and then anything. */
+const copyText = String.raw`[A-Z][A-Za-z][^"'\n]*`;
+/** The same for a template literal. */
+const templateCopy = String.raw`[A-Z][A-Za-z][^` + "`" + String.raw`\n]*`;
+/** A quoted or template literal of capitalized prose. */
+const copyLiteral = new RegExp(
+  String.raw`"(${copyText})"|'(${copyText})'|\`(${templateCopy})\``,
+  "g",
+);
+/** A lookup on `labels`, or on the `words` alias a component resolves them into. */
+const labelsLookup = /(?:[lL]abels|\bwords)\b/;
+/** A destructured default for a label-like prop: `label = "Text"` or `"aria-label": name = "Text"`. */
+const defaultCopy = new RegExp(
+  String.raw`(?<=[{,]\s*)(?:"aria-label"\s*:\s*\w+|\w*(?:Label|Title|Placeholder|Text)|label|title|placeholder|text)\s*=\s*"(${copyText})"`,
+  "g",
+);
+/** Prose children written in JSX: `<button>Text</button>`, across lines when needed. */
+const jsxCopy = /<[A-Za-z][\w.]*(?:\s[^<>]*)?>\s*([A-Z][A-Za-z][^<>{}]*?)\s*<\//g;
+/** Prose written as a JSX expression child: `<b>{"Text"}</b>`. */
+const jsxExpressionCopy = new RegExp(String.raw`>\s*\{\s*"(${copyText})"\s*\}\s*<`, "g");
+/** A string literal given as `children`. */
+const childrenCopy = new RegExp(String.raw`\bchildren\s*[:=]\s*\{?\s*"(${copyText})"`, "g");
+
 export interface SourceFinding {
   kind: "reserved-attribute" | "literal-copy";
   detail: string;
@@ -194,6 +217,33 @@ export function auditSource(text: string, path = ""): SourceFinding[] {
     if (literalCopyAllowlist.has(`${path}|${attribute}|${value}`)) continue;
     found.push({ kind: "literal-copy", detail: `${attribute}: ${literal}`, index: match.index });
   }
+  const flag = (copy: string, index: number, detail: string) => {
+    if (literalCopyAllowlist.has(`${path}|${detail}|${copy}`)) return;
+    found.push({ kind: "literal-copy", detail: `${detail}: "${copy}"`, index });
+  };
+  // A fallback to built-in copy: `value ?? "Text"`, also through a ternary branch. A fallback after
+  // a `labels` lookup is the default of that label and stays.
+  let lineStart = 0;
+  for (const line of text.split("\n")) {
+    const operators = [...line.matchAll(/\?\?|\|\|/g)];
+    operators.forEach((operator, position) => {
+      if (labelsLookup.test(line.slice(0, operator.index))) return;
+      const end = operators[position + 1]?.index ?? line.length;
+      const tail = line.slice(operator.index + 2, end);
+      // `||` guards booleans and key names; only a literal right after it is copy.
+      const scope =
+        operator[0] === "||" ? tail.match(/^\s*(?:"[^"]*"|'[^']*'|`[^`]*`)/)?.[0] : tail;
+      for (const literal of scope?.matchAll(copyLiteral) ?? []) {
+        const copy = literal[1] ?? literal[2] ?? literal[3]!;
+        flag(copy, lineStart + operator.index, "fallback");
+      }
+    });
+    lineStart += line.length + 1;
+  }
+  for (const match of text.matchAll(defaultCopy)) flag(match[1]!, match.index, "default");
+  for (const match of text.matchAll(jsxCopy)) flag(match[1]!, match.index, "text");
+  for (const match of text.matchAll(jsxExpressionCopy)) flag(match[1]!, match.index, "text");
+  for (const match of text.matchAll(childrenCopy)) flag(match[1]!, match.index, "children");
   return found.sort((a, b) => a.index - b.index);
 }
 
@@ -391,7 +441,7 @@ export function statusMarkdown(current: Audit, oldStatus: string): string {
   const findingSummary = summary
     ? `${current.violations.length} findings (${summary})`
     : "no findings";
-  return `# Component contract status\n\nThis table is generated from the v2 static audit: ${current.components.length} component entries and ${findingSummary}. The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.\n\nThe audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness, owned JSX state, retired props that must stay typed \`never\` on the symbols that dropped them, markup props, label string props, feature booleans, hand-written system attributes (\`data-tone\`, \`data-variant\`, \`data-active\`, \`data-option-*\`, \`data-slot\`) and literal built-in copy in accessible names, placeholders, titles and announcements. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).\n\n| Component | Tier | Static v2 findings |\n| --- | --- | --- |\n${rows.join("\n")}\n`;
+  return `# Component contract status\n\nThis table is generated from the v2 static audit: ${current.components.length} component entries and ${findingSummary}. The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.\n\nThe audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness, owned JSX state, retired props that must stay typed \`never\` on the symbols that dropped them, markup props, label string props, feature booleans, hand-written system attributes (\`data-tone\`, \`data-variant\`, \`data-active\`, \`data-option-*\`, \`data-slot\`) and literal built-in copy in accessible names, placeholders, titles, announcements, fallbacks, label-like defaults and JSX text. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).\n\n| Component | Tier | Static v2 findings |\n| --- | --- | --- |\n${rows.join("\n")}\n`;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

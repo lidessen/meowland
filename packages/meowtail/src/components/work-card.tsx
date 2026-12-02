@@ -19,7 +19,14 @@ export interface WorkCardPartProps extends Props {
   render?: (props: Props, state: WorkCardState) => Child;
 }
 
+export interface WorkCardLabels {
+  /** The text of a `WorkCardAction` with no children. Defaults to "Details". */
+  action?: string;
+}
+
 export interface WorkCardProps extends WorkCardPartProps {
+  /** Live built-in copy for the card's parts. */
+  labels?: MaybeSignal<WorkCardLabels>;
   /** The host's work fact; the status label remains explicit. */
   status?: MaybeSignal<WorkStatus>;
   state?: never;
@@ -33,11 +40,12 @@ export interface WorkCardProps extends WorkCardPartProps {
 const workCardScope = createContext<{
   parts: Context<typeof WorkCard>["parts"];
   state: WorkCardState;
+  labels: MaybeSignal<WorkCardLabels> | undefined;
 } | null>(null);
 
 /** A work reference inside a conversation, exposed as one control. */
 export function WorkCard(
-  { status = "unknown", render, children, ref, ...props }: WorkCardProps,
+  { status = "unknown", labels, render, children, ref, ...props }: WorkCardProps,
   context: Context<typeof WorkCard>,
 ) {
   const state: WorkCardState = { status: derived(() => unwrap(status)) };
@@ -46,7 +54,7 @@ export function WorkCard(
     "data-status": state.status,
     ref: [composePartRef(context.parts.root), ref],
     children: (
-      <workCardScope.Provider value={{ parts: context.parts, state }}>
+      <workCardScope.Provider value={{ parts: context.parts, state, labels }}>
         {children}
       </workCardScope.Provider>
     ),
@@ -107,9 +115,13 @@ export function WorkCardDetail({ children, ...props }: WorkCardPartProps) {
   });
 }
 /** The visual affordance is part of the card control, not a separate action. */
-export function WorkCardAction({ children = "Details", ...props }: WorkCardPartProps) {
+export function WorkCardAction({ children, ...props }: WorkCardPartProps) {
+  const scope = useContext(workCardScope);
   return workCardPart("action", {
     ...props,
-    children: [children, <Icon name="chevron-right" size={14} />],
+    children: [
+      children ?? derived(() => unwrap(scope?.labels)?.action ?? "Details"),
+      <Icon name="chevron-right" size={14} />,
+    ],
   });
 }

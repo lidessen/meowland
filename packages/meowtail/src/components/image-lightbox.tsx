@@ -149,8 +149,7 @@ export interface ImageLightboxImageProps extends Props {
   src: MaybeSignal<string>;
   alt: MaybeSignal<string>;
   loading?: ImagePreviewProps["loading"];
-  loadingLabel?: ImagePreviewProps["loadingLabel"];
-  failedLabel?: ImagePreviewProps["failedLabel"];
+  labels?: ImagePreviewProps["labels"];
   onLoad?: ImagePreviewProps["onLoad"];
   onError?: ImagePreviewProps["onError"];
   render?: (props: Props, state: DialogPartState) => Child;
@@ -159,8 +158,7 @@ export function ImageLightboxImage({
   src,
   alt,
   loading,
-  loadingLabel,
-  failedLabel,
+  labels,
   onLoad,
   onError,
   render,
@@ -177,8 +175,7 @@ export function ImageLightboxImage({
         src={url}
         alt={alt}
         loading={loading}
-        loadingLabel={loadingLabel}
-        failedLabel={failedLabel}
+        labels={labels}
         onLoad={onLoad}
         onError={onError}
       />

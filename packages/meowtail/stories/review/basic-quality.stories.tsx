@@ -196,10 +196,10 @@ export const BasicQualityControlsStory = defineStory({
         <Specimen label="Inline input" align="start">
           <div style={{ width: "100%" }}>
             <ChatComposer
+              labels={{ input: "Message", submit: "Send" }}
               layout="inline"
               placeholder="Write a message…"
-              inputLabel="Message"
-              submitLabel="Send"
+
               onSubmit={(event) => event.preventDefault()}
               data-batch1="composer"
             />

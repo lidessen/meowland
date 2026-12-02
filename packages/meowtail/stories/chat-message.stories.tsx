@@ -41,7 +41,7 @@ export const ChatToolSequenceStory = defineStory({
   render: () => (
     <Measure>
       <ChatFrame>
-        <ChatMessageList ariaLabel="Tool call sequence">
+        <ChatMessageList aria-label="Tool call sequence">
           <ChatMessage role="user" author="You" surface="none">
             <ChatBubble>
               Check whether an old response still writes to the list after a request is canceled.
@@ -148,7 +148,7 @@ export const ChatToolCallActionStory = defineStory({
       <Measure>
         <Stack>
           <ChatFrame>
-            <ChatMessageList ariaLabel="The two interactions of a tool row">
+            <ChatMessageList aria-label="The two interactions of a tool row">
               <ChatToolCall
                 tool="Run command"
                 summary="bun test search/request.test.ts"
@@ -202,7 +202,7 @@ export const ChatMessageCompositionStory = defineStory({
     <Measure>
       <Stack>
         <ChatFrame>
-          <ChatMessageList ariaLabel="Message composition example">
+          <ChatMessageList aria-label="Message composition example">
             <ChatMessage role="user" author="You" timestamp="14:20" surface="none">
               <ChatMessageFooter>
                 <span>Delivered</span>
@@ -470,12 +470,12 @@ export const ChatMessageRowsStory = defineStory({
     <Measure>
       <Stack>
         <ChatFrame>
-          <ChatMessageList ariaLabel="Message list with direct children">
+          <ChatMessageList aria-label="Message list with direct children">
             <ChatMessageListContent>{rows(false)}</ChatMessageListContent>
           </ChatMessageList>
         </ChatFrame>
         <ChatFrame>
-          <ChatMessageList ariaLabel="Message list mounted row by row">
+          <ChatMessageList aria-label="Message list mounted row by row">
             <ChatMessageListContent>{rows(true)}</ChatMessageListContent>
           </ChatMessageList>
         </ChatFrame>

@@ -1,8 +1,15 @@
 import { createContext, h, useContext, type Context, type Props } from "meowjsx";
+import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { actionRowRef } from "../shared/action-row-fit";
 import { createPartScope, type PartProps } from "../internal/part-scope";
 
+export interface ChatQuestionLabels {
+  /** The text of a `ChatQuestionEyebrow` with no children. Defaults to "Needs your answer". */
+  eyebrow?: string;
+}
 export interface ChatQuestionProps extends Props {
+  /** Live built-in copy for the question's parts. */
+  labels?: MaybeSignal<ChatQuestionLabels>;
   label?: never;
   question?: never;
   description?: never;
@@ -14,6 +21,7 @@ export interface ChatQuestionProps extends Props {
 
 const question = createPartScope<Context<typeof ChatQuestion>["parts"]>("ChatQuestion");
 const questionIdContext = createContext<string | undefined>(undefined);
+const questionLabelsContext = createContext<MaybeSignal<ChatQuestionLabels> | undefined>(undefined);
 
 /**
  * A question the assistant asks the user, with choices and a written answer, composed from
@@ -22,7 +30,7 @@ const questionIdContext = createContext<string | undefined>(undefined);
  * and question lifetime belong to the host.
  */
 export function ChatQuestion(
-  { questionId, children, ref, ...props }: ChatQuestionProps,
+  { questionId, labels, children, ref, ...props }: ChatQuestionProps,
   context: Context<typeof ChatQuestion>,
 ) {
   return (
@@ -32,7 +40,9 @@ export function ChatQuestion(
       ref={[context.parts.root, ref]}
     >
       <question.Provider value={context.parts}>
-        <questionIdContext.Provider value={questionId}>{children}</questionIdContext.Provider>
+        <questionIdContext.Provider value={questionId}>
+          <questionLabelsContext.Provider value={labels}>{children}</questionLabelsContext.Provider>
+        </questionIdContext.Provider>
       </question.Provider>
     </section>
   );
@@ -45,7 +55,11 @@ ChatQuestion.meta = {
 
 /** A small label above the question; with no children it reads "Needs your answer". */
 export function ChatQuestionEyebrow({ children, ...props }: PartProps) {
-  return question.part("eyebrow", "div", { ...props, children: children ?? "Needs your answer" });
+  const labels = useContext(questionLabelsContext);
+  return question.part("eyebrow", "div", {
+    ...props,
+    children: children ?? derived(() => unwrap(labels)?.eyebrow ?? "Needs your answer"),
+  });
 }
 /** The question itself; it names the section through `questionId`. */
 export function ChatQuestionTitle(props: PartProps) {

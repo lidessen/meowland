@@ -60,7 +60,13 @@ const popoverController = defineController<PopoverController>("Popover", {
 export function createPopoverController(): PopoverController {
   return popoverController.create();
 }
+export interface PopoverLabels {
+  /** Text of a `PopoverClose` with no children. Defaults to "Close". */
+  close?: string;
+}
 export interface PopoverProps extends Props {
+  /** Live built-in copy for the popover's parts. */
+  labels?: MaybeSignal<PopoverLabels>;
   /** These v1 props are replaced by parts and content positioning. */
   role?: never;
   trigger?: never;
@@ -100,6 +106,7 @@ interface PopoverScope {
   id: string;
   state: Signal<boolean>;
   parts: Context<typeof Popover>["parts"];
+  labels: MaybeSignal<PopoverLabels> | undefined;
   contentId: WritableSignal<string>;
   titleId: WritableSignal<string | undefined>;
   descriptionId: WritableSignal<string | undefined>;
@@ -175,6 +182,7 @@ export function Popover(
     presentation = "popup",
     modal,
     controller,
+    labels,
     render,
     children,
     ref,
@@ -214,6 +222,7 @@ export function Popover(
     id,
     state,
     parts: context.parts,
+    labels,
     anchor: null,
     root: null,
     surface: null,
@@ -609,6 +618,8 @@ export function PopoverClose({ render, children, ref, ...props }: PopoverPartPro
   return render ? (
     render(bindings, { open: scope.state })
   ) : (
-    <button {...bindings}>{children ?? "Close"}</button>
+    <button {...bindings}>
+      {children ?? derived(() => unwrap(scope.labels)?.close ?? "Close")}
+    </button>
   );
 }

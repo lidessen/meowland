@@ -1,9 +1,19 @@
 import { h, type Child, type Props, type Context } from "meowjsx";
-import { signal } from "meowjsx/signal";
+import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { CodeBlock } from "./code-block";
 
+export interface JsonBlockLabels {
+  /** The disclosure's text when there are no children. Defaults to "JSON". */
+  title?: string;
+  /** The note above text that is not valid JSON. Defaults to "Invalid JSON; showing the original text.". */
+  invalid?: string;
+  /** The note above a payload that cannot be serialized. Defaults to a text-representation note. */
+  unserializable?: string;
+}
 export type JsonBlockProps = Props & {
   label?: never;
+  /** Live built-in copy: the disclosure text and the parse notes. */
+  labels?: MaybeSignal<JsonBlockLabels>;
   defaultOpen?: boolean;
   onCopy?: (text: string) => Promise<void>;
 } & ({ text: string; payload?: never } | { payload: unknown; text?: never });
@@ -12,7 +22,7 @@ export type JsonBlockProps = Props & {
  * expansion. Invalid text remains verbatim.
  */
 export function JsonBlock(
-  { text, payload, children, defaultOpen = false, onCopy, ...props }: JsonBlockProps,
+  { text, payload, children, defaultOpen = false, onCopy, labels, ...props }: JsonBlockProps,
   context: Context<typeof JsonBlock>,
 ) {
   const body = signal<Child>(null);
@@ -26,14 +36,16 @@ export function JsonBlock(
       try {
         JSON.parse(text);
       } catch {
-        error = "Invalid JSON; showing the original text.";
+        error = unwrap(labels)?.invalid ?? "Invalid JSON; showing the original text.";
       }
     } else {
       try {
         content = JSON.stringify(payload, null, 2) ?? String(payload);
       } catch {
         content = String(payload);
-        error = "Cannot serialize to JSON; showing the value's text representation.";
+        error =
+          unwrap(labels)?.unserializable ??
+          "Cannot serialize to JSON; showing the value's text representation.";
       }
     }
     body.value = [
@@ -52,7 +64,9 @@ export function JsonBlock(
       ref={[context.parts.root, props.ref]}
     >
       {[
-        <summary ref={[context.parts.summary]}>{children ?? "JSON"}</summary>,
+        <summary ref={[context.parts.summary]}>
+          {children ?? derived(() => unwrap(labels)?.title ?? "JSON")}
+        </summary>,
         <div ref={[context.parts.body]}>{body}</div>,
       ]}
     </details>

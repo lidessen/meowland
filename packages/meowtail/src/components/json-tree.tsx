@@ -3,6 +3,7 @@ import { h, type Child, type Props, type Context } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { copyTextToClipboard } from "../clipboard";
 import { Icon } from "../icons/icon";
+import { CodeBlock } from "./code-block";
 import { jsonTreeOptions } from "./json-tree.options";
 export { jsonTreeOptions } from "./json-tree.options";
 
@@ -225,7 +226,12 @@ function JsonTreeFrame(
       ) : (
         [
           <p ref={[context.parts.error]}>{result.note}</p>,
-          <pre ref={[context.parts.source]}>{result.raw}</pre>,
+          <CodeBlock
+            code={result.raw}
+            language="json"
+            onCopy={onCopy}
+            ref={context.parts.source}
+          />,
         ]
       );
   };

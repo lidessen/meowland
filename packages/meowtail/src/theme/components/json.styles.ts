@@ -112,11 +112,6 @@ export const jsonStyles = css`
     border-radius: ${uiTokens.radius.xl};
     background: ${uiTokens.surface.fill};
   }
-  ${jsonTreePartRefs.source} {
-    margin: 0;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
   ${jsonTreePartRefs.heading} {
     cursor: pointer;
     color: ${uiTokens.ink.secondary};

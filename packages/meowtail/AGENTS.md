@@ -486,6 +486,26 @@ subject, such as a page, a board or a workflow; such a story declares no `compon
 moves to another category in the catalog, move its stories' `group` and `groupOrder` in the same
 change.
 
+## Blocks
+
+A block is a complete screen a product would ship, copied into a host app as source. Blocks live in
+[blocks/](blocks/) and are listed in the typed [catalog](blocks/catalog.ts); the documentation site
+reads that list and nothing else.
+
+- Name a block `<category>-<nn>`. The number only keeps variants apart; names are stable once
+  published. Add the block to the catalog with its category, preview height, host contract and
+  files (the block's own file first, then the shared files it imports).
+- A block composes public Meowtail components and holds its own scenario data. It does not fetch,
+  persist or authorize anything, and it does not hand-write structure a component should own: a
+  missing piece goes into Meowtail first, and the block takes the simplest honest composition until
+  then.
+- Each block has one story with the id `block-<name>` that draws it inside `BlockFrame`
+  ([block-frame.tsx](stories/block-frame.tsx)). It must fit at 390, 768 and 1280 pixels with no
+  horizontal overflow and no console error; `tests/browser/blocks/block-stories.spec.ts` checks every
+  catalog block. The docs build fails for a block without a story or a category and for a listed
+  file that does not exist.
+- Product copy in a block is realistic and in English, with no development wording.
+
 ## Reuse boundaries
 
 A component in a given position has exactly one implementation owner: shared structure, interaction,

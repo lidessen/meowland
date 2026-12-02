@@ -52,9 +52,10 @@ follow their separate manual workflow.
 | File                      | What it owns                                                                            |
 | ------------------------- | --------------------------------------------------------------------------------------- |
 | `build.ts`                | The build order: discover the stories, generate the site, then build the galleries.     |
-| `blocks.ts`               | Registry block entries, installed files and their mapped preview stories.               |
-| `block-pages.tsx`         | The Blocks index, interactive previews, source pages and Markdown copies.               |
-| `block-styles.ts`         | The documentation layout for the Blocks index and previews.                             |
+| `blocks.ts`               | The block catalog joined to its stories and sources; the build checks live here.        |
+| `block-pages.tsx`         | The Blocks index and category pages, the viewer, `/view/<name>/` and Markdown copies.   |
+| `block-styles.ts`         | The documentation layout for the Blocks pages, the viewer and the themes guide.         |
+| `themes-page.tsx`         | The Themes guide: one block previewed in every theme.                                   |
 | `catalog.ts`              | The story manifest and the component registry become the component reference.           |
 | `code.ts`                 | The source of a story, sliced out of the story file at build time.                      |
 | `families.ts`             | The Meowtail component families, read from its catalog, and the reading form of a name. |
@@ -78,10 +79,10 @@ dist/
   packages/<pkg>/index.html      the package pages
   components/<kebab>/index.html  the component pages
   components-manifest.json       the component API and keyboard reference
-  blocks/index.html              the Blocks catalog
-  blocks/<name>/index.html       an installable block and its source
-  examples/<story>/index.html    the stories that compose several components
-  registry/                      the standalone registry and installer
+  blocks/index.html              the Blocks index: the featured blocks
+  blocks/<category>/index.html   one category: each block in its viewer
+  view/<name>/index.html         one block alone at page size, not a site page
+  guides/themes/index.html       the Themes guide
   playground/                     the Meowbook playground and its live canvas
   playground/slides/                the presentation playground
   llms.txt  agents.md   the agent-facing indexes
@@ -92,12 +93,12 @@ dist/
 
 The Markdown copies are for agents. A component's copy carries what its page shows minus the live
 preview: the install command, the import line, the registration, the props table, the DOM parts
-and the code of every example. A block's Markdown copy carries the registry source and its shared
-files. The [Meowland skill](../../skills/meowland/SKILL.md) and `llms.txt`
+and the code of every example. A category's Markdown copy (`/blocks/<category>.md`) carries every block in it: the host
+contract, the package dependencies, the file list and each file's source, under a `## <name>`
+heading so `/blocks/<category>.md#<name>` addresses one block. The [Meowland skill](../../skills/meowland/SKILL.md) and `llms.txt`
 point agents at them.
 
-The build also publishes `/components-manifest.json` for component lookup and
-`/registry/registry.json` for Blocks and their installable files. Component HTML, Markdown, and the
+The build also publishes `/components-manifest.json` for component lookup. Component HTML, Markdown, and the
 manifest use the same keyboard rows from the owning component declarations.
 
 ## The boundaries
@@ -115,10 +116,16 @@ manifest use the same keyboard rows from the owning component declarations.
   groups, their order and which members are parts; it never infers a part from a name and does not
   maintain another planning inventory. A documented page the families do not list goes under
   the catalog category its own stories name (region layout under "Pages and layout"), otherwise
-  under "Icons and theme", and a story that declares no `component` under "Composition examples".
-- Blocks listed at `/blocks/` join registry items to explicitly mapped stories in `blocks.ts`.
-  Previewed block stories live on their block pages; other composition stories remain under
-  `/examples/`. A block without a suitable story stays in the registry until its preview exists.
+  under "Icons and theme".
+- Blocks come from one typed catalog, `packages/meowtail/blocks/catalog.ts`: name, title,
+  description, category, preview height, host contract and files. Each block has exactly one story,
+  `block-<name>`, which the viewer's frames and `/view/<name>/` draw. The build fails for a block
+  without a story or a category, a listed file that does not exist, a `block-*` story the catalog
+  does not list and a featured block that is missing. The site installs nothing: a reader copies the
+  files into an app. Old `/blocks/<name>/`, `/registry/*` and `/examples/*` routes do not exist.
+- Stories with no `component` get no page of their own. Blocks, the Themes guide and the Meowpress
+  package guide show the ones worth reading; the playground keeps all of them and links each to its
+  page.
 - Vercel deploys this static site from the repository configuration. The GitHub build-and-lint
   workflow does not publish it, and the npm release workflow remains separate.
 

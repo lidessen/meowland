@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- Breaking: the block registry is gone. Block sources moved from `registry/blocks/` to `blocks/` with
+  a typed `blocks/catalog.ts` (name, title, description, category, preview height, host contract,
+  files and package dependencies). `registry/registry.json`, the `registry/themes/*.json` copies,
+  the published `/registry/` directory with its installer, and the `add`, `list` and `validate`
+  commands of `bun run meowland` are removed; themes ship through `meowtail/theme`, and `search` and
+  `view` read the component manifest. Blocks are host code copied from the docs site.
+- Blocks are named `<category>-<nn>` and each has one story, `block-<name>`. The console block stories
+  (`console-block-*`) became: tasks `block-list-detail-02`,
+  inbox `block-list-detail-04`, run `block-chat-04`, cells `block-table-02`, chat `block-chat-01`,
+  composer `block-chat-03`, board `block-dashboard-03`, goals `block-dashboard-04`, definitions
+  `block-list-detail-03`, system `block-dashboard-02` and form `block-settings-02`. The `app-shell` and
+  `settings-workflow` stories are replaced by `block-sidebar-02` and `block-settings-01`.
+- New blocks: `sidebar-01`, `sidebar-03`, `sidebar-04`, `docs-01` and `list-detail-01` (previews for
+  existing block sources), `dashboard-01`, `table-01`, `login-01`, `login-02`, `chat-02` and
+  `status-01`. A browser check opens every block story at three widths. The docs site shows them
+  under /blocks/ with a Preview and Code viewer; /examples/ is gone, the theme scenes moved to a
+  Themes guide and the blog scenes to the Meowpress package guide.
+
 - Breaking: component names follow UI SDK and shadcn/ui and its AI Elements, with no alias under the
   old name. Renamed: `CommandPalette` to `Command` (its trigger part `CommandOpener`), `TreeView` to
   `Tree`, `TokenField` to `TokenInput`, `Disclosure` to `Collapsible`, `EmptyState` to `Empty`,

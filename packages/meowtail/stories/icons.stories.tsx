@@ -11,7 +11,6 @@ import {
   FieldLabel,
   GithubIcon,
   Icon,
-  IconButton,
   IconSource,
   iconNames,
   SearchInput,
@@ -106,7 +105,7 @@ export const IconSizesStory = defineStory({
     "Compare the default, 16, 20, and 24px outlines with adjacent text, and check named graphics and icon buttons. Size and hit area are judged separately.",
   covers: [
     "Icon",
-    "IconButton",
+    "Button icon sizes",
     "default / 16 / 20 / 24px",
     "theme stroke",
     "Icon.label",
@@ -142,15 +141,20 @@ export const IconSizesStory = defineStory({
         <div className="workshop-row">
           <span className="workshop-note">Meowtail standard theme</span>
           <span className="workshop-icon-state-sample">
-            <IconButton aria-label="studio search" data-icon-action="studio">
+            <Button
+              variant="quiet"
+              size="icon"
+              aria-label="studio search"
+              data-icon-action="studio"
+            >
               <Icon name="search" />
-            </IconButton>
+            </Button>
             <span className="workshop-note">Available</span>
           </span>
           <span className="workshop-icon-state-sample">
-            <IconButton aria-label="studio search unavailable" disabled>
+            <Button variant="quiet" size="icon" aria-label="studio search unavailable" disabled>
               <Icon name="search" />
-            </IconButton>
+            </Button>
             <span className="workshop-note">Unavailable</span>
           </span>
         </div>

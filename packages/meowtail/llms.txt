@@ -74,7 +74,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - Avatar (avatar): A face or the initials that remain when the image is missing. Parts: root, image, initials. Options: size=small|default|large (default default).
 - Badge (badge): A non-interactive count. Parts: root. Options: variant=soft|outline|solid|quiet (default soft); tone=neutral|accent|success|warning|danger (default neutral); size=small|default (default default).
 - Breadcrumb (breadcrumb): An explicitly named path to the current location. Parts: root, list, item, link, current, separator. Options: none. Replaces: breadcrumb navigation markup.
-- Button (button): A native button by default, with independent visual treatment and color. Parts: root. Options: variant=solid|soft|outline|quiet (default solid); tone=neutral|accent|danger (default neutral); size=small|default|large (default default). Replaces: <button>.
+- Button (button): A native button by default, with independent visual treatment and color. The `icon` sizes make a square icon-only button; it needs `aria-label` or `aria-labelledby`. Parts: root. Options: variant=solid|soft|outline|quiet (default solid); tone=neutral|accent|danger (default neutral); size=small|default|large|icon|icon-small|icon-large (default default). Replaces: <button>.
 - Card (card): A bordered surface that groups one object's title, content and actions. Parts: root. Options: variant=auto|surface|embedded (default auto).
 - CardAction (card-action): The actions at the end of a card header. Parts: root. Options: none.
 - CardContent (card-content): The body of a card. Parts: root. Options: none.
@@ -117,7 +117,6 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - Form (form): A native form for a settings or connection task: validation stays native, values stay in the host's controls, and submission, busy state and results belong to the host. Parts: root, body, error, status, actions. Options: none. Replaces: <form>.
 - Grid (grid): Lays out children in responsive columns. Parts: root. Options: gap=none|group|section|panel (default section); rowGap=auto|none|group|section|panel (default auto); columnGap=auto|none|group|section|panel (default auto); minColumnWidth=compact|normal|wide (default normal).
 - HoverCard (hover-card): Opens a supplementary preview from a pointer, the keyboard, or a tap. Parts: root, trigger, content, copy, body, hint, feedback. Options: variant=compact|preview (default compact).
-- IconButton (icon-button): A button that shows only an icon and carries its name for assistive technology. Parts: root. Options: size=small|default|large (default default). Replaces: icon-only <button>.
 - ImageLightbox (image-lightbox): A modal image viewer using the shared native Dialog lifecycle. Parts: root, trigger, content, title, image, caption, close. Options: none.
 - ImagePreview (image-preview): Passive media display; navigation, preview activation and URL authorization belong to the host. Parts: root, image, status. Options: none.
 - Inline (inline): Lays out children in a row that wraps, with a gap from the spacing scale. Parts: root. Options: gap=none|group|section|panel (default section); rowGap=auto|none|group|section|panel (default auto); columnGap=auto|none|group|section|panel (default auto).

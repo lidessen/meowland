@@ -223,7 +223,7 @@ describe("the docs pages", () => {
     expect(html).toContain("Browse components");
     expect(html).toContain("bun add meowtail");
     expect(html).toMatch(
-      /<button(?=[^>]*aria-label="Copy install command")(?=[^>]*data-slot="icon-button")/,
+      /<button(?=[^>]*aria-label="Copy install command")(?=[^>]*data-option-button-size="icon-small")/,
     );
     expect(html.indexOf("Start building")).toBeLessThan(html.indexOf("Six packages"));
     expect(html).not.toContain("Six published packages");

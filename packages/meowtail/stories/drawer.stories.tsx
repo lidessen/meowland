@@ -14,7 +14,6 @@ import {
   DialogHeaderIdentity,
   DialogHeaderActions,
   Icon,
-  IconButton,
   NavItem,
   NavItemIcon,
   NavItemLabel,
@@ -109,9 +108,14 @@ export const DrawerStory = defineStory({
                     {
                       <DrawerClose
                         render={(bindings) => (
-                          <IconButton {...bindings} aria-label="Close navigation">
+                          <Button
+                            variant="quiet"
+                            size="icon"
+                            {...bindings}
+                            aria-label="Close navigation"
+                          >
                             <Icon name="x" />
-                          </IconButton>
+                          </Button>
                         )}
                       />
                     }

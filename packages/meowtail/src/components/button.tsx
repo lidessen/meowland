@@ -1,6 +1,7 @@
 import { composePartRef, h, type Child, type Props, type Context } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
+import { warnWithoutName } from "../internal/accessible-name";
 import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import { createAnnouncements } from "../internal/announcer";
@@ -62,7 +63,8 @@ function errorMessage(labels: ButtonProps["labels"]): string {
 }
 
 /**
- * A native button by default, with independent visual treatment and color.
+ * A native button by default, with independent visual treatment and color. The `icon` sizes make
+ * a square icon-only button; it needs `aria-label` or `aria-labelledby`.
  * @keyboard Enter, Space | Activate the default button when it is available.
  */
 export function Button(
@@ -77,11 +79,12 @@ export function Button(
     ref,
     variant: _variant,
     tone: _tone,
-    size: _size,
+    size,
     ...props
   }: ButtonProps,
   context: Context<typeof Button>,
 ) {
+  if (String(unwrap(size) ?? "").startsWith("icon")) warnWithoutName("Button", props);
   const pending = signal(false);
   const error = signal(false);
   const state = { disabled: derived(() => Boolean(unwrap(disabled))), pending, error };

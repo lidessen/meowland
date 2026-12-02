@@ -15,7 +15,7 @@ new icon joins the set together with its row, and a unit test keeps the two in s
 - **Leading, at the start of a row:** what the thing is (its type). It stays in the secondary or
   tertiary ink in every state; a state is a dot or the state badge, never a recolored icon.
 - **Trailing, at the end of a row:** what a click does (disclose, go, open elsewhere). One per row.
-- **Icon-only buttons** carry an accessible name (`IconButton label`).
+- **Icon-only buttons** carry an accessible name (`Button size="icon"` with an `aria-label`).
 - **No icon** on ordinary text buttons (only add, send and attach-style actions take one), in titles,
   badges or running prose, and never the same icon repeated on every row of one list.
 - **Size:** 16px beside body text, 14px in compact rows (tool rows, process steps), 18px for a

@@ -1,6 +1,6 @@
 # Component contract status
 
-This table is generated from the v2 static audit: 456 component entries and 2 findings (liveness: 1, missing-controller: 1). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
+This table is generated from the v2 static audit: 455 component entries and 3 findings (literal-copy: 1, liveness: 1, missing-controller: 1). The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
 
 The audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness, owned JSX state, retired props that must stay typed `never` on the symbols that dropped them, markup props, label string props, feature booleans, hand-written system attributes (`data-tone`, `data-variant`, `data-active`, `data-option-*`, `data-slot`) and literal built-in copy in accessible names, placeholders, titles, announcements, fallbacks, label-like defaults and JSX text. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).
 
@@ -58,7 +58,7 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `breadcrumb-link`                  | Experimental | None detected by these rules                      |
 | `breadcrumb-list`                  | Experimental | None detected by these rules                      |
 | `breadcrumb-separator`             | Experimental | None detected by these rules                      |
-| `button`                           | Stable       | None detected by these rules                      |
+| `button`                           | Stable       | literal-copy: `fallback: "Button"`                |
 | `card`                             | Beta         | None detected by these rules                      |
 | `card-action`                      | Beta         | None detected by these rules                      |
 | `card-content`                     | Beta         | None detected by these rules                      |
@@ -164,7 +164,6 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `hover-card-content`               | Experimental | None detected by these rules                      |
 | `hover-card-copy`                  | Experimental | None detected by these rules                      |
 | `hover-card-trigger`               | Experimental | None detected by these rules                      |
-| `icon-button`                      | Beta         | None detected by these rules                      |
 | `image-lightbox`                   | Beta         | None detected by these rules                      |
 | `image-lightbox-caption`           | Experimental | None detected by these rules                      |
 | `image-lightbox-close`             | Experimental | None detected by these rules                      |

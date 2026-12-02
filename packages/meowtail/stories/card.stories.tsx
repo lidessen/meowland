@@ -10,7 +10,6 @@ import {
   CardHeader,
   CardTitle,
   Icon,
-  IconButton,
   Stack,
   Status,
 } from "meowtail";
@@ -42,12 +41,14 @@ export const CardCompositionStory = defineStory({
               Meowland · This check keeps two changes that need your confirmation.
             </CardDescription>
             <CardAction>
-              <IconButton
+              <Button
+                variant="quiet"
+                size="icon"
                 aria-label="View project record"
                 data-card-action="Selected this project record"
               >
                 <Icon name="eye" />
-              </IconButton>
+              </Button>
             </CardAction>
           </CardHeader>
           <CardContent>

@@ -32,7 +32,7 @@ for (const scheme of ["light", "dark"]) {
     await page.mouse.move(0, 0);
     for (const selector of [
       '[data-slot="button"][data-option-button-variant="quiet"]',
-      '[data-slot="icon-button"]',
+      '[data-slot="button"][data-option-button-size^="icon"]',
     ]) {
       const enabled = page.locator(`${selector}:not(:disabled)`).first();
       const disabled = page.locator(`${selector}:disabled`).first();

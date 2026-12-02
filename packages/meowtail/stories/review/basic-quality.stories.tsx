@@ -14,7 +14,6 @@ import {
   SelectTrigger,
   SelectValue,
   Icon,
-  IconButton,
   Inline,
   Input,
   NumberInput,
@@ -53,7 +52,7 @@ export const BasicQualityControlsStory = defineStory({
   covers: [
     "single-line field padding symmetry",
     "button text/icon center",
-    "IconButton center",
+    "icon Button center",
     "Select trigger center",
     "inline composer center",
     "mixed single-line row height",
@@ -158,9 +157,9 @@ export const BasicQualityControlsStory = defineStory({
             </SegmentedControl>
             <Button variant="outline">Reset</Button>
             <Button>Apply</Button>
-            <IconButton aria-label="Refresh">
+            <Button variant="quiet" size="icon" aria-label="Refresh">
               <Icon name="refresh-cw" />
-            </IconButton>
+            </Button>
           </Inline>
         </Specimen>
 
@@ -171,9 +170,9 @@ export const BasicQualityControlsStory = defineStory({
               <Icon name="search" />
               Search
             </Button>
-            <IconButton aria-label="Search" data-batch1="icon-button">
+            <Button variant="quiet" size="icon" aria-label="Search" data-batch1="icon-button">
               <Icon name="search" />
-            </IconButton>
+            </Button>
           </div>
         </Specimen>
 

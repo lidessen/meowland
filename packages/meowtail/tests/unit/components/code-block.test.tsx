@@ -14,6 +14,8 @@ import {
 import { createMeowtail } from "../../../src/registry";
 import { mountComponent } from "./mount";
 
+const click = { detail: 1, timeStamp: 0 } as unknown as MouseEvent;
+
 test("code blocks escape executable markup and retain exact whitespace", () => {
   const html = createWebRenderer(createRuntime()).renderToHtml(
     <CodeBlock language="html" code={"<script>x()</script>\n  trailing  "} />,
@@ -55,10 +57,9 @@ test("copy preserves raw code, prevents concurrent requests and exposes failures
       await Promise.resolve();
       expect(pre.getAttribute("data-wrap")).toBe("false");
       expect(wrapButton!.getAttribute("aria-pressed")).toBe("false");
-      const copy = copyButton!.onclick as () => Promise<void>;
-      const pending = copy();
-      await copy();
-      await pending;
+      copyButton!.click();
+      copyButton!.click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       expect(copied).toEqual([code]);
       const message = fail ? "Copy failed; select the code and copy it manually." : "Copied";
       expect(view.host.querySelector('[data-slot="code-block-feedback"]')!.textContent).toBe(
@@ -169,12 +170,12 @@ test("host actions render before the built-in controls and leave wrap and copy u
   expect(unwrap(buttons[1]["aria-label"])).toBe("Soft wrap");
   expect(unwrap(buttons[2]["aria-label"])).toBe("Copy code");
   expect(unwrap(pre["data-wrap"])).toBe("false");
-  (buttons[1].onClick as () => void)();
+  (buttons[1].onClick as (event: Event) => void)(click);
   expect(unwrap(pre["data-wrap"])).toBe("true");
   expect(unwrap(buttons[1]["aria-pressed"])).toBe("true");
-  (buttons[1].onClick as () => void)();
+  (buttons[1].onClick as (event: Event) => void)(click);
   expect(unwrap(pre["data-wrap"])).toBe("false");
-  await (buttons[2].onClick as () => Promise<void>)();
+  await (buttons[2].onClick as (event: Event) => Promise<void>)(click);
   expect(copied).toEqual(["  raw\nline  "]);
 });
 
@@ -242,7 +243,8 @@ test("annotated code keeps its raw copy payload when signals change", async () =
     ).toBe(code.value);
     code.value += "appended";
     const copy = view.host.querySelector('button[aria-label="Copy code"]')! as HTMLButtonElement;
-    await (copy.onclick as () => Promise<void>)();
+    copy.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(copied).toEqual([code.value]);
     lineNumbers.value = false;
     highlighted.value = [];

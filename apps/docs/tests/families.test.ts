@@ -11,7 +11,7 @@ const CATALOG = `# Component catalog
 
 | Family | Components | Parts | Purpose |
 | --- | --- | --- | --- |
-| [Buttons](src/button.tsx) | [\`Button\`](src/button.tsx), [\`IconButton\`](src/icon-button.tsx) | — | Actions. |
+| [Buttons](src/button.tsx) | [\`Button\`](src/button.tsx), [\`Toggle\`](src/toggle.tsx) | — | Actions. |
 | [Menus](src/menu.tsx) | \`Menu\`, \`MenuButton\` | — | Commands. |
 
 ### Records and surfaces
@@ -45,7 +45,7 @@ describe("the component families", () => {
     ]);
     expect(families[0]!.members.slice(0, 2)).toEqual([
       { name: "Button", term: "Buttons", part: false },
-      { name: "IconButton", term: "Buttons", part: false },
+      { name: "Toggle", term: "Buttons", part: false },
     ]);
   });
 
@@ -95,7 +95,7 @@ describe("the component families", () => {
       },
     ]);
     const actions = catalog.navigation.find((group) => group.label === "Actions and commands")!;
-    expect(actions.entries.map((entry) => entry.label)).toEqual(["Button", "Icon Button", "Menu"]);
+    expect(actions.entries.map((entry) => entry.label)).toEqual(["Button", "Toggle", "Menu"]);
     // Only words the label does not already say are kept.
     expect(actions.entries[0]!.terms).toBe("Buttons");
 

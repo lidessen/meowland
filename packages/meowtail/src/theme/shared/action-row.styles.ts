@@ -1,3 +1,5 @@
+import type { Button } from "../../components/button";
+import { buttonOptions } from "../../components/button.options";
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
@@ -5,14 +7,13 @@ import type { Question } from "../../chat/question";
 import type { ActionRow } from "../../components/action-row";
 import type { CardFooter } from "../../components/card-footer";
 import type { DialogFooter } from "../../components/dialog";
-import type { IconButton } from "../../components/icon-button";
 import { actionRowOptions } from "../../components/action-row.options";
 import { selectorForPart } from "../selectors";
+const buttonPartRefs = parts<typeof Button>("button");
 const actionRowPartRefs = parts<typeof ActionRow>("action-row");
 const cardFooterPartRefs = parts<typeof CardFooter>("card-footer");
 const questionPartRefs = parts<typeof Question>("question");
 const dialogFooterPartRefs = parts<typeof DialogFooter>("dialog-footer");
-const iconButtonPartRefs = parts<typeof IconButton>("icon-button");
 /*
  * One rule for every row of actions: it stays on one line while it fits and stacks whole when
  * it does not (see observeActionRowFit). Stacked, each text action is a full-width line in DOM
@@ -53,7 +54,7 @@ export const actionRowStyles = css`
     flex: 1 0 100%;
     min-width: 0;
   }
-  ${rows}[data-stacked] > :where(${selectorForPart(iconButtonPartRefs.root)}) {
+  ${rows}[data-stacked] > :where(${`${selectorForPart(buttonPartRefs.root)}[${buttonOptions.attribute("size")}^="icon"]`}) {
     flex: none;
   }
 `;

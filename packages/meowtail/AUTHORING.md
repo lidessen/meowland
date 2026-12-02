@@ -16,7 +16,7 @@ anything:
 
 | shadcn/ui                                                                         | Meowtail                                                                                            |
 | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Button                                                                            | `Button` (`variant`, `tone`, `size`), `IconButton`                                                  |
+| Button                                                                            | `Button` (`variant`, `tone`, `size`; `size="icon"` for icon-only)                                   |
 | Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, CardAction | the same names                                                                                      |
 | Badge                                                                             | `Badge`, `Tag`, `Toggle`                                                                            |
 | Alert                                                                             | `Alert`                                                                                             |

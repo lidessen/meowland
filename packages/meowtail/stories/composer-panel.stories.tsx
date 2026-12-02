@@ -5,7 +5,6 @@ import {
   Button,
   ComposerPanel,
   Icon,
-  IconButton,
   MetaRow,
   Stack,
   PromptInputHint,
@@ -48,9 +47,9 @@ export const ComposerPanelStory = defineStory({
             <Icon name="arrow-up" />
           </PromptInputSubmitContent>
           <PromptInputTrailing>
-            <IconButton aria-label="Auto review">
+            <Button variant="quiet" size="icon" aria-label="Auto review">
               <Icon name="shield-check" />
-            </IconButton>
+            </Button>
             <Button variant="quiet" size="small">
               DeepSeek-V4.1-Flash <Badge tone="accent">1017</Badge>
             </Button>
@@ -68,9 +67,9 @@ export const ComposerPanelStory = defineStory({
             </MetaRow>
           </ComposerPanelMeta>
 
-          <IconButton aria-label="Add">
+          <Button variant="quiet" size="icon" aria-label="Add">
             <Icon name="plus" />
-          </IconButton>
+          </Button>
         </ComposerPanel>
       </Stack>
     </Measure>

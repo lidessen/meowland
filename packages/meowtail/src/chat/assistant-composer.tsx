@@ -12,7 +12,7 @@ import {
 } from "./prompt-input";
 import type { AssistantViewBinding } from "./assistant-controller";
 import { Attachments } from "./attachments";
-import { IconButton } from "../components/icon-button";
+import { Button } from "../components/button";
 import {
   Select,
   SelectContent,
@@ -331,7 +331,9 @@ export function AssistantComposer(
         <PromptInputTrailing>{choices}</PromptInputTrailing>
         {options.allowAttachments === false ? null : (
           <>
-            <IconButton
+            <Button
+              variant="quiet"
+              size="icon"
               aria-label={derived(() => assistantCopy.value.attach)}
               disabled={derived(() => disabled.value || attaching.value)}
               onPointerDown={(event: PointerEvent) => {
@@ -356,7 +358,7 @@ export function AssistantComposer(
               }}
             >
               <Icon name="paperclip" />
-            </IconButton>
+            </Button>
             <input
               type="file"
               multiple

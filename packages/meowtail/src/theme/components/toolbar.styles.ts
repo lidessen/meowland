@@ -1,9 +1,10 @@
+import type { Button } from "../../components/button";
+import { buttonOptions } from "../../components/button.options";
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
-import type { IconButton } from "../../components/icon-button";
 import type { Toolbar } from "../../components/toolbar";
-const iconButtonPartRefs = parts<typeof IconButton>("icon-button");
+const buttonPartRefs = parts<typeof Button>("button");
 const toolbarPartRefs = parts<typeof Toolbar>("toolbar");
 export const toolbarStyles = css`
   ${toolbarPartRefs.root} {
@@ -19,7 +20,7 @@ export const toolbarStyles = css`
     align-items: stretch;
   }
 
-  :where(${toolbarPartRefs.root} > ${iconButtonPartRefs.root}) {
+  :where(${toolbarPartRefs.root} > ${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"]) {
     flex: 0 0 auto;
   }
 

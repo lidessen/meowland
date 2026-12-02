@@ -641,7 +641,7 @@ refuses edits, and excludes the validation carrier from form constraints while a
 
 `TokenInput` enters several values with `value`, `defaultValue` and `onValueChange`. `items` supplies labels and validity for known values. Enter and separators resolve completed entries with `resolveValue`, which defaults to the trimmed text. A segmented paste proposes all completed entries together. Rejected entries stay in the draft. On an empty draft, Backspace focuses the last token, and a second Backspace requests its removal. `name` submits one native form value per selected token. `required` checks the selected values. A read-only field still submits its selection.
 
-- Basics: Button, IconButton, Card, Badge, Avatar, Input, NumberInput,
+- Basics: Button, Card, Badge, Avatar, Input, NumberInput,
   Textarea, NativeSelect, Field, SearchInput, Slider, Progress, Link, Collapsible, Accordion, Table,
   Separator, NavItem, Empty.
 - Dialogs: Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose.

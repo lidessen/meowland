@@ -1,3 +1,4 @@
+import { buttonOptions } from "../../components/button.options";
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens, chatTokens } from "../tokens";
 import type { AssistantView } from "../../chat/assistant";
@@ -11,7 +12,6 @@ import type { Message } from "../../chat/message";
 import type { MessageActions } from "../../chat/message-actions";
 import type { MessageList } from "../../chat/message-list";
 import type { Button } from "../../components/button";
-import type { IconButton } from "../../components/icon-button";
 import type { PageFrame } from "../../components/page-frame";
 import type { WorkCard } from "../../components/work-card";
 import { ui } from "../utilities";
@@ -27,7 +27,6 @@ const chatHeaderPartRefs = parts<typeof ChatHeader>("chat-header");
 const messageActionsPartRefs = parts<typeof MessageActions>("message-actions");
 const messagePartRefs = parts<typeof Message>("message");
 const messageListPartRefs = parts<typeof MessageList>("message-list");
-const iconButtonPartRefs = parts<typeof IconButton>("icon-button");
 const pageFramePartRefs = parts<typeof PageFrame>("page-frame");
 const workCardPartRefs = parts<typeof WorkCard>("work-card");
 const root = assistantViewPartRefs.root;
@@ -137,11 +136,11 @@ export const assistantStyles = css`
   ${content} [data-assistant-actions] ${messageActionsPartRefs.root} {
     gap: 2px;
   }
-  ${content} [data-assistant-actions] ${iconButtonPartRefs.root} .assistant-copy-done,
-  ${content} [data-assistant-actions] ${iconButtonPartRefs.root}[data-copied="true"] .assistant-copy-idle {
+  ${content} [data-assistant-actions] ${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"] .assistant-copy-done,
+  ${content} [data-assistant-actions] ${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"][data-copied="true"] .assistant-copy-idle {
     display: none;
   }
-  ${content} [data-assistant-actions] ${iconButtonPartRefs.root}[data-copied="true"] .assistant-copy-done {
+  ${content} [data-assistant-actions] ${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"][data-copied="true"] .assistant-copy-done {
     display: block;
   }
   /* Parts stack on the message content's prose gap, like paragraphs of one reply. */
@@ -206,14 +205,14 @@ export const assistantStyles = css`
   ${trigger} {
     display: contents;
   }
-  ${trigger} ${iconButtonPartRefs.root} .assistant-history-open,
-  ${trigger} ${iconButtonPartRefs.root}[aria-expanded="true"] .assistant-history-closed {
+  ${trigger} ${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"] .assistant-history-open,
+  ${trigger} ${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"][aria-expanded="true"] .assistant-history-closed {
     display: none;
   }
-  ${trigger} ${iconButtonPartRefs.root}[aria-expanded="true"] .assistant-history-open {
+  ${trigger} ${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"][aria-expanded="true"] .assistant-history-open {
     display: block;
   }
-  ${trigger} ${iconButtonPartRefs.root}[aria-expanded="true"] {
+  ${trigger} ${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"][aria-expanded="true"] {
     background: ${uiTokens.state.active};
     color: ${uiTokens.ink.primary};
   }

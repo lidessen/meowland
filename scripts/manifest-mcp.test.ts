@@ -54,7 +54,6 @@ describe("component manifest", () => {
     expect(keyboard("button")).toEqual([
       { keys: ["Enter", "Space"], action: "Activate the default button when it is available." },
     ]);
-    expect(keyboard("icon-button")).toEqual(keyboard("button"));
     expect(keyboard("context-menu")?.[0]?.keys).toEqual(["ContextMenu", "Shift+F10"]);
     expect(keyboard("context-menu")?.slice(1)).toEqual(keyboard("menu")?.slice(2));
     expect(entries.find((entry) => entry.name === "input")?.agentActions).toContain("setValue");

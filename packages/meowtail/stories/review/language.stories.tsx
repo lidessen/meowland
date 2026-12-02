@@ -35,7 +35,6 @@ import {
   FieldControl,
   FieldError,
   FieldLabel,
-  IconButton,
   Input,
   NavItem,
   NativeSelect,
@@ -61,7 +60,7 @@ export const DesignLanguageStory = defineStory({
   variant: "Design overview",
   description:
     "One standard theme: light and dark are explicit schemes; auto follows the system preference. Compare action hierarchy, current activity and readable states without losing input.",
-  covers: ["theme switching", "retained input", "Card", "NavItem", "Separator", "IconButton"],
+  covers: ["theme switching", "retained input", "Card", "NavItem", "Separator", "icon Button"],
   render: () => (
     <div className="language-board">
       <header className="language-heading">
@@ -273,12 +272,12 @@ export const DesignLanguageStory = defineStory({
                 </Button>
               </div>
               <Toolbar aria-label="Board tools">
-                <IconButton aria-label="Search">
+                <Button variant="quiet" size="icon" aria-label="Search">
                   <Icon name="search" />
-                </IconButton>
-                <IconButton aria-label="View file">
+                </Button>
+                <Button variant="quiet" size="icon" aria-label="View file">
                   <Icon name="file" />
-                </IconButton>
+                </Button>
                 <Separator orientation="vertical" style={{ height: "20px" }} />
                 <Button variant="quiet" aria-label="Add work">
                   Add

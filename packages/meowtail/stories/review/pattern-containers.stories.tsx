@@ -7,7 +7,6 @@ import {
   ActionRailTrailing,
   Button,
   Icon,
-  IconButton,
   MetaRow,
   Stack,
 } from "meowtail";
@@ -49,9 +48,9 @@ export const PatternContainersStory = defineStory({
             <Button variant="quiet" size="small">
               Auto review
             </Button>
-            <IconButton aria-label="Voice input">
+            <Button variant="quiet" size="icon" aria-label="Voice input">
               <Icon name="message-square" />
-            </IconButton>
+            </Button>
           </ActionRailTrailing>
           <ActionRailSubmit>
             <Button size="small" aria-label="Send message">
@@ -61,17 +60,17 @@ export const PatternContainersStory = defineStory({
         </ActionRail>
         <ActionRail aria-label="Long action rail" role="group">
           <ActionRailLeading>
-            <IconButton aria-label="Add an attachment">
+            <Button variant="quiet" size="icon" aria-label="Add an attachment">
               <Icon name="plus" />
-            </IconButton>
+            </Button>
           </ActionRailLeading>
           <ActionRailTrailing>
             <Button variant="quiet" size="small">
               A long provider or model selection to inspect
             </Button>
-            <IconButton aria-label="Voice input">
+            <Button variant="quiet" size="icon" aria-label="Voice input">
               <Icon name="message-square" />
-            </IconButton>
+            </Button>
           </ActionRailTrailing>
           <ActionRailSubmit>
             <Button size="small" aria-label="Send message">

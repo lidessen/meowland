@@ -21,7 +21,7 @@ import { StatusDot } from "../components/status-dot";
 import { workStatusLabel } from "../shared/work-status";
 import { AssistantMarkdown } from "./assistant-markdown";
 import { MessageActions } from "./message-actions";
-import { IconButton } from "../components/icon-button";
+import { Button } from "../components/button";
 import { Icon, type IconName } from "../icons/icon";
 import type {
   AssistantLabels,
@@ -220,18 +220,20 @@ function AssistantReplyActions(
     icon: IconName,
     label: ReadableSignal<string>,
   ) => (
-    <IconButton
-      size="small"
+    <Button
+      variant="quiet"
+      size="icon-small"
       aria-label={label}
       onClick={() => onMessageAction?.(value.value.id, action)}
     >
       <Icon name={icon} />
-    </IconButton>
+    </Button>
   );
   return (
     <MessageActions>
-      <IconButton
-        size="small"
+      <Button
+        variant="quiet"
+        size="icon-small"
         aria-label={derived(() => (copied.value ? labels.value.copied : labels.value.copy))}
         hidden={derived(() => !text())}
         onClick={async () => {
@@ -250,7 +252,7 @@ function AssistantReplyActions(
       >
         <Icon name="copy" className="assistant-copy-idle" />
         <Icon name="check" className="assistant-copy-done" />
-      </IconButton>
+      </Button>
       {onMessageAction
         ? [
             intent(

@@ -18,7 +18,6 @@ import {
   FieldControl,
   FieldDescription,
   FieldLabel,
-  IconButton,
   Input,
   Inline,
   Link,
@@ -100,9 +99,9 @@ const button: JSX.Element = (
   </Button>
 );
 const iconButton: JSX.Element = (
-  <IconButton aria-label="Close" size="small">
+  <Button variant="quiet" aria-label="Close" size="icon-small">
     ×
-  </IconButton>
+  </Button>
 );
 const addButton: JSX.Element = <Button className="toolbar-add">Add</Button>;
 const alert: JSX.Element = (
@@ -354,6 +353,3 @@ const composed: JSX.Element = (
 );
 
 void composed;
-
-// @ts-expect-error IconButton requires an accessible label.
-const _missingLabel = <IconButton>×</IconButton>;

@@ -15,7 +15,6 @@ import {
   createChatComposerController,
   type PromptInputProps,
   Icon,
-  IconButton,
   Grid,
   Inline,
   Item,
@@ -338,8 +337,9 @@ export function TaskComposer(props: TaskComposerProps) {
           <Inline gap="group" align="center" wrap>
             {/* With the choices, not beside the text: a narrow composer keeps the whole row for writing. */}
             {mention ? (
-              <IconButton
-                size="small"
+              <Button
+                variant="quiet"
+                size="icon-small"
                 aria-label={
                   mention.label ? `Reference ${mention.label.toLowerCase()}` : "Reference"
                 }
@@ -347,7 +347,7 @@ export function TaskComposer(props: TaskComposerProps) {
                 onClick={openMention}
               >
                 <IconSource source={AtSign} size={16} />
-              </IconButton>
+              </Button>
             ) : null}
             {inlineChoices.map((choice) => (
               <Select
@@ -384,14 +384,15 @@ export function TaskComposer(props: TaskComposerProps) {
               <Menu>
                 <MenuTrigger
                   render={(bindings) => (
-                    <IconButton
+                    <Button
+                      variant="quiet"
                       {...bindings}
-                      size="small"
+                      size="icon-small"
                       aria-label={props.more!.label}
                       disabled={busy}
                     >
                       <IconSource source={Ellipsis} size={16} />
-                    </IconButton>
+                    </Button>
                   )}
                 />
                 <MenuContent align="end">{props.more.items}</MenuContent>

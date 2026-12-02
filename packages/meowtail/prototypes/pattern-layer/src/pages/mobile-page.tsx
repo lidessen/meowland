@@ -10,7 +10,6 @@ import {
   ChatStatus,
   ComposerPanel,
   Icon,
-  IconButton,
   PageFrame,
   AppBarIdentity,
   AppBarTitle,
@@ -44,9 +43,9 @@ export function MobilePage(): Child {
               <Button variant="quiet" size="small">
                 Reconnect
               </Button>,
-              <IconButton aria-label="Conversation actions">
+              <Button variant="quiet" size="icon" aria-label="Conversation actions">
                 <Icon name="menu" />
-              </IconButton>,
+              </Button>,
             ]}
           </AppBarActions>
         </AppBar>
@@ -73,9 +72,9 @@ export function MobilePage(): Child {
             <Icon name="arrow-up" />
           </PromptInputSubmitContent>
 
-          <IconButton aria-label="Add">
+          <Button variant="quiet" size="icon" aria-label="Add">
             <Icon name="plus" />
-          </IconButton>
+          </Button>
         </ComposerPanel>
       </PageFrameFooter>
 

@@ -28,7 +28,6 @@ import {
   PromptInput,
   Inline,
   Icon,
-  IconButton,
   Grid,
   PageFrameHeader,
   PageFrameToolbar,
@@ -367,9 +366,9 @@ export const WorkspaceRegionStory = defineStory({
                     </Select>
                   </PromptInputTrailing>
 
-                  <IconButton aria-label="Add material">
+                  <Button variant="quiet" size="icon" aria-label="Add material">
                     <Icon name="plus" />
-                  </IconButton>
+                  </Button>
                 </PromptInput>,
                 surface.regions.compose!,
               ),

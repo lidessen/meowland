@@ -1,17 +1,16 @@
+import { buttonOptions } from "../../components/button.options";
 import { css, parts } from "meowcss/meowjsx";
 import { chatTokens, uiTokens, logoTokens } from "../tokens";
 import type { ChatBubble } from "../../chat/bubble";
 import type { Message } from "../../chat/message";
 import type { MessageActions } from "../../chat/message-actions";
 import type { Button } from "../../components/button";
-import type { IconButton } from "../../components/icon-button";
 import { chatBubbleOptions } from "../../chat/bubble.options";
 import { ui } from "../utilities";
 const buttonPartRefs = parts<typeof Button>("button");
 const chatBubblePartRefs = parts<typeof ChatBubble>("chat-bubble");
 const messageActionsPartRefs = parts<typeof MessageActions>("message-actions");
 const messagePartRefs = parts<typeof Message>("message");
-const iconButtonPartRefs = parts<typeof IconButton>("icon-button");
 export const messageStyles = css`
   ${messagePartRefs.root}[data-chat-role="tool"] {
     width: 100%;
@@ -243,7 +242,7 @@ export const messageStyles = css`
 
   /* Native action buttons get a quiet fallback. Registered controls keep their
   own variants, sizes and disabled feedback when composed into this slot. */
-  :where(${messageActionsPartRefs.root} button:not(${iconButtonPartRefs.root}, ${buttonPartRefs.root})) {
+  :where(${messageActionsPartRefs.root} button:not(${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"], ${buttonPartRefs.root})) {
     display: inline-flex;
     align-items: center;
     gap: ${uiTokens.space.group};
@@ -259,12 +258,12 @@ export const messageStyles = css`
     font-size: ${uiTokens.type.caption};
   }
 
-  :where(${messageActionsPartRefs.root} button:not(${iconButtonPartRefs.root}, ${buttonPartRefs.root})):hover:not(:disabled) {
+  :where(${messageActionsPartRefs.root} button:not(${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"], ${buttonPartRefs.root})):hover:not(:disabled) {
     background: ${uiTokens.state.hover};
     color: ${uiTokens.ink.secondary};
   }
 
-  ${messageActionsPartRefs.root} ${iconButtonPartRefs.root},
+  ${messageActionsPartRefs.root} ${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"],
   ${messageActionsPartRefs.root} button[aria-label]:has(> svg) {
     box-sizing: border-box;
     width: 28px;
@@ -293,7 +292,7 @@ export const messageStyles = css`
   }
 
   ${messageActionsPartRefs.root} button[aria-label]:has(> svg):hover:not(:disabled),
-  ${messageActionsPartRefs.root} ${iconButtonPartRefs.root}:hover:not(:disabled) {
+  ${messageActionsPartRefs.root} ${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"]:hover:not(:disabled) {
     background: ${uiTokens.state.hover};
     color: ${uiTokens.ink.secondary};
   }
@@ -301,7 +300,7 @@ export const messageStyles = css`
   /* A continued message groups under its turn through spacing alone. Its author
   and time stay visible so a run of consecutive replies never loses who is
   speaking; dropping the author made later deliveries read as anonymous. */
-  :where(${messageActionsPartRefs.root} button:not(${iconButtonPartRefs.root}, ${buttonPartRefs.root})):focus-visible {
+  :where(${messageActionsPartRefs.root} button:not(${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"], ${buttonPartRefs.root})):focus-visible {
     ${ui.focus.ring}
   }
 

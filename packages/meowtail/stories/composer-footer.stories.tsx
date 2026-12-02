@@ -13,7 +13,6 @@ import {
   SelectTrigger,
   SelectValue,
   Icon,
-  IconButton,
   Inline,
   Stack,
   PromptInputHint,
@@ -143,9 +142,9 @@ export const ComposerFooterStory = defineStory({
               </div>
             </PromptInputAttachments>
 
-            <IconButton aria-label="Attach files">
+            <Button variant="quiet" size="icon" aria-label="Attach files">
               <Icon name="plus" />
-            </IconButton>
+            </Button>
           </PromptInput>
           <p id="footer-help">
             Help opened: {helpCount}. Submissions: {sentCount}.

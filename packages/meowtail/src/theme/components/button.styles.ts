@@ -1,15 +1,12 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 import type { Button } from "../../components/button";
-import type { IconButton } from "../../components/icon-button";
 import { buttonOptions } from "../../components/button.options";
-import { iconButtonOptions } from "../../components/icon-button.options";
 import { ui } from "../utilities";
 const buttonPartRefs = parts<typeof Button>("button");
-const iconButtonPartRefs = parts<typeof IconButton>("icon-button");
 export const buttonStyles = css`
 /* Visual rules only. Low specificity leaves host layout composable. */
-:where(${iconButtonPartRefs.root}, ${buttonPartRefs.root}) {
+:where(${buttonPartRefs.root}) {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -31,21 +28,23 @@ export const buttonStyles = css`
     transform ${uiTokens.motion.response} ${uiTokens.motion.ease};
 }
 /* A press settles the action; themes can coordinate its offset with the resting lift. */
-:where(${iconButtonPartRefs.root}):active:not(:disabled, [aria-disabled="true"]) {
-  transform: translateY(0.5px);
-}
 :where(${buttonPartRefs.root}):active:not(:disabled, [aria-disabled="true"]) {
   transform: translateY(${uiTokens.button.pressOffset});
 }
-${iconButtonPartRefs.root} {
-  width: ${uiTokens.control.regular};
-  min-width: ${uiTokens.control.regular};
-  height: ${uiTokens.control.regular};
-  padding: 0;
-  flex-shrink: 0;
-  color: ${uiTokens.ink.secondary};
+/* The icon sizes are square and quiet by default ink: the label is the accessible name only. */
+${buttonPartRefs.root} {
+  :is(${buttonOptions.when({ size: "icon" })}, ${buttonOptions.when({ size: "icon-small" })}, ${buttonOptions.when({ size: "icon-large" })}) {
+    width: ${uiTokens.control.regular};
+    min-width: ${uiTokens.control.regular};
+    height: ${uiTokens.control.regular};
+    padding: 0;
+    flex-shrink: 0;
+  }
+  :is(${buttonOptions.when({ variant: "quiet", tone: "neutral", size: "icon" })}, ${buttonOptions.when({ variant: "quiet", tone: "neutral", size: "icon-small" })}, ${buttonOptions.when({ variant: "quiet", tone: "neutral", size: "icon-large" })}) {
+    color: ${uiTokens.ink.secondary};
+  }
 }
-:where(${iconButtonPartRefs.root}, ${buttonPartRefs.root}) svg {
+:where(${buttonPartRefs.root}) svg {
   width: ${uiTokens.icon.size};
   height: ${uiTokens.icon.size};
   flex-shrink: 0;
@@ -100,8 +99,7 @@ ${buttonPartRefs.root} {
   }
 }
 @media (hover: hover) {
-  ${iconButtonPartRefs.root}:hover:not(:disabled, [aria-disabled="true"]) {
-    background: ${uiTokens.state.hover};
+  ${buttonPartRefs.root}:is(${buttonOptions.when({ variant: "quiet", tone: "neutral", size: "icon" })}, ${buttonOptions.when({ variant: "quiet", tone: "neutral", size: "icon-small" })}, ${buttonOptions.when({ variant: "quiet", tone: "neutral", size: "icon-large" })}):hover:not(:disabled, [aria-disabled="true"]) {
     color: ${uiTokens.ink.primary};
   }
   ${buttonPartRefs.root} {
@@ -131,13 +129,13 @@ ${buttonPartRefs.root} {
     }
   }
 }
-:where(${iconButtonPartRefs.root}, ${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="quiet"], ${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="outline"]):active:not(:disabled, [aria-disabled="true"]) {
+:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="quiet"], ${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="outline"]):active:not(:disabled, [aria-disabled="true"]) {
   background: ${uiTokens.state.active};
 }
-:where(${iconButtonPartRefs.root}, ${buttonPartRefs.root}):focus-visible {
+:where(${buttonPartRefs.root}):focus-visible {
   ${ui.focus.ring}
 }
-:where(${iconButtonPartRefs.root}, ${buttonPartRefs.root}):is(:disabled, [aria-disabled="true"]) {
+:where(${buttonPartRefs.root}):is(:disabled, [aria-disabled="true"]) {
   cursor: not-allowed;
   opacity: 0.4;
 }
@@ -159,21 +157,23 @@ ${buttonPartRefs.root} {
     padding-inline: 20px;
   }
 }
-${iconButtonPartRefs.root} {
-  ${iconButtonOptions.when({ size: "small" })} {
+${buttonPartRefs.root} {
+  ${buttonOptions.when({ size: "icon-small" })} {
     width: ${uiTokens.control.small};
     min-width: ${uiTokens.control.small};
     height: ${uiTokens.control.small};
     min-height: ${uiTokens.control.small};
+    padding: 0;
     border-radius: ${uiTokens.radius.controlSmall};
   }
 }
-${iconButtonPartRefs.root} {
-  ${iconButtonOptions.when({ size: "large" })} {
+${buttonPartRefs.root} {
+  ${buttonOptions.when({ size: "icon-large" })} {
     width: ${uiTokens.control.large};
     min-width: ${uiTokens.control.large};
     height: ${uiTokens.control.large};
     min-height: ${uiTokens.control.large};
+    padding: 0;
   }
 }
 ${buttonPartRefs.root} svg {
@@ -183,7 +183,7 @@ ${buttonPartRefs.root}[aria-expanded="true"] svg:last-child {
   transform: rotate(180deg);
 }
 @media (prefers-reduced-motion: reduce) {
-  :where(${iconButtonPartRefs.root}, ${buttonPartRefs.root}) {
+  :where(${buttonPartRefs.root}) {
     transition: none;
   }
   ${buttonPartRefs.root} svg {

@@ -73,7 +73,6 @@ export const MeowtailComponent = {
   AspectRatio: "aspect-ratio",
   Tooltip: "tooltip",
   Button: "button",
-  IconButton: "icon-button",
   Toolbar: "toolbar",
   ActionRail: "action-rail",
   ActionRow: "action-row",
@@ -252,7 +251,6 @@ export const meowtailComponents = [
   Components.AspectRatio,
   Components.Tooltip,
   Components.Button,
-  Components.IconButton,
   Components.Toolbar,
   Components.ActionRail,
   Components.ActionRow,
@@ -447,7 +445,6 @@ declare module "meowjsx" {
     };
     tooltip: { parts: ComponentParts<typeof import("../components/tooltip").Tooltip> };
     button: { parts: ComponentParts<typeof import("../components/button").Button> };
-    "icon-button": { parts: ComponentParts<typeof import("../components/icon-button").IconButton> };
     toolbar: { parts: ComponentParts<typeof import("../components/toolbar").Toolbar> };
     "action-rail": { parts: ComponentParts<typeof import("../components/action-rail").ActionRail> };
     "action-row": { parts: ComponentParts<typeof import("../components/action-row").ActionRow> };

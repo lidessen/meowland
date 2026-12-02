@@ -56,7 +56,6 @@ import {
   FieldDescription,
   FieldError,
   FieldLabel,
-  IconButton,
   Input,
   Link,
   Text,
@@ -100,22 +99,22 @@ test("style option signals update normalized selections and preserve native prop
 
 test("icon and badge selections accept signals and restore per-instance defaults", () => {
   const app = web();
-  const size = signal<"small" | undefined>("small");
+  const size = signal<"icon-small" | undefined>("icon-small");
   const tone = signal<"danger" | undefined>("danger");
   const view = [
-    <IconButton aria-label="Close" size={size} disabled>
+    <Button variant="quiet" aria-label="Close" size={size} disabled>
       ×
-    </IconButton>,
+    </Button>,
     <Badge tone={tone}>{3}</Badge>,
   ];
   const html = app.renderToHtml(view);
   expect(html).toContain('aria-label="Close"');
-  expect(html).toContain('data-option-icon-button-size="small"');
+  expect(html).toContain('data-option-button-size="icon-small"');
   expect(html).toContain('data-option-badge-tone="danger"');
   size.value = undefined;
   tone.value = undefined;
   const reset = app.renderToHtml(view);
-  expect(reset).toContain('data-option-icon-button-size="default"');
+  expect(reset).toContain('data-option-button-size="default"');
   expect(reset).toContain('data-option-badge-tone="neutral"');
 });
 
@@ -167,11 +166,13 @@ test("unthemed base components preserve caller classes and native semantics", ()
           <NavItemLabel>{"Notes"}</NavItemLabel>
           <NavItemBadge>{"2"}</NavItemBadge>
         </NavItem>
-        <IconButton aria-label="Close" type="submit" disabled>
+        <Button variant="quiet" size="icon" type="submit" aria-label="Close">
           ×
-        </IconButton>
+        </Button>
         <Toolbar aria-label="Edit tools">
-          <IconButton aria-label="Search">⌕</IconButton>
+          <Button variant="quiet" size="icon" aria-label="Search">
+            ⌕
+          </Button>
         </Toolbar>
         <Button variant="quiet" size="small">
           Add
@@ -219,7 +220,7 @@ test("unthemed base components preserve caller classes and native semantics", ()
   );
   expect(html).toContain('role="separator" aria-orientation="vertical"');
   expect(html).toContain('aria-current="page"');
-  expect(html).toContain('aria-label="Close" type="submit" disabled');
+  expect(html).toContain('type="submit" aria-label="Close"');
   expect(html).toMatch(
     /<div(?=[^>]*aria-label="Edit tools")(?=[^>]*role="toolbar")(?=[^>]*aria-orientation="horizontal")/,
   );
@@ -246,7 +247,12 @@ test("registered components expose stable parts without a visual plugin", () => 
     [<Text />, ["text"]],
     [<Prose />, ["prose"]],
     [<Textarea />, ["textarea"]],
-    [<IconButton aria-label="Close">×</IconButton>, ["icon-button"]],
+    [
+      <Button variant="quiet" size="icon" aria-label="Close">
+        ×
+      </Button>,
+      ["button"],
+    ],
     [<Toolbar aria-label="Edit tools" />, ["toolbar"]],
     [<Separator />, ["separator"]],
     [
@@ -576,4 +582,23 @@ test("hover card cancels pending opens and closes when disabled changes", async 
       Object.defineProperty(globalThis, "getComputedStyle", originalGetComputedStyle);
     else Reflect.deleteProperty(globalThis, "getComputedStyle");
   }
+});
+
+test("an icon-only Button warns when it has no accessible name", () => {
+  const app = web();
+  const warn = console.warn;
+  const messages: string[] = [];
+  console.warn = (message: string) => void messages.push(message);
+  try {
+    app.renderToHtml(<Button size="icon">×</Button>);
+    app.renderToHtml(
+      <Button size="icon-small" aria-label="Close">
+        ×
+      </Button>,
+    );
+    app.renderToHtml(<Button>Save</Button>);
+  } finally {
+    console.warn = warn;
+  }
+  expect(messages).toEqual(["Button requires aria-label or aria-labelledby."]);
 });

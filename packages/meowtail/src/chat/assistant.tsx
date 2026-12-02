@@ -34,7 +34,6 @@ import { AssistantMessageView, AssistantSteps } from "./assistant-content";
 import { AssistantQuestionView } from "./assistant-question";
 import { AssistantMarkdown } from "./assistant-markdown";
 import { assistantScroll } from "./assistant-scroll";
-import { IconButton } from "../components/icon-button";
 import { Icon } from "../icons/icon";
 import {
   assistantCopy as defaultAssistantCopy,
@@ -567,7 +566,9 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
             >
               {historyEnabled ? (
                 <span hidden={derived(() => asked.value.length === 0)} ref={parts.historyTrigger}>
-                  <IconButton
+                  <Button
+                    variant="quiet"
+                    size="icon"
                     aria-label={derived(() =>
                       historyOpen.value
                         ? assistantCopy.value.closeHistory
@@ -591,7 +592,7 @@ export function AssistantView(options: AssistantViewProps, context: Context<type
                   >
                     <Icon name="history" className="assistant-history-closed" />
                     <Icon name="x" className="assistant-history-open" />
-                  </IconButton>
+                  </Button>
                 </span>
               ) : undefined}
             </AssistantComposer>

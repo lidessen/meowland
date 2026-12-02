@@ -8,9 +8,6 @@ const rules = {
   button: {
     root: { className: "ui-button" },
   },
-  "icon-button": {
-    root: { className: "ui-icon-button" },
-  },
   toolbar: {
     root: { className: "ui-toolbar" },
   },

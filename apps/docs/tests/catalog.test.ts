@@ -191,7 +191,7 @@ describe("the component catalog", () => {
   test("every component has its own path", () => {
     const catalog = buildCatalog([
       story({ id: "button", component: "Button" }),
-      story({ id: "icon-button", component: "IconButton" }),
+      story({ id: "toolbar", component: "Toolbar" }),
     ]);
     const paths = catalog.components.map((entry) => entry.path);
     expect(new Set(paths).size).toBe(paths.length);
@@ -215,7 +215,7 @@ describe("the style axes of component metadata", () => {
 
 describe("the kebab case of a name", () => {
   test("a display name becomes a URL segment", () => {
-    expect(kebabCase("IconButton")).toBe("icon-button");
+    expect(kebabCase("ItemGroup")).toBe("item-group");
     expect(kebabCase("Brand icons")).toBe("brand-icons");
     expect(kebabCase("MessageList")).toBe("message-list");
   });

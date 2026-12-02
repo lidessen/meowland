@@ -1072,7 +1072,7 @@
   {
     "name": "button",
     "symbol": "Button",
-    "description": "A native button by default, with independent visual treatment and color.",
+    "description": "A native button by default, with independent visual treatment and color. The `icon` sizes make a square icon-only button; it needs `aria-label` or `aria-labelledby`.",
     "status": "Stable",
     "parts": ["root"],
     "agentActions": ["press", "focus"],
@@ -1086,7 +1086,7 @@
         "default": "neutral"
       },
       "size": {
-        "values": ["small", "default", "large"],
+        "values": ["small", "default", "large", "icon", "icon-small", "icon-large"],
         "default": "default"
       }
     },
@@ -1137,7 +1137,7 @@
         "action": "Activate the default button when it is available."
       }
     ],
-    "examples": ["actions-matrix", "buttons", "button-sizes", "button-action"]
+    "examples": ["icon-button", "actions-matrix", "buttons", "button-sizes", "button-action"]
   },
   {
     "name": "card",
@@ -3177,43 +3177,6 @@
       }
     ],
     "examples": ["hover-card-states", "hover-card"]
-  },
-  {
-    "name": "icon-button",
-    "symbol": "IconButton",
-    "description": "A button that shows only an icon and carries its name for assistive technology.",
-    "status": "Beta",
-    "parts": ["root"],
-    "options": {
-      "size": {
-        "values": ["small", "default", "large"],
-        "default": "default"
-      }
-    },
-    "props": [
-      {
-        "name": "aria-label",
-        "type": "MaybeSignal<string>",
-        "optional": false,
-        "description": "The accessible name; a Signal keeps it live (e.g. Copy → Copied).",
-        "liveness": "signal"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props", "ThemedProps<typeof iconButtonOptions>"],
-    "behaviors": [],
-    "keyboard": [
-      {
-        "keys": ["Enter", "Space"],
-        "action": "Activate the default button when it is available."
-      }
-    ],
-    "examples": ["icon-button"]
   },
   {
     "name": "image-lightbox",

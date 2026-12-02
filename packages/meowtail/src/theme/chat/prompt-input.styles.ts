@@ -1,18 +1,19 @@
+import type { Button } from "../../components/button";
+import { buttonOptions } from "../../components/button.options";
 import { css, parts } from "meowcss/meowjsx";
 import { chatTokens, uiTokens } from "../tokens";
 import type { Attachments } from "../../chat/attachments";
 import type { PromptInput } from "../../chat/prompt-input";
 import type { ChatFrame } from "../../chat/frame";
 import type { Select } from "../../components/select";
-import type { IconButton } from "../../components/icon-button";
 import type { NativeSelect } from "../../components/native-select";
 import { promptInputOptions } from "../../chat/prompt-input.options";
 import { ui } from "../utilities";
+const buttonPartRefs = parts<typeof Button>("button");
 const attachmentsPartRefs = parts<typeof Attachments>("attachments");
 const promptInputPartRefs = parts<typeof PromptInput>("prompt-input");
 const chatFramePartRefs = parts<typeof ChatFrame>("chat-frame");
 const choiceSelectPartRefs = parts<typeof Select>("select");
-const iconButtonPartRefs = parts<typeof IconButton>("icon-button");
 const selectPartRefs = parts<typeof NativeSelect>("native-select");
 export const promptInputStyles = css`
   /* Trailing choices wrap onto another line instead of shrinking under their neighbors: a host
@@ -297,7 +298,7 @@ export const promptInputStyles = css`
     margin-inline-start: 0;
   }
 
-  ${promptInputPartRefs.actions} > ${iconButtonPartRefs.root} {
+  ${promptInputPartRefs.actions} > ${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"] {
     width: 28px;
     height: 28px;
     min-width: 28px;
@@ -405,7 +406,7 @@ export const promptInputStyles = css`
     min-height: 34px;
   }
 
-  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.actions} > ${iconButtonPartRefs.root} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.actions} > ${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"] {
     width: 32px;
     height: 32px;
     min-width: 32px;
@@ -416,7 +417,7 @@ export const promptInputStyles = css`
     color: ${uiTokens.ink.secondary};
   }
 
-  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.actions} > ${iconButtonPartRefs.root}:hover:not(:disabled) {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.actions} > ${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"]:hover:not(:disabled) {
     background: ${uiTokens.state.hover};
     color: ${uiTokens.ink.primary};
   }
@@ -509,7 +510,7 @@ export const promptInputStyles = css`
       display: contents;
     }
 
-    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.actions} > ${iconButtonPartRefs.root} {
+    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.actions} > ${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"] {
       grid-column: 1;
       grid-row: 2;
       width: 36px;
@@ -533,14 +534,14 @@ export const promptInputStyles = css`
 
     /* Any other action (a labeled button, a host control) cannot share the one writing row:
     it takes the quiet row beneath, so the text keeps its column. */
-    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.actions} > :not(${iconButtonPartRefs.root}, ${promptInputPartRefs.trailing}, ${promptInputPartRefs.submit}) {
+    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.actions} > :not(${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"], ${promptInputPartRefs.trailing}, ${promptInputPartRefs.submit}) {
       grid-column: 1 / -1;
       grid-row: 3;
       justify-self: start;
       margin-top: 2px;
     }
 
-    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.actions}:has(> :not(${iconButtonPartRefs.root}, ${promptInputPartRefs.trailing}, ${promptInputPartRefs.submit})) > ${promptInputPartRefs.trailing} {
+    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="stacked"] ${promptInputPartRefs.actions}:has(> :not(${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"], ${promptInputPartRefs.trailing}, ${promptInputPartRefs.submit})) > ${promptInputPartRefs.trailing} {
       grid-row: 4;
     }
 
@@ -597,8 +598,8 @@ export const promptInputStyles = css`
   ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.actions} {
     display: contents;
   }
-  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.actions} > ${iconButtonPartRefs.root},
-  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.trailing} ${iconButtonPartRefs.root} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.actions} > ${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"],
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.trailing} ${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"] {
     width: ${uiTokens.control.regular};
     height: ${uiTokens.control.regular};
     min-width: ${uiTokens.control.regular};
@@ -609,13 +610,13 @@ export const promptInputStyles = css`
     background: transparent;
     color: ${uiTokens.ink.secondary};
   }
-  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.actions} > ${iconButtonPartRefs.root} {
+  ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.actions} > ${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"] {
     grid-column: 1;
     grid-row: 2;
   }
   @media (hover: hover) {
-    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.actions} > ${iconButtonPartRefs.root}:hover:not(:disabled),
-    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.trailing} ${iconButtonPartRefs.root}:hover:not(:disabled) {
+    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.actions} > ${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"]:hover:not(:disabled),
+    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.trailing} ${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"]:hover:not(:disabled) {
       background: ${uiTokens.state.hover};
       color: ${uiTokens.ink.primary};
     }

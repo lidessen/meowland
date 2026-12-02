@@ -29,6 +29,9 @@ const buttonTokens = defineTokens("controls-button", {
     small: `${ui.small}`,
     default: `${ui.height}`,
     large: `${ui.large}`,
+    icon: `${ui.height}`,
+    "icon-small": `${ui.small}`,
+    "icon-large": `${ui.large}`,
   }),
 });
 const alertTokens = defineTokens("controls-alert", {

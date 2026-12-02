@@ -20,7 +20,6 @@ import {
   ChatStatus,
   Tool,
   Icon,
-  IconButton,
   AssistantMark,
   MessageAvatar,
   PromptInputHint,
@@ -57,9 +56,14 @@ export const MessagePartsStory = defineStory({
               <ChatStatus presence="waiting">Waiting for review</ChatStatus>
             </ChatHeaderStatus>
             <ChatHeaderActions>
-              <IconButton aria-label="View conversation information" data-message-info>
+              <Button
+                variant="quiet"
+                size="icon"
+                aria-label="View conversation information"
+                data-message-info
+              >
                 <Icon name="eye" />
-              </IconButton>
+              </Button>
             </ChatHeaderActions>
           </ChatHeaderControls>
         </ChatHeader>
@@ -85,9 +89,9 @@ export const MessagePartsStory = defineStory({
                 <Button variant="quiet" size="small" data-message-action="Marked this reply.">
                   Mark reply
                 </Button>
-                <IconButton aria-label="Reply details" data-message-info>
+                <Button variant="quiet" size="icon" aria-label="Reply details" data-message-info>
                   <Icon name="eye" />
-                </IconButton>
+                </Button>
                 <Button variant="quiet" size="small" disabled>
                   Waiting for check results
                 </Button>
@@ -234,9 +238,9 @@ export const ComposerRecoveryStory = defineStory({
             cleared.
           </PromptInputHint>
 
-          <IconButton aria-label="Attachments not available yet" disabled>
+          <Button variant="quiet" size="icon" aria-label="Attachments not available yet" disabled>
             <Icon name="plus" />
-          </IconButton>
+          </Button>
         </PromptInput>
         <Note data-composer-submitted>{submitted}</Note>
         <div className="workshop-row">

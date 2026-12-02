@@ -17,7 +17,6 @@ import {
   FieldControl,
   FieldLabel,
   Icon,
-  IconButton,
   Input,
   Stack,
   Inline,
@@ -102,9 +101,14 @@ export const DialogLayoutStory = defineStory({
                             <DialogClose
                               value="cancel"
                               render={(props) => (
-                                <IconButton {...props} aria-label={`Close ${name}`}>
+                                <Button
+                                  variant="quiet"
+                                  size="icon"
+                                  {...props}
+                                  aria-label={`Close ${name}`}
+                                >
                                   <Icon name="x" />
-                                </IconButton>
+                                </Button>
                               )}
                             />
                           }

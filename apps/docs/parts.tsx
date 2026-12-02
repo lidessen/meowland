@@ -7,7 +7,6 @@ import {
   CodeBlockHeading,
   CodeBlockLanguage,
   CodeBlockTitle,
-  IconButton,
   Link,
   Stack,
   Table,
@@ -16,6 +15,7 @@ import {
   TabsList,
   TabsPanel,
   TabsTab,
+  Button,
 } from "meowtail";
 import { Icon } from "meowtail/icons";
 import { styleAxes, type CatalogMeta, type CatalogStyleProps } from "./catalog";
@@ -142,15 +142,16 @@ export function InstallLine({ command }: { command: string }): Child {
       <Icon name="terminal" size={14} />
       <code data-docs-install-command="">{command}</code>
       {/* Wired by the page script; without it the command is still selectable text. */}
-      <IconButton
+      <Button
+        variant="quiet"
         className="docs-install-copy"
-        size="small"
+        size="icon-small"
         aria-label="Copy install command"
         hidden
       >
         <Icon name="copy" size={14} />
         <Icon name="check" size={14} />
-      </IconButton>
+      </Button>
     </Card>
   );
 }

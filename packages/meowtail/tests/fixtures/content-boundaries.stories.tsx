@@ -15,7 +15,6 @@ import {
   FieldError,
   FieldLabel,
   Icon,
-  IconButton,
   Input,
   ListGroup,
   ListRow,
@@ -65,9 +64,9 @@ export const ContentBoundariesStory = defineStory({
             <CardAction>
               {(["eye", "folder", "search", "settings", "list-checks"] as const).map(
                 (name, index) => (
-                  <IconButton aria-label={`Inspect ${index + 1}`}>
+                  <Button variant="quiet" size="icon" aria-label={`Inspect ${index + 1}`}>
                     <Icon name={name} />
-                  </IconButton>
+                  </Button>
                 ),
               )}
             </CardAction>
@@ -77,9 +76,9 @@ export const ContentBoundariesStory = defineStory({
               <CardHeader>
                 <CardTitle>Nested record</CardTitle>
                 <CardAction>
-                  <IconButton aria-label="Inspect nested record">
+                  <Button variant="quiet" size="icon" aria-label="Inspect nested record">
                     <Icon name="eye" />
-                  </IconButton>
+                  </Button>
                 </CardAction>
               </CardHeader>
             </Card>

@@ -1,6 +1,6 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { ActionRow, Button, IconButton } from "meowtail";
+import { ActionRow, Button } from "meowtail";
 import { Icon } from "meowtail/icons";
 import { Specimen, Specimens } from "./specimen";
 
@@ -10,12 +10,12 @@ function publishRow() {
       <Button variant="quiet">Discard draft</Button>
       <Button variant="outline">Preview changes</Button>
       <Button>Publish to workspace</Button>
-      <IconButton aria-label="Copy link">
+      <Button variant="quiet" size="icon" aria-label="Copy link">
         <Icon name="copy" />
-      </IconButton>
-      <IconButton aria-label="More actions">
+      </Button>
+      <Button variant="quiet" size="icon" aria-label="More actions">
         <Icon name="menu" />
-      </IconButton>
+      </Button>
     </ActionRow>
   );
 }

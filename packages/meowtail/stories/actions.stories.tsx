@@ -1,7 +1,7 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Button, Icon, IconButton } from "meowtail";
+import { Button, Icon } from "meowtail";
 import { Note, Specimen } from "./specimen";
 
 export const ActionMatrixStory = defineStory({
@@ -16,7 +16,7 @@ export const ActionMatrixStory = defineStory({
   covers: [
     "Button all variant × size",
     "disabled",
-    "IconButton all size",
+    "Button icon sizes",
     "Button with an add icon",
     "keyboard activation",
   ],
@@ -54,15 +54,16 @@ export const ActionMatrixStory = defineStory({
                   {label}
                 </Button>
               ))}
-              <IconButton
-                size={size}
+              <Button
+                variant="quiet"
+                size={size === "default" ? "icon" : (`icon-${size}` as const)}
                 aria-label={`${size} search`}
                 onClick={() => {
                   feedback.value = `Selected search (${size})`;
                 }}
               >
                 <Icon name="search" />
-              </IconButton>
+              </Button>
             </div>
             <div className="workshop-foundation-action-grid">
               {actions.map(([variant, tone, label]) => (
@@ -70,9 +71,14 @@ export const ActionMatrixStory = defineStory({
                   {label}
                 </Button>
               ))}
-              <IconButton size={size} aria-label={`${size} search unavailable`} disabled>
+              <Button
+                variant="quiet"
+                size={size === "default" ? "icon" : (`icon-${size}` as const)}
+                aria-label={`${size} search unavailable`}
+                disabled
+              >
                 <Icon name="search" />
-              </IconButton>
+              </Button>
             </div>
           </Specimen>
         ))}

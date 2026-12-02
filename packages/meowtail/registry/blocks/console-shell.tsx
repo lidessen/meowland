@@ -11,7 +11,6 @@ import {
   CardContent,
   CommandTrigger,
   Icon,
-  IconButton,
   Inline,
   PageFrame,
   Sidebar,
@@ -23,6 +22,7 @@ import {
   AppBarTitle,
   AppBarActions,
   PageFrameHeader,
+  Button,
 } from "meowtail";
 
 export interface ConsoleShellProps {
@@ -77,13 +77,14 @@ export function ConsoleShell(props: ConsoleShellProps, context: ComponentRenderC
             <Text variant="label">{props.workspace}</Text>
           </Inline>
           {props.onCreate ? (
-            <IconButton
-              size="small"
+            <Button
+              variant="quiet"
+              size="icon-small"
               aria-label={props.createLabel ?? "New"}
               onClick={props.onCreate}
             >
               <Icon name="plus" size={16} />
-            </IconButton>
+            </Button>
           ) : null}
         </Inline>
       </SidebarHeader>

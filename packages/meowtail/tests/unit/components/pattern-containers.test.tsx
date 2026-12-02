@@ -8,7 +8,6 @@ import {
   ActionRailTrailing,
   Button,
   Icon,
-  IconButton,
   MetaRow,
   createMeowtail,
 } from "meowtail";
@@ -24,9 +23,9 @@ test("ActionRail keeps leading, trailing and submit in named parts", () => {
   const html = web().renderToHtml(
     <ActionRail aria-label="Composer actions" role="group">
       <ActionRailSubmit>
-        <IconButton aria-label="Send">
+        <Button variant="quiet" size="icon" aria-label="Send">
           <Icon name="arrow-up" />
-        </IconButton>
+        </Button>
       </ActionRailSubmit>
       <ActionRailLeading>
         <Button>Add</Button>

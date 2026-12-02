@@ -29,7 +29,7 @@ test("shared gallery serves the UI library and no product scenes", async ({ page
 
   await page.goto("/?story=icon-button");
   await expect(
-    page.locator("#catalog").getByRole("link", { name: "IconButton", exact: true }),
+    page.locator("#catalog").getByRole("link", { name: "Button", exact: true }),
   ).toHaveCount(1);
   for (const productComponent of [
     "DashboardMessage",

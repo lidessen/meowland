@@ -8,7 +8,7 @@ async function rows(page: Page) {
       const actions = [...row.children].map((child) => {
         const rect = child.getBoundingClientRect();
         return {
-          icon: child.getAttribute("data-slot") === "icon-button",
+          icon: child.getAttribute("data-option-button-size")?.startsWith("icon") === true,
           top: Math.round(rect.top),
           width: Math.round(rect.width),
         };

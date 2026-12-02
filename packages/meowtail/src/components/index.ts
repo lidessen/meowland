@@ -102,7 +102,6 @@ export {
   type CredentialSourceLabels,
   type CredentialSourceProps,
 } from "./credential-source";
-export { IconButton, type IconButtonProps, iconButtonOptions } from "./icon-button";
 export {
   Toolbar,
   ToolbarGroup,

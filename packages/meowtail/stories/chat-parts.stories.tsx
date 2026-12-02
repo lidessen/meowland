@@ -13,8 +13,8 @@ import {
   MessageList,
   ChatStatus,
   Icon,
-  IconButton,
   Inline,
+  Button,
 } from "meowtail";
 import { Measure, Specimen, Specimens } from "./specimen";
 
@@ -119,18 +119,18 @@ export const MessageActionsStory = defineStory({
             </p>
             <MessageActionGroup>
               <MessageActions>
-                <IconButton aria-label="Copy reply">
+                <Button variant="quiet" size="icon" aria-label="Copy reply">
                   <Icon name="copy" />
-                </IconButton>
-                <IconButton aria-label="Regenerate reply">
+                </Button>
+                <Button variant="quiet" size="icon" aria-label="Regenerate reply">
                   <Icon name="refresh-cw" />
-                </IconButton>
-                <IconButton aria-label="Good reply">
+                </Button>
+                <Button variant="quiet" size="icon" aria-label="Good reply">
                   <Icon name="thumbs-up" />
-                </IconButton>
-                <IconButton aria-label="Bad reply">
+                </Button>
+                <Button variant="quiet" size="icon" aria-label="Bad reply">
                   <Icon name="thumbs-down" />
-                </IconButton>
+                </Button>
               </MessageActions>
             </MessageActionGroup>
           </Message>

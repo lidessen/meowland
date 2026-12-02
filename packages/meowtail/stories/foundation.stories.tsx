@@ -29,7 +29,6 @@ import {
   FieldLabel,
   Grid,
   Icon,
-  IconButton,
   Inline,
   Input,
   LayoutItem,
@@ -153,7 +152,7 @@ export const ButtonSizesStory = defineStory({
   variant: "Sizes and long text",
   description:
     "Small, default, and large sizes plus a longer action name to observe wrapping and hit areas on a narrow canvas.",
-  covers: ["Button", "IconButton", "small / default / large", "long label"],
+  covers: ["Button", "Button icon sizes", "small / default / large", "long label"],
   render: () => (
     <div className="workshop-stack workshop-constrained">
       {(["small", "default", "large"] as const).map((size, index) => (
@@ -166,12 +165,21 @@ export const ButtonSizesStory = defineStory({
             <Button size={size} variant="outline">
               View work outcomes
             </Button>
-            <IconButton size={size} aria-label={`${size} search`}>
+            <Button
+              variant="quiet"
+              size={size === "default" ? "icon" : (`icon-${size}` as const)}
+              aria-label={`${size} search`}
+            >
               <Icon name="search" />
-            </IconButton>
-            <IconButton size={size} aria-label={`${size} close`} disabled>
+            </Button>
+            <Button
+              variant="quiet"
+              size={size === "default" ? "icon" : (`icon-${size}` as const)}
+              aria-label={`${size} close`}
+              disabled
+            >
               <Icon name="x" />
-            </IconButton>
+            </Button>
           </div>
         </Specimen>
       ))}

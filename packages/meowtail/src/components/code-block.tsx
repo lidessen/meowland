@@ -10,7 +10,7 @@ import {
 } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { createPartScope, type PartProps } from "../internal/part-scope";
-import { IconButton } from "./icon-button";
+import { Button } from "./button";
 import { Icon } from "../icons/icon";
 import { copyTextToClipboard } from "../clipboard";
 import { createAnnouncements } from "../internal/announcer";
@@ -293,8 +293,9 @@ export function CodeBlock(
     }
   };
   const controls: Child = [
-    <IconButton
-      size="small"
+    <Button
+      variant="quiet"
+      size="icon-small"
       aria-label={derived(() => words.value.softWrap)}
       aria-pressed={wrap}
       onClick={() => {
@@ -302,9 +303,10 @@ export function CodeBlock(
       }}
     >
       <Icon name="text-wrap" />
-    </IconButton>,
-    <IconButton
-      size="small"
+    </Button>,
+    <Button
+      variant="quiet"
+      size="icon-small"
       aria-label={derived(() => (copied.value ? words.value.copied : words.value.copy))}
       aria-busy={derived(() => (copying.value ? "true" : undefined))}
       data-pending={copying}
@@ -318,7 +320,7 @@ export function CodeBlock(
       <span ref={context.parts.copiedIcon}>
         <Icon name="check" />
       </span>
-    </IconButton>,
+    </Button>,
   ];
   return (
     <ScrollArea

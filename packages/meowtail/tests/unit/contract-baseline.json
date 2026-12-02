@@ -792,11 +792,6 @@
       "source": "src/components/hover-card.tsx"
     },
     {
-      "name": "icon-button",
-      "symbol": "IconButton",
-      "source": "src/components/icon-button.tsx"
-    },
-    {
       "name": "image-lightbox",
       "symbol": "ImageLightbox",
       "source": "src/components/image-lightbox.tsx"
@@ -2283,6 +2278,11 @@
     }
   ],
   "violations": [
+    {
+      "component": "button",
+      "kind": "literal-copy",
+      "detail": "fallback: \"Button\""
+    },
     {
       "component": "image-lightbox-image",
       "kind": "liveness",

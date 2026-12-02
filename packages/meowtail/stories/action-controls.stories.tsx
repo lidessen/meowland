@@ -9,7 +9,6 @@ import {
   SelectTrigger,
   SelectValue,
   Icon,
-  IconButton,
   Input,
   Link,
   NativeSelect,
@@ -19,31 +18,31 @@ import {
 } from "meowtail";
 import { Specimen, Note } from "./specimen";
 
-export const IconButtonStory = defineStory({
+export const IconActionStory = defineStory({
   id: "icon-button",
-  title: "Icon Button · Compact actions",
+  title: "Button · Icon-only actions",
   group: "Actions and commands",
   groupOrder: 30,
-  component: "IconButton",
+  component: "Button",
   variant: "Actions and accessible names",
   description:
-    "Icon buttons keep an explicit accessible name; by default they carry one compact action and do not stuff text into an icon.",
-  covers: ["IconButton", "label", "small / default", "disabled"],
+    "Icon-only buttons keep an explicit accessible name; by default they carry one compact action and do not stuff text into an icon.",
+  covers: ["Button icon sizes", "label", "small / default", "disabled"],
   render: () => (
     <Stack gap="panel" className="workshop-constrained">
       <Toolbar aria-label="Attachment and view actions">
-        <IconButton size="small" aria-label="Add attachment">
+        <Button variant="quiet" size="icon-small" aria-label="Add attachment">
           <Icon name="paperclip" />
-        </IconButton>
-        <IconButton size="small" aria-label="Search">
+        </Button>
+        <Button variant="quiet" size="icon-small" aria-label="Search">
           <Icon name="search" />
-        </IconButton>
-        <IconButton aria-label="Open details">
+        </Button>
+        <Button variant="quiet" size="icon" aria-label="Open details">
           <Icon name="arrow-up-right" />
-        </IconButton>
-        <IconButton aria-label="Unavailable action" disabled>
+        </Button>
+        <Button variant="quiet" size="icon" aria-label="Unavailable action" disabled>
           <Icon name="settings" />
-        </IconButton>
+        </Button>
       </Toolbar>
       <Note>
         Pointer users see an icon; screen reader and keyboard users get an explicit action name.
@@ -70,9 +69,9 @@ export const ToolbarStory = defineStory({
           <Button variant="quiet" size="small">
             Mobile
           </Button>
-          <IconButton size="small" aria-label="Reset preview">
+          <Button variant="quiet" size="icon-small" aria-label="Reset preview">
             <Icon name="refresh-cw" />
-          </IconButton>
+          </Button>
         </Toolbar>
       </Specimen>
       <Specimen label="Filter and preview" align="start">
@@ -125,12 +124,12 @@ export const ToolbarStory = defineStory({
             Programmatic entry point
           </Button>
           <Toolbar aria-label="Canvas zoom">
-            <IconButton size="small" aria-label="Zoom out preview">
+            <Button variant="quiet" size="icon-small" aria-label="Zoom out preview">
               <Icon name="minus" />
-            </IconButton>
-            <IconButton size="small" aria-label="Zoom in preview">
+            </Button>
+            <Button variant="quiet" size="icon-small" aria-label="Zoom in preview">
               <Icon name="plus" />
-            </IconButton>
+            </Button>
           </Toolbar>
           <Button size="small" variant="quiet">
             Cancel editing
@@ -139,12 +138,12 @@ export const ToolbarStory = defineStory({
       </Specimen>
       <Specimen label="Vertical toolbar" align="start">
         <Toolbar aria-label="Canvas actions" orientation="vertical">
-          <IconButton size="small" aria-label="Zoom out canvas">
+          <Button variant="quiet" size="icon-small" aria-label="Zoom out canvas">
             <Icon name="minus" />
-          </IconButton>
-          <IconButton size="small" aria-label="Zoom in canvas">
+          </Button>
+          <Button variant="quiet" size="icon-small" aria-label="Zoom in canvas">
             <Icon name="plus" />
-          </IconButton>
+          </Button>
         </Toolbar>
       </Specimen>
     </Stack>

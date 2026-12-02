@@ -11,7 +11,6 @@ import {
   FieldDescription,
   FieldLabel,
   Icon,
-  IconButton,
   Inline,
   Input,
   ListGroup,
@@ -103,9 +102,14 @@ export const WorkspaceCompositionStory = defineStory({
                     <Popover id="workspace-review-options">
                       <PopoverTrigger
                         render={(bindings) => (
-                          <IconButton {...bindings} aria-label="Check options">
+                          <Button
+                            variant="quiet"
+                            size="icon"
+                            {...bindings}
+                            aria-label="Check options"
+                          >
                             <Icon name="settings" />
-                          </IconButton>
+                          </Button>
                         )}
                       />
                       <PopoverContent keepMounted>

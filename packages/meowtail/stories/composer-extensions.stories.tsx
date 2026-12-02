@@ -12,7 +12,6 @@ import {
   SelectTrigger,
   SelectValue,
   ComposerPanel,
-  IconButton,
   Icon,
   Menu,
   MenuTrigger,
@@ -25,6 +24,7 @@ import {
   PromptInputHint,
   PromptInputAttachments,
   PromptInputTrailing,
+  Button,
 } from "meowtail";
 import { Measure } from "./specimen";
 
@@ -232,14 +232,14 @@ export const ComposerExtensionsStory = defineStory({
               <Menu>
                 <MenuTrigger
                   render={(bindings) => (
-                    <IconButton
+                    <Button
                       {...bindings}
                       variant="quiet"
-                      size="small"
+                      size="icon-small"
                       aria-label="More send options"
                     >
                       <Icon name="chevron-down" />
-                    </IconButton>
+                    </Button>
                   )}
                 />
                 <MenuContent align="end">
@@ -254,9 +254,9 @@ export const ComposerExtensionsStory = defineStory({
               </Menu>
             </PromptInputTrailing>
 
-            <IconButton aria-label="Attach">
+            <Button variant="quiet" size="icon" aria-label="Attach">
               <Icon name="paperclip" />
-            </IconButton>
+            </Button>
           </ComposerPanel>
           <p id="composer-extensions-log" role="status">
             {log}

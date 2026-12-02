@@ -4,7 +4,6 @@ import {
   Button,
   ComposerPanel,
   Icon,
-  IconButton,
   MetaRow,
   PromptInputHint,
   PromptInputSubmitContent,
@@ -37,9 +36,9 @@ export function ComposerPage(): Child {
         <Button variant="quiet" size="small">
           Max <Icon name="chevron-down" />
         </Button>
-        <IconButton aria-label="Voice input">
+        <Button variant="quiet" size="icon" aria-label="Voice input">
           <Icon name="mic" />
-        </IconButton>
+        </Button>
       </PromptInputTrailing>
       <ComposerPanelMeta>
         <MetaRow align="center">
@@ -59,9 +58,9 @@ export function ComposerPage(): Child {
         </MetaRow>
       </ComposerPanelMeta>
 
-      <IconButton aria-label="Add attachment">
+      <Button variant="quiet" size="icon" aria-label="Add attachment">
         <Icon name="plus" />
-      </IconButton>
+      </Button>
       <Button variant="quiet" size="small">
         <Icon name="shield-check" /> Auto review <Icon name="chevron-down" />
       </Button>

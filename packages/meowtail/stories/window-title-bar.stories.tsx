@@ -2,11 +2,11 @@ import { h, type Child } from "meowjsx";
 import { defineStory } from "meowbook";
 import {
   Icon,
-  IconButton,
   WindowTitleBar,
   WindowTitleBarLeading,
   WindowTitleBarTitle,
   WindowTitleBarTrailing,
+  Button,
 } from "meowtail";
 import { SchemePair } from "./scheme-pair";
 
@@ -80,17 +80,17 @@ function Window({
       <WindowTitleBar>
         <WindowTitleBarLeading>
           {actions ? (
-            <IconButton size="small" aria-label="Back">
+            <Button variant="quiet" size="icon-small" aria-label="Back">
               <Icon name="chevron-left" />
-            </IconButton>
+            </Button>
           ) : null}
         </WindowTitleBarLeading>
         <WindowTitleBarTitle>{title}</WindowTitleBarTitle>
         <WindowTitleBarTrailing>
           {actions ? (
-            <IconButton size="small" aria-label="Search">
+            <Button variant="quiet" size="icon-small" aria-label="Search">
               <Icon name="search" />
-            </IconButton>
+            </Button>
           ) : null}
         </WindowTitleBarTrailing>
       </WindowTitleBar>
@@ -173,9 +173,9 @@ export const WindowTitleBarRoomStory = defineStory({
           <WindowTitleBar>
             <WindowTitleBarTitle>No shell variables · Fallback</WindowTitleBarTitle>
             <WindowTitleBarTrailing>
-              <IconButton size="small" aria-label="Search">
+              <Button variant="quiet" size="icon-small" aria-label="Search">
                 <Icon name="search" />
-              </IconButton>
+              </Button>
             </WindowTitleBarTrailing>
           </WindowTitleBar>
         </div>

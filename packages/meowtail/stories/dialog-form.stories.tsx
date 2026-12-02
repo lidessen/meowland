@@ -20,7 +20,6 @@ import {
   FieldControl,
   FieldLabel,
   Icon,
-  IconButton,
   Input,
   PageFrameHeader,
 } from "meowtail";
@@ -79,9 +78,9 @@ export const DialogFormStory = defineStory({
                     <DialogClose
                       value="cancel"
                       render={(props) => (
-                        <IconButton {...props} aria-label="Close editing">
+                        <Button variant="quiet" size="icon" {...props} aria-label="Close editing">
                           <Icon name="x" />
-                        </IconButton>
+                        </Button>
                       )}
                     />
                   }

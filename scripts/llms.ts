@@ -45,7 +45,6 @@ const equivalents: Record<string, string> = {
 };
 const replacements: Record<string, string> = {
   Button: "<button>",
-  IconButton: "icon-only <button>",
   Link: "<a>",
   Input: "<input>",
   NumberInput: '<input type="number">',

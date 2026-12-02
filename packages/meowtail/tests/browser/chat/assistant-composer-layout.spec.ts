@@ -92,7 +92,9 @@ test("the bar composer keeps its trailing choices on one row beside send", async
       .locator('[data-slot="prompt-input-trailing"]')
       .evaluate((trailing) => {
         const model = trailing.querySelector('[data-slot="select-trigger"]')!;
-        const history = trailing.querySelector('[data-slot="icon-button"]')!;
+        const history = trailing.querySelector(
+          '[data-slot="button"][data-option-button-size^="icon"]',
+        )!;
         const center = (element: Element) => {
           const bounds = element.getBoundingClientRect();
           return bounds.y + bounds.height / 2;

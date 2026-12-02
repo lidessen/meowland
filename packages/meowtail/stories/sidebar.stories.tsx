@@ -4,7 +4,6 @@ import { defineStory } from "meowbook";
 import {
   CommandTrigger,
   Icon,
-  IconButton,
   Inline,
   Sidebar,
   SidebarFooter,
@@ -12,6 +11,7 @@ import {
   SidebarSearch,
   StatusDot,
   Text,
+  Button,
 } from "meowtail";
 
 export const SidebarStory = defineStory({
@@ -38,9 +38,14 @@ export const SidebarStory = defineStory({
         <SidebarHeader>
           <Icon name="box" size={18} />
           <Text variant="label">Workcells</Text>
-          <IconButton size="small" aria-label="New task" style={{ marginInlineStart: "auto" }}>
+          <Button
+            variant="quiet"
+            size="icon-small"
+            aria-label="New task"
+            style={{ marginInlineStart: "auto" }}
+          >
             <Icon name="plus" size={16} />
-          </IconButton>
+          </Button>
         </SidebarHeader>
         <SidebarSearch>
           <CommandTrigger shortcut="mod+k">Search or run a command</CommandTrigger>

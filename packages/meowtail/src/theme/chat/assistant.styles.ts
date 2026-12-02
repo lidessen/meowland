@@ -415,7 +415,7 @@ export const assistantStyles = css`
     background: ${uiTokens.surface.field};
     padding: ${uiTokens.space.group};
   }
-  ${root} ${assistantQuestionPartRefs.options} {
+  ${root} ${assistantQuestionPartRefs.list} {
     margin-bottom: ${uiTokens.space.group};
   }
   ${root} [hidden] {

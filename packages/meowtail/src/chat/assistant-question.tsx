@@ -62,7 +62,7 @@ export function AssistantQuestionView(
         <ChatQuestionTitle>{derived(() => value.value.title)}</ChatQuestionTitle>
         <ChatQuestionDescription>{derived(() => value.value.description)}</ChatQuestionDescription>
         <ChatQuestionContent>
-          <div hidden={derived(() => !value.value.options?.length)} ref={parts.options}>
+          <div hidden={derived(() => !value.value.options?.length)} ref={parts.list}>
             <NativeSelect
               value={answer}
               disabled={disabled}
@@ -141,5 +141,5 @@ export function AssistantQuestionView(
 }
 AssistantQuestionView.meta = {
   name: "assistant-question",
-  parts: ["root", "answer", "options"],
+  parts: ["root", "answer", "list"],
 } as const;

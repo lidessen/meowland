@@ -123,11 +123,20 @@ parts the composition API uses.
 - Part names follow one vocabulary: the root is the component; layers over the page are
   `Content`; regions in the flow are `Panel`; opening parts are `Trigger`; collection members are
   `Item`; fixed names are `Indicator`, `Arrow`, `Title`, `Description`, `Label`, `GroupLabel`,
-  `Separator` and `Close`.
+  `Separator` and `Close`. Four more names cover the structure that remains:
+  - `Body`: a component's main content region inside its own surface, beside a header or footer.
+  - `List`: the container of a component's items (`TabsList`, the list of a `Pagination`).
+  - `Row`: one horizontal line inside an item or a record (a tree item's row, a table row).
+  - `Option`: a choice in a listbox or a native select (`NativeSelectOption`).
+
+  `surface` in `ChatComposer` and `ComposerPanel`, the bordered writing area that holds the field
+  and its actions, stays: no name above fits it, and `Panel` would read as `composer-panel-panel`.
+
 - Every part changes its element through `render`, never through `as` or a component-specific
   `href`. Setup runs once, so `render` is called once per mount, not per change. It receives the
   part's bindings and its state, and returns the element:
-  `render={(props, state) => <a {...props} href="/runs/42" />}`. The bindings include the part's
+  `render={(props, state) => <a {...props} href="/runs/42" />}`. A part that has no state calls
+  `render` with `props` only, so its callback takes one argument. The bindings include the part's
   `ref`; spreading them, or forwarding `props.ref` to the host element, is required. The state
   fields are read-only Signals, so the element binds them like any other Signal. Activating a link
   part from the keyboard calls `el.click()`, so routers and modifier keys work.

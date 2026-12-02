@@ -135,6 +135,9 @@ export function Chart(
     if (count === 0) return;
     cursor.value = Math.min(count - 1, Math.max(0, index));
   };
+  // The plot is one focusable group with a virtual cursor over its categories. No category is a
+  // focusable element, and the cursor clamps at both ends, so the roving focus engine (which moves
+  // DOM focus between registered elements and wraps) does not apply.
   const keydown = (event: KeyboardEvent) => {
     const index = cursor.value;
     const last = names.value.length - 1;

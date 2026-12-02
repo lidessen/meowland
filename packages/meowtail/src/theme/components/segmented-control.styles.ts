@@ -19,7 +19,7 @@ export const segmentedControlStyles = css`
     overflow: hidden;
     clip-path: inset(50%);
   }
-  ${part.options} {
+  ${part.list} {
     display: flex;
     gap: 2px;
     padding: ${uiTokens.control.trackInset};

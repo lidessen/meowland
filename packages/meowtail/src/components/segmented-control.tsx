@@ -63,16 +63,7 @@ export function SegmentedControl(
 }
 SegmentedControl.meta = {
   name: "segmented-control",
-  parts: [
-    "root",
-    "label",
-    "options",
-    "item",
-    "itemContent",
-    "itemLabel",
-    "itemDescription",
-    "count",
-  ],
+  parts: ["root", "label", "list", "item", "itemContent", "itemLabel", "itemDescription", "count"],
   agent: ["setValue"],
 } as const;
 
@@ -83,7 +74,7 @@ export function SegmentedControlLabel(props: SegmentedControlLabelProps) {
 /** A track holding the choices in reading order. */
 export function SegmentedControlList({ render, ref, ...props }: SegmentedControlPartProps) {
   const parts = useParts();
-  const bindings: Props = { ...props, ref: [composePartRef(parts.options), ref] };
+  const bindings: Props = { ...props, ref: [composePartRef(parts.list), ref] };
   return render ? render(bindings) : <div {...bindings} />;
 }
 /** One selectable native radio with an author-supplied item label. */

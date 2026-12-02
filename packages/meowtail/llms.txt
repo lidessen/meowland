@@ -60,6 +60,10 @@ Blocks are complete screens: host code that composes Meowtail components and kee
 - settings-01 — Settings with side navigation: Settings in sections with a side navigation and sticky save. Packages: meowjsx, meowtail; files: blocks/settings-01.tsx.
 - settings-02 — Operational form: A short operational form in a card. Packages: meowjsx, meowtail; files: blocks/form-card.tsx.
 
+### Login
+
+- login-01 — Sign-in card: A sign-in card: email, password, error and pending states. Packages: meowjsx, meowtail; files: blocks/login-01.tsx.
+
 ### Docs
 
 - docs-01 — Documentation layout: Documentation navigation, content and outline. Packages: meowjsx, meowtail; files: blocks/docs-shell.tsx, blocks/navigation-data.tsx.

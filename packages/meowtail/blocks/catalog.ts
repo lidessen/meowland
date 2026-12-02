@@ -99,7 +99,12 @@ export function blockStoryId(name: string): string {
 }
 
 /** The blocks the index shows first, in order. */
-export const featuredBlocks: readonly string[] = ["dashboard-01", "chat-01", "settings-01"];
+export const featuredBlocks: readonly string[] = [
+  "dashboard-01",
+  "chat-01",
+  "settings-01",
+  "login-01",
+];
 
 const NAVIGATION = "blocks/navigation-data.tsx";
 const CONSOLE_PARTS = "blocks/console-parts.tsx";
@@ -283,6 +288,16 @@ export const blocks: readonly BlockDefinition[] = [
     height: 640,
     host: "Supply fields and their values, submission handling, and optional cancel behavior.",
     files: ["blocks/form-card.tsx"],
+    dependencies: PACKAGES,
+  },
+  {
+    name: "login-01",
+    title: "Sign-in card",
+    description: "A sign-in card: email, password, error and pending states.",
+    category: "login",
+    height: 600,
+    host: "Supply the sign-in request, the error it returns and the links to password reset and sign-up.",
+    files: ["blocks/login-01.tsx"],
     dependencies: PACKAGES,
   },
   {

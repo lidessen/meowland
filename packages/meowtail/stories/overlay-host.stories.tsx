@@ -24,8 +24,8 @@ import {
 export const OverlayHostStory = defineStory({
   id: "overlay-host",
   title: "Toast Region · Confirmations and notifications",
-  group: "Overlays and disclosure",
-  groupOrder: 50,
+  group: "Feedback and labels",
+  groupOrder: 80,
   component: "ToastRegion",
   covers: ["OverlayHost", "AlertDialog", "ToastRegion", "queue"],
   render() {

@@ -18,10 +18,17 @@ import {
   Button,
 } from "meowtail";
 import { Icon } from "meowtail/icons";
-import { styleAxes, type CatalogMeta, type CatalogStyleProps } from "./catalog";
+import {
+  kebabCase,
+  styleAxes,
+  type CatalogComponent,
+  type CatalogMeta,
+  type CatalogStyleProps,
+} from "./catalog";
+import { displayName } from "./families";
 import { componentSlots } from "./component-theme";
 import { splitTopLevel } from "./code";
-import type { ComponentProps, KeyboardBinding } from "./props";
+import { splitSummary, type ComponentProps, type KeyboardBinding } from "./props";
 
 /** The language label of the code surface, from the source file extension. */
 function languageFor(file?: string): string | undefined {
@@ -48,7 +55,7 @@ export function Preview({
     <Card variant="surface" className={wide ? "docs-preview docs-preview-wide" : "docs-preview"}>
       <iframe
         className={tall ? "docs-preview-frame docs-preview-frame-tall" : "docs-preview-frame"}
-        src={`/gallery/canvas.html?story=${encodeURIComponent(storyId)}&embedded=1&theme=${encodeURIComponent(theme)}&liveTheme=1`}
+        src={`/playground/canvas.html?story=${encodeURIComponent(storyId)}&embedded=1&theme=${encodeURIComponent(theme)}&liveTheme=1`}
         loading="lazy"
         title={title}
       />
@@ -111,7 +118,10 @@ export function StoryExample({
           <h3 className="docs-example-title">{title}</h3>
           {description ? <p className="docs-note">{description}</p> : null}
         </div>
-        <Link className="docs-example-open" href={`/gallery/?story=${encodeURIComponent(storyId)}`}>
+        <Link
+          className="docs-quiet-link docs-example-open"
+          href={`/playground/?story=${encodeURIComponent(storyId)}`}
+        >
           Open in playground
           <Icon name="arrow-right" size={14} />
         </Link>
@@ -380,15 +390,19 @@ export function InteractionApi({ props }: { props?: ComponentProps }): Child {
         />
       </div>
     ) : null,
-    props?.dataAttributes?.length ? (
+    props?.dataAttributeDetails?.length ? (
       <div>
         <h3 className="docs-example-title">Data attributes</h3>
         <Table
           aria-label="Data attributes"
-          columns={[{ id: "attribute", header: "Attribute", resizable: false }]}
-          rows={props.dataAttributes.map((attribute) => ({
-            id: attribute,
-            cells: [<code>{attribute}</code>],
+          columns={[
+            { id: "attribute", header: "Attribute", width: 224, resizable: false },
+            { id: "part", header: "Part", width: 160, resizable: false },
+            { id: "meaning", header: "Meaning", minWidth: 240, resizable: false },
+          ]}
+          rows={props.dataAttributeDetails.map(({ name, part, meaning }) => ({
+            id: name,
+            cells: [<code>{name}</code>, <code>{part}</code>, meaning],
           }))}
         />
       </div>
@@ -417,4 +431,82 @@ export function PartList({ meta }: { meta?: CatalogMeta }): Child {
 /** A short remark under a section. */
 export function Note({ children }: { children: Child }): Child {
   return <p className="docs-note">{children}</p>;
+}
+
+/**
+ * The family parts a page documents beside the owner's DOM parts: each part's summary and props
+ * from its own source, so a part needs no page of its own.
+ */
+export function FamilyParts({
+  component,
+  props,
+}: {
+  component: CatalogComponent;
+  props?: ReadonlyMap<string, ComponentProps>;
+}): Child {
+  if (!component.parts.length) return null;
+  return (
+    <div>
+      <h3 className="docs-example-title">Family parts</h3>
+      <p className="docs-note">
+        Compose these inside {displayName(component.title)}; each is a separate export.
+      </p>
+      <Stack gap="group">
+        {component.parts.map((name) => {
+          const doc = props?.get(name);
+          const hasProps = Boolean(doc?.props.length);
+          return (
+            <details className="docs-family-part" id={kebabCase(name)}>
+              <summary>
+                <code>{name}</code>
+                {doc?.summary ? ` ${splitSummary(doc.summary).summary.replace(/`/g, "")}` : ""}
+              </summary>
+              {hasProps ? (
+                <PropsTable props={doc} />
+              ) : (
+                <Note>This part takes only native props.</Note>
+              )}
+            </details>
+          );
+        })}
+      </Stack>
+    </div>
+  );
+}
+
+/** The agent actions a component declares and how a host reaches them. */
+export function AgentNotes({ meta }: { meta?: CatalogMeta }): Child {
+  const actions = meta?.agent ?? [];
+  if (!actions.length)
+    return (
+      <Note>
+        This component declares no agent actions of its own. A bridge reads its parts from their
+        descriptors, and a native element inside it takes the DOM actions its element supports.
+      </Note>
+    );
+  return (
+    <Stack gap="group">
+      <Table
+        aria-label="Agent actions"
+        columns={[
+          { id: "action", header: "Action", width: 224, resizable: false },
+          { id: "reach", header: "Reached with", minWidth: 272, resizable: false },
+        ]}
+        rows={actions.map((action) => ({
+          id: action,
+          cells: [
+            <code>{action}</code>,
+            <code>{`bridge.act({ targetRef, type: "${action}" })`}</code>,
+          ],
+        }))}
+      />
+      <Note>
+        On the host, <code>createAgentBridge({"{ root, authorize }"})</code> from{" "}
+        <code>meowtail/agent</code> lists each mounted target with its <code>actions</code> in{" "}
+        <code>bridge.snapshot()</code>. A call checks that the target is still mounted and the
+        action is still available, and an action that changes a value goes through the same
+        cancelable change as the user's own.
+      </Note>
+    </Stack>
+  );
 }

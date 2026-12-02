@@ -69,6 +69,9 @@ const state: DocsState = {
 };
 
 const noContent = new Map();
+const realProps = await readComponentProps(
+  resolve(import.meta.dir, "../../../packages/meowtail/src"),
+);
 
 function document(path: string): string {
   return renderDocument({
@@ -252,20 +255,19 @@ describe("the docs pages", () => {
     }
   });
 
-  test("home and component index report status and displayed story coverage", () => {
+  test("home and component index report status only", () => {
     for (const path of ["", "components"]) {
       const html = page(path);
       for (const status of ["Beta", "Stable", "Experimental"]) {
         const count = catalog.components.filter((entry) => entry.status === status).length;
         expect(html).toContain(`${count} ${status}`);
       }
-      expect(html).toContain("1 own story appearances");
-      expect(html).toContain("0 borrowed story appearances");
-      expect(html).toContain("1 total story appearances");
+      // The internal story coverage figures stay out of the public pages.
+      expect(html).not.toContain("story appearances");
     }
     const index = page("components");
-    expect(index).toContain("1 own · 0 borrowed · 1 total");
-    expect(index).toContain("0 own · 0 borrowed · 0 total");
+    expect(index).not.toContain("borrowed");
+    expect(index).not.toMatch(/\d+ own/);
   });
 
   test("the HTML and Markdown references include the same source-derived interaction API", async () => {
@@ -355,7 +357,7 @@ describe("the page sequence", () => {
     expect(pager).toContain('href="/blocks/" rel="prev"');
     expect(pager).toContain("Blocks");
     expect(pager).toContain('rel="next"');
-    expect(pager).not.toContain("/gallery/");
+    expect(pager).not.toContain("/playground/");
   });
 
   test("the home page has only a next link", () => {
@@ -413,5 +415,34 @@ describe("the reader's controls", () => {
     expect(document("packages/meowtail")).toContain(
       '<kbd class="docs-search-key" aria-hidden="true">/</kbd>',
     );
+  });
+
+  test("a component page shows its status beside the title and links the package guide", () => {
+    const html = page("components/button");
+    const header = html.slice(html.indexOf("<header"), html.indexOf('id="overview"'));
+    expect(header).toContain("docs-status");
+    expect(header).toMatch(/Button[\s\S]*docs-status[\s\S]*(Beta|Stable|Experimental)/);
+    const overview = html.slice(html.indexOf('id="overview"'), html.indexOf('id="anatomy"'));
+    expect(overview).not.toContain("data-docs-install-command");
+    expect(overview).not.toContain("Buttons trigger one action.");
+    expect(overview).toContain('href="/packages/meowtail/#installation"');
+  });
+
+  test("the data attributes name their part and the agent notes list the declared actions", () => {
+    const withProps = { ...state, props: realProps };
+    const html = renderDocument({
+      theme: docsTheme,
+      catalog,
+      packages,
+      path: "components/button",
+      title: "Button",
+      trail: [{ label: "Button" }],
+      children: renderPageBody("components/button", withProps, noContent),
+    });
+    expect(html).toMatch(/aria-label="Data attributes"[\s\S]*Meaning/);
+    expect(html).toContain("Present while the part is disabled.");
+    expect(html).toContain('aria-label="Agent actions"');
+    expect(html).toContain("bridge.act({ targetRef, type: &quot;press&quot; })");
+    expect(html).not.toContain("Use <code>data-slot</code>");
   });
 });

@@ -73,7 +73,9 @@ export function BlocksIndex({ blocks }: { blocks: readonly BlockEntry[] }): Chil
                 {group.blocks.map((block) => (
                   <div className="docs-block-card">
                     <h3 className="docs-block-card-title">
-                      <Link href={`/${block.path}/`}>{block.title}</Link>
+                      <Link className="docs-quiet-link" href={`/${block.path}/`}>
+                        {block.title}
+                      </Link>
                     </h3>
                     <p className="docs-block-card-description">{block.description}</p>
                   </div>
@@ -186,8 +188,8 @@ export function BlockPage({ block }: { block: BlockEntry }): Child {
 }
 
 function BlockPreview({ block }: { block: BlockEntry }): Child {
-  const previewUrl = `/gallery/canvas.html?story=${encodeURIComponent(block.story.id)}&embedded=1&theme=standard&liveTheme=1`;
-  const fullUrl = `/gallery/canvas.html?story=${encodeURIComponent(block.story.id)}&theme=standard`;
+  const previewUrl = `/playground/canvas.html?story=${encodeURIComponent(block.story.id)}&embedded=1&theme=standard&liveTheme=1`;
+  const fullUrl = `/playground/canvas.html?story=${encodeURIComponent(block.story.id)}&theme=standard`;
   return (
     <div className="docs-block-preview" data-block-preview="" data-preview-mode="desktop">
       <div className="docs-block-preview-bar">
@@ -223,7 +225,7 @@ function BlockPreview({ block }: { block: BlockEntry }): Child {
             </Button>
           </span>
         </div>
-        <Link href={fullUrl} target="_blank">
+        <Link className="docs-quiet-link" href={fullUrl} target="_blank">
           Open full screen
         </Link>
       </div>
@@ -267,7 +269,7 @@ export function blockMarkdown(block: BlockEntry): string {
     "",
     block.description,
     "",
-    `[Open the live preview](/gallery/canvas.html?story=${encodeURIComponent(block.story.id)}&theme=standard)`,
+    `[Open the live preview](/playground/canvas.html?story=${encodeURIComponent(block.story.id)}&theme=standard)`,
     "",
     "## Connect your app",
     "",

@@ -75,7 +75,7 @@ describe("the component families", () => {
         story({ id: "scene", title: "Scene · Board", group: "Content" }),
       ],
       undefined,
-      undefined,
+      [],
       parseFamilies(CATALOG),
     );
     const groups = catalog.navigation.map((group) => group.label);
@@ -85,17 +85,19 @@ describe("the component families", () => {
     expect(groups.slice(-2)).toEqual([FOUNDATIONS_GROUP, EXAMPLE_GROUP]);
 
     const records = catalog.navigation.find((group) => group.label === "Records and surfaces")!;
-    expect(records.entries.slice(0, 2)).toEqual([
-      { href: "/components/card/", label: "Card", path: "components/card" },
-      {
-        href: "/components/card-header/",
-        label: "Card Header",
-        path: "components/card-header",
-        part: true,
-      },
-    ]);
+    // A part has no sidebar entry or page: its lead page documents it.
+    expect(records.entries.map((entry) => entry.label)).not.toContain("Card Header");
+    expect(records.entries[0]).toEqual({
+      href: "/components/card/",
+      label: "Card",
+      path: "components/card",
+    });
+    const card = catalog.components.find((component) => component.title === "Card")!;
+    expect(card.parts).toEqual(["CardHeader"]);
+    expect(card.stories.map((entry) => entry.id)).toEqual(["card", "card-header"]);
+    expect(catalog.components.some((component) => component.title === "CardHeader")).toBe(false);
     const actions = catalog.navigation.find((group) => group.label === "Actions and commands")!;
-    expect(actions.entries.map((entry) => entry.label)).toEqual(["Button", "Toggle", "Menu"]);
+    expect(actions.entries.map((entry) => entry.label)).toEqual(["Button"]);
     // Only words the label does not already say are kept.
     expect(actions.entries[0]!.terms).toBe("Buttons");
 
@@ -104,20 +106,18 @@ describe("the component families", () => {
     expect(catalog.examples[0]!.group).toBe(EXAMPLE_GROUP);
   });
 
-  test("an unlisted page keeps the catalog category its own stories name", () => {
-    const catalog = buildCatalog(
-      [
-        story({ id: "region", component: "RegionLayout", group: "Records and surfaces" }),
-        story({ id: "icons", component: "Brand icons", group: "Icons and theme" }),
-        story({ id: "card", component: "Card", group: "Records and surfaces" }),
-      ],
-      undefined,
-      undefined,
-      parseFamilies(CATALOG),
-    );
-    const group = (title: string) =>
-      catalog.components.find((component) => component.title === title)!.group;
-    expect(group("RegionLayout")).toBe("Records and surfaces");
-    expect(group("Brand icons")).toBe(FOUNDATIONS_GROUP);
+  test("a component no family lists fails the build, apart from the foundation pages", () => {
+    const build = (component: string) =>
+      buildCatalog(
+        [story({ id: "x", component, group: "Records and surfaces" })],
+        undefined,
+        [],
+        parseFamilies(CATALOG),
+      );
+    expect(() => build("RegionLayout")).toThrow("Add RegionLayout to a family");
+    expect(
+      build("Brand icons").components.find((entry) => entry.title === "Brand icons")!.group,
+    ).toBe(FOUNDATIONS_GROUP);
+    expect(build("Icon").components[0]!.group).toBe(FOUNDATIONS_GROUP);
   });
 });

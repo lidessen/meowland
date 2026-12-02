@@ -57,7 +57,7 @@ describe("the Markdown copies", () => {
     ].join("\n");
     expect(plainMarkdown(body)).toBe(
       [
-        "[Live example: Button](/gallery/?story=buttons)",
+        "[Live example: Button](/playground/?story=buttons)",
         "",
         "> Moved here.",
         "",

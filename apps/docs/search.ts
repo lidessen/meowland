@@ -65,7 +65,7 @@ export function searchEntryFor(url: string, html: string): SearchEntry | undefin
 export async function writeSearchIndex(directory: string): Promise<number> {
   const entries: SearchEntry[] = [];
   for await (const entry of new Bun.Glob("**/index.html").scan({ cwd: directory })) {
-    if (entry.startsWith("gallery/")) continue;
+    if (entry.startsWith("playground/")) continue;
     const url = "/" + entry.replace(/index\.html$/, "");
     const page = searchEntryFor(url, await Bun.file(resolve(directory, entry)).text());
     if (page) entries.push(page);

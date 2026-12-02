@@ -15,6 +15,7 @@ import {
   MousePointerClick,
   Newspaper,
   Paintbrush,
+  Palette,
   PanelsTopLeft,
   Presentation,
   Rows3,
@@ -30,9 +31,9 @@ import { EXAMPLE_GROUP, FOUNDATIONS_GROUP, UNCATEGORIZED_GROUP } from "./catalog
  */
 export const PAGE_ICONS = {
   home: House,
-  components: Blocks,
-  blocks: LayoutDashboard,
-  gallery: LayoutPanelLeft,
+  components: Shapes,
+  blocks: Blocks,
+  playground: LayoutPanelLeft,
 } satisfies Record<string, IconNode>;
 
 const PACKAGE_ICONS: Record<string, IconNode> = {
@@ -58,7 +59,7 @@ const GROUP_ICONS: Record<string, IconNode> = {
   "Content and inspection": FileText,
   "Feedback and labels": BellRing,
   "Agent and conversation": Bot,
-  [FOUNDATIONS_GROUP]: Shapes,
+  [FOUNDATIONS_GROUP]: Palette,
   [EXAMPLE_GROUP]: LayoutDashboard,
   [UNCATEGORIZED_GROUP]: CircleDashed,
 };

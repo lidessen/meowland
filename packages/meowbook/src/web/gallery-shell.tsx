@@ -280,7 +280,12 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
   context.effect(() => {
     const story = current.value;
     const name = settings.brand?.name ?? "Meowbook";
-    document.title = story ? `${rowName(story, settings)} · ${name}` : name;
+    const label = settings.brand?.tag;
+    document.title = story
+      ? `${rowName(story, settings)} · ${name}`
+      : label
+        ? `${label} · ${name}`
+        : name;
   });
   const canvasRoot = () => {
     try {

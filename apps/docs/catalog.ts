@@ -45,6 +45,11 @@ export interface CatalogComponent {
   status: ComponentStatus;
   /** Component metadata, when the component is registered. */
   meta?: CatalogMeta;
+  /**
+   * The family parts this page documents beside its own DOM parts, as export names in the order
+   * the Meowtail catalog lists them. A part has no page or sidebar entry of its own.
+   */
+  parts: string[];
   /** One line describing the component, taken from the first story that has one. */
   summary?: string;
 }
@@ -74,8 +79,6 @@ export interface NavigationEntry {
   label: string;
   /** Site path without a leading slash. */
   path: string;
-  /** True for a member the catalog lists as a part of its family, such as Card Header under Card. */
-  part?: boolean;
   /** Other words the navigation filter matches: the catalog's task term, when the label does not say it. */
   terms?: string;
 }
@@ -101,11 +104,20 @@ export const UNCATEGORIZED_GROUP = "Components without examples";
 /** The group that holds stories which compose several components. */
 export const EXAMPLE_GROUP = "Composition examples";
 
-/**
- * The group that holds documented pages the component families do not list and whose stories
- * name no catalog category: icons, brand marks and theme utilities.
- */
+/** The group that holds the icon components, the brand marks and the theme utilities. */
 export const FOUNDATIONS_GROUP = "Icons and theme";
+
+/**
+ * The documented pages that belong to no component family and sit in the foundations group:
+ * icons, brand marks and theme utilities. Every other component belongs to a family of the
+ * Meowtail component catalog, and a page for one it does not list fails the build.
+ */
+export const FOUNDATION_PAGES: ReadonlySet<string> = new Set([
+  "Icon",
+  "IconSource",
+  "Brand icons",
+  "Theme utilities",
+]);
 
 /** Turn a display name into a URL segment. */
 export function kebabCase(name: string): string {
@@ -260,6 +272,7 @@ export function buildCatalog(
       usedIn: [],
       status: registered?.status ?? "Experimental",
       meta: registered?.meta,
+      parts: [],
     });
   }
 
@@ -294,6 +307,7 @@ export function buildCatalog(
       usedIn,
       status: registered.status ?? "Experimental",
       meta: registered.meta,
+      parts: [],
     });
   }
 
@@ -315,16 +329,42 @@ export function buildCatalog(
     families.forEach((category, index) => orders.set(category.label, index));
     orders.set(FOUNDATIONS_GROUP, families.length);
     orders.set(EXAMPLE_GROUP, families.length + 1);
-    // A page the families do not list keeps the category its own stories name, such as region
-    // layout under "Pages and layout"; a borrowed scene does not decide where a page belongs.
-    const categories = new Set(families.map((category) => category.label));
-    for (const component of components)
-      component.group =
-        members.get(component.title)?.category ??
-        (component.stories.length > 0 && categories.has(component.group)
-          ? component.group
-          : FOUNDATIONS_GROUP);
+    // A page belongs to its family's category. One no family lists is a gap in the component
+    // catalog, never a place for a fallback group: only the foundation pages sit apart.
+    const unlisted: string[] = [];
+    for (const component of components) {
+      const category = members.get(component.title)?.category;
+      if (category) component.group = category;
+      else if (FOUNDATION_PAGES.has(component.title)) component.group = FOUNDATIONS_GROUP;
+      else unlisted.push(component.title);
+    }
+    if (unlisted.length > 0)
+      throw new Error(
+        `Add ${unlisted.join(", ")} to a family in packages/meowtail/COMPONENTS.md: every public component belongs to a family.`,
+      );
     for (const example of examples) example.group = EXAMPLE_GROUP;
+
+    // A family part is documented on its family's lead page: its props and its stories move
+    // there, and it keeps neither a page nor a sidebar entry.
+    const lead = new Map<string, CatalogComponent>();
+    for (const { member } of members.values()) {
+      const page = components.find((component) => component.title === member.name);
+      if (!member.part && page && !lead.has(member.term)) lead.set(member.term, page);
+    }
+    for (const component of [...components]) {
+      const member = members.get(component.title)?.member;
+      const owner = member?.part ? lead.get(member.term) : undefined;
+      if (!member || !owner) continue;
+      owner.parts.push(component.title);
+      for (const story of component.stories)
+        if (!owner.stories.some((existing) => existing.id === story.id)) owner.stories.push(story);
+      components.splice(components.indexOf(component), 1);
+    }
+    // The lead lists its parts in the order the catalog gives them.
+    for (const owner of lead.values())
+      owner.parts.sort(
+        (left, right) => (members.get(left)?.index ?? 0) - (members.get(right)?.index ?? 0),
+      );
   }
   const memberIndex = (component: CatalogComponent): number =>
     members.get(component.title)?.index ?? Number.MAX_SAFE_INTEGER;
@@ -369,7 +409,6 @@ export function buildCatalog(
         href: `/${component.path}/`,
         label: displayName(component.title),
         path: component.path,
-        ...(member?.part ? { part: true } : {}),
         ...(terms ? { terms } : {}),
       });
     }

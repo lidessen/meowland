@@ -119,12 +119,44 @@ export const docsStyles = css`
   * {
     box-sizing: border-box;
   }
-  /* Plain site links take the surrounding ink. Library parts (Link, a Button or Item rendered as a
-     link) and Prose links keep the look the theme gives them; the theme's rules carry no
-     specificity, so this reset must not reach them. */
+  /*
+   * Link rule. A link in running text (Prose, a note, a section description) reads as a link:
+   * accent ink and an underline, the look of the Link part. A link that only moves around the
+   * site (the table of contents, a card title on an index page, "Open in playground", "Open full
+   * screen", the pager) is quiet: the surrounding ink and no underline at rest, an underline on
+   * hover, and a heavier weight while it marks the current page. Plain site links take the
+   * surrounding ink. Library parts (Link, a Button or Item rendered as a link) and Prose links
+   * keep the look the theme gives them; the theme's rules carry no specificity, so this reset
+   * must not reach them.
+   */
   .docs-shell a:not(:where([data-slot], ${prose.root} a)) {
     color: inherit;
     text-decoration: none;
+  }
+  .docs-note a:not([data-slot]),
+  .docs-sections p a:not([data-slot]) {
+    color: ${uiTokens.accent.ink};
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .docs-note a:not([data-slot]):hover,
+  .docs-sections p a:not([data-slot]):hover {
+    color: ${uiTokens.ink.primary};
+  }
+  .docs-quiet-link[data-slot] {
+    color: inherit;
+    text-decoration: none;
+  }
+  .docs-quiet-link[data-slot]:hover,
+  .docs-quiet-link[data-slot]:focus-visible {
+    color: ${uiTokens.ink.primary};
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .docs-quiet-link[data-slot]:is([aria-current], [data-current]) {
+    color: ${uiTokens.ink.primary};
+    font-weight: ${uiTokens.type.weight.semibold};
   }
   :focus-visible {
     outline: 2px solid ${uiTokens.state.focus};
@@ -314,12 +346,6 @@ export const docsStyles = css`
     margin-left: 14px;
     padding-left: 6px;
     border-left: ${uiTokens.line.width} solid ${uiTokens.line.divider};
-  }
-  /* A family part sits one step in from its owner, in the quieter size. */
-  .docs-catalog ${sidebarContent.menuButton}:has(.docs-nav-part) {
-    min-height: 28px;
-    padding-inline-start: 22px;
-    font-size: ${uiTokens.type.caption};
   }
   .docs-catalog ${sidebarContent.group}:has(.docs-nav-group-icon) ${sidebarContent.menuButton}[aria-current="page"] {
     position: relative;
@@ -879,6 +905,24 @@ export const docsStyles = css`
     flex-wrap: wrap;
     align-items: baseline;
     gap: 8px 16px;
+  }
+  .docs-status {
+    margin-inline-start: 10px;
+    vertical-align: middle;
+  }
+  .docs-family-part {
+    min-width: 0;
+    padding: 8px 12px;
+    border: ${uiTokens.line.width} solid ${uiTokens.line.divider};
+    border-radius: ${uiTokens.radius.card};
+  }
+  .docs-family-part > summary {
+    cursor: pointer;
+    font-size: ${uiTokens.type.label};
+    line-height: ${uiTokens.type.line.label};
+  }
+  .docs-family-part[open] > summary {
+    margin-bottom: 10px;
   }
   .docs-example-open {
     display: inline-flex;

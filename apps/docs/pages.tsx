@@ -24,7 +24,6 @@ import type { ContentItem, SitePage } from "meowpress/build";
 import type { StoryEntry } from "meowbook";
 import {
   kebabCase,
-  storyCoverage,
   styleAxes,
   type Catalog,
   type CatalogComponent,
@@ -44,6 +43,8 @@ import {
   InteractionApi,
   KeyboardTable,
   Note,
+  AgentNotes,
+  FamilyParts,
   PartList,
   PropsTable,
   Preview,
@@ -178,7 +179,9 @@ function ReadingSections({ sections }: { sections: ReadingSection[] }): Child {
   const links = () => (
     <nav aria-label="On this page">
       {sections.map((section) => (
-        <Link href={`#${section.id}`}>{section.title}</Link>
+        <Link className="docs-quiet-link" href={`#${section.id}`}>
+          {section.title}
+        </Link>
       ))}
     </nav>
   );
@@ -214,11 +217,8 @@ function ReadingSections({ sections }: { sections: ReadingSection[] }): Child {
   );
 }
 
-function CoverageSummary({ catalog }: { catalog: Catalog }): Child {
+function StatusSummary({ catalog }: { catalog: Catalog }): Child {
   const statuses: ComponentStatus[] = ["Beta", "Stable", "Experimental"];
-  const coverage = catalog.components.map(storyCoverage);
-  const own = coverage.reduce((sum, entry) => sum + entry.ownStoryCount, 0);
-  const borrowed = coverage.reduce((sum, entry) => sum + entry.borrowedCount, 0);
   return (
     <p>
       {statuses
@@ -227,7 +227,6 @@ function CoverageSummary({ catalog }: { catalog: Catalog }): Child {
             `${catalog.components.filter((entry) => entry.status === status).length} ${status}`,
         )
         .join(" · ")}
-      {` · ${own} own story appearances · ${borrowed} borrowed story appearances · ${own + borrowed} total story appearances`}
     </p>
   );
 }
@@ -257,7 +256,13 @@ function HomePage({ state }: { state: DocsState }): Child {
               >
                 Start with Meowtail
               </Button>
-              <Link href="/packages/meowtail/#components">Browse components</Link>
+              <Button
+                size="large"
+                variant="outline"
+                render={(bindings) => <a {...bindings} href="/packages/meowtail/#components" />}
+              >
+                Browse components
+              </Button>
             </div>
           </div>
           <aside className="docs-home-route" aria-label="Start building">
@@ -284,7 +289,7 @@ function HomePage({ state }: { state: DocsState }): Child {
                 </a>
               </li>
               <li>
-                <a href="/gallery/">
+                <a href="/playground/">
                   <span className="docs-route-step">03</span>
                   <span>
                     <strong>Open the playground</strong>
@@ -328,7 +333,7 @@ function HomePage({ state }: { state: DocsState }): Child {
           <SectionDescription>{`${componentCount} components. Each one lists its style axes and DOM parts; the ones the stories cover also show a live example and the code behind it.`}</SectionDescription>
         </SectionHeader>
         <SectionContent>
-          <CoverageSummary catalog={state.catalog} />
+          <StatusSummary catalog={state.catalog} />
           {/* The two ways into the components, laid out like the packages above them. */}
           <div className="docs-package-grid">
             <a className="docs-package-link" href="/components/">
@@ -344,17 +349,17 @@ function HomePage({ state }: { state: DocsState }): Child {
                 <span className="docs-package-version">/components/</span>
               </div>
             </a>
-            <a className="docs-package-link" href="/gallery/">
+            <a className="docs-package-link" href="/playground/">
               <span className="docs-package-icon">
-                <IconSource source={PAGE_ICONS.gallery} size={18} />
+                <IconSource source={PAGE_ICONS.playground} size={18} />
               </span>
               <div>
-                <strong>Component playground</strong>
+                <strong>Playground</strong>
                 <p>
                   Every story the components declare, in one list: try each one at any width, with
                   annotations and checks.
                 </p>
-                <span className="docs-package-version">/gallery/</span>
+                <span className="docs-package-version">/playground/</span>
               </div>
             </a>
           </div>
@@ -397,7 +402,7 @@ function summaryFor(state: DocsState, path: string): string | undefined {
 function ComponentList({ state }: { state: DocsState }): Child {
   return (
     <Stack gap="panel">
-      <CoverageSummary catalog={state.catalog} />
+      <StatusSummary catalog={state.catalog} />
       {state.catalog.navigation.map((group) => (
         <div className="docs-index" id={kebabCase(group.label)}>
           <h3 className="docs-example-title docs-index-title">
@@ -413,11 +418,7 @@ function ComponentList({ state }: { state: DocsState }): Child {
                   const component = state.catalog.components.find(
                     (item) => item.path === entry.path,
                   );
-                  if (!component) return null;
-                  const coverage = storyCoverage(component);
-                  return (
-                    <div>{`${component.status} · ${coverage.ownStoryCount} own · ${coverage.borrowedCount} borrowed · ${coverage.totalCount} total`}</div>
-                  );
+                  return component ? <div>{component.status}</div> : null;
                 })()}
               </li>
             ))}
@@ -485,8 +486,8 @@ function PackagePage({
           <Note>
             This guide follows the workspace source. The version badge comes from its package
             manifest; local candidates may include APIs absent from npm. Check the repository's{" "}
-            <a href="https://github.com/lidessen/meowland#release-status">release status</a> before
-            choosing an install version.
+            <Link href="https://github.com/lidessen/meowland#release-status">release status</Link>{" "}
+            before choosing an install version.
           </Note>
         </Stack>
       ),
@@ -515,8 +516,8 @@ function PackagePage({
       title: slides ? "Presentation playground" : "Playground",
       children: (
         <Stack gap="group">
-          <Link href={slides ? "/gallery/slides/" : "/gallery/"}>
-            {slides ? "Open the presentation playground" : "Open the component playground"}
+          <Link href={slides ? "/playground/slides/" : "/playground/"}>
+            {slides ? "Open the presentation playground" : "Open the playground"}
           </Link>
           <Note>
             {slides
@@ -567,20 +568,21 @@ function ComponentPage({
       id: "overview",
       title: "Overview",
       children: (
-        <Stack gap="panel">
-          <Badge>{component.status}</Badge>
-          <p>{component.summary ?? "Component reference, examples and available metadata."}</p>
-          <div>
-            <h3 className="docs-example-title">Installation</h3>
-            <InstallLine command={componentInstall(state)} />
-          </div>
-        </Stack>
+        <p>
+          Part of the Meowtail package. Install and set it up once from the{" "}
+          <Link href={`/packages/${COMPONENT_PACKAGE}/#installation`}>package guide</Link>.
+        </p>
       ),
     },
     {
       id: "anatomy",
       title: "Anatomy",
-      children: <PartList meta={component.meta} />,
+      children: (
+        <Stack gap="panel">
+          <PartList meta={component.meta} />
+          <FamilyParts component={component} props={state.props} />
+        </Stack>
+      ),
     },
     {
       id: "usage",
@@ -695,15 +697,7 @@ function ComponentPage({
     {
       id: "agent-notes",
       title: "Agent notes",
-      children: component.meta?.agent?.length ? (
-        <InlineCodeNote
-          text={`The mounted component declares ${component.meta.agent.map((action) => "`" + action + "`").join(", ")} through the agent bridge.`}
-        />
-      ) : (
-        <Note>
-          Use <code>data-slot</code> to locate the documented DOM parts.
-        </Note>
-      ),
+      children: <AgentNotes meta={component.meta} />,
     },
   ];
   return (
@@ -712,7 +706,12 @@ function ComponentPage({
         <PageEyebrow>Component reference</PageEyebrow>
         <PageHeader>
           <PageHeaderCopy>
-            <PageHeaderTitle>{displayName(component.title)}</PageHeaderTitle>
+            <PageHeaderTitle>
+              {displayName(component.title)}
+              <Badge size="small" className="docs-status">
+                {component.status}
+              </Badge>
+            </PageHeaderTitle>
             <PageHeaderDescription>
               {component.summary ??
                 (primary

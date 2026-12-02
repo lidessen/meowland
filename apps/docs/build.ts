@@ -101,7 +101,7 @@ export async function buildDocs(): Promise<void> {
   };
   const brand = {
     name: SITE_NAME,
-    tag: "playground",
+    tag: "Playground",
     logo: { light: published(LIGHT_LOGO), dark: published(DARK_LOGO) },
     href: "/",
   };
@@ -117,7 +117,7 @@ export async function buildDocs(): Promise<void> {
   await buildStories(
     withGallery(meowbookConfig, {
       brand,
-      links: [{ label: "Presentations", href: "/gallery/slides/" }],
+      links: [{ label: "Presentations", href: "/playground/slides/" }],
       componentLabel: (story) =>
         story.component ? displayName(story.component) : exampleNames.get(story.id),
       docsLink: (story) => {
@@ -135,17 +135,17 @@ export async function buildDocs(): Promise<void> {
         })),
       },
     }),
-    resolve(outputDirectory, "gallery"),
+    resolve(outputDirectory, "playground"),
   );
   await buildStories(
     withGallery(slidesConfig, {
       brand,
-      links: [{ label: "Components", href: "/gallery/" }],
+      links: [{ label: "Components", href: "/playground/" }],
       docsLink: () => ({ label: "Docs", href: "/packages/meowslides/" }),
       componentLabel: (story) => (story.component ? displayName(story.component) : undefined),
       appearance: { schemeStorageKey: DOCS_APPEARANCE_STORE },
     }),
-    resolve(outputDirectory, "gallery/slides"),
+    resolve(outputDirectory, "playground/slides"),
   );
 
   console.log(

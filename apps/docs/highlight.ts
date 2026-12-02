@@ -72,7 +72,7 @@ async function replaceAsync(
 export async function highlightStaticCode(directory: string): Promise<number> {
   let touched = 0;
   for await (const entry of new Bun.Glob("**/*.html").scan({ cwd: directory })) {
-    if (entry.startsWith("gallery/")) continue;
+    if (entry.startsWith("playground/")) continue;
     const file = resolve(directory, entry);
     const html = await Bun.file(file).text();
     const highlight = async (match: RegExpMatchArray) => {

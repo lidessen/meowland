@@ -406,7 +406,7 @@ export function plainMarkdown(body: string): string {
     if (canvas) {
       const story = /story="([^"]+)"/.exec(canvas[1]!)?.[1] ?? "";
       const title = /title="([^"]+)"/.exec(canvas[1]!)?.[1] ?? story;
-      out.push(`[Live example: ${title}](/gallery/?story=${encodeURIComponent(story)})`);
+      out.push(`[Live example: ${title}](/playground/?story=${encodeURIComponent(story)})`);
       continue;
     }
     if (/^\s*<Callout\b[^>]*>\s*$/.test(line)) {

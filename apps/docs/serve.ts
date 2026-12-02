@@ -21,9 +21,9 @@ export function serve(): void {
     async fetch(request) {
       const url = new URL(request.url);
       const pathname = decodeURIComponent(url.pathname);
-      // A directory is served at its trailing-slash form: the gallery resolves
+      // A directory is served at its trailing-slash form: the playground resolves
       // its canvas and its manifest relative to the document, and a document
-      // at "/gallery" would resolve them against the site root.
+      // at "/playground" would resolve them against the site root.
       if (!pathname.endsWith("/")) {
         const target = resolveInsideSite(pathname);
         if (target) {

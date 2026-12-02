@@ -140,7 +140,7 @@ export const codeBlockStyles = css`
     padding-inline: 12px;
   }
   ${codeBlock.root} ${codeBlock.code} [data-line][data-highlighted="true"] {
-    background: ${uiTokens.accent.soft};
+    background: color-mix(in srgb, ${uiTokens.accent.base} 12%, transparent);
     border-inline-start-color: ${uiTokens.accent.base};
   }
   ${codeBlock.root} ${codeBlock.code} [data-line][data-diff="added"] {

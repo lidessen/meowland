@@ -7,7 +7,12 @@ import {
   terminalSpans,
   terminalWindow,
 } from "../../../src/components/terminal";
-import { CodeBlock, codeBlockDiffText } from "../../../src/components/code-block";
+import {
+  CodeBlock,
+  CodeBlockHeading,
+  CodeBlockTitle,
+  codeBlockDiffText,
+} from "../../../src/components/code-block";
 import { SearchResults, searchResultsText } from "../../../src/components/search-results";
 import { createMeowtail } from "../../../src/registry";
 
@@ -160,4 +165,24 @@ test("TerminalTitle render forwards bindings while the default copy remains", ()
   expect(html).toContain('<h3 data-slot="terminal-title">Output</h3>');
   expect(html).toContain('data-slot="terminal-actions"');
   expect(html).toContain(">Copy</button>");
+});
+
+test("a file window keeps its path title with the line count, folds its middle and an empty diff says so", () => {
+  const render = (node: unknown) => createWebRenderer(createRuntime()).renderToHtml(node as never);
+  const code = Array.from({ length: 24 }, (_, i) => `const item${i} = ${i};`).join("\n");
+  const html = render(
+    <CodeBlock code={code} startLine={41} totalLines={120} showLineNumbers>
+      <CodeBlockHeading>
+        <CodeBlockTitle>src/main.ts</CodeBlockTitle>
+      </CodeBlockHeading>
+    </CodeBlock>,
+  );
+  expect(html).toContain("src/main.ts");
+  expect(html).toContain("Showing 24 / 120 lines");
+  expect(html).toContain("Show the 8 hidden middle lines");
+  expect(html).not.toContain("Show the 8 hidden middle lines".replace("8", "0"));
+  // Code without a window is not capped.
+  expect(render(<CodeBlock code={code} />)).not.toContain("hidden middle lines");
+  expect(render(<CodeBlock diff={[]} />)).toContain("No content");
+  expect(render(<CodeBlock diff={[]} labels={{ empty: "No changes" }} />)).toContain("No changes");
 });

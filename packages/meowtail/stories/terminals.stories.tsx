@@ -2,7 +2,12 @@ import { h } from "meowjsx";
 import { defineStory } from "meowbook";
 import { Stack } from "../src/components/stack";
 import { Terminal } from "../src/components/terminal";
-import { CodeBlock } from "../src/components/code-block";
+import {
+  CodeBlock,
+  CodeBlockActions,
+  CodeBlockHeading,
+  CodeBlockTitle,
+} from "../src/components/code-block";
 import { SearchResults } from "../src/components/search-results";
 
 export const TerminalsStory = defineStory({
@@ -32,7 +37,12 @@ export const TerminalsStory = defineStory({
         showLineNumbers
         highlightLines={[43]}
         code={Array.from({ length: 24 }, (_, i) => `const item${i} = ${i};`).join("\n")}
-      />
+      >
+        <CodeBlockHeading>
+          <CodeBlockTitle>src/main.ts</CodeBlockTitle>
+        </CodeBlockHeading>
+        <CodeBlockActions />
+      </CodeBlock>
       <CodeBlock
         diff={[
           {

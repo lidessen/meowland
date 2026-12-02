@@ -1775,7 +1775,7 @@
         "name": "maxLines",
         "type": "number",
         "optional": true,
-        "description": "A display cap: keeps the first and last lines and folds the middle. Copy keeps everything.",
+        "description": "A display cap: keeps the first and last lines and folds the middle. Copy keeps everything. A file window (`totalLines`) and a `diff` default to 16; other code is not capped.",
         "liveness": "unknown"
       },
       {

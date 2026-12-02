@@ -183,6 +183,8 @@ export interface CodeBlockLabels {
   showMiddle?: (hidden: number) => string;
   /** The disclosure text once the middle lines are open. Defaults to "Hide the middle lines". */
   hideMiddle?: string;
+  /** The text shown for a `diff` with no files. Defaults to "No content". */
+  empty?: string;
 }
 
 export interface CodeBlockProps extends Props, ThemedProps<typeof codeBlockOptions> {
@@ -198,7 +200,10 @@ export interface CodeBlockProps extends Props, ThemedProps<typeof codeBlockOptio
   startLine?: number;
   /** The size of the whole file when `code` is only a window of it; the header says so. */
   totalLines?: number;
-  /** A display cap: keeps the first and last lines and folds the middle. Copy keeps everything. */
+  /**
+   * A display cap: keeps the first and last lines and folds the middle. Copy keeps everything. A
+   * file window (`totalLines`) and a `diff` default to 16; other code is not capped.
+   */
   maxLines?: number;
   /**
    * When highlighting starts: at mount, or once the block first enters the viewport for long
@@ -225,6 +230,8 @@ const codeBlockScope = createPartScope<Context<typeof CodeBlock>["parts"]>("Code
 const codeBlockState = createContext<{
   language: ReadableSignal<string>;
   controls: Child;
+  /** The window summary the heading shows after its children. */
+  summary: Child;
 } | null>(null);
 
 /**
@@ -268,6 +275,7 @@ export function CodeBlock(
     changes: (added: number, removed: number) => `Changes · +${added} −${removed}`,
     showMiddle: (hidden: number) => `Show the ${hidden} hidden middle lines`,
     hideMiddle: "Hide the middle lines",
+    empty: "No content",
     ...unwrap(labels),
   }));
   const diffFiles = derived(() => unwrap(diff));
@@ -288,8 +296,16 @@ export function CodeBlock(
     spans: HighlightSpan[];
   } | null>(null);
   const languageLabel = derived(() => codeLanguageName(unwrap(language)));
+  const summary: Child =
+    totalLines !== undefined ? (
+      <CodeBlockCaption>
+        {derived(() => words.value.showing(shownLines.value, totalLines))}
+      </CodeBlockCaption>
+    ) : null;
+  // A file window and a diff are read in part, so they fold their middle unless told otherwise.
+  const cap = maxLines ?? (diff !== undefined || totalLines !== undefined ? 16 : undefined);
   const hasLineDecoration = derived(() => {
-    if (diffFiles.value || maxLines !== undefined) return true;
+    if (diffFiles.value || cap !== undefined) return true;
     const numbers = Boolean(unwrap(showLineNumbers));
     const highlights = unwrap(highlightLines);
     const diff = unwrap(diffLines);
@@ -321,8 +337,8 @@ export function CodeBlock(
     };
   });
   const foldRows = (rows: Child[]): Child[] => {
-    const hidden = codeWindow(rows.length, maxLines);
-    if (maxLines === undefined || hidden.hidden === 0) return rows;
+    const hidden = codeWindow(rows.length, cap);
+    if (cap === undefined || hidden.hidden === 0) return rows;
     return [
       ...rows.slice(0, hidden.head),
       <details ref={context.parts.fold}>
@@ -337,6 +353,7 @@ export function CodeBlock(
   };
   const renderedCode = derived<Child>(() => {
     const files = diffFiles.value;
+    if (files && files.length === 0) return words.value.empty;
     if (files) {
       const rows: Child[] = files.flatMap((file) => [
         <span data-line="">
@@ -468,7 +485,7 @@ export function CodeBlock(
       ]}
     >
       <codeBlockScope.Provider value={context.parts}>
-        <codeBlockState.Provider value={{ language: languageLabel, controls }}>
+        <codeBlockState.Provider value={{ language: languageLabel, controls, summary }}>
           <figcaption ref={context.parts.header}>
             {children ?? [
               <CodeBlockHeading>
@@ -481,11 +498,6 @@ export function CodeBlock(
                 ) : (
                   <CodeBlockLanguage />
                 )}
-                {totalLines !== undefined ? (
-                  <CodeBlockCaption>
-                    {derived(() => words.value.showing(shownLines.value, totalLines))}
-                  </CodeBlockCaption>
-                ) : null}
               </CodeBlockHeading>,
               <CodeBlockActions />,
             ]}
@@ -544,8 +556,9 @@ CodeBlock.meta = {
  * Groups the name and the language on the header's start edge. Children of a `CodeBlock` replace
  * its default header, so compose `CodeBlockHeading` and `CodeBlockActions` together.
  */
-export function CodeBlockHeading(props: PartProps) {
-  return codeBlockScope.part("heading", "span", props);
+export function CodeBlockHeading({ children, ...props }: PartProps) {
+  const state = useContext(codeBlockState);
+  return codeBlockScope.part("heading", "span", { ...props, children: [children, state?.summary] });
 }
 /** The code surface's name, such as a file name or an example title. */
 export function CodeBlockTitle(props: PartProps) {

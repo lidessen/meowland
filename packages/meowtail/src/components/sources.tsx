@@ -103,6 +103,23 @@ export function Sources(
       </details>
     );
   }
+  // One fetched page is a bare link with its status, not a numbered list of one.
+  const fetched = items.length === 1 && items[0]!.statusCode !== undefined && !answer;
+  if (fetched) {
+    const source = items[0]!;
+    return (
+      <section {...props} ref={[parts.root, ref]}>
+        {link(source)}
+        <div ref={parts.meta}>
+          {derived(
+            () =>
+              unwrap(labels)?.status?.(source.statusCode!, Boolean(source.contentTruncated)) ??
+              `HTTP ${source.statusCode}${source.contentTruncated ? " · Content truncated" : ""}`,
+          )}
+        </div>
+      </section>
+    );
+  }
   return (
     <section {...props} ref={[parts.root, ref]}>
       {answer ? <div ref={parts.answer}>{answer}</div> : null}

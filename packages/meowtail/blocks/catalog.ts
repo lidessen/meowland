@@ -106,9 +106,6 @@ export const featuredBlocks: readonly string[] = [
   "login-01",
 ];
 
-const NAVIGATION = "blocks/navigation-data.tsx";
-const CONSOLE_PARTS = "blocks/console-parts.tsx";
-
 export const blocks: readonly BlockDefinition[] = [
   {
     name: "sidebar-01",
@@ -117,7 +114,12 @@ export const blocks: readonly BlockDefinition[] = [
     category: "sidebar",
     height: 640,
     host: "Supply the navigation groups, the active destination, the header actions and the main content.",
-    files: ["blocks/workbench-shell.tsx", NAVIGATION],
+    files: [
+      "blocks/sidebar-01.tsx",
+      "blocks/activity-list.tsx",
+      "blocks/navigation-data.tsx",
+      "blocks/workbench-shell.tsx",
+    ],
     dependencies: PACKAGES,
   },
   {
@@ -147,7 +149,12 @@ export const blocks: readonly BlockDefinition[] = [
     category: "sidebar",
     height: 680,
     host: "Supply navigation, the active destination, page content, and navigation actions.",
-    files: ["blocks/console-shell.tsx", NAVIGATION],
+    files: [
+      "blocks/sidebar-04.tsx",
+      "blocks/activity-list.tsx",
+      "blocks/console-shell.tsx",
+      "blocks/navigation-data.tsx",
+    ],
     dependencies: PACKAGES,
   },
   {
@@ -167,7 +174,14 @@ export const blocks: readonly BlockDefinition[] = [
     category: "dashboard",
     height: 760,
     host: "Supply system figures, waiting work, recent runs, component instances, and actions.",
-    files: ["blocks/system-status.tsx", CONSOLE_PARTS],
+    files: [
+      "blocks/dashboard-02.tsx",
+      "blocks/console-data.tsx",
+      "blocks/console-parts.tsx",
+      "blocks/console-shell.tsx",
+      "blocks/navigation-data.tsx",
+      "blocks/system-status.tsx",
+    ],
     dependencies: PACKAGES,
   },
   {
@@ -177,7 +191,14 @@ export const blocks: readonly BlockDefinition[] = [
     category: "dashboard",
     height: 760,
     host: "Supply goals, findings, active runs, queue entries, and the corresponding actions.",
-    files: ["blocks/coordination-board.tsx", CONSOLE_PARTS],
+    files: [
+      "blocks/dashboard-03.tsx",
+      "blocks/console-data.tsx",
+      "blocks/console-parts.tsx",
+      "blocks/console-shell.tsx",
+      "blocks/coordination-board.tsx",
+      "blocks/navigation-data.tsx",
+    ],
     dependencies: PACKAGES,
   },
   {
@@ -187,7 +208,14 @@ export const blocks: readonly BlockDefinition[] = [
     category: "dashboard",
     height: 720,
     host: "Supply goals, milestones, status choices, and actions for opening a goal.",
-    files: ["blocks/goal-tracker.tsx"],
+    files: [
+      "blocks/dashboard-04.tsx",
+      "blocks/console-data.tsx",
+      "blocks/console-parts.tsx",
+      "blocks/console-shell.tsx",
+      "blocks/goal-tracker.tsx",
+      "blocks/navigation-data.tsx",
+    ],
     dependencies: PACKAGES,
   },
   {
@@ -197,7 +225,14 @@ export const blocks: readonly BlockDefinition[] = [
     category: "chat",
     height: 780,
     host: "Supply conversation turns, agent activity, optional context, and message submission.",
-    files: ["blocks/agent-chat.tsx", CONSOLE_PARTS],
+    files: [
+      "blocks/chat-01.tsx",
+      "blocks/agent-chat.tsx",
+      "blocks/console-data.tsx",
+      "blocks/console-parts.tsx",
+      "blocks/console-shell.tsx",
+      "blocks/navigation-data.tsx",
+    ],
     dependencies: PACKAGES,
   },
   {
@@ -217,7 +252,14 @@ export const blocks: readonly BlockDefinition[] = [
     category: "chat",
     height: 720,
     host: "Supply the draft, context references, execution choices, and submission handling.",
-    files: ["blocks/task-composer.tsx"],
+    files: [
+      "blocks/chat-03.tsx",
+      "blocks/console-data.tsx",
+      "blocks/console-parts.tsx",
+      "blocks/console-shell.tsx",
+      "blocks/navigation-data.tsx",
+      "blocks/task-composer.tsx",
+    ],
     dependencies: PACKAGES,
   },
   {
@@ -227,7 +269,14 @@ export const blocks: readonly BlockDefinition[] = [
     category: "chat",
     height: 720,
     host: "Supply run statistics, progress, steps, and the selected step's output.",
-    files: ["blocks/run-detail.tsx", CONSOLE_PARTS],
+    files: [
+      "blocks/chat-04.tsx",
+      "blocks/console-data.tsx",
+      "blocks/console-parts.tsx",
+      "blocks/console-shell.tsx",
+      "blocks/navigation-data.tsx",
+      "blocks/run-detail.tsx",
+    ],
     dependencies: PACKAGES,
   },
   {
@@ -237,7 +286,11 @@ export const blocks: readonly BlockDefinition[] = [
     category: "list-detail",
     height: 560,
     host: "Supply the list groups, the selection and search state, and the detail content.",
-    files: ["blocks/list-and-detail.tsx", NAVIGATION],
+    files: [
+      "blocks/list-detail-01.tsx",
+      "blocks/list-and-detail.tsx",
+      "blocks/navigation-data.tsx",
+    ],
     dependencies: PACKAGES,
   },
   {
@@ -247,7 +300,14 @@ export const blocks: readonly BlockDefinition[] = [
     category: "list-detail",
     height: 760,
     host: "Supply grouped records, selection and search state, detail content, and back navigation.",
-    files: ["blocks/task-workbench.tsx", CONSOLE_PARTS],
+    files: [
+      "blocks/list-detail-02.tsx",
+      "blocks/console-data.tsx",
+      "blocks/console-parts.tsx",
+      "blocks/console-shell.tsx",
+      "blocks/navigation-data.tsx",
+      "blocks/task-workbench.tsx",
+    ],
     dependencies: PACKAGES,
   },
   {
@@ -257,7 +317,14 @@ export const blocks: readonly BlockDefinition[] = [
     category: "list-detail",
     height: 760,
     host: "Supply definitions, load problems, selected details, and the host's navigation actions.",
-    files: ["blocks/definition-catalog.tsx", CONSOLE_PARTS],
+    files: [
+      "blocks/list-detail-03.tsx",
+      "blocks/console-data.tsx",
+      "blocks/console-parts.tsx",
+      "blocks/console-shell.tsx",
+      "blocks/definition-catalog.tsx",
+      "blocks/navigation-data.tsx",
+    ],
     dependencies: PACKAGES,
   },
   {
@@ -267,7 +334,14 @@ export const blocks: readonly BlockDefinition[] = [
     category: "list-detail",
     height: 760,
     host: "Supply the inbox records grouped by what needs a decision, the selection, and the open record's actions.",
-    files: ["blocks/task-workbench.tsx", CONSOLE_PARTS],
+    files: [
+      "blocks/list-detail-04.tsx",
+      "blocks/console-data.tsx",
+      "blocks/console-parts.tsx",
+      "blocks/console-shell.tsx",
+      "blocks/navigation-data.tsx",
+      "blocks/task-workbench.tsx",
+    ],
     dependencies: PACKAGES,
   },
   {
@@ -287,7 +361,14 @@ export const blocks: readonly BlockDefinition[] = [
     category: "table",
     height: 760,
     host: "Supply resource records, their limits and states, and the actions available for each.",
-    files: ["blocks/resource-list.tsx"],
+    files: [
+      "blocks/table-02.tsx",
+      "blocks/console-data.tsx",
+      "blocks/console-parts.tsx",
+      "blocks/console-shell.tsx",
+      "blocks/navigation-data.tsx",
+      "blocks/resource-list.tsx",
+    ],
     dependencies: PACKAGES,
   },
   {
@@ -307,7 +388,14 @@ export const blocks: readonly BlockDefinition[] = [
     category: "settings",
     height: 640,
     host: "Supply fields and their values, submission handling, and optional cancel behavior.",
-    files: ["blocks/form-card.tsx"],
+    files: [
+      "blocks/settings-02.tsx",
+      "blocks/console-data.tsx",
+      "blocks/console-parts.tsx",
+      "blocks/console-shell.tsx",
+      "blocks/form-card.tsx",
+      "blocks/navigation-data.tsx",
+    ],
     dependencies: PACKAGES,
   },
   {
@@ -347,7 +435,7 @@ export const blocks: readonly BlockDefinition[] = [
     category: "docs",
     height: 640,
     host: "Supply the navigation and outline groups, the active page, and the page content.",
-    files: ["blocks/docs-shell.tsx", NAVIGATION],
+    files: ["blocks/docs-01.tsx", "blocks/docs-shell.tsx", "blocks/navigation-data.tsx"],
     dependencies: PACKAGES,
   },
 ];

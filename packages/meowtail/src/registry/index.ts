@@ -4,7 +4,6 @@ import { AssistantComposer } from "../chat/assistant-composer";
 import { AssistantMarkdown } from "../chat/assistant-markdown";
 import { AssistantQuestionView } from "../chat/assistant-question";
 import { AssistantSteps } from "../chat/assistant-content";
-import { Terminal } from "../components/terminal";
 import { RegionLayoutShell } from "../components/region-layout";
 import type { RegisteredComponent } from "meowjsx";
 export { createMeowtail } from "./factory";

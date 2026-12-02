@@ -5,9 +5,10 @@
  * this file's location. Teaching fixtures only: not registered, not exported from the package.
  */
 import { h, type Child, type Context, type Props } from "meowjsx";
-import { isSignal, mapSignal, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
+import { derived, mapSignal, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { defineOptions } from "meowcss";
 import { css, defineStyleProps, parts, type ThemedProps } from "meowcss/meowjsx";
+import { createChangeDetails, type ChangeDetails } from "../../src/shared/change-details";
 import { uiTokens } from "../../src/theme/tokens";
 import { ui } from "../../src/theme/utilities";
 
@@ -16,7 +17,8 @@ export interface ToggleProps extends Props {
   pressed?: MaybeSignal<boolean>;
   defaultPressed?: boolean;
   disabled?: MaybeSignal<boolean>;
-  onPressedChange?: (pressed: boolean) => void;
+  /** Proposes a change before it applies; `details.cancel()` rejects it. */
+  onPressedChange?: (pressed: boolean, details: ChangeDetails<"action-press">) => void;
 }
 
 /** Setup runs once; only the bound Signals below change after mount. */
@@ -35,20 +37,23 @@ export function Toggle(
   const local = signal(defaultPressed);
   // Presence decides the owner. false is a controlled value.
   const current = pressed !== undefined ? pressed : local;
-  const ariaPressed = isSignal(current)
-    ? mapSignal(current, (value) => String(value))
-    : String(current);
+  const state = derived(() => unwrap(current));
   return (
     <button
       {...props}
       ref={[context.parts.root, ref]}
       type="button"
-      aria-pressed={ariaPressed}
+      aria-pressed={mapSignal(state, (value) => String(value))}
+      data-pressed={state}
       disabled={disabled}
-      onClick={() => {
-        const next = !unwrap(current);
+      onClick={(event: MouseEvent) => {
+        // A controlled Toggle with no handler cannot change.
+        if (pressed !== undefined && !onPressedChange) return;
+        const next = !state.value;
+        const details = createChangeDetails("action-press", event);
+        onPressedChange?.(next, details);
+        if (details.canceled) return;
         if (pressed === undefined) local.value = next;
-        onPressedChange?.(next);
       }}
     >
       {children}
@@ -62,6 +67,7 @@ export const calloutOptions = defineOptions("callout", {
 });
 
 export interface CalloutProps extends Props, ThemedProps<typeof calloutOptions> {
+  /** Plain text data. A region that takes markup is a part, not a prop. */
   title: string;
 }
 
@@ -105,7 +111,17 @@ export const calloutStyles = css`
 `;
 
 const pressed = signal(false);
-const sample: Child = h(Toggle, { pressed, disabled: signal(true) }, "Bold");
+const sample: Child = h(
+  Toggle,
+  {
+    pressed,
+    disabled: signal(true),
+    onPressedChange: (next: boolean, details: ChangeDetails<"action-press">) => {
+      if (!next) details.cancel();
+    },
+  },
+  "Bold",
+);
 const accent: JSX.Element = (
   <Callout title="Note" tone="accent">
     Body

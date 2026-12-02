@@ -40,18 +40,23 @@ that shape.
 
 ### Canonical component
 
-`Switch` remains the product control for a boolean field. This toggle shows the setup rules only.
+`Switch` remains the product control for a boolean field. This toggle shows the setup rules and the
+v2 change contract only: a change callback takes `(value, details)` from `createChangeDetails`, runs
+before the change applies and can `cancel()` it, and state shows as a presence attribute such as
+`data-pressed`.
 
 ```tsx
 import { h, type Context, type Props } from "meowjsx";
-import { isSignal, mapSignal, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
+import { derived, mapSignal, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
+import { createChangeDetails, type ChangeDetails } from "../shared/change-details";
 
 export interface ToggleProps extends Props {
   /** Controlled when provided; a Signal keeps it live. */
   pressed?: MaybeSignal<boolean>;
   defaultPressed?: boolean;
   disabled?: MaybeSignal<boolean>;
-  onPressedChange?: (pressed: boolean) => void;
+  /** Proposes a change before it applies; `details.cancel()` rejects it. */
+  onPressedChange?: (pressed: boolean, details: ChangeDetails<"action-press">) => void;
 }
 
 /** Setup runs once; only the bound Signals below change after mount. */
@@ -70,20 +75,23 @@ export function Toggle(
   const local = signal(defaultPressed);
   // Presence decides the owner. false is a controlled value.
   const current = pressed !== undefined ? pressed : local;
-  const ariaPressed = isSignal(current)
-    ? mapSignal(current, (value) => String(value))
-    : String(current);
+  const state = derived(() => unwrap(current));
   return (
     <button
       {...props}
       ref={[context.parts.root, ref]}
       type="button"
-      aria-pressed={ariaPressed}
+      aria-pressed={mapSignal(state, (value) => String(value))}
+      data-pressed={state}
       disabled={disabled}
-      onClick={() => {
-        const next = !unwrap(current);
+      onClick={(event: MouseEvent) => {
+        // A controlled Toggle with no handler cannot change.
+        if (pressed !== undefined && !onPressedChange) return;
+        const next = !state.value;
+        const details = createChangeDetails("action-press", event);
+        onPressedChange?.(next, details);
+        if (details.canceled) return;
         if (pressed === undefined) local.value = next;
-        onPressedChange?.(next);
       }}
     >
       {children}
@@ -301,6 +309,7 @@ import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { calloutOptions } from "./callout.options";
 
 export interface CalloutProps extends Props, ThemedProps<typeof calloutOptions> {
+  /** Plain text data. A region that takes markup is a part, not a prop. */
   title: string;
 }
 

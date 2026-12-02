@@ -1,28 +1,28 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { WebBlock } from "meowtail";
+import { Sources } from "meowtail";
 import { Specimen, Specimens } from "./specimen";
 
-export const WebBlockStory = defineStory({
+export const SourcesListStory = defineStory({
   id: "web-block",
-  title: "Web Block · Answers and sources",
-  component: "WebBlock",
+  title: "Sources · Answers and sources",
+  component: "Sources",
   group: "Content and inspection",
   groupOrder: 70,
   description: "Show a host-provided answer with sources, or the status of a fetched page.",
-  covers: ["WebBlock", "search sources", "fetch status", "truncation", "empty results"],
+  covers: ["Sources", "search sources", "fetch status", "truncation", "empty results"],
   render: () => (
     <Specimens>
       <Specimen label="Search result">
-        <WebBlock
-          kind="search"
+        <Sources
           answer="These sources describe the example topic."
           truncated
-          sources={[
+          items={[
             {
               url: "https://example.com/guide",
               title: "Example guide",
-              snippet: "A longer source excerpt gives the reader context before opening the page.",
+              description:
+                "A longer source excerpt gives the reader context before opening the page.",
               publishedAt: "November 2026",
             },
             { url: "https://example.org/reference", title: "Reference" },
@@ -30,10 +30,12 @@ export const WebBlockStory = defineStory({
         />
       </Specimen>
       <Specimen label="Fetched page">
-        <WebBlock kind="fetch" url="https://example.com/article" statusCode={200} truncated />
+        <Sources
+          items={[{ url: "https://example.com/article", statusCode: 200, contentTruncated: true }]}
+        />
       </Specimen>
       <Specimen label="No results">
-        <WebBlock kind="search" sources={[]} />
+        <Sources items={[]} />
       </Specimen>
     </Specimens>
   ),

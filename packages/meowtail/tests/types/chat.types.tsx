@@ -14,7 +14,7 @@ import {
   MessageList,
   ChatStatus,
   Tool,
-  ChatSources,
+  Sources,
   ToolDetail,
   PromptInputHint,
 } from "../../src/index";
@@ -60,12 +60,14 @@ const missingStatusLabel = <ChatStatus />;
 const missingMessageIdentity = <Message>Content</Message>;
 
 const children: Child = chat;
-const sources = <ChatSources items={[{ title: "Document", url: "https://example.com" }]} />;
+const sources = (
+  <Sources variant="disclosure" items={[{ title: "Document", url: "https://example.com" }]} />
+);
 const tool = <Tool tool="Read" status="running" collapsible />;
 const unconfirmedTool = <Tool tool="Unconfirmed result" status="unknown" />;
-const sourceRules = { "chat-sources": { summary: { className: "summary" } } } satisfies ThemeRules;
+const sourceRules = { sources: { summary: { className: "summary" } } } satisfies ThemeRules;
 // @ts-expect-error A source must have a URL.
-const invalidSource = <ChatSources items={[{ title: "Missing address" }]} />;
+const invalidSource = <Sources variant="disclosure" items={[{ title: "Missing address" }]} />;
 // @ts-expect-error Tool state is a finite lifecycle.
 const invalidTool = <Tool tool="Read" status="magic" />;
 void sources;

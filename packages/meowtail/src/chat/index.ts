@@ -110,12 +110,6 @@ export {
   type QuestionLabels,
   type QuestionProps,
 } from "./question";
-export {
-  ChatSources,
-  type ChatSourcesLabels,
-  type ChatSourcesProps,
-  type ChatSource,
-} from "./sources";
 export { ChatBubble, type ChatBubbleProps } from "./bubble";
 export { chatBubbleOptions } from "./bubble.options";
 export {

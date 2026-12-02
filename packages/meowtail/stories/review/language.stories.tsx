@@ -28,7 +28,7 @@ import {
   MessageActions,
   MessageList,
   ChatProcess,
-  ChatSources,
+  Sources,
   ChatStatus,
   Tool,
   Field,
@@ -502,7 +502,7 @@ export const ContentCarriersStory = defineStory({
   variant: "Attachments and sources",
   description:
     "Images are recognized by thumbnail and files show name and size; detailed process and sources expand on demand.",
-  covers: ["Attachments", "ChatSources", "Tool", "running / waiting / error", "long names"],
+  covers: ["Attachments", "Sources", "Tool", "running / waiting / error", "long names"],
   render() {
     const controller = createDialogController();
     return (
@@ -580,7 +580,8 @@ export const ContentCarriersStory = defineStory({
         <Tool icon="network" tool="Example connection lost" status="error">
           <ToolDetail>Input is kept; retry once the connection returns.</ToolDetail>
         </Tool>
-        <ChatSources
+        <Sources
+          variant="disclosure"
           items={[
             {
               title: "Apple Human Interface Guidelines",

@@ -222,7 +222,7 @@ markup. Four props are allowlisted by `Symbol.prop`:
   composer's trailing choices), so a part would only add a second wrapper around the same content.
 - `Terminal.rows`: data. These are the pre-rendered lines the block windows with a head and tail
   disclosure, not a region of the block.
-- `WebBlock.answer`: the search record's own answer content, carried beside its `sources` data.
+- `Sources.answer`: the search record's own answer content, carried beside its `items` data.
 
 The audit rejects a component source that writes `data-tone`, `data-variant`, `data-active`,
 `data-option-*` or `data-slot` by hand: style options and parts write them through the shared

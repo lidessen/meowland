@@ -12,6 +12,7 @@ import {
   ResourceLinkDetail,
   ResourceLinkCopy,
   ResourceLinkTrailing,
+  Sources,
   Stack,
   Text,
   type WorkStatus,
@@ -25,7 +26,6 @@ import {
   QuestionDescription,
   QuestionEyebrow,
   QuestionTitle,
-  ChatSources,
   Task,
   Tool,
   type AssistantDraft,
@@ -588,7 +588,8 @@ export function agentAssistantDemo(): Child {
                 </ResourceLinkCopy>
                 <ResourceLinkTrailing />
               </ResourceLink>
-              <ChatSources
+              <Sources
+                variant="disclosure"
                 items={[
                   {
                     title: "Meowtail source",

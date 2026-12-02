@@ -16,7 +16,7 @@ import {
   MessageActions,
   MessageList,
   ChatProcess,
-  ChatSources,
+  Sources,
   ChatStatus,
   Tool,
   Icon,
@@ -287,7 +287,7 @@ export const ExecutionDetailsStory = defineStory({
   covers: [
     "Tool running/complete/waiting/error × collapsible",
     "ChatProcess open/closed",
-    "ChatSources open/closed/custom label/no description/empty",
+    "Sources disclosure open/closed/custom label/no description/empty",
   ],
   render: () => (
     <div className="workshop-composition">
@@ -319,7 +319,8 @@ export const ExecutionDetailsStory = defineStory({
           </Tool>
         </section>
       ))}
-      <ChatSources
+      <Sources
+        variant="disclosure"
         open
         items={[
           {
@@ -335,8 +336,8 @@ export const ExecutionDetailsStory = defineStory({
         ]}
       >
         Design evidence
-      </ChatSources>
-      <ChatSources items={[]} />
+      </Sources>
+      <Sources variant="disclosure" items={[]} />
     </div>
   ),
 });

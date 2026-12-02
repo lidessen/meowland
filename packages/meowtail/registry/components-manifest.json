@@ -1563,33 +1563,6 @@
     "examples": ["chat-process-detail"]
   },
   {
-    "name": "chat-sources",
-    "symbol": "ChatSources",
-    "description": "The sources an answer cites, as a collapsible list of links. Children name the disclosure and default to `labels.title`; the link count follows.",
-    "status": "Beta",
-    "parts": ["root", "summary", "icon", "list", "item", "link", "description"],
-    "options": {},
-    "props": [
-      {
-        "name": "labels",
-        "type": "MaybeSignal<ChatSourcesLabels>",
-        "optional": true,
-        "description": "Live built-in copy for the disclosure.",
-        "liveness": "signal"
-      },
-      {
-        "name": "items",
-        "type": "readonly ChatSource[]",
-        "optional": false,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": ["chat-sources-detail"]
-  },
-  {
     "name": "chat-status",
     "symbol": "ChatStatus",
     "description": "Shows the connection or activity state of a conversation as a mark and a word.",
@@ -6811,6 +6784,52 @@
     "examples": ["slider"]
   },
   {
+    "name": "sources",
+    "symbol": "Sources",
+    "description": "The sources an answer cites or a fetch read: an optional answer and a list of links, open as a list or folded into a \"Sources · n\" disclosure. Only http and https links are followed.",
+    "status": "Experimental",
+    "parts": ["root", "answer", "summary", "icon", "list", "item", "link", "description", "meta"],
+    "options": {
+      "variant": {
+        "values": ["list", "disclosure"],
+        "default": "list"
+      }
+    },
+    "props": [
+      {
+        "name": "items",
+        "type": "readonly Source[]",
+        "optional": false,
+        "liveness": "unknown"
+      },
+      {
+        "name": "answer",
+        "type": "Child",
+        "optional": true,
+        "description": "The answer the sources support, shown above the list.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "truncated",
+        "type": "boolean",
+        "optional": true,
+        "description": "The source list was cut short.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "labels",
+        "type": "MaybeSignal<SourcesLabels>",
+        "optional": true,
+        "description": "Live built-in copy.",
+        "liveness": "signal"
+      }
+    ],
+    "extends": ["Props", "ThemedProps<typeof sourcesOptions>"],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": ["chat-sources-detail", "web-block"]
+  },
+  {
     "name": "spinner",
     "symbol": "Spinner",
     "description": "An indeterminate loading indicator whose children say what is loading.",
@@ -8489,63 +8508,6 @@
       }
     ],
     "examples": ["tree-view"]
-  },
-  {
-    "name": "web-block",
-    "symbol": "WebBlock",
-    "description": "A web search result: an answer and the pages it came from.",
-    "status": "Beta",
-    "parts": ["root", "answer", "sources", "source", "link", "snippet", "meta"],
-    "options": {},
-    "dataAttributes": ["data-web-kind"],
-    "props": [
-      {
-        "name": "labels",
-        "type": "MaybeSignal<WebBlockLabels>",
-        "optional": true,
-        "liveness": "signal"
-      },
-      {
-        "name": "kind",
-        "type": "\"search\" | \"fetch\"",
-        "optional": false,
-        "liveness": "unknown"
-      },
-      {
-        "name": "answer",
-        "type": "Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "sources",
-        "type": "readonly WebSourceView[]",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "truncated",
-        "type": "boolean",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "url",
-        "type": "string",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "statusCode",
-        "type": "number",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": ["web-block"]
   },
   {
     "name": "window-title-bar",

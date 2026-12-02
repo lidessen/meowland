@@ -342,11 +342,6 @@
       "source": "src/chat/process.tsx"
     },
     {
-      "name": "chat-sources",
-      "symbol": "ChatSources",
-      "source": "src/chat/sources.tsx"
-    },
-    {
       "name": "chat-status",
       "symbol": "ChatStatus",
       "source": "src/chat/status.tsx"
@@ -1872,6 +1867,11 @@
       "source": "src/components/slider.tsx"
     },
     {
+      "name": "sources",
+      "symbol": "Sources",
+      "source": "src/components/sources.tsx"
+    },
+    {
       "name": "spinner",
       "symbol": "Spinner",
       "source": "src/components/spinner.tsx"
@@ -2140,11 +2140,6 @@
       "name": "tree",
       "symbol": "Tree",
       "source": "src/components/tree.tsx"
-    },
-    {
-      "name": "web-block",
-      "symbol": "WebBlock",
-      "source": "src/components/web-block.tsx"
     },
     {
       "name": "window-title-bar",

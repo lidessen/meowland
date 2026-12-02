@@ -51,11 +51,11 @@ async function readRow(page: Page) {
     return {
       process: row("chat-process-summary"),
       toolCall: row("tool-header"),
-      sources: row("chat-sources-summary"),
+      sources: row("sources-summary"),
       leading: {
         process: leading("chat-process-summary", "chat-process-icon"),
         toolCall: leading("tool", "tool-icon"),
-        sources: leading("chat-sources-summary", "chat-sources-icon"),
+        sources: leading("sources-summary", "sources-icon"),
       },
       alignment: {
         labelOffset: round(

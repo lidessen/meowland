@@ -197,8 +197,8 @@ test("the markup-prop allowlist is exactly the reviewed data and slot exceptions
   expect([...markupPropAllowlist].sort()).toEqual([
     "AssistantView.composerTrailing",
     "AssistantView.headerActions",
+    "Sources.answer",
     "Terminal.rows",
-    "WebBlock.answer",
   ]);
 });
 

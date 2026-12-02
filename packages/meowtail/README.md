@@ -214,7 +214,7 @@ If a controlled owner refuses to close, the completed action is not repeated on 
 </Command>
 ```
 
-`Terminal`, `CodeBlock`, `SearchResults`, `WebBlock`, and `JsonTree`
+`Terminal`, `CodeBlock`, `SearchResults`, `Sources`, and `JsonTree`
 display host-provided output; components do not execute tools or read files. `CodeBlock` also shows a window of a file (`startLine`, `totalLines`, `maxLines`) and a semantic `diff` by file; `highlight="visible"` loads highlighting when the block first enters the viewport, and unknown languages stay plain text.
 `Terminal` takes a `command`, optional `cwd`, `running`, `exitCode` and `signal`, and accepts a Signal for `output`; its viewport follows new output until the reader scrolls away and resumes at the end. Copy always receives the complete current output, including lines hidden by the display cap.
 `ImagePreview` displays an image and its loading or failure state. `ImageLightbox` composes a modal viewer from `ImageLightboxTrigger`, `ImageLightboxContent`, `ImageLightboxImage`, `ImageLightboxCaption`, and `ImageLightboxClose`. Give the content an accessible name. Image source and alternative text accept Signals; changing the source resets the preview while the dialog stays open. The host supplies and authorizes image URLs.
@@ -648,7 +648,7 @@ refuses edits, and excludes the validation carrier from form constraints while a
   Separator, SidebarMenuButton, Empty.
 - Dialogs: Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose.
 - Chat: ChatFrame, ChatHeader, ChatStatus, Conversation, MessageList, Message, ChatBubble,
-  MessageActions, PromptInput, Tool, Attachments, ChatProcess, ChatSources.
+  MessageActions, PromptInput, Tool, Attachments, ChatProcess, Sources.
 - Icons: the finite semantic set `Icon` and `iconNames` sourced from the pinned Lucide dependency, caller-supplied `IconSource` and `IconNode`, and the `meowtail/icons/lucide` pass-through for application icons, plus MeowlandMark, AssistantMark, EmptyStack, NotesIcon, TasksIcon, SearchIcon, PlusIcon, GithubIcon, ExternalArrowIcon.
 
 Icons outside the semantic set go through `IconSource` with structural `IconNode` data from a trusted source. The pinned pass-through at `meowtail/icons/lucide` re-exports the installed Lucide version, so an application can use any Lucide icon without adding its own icon dependency; JSON surfaces keep only the finite `iconNames` set:

@@ -106,13 +106,13 @@ function carriesMarkup(type: string): boolean {
  *   Assistant already owns, so a part would only add a second wrapper around the same content.
  * - `Terminal.rows`: data. The pre-rendered lines the block windows with a head and tail
  *   disclosure, not a region of the block.
- * - `WebBlock.answer`: the search record's own answer content, beside its `sources` data.
+ * - `Sources.answer`: the search record's own answer content, beside its `items` data.
  */
 export const markupPropAllowlist: ReadonlySet<string> = new Set([
   "AssistantView.headerActions",
   "AssistantView.composerTrailing",
   "Terminal.rows",
-  "WebBlock.answer",
+  "Sources.answer",
 ]);
 /** Boolean props that switch a feature on instead of rendering a part for it. */
 const featureBoolean =

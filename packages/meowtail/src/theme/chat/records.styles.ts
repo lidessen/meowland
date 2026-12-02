@@ -3,12 +3,12 @@ import { chatTokens, uiTokens } from "../tokens";
 
 import { ui } from "../utilities";
 import type { ChatProcess } from "../../chat/process";
-import type { ChatSources } from "../../chat/sources";
+import type { Sources } from "../../components/sources";
 import { toolOptions } from "../../chat/tool.options";
 import type { Tool } from "../../chat/tool";
 import type { Terminal } from "../../components/terminal";
 const chatProcessPartRefs = parts<typeof ChatProcess>("chat-process");
-const chatSourcesPartRefs = parts<typeof ChatSources>("chat-sources");
+const chatSourcesPartRefs = parts<typeof Sources>("sources");
 const toolPartRefs = parts<typeof Tool>("tool");
 const terminalPartRefs = parts<typeof Terminal>("terminal");
 /** How far the chat type scale sits above the 14px body the row metrics were drawn at. */

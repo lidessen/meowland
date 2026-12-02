@@ -42,7 +42,7 @@ import {
   Terminal,
   Toast,
   ToastClose,
-  WebBlock,
+  Sources,
   WorkCard,
   WorkCardAction,
 } from "../../../src/components";
@@ -53,7 +53,6 @@ import {
   MessageList,
   Question,
   QuestionEyebrow,
-  ChatSources,
 } from "../../../src/chat";
 import { mountComponent } from "./mount";
 
@@ -195,10 +194,8 @@ test("block, list and form copy come from labels", () => {
   expect(
     html(<SearchResults kind="paths" paths={[]} total={0} labels={{ empty: "Nothing found" }} />),
   ).toContain("Nothing found");
-  expect(html(<WebBlock kind="search" sources={[]} />)).toContain("No results");
-  expect(html(<WebBlock kind="search" sources={[]} labels={{ empty: "No pages" }} />)).toContain(
-    "No pages",
-  );
+  expect(html(<Sources items={[]} />)).toContain("No results");
+  expect(html(<Sources items={[]} labels={{ empty: "No pages" }} />)).toContain("No pages");
   expect(html(<Terminal command="ls" running />)).toContain("Waiting for output");
   expect(html(<Terminal command="ls" exitCode={2} />)).toContain("Exit code 2");
   const terminal = html(
@@ -303,7 +300,13 @@ test("chat copy comes from labels", () => {
   );
 
   const sources = (labels?: { title?: string }) =>
-    html(<ChatSources labels={labels} items={[{ title: "A", url: "https://example.com" }]} />);
+    html(
+      <Sources
+        variant="disclosure"
+        labels={labels}
+        items={[{ title: "A", url: "https://example.com" }]}
+      />,
+    );
   expect(sources()).toContain("Sources");
   expect(sources({ title: "References" })).toContain("References");
 

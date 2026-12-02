@@ -8,7 +8,7 @@ import { baseStyles, foundationStyles, cornerShapeStyles } from "./base.styles";
 import { toggleStyles } from "./components/toggle.styles";
 import { imagePreviewStyles } from "./components/image-preview.styles";
 import { terminalStyles } from "./components/terminal.styles";
-import { webBlockStyles } from "./components/web-block.styles";
+import { sourcesStyles } from "./components/sources.styles";
 import { jsonStyles } from "./components/json.styles";
 import { imageLightboxStyles } from "./components/image-lightbox.styles";
 import { kbdStyles } from "./components/kbd.styles";
@@ -193,7 +193,7 @@ export const standardThemeStyles = [
   shimmerStyles,
   riskConfirmationStyles,
   codeHighlightStyles,
-  webBlockStyles,
+  sourcesStyles,
   jsonStyles,
   popoverStyles,
   kbdStyles,

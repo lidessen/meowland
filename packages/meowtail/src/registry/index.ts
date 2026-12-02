@@ -20,7 +20,7 @@ export const MeowtailComponent = {
   Shimmer: "shimmer",
   RiskConfirmation: "risk-confirmation",
   AlertDialog: "alert-dialog",
-  WebBlock: "web-block",
+  Sources: "sources",
   JsonTree: "json-tree",
   ImageLightbox: "image-lightbox",
   Kbd: "kbd",
@@ -114,7 +114,6 @@ export const MeowtailComponent = {
   Attachments: "attachments",
   ChatProcess: "chat-process",
   Question: "question",
-  ChatSources: "chat-sources",
   ChatHeader: "chat-header",
   ChatStatus: "chat-status",
   MessageList: "message-list",
@@ -176,7 +175,7 @@ export const meowtailComponents = [
   Components.Shimmer,
   Components.RiskConfirmation,
   Components.AlertDialog,
-  Components.WebBlock,
+  Components.Sources,
   Components.JsonTree,
   Components.ImageLightbox,
   Components.Kbd,
@@ -276,7 +275,6 @@ export const meowtailComponents = [
   Chat.Attachments,
   Chat.ChatProcess,
   Chat.Reasoning,
-  Chat.ChatSources,
   Chat.ChatHeader,
   Chat.ChatStatus,
   Chat.MessageList,
@@ -354,7 +352,7 @@ declare module "meowjsx" {
     "alert-dialog": {
       parts: ComponentParts<typeof import("../components/alert-dialog").AlertDialog>;
     };
-    "web-block": { parts: ComponentParts<typeof import("../components/web-block").WebBlock> };
+    sources: { parts: ComponentParts<typeof import("../components/sources").Sources> };
     "json-tree": { parts: ComponentParts<typeof import("../components/json-tree").JsonTree> };
     "image-lightbox": {
       parts: ComponentParts<typeof import("../components/image-lightbox").ImageLightbox>;
@@ -494,7 +492,6 @@ declare module "meowjsx" {
     };
     "chat-process": { parts: ComponentParts<typeof import("../chat/process").ChatProcess> };
     question: { parts: ComponentParts<typeof import("../chat/question").Question> };
-    "chat-sources": { parts: ComponentParts<typeof import("../chat/sources").ChatSources> };
     "chat-header": { parts: ComponentParts<typeof import("../chat/header").ChatHeader> };
     "chat-status": { parts: ComponentParts<typeof import("../chat/status").ChatStatus> };
     "message-list": {

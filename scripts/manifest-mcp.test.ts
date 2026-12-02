@@ -31,9 +31,9 @@ describe("component manifest", () => {
     }
     const markdown = entries.find((entry) => entry.name === "assistant-markdown")!;
     expect(markdown.props.find((prop) => prop.name === "text")?.liveness).toBe("signal");
-    const web = entries.find((entry) => entry.name === "web-block")!;
-    expect(web.props.find((prop) => prop.name === "kind")?.type).toBe('"search" | "fetch"');
-    expect(web.props.find((prop) => prop.name === "url")?.optional).toBe(true);
+    const sources = entries.find((entry) => entry.name === "sources")!;
+    expect(sources.options.variant).toEqual({ values: ["list", "disclosure"], default: "list" });
+    expect(sources.props.find((prop) => prop.name === "items")?.optional).toBe(false);
     const choice = entries.find((entry) => entry.name === "select")!;
     expect(choice.behaviors).toContain("createListbox");
     expect(choice.props.find((prop) => prop.name === "value")?.liveness).toBe("signal");

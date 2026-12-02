@@ -115,7 +115,7 @@ test("all execution states retain real expand and collapse behavior", async ({ p
     await page.keyboard.press("Space");
     await expect(details).toHaveJSProperty("open", false);
   }
-  const sources = page.locator('[data-slot="chat-sources"]');
+  const sources = page.locator('[data-slot="sources"]');
   await expect(sources).toHaveCount(1);
   await expect(sources).toHaveJSProperty("open", true);
   await expect(sources.getByRole("link")).toHaveCount(2);

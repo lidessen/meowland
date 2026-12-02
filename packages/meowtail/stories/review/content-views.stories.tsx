@@ -1,7 +1,7 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
 import { Stack } from "../../src/components/stack";
-import { WebBlock } from "../../src/components/web-block";
+import { Sources } from "../../src/components/sources";
 import { JsonTree } from "../../src/components/json-tree";
 import {
   ImageLightbox,
@@ -24,11 +24,14 @@ export const ContentViewsStory = defineStory({
   groupOrder: 110,
   render: () => (
     <Stack>
-      <WebBlock
-        kind="search"
+      <Sources
         answer="Sources are provided by the host; the component does not run searches."
-        sources={[
-          { title: "Example", url: "https://example.com", snippet: "A verifiable source note." },
+        items={[
+          {
+            title: "Example",
+            url: "https://example.com",
+            description: "A verifiable source note.",
+          },
           { url: "javascript:alert(1)", title: "A source that cannot be navigated" },
         ]}
       />

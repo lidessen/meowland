@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { WebBlock, webSourceHref } from "../../../src/components/web-block";
+import { Sources, sourceHref } from "../../../src/components/sources";
 import { JsonTree } from "../../../src/components/json-tree";
 import {
   ImageLightbox,
@@ -14,12 +14,11 @@ import {
 
 test("web source links allow only retrieval URLs and preserve citation identity", () => {
   for (const url of ["javascript:alert(1)", "data:text/html,test", "file:///tmp/file", "not a url"])
-    expect(webSourceHref(url)).toBeUndefined();
+    expect(sourceHref(url)).toBeUndefined();
   const html = createWebRenderer(createRuntime()).renderToHtml(
-    <WebBlock
-      kind="search"
+    <Sources
       truncated
-      sources={[
+      items={[
         { url: "https://example.com", title: "<source>" },
         { url: "javascript:alert(1)", title: "unsafe" },
       ]}

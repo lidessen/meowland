@@ -13,7 +13,7 @@ import {
   MessageListContent,
   MessageListItem,
   ChatProcess,
-  ChatSources,
+  Sources,
   Tool,
   Stack,
   AssistantMark,
@@ -273,7 +273,7 @@ export const MessageCompositionStory = defineStory({
 }`}</code>
                 </pre>
               </ChatBubble>
-              <ChatSources items={[reference]} />
+              <Sources variant="disclosure" items={[reference]} />
               <MessageActionGroup>
                 <MessageActions>
                   <Button
@@ -362,12 +362,12 @@ export const ChatProcessDetailStory = defineStory({
   ),
 });
 
-export const ChatSourcesDetailStory = defineStory({
+export const SourcesDisclosureStory = defineStory({
   id: "chat-sources-detail",
-  title: "Chat Sources · Titles and descriptions",
-  group: "Agent and conversation",
-  groupOrder: 90,
-  component: "ChatSources",
+  title: "Sources · Titles and descriptions",
+  group: "Content and inspection",
+  groupOrder: 70,
+  component: "Sources",
   variant: "Expanded sources",
   description:
     "Sources are layered away from the answer; the title locates the source and the description helps judge why to open it.",
@@ -378,7 +378,8 @@ export const ChatSourcesDetailStory = defineStory({
           When checking request cancellation and response handling, you can open the references
           below.
         </p>
-        <ChatSources
+        <Sources
+          variant="disclosure"
           open
           items={[
             reference,

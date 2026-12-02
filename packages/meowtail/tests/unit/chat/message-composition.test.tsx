@@ -5,7 +5,7 @@ import {
   ChatBubble,
   Message,
   ChatProcess,
-  ChatSources,
+  Sources,
   createMeowtail,
   MessageFooter,
   MessageHeader,
@@ -75,7 +75,8 @@ test("process and sources retain native disclosures and reject unsafe source URL
     <ChatProcess summary="Investigation process" open>
       Details
     </ChatProcess>,
-    <ChatSources
+    <Sources
+      variant="disclosure"
       items={[
         { title: "Specification", url: "https://example.com/spec" },
         { title: "Unsafe link", url: "javascript:alert(1)" },
@@ -86,7 +87,7 @@ test("process and sources retain native disclosures and reject unsafe source URL
   expect(html).toContain("<summary");
   expect(html).toContain('aria-hidden="true"');
   expect(html).toContain('href="https://example.com/spec"');
-  expect(html).toContain('rel="noreferrer"');
+  expect(html).toContain('rel="noopener noreferrer"');
   expect(html).not.toContain("javascript:");
   expect(html).not.toContain("Unsafe link");
 });

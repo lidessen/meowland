@@ -666,7 +666,14 @@ export {
   type AlertDialogCancelState,
   type AlertDialogActionState,
 } from "./alert-dialog";
-export { WebBlock, type WebBlockLabels, type WebBlockProps, type WebSourceView } from "./web-block";
+export {
+  Sources,
+  sourceHref,
+  sourcesOptions,
+  type Source,
+  type SourcesLabels,
+  type SourcesProps,
+} from "./sources";
 export {
   JsonTree,
   jsonTreeOptions,

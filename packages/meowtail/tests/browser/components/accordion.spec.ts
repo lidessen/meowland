@@ -24,6 +24,6 @@ test("native accordion keeps one section open and retains drafts when keyboard f
   await privacy.press("ArrowDown");
   await expect(general).toBeFocused();
   const releases = page.getByRole("group", { name: "Release notes" });
-  await releases.locator("summary", { hasText: "Left as they were" }).click();
+  await releases.locator("summary", { hasText: "Unchanged" }).click();
   await expect(releases.locator("details[open]")).toHaveCount(2);
 });

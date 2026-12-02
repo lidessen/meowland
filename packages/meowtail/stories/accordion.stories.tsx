@@ -64,19 +64,19 @@ export const AccordionStory = defineStory({
           <AccordionItem value="added">
             <AccordionTrigger>
               <AccordionIndicator />
-              Added in this batch
+              What is new
             </AccordionTrigger>
             <AccordionContent>
-              <p>New disclosure parts and controller.</p>
+              <p>Saved views and keyboard shortcuts for the review queue.</p>
             </AccordionContent>
           </AccordionItem>
           <AccordionItem value="unchanged">
             <AccordionTrigger>
               <AccordionIndicator />
-              Left as they were
+              Unchanged
             </AccordionTrigger>
             <AccordionContent>
-              <p>Expanded sections retain their content.</p>
+              <p>Notifications, exports and the audit log work as before.</p>
             </AccordionContent>
           </AccordionItem>
         </Accordion>

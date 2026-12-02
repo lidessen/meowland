@@ -7,7 +7,7 @@ test("image previews distinguish pending, ready and failed without activation ta
   const pending = new Promise<void>((resolve) => {
     release = resolve;
   });
-  await page.route("**/image-preview-delayed.svg", async (route) => {
+  await page.route("**/image-preview-delayed*.svg", async (route) => {
     await pending;
     await route.fulfill({
       contentType: "image/svg+xml",

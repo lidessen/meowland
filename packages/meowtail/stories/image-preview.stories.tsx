@@ -3,6 +3,8 @@ import { defineStory } from "meowbook";
 import { ImagePreview } from "../src/components/image-preview";
 import { Stack } from "../src/components/stack";
 import { Button } from "../src/components/button";
+// A file the bundler publishes with the story, so the page never asks the host for a missing path.
+import delayed from "./assets/image-preview-delayed.svg";
 
 const sample =
   "data:image/svg+xml," +
@@ -22,7 +24,7 @@ export const ImagePreviewStory = defineStory({
         separately.
       </p>
       <ImagePreview src={sample} alt="Evening hills" loading="eager" />
-      <ImagePreview src="/image-preview-delayed.svg" alt="Delayed-loading image" loading="eager" />
+      <ImagePreview src={delayed} alt="Delayed-loading image" loading="eager" />
       <ImagePreview src="data:image/png,invalid" alt="Image that fails to load" loading="eager" />
       <div>
         <Button variant="outline">Host action</Button>

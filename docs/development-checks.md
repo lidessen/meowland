@@ -2,9 +2,8 @@
 
 After building, run `bun scripts/size-budget.ts` to check the gzip budgets for every public
 Meowtail entry and a Button-only consumer. Run it with `--measure` to record the minified browser
-bundle sizes without enforcing the limits in `packages/meowtail/size-budget.json`. The Button-only
-probe measured 9,342 gzip bytes with its v2 controller and live region. The agent entry measured
-2,877 gzip bytes with mounted action declarations, payload validation, and host authorization.
+bundle sizes without enforcing the limits in `packages/meowtail/size-budget.json`. The budget file
+holds the limits; take current sizes from a `--measure` run rather than from this page.
 
 Status: current; commands follow the root `package.json`. Checks and fixes are separate: a failing check returns non-zero and does not automatically change source, update golden files, or publish packages.
 

@@ -17,7 +17,7 @@ Equivalents describe intent, not exact pixels: gaps and surfaces depend on the s
 - Stack: gap="section" roughly flex flex-col gap-3. Props: render?: (props: Props) => Child; align?: LayoutAlign = "stretch"; justify?: LayoutJustify = "start". Options: gap=none|group|section|panel (default section); rowGap=auto|none|group|section|panel (default auto); columnGap=auto|none|group|section|panel (default auto).
 - Inline: align="center" roughly flex flex-wrap items-center gap-2. Props: render?: (props: Props) => Child; align?: LayoutAlign = "center"; justify?: LayoutJustify = "start"; wrap?: boolean = true. Options: gap=none|group|section|panel (default section); rowGap=auto|none|group|section|panel (default auto); columnGap=auto|none|group|section|panel (default auto).
 - LayoutItem: grow, shrink, basis and alignSelf correspond to flex item utilities. Props: render?: (props: Props) => Child; grow?: boolean = false; shrink?: boolean = true; basis?: string | number = "auto"; alignSelf?: LayoutAlign | "auto" = "auto". Options: none.
-- Section: semantic section with heading, actions and optional card surface. Props: titled?: boolean = false; variant?: SectionVariant = "plain"; render?: (props: Props, state: SectionState) => Child. Options: none.
+- Section: semantic section with heading, actions and optional card surface. Props: titled?: boolean = false; variant?: SectionVariant = "plain"; render?: (props: Props, state: SectionState) => Child. Options: variant=plain|card (default plain).
 - DetailSection: labelled detail group with an optional heading aside. Props: className?: Props["className"]. Options: none.
 
 ## Registry Blocks (by category)
@@ -66,7 +66,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - AspectRatio (aspect-ratio): Keeps its content at a fixed width-to-height ratio. The ratio is layout, not a theme surface. Children choose their own media fitting. Parts: root. Options: none.
 - AssistantComposer (assistant-composer):  Parts: root, choices, feedback, file. Options: none.
 - AssistantMarkdown (assistant-markdown): The Assistant's text: the shared Markdown blocks under the Assistant's own part. Parts: root. Options: none.
-- AssistantQuestionView (assistant-question):  Parts: root, answer, options. Options: none.
+- AssistantQuestionView (assistant-question):  Parts: root, answer, list. Options: none.
 - AssistantSteps (assistant-steps):  Parts: root, step, label, description, status. Options: none.
 - AssistantView (assistant-view): A complete default Assistant surface. Data, permissions, network and business lifetime stay with the host. Parts: root, layout, messages, viewport, content, latest, composer, feedback, empty, activity, activityHeader, activityBody, section, workDetail, status, history, historyItem, historyTrigger. Options: none.
 - Autocomplete (autocomplete): A free-text input with host-provided suggestions. Parts: root, input, trigger, content, list, item, itemLabel, itemDescription, empty, status. Options: none.
@@ -140,7 +140,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - LayoutItem (layout-item): A wrapper that sets how one child of a Stack or Inline grows, shrinks and aligns. Parts: root. Options: none.
 - Link (link): Themed inline text link. Whole-row references to an openable object stay with ResourceLink. Parts: root. Options: none. Replaces: <a>.
 - ListGroup (list-group): Rows that read as one set: a single rounded outline with hairlines between the rows. Parts: root. Options: none.
-- ListRow (list-row): A key/value or expandable detail row in a ListGroup, also usable alone as a summary. Parts: root, line, copy, heading, title, tags, description, status, actions, panel. Options: none.
+- ListRow (list-row): A key/value or expandable detail row in a ListGroup, also usable alone as a summary. Parts: root, line, copy, heading, title, tags, description, status, actions, panel. Options: tone=neutral|accent (default neutral).
 - Markdown (markdown): Agent or document text as safe Markdown: raw HTML and images stay text and only explicit external links navigate. Streaming text keeps finished blocks untouched. Parts: root, block. Options: none.
 - Menu (menu): A command menu. Use MenuTrigger and MenuContent to compose its surface. Parts: root, trigger, content, item, icon, label, shortcut, group, heading, separator, branch. Options: none.
 - MermaidDiagram (mermaid-diagram): A Mermaid diagram drawn as themed SVG by Pele, with an optional title and a Copy source action. Before the client mounts it, and when the source cannot be drawn, it shows the source itself; links, images and icons inside diagrams are off, so untrusted text draws safely. Parts: root, header, title, caption, actions, feedback, canvas, source, error. Options: none.
@@ -157,7 +157,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - NavigationRailItemIcon (navigation-rail-item-icon):  Parts: root. Options: none.
 - NavigationRailItemIndicator (navigation-rail-item-indicator):  Parts: root. Options: none.
 - NavigationRailItemLabel (navigation-rail-item-label):  Parts: root. Options: none.
-- NavigationRailItemMeta (navigation-rail-item-meta):  Parts: root. Options: none.
+- NavigationRailItemMeta (navigation-rail-item-meta):  Parts: root. Options: tone=neutral|accent (default neutral).
 - NavigationRailItems (navigation-rail-items):  Parts: root. Options: none.
 - NavigationRailSection (navigation-rail-section): A group of related destinations, with a compact shortcut supplied by its author. Parts: root. Options: none.
 - NavigationRailSectionItems (navigation-rail-section-items):  Parts: root. Options: none.
@@ -180,17 +180,17 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - RadioGroup (radio-group): A native single-selection group with composable items and form semantics. Parts: root, label, item, itemContent, itemLabel, itemDescription. Options: none.
 - ReadBlock (read-block): Displays a supplied file window; never opens the named path. Parts: root, number, text. Options: none.
 - RegionLayoutShell (region-layout):  Parts: root, back, grid, region, content. Options: none.
-- ResourceCard (resource-card): One prepared capability on an overview page: what it is, whether it runs, what to do next. Compose it from `ResourceCardHead` (icon, copy and status), `ResourceCardDescription`, its content and `ResourceCardActions`. The title sits one heading level below the surrounding `Page` or `Section`. Parts: root, head, icon, copy, title, subtitle, status, description, actions, identity. Options: none.
+- ResourceCard (resource-card): One prepared capability on an overview page: what it is, whether it runs, what to do next. Compose it from `ResourceCardHead` (icon, copy and status), `ResourceCardDescription`, its content and `ResourceCardActions`. The title sits one heading level below the surrounding `Page` or `Section`. Parts: root, head, icon, copy, title, subtitle, status, description, actions, identity. Options: variant=default|muted (default default).
 - ResourceLink (resource-link): An actionable reference to an openable file, record or artifact. Parts: root, icon, copy, title, detail, trailing. Options: none.
 - RiskConfirmation (risk-confirmation): An alert dialog whose confirm action waits for the host's acknowledgement. Parts: root, action. Options: none.
 - ScrollArea (scroll-area): A native scrolling viewport with optional sticky following and independently painted parts. Parts: root, viewport, content, scrollbar, thumb, corner, scroll-to-end. Options: none.
 - SearchBlock (search-block): Search matches grouped by file, with line numbers. Parts: root, file, path, match, number. Options: none.
 - SearchInput (search-input): A native search input with a search icon. The host owns filtering. Parts: root, icon, control. Options: none. Replaces: <input type="search">.
-- Section (section): A content region; declare `titled` when it has a SectionTitle. Parts: root, header, title, description, actions, content, footer. Options: none.
-- SegmentedControl (segmented-control): A compact native radio group; the host supplies its choices as parts. Parts: root, label, options, item, itemContent, itemLabel, itemDescription, count. Options: none.
+- Section (section): A content region; declare `titled` when it has a SectionTitle. Parts: root, header, title, description, actions, content, footer. Options: variant=plain|card (default plain).
+- SegmentedControl (segmented-control): A compact native radio group; the host supplies its choices as parts. Parts: root, label, list, item, itemContent, itemLabel, itemDescription, count. Options: none.
 - Select (select): A button-triggered single selection with composable popup and native form participation. Parts: root, trigger, value, icon, indicator, content, list, item, itemLabel, itemDescription, group, groupLabel, search, empty, native, validation. Options: none.
 - Separator (separator): A thin rule that divides groups of content or tools. Parts: root. Options: none. Replaces: <hr>.
-- Sidebar (sidebar): An application sidebar on the canvas: a `SidebarHeader`, an optional `SidebarSearch`, a scrolling body (usually a NavList) and a pinned `SidebarFooter`. Compose the regions as direct children in any order; the sidebar lifts them out of its children by component identity and lays them around the body, so every other child scrolls with the body. A region wrapped in another element or Fragment stays in the body. Navigation, routing and the narrow-screen layout (rail or tab bar) stay with the host. Parts: root, header, search, body, footer. Options: none.
+- Sidebar (sidebar): An application sidebar on the canvas: a `SidebarHeader`, an optional `SidebarSearch`, a scrolling body (usually a NavList) and a pinned `SidebarFooter`. Compose the regions as direct children in any order; the sidebar lifts them out of its children by component identity and lays them around the body, so every other child scrolls with the body. A region wrapped in another element, Fragment or Signal throws in development. Navigation, routing and the narrow-screen layout (rail or tab bar) stay with the host. Parts: root, header, search, body, footer. Options: none.
 - Skeleton (skeleton): Decorative placeholder; the caller owns loading text and aria-busy on the content region. Parts: root. Options: shape=line|circle|block (default line).
 - SkeletonBoundary (skeleton-boundary): Shows skeletons in place of a region while it loads. Loading presentation preserves the mounted subtree; the caller owns request state. Parts: root, content, status. Options: none.
 - Slider (slider): A native range whose effective value follows its live constraints. Parts: root, control, track, thumb, value. Options: none. Replaces: <input type="range">.

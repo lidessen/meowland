@@ -370,7 +370,7 @@
     "symbol": "AssistantQuestionView",
     "description": "",
     "status": "Beta",
-    "parts": ["root", "answer", "options"],
+    "parts": ["root", "answer", "list"],
     "options": {},
     "props": [
       {
@@ -1313,34 +1313,11 @@
         "liveness": "unknown"
       },
       {
-        "name": "missingLabel",
-        "type": "string",
+        "name": "labels",
+        "type": "MaybeSignal<ChartLabels>",
         "optional": true,
-        "default": "\"No value\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "dataLabel",
-        "type": "string",
-        "optional": true,
-        "default": "\"Show data\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "categoryLabel",
-        "type": "string",
-        "optional": true,
-        "description": "Header of the table's first column.",
-        "default": "\"Category\"",
-        "liveness": "unknown"
-      },
-      {
-        "name": "hint",
-        "type": "string",
-        "optional": true,
-        "description": "How to read values with the keyboard, read when the plot takes focus.",
-        "default": "\"Use the left and right arrow keys to read each category.\"",
-        "liveness": "unknown"
+        "description": "Live built-in copy: the legend name, a missing value, the data toggle and the keyboard hint.",
+        "liveness": "signal"
       },
       {
         "name": "className",
@@ -1751,8 +1728,8 @@
       "data-chat-role",
       "data-error",
       "data-pending",
-      "data-streaming",
-      "data-tone"
+      "data-status",
+      "data-streaming"
     ],
     "props": [
       {
@@ -1958,7 +1935,7 @@
     "status": "Beta",
     "parts": ["root", "summary", "icon", "label", "body", "text"],
     "options": {},
-    "dataAttributes": ["data-active", "data-reasoning-dot"],
+    "dataAttributes": ["data-reasoning-dot", "data-status"],
     "props": [
       {
         "name": "activity",
@@ -2472,6 +2449,13 @@
         "optional": true,
         "description": "Hosts may supply a clipboard implementation; the default uses the browser clipboard.",
         "liveness": "unknown"
+      },
+      {
+        "name": "labels",
+        "type": "MaybeSignal<CodeBlockLabels>",
+        "optional": true,
+        "description": "Live accessible names, announcements and the copy failure text.",
+        "liveness": "signal"
       }
     ],
     "extends": ["Props", "ThemedProps<typeof codeBlockOptions>"],
@@ -3921,6 +3905,13 @@
         "type": "(props: Props, state: DialogPartState) => Child",
         "optional": true,
         "liveness": "unknown"
+      },
+      {
+        "name": "labels",
+        "type": "MaybeSignal<ImageLightboxLabels>",
+        "optional": true,
+        "description": "Live accessible name for the close part.",
+        "liveness": "signal"
       }
     ],
     "extends": ["Props"],
@@ -4302,6 +4293,13 @@
         "type": "(text: string) => Promise<void>",
         "optional": true,
         "liveness": "unknown"
+      },
+      {
+        "name": "labels",
+        "type": "MaybeSignal<JsonTreeLabels>",
+        "optional": true,
+        "description": "Live copy button name and feedback; nested branches inherit it.",
+        "liveness": "signal"
       }
     ],
     "extends": ["Props"],
@@ -4465,16 +4463,14 @@
       "actions",
       "panel"
     ],
-    "options": {},
-    "dataAttributes": ["data-closed", "data-open", "data-tone"],
+    "options": {
+      "tone": {
+        "values": ["neutral", "accent"],
+        "default": "neutral"
+      }
+    },
+    "dataAttributes": ["data-closed", "data-open"],
     "props": [
-      {
-        "name": "tone",
-        "type": "\"default\" | \"accent\"",
-        "optional": true,
-        "default": "\"default\"",
-        "liveness": "unknown"
-      },
       {
         "name": "expanded",
         "type": "MaybeSignal<boolean>",
@@ -4489,7 +4485,7 @@
         "liveness": "unknown"
       }
     ],
-    "extends": ["Props"],
+    "extends": ["Props", "ThemedProps<typeof listRowOptions>"],
     "behaviors": [],
     "keyboard": [],
     "examples": []
@@ -4702,6 +4698,13 @@
         "optional": true,
         "description": "Hosts may supply a clipboard implementation; the default uses the browser clipboard.",
         "liveness": "unknown"
+      },
+      {
+        "name": "labels",
+        "type": "MaybeSignal<MermaidDiagramLabels>",
+        "optional": true,
+        "description": "Live built-in copy: the source name, the copy action, its feedback and the drawing error.",
+        "liveness": "signal"
       }
     ],
     "extends": ["Props"],
@@ -5155,24 +5158,21 @@
     "description": "",
     "status": "Experimental",
     "parts": ["root"],
-    "options": {},
-    "dataAttributes": ["data-tone"],
+    "options": {
+      "tone": {
+        "values": ["neutral", "accent"],
+        "default": "neutral"
+      }
+    },
     "props": [
       {
         "name": "render",
         "type": "PartRender",
         "optional": true,
         "liveness": "unknown"
-      },
-      {
-        "name": "tone",
-        "type": "\"accent\"",
-        "optional": true,
-        "description": "Accent marks an activity in progress; omitted metadata stays quiet.",
-        "liveness": "unknown"
       }
     ],
-    "extends": ["Props"],
+    "extends": ["Props", "ThemedProps<typeof navigationRailItemMetaOptions>"],
     "behaviors": [],
     "keyboard": [],
     "examples": []
@@ -5489,6 +5489,13 @@
         "description": "A long command header can scroll independently of the output body.",
         "default": "false",
         "liveness": "unknown"
+      },
+      {
+        "name": "labels",
+        "type": "MaybeSignal<OutputBlockLabels>",
+        "optional": true,
+        "description": "Live accessible name, copy button text and copy feedback.",
+        "liveness": "signal"
       }
     ],
     "extends": ["Props"],
@@ -6272,17 +6279,13 @@
       "actions",
       "identity"
     ],
-    "options": {},
-    "dataAttributes": ["data-tone"],
+    "options": {
+      "variant": {
+        "values": ["default", "muted"],
+        "default": "default"
+      }
+    },
     "props": [
-      {
-        "name": "tone",
-        "type": "\"default\" | \"muted\"",
-        "optional": true,
-        "description": "\"muted\" is something present but not running: a dashed outline and quieter text.",
-        "default": "\"default\"",
-        "liveness": "unknown"
-      },
       {
         "name": "className",
         "type": "Props[\"className\"]",
@@ -6290,7 +6293,7 @@
         "liveness": "unknown"
       }
     ],
-    "extends": ["Props"],
+    "extends": ["Props", "ThemedProps<typeof resourceCardOptions>"],
     "behaviors": [],
     "keyboard": [],
     "examples": ["page-structure-long-content"]
@@ -6624,8 +6627,12 @@
     "description": "A content region; declare `titled` when it has a SectionTitle.",
     "status": "Beta",
     "parts": ["root", "header", "title", "description", "actions", "content", "footer"],
-    "options": {},
-    "dataAttributes": ["data-variant"],
+    "options": {
+      "variant": {
+        "values": ["plain", "card"],
+        "default": "plain"
+      }
+    },
     "props": [
       {
         "name": "titled",
@@ -6639,7 +6646,7 @@
         "name": "variant",
         "type": "SectionVariant",
         "optional": true,
-        "description": "The card variant wraps the section in a Card surface. Fixed for the mount.",
+        "description": "`card` wraps the section in a Card surface and the theme writes the option on the section. Fixed for the mount, because it changes the element tree.",
         "default": "\"plain\"",
         "liveness": "fixed"
       },
@@ -6663,7 +6670,7 @@
     "parts": [
       "root",
       "label",
-      "options",
+      "list",
       "item",
       "itemContent",
       "itemLabel",
@@ -6959,7 +6966,7 @@
   {
     "name": "sidebar",
     "symbol": "Sidebar",
-    "description": "An application sidebar on the canvas: a `SidebarHeader`, an optional `SidebarSearch`, a scrolling body (usually a NavList) and a pinned `SidebarFooter`. Compose the regions as direct children in any order; the sidebar lifts them out of its children by component identity and lays them around the body, so every other child scrolls with the body. A region wrapped in another element or Fragment stays in the body. Navigation, routing and the narrow-screen layout (rail or tab bar) stay with the host.",
+    "description": "An application sidebar on the canvas: a `SidebarHeader`, an optional `SidebarSearch`, a scrolling body (usually a NavList) and a pinned `SidebarFooter`. Compose the regions as direct children in any order; the sidebar lifts them out of its children by component identity and lays them around the body, so every other child scrolls with the body. A region wrapped in another element, Fragment or Signal throws in development. Navigation, routing and the narrow-screen layout (rail or tab bar) stay with the host.",
     "status": "Experimental",
     "parts": ["root", "header", "search", "body", "footer"],
     "options": {},
@@ -7550,6 +7557,13 @@
         "liveness": "unknown"
       },
       {
+        "name": "labels",
+        "type": "MaybeSignal<TableLabels>",
+        "optional": true,
+        "description": "Live accessible names for the selection checkboxes and the resize handles.",
+        "liveness": "signal"
+      },
+      {
         "name": "className",
         "type": "Props[\"className\"]",
         "optional": true,
@@ -7874,7 +7888,7 @@
     "status": "Beta",
     "parts": ["root", "content", "decoration"],
     "options": {},
-    "dataAttributes": ["data-active"],
+    "dataAttributes": ["data-pending"],
     "props": [
       {
         "name": "text",
@@ -8121,6 +8135,13 @@
     "options": {},
     "dataAttributes": ["data-align", "data-side"],
     "props": [
+      {
+        "name": "labels",
+        "type": "MaybeSignal<{ region?: string }>",
+        "optional": true,
+        "description": "Live accessible name of the region. Defaults to \"Notifications\"; `aria-label` wins.",
+        "liveness": "signal"
+      },
       {
         "name": "side",
         "type": "\"top\" | \"bottom\"",

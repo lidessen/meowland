@@ -563,6 +563,36 @@
 - The Meowbook gallery's Theme control switches every story between Standard, Journal and Meow.
 - Add `journalFonts` and the `ThemeFont` type: the Fontsource packages that carry the faces Journal
   names. Meowtail ships no font files. The gallery paints Journal stories with those faces.
+- Controller bindings share one internal `defineController` factory. A controller that binds a
+  second mounted Dialog or Popover now throws the same single-mount error as every other
+  component; public controller types and unmounted defaults are unchanged.
+- Lifted parts are checked. The parts that `Sidebar`, `EmptyState`, `ActionRail`, `PageFrame`,
+  `ChatMessage`, `ChatComposer`, `ChatToolCall`, `ChatTask`, `ComposerPanel`, `DescriptionItem`,
+  `Disclosure` and `NavigationRailItem` lift out of their children throw in development when they
+  are not a direct child of their owner (wrapped in an element, a Fragment or a Signal), naming the
+  part and the owner.
+  `NavigationRailItem` now places its own indicator after the item content.
+- Breaking: `ListRow` `tone` (`neutral` or `accent`, was `default` or `accent`), `ResourceCard`,
+  `NavigationRailItemMeta` `tone` and `Section` `variant` are style options and write
+  `data-option-*` instead of `data-tone` or `data-variant`. `ResourceCard` `tone="muted"` is
+  `variant="muted"`. New exports `listRowOptions`, `resourceCardOptions`, `sectionOptions` and
+  `navigationRailItemMetaOptions`. `NavItemBadge` drops `tone`; put a `Badge` inside it for emphasis.
+- Breaking: the `ChatMessage` status badge writes `data-status` (`running`, `error`, `queued`) in
+  place of `data-tone`, and the state badge theme no longer has a tone route. A pending message badge
+  now reads like any other queued badge. `ChatReasoning` writes `data-status="running"` and
+  `TextShimmer` writes `data-pending` instead of `data-active`; the agent bridge no longer lists
+  `data-active` as visible state.
+- Built-in accessible names, placeholders and announcements come from `labels`: `CodeBlock`,
+  `OutputBlock`, `Chart`, `Table`, `CredentialSource`, `MermaidDiagram`, `ImageLightbox`, `JsonTree`,
+  `ToastRegion` and `MenuItem` take a live `labels` object with English defaults. Breaking: `Chart`
+  `missingLabel`, `dataLabel`, `categoryLabel` and `hint` move into `labels` as `missing`, `data`,
+  `category` and `hint`.
+- Breaking: the `options` part of `AssistantQuestion` and `SegmentedControl` is `list`, so the slots
+  are `assistant-question-list` and `segmented-control-list`. The contract adds `Body`, `List`,
+  `Row` and `Option` to the part name vocabulary.
+- The contract audit rejects hand-written `data-tone`, `data-variant`, `data-active`,
+  `data-option-*` and `data-slot`, and literal `aria-label`, `aria-roledescription`, `title`,
+  `placeholder` and `announce` strings in components.
 
 ## 0.4.0-alpha.9
 

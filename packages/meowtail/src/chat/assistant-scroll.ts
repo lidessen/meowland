@@ -46,7 +46,7 @@ export function assistantScroll(
     capture();
     onLatest(atLatest());
   };
-  const inspectDisclosure = (event: MouseEvent) => {
+  const inspectCollapsible = (event: MouseEvent) => {
     const summary = event.target instanceof Element ? event.target.closest("summary") : null;
     if (!summary || !content.contains(summary)) return;
     // Expanding an earlier process is a reading action, not a request to follow its new height.
@@ -54,7 +54,7 @@ export function assistantScroll(
     capture();
   };
   viewport.addEventListener("scroll", scroll, { passive: true });
-  viewport.addEventListener("click", inspectDisclosure);
+  viewport.addEventListener("click", inspectCollapsible);
   let frame = 0;
   const scheduleRestore = () => {
     if (frame) return;
@@ -95,7 +95,7 @@ export function assistantScroll(
       if (frame) cancelAnimationFrame(frame);
       observer.disconnect();
       viewport.removeEventListener("scroll", scroll);
-      viewport.removeEventListener("click", inspectDisclosure);
+      viewport.removeEventListener("click", inspectCollapsible);
     },
   };
 }

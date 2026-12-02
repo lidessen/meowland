@@ -129,7 +129,7 @@ export const jsonStyles = css`
     ${ui.focus.ring}
   }
 
-  /* Native summaries draw the same rotating chevron as Disclosure. */
+  /* Native summaries draw the same rotating chevron as Collapsible. */
   :where(${jsonBlockPartRefs.summary}) {
     display: flex;
     align-items: center;

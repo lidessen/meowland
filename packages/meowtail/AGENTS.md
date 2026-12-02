@@ -229,7 +229,7 @@ the library.
 - Titles: 600 for a container's name (page, card, dialog, alert, task card); 500 for a row's or
   item's name and for field labels. A label that names a group of rows is the eyebrow role, not a
   smaller title.
-- Disclosure: inline flow (reasoning, process, sources) leads with a chevron-right that turns 90°; a
+- Collapsible: inline flow (reasoning, process, sources) leads with a chevron-right that turns 90°; a
   card collapsing its own body trails a chevron-down that turns 180°. Header heights follow the
   control ladder: 24px inside a chat row, `control.regular` in a compact box, `control.large` for a
   card-level header.

@@ -8,8 +8,8 @@ import {
   SearchInput,
   NativeSelect,
   NativeSelectOption,
-  Disclosure,
-  DisclosureSummary,
+  Collapsible,
+  CollapsibleSummary,
   Popover,
   PopoverTrigger,
   PopoverContent,
@@ -916,13 +916,13 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
             )}
           </dl>
         </section>
-        <Disclosure
+        <Collapsible
           className="workshop-observations"
           id="inspection-panel"
           contentClassName="inspection-body"
           inert={covered}
         >
-          <DisclosureSummary>
+          <CollapsibleSummary>
             <Icon name="list-checks" size={15} />
             <strong>Checks and notes</strong>
             <span
@@ -942,7 +942,7 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
             >
               {mapSignal(inspection, (state) => state.text)}
             </span>
-          </DisclosureSummary>
+          </CollapsibleSummary>
           <section className="workshop-description" aria-label="Sample description">
             <p id="description">
               {label(
@@ -1037,7 +1037,7 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
             Checks rendering, horizontal overflow and control names; does not replace interaction or
             visual acceptance.
           </p>
-        </Disclosure>
+        </Collapsible>
       </main>
     </div>
   );

@@ -281,7 +281,7 @@ export const outputBlockStyles = css`
     }
   }
 
-  /* Native summaries draw the same rotating chevron as Disclosure. */
+  /* Native summaries draw the same rotating chevron as Collapsible. */
   :where(${outputBlockPartRefs.toggle}) {
     display: flex;
     align-items: center;

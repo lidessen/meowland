@@ -642,7 +642,7 @@ refuses edits, and excludes the validation carrier from form constraints while a
 `TokenInput` enters several values with `value`, `defaultValue` and `onValueChange`. `items` supplies labels and validity for known values. Enter and separators resolve completed entries with `resolveValue`, which defaults to the trimmed text. A segmented paste proposes all completed entries together. Rejected entries stay in the draft. On an empty draft, Backspace focuses the last token, and a second Backspace requests its removal. `name` submits one native form value per selected token. `required` checks the selected values. A read-only field still submits its selection.
 
 - Basics: Button, IconButton, Card, Badge, Avatar, Input, NumberInput,
-  Textarea, NativeSelect, Field, SearchInput, Slider, Progress, Link, Disclosure, Accordion, Table,
+  Textarea, NativeSelect, Field, SearchInput, Slider, Progress, Link, Collapsible, Accordion, Table,
   Separator, NavItem, EmptyState.
 - Dialogs: Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose.
 - Chat: ChatFrame, ChatHeader, ChatStatus, ChatConversation, ChatMessageList, ChatMessage, ChatBubble,
@@ -917,8 +917,8 @@ only determines the button text, and the host injects the actual selection capab
 The component handles waiting, failure feedback, and ignoring results after unmount; it temporarily locks the input while in flight and does not write back an old selection after the parent value or disabled/read-only state changes.
 Choosing only fills in the path; it does not read files, upload files, or grant access. Descriptions, validation, and saving remain the caller's responsibility. `onValueChange(value, details)` reports `input-edit`, `action-press` (a chosen path) or `imperative`; `createPathPickerController()` provides `getValue`, `setValue` and `focus`.
 
-`Disclosure` uses native details/summary: put a `DisclosureSummary` among the content children, and it supports
-`open/name/onToggle` and other native attributes. A `className` on `DisclosureSummary` and `contentClassName` are for host layout;
+`Collapsible` uses native details/summary: put a `CollapsibleSummary` among the content children, and it supports
+`open/name/onToggle` and other native attributes. A `className` on `CollapsibleSummary` and `contentClassName` are for host layout;
 the parts are `root/summary/icon/content`. Compose Accordion with `AccordionItem`, `AccordionTrigger`,
 `AccordionIndicator` and `AccordionContent`. Use `mode="single"` or `mode="multiple"`
 and a controlled or default selection. `createAccordionController()` changes the

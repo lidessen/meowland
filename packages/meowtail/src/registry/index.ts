@@ -100,7 +100,7 @@ export const MeowtailComponent = {
   Popover: "popover",
   SearchInput: "search-input",
   PathPicker: "path-picker",
-  Disclosure: "disclosure",
+  Collapsible: "collapsible",
   Accordion: "accordion",
   Table: "table",
   Textarea: "textarea",
@@ -267,7 +267,7 @@ export const meowtailComponents = [
   Components.Popover,
   Components.SearchInput,
   Components.PathPicker,
-  Components.Disclosure,
+  Components.Collapsible,
   Components.Textarea,
   Components.Field,
   Components.Separator,
@@ -484,7 +484,7 @@ declare module "meowjsx" {
       parts: ComponentParts<typeof import("../components/search-input").SearchInput>;
     };
     "path-picker": { parts: ComponentParts<typeof import("../components/path-picker").PathPicker> };
-    disclosure: { parts: ComponentParts<typeof import("../components/disclosure").Disclosure> };
+    collapsible: { parts: ComponentParts<typeof import("../components/collapsible").Collapsible> };
     accordion: { parts: ComponentParts<typeof import("../components/accordion").Accordion> };
     table: { parts: ComponentParts<typeof import("../components/table").Table> };
     textarea: { parts: ComponentParts<typeof import("../components/textarea").Textarea> };

@@ -542,6 +542,16 @@
       "source": "src/components/code-block.tsx"
     },
     {
+      "name": "collapsible",
+      "symbol": "Collapsible",
+      "source": "src/components/collapsible.tsx"
+    },
+    {
+      "name": "collapsible-summary",
+      "symbol": "CollapsibleSummary",
+      "source": "src/components/collapsible.tsx"
+    },
+    {
       "name": "combobox",
       "symbol": "Combobox",
       "source": "src/components/combobox.tsx"
@@ -755,16 +765,6 @@
       "name": "diff-block",
       "symbol": "DiffBlock",
       "source": "src/components/diff-block.tsx"
-    },
-    {
-      "name": "disclosure",
-      "symbol": "Disclosure",
-      "source": "src/components/disclosure.tsx"
-    },
-    {
-      "name": "disclosure-summary",
-      "symbol": "DisclosureSummary",
-      "source": "src/components/disclosure.tsx"
     },
     {
       "name": "drawer",

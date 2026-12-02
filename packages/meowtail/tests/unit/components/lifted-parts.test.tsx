@@ -28,8 +28,8 @@ import {
   ComposerPanelMeta,
   DescriptionItem,
   DescriptionItemTerm,
-  Disclosure,
-  DisclosureSummary,
+  Collapsible,
+  CollapsibleSummary,
   EmptyState,
   EmptyStateAction,
   EmptyStateIllustration,
@@ -224,13 +224,13 @@ test("a lifted part inside a wrapper element, Fragment or Signal throws and name
   ).toThrow("DescriptionItemTerm must be a direct child of DescriptionItem");
   expect(() =>
     render(
-      <Disclosure>
+      <Collapsible>
         <div>
-          <DisclosureSummary>Summary</DisclosureSummary>
+          <CollapsibleSummary>Summary</CollapsibleSummary>
         </div>
-      </Disclosure>,
+      </Collapsible>,
     ),
-  ).toThrow("DisclosureSummary must be a direct child of Disclosure");
+  ).toThrow("CollapsibleSummary must be a direct child of Collapsible");
   expect(() =>
     render(
       <NavigationRailItem>

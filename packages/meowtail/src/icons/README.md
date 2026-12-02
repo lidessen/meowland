@@ -74,7 +74,7 @@ new icon joins the set together with its row, and a unit test keeps the two in s
 | A list layout or an outline                              | `list`           |
 | Show or hide the side panel                              | `panel-left`     |
 
-### Disclosure and feedback
+### Collapsible and feedback
 
 | Intent                                                                     | Icon            |
 | -------------------------------------------------------------------------- | --------------- |

@@ -10,12 +10,12 @@ import {
   standardOptions,
   uiTokens,
 } from "meowtail/theme";
-import type { Button, Disclosure, NavList, SearchInput } from "meowtail";
+import type { Button, Collapsible, NavList, SearchInput } from "meowtail";
 import { buttonOptions } from "meowtail";
 export const inspectionHeight = tokenRef("workshop", "inspection", "height");
 
 const button = parts<typeof Button>("button");
-const disclosure = parts<typeof Disclosure>("disclosure");
+const collapsible = parts<typeof Collapsible>("collapsible");
 const navList = parts<typeof NavList>("nav-list");
 const searchInput = parts<typeof SearchInput>("search-input");
 
@@ -525,7 +525,7 @@ a {
   font-weight: ${uiTokens.type.weight.medium};
   color: ${uiTokens.ink.primary};
 }
-.workshop-observations > summary > ${disclosure.icon} {
+.workshop-observations > summary > ${collapsible.icon} {
   margin-left: auto;
   order: 1;
 }

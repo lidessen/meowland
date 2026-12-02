@@ -114,6 +114,8 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `code-block-heading`               | Experimental | None detected by these rules |
 | `code-block-language`              | Experimental | None detected by these rules |
 | `code-block-title`                 | Experimental | None detected by these rules |
+| `collapsible`                      | Experimental | None detected by these rules |
+| `collapsible-summary`              | Experimental | None detected by these rules |
 | `combobox`                         | Experimental | None detected by these rules |
 | `combobox-content`                 | Experimental | None detected by these rules |
 | `combobox-empty`                   | Experimental | None detected by these rules |
@@ -157,8 +159,6 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `dialog-title`                     | Experimental | None detected by these rules |
 | `dialog-trigger`                   | Experimental | None detected by these rules |
 | `diff-block`                       | Beta         | None detected by these rules |
-| `disclosure`                       | Beta         | None detected by these rules |
-| `disclosure-summary`               | Experimental | None detected by these rules |
 | `drawer`                           | Beta         | None detected by these rules |
 | `drawer-close`                     | Experimental | None detected by these rules |
 | `drawer-content`                   | Experimental | None detected by these rules |

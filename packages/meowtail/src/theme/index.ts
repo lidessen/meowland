@@ -38,7 +38,7 @@ import { popoverStyles } from "./components/popover.styles";
 import { tabsStyles } from "./components/tabs.styles";
 import { radioGroupStyles } from "./components/radio-group.styles";
 import { chatConversationStyles } from "./chat/conversation.styles";
-import { disclosureStyles } from "./components/disclosure.styles";
+import { collapsibleStyles } from "./components/collapsible.styles";
 import { searchInputStyles } from "./components/search-input.styles";
 import { pathPickerStyles } from "./components/path-picker.styles";
 import { chatQuestionStyles } from "./chat/question.styles";
@@ -266,7 +266,7 @@ export const standardThemeStyles = [
   iconsStyles,
   searchInputStyles,
   pathPickerStyles,
-  disclosureStyles,
+  collapsibleStyles,
   accordionStyles,
   // One state badge across Status, tool rows and task headers, after the families that place it.
   stateBadgeStyles,

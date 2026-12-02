@@ -295,11 +295,11 @@ export {
   type PathPickerValueChangeReason,
 } from "./path-picker";
 export {
-  Disclosure,
-  DisclosureSummary,
-  type DisclosureProps,
-  type DisclosureSummaryProps,
-} from "./disclosure";
+  Collapsible,
+  CollapsibleSummary,
+  type CollapsibleProps,
+  type CollapsibleSummaryProps,
+} from "./collapsible";
 export {
   Accordion,
   AccordionContent,

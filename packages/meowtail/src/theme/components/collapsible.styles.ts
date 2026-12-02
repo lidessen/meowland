@@ -1,17 +1,17 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
-import type { Disclosure } from "../../components/disclosure";
+import type { Collapsible } from "../../components/collapsible";
 import { ui } from "../utilities";
-const disclosurePartRefs = parts<typeof Disclosure>("disclosure");
-export const disclosureStyles = css`
-  ${disclosurePartRefs.root} {
+const collapsiblePartRefs = parts<typeof Collapsible>("collapsible");
+export const collapsibleStyles = css`
+  ${collapsiblePartRefs.root} {
     min-width: 0;
     color: ${uiTokens.ink.primary};
     font-family: ${uiTokens.type.sans};
     font-size: ${uiTokens.type.label};
   }
 
-  ${disclosurePartRefs.summary} {
+  ${collapsiblePartRefs.summary} {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -27,22 +27,22 @@ export const disclosureStyles = css`
     transition: color ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
 
-  ${disclosurePartRefs.summary}::-webkit-details-marker {
+  ${collapsiblePartRefs.summary}::-webkit-details-marker {
     display: none;
   }
-  ${disclosurePartRefs.summary}::marker {
+  ${collapsiblePartRefs.summary}::marker {
     content: "";
   }
   @media (hover: hover) {
-    ${disclosurePartRefs.summary}:hover {
+    ${collapsiblePartRefs.summary}:hover {
       color: ${uiTokens.ink.secondary};
     }
   }
-  ${disclosurePartRefs.summary}:focus-visible {
+  ${collapsiblePartRefs.summary}:focus-visible {
     ${ui.focus.ring}
   }
 
-  ${disclosurePartRefs.icon} {
+  ${collapsiblePartRefs.icon} {
     display: inline-flex;
     flex: 0 0 auto;
     width: ${uiTokens.icon.size};
@@ -51,15 +51,15 @@ export const disclosureStyles = css`
     justify-content: center;
     transition: transform ${uiTokens.motion.settle} ${uiTokens.motion.ease};
   }
-  ${disclosurePartRefs.icon} > svg {
+  ${collapsiblePartRefs.icon} > svg {
     width: ${uiTokens.icon.small};
     height: ${uiTokens.icon.small};
   }
-  ${disclosurePartRefs.root}[open] > ${disclosurePartRefs.summary} > ${disclosurePartRefs.icon} {
+  ${collapsiblePartRefs.root}[open] > ${collapsiblePartRefs.summary} > ${collapsiblePartRefs.icon} {
     transform: rotate(90deg);
   }
 
-  ${disclosurePartRefs.content} {
+  ${collapsiblePartRefs.content} {
     min-width: 0;
     padding: 4px 0 4px 22px;
     overflow-wrap: anywhere;
@@ -67,13 +67,13 @@ export const disclosureStyles = css`
   }
 
   @media (pointer: coarse) {
-    ${disclosurePartRefs.summary} {
+    ${collapsiblePartRefs.summary} {
       min-height: 44px;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    ${disclosurePartRefs.summary},
-    ${disclosurePartRefs.icon} {
+    ${collapsiblePartRefs.summary},
+    ${collapsiblePartRefs.icon} {
       transition: none;
     }
   }

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("Disclosure uses native keyboard expansion, isolates nested state and reports toggles", async ({
+test("Collapsible uses native keyboard expansion, isolates nested state and reports toggles", async ({
   page,
 }) => {
   await page.goto("/canvas.html?story=disclosure");

@@ -2497,6 +2497,49 @@
     "examples": ["code-block", "code-block-header", "code-block-annotated"]
   },
   {
+    "name": "collapsible",
+    "symbol": "Collapsible",
+    "description": "A section the reader can expand and collapse. Native details owns expansion and keyboard behavior, independently of the theme. Put a `CollapsibleSummary` among the children: the disclosure lifts it out as the first child, as native details requires, and every other child is the content.",
+    "status": "Experimental",
+    "parts": ["root", "summary", "icon", "content"],
+    "options": {},
+    "props": [
+      {
+        "name": "open",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "onToggle",
+        "type": "(event: Event) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "className",
+        "type": "Props[\"className\"]",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "contentClassName",
+        "type": "Props[\"className\"]",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Toggle the native disclosure when its summary has focus."
+      }
+    ],
+    "examples": ["disclosure"]
+  },
+  {
     "name": "combobox",
     "symbol": "Combobox",
     "description": "An editable, single-choice picker with a native form fallback.",
@@ -3355,49 +3398,6 @@
     "behaviors": [],
     "keyboard": [],
     "examples": ["diff-block"]
-  },
-  {
-    "name": "disclosure",
-    "symbol": "Disclosure",
-    "description": "A section the reader can expand and collapse. Native details owns expansion and keyboard behavior, independently of the theme. Put a `DisclosureSummary` among the children: the disclosure lifts it out as the first child, as native details requires, and every other child is the content.",
-    "status": "Beta",
-    "parts": ["root", "summary", "icon", "content"],
-    "options": {},
-    "props": [
-      {
-        "name": "open",
-        "type": "MaybeSignal<boolean>",
-        "optional": true,
-        "liveness": "signal"
-      },
-      {
-        "name": "onToggle",
-        "type": "(event: Event) => void",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "contentClassName",
-        "type": "Props[\"className\"]",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [
-      {
-        "keys": ["Enter", "Space"],
-        "action": "Toggle the native disclosure when its summary has focus."
-      }
-    ],
-    "examples": ["disclosure"]
   },
   {
     "name": "drawer",

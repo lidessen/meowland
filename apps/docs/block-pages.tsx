@@ -479,10 +479,10 @@ export function renderViewPage(block: BlockEntry): string {
 <meta name="robots" content="noindex">
 <title>${escapeHtml(title)}</title>
 <style>html,body{margin:0;height:100%}iframe{display:block;width:100%;height:100%;border:0}</style>
-<script>${script}</script>
 </head>
 <body>
 <iframe src="${escapeHtml(source)}" title="${escapeHtml(block.title)}"></iframe>
+<script>${script}</script>
 </body>
 </html>
 `;

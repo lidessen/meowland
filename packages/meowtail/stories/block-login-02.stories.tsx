@@ -5,7 +5,7 @@ import { SignInWithProduct } from "../blocks/login-02";
 
 export const SignInWithProductBlockStory = defineStory({
   id: "block-login-02",
-  title: "Sign-in With Product Panel · Providers and form",
+  title: "Sign In With Product Panel · Providers and form",
   group: "Composition examples",
   groupOrder: 110,
   variant: "Two columns with provider buttons",

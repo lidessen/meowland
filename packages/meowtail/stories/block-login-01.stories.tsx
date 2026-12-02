@@ -5,7 +5,7 @@ import { SignInCard } from "../blocks/login-01";
 
 export const SignInCardBlockStory = defineStory({
   id: "block-login-01",
-  title: "Sign-in Card · Email and password",
+  title: "Sign In Card · Email and password",
   group: "Composition examples",
   groupOrder: 110,
   variant: "Validation, pending and error states",

@@ -83,6 +83,8 @@ describe("block pages", () => {
     expect(html).toContain("story=block-list-detail-02&amp;view=1");
     expect(html).toContain("data-meowcss-color-scheme");
     expect(html).not.toContain("docs-sidebar");
+    // The script reads the frame, so it comes after it.
+    expect(html.indexOf("<iframe")).toBeLessThan(html.indexOf("<script>"));
   });
 
   test("Markdown carries the host contract, the files and their source per category", () => {

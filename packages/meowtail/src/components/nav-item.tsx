@@ -33,6 +33,10 @@ export interface NavItemProps extends Props {
 export interface NavItemPartProps extends Props {
   render?: (props: Props, state: NavItemState) => Child;
 }
+export interface NavItemBadgeProps extends NavItemPartProps {
+  /** Retired. Render an accent `Badge` inside the part instead. */
+  tone?: never;
+}
 interface ItemScope {
   parts: NavItemParts;
   state: NavItemState;
@@ -150,7 +154,7 @@ function part(name: "icon" | "badge" | "meta", props: NavItemPartProps) {
 export function NavItemIcon(props: NavItemPartProps) {
   return part("icon", props);
 }
-export function NavItemBadge(props: NavItemPartProps) {
+export function NavItemBadge(props: NavItemBadgeProps) {
   return part("badge", props);
 }
 export function NavItemMeta(props: NavItemPartProps) {

@@ -49,6 +49,53 @@ const retiredProps = new Set([
   "matchTriggerWidth",
 ]);
 
+/**
+ * Props a published release accepted that a symbol no longer takes, as `Symbol` to prop names.
+ * Part props accept native and unknown props, so a removed prop would otherwise pass type checking
+ * and land on the DOM as an attribute. Each one must stay typed `name?: never` on the symbol's props
+ * type, which turns a stale call site into a type error.
+ *
+ * The map is maintained by hand from a comparison of the exported component declarations of
+ * `meowtail@0.4.0-alpha.13` with the current ones. It is not generated from a checked-in copy of the
+ * published manifest: the manifest lists no part symbols and drops `never` members, so it cannot
+ * name every retired prop, and a copied release snapshot would only age. When a release removes a
+ * prop from a symbol that is still exported, add it here in the same change.
+ */
+export const retiredPropMarkers: Readonly<Record<string, readonly string[]>> = {
+  Chart: ["missingLabel", "dataLabel", "categoryLabel", "hint"],
+  NavItemBadge: ["tone"],
+  NavListItemBadge: ["tone"],
+  ResourceCard: ["tone"],
+};
+
+/** The name of the props type a component function takes as its first parameter. */
+function propsTypeName(body: string): string | undefined {
+  const end = body.indexOf("context:");
+  const signature = body.slice(0, end < 0 ? body.indexOf(")") + 1 : end);
+  return signature.match(/(?:\}|\bprops)\s*:\s*(\w+)\s*[,)]/)?.[1];
+}
+
+/** The retired props of a symbol that its props type does not mark `name?: never`. */
+export function missingRetiredMarkers(
+  symbol: string,
+  body: string,
+  sources: readonly string[],
+  retired: Readonly<Record<string, readonly string[]>> = retiredPropMarkers,
+): string[] {
+  const names = retired[symbol];
+  if (!names?.length) return [];
+  const type = propsTypeName(body);
+  const declaration = type
+    ? sources
+        .map((text) => text.match(new RegExp(`interface\\s+${type}\\b[^{]*\\{([\\s\\S]*?)\\n\\}`)))
+        .find(Boolean)?.[1]
+    : undefined;
+  return names.filter(
+    (name) =>
+      !declaration || !new RegExp(`(?:^|\\n)\\s*${name}\\?\\s*:\\s*never\\s*;`).test(declaration),
+  );
+}
+
 /** Whether a prop type carries markup: `Child`, `MaybeSignal<Child>` or a union containing one. */
 function carriesMarkup(type: string): boolean {
   return !/=>/.test(type) && /\bChild\b/.test(type);
@@ -284,6 +331,12 @@ export async function audit(readSource = read): Promise<Audit> {
         start,
         end,
       });
+    for (const prop of missingRetiredMarkers(
+      symbol,
+      body,
+      files.map(({ text }) => text),
+    ))
+      violations.push({ component: name, kind: "retired-marker", detail: prop });
     const documented = props.get(symbol);
     if (!documented && !hasOnlyNativeProps(body))
       violations.push({ component: name, kind: "props-uninspected", detail: symbol });
@@ -338,7 +391,7 @@ export function statusMarkdown(current: Audit, oldStatus: string): string {
   const findingSummary = summary
     ? `${current.violations.length} findings (${summary})`
     : "no findings";
-  return `# Component contract status\n\nThis table is generated from the v2 static audit: ${current.components.length} component entries and ${findingSummary}. The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.\n\nThe audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness, owned JSX state, markup props, label string props, feature booleans, hand-written system attributes (\`data-tone\`, \`data-variant\`, \`data-active\`, \`data-option-*\`, \`data-slot\`) and literal built-in copy in accessible names, placeholders, titles and announcements. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).\n\n| Component | Tier | Static v2 findings |\n| --- | --- | --- |\n${rows.join("\n")}\n`;
+  return `# Component contract status\n\nThis table is generated from the v2 static audit: ${current.components.length} component entries and ${findingSummary}. The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.\n\nThe audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness, owned JSX state, retired props that must stay typed \`never\` on the symbols that dropped them, markup props, label string props, feature booleans, hand-written system attributes (\`data-tone\`, \`data-variant\`, \`data-active\`, \`data-option-*\`, \`data-slot\`) and literal built-in copy in accessible names, placeholders, titles and announcements. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).\n\n| Component | Tier | Static v2 findings |\n| --- | --- | --- |\n${rows.join("\n")}\n`;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

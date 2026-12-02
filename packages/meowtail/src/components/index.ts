@@ -335,6 +335,7 @@ export {
   type NavItemProps,
   type NavItemState,
   type NavItemPartProps,
+  type NavItemBadgeProps,
 } from "./nav-item";
 export { Separator, type SeparatorProps } from "./separator";
 export {

@@ -35,6 +35,14 @@ export interface ChartProps extends Props {
   /** Names the figure; shown as its caption. */
   title: string;
   label?: never;
+  /** Retired. Use `labels.missing`. */
+  missingLabel?: never;
+  /** Retired. Use `labels.data`. */
+  dataLabel?: never;
+  /** Retired. Use `labels.category`. */
+  categoryLabel?: never;
+  /** Retired. Use `labels.hint`. */
+  hint?: never;
   description?: string;
   categories: MaybeSignal<readonly string[]>;
   /** At most eight series, in the fixed color order; later ones are not drawn. */

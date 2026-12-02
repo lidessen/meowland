@@ -10,6 +10,8 @@ import {
   hasOnlyNativeProps,
   literalCopyAllowlist,
   markupPropAllowlist,
+  missingRetiredMarkers,
+  retiredPropMarkers,
   statusMarkdown,
 } from "../../../../scripts/contract-audit";
 import baseline from "./contract-baseline.json";
@@ -266,4 +268,49 @@ test("the literal-copy allowlist is exactly the reviewed non-built-in copy", () 
   const source = 'title="${escape(title)}"';
   expect(auditSource(source, "src/components/markdown-blocks.ts")).toEqual([]);
   expect(auditSource(source, "src/components/other.ts")).toHaveLength(1);
+});
+
+test("a retired prop must stay typed never on the symbol's props type", () => {
+  const retired = { Part: ["tone", "hint"] };
+  const body = "export function Part(props: PartProps) {";
+  const marked = `export interface PartProps extends Props {
+  /** Retired. */
+  tone?: never;
+  hint?: never;
+  render?: () => Child;
+}`;
+  expect(missingRetiredMarkers("Part", body, [marked], retired)).toEqual([]);
+  expect(
+    missingRetiredMarkers("Part", body, [marked.replace("  hint?: never;\n", "")], retired),
+  ).toEqual(["hint"]);
+  expect(
+    missingRetiredMarkers(
+      "Part",
+      body,
+      ["export interface PartProps extends Props {\n  tone?: string;\n}"],
+      retired,
+    ),
+  ).toEqual(["tone", "hint"]);
+  // A props type the audit cannot find counts as unmarked rather than passing silently.
+  expect(missingRetiredMarkers("Part", body, [], retired)).toEqual(["tone", "hint"]);
+  expect(missingRetiredMarkers("Other", body, [], retired)).toEqual([]);
+  expect(
+    missingRetiredMarkers(
+      "Part",
+      "export function Part({ a, ...rest }: PartProps, context: Context) {",
+      [marked],
+      retired,
+    ),
+  ).toEqual([]);
+});
+
+test("every retired prop of the published release is marked in the current sources", async () => {
+  expect(Object.keys(retiredPropMarkers).sort()).toEqual([
+    "Chart",
+    "NavItemBadge",
+    "NavListItemBadge",
+    "ResourceCard",
+  ]);
+  const current = await audit();
+  expect(current.violations.filter((finding) => finding.kind === "retired-marker")).toEqual([]);
 });

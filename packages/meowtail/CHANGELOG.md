@@ -593,6 +593,11 @@
 - The contract audit rejects hand-written `data-tone`, `data-variant`, `data-active`,
   `data-option-*` and `data-slot`, and literal `aria-label`, `aria-roledescription`, `title`,
   `placeholder` and `announce` strings in components.
+- Props removed since `0.4.0-alpha.13` stay typed `never` on the symbols that dropped them, so a
+  stale call site is a type error instead of a DOM attribute: `Chart` `missingLabel`, `dataLabel`,
+  `categoryLabel` and `hint` (use `labels`), `ResourceCard` `tone` (use `variant`), and
+  `NavItemBadge` and `NavListItemBadge` `tone`. New export `NavItemBadgeProps`. The contract audit
+  checks every listed retired prop.
 
 ## 0.4.0-alpha.9
 

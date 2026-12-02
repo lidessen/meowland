@@ -7,6 +7,8 @@ import { resourceCardOptions } from "./resource-card.options";
 export { resourceCardOptions } from "./resource-card.options";
 
 export interface ResourceCardProps extends Props, ThemedProps<typeof resourceCardOptions> {
+  /** Retired. Use `variant`. */
+  tone?: never;
   title?: never;
   subtitle?: never;
   icon?: never;

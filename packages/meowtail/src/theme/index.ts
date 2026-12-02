@@ -5,7 +5,7 @@ import { scrollAreaStyles } from "./components/scroll-area.styles";
 import { stateBadgeStyles } from "./shared/state-badge.styles";
 import { chatTaskStyles } from "./chat/task.styles";
 import { baseStyles, foundationStyles, cornerShapeStyles } from "./base.styles";
-import { pillStyles } from "./components/pill.styles";
+import { toggleStyles } from "./components/toggle.styles";
 import { imagePreviewStyles } from "./components/image-preview.styles";
 import { outputBlockStyles } from "./components/output-block.styles";
 import { webBlockStyles } from "./components/web-block.styles";
@@ -80,7 +80,7 @@ import { comboboxStyles } from "./components/combobox.styles";
 import { itemStyles } from "./components/item.styles";
 import { statStyles } from "./components/stat.styles";
 import { statGroupStyles } from "./components/stat-group.styles";
-import { toggleStyles } from "./components/toggle.styles";
+import { checkboxSwitchStyles } from "./components/checkbox-switch.styles";
 import { segmentedControlStyles } from "./components/segmented-control.styles";
 import { textShimmerStyles } from "./components/text-shimmer.styles";
 import { riskConfirmationStyles } from "./components/risk-confirmation.styles";
@@ -190,7 +190,7 @@ export const standardThemeStyles = [
   tableStyles,
   numberInputStyles,
   contextMenuStyles,
-  pillStyles,
+  toggleStyles,
   segmentedControlStyles,
   textShimmerStyles,
   riskConfirmationStyles,
@@ -217,7 +217,7 @@ export const standardThemeStyles = [
   separatorStyles,
   emptyStyles,
   navItemStyles,
-  toggleStyles,
+  checkboxSwitchStyles,
   sliderStyles,
   codeBlockStyles,
   mermaidDiagramStyles,

@@ -1507,11 +1507,6 @@
       "source": "src/components/path-picker.tsx"
     },
     {
-      "name": "pill",
-      "symbol": "Pill",
-      "source": "src/components/pill.tsx"
-    },
-    {
       "name": "popover",
       "symbol": "Popover",
       "source": "src/components/popover.tsx"
@@ -2170,6 +2165,11 @@
       "name": "toast-title",
       "symbol": "ToastTitle",
       "source": "src/components/toast.tsx"
+    },
+    {
+      "name": "toggle",
+      "symbol": "Toggle",
+      "source": "src/components/toggle.tsx"
     },
     {
       "name": "token-input",

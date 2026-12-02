@@ -14,7 +14,7 @@ export const MeowtailComponent = {
   PageFrame: "page-frame",
   AppBar: "app-bar",
   RegionLayout: "region-layout",
-  Pill: "pill",
+  Toggle: "toggle",
   ImagePreview: "image-preview",
   SegmentedControl: "segmented-control",
   TextShimmer: "text-shimmer",
@@ -176,7 +176,7 @@ export const meowtailComponents = [
   Components.PageFrame,
   Components.AppBar,
   RegionLayoutShell,
-  Components.Pill,
+  Components.Toggle,
   Components.ImagePreview,
   Components.SegmentedControl,
   Components.TextShimmer,
@@ -351,7 +351,7 @@ declare module "meowjsx" {
     "region-layout": {
       parts: ComponentParts<typeof import("../components/region-layout").RegionLayoutShell>;
     };
-    pill: { parts: ComponentParts<typeof import("../components/pill").Pill> };
+    pill: { parts: ComponentParts<typeof import("../components/toggle").Toggle> };
     "image-preview": {
       parts: ComponentParts<typeof import("../components/image-preview").ImagePreview>;
     };

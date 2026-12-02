@@ -5828,64 +5828,6 @@
     "examples": ["path-picker"]
   },
   {
-    "name": "pill",
-    "symbol": "Pill",
-    "description": "A compact label or a toggle control with a pressed state.",
-    "status": "Beta",
-    "parts": ["root"],
-    "agentActions": ["setPressed", "toggle", "focus"],
-    "options": {},
-    "dataAttributes": ["data-disabled", "data-pressed"],
-    "props": [
-      {
-        "name": "pressed",
-        "type": "MaybeSignal<boolean>",
-        "optional": true,
-        "liveness": "signal"
-      },
-      {
-        "name": "defaultPressed",
-        "type": "boolean",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "onPressedChange",
-        "type": "(pressed: boolean, details: ChangeDetails<PillPressedChangeReason>) => void",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "disabled",
-        "type": "MaybeSignal<boolean>",
-        "optional": true,
-        "default": "false",
-        "liveness": "signal"
-      },
-      {
-        "name": "controller",
-        "type": "PillController",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "render",
-        "type": "(props: Props, state: PillState) => Child",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [
-      {
-        "keys": ["Enter", "Space"],
-        "action": "Request a change to the pressed state when the pill is interactive."
-      }
-    ],
-    "examples": ["pill-tags"]
-  },
-  {
     "name": "popover",
     "symbol": "Popover",
     "description": "A non-modal popup by default. State remains mounted when keepMounted is requested.",
@@ -7723,7 +7665,7 @@
   {
     "name": "tag",
     "symbol": "Tag",
-    "description": "A categorical or metadata label; use Pill for interactive filters.",
+    "description": "A categorical or metadata label; use Toggle for interactive filters.",
     "status": "Beta",
     "parts": ["root", "remove"],
     "options": {
@@ -8260,6 +8202,64 @@
     "behaviors": [],
     "keyboard": [],
     "examples": ["overlay-host"]
+  },
+  {
+    "name": "toggle",
+    "symbol": "Toggle",
+    "description": "A compact label or a toggle control with a pressed state.",
+    "status": "Beta",
+    "parts": ["root"],
+    "agentActions": ["setPressed", "toggle", "focus"],
+    "options": {},
+    "dataAttributes": ["data-disabled", "data-pressed"],
+    "props": [
+      {
+        "name": "pressed",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "defaultPressed",
+        "type": "boolean",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "onPressedChange",
+        "type": "(pressed: boolean, details: ChangeDetails<TogglePressedChangeReason>) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "disabled",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "controller",
+        "type": "ToggleController",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props, state: ToggleState) => Child",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Request a change to the pressed state when the pill is interactive."
+      }
+    ],
+    "examples": ["pill-tags"]
   },
   {
     "name": "token-input",

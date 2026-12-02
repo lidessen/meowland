@@ -36,7 +36,7 @@ import {
   NumberInputControl,
   NumberInputIncrement,
 } from "../../../src/components/number-input";
-import { Pill } from "../../../src/components/pill";
+import { Toggle } from "../../../src/components/toggle";
 import { Popover, PopoverTrigger, PopoverContent } from "../../../src/components/popover";
 import {
   RiskConfirmation,
@@ -127,7 +127,7 @@ test("controlled false, zero, and empty string stay live after mount", async () 
   const acknowledged = signal(false);
   const view = mount(
     <div>
-      <Pill pressed={active}>Filter</Pill>
+      <Toggle pressed={active}>Filter</Toggle>
       <Popover id="reactive-popover" open={open} defaultOpen>
         <PopoverTrigger render={(bindings) => <button {...bindings}>Open</button>} />
         <PopoverContent keepMounted>Panel</PopoverContent>
@@ -179,7 +179,7 @@ test("controlled false, zero, and empty string stay live after mount", async () 
     </div>,
   );
 
-  const pill = view.host.querySelector("[data-slot='pill']")!;
+  const pill = view.host.querySelector("[data-slot='toggle']")!;
   const trigger = view.host.querySelector("#reactive-popover-trigger")!;
   const range = view.host.querySelector<HTMLInputElement>("input[type='range']")!;
   const number = view.host.querySelector<HTMLInputElement>("[data-slot='number-input-control']")!;

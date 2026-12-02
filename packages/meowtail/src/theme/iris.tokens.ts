@@ -109,7 +109,7 @@ export const irisUiTokenValues = {
   radius: {
     ...standardUiTokenValues.radius,
     xxl: "18px",
-    // Pill controls and fields; rows, panel and cards follow E's 12, 16 and 14px.
+    // Toggle controls and fields; rows, panel and cards follow E's 12, 16 and 14px.
     control: standardUiTokenValues.radius.full,
     controlSmall: standardUiTokenValues.radius.full,
     field: standardUiTokenValues.radius.full,

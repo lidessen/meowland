@@ -21,7 +21,7 @@ export interface TagProps extends Props, ThemedProps<typeof tagOptions> {
   removeLabel?: string;
 }
 
-/** A categorical or metadata label; use Pill for interactive filters. */
+/** A categorical or metadata label; use Toggle for interactive filters. */
 export function Tag(
   { children, render, ref, onRemove, removeLabel, labels, ...props }: TagProps,
   context: Context<typeof Tag>,

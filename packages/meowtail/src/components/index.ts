@@ -778,13 +778,13 @@ export {
   type SearchFileGroup,
 } from "./search-block";
 export {
-  Pill,
-  createPillController,
-  type PillProps,
-  type PillController,
-  type PillState,
-  type PillPressedChangeReason,
-} from "./pill";
+  Toggle,
+  createToggleController,
+  type ToggleProps,
+  type ToggleController,
+  type ToggleState,
+  type TogglePressedChangeReason,
+} from "./toggle";
 export { ImagePreview, type ImagePreviewLabels, type ImagePreviewProps } from "./image-preview";
 export { StatusDot, type StatusDotProps, type WorkStatus, statusDotOptions } from "./status-dot";
 export { Status, type StatusProps } from "./status";

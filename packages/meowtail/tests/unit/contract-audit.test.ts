@@ -87,7 +87,7 @@ test("a documented mount-fixed item identity is not treated as live state", () =
 
 test("the catalog curation records existing overlapping components", async () => {
   const curation = await Bun.file(new URL("../../CATALOG-CURATION.md", import.meta.url)).text();
-  for (const name of ["Item", "ListRow", "ResourceLink", "Badge", "Tag", "Pill"]) {
+  for (const name of ["Item", "ListRow", "ResourceLink", "Badge", "Tag", "Toggle"]) {
     expect(curation).toContain(`\`${name}\``);
   }
 });

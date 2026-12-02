@@ -18,7 +18,7 @@ anything:
 | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | Button                                                                            | `Button` (`variant`, `tone`, `size`), `IconButton`                                                  |
 | Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, CardAction | the same names                                                                                      |
-| Badge                                                                             | `Badge`, `Tag`, `Pill`                                                                              |
+| Badge                                                                             | `Badge`, `Tag`, `Toggle`                                                                            |
 | Alert                                                                             | `Alert`                                                                                             |
 | Dialog, AlertDialog, Sheet                                                        | `Dialog`, `RiskConfirmation`, `Drawer`                                                              |
 | Tabs, ToggleGroup                                                                 | `Tabs`, `SegmentedControl`, `RadioGroup`                                                            |

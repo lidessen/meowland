@@ -220,7 +220,7 @@ display host-provided output; components do not execute tools or read files. `Re
 `ImagePreview` displays an image and its loading or failure state. `ImageLightbox` composes a modal viewer from `ImageLightboxTrigger`, `ImageLightboxContent`, `ImageLightboxImage`, `ImageLightboxCaption`, and `ImageLightboxClose`. Give the content an accessible name. Image source and alternative text accept Signals; changing the source resets the preview while the dialog stays open. The host supplies and authorizes image URLs.
 `Kbd`, `PathLabel`, `StatusDot`, and `TextShimmer` provide supporting presentation.
 
-`Pill` is a compact label by default. Use `pressed` with `onPressedChange` for a host-owned
+`Toggle` is a compact label by default. Use `pressed` with `onPressedChange` for a host-owned
 filter, or `defaultPressed` for a filter that owns its state. Buttons expose `aria-pressed` and
 controller writes use the same cancelable change.
 
@@ -234,7 +234,7 @@ strings, arrays, and dynamic content are actually non-empty and visible, and use
 `ResourceCardStatus` can hold a `Status`; `WorkCard`, `Timeline`, and similar components keep their internal markers
 and are not mechanically replaced with imperative rewrites, per-signal dots, or decorative dot matrices without per-dot text. The caller still reviews the non-empty semantics of status text.
 `Tag` is a static fact next to content
-(neutral, emphasized, or monospace path). `Badge` shows counts and `Pill` handles filtering; `ProcessGroup` and `ProcessStep` are collapsible step records;
+(neutral, emphasized, or monospace path). `Badge` shows counts and `Toggle` handles filtering; `ProcessGroup` and `ProcessStep` are collapsible step records;
 `WorkCard` is a single control in a conversation that points to one piece of work. Compose
 `WorkCardIcon`, `WorkCardCopy`, `WorkCardTitle`, `WorkCardStatus`, `WorkCardStatusLabel`,
 `WorkCardDetail`, and `WorkCardAction` as needed. The root `status` is a `WorkStatus`, while

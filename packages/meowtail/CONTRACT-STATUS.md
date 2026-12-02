@@ -307,7 +307,6 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `pagination`                       | Beta         | None detected by these rules |
 | `path-label`                       | Beta         | None detected by these rules |
 | `path-picker`                      | Beta         | None detected by these rules |
-| `pill`                             | Beta         | None detected by these rules |
 | `popover`                          | Beta         | None detected by these rules |
 | `popover-close`                    | Experimental | None detected by these rules |
 | `popover-content`                  | Experimental | None detected by these rules |
@@ -440,6 +439,7 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `toast-description`                | Experimental | None detected by these rules |
 | `toast-region`                     | Experimental | None detected by these rules |
 | `toast-title`                      | Experimental | None detected by these rules |
+| `toggle`                           | Beta         | None detected by these rules |
 | `token-input`                      | Beta         | None detected by these rules |
 | `toolbar`                          | Beta         | None detected by these rules |
 | `toolbar-group`                    | Experimental | None detected by these rules |

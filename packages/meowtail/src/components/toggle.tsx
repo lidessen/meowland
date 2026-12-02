@@ -10,48 +10,48 @@ import {
 } from "../shared/change-details";
 import { activeElementInRoot } from "../shared/dom-root";
 
-export type PillPressedChangeReason = ActionChangeReason;
+export type TogglePressedChangeReason = ActionChangeReason;
 
-export interface PillController {
+export interface ToggleController {
   isPressed(): boolean;
   setPressed(
     value: boolean,
-    options?: { reason?: PillPressedChangeReason; event?: Event },
+    options?: { reason?: TogglePressedChangeReason; event?: Event },
   ): boolean;
   toggle(): boolean;
   focus(): boolean;
 }
 
-const pillController = defineController<PillController>("Pill", {
+const toggleController = defineController<ToggleController>("Toggle", {
   isPressed: false,
   setPressed: false,
   toggle: false,
   focus: false,
 });
 
-export function createPillController(): PillController {
-  return pillController.create();
+export function createToggleController(): ToggleController {
+  return toggleController.create();
 }
 
-export interface PillState {
+export interface ToggleState {
   readonly pressed: ReadableSignal<boolean>;
   readonly disabled: ReadableSignal<boolean>;
 }
 
-export interface PillProps extends Props {
+export interface ToggleProps extends Props {
   pressed?: MaybeSignal<boolean>;
   defaultPressed?: boolean;
-  onPressedChange?: (pressed: boolean, details: ChangeDetails<PillPressedChangeReason>) => void;
+  onPressedChange?: (pressed: boolean, details: ChangeDetails<TogglePressedChangeReason>) => void;
   disabled?: MaybeSignal<boolean>;
-  controller?: PillController;
-  render?: (props: Props, state: PillState) => Child;
+  controller?: ToggleController;
+  render?: (props: Props, state: ToggleState) => Child;
 }
 
 /**
  * A compact label or a toggle control with a pressed state.
  * @keyboard Enter, Space | Request a change to the pressed state when the pill is interactive.
  */
-export function Pill(
+export function Toggle(
   {
     pressed,
     defaultPressed,
@@ -61,14 +61,14 @@ export function Pill(
     render,
     ref,
     ...props
-  }: PillProps,
-  context: Context<typeof Pill>,
+  }: ToggleProps,
+  context: Context<typeof Toggle>,
 ) {
   const controlled = pressed !== undefined;
   const nodeEnv = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
     ?.NODE_ENV;
   if (controlled && defaultPressed !== undefined && nodeEnv !== "production")
-    console.warn("Pill received both pressed and defaultPressed; pressed owns the state.");
+    console.warn("Toggle received both pressed and defaultPressed; pressed owns the state.");
   const interactive = Boolean(
     controlled || defaultPressed !== undefined || onPressedChange || controller || props.onClick,
   );
@@ -82,7 +82,7 @@ export function Pill(
   const unavailable = () => state.disabled.value || Boolean(element?.matches(":disabled"));
   const request = (
     next: boolean,
-    reason: PillPressedChangeReason,
+    reason: TogglePressedChangeReason,
     event?: Event,
     source?: "agent",
   ) => {
@@ -101,7 +101,7 @@ export function Pill(
     return activeElementInRoot(element) === element;
   };
   context.onCleanup(
-    pillController.bind(controller, {
+    toggleController.bind(controller, {
       isPressed: () => state.pressed.value,
       setPressed: (value, options) =>
         request(value, options?.reason ?? "imperative", options?.event),
@@ -165,4 +165,8 @@ export function Pill(
     <span {...bindings} />
   );
 }
-Pill.meta = { name: "pill", parts: ["root"], agent: ["setPressed", "toggle", "focus"] } as const;
+Toggle.meta = {
+  name: "toggle",
+  parts: ["root"],
+  agent: ["setPressed", "toggle", "focus"],
+} as const;

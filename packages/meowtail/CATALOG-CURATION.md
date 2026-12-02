@@ -28,9 +28,9 @@ Use `Badge` for a non-interactive count, `Tag` for a category or path, and a sta
 carrier for work status. The host supplies `onRemove` and the accessible label for a
 removable tag.
 
-Use `Pill` for a compact toggle or filter chip. A pressed-state prop or change callback gives
+Use `Toggle` for a compact toggle or filter chip. A pressed-state prop or change callback gives
 it a button. `pressed`, `defaultPressed`, and `onPressedChange` own the behavior, and
-`data-pressed` exposes the current state to the theme. A plain Pill renders as a span.
+`data-pressed` exposes the current state to the theme. A plain Toggle renders as a span.
 
 ## Add action: remove
 

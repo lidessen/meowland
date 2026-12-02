@@ -171,7 +171,6 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - Pagination (pagination): Moves through pages of a host-owned record set, with a known or unknown total. Parts: root, previous, list, item, page, gap, status, next. Options: none.
 - PathLabel (path-label): A file path that keeps the file name visible when space runs out. Text only: never resolves a path, grants access or opens a file. Parts: root, text, directory, name. Options: none.
 - PathPicker (path-picker): Controlled path editing with an optional host-owned chooser. Parts: root, row, control, trigger, feedback. Options: none.
-- Pill (pill): A compact label or a toggle control with a pressed state. Parts: root. Options: none.
 - Popover (popover): A non-modal popup by default. State remains mounted when keepMounted is requested. Parts: root, trigger, content, title, description, close. Options: none.
 - ProcessGroup (process-group): Collapsible record of what the assistant did; native details owns expansion and keyboard. Parts: root, summary, chevron, title, status, trailing, body. Options: none.
 - ProcessStep (process-step): One row of a ProcessGroup, composed from `ProcessStepIcon`, `ProcessStepLabel` (a single truncated line) and `ProcessStepMeta` (a quiet fact at the row's end). Each part keeps its column when its siblings are left out. Parts: root, icon, label, meta. Options: none.
@@ -203,7 +202,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - Switch (switch): A binary native checkbox with switch semantics. Parts: root, input, track, thumb, label. Options: none. Replaces: checkbox switch.
 - Table (table): Data table. Sorting and selection are reported; row order and records stay with the caller. Parts: root, scroller, table, header, heading, sort, resize, body, row, cell, select. Options: none. Replaces: <table>.
 - Tabs (tabs): Composes a tab list and its panels. Switching tabs preserves panel state. Parts: root, list, indicator, tab, panel. Options: none.
-- Tag (tag): A categorical or metadata label; use Pill for interactive filters. Parts: root, remove. Options: tone=neutral|accent|warning|success|danger (default neutral); variant=default|mono (default default).
+- Tag (tag): A categorical or metadata label; use Toggle for interactive filters. Parts: root, remove. Options: tone=neutral|accent|warning|success|danger (default neutral); variant=default|mono (default default).
 - TaskList (task-list): An ordered plan of host-reported steps that an agent works through. It is not executable and not a ChatTask record: the host owns every state, and the list only shows them. Markers, strikethrough and the shimmer are visual; each row also carries its state as text for assistive technology. Parts: root, summary, marker, title, count, chevron, list, item, itemMarker, label, state, claim, progress. Options: none.
 - TerminalBlock (terminal-block): A command and its output, with the exit status. Parts: root, prompt, promptLine, cwd, runState, runStateLabel, command, status, span. Options: none. Replaces: terminal output in <pre>.
 - Text (text): One run of copy in a theme text role. Emphasis and fine print keep their native elements (`strong`, `em`, `small`) inside it. Parts: root. Options: variant=body|secondary|label|caption|eyebrow (default body).
@@ -213,6 +212,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - TimelineItem (timeline-item): One event on a Timeline: a marker, a title, its state and optional details. Parts: root, marker, content, head, title, state, description, actions. Options: none.
 - Toast (toast): A notification surface; the host owns its lifetime and announcement. Parts: root, title, description, action, close. Options: none.
 - ToastRegion (toast-region): The positioned region for one host's visible notifications. Parts: root. Options: none.
+- Toggle (toggle): A compact label or a toggle control with a pressed state. Parts: root. Options: none.
 - TokenInput (token-input): Several values entered as text, with independent labels and native form submission. Parts: root, control, list, token, label, invalid, remove, input. Options: none.
 - Toolbar (toolbar): A group of related controls that shares one Tab stop; the arrow keys move between them. Parts: root, group, separator, item. Options: none.
 - Tooltip (tooltip): Provides supplemental help on keyboard focus and pointer hover. Parts: root, trigger, content. Options: none.

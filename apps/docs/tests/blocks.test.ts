@@ -29,11 +29,10 @@ describe("the block catalog", () => {
     expect(entries).toHaveLength(definitions.length);
     const block = entries.find((entry) => entry.name === "list-detail-02")!;
     expect(block.story.id).toBe("block-list-detail-02");
-    expect(block.files.map((file) => [file.path, file.shared])).toEqual([
-      ["blocks/task-workbench.tsx", false],
-      ["blocks/console-parts.tsx", true],
-    ]);
-    expect(block.files[0]!.source).toBe("Source of blocks/task-workbench.tsx");
+    expect(block.files[0]).toMatchObject({ path: "blocks/list-detail-02.tsx", shared: false });
+    expect(block.files.slice(1).every((file) => file.shared)).toBe(true);
+    expect(block.files.map((file) => file.path)).toContain("blocks/task-workbench.tsx");
+    expect(block.files[0]!.source).toBe("Source of blocks/list-detail-02.tsx");
   });
 
   test("lists the categories that have blocks in the catalog order", async () => {

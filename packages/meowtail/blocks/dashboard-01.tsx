@@ -11,7 +11,6 @@ import {
   Grid,
   Icon,
   PageFrame,
-  PageFrameHeader,
   PageHeader,
   PageHeaderActions,
   PageHeaderCopy,
@@ -65,8 +64,8 @@ const rows: TableRow[] = orders.map((order) => ({
 export function ProductDashboard() {
   return (
     <PageFrame variant="page" scrollOwner="layout">
-      <PageFrameHeader>
-        <Container width="wide">
+      <Container width="wide">
+        <Stack gap="panel">
           <PageHeader>
             <PageHeaderCopy>
               <PageHeaderTitle>Overview</PageHeaderTitle>
@@ -81,10 +80,6 @@ export function ProductDashboard() {
               </Button>
             </PageHeaderActions>
           </PageHeader>
-        </Container>
-      </PageFrameHeader>
-      <Container width="wide">
-        <Stack gap="panel">
           <Grid minColumnWidth="compact" gap="section">
             {figures.map((figure) => (
               <Card>

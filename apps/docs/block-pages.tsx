@@ -187,7 +187,9 @@ export function BlockViewer({ block }: { block: BlockEntry }): Child {
                   <SegmentedControlItem value={viewport.value}>
                     <SegmentedControlItemLabel>
                       {viewport.label}
-                      {viewport.width ? ` ${viewport.width}` : " 100%"}
+                      <span className="docs-block-width">
+                        {viewport.width ? ` ${viewport.width}` : " 100%"}
+                      </span>
                     </SegmentedControlItemLabel>
                   </SegmentedControlItem>
                 ))}

@@ -9,7 +9,6 @@ import {
   NativeSelect,
   NativeSelectOption,
   PageFrame,
-  PageFrameHeader,
   PageHeader,
   PageHeaderActions,
   PageHeaderCopy,
@@ -112,8 +111,8 @@ export function CustomersTable() {
 
   return (
     <PageFrame variant="page" scrollOwner="layout">
-      <PageFrameHeader>
-        <Container width="wide">
+      <Container width="wide">
+        <Stack gap="section">
           <PageHeader>
             <PageHeaderCopy>
               <PageHeaderTitle>Customers</PageHeaderTitle>
@@ -128,10 +127,6 @@ export function CustomersTable() {
               </Button>
             </PageHeaderActions>
           </PageHeader>
-        </Container>
-      </PageFrameHeader>
-      <Container width="wide">
-        <Stack gap="section">
           <Inline gap="group" align="center" wrap>
             <LayoutItem grow basis={240}>
               <SearchInput

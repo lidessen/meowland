@@ -47,7 +47,7 @@ describe("block pages", () => {
     expect(html).toContain("story=block-list-detail-02");
     expect(html).toContain('loading="lazy"');
     expect(html).toContain("height:700px");
-    for (const label of ["Preview", "Code", "Desktop 100%", "Tablet 768", "Mobile 390"])
+    for (const label of ["Preview", "Code", "Desktop", "Tablet", "Mobile", " 768", " 390", " 100%"])
       expect(html).toContain(label);
     expect(html).toContain('href="/view/list-detail-02/"');
     expect(html).toContain("Open full screen");

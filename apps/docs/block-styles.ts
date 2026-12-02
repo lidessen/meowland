@@ -68,7 +68,18 @@ export const blockStyles = css`
     gap: ${uiTokens.space.group};
     min-width: 0;
   }
+  /* The preset widths are a detail of the wide toolbar; a phone keeps the names, and the groups wrap whole. */
+  .docs-block-viewports {
+    flex: none;
+    white-space: nowrap;
+  }
+  @media (max-width: 720px) {
+    .docs-block-width {
+      display: none;
+    }
+  }
   .docs-block-actions {
+    flex: none;
     display: flex;
     align-items: center;
     gap: 2px;

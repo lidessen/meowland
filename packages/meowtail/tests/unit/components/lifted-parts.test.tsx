@@ -6,6 +6,11 @@ import { Fragment } from "meowjsx";
 import { derived } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import {
+  ActionRail,
+  ActionRailLeading,
+  ActionRailSubmit,
+  ActionRailTrailing,
+  Button,
   ChatComposer,
   ChatComposerAttachments,
   ChatComposerHint,
@@ -25,6 +30,9 @@ import {
   DescriptionItemTerm,
   Disclosure,
   DisclosureSummary,
+  EmptyState,
+  EmptyStateAction,
+  EmptyStateIllustration,
   NavigationRailItem,
   NavigationRailItemIndicator,
   PageFrame,
@@ -247,4 +255,81 @@ test("a lifted part outside its owner throws, and direct parts keep rendering", 
     </Sidebar>,
   );
   inOrder(html, "Header", "Body", "Footer");
+});
+
+test("ActionRail and EmptyState throw for children they would drop, naming owner and parts", () => {
+  const rail = "ActionRail renders only ActionRailLeading, ActionRailTrailing, ActionRailSubmit";
+  expect(() =>
+    render(
+      <ActionRail>
+        <Button>Stray</Button>
+      </ActionRail>,
+    ),
+  ).toThrow(rail);
+  expect(() =>
+    render(
+      <ActionRail>
+        <div>
+          <ActionRailSubmit>Send</ActionRailSubmit>
+        </div>
+      </ActionRail>,
+    ),
+  ).toThrow(rail);
+  expect(() =>
+    render(
+      <ActionRail>
+        <>
+          <ActionRailLeading>Attach</ActionRailLeading>
+        </>
+      </ActionRail>,
+    ),
+  ).toThrow(rail);
+  expect(() => render(<ActionRail>Loose text</ActionRail>)).toThrow(rail);
+  expect(() =>
+    render(
+      <ActionRail>
+        {derived(() => (
+          <ActionRailTrailing>Selected</ActionRailTrailing>
+        ))}
+      </ActionRail>,
+    ),
+  ).toThrow(rail);
+
+  const empty = "EmptyState renders only EmptyStateIllustration, EmptyStateAction";
+  expect(() =>
+    render(
+      <EmptyState title="Nothing">
+        <Button>Add</Button>
+      </EmptyState>,
+    ),
+  ).toThrow(empty);
+  expect(() =>
+    render(
+      <EmptyState title="Nothing">
+        <div>
+          <EmptyStateAction>Add</EmptyStateAction>
+        </div>
+      </EmptyState>,
+    ),
+  ).toThrow(empty);
+
+  // Direct parts, omitted children and empty conditionals keep rendering.
+  const html = render(
+    <>
+      <ActionRail>
+        {false}
+        {null}
+        {undefined}
+        <ActionRailLeading>Attach</ActionRailLeading>
+        <ActionRailSubmit>Send</ActionRailSubmit>
+      </ActionRail>
+      <EmptyState title="Nothing">
+        {false}
+        <EmptyStateIllustration>Art</EmptyStateIllustration>
+        <EmptyStateAction>Add</EmptyStateAction>
+      </EmptyState>
+      <EmptyState title="Plain" />
+    </>,
+  );
+  inOrder(html, "Attach", "Send", "Art", "Nothing", "Add", "Plain");
 });

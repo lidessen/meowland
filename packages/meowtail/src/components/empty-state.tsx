@@ -1,7 +1,12 @@
 import { h, type Props, type Context } from "meowjsx";
 import { EmptyStack } from "../icons/empty-stack";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
-import { createPartScope, takeParts, type PartProps } from "../internal/part-scope";
+import {
+  createPartScope,
+  rejectUnliftedChildren,
+  takeParts,
+  type PartProps,
+} from "../internal/part-scope";
 
 import { emptyStateOptions } from "./empty-state.options";
 export { emptyStateOptions } from "./empty-state.options";
@@ -20,7 +25,9 @@ const empty = createPartScope<Context<typeof EmptyState>["parts"]>("EmptyState")
  * What a region shows while it has nothing: optional artwork, a title, a line of help and an
  * optional next step. Add an `EmptyStateIllustration` above the title and an `EmptyStateAction`
  * below the help as direct children; the state lifts them out by component identity and places
- * them around the title, so the order of the children does not matter.
+ * them around the title, so the order of the children does not matter. The state renders only those
+ * parts: any other child, including a part wrapped in an element, a Fragment or a Signal, throws in
+ * development instead of being dropped.
  */
 export function EmptyState(
   { title, copy, className, children, ...props }: EmptyStateProps,
@@ -28,7 +35,9 @@ export function EmptyState(
 ) {
   const {
     parts: [illustration, action],
+    rest,
   } = takeParts(children, EmptyStateIllustration, EmptyStateAction);
+  rejectUnliftedChildren("EmptyState", ["EmptyStateIllustration", "EmptyStateAction"], rest);
   return (
     <div {...props} className={className} ref={[context.parts.root, props.ref]}>
       <empty.Provider value={context.parts}>

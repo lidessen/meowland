@@ -1,5 +1,10 @@
 import { h, type Props, type Context } from "meowjsx";
-import { createPartScope, takeParts, type PartProps } from "../internal/part-scope";
+import {
+  createPartScope,
+  rejectUnliftedChildren,
+  takeParts,
+  type PartProps,
+} from "../internal/part-scope";
 
 export interface ActionRailProps extends Props {
   leading?: never;
@@ -15,7 +20,8 @@ const rail = createPartScope<Context<typeof ActionRail>["parts"]>("ActionRail");
  * and `ActionRailSubmit` as direct children, in any order: the rail lifts them out by component
  * identity, keeps each group in its own column (an omitted one stays an empty column) and owns
  * order, start/end anchoring, the gap between groups and the rule that the submit action stays
- * visible. Any other child is not rendered.
+ * visible. The rail renders only those parts: any other child, including a part wrapped in an
+ * element, a Fragment or a Signal, throws in development instead of being dropped.
  */
 export function ActionRail(
   { children, className, ref, ...props }: ActionRailProps,
@@ -23,7 +29,13 @@ export function ActionRail(
 ) {
   const {
     parts: [leading, trailing, submit],
+    rest,
   } = takeParts(children, ActionRailLeading, ActionRailTrailing, ActionRailSubmit);
+  rejectUnliftedChildren(
+    "ActionRail",
+    ["ActionRailLeading", "ActionRailTrailing", "ActionRailSubmit"],
+    rest,
+  );
   return (
     <div {...props} className={className} ref={[context.parts.root, ref]}>
       <rail.Provider value={context.parts}>

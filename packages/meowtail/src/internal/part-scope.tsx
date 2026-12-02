@@ -99,3 +99,22 @@ export function takeParts<const Types extends readonly unknown[]>(
   }
   return { parts: parts as { [Index in keyof Types]: Child[] }, rest };
 }
+
+/**
+ * For an owner that renders only its lifted parts: in development, throws when `rest` (what
+ * `takeParts` left over) holds anything that would render, because the owner would drop it before
+ * its setup runs and a misplaced part could never report itself. Omitted, `null`, boolean and
+ * empty-string children render nothing and are accepted.
+ */
+export function rejectUnliftedChildren(
+  owner: string,
+  accepted: readonly string[],
+  rest: readonly Child[],
+): void {
+  if (!development()) return;
+  if (rest.every((child) => child === null || typeof child === "boolean" || child === "")) return;
+  throw new Error(
+    `${owner} renders only ${accepted.join(", ")} as direct children; ` +
+      "other children, including a part wrapped in an element, a Fragment or a Signal, would be dropped",
+  );
+}

@@ -136,6 +136,22 @@ export const blockStyles = css`
   .docs-block[data-resizing] .docs-block-handle::before {
     background: ${uiTokens.accent.base};
   }
+  /* The themes guide: one block per theme, each in a frame of the block's declared height. */
+  .docs-theme-preview {
+    min-width: 0;
+    overflow: hidden;
+    border-radius: ${uiTokens.radius.card};
+  }
+  .docs-theme-frame {
+    height: 560px;
+  }
+  .docs-theme-scenes {
+    margin: 0;
+    padding-inline-start: 1.25em;
+    color: ${uiTokens.ink.secondary};
+    font-size: ${uiTokens.type.label};
+    line-height: ${uiTokens.type.line.label};
+  }
   .docs-block-code {
     display: grid;
     gap: ${uiTokens.space.group};

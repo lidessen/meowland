@@ -1,11 +1,6 @@
 import { sitePageMarkdownFile, type ContentItem, type SitePage } from "meowpress/build";
 import type { StoryEntry } from "meowbook";
-import {
-  styleAxes,
-  type CatalogComponent,
-  type CatalogExample,
-  type CatalogStyleProps,
-} from "./catalog";
+import { styleAxes, type CatalogComponent, type CatalogStyleProps } from "./catalog";
 import { splitTopLevel } from "./code";
 import { displayName } from "./families";
 import type { DocsPackage } from "./packages";
@@ -27,6 +22,7 @@ import * as meowtailIcons from "meowtail/icons";
 import { SITE_DESCRIPTION, SITE_NAME } from "./document";
 import { blockCategoryMarkdown, blocksIndexMarkdown } from "./block-pages";
 import { blocksByCategory } from "./blocks";
+import { THEMES_PATH, themesMarkdown } from "./themes-page";
 
 /**
  * The Markdown an agent reads in place of a page. Each copy says what the HTML page says, minus
@@ -333,21 +329,6 @@ export function componentMarkdown(component: CatalogComponent, state: DocsState)
   return `${lines.join("\n")}\n`;
 }
 
-/** The Markdown copy of a composition example. */
-export function compositionMarkdown(example: CatalogExample, state: DocsState): string {
-  const { source, file } = sourceFor(state, example.story);
-  return [
-    `# ${example.name}`,
-    "",
-    example.story.description ?? "A story that composes several components.",
-    "",
-    "## Code",
-    "",
-    codeMarkdown(source, file),
-    "",
-  ].join("\n");
-}
-
 /** The component index: every group with a link to each component's Markdown and its summary. */
 export function componentsIndexMarkdown(state: DocsState): string {
   const summaries = new Map(
@@ -488,6 +469,7 @@ function markdownFor(
 ): string | undefined {
   if (path === "") return homeMarkdown(state);
   if (path === COMPONENTS_PATH) return componentsIndexMarkdown(state);
+  if (path === THEMES_PATH) return themesMarkdown();
   if (path === "blocks") return blocksIndexMarkdown(state.blocks ?? []);
   const group = blocksByCategory(state.blocks ?? []).find((candidate) => candidate.path === path);
   if (group) return blockCategoryMarkdown(group.category, group.blocks);
@@ -495,6 +477,5 @@ function markdownFor(
   if (entry) return packageMarkdown(entry, contentBySlug.get(path));
   const component = state.catalog.components.find((candidate) => candidate.path === path);
   if (component) return componentMarkdown(component, state);
-  const example = state.catalog.examples.find((candidate) => candidate.path === path);
-  return example ? compositionMarkdown(example, state) : undefined;
+  return undefined;
 }

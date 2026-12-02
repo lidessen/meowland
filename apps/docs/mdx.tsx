@@ -8,6 +8,7 @@ import { h, type Child, type Props } from "meowjsx";
 export function StoryCanvas(props: Props): Child {
   const story = typeof props.story === "string" ? props.story : "";
   const title = typeof props.title === "string" ? props.title : story;
+  const theme = typeof props.theme === "string" ? props.theme : "standard";
   if (!story) {
     return h("p", { className: "docs-note" }, "A story canvas needs a story id.");
   }
@@ -16,9 +17,11 @@ export function StoryCanvas(props: Props): Child {
     { className: "docs-preview" },
     h("iframe", {
       className: "docs-preview-frame docs-preview-frame-tall",
-      src: `/playground/canvas.html?story=${encodeURIComponent(story)}&embedded=1&theme=standard`,
+      src: `/playground/canvas.html?story=${encodeURIComponent(story)}&embedded=1&theme=${encodeURIComponent(theme)}`,
       loading: "lazy",
       title,
+      // A preview that names its theme keeps it when the reader picks another one.
+      "data-docs-fixed-theme": typeof props.theme === "string" ? "" : undefined,
     }),
   );
 }

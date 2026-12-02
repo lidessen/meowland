@@ -306,6 +306,8 @@ const APPEARANCE_MENU = `(() => {
   };
   const paintTheme = (choice) => {
     for (const frame of frames()) {
+      // A preview that names its theme, such as a theme guide, keeps it.
+      if (frame.hasAttribute("data-docs-fixed-theme")) continue;
       const url = new URL(frame.getAttribute("src"), location.href);
       if (url.searchParams.get("liveTheme") === "1") {
         try {
@@ -753,6 +755,10 @@ function sidebarGroups(
       ],
     },
     {
+      label: "Guides",
+      items: [{ id: "guides/themes", href: "/guides/themes/", label: "Themes" }],
+    },
+    {
       label: "Packages",
       items: packages.map((entry) => ({
         id: entry.path,
@@ -786,6 +792,7 @@ function sidebarPages(
     { href: "/components/", label: "Components" },
     { href: "/blocks/", label: "Blocks" },
     ...blockPages.map((page) => ({ href: `/${page.path}/`, label: `${page.title} blocks` })),
+    { href: "/guides/themes/", label: "Themes" },
     ...packages.map((entry) => ({ href: `/${entry.path}/`, label: entry.title })),
     ...catalog.navigation.flatMap((group) =>
       group.entries.map((entry) => ({ href: entry.href, label: entry.label })),

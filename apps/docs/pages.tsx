@@ -27,7 +27,6 @@ import {
   styleAxes,
   type Catalog,
   type CatalogComponent,
-  type CatalogExample,
   type ComponentStatus,
 } from "./catalog";
 import { displayName } from "./families";
@@ -47,11 +46,11 @@ import {
   FamilyParts,
   PartList,
   PropsTable,
-  Preview,
   StoryExample,
 } from "./parts";
 import { renderDocument, SITE_DESCRIPTION, SITE_NAME, type TrailItem } from "./document";
 import { BlockCategoryPage, BlocksIndex } from "./block-pages";
+import { THEMES_PATH, THEMES_SUMMARY, ThemesPage } from "./themes-page";
 import { blocksByCategory, type BlockEntry } from "./blocks";
 
 /** Everything the page builders need that is not part of the Meowpress context. */
@@ -151,6 +150,7 @@ function trailFor(path: string, state: DocsState): TrailItem[] {
   }
   if (path === COMPONENTS_PATH) return [{ label: "Components" }];
   if (path === BLOCKS_PATH) return [{ label: "Blocks" }];
+  if (path === THEMES_PATH) return [{ label: "Guides" }, { label: "Themes" }];
   if (path.startsWith("blocks/")) {
     const group = blocksByCategory(state.blocks ?? []).find((candidate) => candidate.path === path);
     return [{ label: "Blocks", href: "/blocks/" }, { label: group?.category.title ?? "Blocks" }];
@@ -165,8 +165,7 @@ function trailFor(path: string, state: DocsState): TrailItem[] {
       { label: component ? displayName(component.title) : "Component" },
     ];
   }
-  const example = state.catalog.examples.find((candidate) => candidate.path === path);
-  return [{ label: example?.group ?? "Example" }, { label: example?.name ?? "Example" }];
+  return [{ label: "Page" }];
 }
 
 interface ReadingSection {
@@ -727,51 +726,6 @@ function ComponentPage({
   );
 }
 
-function ExamplePage({ example, state }: { example: CatalogExample; state: DocsState }): Child {
-  const { source, file, line } = sourceFor(state, example.story);
-  return (
-    <Page className="docs-reference-page" width={PAGE_WIDTH}>
-      <PageHeading>
-        <PageEyebrow>Composition example</PageEyebrow>
-        <PageHeader>
-          <PageHeaderCopy>
-            <PageHeaderTitle>{example.name}</PageHeaderTitle>
-            <PageHeaderDescription>{example.story.description}</PageHeaderDescription>
-          </PageHeaderCopy>
-        </PageHeader>
-      </PageHeading>
-      <ReadingSections
-        sections={[
-          {
-            id: "preview",
-            title: "Preview",
-            description: example.name === example.title ? undefined : storyLabel(example.story),
-            // The same framed specimen as a component page. An example is a whole page that
-            // sizes itself from its viewport, so it takes the tall frame.
-            children: (
-              <Preview
-                storyId={example.story.id}
-                title={example.title}
-                tall
-                wide={isWideStory(example.story)}
-              />
-            ),
-          },
-          {
-            id: "code",
-            title: "Code",
-            children: source ? (
-              <CodeSample source={source} file={file} line={line} />
-            ) : (
-              <Note>The source of this story is not available.</Note>
-            ),
-          },
-        ]}
-      />
-    </Page>
-  );
-}
-
 export const COMPONENTS_SUMMARY =
   "Every component the library publishes, grouped by what it is for. Each page has a live preview, its usage and its props.";
 
@@ -799,6 +753,7 @@ export function renderPageBody(
   if (path === "") return <HomePage state={state} />;
   if (path === COMPONENTS_PATH) return <ComponentsPage state={state} />;
   if (path === BLOCKS_PATH) return <BlocksIndex blocks={state.blocks ?? []} />;
+  if (path === THEMES_PATH) return <ThemesPage />;
   if (path.startsWith("blocks/")) {
     const group = blocksByCategory(state.blocks ?? []).find((candidate) => candidate.path === path);
     return group ? (
@@ -824,8 +779,6 @@ export function renderPageBody(
     if (!component) return <Note>Unknown component.</Note>;
     return <ComponentPage component={component} state={state} />;
   }
-  const example = state.catalog.examples.find((candidate) => candidate.path === path);
-  if (example) return <ExamplePage example={example} state={state} />;
   return <Note>Unknown page.</Note>;
 }
 
@@ -873,6 +826,7 @@ export function buildPages(
   add("", SITE_NAME, SITE_DESCRIPTION, "Overview", 0);
   add(COMPONENTS_PATH, "Components", COMPONENTS_SUMMARY, "Overview", 5);
   add(BLOCKS_PATH, "Blocks", BLOCKS_SUMMARY, "Overview", 6);
+  add(THEMES_PATH, "Themes", THEMES_SUMMARY, "Guides", 7);
   for (const group of blocksByCategory(state.blocks ?? [])) {
     add(group.path, `${group.category.title} blocks`, group.category.description, "Blocks", 25);
   }
@@ -893,9 +847,6 @@ export function buildPages(
       20,
       displayName(component.title),
     );
-  }
-  for (const example of state.catalog.examples) {
-    add(example.path, example.name, example.story.description ?? "", example.group, 30);
   }
   return pages;
 }

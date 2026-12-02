@@ -2,7 +2,7 @@ import { cp, mkdir, readdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { buildStories, discoverStories } from "meowbook/bun";
 import { buildSite } from "meowpress/build";
-import { buildCatalog } from "./catalog";
+import { buildCatalog, sceneName } from "./catalog";
 import { removeEmptyScriptChunks } from "./cleanup";
 import { displayName, readFamilies } from "./families";
 import { readStorySource, type StorySource } from "./code";
@@ -15,6 +15,7 @@ import { createSiteConfig } from "./site.config";
 import { type DocsState } from "./pages";
 import { blockHref, readBlockCatalog } from "./blocks";
 import { renderViewPage } from "./block-pages";
+import { THEMES_PATH, THEME_SCENES } from "./themes-page";
 import { writeComponentManifest } from "../../scripts/manifest";
 import { DARK_LOGO, LIGHT_LOGO, SITE_NAME } from "./document";
 import { DOCS_APPEARANCE_STORE, DOCS_THEME_STORE, DOCS_THEMES, DOCS_THEME_LABELS } from "./theme";
@@ -56,19 +57,6 @@ export async function buildDocs(): Promise<void> {
     await readFamilies(root),
   );
   const blocks = await readBlockCatalog(root, stories);
-  const blockStoryIds = new Set(blocks.map((block) => block.story.id));
-  const blockExamplePaths = new Set(
-    catalog.examples
-      .filter((example) => blockStoryIds.has(example.story.id))
-      .map((example) => example.path),
-  );
-  catalog.examples = catalog.examples.filter((example) => !blockStoryIds.has(example.story.id));
-  catalog.navigation = catalog.navigation
-    .map((group) => ({
-      ...group,
-      entries: group.entries.filter((entry) => !blockExamplePaths.has(entry.path)),
-    }))
-    .filter((group) => group.entries.length > 0);
 
   const props = await readComponentProps(resolve(root, "packages/meowtail/src"));
   // What a component is comes from the first sentence of its JSDoc; a story description says
@@ -110,19 +98,19 @@ export async function buildDocs(): Promise<void> {
   };
   // Each story's docs page is known only once the catalog is built, so the link joins here.
   const pages = new Map<string, string>();
-  for (const example of catalog.examples) pages.set(example.story.id, `/${example.path}/`);
   for (const block of blocks) pages.set(block.story.id, blockHref(block));
+  // The theme and blog scenes are shown in the guides that explain them.
+  for (const [id] of THEME_SCENES) pages.set(id, `/${THEMES_PATH}/`);
+  for (const id of ["blog-index", "blog-article"]) pages.set(id, "/packages/meowpress/");
   for (const component of catalog.components)
     for (const story of component.stories)
       if (!pages.has(story.id)) pages.set(story.id, `/${component.path}/`);
-  // The playground names a row the way the docs sidebar does: "Card Header", or an example's topic.
-  const exampleNames = new Map(catalog.examples.map((example) => [example.story.id, example.name]));
   await buildStories(
     withGallery(meowbookConfig, {
       brand,
       links: [{ label: "Presentations", href: "/playground/slides/" }],
       componentLabel: (story) =>
-        story.component ? displayName(story.component) : exampleNames.get(story.id),
+        story.component ? displayName(story.component) : sceneName(story.title),
       docsLink: (story) => {
         const href = pages.get(story.id);
         return href ? { label: "Docs", href } : undefined;
@@ -152,7 +140,7 @@ export async function buildDocs(): Promise<void> {
   );
 
   console.log(
-    `Built ${catalog.components.length} component pages, ${catalog.examples.length} example pages and ${packages.length} package pages into ${outputDirectory}.`,
+    `Built ${catalog.components.length} component pages, ${packages.length} package pages into ${outputDirectory}.`,
   );
 }
 

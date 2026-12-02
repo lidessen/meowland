@@ -82,7 +82,8 @@ describe("the component families", () => {
     expect(groups.indexOf("Actions and commands")).toBeLessThan(
       groups.indexOf("Records and surfaces"),
     );
-    expect(groups.slice(-2)).toEqual([FOUNDATIONS_GROUP, EXAMPLE_GROUP]);
+    expect(groups.at(-1)).toBe(FOUNDATIONS_GROUP);
+    expect(groups).not.toContain(EXAMPLE_GROUP);
 
     const records = catalog.navigation.find((group) => group.label === "Records and surfaces")!;
     // A part has no sidebar entry or page: its lead page documents it.
@@ -103,7 +104,6 @@ describe("the component families", () => {
 
     const foundations = catalog.navigation.find((group) => group.label === FOUNDATIONS_GROUP)!;
     expect(foundations.entries.map((entry) => entry.label)).toContain("Brand Icons");
-    expect(catalog.examples[0]!.group).toBe(EXAMPLE_GROUP);
   });
 
   test("a component no family lists fails the build, apart from the foundation pages", () => {

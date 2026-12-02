@@ -21,15 +21,6 @@ const stories: StoryEntry[] = [
     group: "Basic controls",
     description: "Buttons trigger one action.",
   },
-  {
-    id: "workspace",
-    title: "Workspace composition · Fixed header",
-    file: "/stories/workspace.stories.tsx",
-    exportName: "WorkspaceStory",
-    line: 2,
-    group: "Composition examples",
-    description: "One page composition.",
-  },
 ];
 
 const catalog = buildCatalog(stories);
@@ -125,7 +116,7 @@ describe("the page document", () => {
     const html = document("components/button");
     expect(html).not.toContain('aria-expanded="false" data-docs-group');
     expect(html).toMatch(/aria-expanded="true" data-docs-group="Basic controls" data-docs-current/);
-    expect(html).toMatch(/aria-expanded="true" data-docs-group="Composition examples">/);
+    expect(html).not.toContain("Composition examples");
   });
 
   test("the navigation filter drops whitespace, not the letter s", () => {
@@ -203,19 +194,14 @@ describe("the docs pages", () => {
     expect(html).toContain("Component reference");
   });
 
-  test("an example page shows the code through the library code surface", () => {
-    const html = page("examples/workspace");
-    expect(html).toContain('data-slot="page"');
-    expect(html).toContain('data-slot="section"');
+  test("the themes guide previews one block in every theme and keeps each theme fixed", () => {
+    const html = page("guides/themes");
+    for (const theme of ["standard", "journal", "meow", "ottr", "doodle", "pine", "iris"])
+      expect(html).toContain(`story=block-settings-01&amp;view=1&amp;theme=${theme}"`);
     expect(html).toContain('data-slot="code-block"');
-    expect(html).toContain('data-slot="code-block-title"');
-    expect(html).toContain('data-slot="code-block-caption"');
-    expect(html).toContain("packages/meowtail/stories/workspace.stories.tsx");
-    expect(html).toContain("line 2");
-    expect(html).toContain("const story = 1;");
-    expect(html).toContain("Composition example");
-    expect(html).not.toContain("docs-code-panel");
-    expect(html).not.toContain("docs-code-head");
+    expect(html).toContain("/playground/?story=theme-workbench");
+    // The reader's own theme choice repaints only previews that follow it.
+    expect(html).not.toContain('class="docs-preview-frame');
   });
 
   test("the home page offers a starting route before its package directory", () => {
@@ -354,8 +340,8 @@ describe("the page sequence", () => {
   test("a page links the pages before and after it in sidebar order", () => {
     const html = document("packages/meowtail");
     const pager = html.slice(html.indexOf('class="docs-pager"'));
-    expect(pager).toContain('href="/blocks/" rel="prev"');
-    expect(pager).toContain("Blocks");
+    expect(pager).toContain('href="/guides/themes/" rel="prev"');
+    expect(pager).toContain("Themes");
     expect(pager).toContain('rel="next"');
     expect(pager).not.toContain("/playground/");
   });

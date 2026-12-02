@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { resolve } from "node:path";
 import type { StoryEntry } from "meowbook";
 import { discoverStories } from "meowbook/bun";
-import { buildCatalog, kebabCase, storyCoverage, styleAxes } from "../catalog";
+import { buildCatalog, sceneName, kebabCase, storyCoverage, styleAxes } from "../catalog";
 import { readStorySource } from "../code";
 import config from "../meowbook.config";
 
@@ -80,13 +80,19 @@ describe("the component catalog", () => {
     ]);
   });
 
-  test("a story without a component becomes a composition example", () => {
+  test("a story without a component gets no page of its own", () => {
     const catalog = buildCatalog([
       story({ id: "code-block", title: "Code block · Language", group: "Content" }),
     ]);
-    expect(catalog.examples).toHaveLength(1);
-    expect(catalog.examples[0]!.path).toBe("examples/code-block");
-    expect(catalog.components.some((entry) => entry.path === "examples/code-block")).toBe(false);
+    expect(
+      catalog.components.some((entry) => entry.stories.some((it) => it.id === "code-block")),
+    ).toBe(false);
+    expect(catalog.navigation.some((group) => group.label === "Composition examples")).toBe(false);
+    expect("examples" in catalog).toBe(false);
+  });
+
+  test("a scene is named by its topic in the playground", () => {
+    expect(sceneName("Theme Workbench · Form and metric cards")).toBe("Theme Workbench");
   });
 
   test("every story of a component lands on that component page", () => {

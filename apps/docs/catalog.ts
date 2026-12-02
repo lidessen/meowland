@@ -54,17 +54,6 @@ export interface CatalogComponent {
   summary?: string;
 }
 
-/** A story that composes several components and therefore has no component of its own. */
-export interface CatalogExample {
-  slug: string;
-  path: string;
-  title: string;
-  /** The name the site lists it by: the topic before the story title's "·", unless two share it. */
-  name: string;
-  group: string;
-  story: StoryEntry;
-}
-
 /** One sidebar group of components. */
 export interface CatalogGroup {
   label: string;
@@ -83,7 +72,7 @@ export interface NavigationEntry {
   terms?: string;
 }
 
-/** One sidebar group, holding components and composition examples side by side. */
+/** One sidebar group of components. */
 export interface NavigationGroup {
   label: string;
   order: number;
@@ -93,7 +82,6 @@ export interface NavigationGroup {
 /** The whole component reference, derived from the story manifest and the registry. */
 export interface Catalog {
   components: CatalogComponent[];
-  examples: CatalogExample[];
   groups: CatalogGroup[];
   navigation: NavigationGroup[];
 }
@@ -101,8 +89,13 @@ export interface Catalog {
 /** The group that holds components the stories do not cover yet. */
 export const UNCATEGORIZED_GROUP = "Components without examples";
 
-/** The group that holds stories which compose several components. */
+/** The story group of scenes that compose several components. */
 export const EXAMPLE_GROUP = "Composition examples";
+
+/** A scene's name in the playground: the topic before the title's "·", in its reading form. */
+export function sceneName(title: string): string {
+  return displayName(title.split("·")[0]!.trim());
+}
 
 /** The group that holds the icon components, the brand marks and the theme utilities. */
 export const FOUNDATIONS_GROUP = "Icons and theme";
@@ -237,24 +230,12 @@ export function buildCatalog(
   const orders = groupOrders(stories);
 
   const components: CatalogComponent[] = [];
-  const examples: CatalogExample[] = [];
   const usedSlugs = new Set<string>();
   const seen = new Set<string>();
 
   for (const story of stories) {
-    if (!story.component) {
-      const slug = kebabCase(story.id);
-      if (examples.some((example) => example.slug === slug)) continue;
-      examples.push({
-        slug,
-        path: `examples/${slug}`,
-        title: story.title,
-        name: story.title,
-        group: story.group ?? EXAMPLE_GROUP,
-        story,
-      });
-      continue;
-    }
+    // A scene of several components belongs to the Blocks, the guides and the playground.
+    if (!story.component) continue;
     if (seen.has(story.component)) continue;
     seen.add(story.component);
     const registered = byTitle.get(story.component);
@@ -311,13 +292,6 @@ export function buildCatalog(
     });
   }
 
-  // An example reads by its topic, "Content views · Sources" as "Content Views", while that is unique.
-  const topic = (title: string) => displayName(title.split("·")[0]!.trim());
-  for (const example of examples) {
-    const shared = examples.filter((other) => topic(other.title) === topic(example.title));
-    example.name = shared.length === 1 ? topic(example.title) : example.title;
-  }
-
   // The families regroup the components and fix their order, parts right after their owner.
   const members = new Map<string, { member: FamilyMember; category: string; index: number }>();
   families.forEach((category) =>
@@ -328,7 +302,6 @@ export function buildCatalog(
   if (families.length > 0) {
     families.forEach((category, index) => orders.set(category.label, index));
     orders.set(FOUNDATIONS_GROUP, families.length);
-    orders.set(EXAMPLE_GROUP, families.length + 1);
     // A page belongs to its family's category. One no family lists is a gap in the component
     // catalog, never a place for a fallback group: only the foundation pages sit apart.
     const unlisted: string[] = [];
@@ -342,7 +315,6 @@ export function buildCatalog(
       throw new Error(
         `Add ${unlisted.join(", ")} to a family in packages/meowtail/COMPONENTS.md: every public component belongs to a family.`,
       );
-    for (const example of examples) example.group = EXAMPLE_GROUP;
 
     // A family part is documented on its family's lead page: its props and its stories move
     // there, and it keeps neither a page nor a sidebar entry.
@@ -413,14 +385,8 @@ export function buildCatalog(
       });
     }
   }
-  for (const example of examples) {
-    const target = navigationGroup(example.group);
-    target.entries.push({ href: `/${example.path}/`, label: example.name, path: example.path });
-  }
-
   return {
     components,
-    examples,
     groups: ordered,
     navigation: [...navigation.values()].sort((left, right) =>
       left.order === right.order ? left.label.localeCompare(right.label) : left.order - right.order,

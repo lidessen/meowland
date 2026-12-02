@@ -104,7 +104,7 @@ installFocusModality(root.ownerDocument);
 ## 4. Find the component before writing markup
 
 Meowtail has about 140 components, including complete compositions: `PageFrame` and page shells,
-`Form`, `Dialog`, `Table`, `Tabs`, `CommandPalette`, chat parts and the whole `AssistantView`.
+`Form`, `Dialog`, `Table`, `Tabs`, `Command`, chat parts and the whole `AssistantView`.
 Writing a `<div>` structure for something the library has is the most common mistake.
 
 1. Pick by task from the catalog: `node_modules/meowtail/COMPONENTS.md` (version-matched) or

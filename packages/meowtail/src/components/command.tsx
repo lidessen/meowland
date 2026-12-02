@@ -30,7 +30,7 @@ import {
 } from "./dialog";
 import { Kbd } from "./kbd";
 
-export interface CommandPaletteItem {
+export interface CommandItem {
   /** Unique across the list; duplicate ids are not executable. */
   id: string;
   label: string;
@@ -41,7 +41,7 @@ export interface CommandPaletteItem {
   icon?: IconName;
   disabled?: boolean;
 }
-export interface CommandPaletteLabels extends DialogLabels {
+export interface CommandLabels extends DialogLabels {
   dialog?: string;
   search?: string;
   placeholder?: string;
@@ -49,15 +49,15 @@ export interface CommandPaletteLabels extends DialogLabels {
   results?: (count: number) => string;
   actionError?: string;
 }
-export type CommandPaletteController = DialogController;
-export function createCommandPaletteController(): CommandPaletteController {
+export type CommandController = DialogController;
+export function createCommandController(): CommandController {
   return createDialogController();
 }
-export interface CommandPaletteProps extends DialogProps {
+export interface CommandProps extends DialogProps {
   modal?: never;
-  items: MaybeSignal<readonly CommandPaletteItem[]>;
+  items: MaybeSignal<readonly CommandItem[]>;
   onRun: (id: string, details: ChangeDetails<ActionChangeReason>) => void | Promise<void>;
-  labels?: MaybeSignal<CommandPaletteLabels>;
+  labels?: MaybeSignal<CommandLabels>;
   commands?: never;
   label?: never;
   searchLabel?: never;
@@ -68,10 +68,10 @@ export interface CommandPaletteProps extends DialogProps {
 interface CommandGroup {
   key: string;
   name: string | undefined;
-  commands: readonly CommandPaletteItem[];
+  commands: readonly CommandItem[];
 }
-function groupCommands(commands: readonly CommandPaletteItem[]): CommandGroup[] {
-  const groups = new Map<string, CommandGroup & { commands: CommandPaletteItem[] }>();
+function groupCommands(commands: readonly CommandItem[]): CommandGroup[] {
+  const groups = new Map<string, CommandGroup & { commands: CommandItem[] }>();
   for (const command of commands) {
     const key = command.group === undefined ? "" : `group:${command.group}`;
     let group = groups.get(key);
@@ -81,7 +81,7 @@ function groupCommands(commands: readonly CommandPaletteItem[]): CommandGroup[] 
   return [...groups.values()];
 }
 /** Every query term must appear in the label, the group or a keyword. */
-export function commandMatches(command: CommandPaletteItem, query: string): boolean {
+export function commandMatches(command: CommandItem, query: string): boolean {
   const text = [command.label, command.group ?? "", ...(command.keywords ?? [])]
     .join(" ")
     .toLocaleLowerCase();
@@ -92,19 +92,19 @@ export function commandMatches(command: CommandPaletteItem, query: string): bool
     .every((term) => text.includes(term));
 }
 interface PaletteScope {
-  parts: Context<typeof CommandPalette>["parts"];
+  parts: Context<typeof Command>["parts"];
   state?: Signal<boolean>;
   input: HTMLInputElement | null;
   query: ReturnType<typeof signal<string>>;
   pending: ReturnType<typeof signal<boolean>>;
-  labels: Signal<CommandPaletteLabels>;
+  labels: Signal<CommandLabels>;
   attachAnnouncer(element: HTMLElement): () => void;
   body(): Child;
 }
 const paletteContext = createContext<PaletteScope | undefined>(undefined);
 function usePalette(): PaletteScope {
   const scope = useContext(paletteContext);
-  if (!scope) throw new Error("CommandPalette parts must be rendered inside CommandPalette");
+  if (!scope) throw new Error("Command parts must be rendered inside Command");
   return scope;
 }
 
@@ -115,9 +115,9 @@ function usePalette(): PaletteScope {
  * @keyboard Enter | Run the highlighted command when one is available.
  * @keyboard Escape | Request close of the topmost dialog.
  */
-export function CommandPalette(
+export function Command(
   {
-    id = elementId("command-palette"),
+    id = elementId("command"),
     items,
     onRun,
     labels,
@@ -126,8 +126,8 @@ export function CommandPalette(
     ref,
     controller,
     ...props
-  }: CommandPaletteProps,
-  context: Context<typeof CommandPalette>,
+  }: CommandProps,
+  context: Context<typeof Command>,
 ) {
   const control = controller ?? createDialogController();
   const query = signal("");
@@ -304,7 +304,7 @@ export function CommandPalette(
       <div
         id={listId}
         role="listbox"
-        aria-label={derived(() => liveLabels.value.dialog ?? "Command palette")}
+        aria-label={derived(() => liveLabels.value.dialog ?? "Command")}
         aria-busy={derived(() => (pending.value ? "true" : undefined))}
         ref={context.parts.list}
       >
@@ -444,8 +444,8 @@ export function CommandPalette(
     </dialogAgentOwner.Provider>
   );
 }
-CommandPalette.meta = {
-  name: "command-palette",
+Command.meta = {
+  name: "command",
   parts: [
     "root",
     "trigger",
@@ -465,16 +465,10 @@ CommandPalette.meta = {
   agent: ["open", "close", "setOpen"],
 } as const;
 
-export interface CommandPaletteTriggerProps extends DialogPartProps {
+export interface CommandOpenerProps extends DialogPartProps {
   shortcut?: string;
 }
-export function CommandPaletteTrigger({
-  children,
-  render,
-  ref,
-  shortcut,
-  ...props
-}: CommandPaletteTriggerProps) {
+export function CommandOpener({ children, render, ref, shortcut, ...props }: CommandOpenerProps) {
   const scope = usePalette();
   return (
     <DialogTrigger
@@ -493,14 +487,14 @@ export function CommandPaletteTrigger({
     />
   );
 }
-export interface CommandPaletteContentProps extends DialogContentProps {
+export interface CommandContentProps extends DialogContentProps {
   children?: never;
 }
-export function CommandPaletteContent({ render, ref, ...props }: CommandPaletteContentProps) {
+export function CommandContent({ render, ref, ...props }: CommandContentProps) {
   const scope = usePalette();
   return (
     <DialogContent
-      aria-label={derived(() => scope.labels.value.dialog ?? "Command palette")}
+      aria-label={derived(() => scope.labels.value.dialog ?? "Command")}
       {...props}
       initialFocus={props.initialFocus ?? (() => scope.input)}
       render={(bindings, state) => {

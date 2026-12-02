@@ -32,7 +32,7 @@ test("selection shortcuts activate only the current list and preserve keyboard d
 test("shortcuts respect layers, editing, disabled state and cleanup", async ({ page }) => {
   await page.goto("/canvas.html?story=shortcuts-v2");
   const writing = page.getByLabel("Writing");
-  const palette = page.getByRole("dialog", { name: "Command palette" });
+  const palette = page.getByRole("dialog", { name: "Command" });
   await writing.fill("draft");
   const ignored = await page.evaluate(() => {
     const root = document.createElement("div");

@@ -1,13 +1,7 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import {
-  CommandPalette,
-  CommandPaletteTrigger,
-  CommandPaletteContent,
-  CommandTrigger,
-  Stack,
-} from "meowtail";
+import { Command, CommandOpener, CommandContent, CommandTrigger, Stack } from "meowtail";
 
 export const CommandTriggerStory = defineStory({
   id: "command-trigger",
@@ -17,13 +11,13 @@ export const CommandTriggerStory = defineStory({
   component: "CommandTrigger",
   variant: "Field-shaped opener with its shortcut",
   description:
-    "A button shaped like a field that opens the CommandPalette. The trigger registers a platform-aware shortcut while mounted.",
-  covers: ["field shape", "shortcut labels", "opens a CommandPalette", "disabled"],
+    "A button shaped like a field that opens the Command. The trigger registers a platform-aware shortcut while mounted.",
+  covers: ["field shape", "shortcut labels", "opens a Command", "disabled"],
   render: () => {
     const open = signal(false);
     return (
       <Stack gap="section" style={{ width: "min(100%, 320px)" }}>
-        <CommandPalette
+        <Command
           open={open}
           onOpenChange={(next) => {
             open.value = next;
@@ -35,15 +29,15 @@ export const CommandTriggerStory = defineStory({
           ]}
           onRun={() => {}}
         >
-          <CommandPaletteTrigger
+          <CommandOpener
             render={(bindings) => (
               <CommandTrigger {...bindings} shortcut="mod+k">
                 Search or run a command
               </CommandTrigger>
             )}
           />
-          <CommandPaletteContent />
-        </CommandPalette>
+          <CommandContent />
+        </Command>
         <CommandTrigger shortcut="mod+k" disabled>
           Search tasks
         </CommandTrigger>

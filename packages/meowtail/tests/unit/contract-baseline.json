@@ -592,19 +592,19 @@
       "source": "src/components/combobox.tsx"
     },
     {
-      "name": "command-palette",
-      "symbol": "CommandPalette",
-      "source": "src/components/command-palette.tsx"
+      "name": "command",
+      "symbol": "Command",
+      "source": "src/components/command.tsx"
     },
     {
-      "name": "command-palette-content",
-      "symbol": "CommandPaletteContent",
-      "source": "src/components/command-palette.tsx"
+      "name": "command-content",
+      "symbol": "CommandContent",
+      "source": "src/components/command.tsx"
     },
     {
-      "name": "command-palette-trigger",
-      "symbol": "CommandPaletteTrigger",
-      "source": "src/components/command-palette.tsx"
+      "name": "command-opener",
+      "symbol": "CommandOpener",
+      "source": "src/components/command.tsx"
     },
     {
       "name": "command-trigger",

@@ -8,7 +8,7 @@ test("command palette filters, runs with Enter and returns focus to the opener",
   const opener = page.getByRole("button", { name: "Open command palette" });
   await opener.click();
 
-  const dialog = page.getByRole("dialog", { name: "Command palette" });
+  const dialog = page.getByRole("dialog", { name: "Command" });
   const search = dialog.getByRole("combobox", { name: "Search commands" });
   await expect(search).toBeFocused();
   const options = dialog.getByRole("option");
@@ -25,7 +25,7 @@ test("command palette filters, runs with Enter and returns focus to the opener",
   await expect(dialog.getByRole("option", { name: /Open file/ })).toBeVisible();
   await expect(dialog.getByRole("option", { name: /Open terminal/ })).toBeVisible();
   await expect(dialog.getByRole("group", { name: "View" })).toBeHidden();
-  await expect(dialog.locator('[data-slot="command-palette-count"]')).toHaveText("2 commands");
+  await expect(dialog.locator('[data-slot="command-count"]')).toHaveText("2 commands");
   await search.fill("shell");
   await expect(dialog.getByRole("option", { name: /Open terminal/ })).toHaveAttribute(
     "aria-selected",
@@ -45,7 +45,7 @@ test("command palette skips disabled commands, wraps and reopens with an empty q
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   await page.getByRole("button", { name: "Open command palette" }).focus();
   await page.keyboard.press("ControlOrMeta+k");
-  const dialog = page.getByRole("dialog", { name: "Command palette" });
+  const dialog = page.getByRole("dialog", { name: "Command" });
   const search = dialog.getByRole("combobox", { name: "Search commands" });
   await expect(search).toBeFocused();
 
@@ -85,7 +85,7 @@ test("a close veto keeps one completed action visible and never replays it", asy
   await page.getByRole("button", { name: "Toggle refusal" }).click();
   const trigger = page.getByRole("button", { name: "Open command work" });
   await trigger.click();
-  const dialog = page.getByRole("dialog", { name: "Command palette" });
+  const dialog = page.getByRole("dialog", { name: "Command" });
   await dialog.getByRole("option", { name: "Save document" }).click();
   await expect(page.getByLabel("Run count")).toHaveText("1");
   await expect(page.getByLabel("Run receipt")).toHaveText("success:mouse");
@@ -105,7 +105,7 @@ test("pending commands do not repeat; rejection keeps focus and announces a live
 }) => {
   await page.goto("/canvas.html?story=command-palette-v2");
   await page.getByRole("button", { name: "Open command work" }).click();
-  const dialog = page.getByRole("dialog", { name: "Command palette" });
+  const dialog = page.getByRole("dialog", { name: "Command" });
   const search = dialog.getByRole("combobox", { name: "Search commands" });
   await dialog.getByRole("option", { name: "Fail action" }).click();
   await expect(dialog).toHaveAttribute("aria-busy", "true");
@@ -135,7 +135,7 @@ test("action cancellation and late success after reopening do not close the new 
   await page.goto("/canvas.html?story=command-palette-v2");
   const trigger = page.getByRole("button", { name: "Open command work" });
   await trigger.click();
-  const dialog = page.getByRole("dialog", { name: "Command palette" });
+  const dialog = page.getByRole("dialog", { name: "Command" });
   await page.keyboard.press("Control+Enter");
   await expect(page.getByLabel("Run count")).toHaveText("0");
   await dialog.getByRole("option", { name: "Cancel action" }).click();
@@ -157,7 +157,7 @@ test("live items reconcile disabled and duplicate ids while the palette stays op
 }) => {
   await page.goto("/canvas.html?story=command-palette-v2");
   await page.getByRole("button", { name: "Open command work" }).click();
-  const dialog = page.getByRole("dialog", { name: "Command palette" });
+  const dialog = page.getByRole("dialog", { name: "Command" });
   await page.locator("#update-actions").evaluate((node: HTMLElement) => node.click());
   await expect(dialog.getByRole("option", { name: "New action" })).toHaveAttribute(
     "aria-selected",
@@ -165,7 +165,7 @@ test("live items reconcile disabled and duplicate ids while the palette stays op
   );
   const disabled = dialog.getByRole("option", { name: /Save document/ });
   await expect(disabled).toHaveAttribute("aria-disabled", "true");
-  await expect(disabled.locator('[data-slot="command-palette-icon"]')).toBeVisible();
+  await expect(disabled.locator('[data-slot="command-icon"]')).toBeVisible();
   await expect(disabled.locator("kbd")).toHaveText("X");
   await expect(dialog.getByRole("option", { name: /Duplicate/ })).toHaveCount(0);
   await page.keyboard.press("Enter");
@@ -178,7 +178,7 @@ test("a late result after unmount has no effect or error", async ({ page }) => {
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/canvas.html?story=command-palette-v2");
   await page.getByRole("button", { name: "Open command work" }).click();
-  const dialog = page.getByRole("dialog", { name: "Command palette" });
+  const dialog = page.getByRole("dialog", { name: "Command" });
   await dialog.getByRole("option", { name: "Wait for action" }).click();
   await expect(dialog).toHaveAttribute("aria-busy", "true");
   await page.locator("#unmount-palette").evaluate((node: HTMLElement) => node.click());
@@ -194,7 +194,7 @@ test("the field-shaped command trigger preserves the dialog trigger focus contra
   await page.goto("/canvas.html?story=command-trigger");
   const trigger = page.getByRole("button", { name: "Search or run a command" });
   await trigger.click();
-  await expect(page.getByRole("dialog", { name: "Command palette" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Command" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
 });
@@ -205,11 +205,11 @@ test.describe("touch", () => {
     await page.goto("/canvas.html?story=command-palette-v2");
     await page.getByRole("button", { name: "Open command work" }).tap();
     await page
-      .getByRole("dialog", { name: "Command palette" })
+      .getByRole("dialog", { name: "Command" })
       .getByRole("option", { name: "Save document" })
       .tap();
     await expect(page.getByLabel("Run receipt")).toHaveText("success:touch");
-    await expect(page.getByRole("dialog", { name: "Command palette" })).toHaveCount(0);
+    await expect(page.getByRole("dialog", { name: "Command" })).toHaveCount(0);
   });
 });
 
@@ -217,7 +217,7 @@ test("a short mobile viewport keeps the search and last command reachable", asyn
   await page.setViewportSize({ width: 390, height: 330 });
   await page.goto("/canvas.html?story=command-palette");
   await page.getByRole("button", { name: "Open command palette" }).click();
-  const dialog = page.getByRole("dialog", { name: "Command palette" });
+  const dialog = page.getByRole("dialog", { name: "Command" });
   const search = dialog.getByRole("combobox", { name: "Search commands" });
   await expect(search).toBeFocused();
   await page.keyboard.press("End");
@@ -233,7 +233,7 @@ test("a late rejection is not announced in a later palette session", async ({ pa
   await page.goto("/canvas.html?story=command-palette-v2");
   const trigger = page.getByRole("button", { name: "Open command work" });
   await trigger.click();
-  const dialog = page.getByRole("dialog", { name: "Command palette" });
+  const dialog = page.getByRole("dialog", { name: "Command" });
   await dialog.getByRole("option", { name: "Fail action" }).click();
   await expect(dialog).toHaveAttribute("aria-busy", "true");
   await page.keyboard.press("Escape");

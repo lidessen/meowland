@@ -72,7 +72,7 @@ import { paginationStyles } from "./components/pagination.styles";
 import { markdownStyles } from "./components/markdown.styles";
 import { chartStyles } from "./components/chart.styles";
 import { formStyles } from "./components/form.styles";
-import { commandPaletteStyles } from "./components/command-palette.styles";
+import { commandStyles } from "./components/command.styles";
 import { treeViewStyles } from "./components/tree-view.styles";
 import { tokenFieldStyles } from "./components/token-field.styles";
 import { autocompleteStyles } from "./components/autocomplete.styles";
@@ -231,7 +231,7 @@ export const standardThemeStyles = [
   markdownStyles,
   chartStyles,
   formStyles,
-  commandPaletteStyles,
+  commandStyles,
   commandTriggerStyles,
   treeViewStyles,
   tokenFieldStyles,

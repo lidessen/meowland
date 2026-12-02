@@ -10,7 +10,7 @@ export interface CommandTriggerProps extends Props {
   label?: never;
   /** A chord such as mod+k; fixed for the mount. */
   shortcut?: string;
-  /** Opens the host's command surface, usually a CommandPalette. */
+  /** Opens the host's command surface, usually a Command. */
   onClick?: (event: MouseEvent) => void;
   disabled?: MaybeSignal<boolean>;
   className?: Props["className"];

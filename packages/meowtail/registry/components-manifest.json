@@ -2672,8 +2672,8 @@
     "examples": ["combobox"]
   },
   {
-    "name": "command-palette",
-    "symbol": "CommandPalette",
+    "name": "command",
+    "symbol": "Command",
     "description": "Search host commands in a shared native modal dialog.",
     "status": "Beta",
     "parts": [
@@ -2700,12 +2700,12 @@
         "name": "id",
         "type": "string",
         "optional": true,
-        "default": "elementId(\"command-palette\")",
+        "default": "elementId(\"command\")",
         "liveness": "unknown"
       },
       {
         "name": "labels",
-        "type": "MaybeSignal<CommandPaletteLabels>",
+        "type": "MaybeSignal<CommandLabels>",
         "optional": true,
         "liveness": "signal"
       },
@@ -2753,7 +2753,7 @@
       },
       {
         "name": "items",
-        "type": "MaybeSignal<readonly CommandPaletteItem[]>",
+        "type": "MaybeSignal<readonly CommandItem[]>",
         "optional": false,
         "liveness": "signal"
       },
@@ -2805,7 +2805,7 @@
         "name": "onClick",
         "type": "(event: MouseEvent) => void",
         "optional": true,
-        "description": "Opens the host's command surface, usually a CommandPalette.",
+        "description": "Opens the host's command surface, usually a Command.",
         "liveness": "unknown"
       },
       {

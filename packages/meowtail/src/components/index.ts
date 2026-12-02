@@ -469,18 +469,18 @@ export {
 } from "./chart";
 export { Form, FormActions, type FormLabels, type FormProps } from "./form";
 export {
-  CommandPalette,
-  CommandPaletteTrigger,
-  CommandPaletteContent,
-  createCommandPaletteController,
+  Command,
+  CommandOpener,
+  CommandContent,
+  createCommandController,
   commandMatches,
-  type CommandPaletteProps,
-  type CommandPaletteItem,
-  type CommandPaletteLabels,
-  type CommandPaletteController,
-  type CommandPaletteTriggerProps,
-  type CommandPaletteContentProps,
-} from "./command-palette";
+  type CommandProps,
+  type CommandItem,
+  type CommandLabels,
+  type CommandController,
+  type CommandOpenerProps,
+  type CommandContentProps,
+} from "./command";
 export {
   TreeView,
   createTreeViewController,

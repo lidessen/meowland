@@ -124,9 +124,9 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `combobox-list`                    | Experimental | None detected by these rules |
 | `combobox-status`                  | Experimental | None detected by these rules |
 | `combobox-trigger`                 | Experimental | None detected by these rules |
-| `command-palette`                  | Beta         | None detected by these rules |
-| `command-palette-content`          | Experimental | None detected by these rules |
-| `command-palette-trigger`          | Experimental | None detected by these rules |
+| `command`                          | Beta         | None detected by these rules |
+| `command-content`                  | Experimental | None detected by these rules |
+| `command-opener`                   | Experimental | None detected by these rules |
 | `command-trigger`                  | Experimental | None detected by these rules |
 | `composer-panel`                   | Beta         | None detected by these rules |
 | `composer-panel-meta`              | Experimental | None detected by these rules |

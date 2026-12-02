@@ -3,31 +3,31 @@ import { mapSignal, signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import {
   Button,
-  CommandPalette,
-  CommandPaletteTrigger,
-  CommandPaletteContent,
-  type CommandPaletteItem,
-  type CommandPaletteLabels,
+  Command,
+  CommandOpener,
+  CommandContent,
+  type CommandItem,
+  type CommandLabels,
 } from "meowtail";
 
-const items: readonly CommandPaletteItem[] = [
+const items: readonly CommandItem[] = [
   { id: "success", label: "Save document" },
   { id: "cancel", label: "Cancel action" },
   { id: "fail", label: "Fail action" },
   { id: "wait", label: "Wait for action" },
 ];
-export const CommandPaletteV2Story = defineStory({
+export const CommandV2Story = defineStory({
   id: "command-palette-v2",
-  title: "Command palette · Controlled actions",
-  component: "CommandPalette",
+  title: "Command · Controlled actions",
+  component: "Command",
   render() {
     const open = signal(false),
       refuse = signal(false),
       runs = signal(0),
       receipt = signal("None");
     const mounted = signal(true);
-    const liveItems = signal<readonly CommandPaletteItem[]>(items);
-    const labels = signal<CommandPaletteLabels>({ actionError: "The command failed." });
+    const liveItems = signal<readonly CommandItem[]>(items);
+    const labels = signal<CommandLabels>({ actionError: "The command failed." });
     let settle: ((result: "resolve" | "reject") => void) | undefined;
     return (
       <div>
@@ -89,7 +89,7 @@ export const CommandPaletteV2Story = defineStory({
         </button>
         {mapSignal(mounted, (shown) =>
           shown ? (
-            <CommandPalette
+            <Command
               items={liveItems}
               open={open}
               labels={labels}
@@ -115,9 +115,9 @@ export const CommandPaletteV2Story = defineStory({
                   });
               }}
             >
-              <CommandPaletteTrigger>Open command work</CommandPaletteTrigger>
-              <CommandPaletteContent />
-            </CommandPalette>
+              <CommandOpener>Open command work</CommandOpener>
+              <CommandContent />
+            </Command>
           ) : null,
         )}
         <output aria-label="Run count">{runs}</output>

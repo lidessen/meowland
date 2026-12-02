@@ -4,14 +4,14 @@ import { defineStory } from "meowbook";
 import {
   ActionRow,
   Button,
-  CommandPalette,
-  CommandPaletteContent,
-  CommandPaletteTrigger,
-  type CommandPaletteItem,
+  Command,
+  CommandContent,
+  CommandOpener,
+  type CommandItem,
 } from "meowtail";
 import { Note, Specimen, Specimens } from "./specimen";
 
-const commands: readonly CommandPaletteItem[] = [
+const commands: readonly CommandItem[] = [
   {
     id: "new-chat",
     label: "New conversation",
@@ -51,22 +51,22 @@ const commands: readonly CommandPaletteItem[] = [
   { id: "refresh", label: "Reload workspace", group: "Workspace", icon: "refresh-cw" },
 ];
 
-export const CommandPaletteStory = defineStory({
+export const CommandStory = defineStory({
   id: "command-palette",
-  title: "Command Palette · Search and run",
+  title: "Command · Search and run",
   group: "Actions and commands",
   groupOrder: 30,
-  component: "CommandPalette",
+  component: "Command",
   description:
     "The host opens the palette from a button or its own ⌘K shortcut. Every word of the query must match a label, group or keyword; arrow keys move, Enter runs and a successful action closes the palette and returns focus to the opener.",
-  covers: ["CommandPalette filter", "CommandPalette run", "focus return", "disabled command"],
+  covers: ["Command filter", "Command run", "focus return", "disabled command"],
   render: () => {
     const open = signal(false);
     const ran = signal("No command run yet.");
     return (
       <Specimens>
         <Specimen label="Workspace commands" note="Press ⌘K or Ctrl+K, or use the button.">
-          <CommandPalette
+          <Command
             open={open}
             onOpenChange={(next) => {
               open.value = next;
@@ -77,7 +77,7 @@ export const CommandPaletteStory = defineStory({
             }}
           >
             <ActionRow>
-              <CommandPaletteTrigger
+              <CommandOpener
                 render={(bindings) => (
                   <Button
                     variant="outline"
@@ -103,8 +103,8 @@ export const CommandPaletteStory = defineStory({
               />
             </ActionRow>
             <Note role="status">{ran}</Note>
-            <CommandPaletteContent />
-          </CommandPalette>
+            <CommandContent />
+          </Command>
         </Specimen>
       </Specimens>
     );

@@ -197,8 +197,8 @@ time and returns focus to its trigger.
 </Menu>
 ```
 
-`CommandPalette` filters the host's `items` by label, group and keywords. Compose a
-`CommandPaletteTrigger` and `CommandPaletteContent` inside it. Set `shortcut="mod+k"` on the
+`Command` filters the host's `items` by label, group and keywords. Compose a
+`CommandOpener` and `CommandContent` inside it. Set `shortcut="mod+k"` on the
 trigger to open it; `mod` means Meta on Apple platforms and Control elsewhere. Item shortcuts
 are active only while the palette is open and the item is visible and enabled. Menu triggers, menu
 items, dialog and popover triggers, and `CommandTrigger` accept the same chord syntax. Only the
@@ -208,10 +208,10 @@ rejection keeps it open and announces the error. After success, the palette requ
 If a controlled owner refuses to close, the completed action is not repeated on a later dismissal.
 
 ```tsx
-<CommandPalette items={commands} onRun={(id) => runCommand(id)}>
-  <CommandPaletteTrigger shortcut="mod+k">Search commands</CommandPaletteTrigger>
-  <CommandPaletteContent />
-</CommandPalette>
+<Command items={commands} onRun={(id) => runCommand(id)}>
+  <CommandOpener shortcut="mod+k">Search commands</CommandOpener>
+  <CommandContent />
+</Command>
 ```
 
 `TerminalBlock`, `ReadBlock`, `DiffBlock`, `SearchBlock`, `WebBlock`, and `JsonBlock/JsonTree`

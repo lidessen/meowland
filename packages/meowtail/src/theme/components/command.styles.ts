@@ -1,8 +1,8 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
-import type { CommandPalette } from "../../components/command-palette";
-const palette = parts<typeof CommandPalette>("command-palette");
-export const commandPaletteStyles = css`
+import type { Command } from "../../components/command";
+const palette = parts<typeof Command>("command");
+export const commandStyles = css`
   ${palette.root} {
     display: contents;
   }
@@ -24,12 +24,12 @@ export const commandPaletteStyles = css`
   ${palette.content}[open] {
     display: flex;
     flex-direction: column;
-    animation: ui-command-palette-enter ${uiTokens.motion.draw} ${uiTokens.motion.enter};
+    animation: ui-command-enter ${uiTokens.motion.draw} ${uiTokens.motion.enter};
   }
   ${palette.content}::backdrop {
     background: ${uiTokens.surface.scrim};
   }
-  @keyframes ui-command-palette-enter {
+  @keyframes ui-command-enter {
     from {
       opacity: 0;
       transform: translateY(-4px) scale(0.98);

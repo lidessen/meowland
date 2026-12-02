@@ -3,12 +3,7 @@ import { Window } from "happy-dom";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import {
-  CommandPalette,
-  CommandPaletteTrigger,
-  CommandPaletteContent,
-  commandMatches,
-} from "../../../src/index";
+import { Command, CommandOpener, CommandContent, commandMatches } from "../../../src/index";
 import { checkPattern, checkSsrPurity } from "../pattern-kit";
 
 test("every query term must appear in the label, group or keywords", () => {
@@ -122,9 +117,9 @@ const commands = [
 test("renders without browser globals or nondeterminism", () => {
   const html = checkSsrPurity(() =>
     createWebRenderer(createRuntime()).renderToHtml(
-      <CommandPalette open={false} items={commands} onOpenChange={() => {}} onRun={() => {}}>
-        <CommandPaletteContent keepMounted />
-      </CommandPalette>,
+      <Command open={false} items={commands} onOpenChange={() => {}} onRun={() => {}}>
+        <CommandContent keepMounted />
+      </Command>,
     ),
   );
   expect(html).toContain('role="combobox"');
@@ -134,7 +129,7 @@ for (const shadow of [false, true]) {
   test(`navigates enabled commands and resolves references in ${shadow ? "shadow root" : "document"}`, async () => {
     const open = signal(true);
     const view = mount(
-      <CommandPalette
+      <Command
         open={open}
         items={commands}
         onOpenChange={(next) => {
@@ -142,8 +137,8 @@ for (const shadow of [false, true]) {
         }}
         onRun={() => {}}
       >
-        <CommandPaletteContent keepMounted />
-      </CommandPalette>,
+        <CommandContent keepMounted />
+      </Command>,
       shadow,
     );
     try {
@@ -177,7 +172,7 @@ test("agent may open the palette but cannot invoke commands", async () => {
   const { mountComponent } = await import("./mount");
   const changes: string[] = [];
   const view = mountComponent(
-    <CommandPalette
+    <Command
       items={commands}
       onRun={() => {
         throw new Error("must not run");
@@ -187,11 +182,11 @@ test("agent may open the palette but cannot invoke commands", async () => {
         details.cancel();
       }}
     >
-      <CommandPaletteContent keepMounted />
-    </CommandPalette>,
+      <CommandContent keepMounted />
+    </Command>,
   );
   const bridge = createAgentBridge({ root: view.host });
-  const palette = bridge.snapshot().find((node) => node.part === "command-palette")!;
+  const palette = bridge.snapshot().find((node) => node.part === "command")!;
   expect(palette.actions).toContain("open");
   expect(palette.actions).not.toContain("run");
   await expect(bridge.act({ targetRef: palette.ref, type: "open" })).rejects.toThrow("refused");
@@ -201,12 +196,10 @@ test("agent may open the palette but cannot invoke commands", async () => {
 
 test("rendered trigger and content receive their authored and default children", () => {
   const html = createWebRenderer(createRuntime()).renderToHtml(
-    <CommandPalette items={commands} onRun={() => {}}>
-      <CommandPaletteTrigger render={(props) => <button {...props} />}>
-        Find commands
-      </CommandPaletteTrigger>
-      <CommandPaletteContent keepMounted render={(props) => <dialog {...props} />} />
-    </CommandPalette>,
+    <Command items={commands} onRun={() => {}}>
+      <CommandOpener render={(props) => <button {...props} />}>Find commands</CommandOpener>
+      <CommandContent keepMounted render={(props) => <dialog {...props} />} />
+    </Command>,
   );
   expect(html).toContain("Find commands");
   expect(html).toContain('role="combobox"');

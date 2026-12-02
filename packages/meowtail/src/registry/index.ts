@@ -47,7 +47,7 @@ export const MeowtailComponent = {
   Markdown: "markdown",
   Chart: "chart",
   Form: "form",
-  CommandPalette: "command-palette",
+  Command: "command",
   CommandTrigger: "command-trigger",
   Sidebar: "sidebar",
   TreeView: "tree-view",
@@ -224,7 +224,7 @@ export const meowtailComponents = [
   Components.Markdown,
   Components.Chart,
   Components.Form,
-  Components.CommandPalette,
+  Components.Command,
   Components.CommandTrigger,
   Components.Sidebar,
   Components.TreeView,
@@ -405,8 +405,8 @@ declare module "meowjsx" {
     markdown: { parts: ComponentParts<typeof import("../components/markdown").Markdown> };
     chart: { parts: ComponentParts<typeof import("../components/chart").Chart> };
     form: { parts: ComponentParts<typeof import("../components/form").Form> };
-    "command-palette": {
-      parts: ComponentParts<typeof import("../components/command-palette").CommandPalette>;
+    command: {
+      parts: ComponentParts<typeof import("../components/command").Command>;
     };
     "command-trigger": {
       parts: ComponentParts<typeof import("../components/command-trigger").CommandTrigger>;

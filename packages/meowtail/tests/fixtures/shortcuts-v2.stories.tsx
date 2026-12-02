@@ -3,9 +3,9 @@ import { mapSignal, signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import {
   CommandTrigger,
-  CommandPalette,
-  CommandPaletteTrigger,
-  CommandPaletteContent,
+  Command,
+  CommandOpener,
+  CommandContent,
   Menu,
   MenuTrigger,
   MenuContent,
@@ -15,7 +15,7 @@ import {
 export const ShortcutsV2 = defineStory({
   id: "shortcuts-v2",
   title: "Shortcut contracts",
-  component: "CommandPalette",
+  component: "Command",
   render() {
     const receipt = signal("none");
     const mounted = signal(true);
@@ -73,7 +73,7 @@ export const ShortcutsV2 = defineStory({
         </button>
         {mapSignal(mounted, (shown) =>
           shown ? (
-            <CommandPalette
+            <Command
               items={[
                 { id: "save", label: "Save", shortcut: "mod+s" },
                 { id: "disabled", label: "Disabled", shortcut: "mod+d", disabled: true },
@@ -83,12 +83,12 @@ export const ShortcutsV2 = defineStory({
                 receipt.value = `${id}:${details.source}`;
               }}
             >
-              <CommandPaletteTrigger
+              <CommandOpener
                 shortcut="mod+k"
                 render={(bindings) => <CommandTrigger {...bindings}>Open palette</CommandTrigger>}
               />
-              <CommandPaletteContent />
-            </CommandPalette>
+              <CommandContent />
+            </Command>
           ) : null,
         )}
         <Menu>

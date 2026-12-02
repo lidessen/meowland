@@ -52,6 +52,7 @@ Blocks are complete screens: host code that composes Meowtail components and kee
 
 ### Table
 
+- table-01 — Data table: A data table page: filter toolbar, row selection, actions, pagination. Packages: meowjsx, meowtail; files: blocks/table-01.tsx.
 - table-02 — Resource list: Capacity-limited resources counted by state, with row actions. Packages: meowjsx, meowtail; files: blocks/resource-list.tsx.
 
 ### Settings

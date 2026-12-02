@@ -246,6 +246,16 @@ export const blocks: readonly BlockDefinition[] = [
     dependencies: PACKAGES,
   },
   {
+    name: "table-01",
+    title: "Data table",
+    description: "A data table page: filter toolbar, row selection, actions, pagination.",
+    category: "table",
+    height: 720,
+    host: "Supply the customer query (filter, sort and page), the selection handling and the bulk actions.",
+    files: ["blocks/table-01.tsx"],
+    dependencies: PACKAGES,
+  },
+  {
     name: "table-02",
     title: "Resource list",
     description: "Capacity-limited resources counted by state, with row actions.",

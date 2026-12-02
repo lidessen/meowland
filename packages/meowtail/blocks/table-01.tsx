@@ -1,0 +1,218 @@
+import { h } from "meowjsx";
+import { derived, signal } from "meowjsx/signal";
+import {
+  Button,
+  Container,
+  Icon,
+  Inline,
+  LayoutItem,
+  NativeSelect,
+  NativeSelectOption,
+  PageFrame,
+  PageFrameHeader,
+  PageHeader,
+  PageHeaderActions,
+  PageHeaderCopy,
+  PageHeaderDescription,
+  PageHeaderTitle,
+  Pagination,
+  SearchInput,
+  Stack,
+  Status,
+  Table,
+  Text,
+  type TableRow,
+  type TableSort,
+} from "meowtail";
+
+/* Scenario data. A real app queries its backend with the same filter, sort and page. */
+interface Customer {
+  id: string;
+  name: string;
+  plan: string;
+  status: "Active" | "Invited" | "Suspended";
+  joined: string;
+}
+
+const customers: readonly Customer[] = [
+  { id: "c1", name: "Priya Nair", plan: "Team", status: "Active", joined: "2024-02-12" },
+  { id: "c2", name: "Tomas Lindqvist", plan: "Starter", status: "Active", joined: "2024-03-04" },
+  { id: "c3", name: "Aiko Tanaka", plan: "Business", status: "Active", joined: "2024-03-19" },
+  { id: "c4", name: "Daniel Okafor", plan: "Starter", status: "Invited", joined: "2024-04-02" },
+  { id: "c5", name: "Marta Silva", plan: "Team", status: "Suspended", joined: "2024-04-21" },
+  { id: "c6", name: "Hannah Weiss", plan: "Business", status: "Active", joined: "2024-05-08" },
+  { id: "c7", name: "Omar Haddad", plan: "Team", status: "Active", joined: "2024-05-30" },
+  { id: "c8", name: "Lucia Romano", plan: "Starter", status: "Invited", joined: "2024-06-14" },
+  { id: "c9", name: "Kenji Watanabe", plan: "Business", status: "Active", joined: "2024-07-01" },
+  { id: "c10", name: "Sara Johansson", plan: "Team", status: "Active", joined: "2024-07-23" },
+  { id: "c11", name: "Ibrahim Yusuf", plan: "Starter", status: "Suspended", joined: "2024-08-09" },
+  { id: "c12", name: "Elena Petrova", plan: "Business", status: "Active", joined: "2024-08-27" },
+  { id: "c13", name: "Noah Fischer", plan: "Team", status: "Invited", joined: "2024-09-15" },
+  { id: "c14", name: "Zoe Martin", plan: "Starter", status: "Active", joined: "2024-10-03" },
+];
+
+const PAGE_SIZE = 5;
+const statusTone = { Active: "success", Invited: "waiting", Suspended: "warning" } as const;
+
+/**
+ * A data table page: a filter toolbar, sortable columns, row selection with bulk actions and
+ * pagination. The host owns the records; this block filters, sorts and slices a local list the
+ * way a backend query would.
+ */
+export function CustomersTable() {
+  const query = signal("");
+  const status = signal("all");
+  const sort = signal<TableSort | undefined>({ columnId: "name", direction: "asc" });
+  const selected = signal<readonly string[]>([]);
+  const page = signal(1);
+
+  const matches = derived(() => {
+    const needle = query.value.trim().toLowerCase();
+    const current = sort.value;
+    const factor = current?.direction === "desc" ? -1 : 1;
+    const key = (customer: Customer) =>
+      current?.columnId === "plan"
+        ? customer.plan
+        : current?.columnId === "joined"
+          ? customer.joined
+          : customer.name;
+    return customers
+      .filter(
+        (customer) =>
+          (status.value === "all" || customer.status === status.value) &&
+          (needle === "" || customer.name.toLowerCase().includes(needle)),
+      )
+      .sort((left, right) =>
+        key(left) < key(right) ? -1 * factor : key(left) > key(right) ? factor : 0,
+      );
+  });
+  const pageCount = derived(() => Math.max(1, Math.ceil(matches.value.length / PAGE_SIZE)));
+  const rows = derived<TableRow[]>(() =>
+    matches.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE).map((customer) => ({
+      id: customer.id,
+      label: `Select ${customer.name}`,
+      cells: [
+        customer.name,
+        customer.plan,
+        <Status status={statusTone[customer.status]}>{customer.status}</Status>,
+        customer.joined,
+      ],
+    })),
+  );
+  const summary = derived(() => {
+    const count = selected.value.length;
+    return count === 0
+      ? `${matches.value.length} customers`
+      : `${count} of ${matches.value.length} selected`;
+  });
+  const reset = () => {
+    page.value = 1;
+    selected.value = [];
+  };
+
+  return (
+    <PageFrame variant="page" scrollOwner="layout">
+      <PageFrameHeader>
+        <Container width="wide">
+          <PageHeader>
+            <PageHeaderCopy>
+              <PageHeaderTitle>Customers</PageHeaderTitle>
+              <PageHeaderDescription>
+                Everyone with an account, their plan and where they are in onboarding.
+              </PageHeaderDescription>
+            </PageHeaderCopy>
+            <PageHeaderActions>
+              <Button size="small" variant="solid">
+                <Icon name="plus" size={14} />
+                Invite customer
+              </Button>
+            </PageHeaderActions>
+          </PageHeader>
+        </Container>
+      </PageFrameHeader>
+      <Container width="wide">
+        <Stack gap="section">
+          <Inline gap="group" align="center" wrap>
+            <LayoutItem grow basis={240}>
+              <SearchInput
+                aria-label="Search customers"
+                placeholder="Search by name"
+                value={query}
+                onValueChange={(next) => {
+                  query.value = next ?? "";
+                  reset();
+                }}
+              />
+            </LayoutItem>
+            <LayoutItem basis={180}>
+              <NativeSelect
+                aria-label="Filter by status"
+                value={status}
+                onValueChange={(next) => {
+                  status.value = next ?? "all";
+                  reset();
+                }}
+              >
+                <NativeSelectOption value="all">All statuses</NativeSelectOption>
+                <NativeSelectOption value="Active">Active</NativeSelectOption>
+                <NativeSelectOption value="Invited">Invited</NativeSelectOption>
+                <NativeSelectOption value="Suspended">Suspended</NativeSelectOption>
+              </NativeSelect>
+            </LayoutItem>
+            <Button
+              variant="outline"
+              size="small"
+              disabled={derived(() => selected.value.length === 0)}
+              onClick={() => {
+                selected.value = [];
+              }}
+            >
+              Send reminder
+            </Button>
+            <Button
+              variant="outline"
+              size="small"
+              disabled={derived(() => selected.value.length === 0)}
+              onClick={() => {
+                selected.value = [];
+              }}
+            >
+              Suspend
+            </Button>
+          </Inline>
+          <Text variant="caption" role="status">
+            {summary}
+          </Text>
+          <Table
+            aria-label="Customers"
+            selectable
+            columns={[
+              { id: "name", header: "Name", sortable: true, width: 190 },
+              { id: "plan", header: "Plan", sortable: true, width: 110 },
+              { id: "status", header: "Status", width: 130 },
+              { id: "joined", header: "Joined", sortable: true, align: "end", width: 120 },
+            ]}
+            rows={rows}
+            sort={sort}
+            onSortChange={(next) => {
+              sort.value = next;
+              page.value = 1;
+            }}
+            selected={selected}
+            onSelectedChange={(ids) => {
+              selected.value = ids;
+            }}
+          />
+          <Pagination
+            aria-label="Customer pages"
+            page={page}
+            pageCount={pageCount}
+            onPageChange={(next) => {
+              page.value = next;
+            }}
+          />
+        </Stack>
+      </Container>
+    </PageFrame>
+  );
+}

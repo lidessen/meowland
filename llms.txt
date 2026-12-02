@@ -28,6 +28,7 @@ Blocks are complete screens: host code that composes Meowtail components and kee
 
 - sidebar-01 — Workbench with grouped navigation: Grouped navigation and a main content region. Packages: meowjsx, meowtail; files: blocks/workbench-shell.tsx, blocks/navigation-data.tsx.
 - sidebar-02 — Collapsible sidebar with search and account menu: Collapsible groups, search and a user menu in the footer. Packages: meowjsx, meowtail; files: blocks/sidebar-02.tsx.
+- sidebar-03 — Navigation rail with a phone drawer: A navigation rail that collapses to icons, with a drawer on phones. Packages: meowjsx, meowtail; files: blocks/sidebar-03.tsx.
 - sidebar-04 — Console frame: The console frame: sidebar on the canvas, content on an inset panel. Packages: meowjsx, meowtail; files: blocks/console-shell.tsx, blocks/navigation-data.tsx.
 
 ### Dashboard

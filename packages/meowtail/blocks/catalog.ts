@@ -131,6 +131,16 @@ export const blocks: readonly BlockDefinition[] = [
     dependencies: PACKAGES,
   },
   {
+    name: "sidebar-03",
+    title: "Navigation rail with a phone drawer",
+    description: "A navigation rail that collapses to icons, with a drawer on phones.",
+    category: "sidebar",
+    height: 640,
+    host: "Supply the destinations, the current one and the page content; the host owns routing.",
+    files: ["blocks/sidebar-03.tsx"],
+    dependencies: PACKAGES,
+  },
+  {
     name: "sidebar-04",
     title: "Console frame",
     description: "The console frame: sidebar on the canvas, content on an inset panel.",

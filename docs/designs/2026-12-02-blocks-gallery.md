@@ -1,22 +1,26 @@
 # Blocks gallery
 
-**Status:** proposal, awaiting the maintainer's decision. Reference: shadcn/ui Blocks
+**Status:** accepted by the maintainer on 2026-12-02, including numbered names and the removal of
+the registry. Reference: shadcn/ui Blocks
 (`ui.shadcn.com/blocks`) and AI Elements, the same sources as the
 [conventional component names](../../packages/meowtail/COMPONENTS.md).
 
 Blocks become the one place for complete, page-level examples: each block is a real screen a
-product would ship, previewed live at three widths, and installed as source into the host app.
+product would ship, previewed live at three widths, and copied as source into the host app.
 This proposal changes how the docs site presents Blocks, gives blocks conventional names, folds
 the page-level composition examples into Blocks, and lists the first blocks to add.
 
 ## Where it stands
 
-- The registry already uses the shadcn registry schema (`registry.json`, `registry:block`, file
-  targets) and the site publishes `/registry/<name>.json` with an installer.
+- `packages/meowtail/registry/registry.json` copies the shadcn registry format: the shadcn
+  `$schema`, `registry:block` and `registry:theme` items, install `target`s and
+  `registryDependencies`. The site publishes `/registry/*.json` and an `install.mjs`. No supported
+  add command reads any of it: `bun run meowland add` works only inside this repository, and the
+  published installer is undocumented. See [No registry](#no-registry).
 - The catalog has 11 previewed blocks, all of them agent-console screens (Task Workbench, Run
   Detail, Coordination Board and others). A reader who wants a sidebar layout, a dashboard, a
   settings page or a sign-in form finds nothing.
-- Three registry blocks have no preview and no page: `workbench-shell`, `list-and-detail` and
+- Three blocks have no preview and no page: `workbench-shell`, `list-and-detail` and
   `docs-shell`.
 - Page-level compositions also live under `/examples/` (App Shell, Settings Workflow, Inbox Triage,
   Workspace Composition), so the site has two homes for "a complete screen".
@@ -35,16 +39,18 @@ the page-level composition examples into Blocks, and lists the first blocks to a
      beside it.
    - A Preview / Code toggle.
    - A viewport toggle (Desktop / Tablet / Mobile) and a drag handle that resizes the frame.
-   - The install command with a copy button, plus Open full screen and Reload.
-4. **The Code view is a file tree beside one file.** The tree shows the paths the installer
-   writes. Shared files from dependencies appear in the tree, marked with the item they come from.
+   - Copy (the shown file), plus Open full screen and Reload.
+4. **The Code view is a file tree beside one file.** The tree lists every file the block needs,
+   at the paths the block imports them from. Shared files appear in the tree, marked as shared.
+   The package dependencies (`meowjsx`, `meowtail`) are named above the tree.
 5. **Full screen is the block alone.** `/view/<name>/` renders only the block at page size, with
    no playground chrome. The theme follows the site's light and dark appearance.
 6. **Names are `<category>-<nn>`.** Examples are `sidebar-01`, `dashboard-01` and `login-02`. The
    title says what the block is, and the number only keeps variants apart. Names are stable once
    published.
 
-**What we do not take:** the "Open in v0" button, and paid or pro blocks.
+**What we do not take:** the add command and its registry, the "Open in v0" button, and paid or
+pro blocks.
 
 **What we keep:**
 
@@ -60,12 +66,8 @@ the page-level composition examples into Blocks, and lists the first blocks to a
   desktop viewport; that is a component test and moves to the playground.
 - **Loading:** frames load lazily. A category page loads a frame only when it comes near the
   viewport, and keeps a fixed height per block (declared by the block) so the page does not jump.
-- **Install command:**
-  - If the shadcn CLI accepts our registry items, show
-    `npx shadcn@latest add https://meowland.dev/registry/<name>.json`. That has to be verified
-    first (see the open checks).
-  - Otherwise show the published installer:
-    `node install.mjs <name> --registry https://meowland.dev/registry/registry.json`.
+- **Getting the code:** copy it from the Code view or read the block's Markdown page. The site
+  shows no install command until a supported one exists.
 
 ## Rules for a block
 
@@ -76,10 +78,11 @@ the page-level composition examples into Blocks, and lists the first blocks to a
   navigation) and does not fetch, persist or authorize anything.
 - **Each block has one story with the id `block-<name>`.** It renders at 390px, 768px and 1280px
   with no horizontal overflow and no console error.
-  - The docs build fails for a registry block with no story, or a block with no category.
+  - The docs build fails for a catalog block with no story, or a block with no category.
   - A browser check opens every block at the three widths.
 - **A block declares a title, a description, its category, a preview height and the host
-  contract.** All of these live on the registry item, not in a docs-only table.
+  contract.** All of these live in one typed block catalog next to the block sources, not in a
+  docs-only table.
 
 ## Examples fold into Blocks
 
@@ -126,8 +129,7 @@ The categories are in this order. Featured is a curated list: `dashboard-01`, `s
 | Status      | `status-01`      | **new**                   | Not found, error and empty-workspace pages built on `Empty`           |
 | Docs        | `docs-01`        | `docs-shell`              | Documentation navigation, content and outline                         |
 
-`console-parts` stays a shared `registry:component` that the console blocks depend on. It is not
-a block.
+`console-parts` stays a shared source file that the console blocks import. It is not a block.
 
 The **new** blocks are the ones a reader expects from any UI library and that Meowtail can already
 build from its components:
@@ -138,26 +140,47 @@ build from its components:
 Building `table-01` and `dashboard-01` is also the first real test of `Table` with selection and
 pagination, and of `Chart` in a page.
 
+## No registry
+
+The registry copied shadcn's distribution format without the add command that gives it a reason
+to exist. It goes away in phase 1:
+
+- **Removed:**
+  - `packages/meowtail/registry/registry.json`, the theme JSON copies in
+    `packages/meowtail/registry/themes/` (the themes ship through `meowtail/theme`), and the
+    published `/registry/` directory with `install.mjs`.
+  - `scripts/registry.ts`, `scripts/static-registry.ts`, `scripts/install-block.mjs`, the
+    `meowland` script's `add` command and their tests.
+  - The registry links in `llms.txt` and the agent guide.
+- **Replaced:**
+  - The block sources move to `packages/meowtail/blocks/`.
+  - A typed `packages/meowtail/blocks/catalog.ts` lists each block's name, title, description,
+    category, preview height, host contract, files and package dependencies. The docs build,
+    `llms.txt` and the checks read it.
+  - A shared file is listed by path on every block that imports it. There is no dependency graph
+    between blocks.
+- **Unchanged:** the component manifest (`/components-manifest.json`), which agents use to look
+  up props and parts.
+
+If a supported add command is built later, it brings its own format and its own consumer. Until
+then the site shows no install command.
+
 ## Phases
 
 1. **Viewer and names.**
    - Build the category pages, the toolbar, the Preview/Code viewer and `/view/<name>/`.
    - Rename the existing blocks and add previews for the three that have none.
-   - Move the block metadata onto the registry items, and add the build and browser checks.
+   - Replace the registry with the block catalog (see [No registry](#no-registry)), and add the
+     build and browser checks.
 2. **Fold the examples.** Turn App Shell, Settings Workflow and Inbox Triage into blocks, move the
    theme and blog examples to their guides, and remove `/examples/`.
 3. **New blocks.** Add `dashboard-01`, `table-01`, `login-01`, `login-02`, `sidebar-03`,
    `chat-02` and `status-01`, each with its own commit, a screenshot review at three widths and a
    walkthrough entry.
 
-## Open checks and decisions
+## Decisions
 
-- **shadcn CLI compatibility.** Install one block with `npx shadcn@latest add <url>` into an
-  empty Bun project. Record whether it needs `components.json`, and whether it accepts the
-  `meowjsx` and `meowtail` dependencies and the target paths. The result decides which install
-  command the toolbar shows.
-- **Numbered names.** They follow shadcn but say less than `task-workbench`, which agents may
-  read. The titles and descriptions carry the meaning; the maintainer decides whether numbered
-  names are wanted.
-- **Old URLs.** `/blocks/<old-name>/` and `/examples/*` are removed without redirects, the same
-  rule the component renames followed.
+- **Numbered names:** accepted. Titles and descriptions carry the meaning for readers and agents.
+- **Registry:** removed (see [No registry](#no-registry)).
+- **Old URLs:** `/blocks/<old-name>/`, `/registry/*` and `/examples/*` are removed without
+  redirects, the same rule the component renames followed.

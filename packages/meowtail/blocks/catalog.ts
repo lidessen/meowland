@@ -99,7 +99,7 @@ export function blockStoryId(name: string): string {
 }
 
 /** The blocks the index shows first, in order. */
-export const featuredBlocks: readonly string[] = ["chat-01"];
+export const featuredBlocks: readonly string[] = ["dashboard-01", "chat-01", "settings-01"];
 
 const NAVIGATION = "blocks/navigation-data.tsx";
 const CONSOLE_PARTS = "blocks/console-parts.tsx";
@@ -133,6 +133,16 @@ export const blocks: readonly BlockDefinition[] = [
     height: 680,
     host: "Supply navigation, the active destination, page content, and navigation actions.",
     files: ["blocks/console-shell.tsx", NAVIGATION],
+    dependencies: PACKAGES,
+  },
+  {
+    name: "dashboard-01",
+    title: "Product dashboard",
+    description: "Stat cards, a chart and a data table: the general product dashboard.",
+    category: "dashboard",
+    height: 760,
+    host: "Supply the figures, the chart series and the order records, and the handler for Export.",
+    files: ["blocks/dashboard-01.tsx"],
     dependencies: PACKAGES,
   },
   {

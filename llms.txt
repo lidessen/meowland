@@ -32,6 +32,7 @@ Blocks are complete screens: host code that composes Meowtail components and kee
 
 ### Dashboard
 
+- dashboard-01 — Product dashboard: Stat cards, a chart and a data table: the general product dashboard. Packages: meowjsx, meowtail; files: blocks/dashboard-01.tsx.
 - dashboard-02 — System status: System figures, waiting work and recent runs. Packages: meowjsx, meowtail; files: blocks/system-status.tsx, blocks/console-parts.tsx.
 - dashboard-03 — Coordination board: Goals off track and findings beside active runs and the queue. Packages: meowjsx, meowtail; files: blocks/coordination-board.tsx, blocks/console-parts.tsx.
 - dashboard-04 — Goal tracker: Goal cards with milestones, filtered by status. Packages: meowjsx, meowtail; files: blocks/goal-tracker.tsx.

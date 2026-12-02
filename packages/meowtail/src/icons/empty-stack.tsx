@@ -5,7 +5,7 @@ export interface EmptyStackProps {
 }
 
 /**
- * EmptyState's default artwork: three receding cards with one placeholder entry on the front
+ * Empty's default artwork: three receding cards with one placeholder entry on the front
  * card. Shapes carry classes only; the theme paints them from the surface ladder, so the art
  * follows the scheme and a host theme without edits here.
  */

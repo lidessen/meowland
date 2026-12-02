@@ -85,13 +85,7 @@ export {
   DialogHeaderActions,
   type DialogHeaderPartProps,
 } from "./dialog-header";
-export {
-  EmptyState,
-  EmptyStateAction,
-  EmptyStateIllustration,
-  type EmptyStateProps,
-  emptyStateOptions,
-} from "./empty-state";
+export { Empty, EmptyAction, EmptyIllustration, type EmptyProps, emptyOptions } from "./empty";
 export {
   Field,
   FieldControl,

@@ -19,9 +19,9 @@ import {
   DialogHeaderDescription,
   DialogHeaderIdentity,
   DialogPanel,
-  EmptyState,
-  EmptyStateAction,
-  EmptyStateIllustration,
+  Empty,
+  EmptyAction,
+  EmptyIllustration,
   Field,
   FieldControl,
   FieldDescription,
@@ -472,44 +472,41 @@ export const BadgesStory = defineStory({
   },
 });
 
-export const EmptyStateStory = defineStory({
+export const EmptyStory = defineStory({
   id: "empty-state",
-  title: "Empty State · Description and next step",
+  title: "Empty · Description and next step",
   group: "Feedback and labels",
   groupOrder: 80,
-  component: "EmptyState",
+  component: "Empty",
   variant: "Description and next step",
   description:
-    "The real empty-state component and its action entry. The button only records the action locally; no real work is created.",
-  covers: ["EmptyState", "title / copy / action", "illustration"],
+    "The real empty component and its action entry. The button only records the action locally; no real work is created.",
+  covers: ["Empty", "title / copy / action", "illustration"],
   render: () => (
     <div className="workshop-foundation-empty-grid">
       <section className="workshop-foundation-empty-sample">
         <h2 className="workshop-section-title">No content yet · Offer a next step</h2>
-        <EmptyState
+        <Empty
           title="No work outcomes yet"
           copy="Tell Assistant what you want to move forward; completed outcomes appear here."
         >
-          <EmptyStateIllustration />
-          <EmptyStateAction>
+          <EmptyIllustration />
+          <EmptyAction>
             <Button data-empty-start>Start a conversation</Button>
-          </EmptyStateAction>
-        </EmptyState>
+          </EmptyAction>
+        </Empty>
         <Note data-feedback role="status" />
       </section>
       <section className="workshop-foundation-empty-sample">
         <h2 className="workshop-section-title">All handled · No action needed</h2>
-        <EmptyState title="No changes are awaiting review">
-          <EmptyStateIllustration />
-        </EmptyState>
+        <Empty title="No changes are awaiting review">
+          <EmptyIllustration />
+        </Empty>
       </section>
       <section className="workshop-foundation-empty-sample">
         <h2 className="workshop-section-title">Custom mark · Caller artwork</h2>
-        <EmptyState
-          title="Nothing in this folder"
-          copy="Choose another place, or add the first file."
-        >
-          <EmptyStateIllustration>
+        <Empty title="Nothing in this folder" copy="Choose another place, or add the first file.">
+          <EmptyIllustration>
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
               <path
                 d="M4 8h6l2 2h8v8H4z"
@@ -518,8 +515,8 @@ export const EmptyStateStory = defineStory({
                 stroke-linejoin="round"
               />
             </svg>
-          </EmptyStateIllustration>
-        </EmptyState>
+          </EmptyIllustration>
+        </Empty>
       </section>
     </div>
   ),
@@ -536,12 +533,12 @@ export const EmptyStateStory = defineStory({
   },
 });
 
-export const CompactEmptyStateStory = defineStory({
+export const CompactEmptyStory = defineStory({
   id: "empty-state-compact",
-  title: "Empty State · Local reading and editing area",
+  title: "Empty · Local reading and editing area",
   group: "Feedback and labels",
   groupOrder: 80,
-  component: "EmptyState",
+  component: "Empty",
   variant: "Local empty state and adjacent controls",
   description:
     "Page-level and local empty states share one structure; local descriptions keep a reading scale, and actions sit next to the corresponding empty area.",
@@ -555,36 +552,36 @@ export const CompactEmptyStateStory = defineStory({
       </Field>
       <Grid minColumnWidth="normal">
         <Card>
-          <EmptyState
+          <Empty
             size="compact"
             title="Select a file"
             copy="Select from the file list on the left to view full content and a local editing draft here."
           >
-            <EmptyStateIllustration />
-          </EmptyState>
+            <EmptyIllustration />
+          </Empty>
         </Card>
         <Card>
-          <EmptyState
+          <Empty
             size="compact"
             title="No file changes"
             copy="There are no displayable changes in the working directory or the staging area. You can still view history; long paths do not change the reading scope of the empty state."
           >
-            <EmptyStateIllustration />
-            <EmptyStateAction>
+            <EmptyIllustration />
+            <EmptyAction>
               <Button variant="outline">View history</Button>
-            </EmptyStateAction>
-          </EmptyState>
+            </EmptyAction>
+          </Empty>
         </Card>
       </Grid>
-      <EmptyState
+      <Empty
         title="The workspace is still empty"
         copy="Open an existing directory or create the first file."
       >
-        <EmptyStateIllustration />
-        <EmptyStateAction>
+        <EmptyIllustration />
+        <EmptyAction>
           <Button>Create file</Button>
-        </EmptyStateAction>
-      </EmptyState>
+        </EmptyAction>
+      </Empty>
     </Stack>
   ),
 });

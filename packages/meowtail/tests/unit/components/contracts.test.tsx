@@ -48,9 +48,9 @@ import {
   DialogTitle,
   DialogDescription,
   DialogPanel,
-  EmptyState,
-  EmptyStateAction,
-  EmptyStateIllustration,
+  Empty,
+  EmptyAction,
+  EmptyIllustration,
   Field,
   FieldControl,
   FieldDescription,
@@ -176,10 +176,10 @@ test("unthemed base components preserve caller classes and native semantics", ()
         <Button variant="quiet" size="small">
           Add
         </Button>
-        <EmptyState title="Empty" copy="Add a note">
-          <EmptyStateIllustration />
-          <EmptyStateAction>Create</EmptyStateAction>
-        </EmptyState>
+        <Empty title="Empty" copy="Add a note">
+          <EmptyIllustration />
+          <EmptyAction>Create</EmptyAction>
+        </Empty>
       </Card>
       <Dialog open>
         <DialogContent keepMounted>
@@ -290,17 +290,11 @@ test("registered components expose stable parts without a visual plugin", () => 
       ],
     ],
     [
-      <EmptyState title="Empty" copy="Add a note">
-        <EmptyStateIllustration />
-        <EmptyStateAction>Create</EmptyStateAction>
-      </EmptyState>,
-      [
-        "empty-state",
-        "empty-state-illustration",
-        "empty-state-title",
-        "empty-state-description",
-        "empty-state-action",
-      ],
+      <Empty title="Empty" copy="Add a note">
+        <EmptyIllustration />
+        <EmptyAction>Create</EmptyAction>
+      </Empty>,
+      ["empty", "empty-illustration", "empty-title", "empty-description", "empty-action"],
     ],
   ];
   for (const [view, parts] of cases) {
@@ -361,43 +355,37 @@ test("navigation retains zero as meaningful badge content", () => {
 
 test("empty states preserve caller status semantics and identity", () => {
   const html = web().renderToHtml(
-    <EmptyState
-      id="empty-records"
-      role="status"
-      aria-live="polite"
-      title="No records"
-      size="compact"
-    />,
+    <Empty id="empty-records" role="status" aria-live="polite" title="No records" size="compact" />,
   );
   expect(html).toContain('id="empty-records"');
   expect(html).toContain('role="status"');
   expect(html).toContain('aria-live="polite"');
-  expect(html).toContain('data-option-empty-state-size="compact"');
+  expect(html).toContain('data-option-empty-size="compact"');
   expect(html).not.toContain(' size="compact"');
 });
 
 test("empty states show artwork only when the caller composes an illustration", () => {
   const app = web();
   const stack = app.renderToHtml(
-    <EmptyState title="Empty">
-      <EmptyStateIllustration />
-    </EmptyState>,
+    <Empty title="Empty">
+      <EmptyIllustration />
+    </Empty>,
   );
   expect(stack).toContain("meow-empty-stack");
-  expect(stack).toContain('data-slot="empty-state-illustration"');
+  expect(stack).toContain('data-slot="empty-illustration"');
   const custom = app.renderToHtml(
-    <EmptyState title="Empty">
-      <EmptyStateIllustration>
+    <Empty title="Empty">
+      <EmptyIllustration>
         <span data-mark>Mark</span>
-      </EmptyStateIllustration>
-    </EmptyState>,
+      </EmptyIllustration>
+    </Empty>,
   );
   expect(custom).toContain("data-mark");
-  expect(custom).toContain('data-slot="empty-state-illustration"');
+  expect(custom).toContain('data-slot="empty-illustration"');
   expect(custom).not.toContain("meow-empty-stack");
-  const quiet = app.renderToHtml(<EmptyState title="Empty" />);
-  expect(quiet).not.toContain('data-slot="empty-state-illustration"');
-  expect(quiet).toContain('data-slot="empty-state-title"');
+  const quiet = app.renderToHtml(<Empty title="Empty" />);
+  expect(quiet).not.toContain('data-slot="empty-illustration"');
+  expect(quiet).toContain('data-slot="empty-title"');
 });
 
 test("input and display signals update mounted components and guard changes", async () => {

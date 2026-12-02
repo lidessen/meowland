@@ -11,9 +11,9 @@ import {
   DialogHeaderIdentity,
   DialogPanel,
   Alert,
-  EmptyState,
-  EmptyStateAction,
-  EmptyStateIllustration,
+  Empty,
+  EmptyAction,
+  EmptyIllustration,
   Field,
   FieldControl,
   FieldDescription,
@@ -118,27 +118,27 @@ const invalidAlert: JSX.Element = (
   </Alert>
 );
 void invalidAlert;
-const emptyState: JSX.Element = (
-  <EmptyState title="Empty">
-    <EmptyStateAction>{addButton}</EmptyStateAction>
-  </EmptyState>
+const empty: JSX.Element = (
+  <Empty title="Empty">
+    <EmptyAction>{addButton}</EmptyAction>
+  </Empty>
 );
-const illustratedEmptyState: JSX.Element = (
-  <EmptyState title="Empty">
-    <EmptyStateIllustration>
+const illustratedEmpty: JSX.Element = (
+  <Empty title="Empty">
+    <EmptyIllustration>
       <span>Mark</span>
-    </EmptyStateIllustration>
-  </EmptyState>
+    </EmptyIllustration>
+  </Empty>
 );
 // @ts-expect-error The action is a part, not a prop.
-const propEmptyState: JSX.Element = <EmptyState title="Empty" action={addButton} />;
-void illustratedEmptyState;
-void propEmptyState;
-const compactEmptyState: JSX.Element = <EmptyState title="Empty" size="compact" />;
-// @ts-expect-error Empty-state sizes describe two supported presentation roles.
-const invalidEmptyState: JSX.Element = <EmptyState title="Empty" size="tiny" />;
-void compactEmptyState;
-void invalidEmptyState;
+const propEmpty: JSX.Element = <Empty title="Empty" action={addButton} />;
+void illustratedEmpty;
+void propEmpty;
+const compactEmpty: JSX.Element = <Empty title="Empty" size="compact" />;
+// @ts-expect-error Empty sizes describe two supported presentation roles.
+const invalidEmpty: JSX.Element = <Empty title="Empty" size="tiny" />;
+void compactEmpty;
+void invalidEmpty;
 const card: JSX.Element = <Card render={(part) => <article {...part} />}>Content</Card>;
 const inlineSlot: JSX.Element = (
   <Inline render={(part) => <span {...part} />}>Inline slot content</Inline>
@@ -342,7 +342,7 @@ const composed: JSX.Element = (
   <ComponentWithChildren>
     {button}
     {iconButton}
-    {emptyState}
+    {empty}
     {card}
     {badge}
     {field}

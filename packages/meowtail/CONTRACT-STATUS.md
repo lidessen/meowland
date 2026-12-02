@@ -165,9 +165,9 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `drawer-description`               | Experimental | None detected by these rules |
 | `drawer-title`                     | Experimental | None detected by these rules |
 | `drawer-trigger`                   | Experimental | None detected by these rules |
-| `empty-state`                      | Beta         | None detected by these rules |
-| `empty-state-action`               | Experimental | None detected by these rules |
-| `empty-state-illustration`         | Experimental | None detected by these rules |
+| `empty`                            | Beta         | None detected by these rules |
+| `empty-action`                     | Experimental | None detected by these rules |
+| `empty-illustration`               | Experimental | None detected by these rules |
 | `entry`                            | Beta         | None detected by these rules |
 | `entry-description`                | Experimental | None detected by these rules |
 | `entry-eyebrow`                    | Experimental | None detected by these rules |

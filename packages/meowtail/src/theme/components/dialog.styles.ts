@@ -105,7 +105,7 @@ export const dialogStyles = css`
     margin: 0;
     font-family: ${uiTokens.type.display};
     font-size: ${uiTokens.type.title};
-    /* Same title role as Card, Section and EmptyState. */
+    /* Same title role as Card, Section and Empty. */
     font-weight: ${uiTokens.type.weight.display};
     letter-spacing: ${uiTokens.type.trackingTight};
     line-height: ${uiTokens.type.line.title};

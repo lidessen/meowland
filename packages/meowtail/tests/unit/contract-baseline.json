@@ -797,19 +797,19 @@
       "source": "src/components/drawer.tsx"
     },
     {
-      "name": "empty-state",
-      "symbol": "EmptyState",
-      "source": "src/components/empty-state.tsx"
+      "name": "empty",
+      "symbol": "Empty",
+      "source": "src/components/empty.tsx"
     },
     {
-      "name": "empty-state-action",
-      "symbol": "EmptyStateAction",
-      "source": "src/components/empty-state.tsx"
+      "name": "empty-action",
+      "symbol": "EmptyAction",
+      "source": "src/components/empty.tsx"
     },
     {
-      "name": "empty-state-illustration",
-      "symbol": "EmptyStateIllustration",
-      "source": "src/components/empty-state.tsx"
+      "name": "empty-illustration",
+      "symbol": "EmptyIllustration",
+      "source": "src/components/empty.tsx"
     },
     {
       "name": "entry",

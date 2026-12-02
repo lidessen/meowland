@@ -64,7 +64,7 @@ import { nativeInputStyles } from "./components/native-input.styles";
 import { fieldStyles } from "./components/field.styles";
 import { badgeStyles } from "./components/badge.styles";
 import { separatorStyles } from "./components/separator.styles";
-import { emptyStateStyles } from "./components/empty-state.styles";
+import { emptyStyles } from "./components/empty.styles";
 import { navItemStyles } from "./components/nav-item.styles";
 import { iconsStyles } from "./icons/icons.styles";
 import { breadcrumbStyles } from "./components/breadcrumb.styles";
@@ -215,7 +215,7 @@ export const standardThemeStyles = [
   fieldStyles,
   badgeStyles,
   separatorStyles,
-  emptyStateStyles,
+  emptyStyles,
   navItemStyles,
   toggleStyles,
   sliderStyles,

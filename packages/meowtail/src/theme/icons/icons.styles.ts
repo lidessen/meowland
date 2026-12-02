@@ -21,7 +21,7 @@ export const iconsStyles = css`
   .meow-assistant-mark .assistant-mark-glyph {
     fill: ${uiTokens.surface.raised};
   }
-  /* EmptyState's default art: receding cards from the surface ladder, one accent spark. */
+  /* Empty's default art: receding cards from the surface ladder, one accent spark. */
   .meow-empty-stack {
     display: block;
     width: 112px;

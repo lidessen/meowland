@@ -8,10 +8,10 @@ import {
   type PartProps,
 } from "../internal/part-scope";
 
-import { emptyStateOptions } from "./empty-state.options";
-export { emptyStateOptions } from "./empty-state.options";
+import { emptyOptions } from "./empty.options";
+export { emptyOptions } from "./empty.options";
 
-export interface EmptyStateProps extends Props, ThemedProps<typeof emptyStateOptions> {
+export interface EmptyProps extends Props, ThemedProps<typeof emptyOptions> {
   title: string;
   copy?: string;
   action?: never;
@@ -19,25 +19,25 @@ export interface EmptyStateProps extends Props, ThemedProps<typeof emptyStateOpt
   className?: Props["className"];
 }
 
-const empty = createPartScope<Context<typeof EmptyState>["parts"]>("EmptyState");
+const empty = createPartScope<Context<typeof Empty>["parts"]>("Empty");
 
 /**
  * What a region shows while it has nothing: optional artwork, a title, a line of help and an
- * optional next step. Add an `EmptyStateIllustration` above the title and an `EmptyStateAction`
+ * optional next step. Add an `EmptyIllustration` above the title and an `EmptyAction`
  * below the help as direct children; the state lifts them out by component identity and places
  * them around the title, so the order of the children does not matter. The state renders only those
  * parts: any other child, including a part wrapped in an element, a Fragment or a Signal, throws in
  * development instead of being dropped.
  */
-export function EmptyState(
-  { title, copy, className, children, ...props }: EmptyStateProps,
-  context: Context<typeof EmptyState>,
+export function Empty(
+  { title, copy, className, children, ...props }: EmptyProps,
+  context: Context<typeof Empty>,
 ) {
   const {
     parts: [illustration, action],
     rest,
-  } = takeParts(children, EmptyStateIllustration, EmptyStateAction);
-  rejectUnliftedChildren("EmptyState", ["EmptyStateIllustration", "EmptyStateAction"], rest);
+  } = takeParts(children, EmptyIllustration, EmptyAction);
+  rejectUnliftedChildren("Empty", ["EmptyIllustration", "EmptyAction"], rest);
   return (
     <div {...props} className={className} ref={[context.parts.root, props.ref]}>
       <empty.Provider value={context.parts}>
@@ -49,20 +49,20 @@ export function EmptyState(
     </div>
   );
 }
-EmptyState.meta = {
-  name: "empty-state",
+Empty.meta = {
+  name: "empty",
   parts: ["root", "illustration", "title", "description", "action"],
-  style: defineStyleProps(emptyStateOptions, { defaults: { size: "default" } }),
+  style: defineStyleProps(emptyOptions, { defaults: { size: "default" } }),
 } as const;
 
 /** Artwork above the title. Without children it shows the default `EmptyStack`. */
-export function EmptyStateIllustration({ children, ...props }: PartProps) {
+export function EmptyIllustration({ children, ...props }: PartProps) {
   return empty.lifted("illustration", "div", {
     ...props,
     children: children === undefined ? <EmptyStack /> : children,
   });
 }
 /** The next step below the help text, usually a Button. */
-export function EmptyStateAction(props: PartProps) {
+export function EmptyAction(props: PartProps) {
   return empty.lifted("action", "div", props);
 }

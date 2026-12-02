@@ -14,8 +14,8 @@ const rules = {
   toolbar: {
     root: { className: "ui-toolbar" },
   },
-  "empty-state": {
-    illustration: { className: "ui-empty-state-illustration" },
+  empty: {
+    illustration: { className: "ui-empty-illustration" },
   },
 } satisfies ThemeRules;
 

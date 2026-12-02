@@ -3483,9 +3483,9 @@
     "examples": ["drawer-initially-open", "drawer"]
   },
   {
-    "name": "empty-state",
-    "symbol": "EmptyState",
-    "description": "What a region shows while it has nothing: optional artwork, a title, a line of help and an optional next step. Add an `EmptyStateIllustration` above the title and an `EmptyStateAction` below the help as direct children; the state lifts them out by component identity and places them around the title, so the order of the children does not matter. The state renders only those parts: any other child, including a part wrapped in an element, a Fragment or a Signal, throws in development instead of being dropped.",
+    "name": "empty",
+    "symbol": "Empty",
+    "description": "What a region shows while it has nothing: optional artwork, a title, a line of help and an optional next step. Add an `EmptyIllustration` above the title and an `EmptyAction` below the help as direct children; the state lifts them out by component identity and places them around the title, so the order of the children does not matter. The state renders only those parts: any other child, including a part wrapped in an element, a Fragment or a Signal, throws in development instead of being dropped.",
     "status": "Beta",
     "parts": ["root", "illustration", "title", "description", "action"],
     "options": {
@@ -3514,7 +3514,7 @@
         "liveness": "unknown"
       }
     ],
-    "extends": ["Props", "ThemedProps<typeof emptyStateOptions>"],
+    "extends": ["Props", "ThemedProps<typeof emptyOptions>"],
     "behaviors": [],
     "keyboard": [],
     "examples": ["empty-state", "empty-state-compact"]

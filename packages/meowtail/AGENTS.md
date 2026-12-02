@@ -419,7 +419,7 @@ relationships, not numbers; values come from `uiTokens`.
   tight inside (`spaceGroup`) and a section step from what follows. Receipts and status lines are
   `caption` directly under the thing they report on.
 - **One start edge per region.** Labels, titles, controls and notes in a region share a start edge.
-  Components do not center themselves; only a page column (`Container`, `Page`) or an `EmptyState`
+  Components do not center themselves; only a page column (`Container`, `Page`) or an `Empty`
   centers.
 - **Arrange with layout, read with Prose.** Stack, Inline and Grid arrange controls and cards; Prose
   arranges reading content and caps it at the reading measure (`uiTokens.layout.measure`).

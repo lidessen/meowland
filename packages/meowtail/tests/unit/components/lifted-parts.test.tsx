@@ -30,9 +30,9 @@ import {
   DescriptionItemTerm,
   Collapsible,
   CollapsibleSummary,
-  EmptyState,
-  EmptyStateAction,
-  EmptyStateIllustration,
+  Empty,
+  EmptyAction,
+  EmptyIllustration,
   NavigationRailItem,
   NavigationRailItemIndicator,
   PageFrame,
@@ -257,7 +257,7 @@ test("a lifted part outside its owner throws, and direct parts keep rendering", 
   inOrder(html, "Header", "Body", "Footer");
 });
 
-test("ActionRail and EmptyState throw for children they would drop, naming owner and parts", () => {
+test("ActionRail and Empty throw for children they would drop, naming owner and parts", () => {
   const rail = "ActionRail renders only ActionRailLeading, ActionRailTrailing, ActionRailSubmit";
   expect(() =>
     render(
@@ -295,21 +295,21 @@ test("ActionRail and EmptyState throw for children they would drop, naming owner
     ),
   ).toThrow(rail);
 
-  const empty = "EmptyState renders only EmptyStateIllustration, EmptyStateAction";
+  const empty = "Empty renders only EmptyIllustration, EmptyAction";
   expect(() =>
     render(
-      <EmptyState title="Nothing">
+      <Empty title="Nothing">
         <Button>Add</Button>
-      </EmptyState>,
+      </Empty>,
     ),
   ).toThrow(empty);
   expect(() =>
     render(
-      <EmptyState title="Nothing">
+      <Empty title="Nothing">
         <div>
-          <EmptyStateAction>Add</EmptyStateAction>
+          <EmptyAction>Add</EmptyAction>
         </div>
-      </EmptyState>,
+      </Empty>,
     ),
   ).toThrow(empty);
 
@@ -323,12 +323,12 @@ test("ActionRail and EmptyState throw for children they would drop, naming owner
         <ActionRailLeading>Attach</ActionRailLeading>
         <ActionRailSubmit>Send</ActionRailSubmit>
       </ActionRail>
-      <EmptyState title="Nothing">
+      <Empty title="Nothing">
         {false}
-        <EmptyStateIllustration>Art</EmptyStateIllustration>
-        <EmptyStateAction>Add</EmptyStateAction>
-      </EmptyState>
-      <EmptyState title="Plain" />
+        <EmptyIllustration>Art</EmptyIllustration>
+        <EmptyAction>Add</EmptyAction>
+      </Empty>
+      <Empty title="Plain" />
     </>,
   );
   inOrder(html, "Attach", "Send", "Art", "Nothing", "Add", "Plain");

@@ -79,7 +79,7 @@ export const MeowtailComponent = {
   ActionRow: "action-row",
   MetaRow: "meta-row",
   MetaRowProgress: "meta-row-progress",
-  EmptyState: "empty-state",
+  Empty: "empty",
   Card: "card",
   Badge: "badge",
   Input: "input",
@@ -258,7 +258,7 @@ export const meowtailComponents = [
   Components.ActionRow,
   Components.MetaRow,
   Components.MetaRowProgress,
-  Components.EmptyState,
+  Components.Empty,
   Components.Card,
   Components.Badge,
   Components.Input,
@@ -455,7 +455,7 @@ declare module "meowjsx" {
     "meta-row-progress": {
       parts: ComponentParts<typeof import("../components/meta-row").MetaRowProgress>;
     };
-    "empty-state": { parts: ComponentParts<typeof import("../components/empty-state").EmptyState> };
+    empty: { parts: ComponentParts<typeof import("../components/empty").Empty> };
     card: { parts: ComponentParts<typeof import("../components/card").Card> };
     badge: { parts: ComponentParts<typeof import("../components/badge").Badge> };
     input: { parts: ComponentParts<typeof import("../components/input").Input> };

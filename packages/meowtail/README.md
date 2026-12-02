@@ -349,7 +349,7 @@ Relative indentation in reading paragraphs, media sizes, graph coordinates, and 
 without arbitrary pixel or density parameters. Identities that need checking use the supporting text color and a monospace font, and the disabled state does not erase
 the name or the reason the action is unavailable.
 Meowbook's `page-structure-long-content` adds compositions with long names, precise identifiers, adjacent states, and disabled actions;
-`EmptyState` passes through the caller's native attributes, and state urgency and loading facts still come from the host.
+`Empty` passes through the caller's native attributes, and state urgency and loading facts still come from the host.
 
 Run `bun test packages/meowtail/tests/unit` from the repository root to run the Bun tests in `tests/unit`; typechecking and the component behavior regressions in `tests/browser` run separately. File ownership and naming follow the test file organization specification (historical reference in the original product repository).
 Browser tests start only this package's Meowbook scenes and do not need the Dashboard. Component interaction, layout, conversation components, and theme
@@ -643,7 +643,7 @@ refuses edits, and excludes the validation carrier from form constraints while a
 
 - Basics: Button, IconButton, Card, Badge, Avatar, Input, NumberInput,
   Textarea, NativeSelect, Field, SearchInput, Slider, Progress, Link, Collapsible, Accordion, Table,
-  Separator, NavItem, EmptyState.
+  Separator, NavItem, Empty.
 - Dialogs: Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose.
 - Chat: ChatFrame, ChatHeader, ChatStatus, ChatConversation, ChatMessageList, ChatMessage, ChatBubble,
   ChatMessageActions, ChatComposer, ChatToolCall, ChatAttachments, ChatProcess, ChatSources.
@@ -717,9 +717,9 @@ configured on the host. A timer starts only when its toast is shown and pauses o
 When a modal makes the host inaccessible, notifications wait until it closes. The host provides
 polite and assertive live regions; actual spoken output depends on assistive technology.
 
-`EmptyState size="compact"` is for a local empty list or an unselected content region, keeping the title, description, and actions while removing decorative artwork.
+`Empty size="compact"` is for a local empty list or an unselected content region, keeping the title, description, and actions while removing decorative artwork.
 The default `size="default"` keeps the full-page empty state; loading and failure still use their existing feedback and do not become empty states.
-`EmptyStateIllustration` adds the artwork above the title: without children it shows the default `EmptyStack`, three receding cards painted from the surface ladder with one accent spark, and children replace it. Without the part there is no artwork, and compact size hides the part when it is present. `EmptyStateAction` holds the next step below the help text.
+`EmptyIllustration` adds the artwork above the title: without children it shows the default `EmptyStack`, three receding cards painted from the surface ladder with one accent spark, and children replace it. Without the part there is no artwork, and compact size hides the part when it is present. `EmptyAction` holds the next step below the help text.
 
 `ChatAttachments` accepts `items: readonly ChatAttachmentItem[]`, where each item has
 `id`, `name`, `url`, `mediaType`, and an optional `sizeBytes`; `aria-label` defaults to "Message attachments".

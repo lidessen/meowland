@@ -52,6 +52,6 @@ test("a sidebar renders only the regions it is given and hosts may change their 
 
 test("sidebar parts outside a sidebar throw", () => {
   expect(() => render(<SidebarHeader>Header</SidebarHeader>)).toThrow(
-    "Sidebar parts require Sidebar",
+    "SidebarHeader must be a direct child of Sidebar",
   );
 });

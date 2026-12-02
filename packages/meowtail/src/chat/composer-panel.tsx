@@ -40,7 +40,7 @@ export function ComposerPanel(
       <div ref={parts.surface}>
         <ChatComposer {...props}>{rest}</ChatComposer>
       </div>
-      <panel.Provider value={parts}>{meta}</panel.Provider>
+      <panel.Lift parts={parts}>{meta}</panel.Lift>
     </div>
   );
 }
@@ -52,5 +52,5 @@ ComposerPanel.meta = {
 
 /** Page-level facts below the writing surface, usually a MetaRow. */
 export function ComposerPanelMeta(props: PartProps) {
-  return panel.part("meta", "div", props);
+  return panel.lifted("meta", "div", props);
 }

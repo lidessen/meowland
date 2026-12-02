@@ -27,9 +27,9 @@ export function ActionRail(
   return (
     <div {...props} className={className} ref={[context.parts.root, ref]}>
       <rail.Provider value={context.parts}>
-        {leading.length ? leading : <div ref={context.parts.leading} />}
-        {trailing.length ? trailing : <div ref={context.parts.trailing} />}
-        {submit.length ? submit : <div ref={context.parts.submit} />}
+        {leading.length ? <rail.Lift>{leading}</rail.Lift> : <div ref={context.parts.leading} />}
+        {trailing.length ? <rail.Lift>{trailing}</rail.Lift> : <div ref={context.parts.trailing} />}
+        {submit.length ? <rail.Lift>{submit}</rail.Lift> : <div ref={context.parts.submit} />}
       </rail.Provider>
     </div>
   );
@@ -41,13 +41,13 @@ ActionRail.meta = {
 
 /** Actions anchored to the start of the row. */
 export function ActionRailLeading(props: PartProps) {
-  return rail.part("leading", "div", props);
+  return rail.lifted("leading", "div", props);
 }
 /** Selection or secondary actions that stay together before the submit action. */
 export function ActionRailTrailing(props: PartProps) {
-  return rail.part("trailing", "div", props);
+  return rail.lifted("trailing", "div", props);
 }
 /** The final action; flexible leading and trailing actions wrap to keep it visible. */
 export function ActionRailSubmit(props: PartProps) {
-  return rail.part("submit", "div", props);
+  return rail.lifted("submit", "div", props);
 }

@@ -49,7 +49,7 @@ export function DescriptionItem(
   } = takeParts(children, DescriptionItemTerm);
   return (
     <div {...props} ref={[context.parts.root, props.ref]}>
-      <descriptionItem.Provider value={context.parts}>{term}</descriptionItem.Provider>
+      <descriptionItem.Lift parts={context.parts}>{term}</descriptionItem.Lift>
       <dd ref={[context.parts.value]}>{rest}</dd>
     </div>
   );
@@ -58,5 +58,5 @@ DescriptionItem.meta = { name: "description-item", parts: ["root", "term", "valu
 
 /** The name of the fact, rendered as the group's native `dt`. */
 export function DescriptionItemTerm(props: PartProps) {
-  return descriptionItem.part("term", "dt", props);
+  return descriptionItem.lifted("term", "dt", props);
 }

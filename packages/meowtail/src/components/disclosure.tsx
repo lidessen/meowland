@@ -56,7 +56,7 @@ Disclosure.meta = { name: "disclosure", parts: ["root", "summary", "icon", "cont
 /** The always-visible line that toggles the disclosure, led by the expand chevron. */
 export function DisclosureSummary({ children, render, ref, ...props }: DisclosureSummaryProps) {
   const parts = useContext(disclosureParts);
-  if (!parts) throw new Error("Disclosure parts require Disclosure");
+  if (!parts) throw new Error("DisclosureSummary must be a direct child of Disclosure");
   const bindings: Props = {
     ...props,
     ref: [composePartRef(parts.summary), ref],

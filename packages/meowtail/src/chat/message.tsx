@@ -100,10 +100,10 @@ export function ChatMessage(
         data-chat-continuation={continuation}
         ref={[parts.root, ref]}
       >
-        <message.Provider value={parts}>{avatar}</message.Provider>
+        <message.Lift parts={parts}>{avatar}</message.Lift>
         <div ref={parts.body}>
           {header.length ? (
-            <message.Provider value={parts}>{header}</message.Provider>
+            <message.Lift parts={parts}>{header}</message.Lift>
           ) : (
             <div ref={parts.meta}>
               <strong ref={parts.author}>{author}</strong>
@@ -118,10 +118,10 @@ export function ChatMessage(
           <div ref={parts.content}>
             {surface === "none" ? content : <ChatBubble>{content}</ChatBubble>}
           </div>
-          <message.Provider value={parts}>
+          <message.Lift parts={parts}>
             {footer}
             {groups}
-          </message.Provider>
+          </message.Lift>
         </div>
       </article>
     </messageRoleContext.Provider>
@@ -147,18 +147,18 @@ ChatMessage.meta = {
 
 /** The row of actions under a message, shown on hover or focus. */
 export function ChatMessageActionGroup(props: PartProps) {
-  return message.part("actionGroup", "div", props);
+  return message.lifted("actionGroup", "div", props);
 }
 
 /** The column in front of the message body, such as an Avatar. */
 export function ChatMessageAvatar(props: PartProps) {
-  return message.part("avatar", "div", props);
+  return message.lifted("avatar", "div", props);
 }
 /** Replaces the author, time and status line. */
 export function ChatMessageHeader(props: PartProps) {
-  return message.part("header", "div", props);
+  return message.lifted("header", "div", props);
 }
 /** Facts or controls after the content, such as sources. */
 export function ChatMessageFooter(props: PartProps) {
-  return message.part("footer", "div", props);
+  return message.lifted("footer", "div", props);
 }

@@ -53,11 +53,13 @@ export function PageFrame(
   return (
     <section {...props} className={className} ref={[context.parts.root, props.ref]}>
       <frame.Provider value={context.parts}>
-        {toolbar}
-        {header}
-        {notice}
+        <frame.Lift>
+          {toolbar}
+          {header}
+          {notice}
+        </frame.Lift>
         <div ref={[context.parts.body, attachBody]}>{body}</div>
-        {footer}
+        <frame.Lift>{footer}</frame.Lift>
       </frame.Provider>
     </section>
   );
@@ -77,17 +79,17 @@ PageFrame.meta = {
 
 /** A bar above the header for navigation or view controls. */
 export function PageFrameToolbar(props: PartProps) {
-  return frame.part("toolbar", "div", props);
+  return frame.lifted("toolbar", "div", props);
 }
 /** The frame's title block. */
 export function PageFrameHeader(props: PartProps) {
-  return frame.part("header", "div", props);
+  return frame.lifted("header", "div", props);
 }
 /** A full-width status or alert row between the header and the body. */
 export function PageFrameNotice(props: PartProps) {
-  return frame.part("notice", "div", props);
+  return frame.lifted("notice", "div", props);
 }
 /** A persistent region after the body, typically a composer or action bar. */
 export function PageFrameFooter(props: PartProps) {
-  return frame.part("footer", "div", props);
+  return frame.lifted("footer", "div", props);
 }

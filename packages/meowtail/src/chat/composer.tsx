@@ -527,7 +527,7 @@ export function ChatComposer(
             },
           ]}
         >
-          {attachments}
+          <composer.Lift>{attachments}</composer.Lift>
           <div ref={parts.field}>
             <textarea
               data-chat-input
@@ -613,7 +613,7 @@ export function ChatComposer(
           </div>
           <div ref={parts.actions}>
             {leading}
-            {trailing}
+            <composer.Lift>{trailing}</composer.Lift>
             <button
               type="submit"
               disabled={submitBlocked}
@@ -625,7 +625,11 @@ export function ChatComposer(
                 },
               ]}
             >
-              {submitContent.length ? submitContent : <Icon name="arrow-up" />}
+              {submitContent.length ? (
+                <composer.Lift>{submitContent}</composer.Lift>
+              ) : (
+                <Icon name="arrow-up" />
+              )}
             </button>
           </div>
         </div>
@@ -707,7 +711,9 @@ export function ChatComposer(
             </span>
           </Fragment>
         ) : null}
-        <composerHint.Provider value={hintId}>{hint}</composerHint.Provider>
+        <composer.Lift>
+          <composerHint.Provider value={hintId}>{hint}</composerHint.Provider>
+        </composer.Lift>
       </composer.Provider>
     </form>
   );
@@ -745,21 +751,21 @@ ChatComposer.meta = {
 
 /** Draft attachments belong to the same writing surface; upload ownership stays with the host. */
 export function ChatComposerAttachments(props: PartProps) {
-  return composer.part("attachments", "div", props);
+  return composer.lifted("attachments", "div", props);
 }
 /**
  * Choices the draft is submitted with (model, project, priority) beside the send action, usually
  * host-controlled Selects; options and state belong to the host.
  */
 export function ChatComposerTrailing(props: PartProps) {
-  return composer.part("trailing", "div", props);
+  return composer.lifted("trailing", "div", props);
 }
 /** Supporting instructions below the writing surface; the textarea is described by it. */
 export function ChatComposerHint(props: PartProps) {
   const id = useContext(composerHint) as string | undefined;
-  return composer.part("hint", "span", { id, ...props });
+  return composer.lifted("hint", "span", { id, ...props });
 }
 /** Visible send content; the accessible name always comes from `submitLabel`. */
 export function ChatComposerSubmitContent(props: PartProps) {
-  return composer.part("submitContent", "span", props);
+  return composer.lifted("submitContent", "span", props);
 }

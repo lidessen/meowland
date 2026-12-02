@@ -19,7 +19,7 @@ const sidebar = createPartScope<Context<typeof Sidebar>["parts"]>("Sidebar");
  * scrolling body (usually a NavList) and a pinned `SidebarFooter`. Compose the regions as direct
  * children in any order; the sidebar lifts them out of its children by component identity and
  * lays them around the body, so every other child scrolls with the body. A region wrapped in
- * another element or Fragment stays in the body. Navigation, routing and the narrow-screen layout
+ * another element, Fragment or Signal throws in development. Navigation, routing and the narrow-screen layout
  * (rail or tab bar) stay with the host.
  */
 export function Sidebar(
@@ -34,10 +34,12 @@ export function Sidebar(
   return (
     <aside {...props} className={className} ref={[context.parts.root, ref]}>
       <sidebar.Provider value={context.parts}>
-        {header}
-        {search}
+        <sidebar.Lift>
+          {header}
+          {search}
+        </sidebar.Lift>
         <div ref={[context.parts.body]}>{body}</div>
-        {footer}
+        <sidebar.Lift>{footer}</sidebar.Lift>
       </sidebar.Provider>
     </aside>
   );
@@ -46,13 +48,13 @@ Sidebar.meta = { name: "sidebar", parts: ["root", "header", "search", "body", "f
 
 /** The top row, such as a workspace name and a create action. */
 export function SidebarHeader(props: PartProps) {
-  return sidebar.part("header", "div", props);
+  return sidebar.lifted("header", "div", props);
 }
 /** A search or command entry under the header, usually a CommandTrigger. */
 export function SidebarSearch(props: PartProps) {
-  return sidebar.part("search", "div", props);
+  return sidebar.lifted("search", "div", props);
 }
 /** Pinned at the bottom while the body scrolls, such as a status card. */
 export function SidebarFooter(props: PartProps) {
-  return sidebar.part("footer", "div", props);
+  return sidebar.lifted("footer", "div", props);
 }

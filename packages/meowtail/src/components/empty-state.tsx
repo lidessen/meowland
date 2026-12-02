@@ -32,10 +32,10 @@ export function EmptyState(
   return (
     <div {...props} className={className} ref={[context.parts.root, props.ref]}>
       <empty.Provider value={context.parts}>
-        {illustration}
+        <empty.Lift>{illustration}</empty.Lift>
         <strong ref={[context.parts.title]}>{title}</strong>
         {copy ? <span ref={[context.parts.description]}>{copy}</span> : null}
-        {action}
+        <empty.Lift>{action}</empty.Lift>
       </empty.Provider>
     </div>
   );
@@ -48,12 +48,12 @@ EmptyState.meta = {
 
 /** Artwork above the title. Without children it shows the default `EmptyStack`. */
 export function EmptyStateIllustration({ children, ...props }: PartProps) {
-  return empty.part("illustration", "div", {
+  return empty.lifted("illustration", "div", {
     ...props,
     children: children === undefined ? <EmptyStack /> : children,
   });
 }
 /** The next step below the help text, usually a Button. */
 export function EmptyStateAction(props: PartProps) {
-  return empty.part("action", "div", props);
+  return empty.lifted("action", "div", props);
 }

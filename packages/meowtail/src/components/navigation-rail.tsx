@@ -16,8 +16,11 @@ import {
   type ReadableSignal,
 } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
-import { takeParts } from "../internal/part-scope";
+import { development, takeParts } from "../internal/part-scope";
 import { elementId } from "../shared/element-id";
+
+/** Set around the indicators `NavigationRailItem` lifted, so a wrapped one can be reported. */
+const indicatorRegion = createContext(false);
 
 export interface NavigationRailState {
   readonly expanded: ReadableSignal<boolean>;
@@ -187,8 +190,11 @@ export function NavigationRailItem(
   { current = false, dot, render, children, ref, ...props }: NavigationRailItemProps,
   context: Context<typeof NavigationRailItem>,
 ) {
-  // An author's own indicator part replaces the default one.
-  const custom = takeParts(children, NavigationRailItemIndicator).parts[0].length > 0;
+  // An author's own indicator part replaces the default one and is lifted after the content.
+  const {
+    parts: [indicator],
+    rest,
+  } = takeParts(children, NavigationRailItemIndicator);
   const state: NavigationRailItemState = { current: derived(() => Boolean(unwrap(current))) };
   const bindings: Props = {
     ...props,
@@ -197,7 +203,16 @@ export function NavigationRailItem(
     "data-current": derived(() => (state.current.value ? "" : undefined)),
     "data-dot": dot,
     ref: [composePartRef(context.parts.root), ref],
-    children: custom ? children : [children, <NavigationRailItemIndicator />],
+    children: [
+      rest,
+      indicator.length ? (
+        <indicatorRegion.Provider value={true}>{indicator}</indicatorRegion.Provider>
+      ) : (
+        <indicatorRegion.Provider value={true}>
+          <NavigationRailItemIndicator />
+        </indicatorRegion.Provider>
+      ),
+    ],
   };
   return render ? render(bindings, state) : <button type="button" {...bindings} />;
 }
@@ -240,6 +255,9 @@ export function NavigationRailItemIndicator(
   { render, children, ref, ...props }: NavigationRailPartProps,
   context: Context<typeof NavigationRailItemIndicator>,
 ) {
+  const placed = useContext(indicatorRegion);
+  if (!placed && development())
+    throw new Error("NavigationRailItemIndicator must be a direct child of NavigationRailItem");
   const bindings: Props = {
     "aria-hidden": "true",
     ...props,

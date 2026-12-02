@@ -181,8 +181,11 @@ A component is assembled from its parts, not configured through props that carry
 - **Hoisting a part.** A part that must sit outside the owner's content wrapper (the message
   action group, a form's actions) either sorts itself with CSS `order` or is hoisted by the owner
   from its children by component identity; the owner documents which. Owners that hoist use the
-  shared `takeParts` helper: only direct children are lifted, in any written order, and a part
-  wrapped in another element or Fragment stays in the content.
+  shared `takeParts` helper: only direct children are lifted, in any written order. The owner
+  renders what it lifted inside a region it provides, and each lifted part checks that region
+  during setup. A part wrapped in another element, Fragment or Signal is not lifted, so in
+  development it throws and names itself and its owner (`SidebarHeader must be a direct child of
+  Sidebar`) instead of staying in the content unnoticed.
 - **Overlays from code.** `createOverlayHost()` returns a host bound to one runtime, rendered by
   `<OverlayHost host={host} />`. `await host.confirm({...})` resolves with the chosen action and
   renders an `AlertDialog`; `host.toast({...})` adds to the host's `ToastRegion` queue with

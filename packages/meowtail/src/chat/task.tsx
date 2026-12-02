@@ -127,9 +127,7 @@ export function ChatTask(
         </div>
       </div>
       <div ref={parts.body}>{content}</div>
-      <task.Provider value={parts}>
-        {footer.length ? footer : <div ref={parts.footer} />}
-      </task.Provider>
+      {footer.length ? <task.Lift parts={parts}>{footer}</task.Lift> : <div ref={parts.footer} />}
     </section>
   );
 }
@@ -155,5 +153,5 @@ ChatTask.meta = {
 
 /** Ordinary buttons and resource links outside the task's content. */
 export function ChatTaskFooter(props: PartProps) {
-  return task.part("footer", "div", props);
+  return task.lifted("footer", "div", props);
 }

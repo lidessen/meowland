@@ -182,7 +182,7 @@ export function ChatToolCall(
           ) : null}
         </>,
       )}
-      <toolCall.Provider value={parts}>{detail}</toolCall.Provider>
+      <toolCall.Lift parts={parts}>{detail}</toolCall.Lift>
       {hasBody ? (
         <div ref={parts.body}>
           {input !== undefined ? payload("input", input) : null}
@@ -255,5 +255,5 @@ ChatToolCall.meta = {
 
 /** A short note under the header that stays visible while the call is collapsed. */
 export function ChatToolCallDetail(props: PartProps) {
-  return toolCall.part("detail", "p", props);
+  return toolCall.lifted("detail", "p", props);
 }

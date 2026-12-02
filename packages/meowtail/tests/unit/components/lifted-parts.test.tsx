@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { createRuntime, h } from "meowjsx";
+import { createRuntime, Fragment, h } from "meowjsx";
+import { derived } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import {
   ChatComposer,
@@ -19,6 +20,8 @@ import {
   ComposerPanelMeta,
   DescriptionItem,
   DescriptionItemTerm,
+  Disclosure,
+  DisclosureSummary,
   NavigationRailItem,
   NavigationRailItemIndicator,
   PageFrame,
@@ -26,6 +29,9 @@ import {
   PageFrameHeader,
   PageFrameNotice,
   PageFrameToolbar,
+  Sidebar,
+  SidebarFooter,
+  SidebarHeader,
   createMeowtail,
 } from "../../../src/index";
 
@@ -147,4 +153,95 @@ test("NavigationRailItem keeps the default indicator unless the author composes 
   );
   expect(custom.match(/navigation-rail-item-indicator/g)).toHaveLength(1);
   expect(custom).toContain("•");
+});
+
+test("a lifted part inside a wrapper element, Fragment or Signal throws and names its owner", () => {
+  const message = "SidebarHeader must be a direct child of Sidebar";
+  expect(() =>
+    render(
+      <Sidebar aria-label="Main">
+        <div>
+          <SidebarHeader>Header</SidebarHeader>
+        </div>
+      </Sidebar>,
+    ),
+  ).toThrow(message);
+  expect(() =>
+    render(
+      <Sidebar aria-label="Main">
+        <>
+          <SidebarHeader>Header</SidebarHeader>
+        </>
+      </Sidebar>,
+    ),
+  ).toThrow(message);
+  expect(() =>
+    render(
+      <Sidebar aria-label="Main">
+        {derived(() => (
+          <SidebarHeader>Header</SidebarHeader>
+        ))}
+      </Sidebar>,
+    ),
+  ).toThrow(message);
+  expect(() =>
+    render(
+      <ChatComposer>
+        <div>
+          <ChatComposerHint>Hint</ChatComposerHint>
+        </div>
+      </ChatComposer>,
+    ),
+  ).toThrow("ChatComposerHint must be a direct child of ChatComposer");
+  expect(() =>
+    render(
+      <ChatMessage role="user" author="Ada">
+        <p>
+          <ChatMessageFooter>Delivered</ChatMessageFooter>
+        </p>
+      </ChatMessage>,
+    ),
+  ).toThrow("ChatMessageFooter must be a direct child of ChatMessage");
+  expect(() =>
+    render(
+      <DescriptionItem>
+        <div>
+          <DescriptionItemTerm>Term</DescriptionItemTerm>
+        </div>
+      </DescriptionItem>,
+    ),
+  ).toThrow("DescriptionItemTerm must be a direct child of DescriptionItem");
+  expect(() =>
+    render(
+      <Disclosure>
+        <div>
+          <DisclosureSummary>Summary</DisclosureSummary>
+        </div>
+      </Disclosure>,
+    ),
+  ).toThrow("DisclosureSummary must be a direct child of Disclosure");
+  expect(() =>
+    render(
+      <NavigationRailItem>
+        Home
+        <span>
+          <NavigationRailItemIndicator>•</NavigationRailItemIndicator>
+        </span>
+      </NavigationRailItem>,
+    ),
+  ).toThrow("NavigationRailItemIndicator must be a direct child of NavigationRailItem");
+});
+
+test("a lifted part outside its owner throws, and direct parts keep rendering", () => {
+  expect(() => render(<SidebarFooter>Footer</SidebarFooter>)).toThrow(
+    "SidebarFooter must be a direct child of Sidebar",
+  );
+  const html = render(
+    <Sidebar aria-label="Main">
+      <SidebarFooter>Footer</SidebarFooter>
+      <p>Body</p>
+      <SidebarHeader>Header</SidebarHeader>
+    </Sidebar>,
+  );
+  inOrder(html, "Header", "Body", "Footer");
 });

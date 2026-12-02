@@ -1,6 +1,7 @@
 import { h, type Child } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import {
+  Badge,
   NavList,
   NavListGroup,
   NavListGroupTitle,
@@ -67,7 +68,14 @@ export function NavigationData(props: {
                   <NavListItemDescription>{item.description}</NavListItemDescription>
                 ) : null}
                 {item.badge !== undefined && item.badge !== null && item.badge !== false ? (
-                  <NavListItemBadge tone={item.badgeTone}>{item.badge}</NavListItemBadge>
+                  <NavListItemBadge>
+                    {item.badgeTone === "accent" &&
+                    (typeof item.badge === "string" || typeof item.badge === "number") ? (
+                      <Badge tone="accent">{item.badge}</Badge>
+                    ) : (
+                      item.badge
+                    )}
+                  </NavListItemBadge>
                 ) : null}
                 {item.meta !== undefined && item.meta !== null && item.meta !== false ? (
                   <NavListItemMeta>{item.meta}</NavListItemMeta>

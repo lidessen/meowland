@@ -413,12 +413,12 @@ export const ConsoleTasksBlockStory = defineStory({
 
 export const ConsoleInboxBlockStory = defineStory({
   id: "console-block-inbox",
-  title: "Console Blocks · Inbox",
+  title: "Inbox Triage · Decisions first",
   group: "Composition examples",
   groupOrder: 110,
   variant: "Decisions first, with the failed run open",
   description:
-    "The same blocks as the task screen, grouped by what needs a decision; the open record leads with the failure and its next actions.",
+    "An inbox grouped by what needs a decision; the open record leads with the failed run and its next actions.",
   covers: ["ConsoleShell", "TaskWorkbench", "Alert with an excerpt", "AcceptancePlan", "FollowUp"],
   render: () => (
     <Frame>

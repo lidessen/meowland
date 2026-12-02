@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+- Breaking: component names follow UI SDK and shadcn/ui and its AI Elements, with no alias under the
+  old name. Renamed: `CommandPalette` to `Command` (its trigger part `CommandOpener`), `TreeView` to
+  `Tree`, `TokenField` to `TokenInput`, `Disclosure` to `Collapsible`, `EmptyState` to `Empty`,
+  `Pill` to `Toggle`, `DialogActions` to `DialogFooter`, `ListGroup` to `ItemGroup`, `SearchBlock`
+  to `SearchResults`, `ChatConversation`, `ChatMessage`, `ChatComposer`, `ChatReasoning`,
+  `ChatToolCall`, `ChatTask`, `ChatQuestion`, `ChatAttachments` and `TextShimmer` to
+  `Conversation`, `Message`, `PromptInput`, `Reasoning`, `Tool`, `Task`, `Question`, `Attachments` and
+  `Shimmer`, with their parts, types, options, theme files and `data-slot` values following.
+  Merged: `IconButton` into `Button` (`size="icon"`, `"icon-small"`, `"icon-large"`), `ListRow` into
+  `Item` (`ItemLine`, `ItemStatus`, `ItemActions`, `ItemPanel`, `expanded`), `Tag` into `Badge`
+  (`variant="mono"`, `onRemove`), `NavList` and `NavItem` into the `Sidebar` parts
+  (`SidebarContent`, `SidebarGroup`, `SidebarGroupLabel`, `SidebarMenu`, `SidebarMenuItem`,
+  `SidebarMenuButton`, `SidebarMenuBadge`), `TerminalBlock` and `OutputBlock` into `Terminal`,
+  `DiffBlock` and `ReadBlock` into `CodeBlock` (`diff`, `startLine`, `totalLines`, `maxLines`),
+  `JsonBlock` into `JsonTree` (`variant="disclosure"`, `text`, `payload`) and `WebBlock` and
+  `ChatSources` into `Sources` (`variant="disclosure"`).
+- Breaking: compact layouts leave the `size` axis. `CodeBlock`, `Empty` and `Stat` take
+  `density="compact"` (was `size="compact"`), and `Item` takes `size` `small` or `default` with
+  `density="compact"` (was `size` `compact`, `small` or `medium`). `size` is the control ladder.
+
 - NativeSelect accepts live `readOnly` for single and multiple selection, with native
   submission and reset.
 - RadioGroup and SegmentedControl accept live `readOnly`. They preserve native focus,
@@ -9,7 +29,7 @@
   expose the `radiogroup` role on their native fieldset.
 - Select's native validation control keeps long option labels inside narrow layouts.
 - Select supports readOnly with a focusable trigger, native form submission and no edit proposals.
-- TokenField restores selected values through its current form, including in Shadow DOM.
+- TokenInput restores selected values through its current form, including in Shadow DOM.
   Reset keeps newer selections and draft edits independently and discards old composition events.
 - Autocomplete and Combobox discard reset drafts without replaying late composition events.
   A newer composition survives reset, and a canceled reset keeps the active draft.
@@ -49,7 +69,7 @@
   the popup, including when its suggestions are already hidden. The result carries the
   accepted close reason and input source. Autocomplete uses the native single-line text
   value for controller writes, suggestions, static forms and reset.
-- Breaking: TokenField uses `value`, `defaultValue` and `onValueChange` for selected form
+- Breaking: TokenInput uses `value`, `defaultValue` and `onValueChange` for selected form
   values. `items` supplies labels and validity, and `resolveValue` converts draft text.
   A paste proposes completed entries together. The controller and agent actions use the
   same cancelable change path. Selected values follow native form, disabled and reset rules.
@@ -63,7 +83,7 @@
 - Breaking: Textarea takes `defaultValue` for initial content and `readOnly` for the read-only
   state. Its static HTML keeps native textarea content and leading line feeds.
 - Breaking: Badge takes a number or formatted count string, including a Signal of either.
-  Use Tag for labels and Status for work states.
+  Use Badge for labels and Status for work states.
 - Breaking: Input types are fixed single-line text modes. Use NumberInput for numeric editing
   and a native file input for file selection. JSX and JSON use the same type list. Native values,
   controller proposals, controlled Signals and reset use the same text normalization.
@@ -85,16 +105,16 @@
   owner's children by component identity (the new `takeParts` helper), with the rendered layout
   unchanged. PageFrame takes `PageFrameHeader`, `PageFrameToolbar`, `PageFrameNotice` and
   `PageFrameFooter`, and DialogPanel puts a `PageFrameHeader` among its children; ActionRail takes
-  `ActionRailLeading`, `ActionRailTrailing` and `ActionRailSubmit`; EmptyState takes
-  `EmptyStateIllustration` (no part means no artwork; without children it shows the default
-  stack) and `EmptyStateAction`; Disclosure takes `DisclosureSummary` (its `summaryClassName`
+  `ActionRailLeading`, `ActionRailTrailing` and `ActionRailSubmit`; Empty takes
+  `EmptyIllustration` (no part means no artwork; without children it shows the default
+  stack) and `EmptyAction`; Collapsible takes `CollapsibleSummary` (its `summaryClassName`
   moves to the part's `className`); DescriptionItem takes `DescriptionItemTerm`;
-  NavigationRailItem takes a composed `NavigationRailItemIndicator`; ChatMessage takes
-  `ChatMessageAvatar`, `ChatMessageHeader` and `ChatMessageFooter`; ChatTask takes
-  `ChatTaskFooter`; ChatToolCall takes `ChatToolCallDetail`; ChatComposer takes
-  `ChatComposerAttachments`, `ChatComposerTrailing`, `ChatComposerHint` (which describes the
+  NavigationRailItem takes a composed `NavigationRailItemIndicator`; Message takes
+  `MessageAvatar`, `MessageHeader` and `MessageFooter`; Task takes
+  `TaskFooter`; Tool takes `ToolDetail`; PromptInput takes
+  `PromptInputAttachments`, `PromptInputTrailing`, `PromptInputHint` (which describes the
   input automatically, so `hintId` is gone, and an `id` on the part wins) and
-  `ChatComposerSubmitContent`; ComposerPanel takes `ComposerPanelMeta`.
+  `PromptInputSubmitContent`; ComposerPanel takes `ComposerPanelMeta`.
 
 - Breaking: Sidebar takes `SidebarHeader`, `SidebarSearch` and `SidebarFooter` parts
   instead of its `header`, `search` and `footer` props. The sidebar lifts the parts out
@@ -114,19 +134,19 @@
 - Breaking: take region content through composition parts instead of props that
   carry markup. Page is composed from PageHeading, PageEyebrow, PageToolbar,
   PageNotice and the PageHeader parts; ResourceCard, WindowTitleBar,
-  DetailSection, ProcessStep, ChatHeader, ChatQuestion and Form (FormActions)
+  DetailSection, ProcessStep, ChatHeader, Question and Form (FormActions)
   gain parts for their title, description, actions and icon regions (ChatHeader
   keeps a plain-text `description` prop, rendered under its title); CodeBlock
   and MermaidDiagram take their title, caption and actions as parts of a header
-  composed in their children; ChatMessage takes ChatMessageActionGroup instead
-  of actions. Components named by a label now use aria-label (IconButton,
+  composed in their children; Message takes MessageActionGroup instead
+  of actions. Components named by a label now use aria-label (Button,
   Progress, Sidebar, StatGroup, Table, PathPicker, SkeletonBoundary,
-  ChatAttachments) or their children (Spinner, Status, ChatSources, JsonBlock,
-  ReadBlock, ChatMessageListDate); Chart, ChatToolCall, ChatProcess,
-  ChatReasoning and JsonTree rename the text prop to title, tool, summary,
-  activity and name. ChatToolCall and ChatProcess take an icon name. Retired
+  Attachments) or their children (Spinner, Status, Sources, JsonTree,
+  CodeBlock, MessageListDate); Chart, Tool, ChatProcess,
+  Reasoning and JsonTree rename the text prop to title, tool, summary,
+  activity and name. Tool and ChatProcess take an icon name. Retired
   props are no longer stripped at runtime, Badge sizes are small and default,
-  and Tag variants are default and mono.
+  and Badge variants are default and mono.
 
 - Measure TaskWorkbench and AgentChat from their mounted containers. Keep
   narrow previews within their available width and retain the chat draft.
@@ -134,7 +154,7 @@
 - Register keyboard chords with the owning document and active overlay layer.
   Support command, menu, dialog, popover, and selection actions through their
   existing activation paths.
-- Compose AppBar, TimelineItem, ListRow, ProcessGroup, and output titles with
+- Compose AppBar, TimelineItem, Item, ProcessGroup, and output titles with
   named parts. Name SearchInput through its field or native ARIA attributes.
 
 - Compose alerts, page headers, dialog headers, and sections with named parts.
@@ -163,7 +183,7 @@
 - Compose navigation lists with labelled native links and buttons. Preserve each
   layout's visual behavior and the library and docs catalog filtering hooks.
 
-- Compose CommandPalette with the native dialog and listbox. Support cancelable
+- Compose Command with the native dialog and listbox. Support cancelable
   command activation and keep feedback visible when an asynchronous command fails.
 
 - Compose Item, Stat, Entry, and ResourceLink with named content parts and native
@@ -178,7 +198,7 @@
 - Build Drawer and ImageLightbox on the native Dialog. Composer suggestions now
   bind directly to the shared popup engine and CSS anchor width.
 
-- Give TreeView single and multiple selection, cancelable changes and a controller.
+- Give Tree single and multiple selection, cancelable changes and a controller.
   Replace the remaining `data-state` attributes with presence attributes.
 
 - Use WorkStatus and the same `data-status` vocabulary across work records, timelines,
@@ -210,7 +230,7 @@
   notifications through an OverlayHost instance.
 - Use the shared scroll engine for the scroll-owning PageFrame and RegionLayout surfaces
   and for the Assistant history, activity, and work panes.
-- Put count labels in Badge. Badge separates variants from tones, and Tag uses
+- Put count labels in Badge. Badge separates variants from tones, and Badge uses
   the `label` and `path` variants.
 - Change the host element of layout, typography, Card, and DialogPanel parts through their
   `render` callback. Forward the supplied props to keep the part bindings and geometry.
@@ -224,7 +244,7 @@
 - Add Input controllers and cancelable value changes while keeping native form reset. The agent
   bridge invokes declared component actions and leaves the permission decision
   with the host's `authorize` callback.
-- Give Pill a cancelable pressed-state API and a controller for filters.
+- Give Toggle a cancelable pressed-state API and a controller for filters.
 - Add Popover trigger, content, title, description, and close parts with cancelable changes,
   controlled Signals, and a controller. Content can switch between an anchored popup and a
   container-responsive sheet.
@@ -244,7 +264,7 @@
   original function explicitly. Tool namespaces share `meta`, and part descriptors expose
   `componentProps`.
 - Meowtail's setup and catalog exports use `Meowtail` names. Rendered parts use `data-slot` and
-  the theme binding uses `data-meowcss-*` attributes. The Page heading and ChatMessage action group
+  the theme binding uses `data-meowcss-*` attributes. The Page heading and Message action group
   use `page-heading` and `chat-message-action-group` to keep slot names unique. Mounted tooling
   reads part descriptors for identity.
 - `resource-grid` is replaced by `resource-list`: resources read as one list under a count by
@@ -301,25 +321,25 @@
   floating under its description, `AgentRun` takes one header `action` (such as "Open run") beside
   a title and facts that shrink first, and `RunDetail` progress takes a `tone` for failed runs.
 
-- `ChatToolCall` takes `density: "row"` and `duration`. A row keeps each call on one line at any
+- `Tool` takes `density: "row"` and `duration`. A row keeps each call on one line at any
   width: the state glyph leads (new part `mark`), the target truncates, the duration ends the line
   (new part `duration`) and the state word stays for assistive technology only. The default
   `auto` density is unchanged apart from showing `duration` when given.
 
-- `ChatConversation` fills a height-constrained flex column by default instead of collapsing to
+- `Conversation` fills a height-constrained flex column by default instead of collapsing to
   zero; a block parent still sets its height. In a column whose height is not set, the transcript
   takes its content height and the page scrolls. A phone-width transcript keeps a slim inset, and a
   message list narrower than 400px drops the avatar gutter (the author line still names who
   speaks).
 
-- `Tag` takes `onRemove` and `removeLabel`: a removable tag ends in a small round control inside the
+- `Badge` takes `onRemove` and `removeLabel`: a removable tag ends in a small round control inside the
   same capsule (new part `remove`), for context attached to a draft.
 
 - Iris status colours: a warmer, clearer amber (`#a34e00`, `#f0a43c` dark) that no longer reads
   as brown, a brighter dark-mode green, and 10% (14% dark) status tints so chips and notes hold
   their tone. Every light status ink keeps 4.5:1 on white, the canvas and its own tint.
 
-- `Tag` `tone: "warning"` is a soft tint like success and danger instead of a solid fill, so one
+- `Badge` `tone: "warning"` is a soft tint like success and danger instead of a solid fill, so one
   tone no longer shouts over the others. Its ink leans 15% toward the primary ink, keeping 4.5:1
   in every theme; the readability test now measures a translucent tag over its surface.
 
@@ -345,7 +365,7 @@
 - `Item` takes `size: "compact"` for dense list rows: one line of title, one of description, and
   the trailing slot on the title's line.
 
-- `Tag` adds the soft tones `success` and `danger`, tinted from `status.*Soft`; `warning` stays the
+- `Badge` adds the soft tones `success` and `danger`, tinted from `status.*Soft`; `warning` stays the
   solid tone for what needs the reader.
 
 - `DescriptionList` takes `layout: "properties"`: a side panel's facts with the term beside its
@@ -358,10 +378,10 @@
   `size: "compact"` for figures in such a strip.
 
 - New `Sidebar`: application navigation on the canvas with a header, a search entry, a scrolling
-  body (usually a NavList) and a footer pinned to the bottom. Routing and the narrow-screen layout
+  body (usually a SidebarContent) and a footer pinned to the bottom. Routing and the narrow-screen layout
   stay with the host.
 
-- New `CommandTrigger`: a field-shaped button that opens a command surface such as CommandPalette
+- New `CommandTrigger`: a field-shaped button that opens a command surface such as Command
   and shows its shortcut. The host chooses the shortcut labels for the platform (`⌘ K`, `Ctrl K`).
 
 - `PageFrame` inset options: `headerPlacement` (`canvas` keeps the header above the panel; `panel`
@@ -371,11 +391,11 @@
 - `AppBar` takes `surface`: `canvas` (the default) paints the canvas and a bottom edge; `none` paints
   neither, for a bar inside a container that already draws both, such as a panel header.
 
-- `NavListItem.badgeTone`: `neutral` (the default) keeps the quiet number; `accent` shows it as an
-  accent capsule for what needs the reader. The values follow Tag's tone words.
+- `SidebarMenuButton.badgeTone`: `neutral` (the default) keeps the quiet number; `accent` shows it as an
+  accent capsule for what needs the reader. The values follow Badge's tone words.
 
 - Fixes found by assembling the console blocks: an `Alert` keeps a code excerpt or long token inside
-  its width instead of widening past its container, and the NavList `bar` layout no longer shrinks
+  its width instead of widening past its container, and the SidebarContent `bar` layout no longer shrinks
   in a column layout, which clipped its captions.
 
 - **Breaking for hosts that write theme attributes by hand:** `standardOptions` has a `density`
@@ -390,11 +410,11 @@
 
 - Shape roles join the `radius` tokens: `control`, `controlSmall`, `field`, `row`, `card`, `panel`,
   `overlay` and `dialog`. Button, the field surfaces, Item, ChoiceGroup rows, the card-like surfaces
-  (Card, ListGroup, TaskList, ResourceCard, Table, Accordion, WorkCard, Alert and the code, output
+  (Card, ItemGroup, TaskList, ResourceCard, Table, Accordion, WorkCard, Alert and the code, output
   and web blocks), Popover, Menu, Toast, Dialog and the command palette, and the Tabs and
   SegmentedControl thumbs paint with them. Each role defaults to its ladder step, so no existing
   theme changes; a theme that wants pill controls sets `control`, `controlSmall` and `field` to
-  `full`. A Textarea, a list Select and a TokenField take `row`, so a pill theme does not turn a
+  `full`. A Textarea, a list Select and a TokenInput take `row`, so a pill theme does not turn a
   tall box into a capsule. Custom theme value trees add the eight roles (spread
   `standardUiTokenValues.radius`).
 
@@ -416,7 +436,7 @@
   are unchanged.
 
 - On a coarse pointer every field surface (`Input`, `Textarea`, `Select`, `SearchInput`,
-  `NumberInput`, `Autocomplete`, `TokenField` and the `ChoiceSelect` trigger) takes the 44px
+  `NumberInput`, `Autocomplete`, `TokenInput` and the `ChoiceSelect` trigger) takes the 44px
   touch height and 16px text. Before, only `ChoiceSelect` grew, so a search box beside a picker
   disagreed in height, and iOS Safari zoomed the page when a smaller field took focus.
 
@@ -424,13 +444,13 @@
   instead of spacing term and value as far apart as two items, so a phone reader can tell which
   value belongs to which term.
 
-- `NavList` takes a `layout` style option: `list` (the default rows), `rail` (a narrow column of
+- `SidebarContent` takes a `layout` style option: `list` (the default rows), `rail` (a narrow column of
   icon targets, the label kept as the accessible name) and `bar` (a tab bar: each item an icon over
   a short caption, sharing one row that scrolls sideways when it overflows). Rail and bar hide
   badge, meta, description and group titles. A Signal keeps it
   live, so a host can switch layouts at its own breakpoints instead of overriding the list's parts.
 
-- `ChatComposer` trailing choices wrap onto another line, aligned to the end, instead of shrinking
+- `PromptInput` trailing choices wrap onto another line, aligned to the end, instead of shrinking
   under each other. A host with several choices (for example project, runner, model and a menu) no
   longer paints the last one over the send button. The fixed 280px/360px trailing caps are gone; a
   choice trigger in the trailing slot caps itself at 240px and ends its value in an ellipsis.
@@ -441,13 +461,13 @@
 
 - **Breaking (Component Contract v1):** Migrated legacy DOM state attributes (`data-open`, `data-expanded`,
   `data-active`) to `data-state` (`"open"` / `"closed"` and `"active"` / `"inactive"`) across
-  `AssistantView`, `Chart`, `ChatReasoning`, `IconRail`, `ListRow`, `Pill`, `TextShimmer`, and
-  `TreeView`, updating their theme stylesheets accordingly.
+  `AssistantView`, `Chart`, `Reasoning`, `IconRail`, `Item`, `Toggle`, `Shimmer`, and
+  `Tree`, updating their theme stylesheets accordingly.
 
 - **Breaking (Component Contract v1):** Updated mutable props (`disabled`, `readOnly`, `open`, `value`,
   `selected`, `expanded`, `labels`) to accept `MaybeSignal` and reactively observe signal changes
-  across `AssistantQuestionView`, `AssistantView`, `ChatProcess`, `ChatToolCall`, `ChoiceGroup`,
-  `CredentialSource`, `FieldGroup`, `HoverCard`, `Item`, `ListRow`, `NumberInput`, `ProcessGroup`,
+  across `AssistantQuestionView`, `AssistantView`, `ChatProcess`, `Tool`, `ChoiceGroup`,
+  `CredentialSource`, `FieldGroup`, `HoverCard`, `Item`, `Item`, `NumberInput`, `ProcessGroup`,
   `SearchInput`, `Slider`, and `Stat`.
 
 - `createMeowtailTheme({ theme, config })` from `meowtail/web` is a runtime plugin that delivers a
@@ -494,7 +514,7 @@
 - `HoverCard`, `ShortcutKeys` and `StateDot` each have their own story (`hover-card`,
   `shortcut-keys`, `state-dot`); `reference-primitives` now shows `PathLabel` alone.
 
-- NavList group titles read as navigation headings: sentence case at `type.caption`, weight 600,
+- SidebarContent group titles read as navigation headings: sentence case at `type.caption`, weight 600,
   primary ink, instead of the small-caps label. Menu and ChoiceSelect group headings keep the
   small-caps label.
 
@@ -520,8 +540,8 @@
   streaming message is still writing. Fenced code in Assistant text now uses the shared
   `CodeBlock`, like code parts.
 
-- Add `Autocomplete` (suggestions for free text), `TokenField` (several values entered as
-  host-resolved tokens), `TreeView` (hierarchy with the tree keyboard model), `CommandPalette`
+- Add `Autocomplete` (suggestions for free text), `TokenInput` (several values entered as
+  host-resolved tokens), `Tree` (hierarchy with the tree keyboard model), `Command`
   (search and run host commands), `Form` (native validation, busy, outcome and actions) and
   `Chart` (bar and line charts with a legend, keyboard readout and data table), with
   `commandMatches`, `admitSeries`, `niceTicks`, `chartSeriesLimit` and `treeViewLevel`. The
@@ -566,24 +586,24 @@
 - Controller bindings share one internal `defineController` factory. A controller that binds a
   second mounted Dialog or Popover now throws the same single-mount error as every other
   component; public controller types and unmounted defaults are unchanged.
-- Lifted parts are checked. The parts that `Sidebar`, `EmptyState`, `ActionRail`, `PageFrame`,
-  `ChatMessage`, `ChatComposer`, `ChatToolCall`, `ChatTask`, `ComposerPanel`, `DescriptionItem`,
-  `Disclosure` and `NavigationRailItem` lift out of their children throw in development when they
+- Lifted parts are checked. The parts that `Sidebar`, `Empty`, `ActionRail`, `PageFrame`,
+  `Message`, `PromptInput`, `Tool`, `Task`, `ComposerPanel`, `DescriptionItem`,
+  `Collapsible` and `NavigationRailItem` lift out of their children throw in development when they
   are not a direct child of their owner (wrapped in an element, a Fragment or a Signal), naming the
   part and the owner.
   `NavigationRailItem` now places its own indicator after the item content.
-- Breaking: `ListRow` `tone` (`neutral` or `accent`, was `default` or `accent`), `ResourceCard`,
+- Breaking: `Item` `tone` (`neutral` or `accent`, was `default` or `accent`), `ResourceCard`,
   `NavigationRailItemMeta` `tone` and `Section` `variant` are style options and write
   `data-option-*` instead of `data-tone` or `data-variant`. `ResourceCard` `tone="muted"` is
   `variant="muted"`. New exports `listRowOptions`, `resourceCardOptions`, `sectionOptions` and
-  `navigationRailItemMetaOptions`. `NavItemBadge` drops `tone`; put a `Badge` inside it for emphasis.
-- Breaking: the `ChatMessage` status badge writes `data-status` (`running`, `error`, `queued`) in
+  `navigationRailItemMetaOptions`. `SidebarMenuBadge` drops `tone`; put a `Badge` inside it for emphasis.
+- Breaking: the `Message` status badge writes `data-status` (`running`, `error`, `queued`) in
   place of `data-tone`, and the state badge theme no longer has a tone route. A pending message badge
-  now reads like any other queued badge. `ChatReasoning` writes `data-status="running"` and
-  `TextShimmer` writes `data-pending` instead of `data-active`; the agent bridge no longer lists
+  now reads like any other queued badge. `Reasoning` writes `data-status="running"` and
+  `Shimmer` writes `data-pending` instead of `data-active`; the agent bridge no longer lists
   `data-active` as visible state.
 - Built-in accessible names, placeholders and announcements come from `labels`: `CodeBlock`,
-  `OutputBlock`, `Chart`, `Table`, `CredentialSource`, `MermaidDiagram`, `ImageLightbox`, `JsonTree`,
+  `Terminal`, `Chart`, `Table`, `CredentialSource`, `MermaidDiagram`, `ImageLightbox`, `JsonTree`,
   `ToastRegion` and `MenuItem` take a live `labels` object with English defaults. Breaking: `Chart`
   `missingLabel`, `dataLabel`, `categoryLabel` and `hint` move into `labels` as `missing`, `data`,
   `category` and `hint`.
@@ -596,27 +616,27 @@
 - Props removed since `0.4.0-alpha.13` stay typed `never` on the symbols that dropped them, so a
   stale call site is a type error instead of a DOM attribute: `Chart` `missingLabel`, `dataLabel`,
   `categoryLabel` and `hint` (use `labels`), `ResourceCard` `tone` (use `variant`), and
-  `NavItemBadge` and `NavListItemBadge` `tone`. New export `NavItemBadgeProps`. The contract audit
+  `SidebarMenuBadge` and `SidebarMenuBadge` `tone`. New export `SidebarMenuPartProps`. The contract audit
   checks every listed retired prop.
 - Remaining built-in copy comes from `labels` with English defaults, live where the component
   reads it: the close text of `Dialog`, `Drawer`, `Popover` and `Toast` parts, `AlertDialog` and
   `RiskConfirmation` cancel and confirm, `MetaRow` progress, `NumberInput` step names,
-  `Combobox` and `Autocomplete` trigger, list, empty and loading text, `ReadBlock` header and
-  window summary, `ChatAttachments` group and actions, `ChatConversation`, `ChatMessageList`,
-  `ChatSources`, `ChatQuestion` eyebrow, `Tag`, `TaskList`, `WorkCard` action, `JsonBlock`,
+  `Combobox` and `Autocomplete` trigger, list, empty and loading text, `CodeBlock` header and
+  window summary, `Attachments` group and actions, `Conversation`, `MessageList`,
+  `Sources`, `Question` eyebrow, `Badge`, `TaskList`, `WorkCard` action, `JsonTree`,
   `Breadcrumb` and `Pagination` landmarks, and the copy of `CredentialSource` (every visible
-  string), `SearchBlock`, `WebBlock` and `TerminalBlock`. Breaking: these props move into `labels`
-  and now have a `never` marker: `ChatComposer` `inputLabel`, `submitLabel` and `loadingMessage`
-  (`labels.input`, `submit` and `loading`), `ChatConversation` `ariaLabel` and `latestLabel`
-  (`labels.viewport` and `latest`), `ChatMessageList` `ariaLabel` (`aria-label` or `labels.log`),
+  string), `SearchResults`, `Sources` and `Terminal`. Breaking: these props move into `labels`
+  and now have a `never` marker: `PromptInput` `inputLabel`, `submitLabel` and `loadingMessage`
+  (`labels.input`, `submit` and `loading`), `Conversation` `ariaLabel` and `latestLabel`
+  (`labels.viewport` and `latest`), `MessageList` `ariaLabel` (`aria-label` or `labels.log`),
   `Form` `submitLabel`, `busyLabel` and `cancelLabel`, `ImagePreview` and `ImageLightboxImage`
-  `loadingLabel` and `failedLabel` (`labels.loading` and `failed`), `OutputBlock` `emptyText`
+  `loadingLabel` and `failedLabel` (`labels.loading` and `failed`), `Terminal` `emptyText`
   (`labels.empty`), and the `mountRegionLayout` options `backLabel` and `regionLabels`
-  (`labels.back` and `labels.regions`). `ChatComposer` `placeholder`, `Tag` `removeLabel`,
+  (`labels.back` and `labels.regions`). `PromptInput` `placeholder`, `Badge` `removeLabel`,
   `TaskList` `title` and an explicit `aria-label` still win over the label default.
 - The contract audit also rejects `?? "Text"` fallbacks that follow no `labels` lookup,
   label-like destructured defaults, and capitalized JSX text or `children` strings.
-- `ActionRail` and `EmptyState` throw outside production when a child is not one of their lifted
+- `ActionRail` and `Empty` throw outside production when a child is not one of their lifted
   parts (including a part wrapped in an element, Fragment or Signal), naming the owner and the
   accepted parts, instead of dropping it silently.
 

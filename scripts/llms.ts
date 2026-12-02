@@ -59,7 +59,7 @@ const replacements: Record<string, string> = {
   Table: "<table>",
   Terminal: "terminal output in <pre>",
   CodeBlock: "code in <pre>",
-  JsonBlock: "JSON in <pre>",
+  JsonTree: "JSON value as an expandable tree",
   Dialog: "dialog markup",
   Progress: "<progress>",
   Separator: "<hr>",
@@ -116,7 +116,7 @@ export async function generate(): Promise<string> {
     "",
     "Equivalents describe intent, not exact pixels: gaps and surfaces depend on the selected theme. Layout components also accept inherited MeowJSX Props, including children, style and className.",
     "",
-    "- ConsoleShell (registry block; bun run meowland add console-shell): responsive sidebar and phone tabs. Required: workspace: string; navigationLabel: string; navigation: readonly SidebarGroup[]; tabs: readonly NavListItem[]; title: Child. Optional: overflowTabId?: string; activeId?: MaybeSignal<string>; onSelect?: (item: NavListItem) => void; onCreate?: () => void; createLabel?: string; onCommand?: () => void; commandLabel?: string; commandShortcut?: readonly string[]; actions?: Child; footer?: Child; compactBelow?: number; children?: Child. Roughly a responsive sidebar + flex content shell.",
+    "- ConsoleShell (registry block; bun run meowland add console-shell): responsive sidebar and phone tabs. Required: workspace: string; navigationLabel: string; navigation: readonly SidebarGroup[]; tabs: readonly BlockNavigationItem[]; title: Child. Optional: overflowTabId?: string; activeId?: MaybeSignal<string>; onSelect?: (item: BlockNavigationItem) => void; onCreate?: () => void; createLabel?: string; onCommand?: () => void; commandLabel?: string; commandShortcut?: readonly string[]; actions?: Child; footer?: Child; compactBelow?: number; children?: Child. Roughly a responsive sidebar + flex content shell.",
     "- RegionLayout: use mountRegionLayout(container, description, options), not a RegionLayout JSX export. description: areas: readonly (readonly (string | null)[])[]; regions: Readonly<Record<string, RegionDescription>>; columns?: readonly (content | compact | fill)[]; rows?: readonly (content | fill)[]; gap?: LayoutGap. RegionDescription: direction?: block | inline; align?: LayoutAlign; gap?: LayoutGap; scrollOwner?: layout | content; compactRow?: content | fill; group?: string. options: isolateContent?: boolean; labels?: { back?: string; regions?: Readonly<Record<string, string>> }. Roughly named CSS grid areas with responsive groups.",
   ];
   for (const name of layoutNames) {

@@ -325,8 +325,8 @@ its own word for it.
 ## Style options
 
 Style options are the theme's axes, written as `data-option-*`. Axis names are fixed: `variant`
-for the visual treatment, `tone` for the semantic color, `size` for the control ladder, and the
-layout axes (`gap`, `rowGap`, `columnGap`, `align`, `justify`, `columns`, `minColumnWidth`) on
+for the visual treatment, `tone` for the semantic color, `size` for the control ladder, `density`
+for how tightly a layout packs its content, and the layout axes (`gap`, `rowGap`, `columnGap`, `align`, `justify`, `columns`, `minColumnWidth`) on
 layout components. A new axis name needs a reason none of these covers. An option never carries
 state or status, and never duplicates a prop: if the component's behavior reads it, it is a prop.
 
@@ -334,7 +334,13 @@ A value names one thing on its axis: a treatment value never encodes a color or 
 and a color value never encodes a treatment. Button's `variant` is `solid`, `soft`, `outline` or
 `quiet` and its `tone` is `neutral`, `accent` or `danger`; there is no `stop` variant, since
 stopping work is a composition's action, not a look. Badge's `tone` keeps only colors, and
-`outline`, `solid` and `quiet` move to its `variant`.
+`outline`, `solid`, `quiet` and `mono` move to its `variant`.
+
+`size` is the control ladder and nothing else: `small`, `default`, `large`, with a component
+offering the subset it has (`Badge` and `Item` have `small` and `default`). A button that holds
+only an icon extends the ladder with `icon`, `icon-small` and `icon-large`. A compact layout is
+not a size: `density` takes `default` or `compact` (`CodeBlock`, `Empty`, `Stat`, `Item`), and a
+component with several presentations of one thing uses `variant` (`Sources`, `JsonTree`).
 
 Spacing has one vocabulary. Layout `gap` takes the spacing roles by name, `none`, `group`,
 `section` and `panel`, the same names as `uiTokens.space`. There is no second scale of
@@ -392,8 +398,14 @@ plugin). The MeowUI names (`createMeowUI`, `installMeowUI`, `meowUIComponents`,
 carry MeowCSS's name (`data-meowcss-theme`, `data-meowcss-scope`, `data-meowcss-color-scheme`),
 because MeowCSS owns them and does not know about UI; MeowJSX code that reads the color scheme
 takes the attribute name as a parameter instead of hard-coding it. Component names use the familiar
-name when the behavior matches it (`RadioGroup`, `Fieldset`, `Kbd`, `NavigationRail`), and keep a
-specific name only when a familiar one would promise different behavior.
+name when the behavior matches it (`RadioGroup`, `Fieldset`, `Kbd`, `NavigationRail`, `Command`,
+`Tree`, `Collapsible`, `Empty`, `Toggle`, `DialogFooter`, `ItemGroup`, `Badge`, `Terminal`,
+`Conversation`, `Message`, `PromptInput`, `Reasoning`, `Tool`, `Task`, `Sources`), following UI SDK
+and shadcn/ui and its AI Elements, and keep a specific name only when a familiar one would promise
+different behavior. An icon-only action is a `Button` with `size="icon"`, a navigation list is
+`SidebarContent` with the `SidebarGroup`, `SidebarMenu` and `SidebarMenuButton` parts, and a code,
+file window or diff surface is `CodeBlock`. A name that left the package never returns as an alias;
+`scripts/contract-audit.ts` lists them.
 
 Class names keep two helpers with separate jobs. `cn` from `meowtail/theme` joins classes for an
 element's `className`, resolves conflicting Tailwind utilities and returns a string. `cx` from

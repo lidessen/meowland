@@ -494,14 +494,14 @@ export {
   type TreeExpandedChangeReason,
 } from "./tree";
 export {
-  TokenField,
-  createTokenFieldController,
-  type TokenFieldController,
-  type TokenFieldItem,
-  type TokenFieldLabels,
-  type TokenFieldProps,
-  type TokenFieldValueChangeReason,
-} from "./token-field";
+  TokenInput,
+  createTokenInputController,
+  type TokenInputController,
+  type TokenInputItem,
+  type TokenInputLabels,
+  type TokenInputProps,
+  type TokenInputValueChangeReason,
+} from "./token-input";
 export {
   Autocomplete,
   AutocompleteInput,

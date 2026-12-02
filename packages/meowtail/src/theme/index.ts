@@ -74,7 +74,7 @@ import { chartStyles } from "./components/chart.styles";
 import { formStyles } from "./components/form.styles";
 import { commandStyles } from "./components/command.styles";
 import { treeStyles } from "./components/tree.styles";
-import { tokenFieldStyles } from "./components/token-field.styles";
+import { tokenInputStyles } from "./components/token-input.styles";
 import { autocompleteStyles } from "./components/autocomplete.styles";
 import { comboboxStyles } from "./components/combobox.styles";
 import { itemStyles } from "./components/item.styles";
@@ -234,7 +234,7 @@ export const standardThemeStyles = [
   commandStyles,
   commandTriggerStyles,
   treeStyles,
-  tokenFieldStyles,
+  tokenInputStyles,
   autocompleteStyles,
   comboboxStyles,
   alertStyles,

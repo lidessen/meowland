@@ -2,14 +2,14 @@ import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { createAgentBridge } from "../../../src/agent";
-import { createTokenFieldController, TokenField } from "../../../src/components/token-field";
+import { createTokenInputController, TokenInput } from "../../../src/components/token-input";
 
 const value = signal<readonly string[]>(["red", "blue"]);
 const details = signal("");
 const controllerResult = signal("");
 const readOnly = signal(false);
 const disabled = signal(false);
-const controller = createTokenFieldController();
+const controller = createTokenInputController();
 let pending: readonly string[] | undefined;
 const shell = document.getElementById("host")!;
 const host = shell.hasAttribute("data-shadow") ? document.createElement("div") : shell;
@@ -19,7 +19,7 @@ const bridge = createAgentBridge({ root: host });
 createWebRenderer(createRuntime()).render(
   <div>
     <form id="token-form" />
-    <TokenField
+    <TokenInput
       aria-label="Controlled tokens"
       form="token-form"
       name="controlled"
@@ -37,7 +37,7 @@ createWebRenderer(createRuntime()).render(
       }}
     />
     <fieldset disabled={disabled}>
-      <TokenField
+      <TokenInput
         aria-label="Local tokens"
         form="token-form"
         name="local"
@@ -66,7 +66,7 @@ createWebRenderer(createRuntime()).render(
     <button
       onClick={async () => {
         const target = bridge.query({ label: "Controlled tokens" })[0];
-        if (!target) throw new Error("Missing TokenField agent target");
+        if (!target) throw new Error("Missing TokenInput agent target");
         await bridge.act({ targetRef: target.ref, type: "add", value: "Grace" });
       }}
     >

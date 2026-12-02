@@ -1,14 +1,14 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 import { ui } from "../utilities";
-import type { TokenField } from "../../components/token-field";
-const tokenField = parts<typeof TokenField>("token-field");
-export const tokenFieldStyles = css`
-  ${tokenField.root} {
+import type { TokenInput } from "../../components/token-input";
+const tokenInput = parts<typeof TokenInput>("token-input");
+export const tokenInputStyles = css`
+  ${tokenInput.root} {
     min-width: 0;
   }
   /* Surface, height and states come from the shared field surface; tokens sit inside its box. */
-  ${tokenField.control} {
+  ${tokenInput.control} {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -18,11 +18,11 @@ export const tokenFieldStyles = css`
     padding: 3px;
     cursor: text;
   }
-  ${tokenField.list} {
+  ${tokenInput.list} {
     display: contents;
     list-style: none;
   }
-  ${tokenField.token} {
+  ${tokenInput.token} {
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
@@ -38,20 +38,20 @@ export const tokenFieldStyles = css`
     cursor: default;
   }
   /* An unresolved token takes the danger edge; its name carries the reason. */
-  ${tokenField.token}[data-invalid] {
+  ${tokenInput.token}[data-invalid] {
     box-shadow: inset 0 0 0 1px ${uiTokens.status.danger};
     color: ${uiTokens.status.danger};
   }
-  ${tokenField.token}:has(${tokenField.remove}:focus-visible) {
+  ${tokenInput.token}:has(${tokenInput.remove}:focus-visible) {
     ${ui.focus.ring}
   }
-  ${tokenField.label} {
+  ${tokenInput.label} {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  ${tokenField.invalid} {
+  ${tokenInput.invalid} {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -59,7 +59,7 @@ export const tokenFieldStyles = css`
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  ${tokenField.remove} {
+  ${tokenInput.remove} {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -74,23 +74,23 @@ export const tokenFieldStyles = css`
     cursor: pointer;
   }
   /* The token draws the ring; the button keeps only its press feedback. */
-  ${tokenField.remove}:focus-visible {
+  ${tokenInput.remove}:focus-visible {
     outline: none;
   }
   @media (hover: hover) {
-    ${tokenField.remove}:hover:not(:disabled) {
+    ${tokenInput.remove}:hover:not(:disabled) {
       background: ${uiTokens.state.hover};
       color: ${uiTokens.ink.primary};
     }
   }
-  ${tokenField.remove}:disabled {
+  ${tokenInput.remove}:disabled {
     cursor: not-allowed;
   }
-  ${tokenField.remove} svg {
+  ${tokenInput.remove} svg {
     width: ${uiTokens.icon.small};
     height: ${uiTokens.icon.small};
   }
-  ${tokenField.input} {
+  ${tokenInput.input} {
     flex: 1 1 96px;
     min-width: 96px;
     min-height: ${uiTokens.control.small};
@@ -101,10 +101,10 @@ export const tokenFieldStyles = css`
     color: inherit;
     font: inherit;
   }
-  ${tokenField.input}::placeholder {
+  ${tokenInput.input}::placeholder {
     color: ${uiTokens.ink.secondary};
   }
-  ${tokenField.input}:disabled {
+  ${tokenInput.input}:disabled {
     cursor: not-allowed;
   }
 `;

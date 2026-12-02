@@ -16,9 +16,9 @@ import {
 import { activeElementInRoot } from "../shared/dom-root";
 import { elementId } from "../shared/element-id";
 
-export type TokenFieldValueChangeReason = TokenChangeReason;
+export type TokenInputValueChangeReason = TokenChangeReason;
 
-export interface TokenFieldItem {
+export interface TokenInputItem {
   /** The unique form value this label describes. */
   value: string;
   label: string;
@@ -26,7 +26,7 @@ export interface TokenFieldItem {
   invalid?: boolean;
 }
 
-export interface TokenFieldLabels {
+export interface TokenInputLabels {
   list: string;
   remove: (label: string) => string;
   invalid: string;
@@ -34,11 +34,11 @@ export interface TokenFieldLabels {
 }
 
 interface ChangeOptions {
-  reason?: TokenFieldValueChangeReason;
+  reason?: TokenInputValueChangeReason;
   event?: Event;
 }
 
-export interface TokenFieldController {
+export interface TokenInputController {
   getValue(): readonly string[];
   /** Requests already resolved form values. */
   setValue(value: readonly string[], options?: ChangeOptions): boolean;
@@ -49,7 +49,7 @@ export interface TokenFieldController {
   focus(): boolean;
 }
 
-const tokenFieldController = defineController<TokenFieldController>("TokenField", {
+const tokenInputController = defineController<TokenInputController>("TokenInput", {
   getValue: () => [],
   setValue: false,
   add: false,
@@ -58,11 +58,11 @@ const tokenFieldController = defineController<TokenFieldController>("TokenField"
   focus: false,
 });
 
-export function createTokenFieldController(): TokenFieldController {
-  return tokenFieldController.create();
+export function createTokenInputController(): TokenInputController {
+  return tokenInputController.create();
 }
 
-export interface TokenFieldProps extends Props {
+export interface TokenInputProps extends Props {
   /** Live when passed a Signal. The selected form values, in display order. */
   value?: MaybeSignal<readonly string[]>;
   /** Fixed for the mount. The initial and reset values. */
@@ -70,17 +70,17 @@ export interface TokenFieldProps extends Props {
   /** Fixed for the mount. Receives one cancelable proposal per edit or batch. */
   onValueChange?: (
     value: readonly string[],
-    details: ChangeDetails<TokenFieldValueChangeReason>,
+    details: ChangeDetails<TokenInputValueChangeReason>,
   ) => void;
   /** Live. Display metadata for known values. An unlisted value displays as written. */
-  items?: MaybeSignal<readonly TokenFieldItem[]>;
+  items?: MaybeSignal<readonly TokenInputItem[]>;
   /** Fixed for the mount. Resolves trimmed draft text against the proposed selection.
    * Return undefined to leave the entry in the draft. The default uses the text itself. */
   resolveValue?: (text: string, selection: readonly string[]) => string | undefined;
   /** Fixed for the mount. Characters that end an entry as they are typed or pasted. */
   separators?: readonly string[];
   /** Live. Overrides the built-in accessible names and validation messages. */
-  labels?: MaybeSignal<Partial<TokenFieldLabels>>;
+  labels?: MaybeSignal<Partial<TokenInputLabels>>;
   /** Live. Submits one value per selected item under this name. */
   name?: MaybeSignal<string | undefined>;
   /** Fixed for the mount. Associates the field and its values with a form by ID. */
@@ -96,12 +96,12 @@ export interface TokenFieldProps extends Props {
   /** Live. Hint shown in the empty draft. */
   placeholder?: MaybeSignal<string | undefined>;
   /** Fixed for the mount. Binds imperative edits and focus. */
-  controller?: TokenFieldController;
+  controller?: TokenInputController;
   /** The draft pattern is determined by the token selection. */
   pattern?: never;
 }
 
-const defaultLabels: TokenFieldLabels = {
+const defaultLabels: TokenInputLabels = {
   list: "Added items",
   remove: (label) => `Remove ${label}`,
   invalid: "Needs attention",
@@ -118,7 +118,7 @@ const identity = (text: string) => text;
  * @keyboard ArrowLeft, ArrowRight | Move between tokens. The forward arrow on the last token returns focus to the input.
  * @keyboard End | Return focus from a token to the input.
  */
-export function TokenField(
+export function TokenInput(
   {
     value,
     defaultValue,
@@ -140,14 +140,14 @@ export function TokenField(
     ref,
     onPaste,
     ...props
-  }: TokenFieldProps,
-  context: Context<typeof TokenField>,
+  }: TokenInputProps,
+  context: Context<typeof TokenInput>,
 ) {
   const controlled = value !== undefined;
   const nodeEnv = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
     ?.NODE_ENV;
   if (controlled && defaultValue !== undefined && nodeEnv !== "production")
-    console.warn("TokenField received both value and defaultValue; value owns the state.");
+    console.warn("TokenInput received both value and defaultValue; value owns the state.");
 
   const initial = [...new Set(defaultValue)];
   const local = signal<readonly string[]>(initial);
@@ -206,7 +206,7 @@ export function TokenField(
     Boolean(input?.isConnected && !locked.value && !input.matches(":disabled"));
   const request = (
     values: readonly string[],
-    reason: TokenFieldValueChangeReason,
+    reason: TokenInputValueChangeReason,
     event?: Event,
     source?: "agent",
   ) => {
@@ -246,7 +246,7 @@ export function TokenField(
       options?.event,
       source,
     );
-  const binding: TokenFieldController = {
+  const binding: TokenInputController = {
     getValue: () => selection.value,
     setValue: (values, options) => request(values, options?.reason ?? "imperative", options?.event),
     add,
@@ -254,11 +254,11 @@ export function TokenField(
     clear: () => request([], "imperative"),
     focus: focusDraft,
   };
-  context.onCleanup(tokenFieldController.bind(controller, binding));
+  context.onCleanup(tokenInputController.bind(controller, binding));
 
   const finishDraft = (
     draft: string,
-    reason: TokenFieldValueChangeReason,
+    reason: TokenInputValueChangeReason,
     event: Event,
     keepTrailing: boolean,
   ) => {
@@ -511,8 +511,8 @@ export function TokenField(
     </div>
   );
 }
-TokenField.meta = {
-  name: "token-field",
+TokenInput.meta = {
+  name: "token-input",
   parts: ["root", "control", "list", "token", "label", "invalid", "remove", "input"],
   agent: ["add", "remove", "clear", "focus"],
 } as const;

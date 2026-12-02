@@ -2172,9 +2172,9 @@
       "source": "src/components/toast.tsx"
     },
     {
-      "name": "token-field",
-      "symbol": "TokenField",
-      "source": "src/components/token-field.tsx"
+      "name": "token-input",
+      "symbol": "TokenInput",
+      "source": "src/components/token-input.tsx"
     },
     {
       "name": "toolbar",

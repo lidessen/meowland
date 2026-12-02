@@ -8262,8 +8262,8 @@
     "examples": ["overlay-host"]
   },
   {
-    "name": "token-field",
-    "symbol": "TokenField",
+    "name": "token-input",
+    "symbol": "TokenInput",
     "description": "Several values entered as text, with independent labels and native form submission.",
     "status": "Beta",
     "parts": ["root", "control", "list", "token", "label", "invalid", "remove", "input"],
@@ -8287,14 +8287,14 @@
       },
       {
         "name": "onValueChange",
-        "type": "( value: readonly string[], details: ChangeDetails<TokenFieldValueChangeReason>, ) => void",
+        "type": "( value: readonly string[], details: ChangeDetails<TokenInputValueChangeReason>, ) => void",
         "optional": true,
         "description": "Fixed for the mount. Receives one cancelable proposal per edit or batch.",
         "liveness": "fixed"
       },
       {
         "name": "items",
-        "type": "MaybeSignal<readonly TokenFieldItem[]>",
+        "type": "MaybeSignal<readonly TokenInputItem[]>",
         "optional": true,
         "description": "Live. Display metadata for known values. An unlisted value displays as written.",
         "default": "[]",
@@ -8318,7 +8318,7 @@
       },
       {
         "name": "labels",
-        "type": "MaybeSignal<Partial<TokenFieldLabels>>",
+        "type": "MaybeSignal<Partial<TokenInputLabels>>",
         "optional": true,
         "description": "Live. Overrides the built-in accessible names and validation messages.",
         "liveness": "signal"
@@ -8377,7 +8377,7 @@
       },
       {
         "name": "controller",
-        "type": "TokenFieldController",
+        "type": "TokenInputController",
         "optional": true,
         "description": "Fixed for the mount. Binds imperative edits and focus.",
         "liveness": "fixed"

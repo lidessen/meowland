@@ -10,7 +10,7 @@ import type { NumberInput } from "../../components/number-input";
 import type { SearchInput } from "../../components/search-input";
 import type { NativeSelect } from "../../components/native-select";
 import type { Textarea } from "../../components/textarea";
-import type { TokenField } from "../../components/token-field";
+import type { TokenInput } from "../../components/token-input";
 const autocompletePartRefs = parts<typeof Autocomplete>("autocomplete");
 const comboboxPartRefs = parts<typeof Combobox>("combobox");
 const choiceSelectPartRefs = parts<typeof Select>("select");
@@ -19,7 +19,7 @@ const numberInputPartRefs = parts<typeof NumberInput>("number-input");
 const searchInputPartRefs = parts<typeof SearchInput>("search-input");
 const selectPartRefs = parts<typeof NativeSelect>("native-select");
 const textareaPartRefs = parts<typeof Textarea>("textarea");
-const tokenFieldPartRefs = parts<typeof TokenField>("token-field");
+const tokenInputPartRefs = parts<typeof TokenInput>("token-input");
 /*
  * One surface for every place a reader types or picks a value. Each family
  * keeps its own layout in its own file; the resting box, the single-line
@@ -35,7 +35,7 @@ const choice = selectorForPart(choiceSelectPartRefs.trigger);
 const search = selectorForPart(searchInputPartRefs.root);
 const number = selectorForPart(numberInputPartRefs.root);
 const suggest = `:is(${selectorForPart(autocompletePartRefs.input)}, ${selectorForPart(comboboxPartRefs.input)}, ${selectorForPart(comboboxPartRefs.native)})`;
-const tokens = selectorForPart(tokenFieldPartRefs.control);
+const tokens = selectorForPart(tokenInputPartRefs.control);
 
 const surfaces = `:where(${input}, ${textarea}, ${select}, ${choice}, ${search}, ${number}, ${suggest}, ${tokens})`;
 const multiLine = `:where(${textarea}, ${select}:is([multiple], [size]:not([size="0"]):not([size="1"])), ${tokens})`;

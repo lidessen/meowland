@@ -9,7 +9,7 @@ import {
   FieldError,
   FieldLabel,
   Stack,
-  TokenField,
+  TokenInput,
 } from "meowtail";
 import { Measure, Note, Specimen, Specimens } from "./specimen";
 
@@ -19,15 +19,15 @@ const people = new Map([
   ["alan", "Alan Turing"],
 ]);
 
-export const TokenFieldStory = defineStory({
+export const TokenInputStory = defineStory({
   id: "token-field",
-  title: "Token Field · Several values while typing",
+  title: "Token Input · Several values while typing",
   group: "Forms and selection",
   groupOrder: 40,
-  component: "TokenField",
+  component: "TokenInput",
   description:
     "Enter adds the draft as a token, a comma ends one as it is typed, and Backspace steps back into the tokens. The host resolves each entry, rejects duplicates and owns the list.",
-  covers: ["TokenField add", "TokenField remove", "TokenField invalid", "TokenField form"],
+  covers: ["TokenInput add", "TokenInput remove", "TokenInput invalid", "TokenInput form"],
   render: () => {
     const recipients = signal<readonly string[]>(["ada"]);
     const recipientItems = mapSignal(recipients, (values) =>
@@ -58,7 +58,7 @@ export const TokenFieldStory = defineStory({
                 <Field>
                   <FieldLabel>To</FieldLabel>
                   <FieldControl>
-                    <TokenField
+                    <TokenInput
                       name="to"
                       required
                       placeholder="Add a person"
@@ -95,7 +95,7 @@ export const TokenFieldStory = defineStory({
             <Field>
               <FieldLabel>Labels</FieldLabel>
               <FieldControl>
-                <TokenField value={labels} onValueChange={(values) => (labels.value = values)} />
+                <TokenInput value={labels} onValueChange={(values) => (labels.value = values)} />
               </FieldControl>
             </Field>
             <Note>{mapSignal(labels, (items) => `${items.length} labels.`)}</Note>
@@ -106,7 +106,7 @@ export const TokenFieldStory = defineStory({
             <Field>
               <FieldLabel>Watchers</FieldLabel>
               <FieldControl>
-                <TokenField
+                <TokenInput
                   defaultValue={["ada"]}
                   items={[{ value: "ada", label: "Ada Lovelace" }]}
                   disabled

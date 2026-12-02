@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { TokenField, createMeowtail, createTokenFieldController } from "../../../src/index";
+import { TokenInput, createMeowtail, createTokenInputController } from "../../../src/index";
 import { mountComponent } from "./mount";
 
 function html(view: unknown) {
@@ -13,7 +13,7 @@ function html(view: unknown) {
 
 test("tokens are a labelled list with one tab stop, named removals and submitted values", () => {
   const output = html(
-    <TokenField
+    <TokenInput
       id="to"
       name="to"
       labels={{ list: "Recipients" }}
@@ -40,15 +40,15 @@ test("tokens are a labelled list with one tab stop, named removals and submitted
   expect(output).toMatch(/<input [^>]*id="to"/);
 });
 
-test("TokenField restores selected values through a form in its shadow root", async () => {
-  const controller = createTokenFieldController();
+test("TokenInput restores selected values through a form in its shadow root", async () => {
+  const controller = createTokenInputController();
   const carrier = mountComponent(<div />);
   const document = carrier.host.ownerDocument;
   const container = document.createElement("div");
   carrier.host.attachShadow({ mode: "open" }).append(container);
   const view = createWebRenderer(createRuntime()).render(
     <form>
-      <TokenField name="to" defaultValue={["first", "second"]} controller={controller} />
+      <TokenInput name="to" defaultValue={["first", "second"]} controller={controller} />
     </form>,
     container,
   );
@@ -69,11 +69,11 @@ test("TokenField restores selected values through a form in its shadow root", as
   }
 });
 
-test("TokenField reconciles newer selected values and draft text independently", async () => {
-  const controller = createTokenFieldController();
+test("TokenInput reconciles newer selected values and draft text independently", async () => {
+  const controller = createTokenInputController();
   const view = mountComponent(
     <form>
-      <TokenField name="to" defaultValue={["initial"]} controller={controller} />
+      <TokenInput name="to" defaultValue={["initial"]} controller={controller} />
     </form>,
   );
   try {
@@ -104,11 +104,11 @@ test("TokenField reconciles newer selected values and draft text independently",
   }
 });
 
-test("TokenField does not revive or tokenize a composition discarded by reset", async () => {
-  const controller = createTokenFieldController();
+test("TokenInput does not revive or tokenize a composition discarded by reset", async () => {
+  const controller = createTokenInputController();
   const view = mountComponent(
     <form>
-      <TokenField name="to" defaultValue={["initial"]} controller={controller} />
+      <TokenInput name="to" defaultValue={["initial"]} controller={controller} />
     </form>,
   );
   try {
@@ -143,12 +143,12 @@ test("TokenField does not revive or tokenize a composition discarded by reset", 
   }
 });
 
-test("TokenField cannot tokenize a pending composition before reset is settled", async () => {
+test("TokenInput cannot tokenize a pending composition before reset is settled", async () => {
   const value = signal<readonly string[]>(["owner"]);
   const proposals: string[][] = [];
   const view = mountComponent(
     <form>
-      <TokenField
+      <TokenInput
         name="to"
         value={value}
         onValueChange={(next) => {

@@ -2,14 +2,14 @@ import { expect, test } from "@playwright/test";
 import { resolve } from "node:path";
 import { h } from "meowjsx";
 import { renderToHtml } from "meowjsx/web";
-import { TokenField } from "../../../src/components/token-field";
+import { TokenInput } from "../../../src/components/token-input";
 
 const bundle = Bun.build({
-  entrypoints: [resolve(import.meta.dir, "token-field.fixture.tsx")],
+  entrypoints: [resolve(import.meta.dir, "token-input.fixture.tsx")],
   target: "browser",
 });
 
-test("static TokenField submits only selected values through the associated form", async ({
+test("static TokenInput submits only selected values through the associated form", async ({
   page,
 }) => {
   await page.setContent(
@@ -18,14 +18,14 @@ test("static TokenField submits only selected values through the associated form
         "div",
         {},
         h("form", { id: "external" }),
-        h(TokenField, { form: "external", name: "token", readOnly: true, value: ["one", "two"] }),
-        h(TokenField, { form: "external", name: "disabled", disabled: true, value: ["skip"] }),
+        h(TokenInput, { form: "external", name: "token", readOnly: true, value: ["one", "two"] }),
+        h(TokenInput, { form: "external", name: "disabled", disabled: true, value: ["skip"] }),
         h(
           "fieldset",
           { disabled: true },
-          h(TokenField, { form: "external", name: "in-fieldset", value: ["skip"] }),
+          h(TokenInput, { form: "external", name: "in-fieldset", value: ["skip"] }),
         ),
-        h(TokenField, {
+        h(TokenInput, {
           form: "external",
           name: "pending",
           required: true,
@@ -49,7 +49,7 @@ test("static TokenField submits only selected values through the associated form
   });
 });
 
-test("TokenField batches paste and preserves draft, focus and form ownership", async ({ page }) => {
+test("TokenInput batches paste and preserves draft, focus and form ownership", async ({ page }) => {
   const compiled = await bundle;
   expect(compiled.success).toBe(true);
   await page.setContent('<div id="host"></div>');
@@ -134,7 +134,7 @@ test("TokenField batches paste and preserves draft, focus and form ownership", a
   expect(await data("controlled")).toEqual(["red", "blue", "yellow", "grace-id"]);
 });
 
-test("TokenField reconciles Shadow DOM reset and later draft edits through native form data", async ({
+test("TokenInput reconciles Shadow DOM reset and later draft edits through native form data", async ({
   page,
 }) => {
   const compiled = await bundle;
@@ -241,7 +241,7 @@ test("token field adds, steps back into tokens and repairs focus after the host 
 test("a required token field blocks submission until a token exists", async ({ page }) => {
   await page.goto("/canvas.html?story=token-field");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  const tokens = page.locator('[data-slot="token-field"]').first();
+  const tokens = page.locator('[data-slot="token-input"]').first();
   await tokens.getByRole("button", { name: "Remove Ada Lovelace" }).click();
   await expect(tokens.getByRole("listitem")).toHaveCount(0);
   await expect(page.getByRole("textbox", { name: "To" })).toBeFocused();

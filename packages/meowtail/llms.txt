@@ -213,7 +213,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - TimelineItem (timeline-item): One event on a Timeline: a marker, a title, its state and optional details. Parts: root, marker, content, head, title, state, description, actions. Options: none.
 - Toast (toast): A notification surface; the host owns its lifetime and announcement. Parts: root, title, description, action, close. Options: none.
 - ToastRegion (toast-region): The positioned region for one host's visible notifications. Parts: root. Options: none.
-- TokenField (token-field): Several values entered as text, with independent labels and native form submission. Parts: root, control, list, token, label, invalid, remove, input. Options: none.
+- TokenInput (token-input): Several values entered as text, with independent labels and native form submission. Parts: root, control, list, token, label, invalid, remove, input. Options: none.
 - Toolbar (toolbar): A group of related controls that shares one Tab stop; the arrow keys move between them. Parts: root, group, separator, item. Options: none.
 - Tooltip (tooltip): Provides supplemental help on keyboard focus and pointer hover. Parts: root, trigger, content. Options: none.
 - Tree (tree): A hierarchy to explore and select from, with the tree keyboard model. Parts: root, item, row, toggle, icon, label, description, group. Options: none.

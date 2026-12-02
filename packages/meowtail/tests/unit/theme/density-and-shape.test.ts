@@ -119,7 +119,7 @@ test("components paint with the shape roles where one fits", () => {
   expect(text).toContain(`border-radius: ${String(uiTokens.radius.field)}`);
 });
 
-test("a growing field is not a capsule: Textarea, list NativeSelect and TokenField take the row shape", () => {
+test("a growing field is not a capsule: Textarea, list NativeSelect and TokenInput take the row shape", () => {
   const text = standardThemeStyles.map((style) => style.text).join("\n");
   const at = text.indexOf('[data-slot="textarea"]', text.indexOf("A box that grows"));
   expect(at).toBeGreaterThan(-1);

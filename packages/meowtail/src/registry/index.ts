@@ -51,7 +51,7 @@ export const MeowtailComponent = {
   CommandTrigger: "command-trigger",
   Sidebar: "sidebar",
   Tree: "tree",
-  TokenField: "token-field",
+  TokenInput: "token-input",
   Autocomplete: "autocomplete",
   Combobox: "combobox",
   Alert: "alert",
@@ -228,7 +228,7 @@ export const meowtailComponents = [
   Components.CommandTrigger,
   Components.Sidebar,
   Components.Tree,
-  Components.TokenField,
+  Components.TokenInput,
   Components.Autocomplete,
   Components.Combobox,
   Components.Alert,
@@ -413,7 +413,7 @@ declare module "meowjsx" {
     };
     sidebar: { parts: ComponentParts<typeof import("../components/sidebar").Sidebar> };
     tree: { parts: ComponentParts<typeof import("../components/tree").Tree> };
-    "token-field": { parts: ComponentParts<typeof import("../components/token-field").TokenField> };
+    "token-input": { parts: ComponentParts<typeof import("../components/token-input").TokenInput> };
     autocomplete: {
       parts: ComponentParts<typeof import("../components/autocomplete").Autocomplete>;
     };

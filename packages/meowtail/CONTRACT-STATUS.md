@@ -440,7 +440,7 @@ The audit covers a limited set of statically recognizable legacy names, props, c
 | `toast-description`                | Experimental | None detected by these rules |
 | `toast-region`                     | Experimental | None detected by these rules |
 | `toast-title`                      | Experimental | None detected by these rules |
-| `token-field`                      | Beta         | None detected by these rules |
+| `token-input`                      | Beta         | None detected by these rules |
 | `toolbar`                          | Beta         | None detected by these rules |
 | `toolbar-group`                    | Experimental | None detected by these rules |
 | `toolbar-item`                     | Experimental | None detected by these rules |

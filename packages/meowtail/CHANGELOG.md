@@ -616,6 +616,9 @@
   `TaskList` `title` and an explicit `aria-label` still win over the label default.
 - The contract audit also rejects `?? "Text"` fallbacks that follow no `labels` lookup,
   label-like destructured defaults, and capitalized JSX text or `children` strings.
+- `ActionRail` and `EmptyState` throw outside production when a child is not one of their lifted
+  parts (including a part wrapped in an element, Fragment or Signal), naming the owner and the
+  accepted parts, instead of dropping it silently.
 
 ## 0.4.0-alpha.9
 

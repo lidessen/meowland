@@ -41,6 +41,7 @@ Blocks are complete screens: host code that composes Meowtail components and kee
 ### Chat
 
 - chat-01 — Agent chat: A conversation with a coding agent: reasoning, tools, plan. Packages: meowjsx, meowtail; files: blocks/agent-chat.tsx, blocks/console-parts.tsx.
+- chat-02 — Chat with history: A chat page with conversation history in a sidebar and a prompt input. Packages: meowjsx, meowtail; files: blocks/chat-02.tsx.
 - chat-03 — Task composer: Starting work from one prompt, with references and run choices. Packages: meowjsx, meowtail; files: blocks/task-composer.tsx.
 - chat-04 — Run detail: One agent run: figures, progress, steps and the step log. Packages: meowjsx, meowtail; files: blocks/run-detail.tsx, blocks/console-parts.tsx.
 

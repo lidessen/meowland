@@ -201,6 +201,16 @@ export const blocks: readonly BlockDefinition[] = [
     dependencies: PACKAGES,
   },
   {
+    name: "chat-02",
+    title: "Chat with history",
+    description: "A chat page with conversation history in a sidebar and a prompt input.",
+    category: "chat",
+    height: 720,
+    host: "Supply the conversation history, the open conversation's messages and the submit handler that calls your model.",
+    files: ["blocks/chat-02.tsx"],
+    dependencies: PACKAGES,
+  },
+  {
     name: "chat-03",
     title: "Task composer",
     description: "Starting work from one prompt, with references and run choices.",

@@ -44,7 +44,7 @@ test("output folds preserve terminal tail and copy full raw payload", async ({
   await grantClipboard(context, browserName);
   await page.goto("/canvas.html?story=output-blocks");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  const terminal = page.locator('[data-slot="terminal"]');
+  const terminal = page.locator('[data-slot="terminal"][data-terminal-body]').first();
   const fold = terminal.locator("details").first();
   await expect(fold).toHaveJSProperty("open", false);
   await expect(terminal.getByText("case 24: passed", { exact: true })).toBeVisible();
@@ -114,7 +114,7 @@ test("annotated code wraps at phone width and copies source rather than the gutt
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   const block = page.locator('[data-slot="code-block"]');
   const content = block.getByLabel("Code content");
-  await expect(block).toHaveAttribute("data-option-code-block-size", "compact");
+  await expect(block).toHaveAttribute("data-option-code-block-density", "compact");
   await expect(content.locator("[data-line-number]")).toHaveCount(4);
   await expect(content.locator('[data-line="1"]')).toHaveAttribute("data-diff", "removed");
   await expect(content.locator('[data-line="2"]')).toHaveAttribute("data-diff", "added");

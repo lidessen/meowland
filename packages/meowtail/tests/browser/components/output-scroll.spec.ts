@@ -18,7 +18,7 @@ test("terminal follows streamed output until the reader scrolls away and copies 
   expect(errors).toEqual([]);
   const terminal = page.locator("#stream-terminal");
   const body = terminal.locator('[data-slot="terminal-body"]');
-  const root = terminal.locator('[data-slot="terminal"]');
+  const root = terminal;
   const header = terminal.locator('[data-slot="terminal-header"]');
   await expect(header).toHaveAttribute("data-meowcss-part", "scroll-area-viewport");
   await expect
@@ -81,13 +81,13 @@ test("terminal follows streamed output until the reader scrolls away and copies 
   await expect(empty.getByText("First result")).toBeVisible();
 });
 
-test("code and read, diff, and search retain their labelled native scrolling surfaces", async ({
+test("code, file window, diff and search retain their labelled native scrolling surfaces", async ({
   page,
 }) => {
   const result = await bundle;
   await page.setContent('<div id="host"></div>');
   await page.addScriptTag({ content: await result.outputs[0]!.text() });
-  const code = page.locator('[data-slot="code-block-content"]');
+  const code = page.locator('[data-slot="code-block-content"]').first();
   await expect(code).toHaveJSProperty("tagName", "PRE");
   await expect(code.locator(':scope > code[data-slot="code-block-code"]')).toHaveCount(1);
   await expect(code).toHaveAttribute("data-meowcss-part", "scroll-area-viewport");
@@ -96,7 +96,7 @@ test("code and read, diff, and search retain their labelled native scrolling sur
   await expect
     .poll(() => code.evaluate((element) => element.scrollWidth - element.clientWidth))
     .toBeGreaterThan(0);
-  await page.getByRole("button", { name: "Soft wrap" }).click();
+  await page.getByRole("button", { name: "Soft wrap" }).first().click();
   await expect
     .poll(() => code.evaluate((element) => element.scrollWidth - element.clientWidth))
     .toBe(0);

@@ -63,9 +63,9 @@ export interface TerminalProps extends Props {
   wrap?: boolean;
   emptyText?: never;
   onCopy?: (text: string) => Promise<void>;
-  /** Follow appended log output until the reader scrolls away. */
+  /** Follow appended log output until the reader scrolls away. Defaults to on with a `command`. */
   stickToEnd?: boolean;
-  /** A long command header can scroll independently of the output body. */
+  /** A long command header can scroll independently of the output body. Defaults to on with a `command`. */
   scrollHeader?: boolean;
   /** Live accessible name, copy button text and copy feedback. */
   labels?: MaybeSignal<TerminalLabels>;
@@ -150,8 +150,8 @@ export function Terminal(
     maxLines,
     wrap = false,
     onCopy,
-    stickToEnd = false,
-    scrollHeader = false,
+    stickToEnd = command !== undefined,
+    scrollHeader = command !== undefined,
     labels,
     ref,
     ...props

@@ -2071,7 +2071,7 @@
     "status": "Beta",
     "parts": [
       "root",
-      "trigger",
+      "opener",
       "content",
       "search",
       "searchIcon",
@@ -7574,16 +7574,16 @@
         "name": "stickToEnd",
         "type": "boolean",
         "optional": true,
-        "description": "Follow appended log output until the reader scrolls away.",
-        "default": "false",
+        "description": "Follow appended log output until the reader scrolls away. Defaults to on with a `command`.",
+        "default": "command !== undefined",
         "liveness": "unknown"
       },
       {
         "name": "scrollHeader",
         "type": "boolean",
         "optional": true,
-        "description": "A long command header can scroll independently of the output body.",
-        "default": "false",
+        "description": "A long command header can scroll independently of the output body. Defaults to on with a `command`.",
+        "default": "command !== undefined",
         "liveness": "unknown"
       },
       {

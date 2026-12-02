@@ -304,7 +304,7 @@ export function Command(
       <div
         id={listId}
         role="listbox"
-        aria-label={derived(() => liveLabels.value.dialog ?? "Command")}
+        aria-label={derived(() => liveLabels.value.dialog ?? "Command palette")}
         aria-busy={derived(() => (pending.value ? "true" : undefined))}
         ref={context.parts.list}
       >
@@ -448,7 +448,7 @@ Command.meta = {
   name: "command",
   parts: [
     "root",
-    "trigger",
+    "opener",
     "content",
     "search",
     "searchIcon",
@@ -475,7 +475,7 @@ export function CommandOpener({ children, render, ref, shortcut, ...props }: Com
       {...props}
       shortcut={shortcut}
       render={(bindings, state) => {
-        const value = { ...projectDialogPart(bindings, scope.parts.trigger, ref), children };
+        const value = { ...projectDialogPart(bindings, scope.parts.opener, ref), children };
         return render ? (
           render(value, state)
         ) : (
@@ -494,7 +494,7 @@ export function CommandContent({ render, ref, ...props }: CommandContentProps) {
   const scope = usePalette();
   return (
     <DialogContent
-      aria-label={derived(() => scope.labels.value.dialog ?? "Command")}
+      aria-label={derived(() => scope.labels.value.dialog ?? "Command palette")}
       {...props}
       initialFocus={props.initialFocus ?? (() => scope.input)}
       render={(bindings, state) => {

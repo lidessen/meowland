@@ -240,7 +240,7 @@ function SiteFooter({ site, locale }: { site: SiteIdentity; locale: PageLocale }
         })}
       </Text>
       <Inline gap="group">
-        <a href={indexHref(locale, "llm.txt")}>llm.txt</a>
+        <a href={indexHref(locale, "llms.txt")}>llms.txt</a>
         <a href={indexHref(locale, "agents.md")}>agents.md</a>
       </Inline>
     </footer>

@@ -318,14 +318,14 @@ export const themeMessages = defineMessages({
     source: "Agent Markdown",
     note: "Name of the agents.md file: the site map written for AI agents.",
   },
-  rules: { source: "Rules", note: "Heading of the list of rules in llm.txt." },
+  rules: { source: "Rules", note: "Heading of the list of rules in llms.txt." },
   rulePublicOnly: {
     source: "Only the public build output is considered presentable content.",
-    note: "A rule in llm.txt for AI agents.",
+    note: "A rule in llms.txt for AI agents.",
   },
   ruleDrafts: {
     source: "Drafts whose names start with _ under posts are not published or rendered.",
-    note: "A rule in llm.txt for AI agents. The underscore is a literal character.",
+    note: "A rule in llms.txt for AI agents. The underscore is a literal character.",
   },
   optional: {
     source: "Optional",

@@ -89,4 +89,4 @@
       window.setTimeout(() => { copyButton.textContent = copyButton.dataset.copyLabel; }, 1400);
     });
   });
-})();</script></div></div></div></main><footer class="site-footer"><p data-slot="text" data-option-text-variant="caption">© YEAR Snapshot site</p><div style="display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;min-width:0;min-height:0" data-slot="inline" data-option-layout-gap="group" data-option-layout-row-gap="auto" data-option-layout-column-gap="auto"><a href="/llm.txt">llm.txt</a><a href="/agents.md">agents.md</a></div></footer></div></div></body></html>
+})();</script></div></div></div></main><footer class="site-footer"><p data-slot="text" data-option-text-variant="caption">© YEAR Snapshot site</p><div style="display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;min-width:0;min-height:0" data-slot="inline" data-option-layout-gap="group" data-option-layout-row-gap="auto" data-option-layout-column-gap="auto"><a href="/llms.txt">llms.txt</a><a href="/agents.md">agents.md</a></div></footer></div></div></body></html>

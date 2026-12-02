@@ -9,7 +9,7 @@ at [meowland.dev](https://meowland.dev).
 Two engines and one app.
 
 - **Meowpress** owns the build pipeline: it reads the content, renders the MDX package pages, stages
-  the assets, writes the theme stylesheet and publishes `llm.txt`, `llms.txt`, `llms-full.txt`,
+  the assets, writes the theme stylesheet and publishes `llms.txt`, `llms-full.txt`,
   `agents.md` and each page's Markdown copy. This app supplies the pages, their Markdown and the
   agent guide through the `pages` provider and `agentGuide`, and the MDX components through
   `mdxComponents`.
@@ -82,9 +82,9 @@ dist/
   blocks/<name>/index.html       an installable block and its source
   examples/<story>/index.html    the stories that compose several components
   registry/                      the standalone registry and installer
-  gallery/                       the Meowbook playground and its live canvas
-  gallery/slides/                the presentation playground
-  llm.txt  llms.txt  agents.md   the agent-facing indexes
+  playground/                     the Meowbook playground and its live canvas
+  playground/slides/                the presentation playground
+  llms.txt  agents.md   the agent-facing indexes
   llms-full.txt                  every page's Markdown in one file
   index.md  components.md        the Markdown copy of each page, next to its route:
   components/<kebab>.md          /components/button/ is also /components/button.md

@@ -52,7 +52,7 @@ test("consumer pages replace the package's own routes and reach the MDX content"
     for (const file of ["about/index.html", "posts/index.html", "thoughts/index.html"]) {
       expect(await Bun.file(join(output, file)).exists()).toBe(false);
     }
-    const llm = await Bun.file(join(output, "llm.txt")).text();
+    const llm = await Bun.file(join(output, "llms.txt")).text();
     expect(llm).toContain("## Basic controls\n\n- [Button](/components/button/)");
     expect(llm).not.toContain("/posts/");
     // Without a Markdown copy there is no full text to point at.
@@ -120,7 +120,8 @@ test("a page's Markdown copy is published and the agent indexes link it", async 
     // A page without a Markdown copy keeps its HTML route.
     expect(llms).toContain("- [Board](/examples/board/)");
     expect(llms).toContain("- [Full text](/llms-full.txt)");
-    expect(await Bun.file(join(output, "llm.txt")).text()).toBe(llms);
+    // The retired llm.txt alias is gone.
+    expect(await Bun.file(join(output, "llm.txt")).exists()).toBe(false);
 
     const full = await Bun.file(join(output, "llms-full.txt")).text();
     expect(full).toContain("Install `meowtail@dev` first.");

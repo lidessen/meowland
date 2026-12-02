@@ -722,10 +722,10 @@ function sidebarGroups(catalog: Catalog, packages: DocsPackage[], path: string):
           icon: navIcon(PAGE_ICONS.blocks),
         },
         {
-          id: "gallery",
-          href: "/gallery/",
-          label: "Component playground",
-          icon: navIcon(PAGE_ICONS.gallery),
+          id: "playground",
+          href: "/playground/",
+          label: "Playground",
+          icon: navIcon(PAGE_ICONS.playground),
         },
       ],
     },
@@ -746,17 +746,7 @@ function sidebarGroups(catalog: Catalog, packages: DocsPackage[], path: string):
       items: group.entries.map((entry) => ({
         id: entry.path,
         href: entry.href,
-        label:
-          entry.part || entry.terms ? (
-            <span
-              className={entry.part ? "docs-nav-part" : undefined}
-              data-docs-terms={entry.terms}
-            >
-              {entry.label}
-            </span>
-          ) : (
-            entry.label
-          ),
+        label: entry.terms ? <span data-docs-terms={entry.terms}>{entry.label}</span> : entry.label,
       })),
     })),
   ];
@@ -1022,7 +1012,7 @@ function Document({
                   </fieldset>
                 </div>
               </div>
-              <a className="docs-header-link" href="/gallery/">
+              <a className="docs-header-link" href="/playground/">
                 <IconSource source={LayoutPanelLeft} size={14} />
                 <span>Playground</span>
               </a>
@@ -1033,7 +1023,7 @@ function Document({
               <footer className="docs-footer">
                 <span>Meowland documentation</span>
                 <span>
-                  <a href="/llm.txt">llm.txt</a> · <a href="/agents.md">agents.md</a>
+                  <a href="/llms.txt">llms.txt</a> · <a href="/agents.md">agents.md</a>
                 </span>
               </footer>
             </main>

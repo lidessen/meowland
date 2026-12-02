@@ -198,9 +198,9 @@ French to this blog" is: configure the locale, run `locales`, write what it name
 
 `/translations.json` is published when `locales` is configured and is reserved like `agents.md`:
 it is the same report the work list prints, so an agent can read one file to know what exists and
-what to trust. The root `/llms.txt`, `/llm.txt` and `/agents.md` index the originals, each in its
+what to trust. The root `/llms.txt` and `/agents.md` index the originals, each in its
 own language with that language marked, then link each target's index. A target tree gets
-`/<tag>/llms.txt`, `/<tag>/llm.txt` and `/<tag>/agents.md` next to its pages; they list that tree's
+`/<tag>/llms.txt` and `/<tag>/agents.md` next to its pages; they list that tree's
 pages and the originals it shows untranslated, marked with their language and linked to the source
 URL. A `pages` provider that sets `locale` and `original` on a `SitePage` enters the manifest and
 the per-locale index; its Markdown copy starts with `<!-- lang: fr; original: /guides/ -->`.
@@ -245,8 +245,8 @@ export default meowSite({
   built-in pages use, with the site's catalogs, time zone and missing-message reporting. A page
   that sets `locale` and `original` enters `/translations.json` and the per-locale index.
 - A page's optional `markdown` is the same page for agents. It is published next to the route
-  (`components/button.md` for `/components/button/`, `index.md` for the root), and `llms.txt`,
-  `llm.txt` and `agents.md` link it instead of the HTML. `llms.txt` follows the
+  (`components/button.md` for `/components/button/`, `index.md` for the root), and `llms.txt`
+  and `agents.md` link it instead of the HTML. `llms.txt` follows the
   [llms.txt](https://llmstxt.org/) shape: the site summary, then one section of links per page
   `group` with each page's `description`. `llms-full.txt` holds every Markdown copy in one file.
 - `agentGuide` is Markdown that opens `llms.txt` and `llms-full.txt` after the summary: what an

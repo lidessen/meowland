@@ -713,7 +713,6 @@ async function writeSite(config: ResolvedSiteConfig, generatedDirectory: string)
       (input.postsDirectory !== undefined || input.thoughtsDirectory !== undefined),
   );
   const indexes: [string, string][] = [
-    ["llm.txt", llmText(posts, thoughts, config.site, pages, config.agentGuide, rootLocale)],
     ["llms.txt", llmText(posts, thoughts, config.site, pages, config.agentGuide, rootLocale)],
     ...(full === undefined ? [] : ([["llms-full.txt", full]] as [string, string][])),
     ["agents.md", agentMarkdown(posts, thoughts, config.site, pages, mappedSections, rootLocale)],
@@ -723,17 +722,6 @@ async function writeSite(config: ResolvedSiteConfig, generatedDirectory: string)
   if (!pages) {
     for (const tree of targetTrees) {
       indexes.push(
-        [
-          `${tree.target.segment}/llm.txt`,
-          llmText(
-            tree.posts,
-            tree.thoughts,
-            config.site,
-            undefined,
-            config.agentGuide,
-            tree.locale,
-          ),
-        ],
         [
           `${tree.target.segment}/llms.txt`,
           llmText(

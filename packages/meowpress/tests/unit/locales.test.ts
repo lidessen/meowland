@@ -127,7 +127,6 @@ test("a target locale publishes its own tree with translated chrome and honest f
       "fr/about/index.html",
       "fr/agents.md",
       "fr/index.html",
-      "fr/llm.txt",
       "fr/llms.txt",
       "fr/posts/index.html",
       "fr/skills/broken/index.html",
@@ -251,11 +250,11 @@ test("a target tree publishes the skills with its own chrome and the material's 
     expect(page).toMatch(/<span lang="en">Writing<\/span>/);
     expect(page).toMatch(/<article[^>]*lang="en"/);
     // The footer of a tree links that tree's own agent indexes.
-    expect(page).toContain('<a href="/fr/llm.txt">llm.txt</a>');
+    expect(page).toContain('<a href="/fr/llms.txt">llms.txt</a>');
     expect(page).toContain('<a href="/fr/agents.md">agents.md</a>');
     // The source tree keeps the root indexes and marks nothing, because it reads in that language.
     const source = await read(output, "skills/writing/index.html");
-    expect(source).toContain('<a href="/llm.txt">llm.txt</a>');
+    expect(source).toContain('<a href="/llms.txt">llms.txt</a>');
     expect(source).not.toContain('lang="en"><span');
   });
 });
@@ -361,7 +360,7 @@ test("a single-locale site whose source is not English translates its chrome wit
     expect(home).not.toContain('lang="en"');
     expect(await Bun.file(join(output, "fr/index.html")).exists()).toBe(false);
     expect(await read(output, "agents.md")).toContain("- [Articles](/posts/)");
-    expect(await read(output, "llm.txt")).toContain("- Articles: /posts/");
+    expect(await read(output, "llms.txt")).toContain("- Articles: /posts/");
   });
 });
 
@@ -627,5 +626,5 @@ test("localePath prefixes only the routes a target tree has", () => {
   expect(localePath(french, "/about/")).toBe("/fr/about/");
   expect(localePath(french, "/skills/")).toBe("/fr/skills/");
   expect(localePath(french, "/posts/first/")).toBe("/posts/first/");
-  expect(localePath(french, "/llm.txt")).toBe("/llm.txt");
+  expect(localePath(french, "/llms.txt")).toBe("/llms.txt");
 });

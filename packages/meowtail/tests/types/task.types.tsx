@@ -1,22 +1,22 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import {
-  ChatTask,
+  Task,
   Button,
   ResourceLink,
   ResourceLinkIcon,
   ResourceLinkTitle,
   ResourceLinkCopy,
   ResourceLinkTrailing,
-  type ChatTaskProgress,
+  type TaskProgress,
   type WorkStatus,
-  ChatTaskFooter,
+  TaskFooter,
 } from "../../src/index";
 
 const state = signal<WorkStatus>("queued");
-const progress = signal<ChatTaskProgress | undefined>(undefined);
+const progress = signal<TaskProgress | undefined>(undefined);
 const task = (
-  <ChatTask
+  <Task
     title={signal("Review the source")}
     status={state}
     statusLabel={signal<string | undefined>("Waiting for a worker")}
@@ -24,9 +24,9 @@ const task = (
     executionText="The execution has not started."
     replyText="A public reply has not been requested."
   >
-    <ChatTaskFooter>
+    <TaskFooter>
       <Button>Inspect task</Button>
-    </ChatTaskFooter>
+    </TaskFooter>
 
     <ResourceLink render={(part) => <a {...part} href="/review.txt" />}>
       <ResourceLinkIcon />
@@ -35,17 +35,17 @@ const task = (
       </ResourceLinkCopy>
       <ResourceLinkTrailing />
     </ResourceLink>
-    <ChatTask title="Read a chapter" status="running" />
-  </ChatTask>
+    <Task title="Read a chapter" status="running" />
+  </Task>
 );
 // @ts-expect-error A task needs a readable title.
-const missingTitle = <ChatTask />;
+const missingTitle = <Task />;
 // @ts-expect-error Execution state is finite.
-const invalidState = <ChatTask title="Review" status="unanswered" />;
+const invalidState = <Task title="Review" status="unanswered" />;
 // @ts-expect-error Progress must come from explicit numerical facts.
-const invalidProgress = <ChatTask title="Review" progress="halfway" />;
+const invalidProgress = <Task title="Review" progress="halfway" />;
 // @ts-expect-error Progress needs a readable label.
-const missingProgressLabel = <ChatTask title="Review" progress={{ value: 1, max: 2 }} />;
+const missingProgressLabel = <Task title="Review" progress={{ value: 1, max: 2 }} />;
 void task;
 void missingTitle;
 void invalidState;

@@ -13,13 +13,13 @@ test("native keyboard disclosure preserves its node, copy focus and fold across 
   browserName,
 }) => {
   await grantClipboard(context, browserName);
-  const tool = page.locator(part("chat-tool-call")).first();
+  const tool = page.locator(part("tool")).first();
   const summary = tool.locator(":scope > summary");
-  await expect(tool.locator(part("chat-tool-call-output"))).not.toBeVisible();
+  await expect(tool.locator(part("tool-output"))).not.toBeVisible();
   await summary.focus();
   await summary.press("Enter");
   await expect(tool).toHaveJSProperty("open", true);
-  const output = tool.locator(part("chat-tool-call-output"));
+  const output = tool.locator(part("tool-output"));
   const copy = output.getByRole("button", { name: "Copy", exact: true });
   const fold = output.locator("details");
   await fold.locator("summary").click();
@@ -49,12 +49,12 @@ test("native keyboard disclosure preserves its node, copy focus and fold across 
 test("missing and empty results stay distinct; retry and cancel only emit host intents", async ({
   page,
 }) => {
-  const tool = page.locator(part("chat-tool-call")).first();
+  const tool = page.locator(part("tool")).first();
   await tool.locator(":scope > summary").click();
   await page.getByRole("button", { name: "Empty output", exact: true }).click();
-  await expect(tool.locator(part("chat-tool-call-output"))).toContainText("Empty output");
+  await expect(tool.locator(part("tool-output"))).toContainText("Empty output");
   await page.getByRole("button", { name: "Missing output", exact: true }).click();
-  await expect(tool.locator(part("chat-tool-call-output"))).not.toBeVisible();
+  await expect(tool.locator(part("tool-output"))).not.toBeVisible();
   await tool.getByRole("button", { name: "Retry", exact: true }).click();
   await expect(tool.getByRole("button", { name: "Retry", exact: true })).toBeDisabled();
   await expect(tool).toHaveAttribute("data-status", "queued");
@@ -70,7 +70,7 @@ test("long tool names, status facts and oversized payloads fit a narrow containe
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 600 });
-  const tool = page.locator(part("chat-tool-call")).first();
+  const tool = page.locator(part("tool")).first();
   await tool.locator(":scope > summary").click();
   await page.getByRole("button", { name: "Update output", exact: true }).click();
   const overflow = await tool.evaluate((root) => {
@@ -85,7 +85,7 @@ test("long tool names, status facts and oversized payloads fit a narrow containe
 });
 
 test("a missing reactive target summary occupies no layout space", async ({ page }) => {
-  const summary = page.locator(part("chat-tool-call-summary")).first();
+  const summary = page.locator(part("tool-summary")).first();
   await expect(summary).toBeVisible();
   await page.getByRole("button", { name: "Missing summary", exact: true }).click();
   await expect(summary).toBeHidden();
@@ -95,9 +95,9 @@ test("a missing reactive target summary occupies no layout space", async ({ page
 test("a long target yields width before a short action and state fact wrap", async ({ page }) => {
   const tool = page.locator("[data-wide-tool]");
   const geometry = await tool.evaluate((root) => {
-    const label = root.querySelector('[data-slot="chat-tool-call-label"]')!;
-    const status = root.querySelector('[data-slot="chat-tool-call-status"]')!;
-    const target = root.querySelector('[data-slot="chat-tool-call-summary"]')!;
+    const label = root.querySelector('[data-slot="tool-label"]')!;
+    const status = root.querySelector('[data-slot="tool-status"]')!;
+    const target = root.querySelector('[data-slot="tool-summary"]')!;
     return {
       labelHeight: label.getBoundingClientRect().height,
       statusHeight: status.getBoundingClientRect().height,

@@ -9,8 +9,8 @@ test("tool payload updates preserve the native disclosures, focused summary and 
   page,
 }) => {
   const part = page.locator('[data-assistant-part-id="inspect-tool"]');
-  const tool = part.locator('[data-slot="chat-tool-call"]');
-  const output = part.locator('[data-slot="chat-tool-call-output"]');
+  const tool = part.locator('[data-slot="tool"]');
+  const output = part.locator('[data-slot="tool-output"]');
   const fold = output.locator('[data-slot="output-block-fold"]');
   const summary = fold.locator("summary");
   await expect(tool).toHaveAttribute("open", "");
@@ -35,7 +35,7 @@ test("tool payload updates preserve the native disclosures, focused summary and 
 
 test("host retry and cancel intents update their own stable tool records", async ({ page }) => {
   const failedPart = page.locator('[data-assistant-part-id="retry-tool"]');
-  const failed = failedPart.locator('[data-slot="chat-tool-call"]');
+  const failed = failedPart.locator('[data-slot="tool"]');
   await failed.locator(":scope > summary").click();
   await failedPart.getByRole("button", { name: "Retry", exact: true }).click();
   await expect(failed).toHaveAttribute("data-status", "running");
@@ -47,7 +47,7 @@ test("host retry and cancel intents update their own stable tool records", async
 
   const runningPart = page.locator('[data-assistant-part-id="inspect-tool"]');
   await runningPart.getByRole("button", { name: "Cancel", exact: true }).click();
-  await expect(runningPart.locator('[data-slot="chat-tool-call"]')).toHaveAttribute(
+  await expect(runningPart.locator('[data-slot="tool"]')).toHaveAttribute(
     "data-status",
     "canceled",
   );
@@ -63,7 +63,7 @@ test("narrow assistant keeps independent task facts, keyboard disclosure and dra
   const draft = page.getByRole("textbox", { name: "Message", exact: true });
   await draft.fill("Keep the next question while tools update");
   const part = page.locator('[data-assistant-part-id="inspect-tool"]');
-  const tool = part.locator('[data-slot="chat-tool-call"]');
+  const tool = part.locator('[data-slot="tool"]');
   const summary = tool.locator(":scope > summary");
   await summary.focus();
   await summary.press("Enter");
@@ -76,7 +76,7 @@ test("narrow assistant keeps independent task facts, keyboard disclosure and dra
   await expect(summary).toBeFocused();
   await expect(draft).toHaveValue("Keep the next question while tools update");
   const task = page.locator('[data-assistant-part-id="delegate-task"]');
-  await expect(task.locator('[data-slot="chat-task"]')).toHaveAttribute("data-status", "success");
+  await expect(task.locator('[data-slot="task"]')).toHaveAttribute("data-status", "success");
   await expect(task).toContainText("Public reply not received");
   await expect(task.getByRole("progressbar")).toHaveAccessibleName("Execution check 5 / 5 items");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(

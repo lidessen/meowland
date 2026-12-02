@@ -4,14 +4,14 @@ import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { createMeowtail } from "../../../src/registry";
 import {
-  ChatAttachments,
+  Attachments,
   PromptInput,
   ConversationLatest,
   Card,
   MessageListItem,
-  ChatToolCall,
+  Tool,
   PromptInputSubmitContent,
-  ChatToolCallDetail,
+  ToolDetail,
   PromptInputHint,
 } from "../../../src/index";
 
@@ -88,7 +88,7 @@ test("composer separates pending submission from editing and forwards reactive v
 
 test("attachments preserve image accessibility and file download markup", () => {
   const html = renderToHtml(
-    <ChatAttachments
+    <Attachments
       aria-label="Shared files"
       className="custom"
       items={[
@@ -131,7 +131,7 @@ test("attachment sizes are optional and use compact reference formatting", () =>
     [1572864, "1.5MB"],
   ] as const) {
     const html = renderToHtml(
-      <ChatAttachments
+      <Attachments
         items={[
           {
             id: "file",
@@ -151,7 +151,7 @@ test("attachment sizes are optional and use compact reference formatting", () =>
 });
 
 test("unknown tool result is explicitly unconfirmed", () => {
-  const html = renderToHtml(<ChatToolCall tool="Run action" status="unknown" />);
+  const html = renderToHtml(<Tool tool="Run action" status="unknown" />);
   expect(html).toContain('data-status="unknown"');
   expect(html).toContain("Unconfirmed result");
   for (const misleading of ["Waiting", "Error", "Completed"])
@@ -160,10 +160,10 @@ test("unknown tool result is explicitly unconfirmed", () => {
 
 test("tool target remains in its native disclosure summary while details stay outside", () => {
   const html = renderToHtml(
-    <ChatToolCall tool="Read" status="success" summary="src/request.ts" collapsible>
-      <ChatToolCallDetail>Read range 1–20</ChatToolCallDetail>
+    <Tool tool="Read" status="success" summary="src/request.ts" collapsible>
+      <ToolDetail>Read range 1–20</ToolDetail>
       Complete result
-    </ChatToolCall>,
+    </Tool>,
   );
   const summary = html.slice(html.indexOf("<summary"), html.indexOf("</summary>"));
   expect(summary).toContain("src/request.ts");
@@ -176,28 +176,28 @@ test("tool target remains in its native disclosure summary while details stay ou
 });
 
 test("the default result is unknown and explicit success remains visible", () => {
-  const unknown = renderToHtml(<ChatToolCall tool="Read" collapsible />);
+  const unknown = renderToHtml(<Tool tool="Read" collapsible />);
   expect(unknown).toContain('data-status="unknown"');
   expect(unknown).toContain("Unconfirmed result");
   expect(unknown).not.toContain("Completed");
-  const success = renderToHtml(<ChatToolCall tool="Read" status="success" collapsible />);
+  const success = renderToHtml(<Tool tool="Read" status="success" collapsible />);
   expect(success).toContain('data-status="success"');
   expect(success).toContain("Completed");
-  const fact = renderToHtml(<ChatToolCall tool="Execute" status="error" statusLabel="Stopped" />);
+  const fact = renderToHtml(<Tool tool="Execute" status="error" statusLabel="Stopped" />);
   expect(fact).toContain("Stopped");
   expect(fact).toContain("Error");
 });
 
 test("an explicit empty status label hides the state text", () => {
   for (const status of ["success", "running"] as const) {
-    const html = renderToHtml(<ChatToolCall tool="Read" status={status} statusLabel="" />);
+    const html = renderToHtml(<Tool tool="Read" status={status} statusLabel="" />);
     expect(html).toContain(`data-status="${status}"`);
     expect(html).not.toContain(status === "success" ? "Completed" : "Running");
   }
 });
 
 test("empty attachments render a labelled group without links", () => {
-  const html = renderToHtml(<ChatAttachments items={[]} />);
+  const html = renderToHtml(<Attachments items={[]} />);
   expect(html).toContain('aria-label="Message attachments"');
   expect(html).not.toContain("<a ");
   expect(html).toContain('role="group"');
@@ -253,12 +253,12 @@ test("unthemed composer preserves caller events, input semantics and disabled co
 });
 
 test("an activating row is one button and never discloses, even when both modes are asked for", () => {
-  const activating = renderToHtml(<ChatToolCall tool="Run command" onActivate={() => {}} />);
+  const activating = renderToHtml(<Tool tool="Run command" onActivate={() => {}} />);
   expect(activating).toContain('data-tool-interactive="true"');
-  expect(activating).toContain('<button type="button" data-slot="chat-tool-call-header">');
+  expect(activating).toContain('<button type="button" data-slot="tool-header">');
   expect(activating).not.toContain("data-tool-collapsible");
   expect(activating).not.toContain("<details");
-  const both = renderToHtml(<ChatToolCall tool="Read" collapsible onActivate={() => {}} />);
+  const both = renderToHtml(<Tool tool="Read" collapsible onActivate={() => {}} />);
   expect(both).not.toContain("<details");
   expect(both).not.toContain("data-tool-collapsible");
 });

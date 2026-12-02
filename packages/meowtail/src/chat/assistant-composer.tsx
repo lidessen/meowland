@@ -11,7 +11,7 @@ import {
   createChatComposerController,
 } from "./prompt-input";
 import type { AssistantViewBinding } from "./assistant-controller";
-import { ChatAttachments } from "./attachments";
+import { Attachments } from "./attachments";
 import { IconButton } from "../components/icon-button";
 import {
   Select,
@@ -304,7 +304,7 @@ export function AssistantComposer(
         triggers={options.composerTriggers}
       >
         <PromptInputAttachments>
-          <ChatAttachments
+          <Attachments
             hidden={derived(() => draft.value.attachments.length === 0)}
             items={derived(() =>
               draft.value.attachments.map((attachment) => ({

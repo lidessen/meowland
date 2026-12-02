@@ -5,9 +5,9 @@ import { derived, signal, unwrap, type ReadableSignal, type Signal } from "meowj
 import { Fragment } from "meowjsx";
 import { Message, MessageActionGroup, MessageHeader } from "./message";
 import { ChatBubble } from "./bubble";
-import { ChatAttachments } from "./attachments";
-import { ChatToolCall } from "./tool-call";
-import { ChatTask } from "./task";
+import { Attachments } from "./attachments";
+import { Tool } from "./tool";
+import { Task } from "./task";
 import {
   ProcessGroup,
   ProcessGroupBody,
@@ -108,7 +108,7 @@ export function AssistantPartView(
   } else if (initial.kind === "tool") {
     const tool = () => value.value as typeof initial;
     fallback = (
-      <ChatToolCall
+      <Tool
         icon={initial.icon}
         tool={derived(() => tool().label)}
         summary={derived(() => tool().summary)}
@@ -145,7 +145,7 @@ export function AssistantPartView(
   } else if (initial.kind === "task") {
     const task = () => value.value as typeof initial;
     fallback = (
-      <ChatTask
+      <Task
         title={derived(() => task().title)}
         status={derived(() => task().status)}
         statusLabel={derived(() => task().statusLabel)}
@@ -155,7 +155,7 @@ export function AssistantPartView(
         progress={derived(() => task().progress)}
       >
         <AssistantSteps steps={derived(() => task().steps ?? [])} />
-      </ChatTask>
+      </Task>
     );
   } else if (initial.kind === "process") {
     const processPart = () => value.value as typeof initial;
@@ -189,8 +189,7 @@ export function AssistantPartView(
         language={derived(() => (value.value as typeof initial).language)}
       />
     );
-  } else
-    fallback = <ChatAttachments items={derived(() => (value.value as typeof initial).items)} />;
+  } else fallback = <Attachments items={derived(() => (value.value as typeof initial).items)} />;
   return (
     <div data-assistant-part-id={initial.id} data-kind={initial.kind} ref={context.parts.root}>
       {custom ? derived(() => unwrap(custom) ?? fallback) : fallback}

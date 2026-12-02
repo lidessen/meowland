@@ -60,7 +60,7 @@ Model selection, files, paths, URLs, callback names, and UI state grant no backe
 
 ## Standard Agent content
 
-The `tool` part reuses `ChatToolCall` by default: action and target, explicit execution state, lazy input/output, outputSummary,
+The `tool` part reuses `Tool` by default: action and target, explicit execution state, lazy input/output, outputSummary,
 long-result window, and default expansion. outputSummary appears only in the expanded body; the collapsed summary uses summary.
 `canRetry/canCancel` only decide whether the corresponding entry exists and grant no execution permission.
 `retryDisabled/cancelDisabled` only disable entries; `onToolAction(messageId, partId, action)`
@@ -68,11 +68,11 @@ notifies the host of a retry or cancel intent; it does not execute the tool or s
 global stop/interrupt should be placed by the host outside the collapsible region in headerActions, composerTrailing, or an ordinary action group. A missing tool state uses unknown,
 and neither missing output nor an unanswered public reply is automatically treated as failure.
 
-The `task` part reuses `ChatTask`; execution state, executionText, replyText, and labeled progress are each provided by the host,
+The `task` part reuses `Task`; execution state, executionText, replyText, and labeled progress are each provided by the host,
 and existing process steps can be attached. Execution success and "public reply not yet received" can coexist.
 Stable ids and kinds for the same message/part preserve the component instance, native expansion, and focus; immutable data updates are enough,
 and the whole conversation does not need to be recreated. defaultOpen only means initially expanded; later output updates do not force it to collapse again.
 
 See [Agent components](AGENT-COMPONENTS.md) for the standard composition and the full capability matrix. This round also extends typed JSX/Assistant parts and the finite tool/task schema and onToolAction action of the existing AssistantView JSON catalog.
-JSON still provides no separate ChatTask/ChatToolCall entry, recursive task tree, arbitrary object interpretation, execution protocol, or requirement to disclose private reasoning;
+JSON still provides no separate Task/Tool entry, recursive task tree, arbitrary object interpretation, execution protocol, or requirement to disclose private reasoning;
 see the [JSON contract](JSON.md) for the exact fields.

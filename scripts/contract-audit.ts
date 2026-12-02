@@ -124,11 +124,11 @@ const featureBoolean =
  * explain each entry in CONTRACT.md "Exceptions":
  * - `CodeBlock.showLineNumbers`: the numbers are generated gutter content of the same code
  *   surface, not an element a host composes.
- * - `ChatToolCall.collapsible`: it toggles the presentation of parts the row already has.
+ * - `Tool.collapsible`: it toggles the presentation of parts the row already has.
  */
 export const featureBooleanAllowlist: ReadonlySet<string> = new Set([
   "CodeBlock.showLineNumbers",
-  "ChatToolCall.collapsible",
+  "Tool.collapsible",
 ]);
 
 /**

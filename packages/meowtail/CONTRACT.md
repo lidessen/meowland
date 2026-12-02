@@ -207,7 +207,7 @@ Two feature booleans stay, and `scripts/contract-audit.ts` allows exactly these 
 
 - `CodeBlock.showLineNumbers`: the line numbers are generated gutter content of the same code
   surface, not an element a host composes or replaces, so there is no part to render for them.
-- `ChatToolCall.collapsible`: collapsing a tool call toggles the presentation of parts the row
+- `Tool.collapsible`: collapsing a tool call toggles the presentation of parts the row
   already has (its header, input and output); it adds and removes no element of its own.
 
 Any other `searchable`, `clearable`, `collapsible`, `closable`, `copyable`, `expandable`,

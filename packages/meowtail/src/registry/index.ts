@@ -17,7 +17,7 @@ export const MeowtailComponent = {
   Toggle: "toggle",
   ImagePreview: "image-preview",
   SegmentedControl: "segmented-control",
-  TextShimmer: "text-shimmer",
+  Shimmer: "shimmer",
   RiskConfirmation: "risk-confirmation",
   AlertDialog: "alert-dialog",
   WebBlock: "web-block",
@@ -93,7 +93,7 @@ export const MeowtailComponent = {
   Text: "text",
   Prose: "prose",
   TaskList: "task-list",
-  ChatReasoning: "chat-reasoning",
+  Reasoning: "reasoning",
   NativeSelect: "native-select",
   Select: "select",
   RadioGroup: "radio-group",
@@ -115,9 +115,9 @@ export const MeowtailComponent = {
   NavItem: "nav-item",
   ChatFrame: "chat-frame",
   AssistantView: "assistant-view",
-  ChatAttachments: "chat-attachments",
+  Attachments: "attachments",
   ChatProcess: "chat-process",
-  ChatQuestion: "chat-question",
+  Question: "question",
   ChatSources: "chat-sources",
   ChatHeader: "chat-header",
   ChatStatus: "chat-status",
@@ -129,8 +129,8 @@ export const MeowtailComponent = {
   MessageActions: "message-actions",
   PromptInput: "prompt-input",
   ComposerPanel: "composer-panel",
-  ChatToolCall: "chat-tool-call",
-  ChatTask: "chat-task",
+  Tool: "tool",
+  Task: "task",
   StatusDot: "status-dot",
   Status: "status",
   Tag: "tag",
@@ -179,7 +179,7 @@ export const meowtailComponents = [
   Components.Toggle,
   Components.ImagePreview,
   Components.SegmentedControl,
-  Components.TextShimmer,
+  Components.Shimmer,
   Components.RiskConfirmation,
   Components.AlertDialog,
   Components.WebBlock,
@@ -213,7 +213,7 @@ export const meowtailComponents = [
   Components.CodeBlock,
   Components.MermaidDiagram,
   Components.RadioGroup,
-  Chat.ChatQuestion,
+  Chat.Question,
   Components.Item,
   Chat.ChatBubble,
   Chat.Conversation,
@@ -284,9 +284,9 @@ export const meowtailComponents = [
   AssistantMarkdown,
   AssistantComposer,
   AssistantQuestionView,
-  Chat.ChatAttachments,
+  Chat.Attachments,
   Chat.ChatProcess,
-  Chat.ChatReasoning,
+  Chat.Reasoning,
   Chat.ChatSources,
   Chat.ChatHeader,
   Chat.ChatStatus,
@@ -298,8 +298,8 @@ export const meowtailComponents = [
   Chat.MessageActions,
   Chat.PromptInput,
   Chat.ComposerPanel,
-  Chat.ChatToolCall,
-  Chat.ChatTask,
+  Chat.Tool,
+  Chat.Task,
   Components.StatusDot,
   Components.Status,
   Components.Tag,
@@ -358,8 +358,8 @@ declare module "meowjsx" {
     "segmented-control": {
       parts: ComponentParts<typeof import("../components/segmented-control").SegmentedControl>;
     };
-    "text-shimmer": {
-      parts: ComponentParts<typeof import("../components/text-shimmer").TextShimmer>;
+    shimmer: {
+      parts: ComponentParts<typeof import("../components/shimmer").Shimmer>;
     };
     "risk-confirmation": {
       parts: ComponentParts<typeof import("../components/risk-confirmation").RiskConfirmation>;
@@ -471,7 +471,7 @@ declare module "meowjsx" {
     text: { parts: ComponentParts<typeof import("../components/text").Text> };
     prose: { parts: ComponentParts<typeof import("../components/prose").Prose> };
     "task-list": { parts: ComponentParts<typeof import("../components/task-list").TaskList> };
-    "chat-reasoning": { parts: ComponentParts<typeof import("../chat/reasoning").ChatReasoning> };
+    reasoning: { parts: ComponentParts<typeof import("../chat/reasoning").Reasoning> };
     "native-select": {
       parts: ComponentParts<typeof import("../components/native-select").NativeSelect>;
     };
@@ -507,11 +507,11 @@ declare module "meowjsx" {
       parts: ComponentParts<typeof import("../chat/conversation").ConversationLatest>;
     };
     "assistant-view": { parts: ComponentParts<typeof import("../chat/assistant").AssistantView> };
-    "chat-attachments": {
-      parts: ComponentParts<typeof import("../chat/attachments").ChatAttachments>;
+    attachments: {
+      parts: ComponentParts<typeof import("../chat/attachments").Attachments>;
     };
     "chat-process": { parts: ComponentParts<typeof import("../chat/process").ChatProcess> };
-    "chat-question": { parts: ComponentParts<typeof import("../chat/question").ChatQuestion> };
+    question: { parts: ComponentParts<typeof import("../chat/question").Question> };
     "chat-sources": { parts: ComponentParts<typeof import("../chat/sources").ChatSources> };
     "chat-header": { parts: ComponentParts<typeof import("../chat/header").ChatHeader> };
     "chat-status": { parts: ComponentParts<typeof import("../chat/status").ChatStatus> };
@@ -535,8 +535,8 @@ declare module "meowjsx" {
     "composer-panel": {
       parts: ComponentParts<typeof import("../chat/composer-panel").ComposerPanel>;
     };
-    "chat-tool-call": { parts: ComponentParts<typeof import("../chat/tool-call").ChatToolCall> };
-    "chat-task": { parts: ComponentParts<typeof import("../chat/task").ChatTask> };
+    tool: { parts: ComponentParts<typeof import("../chat/tool").Tool> };
+    task: { parts: ComponentParts<typeof import("../chat/task").Task> };
     "status-dot": { parts: ComponentParts<typeof import("../components/status-dot").StatusDot> };
     status: { parts: ComponentParts<typeof import("../components/status").Status> };
     tag: { parts: ComponentParts<typeof import("../components/tag").Tag> };

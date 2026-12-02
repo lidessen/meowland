@@ -9,7 +9,7 @@ import {
   SegmentedControlItem,
   SegmentedControlItemLabel,
 } from "../../../src/components/segmented-control";
-import { TextShimmer } from "../../../src/components/text-shimmer";
+import { Shimmer } from "../../../src/components/shimmer";
 import {
   RiskConfirmation,
   RiskConfirmationAction,
@@ -64,7 +64,7 @@ test("segmented choices are radios and refuse disabled or unchanged requests", (
 });
 test("shimmer keeps its accessible text and marks the copy inert", () => {
   const html = createWebRenderer(createRuntime()).renderToHtml(
-    <TextShimmer text="Processing content" active />,
+    <Shimmer text="Processing content" active />,
   );
   expect(html).toContain('data-pending=""');
   expect(html).toContain('aria-hidden="true"');
@@ -91,11 +91,11 @@ test("external form and field name reach every segmented radio", () => {
 });
 test("nested shimmer fragments share one inert sweep", () => {
   const html = createWebRenderer(createRuntime()).renderToHtml(
-    <TextShimmer active>
-      <TextShimmer text="Checking" />
+    <Shimmer active>
+      <Shimmer text="Checking" />
       {" · "}
-      <TextShimmer text="src" />
-    </TextShimmer>,
+      <Shimmer text="src" />
+    </Shimmer>,
   );
   expect(html.match(/aria-hidden="true"/g)?.length).toBe(1);
   expect(html.match(/data-pending=""/g)?.length).toBe(1);

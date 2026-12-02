@@ -4,7 +4,7 @@ import { Icon } from "../icons/icon";
 import { workStatusLabel } from "../shared/work-status";
 import type { WorkStatus } from "./status-dot";
 import { Tag } from "./tag";
-import { TextShimmer } from "./text-shimmer";
+import { Shimmer } from "./shimmer";
 
 /** Explicit host progress for the step that is running. */
 export interface TaskListProgress {
@@ -62,7 +62,7 @@ function checkedProgress(value: TaskListProgress | undefined): number | undefine
 
 /**
  * An ordered plan of host-reported steps that an agent works through. It is not
- * executable and not a ChatTask record: the host owns every state, and the list
+ * executable and not a Task record: the host owns every state, and the list
  * only shows them. Markers, strikethrough and the shimmer are visual; each row
  * also carries its state as text for assistive technology.
  */
@@ -84,7 +84,7 @@ export function TaskList(
         <li data-status={status} ref={context.parts.item}>
           <span aria-hidden="true" ref={context.parts.itemMarker} />
           <span ref={context.parts.label}>
-            <TextShimmer
+            <Shimmer
               text={derived(() => entry.value.label)}
               active={derived(() => status.value === "running")}
             />

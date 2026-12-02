@@ -48,12 +48,12 @@ import {
   WorkCardAction,
 } from "../../../src/components";
 import {
-  ChatAttachments,
+  Attachments,
   PromptInput,
   Conversation,
   MessageList,
-  ChatQuestion,
-  ChatQuestionEyebrow,
+  Question,
+  QuestionEyebrow,
   ChatSources,
 } from "../../../src/chat";
 import { mountComponent } from "./mount";
@@ -254,9 +254,9 @@ test("block, list and form copy come from labels", () => {
 });
 
 test("chat copy comes from labels", () => {
-  const attachments = (labels?: Parameters<typeof ChatAttachments>[0]["labels"]) =>
+  const attachments = (labels?: Parameters<typeof Attachments>[0]["labels"]) =>
     html(
-      <ChatAttachments
+      <Attachments
         labels={labels}
         items={[
           {
@@ -303,9 +303,9 @@ test("chat copy comes from labels", () => {
 
   const question = (labels?: { eyebrow?: string }) =>
     html(
-      <ChatQuestion labels={labels}>
-        <ChatQuestionEyebrow />
-      </ChatQuestion>,
+      <Question labels={labels}>
+        <QuestionEyebrow />
+      </Question>,
     );
   expect(question()).toContain("Needs your answer");
   expect(question({ eyebrow: "Question" })).toContain("Question");

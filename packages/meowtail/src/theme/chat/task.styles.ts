@@ -2,11 +2,11 @@ import { css, parts } from "meowcss/meowjsx";
 
 import { uiTokens } from "../tokens";
 
-import type { ChatTask } from "../../chat/task";
-const chatTaskPartRefs = parts<typeof ChatTask>("chat-task");
-const part = (name: keyof typeof chatTaskPartRefs) => chatTaskPartRefs[name];
+import type { Task } from "../../chat/task";
+const taskPartRefs = parts<typeof Task>("task");
+const part = (name: keyof typeof taskPartRefs) => taskPartRefs[name];
 
-export const chatTaskStyles = css`
+export const taskStyles = css`
   ${part("root")} {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

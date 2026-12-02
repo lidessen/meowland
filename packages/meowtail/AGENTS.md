@@ -185,7 +185,7 @@ sits on by one cue: a fill step or an edge. A new component picks a rung; it nev
 | --------- | ----------------- | ---------------------------------------------------- | ------------------------------------------------------------- |
 | `canvas`  | #fafafa / #121212 | regions split by `line.edge`, no new fill            | page ground, sidebars, headers, AppBar                        |
 | `reading` | #fff / #121212    | none                                                 | the full-bleed chat transcript                                |
-| `raised`  | #fff / #1a1a1a    | `line.edge`; `shadow.raised` (none in light)         | Card, ListGroup, Table, TaskList, ChatQuestion                |
+| `raised`  | #fff / #1a1a1a    | `line.edge`; `shadow.raised` (none in light)         | Card, ListGroup, Table, TaskList, Question                    |
 | `overlay` | #fff / #202020    | `shadow.float` (ring + drop)                         | Dialog, Modal, Popover, Menu, HoverCard, Toast                |
 | `fill`    | #f2f2f2 / #242424 | none (the composer is the exception: it is operated) | code, chips, tracks, avatars, bubbles, ProcessGroup, composer |
 | `field`   | #fff / #161616    | `line.control`, `line.controlHover` on hover         | Input, NativeSelect, Select, SearchInput                      |
@@ -213,7 +213,7 @@ primary and danger fills, `shadow.thumb` for selected thumbs and `shadow.float` 
 floating. Disabled controls drop their shadow. Pressed actions settle by half a pixel. Every grey is
 a true neutral. Edges are 1px, never half-pixel lines, which blur on ordinary screens. A quieter
 state of the same thing (a finished step, a waiting step) fades its ink with `color-mix` instead of
-switching to another grey. Activity is a band of full ink sweeping across muted text (TextShimmer),
+switching to another grey. Activity is a band of full ink sweeping across muted text (Shimmer),
 not a color. Button labels are 500 weight; titles at `type.title` and above use -0.01em tracking.
 
 Group labels share one small-caps role: `type.micro`, weight 500, 0.04em tracking, uppercase,
@@ -426,7 +426,7 @@ relationships, not numbers; values come from `uiTokens`.
 - **Label every group.** When a region shows more than one group of things (variants, states,
   settings), each group gets an eyebrow label; groups sit a panel step apart.
 - **Actions sit in a row that fits or stacks whole.** A row of buttons is an `ActionRow` (or a
-  container that already is one: `CardFooter`, `DialogFooter`, `ChatQuestion` actions). It stays on
+  container that already is one: `CardFooter`, `DialogFooter`, `Question` actions). It stays on
   one line while it fits; otherwise every text action becomes a full-width line and icon actions stay
   together, never a ragged wrap or an orphan. One primary action per row, last in DOM order, which is
   also the visual and focus order; group actions by intent rather than interleaving them. Header

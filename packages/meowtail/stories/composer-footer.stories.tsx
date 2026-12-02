@@ -3,7 +3,7 @@ import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import {
   Button,
-  ChatAttachments,
+  Attachments,
   PromptInput,
   ChatStatus,
   Select,
@@ -130,7 +130,7 @@ export const ComposerFooterStory = defineStory({
             <PromptInputTrailing>{trailing}</PromptInputTrailing>
             <PromptInputAttachments>
               <div hidden={attachmentsHidden}>
-                <ChatAttachments
+                <Attachments
                   items={[
                     {
                       id: "notes",

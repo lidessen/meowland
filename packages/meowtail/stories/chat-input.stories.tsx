@@ -4,7 +4,7 @@ import { defineStory } from "meowbook";
 import {
   ActionRow,
   Button,
-  ChatAttachments,
+  Attachments,
   PromptInput,
   Dialog,
   DialogContent,
@@ -99,7 +99,7 @@ export const ComposerAttachments = defineStory({
     };
     const refresh = () => {
       attachments.value = files.length ? (
-        <ChatAttachments
+        <Attachments
           aria-label="Pending attachments"
           items={files.map((file) => ({
             ...file,
@@ -234,10 +234,10 @@ export const ComposerAttachments = defineStory({
 
 export const SentAttachments = defineStory({
   id: "attachments-sent",
-  title: "Chat Attachments · Sent images and files",
+  title: "Attachments · Sent images and files",
   group: "Agent and conversation",
   groupOrder: 90,
-  component: "ChatAttachments",
+  component: "Attachments",
   variant: "Sent materials",
   description:
     "Images and files in a sent message: open an image to see it whole, or download a file. Nothing can be removed once it is sent.",
@@ -249,7 +249,7 @@ export const SentAttachments = defineStory({
           The attachments are the basis for this discussion. Open the image to see its original
           proportions, and download the record to revisit the checked items.
         </p>
-        <ChatAttachments aria-label="Sent materials" items={sampleFiles} />
+        <Attachments aria-label="Sent materials" items={sampleFiles} />
       </Stack>
     </Measure>
   ),

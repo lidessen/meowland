@@ -2,13 +2,13 @@ import { h } from "meowjsx";
 import { defineStory } from "meowbook";
 import {
   Button,
-  ChatQuestion,
-  ChatQuestionActions,
-  ChatQuestionContent,
-  ChatQuestionDescription,
-  ChatQuestionEyebrow,
-  ChatQuestionFeedback,
-  ChatQuestionTitle,
+  Question,
+  QuestionActions,
+  QuestionContent,
+  QuestionDescription,
+  QuestionEyebrow,
+  QuestionFeedback,
+  QuestionTitle,
   RadioGroup,
   RadioGroupLabel,
   RadioGroupItem,
@@ -18,12 +18,12 @@ import {
 } from "meowtail";
 import { Note } from "./specimen";
 
-export const ChatQuestionStory = defineStory({
+export const QuestionStory = defineStory({
   id: "chat-question",
-  title: "Chat Question · Choices and a written answer",
+  title: "Question · Choices and a written answer",
   group: "Agent and conversation",
   groupOrder: 90,
-  component: "ChatQuestion",
+  component: "Question",
   variant: "Interactive question",
   description:
     "The question comes first with its options in view. Choosing an option does not send it; the answer goes only when you submit, and switching to a written answer keeps what you typed.",
@@ -37,15 +37,15 @@ export const ChatQuestionStory = defineStory({
   ],
   render: () => (
     <form data-question-form>
-      <ChatQuestion questionId="restart-question">
-        <ChatQuestionEyebrow />
-        <ChatQuestionTitle>
+      <Question questionId="restart-question">
+        <QuestionEyebrow />
+        <QuestionTitle>
           Before you chose to retry, had the Meowland host already been rebuilt or restarted?
-        </ChatQuestionTitle>
-        <ChatQuestionDescription>
+        </QuestionTitle>
+        <QuestionDescription>
           The Cell retry still did not succeed, so the current host state needs confirmation.
-        </ChatQuestionDescription>
-        <ChatQuestionContent>
+        </QuestionDescription>
+        <QuestionContent>
           <div data-question-choices>
             <RadioGroup
               id="restart-choice"
@@ -93,8 +93,8 @@ export const ChatQuestionStory = defineStory({
             />
           </div>
           <Note data-question-feedback role="status" hidden />
-        </ChatQuestionContent>
-        <ChatQuestionActions>
+        </QuestionContent>
+        <QuestionActions>
           {[
             <Button type="submit">Submit answer</Button>,
             <Button variant="quiet" size="small" data-question-mode>
@@ -104,8 +104,8 @@ export const ChatQuestionStory = defineStory({
               Cancel question
             </Button>,
           ]}
-        </ChatQuestionActions>
-      </ChatQuestion>
+        </QuestionActions>
+      </Question>
     </form>
   ),
   setup({ root, onCleanup, report }) {
@@ -152,25 +152,25 @@ export const ChatQuestionStory = defineStory({
   },
 });
 
-export const ChatQuestionConflictStory = defineStory({
+export const QuestionConflictStory = defineStory({
   id: "chat-question-conflict",
-  title: "Chat Question · Long content and conflict feedback",
+  title: "Question · Long content and conflict feedback",
   group: "Agent and conversation",
   groupOrder: 90,
-  component: "ChatQuestion",
+  component: "Question",
   variant: "Static conflict feedback",
   description:
     "A long question with long options, and the notice shown when the question changes before your answer is sent: the answer is kept so you can copy it.",
   covers: ["long question", "long options", "static conflict feedback"],
   render: () => (
-    <ChatQuestion questionId="conflict-question">
-      <ChatQuestionEyebrow />
-      <ChatQuestionTitle>
+    <Question questionId="conflict-question">
+      <QuestionEyebrow />
+      <QuestionTitle>
         The service still returns 503. If the host cannot be restarted for now, do you want to
         preserve the current state and keep investigating, or look at the component source and
         verification notes that are already done?
-      </ChatQuestionTitle>
-      <ChatQuestionContent>
+      </QuestionTitle>
+      <QuestionContent>
         <RadioGroup
           id="long-answer"
           name="longAnswer"
@@ -201,20 +201,20 @@ export const ChatQuestionConflictStory = defineStory({
             </RadioGroupItem>
           ))}
         </RadioGroup>
-      </ChatQuestionContent>
-      <ChatQuestionFeedback>
+      </QuestionContent>
+      <QuestionFeedback>
         The question was updated and this answer has not been submitted. The content is kept; you
         can copy it and then read the new question.
-      </ChatQuestionFeedback>
-      <ChatQuestionActions>
+      </QuestionFeedback>
+      <QuestionActions>
         {[
           <Button>View new question</Button>,
           <Button variant="quiet" size="small">
             Copy answer
           </Button>,
         ]}
-      </ChatQuestionActions>
-    </ChatQuestion>
+      </QuestionActions>
+    </Question>
   ),
 });
 

@@ -17,7 +17,7 @@ import {
   DialogHeaderDescription,
   DialogHeaderIdentity,
   DialogFooter,
-  ChatAttachments,
+  Attachments,
   PromptInput,
   ChatFrame,
   ChatHeader,
@@ -30,7 +30,7 @@ import {
   ChatProcess,
   ChatSources,
   ChatStatus,
-  ChatToolCall,
+  Tool,
   Field,
   FieldControl,
   FieldError,
@@ -43,7 +43,7 @@ import {
   Separator,
   Status,
   Toolbar,
-  ChatToolCallDetail,
+  ToolDetail,
   PromptInputHint,
   PageFrameHeader,
 } from "meowtail";
@@ -398,16 +398,12 @@ export const DesignLanguageStory = defineStory({
                     conversation uses a little more reading space than the surrounding controls.
                   </p>
                   <ChatProcess summary="Checked 3 kinds of components">
-                    <ChatToolCall
-                      icon="file-text"
-                      tool="Calibrate component boundaries"
-                      status="success"
-                    >
-                      <ChatToolCallDetail>
+                    <Tool icon="file-text" tool="Calibrate component boundaries" status="success">
+                      <ToolDetail>
                         Structure, state and accessibility come from components; size, material and
                         motion come from themes.
-                      </ChatToolCallDetail>
-                    </ChatToolCall>
+                      </ToolDetail>
+                    </Tool>
                   </ChatProcess>
                   <MessageActionGroup>
                     <MessageActions>
@@ -500,18 +496,12 @@ export const ContentCarriersStory = defineStory({
   variant: "Attachments and sources",
   description:
     "Images are recognized by thumbnail and files show name and size; detailed process and sources expand on demand.",
-  covers: [
-    "ChatAttachments",
-    "ChatSources",
-    "ChatToolCall",
-    "running / waiting / error",
-    "long names",
-  ],
+  covers: ["Attachments", "ChatSources", "Tool", "running / waiting / error", "long names"],
   render() {
     const controller = createDialogController();
     return (
       <div className="workshop-composition">
-        <ChatAttachments
+        <Attachments
           items={[
             {
               id: "image",
@@ -570,22 +560,20 @@ export const ContentCarriersStory = defineStory({
             </DialogPanel>
           </DialogContent>
         </Dialog>
-        <ChatToolCall icon="file-text" tool="Check component states" status="running">
-          <ChatToolCallDetail>
-            This is a fixed-state example; no background task runs.
-          </ChatToolCallDetail>
-        </ChatToolCall>
-        <ChatToolCall
+        <Tool icon="file-text" tool="Check component states" status="running">
+          <ToolDetail>This is a fixed-state example; no background task runs.</ToolDetail>
+        </Tool>
+        <Tool
           icon="file-text"
           tool="Waiting to confirm the change scope"
           status="waiting"
           collapsible
         >
           <p>The component contract stays stable, and themes can evolve independently.</p>
-        </ChatToolCall>
-        <ChatToolCall icon="network" tool="Example connection lost" status="error">
-          <ChatToolCallDetail>Input is kept; retry once the connection returns.</ChatToolCallDetail>
-        </ChatToolCall>
+        </Tool>
+        <Tool icon="network" tool="Example connection lost" status="error">
+          <ToolDetail>Input is kept; retry once the connection returns.</ToolDetail>
+        </Tool>
         <ChatSources
           items={[
             {

@@ -9,7 +9,7 @@ import {
   SegmentedControlList,
   SegmentedControlItem,
   SegmentedControlItemLabel,
-  TextShimmer,
+  Shimmer,
   RiskConfirmation,
   RiskConfirmationAction,
   AlertDialogContent,
@@ -150,12 +150,12 @@ export const SelectionFeedbackStory = defineStory({
         >
           Toggle selection lock
         </Button>
-        <TextShimmer text="Reading the file content" active={active} />
-        <TextShimmer active={active} className="compound-shimmer">
-          <TextShimmer text="Checking" />
+        <Shimmer text="Reading the file content" active={active} />
+        <Shimmer active={active} className="compound-shimmer">
+          <Shimmer text="Checking" />
           {" · "}
-          <TextShimmer text="src/components" />
-        </TextShimmer>
+          <Shimmer text="src/components" />
+        </Shimmer>
         <Button
           variant="quiet"
           onClick={() => {

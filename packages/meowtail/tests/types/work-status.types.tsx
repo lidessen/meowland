@@ -14,7 +14,7 @@ import {
   TimelineItemTitle,
   TimelineItemStatus,
 } from "../../src/components";
-import { ChatTask, ChatToolCall } from "../../src/chat";
+import { Task, Tool } from "../../src/chat";
 
 const work = signal<WorkStatus>("returned");
 const accepted = (
@@ -35,19 +35,19 @@ const accepted = (
         </TimelineItemHead>
       </TimelineItemContent>
     </TimelineItem>
-    <ChatTask title="Review" status="canceled" />
-    <ChatToolCall tool="Read" status="warning" />
+    <Task title="Review" status="canceled" />
+    <Tool tool="Read" status="warning" />
   </div>
 );
 void accepted;
 // @ts-expect-error Legacy tone names are not work statuses.
 const oldTone = <Status status="processing">Running</Status>;
 // @ts-expect-error The prior completion alias is no longer a work status.
-const oldCompletion = <ChatToolCall tool="Read" status="complete" />;
+const oldCompletion = <Tool tool="Read" status="complete" />;
 // @ts-expect-error A work status is not the card's display text.
 const displayAsStatus = <WorkCard status="Waiting for reply" />;
 // @ts-expect-error The old state prop is not a work status carrier.
-const oldProp = <ChatTask title="Review" state="running" />;
+const oldProp = <Task title="Review" state="running" />;
 // @ts-expect-error Card markup is composed with parts.
 const oldCardMarkup = <WorkCard title="Review" />;
 void [oldTone, oldCompletion, displayAsStatus, oldProp, oldCardMarkup];

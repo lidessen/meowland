@@ -3,7 +3,7 @@ import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import {
   Button,
-  ChatTask,
+  Task,
   Inline,
   ResourceLink,
   ResourceLinkIcon,
@@ -13,11 +13,11 @@ import {
   ResourceLinkTrailing,
   Stack,
   type WorkStatus,
-  type ChatTaskProgress,
-  ChatTaskFooter,
+  type TaskProgress,
+  TaskFooter,
 } from "meowtail";
 
-export const ChatTaskFixture = defineStory({
+export const TaskFixture = defineStory({
   id: "chat-task-boundaries",
   title: "Task record boundaries",
   render: () => {
@@ -25,10 +25,10 @@ export const ChatTaskFixture = defineStory({
     const status = signal("Queued for an available worker · Waiting for an available reviewer");
     const execution = signal<string | undefined>(undefined);
     const reply = signal<string | undefined>(undefined);
-    const progress = signal<ChatTaskProgress | undefined>(undefined);
+    const progress = signal<TaskProgress | undefined>(undefined);
     const feedback = signal("");
     return (
-      <Stack style="width:min(100%,620px)" data-chat-task-fixture>
+      <Stack style="width:min(100%,620px)" data-task-fixture>
         <Inline>
           <Button
             onClick={() => {
@@ -56,7 +56,7 @@ export const ChatTaskFixture = defineStory({
             Complete execution
           </Button>
         </Inline>
-        <ChatTask
+        <Task
           title={"Review the shared component contract · Checking composition boundaries and long titles ".repeat(
             3,
           )}
@@ -69,7 +69,7 @@ export const ChatTaskFixture = defineStory({
           replyText={reply}
           progress={progress}
         >
-          <ChatTaskFooter>
+          <TaskFooter>
             <Button
               size="small"
               onClick={() => (feedback.value = "Retry intent delivered to the host.")}
@@ -82,19 +82,19 @@ export const ChatTaskFixture = defineStory({
             >
               Cancel task
             </Button>
-          </ChatTaskFooter>
+          </TaskFooter>
 
-          <ChatTask
+          <Task
             title={"SubtaskIdentifier".repeat(12)}
             status="waiting"
             statusLabel={"WaitingForTheSourceOwner".repeat(6)}
             description="Waiting for a source owner is not an execution failure."
           >
-            <ChatTaskFooter>
+            <TaskFooter>
               <Button size="small" onClick={() => (feedback.value = "Opened child task.")}>
                 Open child task
               </Button>
-            </ChatTaskFooter>
+            </TaskFooter>
 
             <ResourceLink render={(part) => <a {...part} href="#task-review-notes" />}>
               <ResourceLinkIcon />
@@ -104,8 +104,8 @@ export const ChatTaskFixture = defineStory({
               </ResourceLinkCopy>
               <ResourceLinkTrailing />
             </ResourceLink>
-          </ChatTask>
-        </ChatTask>
+          </Task>
+        </Task>
         <p role="status">{feedback}</p>
       </Stack>
     );

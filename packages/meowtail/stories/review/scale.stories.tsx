@@ -8,11 +8,11 @@ import {
   CardDescription,
   CardContent,
   CardFooter,
-  ChatQuestion,
-  ChatQuestionActions,
-  ChatQuestionContent,
-  ChatQuestionEyebrow,
-  ChatQuestionTitle,
+  Question,
+  QuestionActions,
+  QuestionContent,
+  QuestionEyebrow,
+  QuestionTitle,
   RadioGroup,
   RadioGroupLabel,
   RadioGroupItem,
@@ -107,10 +107,10 @@ export const ScaleStory = defineStory({
             <Button variant="quiet">Restore defaults</Button>
           </CardFooter>
         </Card>
-        <ChatQuestion questionId="scale-question">
-          <ChatQuestionEyebrow />
-          <ChatQuestionTitle>How should this question be handled next?</ChatQuestionTitle>
-          <ChatQuestionContent>
+        <Question questionId="scale-question">
+          <QuestionEyebrow />
+          <QuestionTitle>How should this question be handled next?</QuestionTitle>
+          <QuestionContent>
             <RadioGroup id="scale-choice">
               <RadioGroupLabel data-hidden="true">How to proceed</RadioGroupLabel>
               {[
@@ -132,15 +132,15 @@ export const ScaleStory = defineStory({
                 </RadioGroupItem>
               ))}
             </RadioGroup>
-          </ChatQuestionContent>
-          <ChatQuestionActions>
+          </QuestionContent>
+          <QuestionActions>
             {[
               <Button>Submit answer</Button>,
               <Button variant="quiet">Answer in text</Button>,
               <Button variant="quiet">Cancel question</Button>,
             ]}
-          </ChatQuestionActions>
-        </ChatQuestion>
+          </QuestionActions>
+        </Question>
       </Stack>
     </Measure>
   ),

@@ -1,13 +1,13 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Button, TextShimmer } from "meowtail";
+import { Button, Shimmer } from "meowtail";
 import { Specimen, Specimens } from "./specimen";
 
-export const TextShimmerStory = defineStory({
+export const ShimmerStory = defineStory({
   id: "text-shimmer",
-  title: "Text Shimmer · Activity cue",
-  component: "TextShimmer",
+  title: "Shimmer · Activity cue",
+  component: "Shimmer",
   group: "Feedback and labels",
   groupOrder: 80,
   description: "A host-controlled sweep adds an activity cue to readable text.",
@@ -17,7 +17,7 @@ export const TextShimmerStory = defineStory({
     return (
       <Specimens>
         <Specimen label="Activity" align="start">
-          <TextShimmer text="Checking the project" active={active} />
+          <Shimmer text="Checking the project" active={active} />
           <Button
             variant="outline"
             onClick={() => {
@@ -28,12 +28,12 @@ export const TextShimmerStory = defineStory({
           </Button>
         </Specimen>
         <Specimen label="Nested fragments" align="start">
-          <TextShimmer active>
-            <TextShimmer text="Reading" /> project notes
-          </TextShimmer>
+          <Shimmer active>
+            <Shimmer text="Reading" /> project notes
+          </Shimmer>
         </Specimen>
         <Specimen label="Inactive" align="start">
-          <TextShimmer text="Ready to begin" />
+          <Shimmer text="Ready to begin" />
         </Specimen>
       </Specimens>
     );

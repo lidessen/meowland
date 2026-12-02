@@ -3,7 +3,7 @@ import type { TokenSet } from "meowcss";
 import { assistantStyles } from "./chat/assistant.styles";
 import { scrollAreaStyles } from "./components/scroll-area.styles";
 import { stateBadgeStyles } from "./shared/state-badge.styles";
-import { chatTaskStyles } from "./chat/task.styles";
+import { taskStyles } from "./chat/task.styles";
 import { baseStyles, foundationStyles, cornerShapeStyles } from "./base.styles";
 import { toggleStyles } from "./components/toggle.styles";
 import { imagePreviewStyles } from "./components/image-preview.styles";
@@ -29,7 +29,7 @@ import { selectStyles } from "./components/select.styles";
 import { tooltipStyles } from "./components/tooltip.styles";
 import { alertStyles } from "./components/alert.styles";
 import { toolbarStyles } from "./components/toolbar.styles";
-import { chatAttachmentsStyles } from "./chat/attachments.styles";
+import { attachmentsStyles } from "./chat/attachments.styles";
 import { fieldsetStyles } from "./components/fieldset.styles";
 import { cardStyles } from "./components/card.styles";
 import { actionRailStyles } from "./components/action-rail.styles";
@@ -41,7 +41,7 @@ import { conversationStyles } from "./chat/conversation.styles";
 import { collapsibleStyles } from "./components/collapsible.styles";
 import { searchInputStyles } from "./components/search-input.styles";
 import { pathPickerStyles } from "./components/path-picker.styles";
-import { chatQuestionStyles } from "./chat/question.styles";
+import { questionStyles } from "./chat/question.styles";
 import { spinnerStyles } from "./components/spinner.styles";
 import { skeletonStyles } from "./components/skeleton.styles";
 import { chatHeaderStyles } from "./chat/header.styles";
@@ -82,7 +82,7 @@ import { statStyles } from "./components/stat.styles";
 import { statGroupStyles } from "./components/stat-group.styles";
 import { checkboxSwitchStyles } from "./components/checkbox-switch.styles";
 import { segmentedControlStyles } from "./components/segmented-control.styles";
-import { textShimmerStyles } from "./components/text-shimmer.styles";
+import { shimmerStyles } from "./components/shimmer.styles";
 import { riskConfirmationStyles } from "./components/risk-confirmation.styles";
 import { codeHighlightStyles } from "./shared/code-highlight.styles";
 import { fieldSurfaceStyles } from "./shared/field-surface.styles";
@@ -114,7 +114,7 @@ import { avatarStyles } from "./components/avatar.styles";
 import { linkStyles } from "./components/link.styles";
 import { textStyles } from "./components/text.styles";
 import { taskListStyles } from "./components/task-list.styles";
-import { chatReasoningStyles } from "./chat/reasoning.styles";
+import { reasoningStyles } from "./chat/reasoning.styles";
 import { proseStyles } from "./shared/prose.styles";
 import { tableStyles } from "./components/table.styles";
 import { sliderStyles } from "./components/slider.styles";
@@ -163,7 +163,7 @@ export const standardThemeStyles = [
   cornerShapeStyles,
   scrollAreaStyles,
   fieldSurfaceStyles,
-  chatTaskStyles,
+  taskStyles,
   statusDotStyles,
   statusStyles,
   tagStyles,
@@ -192,7 +192,7 @@ export const standardThemeStyles = [
   contextMenuStyles,
   toggleStyles,
   segmentedControlStyles,
-  textShimmerStyles,
+  shimmerStyles,
   riskConfirmationStyles,
   codeHighlightStyles,
   webBlockStyles,
@@ -255,13 +255,13 @@ export const standardThemeStyles = [
   chatFrameStyles,
   messageStyles,
   proseStyles,
-  chatReasoningStyles,
+  reasoningStyles,
   promptInputStyles,
   composerPanelStyles,
   chatRecordsStyles,
-  chatQuestionStyles,
+  questionStyles,
   conversationStyles,
-  chatAttachmentsStyles,
+  attachmentsStyles,
   imagePreviewStyles,
   iconsStyles,
   searchInputStyles,

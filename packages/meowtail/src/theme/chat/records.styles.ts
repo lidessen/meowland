@@ -4,12 +4,12 @@ import { chatTokens, uiTokens } from "../tokens";
 import { ui } from "../utilities";
 import type { ChatProcess } from "../../chat/process";
 import type { ChatSources } from "../../chat/sources";
-import { chatToolCallOptions } from "../../chat/tool-call.options";
-import type { ChatToolCall } from "../../chat/tool-call";
+import { toolOptions } from "../../chat/tool.options";
+import type { Tool } from "../../chat/tool";
 import type { OutputBlock } from "../../components/output-block";
 const chatProcessPartRefs = parts<typeof ChatProcess>("chat-process");
 const chatSourcesPartRefs = parts<typeof ChatSources>("chat-sources");
-const chatToolCallPartRefs = parts<typeof ChatToolCall>("chat-tool-call");
+const toolPartRefs = parts<typeof Tool>("tool");
 const outputBlockPartRefs = parts<typeof OutputBlock>("output-block");
 /** How far the chat type scale sits above the 14px body the row metrics were drawn at. */
 const rowDelta = "--chat-row-delta";
@@ -23,7 +23,7 @@ export const chatRecordsStyles = css`
   box, the glyph, the line box and the label indent together instead of leaving fixed boxes
   around larger text. The pitch between rows stays the list's business. */
   :is(
-  ${chatToolCallPartRefs.root},
+  ${toolPartRefs.root},
   ${chatProcessPartRefs.root},
   ${chatSourcesPartRefs.root}
   ) {
@@ -35,7 +35,7 @@ export const chatRecordsStyles = css`
   }
 
   :is(
-  ${chatToolCallPartRefs.header},
+  ${toolPartRefs.header},
   ${chatProcessPartRefs.summary},
   ${chatSourcesPartRefs.summary}
   ) {
@@ -49,7 +49,7 @@ export const chatRecordsStyles = css`
   }
 
   :is(
-  ${chatToolCallPartRefs.icon},
+  ${toolPartRefs.icon},
   ${chatProcessPartRefs.icon},
   ${chatProcessPartRefs.expandedIcon},
   ${chatSourcesPartRefs.icon}
@@ -64,18 +64,18 @@ export const chatRecordsStyles = css`
   /* Registered glyphs render two px under their box: the CSS edge overrides each svg's own
   size, so one row keeps one optical glyph size whatever icon the caller passes. */
   :is(
-  ${chatToolCallPartRefs.icon},
+  ${toolPartRefs.icon},
   ${chatProcessPartRefs.icon},
   ${chatProcessPartRefs.expandedIcon},
   ${chatSourcesPartRefs.icon},
-  ${chatToolCallPartRefs.chevron}
+  ${toolPartRefs.chevron}
   )
   svg {
     width: calc(14px + var(${rowDelta}, 0px));
     height: calc(14px + var(${rowDelta}, 0px));
   }
 
-  ${chatToolCallPartRefs.root} {
+  ${toolPartRefs.root} {
     container-type: inline-size;
     min-width: 0;
     display: grid;
@@ -89,11 +89,11 @@ export const chatRecordsStyles = css`
     font-size: ${uiTokens.type.body};
   }
 
-  ${chatToolCallPartRefs.header} {
+  ${toolPartRefs.header} {
     min-width: 0;
   }
 
-  ${chatToolCallPartRefs.icon} {
+  ${toolPartRefs.icon} {
     position: relative;
     border-radius: ${uiTokens.radius.xs};
     color: ${uiTokens.ink.tertiary};
@@ -103,16 +103,16 @@ export const chatRecordsStyles = css`
   }
 
   /* The state badge comes from shared/state-badge.styles.ts; the row only places it. */
-  ${chatToolCallPartRefs.status} {
+  ${toolPartRefs.status} {
     margin-inline-start: 6px;
   }
 
   /* The host's account of the state: a second header line, aligned with the label. */
-  ${chatToolCallPartRefs.header}:has(> ${chatToolCallPartRefs.fact}:not([hidden])) {
+  ${toolPartRefs.header}:has(> ${toolPartRefs.fact}:not([hidden])) {
     flex-wrap: wrap;
     row-gap: 0;
   }
-  ${chatToolCallPartRefs.fact} {
+  ${toolPartRefs.fact} {
     flex: 1 0 100%;
     margin: -4px 0 2px;
     padding-inline-start: var(${rowIndent});
@@ -123,7 +123,7 @@ export const chatRecordsStyles = css`
     overflow-wrap: anywhere;
   }
 
-  ${chatToolCallPartRefs.label} {
+  ${toolPartRefs.label} {
     flex: 0 1 auto;
     min-width: 0;
     overflow-wrap: anywhere;
@@ -133,15 +133,15 @@ export const chatRecordsStyles = css`
   }
 
   /* Beside a target the verb keeps its words; the target is what yields and truncates. */
-  ${chatToolCallPartRefs.header}:has(> ${chatToolCallPartRefs.summary}) > ${chatToolCallPartRefs.label} {
+  ${toolPartRefs.header}:has(> ${toolPartRefs.summary}) > ${toolPartRefs.label} {
     flex-shrink: 0;
     max-width: 50%;
   }
 
   /* What a row owns reads one step under its label: the row's size, regular weight, never
   larger than the line it hangs from. */
-  ${chatToolCallPartRefs.detail},
-  ${chatToolCallPartRefs.body} {
+  ${toolPartRefs.detail},
+  ${toolPartRefs.body} {
     min-width: 0;
     margin: 0;
     color: ${uiTokens.ink.secondary};
@@ -150,43 +150,43 @@ export const chatRecordsStyles = css`
     line-height: calc(${uiTokens.type.line.label} + var(${rowDelta}, 0px));
   }
 
-  ${chatToolCallPartRefs.detail} {
+  ${toolPartRefs.detail} {
     padding-inline-start: var(${rowIndent});
     color: ${uiTokens.ink.tertiary};
   }
 
-  ${chatToolCallPartRefs.body} {
+  ${toolPartRefs.body} {
     margin-block: ${uiTokens.space.group};
     margin-inline-start: var(${rowIndent});
   }
 
-  ${chatToolCallPartRefs.body} {
+  ${toolPartRefs.body} {
     display: grid;
     gap: ${uiTokens.space.group};
     overflow-wrap: anywhere;
   }
-  ${chatToolCallPartRefs.root} [hidden] {
+  ${toolPartRefs.root} [hidden] {
     display: none;
   }
-  ${chatToolCallPartRefs.outputSummary} {
+  ${toolPartRefs.outputSummary} {
     margin: 0;
     color: ${uiTokens.ink.primary};
   }
-  ${chatToolCallPartRefs.actions} {
+  ${toolPartRefs.actions} {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: ${uiTokens.space.group};
   }
-  ${chatToolCallPartRefs.input} ${outputBlockPartRefs.body},
-  ${chatToolCallPartRefs.output} ${outputBlockPartRefs.body} {
+  ${toolPartRefs.input} ${outputBlockPartRefs.body},
+  ${toolPartRefs.output} ${outputBlockPartRefs.body} {
     max-height: 24rem;
   }
-  ${chatToolCallPartRefs.root}[data-status="running"] {
+  ${toolPartRefs.root}[data-status="running"] {
     color: ${uiTokens.ink.tertiary};
   }
 
-  ${chatToolCallPartRefs.root}[data-status="error"] {
+  ${toolPartRefs.root}[data-status="error"] {
     color: ${uiTokens.ink.tertiary};
   }
 
@@ -277,7 +277,7 @@ export const chatRecordsStyles = css`
     margin-top: ${uiTokens.space.group};
   }
 
-  ${chatToolCallPartRefs.root}[data-tool-interactive="true"] {
+  ${toolPartRefs.root}[data-tool-interactive="true"] {
     margin: 0;
     padding: 0;
     border: 0;
@@ -286,13 +286,13 @@ export const chatRecordsStyles = css`
     box-shadow: none;
   }
 
-  ${chatToolCallPartRefs.root}[data-tool-interactive="true"] + ${chatToolCallPartRefs.root} {
+  ${toolPartRefs.root}[data-tool-interactive="true"] + ${toolPartRefs.root} {
     margin-top: 0;
   }
 
   /* An interactive row is a summary or an action button, and both start from the same chrome:
   the row's own text, no control surface of their own, and one focus stop. */
-  ${chatToolCallPartRefs.root}[data-tool-interactive="true"] > ${chatToolCallPartRefs.header} {
+  ${toolPartRefs.root}[data-tool-interactive="true"] > ${toolPartRefs.header} {
     position: relative;
     width: 100%;
     max-width: 100%;
@@ -310,7 +310,7 @@ export const chatRecordsStyles = css`
 
   /* The chevron swaps with the leading glyph, so it centres in the row whatever height the
   row takes — a coarse pointer raises it, and a wrapping label grows it. */
-  ${chatToolCallPartRefs.root}[data-tool-interactive="true"] ${chatToolCallPartRefs.chevron} {
+  ${toolPartRefs.root}[data-tool-interactive="true"] ${toolPartRefs.chevron} {
     position: absolute;
     left: 0;
     inset-block: 0;
@@ -325,41 +325,41 @@ export const chatRecordsStyles = css`
       transform ${uiTokens.motion.settle} ${uiTokens.motion.ease};
   }
 
-  ${chatToolCallPartRefs.root}[open] ${chatToolCallPartRefs.chevron} {
+  ${toolPartRefs.root}[open] ${toolPartRefs.chevron} {
     transform: rotate(90deg);
   }
 
-  ${chatToolCallPartRefs.header}:is(:hover, :focus-visible) > ${chatToolCallPartRefs.chevron} {
+  ${toolPartRefs.header}:is(:hover, :focus-visible) > ${toolPartRefs.chevron} {
     opacity: 1;
   }
 
-  ${chatToolCallPartRefs.header}:is(:hover, :focus-visible) > ${chatToolCallPartRefs.icon} {
+  ${toolPartRefs.header}:is(:hover, :focus-visible) > ${toolPartRefs.icon} {
     opacity: 0;
   }
 
-  ${chatToolCallPartRefs.root}[data-tool-collapsible="true"] > ${chatToolCallPartRefs.header}::-webkit-details-marker {
+  ${toolPartRefs.root}[data-tool-collapsible="true"] > ${toolPartRefs.header}::-webkit-details-marker {
     display: none;
   }
 
-  ${chatToolCallPartRefs.root}[data-tool-interactive="true"] ${chatToolCallPartRefs.icon} {
+  ${toolPartRefs.root}[data-tool-interactive="true"] ${toolPartRefs.icon} {
     border-radius: 0;
     font-size: 0;
     transition: transform ${uiTokens.motion.settle} ${uiTokens.motion.ease};
   }
 
-  ${chatToolCallPartRefs.root}[data-tool-interactive="true"] ${chatToolCallPartRefs.label} {
+  ${toolPartRefs.root}[data-tool-interactive="true"] ${toolPartRefs.label} {
     overflow-wrap: anywhere;
   }
 
-  ${chatToolCallPartRefs.root}[data-tool-interactive="true"] > ${chatToolCallPartRefs.header}:hover ${chatToolCallPartRefs.label} {
+  ${toolPartRefs.root}[data-tool-interactive="true"] > ${toolPartRefs.header}:hover ${toolPartRefs.label} {
     color: ${uiTokens.ink.primary};
   }
 
-  ${chatToolCallPartRefs.root}[data-tool-interactive="true"] > ${chatToolCallPartRefs.header}:hover {
+  ${toolPartRefs.root}[data-tool-interactive="true"] > ${toolPartRefs.header}:hover {
     color: ${uiTokens.ink.secondary};
   }
 
-  ${chatToolCallPartRefs.summary} {
+  ${toolPartRefs.summary} {
     display: block;
     min-width: 0;
     overflow: hidden;
@@ -371,10 +371,10 @@ export const chatRecordsStyles = css`
   }
 
   /* The state mark leads only a row-density call; elsewhere the tool icon leads. */
-  ${chatToolCallPartRefs.mark} {
+  ${toolPartRefs.mark} {
     display: none;
   }
-  ${chatToolCallPartRefs.duration} {
+  ${toolPartRefs.duration} {
     flex: none;
     margin-inline-start: auto;
     padding-inline-start: ${uiTokens.space.group};
@@ -385,13 +385,13 @@ export const chatRecordsStyles = css`
   }
   /* A narrow host gives each fact a readable line instead of making two thin text columns. */
   @container (max-width: 400px) {
-    ${chatToolCallPartRefs.header} {
+    ${toolPartRefs.header} {
       display: grid;
       grid-template-columns: calc(${uiTokens.icon.size} + var(${rowDelta}, 0px)) minmax(0, 1fr);
       align-items: start;
       row-gap: 0;
     }
-    ${chatToolCallPartRefs.icon} {
+    ${toolPartRefs.icon} {
       grid-column: 1;
       grid-row: 1;
       align-self: start;
@@ -403,22 +403,22 @@ export const chatRecordsStyles = css`
           2
       );
     }
-    ${chatToolCallPartRefs.label},
-    ${chatToolCallPartRefs.summary},
-    ${chatToolCallPartRefs.status} {
+    ${toolPartRefs.label},
+    ${toolPartRefs.summary},
+    ${toolPartRefs.status} {
       grid-column: 2;
       margin-inline-start: 0;
     }
-    ${chatToolCallPartRefs.status} {
+    ${toolPartRefs.status} {
       justify-self: start;
       margin-block: 2px;
     }
-    ${chatToolCallPartRefs.fact} {
+    ${toolPartRefs.fact} {
       grid-column: 2;
       margin: 0;
       padding-inline-start: 0;
     }
-    ${chatToolCallPartRefs.root}[data-tool-interactive="true"] ${chatToolCallPartRefs.chevron} {
+    ${toolPartRefs.root}[data-tool-interactive="true"] ${toolPartRefs.chevron} {
       inset-block: auto;
       top: calc(
         (
@@ -433,7 +433,7 @@ export const chatRecordsStyles = css`
 
   @media (pointer: coarse) {
     ${chatProcessPartRefs.summary},
-    ${chatToolCallPartRefs.root}[data-tool-interactive="true"] > ${chatToolCallPartRefs.header} {
+    ${toolPartRefs.root}[data-tool-interactive="true"] > ${toolPartRefs.header} {
       min-height: ${uiTokens.control.regular};
     }
   }
@@ -441,18 +441,18 @@ export const chatRecordsStyles = css`
   @media (prefers-reduced-motion: reduce) {
     ${chatProcessPartRefs.icon},
     ${chatSourcesPartRefs.icon},
-    ${chatToolCallPartRefs.root}[data-tool-interactive="true"] ${chatToolCallPartRefs.icon} {
+    ${toolPartRefs.root}[data-tool-interactive="true"] ${toolPartRefs.icon} {
       transition: none;
     }
   }
 
-  .chat-tool-call-sections {
+  .tool-sections {
     display: grid;
     gap: 0;
     min-width: 0;
   }
 
-  .chat-tool-call-sections > section {
+  .tool-sections > section {
     box-sizing: border-box;
     display: grid;
     grid-template-columns: max-content minmax(0, 1fr);
@@ -462,11 +462,11 @@ export const chatRecordsStyles = css`
     padding-block: ${uiTokens.space.group};
   }
 
-  .chat-tool-call-sections > section + section {
+  .tool-sections > section + section {
     border-top: 1px solid ${uiTokens.line.divider};
   }
 
-  .chat-tool-call-sections h4 {
+  .tool-sections h4 {
     align-self: start;
     margin: 0;
     color: ${uiTokens.ink.tertiary};
@@ -476,7 +476,7 @@ export const chatRecordsStyles = css`
     line-height: ${uiTokens.type.line.caption};
   }
 
-  .chat-tool-call-sections p {
+  .tool-sections p {
     margin: 0;
     color: ${uiTokens.ink.secondary};
     font-family: ${uiTokens.type.sans};
@@ -490,11 +490,11 @@ export const chatRecordsStyles = css`
     ${ui.focus.ring}
   }
 
-  ${chatToolCallPartRefs.root}[data-tool-interactive="true"] > ${chatToolCallPartRefs.header}:focus-visible {
+  ${toolPartRefs.root}[data-tool-interactive="true"] > ${toolPartRefs.header}:focus-visible {
     outline: none;
   }
 
-  ${chatToolCallPartRefs.header}:focus-visible > ${chatToolCallPartRefs.chevron} {
+  ${toolPartRefs.header}:focus-visible > ${toolPartRefs.chevron} {
     ${ui.focus.ring}
     border-radius: ${uiTokens.radius.xs};
   }
@@ -557,12 +557,12 @@ export const chatRecordsStyles = css`
     overflow-wrap: anywhere;
   }
 
-  ${chatToolCallPartRefs.body} {
+  ${toolPartRefs.body} {
     min-width: 0;
     overflow-wrap: anywhere;
   }
 
-  ${chatToolCallPartRefs.body} pre {
+  ${toolPartRefs.body} pre {
     margin: 4px 0;
     padding: 12px 16px;
     max-width: 100%;
@@ -576,7 +576,7 @@ export const chatRecordsStyles = css`
   }
 
   @media (prefers-reduced-motion: reduce) {
-    ${chatToolCallPartRefs.chevron} {
+    ${toolPartRefs.chevron} {
       transition: none;
     }
   }
@@ -590,36 +590,36 @@ export const chatRecordsStyles = css`
   /* Row density: one line at any width, for a run timeline. The state glyph replaces the tool
      icon, the target truncates, the duration ends the line, and the state word stays readable
      only to assistive technology. These rules outrank the narrow-host grid above. */
-  ${chatToolCallPartRefs.root}[${chatToolCallOptions.attribute("density")}="row"] > ${chatToolCallPartRefs.header} {
+  ${toolPartRefs.root}[${toolOptions.attribute("density")}="row"] > ${toolPartRefs.header} {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
     gap: ${uiTokens.space.group};
   }
-  ${chatToolCallPartRefs.root}[${chatToolCallOptions.attribute("density")}="row"] ${chatToolCallPartRefs.icon} {
+  ${toolPartRefs.root}[${toolOptions.attribute("density")}="row"] ${toolPartRefs.icon} {
     display: none;
   }
-  ${chatToolCallPartRefs.root}[${chatToolCallOptions.attribute("density")}="row"] ${chatToolCallPartRefs.mark} {
+  ${toolPartRefs.root}[${toolOptions.attribute("density")}="row"] ${toolPartRefs.mark} {
     display: inline-flex;
     flex: none;
   }
-  ${chatToolCallPartRefs.root}[${chatToolCallOptions.attribute("density")}="row"] :is(${chatToolCallPartRefs.label}, ${chatToolCallPartRefs.summary}) {
+  ${toolPartRefs.root}[${toolOptions.attribute("density")}="row"] :is(${toolPartRefs.label}, ${toolPartRefs.summary}) {
     grid-column: auto;
     margin-inline-start: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  ${chatToolCallPartRefs.root}[${chatToolCallOptions.attribute("density")}="row"] ${chatToolCallPartRefs.label} {
+  ${toolPartRefs.root}[${toolOptions.attribute("density")}="row"] ${toolPartRefs.label} {
     flex: 0 0 auto;
     max-width: 55%;
     font-family: ${uiTokens.type.mono};
     font-size: ${uiTokens.type.code};
   }
-  ${chatToolCallPartRefs.root}[${chatToolCallOptions.attribute("density")}="row"] ${chatToolCallPartRefs.summary} {
+  ${toolPartRefs.root}[${toolOptions.attribute("density")}="row"] ${toolPartRefs.summary} {
     flex: 1 1 auto;
   }
-  ${chatToolCallPartRefs.root}[${chatToolCallOptions.attribute("density")}="row"] ${chatToolCallPartRefs.status} {
+  ${toolPartRefs.root}[${toolOptions.attribute("density")}="row"] ${toolPartRefs.status} {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -629,7 +629,7 @@ export const chatRecordsStyles = css`
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  ${chatToolCallPartRefs.root}[${chatToolCallOptions.attribute("density")}="row"] ${chatToolCallPartRefs.fact} {
+  ${toolPartRefs.root}[${toolOptions.attribute("density")}="row"] ${toolPartRefs.fact} {
     display: none;
   }
 `;

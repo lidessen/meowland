@@ -6,8 +6,8 @@ test(`Studio dark attachments and dialog retain their theme surfaces`, async ({ 
   await page.goto("/canvas.html?story=content-carriers");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   await page.getByRole("combobox", { name: "Appearance", exact: true }).selectOption("dark");
-  const image = page.locator('[data-slot="chat-attachments-image"]');
-  const file = page.locator('[data-slot="chat-attachments-file"]');
+  const image = page.locator('[data-slot="attachments-image"]');
+  const file = page.locator('[data-slot="attachments-file"]');
   await expect(image).toBeVisible();
   await expect(file).toBeVisible();
   const surface = await image.evaluate((element) => getComputedStyle(element).backgroundColor);

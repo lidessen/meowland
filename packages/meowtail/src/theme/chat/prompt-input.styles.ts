@@ -1,6 +1,6 @@
 import { css, parts } from "meowcss/meowjsx";
 import { chatTokens, uiTokens } from "../tokens";
-import type { ChatAttachments } from "../../chat/attachments";
+import type { Attachments } from "../../chat/attachments";
 import type { PromptInput } from "../../chat/prompt-input";
 import type { ChatFrame } from "../../chat/frame";
 import type { Select } from "../../components/select";
@@ -8,7 +8,7 @@ import type { IconButton } from "../../components/icon-button";
 import type { NativeSelect } from "../../components/native-select";
 import { promptInputOptions } from "../../chat/prompt-input.options";
 import { ui } from "../utilities";
-const chatAttachmentsPartRefs = parts<typeof ChatAttachments>("chat-attachments");
+const attachmentsPartRefs = parts<typeof Attachments>("attachments");
 const promptInputPartRefs = parts<typeof PromptInput>("prompt-input");
 const chatFramePartRefs = parts<typeof ChatFrame>("chat-frame");
 const choiceSelectPartRefs = parts<typeof Select>("select");
@@ -166,7 +166,7 @@ export const promptInputStyles = css`
     grid-row: 3;
   }
 
-  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.file} {
+  ${promptInputPartRefs.attachments} ${attachmentsPartRefs.file} {
     min-height: 64px;
   }
 

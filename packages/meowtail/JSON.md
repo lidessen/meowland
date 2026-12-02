@@ -47,7 +47,7 @@ The tool branch accepts label/summary/status/statusLabel, lazy input/output/outp
 and canRetry/canCancel plus retryDisabled/cancelDisabled. outputSummary is visible only in the expanded body; the collapsed summary uses summary.
 canRetry/canCancel only control action visibility and grant no permission; the `onToolAction` action passes only the validated messageId, partId, and
 `"retry" | "cancel"`; execution eligibility and result updates are the host's responsibility. The task branch accepts title, status, description, separate executionText/replyText,
-labeled progress, and finite steps, and renders the same `ChatTask`. This is not a separate ChatTask/ChatToolCall JSON entry,
+labeled progress, and finite steps, and renders the same `Task`. This is not a separate Task/Tool JSON entry,
 and it provides no recursive task tree, children/footer slots, or arbitrary object interpretation.
 
 This slice supports serialized attachment metadata (id/name/url/mediaType/sizeBytes) and does not support File, local file upload, attachment callbacks, renderPart/renderWorkDetail, or headerActions/composerTrailing slots. Use the full `meowtail/chat` JSX API when these capabilities are needed. JSON provides no `onAttach` and turns off the local file selection entry with the finite default `allowAttachments: false`; an explicit true is rejected. Text editing, sending, and displaying/removing existing attachments still work. Networking, permissions, persistence, data protocols, and uploads always belong to the host.

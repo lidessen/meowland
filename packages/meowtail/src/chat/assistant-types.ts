@@ -6,11 +6,11 @@ import type { ChangeDetails } from "../shared/change-details";
 import type { IconName } from "../icons/icon";
 import type { Child, Props } from "meowjsx";
 import type { MaybeSignal } from "meowjsx/signal";
-import type { ChatAttachmentItem } from "./attachments";
+import type { AttachmentItem } from "./attachments";
 import type { MessageRole, MessageStatus } from "./message";
 import type { WorkStatus } from "../components/status-dot";
 
-export interface AssistantAttachment extends Omit<ChatAttachmentItem, "onRemove"> {
+export interface AssistantAttachment extends Omit<AttachmentItem, "onRemove"> {
   /** Optional local source. The component never uploads or persists files. */
   file?: File;
 }

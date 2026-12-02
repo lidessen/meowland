@@ -6,14 +6,14 @@ import { StatusDot } from "../components/status-dot";
 import { workStatusLabel } from "../shared/work-status";
 import type { WorkStatus } from "../components/status-dot";
 
-export interface ChatTaskProgress {
+export interface TaskProgress {
   value: number;
   max: number;
   /** A meaningful fact, for example "Reviewed 2 of 5 files". */
   label: string;
 }
 
-export interface ChatTaskProps extends Props {
+export interface TaskProps extends Props {
   title: MaybeSignal<string>;
   status?: MaybeSignal<WorkStatus>;
   state?: never;
@@ -24,13 +24,13 @@ export interface ChatTaskProps extends Props {
   executionText?: MaybeSignal<string | undefined>;
   replyText?: MaybeSignal<string | undefined>;
   /** Explicit host progress only. Missing progress does not imply zero progress. */
-  progress?: MaybeSignal<ChatTaskProgress | undefined>;
+  progress?: MaybeSignal<TaskProgress | undefined>;
   footer?: never;
 }
 
-const task = createPartScope<Context<typeof ChatTask>["parts"]>("ChatTask");
+const task = createPartScope<Context<typeof Task>["parts"]>("Task");
 
-function checkedProgress(value: ChatTaskProgress | undefined) {
+function checkedProgress(value: TaskProgress | undefined) {
   if (
     value !== undefined &&
     (!Number.isFinite(value.value) ||
@@ -40,18 +40,18 @@ function checkedProgress(value: ChatTaskProgress | undefined) {
       value.value > value.max)
   ) {
     throw new RangeError(
-      "ChatTask progress requires finite values with 0 <= value <= max and max > 0.",
+      "Task progress requires finite values with 0 <= value <= max and max > 0.",
     );
   }
   return value;
 }
 
 /**
- * A task record, not an executable task or a whole-card control. Put a `ChatTaskFooter` among
+ * A task record, not an executable task or a whole-card control. Put a `TaskFooter` among
  * the children for buttons and resource links; the task lifts it out below its content, and
  * every other child is the content.
  */
-export function ChatTask(
+export function Task(
   {
     title,
     status = "unknown",
@@ -63,14 +63,14 @@ export function ChatTask(
     children,
     ref,
     ...props
-  }: ChatTaskProps,
-  context: Context<typeof ChatTask>,
+  }: TaskProps,
+  context: Context<typeof Task>,
 ) {
   const currentProgress = derived(() => checkedProgress(unwrap(progress)));
   const {
     parts: [footer],
     rest: content,
-  } = takeParts(children, ChatTaskFooter);
+  } = takeParts(children, TaskFooter);
   const parts = context.parts;
   const text = (
     part: "description" | "execution" | "reply",
@@ -132,8 +132,8 @@ export function ChatTask(
   );
 }
 
-ChatTask.meta = {
-  name: "chat-task",
+Task.meta = {
+  name: "task",
   parts: [
     "root",
     "header",
@@ -152,6 +152,6 @@ ChatTask.meta = {
 } as const;
 
 /** Ordinary buttons and resource links outside the task's content. */
-export function ChatTaskFooter(props: PartProps) {
+export function TaskFooter(props: PartProps) {
   return task.lifted("footer", "div", props);
 }

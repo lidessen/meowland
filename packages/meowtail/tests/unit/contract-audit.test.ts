@@ -116,15 +116,15 @@ test("the audit rejects markup props, label strings and unlisted feature boolean
 
 test("the feature-boolean allowlist is exactly the two reviewed exceptions", () => {
   expect([...featureBooleanAllowlist].sort()).toEqual([
-    "ChatToolCall.collapsible",
     "CodeBlock.showLineNumbers",
+    "Tool.collapsible",
   ]);
   const props = interfaceMembers("showLineNumbers?: boolean; collapsible?: boolean;");
   expect(auditComponent("code-block", "CodeBlock", "", props)).toEqual([
     { component: "code-block", kind: "feature-boolean", detail: "collapsible" },
   ]);
-  expect(auditComponent("chat-tool-call", "ChatToolCall", "", props)).toEqual([
-    { component: "chat-tool-call", kind: "feature-boolean", detail: "showLineNumbers" },
+  expect(auditComponent("tool", "Tool", "", props)).toEqual([
+    { component: "tool", kind: "feature-boolean", detail: "showLineNumbers" },
   ]);
 });
 

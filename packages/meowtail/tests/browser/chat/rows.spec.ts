@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-const toolCallPart = '[data-slot="chat-tool-call"]';
+const toolCallPart = '[data-slot="tool"]';
 const part = (name: string) => `[data-slot="${name}"]`;
 
 /** The composition story, with its process group open so its tool rows are laid out. */
@@ -8,7 +8,7 @@ async function openComposition(page: Page): Promise<void> {
   await page.goto("/canvas.html?story=chat-message-composition");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   await page.locator(part("chat-process-summary")).first().click();
-  await expect(page.locator(part("chat-tool-call")).first()).toBeVisible();
+  await expect(page.locator(part("tool")).first()).toBeVisible();
 }
 
 /** The tool story folds its first process group; open it so its rows are laid out and measurable. */
@@ -46,24 +46,23 @@ async function readRow(page: Page) {
         glyph: Number.parseFloat(getComputedStyle(icon.querySelector("svg")!).width),
       };
     };
-    const call = query("chat-tool-call");
+    const call = query("tool");
     const callLeft = call.getBoundingClientRect().left;
     return {
       process: row("chat-process-summary"),
-      toolCall: row("chat-tool-call-header"),
+      toolCall: row("tool-header"),
       sources: row("chat-sources-summary"),
       leading: {
         process: leading("chat-process-summary", "chat-process-icon"),
-        toolCall: leading("chat-tool-call", "chat-tool-call-icon"),
+        toolCall: leading("tool", "tool-icon"),
         sources: leading("chat-sources-summary", "chat-sources-icon"),
       },
       alignment: {
         labelOffset: round(
-          call.querySelector('[data-slot="chat-tool-call-label"]')!.getBoundingClientRect().left -
-            callLeft,
+          call.querySelector('[data-slot="tool-label"]')!.getBoundingClientRect().left - callLeft,
         ),
         detailIndent: (() => {
-          const detail = call.querySelector('[data-slot="chat-tool-call-detail"]')!;
+          const detail = call.querySelector('[data-slot="tool-detail"]')!;
           return round(
             detail.getBoundingClientRect().left -
               callLeft +
@@ -71,9 +70,9 @@ async function readRow(page: Page) {
           );
         })(),
         centres: [
-          centre(call.querySelector('[data-slot="chat-tool-call-header"]')!),
-          centre(call.querySelector('[data-slot="chat-tool-call-icon"]')!),
-          centre(call.querySelector('[data-slot="chat-tool-call-chevron"]')!),
+          centre(call.querySelector('[data-slot="tool-header"]')!),
+          centre(call.querySelector('[data-slot="tool-icon"]')!),
+          centre(call.querySelector('[data-slot="tool-chevron"]')!),
         ],
       },
     };
@@ -146,20 +145,20 @@ test("a group's rows hang under its label, at any chat type scale", async ({ pag
   await page.goto("/canvas.html?story=chat-tool-sequence");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   await page.locator(part("chat-process-summary")).first().click();
-  await expect(page.locator(part("chat-tool-call")).first()).toBeVisible();
+  await expect(page.locator(part("tool")).first()).toBeVisible();
   const read = () =>
     page.evaluate(() => {
       const query = (name: string) => document.querySelector(`[data-slot="${name}"]`)!;
       const group = query("chat-process");
       const body = group.querySelector('[data-slot="chat-process-body"]')!;
-      const row = body.querySelector('[data-slot="chat-tool-call"]')!;
+      const row = body.querySelector('[data-slot="tool"]')!;
       const left = group.getBoundingClientRect().left;
       const offset = (element: Element) =>
         Math.round((element.getBoundingClientRect().left - left) * 100) / 100;
       return {
         label: offset(group.querySelector('[data-slot="chat-process-label"]')!),
         indent: Number.parseFloat(getComputedStyle(body).paddingInlineStart),
-        childIcon: offset(row.querySelector('[data-slot="chat-tool-call-icon"]')!),
+        childIcon: offset(row.querySelector('[data-slot="tool-icon"]')!),
       };
     });
   const before = await read();
@@ -177,17 +176,17 @@ test("a group keeps the same step before its rows as a row keeps before its body
   page,
 }) => {
   await openComposition(page);
-  const call = page.locator(`${toolCallPart}:has([data-slot="chat-tool-call-detail"])`).first();
+  const call = page.locator(`${toolCallPart}:has([data-slot="tool-detail"])`).first();
   await call.locator("summary").click();
   await expect(call).toHaveAttribute("open", "");
   const steps = await page.evaluate(() => {
     const query = (name: string) => document.querySelector(`[data-slot="${name}"]`)!;
     const group = query("chat-process-body");
-    const call = query("chat-tool-call");
+    const call = query("tool");
     return {
       groupBeforeRows: Number.parseFloat(getComputedStyle(group).paddingTop),
       rowBeforeBody: Number.parseFloat(
-        getComputedStyle(call.querySelector('[data-slot="chat-tool-call-body"]')!).marginTop,
+        getComputedStyle(call.querySelector('[data-slot="tool-body"]')!).marginTop,
       ),
     };
   });
@@ -197,7 +196,7 @@ test("a group keeps the same step before its rows as a row keeps before its body
 
 test("the row boxes ride the chat type scale", async ({ page }) => {
   await openComposition(page);
-  const expanded = page.locator(`${toolCallPart}:has([data-slot="chat-tool-call-detail"])`).first();
+  const expanded = page.locator(`${toolCallPart}:has([data-slot="tool-detail"])`).first();
   await expanded.locator("summary").click();
   await expect(expanded).toHaveAttribute("open", "");
   const before = await readRow(page);
@@ -248,9 +247,9 @@ test.describe("a coarse pointer raises the row", () => {
         const box = root.querySelector(part)!.getBoundingClientRect();
         return box.top + box.height / 2;
       };
-      const header = root.querySelector('[data-slot="chat-tool-call-header"]')!;
-      const label = root.querySelector('[data-slot="chat-tool-call-label"]')!;
-      const target = root.querySelector('[data-slot="chat-tool-call-summary"]')!;
+      const header = root.querySelector('[data-slot="tool-header"]')!;
+      const label = root.querySelector('[data-slot="tool-label"]')!;
+      const target = root.querySelector('[data-slot="tool-summary"]')!;
       const labelBox = label.getBoundingClientRect();
       return {
         // A narrow row stacks its target below the action; the leading glyph still identifies
@@ -260,8 +259,8 @@ test.describe("a coarse pointer raises the row", () => {
         targetTop: target.getBoundingClientRect().top,
         targetBottom: target.getBoundingClientRect().bottom,
         headerBottom: header.getBoundingClientRect().bottom,
-        icon: centre('[data-slot="chat-tool-call-icon"]'),
-        chevron: centre('[data-slot="chat-tool-call-chevron"]'),
+        icon: centre('[data-slot="tool-icon"]'),
+        chevron: centre('[data-slot="tool-chevron"]'),
       };
     });
     expect(centres.icon).toBeCloseTo(centres.firstLine, 0);
@@ -293,19 +292,19 @@ test("a completed row shows its explicitly reported outcome", async ({ page }) =
   await openFirstProcess(page);
   const row = page.locator(toolCallPart).first();
   await expect(row).toHaveAttribute("data-status", "success");
-  await expect(row.locator('[data-slot="chat-tool-call-status"]')).toBeVisible();
-  await expect(row.locator('[data-slot="chat-tool-call-status"]')).toContainText("Completed");
+  await expect(row.locator('[data-slot="tool-status"]')).toBeVisible();
+  await expect(row.locator('[data-slot="tool-status"]')).toContainText("Completed");
 });
 
 test("an activating row is one focus stop with the same row geometry", async ({ page }) => {
   await page.goto("/canvas.html?story=chat-tool-call-action");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  const buttons = page.locator(`${toolCallPart} > button[data-slot="chat-tool-call-header"]`);
+  const buttons = page.locator(`${toolCallPart} > button[data-slot="tool-header"]`);
   await expect(buttons).toHaveCount(1);
   const geometry = await page.evaluate(() => {
     const measure = (root: Element) => {
-      const header = root.querySelector('[data-slot="chat-tool-call-header"]')!;
-      const icon = root.querySelector('[data-slot="chat-tool-call-icon"]')!;
+      const header = root.querySelector('[data-slot="tool-header"]')!;
+      const icon = root.querySelector('[data-slot="tool-icon"]')!;
       const style = getComputedStyle(header);
       return {
         line: style.lineHeight,
@@ -315,14 +314,13 @@ test("an activating row is one focus stop with the same row geometry", async ({ 
         glyph: getComputedStyle(icon.querySelector("svg")!).width,
         labelOffset:
           Math.round(
-            (root.querySelector('[data-slot="chat-tool-call-label"]')!.getBoundingClientRect()
-              .left -
+            (root.querySelector('[data-slot="tool-label"]')!.getBoundingClientRect().left -
               root.getBoundingClientRect().left) *
               100,
           ) / 100,
       };
     };
-    const rows = Array.from(document.querySelectorAll('[data-slot="chat-tool-call"]'));
+    const rows = Array.from(document.querySelectorAll('[data-slot="tool"]'));
     return { action: measure(rows[0]!), reveal: measure(rows[1]!) };
   });
   expect(geometry.action).toEqual(geometry.reveal);
@@ -338,10 +336,10 @@ test("a row's type glyph stays neutral and its state badge carries the color", a
   await page.goto("/canvas.html?story=chat-tool-call-action");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   const colours = await page.evaluate(() => {
-    const rows = Array.from(document.querySelectorAll('[data-slot="chat-tool-call"]'));
+    const rows = Array.from(document.querySelectorAll('[data-slot="tool"]'));
     const read = (root: Element) => {
-      const icon = root.querySelector('[data-slot="chat-tool-call-icon"] svg')!;
-      const status = root.querySelector('[data-slot="chat-tool-call-status"]')!;
+      const icon = root.querySelector('[data-slot="tool-icon"] svg')!;
+      const status = root.querySelector('[data-slot="tool-status"]')!;
       return {
         state: root.getAttribute("data-status"),
         glyph: getComputedStyle(icon).color,

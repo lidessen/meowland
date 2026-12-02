@@ -18,7 +18,7 @@ import {
   StatusDot,
   Tag,
   Text,
-  TextShimmer,
+  Shimmer,
 } from "meowtail";
 import { AlertTitle, AlertDescription } from "meowtail";
 import {
@@ -119,7 +119,7 @@ const agentsNow = (
       <StatusDot status="success" halo />
       <Text variant="label">2 agents working</Text>
     </Inline>
-    <TextShimmer text="Running bun test settings…" />
+    <Shimmer text="Running bun test settings…" />
     <Text variant="caption">Daemon up 3h 12m</Text>
   </Stack>
 );
@@ -550,7 +550,7 @@ export const ConsoleRunBlockStory = defineStory({
   variant: "Running run with steps and log",
   description:
     "RunDetail inside the console shell: summary figures, a progress strip, the steps as tool calls and the log of the running step.",
-  covers: ["ConsoleShell", "RunDetail", "Stat", "Progress", "ChatToolCall", "OutputBlock"],
+  covers: ["ConsoleShell", "RunDetail", "Stat", "Progress", "Tool", "OutputBlock"],
   render: () => (
     <Frame>
       <ConsoleShell
@@ -712,9 +712,9 @@ export const ConsoleChatBlockStory = defineStory({
   covers: [
     "AgentChat",
     "ChatProcess",
-    "ChatTask result",
-    "ChatReasoning",
-    "ChatToolCall row",
+    "Task result",
+    "Reasoning",
+    "Tool row",
     "TaskList claims",
     "ComposerPanel bar",
     "context panel",

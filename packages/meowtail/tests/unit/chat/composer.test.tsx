@@ -8,7 +8,7 @@ import {
   PromptInputTrailing,
   PromptInputHint,
 } from "../../../src/chat/prompt-input";
-import { ChatAttachments } from "../../../src/chat/attachments";
+import { Attachments } from "../../../src/chat/attachments";
 import { createMeowtail } from "meowtail";
 
 test("composer places supplied attachments within the form without owning uploads", () => {
@@ -43,7 +43,7 @@ test("draft images expose distinct preview and removal callbacks while sent imag
   const file = { id: "draft", name: "canvas.svg", mediaType: "image/svg+xml", url: "/canvas.svg" };
   const web = createWebRenderer(runtime);
   const draft = web.renderToHtml(
-    <ChatAttachments
+    <Attachments
       items={[
         { ...file, onPreview: () => calls.push("preview"), onRemove: () => calls.push("remove") },
       ]}
@@ -55,7 +55,7 @@ test("draft images expose distinct preview and removal callbacks while sent imag
   actions.get("Preview canvas.svg")!(new Event("click"));
   actions.get("Remove canvas.svg")!(new Event("click"));
   expect(calls).toEqual(["preview", "remove"]);
-  const sent = web.renderToHtml(<ChatAttachments items={[file]} />);
+  const sent = web.renderToHtml(<Attachments items={[file]} />);
   expect(sent).toContain('href="/canvas.svg"');
   expect(sent).not.toContain("Remove");
   expect(sent).not.toContain("<button");

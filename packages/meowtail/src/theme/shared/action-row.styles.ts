@@ -1,7 +1,7 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
-import type { ChatQuestion } from "../../chat/question";
+import type { Question } from "../../chat/question";
 import type { ActionRow } from "../../components/action-row";
 import type { CardFooter } from "../../components/card-footer";
 import type { DialogFooter } from "../../components/dialog";
@@ -10,7 +10,7 @@ import { actionRowOptions } from "../../components/action-row.options";
 import { selectorForPart } from "../selectors";
 const actionRowPartRefs = parts<typeof ActionRow>("action-row");
 const cardFooterPartRefs = parts<typeof CardFooter>("card-footer");
-const chatQuestionPartRefs = parts<typeof ChatQuestion>("chat-question");
+const questionPartRefs = parts<typeof Question>("question");
 const dialogFooterPartRefs = parts<typeof DialogFooter>("dialog-footer");
 const iconButtonPartRefs = parts<typeof IconButton>("icon-button");
 /*
@@ -23,7 +23,7 @@ const rows = `:where(${[
   selectorForPart(actionRowPartRefs.root),
   selectorForPart(cardFooterPartRefs.root),
   selectorForPart(dialogFooterPartRefs.root),
-  selectorForPart(chatQuestionPartRefs.actions),
+  selectorForPart(questionPartRefs.actions),
 ].join(", ")})`;
 const row = actionRowPartRefs.root;
 

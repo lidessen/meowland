@@ -1,8 +1,8 @@
 import { h, type Context, type Props } from "meowjsx";
 import { createPartScope, takeParts, type PartProps } from "../internal/part-scope";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
-import { chatToolCallOptions } from "./tool-call.options";
-export { chatToolCallOptions } from "./tool-call.options";
+import { toolOptions } from "./tool.options";
+export { toolOptions } from "./tool.options";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 // Fragment is required by the classic JSX transform for tool header content.
 // eslint-disable-next-line no-unused-vars
@@ -13,7 +13,7 @@ import { OutputBlock, OutputBlockTitle } from "../components/output-block";
 import { workStatusLabel } from "../shared/work-status";
 import { StatusDot, type WorkStatus } from "../components/status-dot";
 
-export interface ChatToolCallLabels {
+export interface ToolLabels {
   input: string;
   output: string;
   emptyInput: string;
@@ -22,7 +22,7 @@ export interface ChatToolCallLabels {
   cancel: string;
 }
 
-export interface ChatToolCallProps extends Props, ThemedProps<typeof chatToolCallOptions> {
+export interface ToolProps extends Props, ThemedProps<typeof toolOptions> {
   /** The tool's name, such as "Read" or "Run"; the verb leads the header line. */
   tool: MaybeSignal<string>;
   label?: never;
@@ -54,17 +54,17 @@ export interface ChatToolCallProps extends Props, ThemedProps<typeof chatToolCal
   canCancel?: MaybeSignal<boolean>;
   retryDisabled?: MaybeSignal<boolean>;
   cancelDisabled?: MaybeSignal<boolean>;
-  labels?: MaybeSignal<Partial<ChatToolCallLabels>>;
+  labels?: MaybeSignal<Partial<ToolLabels>>;
 }
 
-const toolCall = createPartScope<Context<typeof ChatToolCall>["parts"]>("ChatToolCall");
+const toolCall = createPartScope<Context<typeof Tool>["parts"]>("Tool");
 
 /**
  * One tool call in an assistant's work: what ran, on what, and how it ended. Put a
- * `ChatToolCallDetail` among the children for a line under the header; the call lifts it out in
+ * `ToolDetail` among the children for a line under the header; the call lifts it out in
  * front of the body, and every other child is the body.
  */
-export function ChatToolCall(
+export function Tool(
   {
     children,
     tool,
@@ -88,10 +88,10 @@ export function ChatToolCall(
     labels,
     ref,
     ...props
-  }: ChatToolCallProps,
-  context: Context<typeof ChatToolCall>,
+  }: ToolProps,
+  context: Context<typeof Tool>,
 ) {
-  const copy = derived<ChatToolCallLabels>(() => ({
+  const copy = derived<ToolLabels>(() => ({
     input: "Input",
     output: "Output",
     emptyInput: "No input content",
@@ -104,7 +104,7 @@ export function ChatToolCall(
   const {
     parts: [detail],
     rest: body,
-  } = takeParts(children, ChatToolCallDetail);
+  } = takeParts(children, ToolDetail);
   const stateWord = derived(() =>
     unwrap(statusLabel) === "" ? "" : workStatusLabel(unwrap(status)),
   );
@@ -230,8 +230,8 @@ export function ChatToolCall(
   );
 }
 
-ChatToolCall.meta = {
-  name: "chat-tool-call",
+Tool.meta = {
+  name: "tool",
   parts: [
     "root",
     "header",
@@ -250,10 +250,10 @@ ChatToolCall.meta = {
     "outputSummary",
     "actions",
   ],
-  style: defineStyleProps(chatToolCallOptions, { defaults: { density: "auto" } }),
+  style: defineStyleProps(toolOptions, { defaults: { density: "auto" } }),
 } as const;
 
 /** A short note under the header that stays visible while the call is collapsed. */
-export function ChatToolCallDetail(props: PartProps) {
+export function ToolDetail(props: PartProps) {
   return toolCall.lifted("detail", "p", props);
 }

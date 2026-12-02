@@ -2,10 +2,10 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { ChatTask, ChatTaskFooter } from "../../../src/chat/task";
+import { Task, TaskFooter } from "../../../src/chat/task";
 
-const html = (props: Parameters<typeof ChatTask>[0]) =>
-  createWebRenderer(createRuntime()).renderToHtml(<ChatTask {...props} />);
+const html = (props: Parameters<typeof Task>[0]) =>
+  createWebRenderer(createRuntime()).renderToHtml(<Task {...props} />);
 
 test("a task is a named record with no inferred execution or reply outcome", () => {
   const output = html({ title: "Inspect an attachment" });
@@ -23,9 +23,9 @@ test("execution success and a missing public reply remain independent", () => {
     executionText: "The reader returned successfully.",
     replyText: "The author has not published a reply yet.",
     children: [
-      <ChatTaskFooter>
+      <TaskFooter>
         <button type="button">Open result</button>
-      </ChatTaskFooter>,
+      </TaskFooter>,
       <p>Existing result content</p>,
     ],
   });

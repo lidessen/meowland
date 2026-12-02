@@ -630,7 +630,7 @@ export {
   type SegmentedControlItemLabelProps,
   type SegmentedControlPartProps,
 } from "./segmented-control";
-export { TextShimmer, type TextShimmerProps } from "./text-shimmer";
+export { Shimmer, type ShimmerProps } from "./shimmer";
 export {
   RiskConfirmation,
   RiskConfirmationAction,

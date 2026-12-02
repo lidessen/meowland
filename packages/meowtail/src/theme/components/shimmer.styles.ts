@@ -1,20 +1,20 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
-import type { TextShimmer } from "../../components/text-shimmer";
-const textShimmerPartRefs = parts<typeof TextShimmer>("text-shimmer");
-export const textShimmerStyles = css`
-  ${textShimmerPartRefs.root} {
+import type { Shimmer } from "../../components/shimmer";
+const shimmerPartRefs = parts<typeof Shimmer>("shimmer");
+export const shimmerStyles = css`
+  ${shimmerPartRefs.root} {
     position: relative;
     display: inline-block;
     max-width: 100%;
     min-width: 0;
     vertical-align: top;
   }
-  ${textShimmerPartRefs.content} {
+  ${shimmerPartRefs.content} {
     color: inherit;
   }
-  ${textShimmerPartRefs.decoration} {
+  ${shimmerPartRefs.decoration} {
     display: none;
     position: absolute;
     inset: 0;
@@ -32,20 +32,20 @@ export const textShimmerStyles = css`
     mask-size: calc(200% + 224px) 100%;
     mask-repeat: no-repeat;
   }
-  ${textShimmerPartRefs.decoration} * {
+  ${shimmerPartRefs.decoration} * {
     color: inherit !important;
   }
-  ${textShimmerPartRefs.decoration} [data-shimmer-decoration] {
+  ${shimmerPartRefs.decoration} [data-shimmer-decoration] {
     background: currentColor;
   }
-  ${textShimmerPartRefs.root}[data-pending] > ${textShimmerPartRefs.content} {
+  ${shimmerPartRefs.root}[data-pending] > ${shimmerPartRefs.content} {
     color: color-mix(in srgb, currentColor 55%, transparent);
   }
-  ${textShimmerPartRefs.root}[data-pending] > ${textShimmerPartRefs.decoration} {
+  ${shimmerPartRefs.root}[data-pending] > ${shimmerPartRefs.decoration} {
     display: block;
-    animation: ui-text-shimmer ${uiTokens.motion.sweep} linear infinite;
+    animation: ui-shimmer ${uiTokens.motion.sweep} linear infinite;
   }
-  @keyframes ui-text-shimmer {
+  @keyframes ui-shimmer {
     from {
       mask-position: 100% 0;
     }
@@ -54,11 +54,11 @@ export const textShimmerStyles = css`
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    ${textShimmerPartRefs.root}[data-pending] > ${textShimmerPartRefs.decoration} {
+    ${shimmerPartRefs.root}[data-pending] > ${shimmerPartRefs.decoration} {
       display: none;
       animation: none;
     }
-    ${textShimmerPartRefs.root}[data-pending] > ${textShimmerPartRefs.content} {
+    ${shimmerPartRefs.root}[data-pending] > ${shimmerPartRefs.content} {
       color: inherit;
     }
   }

@@ -21,7 +21,7 @@ test("full catalog contains registered functions with metadata", () => {
   expect(names).toContain("button");
   expect(names).toContain("assistant-view");
   expect(names).toContain("assistant-question");
-  expect(names).toContain("chat-question");
+  expect(names).toContain("question");
   expect(names).not.toContain("presentation");
   expect(new Set(names).size).toBe(names.length);
   expect(MeowtailComponent.Button).toBe("button");

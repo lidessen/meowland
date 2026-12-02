@@ -20,10 +20,10 @@ import {
   MessageAvatar,
   MessageFooter,
   MessageHeader,
-  ChatTask,
-  ChatTaskFooter,
-  ChatToolCall,
-  ChatToolCallDetail,
+  Task,
+  TaskFooter,
+  Tool,
+  ToolDetail,
   ComposerPanel,
   ComposerPanelMeta,
   DescriptionItem,
@@ -85,22 +85,22 @@ test("Message lifts its avatar, header and footer around the content", () => {
   expect(render(<Message role="user" author="Ada" />)).toContain('data-slot="message-author"');
 });
 
-test("ChatTask and ChatToolCall lift a footer and a detail out of their content", () => {
+test("Task and Tool lift a footer and a detail out of their content", () => {
   const task = render(
-    <ChatTask title="Review">
-      <ChatTaskFooter>Open</ChatTaskFooter>
+    <Task title="Review">
+      <TaskFooter>Open</TaskFooter>
       <p>Content</p>
-    </ChatTask>,
+    </Task>,
   );
   inOrder(task, "Content", "Open");
-  expect(render(<ChatTask title="Review" />)).toContain('<div data-slot="chat-task-footer"></div>');
+  expect(render(<Task title="Review" />)).toContain('<div data-slot="task-footer"></div>');
   const call = render(
-    <ChatToolCall tool="Read">
-      <ChatToolCallDetail>Looked at three files</ChatToolCallDetail>
-    </ChatToolCall>,
+    <Tool tool="Read">
+      <ToolDetail>Looked at three files</ToolDetail>
+    </Tool>,
   );
-  expect(call).toContain('<p data-slot="chat-tool-call-detail">Looked at three files</p>');
-  expect(call).not.toContain('data-slot="chat-tool-call-body"');
+  expect(call).toContain('<p data-slot="tool-detail">Looked at three files</p>');
+  expect(call).not.toContain('data-slot="tool-body"');
 });
 
 test("PromptInput describes its input by the hint part and honors an author id", () => {

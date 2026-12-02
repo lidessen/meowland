@@ -1,11 +1,11 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
-import type { ChatReasoning } from "../../chat/reasoning";
+import type { Reasoning } from "../../chat/reasoning";
 import { ui } from "../utilities";
-const chatReasoningPartRefs = parts<typeof ChatReasoning>("chat-reasoning");
-const part = (name: keyof typeof chatReasoningPartRefs) => chatReasoningPartRefs[name];
+const reasoningPartRefs = parts<typeof Reasoning>("reasoning");
+const part = (name: keyof typeof reasoningPartRefs) => reasoningPartRefs[name];
 
-export const chatReasoningStyles = css`
+export const reasoningStyles = css`
   ${part("root")} {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

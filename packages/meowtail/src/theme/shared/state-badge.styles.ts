@@ -3,16 +3,16 @@ import { uiTokens } from "../tokens";
 
 import type { Message } from "../../chat/message";
 import type { ChatStatus } from "../../chat/status";
-import type { ChatTask } from "../../chat/task";
-import type { ChatToolCall } from "../../chat/tool-call";
+import type { Task } from "../../chat/task";
+import type { Tool } from "../../chat/tool";
 import type { Status } from "../../components/status";
 import type { StatusDot } from "../../components/status-dot";
 import type { TerminalBlock } from "../../components/terminal-block";
 import { selectorForPart } from "../selectors";
 const messagePartRefs = parts<typeof Message>("message");
 const chatStatusPartRefs = parts<typeof ChatStatus>("chat-status");
-const chatTaskPartRefs = parts<typeof ChatTask>("chat-task");
-const chatToolCallPartRefs = parts<typeof ChatToolCall>("chat-tool-call");
+const taskPartRefs = parts<typeof Task>("task");
+const toolPartRefs = parts<typeof Tool>("tool");
 const statusPartRefs = parts<typeof Status>("status");
 const statusDotPartRefs = parts<typeof StatusDot>("status-dot");
 const terminalBlockPartRefs = parts<typeof TerminalBlock>("terminal-block");
@@ -24,8 +24,8 @@ const terminalBlockPartRefs = parts<typeof TerminalBlock>("terminal-block");
  */
 const badges = `:where(${[
   selectorForPart(statusPartRefs.root),
-  selectorForPart(chatToolCallPartRefs.status),
-  selectorForPart(chatTaskPartRefs.status),
+  selectorForPart(toolPartRefs.status),
+  selectorForPart(taskPartRefs.status),
   selectorForPart(chatStatusPartRefs.root),
   selectorForPart(messagePartRefs.status),
   selectorForPart(terminalBlockPartRefs.status),
@@ -33,8 +33,8 @@ const badges = `:where(${[
 const dot = statusDotPartRefs.root;
 const workBadges = `:where(${[
   selectorForPart(statusPartRefs.root),
-  selectorForPart(chatToolCallPartRefs.status),
-  selectorForPart(chatTaskPartRefs.status),
+  selectorForPart(toolPartRefs.status),
+  selectorForPart(taskPartRefs.status),
   selectorForPart(messagePartRefs.status),
   selectorForPart(terminalBlockPartRefs.status),
 ].join(", ")})`;

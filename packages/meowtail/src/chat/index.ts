@@ -1,8 +1,8 @@
 export {
-  ChatAttachments,
-  type ChatAttachmentItem,
-  type ChatAttachmentsLabels,
-  type ChatAttachmentsProps,
+  Attachments,
+  type AttachmentItem,
+  type AttachmentsLabels,
+  type AttachmentsProps,
 } from "./attachments";
 export {
   PromptInput,
@@ -95,26 +95,20 @@ export {
   type ChatStatusState,
   type PresenceStatus,
 } from "./status";
-export {
-  ChatToolCall,
-  ChatToolCallDetail,
-  chatToolCallOptions,
-  type ChatToolCallProps,
-  type ChatToolCallLabels,
-} from "./tool-call";
-export { ChatTask, ChatTaskFooter, type ChatTaskProps, type ChatTaskProgress } from "./task";
+export { Tool, ToolDetail, toolOptions, type ToolProps, type ToolLabels } from "./tool";
+export { Task, TaskFooter, type TaskProps, type TaskProgress } from "./task";
 export { ChatProcess, type ChatProcessProps } from "./process";
-export { ChatReasoning, type ChatReasoningProps } from "./reasoning";
+export { Reasoning, type ReasoningProps } from "./reasoning";
 export {
-  ChatQuestion,
-  ChatQuestionActions,
-  ChatQuestionContent,
-  ChatQuestionDescription,
-  ChatQuestionEyebrow,
-  ChatQuestionFeedback,
-  ChatQuestionTitle,
-  type ChatQuestionLabels,
-  type ChatQuestionProps,
+  Question,
+  QuestionActions,
+  QuestionContent,
+  QuestionDescription,
+  QuestionEyebrow,
+  QuestionFeedback,
+  QuestionTitle,
+  type QuestionLabels,
+  type QuestionProps,
 } from "./question";
 export {
   ChatSources,

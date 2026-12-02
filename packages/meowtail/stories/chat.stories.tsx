@@ -4,7 +4,7 @@ import { defineStory } from "meowbook";
 import {
   Button,
   createButtonController,
-  ChatAttachments,
+  Attachments,
   PromptInput,
   ChatFrame,
   ChatHeader,
@@ -18,13 +18,13 @@ import {
   ChatProcess,
   ChatSources,
   ChatStatus,
-  ChatToolCall,
+  Tool,
   Icon,
   IconButton,
   AssistantMark,
   MessageAvatar,
   PromptInputHint,
-  ChatToolCallDetail,
+  ToolDetail,
 } from "meowtail";
 import { Note } from "./specimen";
 
@@ -273,15 +273,15 @@ export const ComposerRecoveryStory = defineStory({
 
 export const ExecutionDetailsStory = defineStory({
   id: "execution-details",
-  title: "Chat Tool Call · States and expandable details",
+  title: "Tool · States and expandable details",
   group: "Agent and conversation",
   groupOrder: 90,
-  component: "ChatToolCall",
+  component: "Tool",
   variant: "Execution and evidence",
   description:
     "Running, done, waiting and failed, each as a plain row and as a row whose details expand.",
   covers: [
-    "ChatToolCall running/complete/waiting/error × collapsible",
+    "Tool running/complete/waiting/error × collapsible",
     "ChatProcess open/closed",
     "ChatSources open/closed/custom label/no description/empty",
   ],
@@ -297,24 +297,22 @@ export const ExecutionDetailsStory = defineStory({
       </ChatProcess>
       {(["running", "success", "waiting", "error"] as const).map((state) => (
         <section className="workshop-section" aria-label={`${state} execution state`}>
-          <ChatToolCall icon="list-checks" tool={`Component check · ${state}`} status={state}>
-            <ChatToolCallDetail>The plain carrier shows the evidence directly.</ChatToolCallDetail>
-          </ChatToolCall>
-          <ChatToolCall
+          <Tool icon="list-checks" tool={`Component check · ${state}`} status={state}>
+            <ToolDetail>The plain carrier shows the evidence directly.</ToolDetail>
+          </Tool>
+          <Tool
             icon="list-checks"
             tool={`Expand the full check details and follow-up notes for ${state}`}
             status={state}
             collapsible
           >
-            <ChatToolCallDetail>
-              The summary and details belong to the same execution.
-            </ChatToolCallDetail>
+            <ToolDetail>The summary and details belong to the same execution.</ToolDetail>
 
             <p>
               Continue checking how the long path
               packages/meowtail/src/theme/components-and-conversation-state-review.ts is displayed.
             </p>
-          </ChatToolCall>
+          </Tool>
         </section>
       ))}
       <ChatSources
@@ -341,15 +339,15 @@ export const ExecutionDetailsStory = defineStory({
 
 export const ExecutionWorkflowStory = defineStory({
   id: "execution-workflow",
-  title: "Chat Tool Call · Inside a reply with progress and results",
+  title: "Tool · Inside a reply with progress and results",
   group: "Agent and conversation",
   groupOrder: 90,
-  component: "ChatToolCall",
+  component: "Tool",
   variant: "Execution within a conversation",
   description:
     "A reply that runs commands: collapsed rows say what was done, expanded rows show the command and its output, and running, waiting and failed rows each say where things stand.",
   covers: [
-    "ChatToolCall concrete task and result",
+    "Tool concrete task and result",
     "running/complete/waiting/error",
     "collapsed and initially open",
     "long command/output on narrow viewport",
@@ -368,7 +366,7 @@ export const ExecutionWorkflowStory = defineStory({
             and empty orders.
           </p>
           <ChatProcess summary="Checks and changes · 3 items" open>
-            <ChatToolCall
+            <Tool
               icon="file-text"
               tool="Read the order summary and tests"
               status="success"
@@ -379,8 +377,8 @@ export const ExecutionWorkflowStory = defineStory({
                 a plain object, so <code>__proto__</code> and <code>constructor</code> hit prototype
                 properties.
               </p>
-            </ChatToolCall>
-            <ChatToolCall
+            </Tool>
+            <Tool
               icon="file-text"
               tool="Fix the summary for special SKUs"
               status="success"
@@ -391,8 +389,8 @@ export const ExecutionWorkflowStory = defineStory({
                 return fields. Added regression tests for special key names and updated{" "}
                 <code>CHANGELOG.md</code>.
               </p>
-            </ChatToolCall>
-            <ChatToolCall
+            </Tool>
+            <Tool
               icon="terminal"
               tool="Run the order summary tests"
               status="success"
@@ -410,7 +408,7 @@ export const ExecutionWorkflowStory = defineStory({
 4 pass · 0 fail · 10 expect calls
 Exit code 0`}</code>
               </pre>
-            </ChatToolCall>
+            </Tool>
           </ChatProcess>
           <p>
             The fix and regression tests are complete. Expand the process to check the change
@@ -418,36 +416,31 @@ Exit code 0`}</code>
           </p>
         </Message>
         <Message role="assistant" author="Assistant" continuation>
-          <ChatToolCall
+          <Tool
             icon="file-text"
             tool="Check component library types"
             status="running"
             collapsible
             open
           >
-            <ChatToolCallDetail>Started checking Meowtail; no final result yet.</ChatToolCallDetail>
+            <ToolDetail>Started checking Meowtail; no final result yet.</ToolDetail>
 
             <pre>
               <code>{`$ bun run --filter meowtail typecheck
 Checking packages/meowtail/src/chat/tool-call.tsx`}</code>
             </pre>
-          </ChatToolCall>
-          <ChatToolCall
-            icon="terminal"
-            tool="Install project dependencies"
-            status="waiting"
-            collapsible
-          >
-            <ChatToolCallDetail>
+          </Tool>
+          <Tool icon="terminal" tool="Install project dependencies" status="waiting" collapsible>
+            <ToolDetail>
               Waiting for permission to access the dependency repository; nothing installed yet.
-            </ChatToolCallDetail>
+            </ToolDetail>
 
             <p>
               <code>bun install</code> needs to download the missing dependencies. During the wait,
               file changes that are already done are kept.
             </p>
-          </ChatToolCall>
-          <ChatToolCall
+          </Tool>
+          <Tool
             icon="terminal"
             tool="Check formatting across the repository"
             status="error"
@@ -464,7 +457,7 @@ Exit code 1`}</code>
               The format check did not pass; this result is not a typecheck or test failure. Recheck
               after fixing the formatting.
             </p>
-          </ChatToolCall>
+          </Tool>
         </Message>
       </MessageList>
     </ChatFrame>
@@ -473,15 +466,15 @@ Exit code 1`}</code>
 
 export const AttachmentScaleStory = defineStory({
   id: "attachment-scales",
-  title: "Chat Attachments · Unusual ratios and missing details",
+  title: "Attachments · Unusual ratios and missing details",
   group: "Agent and conversation",
   groupOrder: 90,
-  component: "ChatAttachments",
+  component: "Attachments",
   variant: "Ratios and missing information",
   description:
     "Very wide images, very tall images and files without a known size each get a seat that fits them.",
   covers: [
-    "ChatAttachments image/file",
+    "Attachments image/file",
     "host download callback/default link",
     "wide/tall image",
     "zero/KB/MB/unknown size",
@@ -492,7 +485,7 @@ export const AttachmentScaleStory = defineStory({
     const downloadFeedback = signal("Host download callback sample; no service is connected.");
     return (
       <div className="workshop-composition">
-        <ChatAttachments
+        <Attachments
           aria-label="Image ratio samples"
           items={[
             {
@@ -517,7 +510,7 @@ export const AttachmentScaleStory = defineStory({
             },
           ]}
         />
-        <ChatAttachments
+        <Attachments
           aria-label="File size samples"
           items={[
             {
@@ -553,7 +546,7 @@ export const AttachmentScaleStory = defineStory({
           File sizes are fixed display data and do not claim to match the actual byte count of the
           downloaded content.
         </Note>
-        <ChatAttachments
+        <Attachments
           aria-label="Host download callback sample"
           items={[
             {
@@ -569,7 +562,7 @@ export const AttachmentScaleStory = defineStory({
         <Note role="status" data-attachment-download-feedback>
           {downloadFeedback}
         </Note>
-        <ChatAttachments aria-label="No attachments" items={[]} />
+        <Attachments aria-label="No attachments" items={[]} />
       </div>
     );
   },

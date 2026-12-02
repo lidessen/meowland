@@ -4,13 +4,13 @@ import { derived, signal, unwrap, type MaybeSignal, type Signal } from "meowjsx/
 // eslint-disable-next-line no-unused-vars
 import { Fragment } from "meowjsx";
 import {
-  ChatQuestion,
-  ChatQuestionActions,
-  ChatQuestionContent,
-  ChatQuestionDescription,
-  ChatQuestionEyebrow,
-  ChatQuestionFeedback,
-  ChatQuestionTitle,
+  Question,
+  QuestionActions,
+  QuestionContent,
+  QuestionDescription,
+  QuestionEyebrow,
+  QuestionFeedback,
+  QuestionTitle,
 } from "./question";
 import { Button } from "../components/button";
 import { NativeSelect, NativeSelectOption } from "../components/native-select";
@@ -57,11 +57,11 @@ export function AssistantQuestionView(
   const parts = context.parts;
   return (
     <form onSubmit={submit} ref={parts.root}>
-      <ChatQuestion>
-        <ChatQuestionEyebrow>{derived(() => assistantCopy.value.questions)}</ChatQuestionEyebrow>
-        <ChatQuestionTitle>{derived(() => value.value.title)}</ChatQuestionTitle>
-        <ChatQuestionDescription>{derived(() => value.value.description)}</ChatQuestionDescription>
-        <ChatQuestionContent>
+      <Question>
+        <QuestionEyebrow>{derived(() => assistantCopy.value.questions)}</QuestionEyebrow>
+        <QuestionTitle>{derived(() => value.value.title)}</QuestionTitle>
+        <QuestionDescription>{derived(() => value.value.description)}</QuestionDescription>
+        <QuestionContent>
           <div hidden={derived(() => !value.value.options?.length)} ref={parts.list}>
             <NativeSelect
               value={answer}
@@ -96,8 +96,8 @@ export function AssistantQuestionView(
             }}
             ref={parts.answer}
           />
-        </ChatQuestionContent>
-        <ChatQuestionFeedback>
+        </QuestionContent>
+        <QuestionFeedback>
           {derived(
             () =>
               (error.value ? assistantCopy.value.answerError : "") ||
@@ -110,8 +110,8 @@ export function AssistantQuestionView(
                     ? assistantCopy.value.questionUnavailable
                     : ""),
           )}
-        </ChatQuestionFeedback>
-        <ChatQuestionActions>
+        </QuestionFeedback>
+        <QuestionActions>
           {
             <>
               <Button
@@ -134,8 +134,8 @@ export function AssistantQuestionView(
               ) : null}
             </>
           }
-        </ChatQuestionActions>
-      </ChatQuestion>
+        </QuestionActions>
+      </Question>
     </form>
   );
 }

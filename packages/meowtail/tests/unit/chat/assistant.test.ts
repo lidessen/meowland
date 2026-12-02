@@ -163,7 +163,7 @@ describe("Assistant public composition", () => {
     expect(html).toContain('data-slot="status-dot"');
     expect(html).toContain('aria-hidden="true"');
     const questionRoot = html.indexOf('data-slot="assistant-question"');
-    const actionRow = html.indexOf('data-slot="chat-question-actions"');
+    const actionRow = html.indexOf('data-slot="question-actions"');
     const answerButton = html.indexOf(">Answer</button>");
     expect(questionRoot).toBeGreaterThanOrEqual(0);
     expect(actionRow).toBeGreaterThan(questionRoot);

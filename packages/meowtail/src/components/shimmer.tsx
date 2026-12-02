@@ -1,7 +1,7 @@
 import { createContext, h, useContext, type Child, type Context, type Props } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 const ShimmerContent = createContext(false);
-export interface TextShimmerProps extends Props {
+export interface ShimmerProps extends Props {
   text?: MaybeSignal<string>;
   /** Presentational fragments only: decoration duplicates them, so omit effects and element IDs. */
   children?: Child;
@@ -13,9 +13,9 @@ export interface TextShimmerProps extends Props {
  * Text with a light sweep across it, for work in progress. Nested fragments share the outer sweep;
  * the inert copy is excluded from accessibility.
  */
-export function TextShimmer(
-  { text, children, active = false, className, contentClassName, ref, ...props }: TextShimmerProps,
-  context: Context<typeof TextShimmer>,
+export function Shimmer(
+  { text, children, active = false, className, contentClassName, ref, ...props }: ShimmerProps,
+  context: Context<typeof Shimmer>,
 ) {
   const content = text ?? children;
   if (useContext(ShimmerContent))
@@ -38,4 +38,4 @@ export function TextShimmer(
     </span>
   );
 }
-TextShimmer.meta = { name: "text-shimmer", parts: ["root", "content", "decoration"] } as const;
+Shimmer.meta = { name: "shimmer", parts: ["root", "content", "decoration"] } as const;

@@ -162,7 +162,7 @@ the host, and `onValueChange` can cancel an edit. `createTextareaController()` e
 value, clear, and focus operations as `Input`. Native attributes such as `name`, `form`, `rows`,
 `required`, and `readOnly` continue to apply, including through `FieldControl`.
 `NumberInput` uses a native number field. Compose `NumberInputControl` with optional `NumberInputDecrement` and `NumberInputIncrement`; its value is a number or `null` when empty. On commit it clamps to the range and nearest step. `Slider` uses a native range: compose `SliderControl`, `SliderTrack`, `SliderThumb`, and an optional `SliderValue`. Its effective value follows the current bounds and step. Both expose cancelable `onValueChange`, report completed interaction through `onValueCommit`, and keep native form validation and reset.
-`Progress` is a native progress bar named through `aria-label`, determinate or indeterminate; `Spinner` remains the wait with no known amount. `ChatTask` reuses `Progress` for explicit host progress.
+`Progress` is a native progress bar named through `aria-label`, determinate or indeterminate; `Spinner` remains the wait with no known amount. `Task` reuses `Progress` for explicit host progress.
 `Avatar` shows a picture or initials; `Message` still takes any avatar child in its identity column, because that slot already hosts icons and other artwork.
 `Link` is a themed inline text link. It is not `ResourceLink`, which remains the whole-row reference to an openable object.
 `Table` shows host rows in columns that the user can sort, resize, and multi-select; row order and records stay with the caller.
@@ -218,7 +218,7 @@ If a controlled owner refuses to close, the completed action is not repeated on 
 display host-provided output; components do not execute tools or read files. `ReadBlock` accepts `lang`, loads highlighting when it first enters the viewport, and keeps unknown languages as plain text.
 `TerminalBlock` accepts a Signal for `output`; its viewport follows new output until the reader scrolls away and resumes at the end. Copy always receives the complete current output, including lines hidden by the display cap.
 `ImagePreview` displays an image and its loading or failure state. `ImageLightbox` composes a modal viewer from `ImageLightboxTrigger`, `ImageLightboxContent`, `ImageLightboxImage`, `ImageLightboxCaption`, and `ImageLightboxClose`. Give the content an accessible name. Image source and alternative text accept Signals; changing the source resets the preview while the dialog stays open. The host supplies and authorizes image URLs.
-`Kbd`, `PathLabel`, `StatusDot`, and `TextShimmer` provide supporting presentation.
+`Kbd`, `PathLabel`, `StatusDot`, and `Shimmer` provide supporting presentation.
 
 `Toggle` is a compact label by default. Use `pressed` with `onPressedChange` for a host-owned
 filter, or `defaultPressed` for a filter that owns its state. Buttons expose `aria-pressed` and
@@ -310,18 +310,18 @@ render it as an anchor when the entry has a destination. The heading follows
 the surrounding `Page` or `Section`. In `EntryList` the entry is a list item;
 on its own it is an article.
 
-`ChatToolCall` uses `tool` for the action and `summary` for the short target still visible when collapsed; input/output are reactive lazy text,
+`Tool` uses `tool` for the action and `summary` for the short target still visible when collapsed; input/output are reactive lazy text,
 and overlong results collapse through the shared `OutputBlock` and copy in full. queued/running/waiting/success/error/cancelled/unknown
 each represent host facts, and complete stays for compatibility. onRetry/onCancel only notify the host; the component does not execute tools or update business state automatically.
-`TaskList` is an ordered plan an agent works through: `items` is a list of `{ id, label, status, progress? }`, where `status` is the same `WorkStatus` ChatTask uses and `progress` is checked host progress (`{ value, max }`, shown as a percent; out-of-range values throw `RangeError`). The header shows `title` (default "Tasks"), a neutral progress ring and the confirmed success count (`1/5`, announced as "1 of 5 done"); native details collapses the list (`defaultOpen`, default true). Rows keep their DOM by `id`; the running row's label shimmers, done and canceled rows are struck through, and every row also states its state in text. It is a display of host facts, not an executable task or a ChatTask record.
-`ChatReasoning` shows a model's visible reasoning: `activity` names the current activity (shimmering while `active`), `doneActivity` is the folded summary the host measures (for example "Thought for 12s"), and `text` is plain streamed text whose blank lines separate paragraphs. While active it stays open and shows only the newest lines under a fading top edge, with no script measuring or scrolling; when the host clears `active` it folds into one disclosure row. It is unrelated to the composer's reasoning-effort choice (`reasoningOptions`). Neither component is in the JSON catalog or `AssistantMessagePart` yet.
-`ChatTask` provides a title, status, public execution summary, separate executionText/replyText, optional native progress, and children/footer;
+`TaskList` is an ordered plan an agent works through: `items` is a list of `{ id, label, status, progress? }`, where `status` is the same `WorkStatus` Task uses and `progress` is checked host progress (`{ value, max }`, shown as a percent; out-of-range values throw `RangeError`). The header shows `title` (default "Tasks"), a neutral progress ring and the confirmed success count (`1/5`, announced as "1 of 5 done"); native details collapses the list (`defaultOpen`, default true). Rows keep their DOM by `id`; the running row's label shimmers, done and canceled rows are struck through, and every row also states its state in text. It is a display of host facts, not an executable task or a Task record.
+`Reasoning` shows a model's visible reasoning: `activity` names the current activity (shimmering while `active`), `doneActivity` is the folded summary the host measures (for example "Thought for 12s"), and `text` is plain streamed text whose blank lines separate paragraphs. While active it stays open and shows only the newest lines under a fading top edge, with no script measuring or scrolling; when the host clears `active` it folds into one disclosure row. It is unrelated to the composer's reasoning-effort choice (`reasoningOptions`). Neither component is in the JSON catalog or `AssistantMessagePart` yet.
+`Task` provides a title, status, public execution summary, separate executionText/replyText, optional native progress, and children/footer;
 execution success without a received public reply is still presented accurately. It defaults to unknown; unknown progress is omitted rather than faking percentages.
 `ChatProcess` aggregates records with native details, and tasks and tools continue to reuse Stack/Inline/Grid, sources, attachments, artifacts, and code components.
 For existing/added/host boundaries across the full lifecycle and the coherent composition rules, see [Agent components](AGENT-COMPONENTS.md);
 for real default compositions, see agent-workflow, agent-workflow-narrow, and agent-workflow-assistant in Meowbook.
 The existing AssistantView JSON catalog also gains finite tool/task parts and onToolAction while reusing the same components;
-it adds no separate ChatTask/ChatToolCall JSON entry, recursive task tree, or arbitrary object interpretation. See the [JSON contract](JSON.md) for the supported set.
+it adds no separate Task/Tool JSON entry, recursive task tree, or arbitrary object interpretation. See the [JSON contract](JSON.md) for the supported set.
 
 `MessageList` row spacing is declared by the column and read by the rows: the column sets `--chat-row-pitch` on every non-first row, and rows use it for their
 top margin, with the first row's top margin coming from the list's own inset. When the host mounts messages one by one, it can insert a layout-free container
@@ -362,7 +362,7 @@ Both `RadioGroup` and `SegmentedControl` take live `readOnly` and expose a named
 Read-only choices keep their native focus and form value and suspend required validation.
 Static HTML submits the initial value. The selection lock takes effect when the component mounts.
 It supports option descriptions, disabled options, controlled values, and form reset; it does not handle submission.
-`ChatQuestion` is composed from `ChatQuestionEyebrow`, `ChatQuestionTitle`, `ChatQuestionDescription`, `ChatQuestionContent`, `ChatQuestionFeedback` and `ChatQuestionActions`; the meaning of answer modes, asynchronous submission, and cancellation
+`Question` is composed from `QuestionEyebrow`, `QuestionTitle`, `QuestionDescription`, `QuestionContent`, `QuestionFeedback` and `QuestionActions`; the meaning of answer modes, asynchronous submission, and cancellation
 is the host's responsibility. The standard theme follows the compact work scale and keeps related actions grouped rather than stretching them to the container edges by default.
 
 ### Layout and content composition
@@ -381,7 +381,7 @@ no new serializable recursive layout template or second layout engine was added.
 Use this set of layout primitives and do not reimplement direction, alignment, and spacing in applications. Stack/Inline/Grid `rowGap` and
 `columnGap` default to auto (following gap) and can use the same semantic spacing independently. Use the `render` callback to choose a semantic element such as a header or footer and spread the supplied bindings onto it.
 
-`ActionRow` is the row for any set of actions: it stays on one line while it fits, and when it does not, the whole row stacks at once, each text action on a full-width line in DOM order and the icon actions together on one line, so a row never wraps ragged or leaves one action alone. `align` is `start` (default) or `end`. `CardFooter`, `DialogFooter` and `ChatQuestion` actions follow the same rule. The fit is measured on the client; server-rendered and static output keeps a plain wrapping row. `ActionRail` is one action row composed from `ActionRailLeading`, `ActionRailTrailing`, and `ActionRailSubmit` parts, in any order. The rail owns start/end anchoring and the rule that the submit action stays visible while flexible leading and trailing actions wrap; callers pass actions rather than layout classes. `MetaRow` is one page-level fact row: compose `MetaRowItem`, `MetaRowIcon`, and `MetaRowLabel` for each fact. Optional `MetaRowProgress` accepts a finite percentage and its own `tone`; values clamp to 0–100, while non-finite or missing values omit the progress part. Decorative separators stay with their facts as the row wraps; `align` selects the row alignment. Neither component owns business state or actions.
+`ActionRow` is the row for any set of actions: it stays on one line while it fits, and when it does not, the whole row stacks at once, each text action on a full-width line in DOM order and the icon actions together on one line, so a row never wraps ragged or leaves one action alone. `align` is `start` (default) or `end`. `CardFooter`, `DialogFooter` and `Question` actions follow the same rule. The fit is measured on the client; server-rendered and static output keeps a plain wrapping row. `ActionRail` is one action row composed from `ActionRailLeading`, `ActionRailTrailing`, and `ActionRailSubmit` parts, in any order. The rail owns start/end anchoring and the rule that the submit action stays visible while flexible leading and trailing actions wrap; callers pass actions rather than layout classes. `MetaRow` is one page-level fact row: compose `MetaRowItem`, `MetaRowIcon`, and `MetaRowLabel` for each fact. Optional `MetaRowProgress` accepts a finite percentage and its own `tone`; values clamp to 0–100, while non-finite or missing values omit the progress part. Decorative separators stay with their facts as the row wraps; `align` selects the row alignment. Neither component owns business state or actions.
 
 `SegmentedControl` composes the same native radio behavior as `RadioGroup`. Use a
 `SegmentedControlLabel` for the group name, `SegmentedControlList` for the track, and an
@@ -646,7 +646,7 @@ refuses edits, and excludes the validation carrier from form constraints while a
   Separator, NavItem, Empty.
 - Dialogs: Dialog, DialogTrigger, DialogContent, DialogTitle, DialogDescription, DialogClose.
 - Chat: ChatFrame, ChatHeader, ChatStatus, Conversation, MessageList, Message, ChatBubble,
-  MessageActions, PromptInput, ChatToolCall, ChatAttachments, ChatProcess, ChatSources.
+  MessageActions, PromptInput, Tool, Attachments, ChatProcess, ChatSources.
 - Icons: the finite semantic set `Icon` and `iconNames` sourced from the pinned Lucide dependency, caller-supplied `IconSource` and `IconNode`, and the `meowtail/icons/lucide` pass-through for application icons, plus MeowlandMark, AssistantMark, EmptyStack, NotesIcon, TasksIcon, SearchIcon, PlusIcon, GithubIcon, ExternalArrowIcon.
 
 Icons outside the semantic set go through `IconSource` with structural `IconNode` data from a trusted source. The pinned pass-through at `meowtail/icons/lucide` re-exports the installed Lucide version, so an application can use any Lucide icon without adding its own icon dependency; JSON surfaces keep only the finite `iconNames` set:
@@ -721,12 +721,12 @@ polite and assertive live regions; actual spoken output depends on assistive tec
 The default `size="default"` keeps the full-page empty state; loading and failure still use their existing feedback and do not become empty states.
 `EmptyIllustration` adds the artwork above the title: without children it shows the default `EmptyStack`, three receding cards painted from the surface ladder with one accent spark, and children replace it. Without the part there is no artwork, and compact size hides the part when it is present. `EmptyAction` holds the next step below the help text.
 
-`ChatAttachments` accepts `items: readonly ChatAttachmentItem[]`, where each item has
+`Attachments` accepts `items: readonly AttachmentItem[]`, where each item has
 `id`, `name`, `url`, `mediaType`, and an optional `sizeBytes`; `aria-label` defaults to "Message attachments".
 The caller provides URLs, and the component does not fetch data. Images are shown by default as accessible new-window links with lazy-loaded previews and become preview buttons when `onPreview` is provided;
 file links download with the original file name and show B / KB / MB when a valid size is available.
-The theme uses the `root/entry/image/preview/file/icon/details/name/size/previewButton/remove` parts of `chat-attachments`
-through `parts<typeof ChatAttachments>("chat-attachments")` descriptors.
+The theme uses the `root/entry/image/preview/file/icon/details/name/size/previewButton/remove` parts of `attachments`
+through `parts<typeof Attachments>("attachments")` descriptors.
 Each item can provide `onRemove`, passed only when a draft needs a remove action; upload, file deletion, and URL lifecycles still belong to the host.
 
 `ComposerPanel` composes one `PromptInput` and an optional `ComposerPanelMeta` page-level row, usually a `MetaRow`. It refines the same internal writing surface rather than wrapping the whole form in a second surface. Draft, actions, submission and the external supporting hint stay in `PromptInput`. Narrow composition stays with `PromptInput`'s own layout and the page/footer edge; the panel has no device variant.

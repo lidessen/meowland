@@ -2,15 +2,15 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { ChatToolCall } from "../../../src/chat/tool-call";
+import { Tool } from "../../../src/chat/tool";
 import { workStatusLabel } from "../../../src/shared/work-status";
 import type { WorkStatus } from "../../../src/components/status-dot";
 import { createMeowtail } from "../../../src/registry";
 
-const render = (props: Parameters<typeof ChatToolCall>[0]) => {
+const render = (props: Parameters<typeof Tool>[0]) => {
   const runtime = createRuntime();
   runtime.use(createMeowtail());
-  return createWebRenderer(runtime).renderToHtml(<ChatToolCall {...props} />);
+  return createWebRenderer(runtime).renderToHtml(<Tool {...props} />);
 };
 
 test("tool execution states distinguish queued, waiting, cancelled and unknown from failure", () => {
@@ -46,9 +46,9 @@ test("tool payloads are inert text, with explicit empty output and optional miss
   expect(empty).not.toContain("<script>");
   expect(empty).toContain("Empty output");
   expect(empty).toContain('data-output-wrap="true"');
-  expect(render({ tool: "Read" })).not.toContain('data-slot="chat-tool-call-output"');
+  expect(render({ tool: "Read" })).not.toContain('data-slot="tool-output"');
   const absent = render({ tool: "Read", output: signal<string | undefined>(undefined) });
-  expect(absent).toContain('hidden data-slot="chat-tool-call-output"');
+  expect(absent).toContain('hidden data-slot="tool-output"');
 });
 
 test("tool intents remain native buttons outside the disclosure summary", () => {
@@ -66,7 +66,7 @@ test("tool intents remain native buttons outside the disclosure summary", () => 
   expect(summary).not.toContain("Try again");
   expect(html).toContain("Try again");
   expect(html).toMatch(/<button(?=[^>]*\shidden(?:\s|>))(?=[^>]*\sdisabled(?:\s|>))/);
-  expect(html).toContain('data-slot="chat-tool-call-actions"');
+  expect(html).toContain('data-slot="tool-actions"');
 });
 
 test("a tool of unknown type takes the neutral box glyph, and a typed tool keeps its own", () => {

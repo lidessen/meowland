@@ -1,16 +1,16 @@
 import { css, parts } from "meowcss/meowjsx";
 import { chatTokens, uiTokens } from "../tokens";
-import type { ChatAttachments } from "../../chat/attachments";
+import type { Attachments } from "../../chat/attachments";
 import type { PromptInput } from "../../chat/prompt-input";
 import type { ImagePreview } from "../../components/image-preview";
 import { ui } from "../utilities";
-const chatAttachmentsPartRefs = parts<typeof ChatAttachments>("chat-attachments");
+const attachmentsPartRefs = parts<typeof Attachments>("attachments");
 const promptInputPartRefs = parts<typeof PromptInput>("prompt-input");
 const imagePreviewPartRefs = parts<typeof ImagePreview>("image-preview");
-export const chatAttachmentsStyles = css`
+export const attachmentsStyles = css`
   /* Inherit the host's chat palette; do not reset it at the attachment root. */
 
-  ${chatAttachmentsPartRefs.root} {
+  ${attachmentsPartRefs.root} {
     display: flex;
     flex-wrap: wrap;
     align-items: flex-start;
@@ -18,7 +18,7 @@ export const chatAttachmentsStyles = css`
     margin-top: ${uiTokens.space.section};
   }
 
-  ${chatAttachmentsPartRefs.image} {
+  ${attachmentsPartRefs.image} {
     display: block;
     width: fit-content;
     max-width: min(220px, 100%);
@@ -32,7 +32,7 @@ export const chatAttachmentsStyles = css`
     cursor: zoom-in;
   }
 
-  ${chatAttachmentsPartRefs.preview} {
+  ${attachmentsPartRefs.preview} {
     display: block;
     width: auto;
     height: auto;
@@ -41,7 +41,7 @@ export const chatAttachmentsStyles = css`
     object-fit: contain;
   }
 
-  ${chatAttachmentsPartRefs.file} {
+  ${attachmentsPartRefs.file} {
     display: inline-flex;
     min-width: 0;
     max-width: 100%;
@@ -59,11 +59,11 @@ export const chatAttachmentsStyles = css`
     text-decoration: none;
   }
 
-  ${chatAttachmentsPartRefs.file}:hover {
+  ${attachmentsPartRefs.file}:hover {
     color: ${uiTokens.ink.primary};
   }
 
-  ${chatAttachmentsPartRefs.icon} {
+  ${attachmentsPartRefs.icon} {
     display: grid;
     width: 28px;
     height: 28px;
@@ -75,20 +75,20 @@ export const chatAttachmentsStyles = css`
     font-size: ${uiTokens.type.caption};
   }
 
-  ${chatAttachmentsPartRefs.details} {
+  ${attachmentsPartRefs.details} {
     display: grid;
     flex: 1;
     min-width: 0;
     gap: 0;
   }
 
-  ${chatAttachmentsPartRefs.size} {
+  ${attachmentsPartRefs.size} {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  ${chatAttachmentsPartRefs.name} {
+  ${attachmentsPartRefs.name} {
     max-width: 190px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -98,12 +98,12 @@ export const chatAttachmentsStyles = css`
     line-height: ${uiTokens.type.line.body};
   }
 
-  ${chatAttachmentsPartRefs.size} {
+  ${attachmentsPartRefs.size} {
     color: ${uiTokens.ink.tertiary};
     font-size: ${uiTokens.type.caption};
     line-height: ${uiTokens.type.line.caption};
   }
-  ${chatAttachmentsPartRefs.entry} {
+  ${attachmentsPartRefs.entry} {
     position: relative;
     display: flex;
     min-width: 0;
@@ -111,7 +111,7 @@ export const chatAttachmentsStyles = css`
     gap: ${uiTokens.space.group};
     max-width: 100%;
   }
-  ${chatAttachmentsPartRefs.remove} {
+  ${attachmentsPartRefs.remove} {
     position: absolute;
     top: 6px;
     right: 6px;
@@ -130,18 +130,18 @@ export const chatAttachmentsStyles = css`
     transition: opacity ${uiTokens.motion.response} ${uiTokens.motion.ease};
     cursor: pointer;
   }
-  ${chatAttachmentsPartRefs.entry}:hover ${chatAttachmentsPartRefs.remove},
-  ${chatAttachmentsPartRefs.entry}:focus-within ${chatAttachmentsPartRefs.remove} {
+  ${attachmentsPartRefs.entry}:hover ${attachmentsPartRefs.remove},
+  ${attachmentsPartRefs.entry}:focus-within ${attachmentsPartRefs.remove} {
     opacity: 1;
   }
-  ${chatAttachmentsPartRefs.entry}:has(${chatAttachmentsPartRefs.remove}):is(:hover, :focus-within) ${chatAttachmentsPartRefs.name} {
+  ${attachmentsPartRefs.entry}:has(${attachmentsPartRefs.remove}):is(:hover, :focus-within) ${attachmentsPartRefs.name} {
     padding-inline-end: 18px;
   }
-  ${chatAttachmentsPartRefs.remove} svg {
+  ${attachmentsPartRefs.remove} svg {
     width: ${uiTokens.icon.size};
     height: ${uiTokens.icon.size};
   }
-  ${chatAttachmentsPartRefs.entry}[data-kind="image"] ${chatAttachmentsPartRefs.remove} {
+  ${attachmentsPartRefs.entry}[data-kind="image"] ${attachmentsPartRefs.remove} {
     position: absolute;
     top: 4px;
     right: 4px;
@@ -153,26 +153,26 @@ export const chatAttachmentsStyles = css`
     color: ${uiTokens.action.onPrimary};
     box-shadow: none;
   }
-  ${chatAttachmentsPartRefs.remove}:focus-visible {
+  ${attachmentsPartRefs.remove}:focus-visible {
     ${ui.focus.ring}
   }
   @media (hover: hover) {
-    ${chatAttachmentsPartRefs.remove}:hover {
+    ${attachmentsPartRefs.remove}:hover {
       background: ${uiTokens.state.hover};
       color: ${uiTokens.ink.primary};
     }
   }
   /* A file with a preview reads as one split control: the card opens or downloads, its joined
   end segment previews. */
-  ${chatAttachmentsPartRefs.entry}:has(> ${chatAttachmentsPartRefs.previewButton}) {
+  ${attachmentsPartRefs.entry}:has(> ${attachmentsPartRefs.previewButton}) {
     align-items: stretch;
     gap: 0;
   }
-  ${chatAttachmentsPartRefs.file}:has(+ ${chatAttachmentsPartRefs.previewButton}) {
+  ${attachmentsPartRefs.file}:has(+ ${attachmentsPartRefs.previewButton}) {
     border-start-end-radius: 0;
     border-end-end-radius: 0;
   }
-  ${chatAttachmentsPartRefs.previewButton} {
+  ${attachmentsPartRefs.previewButton} {
     flex: 0 0 auto;
     border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
     border-inline-start: 0;
@@ -189,79 +189,79 @@ export const chatAttachmentsStyles = css`
       box-shadow ${uiTokens.motion.settle} ${uiTokens.motion.ease};
   }
   @media (hover: hover) {
-    ${chatAttachmentsPartRefs.previewButton}:hover:not(:disabled) {
+    ${attachmentsPartRefs.previewButton}:hover:not(:disabled) {
       background-image: linear-gradient(${uiTokens.state.hover}, ${uiTokens.state.hover});
       color: ${uiTokens.ink.primary};
     }
   }
-  ${chatAttachmentsPartRefs.previewButton}:active:not(:disabled) {
+  ${attachmentsPartRefs.previewButton}:active:not(:disabled) {
     background-image: linear-gradient(${uiTokens.state.active}, ${uiTokens.state.active});
     box-shadow: ${uiTokens.shadow.pressed};
     transition-duration: ${uiTokens.motion.instant};
   }
-  ${chatAttachmentsPartRefs.previewButton}:focus-visible {
+  ${attachmentsPartRefs.previewButton}:focus-visible {
     ${ui.focus.ring}
   }
-  ${chatAttachmentsPartRefs.root} {
+  ${attachmentsPartRefs.root} {
     font-family: ${uiTokens.type.sans};
   }
-  ${chatAttachmentsPartRefs.file} {
+  ${attachmentsPartRefs.file} {
     transition:
       border-color ${uiTokens.motion.response} ${uiTokens.motion.ease},
       background-color ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
-  ${chatAttachmentsPartRefs.file}:hover {
+  ${attachmentsPartRefs.file}:hover {
     /* The hover overlay sits on the raised card instead of replacing it. */
     background-image: linear-gradient(${uiTokens.state.hover}, ${uiTokens.state.hover});
   }
-  ${chatAttachmentsPartRefs.image}:focus-visible,
-  ${chatAttachmentsPartRefs.file}:focus-visible {
+  ${attachmentsPartRefs.image}:focus-visible,
+  ${attachmentsPartRefs.file}:focus-visible {
     ${ui.focus.ring}
   }
-  ${chatAttachmentsPartRefs.icon} svg {
+  ${attachmentsPartRefs.icon} svg {
     width: 28px;
     height: 28px;
   }
   @media (pointer: coarse) {
-    ${chatAttachmentsPartRefs.remove},
-    ${chatAttachmentsPartRefs.entry}[data-kind="image"] ${chatAttachmentsPartRefs.remove} {
+    ${attachmentsPartRefs.remove},
+    ${attachmentsPartRefs.entry}[data-kind="image"] ${attachmentsPartRefs.remove} {
       min-height: 44px;
       min-width: 44px;
       opacity: 1;
     }
-    ${chatAttachmentsPartRefs.file},
-    ${chatAttachmentsPartRefs.previewButton} {
+    ${attachmentsPartRefs.file},
+    ${attachmentsPartRefs.previewButton} {
       min-height: 44px;
       min-width: 44px;
       box-sizing: border-box;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    ${chatAttachmentsPartRefs.remove},
-    ${chatAttachmentsPartRefs.file},
-    ${chatAttachmentsPartRefs.previewButton} {
+    ${attachmentsPartRefs.remove},
+    ${attachmentsPartRefs.file},
+    ${attachmentsPartRefs.previewButton} {
       transition: none;
     }
   }
   /* Composer thumbnails form a rail; sent-message media retains its natural preview. */
-  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.root} {
+  ${promptInputPartRefs.attachments} ${attachmentsPartRefs.root} {
     margin-top: 0;
     flex-wrap: nowrap;
     gap: 10px;
     overflow-x: auto;
     scrollbar-width: none;
   }
-  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.root}::-webkit-scrollbar {
+  ${promptInputPartRefs.attachments} ${attachmentsPartRefs.root}::-webkit-scrollbar {
     display: none;
   }
-  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.entry} {
+  ${promptInputPartRefs.attachments} ${attachmentsPartRefs.entry} {
     flex: none;
   }
-  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.file} {
+  ${promptInputPartRefs.attachments} ${attachmentsPartRefs.file} {
     border-radius: ${uiTokens.radius.xl};
   }
-  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.image},
-  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.preview} {
+  ${promptInputPartRefs.attachments} ${attachmentsPartRefs.image},
+  ${promptInputPartRefs.attachments} ${attachmentsPartRefs.preview} {
     width: 64px;
     height: 64px;
     max-width: 64px;
@@ -269,18 +269,18 @@ export const chatAttachmentsStyles = css`
     object-fit: cover;
   }
   /* The 64px tile is a thumbnail: the preview fills it and crops; the lightbox shows the whole image. */
-  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.preview} > ${imagePreviewPartRefs.root} {
+  ${promptInputPartRefs.attachments} ${attachmentsPartRefs.preview} > ${imagePreviewPartRefs.root} {
     width: 100%;
     height: 100%;
   }
-  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.preview} > ${imagePreviewPartRefs.root} > ${imagePreviewPartRefs.image} {
+  ${promptInputPartRefs.attachments} ${attachmentsPartRefs.preview} > ${imagePreviewPartRefs.root} > ${imagePreviewPartRefs.image} {
     object-fit: cover;
   }
-  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.file}:has(+ ${chatAttachmentsPartRefs.previewButton}) {
+  ${promptInputPartRefs.attachments} ${attachmentsPartRefs.file}:has(+ ${attachmentsPartRefs.previewButton}) {
     border-start-end-radius: 0;
     border-end-end-radius: 0;
   }
-  ${promptInputPartRefs.attachments} ${chatAttachmentsPartRefs.previewButton} {
+  ${promptInputPartRefs.attachments} ${attachmentsPartRefs.previewButton} {
     border-start-end-radius: ${uiTokens.radius.xl};
     border-end-end-radius: ${uiTokens.radius.xl};
   }

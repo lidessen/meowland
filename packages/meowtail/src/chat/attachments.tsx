@@ -5,7 +5,7 @@ import { FileTypeIcon, fileExtension } from "../icons/file-type-icon";
 import { ImagePreview } from "../components/image-preview";
 import { createActivationOrigin } from "../shared/change-details";
 
-export interface ChatAttachmentItem {
+export interface AttachmentItem {
   id: string;
   name: string;
   url: string;
@@ -18,7 +18,7 @@ export interface ChatAttachmentItem {
   onRemove?: (event: Event) => void;
 }
 
-export interface ChatAttachmentsLabels {
+export interface AttachmentsLabels {
   /** The group's accessible name. Defaults to "Message attachments". */
   group?: string;
   /** The remove button's accessible name. Defaults to "Remove {name}". */
@@ -31,11 +31,11 @@ export interface ChatAttachmentsLabels {
   previewAction?: string;
 }
 
-export interface ChatAttachmentsProps extends Props {
+export interface AttachmentsProps extends Props {
   /** Live built-in copy: the group name and the attachment actions. */
-  labels?: MaybeSignal<ChatAttachmentsLabels>;
+  labels?: MaybeSignal<AttachmentsLabels>;
   /** Plain arrays are fixed for the mount. A signal updates rows in place. */
-  items: MaybeSignal<readonly ChatAttachmentItem[]>;
+  items: MaybeSignal<readonly AttachmentItem[]>;
   /** The group's accessible name; wins over `labels.group`. */
   "aria-label"?: string;
   label?: never;
@@ -45,9 +45,9 @@ export interface ChatAttachmentsProps extends Props {
  * Files attached to a message or a draft, with preview, download and remove actions.
  * @keyboard Enter, Space | Activate a focused remove button when removal is available.
  */
-export function ChatAttachments(
-  { items, labels, "aria-label": ariaLabel, ref, ...props }: ChatAttachmentsProps,
-  context: Context<typeof ChatAttachments>,
+export function Attachments(
+  { items, labels, "aria-label": ariaLabel, ref, ...props }: AttachmentsProps,
+  context: Context<typeof Attachments>,
 ) {
   const parts = context.parts;
   const words = derived(() => unwrap(labels));
@@ -183,8 +183,8 @@ export function ChatAttachments(
   );
 }
 
-ChatAttachments.meta = {
-  name: "chat-attachments",
+Attachments.meta = {
+  name: "attachments",
   parts: [
     "root",
     "image",

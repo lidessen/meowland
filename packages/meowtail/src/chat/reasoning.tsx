@@ -1,9 +1,9 @@
 import { h, type Context, type Props } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Icon } from "../icons/icon";
-import { TextShimmer } from "../components/text-shimmer";
+import { Shimmer } from "../components/shimmer";
 
-export interface ChatReasoningProps extends Props {
+export interface ReasoningProps extends Props {
   /** What the model is doing now, for example "Drafting the rollout policy". */
   activity: MaybeSignal<string>;
   label?: never;
@@ -21,9 +21,9 @@ export interface ChatReasoningProps extends Props {
  * folds to one disclosure row like ChatProcess. Unrelated to the composer's
  * reasoning-effort picker (`reasoningOptions`), which chooses how much to reason.
  */
-export function ChatReasoning(
-  { activity, doneActivity, text, active = false, children, ref, ...props }: ChatReasoningProps,
-  context: Context<typeof ChatReasoning>,
+export function Reasoning(
+  { activity, doneActivity, text, active = false, children, ref, ...props }: ReasoningProps,
+  context: Context<typeof Reasoning>,
 ) {
   void children;
   const isActive = derived(() => unwrap(active));
@@ -53,7 +53,7 @@ export function ChatReasoning(
           {icon}
         </span>
         <span ref={context.parts.label}>
-          <TextShimmer
+          <Shimmer
             text={derived(() =>
               isActive.value ? unwrap(activity) : (unwrap(doneActivity) ?? unwrap(activity)),
             )}
@@ -65,7 +65,7 @@ export function ChatReasoning(
     </details>
   );
 }
-ChatReasoning.meta = {
-  name: "chat-reasoning",
+Reasoning.meta = {
+  name: "reasoning",
   parts: ["root", "summary", "icon", "label", "body", "text"],
 } as const;

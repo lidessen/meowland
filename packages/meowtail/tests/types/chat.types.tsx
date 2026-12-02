@@ -1,8 +1,8 @@
 import { h, type Child, type ThemeRules } from "meowjsx";
 import {
   PromptInput,
-  ChatAttachments,
-  type ChatAttachmentItem,
+  Attachments,
+  type AttachmentItem,
   ChatFrame,
   ChatHeader,
   ChatHeaderActions,
@@ -13,9 +13,9 @@ import {
   MessageActions,
   MessageList,
   ChatStatus,
-  ChatToolCall,
+  Tool,
   ChatSources,
-  ChatToolCallDetail,
+  ToolDetail,
   PromptInputHint,
 } from "../../src/index";
 
@@ -34,9 +34,9 @@ const chat: JSX.Element = (
     <MessageList>
       <Message role="assistant" author="Assistant" timestamp="Just now">
         <p>One message</p>
-        <ChatToolCall tool="search" status="success">
-          <ChatToolCallDetail>Completed</ChatToolCallDetail>
-        </ChatToolCall>
+        <Tool tool="search" status="success">
+          <ToolDetail>Completed</ToolDetail>
+        </Tool>
         <MessageActionGroup>
           <MessageActions>
             <button type="button">Copy</button>
@@ -61,13 +61,13 @@ const missingMessageIdentity = <Message>Content</Message>;
 
 const children: Child = chat;
 const sources = <ChatSources items={[{ title: "Document", url: "https://example.com" }]} />;
-const tool = <ChatToolCall tool="Read" status="running" collapsible />;
-const unconfirmedTool = <ChatToolCall tool="Unconfirmed result" status="unknown" />;
+const tool = <Tool tool="Read" status="running" collapsible />;
+const unconfirmedTool = <Tool tool="Unconfirmed result" status="unknown" />;
 const sourceRules = { "chat-sources": { summary: { className: "summary" } } } satisfies ThemeRules;
 // @ts-expect-error A source must have a URL.
 const invalidSource = <ChatSources items={[{ title: "Missing address" }]} />;
 // @ts-expect-error Tool state is a finite lifecycle.
-const invalidTool = <ChatToolCall tool="Read" status="magic" />;
+const invalidTool = <Tool tool="Read" status="magic" />;
 void sources;
 void tool;
 void unconfirmedTool;
@@ -79,13 +79,13 @@ void missingTitle;
 void missingStatusLabel;
 void missingMessageIdentity;
 
-const attachments: readonly ChatAttachmentItem[] = [
+const attachments: readonly AttachmentItem[] = [
   { id: "image", name: "cat.png", url: "/cat.png", mediaType: "image/png" },
   { id: "file", name: "notes.txt", url: "/notes.txt", mediaType: "text/plain", sizeBytes: 1024 },
 ];
-const attachmentView: JSX.Element = <ChatAttachments items={attachments} aria-label="Files" />;
+const attachmentView: JSX.Element = <Attachments items={attachments} aria-label="Files" />;
 const attachmentRules = {
-  "chat-attachments": {
+  attachments: {
     root: {},
     image: {},
     preview: {},
@@ -97,13 +97,13 @@ const attachmentRules = {
   },
 } satisfies ThemeRules;
 // @ts-expect-error Items are required.
-const missingItems = <ChatAttachments />;
+const missingItems = <Attachments />;
 // @ts-expect-error Each item needs a URL.
-const missingURL = <ChatAttachments items={[{ id: "x", name: "x", mediaType: "text/plain" }]} />;
+const missingURL = <Attachments items={[{ id: "x", name: "x", mediaType: "text/plain" }]} />;
 // @ts-expect-error Byte sizes must be numbers.
-const invalidSize = <ChatAttachments items={[{ ...attachments[0], sizeBytes: "1024" }]} />;
+const invalidSize = <Attachments items={[{ ...attachments[0], sizeBytes: "1024" }]} />;
 const invalidAttachmentRules = {
-  "chat-attachments": {
+  attachments: {
     // @ts-expect-error Only registered attachment parts are available.
     unknown: {},
   },

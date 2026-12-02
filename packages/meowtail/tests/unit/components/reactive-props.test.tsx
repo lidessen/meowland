@@ -61,7 +61,7 @@ import {
   SliderThumb,
   SliderValue,
 } from "../../../src/components/slider";
-import { TextShimmer } from "../../../src/components/text-shimmer";
+import { Shimmer } from "../../../src/components/shimmer";
 import {
   WorkCard,
   WorkCardCopy,
@@ -238,7 +238,7 @@ test("segmented control, navigation, and shimmer follow later signal values", as
       <NavItem current={active}>
         <NavItemLabel>Inbox</NavItemLabel>
       </NavItem>
-      <TextShimmer active={active}>Working</TextShimmer>
+      <Shimmer active={active}>Working</Shimmer>
       <RadioGroup value={selected}>
         <RadioGroupLabel>Mode</RadioGroupLabel>
         <RadioGroupItem value="left">
@@ -255,7 +255,7 @@ test("segmented control, navigation, and shimmer follow later signal values", as
   expect(
     view.host.querySelector("[data-slot='nav-item']")!.getAttribute("aria-current"),
   ).toBeNull();
-  expect(view.host.querySelector("[data-slot='text-shimmer']")!.hasAttribute("data-pending")).toBe(
+  expect(view.host.querySelector("[data-slot='shimmer']")!.hasAttribute("data-pending")).toBe(
     false,
   );
 
@@ -267,9 +267,7 @@ test("segmented control, navigation, and shimmer follow later signal values", as
   expect(view.host.querySelector("[data-slot='nav-item']")!.getAttribute("aria-current")).toBe(
     "page",
   );
-  expect(view.host.querySelector("[data-slot='text-shimmer']")!.hasAttribute("data-pending")).toBe(
-    true,
-  );
+  expect(view.host.querySelector("[data-slot='shimmer']")!.hasAttribute("data-pending")).toBe(true);
   view.unmount();
 });
 

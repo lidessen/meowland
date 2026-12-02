@@ -167,6 +167,11 @@
       "source": "src/chat/assistant.tsx"
     },
     {
+      "name": "attachments",
+      "symbol": "Attachments",
+      "source": "src/chat/attachments.tsx"
+    },
+    {
       "name": "autocomplete",
       "symbol": "Autocomplete",
       "source": "src/components/autocomplete.tsx"
@@ -302,11 +307,6 @@
       "source": "src/components/chart.tsx"
     },
     {
-      "name": "chat-attachments",
-      "symbol": "ChatAttachments",
-      "source": "src/chat/attachments.tsx"
-    },
-    {
       "name": "chat-bubble",
       "symbol": "ChatBubble",
       "source": "src/chat/bubble.tsx"
@@ -342,46 +342,6 @@
       "source": "src/chat/process.tsx"
     },
     {
-      "name": "chat-question",
-      "symbol": "ChatQuestion",
-      "source": "src/chat/question.tsx"
-    },
-    {
-      "name": "chat-question-actions",
-      "symbol": "ChatQuestionActions",
-      "source": "src/chat/question.tsx"
-    },
-    {
-      "name": "chat-question-content",
-      "symbol": "ChatQuestionContent",
-      "source": "src/chat/question.tsx"
-    },
-    {
-      "name": "chat-question-description",
-      "symbol": "ChatQuestionDescription",
-      "source": "src/chat/question.tsx"
-    },
-    {
-      "name": "chat-question-eyebrow",
-      "symbol": "ChatQuestionEyebrow",
-      "source": "src/chat/question.tsx"
-    },
-    {
-      "name": "chat-question-feedback",
-      "symbol": "ChatQuestionFeedback",
-      "source": "src/chat/question.tsx"
-    },
-    {
-      "name": "chat-question-title",
-      "symbol": "ChatQuestionTitle",
-      "source": "src/chat/question.tsx"
-    },
-    {
-      "name": "chat-reasoning",
-      "symbol": "ChatReasoning",
-      "source": "src/chat/reasoning.tsx"
-    },
-    {
       "name": "chat-sources",
       "symbol": "ChatSources",
       "source": "src/chat/sources.tsx"
@@ -390,26 +350,6 @@
       "name": "chat-status",
       "symbol": "ChatStatus",
       "source": "src/chat/status.tsx"
-    },
-    {
-      "name": "chat-task",
-      "symbol": "ChatTask",
-      "source": "src/chat/task.tsx"
-    },
-    {
-      "name": "chat-task-footer",
-      "symbol": "ChatTaskFooter",
-      "source": "src/chat/task.tsx"
-    },
-    {
-      "name": "chat-tool-call",
-      "symbol": "ChatToolCall",
-      "source": "src/chat/tool-call.tsx"
-    },
-    {
-      "name": "chat-tool-call-detail",
-      "symbol": "ChatToolCallDetail",
-      "source": "src/chat/tool-call.tsx"
     },
     {
       "name": "checkbox",
@@ -1597,6 +1537,41 @@
       "source": "src/components/prose.tsx"
     },
     {
+      "name": "question",
+      "symbol": "Question",
+      "source": "src/chat/question.tsx"
+    },
+    {
+      "name": "question-actions",
+      "symbol": "QuestionActions",
+      "source": "src/chat/question.tsx"
+    },
+    {
+      "name": "question-content",
+      "symbol": "QuestionContent",
+      "source": "src/chat/question.tsx"
+    },
+    {
+      "name": "question-description",
+      "symbol": "QuestionDescription",
+      "source": "src/chat/question.tsx"
+    },
+    {
+      "name": "question-eyebrow",
+      "symbol": "QuestionEyebrow",
+      "source": "src/chat/question.tsx"
+    },
+    {
+      "name": "question-feedback",
+      "symbol": "QuestionFeedback",
+      "source": "src/chat/question.tsx"
+    },
+    {
+      "name": "question-title",
+      "symbol": "QuestionTitle",
+      "source": "src/chat/question.tsx"
+    },
+    {
       "name": "radio-group",
       "symbol": "RadioGroup",
       "source": "src/components/radio-group.tsx"
@@ -1625,6 +1600,11 @@
       "name": "read-block",
       "symbol": "ReadBlock",
       "source": "src/components/read-block.tsx"
+    },
+    {
+      "name": "reasoning",
+      "symbol": "Reasoning",
+      "source": "src/chat/reasoning.tsx"
     },
     {
       "name": "region-layout",
@@ -1907,6 +1887,11 @@
       "source": "src/components/separator.tsx"
     },
     {
+      "name": "shimmer",
+      "symbol": "Shimmer",
+      "source": "src/components/shimmer.tsx"
+    },
+    {
       "name": "sidebar",
       "symbol": "Sidebar",
       "source": "src/components/sidebar.tsx"
@@ -2067,6 +2052,16 @@
       "source": "src/components/tag.tsx"
     },
     {
+      "name": "task",
+      "symbol": "Task",
+      "source": "src/chat/task.tsx"
+    },
+    {
+      "name": "task-footer",
+      "symbol": "TaskFooter",
+      "source": "src/chat/task.tsx"
+    },
+    {
       "name": "task-list",
       "symbol": "TaskList",
       "source": "src/components/task-list.tsx"
@@ -2080,11 +2075,6 @@
       "name": "text",
       "symbol": "Text",
       "source": "src/components/text.tsx"
-    },
-    {
-      "name": "text-shimmer",
-      "symbol": "TextShimmer",
-      "source": "src/components/text-shimmer.tsx"
     },
     {
       "name": "textarea",
@@ -2175,6 +2165,16 @@
       "name": "token-input",
       "symbol": "TokenInput",
       "source": "src/components/token-input.tsx"
+    },
+    {
+      "name": "tool",
+      "symbol": "Tool",
+      "source": "src/chat/tool.tsx"
+    },
+    {
+      "name": "tool-detail",
+      "symbol": "ToolDetail",
+      "source": "src/chat/tool.tsx"
     },
     {
       "name": "toolbar",

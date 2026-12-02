@@ -1,7 +1,7 @@
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { ActionRow, Button, ChatReasoning, TaskList, type TaskListEntry } from "meowtail";
+import { ActionRow, Button, Reasoning, TaskList, type TaskListEntry } from "meowtail";
 import { Measure, Specimen, Specimens } from "./specimen";
 
 const steps = [
@@ -89,16 +89,16 @@ const reasoning = [
   "It holds anything above 25% of traffic for a second reviewer, so the fast path needs a ceiling too.",
 ];
 
-export const ChatReasoningStory = defineStory({
+export const ReasoningStory = defineStory({
   id: "chat-reasoning",
-  title: "Chat Reasoning · A model working before it answers",
+  title: "Reasoning · A model working before it answers",
   group: "Agent and conversation",
   groupOrder: 90,
-  component: "ChatReasoning",
+  component: "Reasoning",
   variant: "Streaming and folded",
   description:
     "While active the newest lines stay in view and older ones fade under the top edge; when the host marks it done it folds to one row the reader can reopen.",
-  covers: ["ChatReasoning", "active", "doneLabel", "streaming text"],
+  covers: ["Reasoning", "active", "doneLabel", "streaming text"],
   render() {
     const shown = signal(2);
     const active = signal(true);
@@ -107,7 +107,7 @@ export const ChatReasoningStory = defineStory({
       <Measure width="content">
         <Specimens>
           <Specimen label="Streaming">
-            <ChatReasoning
+            <Reasoning
               activity="Drafting the rollout policy"
               doneActivity="Thought for 12s"
               text={text}
@@ -138,7 +138,7 @@ export const ChatReasoningStory = defineStory({
             </ActionRow>
           </Specimen>
           <Specimen label="Finished">
-            <ChatReasoning
+            <Reasoning
               activity="Comparing the rollout options"
               doneActivity="Thought for 8s"
               text={reasoning.join("\n\n")}

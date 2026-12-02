@@ -3,7 +3,7 @@ import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import { Button, Inline, Stack } from "meowtail";
-import { ChatToolCall } from "meowtail/chat";
+import { Tool } from "meowtail/chat";
 
 export const ToolCallContract = defineStory({
   id: "tool-call-contract",
@@ -62,7 +62,7 @@ export const ToolCallContract = defineStory({
           Missing summary
         </Button>
         <div style={{ width: "320px", maxWidth: "100%" }}>
-          <ChatToolCall
+          <Tool
             tool={"check_" + "VeryLongToolNameWithoutSpaces".repeat(6)}
             summary={summary}
             status={state}
@@ -93,7 +93,7 @@ export const ToolCallContract = defineStory({
             }}
           />
         </div>
-        <ChatToolCall
+        <Tool
           data-wide-tool
           tool="Read long source material"
           summary={"/very-long-source-name".repeat(50)}

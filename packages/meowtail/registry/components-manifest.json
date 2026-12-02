@@ -736,6 +736,59 @@
     "examples": ["agent-workflow-assistant"]
   },
   {
+    "name": "attachments",
+    "symbol": "Attachments",
+    "description": "Files attached to a message or a draft, with preview, download and remove actions.",
+    "status": "Beta",
+    "parts": [
+      "root",
+      "image",
+      "preview",
+      "file",
+      "icon",
+      "details",
+      "name",
+      "size",
+      "entry",
+      "previewButton",
+      "remove"
+    ],
+    "options": {},
+    "dataAttributes": ["data-kind"],
+    "props": [
+      {
+        "name": "labels",
+        "type": "MaybeSignal<AttachmentsLabels>",
+        "optional": true,
+        "description": "Live built-in copy: the group name and the attachment actions.",
+        "liveness": "signal"
+      },
+      {
+        "name": "items",
+        "type": "MaybeSignal<readonly AttachmentItem[]>",
+        "optional": false,
+        "description": "Plain arrays are fixed for the mount. A signal updates rows in place.",
+        "liveness": "signal"
+      },
+      {
+        "name": "aria-label",
+        "type": "string",
+        "optional": true,
+        "description": "The group's accessible name; wins over `labels.group`.",
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Activate a focused remove button when removal is available."
+      }
+    ],
+    "examples": ["attachments-sent", "attachment-scales"]
+  },
+  {
     "name": "autocomplete",
     "symbol": "Autocomplete",
     "description": "A free-text input with host-provided suggestions.",
@@ -1366,59 +1419,6 @@
     "examples": ["chart"]
   },
   {
-    "name": "chat-attachments",
-    "symbol": "ChatAttachments",
-    "description": "Files attached to a message or a draft, with preview, download and remove actions.",
-    "status": "Beta",
-    "parts": [
-      "root",
-      "image",
-      "preview",
-      "file",
-      "icon",
-      "details",
-      "name",
-      "size",
-      "entry",
-      "previewButton",
-      "remove"
-    ],
-    "options": {},
-    "dataAttributes": ["data-kind"],
-    "props": [
-      {
-        "name": "labels",
-        "type": "MaybeSignal<ChatAttachmentsLabels>",
-        "optional": true,
-        "description": "Live built-in copy: the group name and the attachment actions.",
-        "liveness": "signal"
-      },
-      {
-        "name": "items",
-        "type": "MaybeSignal<readonly ChatAttachmentItem[]>",
-        "optional": false,
-        "description": "Plain arrays are fixed for the mount. A signal updates rows in place.",
-        "liveness": "signal"
-      },
-      {
-        "name": "aria-label",
-        "type": "string",
-        "optional": true,
-        "description": "The group's accessible name; wins over `labels.group`.",
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [
-      {
-        "keys": ["Enter", "Space"],
-        "action": "Activate a focused remove button when removal is available."
-      }
-    ],
-    "examples": ["attachments-sent", "attachment-scales"]
-  },
-  {
     "name": "chat-bubble",
     "symbol": "ChatBubble",
     "description": "A message surface; placement and author metadata belong to Message.",
@@ -1541,77 +1541,6 @@
     "examples": ["chat-process-detail"]
   },
   {
-    "name": "chat-question",
-    "symbol": "ChatQuestion",
-    "description": "A question the assistant asks the user, with choices and a written answer, composed from `ChatQuestionEyebrow`, `ChatQuestionTitle`, `ChatQuestionDescription`, `ChatQuestionContent`, `ChatQuestionFeedback` and `ChatQuestionActions`. Presentation only: submission, cancellation and question lifetime belong to the host.",
-    "status": "Beta",
-    "parts": ["root", "eyebrow", "title", "description", "content", "feedback", "actions"],
-    "options": {},
-    "props": [
-      {
-        "name": "labels",
-        "type": "MaybeSignal<ChatQuestionLabels>",
-        "optional": true,
-        "description": "Live built-in copy for the question's parts.",
-        "liveness": "signal"
-      },
-      {
-        "name": "questionId",
-        "type": "string",
-        "optional": true,
-        "description": "The id of the title element, which names the question section.",
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": ["chat-question", "chat-question-conflict"]
-  },
-  {
-    "name": "chat-reasoning",
-    "symbol": "ChatReasoning",
-    "description": "A model's visible reasoning before it answers. While active it stays open and shows the newest lines under a fading edge; when the host marks it inactive it folds to one disclosure row like ChatProcess. Unrelated to the composer's reasoning-effort picker (`reasoningOptions`), which chooses how much to reason.",
-    "status": "Beta",
-    "parts": ["root", "summary", "icon", "label", "body", "text"],
-    "options": {},
-    "dataAttributes": ["data-reasoning-dot", "data-status"],
-    "props": [
-      {
-        "name": "activity",
-        "type": "MaybeSignal<string>",
-        "optional": false,
-        "description": "What the model is doing now, for example \"Drafting the rollout policy\".",
-        "liveness": "signal"
-      },
-      {
-        "name": "doneActivity",
-        "type": "MaybeSignal<string>",
-        "optional": true,
-        "description": "The summary once the work stops, for example \"Thought for 12s\"; the host measures it.",
-        "liveness": "signal"
-      },
-      {
-        "name": "text",
-        "type": "MaybeSignal<string>",
-        "optional": false,
-        "description": "The reasoning text the host streams in; shown as plain text, never as markup.",
-        "liveness": "signal"
-      },
-      {
-        "name": "active",
-        "type": "MaybeSignal<boolean>",
-        "optional": true,
-        "default": "false",
-        "liveness": "signal"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": ["chat-reasoning"]
-  },
-  {
     "name": "chat-sources",
     "symbol": "ChatSources",
     "description": "The sources an answer cites, as a collapsible list of links. Children name the disclosure and default to `labels.title`; the link count follows.",
@@ -1672,254 +1601,6 @@
     "behaviors": [],
     "keyboard": [],
     "examples": ["chat-status"]
-  },
-  {
-    "name": "chat-task",
-    "symbol": "ChatTask",
-    "description": "A task record, not an executable task or a whole-card control. Put a `ChatTaskFooter` among the children for buttons and resource links; the task lifts it out below its content, and every other child is the content.",
-    "status": "Beta",
-    "parts": [
-      "root",
-      "header",
-      "title",
-      "status",
-      "fact",
-      "description",
-      "execution",
-      "reply",
-      "progress",
-      "progressLabel",
-      "progressBar",
-      "body",
-      "footer"
-    ],
-    "options": {},
-    "dataAttributes": ["data-status"],
-    "props": [
-      {
-        "name": "title",
-        "type": "MaybeSignal<string>",
-        "optional": false,
-        "liveness": "signal"
-      },
-      {
-        "name": "status",
-        "type": "MaybeSignal<WorkStatus>",
-        "optional": true,
-        "default": "\"unknown\"",
-        "liveness": "signal"
-      },
-      {
-        "name": "statusLabel",
-        "type": "MaybeSignal<string | undefined>",
-        "optional": true,
-        "description": "Explain the current state, including who or what a waiting task needs.",
-        "liveness": "signal"
-      },
-      {
-        "name": "description",
-        "type": "MaybeSignal<string | undefined>",
-        "optional": true,
-        "liveness": "signal"
-      },
-      {
-        "name": "executionText",
-        "type": "MaybeSignal<string | undefined>",
-        "optional": true,
-        "description": "Execution and a public reply are separate host facts. Neither infers the other.",
-        "liveness": "signal"
-      },
-      {
-        "name": "replyText",
-        "type": "MaybeSignal<string | undefined>",
-        "optional": true,
-        "liveness": "signal"
-      },
-      {
-        "name": "progress",
-        "type": "MaybeSignal<ChatTaskProgress | undefined>",
-        "optional": true,
-        "description": "Explicit host progress only. Missing progress does not imply zero progress.",
-        "liveness": "signal"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": ["agent-workflow", "agent-workflow-narrow"]
-  },
-  {
-    "name": "chat-tool-call",
-    "symbol": "ChatToolCall",
-    "description": "One tool call in an assistant's work: what ran, on what, and how it ended. Put a `ChatToolCallDetail` among the children for a line under the header; the call lifts it out in front of the body, and every other child is the body.",
-    "status": "Beta",
-    "parts": [
-      "root",
-      "header",
-      "icon",
-      "mark",
-      "label",
-      "summary",
-      "status",
-      "duration",
-      "fact",
-      "chevron",
-      "detail",
-      "body",
-      "input",
-      "output",
-      "outputSummary",
-      "actions"
-    ],
-    "options": {
-      "density": {
-        "values": ["auto", "row"],
-        "default": "auto"
-      }
-    },
-    "dataAttributes": ["data-status", "data-tool-collapsible", "data-tool-interactive"],
-    "props": [
-      {
-        "name": "tool",
-        "type": "MaybeSignal<string>",
-        "optional": false,
-        "description": "The tool's name, such as \"Read\" or \"Run\"; the verb leads the header line.",
-        "liveness": "signal"
-      },
-      {
-        "name": "summary",
-        "type": "MaybeSignal<string | undefined>",
-        "optional": true,
-        "description": "Short target or action summary, visible while collapsed.",
-        "liveness": "signal"
-      },
-      {
-        "name": "duration",
-        "type": "MaybeSignal<string | undefined>",
-        "optional": true,
-        "description": "How long the call took or has been running, such as \"3m 11s\"; it ends the header line.",
-        "liveness": "signal"
-      },
-      {
-        "name": "status",
-        "type": "MaybeSignal<WorkStatus>",
-        "optional": true,
-        "default": "\"unknown\"",
-        "liveness": "signal"
-      },
-      {
-        "name": "statusLabel",
-        "type": "MaybeSignal<string | undefined>",
-        "optional": true,
-        "description": "The host's account of the state (who or what is being waited on, why it failed).",
-        "liveness": "signal"
-      },
-      {
-        "name": "icon",
-        "type": "IconName",
-        "optional": true,
-        "description": "The leading glyph that names the tool's type; unknown tools take `box`.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "input",
-        "type": "MaybeSignal<string | undefined>",
-        "optional": true,
-        "description": "Tool payloads are inert text. Undefined omits a region; an empty string is explicit empty data.",
-        "liveness": "signal"
-      },
-      {
-        "name": "output",
-        "type": "MaybeSignal<string | undefined>",
-        "optional": true,
-        "liveness": "signal"
-      },
-      {
-        "name": "outputSummary",
-        "type": "MaybeSignal<string | undefined>",
-        "optional": true,
-        "liveness": "signal"
-      },
-      {
-        "name": "maxLines",
-        "type": "number",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "collapsible",
-        "type": "boolean",
-        "optional": true,
-        "description": "Reveals this row's own body in place.",
-        "default": "false",
-        "liveness": "unknown"
-      },
-      {
-        "name": "onActivate",
-        "type": "() => void",
-        "optional": true,
-        "description": "Runs the host's own action instead of revealing a body; the row keeps the row chrome.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "onRetry",
-        "type": "() => void",
-        "optional": true,
-        "description": "Intent only. The host owns execution, pending state, permissions and the resulting status.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "onCancel",
-        "type": "() => void",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "canRetry",
-        "type": "MaybeSignal<boolean>",
-        "optional": true,
-        "description": "Whether the host currently offers this intent; unlike disabled, false hides it.",
-        "default": "true",
-        "liveness": "signal"
-      },
-      {
-        "name": "canCancel",
-        "type": "MaybeSignal<boolean>",
-        "optional": true,
-        "default": "true",
-        "liveness": "signal"
-      },
-      {
-        "name": "retryDisabled",
-        "type": "MaybeSignal<boolean>",
-        "optional": true,
-        "default": "false",
-        "liveness": "signal"
-      },
-      {
-        "name": "cancelDisabled",
-        "type": "MaybeSignal<boolean>",
-        "optional": true,
-        "default": "false",
-        "liveness": "signal"
-      },
-      {
-        "name": "labels",
-        "type": "MaybeSignal<Partial<ChatToolCallLabels>>",
-        "optional": true,
-        "liveness": "signal"
-      }
-    ],
-    "extends": ["Props", "ThemedProps<typeof chatToolCallOptions>"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": [
-      "chat-tool-call-row",
-      "execution-details",
-      "execution-workflow",
-      "chat-tool-sequence",
-      "chat-tool-call-action"
-    ]
   },
   {
     "name": "checkbox",
@@ -6061,6 +5742,34 @@
     "examples": ["prose"]
   },
   {
+    "name": "question",
+    "symbol": "Question",
+    "description": "A question the assistant asks the user, with choices and a written answer, composed from `QuestionEyebrow`, `QuestionTitle`, `QuestionDescription`, `QuestionContent`, `QuestionFeedback` and `QuestionActions`. Presentation only: submission, cancellation and question lifetime belong to the host.",
+    "status": "Beta",
+    "parts": ["root", "eyebrow", "title", "description", "content", "feedback", "actions"],
+    "options": {},
+    "props": [
+      {
+        "name": "labels",
+        "type": "MaybeSignal<QuestionLabels>",
+        "optional": true,
+        "description": "Live built-in copy for the question's parts.",
+        "liveness": "signal"
+      },
+      {
+        "name": "questionId",
+        "type": "string",
+        "optional": true,
+        "description": "The id of the title element, which names the question section.",
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": ["chat-question", "chat-question-conflict"]
+  },
+  {
     "name": "radio-group",
     "symbol": "RadioGroup",
     "description": "A native single-selection group with composable items and form semantics.",
@@ -6203,6 +5912,49 @@
     "behaviors": [],
     "keyboard": [],
     "examples": ["read-highlight"]
+  },
+  {
+    "name": "reasoning",
+    "symbol": "Reasoning",
+    "description": "A model's visible reasoning before it answers. While active it stays open and shows the newest lines under a fading edge; when the host marks it inactive it folds to one disclosure row like ChatProcess. Unrelated to the composer's reasoning-effort picker (`reasoningOptions`), which chooses how much to reason.",
+    "status": "Beta",
+    "parts": ["root", "summary", "icon", "label", "body", "text"],
+    "options": {},
+    "dataAttributes": ["data-reasoning-dot", "data-status"],
+    "props": [
+      {
+        "name": "activity",
+        "type": "MaybeSignal<string>",
+        "optional": false,
+        "description": "What the model is doing now, for example \"Drafting the rollout policy\".",
+        "liveness": "signal"
+      },
+      {
+        "name": "doneActivity",
+        "type": "MaybeSignal<string>",
+        "optional": true,
+        "description": "The summary once the work stops, for example \"Thought for 12s\"; the host measures it.",
+        "liveness": "signal"
+      },
+      {
+        "name": "text",
+        "type": "MaybeSignal<string>",
+        "optional": false,
+        "description": "The reasoning text the host streams in; shown as plain text, never as markup.",
+        "liveness": "signal"
+      },
+      {
+        "name": "active",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": ["chat-reasoning"]
   },
   {
     "name": "region-layout",
@@ -6965,6 +6717,53 @@
     "examples": ["separator"]
   },
   {
+    "name": "shimmer",
+    "symbol": "Shimmer",
+    "description": "Text with a light sweep across it, for work in progress. Nested fragments share the outer sweep; the inert copy is excluded from accessibility.",
+    "status": "Beta",
+    "parts": ["root", "content", "decoration"],
+    "options": {},
+    "dataAttributes": ["data-pending"],
+    "props": [
+      {
+        "name": "text",
+        "type": "MaybeSignal<string>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "children",
+        "type": "Child",
+        "optional": true,
+        "description": "Presentational fragments only: decoration duplicates them, so omit effects and element IDs.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "active",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "className",
+        "type": "Props[\"className\"]",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "contentClassName",
+        "type": "string",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": ["text-shimmer"]
+  },
+  {
     "name": "sidebar",
     "symbol": "Sidebar",
     "description": "An application sidebar on the canvas: a `SidebarHeader`, an optional `SidebarSearch`, a scrolling body (usually a NavList) and a pinned `SidebarFooter`. Compose the regions as direct children in any order; the sidebar lifts them out of its children by component identity and lays them around the body, so every other child scrolls with the body. A region wrapped in another element, Fragment or Signal throws in development. Navigation, routing and the narrow-screen layout (rail or tab bar) stay with the host.",
@@ -7714,9 +7513,84 @@
     "examples": ["tag-facts"]
   },
   {
+    "name": "task",
+    "symbol": "Task",
+    "description": "A task record, not an executable task or a whole-card control. Put a `TaskFooter` among the children for buttons and resource links; the task lifts it out below its content, and every other child is the content.",
+    "status": "Beta",
+    "parts": [
+      "root",
+      "header",
+      "title",
+      "status",
+      "fact",
+      "description",
+      "execution",
+      "reply",
+      "progress",
+      "progressLabel",
+      "progressBar",
+      "body",
+      "footer"
+    ],
+    "options": {},
+    "dataAttributes": ["data-status"],
+    "props": [
+      {
+        "name": "title",
+        "type": "MaybeSignal<string>",
+        "optional": false,
+        "liveness": "signal"
+      },
+      {
+        "name": "status",
+        "type": "MaybeSignal<WorkStatus>",
+        "optional": true,
+        "default": "\"unknown\"",
+        "liveness": "signal"
+      },
+      {
+        "name": "statusLabel",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "description": "Explain the current state, including who or what a waiting task needs.",
+        "liveness": "signal"
+      },
+      {
+        "name": "description",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "executionText",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "description": "Execution and a public reply are separate host facts. Neither infers the other.",
+        "liveness": "signal"
+      },
+      {
+        "name": "replyText",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "progress",
+        "type": "MaybeSignal<TaskProgress | undefined>",
+        "optional": true,
+        "description": "Explicit host progress only. Missing progress does not imply zero progress.",
+        "liveness": "signal"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": ["agent-workflow", "agent-workflow-narrow"]
+  },
+  {
     "name": "task-list",
     "symbol": "TaskList",
-    "description": "An ordered plan of host-reported steps that an agent works through. It is not executable and not a ChatTask record: the host owns every state, and the list only shows them. Markers, strikethrough and the shimmer are visual; each row also carries its state as text for assistive technology.",
+    "description": "An ordered plan of host-reported steps that an agent works through. It is not executable and not a Task record: the host owns every state, and the list only shows them. Markers, strikethrough and the shimmer are visual; each row also carries its state as text for assistive technology.",
     "status": "Beta",
     "parts": [
       "root",
@@ -7902,53 +7776,6 @@
     "behaviors": [],
     "keyboard": [],
     "examples": ["text-roles", "type-ramp"]
-  },
-  {
-    "name": "text-shimmer",
-    "symbol": "TextShimmer",
-    "description": "Text with a light sweep across it, for work in progress. Nested fragments share the outer sweep; the inert copy is excluded from accessibility.",
-    "status": "Beta",
-    "parts": ["root", "content", "decoration"],
-    "options": {},
-    "dataAttributes": ["data-pending"],
-    "props": [
-      {
-        "name": "text",
-        "type": "MaybeSignal<string>",
-        "optional": true,
-        "liveness": "signal"
-      },
-      {
-        "name": "children",
-        "type": "Child",
-        "optional": true,
-        "description": "Presentational fragments only: decoration duplicates them, so omit effects and element IDs.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "active",
-        "type": "MaybeSignal<boolean>",
-        "optional": true,
-        "default": "false",
-        "liveness": "signal"
-      },
-      {
-        "name": "className",
-        "type": "Props[\"className\"]",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "contentClassName",
-        "type": "string",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": ["text-shimmer"]
   },
   {
     "name": "textarea",
@@ -8408,6 +8235,179 @@
       }
     ],
     "examples": ["token-field"]
+  },
+  {
+    "name": "tool",
+    "symbol": "Tool",
+    "description": "One tool call in an assistant's work: what ran, on what, and how it ended. Put a `ToolDetail` among the children for a line under the header; the call lifts it out in front of the body, and every other child is the body.",
+    "status": "Beta",
+    "parts": [
+      "root",
+      "header",
+      "icon",
+      "mark",
+      "label",
+      "summary",
+      "status",
+      "duration",
+      "fact",
+      "chevron",
+      "detail",
+      "body",
+      "input",
+      "output",
+      "outputSummary",
+      "actions"
+    ],
+    "options": {
+      "density": {
+        "values": ["auto", "row"],
+        "default": "auto"
+      }
+    },
+    "dataAttributes": ["data-status", "data-tool-collapsible", "data-tool-interactive"],
+    "props": [
+      {
+        "name": "tool",
+        "type": "MaybeSignal<string>",
+        "optional": false,
+        "description": "The tool's name, such as \"Read\" or \"Run\"; the verb leads the header line.",
+        "liveness": "signal"
+      },
+      {
+        "name": "summary",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "description": "Short target or action summary, visible while collapsed.",
+        "liveness": "signal"
+      },
+      {
+        "name": "duration",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "description": "How long the call took or has been running, such as \"3m 11s\"; it ends the header line.",
+        "liveness": "signal"
+      },
+      {
+        "name": "status",
+        "type": "MaybeSignal<WorkStatus>",
+        "optional": true,
+        "default": "\"unknown\"",
+        "liveness": "signal"
+      },
+      {
+        "name": "statusLabel",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "description": "The host's account of the state (who or what is being waited on, why it failed).",
+        "liveness": "signal"
+      },
+      {
+        "name": "icon",
+        "type": "IconName",
+        "optional": true,
+        "description": "The leading glyph that names the tool's type; unknown tools take `box`.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "input",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "description": "Tool payloads are inert text. Undefined omits a region; an empty string is explicit empty data.",
+        "liveness": "signal"
+      },
+      {
+        "name": "output",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "outputSummary",
+        "type": "MaybeSignal<string | undefined>",
+        "optional": true,
+        "liveness": "signal"
+      },
+      {
+        "name": "maxLines",
+        "type": "number",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "collapsible",
+        "type": "boolean",
+        "optional": true,
+        "description": "Reveals this row's own body in place.",
+        "default": "false",
+        "liveness": "unknown"
+      },
+      {
+        "name": "onActivate",
+        "type": "() => void",
+        "optional": true,
+        "description": "Runs the host's own action instead of revealing a body; the row keeps the row chrome.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "onRetry",
+        "type": "() => void",
+        "optional": true,
+        "description": "Intent only. The host owns execution, pending state, permissions and the resulting status.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "onCancel",
+        "type": "() => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "canRetry",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "description": "Whether the host currently offers this intent; unlike disabled, false hides it.",
+        "default": "true",
+        "liveness": "signal"
+      },
+      {
+        "name": "canCancel",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "true",
+        "liveness": "signal"
+      },
+      {
+        "name": "retryDisabled",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "cancelDisabled",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "labels",
+        "type": "MaybeSignal<Partial<ToolLabels>>",
+        "optional": true,
+        "liveness": "signal"
+      }
+    ],
+    "extends": ["Props", "ThemedProps<typeof toolOptions>"],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": [
+      "chat-tool-call-row",
+      "execution-details",
+      "execution-workflow",
+      "chat-tool-sequence",
+      "chat-tool-call-action"
+    ]
   },
   {
     "name": "toolbar",

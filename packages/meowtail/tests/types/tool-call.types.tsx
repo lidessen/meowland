@@ -1,14 +1,14 @@
 import type { WorkStatus } from "../../src/components/status-dot";
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
-import { ChatToolCall } from "../../src/chat/tool-call";
+import { Tool } from "../../src/chat/tool";
 import { OutputBlock, OutputBlockTitle } from "../../src/components/output-block";
 
 const state = signal<WorkStatus>("queued");
 const output = signal<string | undefined>(undefined);
 const flag = signal(true);
 const tool = (
-  <ChatToolCall
+  <Tool
     tool={signal("Read")}
     status={state}
     statusLabel={signal("Waiting for approval")}
@@ -31,9 +31,9 @@ const block = (
   </OutputBlock>
 );
 // @ts-expect-error Tool payloads are inert text, not executable or raw HTML objects.
-const invalidPayload = <ChatToolCall tool="Read" output={{ html: "<b>unsafe</b>" }} />;
+const invalidPayload = <Tool tool="Read" output={{ html: "<b>unsafe</b>" }} />;
 // @ts-expect-error Execution state is a finite display contract.
-const invalidState = <ChatToolCall tool="Read" status="not-replied" />;
+const invalidState = <Tool tool="Read" status="not-replied" />;
 void tool;
 void block;
 void invalidPayload;

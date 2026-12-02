@@ -3,13 +3,13 @@ import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { actionRowRef } from "../shared/action-row-fit";
 import { createPartScope, type PartProps } from "../internal/part-scope";
 
-export interface ChatQuestionLabels {
-  /** The text of a `ChatQuestionEyebrow` with no children. Defaults to "Needs your answer". */
+export interface QuestionLabels {
+  /** The text of a `QuestionEyebrow` with no children. Defaults to "Needs your answer". */
   eyebrow?: string;
 }
-export interface ChatQuestionProps extends Props {
+export interface QuestionProps extends Props {
   /** Live built-in copy for the question's parts. */
-  labels?: MaybeSignal<ChatQuestionLabels>;
+  labels?: MaybeSignal<QuestionLabels>;
   label?: never;
   question?: never;
   description?: never;
@@ -19,19 +19,19 @@ export interface ChatQuestionProps extends Props {
   questionId?: string;
 }
 
-const question = createPartScope<Context<typeof ChatQuestion>["parts"]>("ChatQuestion");
+const question = createPartScope<Context<typeof Question>["parts"]>("Question");
 const questionIdContext = createContext<string | undefined>(undefined);
-const questionLabelsContext = createContext<MaybeSignal<ChatQuestionLabels> | undefined>(undefined);
+const questionLabelsContext = createContext<MaybeSignal<QuestionLabels> | undefined>(undefined);
 
 /**
  * A question the assistant asks the user, with choices and a written answer, composed from
- * `ChatQuestionEyebrow`, `ChatQuestionTitle`, `ChatQuestionDescription`, `ChatQuestionContent`,
- * `ChatQuestionFeedback` and `ChatQuestionActions`. Presentation only: submission, cancellation
+ * `QuestionEyebrow`, `QuestionTitle`, `QuestionDescription`, `QuestionContent`,
+ * `QuestionFeedback` and `QuestionActions`. Presentation only: submission, cancellation
  * and question lifetime belong to the host.
  */
-export function ChatQuestion(
-  { questionId, labels, children, ref, ...props }: ChatQuestionProps,
-  context: Context<typeof ChatQuestion>,
+export function Question(
+  { questionId, labels, children, ref, ...props }: QuestionProps,
+  context: Context<typeof Question>,
 ) {
   return (
     <section
@@ -48,13 +48,13 @@ export function ChatQuestion(
   );
 }
 
-ChatQuestion.meta = {
-  name: "chat-question",
+Question.meta = {
+  name: "question",
   parts: ["root", "eyebrow", "title", "description", "content", "feedback", "actions"],
 } as const;
 
 /** A small label above the question; with no children it reads "Needs your answer". */
-export function ChatQuestionEyebrow({ children, ...props }: PartProps) {
+export function QuestionEyebrow({ children, ...props }: PartProps) {
   const labels = useContext(questionLabelsContext);
   return question.part("eyebrow", "div", {
     ...props,
@@ -62,22 +62,22 @@ export function ChatQuestionEyebrow({ children, ...props }: PartProps) {
   });
 }
 /** The question itself; it names the section through `questionId`. */
-export function ChatQuestionTitle(props: PartProps) {
+export function QuestionTitle(props: PartProps) {
   const id = useContext(questionIdContext);
   return question.part("title", "p", { id, ...props });
 }
-export function ChatQuestionDescription(props: PartProps) {
+export function QuestionDescription(props: PartProps) {
   return question.part("description", "p", props);
 }
 /** The choices and fields that answer the question. */
-export function ChatQuestionContent(props: PartProps) {
+export function QuestionContent(props: PartProps) {
   return question.part("content", "div", props);
 }
 /** A polite status line under the content, such as a submit error. */
-export function ChatQuestionFeedback(props: PartProps) {
+export function QuestionFeedback(props: PartProps) {
   return question.part("feedback", "div", { role: "status", ...props });
 }
 /** The question's buttons; the row keeps whole actions on one line while they fit. */
-export function ChatQuestionActions({ ref, ...props }: PartProps) {
+export function QuestionActions({ ref, ...props }: PartProps) {
   return question.part("actions", "div", { ...props, ref: [ref, actionRowRef()] });
 }

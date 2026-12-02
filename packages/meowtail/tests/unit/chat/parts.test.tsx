@@ -4,7 +4,7 @@ import { signal } from "meowjsx/signal";
 import { mountComponent } from "../components/mount";
 import { createWebRenderer } from "meowjsx/web";
 import {
-  ChatAttachments,
+  Attachments,
   PromptInput,
   ChatFrame,
   ChatHeader,
@@ -16,12 +16,12 @@ import {
   MessageActions,
   MessageList,
   ChatStatus,
-  ChatToolCall,
+  Tool,
   type MessageStatus,
   type PresenceStatus,
   createMeowtail,
   MessageAvatar,
-  ChatToolCallDetail,
+  ToolDetail,
   PromptInputHint,
 } from "meowtail";
 
@@ -45,11 +45,11 @@ test("real chat parts expose stable selectors while retaining caller markup", ()
         <Message role="assistant" author="Assistant" timestamp="12:00" status="streaming">
           <MessageAvatar>A</MessageAvatar>
           Hello
-          <ChatToolCall tool="Read">
-            <ChatToolCallDetail>Details</ChatToolCallDetail>
+          <Tool tool="Read">
+            <ToolDetail>Details</ToolDetail>
             Result
-          </ChatToolCall>
-          <ChatAttachments
+          </Tool>
+          <Attachments
             items={[
               { id: "image", name: "cat.png", url: "/cat.png", mediaType: "image/png" },
               {
@@ -95,21 +95,21 @@ test("real chat parts expose stable selectors while retaining caller markup", ()
     "message-content",
     "message-action-group",
     "message-actions",
-    "chat-tool-call",
-    "chat-tool-call-header",
-    "chat-tool-call-icon",
-    "chat-tool-call-label",
-    "chat-tool-call-status",
-    "chat-tool-call-detail",
-    "chat-tool-call-body",
-    "chat-attachments",
-    "chat-attachments-image",
-    "chat-attachments-preview",
-    "chat-attachments-file",
-    "chat-attachments-icon",
-    "chat-attachments-details",
-    "chat-attachments-name",
-    "chat-attachments-size",
+    "tool",
+    "tool-header",
+    "tool-icon",
+    "tool-label",
+    "tool-status",
+    "tool-detail",
+    "tool-body",
+    "attachments",
+    "attachments-image",
+    "attachments-preview",
+    "attachments-file",
+    "attachments-icon",
+    "attachments-details",
+    "attachments-name",
+    "attachments-size",
     "prompt-input",
     "prompt-input-field",
     "prompt-input-input",
@@ -145,7 +145,7 @@ test("theme variants use original props while components retain semantic state",
     ["waiting", "Waiting"],
     ["error", "Error"],
   ] as const) {
-    const html = web.renderToHtml(<ChatToolCall tool="Tool" status={state} />);
+    const html = web.renderToHtml(<Tool tool="Tool" status={state} />);
     expect(html).toContain('data-status="' + state + '"');
     expect(html).toContain(label);
   }

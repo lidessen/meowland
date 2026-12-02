@@ -3,7 +3,7 @@ import { h, Fragment, signal, type Child } from "meowjsx/runtime";
 import { defineStory } from "meowbook";
 import {
   Button,
-  ChatAttachments,
+  Attachments,
   ChatBubble,
   ChatFrame,
   Message,
@@ -14,12 +14,12 @@ import {
   MessageListItem,
   ChatProcess,
   ChatSources,
-  ChatToolCall,
+  Tool,
   Stack,
   AssistantMark,
   MessageFooter,
   MessageHeader,
-  ChatToolCallDetail,
+  ToolDetail,
   MessageAvatar,
 } from "meowtail";
 import { Measure, Note } from "./specimen";
@@ -32,10 +32,10 @@ const reference = {
 
 export const ChatToolSequenceStory = defineStory({
   id: "chat-tool-sequence",
-  title: "Chat Tool Call · Tool call sequence",
+  title: "Tool · Tool call sequence",
   group: "Agent and conversation",
   groupOrder: 90,
-  component: "ChatToolCall",
+  component: "Tool",
   description:
     "Each tool call is one row: the action, its target and its state. Results expand on demand, and every reported state is labeled.",
   render: () => (
@@ -52,7 +52,7 @@ export const ChatToolSequenceStory = defineStory({
               <p>I'll first look at where requests and results are submitted.</p>
             </ChatBubble>
             <ChatProcess summary="Read, search · 3 calls" icon="search">
-              <ChatToolCall
+              <Tool
                 tool="Read"
                 summary="src/search/request.ts"
                 status="success"
@@ -62,8 +62,8 @@ export const ChatToolSequenceStory = defineStory({
                 <pre>
                   <code>const request = await fetch(url, options);</code>
                 </pre>
-              </ChatToolCall>
-              <ChatToolCall
+              </Tool>
+              <Tool
                 tool="Search"
                 summary="currentRequest · src/search"
                 status="success"
@@ -71,8 +71,8 @@ export const ChatToolSequenceStory = defineStory({
                 collapsible
               >
                 <p>Found 2 request identity checks.</p>
-              </ChatToolCall>
-              <ChatToolCall
+              </Tool>
+              <Tool
                 tool="Read"
                 summary="src/search/results.ts"
                 status="success"
@@ -80,7 +80,7 @@ export const ChatToolSequenceStory = defineStory({
                 collapsible
               >
                 <p>The request identity is not checked before submitting results.</p>
-              </ChatToolCall>
+              </Tool>
             </ChatProcess>
             <ChatBubble>
               <p>
@@ -88,7 +88,7 @@ export const ChatToolSequenceStory = defineStory({
               </p>
             </ChatBubble>
             <ChatProcess summary="Run verification · 4 items" open>
-              <ChatToolCall
+              <Tool
                 icon="terminal"
                 tool="Run"
                 summary="bun test search/request.test.ts"
@@ -96,8 +96,8 @@ export const ChatToolSequenceStory = defineStory({
                 collapsible
               >
                 <p>Waiting for process output.</p>
-              </ChatToolCall>
-              <ChatToolCall
+              </Tool>
+              <Tool
                 icon="file-text"
                 tool="Read"
                 summary="Restricted workspace configuration"
@@ -105,8 +105,8 @@ export const ChatToolSequenceStory = defineStory({
                 collapsible
               >
                 <p>Waiting for permission confirmation.</p>
-              </ChatToolCall>
-              <ChatToolCall
+              </Tool>
+              <Tool
                 icon="terminal"
                 tool="Run"
                 summary="Remote connection check"
@@ -114,8 +114,8 @@ export const ChatToolSequenceStory = defineStory({
                 collapsible
               >
                 <p>The connection failed; nothing on the remote was changed.</p>
-              </ChatToolCall>
-              <ChatToolCall
+              </Tool>
+              <Tool
                 icon="terminal"
                 tool="Run"
                 summary="Previous interrupted verification"
@@ -123,7 +123,7 @@ export const ChatToolSequenceStory = defineStory({
                 collapsible
               >
                 <p>There is no final receipt, so the execution result cannot be confirmed.</p>
-              </ChatToolCall>
+              </Tool>
             </ChatProcess>
           </Message>
         </MessageList>
@@ -132,12 +132,12 @@ export const ChatToolSequenceStory = defineStory({
   ),
 });
 
-export const ChatToolCallActionStory = defineStory({
+export const ToolActionStory = defineStory({
   id: "chat-tool-call-action",
-  title: "Chat Tool Call · Actions and expansion",
+  title: "Tool · Actions and expansion",
   group: "Agent and conversation",
   groupOrder: 90,
-  component: "ChatToolCall",
+  component: "Tool",
   variant: "Host actions",
   description:
     "A row either expands its own result or hands an action, such as retry, to the host. Both are one focusable control with the same row geometry.",
@@ -149,7 +149,7 @@ export const ChatToolCallActionStory = defineStory({
         <Stack>
           <ChatFrame>
             <MessageList aria-label="The two interactions of a tool row">
-              <ChatToolCall
+              <Tool
                 tool="Run command"
                 summary="bun test search/request.test.ts"
                 icon="terminal"
@@ -157,21 +157,16 @@ export const ChatToolCallActionStory = defineStory({
                   feedback.value = "Activated: the host opens the record for this command.";
                 }}
                 data-tool-action="demo"
-              ></ChatToolCall>
-              <ChatToolCall
-                tool="Read"
-                summary="src/search/request.ts"
-                icon="file-text"
-                collapsible
-              >
+              ></Tool>
+              <Tool tool="Read" summary="src/search/request.ts" icon="file-text" collapsible>
                 <p>The expanded row leaves the result in place.</p>
-              </ChatToolCall>
-              <ChatToolCall
+              </Tool>
+              <Tool
                 tool="Run"
                 summary="Remote connection check"
                 icon="terminal"
                 status="error"
-              ></ChatToolCall>
+              ></Tool>
             </MessageList>
           </ChatFrame>
           <Note role="status" data-tool-action-result>
@@ -208,7 +203,7 @@ export const MessageCompositionStory = defineStory({
                 <span>Delivered</span>
               </MessageFooter>
 
-              <ChatAttachments
+              <Attachments
                 items={[
                   {
                     id: "log",
@@ -247,27 +242,25 @@ export const MessageCompositionStory = defineStory({
                 </p>
               </ChatBubble>
               <ChatProcess summary="View investigation evidence · 2 items">
-                <ChatToolCall icon="file-text" tool="Read request log" status="success" collapsible>
-                  <ChatToolCallDetail>
-                    In this example the second request finished first.
-                  </ChatToolCallDetail>
+                <Tool icon="file-text" tool="Read request log" status="success" collapsible>
+                  <ToolDetail>In this example the second request finished first.</ToolDetail>
 
                   <p>
                     14:20:01 searched for “components”; 14:20:02 searched for “component library”.
                   </p>
-                </ChatToolCall>
-                <ChatToolCall
+                </Tool>
+                <Tool
                   icon="file-text"
                   tool="Check the result write path"
                   status="success"
                   collapsible
                 >
-                  <ChatToolCallDetail>
+                  <ToolDetail>
                     The callback replaces the list directly, without an identity check.
-                  </ChatToolCallDetail>
+                  </ToolDetail>
 
                   <p>Fix location: the result submission callback.</p>
-                </ChatToolCall>
+                </Tool>
               </ChatProcess>
               <ChatBubble variant="plain">
                 <p>
@@ -356,13 +349,13 @@ export const ChatProcessDetailStory = defineStory({
           <p>Submit only the current request's results to avoid overwrites from old responses.</p>
         </ChatProcess>
         <ChatProcess summary="Waiting for verification · 1 item" open>
-          <ChatToolCall
+          <Tool
             icon="search"
             tool="Verify quick successive input and list recovery after clearing the search term"
             status="waiting"
           >
-            <ChatToolCallDetail>Requires a connection to the real service.</ChatToolCallDetail>
-          </ChatToolCall>
+            <ToolDetail>Requires a connection to the real service.</ToolDetail>
+          </Tool>
         </ChatProcess>
       </Stack>
     </Measure>

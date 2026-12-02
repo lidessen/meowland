@@ -1,6 +1,6 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { ChatToolCall, Inline, Progress, Stack, TaskList, Text } from "meowtail";
+import { Tool, Inline, Progress, Stack, TaskList, Text } from "meowtail";
 import { Measure } from "./specimen";
 
 export const ProgressRingStory = defineStory({
@@ -40,10 +40,10 @@ export const ProgressRingStory = defineStory({
 
 export const ToolCallRowStory = defineStory({
   id: "chat-tool-call-row",
-  title: "Chat Tool Call · One line per step in a run",
+  title: "Tool · One line per step in a run",
   group: "Agent and conversation",
   groupOrder: 90,
-  component: "ChatToolCall",
+  component: "Tool",
   variant: "Row density with durations",
   description:
     "Row density keeps each call on one line at any width: the state glyph leads, the target truncates and the duration ends the line. The running step shows its latest output under it.",
@@ -51,21 +51,15 @@ export const ToolCallRowStory = defineStory({
   render: () => (
     <Measure width="narrow">
       <Stack gap="group">
-        <ChatToolCall
-          density="row"
-          tool="task.get"
-          summary="t-101"
-          duration="0.4s"
-          status="success"
-        />
-        <ChatToolCall
+        <Tool density="row" tool="task.get" summary="t-101" duration="0.4s" status="success" />
+        <Tool
           density="row"
           tool="resource.read"
           summary="task://local/t-101/followups"
           duration="1.1s"
           status="success"
         />
-        <ChatToolCall
+        <Tool
           density="row"
           tool="agent.interactive"
           summary="herdr pane web/2"
@@ -76,7 +70,7 @@ export const ToolCallRowStory = defineStory({
           }
           maxLines={6}
         />
-        <ChatToolCall density="row" tool="task.result.submit" status="queued" />
+        <Tool density="row" tool="task.result.submit" status="queued" />
       </Stack>
     </Measure>
   ),

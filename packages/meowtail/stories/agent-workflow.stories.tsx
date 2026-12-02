@@ -19,20 +19,20 @@ import {
 import {
   AssistantView,
   ChatProcess,
-  ChatQuestion,
-  ChatQuestionActions,
-  ChatQuestionContent,
-  ChatQuestionDescription,
-  ChatQuestionEyebrow,
-  ChatQuestionTitle,
+  Question,
+  QuestionActions,
+  QuestionContent,
+  QuestionDescription,
+  QuestionEyebrow,
+  QuestionTitle,
   ChatSources,
-  ChatTask,
-  ChatToolCall,
+  Task,
+  Tool,
   type AssistantDraft,
   type AssistantMessage,
   type AssistantQuestion,
-  type ChatTaskProgress,
-  ChatTaskFooter,
+  type TaskProgress,
+  TaskFooter,
 } from "meowtail/chat";
 
 const payload = [
@@ -70,7 +70,7 @@ export function agentWorkflowDemo(narrow = false): Child {
   const state = signal<WorkStatus>("running");
   const status = signal("Checking file 2");
   const output = signal<string | undefined>(resultLines);
-  const progress = signal<ChatTaskProgress | undefined>({
+  const progress = signal<TaskProgress | undefined>({
     value: 2,
     max: 5,
     label: "Checked 2 / 5 files · Host report",
@@ -134,14 +134,14 @@ export function agentWorkflowDemo(narrow = false): Child {
   ]);
   const custom: Record<string, () => Child> = {
     "layout-task": () => (
-      <ChatTask
+      <Task
         title="Check component layout"
         status={state}
         statusLabel={status}
         description="Public summary: check the reading axis, long content and action reachability."
         progress={progress}
       >
-        <ChatToolCall
+        <Tool
           icon="file-text"
           tool="Read file"
           summary="chat/agent-workflow-with-a-very-long-unbroken-file-name.tsx"
@@ -157,8 +157,8 @@ export function agentWorkflowDemo(narrow = false): Child {
             status.value = "Canceled further checks; existing output is kept";
             progress.value = undefined;
           }}
-        ></ChatToolCall>
-        <ChatToolCall
+        ></Tool>
+        <Tool
           icon="file-text"
           tool="Generate check report"
           summary="Waiting for the file check to finish"
@@ -166,24 +166,24 @@ export function agentWorkflowDemo(narrow = false): Child {
           statusLabel="Not started yet"
           input="Summarize only confirmed findings."
           collapsible
-        ></ChatToolCall>
-      </ChatTask>
+        ></Tool>
+      </Task>
     ),
     "scope-task": () => (
-      <ChatTask
+      <Task
         title="Confirm check scope"
         status={waiting}
         statusLabel={answer}
         executionText="Execution paused, waiting for the user's answer."
       >
-        <ChatQuestion questionId={narrow ? "agent-scope-narrow" : "agent-scope-wide"}>
-          <ChatQuestionEyebrow />
-          <ChatQuestionTitle>Which areas should this round check?</ChatQuestionTitle>
-          <ChatQuestionDescription>
+        <Question questionId={narrow ? "agent-scope-narrow" : "agent-scope-wide"}>
+          <QuestionEyebrow />
+          <QuestionTitle>Which areas should this round check?</QuestionTitle>
+          <QuestionDescription>
             This is an ordinary scope choice; it stays waiting until answered.
-          </ChatQuestionDescription>
-          <ChatQuestionContent></ChatQuestionContent>
-          <ChatQuestionActions>
+          </QuestionDescription>
+          <QuestionContent></QuestionContent>
+          <QuestionActions>
             <ActionRow>
               <Button
                 size="small"
@@ -205,19 +205,19 @@ export function agentWorkflowDemo(narrow = false): Child {
                 Cancel confirmation
               </Button>
             </ActionRow>
-          </ChatQuestionActions>
-        </ChatQuestion>
-      </ChatTask>
+          </QuestionActions>
+        </Question>
+      </Task>
     ),
     "review-task": () => (
-      <ChatTask
+      <Task
         title="Delegated: Independent keyboard review"
         status="success"
         statusLabel="Succeeded · Waiting for public reply"
         executionText="The delegated execution returned and checked 5 interaction entry points."
         replyText={publicReply}
       >
-        <ChatTaskFooter>
+        <TaskFooter>
           <Button
             variant="outline"
             size="small"
@@ -228,21 +228,21 @@ export function agentWorkflowDemo(narrow = false): Child {
           >
             Receive public reply
           </Button>
-        </ChatTaskFooter>
+        </TaskFooter>
 
         <ChatProcess summary="Subtask record · 1 item">
-          <ChatTask
+          <Task
             title="Check focus order"
             status="success"
             statusLabel="Succeeded"
             executionText="Tab, Shift+Tab and expandable controls were checked."
           />
         </ChatProcess>
-      </ChatTask>
+      </Task>
     ),
     "index-tools": () => (
       <Stack gap="group">
-        <ChatToolCall
+        <Tool
           icon="database"
           tool="Read local index"
           status={retryState}
@@ -258,15 +258,15 @@ export function agentWorkflowDemo(narrow = false): Child {
               retryStatus.value = "Local simulation retry succeeded";
             });
           }}
-        ></ChatToolCall>
-        <ChatToolCall
+        ></Tool>
+        <Tool
           icon="search"
           tool="Extra network search"
           status="canceled"
           statusLabel="No network request was sent"
           outputSummary="Cancellation is a separate fact and is not shown as an execution error."
           collapsible
-        ></ChatToolCall>
+        ></Tool>
         <ResourceLink
           onClick={() => {
             feedback.value =
@@ -610,15 +610,15 @@ export function agentAssistantDemo(): Child {
 
 export const AgentWorkflow = defineStory({
   id: "agent-workflow",
-  title: "Chat Task · Concurrency, waiting and execution reporting",
+  title: "Task · Concurrency, waiting and execution reporting",
   group: "Agent and conversation",
   groupOrder: 90,
-  component: "ChatTask",
+  component: "Task",
   description:
     "Tools and tasks in one reply. A finished run, a published reply, a wait for your answer and a lost connection each read as their own state.",
   covers: [
-    "ChatTask",
-    "ChatToolCall",
+    "Task",
+    "Tool",
     "concurrent work",
     "nested tasks",
     "waiting",
@@ -631,10 +631,10 @@ export const AgentWorkflow = defineStory({
 
 export const AgentWorkflowNarrow = defineStory({
   id: "agent-workflow-narrow",
-  title: "Chat Task · In a narrow container",
+  title: "Task · In a narrow container",
   group: "Agent and conversation",
   groupOrder: 90,
-  component: "ChatTask",
+  component: "Task",
   description:
     "The same reply in a 320px container: each row wraps its facts onto readable lines instead of squeezing them into thin columns.",
   covers: ["narrow container", "long input/output", "nested tasks", "default layout"],

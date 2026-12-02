@@ -6,9 +6,9 @@ import {
   MessageList,
   MessageListDate,
   ChatProcess,
-  ChatReasoning,
-  ChatTask,
-  ChatToolCall,
+  Reasoning,
+  Task,
+  Tool,
   ComposerPanel,
   Icon,
   Inline,
@@ -17,11 +17,11 @@ import {
   Tag,
   TaskList,
   Text,
-  TextShimmer,
+  Shimmer,
   type WorkStatus,
   type TaskListEntry,
   MessageAvatar,
-  ChatTaskFooter,
+  TaskFooter,
   PromptInputHint,
   PromptInputTrailing,
 } from "meowtail";
@@ -103,14 +103,14 @@ function ProcessView({ process }: { process: AgentProcess }) {
     >
       <Stack gap="group">
         {process.reasoning ? (
-          <ChatReasoning
+          <Reasoning
             activity={process.reasoning.label}
             text={process.reasoning.text}
             active={process.reasoning.active ?? false}
           />
         ) : null}
         {process.steps.map((step) => (
-          <ChatToolCall
+          <Tool
             density="row"
             tool={step.label}
             summary={step.summary}
@@ -154,14 +154,14 @@ function TurnView({ turn }: { turn: AgentTurn }) {
         ) : null}
         {turn.body}
         {turn.result ? (
-          <ChatTask
+          <Task
             title={turn.result.title}
             status={turn.result.state}
             statusLabel={turn.result.statusLabel}
             replyText={turn.result.summary}
           >
-            <ChatTaskFooter>{turn.result.actions}</ChatTaskFooter>
-          </ChatTask>
+            <TaskFooter>{turn.result.actions}</TaskFooter>
+          </Task>
         ) : null}
       </Stack>
     </Message>
@@ -264,7 +264,7 @@ export function AgentChat(props: AgentChatProps) {
                   <Inline gap="group" align="center">
                     <Icon name="loader-circle" size={14} />
                     <Text variant="caption">
-                      <TextShimmer text={activity} />
+                      <Shimmer text={activity} />
                     </Text>
                   </Inline>
                 ) : null,

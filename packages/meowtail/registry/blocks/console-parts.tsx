@@ -15,7 +15,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  ChatToolCall,
+  Tool,
   ComposerPanel,
   DescriptionItem,
   DescriptionItemTerm,
@@ -383,7 +383,7 @@ export function AgentRun(props: {
       <CardContent>
         <Stack gap="group">
           {props.steps.map((step) => (
-            <ChatToolCall
+            <Tool
               density="row"
               tool={step.label}
               summary={step.summary}

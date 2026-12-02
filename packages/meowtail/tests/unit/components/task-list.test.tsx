@@ -3,7 +3,7 @@ import { Window } from "happy-dom";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { ChatReasoning } from "../../../src/chat/reasoning";
+import { Reasoning } from "../../../src/chat/reasoning";
 import { TaskList, type TaskListEntry } from "../../../src/components/task-list";
 import { createMeowtail } from "../../../src/registry";
 
@@ -80,7 +80,7 @@ test("reasoning stays open while active and folds to its done label afterwards",
   const active = signal(true);
   const text = signal("Reading the timeline.");
   const view = mount(
-    <ChatReasoning
+    <Reasoning
       activity="Drafting the rollout policy"
       doneActivity="Thought for 12s"
       text={text}

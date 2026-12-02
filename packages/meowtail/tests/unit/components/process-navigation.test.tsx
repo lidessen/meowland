@@ -6,7 +6,7 @@ import { createWebRenderer, renderToHtml } from "meowjsx/web";
 import { ChatProcess } from "../../../src/chat/process";
 import { AssistantView } from "../../../src/chat/assistant";
 import { AssistantQuestionView } from "../../../src/chat/assistant-question";
-import { ChatToolCall } from "../../../src/chat/tool-call";
+import { Tool } from "../../../src/chat/tool";
 import {
   NavigationRail,
   NavigationRailDrawer,
@@ -225,7 +225,7 @@ test("tool call labels update after mount", async () => {
   const host = document.createElement("div");
   document.body.append(host);
   const mounted = createWebRenderer(runtime).render(
-    <ChatToolCall tool="Tool" input="" onRetry={() => {}} labels={labels} />,
+    <Tool tool="Tool" input="" onRetry={() => {}} labels={labels} />,
     host,
   );
   expect(host.textContent).toContain("Empty one");

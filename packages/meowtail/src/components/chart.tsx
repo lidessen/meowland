@@ -16,6 +16,19 @@ import {
 } from "./chart-scale";
 export { admitSeries, chartSeriesLimit, niceTicks, type ChartSeries } from "./chart-scale";
 
+export interface ChartLabels {
+  /** The legend list's accessible name. Defaults to "Legend". */
+  legend?: string;
+  /** Shown in place of a missing value. Defaults to "No value". */
+  missing?: string;
+  /** The data table's toggle. Defaults to "Show data". */
+  data?: string;
+  /** Header of the data table's first column. Defaults to "Category". */
+  category?: string;
+  /** How to read values with the keyboard, read when the plot takes focus. */
+  hint?: string;
+}
+
 export interface ChartProps extends Props {
   /** Bars compare categories; a line follows a trend. Fixed for the mount. */
   type: "bar" | "line";
@@ -32,12 +45,8 @@ export interface ChartProps extends Props {
   formatValue?: (value: number) => string;
   /** Plot height in px. The width follows the container. */
   height?: number;
-  missingLabel?: string;
-  dataLabel?: string;
-  /** Header of the table's first column. */
-  categoryLabel?: string;
-  /** How to read values with the keyboard, read when the plot takes focus. */
-  hint?: string;
+  /** Live built-in copy: the legend name, a missing value, the data toggle and the keyboard hint. */
+  labels?: MaybeSignal<ChartLabels>;
   className?: Props["className"];
 }
 
@@ -60,16 +69,21 @@ export function Chart(
     unit = "",
     formatValue,
     height = 240,
-    missingLabel = "No value",
-    dataLabel = "Show data",
-    categoryLabel = "Category",
-    hint = "Use the left and right arrow keys to read each category.",
+    labels,
     className,
     ref,
     ...props
   }: ChartProps,
   context: Context<typeof Chart>,
 ) {
+  const words = derived(() => ({
+    legend: "Legend",
+    missing: "No value",
+    data: "Show data",
+    category: "Category",
+    hint: "Use the left and right arrow keys to read each category.",
+    ...unwrap(labels),
+  }));
   const numbers = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
   const format = formatValue ?? ((value: number) => `${numbers.format(value)}${unit}`);
   const width = signal(defaultWidth);
@@ -111,7 +125,7 @@ export function Chart(
     if (index === undefined || index >= names.value.length) return "";
     const values = admitted.value.map(
       (entry) =>
-        `${entry.label}: ${entry.values[index] === null ? missingLabel : format(entry.values[index]!)}`,
+        `${entry.label}: ${entry.values[index] === null ? words.value.missing : format(entry.values[index]!)}`,
     );
     return `${names.value[index]}. ${values.join(", ")}`;
   });
@@ -172,8 +186,9 @@ export function Chart(
       entry.values.map((value, index) => ({ key: `${entry.id}:${index}`, slot, index, value })),
     ),
   );
-  const tableColumns = derived(() =>
-    admitted.value.map((entry) => `${entry.id}\u0000${entry.label}`).join("\u0001"),
+  const tableColumns = derived(
+    () =>
+      `${words.value.category}\u0002${admitted.value.map((entry) => `${entry.id}\u0000${entry.label}`).join("\u0001")}`,
   );
   const tableRows = derived<TableRow[]>(() =>
     names.value.map((name, index) => ({
@@ -181,7 +196,7 @@ export function Chart(
       cells: [
         name,
         ...admitted.value.map((entry) =>
-          entry.values[index] === null ? missingLabel : format(entry.values[index]!),
+          entry.values[index] === null ? words.value.missing : format(entry.values[index]!),
         ),
       ],
     })),
@@ -194,7 +209,7 @@ export function Chart(
         {description ? <span ref={context.parts.description}>{description}</span> : null}
       </figcaption>
       <ul
-        aria-label="Legend"
+        aria-label={derived(() => words.value.legend)}
         hidden={derived(() => admitted.value.length < 2)}
         ref={context.parts.legend}
       >
@@ -415,14 +430,14 @@ export function Chart(
         </div>
       </div>
       <span id={hintId} hidden>
-        {hint}
+        {derived(() => words.value.hint)}
       </span>
       {/* The readout reaches assistive technology politely as the cursor moves. */}
       <p role="status" ref={context.parts.live}>
         {readout}
       </p>
       <details ref={context.parts.data}>
-        <summary ref={context.parts.dataToggle}>{dataLabel}</summary>
+        <summary ref={context.parts.dataToggle}>{derived(() => words.value.data)}</summary>
         {keyed(
           derived(() => [tableColumns.value]),
           (signature) => signature,
@@ -430,7 +445,7 @@ export function Chart(
             <Table
               aria-label={title}
               columns={[
-                { id: "category", header: categoryLabel },
+                { id: "category", header: words.value.category },
                 ...admitted.value.map((entry) => ({
                   id: entry.id,
                   header: entry.label,

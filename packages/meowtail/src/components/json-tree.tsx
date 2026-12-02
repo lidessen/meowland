@@ -1,5 +1,5 @@
 import { h, type Child, type Props, type Context } from "meowjsx";
-import { signal } from "meowjsx/signal";
+import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { copyTextToClipboard } from "../clipboard";
 import { Icon } from "../icons/icon";
 
@@ -11,6 +11,15 @@ export type JsonValue =
   | readonly JsonValue[]
   | { readonly [key: string]: JsonValue };
 
+export interface JsonTreeLabels {
+  /** The copy button's accessible name from the property name. Defaults to "Copy <name>". */
+  copy?: (name: string) => string;
+  /** The feedback after a copy. Defaults to "Copied". */
+  copied?: string;
+  /** The feedback when copying fails. Defaults to "Copy failed". */
+  copyFailed?: string;
+}
+
 export interface JsonTreeProps extends Props {
   data: JsonValue;
   /** The property name shown before the value; defaults to "JSON" at the root. */
@@ -18,6 +27,8 @@ export interface JsonTreeProps extends Props {
   label?: never;
   defaultOpen?: boolean;
   onCopy?: (text: string) => Promise<void>;
+  /** Live copy button name and feedback; nested branches inherit it. */
+  labels?: MaybeSignal<JsonTreeLabels>;
 }
 
 /**
@@ -26,7 +37,7 @@ export interface JsonTreeProps extends Props {
  * @keyboard Enter, Space | Toggle a branch from its focused expand button.
  */
 export function JsonTree(
-  { data, name = "JSON", defaultOpen = true, onCopy, ...props }: JsonTreeProps,
+  { data, name = "JSON", defaultOpen = true, onCopy, labels, ...props }: JsonTreeProps,
   context: Context<typeof JsonTree>,
 ) {
   const container = data !== null && typeof data === "object";
@@ -41,16 +52,16 @@ export function JsonTree(
     if (loaded || !container) return;
     loaded = true;
     children.value = Object.entries(data).map(([key, value]) => (
-      <JsonTree data={value} name={key} defaultOpen={false} onCopy={onCopy} />
+      <JsonTree data={value} name={key} defaultOpen={false} onCopy={onCopy} labels={labels} />
     ));
   };
   if (defaultOpen) load();
   const copy = async () => {
     try {
       await (onCopy ?? copyTextToClipboard)(JSON.stringify(data, null, 2));
-      if (alive) feedback.value = "Copied";
+      if (alive) feedback.value = unwrap(labels)?.copied ?? "Copied";
     } catch {
-      if (alive) feedback.value = "Copy failed";
+      if (alive) feedback.value = unwrap(labels)?.copyFailed ?? "Copy failed";
     }
   };
   const copyButton = (
@@ -60,7 +71,7 @@ export function JsonTree(
         event.stopPropagation();
         void copy();
       }}
-      aria-label={`Copy ${name}`}
+      aria-label={derived(() => unwrap(labels)?.copy?.(name) ?? `Copy ${name}`)}
       ref={[context.parts.copy]}
     >
       <Icon name="copy" size={12} />

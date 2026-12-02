@@ -12,6 +12,17 @@ import { copyTextToClipboard } from "../clipboard";
 import { createAnnouncements } from "../internal/announcer";
 import { ScrollArea, ScrollAreaContent, ScrollAreaViewport } from "./scroll-area";
 
+export interface OutputBlockLabels {
+  /** The scrollable output region's accessible name. Defaults to "Output content". */
+  content?: string;
+  /** The copy button's text. Defaults to "Copy". */
+  copy?: string;
+  /** The text and announcement after a copy. Defaults to "Copied". */
+  copied?: string;
+  /** The text and announcement when copying fails. Defaults to a manual-copy hint. */
+  copyFailed?: string;
+}
+
 export interface OutputBlockProps extends Props {
   rows: MaybeSignal<readonly Child[]>;
   copyText: MaybeSignal<string>;
@@ -24,6 +35,8 @@ export interface OutputBlockProps extends Props {
   stickToEnd?: boolean;
   /** A long command header can scroll independently of the output body. */
   scrollHeader?: boolean;
+  /** Live accessible name, copy button text and copy feedback. */
+  labels?: MaybeSignal<OutputBlockLabels>;
 }
 
 export interface OutputBlockTitleProps extends Props {
@@ -58,6 +71,7 @@ export function OutputBlock(
     onCopy,
     stickToEnd = false,
     scrollHeader = false,
+    labels,
     ref,
     ...props
   }: OutputBlockProps,
@@ -67,6 +81,13 @@ export function OutputBlock(
   const busy = signal(false);
   const failed = signal(false);
   const announcements = createAnnouncements(context.runtime);
+  const words = derived(() => ({
+    content: "Output content",
+    copy: "Copy",
+    copied: "Copied",
+    copyFailed: "Copy failed; select the text manually.",
+    ...unwrap(labels),
+  }));
   let disposed = false;
   context.onCleanup(() => {
     disposed = true;
@@ -79,13 +100,13 @@ export function OutputBlock(
     try {
       await (onCopy ?? copyTextToClipboard)(unwrap(copyText));
       if (!disposed) {
-        feedback.value = "Copied";
+        feedback.value = words.value.copied;
         announcements.announce(feedback.value);
       }
     } catch {
       if (!disposed) {
         failed.value = true;
-        feedback.value = "Copy failed; select the text manually.";
+        feedback.value = words.value.copyFailed;
         announcements.announce(feedback.value, "assertive");
       }
     } finally {
@@ -105,7 +126,7 @@ export function OutputBlock(
       onClick={copy}
       ref={context.parts.actions}
     >
-      Copy
+      {derived(() => words.value.copy)}
     </button>,
   ];
   const header = scrollHeader ? (
@@ -128,7 +149,7 @@ export function OutputBlock(
       {header}
       <ScrollAreaViewport
         tabIndex={0}
-        aria-label="Output content"
+        aria-label={derived(() => words.value.content)}
         ref={composePartRef(context.parts.body)}
       >
         <ScrollAreaContent>

@@ -102,7 +102,11 @@ export {
   type FieldProps,
   type FieldState,
 } from "./field";
-export { CredentialSource, type CredentialSourceProps } from "./credential-source";
+export {
+  CredentialSource,
+  type CredentialSourceLabels,
+  type CredentialSourceProps,
+} from "./credential-source";
 export { IconButton, type IconButtonProps, iconButtonOptions } from "./icon-button";
 export {
   Toolbar,
@@ -313,6 +317,7 @@ export {
   createTableController,
   type TableController,
   type TableProps,
+  type TableLabels,
   type TableColumn,
   type TableRow,
   type TableSort,
@@ -452,6 +457,7 @@ export {
   chartSeriesLimit,
   niceTicks,
   type ChartProps,
+  type ChartLabels,
   type ChartSeries,
 } from "./chart";
 export { Form, FormActions, type FormProps } from "./form";
@@ -593,6 +599,7 @@ export {
   codeLanguageName,
   type CodeBlockDiffLines,
   type CodeBlockProps,
+  type CodeBlockLabels,
 } from "./code-block";
 export {
   MermaidDiagram,
@@ -601,6 +608,7 @@ export {
   MermaidDiagramTitle,
   type MermaidDiagramLimits,
   type MermaidDiagramProps,
+  type MermaidDiagramLabels,
 } from "./mermaid-diagram";
 
 export { layoutOptions } from "./layout-types";
@@ -648,7 +656,7 @@ export {
   type AlertDialogActionState,
 } from "./alert-dialog";
 export { WebBlock, type WebBlockProps, type WebSourceView } from "./web-block";
-export { JsonTree, type JsonTreeProps, type JsonValue } from "./json-tree";
+export { JsonTree, type JsonTreeLabels, type JsonTreeProps, type JsonValue } from "./json-tree";
 export { JsonBlock, type JsonBlockProps } from "./json-block";
 export {
   ImageLightbox,
@@ -661,6 +669,7 @@ export {
   ImageLightboxCaption,
   ImageLightboxClose,
   type ImageLightboxProps,
+  type ImageLightboxLabels,
   type ImageLightboxTriggerProps,
   type ImageLightboxContentProps,
   type ImageLightboxTitleProps,
@@ -945,6 +954,7 @@ export {
   OutputBlock,
   OutputBlockTitle,
   type OutputBlockProps,
+  type OutputBlockLabels,
   type OutputBlockTitleProps,
 } from "./output-block";
 export {

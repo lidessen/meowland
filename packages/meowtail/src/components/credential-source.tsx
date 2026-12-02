@@ -1,5 +1,5 @@
 import { h } from "meowjsx";
-import { unwrap, type MaybeSignal } from "meowjsx/signal";
+import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Button } from "./button";
 import { Field, FieldControl, FieldDescription, FieldLabel } from "./field";
 import { Input } from "./input";
@@ -22,6 +22,13 @@ import { elementId } from "../shared/element-id";
 
 export type CredentialSourceChangeReason = InputChangeReason;
 
+export interface CredentialSourceLabels {
+  /** The environment variable field's placeholder. Defaults to "For example, KIMI_API_KEY". */
+  environmentPlaceholder?: string;
+  /** The checked variables list's accessible name. Defaults to "Environment variables". */
+  variables?: string;
+}
+
 export interface CredentialSourceProps {
   /** Base id for the ARIA references this component wires; generated when omitted. */
   id?: string;
@@ -33,6 +40,8 @@ export interface CredentialSourceProps {
   disabled?: MaybeSignal<boolean>;
   variables?: { name: string; available: boolean | null }[];
   status?: string;
+  /** Live accessible names and placeholder text. */
+  labels?: MaybeSignal<CredentialSourceLabels>;
   onSourceChange: (
     source: "stored" | "environment",
     details: ChangeDetails<CredentialSourceChangeReason>,
@@ -80,7 +89,9 @@ export function CredentialSource(props: CredentialSourceProps) {
                 disabled={disabled}
                 autoComplete="off"
                 list={`${id}-variables`}
-                placeholder="For example, KIMI_API_KEY"
+                placeholder={derived(
+                  () => unwrap(props.labels)?.environmentPlaceholder ?? "For example, KIMI_API_KEY",
+                )}
                 onValueChange={props.onEnvironmentChange}
               />
             </FieldControl>
@@ -103,7 +114,9 @@ export function CredentialSource(props: CredentialSourceProps) {
           </Button>
           {props.variables?.length ? (
             // The host's check result: one row per variable, its state as the shared badge.
-            <ListGroup aria-label="Environment variables">
+            <ListGroup
+              aria-label={derived(() => unwrap(props.labels)?.variables ?? "Environment variables")}
+            >
               {props.variables.map((variable) => (
                 <ListRow>
                   <ListRowLine>

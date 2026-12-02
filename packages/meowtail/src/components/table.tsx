@@ -69,6 +69,15 @@ export function createTableController(): TableController {
   return tableController.create();
 }
 
+export interface TableLabels {
+  /** The header checkbox's accessible name. Defaults to "Select all rows". */
+  selectAll?: string;
+  /** A row checkbox's accessible name when the row has no `label`, from its 1-based position. */
+  selectRow?: (position: number) => string;
+  /** A column resize handle's accessible name. Defaults to "Resize column". */
+  resizeColumn?: string;
+}
+
 export interface TableProps extends Props {
   /** The table's accessible name. */
   "aria-label": string;
@@ -86,6 +95,8 @@ export interface TableProps extends Props {
   ) => void;
   selectable?: boolean;
   controller?: TableController;
+  /** Live accessible names for the selection checkboxes and the resize handles. */
+  labels?: MaybeSignal<TableLabels>;
   className?: Props["className"];
 }
 
@@ -122,6 +133,7 @@ export function Table(
     onSelectedChange,
     selectable = false,
     controller,
+    labels,
     className,
     ...props
   }: TableProps,
@@ -303,7 +315,7 @@ export function Table(
           <span
             role={"separator"}
             aria-orientation={"vertical"}
-            aria-label={"Resize column"}
+            aria-label={derived(() => unwrap(labels)?.resizeColumn ?? "Resize column")}
             onPointerDown={(event: PointerEvent) => {
               if (event.button !== 0) return;
               event.preventDefault();
@@ -358,7 +370,9 @@ export function Table(
                               {
                                 <suppressToggleAgentContext.Provider value={true}>
                                   <Checkbox
-                                    aria-label="Select all rows"
+                                    aria-label={derived(
+                                      () => unwrap(labels)?.selectAll ?? "Select all rows",
+                                    )}
                                     checked={derived(() => {
                                       const enabled = enabledIds();
                                       const count = enabled.filter((id) =>
@@ -420,7 +434,10 @@ export function Table(
                                         const index = rowsView.value.findIndex(
                                           (item) => item.id === current.id,
                                         );
-                                        return `Select row ${index + 1}`;
+                                        return (
+                                          unwrap(labels)?.selectRow?.(index + 1) ??
+                                          `Select row ${index + 1}`
+                                        );
                                       })}
                                       disabled={derived(() => Boolean(row.value.disabled))}
                                       checked={derived(() =>

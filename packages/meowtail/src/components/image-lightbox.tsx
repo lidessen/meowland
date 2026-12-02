@@ -30,7 +30,14 @@ export type ImageLightboxController = DialogController;
 export function createImageLightboxController(): ImageLightboxController {
   return createDialogController();
 }
+export interface ImageLightboxLabels {
+  /** The close part's accessible name. Defaults to "Close image preview". */
+  close?: string;
+}
+
 export interface ImageLightboxProps extends DialogProps {
+  /** Live accessible name for the close part. */
+  labels?: MaybeSignal<ImageLightboxLabels>;
   modal?: never;
   src?: never;
   alt?: never;
@@ -40,6 +47,7 @@ export interface ImageLightboxProps extends DialogProps {
 }
 interface LightboxScope {
   parts: Context<typeof ImageLightbox>["parts"];
+  labels?: MaybeSignal<ImageLightboxLabels>;
   open?: Signal<boolean>;
 }
 const lightboxContext = createContext<LightboxScope | undefined>(undefined);
@@ -53,10 +61,10 @@ function useLightbox() {
  * @keyboardFrom Dialog
  */
 export function ImageLightbox(
-  { children, render, ref, ...props }: ImageLightboxProps,
+  { children, render, ref, labels, ...props }: ImageLightboxProps,
   context: Context<typeof ImageLightbox>,
 ) {
-  const scope: LightboxScope = { parts: context.parts };
+  const scope: LightboxScope = { parts: context.parts, labels };
   return (
     <dialogAgentOwner.Provider value={context.parts.root}>
       <Dialog
@@ -206,7 +214,10 @@ export function ImageLightboxClose({ children, render, ref, ...props }: ImageLig
       children={children ?? "×"}
       render={(bindings, state) => {
         const value = projectDialogPart(
-          { "aria-label": "Close image preview", ...bindings },
+          {
+            "aria-label": derived(() => unwrap(scope.labels)?.close ?? "Close image preview"),
+            ...bindings,
+          },
           scope.parts.close,
           ref,
         );

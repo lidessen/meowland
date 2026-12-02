@@ -99,6 +99,8 @@ export function ToastAction({ render, children, ref, ...props }: ButtonProps) {
 }
 
 export interface ToastRegionProps extends Props {
+  /** Live accessible name of the region. Defaults to "Notifications"; `aria-label` wins. */
+  labels?: MaybeSignal<{ region?: string }>;
   side?: "top" | "bottom";
   align?: "start" | "center" | "end";
   "aria-label"?: string;
@@ -110,12 +112,12 @@ export interface ToastRegionState {
 }
 /** The positioned region for one host's visible notifications. */
 export function ToastRegion(
-  { side = "bottom", align = "end", render, children, ref, ...props }: ToastRegionProps,
+  { side = "bottom", align = "end", labels, render, children, ref, ...props }: ToastRegionProps,
   context: Context<typeof ToastRegion>,
 ) {
   const state: ToastRegionState = { side: signal(side), align: signal(align) };
   const bindings: Props = {
-    "aria-label": "Notifications",
+    "aria-label": derived(() => unwrap(labels)?.region ?? "Notifications"),
     ...props,
     "data-side": state.side,
     "data-align": state.align,

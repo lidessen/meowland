@@ -519,6 +519,8 @@ export interface MenuItemProps extends Props {
   shortcut?: string;
   disabled?: MaybeSignal<boolean>;
   onAction?: (details: ChangeDetails<ActionChangeReason>) => void | Promise<void>;
+  /** Live copy for an action failure announcement. */
+  labels?: MaybeSignal<{ actionError?: string }>;
   render?: (
     props: Props,
     state: {
@@ -529,7 +531,17 @@ export interface MenuItemProps extends Props {
   ) => Child;
 }
 export function MenuItem(
-  { children, render, ref, value, disabled = false, onAction, shortcut, ...props }: MenuItemProps,
+  {
+    children,
+    render,
+    ref,
+    value,
+    disabled = false,
+    onAction,
+    labels,
+    shortcut,
+    ...props
+  }: MenuItemProps,
   context: Context<typeof Menu>,
 ) {
   const scope = useMenuScope();
@@ -626,7 +638,7 @@ export function MenuItem(
         result = onAction?.(details);
       } catch {
         error.value = true;
-        announcements?.announce("Action failed.", "assertive");
+        announcements?.announce(unwrap(labels)?.actionError ?? "Action failed.", "assertive");
         event.preventDefault();
         return;
       }
@@ -640,7 +652,7 @@ export function MenuItem(
           .catch(() => {
             if (alive) {
               error.value = true;
-              announcements?.announce("Action failed.", "assertive");
+              announcements?.announce(unwrap(labels)?.actionError ?? "Action failed.", "assertive");
             }
           })
           .finally(() => {

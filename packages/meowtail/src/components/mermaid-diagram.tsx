@@ -14,6 +14,19 @@ export interface MermaidDiagramLimits {
   edges?: number;
 }
 
+export interface MermaidDiagramLabels {
+  /** The source fallback's accessible name. Defaults to "Diagram source". */
+  source?: string;
+  /** The copy action's text. Defaults to "Copy source". */
+  copy?: string;
+  /** The feedback after a copy. Defaults to "Copied". */
+  copied?: string;
+  /** The feedback when copying fails. Defaults to a manual-copy hint. */
+  copyFailed?: string;
+  /** The error shown when a diagram fails without a message. */
+  drawFailed?: string;
+}
+
 export interface MermaidDiagramProps extends Props {
   /** Mermaid source. A Signal re-renders the diagram in place. */
   source: MaybeSignal<string>;
@@ -29,6 +42,8 @@ export interface MermaidDiagramProps extends Props {
   limits?: MermaidDiagramLimits;
   /** Hosts may supply a clipboard implementation; the default uses the browser clipboard. */
   onCopy?: (source: string) => Promise<void>;
+  /** Live built-in copy: the source name, the copy action, its feedback and the drawing error. */
+  labels?: MaybeSignal<MermaidDiagramLabels>;
 }
 
 const diagramScope = createPartScope<Context<typeof MermaidDiagram>["parts"]>("MermaidDiagram");
@@ -42,11 +57,19 @@ type Mounted = { update(text: string, options?: object): void; destroy(): void; 
  * itself; links, images and icons inside diagrams are off, so untrusted text draws safely.
  */
 export function MermaidDiagram(
-  { source, zoom = "auto", limits, onCopy, children, ...props }: MermaidDiagramProps,
+  { source, zoom = "auto", limits, onCopy, labels, children, ...props }: MermaidDiagramProps,
   context: Context<typeof MermaidDiagram>,
 ) {
   // "source" until the first drawing lands, so server output and slow loads read as text.
   const state = signal<"source" | "ready" | "error">("source");
+  const words = derived(() => ({
+    source: "Diagram source",
+    copy: "Copy source",
+    copied: "Copied",
+    copyFailed: "Copy failed; select the source and copy it manually.",
+    drawFailed: "This diagram could not be drawn.",
+    ...unwrap(labels),
+  }));
   const errorText = signal("");
   const copying = signal(false);
   const feedback = signal("");
@@ -70,7 +93,7 @@ export function MermaidDiagram(
 
   const fail = (error: unknown) => {
     errorText.value =
-      error instanceof Error && error.message ? error.message : "This diagram could not be drawn.";
+      error instanceof Error && error.message ? error.message : words.value.drawFailed;
     state.value = "error";
   };
 
@@ -84,7 +107,7 @@ export function MermaidDiagram(
       if (disposed || current !== version || !canvas) return;
       let failed: unknown;
       const onError = (error: unknown) => {
-        failed = error ?? new Error("This diagram could not be drawn.");
+        failed = error ?? new Error(words.value.drawFailed);
       };
       // Pele sizes text by an option, not by CSS; the canvas carries the theme's body size.
       const fontSize = Number.parseFloat(getComputedStyle(canvas).fontSize) || undefined;
@@ -112,9 +135,9 @@ export function MermaidDiagram(
     try {
       if (onCopy) await onCopy(text);
       else await copyTextToClipboard(text);
-      if (!disposed) feedback.value = "Copied";
+      if (!disposed) feedback.value = words.value.copied;
     } catch {
-      if (!disposed) feedback.value = "Copy failed; select the source and copy it manually.";
+      if (!disposed) feedback.value = words.value.copyFailed;
     } finally {
       if (!disposed) copying.value = false;
     }
@@ -133,7 +156,7 @@ export function MermaidDiagram(
           value={{
             copyButton: (
               <Button variant="quiet" size="small" disabled={copying} onClick={copy}>
-                Copy source
+                {derived(() => words.value.copy)}
               </Button>
             ),
           }}
@@ -163,7 +186,7 @@ export function MermaidDiagram(
             </p>,
             <pre
               tabIndex={0}
-              aria-label={"Diagram source"}
+              aria-label={derived(() => words.value.source)}
               hidden={derived(() => state.value === "ready")}
               ref={[context.parts.source]}
             >

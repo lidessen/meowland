@@ -132,6 +132,19 @@ function renderDecoratedLines(
   });
 }
 
+export interface CodeBlockLabels {
+  /** The wrap toggle's accessible name. Defaults to "Soft wrap". */
+  softWrap?: string;
+  /** The copy button's accessible name. Defaults to "Copy code". */
+  copy?: string;
+  /** The copy button's accessible name and announcement after a copy. Defaults to "Copied". */
+  copied?: string;
+  /** The inline failure and its announcement. Defaults to a manual-copy hint. */
+  copyFailed?: string;
+  /** The scrollable code region's accessible name. Defaults to "Code content". */
+  content?: string;
+}
+
 export interface CodeBlockProps extends Props, ThemedProps<typeof codeBlockOptions> {
   code: MaybeSignal<string>;
   language?: MaybeSignal<string | undefined>;
@@ -147,6 +160,8 @@ export interface CodeBlockProps extends Props, ThemedProps<typeof codeBlockOptio
   diffLines?: MaybeSignal<CodeBlockDiffLines | undefined>;
   /** Hosts may supply a clipboard implementation; the default uses the browser clipboard. */
   onCopy?: (code: string) => Promise<void>;
+  /** Live accessible names, announcements and the copy failure text. */
+  labels?: MaybeSignal<CodeBlockLabels>;
 }
 
 const codeBlockScope = createPartScope<Context<typeof CodeBlock>["parts"]>("CodeBlock");
@@ -168,6 +183,7 @@ export function CodeBlock(
     highlightLines,
     diffLines,
     onCopy,
+    labels,
     ref,
     children,
     ...props
@@ -180,6 +196,14 @@ export function CodeBlock(
   const copied = signal(false);
   const failure = signal("");
   const announcements = createAnnouncements(context.runtime);
+  const words = derived(() => ({
+    softWrap: "Soft wrap",
+    copy: "Copy code",
+    copied: "Copied",
+    copyFailed: "Copy failed; select the code and copy it manually.",
+    content: "Code content",
+    ...unwrap(labels),
+  }));
   const spansState = signal<{
     source: string;
     language: string | undefined;
@@ -254,14 +278,14 @@ export function CodeBlock(
       else await copyTextToClipboard(text);
       if (disposed) return;
       copied.value = true;
-      announcements.announce("Copied");
+      announcements.announce(words.value.copied);
       clearTimeout(copiedTimer);
       copiedTimer = setTimeout(() => {
         if (!disposed) copied.value = false;
       }, 1600);
     } catch {
       if (!disposed) {
-        failure.value = "Copy failed; select the code and copy it manually.";
+        failure.value = words.value.copyFailed;
         announcements.announce(failure.value, "assertive");
       }
     } finally {
@@ -271,7 +295,7 @@ export function CodeBlock(
   const controls: Child = [
     <IconButton
       size="small"
-      aria-label="Soft wrap"
+      aria-label={derived(() => words.value.softWrap)}
       aria-pressed={wrap}
       onClick={() => {
         wrap.value = wrap.value === "true" ? "false" : "true";
@@ -281,7 +305,7 @@ export function CodeBlock(
     </IconButton>,
     <IconButton
       size="small"
-      aria-label={derived(() => (copied.value ? "Copied" : "Copy code"))}
+      aria-label={derived(() => (copied.value ? words.value.copied : words.value.copy))}
       aria-busy={derived(() => (copying.value ? "true" : undefined))}
       data-pending={copying}
       data-error={derived(() => Boolean(failure.value))}
@@ -316,7 +340,7 @@ export function CodeBlock(
       </codeBlockScope.Provider>
       <ScrollAreaViewport
         tabIndex={0}
-        aria-label="Code content"
+        aria-label={derived(() => words.value.content)}
         data-wrap={wrap}
         data-line-numbers={derived(() => (unwrap(showLineNumbers) ? "true" : undefined))}
         data-decorated={derived(() => (hasLineDecoration.value ? "true" : undefined))}
@@ -335,7 +359,7 @@ export function CodeBlock(
         data-failed={derived(() => (failure.value ? "true" : undefined))}
         ref={context.parts.feedback}
       >
-        {derived(() => failure.value || (copied.value ? "Copied" : ""))}
+        {derived(() => failure.value || (copied.value ? words.value.copied : ""))}
       </span>
     </ScrollArea>
   );

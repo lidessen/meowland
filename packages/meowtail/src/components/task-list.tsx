@@ -3,7 +3,7 @@ import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Icon } from "../icons/icon";
 import { workStatusLabel } from "../shared/work-status";
 import type { WorkStatus } from "./status-dot";
-import { Tag } from "./tag";
+import { Badge } from "./badge";
 import { Shimmer } from "./shimmer";
 
 /** Explicit host progress for the step that is running. */
@@ -97,7 +97,7 @@ export function TaskList(
             const value = percent.value;
             return value === undefined ? null : (
               <span ref={context.parts.progress}>
-                <Tag>{`${value}%`}</Tag>
+                <Badge>{`${value}%`}</Badge>
               </span>
             );
           })}

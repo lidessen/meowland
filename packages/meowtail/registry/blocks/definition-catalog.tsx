@@ -17,7 +17,7 @@ import {
   Link,
   Stack,
   Table,
-  Tag,
+  Badge,
   Text,
 } from "meowtail";
 import { AlertDescription, AlertTitle } from "meowtail";
@@ -126,10 +126,14 @@ export function DefinitionCatalog(props: {
                       definition.name
                     )}
                   </Inline>,
-                  definition.trigger ? <Tag variant="mono">{definition.trigger}</Tag> : "unknown",
+                  definition.trigger ? (
+                    <Badge variant="mono">{definition.trigger}</Badge>
+                  ) : (
+                    "unknown"
+                  ),
                   definition.workflow ?? "inline steps",
                   definition.version ?? "unknown",
-                  <Tag>{definition.source}</Tag>,
+                  <Badge>{definition.source}</Badge>,
                 ],
               }))}
             />

@@ -36,7 +36,7 @@ import {
   SectionHeader,
   SectionTitle,
   Stack,
-  Tag,
+  Badge,
 } from "meowtail";
 import { MetaRowItem, MetaRowLabel, MetaRowIcon } from "meowtail";
 
@@ -116,9 +116,9 @@ applyTheme(document.documentElement, journalTheme);`}</code>
             </p>
           </Prose>
           <Inline gap="group">
-            <Tag>Design systems</Tag>
-            <Tag>Theming</Tag>
-            <Tag>Accessibility</Tag>
+            <Badge>Design systems</Badge>
+            <Badge>Theming</Badge>
+            <Badge>Accessibility</Badge>
           </Inline>
           <Card>
             <CardHeader>

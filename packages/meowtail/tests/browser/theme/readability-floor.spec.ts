@@ -66,7 +66,7 @@ test("metadata and warning text keep the normal-text contrast floor in both sche
   for (const scheme of ["light", "dark"] as const) {
     await page.getByRole("combobox", { name: "Appearance", exact: true }).selectOption(scheme);
     const warning = await page
-      .locator('[data-slot="tag"][data-option-tag-tone="warning"]')
+      .locator('[data-slot="badge"][data-option-badge-tone="warning"]')
       .first()
       .evaluate((element) => {
         // A soft tag's fill is a translucent tint: measure it composited over the opaque surface

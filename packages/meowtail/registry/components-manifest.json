@@ -1005,12 +1005,12 @@
   {
     "name": "badge",
     "symbol": "Badge",
-    "description": "A non-interactive count.",
+    "description": "A short, non-interactive label: a count, a category, a path or a fact. Use Toggle for an interactive filter and a status carrier for a status.",
     "status": "Beta",
-    "parts": ["root"],
+    "parts": ["root", "remove"],
     "options": {
       "variant": {
-        "values": ["soft", "outline", "solid", "quiet"],
+        "values": ["soft", "outline", "solid", "quiet", "mono"],
         "default": "soft"
       },
       "tone": {
@@ -1022,12 +1022,20 @@
         "default": "default"
       }
     },
+    "dataAttributes": ["data-removable"],
     "props": [
       {
         "name": "children",
-        "type": "MaybeSignal<number | string>",
+        "type": "Child",
         "optional": true,
-        "description": "A numeric count or the host's formatted count, such as \"99+\".",
+        "description": "A count, the host's formatted count such as \"99+\", or a short label or fact.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "labels",
+        "type": "MaybeSignal<BadgeLabels>",
+        "optional": true,
+        "description": "Live built-in copy for the remove control.",
         "liveness": "signal"
       },
       {
@@ -1035,12 +1043,26 @@
         "type": "(props: Props) => Child",
         "optional": true,
         "liveness": "unknown"
+      },
+      {
+        "name": "onRemove",
+        "type": "() => void",
+        "optional": true,
+        "description": "Makes the badge removable, such as context attached to a draft; the host removes it.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "removeLabel",
+        "type": "string",
+        "optional": true,
+        "description": "Accessible name of the remove control, naming what goes: \"Remove reference t-101\".",
+        "liveness": "unknown"
       }
     ],
     "extends": ["Props", "ThemedProps<typeof badgeOptions>"],
     "behaviors": [],
     "keyboard": [],
-    "examples": ["badges", "badge-counts"]
+    "examples": ["tag-facts", "badge-counts", "badges"]
   },
   {
     "name": "breadcrumb",
@@ -7408,57 +7430,6 @@
       }
     ],
     "examples": ["tabs"]
-  },
-  {
-    "name": "tag",
-    "symbol": "Tag",
-    "description": "A categorical or metadata label; use Toggle for interactive filters.",
-    "status": "Beta",
-    "parts": ["root", "remove"],
-    "options": {
-      "tone": {
-        "values": ["neutral", "accent", "warning", "success", "danger"],
-        "default": "neutral"
-      },
-      "variant": {
-        "values": ["default", "mono"],
-        "default": "default"
-      }
-    },
-    "dataAttributes": ["data-removable"],
-    "props": [
-      {
-        "name": "labels",
-        "type": "MaybeSignal<TagLabels>",
-        "optional": true,
-        "description": "Live built-in copy for the remove control.",
-        "liveness": "signal"
-      },
-      {
-        "name": "render",
-        "type": "(props: Props) => Child",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "onRemove",
-        "type": "() => void",
-        "optional": true,
-        "description": "Makes the tag removable, such as context attached to a draft; the host removes it.",
-        "liveness": "unknown"
-      },
-      {
-        "name": "removeLabel",
-        "type": "string",
-        "optional": true,
-        "description": "Accessible name of the remove control, naming what goes: \"Remove reference t-101\".",
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props", "ThemedProps<typeof tagOptions>"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": ["tag-facts"]
   },
   {
     "name": "task",

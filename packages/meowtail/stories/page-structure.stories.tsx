@@ -24,7 +24,7 @@ import {
   ResourceCardSubtitle,
   ResourceCardTitle,
   Stack,
-  Tag,
+  Badge,
   Status,
 } from "meowtail";
 import {
@@ -87,7 +87,7 @@ export const PageStructureStory = defineStory({
             <ItemHeading>
               <ItemTitle>{"Summary row"}</ItemTitle>
               <ItemTags>
-                <Tag tone="accent">Selected</Tag>
+                <Badge tone="accent">Selected</Badge>
               </ItemTags>
             </ItemHeading>
             <ItemDescription>{"Standalone item"}</ItemDescription>

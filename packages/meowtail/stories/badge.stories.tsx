@@ -1,43 +1,38 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { Badge, Inline, Tag } from "meowtail";
+import { Badge, Inline } from "meowtail";
 import { SchemePair } from "./scheme-pair";
 
-export const TagStory = defineStory({
+export const BadgeFactsStory = defineStory({
   id: "tag-facts",
-  title: "Tag · Facts and paths",
+  title: "Badge · Facts and paths",
   group: "Feedback and labels",
   groupOrder: 80,
-  component: "Tag",
+  component: "Badge",
   variant: "Neutral, accent and warning",
   description:
-    "Tags label categories and facts next to content. Accent marks the current item, and the mono variant sets file paths, model IDs and versions in a monospace font.",
-  covers: [
-    "Tag tone neutral/accent/warning",
-    "variant default/mono",
-    "long path",
-    "light and dark",
-  ],
+    "Badges label categories and facts next to content. Accent marks the current item, and the mono variant sets file paths, model IDs and versions in a monospace font.",
+  covers: ["Badge tone neutral/accent/warning", "variant soft/mono", "long path", "light and dark"],
   render() {
     return (
       <SchemePair>
         {() => (
           <div style={{ display: "grid", gap: "16px" }}>
             <Inline gap="group" align="center">
-              <Tag>Neutral tag</Tag>
-              <Tag>2 completion conditions</Tag>
-              <Tag tone="accent">Default</Tag>
-              <Tag tone="warning">Needs attention</Tag>
+              <Badge>Neutral label</Badge>
+              <Badge>2 completion conditions</Badge>
+              <Badge tone="accent">Default</Badge>
+              <Badge tone="warning">Needs attention</Badge>
             </Inline>
             <Inline gap="group" align="center">
-              <Tag variant="mono">docs/records/x.md</Tag>
-              <Tag variant="mono">deepseek-v4.1-flash</Tag>
-              <Tag variant="mono">v0.1.0</Tag>
+              <Badge variant="mono">docs/records/x.md</Badge>
+              <Badge variant="mono">deepseek-v4.1-flash</Badge>
+              <Badge variant="mono">v0.1.0</Badge>
             </Inline>
             <div style={{ maxWidth: "260px" }}>
-              <Tag variant="mono">
+              <Badge variant="mono">
                 docs/records/2026-10-09-ui-systematic-design/reference/original.png
-              </Tag>
+              </Badge>
             </div>
           </div>
         )}

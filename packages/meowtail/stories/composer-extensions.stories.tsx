@@ -2,7 +2,7 @@ import { h } from "meowjsx";
 import { derived, signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import {
-  Tag,
+  Badge,
   Select,
   SelectContent,
   SelectEmpty,
@@ -180,7 +180,7 @@ export const ComposerExtensionsStory = defineStory({
                 visibleRefs.value.length ? (
                   <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
                     {visibleRefs.value.map((id) => (
-                      <Tag variant="mono">@{id}</Tag>
+                      <Badge variant="mono">@{id}</Badge>
                     ))}
                   </div>
                 ) : null,

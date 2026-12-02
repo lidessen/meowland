@@ -16,7 +16,7 @@ import {
   Stack,
   Status,
   StatusDot,
-  Tag,
+  Badge,
   Text,
   Shimmer,
 } from "meowtail";
@@ -378,7 +378,7 @@ export const ConsoleTasksBlockStory = defineStory({
                         In progress
                       </Inline>,
                     ],
-                    ["Priority", <Tag>P1</Tag>],
+                    ["Priority", <Badge>P1</Badge>],
                     ["Project", "web"],
                     [
                       "Agent",
@@ -391,8 +391,8 @@ export const ConsoleTasksBlockStory = defineStory({
                     [
                       "Labels",
                       <Inline gap="group">
-                        <Tag>ui</Tag>
-                        <Tag>design</Tag>
+                        <Badge>ui</Badge>
+                        <Badge>design</Badge>
                       </Inline>,
                     ],
                     ["Updated", "3 min ago"],
@@ -524,7 +524,7 @@ export const ConsoleInboxBlockStory = defineStory({
                 Failed
               </Inline>,
             ],
-            ["Priority", <Tag tone="danger">P0</Tag>],
+            ["Priority", <Badge tone="danger">P0</Badge>],
             ["Project", "cli"],
             [
               "Agent",
@@ -616,7 +616,7 @@ export const ConsoleCellsBlockStory = defineStory({
   variant: "Agent cells with allowance meters",
   description:
     "ResourceList inside the console shell: cells counted by state beside the page actions, then one row per cell with its tags, state, actions, a bar per allowance window, its facts and what needs doing.",
-  covers: ["ConsoleShell", "ResourceList", "Status", "StatusDot", "Progress", "Tag", "Separator"],
+  covers: ["ConsoleShell", "ResourceList", "Status", "StatusDot", "Progress", "Badge", "Separator"],
   render: () => (
     <Frame>
       <ConsoleShell

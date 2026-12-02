@@ -4,7 +4,9 @@ import { uiTokens } from "../tokens";
 import type { Badge } from "../../components/badge";
 import { badgeOptions } from "../../components/badge.options";
 
-const badge = parts<typeof Badge>("badge").root;
+const badgeParts = parts<typeof Badge>("badge");
+const badge = badgeParts.root;
+const remove = badgeParts.remove;
 
 export const badgeStyles = css`
   ${badge} {
@@ -79,6 +81,64 @@ export const badgeStyles = css`
     }
     ${badgeOptions.when({ variant: "quiet" })} {
       background: transparent;
+    }
+    /* A path, identifier or version: monospace on a quiet tint, clipped rather than wrapped. */
+    ${badgeOptions.when({ variant: "mono" })} {
+      display: inline-block;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: baseline;
+      min-height: 0;
+      padding: 1px 6px;
+      border-radius: ${uiTokens.radius.xs};
+      background: ${uiTokens.surface.tint};
+      color: ${uiTokens.ink.primary};
+      font-family: ${uiTokens.type.mono};
+      font-weight: ${uiTokens.type.weight.regular};
+    }
+  }
+  /* A removable badge keeps its label and ends in a small round control inside the same capsule. */
+  ${badge}[data-removable="true"] {
+    gap: 2px;
+    padding-inline-end: 2px;
+  }
+  ${remove} {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: ${uiTokens.radius.full};
+    corner-shape: round;
+    background: transparent;
+    color: inherit;
+    opacity: 0.6;
+    cursor: pointer;
+    transition:
+      opacity ${uiTokens.motion.response} ${uiTokens.motion.ease},
+      background ${uiTokens.motion.response} ${uiTokens.motion.ease};
+  }
+  ${remove} svg {
+    width: 12px;
+    height: 12px;
+  }
+  ${remove}:hover {
+    opacity: 1;
+    background: ${uiTokens.state.hover};
+  }
+  ${remove}:focus-visible {
+    opacity: 1;
+    outline: 2px solid ${uiTokens.state.focus};
+    outline-offset: 0;
+  }
+  @media (pointer: coarse) {
+    ${remove} {
+      width: 24px;
+      height: 24px;
     }
   }
 `;

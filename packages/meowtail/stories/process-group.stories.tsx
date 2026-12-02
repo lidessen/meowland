@@ -13,7 +13,7 @@ import {
   ProcessStepLabel,
   ProcessStepMeta,
   Status,
-  Tag,
+  Badge,
 } from "meowtail";
 import { SchemePair } from "./scheme-pair";
 
@@ -115,7 +115,7 @@ export const ProcessGroupStory = defineStory({
                     </code>
                   </ProcessStepLabel>
                   <ProcessStepMeta>
-                    <Tag>Not checked</Tag>
+                    <Badge>Not checked</Badge>
                   </ProcessStepMeta>
                 </ProcessStep>
               </ProcessGroupBody>

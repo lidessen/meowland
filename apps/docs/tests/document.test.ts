@@ -248,7 +248,7 @@ describe("the docs pages", () => {
       const links = [...toc.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
       expect(sectionIds).toEqual(ids);
       expect(links).toEqual(ids);
-      expect(html).toMatch(new RegExp(`data-slot="tag"[^>]*>${component.status}</span>`));
+      expect(html).toMatch(new RegExp(`data-slot="badge"[^>]*>${component.status}</span>`));
     }
   });
 

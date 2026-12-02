@@ -24,9 +24,9 @@ Use `ResourceLink` for an actionable reference to an openable file, record, or a
 
 ## Labels and filters: keep with distinct jobs
 
-Use `Badge` for a non-interactive count, `Tag` for a category or path, and a status
-carrier for work status. The host supplies `onRemove` and the accessible label for a
-removable tag.
+Use `Badge` for a short non-interactive label (a count, a category, a fact or, with
+`variant="mono"`, a path), and a status carrier for work status. The host supplies
+`onRemove` and the accessible label for a removable badge.
 
 Use `Toggle` for a compact toggle or filter chip. A pressed-state prop or change callback gives
 it a button. `pressed`, `defaultPressed`, and `onPressedChange` own the behavior, and

@@ -91,7 +91,6 @@ import { codeHighlightTokens } from "./shared/code-highlight.tokens";
 import { chartTokens } from "./shared/chart.tokens";
 import { statusDotStyles } from "./components/status-dot.styles";
 import { statusStyles } from "./components/status.styles";
-import { tagStyles } from "./components/tag.styles";
 import { processGroupStyles } from "./components/process-group.styles";
 import { workCardStyles } from "./components/work-card.styles";
 import { navigationRailStyles } from "./components/navigation-rail.styles";
@@ -166,7 +165,6 @@ export const standardThemeStyles = [
   taskStyles,
   statusDotStyles,
   statusStyles,
-  tagStyles,
   processGroupStyles,
   workCardStyles,
   navigationRailStyles,

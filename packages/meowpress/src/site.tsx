@@ -30,7 +30,7 @@ import {
   SectionDescription,
   SectionHeader,
   SectionTitle,
-  Tag,
+  Badge,
   Text,
   createMeowtail,
 } from "meowtail";
@@ -353,7 +353,7 @@ function Tags({ item }: { item: ContentItem }): Child {
   return item.tags.length ? (
     <Inline gap="group">
       {item.tags.map((tag) => (
-        <Tag>{tag}</Tag>
+        <Badge>{tag}</Badge>
       ))}
     </Inline>
   ) : null;

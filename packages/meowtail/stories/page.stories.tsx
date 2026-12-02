@@ -2,7 +2,7 @@ import { h } from "meowjsx";
 import { defineStory } from "meowbook";
 import {
   Alert,
-  Tag,
+  Badge,
   Button,
   Container,
   Icon,
@@ -170,7 +170,7 @@ export const PageStory = defineStory({
                       {"A status row between the identity and the content."}
                     </ItemDescription>
                   </ItemContent>
-                  <ItemStatus>{[<Tag tone="accent">Current</Tag>]}</ItemStatus>
+                  <ItemStatus>{[<Badge tone="accent">Current</Badge>]}</ItemStatus>
                 </ItemLine>
               </Item>
             </ItemGroup>

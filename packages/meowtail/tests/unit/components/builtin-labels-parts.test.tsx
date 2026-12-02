@@ -38,7 +38,7 @@ import {
   RiskConfirmation,
   RiskConfirmationAction,
   SearchResults,
-  Tag,
+  Badge,
   TaskList,
   TerminalBlock,
   Toast,
@@ -225,12 +225,12 @@ test("block, list and form copy come from labels", () => {
   expect(html(<ImagePreview src="/a.png" alt="A" labels={{ loading: "Fetching" }} />)).toContain(
     "Fetching",
   );
-  expect(html(<Tag onRemove={() => {}}>x</Tag>)).toContain('aria-label="Remove"');
+  expect(html(<Badge onRemove={() => {}}>x</Badge>)).toContain('aria-label="Remove"');
   expect(
     html(
-      <Tag onRemove={() => {}} labels={{ remove: "Drop" }}>
+      <Badge onRemove={() => {}} labels={{ remove: "Drop" }}>
         x
-      </Tag>,
+      </Badge>,
     ),
   ).toContain('aria-label="Drop"');
   expect(html(<TaskList items={[]} />)).toContain(">Tasks<");

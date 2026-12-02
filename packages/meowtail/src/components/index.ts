@@ -37,7 +37,7 @@ export {
   type TooltipProps,
   type TooltipState,
 } from "./tooltip";
-export { Badge, type BadgeProps, badgeOptions } from "./badge";
+export { Badge, type BadgeLabels, type BadgeProps, badgeOptions } from "./badge";
 export {
   Button,
   buttonOptions,
@@ -793,7 +793,6 @@ export {
 export { ImagePreview, type ImagePreviewLabels, type ImagePreviewProps } from "./image-preview";
 export { StatusDot, type StatusDotProps, type WorkStatus, statusDotOptions } from "./status-dot";
 export { Status, type StatusProps } from "./status";
-export { Tag, type TagLabels, type TagProps, tagOptions } from "./tag";
 export {
   ProcessGroup,
   ProcessGroupSummary,

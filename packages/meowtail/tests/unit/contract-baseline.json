@@ -2022,11 +2022,6 @@
       "source": "src/components/tabs.tsx"
     },
     {
-      "name": "tag",
-      "symbol": "Tag",
-      "source": "src/components/tag.tsx"
-    },
-    {
       "name": "task",
       "symbol": "Task",
       "source": "src/chat/task.tsx"

@@ -32,7 +32,6 @@ import {
   ProcessStepMeta,
 } from "../../../src/components/process-step";
 import { Badge } from "../../../src/components/badge";
-import { Tag } from "../../../src/components/tag";
 import {
   WorkCard,
   WorkCardIcon,
@@ -47,19 +46,19 @@ import { createMeowtail } from "../../../src/registry/factory";
 
 defaultRuntime.use(createMeowtail());
 
-test("counts use Badge and paths use Tag with separate style axes", () => {
+test("counts and paths use Badge with separate style axes", () => {
   const html = renderToHtml(
     <div>
       <Badge size="small" variant="outline" tone="warning">
         1
       </Badge>
-      <Tag variant="mono">docs/ui.md</Tag>
+      <Badge variant="mono">docs/ui.md</Badge>
     </div>,
   );
   expect(html).toContain("<span");
   expect(html).toContain('data-option-badge-variant="outline"');
   expect(html).toContain('data-option-badge-tone="warning"');
-  expect(html).toContain('data-option-tag-variant="mono"');
+  expect(html).toContain('data-option-badge-variant="mono"');
 });
 
 test("process group keeps native details and one row per step", () => {

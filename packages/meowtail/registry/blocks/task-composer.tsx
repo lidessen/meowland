@@ -31,7 +31,7 @@ import {
   PopoverContent,
   SegmentedControl,
   Stack,
-  Tag,
+  Badge,
   Text,
   type SelectItemData,
   type ComposerTrigger,
@@ -321,13 +321,13 @@ export function TaskComposer(props: TaskComposerProps) {
                 props.chips,
                 (chip) => chip.id,
                 (chip) => (
-                  <Tag
+                  <Badge
                     tone="accent"
                     removeLabel={chip.value.removeLabel}
                     onRemove={() => chip.value.onRemove()}
                   >
                     {derived(() => chip.value.label)}
-                  </Tag>
+                  </Badge>
                 ),
               )}
             </Inline>

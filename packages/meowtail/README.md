@@ -233,8 +233,8 @@ and exposes no `size` or `halo`. The children keep `Child` composition and exclu
 strings, arrays, and dynamic content are actually non-empty and visible, and use content suitable for inline presentation. `ItemStatus` and
 `ResourceCardStatus` can hold a `Status`; `WorkCard`, `Timeline`, and similar components keep their internal markers
 and are not mechanically replaced with imperative rewrites, per-signal dots, or decorative dot matrices without per-dot text. The caller still reviews the non-empty semantics of status text.
-`Tag` is a static fact next to content
-(neutral, emphasized, or monospace path). `Badge` shows counts and `Toggle` handles filtering; `ProcessGroup` and `ProcessStep` are collapsible step records;
+`Badge` is a short static label next to content: a count, a category,
+an emphasized fact or a monospace path (`variant="mono"`), and removable through `onRemove`. `Toggle` handles filtering; `ProcessGroup` and `ProcessStep` are collapsible step records;
 `WorkCard` is a single control in a conversation that points to one piece of work. Compose
 `WorkCardIcon`, `WorkCardCopy`, `WorkCardTitle`, `WorkCardStatus`, `WorkCardStatusLabel`,
 `WorkCardDetail`, and `WorkCardAction` as needed. The root `status` is a `WorkStatus`, while

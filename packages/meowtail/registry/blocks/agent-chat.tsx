@@ -14,7 +14,7 @@ import {
   Inline,
   LayoutItem,
   Stack,
-  Tag,
+  Badge,
   TaskList,
   Text,
   Shimmer,
@@ -135,7 +135,7 @@ function TurnView({ turn }: { turn: AgentTurn }) {
         {turn.context?.length ? (
           <Inline gap="group" wrap justify="end">
             {turn.context.map((item) => (
-              <Tag>{item}</Tag>
+              <Badge>{item}</Badge>
             ))}
           </Inline>
         ) : null}

@@ -2,7 +2,7 @@ import { h } from "meowjsx";
 import { mapSignal, signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import {
-  Tag,
+  Badge,
   Button,
   Container,
   Field,
@@ -299,7 +299,7 @@ export const NestedLayoutScrollStory = defineStory({
                 <Stack gap="group">
                   <strong>Current scope</strong>
                   <span>Layout basis</span>
-                  <Tag>Local check</Tag>
+                  <Badge>Local check</Badge>
                 </Stack>
               </LayoutItem>
               <LayoutItem grow basis="0%" style={{ display: "flex" }} data-percent-basis>

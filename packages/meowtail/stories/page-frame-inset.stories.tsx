@@ -18,7 +18,7 @@ import {
   PageFrame,
   Stack,
   StatusDot,
-  Tag,
+  Badge,
   AppBarIdentity,
   AppBarTitle,
   AppBarActions,
@@ -67,7 +67,9 @@ function Records() {
             <ItemTitle>{title}</ItemTitle>
             <ItemDescription>{description}</ItemDescription>
           </ItemContent>
-          <ItemTrailing>{<Tag>{state === "warning" ? "Needs you" : "Agent"}</Tag>}</ItemTrailing>
+          <ItemTrailing>
+            {<Badge>{state === "warning" ? "Needs you" : "Agent"}</Badge>}
+          </ItemTrailing>
         </Item>
       ))}
     </Stack>

@@ -10,7 +10,7 @@ import {
   Stack,
   Status,
   StatusDot,
-  Tag,
+  Badge,
   Text,
 } from "meowtail";
 
@@ -77,7 +77,7 @@ function ResourceRow(props: { entry: ResourceEntry }) {
               <strong>{entry.name}</strong>
             </Text>
             {(entry.tags ?? []).map((tag) => (
-              <Tag>{tag}</Tag>
+              <Badge>{tag}</Badge>
             ))}
           </Inline>
         </LayoutItem>

@@ -126,7 +126,7 @@ describe("the props reader", () => {
     expect(props.get("Textarea")?.dataAttributes).toEqual(textAttributes);
     expect(props.get("RadioGroup")?.dataAttributes).toEqual(textAttributes);
     expect(props.get("SegmentedControl")?.dataAttributes).toEqual(textAttributes);
-    expect(props.get("Badge")?.dataAttributes).toBeUndefined();
+    expect(props.get("Badge")?.dataAttributes).toEqual(["data-removable"]);
   });
 
   test("reads a named part alias from its shared implementation", async () => {

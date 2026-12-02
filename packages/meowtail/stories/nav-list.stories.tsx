@@ -2,7 +2,7 @@ import { NavigationData } from "../registry/blocks/navigation-data";
 import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Icon, Stack, Tag } from "meowtail";
+import { Icon, Stack, Badge } from "meowtail";
 import { Measure } from "./specimen";
 
 export const NavListStory = defineStory({
@@ -50,7 +50,7 @@ export const NavListStory = defineStory({
                     label: "Component workbench",
                     href: "#nav-list-workbench",
                     icon: <Icon name="list" />,
-                    badge: <Tag>New</Tag>,
+                    badge: <Badge>New</Badge>,
                   },
                 ],
               },

@@ -132,7 +132,6 @@ export const MeowtailComponent = {
   Task: "task",
   StatusDot: "status-dot",
   Status: "status",
-  Tag: "tag",
   ProcessGroup: "process-group",
   ProcessStep: "process-step",
   WorkCard: "work-card",
@@ -299,7 +298,6 @@ export const meowtailComponents = [
   Chat.Task,
   Components.StatusDot,
   Components.Status,
-  Components.Tag,
   Components.ProcessGroup,
   Components.ProcessStep,
   Components.WorkCard,
@@ -534,7 +532,6 @@ declare module "meowjsx" {
     task: { parts: ComponentParts<typeof import("../chat/task").Task> };
     "status-dot": { parts: ComponentParts<typeof import("../components/status-dot").StatusDot> };
     status: { parts: ComponentParts<typeof import("../components/status").Status> };
-    tag: { parts: ComponentParts<typeof import("../components/tag").Tag> };
     "process-group": {
       parts: ComponentParts<typeof import("../components/process-group").ProcessGroup>;
     };

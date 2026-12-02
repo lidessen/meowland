@@ -1,7 +1,7 @@
 import { h, type Child } from "meowjsx";
 import type { ThemeDefinition } from "meowcss";
 import {
-  Tag,
+  Badge,
   Button,
   Link,
   Page,
@@ -537,9 +537,9 @@ function PackagePage({
             <PageHeaderDescription>{entry.summary}</PageHeaderDescription>
           </PageHeaderCopy>
           <PageHeaderActions>
-            <Tag variant="mono">
+            <Badge variant="mono">
               {entry.version === "unpublished" ? "Unpublished" : `Source v${entry.version}`}
-            </Tag>
+            </Badge>
           </PageHeaderActions>
         </PageHeader>
       </PageHeading>
@@ -568,7 +568,7 @@ function ComponentPage({
       title: "Overview",
       children: (
         <Stack gap="panel">
-          <Tag>{component.status}</Tag>
+          <Badge>{component.status}</Badge>
           <p>{component.summary ?? "Component reference, examples and available metadata."}</p>
           <div>
             <h3 className="docs-example-title">Installation</h3>

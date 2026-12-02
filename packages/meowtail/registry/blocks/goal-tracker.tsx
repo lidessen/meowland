@@ -13,7 +13,7 @@ import {
   Stack,
   Status,
   StatusDot,
-  Tag,
+  Badge,
   Text,
 } from "meowtail";
 import {
@@ -76,7 +76,7 @@ function GoalCard({ goal }: { goal: TrackedGoal }) {
                 <LayoutItem grow shrink>
                   <Text variant={milestone.done ? "secondary" : undefined}>{milestone.label}</Text>
                 </LayoutItem>
-                {milestone === next ? <Tag tone="accent">Next</Tag> : null}
+                {milestone === next ? <Badge tone="accent">Next</Badge> : null}
               </Inline>
             ))}
           </Stack>

@@ -32,7 +32,6 @@ import {
   PageHeader,
   Stack,
   StatusDot,
-  Tag,
   TaskList,
   Text,
   type WorkStatus,
@@ -152,7 +151,7 @@ export function RecordList(props: {
             <Inline gap="group" align="center">
               {mapSignal(
                 field((value) => value.tag),
-                (tag) => (tag ? <Tag tone={tag.tone}>{tag.label}</Tag> : null),
+                (tag) => (tag ? <Badge tone={tag.tone}>{tag.label}</Badge> : null),
               )}
               <span>{field((value) => value.age ?? "")}</span>
             </Inline>
@@ -197,7 +196,7 @@ export function RecordRow({ record }: { record: ConsoleRecord }) {
       >
         <ItemLeading>
           {record.rank !== undefined ? (
-            <Tag variant="mono">{record.rank}</Tag>
+            <Badge variant="mono">{record.rank}</Badge>
           ) : (
             <StateMark state={record.state} />
           )}
@@ -211,7 +210,7 @@ export function RecordRow({ record }: { record: ConsoleRecord }) {
         <ItemTrailing>
           {record.tag || record.age ? (
             <Inline gap="group" align="center">
-              {record.tag ? <Tag tone={record.tag.tone}>{record.tag.label}</Tag> : null}
+              {record.tag ? <Badge tone={record.tag.tone}>{record.tag.label}</Badge> : null}
               {record.age ? <span>{record.age}</span> : null}
             </Inline>
           ) : undefined}

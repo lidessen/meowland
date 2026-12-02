@@ -13,7 +13,6 @@ import {
   Container,
   Field,
   FieldControl,
-  FieldDescription,
   FieldLabel,
   Form,
   FormActions,
@@ -74,13 +73,13 @@ export function SignInCard() {
               </Field>
               <Field>
                 <FieldLabel>Password</FieldLabel>
-                <FieldDescription>
-                  <Link href="#reset-password">Forgot your password?</Link>
-                </FieldDescription>
                 <FieldControl>
                   <Input name="password" type="password" autoComplete="current-password" required />
                 </FieldControl>
               </Field>
+              <Text variant="secondary">
+                <Link href="#reset-password">Forgot your password?</Link>
+              </Text>
               <Checkbox name="remember">
                 <CheckboxInput />
                 <CheckboxLabel>Keep me signed in on this device</CheckboxLabel>

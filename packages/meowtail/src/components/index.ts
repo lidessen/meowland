@@ -667,8 +667,13 @@ export {
   type AlertDialogActionState,
 } from "./alert-dialog";
 export { WebBlock, type WebBlockLabels, type WebBlockProps, type WebSourceView } from "./web-block";
-export { JsonTree, type JsonTreeLabels, type JsonTreeProps, type JsonValue } from "./json-tree";
-export { JsonBlock, type JsonBlockLabels, type JsonBlockProps } from "./json-block";
+export {
+  JsonTree,
+  jsonTreeOptions,
+  type JsonTreeLabels,
+  type JsonTreeProps,
+  type JsonValue,
+} from "./json-tree";
 export {
   ImageLightbox,
   createImageLightboxController,

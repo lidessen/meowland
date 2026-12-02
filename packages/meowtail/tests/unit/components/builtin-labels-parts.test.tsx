@@ -24,7 +24,7 @@ import {
   Form,
   FormActions,
   ImagePreview,
-  JsonBlock,
+  JsonTree,
   MetaRow,
   MetaRowProgress,
   NumberInput,
@@ -211,8 +211,10 @@ test("block, list and form copy come from labels", () => {
   expect(terminal).toContain("Failed with 2");
   expect(terminal).toContain("Silent");
 
-  expect(html(<JsonBlock text="{}" />)).toContain(">JSON<");
-  expect(html(<JsonBlock text="{}" labels={{ title: "Payload" }} />)).toContain(">Payload<");
+  expect(html(<JsonTree variant="disclosure" text="{}" />)).toContain(">JSON<");
+  expect(html(<JsonTree variant="disclosure" text="{}" labels={{ title: "Payload" }} />)).toContain(
+    ">Payload<",
+  );
 
   const form = (labels?: { submit?: string; busy?: string; cancel?: string }) =>
     html(

@@ -13,7 +13,7 @@ import {
   Grid,
   Icon,
   Inline,
-  JsonBlock,
+  JsonTree,
   Link,
   Stack,
   Table,
@@ -211,7 +211,9 @@ export function DefinitionDetail(props: {
           />
         ) : null}
       </Grid>
-      <JsonBlock payload={props.source}>Stored definition</JsonBlock>
+      <JsonTree variant="disclosure" payload={props.source}>
+        Stored definition
+      </JsonTree>
     </RecordDocument>
   );
 }

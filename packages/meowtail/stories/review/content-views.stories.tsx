@@ -2,7 +2,6 @@ import { h } from "meowjsx";
 import { defineStory } from "meowbook";
 import { Stack } from "../../src/components/stack";
 import { WebBlock } from "../../src/components/web-block";
-import { JsonBlock } from "../../src/components/json-block";
 import { JsonTree } from "../../src/components/json-tree";
 import {
   ImageLightbox,
@@ -36,7 +35,7 @@ export const ContentViewsStory = defineStory({
       <JsonTree
         data={{ name: "Meowland", options: { theme: "DeepSeek", enabled: true }, items: [1, 2, 3] }}
       />
-      <JsonBlock text={'{"broken":'} />
+      <JsonTree variant="disclosure" text={'{"broken":'} />
       <ImageLightbox>
         <ImageLightboxTrigger>Preview image</ImageLightboxTrigger>
         <ImageLightboxContent aria-label="Blue circle example">

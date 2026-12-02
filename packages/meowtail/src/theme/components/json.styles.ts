@@ -2,10 +2,9 @@ import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 import { codeHighlightTokens } from "../shared/code-highlight.tokens";
 
-import type { JsonBlock } from "../../components/json-block";
 import type { JsonTree } from "../../components/json-tree";
+import { jsonTreeOptions } from "../../components/json-tree.options";
 import { ui } from "../utilities";
-const jsonBlockPartRefs = parts<typeof JsonBlock>("json-block");
 const jsonTreePartRefs = parts<typeof JsonTree>("json-tree");
 export const jsonStyles = css`
   ${jsonTreePartRefs.root} {
@@ -107,21 +106,27 @@ export const jsonStyles = css`
     font: ${uiTokens.type.micro} / ${uiTokens.type.line.caption} ${uiTokens.type.sans};
     color: ${uiTokens.ink.secondary};
   }
-  ${jsonBlockPartRefs.root} {
+  /* The disclosure frame is a root of its own; the tree inside it keeps the tree padding. */
+  ${jsonTreePartRefs.root}[${jsonTreeOptions.attribute("variant")}="disclosure"], details${jsonTreePartRefs.root} {
     padding: 8px;
     border-radius: ${uiTokens.radius.xl};
     background: ${uiTokens.surface.fill};
   }
-  ${jsonBlockPartRefs.summary} {
+  ${jsonTreePartRefs.source} {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  ${jsonTreePartRefs.heading} {
     cursor: pointer;
     color: ${uiTokens.ink.secondary};
     font: ${uiTokens.type.label} / ${uiTokens.type.line.reading} ${uiTokens.type.sans};
   }
-  ${jsonBlockPartRefs.body} {
+  ${jsonTreePartRefs.body} {
     max-height: 420px;
     overflow: auto;
   }
-  ${jsonBlockPartRefs.error} {
+  ${jsonTreePartRefs.error} {
     color: ${uiTokens.status.danger};
     font: ${uiTokens.type.label} / ${uiTokens.type.line.label} ${uiTokens.type.sans};
   }
@@ -130,16 +135,16 @@ export const jsonStyles = css`
   }
 
   /* Native summaries draw the same rotating chevron as Collapsible. */
-  :where(${jsonBlockPartRefs.summary}) {
+  :where(${jsonTreePartRefs.heading}) {
     display: flex;
     align-items: center;
     gap: 6px;
     list-style: none;
   }
-  :where(${jsonBlockPartRefs.summary})::-webkit-details-marker {
+  :where(${jsonTreePartRefs.heading})::-webkit-details-marker {
     display: none;
   }
-  :where(${jsonBlockPartRefs.summary})::before {
+  :where(${jsonTreePartRefs.heading})::before {
     content: "";
     flex: none;
     width: 14px;
@@ -148,11 +153,11 @@ export const jsonStyles = css`
     mask: ${uiTokens.glyph.chevron} center / 14px 14px no-repeat;
     transition: transform ${uiTokens.motion.settle} ${uiTokens.motion.ease};
   }
-  :where(details[open] > ${jsonBlockPartRefs.summary})::before {
+  :where(details[open] > ${jsonTreePartRefs.heading})::before {
     transform: rotate(90deg);
   }
   @media (prefers-reduced-motion: reduce) {
-    :where(${jsonBlockPartRefs.summary})::before {
+    :where(${jsonTreePartRefs.heading})::before {
       transition: none;
     }
   }

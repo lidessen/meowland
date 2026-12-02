@@ -3625,58 +3625,16 @@
     "examples": ["list-group"]
   },
   {
-    "name": "json-block",
-    "symbol": "JsonBlock",
-    "description": "A collapsible block that shows a JSON value as a tree. Serialization and rendering wait for expansion. Invalid text remains verbatim.",
-    "status": "Beta",
-    "parts": ["root", "summary", "body", "error"],
-    "options": {},
-    "props": [
-      {
-        "name": "labels",
-        "type": "MaybeSignal<JsonBlockLabels>",
-        "optional": true,
-        "description": "Live built-in copy: the disclosure text and the parse notes.",
-        "liveness": "signal"
-      },
-      {
-        "name": "defaultOpen",
-        "type": "boolean",
-        "optional": true,
-        "default": "false",
-        "liveness": "unknown"
-      },
-      {
-        "name": "onCopy",
-        "type": "(text: string) => Promise<void>",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "text",
-        "type": "string | never",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "payload",
-        "type": "never | unknown",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": ["json-block"]
-  },
-  {
     "name": "json-tree",
     "symbol": "JsonTree",
     "description": "A JSON value as an expandable tree. Children are materialized only when their branch is first expanded.",
     "status": "Beta",
     "parts": [
       "root",
+      "heading",
+      "body",
+      "error",
+      "source",
       "summary",
       "children",
       "property",
@@ -3686,15 +3644,14 @@
       "copy",
       "feedback"
     ],
-    "options": {},
+    "options": {
+      "variant": {
+        "values": ["tree", "disclosure"],
+        "default": "tree"
+      }
+    },
     "dataAttributes": ["data-json-type"],
     "props": [
-      {
-        "name": "data",
-        "type": "JsonValue",
-        "optional": false,
-        "liveness": "unknown"
-      },
       {
         "name": "name",
         "type": "string",
@@ -3707,7 +3664,6 @@
         "name": "defaultOpen",
         "type": "boolean",
         "optional": true,
-        "default": "true",
         "liveness": "unknown"
       },
       {
@@ -3722,9 +3678,27 @@
         "optional": true,
         "description": "Live copy button name and feedback; nested branches inherit it.",
         "liveness": "signal"
+      },
+      {
+        "name": "data",
+        "type": "JsonValue | never",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "text",
+        "type": "never | string",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "payload",
+        "type": "never | unknown",
+        "optional": true,
+        "liveness": "unknown"
       }
     ],
-    "extends": ["Props"],
+    "extends": ["Props", "ThemedProps<typeof jsonTreeOptions>"],
     "behaviors": [],
     "keyboard": [
       {
@@ -3732,7 +3706,7 @@
         "action": "Toggle a branch from its focused expand button."
       }
     ],
-    "examples": ["json-tree"]
+    "examples": ["json-block", "json-tree"]
   },
   {
     "name": "kbd",

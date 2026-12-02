@@ -22,7 +22,6 @@ export const MeowtailComponent = {
   AlertDialog: "alert-dialog",
   WebBlock: "web-block",
   JsonTree: "json-tree",
-  JsonBlock: "json-block",
   ImageLightbox: "image-lightbox",
   Kbd: "kbd",
   PathLabel: "path-label",
@@ -179,7 +178,6 @@ export const meowtailComponents = [
   Components.AlertDialog,
   Components.WebBlock,
   Components.JsonTree,
-  Components.JsonBlock,
   Components.ImageLightbox,
   Components.Kbd,
   Components.PathLabel,
@@ -358,7 +356,6 @@ declare module "meowjsx" {
     };
     "web-block": { parts: ComponentParts<typeof import("../components/web-block").WebBlock> };
     "json-tree": { parts: ComponentParts<typeof import("../components/json-tree").JsonTree> };
-    "json-block": { parts: ComponentParts<typeof import("../components/json-block").JsonBlock> };
     "image-lightbox": {
       parts: ComponentParts<typeof import("../components/image-lightbox").ImageLightbox>;
     };

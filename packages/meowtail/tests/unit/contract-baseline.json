@@ -907,11 +907,6 @@
       "source": "src/components/item.tsx"
     },
     {
-      "name": "json-block",
-      "symbol": "JsonBlock",
-      "source": "src/components/json-block.tsx"
-    },
-    {
       "name": "json-tree",
       "symbol": "JsonTree",
       "source": "src/components/json-tree.tsx"

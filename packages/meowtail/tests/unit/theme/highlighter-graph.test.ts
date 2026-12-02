@@ -252,7 +252,7 @@ test("theme and registry imports do not reach the syntax highlighter", () => {
 });
 
 test("code surfaces still reach the syntax highlighter", () => {
-  for (const binding of ["CodeBlock", "JsonBlock", "AssistantView"]) {
+  for (const binding of ["CodeBlock", "AssistantView"]) {
     expect(reach(entry, [binding]).has(highlighter)).toBe(true);
   }
 });

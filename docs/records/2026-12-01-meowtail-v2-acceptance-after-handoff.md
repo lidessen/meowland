@@ -1,7 +1,31 @@
 # Meowtail v2 acceptance after the handoff
 
-This record covers `dcd0af5..51bf06c`. The [review follow-up](2026-12-01-meowtail-contract-v2-review-followup.md)
-records the earlier implementation and its checks.
+This record covers `dcd0af5..7be48c2`. Its sections were appended in order, so a later section can
+supersede an earlier one; the current status below summarizes them. The
+[review follow-up](2026-12-01-meowtail-contract-v2-review-followup.md) records the earlier
+implementation and its checks.
+
+## Current status at `7be48c2`
+
+- **Checks.** `bun run build` and `bun run check` pass, with 1,408 Bun tests; the typecheck covers
+  the Meowtail tests. The standard Meowtail browser project passed 516 of 516 in Chromium and 512
+  of 516 in WebKit at `91e232a`.
+- **Tiers.** Button and Input are Stable; 140 entries are Beta and 314 Experimental.
+- **Release.** npm has `meowtail@0.4.0-alpha.13` with `meowjsx` and `meowcss` `0.3.0-alpha.5`
+  under the `alpha` and `dev` tags; `latest` is still `0.1.0`.
+- **Workcells.** Its Web console uses the published packages through `createMeowtail` and
+  `createMeowtailTheme` (Workcells `7241f9a`). It does not mount the agent bridge yet.
+
+Open items:
+
+- The four WebKit Skeleton pixel failures remain. They trace to WebKit's Custom Highlight paint
+  on inert or nonselectable text ([WebKit issue 278455](https://bugs.webkit.org/show_bug.cgi?id=278455)).
+  A WebKit patch is drafted but not built or verified.
+- Workcells does not mount `meowtail/agent`, so an agent cannot yet operate the Workcells console
+  through declared actions.
+- Orca with Chromium on Linux was verified. VoiceOver, NVDA, physical phone keyboards, and
+  automatic announcement of a dialog's title and description remain unverified.
+- More components need to be taken through the definition of done.
 
 ## Component and catalog changes
 
@@ -41,7 +65,7 @@ records the earlier implementation and its checks.
 | `meowcss-0.3.0-alpha.4.tgz`   | `eca431a9418e985060a48273389f7438de9d716aa7637c14ff1217c11376b667` |
 | `meowtail-0.4.0-alpha.12.tgz` | `e9a92c3ceec8edf5390a33c452da240f1966e7c2aa3a6a7e50f9efa75f623f65` |
 
-## Open acceptance items
+## Open acceptance items at `51bf06c`
 
 - WebKit leaves original Skeleton text visible in inert content. A reduced fixture reproduced
   the difference between the same highlight on active and inert text. Starting the range
@@ -1123,6 +1147,7 @@ offline arm64 Linux container. The harness recorded Orca's line-buffered speech 
 and checked DOM focus after each keyboard action. Speech Dispatcher used a dummy audio
 sink. VoiceOver, NVDA, and physical mobile keyboard behavior remain unverified.
 
-The local evidence is in `artifacts/orca-chromium-acceptance/`. Its receipt SHA-256 is
+The evidence stays outside the repository, in the maintainer's ignored
+`artifacts/orca-chromium-acceptance/` directory; it is not committed. Its receipt SHA-256 is
 `9d2c7efc71fdad95ab46caa0608451cf299bdea017bb55641832ca790d852ac4`. The provenance
 file records the image, fixture, and package hashes.

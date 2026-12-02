@@ -34,7 +34,7 @@ The text below keeps a3 and earlier historical results and cannot replace a4.
 
 ## Final check after shared component fixes
 
-`/Users/lidessen/workspaces/meowland/artifacts/protecting-pandas-candidate-a3` contains
+`artifacts/protecting-pandas-candidate-a3` contains
 `protecting-pandas-a3` (`chunk-zrg09fpk.js`), and the final same-version full browser suite **8/8 passed, 14.8 s**;
 manifest SHA-256 is `d881cd0d2275c91d3c2b420e5894fcaf644b1dfb325feb2fd5ab51d0e3739f4e`.
 This directory's typecheck, lint and format checks pass. Strict body budgets, canvas boundaries and player style isolation assertions are all retained.
@@ -58,16 +58,16 @@ The old a1 images are kept as historical evidence and cannot be used as a3's fin
 and this result does not prove that their original Safari page has been refreshed.
 
 ```sh
-PANDA_DIST=/Users/lidessen/workspaces/meowland/artifacts/protecting-pandas-candidate-a3 \
+PANDA_DIST=artifacts/protecting-pandas-candidate-a3 \
   bunx --no-install playwright test --config examples/protecting-pandas/tests/playwright.config.ts
-SUNSHINE_DIST=/Users/lidessen/workspaces/meowland/artifacts/sunshine-component-candidate \
+SUNSHINE_DIST=artifacts/sunshine-component-candidate \
   bunx --no-install playwright test --config examples/sunshine-welcome/tests/playwright.config.ts \
   --grep 'teacher steps reveal|page visits preserve|warm-up hints'
 ```
 
 ## a1 historical candidate and screenshots
 
-The historical input was `/Users/lidessen/workspaces/meowland/artifacts/protecting-pandas-candidate`, version identity
+The historical input was `artifacts/protecting-pandas-candidate`, version identity
 `protecting-pandas-a1`; the browser script is `chunk-0cehad9c.js`, and the manifest SHA-256 is
 `a5ecd3b6cda6b3b5bf1cac05f50c83694a7a6eb62c6634d9bcf2baffb3ca5965`.
 
@@ -86,7 +86,7 @@ The historical input was `/Users/lidessen/workspaces/meowland/artifacts/protecti
 ## a1 check record
 
 ```sh
-PANDA_DIST=/Users/lidessen/workspaces/meowland/artifacts/protecting-pandas-candidate \
+PANDA_DIST=artifacts/protecting-pandas-candidate \
   bunx --no-install playwright test --config examples/protecting-pandas/tests/playwright.config.ts
 bun node_modules/typescript/bin/tsc --noEmit -p examples/protecting-pandas/tests/tsconfig.json
 bun node_modules/oxlint/bin/oxlint --deny-warnings examples/protecting-pandas/tests

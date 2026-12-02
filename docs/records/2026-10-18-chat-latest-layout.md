@@ -4,7 +4,7 @@ This round continued from `c495707` to address the shared default occlusion issu
 
 ## Reproduction and choice
 
-The iOS thread provided a plain-browser minimal reproduction: `/Users/lidessen/Documents/Codex/2026-10-17/task-2/ios-visual-review/evidence/component-audit/latest/README.md`. This round only read that evidence and did not run builds or write files in its working tree.
+The iOS thread provided a plain-browser minimal reproduction: `ios-visual-review/evidence/component-audit/latest/README.md` in that thread's working tree, outside this repository. This round only read that evidence and did not run builds or write files in its working tree.
 
 The issue was reproduced again on this library's current public exports: at both 375px and 900px widths, the public `ChatConversationLatest` fragment and the complete `ChatConversation` both occluded history body text. Independent review also confirmed the same-cause issue in the real `assistant-complete` scene, so the complete Assistant's default composition was fixed as well. All six regressions on the old dist failed on the real text-line intersection assertions.
 

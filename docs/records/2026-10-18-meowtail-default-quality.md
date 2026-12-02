@@ -26,7 +26,7 @@ The README now leads with a complete browser integration and teardown example; B
 
 ## iOS attribution boundaries
 
-The iOS audit path is `/Users/lidessen/Documents/Codex/2026-10-17/task-2/ios-visual-review/component-integration-audit.md`. Production does use 15 classes of public components and loads the theme correctly, and the body has the system font, color and background added, so the theme baseline gap cannot explain its main visual problems.
+The iOS audit is `ios-visual-review/component-integration-audit.md` in that thread's working tree, outside this repository. Production does use 15 classes of public components and loads the theme correctly, and the body has the system font, color and background added, so the theme baseline gap cannot explain its main visual problems.
 
 The Frame/footer double inset matches the in-library reproduction and is the shared composition boundary handled directly this round. Per-item times, short records using the default 28px turn gap, multiple status bars, header/footer hierarchy, and the choice of plain p rather than safe Markdown still involve both library defaults and host arrangement; this round did not broadly change message density based on candidate screenshots or fabricate a conclusion that the complete Assistant adapts to native ACK/switch/unknown. Composer already has narrow-screen and 16px input adaptation, and it was not claimed that the library has no mobile support.
 

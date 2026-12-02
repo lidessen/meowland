@@ -93,6 +93,63 @@ export const featureBooleanAllowlist: ReadonlySet<string> = new Set([
  */
 export const controllerAllowlist: ReadonlySet<string> = new Set(["CredentialSource"]);
 
+/**
+ * Reviewed exceptions to the literal-copy rule, as `path|attribute|text` of the literal without
+ * its quotes. Keep this list exact and explain each entry in CONTRACT.md "Exceptions". Every
+ * built-in accessible name, placeholder, title and announcement goes through the component's
+ * `labels`; the one exception is not built-in copy:
+ * - `markdown-blocks.ts` writes the author's own link title into the HTML it renders from
+ *   Markdown, an escaped value from the document rather than text the library chose.
+ */
+export const literalCopyAllowlist: ReadonlySet<string> = new Set([
+  "src/components/markdown-blocks.ts|title|${escape(title)}",
+]);
+
+/** The attribute names the system or the contract writes; a component source never writes them by hand. */
+const reservedAttribute = /^data-(?:tone|variant|active|slot|option-[a-z0-9-]+)$/;
+const attributeKey = String.raw`(?:aria-label|aria-roledescription|title|placeholder)`;
+const quoted = String.raw`(?:"[^"\n]*"|'[^'\n]*'|` + "`[^`]*`" + `)`;
+/** A hand-written data attribute: a JSX attribute, an object key or a DOM attribute call. */
+const dataAttributeWrite =
+  /(?:[\s{,(]|^)["']?(data-[a-z0-9-]+)["']?\s*(?:=|:(?!:))|(?:setAttribute|toggleAttribute|removeAttribute)\(\s*["'](data-[a-z0-9-]+)["']/gm;
+/** A user-visible literal in an accessible name, tooltip, placeholder or live announcement. */
+const literalCopy = new RegExp(
+  [
+    // JSX attribute: aria-label="Text" or aria-label={"Text"}
+    String.raw`(?:^|[\s(])(${attributeKey})=(?:(${quoted})|\{\s*(${quoted})\s*\})`,
+    // Object binding with a quoted key: "aria-label": "Text"
+    String.raw`["'](aria-label|aria-roledescription)["']\s*:\s*(${quoted})`,
+    // Live announcement: announce("Text")
+    String.raw`\bannounce\(\s*(${quoted})`,
+  ].join("|"),
+  "gm",
+);
+
+export interface SourceFinding {
+  kind: "reserved-attribute" | "literal-copy";
+  detail: string;
+  /** Offset of the match in the inspected text. */
+  index: number;
+}
+
+/** Inspect a component source for hand-written system attributes and literal built-in copy. */
+export function auditSource(text: string, path = ""): SourceFinding[] {
+  const found: SourceFinding[] = [];
+  for (const match of text.matchAll(dataAttributeWrite)) {
+    const name = match[1] ?? match[2]!;
+    if (reservedAttribute.test(name))
+      found.push({ kind: "reserved-attribute", detail: name, index: match.index });
+  }
+  for (const match of text.matchAll(literalCopy)) {
+    const attribute = match[1] ?? match[4] ?? "announce";
+    const literal = match[2] ?? match[3] ?? match[5] ?? match[6] ?? "";
+    const value = literal.slice(1, -1);
+    if (literalCopyAllowlist.has(`${path}|${attribute}|${value}`)) continue;
+    found.push({ kind: "literal-copy", detail: `${attribute}: ${literal}`, index: match.index });
+  }
+  return found.sort((a, b) => a.index - b.index);
+}
+
 /** Detect parts that only accept the shared element props and declare no component props. */
 export function hasOnlyNativeProps(body: string): boolean {
   const end = body.indexOf("context:");
@@ -158,6 +215,8 @@ export async function audit(readSource = read): Promise<Audit> {
   );
   const violations: Violation[] = [];
   const components: AuditedComponent[] = [];
+  /** Each source file's audited component functions, to name the owner of a source finding. */
+  const owners = new Map<string, { name: string; start: number; end: number }[]>();
   const registry = readSource("src/registry/index.ts");
   const entries = registry.match(/export const meowtailComponents\s*=\s*\[([\s\S]*?)\]/)?.[1];
   if (!entries) throw new Error("Cannot read meowtailComponents");
@@ -219,6 +278,12 @@ export async function audit(readSource = read): Promise<Audit> {
     const end = ends.length ? Math.min(...ends) : implementation.length;
     if (start < 0 || end < start) throw new Error(`Cannot inspect function for ${entry}`);
     const body = implementation.slice(start, end);
+    if (implementations[0]!.path === source.path)
+      (owners.get(source.path) ?? owners.set(source.path, []).get(source.path)!).push({
+        name,
+        start,
+        end,
+      });
     const documented = props.get(symbol);
     if (!documented && !hasOnlyNativeProps(body))
       violations.push({ component: name, kind: "props-uninspected", detail: symbol });
@@ -233,6 +298,14 @@ export async function audit(readSource = read): Promise<Audit> {
           controllers,
         ),
       );
+  }
+  for (const { path, text } of files) {
+    const entries = owners.get(path) ?? [];
+    for (const { kind, detail, index } of auditSource(text, path)) {
+      const owner = entries.find((entry) => index >= entry.start && index < entry.end) ??
+        entries[0] ?? { name: path.replace(/^.*\/|\.tsx?$/g, "") };
+      violations.push({ component: owner.name, kind, detail });
+    }
   }
   return {
     version: 2,
@@ -265,7 +338,7 @@ export function statusMarkdown(current: Audit, oldStatus: string): string {
   const findingSummary = summary
     ? `${current.violations.length} findings (${summary})`
     : "no findings";
-  return `# Component contract status\n\nThis table is generated from the v2 static audit: ${current.components.length} component entries and ${findingSummary}. The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.\n\nThe audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness, owned JSX state, markup props, label string props and feature booleans. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).\n\n| Component | Tier | Static v2 findings |\n| --- | --- | --- |\n${rows.join("\n")}\n`;
+  return `# Component contract status\n\nThis table is generated from the v2 static audit: ${current.components.length} component entries and ${findingSummary}. The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.\n\nThe audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness, owned JSX state, markup props, label string props, feature booleans, hand-written system attributes (\`data-tone\`, \`data-variant\`, \`data-active\`, \`data-option-*\`, \`data-slot\`) and literal built-in copy in accessible names, placeholders, titles and announcements. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).\n\n| Component | Tier | Static v2 findings |\n| --- | --- | --- |\n${rows.join("\n")}\n`;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

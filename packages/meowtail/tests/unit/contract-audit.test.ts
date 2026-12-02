@@ -4,9 +4,11 @@ import { interfaceMembers } from "../../../../apps/docs/props";
 import {
   audit,
   auditComponent,
+  auditSource,
   controllerAllowlist,
   featureBooleanAllowlist,
   hasOnlyNativeProps,
+  literalCopyAllowlist,
   markupPropAllowlist,
   statusMarkdown,
 } from "../../../../scripts/contract-audit";
@@ -196,4 +198,72 @@ test("the markup-prop allowlist is exactly the reviewed data and slot exceptions
     "OutputBlock.rows",
     "WebBlock.answer",
   ]);
+});
+
+test("the audit flags hand-written system attributes in component sources", () => {
+  const source = `
+    <span data-tone={tone} data-variant="card" data-active="" data-slot="x" data-option-card-variant="a" />
+    const bindings = { "data-tone": tone, "data-option-badge-tone": "accent" };
+    element.setAttribute("data-slot", "y");
+    el.toggleAttribute("data-active", true);
+  `;
+  expect(auditSource(source).map(({ kind, detail }) => `${kind}:${detail}`)).toEqual([
+    "reserved-attribute:data-tone",
+    "reserved-attribute:data-variant",
+    "reserved-attribute:data-active",
+    "reserved-attribute:data-slot",
+    "reserved-attribute:data-option-card-variant",
+    "reserved-attribute:data-tone",
+    "reserved-attribute:data-option-badge-tone",
+    "reserved-attribute:data-slot",
+    "reserved-attribute:data-active",
+  ]);
+});
+
+test("the audit leaves contract attributes, selectors and reads alone", () => {
+  const source = `
+    <div data-open={open} data-status={status} data-pending={pending} data-current="" />
+    const label = el.querySelector('[data-slot="menu-label"]');
+    el.getAttribute("data-tone");
+  `;
+  expect(auditSource(source)).toEqual([]);
+});
+
+test("the audit rejects literal built-in copy and accepts labels", () => {
+  const source = `
+    <ul aria-label="Legend" />
+    <pre aria-label={"Diagram source"} />
+    <input placeholder="Search" title='Tip' />
+    <button aria-label={\`Copy \${name}\`} />
+    { "aria-label": "Notifications", "aria-roledescription": "carousel" }
+    announcements.announce("Copied");
+    announcements?.announce('Action failed.', "assertive");
+  `;
+  expect(auditSource(source).map(({ detail }) => detail)).toEqual([
+    'aria-label: "Legend"',
+    'aria-label: "Diagram source"',
+    'placeholder: "Search"',
+    "title: 'Tip'",
+    "aria-label: `Copy ${name}`",
+    'aria-label: "Notifications"',
+    'aria-roledescription: "carousel"',
+    'announce: "Copied"',
+    "announce: 'Action failed.'",
+  ]);
+  const compliant = `
+    <ul aria-label={derived(() => words.value.legend)} />
+    <input placeholder={labels.placeholder} aria-label={props["aria-label"]} />
+    announcements.announce(words.value.copied);
+    const { placeholder = "Write a message" } = props;
+  `;
+  expect(auditSource(compliant)).toEqual([]);
+});
+
+test("the literal-copy allowlist is exactly the reviewed non-built-in copy", () => {
+  expect([...literalCopyAllowlist]).toEqual([
+    "src/components/markdown-blocks.ts|title|${escape(title)}",
+  ]);
+  const source = 'title="${escape(title)}"';
+  expect(auditSource(source, "src/components/markdown-blocks.ts")).toEqual([]);
+  expect(auditSource(source, "src/components/other.ts")).toHaveLength(1);
 });

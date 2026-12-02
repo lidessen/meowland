@@ -2,7 +2,7 @@
 
 This table is generated from the v2 static audit: 456 component entries and no findings. The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.
 
-The audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness, owned JSX state, markup props, label string props and feature booleans. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).
+The audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness, owned JSX state, markup props, label string props, feature booleans, hand-written system attributes (`data-tone`, `data-variant`, `data-active`, `data-option-*`, `data-slot`) and literal built-in copy in accessible names, placeholders, titles and announcements. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).
 
 | Component                          | Tier         | Static v2 findings           |
 | ---------------------------------- | ------------ | ---------------------------- |

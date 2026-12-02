@@ -224,6 +224,15 @@ markup. Four props are allowlisted by `Symbol.prop`:
   disclosure, not a region of the block.
 - `WebBlock.answer`: the search record's own answer content, carried beside its `sources` data.
 
+The audit rejects a component source that writes `data-tone`, `data-variant`, `data-active`,
+`data-option-*` or `data-slot` by hand: style options and parts write them through the shared
+helpers. It also rejects a literal string in `aria-label`, `aria-roledescription`, `title` or
+`placeholder`, and in an `announce("...")` call, inside `src/components` and `src/chat`: built-in
+copy comes from `labels`. One literal is allowlisted by path, attribute and text:
+
+- `markdown-blocks.ts`: the escaped title of a Markdown link, the document author's text rather
+  than copy the library chose.
+
 The audit also rejects a `label: string` prop and the retired names above. A component with an
 `on<Key>Change` prop must export a `create<Name>Controller`, and each such callback takes
 `(value, details)`. One component is exempt, by name in the audit's `controllerAllowlist`:

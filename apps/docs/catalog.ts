@@ -351,7 +351,7 @@ export function buildCatalog(
       const page = components.find((component) => component.title === member.name);
       if (!member.part && page && !lead.has(member.term)) lead.set(member.term, page);
     }
-    for (const component of [...components]) {
+    for (const component of components.slice()) {
       const member = members.get(component.title)?.member;
       const owner = member?.part ? lead.get(member.term) : undefined;
       if (!member || !owner) continue;

@@ -22,7 +22,7 @@ const rgb = (color: string) =>
 test("metadata and warning text keep the normal-text contrast floor in both schemes", async ({
   page,
 }) => {
-  await page.goto("/canvas.html?story=app-shell");
+  await page.goto("/canvas.html?story=block-sidebar-02");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
 
   for (const scheme of ["light", "dark"] as const) {

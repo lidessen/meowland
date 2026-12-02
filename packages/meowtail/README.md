@@ -110,6 +110,7 @@ src/
   shared/       # Small utilities shared inside components
   theme/        # Standard theme token definitions and TS styles organized by part
   web/          # Document-level browser behavior: the focus modality tracker
+blocks/         # Complete screens copied into a host app as source, and their typed catalog (catalog.ts)
 tests/
   unit/         # Bun, grouped by components/chat/icons/shared/theme
   types/        # Public type contracts using *.types.ts / *.types.tsx, verified by tsc
@@ -120,7 +121,7 @@ Product facts, navigation adaptation, and application-specific styles stay in th
 Shared components keep visual extension points for host applications through
 className, and the standard theme provides default styles from `meowtail/theme`
 in the same package based on the registry's component/part identity. The Meowtail registry is a runtime contract
-and installation entry point, not a shadcn-style source distribution directory.
+and installation entry point. Blocks are host code; the docs site previews them under /blocks/, and nothing installs them.
 
 ## Current components
 
@@ -1036,8 +1037,6 @@ import { createMeowtailTheme } from "meowtail/web";
 const theme = createMeowtailTheme({ theme: irisTheme });
 ```
 
-Iris is also in the registry as the `iris` theme preset next to `ottr` and `pine`.
-
 ### Doodle theme
 
 `doodleTheme` gives the standard components an editorial paper-and-ink finish: warm paper,
@@ -1085,7 +1084,7 @@ Compose pages from the roles below. Their current values live in the role tree i
 [theme tokens](src/theme/tokens.ts); component styles apply them to named parts.
 Meowbook's [`design-language` panorama](stories/review/language.stories.tsx) puts typography, actions,
 navigation, fields, execution states, and conversation on one board. The
-[`settings-workflow` scene](stories/settings-workflow.stories.tsx) shows a complete local edit,
+[`settings-01` block](blocks/settings-01.tsx) shows a complete local edit,
 validation, correction, and save sequence. These are composition references, not backend integrations.
 
 #### Which text style where

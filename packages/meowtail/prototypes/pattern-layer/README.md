@@ -36,7 +36,7 @@ Screenshots are written to `artifacts/pattern-layer/shots/` (gitignored). Curren
 - Composer at 720 dark: [composer-dark-900x500.png](../../../../artifacts/pattern-layer/shots/composer-dark-900x500.png)
 - Mobile at 375×667: [mobile-light-375x667.png](../../../../artifacts/pattern-layer/shots/mobile-light-375x667.png)
 - Mobile at 375×420: [mobile-light-375x420.png](../../../../artifacts/pattern-layer/shots/mobile-light-375x420.png)
-- Public app shell story: [app-shell.stories.tsx](../../stories/app-shell.stories.tsx)
+- Public app shell story: [sidebar-02 block](../../blocks/sidebar-02.tsx)
 
 The scene is covered by `packages/meowtail/tsconfig.json`, so `tsc -p packages/meowtail/tsconfig.json` checks it; the default browser suite does not load it.
 

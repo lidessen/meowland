@@ -8,7 +8,7 @@ test("App shell keeps the bar, notice, scrolling body and composer in one page",
     { width: 1440, height: 900 },
   ]) {
     await page.setViewportSize(viewport);
-    await page.goto("/canvas.html?story=app-shell");
+    await page.goto("/canvas.html?story=block-sidebar-02");
     await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
     await expect(page.locator('[data-slot="app-bar"]')).toBeVisible();
     await expect(page.locator('[data-slot="alert"]')).toBeVisible();

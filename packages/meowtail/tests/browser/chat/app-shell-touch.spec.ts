@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
 test("page-level app shell actions keep a 44px touch area", async ({ page }) => {
-  await page.goto("/canvas.html?story=app-shell");
+  await page.goto("/canvas.html?story=block-sidebar-02");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
 
   const sizes = await page.evaluate(() => {

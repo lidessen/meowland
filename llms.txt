@@ -27,6 +27,7 @@ Blocks are complete screens: host code that composes Meowtail components and kee
 ### Sidebar
 
 - sidebar-01 — Workbench with grouped navigation: Grouped navigation and a main content region. Packages: meowjsx, meowtail; files: blocks/workbench-shell.tsx, blocks/navigation-data.tsx.
+- sidebar-02 — Collapsible sidebar with search and account menu: Collapsible groups, search and a user menu in the footer. Packages: meowjsx, meowtail; files: blocks/sidebar-02.tsx.
 - sidebar-04 — Console frame: The console frame: sidebar on the canvas, content on an inset panel. Packages: meowjsx, meowtail; files: blocks/console-shell.tsx, blocks/navigation-data.tsx.
 
 ### Dashboard
@@ -54,6 +55,7 @@ Blocks are complete screens: host code that composes Meowtail components and kee
 
 ### Settings
 
+- settings-01 — Settings with side navigation: Settings in sections with a side navigation and sticky save. Packages: meowjsx, meowtail; files: blocks/settings-01.tsx.
 - settings-02 — Operational form: A short operational form in a card. Packages: meowjsx, meowtail; files: blocks/form-card.tsx.
 
 ### Docs

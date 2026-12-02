@@ -116,6 +116,16 @@ export const blocks: readonly BlockDefinition[] = [
     dependencies: PACKAGES,
   },
   {
+    name: "sidebar-02",
+    title: "Collapsible sidebar with search and account menu",
+    description: "Collapsible groups, search and a user menu in the footer.",
+    category: "sidebar",
+    height: 700,
+    host: "Supply the navigation groups, the search handling, the signed-in user and the page content.",
+    files: ["blocks/sidebar-02.tsx"],
+    dependencies: PACKAGES,
+  },
+  {
     name: "sidebar-04",
     title: "Console frame",
     description: "The console frame: sidebar on the canvas, content on an inset panel.",
@@ -233,6 +243,16 @@ export const blocks: readonly BlockDefinition[] = [
     height: 760,
     host: "Supply resource records, their limits and states, and the actions available for each.",
     files: ["blocks/resource-list.tsx"],
+    dependencies: PACKAGES,
+  },
+  {
+    name: "settings-01",
+    title: "Settings with side navigation",
+    description: "Settings in sections with a side navigation and sticky save.",
+    category: "settings",
+    height: 720,
+    host: "Supply the saved values, the validation rules and the handler that saves a draft.",
+    files: ["blocks/settings-01.tsx"],
     dependencies: PACKAGES,
   },
   {

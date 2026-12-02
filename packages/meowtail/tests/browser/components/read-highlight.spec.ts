@@ -38,8 +38,8 @@ test("highlighted read window keeps file numbering, grammar context, focus and r
       .locator('span[style*="token-keyword"]')
       .first(),
   ).toBeVisible();
-  await read.locator('[data-slot="output-block-body"]').focus();
-  await expect(read.locator('[data-slot="output-block-body"]')).toBeFocused();
+  await read.locator('[data-slot="terminal-body"]').focus();
+  await expect(read.locator('[data-slot="terminal-body"]')).toBeFocused();
   await read.getByRole("button", { name: "Copy", exact: true }).click();
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
     "/* comment starts\n  still a comment\n  const notCode = 'comment';\n  comment continues\n  whitespace is preserved  \n  comment closes */\nconst result: number = 42;\n\nexport { result };",

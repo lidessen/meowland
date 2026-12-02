@@ -214,9 +214,9 @@ If a controlled owner refuses to close, the completed action is not repeated on 
 </Command>
 ```
 
-`TerminalBlock`, `ReadBlock`, `DiffBlock`, `SearchResults`, `WebBlock`, and `JsonBlock/JsonTree`
+`Terminal`, `ReadBlock`, `DiffBlock`, `SearchResults`, `WebBlock`, and `JsonBlock/JsonTree`
 display host-provided output; components do not execute tools or read files. `ReadBlock` accepts `lang`, loads highlighting when it first enters the viewport, and keeps unknown languages as plain text.
-`TerminalBlock` accepts a Signal for `output`; its viewport follows new output until the reader scrolls away and resumes at the end. Copy always receives the complete current output, including lines hidden by the display cap.
+`Terminal` takes a `command`, optional `cwd`, `running`, `exitCode` and `signal`, and accepts a Signal for `output`; its viewport follows new output until the reader scrolls away and resumes at the end. Copy always receives the complete current output, including lines hidden by the display cap.
 `ImagePreview` displays an image and its loading or failure state. `ImageLightbox` composes a modal viewer from `ImageLightboxTrigger`, `ImageLightboxContent`, `ImageLightboxImage`, `ImageLightboxCaption`, and `ImageLightboxClose`. Give the content an accessible name. Image source and alternative text accept Signals; changing the source resets the preview while the dialog stays open. The host supplies and authorizes image URLs.
 `Kbd`, `PathLabel`, `StatusDot`, and `Shimmer` provide supporting presentation.
 
@@ -311,7 +311,7 @@ the surrounding `Page` or `Section`. In `EntryList` the entry is a list item;
 on its own it is an article.
 
 `Tool` uses `tool` for the action and `summary` for the short target still visible when collapsed; input/output are reactive lazy text,
-and overlong results collapse through the shared `OutputBlock` and copy in full. queued/running/waiting/success/error/cancelled/unknown
+and overlong results collapse through the shared `Terminal` and copy in full. queued/running/waiting/success/error/cancelled/unknown
 each represent host facts, and complete stays for compatibility. onRetry/onCancel only notify the host; the component does not execute tools or update business state automatically.
 `TaskList` is an ordered plan an agent works through: `items` is a list of `{ id, label, status, progress? }`, where `status` is the same `WorkStatus` Task uses and `progress` is checked host progress (`{ value, max }`, shown as a percent; out-of-range values throw `RangeError`). The header shows `title` (default "Tasks"), a neutral progress ring and the confirmed success count (`1/5`, announced as "1 of 5 done"); native details collapses the list (`defaultOpen`, default true). Rows keep their DOM by `id`; the running row's label shimmers, done and canceled rows are struck through, and every row also states its state in text. It is a display of host facts, not an executable task or a Task record.
 `Reasoning` shows a model's visible reasoning: `activity` names the current activity (shimmering while `active`), `doneActivity` is the folded summary the host measures (for example "Thought for 12s"), and `text` is plain streamed text whose blank lines separate paragraphs. While active it stays open and shows only the newest lines under a fading top edge, with no script measuring or scrolling; when the host clears `active` it folds into one disclosure row. It is unrelated to the composer's reasoning-effort choice (`reasoningOptions`). Neither component is in the JSON catalog or `AssistantMessagePart` yet.
@@ -502,7 +502,7 @@ hidden. `ItemGroup` and an `Item` inside it provide list and listitem roles by d
 Compose `ProcessGroupSummary`, `ProcessGroupTitle`, optional `ProcessGroupStatus` and
 `ProcessGroupTrailing`, and `ProcessGroupBody` inside `ProcessGroup`. The root and summary are
 native `details` and `summary`, so keyboard and disclosure remain browser-owned. For capped,
-copyable output, put `OutputBlockTitle` inside `OutputBlock`; its rows and copy payload remain
+copyable output, put `TerminalTitle` inside `Terminal`; its rows and copy payload remain
 separate, and the default Copy control uses the complete payload.
 
 ### Text and reading content
@@ -1060,7 +1060,7 @@ separate. Compare the same form and metric cards in the gallery's Theme Workbenc
 ### Pine theme
 
 `pineTheme` uses cool paper and deep pine green in light mode, and blue-black with mint in dark
-mode. Its TerminalBlock stays dark in either scheme. Command and prompt ink use mint, ANSI
+mode. Its Terminal stays dark in either scheme. Command and prompt ink use mint, ANSI
 magenta maps to lavender, and exit status has a separate color. `pineFonts` names the optional
 Inter web font. The monospace stack prefers IBM Plex Mono when supplied by the host.
 

@@ -2,29 +2,27 @@ import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
 import type { DiffBlock } from "../../components/diff-block";
-import type { OutputBlock } from "../../components/output-block";
 import type { ReadBlock } from "../../components/read-block";
 import type { SearchResults } from "../../components/search-results";
 import type { StatusDot } from "../../components/status-dot";
-import type { TerminalBlock } from "../../components/terminal-block";
+import type { Terminal } from "../../components/terminal";
 import type { ScrollArea } from "../../components/scroll-area";
 import { ui } from "../utilities";
-const outputBlockPartRefs = parts<typeof OutputBlock>("output-block");
 const diffBlockPartRefs = parts<typeof DiffBlock>("diff-block");
 const readBlockPartRefs = parts<typeof ReadBlock>("read-block");
 const searchResultsPartRefs = parts<typeof SearchResults>("search-results");
 const statusDotPartRefs = parts<typeof StatusDot>("status-dot");
-const terminalBlockPartRefs = parts<typeof TerminalBlock>("terminal-block");
+const terminalPartRefs = parts<typeof Terminal>("terminal");
 const scrollAreaPartRefs = parts<typeof ScrollArea>("scroll-area");
-export const outputBlockStyles = css`
-  ${outputBlockPartRefs.root} {
+export const terminalStyles = css`
+  ${terminalPartRefs.root} {
     min-width: 0;
     overflow: hidden;
     border-radius: ${uiTokens.radius.card};
     background: ${uiTokens.surface.fill};
     color: ${uiTokens.ink.primary};
   }
-  ${outputBlockPartRefs.header} {
+  ${terminalPartRefs.header} {
     display: flex;
     align-items: start;
     gap: 12px;
@@ -32,12 +30,12 @@ export const outputBlockStyles = css`
     background: ${uiTokens.surface.fill};
     font: ${uiTokens.type.micro} / ${uiTokens.type.line.caption} ${uiTokens.type.sans};
   }
-  ${outputBlockPartRefs.title} {
+  ${terminalPartRefs.title} {
     min-width: 0;
     flex: 1;
     overflow-wrap: anywhere;
   }
-  ${outputBlockPartRefs.actions}, ${outputBlockPartRefs.toggle} {
+  ${terminalPartRefs.actions}, ${terminalPartRefs.toggle} {
     border: 0;
     background: transparent;
     color: ${uiTokens.ink.secondary};
@@ -45,40 +43,40 @@ export const outputBlockStyles = css`
     cursor: pointer;
     padding: 0;
   }
-  ${outputBlockPartRefs.body} {
+  ${terminalPartRefs.body} {
     width: auto;
     height: auto;
     padding: 12px 14px;
     overflow: auto;
     font: ${uiTokens.type.code} / ${uiTokens.type.line.body} ${uiTokens.type.mono};
   }
-  ${outputBlockPartRefs.line} {
+  ${terminalPartRefs.line} {
     min-height: 22px;
     white-space: pre;
   }
-  ${outputBlockPartRefs.root}[data-output-wrap="true"] ${outputBlockPartRefs.line},
-  ${outputBlockPartRefs.root}[data-output-wrap="true"] ${outputBlockPartRefs.fold} {
+  ${terminalPartRefs.root}[data-output-wrap="true"] ${terminalPartRefs.line},
+  ${terminalPartRefs.root}[data-output-wrap="true"] ${terminalPartRefs.fold} {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
-  ${outputBlockPartRefs.fold}[hidden] {
+  ${terminalPartRefs.fold}[hidden] {
     display: none;
   }
-  ${outputBlockPartRefs.fold} {
+  ${terminalPartRefs.fold} {
     white-space: pre;
   }
-  ${outputBlockPartRefs.fold}:not([open]) [data-fold-open], ${outputBlockPartRefs.fold}[open] [data-fold-closed] {
+  ${terminalPartRefs.fold}:not([open]) [data-fold-open], ${terminalPartRefs.fold}[open] [data-fold-closed] {
     display: none;
   }
-  ${outputBlockPartRefs.feedback} {
+  ${terminalPartRefs.feedback} {
     display: block;
     padding: 4px 14px;
     font: ${uiTokens.type.caption} / ${uiTokens.type.line.caption} ${uiTokens.type.sans};
   }
-  ${outputBlockPartRefs.feedback}:empty {
+  ${terminalPartRefs.feedback}:empty {
     display: none;
   }
-  ${outputBlockPartRefs.actions}:focus-visible, ${outputBlockPartRefs.toggle}:focus-visible, ${outputBlockPartRefs.body}:focus-visible {
+  ${terminalPartRefs.actions}:focus-visible, ${terminalPartRefs.toggle}:focus-visible, ${terminalPartRefs.body}:focus-visible {
     ${ui.focus.inset}
   }
   ${readBlockPartRefs.number} {
@@ -106,43 +104,43 @@ export const outputBlockStyles = css`
   ${diffBlockPartRefs.path}, ${searchResultsPartRefs.path} {
     font-weight: ${uiTokens.type.weight.medium};
   }
-  :where(${readBlockPartRefs.root}, ${diffBlockPartRefs.root}) ${outputBlockPartRefs.header} {
+  :where(${readBlockPartRefs.root}, ${diffBlockPartRefs.root}) ${terminalPartRefs.header} {
     padding: 10px 18px 8px 22px;
     color: ${uiTokens.ink.secondary};
   }
-  :where(${readBlockPartRefs.root}, ${diffBlockPartRefs.root}) ${outputBlockPartRefs.body} {
+  :where(${readBlockPartRefs.root}, ${diffBlockPartRefs.root}) ${terminalPartRefs.body} {
     padding: 6px 22px 20px;
     font: ${uiTokens.type.code} / ${uiTokens.type.line.code} ${uiTokens.type.mono};
   }
-  :where(${readBlockPartRefs.root}, ${diffBlockPartRefs.root}) ${outputBlockPartRefs.line} {
+  :where(${readBlockPartRefs.root}, ${diffBlockPartRefs.root}) ${terminalPartRefs.line} {
     min-height: 19px;
   }
-  ${diffBlockPartRefs.root} ${outputBlockPartRefs.body} {
+  ${diffBlockPartRefs.root} ${terminalPartRefs.body} {
     padding-inline: 0;
     display: grid;
     grid-template-columns: minmax(max-content, 1fr);
   }
-  ${diffBlockPartRefs.line}, ${diffBlockPartRefs.path}, ${diffBlockPartRefs.root} ${outputBlockPartRefs.toggle} {
+  ${diffBlockPartRefs.line}, ${diffBlockPartRefs.path}, ${diffBlockPartRefs.root} ${terminalPartRefs.toggle} {
     padding-inline: 22px;
   }
   ${diffBlockPartRefs.line}[data-diff-kind="context"] {
     color: ${uiTokens.ink.secondary};
   }
-  ${searchResultsPartRefs.root} ${outputBlockPartRefs.header} {
+  ${searchResultsPartRefs.root} ${terminalPartRefs.header} {
     align-items: center;
     font: ${uiTokens.type.label} / ${uiTokens.type.line.label} ${uiTokens.type.sans};
     color: ${uiTokens.ink.secondary};
   }
-  ${searchResultsPartRefs.root} ${outputBlockPartRefs.title} {
+  ${searchResultsPartRefs.root} ${terminalPartRefs.title} {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  ${searchResultsPartRefs.root} ${outputBlockPartRefs.body} {
+  ${searchResultsPartRefs.root} ${terminalPartRefs.body} {
     padding: 8px 14px 12px 0;
     font: ${uiTokens.type.code} / ${uiTokens.type.line.code} ${uiTokens.type.mono};
   }
-  ${searchResultsPartRefs.root} ${outputBlockPartRefs.line} {
+  ${searchResultsPartRefs.root} ${terminalPartRefs.line} {
     padding-inline-start: 14px;
   }
   ${searchResultsPartRefs.path}:is(summary) {
@@ -151,30 +149,30 @@ export const outputBlockStyles = css`
   ${searchResultsPartRefs.number} {
     color: ${uiTokens.ink.tertiary};
   }
-  ${terminalBlockPartRefs.root} ${outputBlockPartRefs.root} {
+  ${terminalPartRefs.root}[data-terminal-body] {
     background: ${uiTokens.terminal.surface};
     color: ${uiTokens.terminal.ink};
   }
-  ${terminalBlockPartRefs.root} :is(${outputBlockPartRefs.actions}, ${outputBlockPartRefs.toggle}) {
+  ${terminalPartRefs.root}[data-terminal-body] :is(${terminalPartRefs.actions}, ${terminalPartRefs.toggle}) {
     color: ${uiTokens.terminal.muted};
   }
-  ${terminalBlockPartRefs.root} :is(${outputBlockPartRefs.actions}, ${outputBlockPartRefs.toggle}, ${outputBlockPartRefs.body}):focus-visible {
+  ${terminalPartRefs.root}[data-terminal-body] :is(${terminalPartRefs.actions}, ${terminalPartRefs.toggle}, ${terminalPartRefs.body}):focus-visible {
     outline-color: ${uiTokens.terminal.focus};
   }
-  ${terminalBlockPartRefs.status}[data-status="error"] {
+  ${terminalPartRefs.status}[data-status="error"] {
     color: ${uiTokens.terminal.danger};
     background: color-mix(in srgb, ${uiTokens.terminal.danger} 10%, transparent);
   }
-  ${terminalBlockPartRefs.status}[data-status="error"] > ${statusDotPartRefs.root} {
+  ${terminalPartRefs.status}[data-status="error"] > ${statusDotPartRefs.root} {
     background: currentColor;
   }
-  ${terminalBlockPartRefs.runState} ${statusDotPartRefs.root}[data-status="success"] {
+  ${terminalPartRefs.runState} ${statusDotPartRefs.root}[data-status="success"] {
     background: ${uiTokens.terminal.success};
   }
-  ${terminalBlockPartRefs.runState} ${statusDotPartRefs.root}[data-status="warning"] {
+  ${terminalPartRefs.runState} ${statusDotPartRefs.root}[data-status="warning"] {
     background: ${uiTokens.terminal.warning};
   }
-  ${terminalBlockPartRefs.command} {
+  ${terminalPartRefs.command} {
     color: ${uiTokens.terminal.command};
     margin: 0;
     min-width: 0;
@@ -183,7 +181,7 @@ export const outputBlockStyles = css`
     white-space: pre;
     font: ${uiTokens.type.code} / ${uiTokens.type.line.body} ${uiTokens.type.mono};
   }
-  ${terminalBlockPartRefs.root} ${outputBlockPartRefs.header} {
+  ${terminalPartRefs.root}[data-terminal-body] ${terminalPartRefs.header} {
     width: auto;
     height: auto;
     padding-inline-start: 30px;
@@ -191,35 +189,35 @@ export const outputBlockStyles = css`
     overflow-y: auto;
     background: ${uiTokens.terminal.surface};
   }
-  ${terminalBlockPartRefs.root} ${outputBlockPartRefs.header} > ${scrollAreaPartRefs.content} {
+  ${terminalPartRefs.root}[data-terminal-body] ${terminalPartRefs.header} > ${scrollAreaPartRefs.content} {
     display: flex;
     align-items: start;
     gap: 12px;
     width: 100%;
   }
-  ${terminalBlockPartRefs.root} ${outputBlockPartRefs.title} > div {
+  ${terminalPartRefs.root}[data-terminal-body] ${terminalPartRefs.title} > div {
     display: flex;
     align-items: flex-start;
     gap: 12px;
     min-width: 0;
   }
-  ${terminalBlockPartRefs.root}[data-terminal-body="true"] ${outputBlockPartRefs.header} {
+  ${terminalPartRefs.root}[data-terminal-body="true"] ${terminalPartRefs.header} {
     border-bottom: 1px solid ${uiTokens.terminal.divider};
   }
-  ${terminalBlockPartRefs.root} ${outputBlockPartRefs.body} {
+  ${terminalPartRefs.root}[data-terminal-body] ${terminalPartRefs.body} {
     padding-inline-start: 30px;
     max-height: var(--ui-terminal-output-max-height, none);
   }
-  ${terminalBlockPartRefs.root}[data-terminal-body="false"] ${outputBlockPartRefs.body} {
+  ${terminalPartRefs.root}[data-terminal-body="false"] ${terminalPartRefs.body} {
     display: none;
   }
-  ${terminalBlockPartRefs.prompt} {
+  ${terminalPartRefs.prompt} {
     display: flex;
     flex-direction: column;
     min-width: 0;
     flex: 1;
   }
-  ${terminalBlockPartRefs.promptLine} {
+  ${terminalPartRefs.promptLine} {
     position: relative;
     display: flex;
     align-items: baseline;
@@ -227,18 +225,18 @@ export const outputBlockStyles = css`
     min-width: 0;
     font: ${uiTokens.type.code} / ${uiTokens.type.line.body} ${uiTokens.type.mono};
   }
-  ${terminalBlockPartRefs.cwd} {
+  ${terminalPartRefs.cwd} {
     flex: none;
     color: ${uiTokens.terminal.prompt};
   }
-  ${terminalBlockPartRefs.runState} {
+  ${terminalPartRefs.runState} {
     position: absolute;
     left: -22px;
     top: 50%;
     transform: translateY(-50%);
     display: flex;
   }
-  ${terminalBlockPartRefs.runStateLabel} {
+  ${terminalPartRefs.runStateLabel} {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -247,34 +245,34 @@ export const outputBlockStyles = css`
     white-space: nowrap;
   }
   /* The finished-but-not-clean state is the shared badge; the prompt's own dot steps aside for it. */
-  ${terminalBlockPartRefs.prompt}:has(+ ${terminalBlockPartRefs.status}) ${terminalBlockPartRefs.runState} {
+  ${terminalPartRefs.prompt}:has(+ ${terminalPartRefs.status}) ${terminalPartRefs.runState} {
     display: none;
   }
-  ${terminalBlockPartRefs.span}[data-ansi-bold="true"] {
+  ${terminalPartRefs.span}[data-ansi-bold="true"] {
     font-weight: ${uiTokens.type.weight.semibold};
   }
-  ${terminalBlockPartRefs.span}:is([data-ansi-color="31"], [data-ansi-color="91"]) {
+  ${terminalPartRefs.span}:is([data-ansi-color="31"], [data-ansi-color="91"]) {
     color: ${uiTokens.terminal.danger};
   }
-  ${terminalBlockPartRefs.span}:is([data-ansi-color="32"], [data-ansi-color="92"]) {
+  ${terminalPartRefs.span}:is([data-ansi-color="32"], [data-ansi-color="92"]) {
     color: ${uiTokens.terminal.success};
   }
-  ${terminalBlockPartRefs.span}:is([data-ansi-color="33"], [data-ansi-color="93"]) {
+  ${terminalPartRefs.span}:is([data-ansi-color="33"], [data-ansi-color="93"]) {
     color: ${uiTokens.terminal.warning};
   }
-  ${terminalBlockPartRefs.span}:is([data-ansi-color="34"], [data-ansi-color="94"], [data-ansi-color="36"], [data-ansi-color="96"]) {
+  ${terminalPartRefs.span}:is([data-ansi-color="34"], [data-ansi-color="94"], [data-ansi-color="36"], [data-ansi-color="96"]) {
     color: ${uiTokens.terminal.info};
   }
-  ${terminalBlockPartRefs.span}:is([data-ansi-color="35"], [data-ansi-color="95"]) {
+  ${terminalPartRefs.span}:is([data-ansi-color="35"], [data-ansi-color="95"]) {
     color: ${uiTokens.terminal.reference};
   }
-  ${terminalBlockPartRefs.span}[data-ansi-color="90"] {
+  ${terminalPartRefs.span}[data-ansi-color="90"] {
     color: ${uiTokens.terminal.muted};
   }
 
   @media (pointer: coarse) {
-    ${outputBlockPartRefs.actions}[data-slot],
-    ${outputBlockPartRefs.toggle}[data-slot] {
+    ${terminalPartRefs.actions}[data-slot],
+    ${terminalPartRefs.toggle}[data-slot] {
       min-width: 44px;
       min-height: 44px;
       padding: 0 6px;
@@ -282,16 +280,16 @@ export const outputBlockStyles = css`
   }
 
   /* Native summaries draw the same rotating chevron as Collapsible. */
-  :where(${outputBlockPartRefs.toggle}) {
+  :where(${terminalPartRefs.toggle}) {
     display: flex;
     align-items: center;
     gap: 6px;
     list-style: none;
   }
-  :where(${outputBlockPartRefs.toggle})::-webkit-details-marker {
+  :where(${terminalPartRefs.toggle})::-webkit-details-marker {
     display: none;
   }
-  :where(${outputBlockPartRefs.toggle})::before {
+  :where(${terminalPartRefs.toggle})::before {
     content: "";
     flex: none;
     width: 14px;
@@ -300,11 +298,11 @@ export const outputBlockStyles = css`
     mask: ${uiTokens.glyph.chevron} center / 14px 14px no-repeat;
     transition: transform ${uiTokens.motion.settle} ${uiTokens.motion.ease};
   }
-  :where(details[open] > ${outputBlockPartRefs.toggle})::before {
+  :where(details[open] > ${terminalPartRefs.toggle})::before {
     transform: rotate(90deg);
   }
   @media (prefers-reduced-motion: reduce) {
-    :where(${outputBlockPartRefs.toggle})::before {
+    :where(${terminalPartRefs.toggle})::before {
       transition: none;
     }
   }

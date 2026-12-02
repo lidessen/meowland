@@ -4,7 +4,7 @@ test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true
 
 test("output and code actions keep a 44px touch area on a narrow page", async ({ page }) => {
   for (const [story, selector] of [
-    ["output-blocks", '[data-slot="output-block-actions"]'],
+    ["terminals", '[data-slot="terminal-actions"]'],
     ["code-block", '[data-slot="code-block-actions"] button'],
     ["page-structure", '[data-slot="page-header-actions"] > *'],
     ["workspace-composition", '[data-slot="toolbar"] button'],

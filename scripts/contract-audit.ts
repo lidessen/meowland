@@ -104,14 +104,14 @@ function carriesMarkup(type: string): boolean {
  * - `AssistantView.headerActions` and `AssistantView.composerTrailing`: host controls slotted into
  *   regions whose wrapper (`ChatHeaderActions`, the composer's trailing choices) the data-driven
  *   Assistant already owns, so a part would only add a second wrapper around the same content.
- * - `OutputBlock.rows`: data. The pre-rendered lines the block windows with a head and tail
+ * - `Terminal.rows`: data. The pre-rendered lines the block windows with a head and tail
  *   disclosure, not a region of the block.
  * - `WebBlock.answer`: the search record's own answer content, beside its `sources` data.
  */
 export const markupPropAllowlist: ReadonlySet<string> = new Set([
   "AssistantView.headerActions",
   "AssistantView.composerTrailing",
-  "OutputBlock.rows",
+  "Terminal.rows",
   "WebBlock.answer",
 ]);
 /** Boolean props that switch a feature on instead of rendering a part for it. */

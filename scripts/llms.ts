@@ -57,7 +57,7 @@ const replacements: Record<string, string> = {
   Form: "<form>",
   Field: "label, control and validation message",
   Table: "<table>",
-  TerminalBlock: "terminal output in <pre>",
+  Terminal: "terminal output in <pre>",
   CodeBlock: "code in <pre>",
   JsonBlock: "JSON in <pre>",
   Dialog: "dialog markup",

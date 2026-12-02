@@ -9,7 +9,7 @@ import {
   StatValue,
   StatDetail,
   StatGroup,
-  TerminalBlock,
+  Terminal,
 } from "meowtail";
 import { AgentRun, type RunStep } from "./console-parts";
 
@@ -54,7 +54,7 @@ export function RunDetail(props: RunDetailProps) {
         </LayoutItem>
         {props.log ? (
           <LayoutItem basis={360} grow shrink>
-            <TerminalBlock
+            <Terminal
               command={props.logTitle ?? "Log"}
               output={props.log.join("\n")}
               running={props.running}

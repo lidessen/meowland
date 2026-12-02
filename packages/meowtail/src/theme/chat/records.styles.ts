@@ -6,11 +6,11 @@ import type { ChatProcess } from "../../chat/process";
 import type { ChatSources } from "../../chat/sources";
 import { toolOptions } from "../../chat/tool.options";
 import type { Tool } from "../../chat/tool";
-import type { OutputBlock } from "../../components/output-block";
+import type { Terminal } from "../../components/terminal";
 const chatProcessPartRefs = parts<typeof ChatProcess>("chat-process");
 const chatSourcesPartRefs = parts<typeof ChatSources>("chat-sources");
 const toolPartRefs = parts<typeof Tool>("tool");
-const outputBlockPartRefs = parts<typeof OutputBlock>("output-block");
+const terminalPartRefs = parts<typeof Terminal>("terminal");
 /** How far the chat type scale sits above the 14px body the row metrics were drawn at. */
 const rowDelta = "--chat-row-delta";
 /** Where a row's label begins; anything the row owns rather than sits beside starts here. */
@@ -178,8 +178,8 @@ export const chatRecordsStyles = css`
     align-items: center;
     gap: ${uiTokens.space.group};
   }
-  ${toolPartRefs.input} ${outputBlockPartRefs.body},
-  ${toolPartRefs.output} ${outputBlockPartRefs.body} {
+  ${toolPartRefs.input} ${terminalPartRefs.body},
+  ${toolPartRefs.output} ${terminalPartRefs.body} {
     max-height: 24rem;
   }
   ${toolPartRefs.root}[data-status="running"] {

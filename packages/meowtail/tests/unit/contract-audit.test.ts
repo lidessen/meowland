@@ -188,16 +188,16 @@ test("any prop typed Child is markup unless it is children, a function or allowl
     { component: "example", kind: "markup-prop", detail: "footer" },
     { component: "example", kind: "markup-prop", detail: "rows" },
   ]);
-  expect(
-    auditComponent("output-block", "OutputBlock", "", interfaceMembers("rows: Child[];")),
-  ).toEqual([]);
+  expect(auditComponent("terminal", "Terminal", "", interfaceMembers("rows: Child[];"))).toEqual(
+    [],
+  );
 });
 
 test("the markup-prop allowlist is exactly the reviewed data and slot exceptions", () => {
   expect([...markupPropAllowlist].sort()).toEqual([
     "AssistantView.composerTrailing",
     "AssistantView.headerActions",
-    "OutputBlock.rows",
+    "Terminal.rows",
     "WebBlock.answer",
   ]);
 });

@@ -1,6 +1,6 @@
 import { h, type Child, type Props, type Context } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { OutputBlock, OutputBlockTitle } from "./output-block";
+import { Terminal, TerminalTitle } from "./terminal";
 
 import { highlightCode, type HighlightSpan } from "../syntax-highlight";
 export interface ReadBlockLine {
@@ -103,7 +103,7 @@ export function ReadBlock(
         },
       ]}
     >
-      <OutputBlock
+      <Terminal
         maxLines={maxLines}
         onCopy={onCopy}
         copyText={raw}
@@ -118,7 +118,7 @@ export function ReadBlock(
           </div>
         ))}
       >
-        <OutputBlockTitle>
+        <TerminalTitle>
           {
             <span>
               {children ?? derived(() => unwrap(labels)?.title ?? "File content")}
@@ -133,8 +133,8 @@ export function ReadBlock(
                 : ""}
             </span>
           }
-        </OutputBlockTitle>
-      </OutputBlock>
+        </TerminalTitle>
+      </Terminal>
     </div>
   );
 }

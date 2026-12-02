@@ -6,7 +6,7 @@ import { Chart } from "../../../src/components/chart";
 import { CodeBlock } from "../../../src/components/code-block";
 import { CredentialSource } from "../../../src/components/credential-source";
 import { JsonTree } from "../../../src/components/json-tree";
-import { OutputBlock } from "../../../src/components/output-block";
+import { Terminal } from "../../../src/components/terminal";
 import { Table } from "../../../src/components/table";
 import { ToastRegion } from "../../../src/components/toast";
 import { mountComponent } from "./mount";
@@ -28,9 +28,9 @@ test("built-in names and copy default to English and come from labels when given
   expect(translated).toContain('aria-label="Source text"');
   expect(translated).toContain('aria-label="Duplicate code"');
 
-  expect(html(<OutputBlock rows={["x"]} copyText="x" />)).toContain('aria-label="Output content"');
+  expect(html(<Terminal rows={["x"]} copyText="x" />)).toContain('aria-label="Output content"');
   expect(
-    html(<OutputBlock rows={["x"]} copyText="x" labels={{ content: "Printed output" }} />),
+    html(<Terminal rows={["x"]} copyText="x" labels={{ content: "Printed output" }} />),
   ).toContain('aria-label="Printed output"');
 
   const chart = (labels?: { legend?: string }) =>

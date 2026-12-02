@@ -550,7 +550,7 @@ export const ConsoleRunBlockStory = defineStory({
   variant: "Running run with steps and log",
   description:
     "RunDetail inside the console shell: summary figures, a progress strip, the steps as tool calls and the log of the running step.",
-  covers: ["ConsoleShell", "RunDetail", "Stat", "Progress", "Tool", "OutputBlock"],
+  covers: ["ConsoleShell", "RunDetail", "Stat", "Progress", "Tool", "Terminal"],
   render: () => (
     <Frame>
       <ConsoleShell

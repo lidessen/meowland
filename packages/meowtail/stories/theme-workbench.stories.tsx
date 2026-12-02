@@ -16,7 +16,7 @@ import {
   PageHeader,
   Progress,
   Stack,
-  TerminalBlock,
+  Terminal,
 } from "meowtail";
 import { PageHeaderCopy, PageHeaderTitle, PageHeaderDescription } from "meowtail";
 import { uiTokens } from "meowtail/theme";
@@ -108,12 +108,12 @@ export const DeveloperTerminalTheme = defineStory({
             </PageHeaderDescription>
           </PageHeaderCopy>
         </PageHeader>
-        <TerminalBlock
+        <Terminal
           command="bun install"
           exitCode={0}
           output={"\u001b[32mInstalled\u001b[0m 14 packages\n"}
         />
-        <TerminalBlock
+        <Terminal
           command="bun run verify"
           cwd="workspace"
           exitCode={1}

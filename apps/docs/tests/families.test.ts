@@ -61,7 +61,7 @@ describe("the component families", () => {
   test("names read with spaces, capitals and known acronyms", () => {
     expect(displayName("CardAction")).toBe("Card Action");
     expect(displayName("JsonTree")).toBe("JSON Tree");
-    expect(displayName("output-block")).toBe("Output Block");
+    expect(displayName("terminal")).toBe("Terminal");
     expect(displayName("Brand icons")).toBe("Brand Icons");
   });
 

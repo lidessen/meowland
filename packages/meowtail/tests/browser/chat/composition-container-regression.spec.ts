@@ -61,9 +61,7 @@ test("task and inbox previews fit 390px and Run Detail keeps its log in the layo
     expect(overflow, story).toBeLessThanOrEqual(1);
   }
   await expect(page.getByRole("progressbar", { name: "Steps done" })).toBeVisible();
-  await expect(
-    page.locator('[data-slot="terminal-block"] [data-slot="output-block-body"]'),
-  ).toBeVisible();
+  await expect(page.locator('[data-slot="terminal"] [data-slot="terminal-body"]')).toBeVisible();
 });
 
 for (const density of ["comfortable", "compact"] as const) {

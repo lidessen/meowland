@@ -4,7 +4,7 @@ import { AssistantComposer } from "../chat/assistant-composer";
 import { AssistantMarkdown } from "../chat/assistant-markdown";
 import { AssistantQuestionView } from "../chat/assistant-question";
 import { AssistantSteps } from "../chat/assistant-content";
-import { OutputBlock } from "../components/output-block";
+import { Terminal } from "../components/terminal";
 import { RegionLayoutShell } from "../components/region-layout";
 import type { RegisteredComponent } from "meowjsx";
 export { createMeowtail } from "./factory";
@@ -31,7 +31,7 @@ export const MeowtailComponent = {
   ContextMenu: "context-menu",
   Toast: "toast",
   ToastRegion: "toast-region",
-  TerminalBlock: "terminal-block",
+  Terminal: "terminal",
   ReadBlock: "read-block",
   DiffBlock: "diff-block",
   SearchResults: "search-results",
@@ -190,8 +190,7 @@ export const meowtailComponents = [
   Components.ContextMenu,
   Components.Toast,
   Components.ToastRegion,
-  OutputBlock,
-  Components.TerminalBlock,
+  Components.Terminal,
   Components.ReadBlock,
   Components.DiffBlock,
   Components.SearchResults,
@@ -378,11 +377,8 @@ declare module "meowjsx" {
     };
     toast: { parts: ComponentParts<typeof import("../components/toast").Toast> };
     "toast-region": { parts: ComponentParts<typeof import("../components/toast").ToastRegion> };
-    "output-block": {
-      parts: ComponentParts<typeof import("../components/output-block").OutputBlock>;
-    };
-    "terminal-block": {
-      parts: ComponentParts<typeof import("../components/terminal-block").TerminalBlock>;
+    terminal: {
+      parts: ComponentParts<typeof import("../components/terminal").Terminal>;
     };
     "read-block": { parts: ComponentParts<typeof import("../components/read-block").ReadBlock> };
     "diff-block": { parts: ComponentParts<typeof import("../components/diff-block").DiffBlock> };

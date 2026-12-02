@@ -1,23 +1,23 @@
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
 import { Stack } from "../src/components/stack";
-import { TerminalBlock } from "../src/components/terminal-block";
+import { Terminal } from "../src/components/terminal";
 import { ReadBlock } from "../src/components/read-block";
 import { DiffBlock } from "../src/components/diff-block";
 import { SearchResults } from "../src/components/search-results";
 
-export const OutputBlocksStory = defineStory({
+export const TerminalsStory = defineStory({
   id: "output-blocks",
-  title: "Output Block · Terminal, file, diff and search",
+  title: "Terminal · Terminal, file, diff and search",
   group: "Content and inspection",
   groupOrder: 70,
-  component: "OutputBlock",
+  component: "Terminal",
   description:
     "One titled, capped and copyable surface carries every kind of tool output: a long result hides its middle on screen while Copy keeps the whole payload.",
-  covers: ["output-block", "TerminalBlock", "ReadBlock", "DiffBlock", "SearchResults"],
+  covers: ["terminal", "Terminal", "ReadBlock", "DiffBlock", "SearchResults"],
   render: () => (
     <Stack>
-      <TerminalBlock
+      <Terminal
         command="bun test"
         cwd="meowland"
         exitCode={0}
@@ -67,26 +67,17 @@ export const OutputBlocksStory = defineStory({
 
 export const TerminalStatesStory = defineStory({
   id: "terminal-states",
-  title: "Terminal Block · Running, failure, and unknown status",
+  title: "Terminal · Running, failure, and unknown status",
   group: "Content and inspection",
   groupOrder: 70,
-  component: "TerminalBlock",
+  component: "Terminal",
   render: () => (
     <Stack>
-      <TerminalBlock
-        command={"bun test\n  --filter renderer\n"}
-        cwd="/workspace/meowland"
-        running
-      />
-      <TerminalBlock
-        command="bun test"
-        cwd="/workspace/meowland"
-        exitCode={1}
-        output="FAIL renderer"
-      />
-      <TerminalBlock command="sleep 30" signal="SIGTERM" output="" />
-      <TerminalBlock command="echo result" output={"result\n"} />
-      <TerminalBlock command="echo 'completed'" exitCode={0} output={"completed\n"} />
+      <Terminal command={"bun test\n  --filter renderer\n"} cwd="/workspace/meowland" running />
+      <Terminal command="bun test" cwd="/workspace/meowland" exitCode={1} output="FAIL renderer" />
+      <Terminal command="sleep 30" signal="SIGTERM" output="" />
+      <Terminal command="echo result" output={"result\n"} />
+      <Terminal command="echo 'completed'" exitCode={0} output={"completed\n"} />
     </Stack>
   ),
 });

@@ -68,8 +68,8 @@ export async function readFamilies(root: string): Promise<FamilyCategory[]> {
 const ACRONYMS: Record<string, string> = { Json: "JSON" };
 
 /**
- * The reading form of a component name: CardAction becomes "Card Action", output-block becomes
- * "Output Block". Names that are already phrases keep their words and gain capitals.
+ * The reading form of a component name: CardAction becomes "Card Action", terminal becomes
+ * "Terminal". Names that are already phrases keep their words and gain capitals.
  */
 export function displayName(name: string): string {
   return name

@@ -17,9 +17,9 @@ test("terminal follows streamed output until the reader scrolls away and copies 
   await page.addScriptTag({ content: await result.outputs[0]!.text() });
   expect(errors).toEqual([]);
   const terminal = page.locator("#stream-terminal");
-  const body = terminal.locator('[data-slot="output-block-body"]');
-  const root = terminal.locator('[data-slot="output-block"]');
-  const header = terminal.locator('[data-slot="output-block-header"]');
+  const body = terminal.locator('[data-slot="terminal-body"]');
+  const root = terminal.locator('[data-slot="terminal"]');
+  const header = terminal.locator('[data-slot="terminal-header"]');
   await expect(header).toHaveAttribute("data-meowcss-part", "scroll-area-viewport");
   await expect
     .poll(() => header.evaluate((element) => element.scrollHeight - element.clientHeight))
@@ -101,7 +101,7 @@ test("code and read, diff, and search retain their labelled native scrolling sur
     .poll(() => code.evaluate((element) => element.scrollWidth - element.clientWidth))
     .toBe(0);
   for (const name of ["read-block", "diff-block", "search-results"]) {
-    const viewport = page.locator(`[data-slot="${name}"] [data-slot="output-block-body"]`);
+    const viewport = page.locator(`[data-slot="${name}"] [data-slot="terminal-body"]`);
     await expect(viewport).toHaveAttribute("data-meowcss-part", "scroll-area-viewport");
     await expect(viewport).toHaveAttribute("aria-label", "Output content");
   }

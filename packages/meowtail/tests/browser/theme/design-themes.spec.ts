@@ -41,12 +41,12 @@ test("Doodle keeps the ink stroke while the pressed action loses its lift", asyn
   await expect(page.locator("body")).toHaveCSS("background-image", "none");
 });
 
-test("Pine keeps a dark TerminalBlock, recognizable ANSI, and exit status in either appearance", async ({
+test("Pine keeps a dark Terminal, recognizable ANSI, and exit status in either appearance", async ({
   page,
 }, info) => {
   await open(page, "developer-terminal-theme", "pine");
-  const terminal = page.locator('[data-slot="output-block"]').last();
-  const command = terminal.locator('[data-slot="terminal-block-command"]');
+  const terminal = page.locator('[data-slot="terminal"]').last();
+  const command = terminal.locator('[data-slot="terminal-command"]');
   const reference = terminal.getByText("project-config", { exact: true });
   const appearance = page.getByRole("combobox", { name: "Appearance", exact: true });
   for (const scheme of ["light", "dark"]) {

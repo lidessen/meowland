@@ -7,7 +7,7 @@ import type { Task } from "../../chat/task";
 import type { Tool } from "../../chat/tool";
 import type { Status } from "../../components/status";
 import type { StatusDot } from "../../components/status-dot";
-import type { TerminalBlock } from "../../components/terminal-block";
+import type { Terminal } from "../../components/terminal";
 import { selectorForPart } from "../selectors";
 const messagePartRefs = parts<typeof Message>("message");
 const chatStatusPartRefs = parts<typeof ChatStatus>("chat-status");
@@ -15,7 +15,7 @@ const taskPartRefs = parts<typeof Task>("task");
 const toolPartRefs = parts<typeof Tool>("tool");
 const statusPartRefs = parts<typeof Status>("status");
 const statusDotPartRefs = parts<typeof StatusDot>("status-dot");
-const terminalBlockPartRefs = parts<typeof TerminalBlock>("terminal-block");
+const terminalPartRefs = parts<typeof Terminal>("terminal");
 /*
  * One state badge for every place a state sits on a title line: Status, a tool row, a task
  * header. A dot is the state mark and a word names it, on a soft tint of the state's ink; the
@@ -28,7 +28,7 @@ const badges = `:where(${[
   selectorForPart(taskPartRefs.status),
   selectorForPart(chatStatusPartRefs.root),
   selectorForPart(messagePartRefs.status),
-  selectorForPart(terminalBlockPartRefs.status),
+  selectorForPart(terminalPartRefs.status),
 ].join(", ")})`;
 const dot = statusDotPartRefs.root;
 const workBadges = `:where(${[
@@ -36,7 +36,7 @@ const workBadges = `:where(${[
   selectorForPart(toolPartRefs.status),
   selectorForPart(taskPartRefs.status),
   selectorForPart(messagePartRefs.status),
-  selectorForPart(terminalBlockPartRefs.status),
+  selectorForPart(terminalPartRefs.status),
 ].join(", ")})`;
 const work = (name: string) => `:where(${workBadges}[data-status="${name}"])`;
 const presence = (name: string) => `:where(${chatStatusPartRefs.root}[data-presence="${name}"])`;

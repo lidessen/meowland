@@ -220,7 +220,7 @@ markup. Four props are allowlisted by `Symbol.prop`:
 - `AssistantView.headerActions` and `AssistantView.composerTrailing`: host controls slotted into
   regions whose wrapper the data-driven Assistant already owns (`ChatHeaderActions` and the
   composer's trailing choices), so a part would only add a second wrapper around the same content.
-- `OutputBlock.rows`: data. These are the pre-rendered lines the block windows with a head and tail
+- `Terminal.rows`: data. These are the pre-rendered lines the block windows with a head and tail
   disclosure, not a region of the block.
 - `WebBlock.answer`: the search record's own answer content, carried beside its `sources` data.
 

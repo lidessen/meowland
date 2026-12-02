@@ -1,5 +1,5 @@
 import { h, type Props, type Context } from "meowjsx";
-import { OutputBlock, OutputBlockTitle } from "./output-block";
+import { Terminal, TerminalTitle } from "./terminal";
 
 export interface DiffBlockLine {
   kind: "added" | "removed" | "context";
@@ -41,7 +41,7 @@ export function DiffBlock(
   return (
     <div {...props} ref={[context.parts.root, props.ref]}>
       {
-        <OutputBlock
+        <Terminal
           maxLines={maxLines}
           onCopy={onCopy}
           copyText={diffBlockText(files)}
@@ -54,8 +54,8 @@ export function DiffBlock(
             )),
           ])}
         >
-          <OutputBlockTitle>{`Changes · +${added} −${removed}`}</OutputBlockTitle>
-        </OutputBlock>
+          <TerminalTitle>{`Changes · +${added} −${removed}`}</TerminalTitle>
+        </Terminal>
       }
     </div>
   );

@@ -1,17 +1,12 @@
 import { h, type Props, type Context } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
-import {
-  OutputBlock,
-  OutputBlockTitle,
-  outputWindow,
-  type OutputBlockLabels,
-} from "./output-block";
+import { Terminal, TerminalTitle, terminalWindow, type TerminalLabels } from "./terminal";
 
 export interface SearchFileGroup {
   path: string;
   matches: readonly { lineNumber: number; line: string }[];
 }
-export interface SearchResultsLabels extends OutputBlockLabels {
+export interface SearchResultsLabels extends TerminalLabels {
   /** The text shown when nothing matched. Defaults to "No results". */
   empty?: string;
   /** The header summary. Defaults to "Search · showing 3 / 40 · results truncated". */
@@ -69,7 +64,7 @@ export function SearchResults(props: SearchResultsProps, context: Context<typeof
     kind === "paths"
       ? props.paths.map((path) => <div ref={[context.parts.path]}>{path}</div>)
       : props.files.map((file) => {
-          const { head, tail, hidden } = outputWindow(file.matches.length, maxLines);
+          const { head, tail, hidden } = terminalWindow(file.matches.length, maxLines);
           return (
             <details open={true} ref={[context.parts.file]}>
               {[
@@ -97,7 +92,7 @@ export function SearchResults(props: SearchResultsProps, context: Context<typeof
   return (
     <div {...rest} ref={[context.parts.root, rest.ref]}>
       {
-        <OutputBlock
+        <Terminal
           rows={rows}
           copyText={searchResultsText(props)}
           maxLines={maxLines}
@@ -107,14 +102,14 @@ export function SearchResults(props: SearchResultsProps, context: Context<typeof
             empty: unwrap(labels)?.empty ?? "No results",
           }))}
         >
-          <OutputBlockTitle>
+          <TerminalTitle>
             {derived(
               () =>
                 unwrap(labels)?.summary?.(shown, total, truncated) ??
                 `Search · showing ${shown} / ${total}${truncated ? " · results truncated" : ""}`,
             )}
-          </OutputBlockTitle>
-        </OutputBlock>
+          </TerminalTitle>
+        </Terminal>
       }
     </div>
   );

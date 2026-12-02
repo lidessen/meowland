@@ -1207,16 +1207,6 @@
       "source": "src/components/number-input.tsx"
     },
     {
-      "name": "output-block",
-      "symbol": "OutputBlock",
-      "source": "src/components/output-block.tsx"
-    },
-    {
-      "name": "output-block-title",
-      "symbol": "OutputBlockTitle",
-      "source": "src/components/output-block.tsx"
-    },
-    {
       "name": "page",
       "symbol": "Page",
       "source": "src/components/page.tsx"
@@ -2012,9 +2002,14 @@
       "source": "src/components/task-list.tsx"
     },
     {
-      "name": "terminal-block",
-      "symbol": "TerminalBlock",
-      "source": "src/components/terminal-block.tsx"
+      "name": "terminal",
+      "symbol": "Terminal",
+      "source": "src/components/terminal.tsx"
+    },
+    {
+      "name": "terminal-title",
+      "symbol": "TerminalTitle",
+      "source": "src/components/terminal.tsx"
     },
     {
       "name": "text",
@@ -2242,6 +2237,31 @@
       "component": "prompt-input",
       "kind": "missing-controller",
       "detail": "createPromptInputController"
+    },
+    {
+      "component": "terminal",
+      "kind": "literal-copy",
+      "detail": "fallback: \"Completed\""
+    },
+    {
+      "component": "terminal",
+      "kind": "literal-copy",
+      "detail": "fallback: \"Exit code ${exitCode}\""
+    },
+    {
+      "component": "terminal",
+      "kind": "literal-copy",
+      "detail": "fallback: \"Running\""
+    },
+    {
+      "component": "terminal",
+      "kind": "literal-copy",
+      "detail": "fallback: \"Signal ${exitSignal}\""
+    },
+    {
+      "component": "terminal",
+      "kind": "literal-copy",
+      "detail": "fallback: \"Unknown exit status\""
     }
   ]
 }

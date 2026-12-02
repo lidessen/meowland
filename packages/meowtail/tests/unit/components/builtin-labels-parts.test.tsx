@@ -30,7 +30,6 @@ import {
   NumberInput,
   NumberInputDecrement,
   NumberInputIncrement,
-  OutputBlock,
   Pagination,
   Popover,
   PopoverClose,
@@ -40,7 +39,7 @@ import {
   SearchResults,
   Badge,
   TaskList,
-  TerminalBlock,
+  Terminal,
   Toast,
   ToastClose,
   WebBlock,
@@ -183,10 +182,8 @@ test("block, list and form copy come from labels", () => {
   );
   expect(read({ showing: (shown, total) => `${shown} of ${total}` })).toContain("1 of 9");
 
-  expect(html(<OutputBlock rows={[]} copyText="" />)).toContain("No content");
-  expect(html(<OutputBlock rows={[]} copyText="" labels={{ empty: "Blank" }} />)).toContain(
-    "Blank",
-  );
+  expect(html(<Terminal rows={[]} copyText="" />)).toContain("No content");
+  expect(html(<Terminal rows={[]} copyText="" labels={{ empty: "Blank" }} />)).toContain("Blank");
   expect(html(<SearchResults kind="paths" paths={[]} total={0} />)).toContain("No results");
   expect(
     html(<SearchResults kind="paths" paths={[]} total={0} labels={{ empty: "Nothing found" }} />),
@@ -195,10 +192,10 @@ test("block, list and form copy come from labels", () => {
   expect(html(<WebBlock kind="search" sources={[]} labels={{ empty: "No pages" }} />)).toContain(
     "No pages",
   );
-  expect(html(<TerminalBlock command="ls" running />)).toContain("Waiting for output");
-  expect(html(<TerminalBlock command="ls" exitCode={2} />)).toContain("Exit code 2");
+  expect(html(<Terminal command="ls" running />)).toContain("Waiting for output");
+  expect(html(<Terminal command="ls" exitCode={2} />)).toContain("Exit code 2");
   const terminal = html(
-    <TerminalBlock
+    <Terminal
       command="ls"
       exitCode={2}
       labels={{ exitCode: (code) => `Failed with ${code}`, empty: "Silent" }}

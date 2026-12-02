@@ -762,7 +762,6 @@ export {
   type ToastCloseState,
   type ToastActionState,
 } from "./toast";
-export { TerminalBlock, type TerminalBlockLabels, type TerminalBlockProps } from "./terminal-block";
 export {
   ReadBlock,
   type ReadBlockProps,
@@ -948,12 +947,12 @@ export {
 } from "./window-title-bar";
 export { ItemGroup, type ItemGroupProps } from "./item-group";
 export {
-  OutputBlock,
-  OutputBlockTitle,
-  type OutputBlockProps,
-  type OutputBlockLabels,
-  type OutputBlockTitleProps,
-} from "./output-block";
+  Terminal,
+  TerminalTitle,
+  type TerminalProps,
+  type TerminalLabels,
+  type TerminalTitleProps,
+} from "./terminal";
 export {
   ResourceCard,
   resourceCardOptions,

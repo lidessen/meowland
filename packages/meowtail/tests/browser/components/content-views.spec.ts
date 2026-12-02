@@ -44,7 +44,7 @@ test("output folds preserve terminal tail and copy full raw payload", async ({
   await grantClipboard(context, browserName);
   await page.goto("/canvas.html?story=output-blocks");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
-  const terminal = page.locator('[data-slot="terminal-block"]');
+  const terminal = page.locator('[data-slot="terminal"]');
   const fold = terminal.locator("details").first();
   await expect(fold).toHaveJSProperty("open", false);
   await expect(terminal.getByText("case 24: passed", { exact: true })).toBeVisible();

@@ -4846,82 +4846,6 @@
     "examples": ["number-input", "numeric-controls"]
   },
   {
-    "name": "output-block",
-    "symbol": "OutputBlock",
-    "description": "",
-    "status": "Beta",
-    "parts": ["root", "header", "title", "actions", "body", "line", "fold", "toggle", "feedback"],
-    "options": {},
-    "dataAttributes": [
-      "data-error",
-      "data-fold-closed",
-      "data-fold-open",
-      "data-output-wrap",
-      "data-pending"
-    ],
-    "props": [
-      {
-        "name": "rows",
-        "type": "MaybeSignal<readonly Child[]>",
-        "optional": false,
-        "liveness": "signal"
-      },
-      {
-        "name": "copyText",
-        "type": "MaybeSignal<string>",
-        "optional": false,
-        "liveness": "signal"
-      },
-      {
-        "name": "maxLines",
-        "type": "number",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "wrap",
-        "type": "boolean",
-        "optional": true,
-        "description": "Wrap prose-like tool output; code and terminal output keep their existing horizontal scroll.",
-        "default": "false",
-        "liveness": "unknown"
-      },
-      {
-        "name": "onCopy",
-        "type": "(text: string) => Promise<void>",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "stickToEnd",
-        "type": "boolean",
-        "optional": true,
-        "description": "Follow appended log output until the reader scrolls away.",
-        "default": "false",
-        "liveness": "unknown"
-      },
-      {
-        "name": "scrollHeader",
-        "type": "boolean",
-        "optional": true,
-        "description": "A long command header can scroll independently of the output body.",
-        "default": "false",
-        "liveness": "unknown"
-      },
-      {
-        "name": "labels",
-        "type": "MaybeSignal<OutputBlockLabels>",
-        "optional": true,
-        "description": "Live accessible name, copy button text and copy feedback.",
-        "liveness": "signal"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": ["output-blocks"]
-  },
-  {
     "name": "page",
     "symbol": "Page",
     "description": "A content page inside an existing host region. Compose the page from its children in reading order: an identity block (`PageHeading` with `PageEyebrow` above a `PageHeader`, or a bare `PageHeader`), then `PageToolbar` and `PageNotice` when needed, then the content. The page owns the vertical rhythm between those regions. It creates no viewport and owns no scrolling; `PageFrame` stays the frame primitive for shells and dialogs.",
@@ -7570,12 +7494,20 @@
     "examples": ["task-list", "task-list-claims"]
   },
   {
-    "name": "terminal-block",
-    "symbol": "TerminalBlock",
-    "description": "A command and its output, with the exit status.",
+    "name": "terminal",
+    "symbol": "Terminal",
+    "description": "",
     "status": "Beta",
     "parts": [
       "root",
+      "header",
+      "title",
+      "actions",
+      "body",
+      "line",
+      "fold",
+      "toggle",
+      "feedback",
       "prompt",
       "promptLine",
       "cwd",
@@ -7589,35 +7521,35 @@
     "dataAttributes": [
       "data-ansi-bold",
       "data-ansi-color",
+      "data-error",
+      "data-fold-closed",
+      "data-fold-open",
+      "data-output-wrap",
+      "data-pending",
       "data-status",
       "data-terminal-body",
       "data-terminal-error"
     ],
     "props": [
       {
-        "name": "labels",
-        "type": "MaybeSignal<TerminalBlockLabels>",
-        "optional": true,
-        "description": "Live built-in copy: the run state, the empty output and the output block's own text.",
-        "liveness": "signal"
-      },
-      {
         "name": "command",
         "type": "string",
-        "optional": false,
+        "optional": true,
+        "description": "A command line. With it the terminal shows the prompt, the run state and the exit status.",
         "liveness": "unknown"
       },
       {
         "name": "cwd",
         "type": "string",
         "optional": true,
+        "description": "The directory the command ran in; the prompt shows its last segment.",
         "liveness": "unknown"
       },
       {
         "name": "output",
         "type": "MaybeSignal<string>",
         "optional": true,
-        "description": "A Signal streams new output without remounting the terminal.",
+        "description": "Terminal text with basic SGR styling. A Signal streams new output without remounting.",
         "default": "\"\"",
         "liveness": "signal"
       },
@@ -7625,6 +7557,7 @@
         "name": "running",
         "type": "boolean",
         "optional": true,
+        "description": "The command is still running.",
         "default": "false",
         "liveness": "unknown"
       },
@@ -7638,7 +7571,22 @@
         "name": "signal",
         "type": "string",
         "optional": true,
+        "description": "The signal that ended the command, such as \"TERM\".",
         "liveness": "unknown"
+      },
+      {
+        "name": "rows",
+        "type": "MaybeSignal<readonly Child[]>",
+        "optional": true,
+        "description": "Output as ready rows, for output that is not terminal text. Takes the place of `output`.",
+        "liveness": "signal"
+      },
+      {
+        "name": "copyText",
+        "type": "MaybeSignal<string>",
+        "optional": true,
+        "description": "What copying puts on the clipboard. Defaults to `output`.",
+        "liveness": "signal"
       },
       {
         "name": "maxLines",
@@ -7647,9 +7595,11 @@
         "liveness": "unknown"
       },
       {
-        "name": "copyText",
-        "type": "string",
+        "name": "wrap",
+        "type": "boolean",
         "optional": true,
+        "description": "Wrap prose-like tool output; code and terminal output keep their existing horizontal scroll.",
+        "default": "false",
         "liveness": "unknown"
       },
       {
@@ -7657,12 +7607,35 @@
         "type": "(text: string) => Promise<void>",
         "optional": true,
         "liveness": "unknown"
+      },
+      {
+        "name": "stickToEnd",
+        "type": "boolean",
+        "optional": true,
+        "description": "Follow appended log output until the reader scrolls away.",
+        "default": "false",
+        "liveness": "unknown"
+      },
+      {
+        "name": "scrollHeader",
+        "type": "boolean",
+        "optional": true,
+        "description": "A long command header can scroll independently of the output body.",
+        "default": "false",
+        "liveness": "unknown"
+      },
+      {
+        "name": "labels",
+        "type": "MaybeSignal<TerminalLabels>",
+        "optional": true,
+        "description": "Live accessible name, copy button text and copy feedback.",
+        "liveness": "signal"
       }
     ],
     "extends": ["Props"],
     "behaviors": [],
     "keyboard": [],
-    "examples": ["terminal-states"]
+    "examples": ["output-blocks", "terminal-states"]
   },
   {
     "name": "text",

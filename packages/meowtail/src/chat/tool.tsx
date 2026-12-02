@@ -9,7 +9,7 @@ import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Fragment } from "meowjsx";
 import { Icon, type IconName } from "../icons/icon";
 import { Button } from "../components/button";
-import { OutputBlock, OutputBlockTitle } from "../components/output-block";
+import { Terminal, TerminalTitle } from "../components/terminal";
 import { workStatusLabel } from "../shared/work-status";
 import { StatusDot, type WorkStatus } from "../components/status-dot";
 
@@ -113,7 +113,7 @@ export function Tool(
   const interactive = reveals || onActivate !== undefined;
   const payload = (kind: "input" | "output", text: MaybeSignal<string | undefined> | undefined) => (
     <div hidden={derived(() => unwrap(text) === undefined)} ref={parts[kind]}>
-      <OutputBlock
+      <Terminal
         rows={derived(() => {
           const value = unwrap(text);
           return value === undefined || value === ""
@@ -124,8 +124,8 @@ export function Tool(
         maxLines={maxLines}
         wrap
       >
-        <OutputBlockTitle>{derived(() => copy.value[kind])}</OutputBlockTitle>
-      </OutputBlock>
+        <TerminalTitle>{derived(() => copy.value[kind])}</TerminalTitle>
+      </Terminal>
     </div>
   );
   const hasBody =

@@ -4,7 +4,7 @@ import { createWebRenderer } from "meowjsx/web";
 import { themeAttributes } from "meowcss";
 import { createMeowtail } from "../../../src/registry/factory";
 import { standardOptions, standardTheme } from "../../../src/theme";
-import { TerminalBlock } from "../../../src/components/terminal-block";
+import { Terminal } from "../../../src/components/terminal";
 import { CodeBlock } from "../../../src/components/code-block";
 import { ReadBlock } from "../../../src/components/read-block";
 import { DiffBlock } from "../../../src/components/diff-block";
@@ -33,7 +33,7 @@ renderer.render(
     >
       Append output
     </button>
-    <TerminalBlock
+    <Terminal
       id="stream-terminal"
       command={Array.from({ length: 20 }, (_, index) => `step ${index + 1}`).join("\n")}
       output={output}
@@ -52,7 +52,7 @@ renderer.render(
     >
       Start output
     </button>
-    <TerminalBlock id="empty-terminal" command="run" output={emptyOutput} running />
+    <Terminal id="empty-terminal" command="run" output={emptyOutput} running />
     <CodeBlock code="A deliberately long code line that should overflow horizontally instead of changing the source." />
     <ReadBlock lines={[{ number: 1, text: "Read content" }]} />
     <DiffBlock

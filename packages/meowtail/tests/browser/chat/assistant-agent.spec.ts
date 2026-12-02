@@ -11,7 +11,7 @@ test("tool payload updates preserve the native disclosures, focused summary and 
   const part = page.locator('[data-assistant-part-id="inspect-tool"]');
   const tool = part.locator('[data-slot="tool"]');
   const output = part.locator('[data-slot="tool-output"]');
-  const fold = output.locator('[data-slot="output-block-fold"]');
+  const fold = output.locator('[data-slot="terminal-fold"]');
   const summary = fold.locator("summary");
   await expect(tool).toHaveAttribute("open", "");
   await summary.click();

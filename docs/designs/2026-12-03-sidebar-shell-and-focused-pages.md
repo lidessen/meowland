@@ -164,3 +164,59 @@ keeps its phone drawer and its `matchMedia` query, now commented as waiting for 
 `margin-inline: auto` as structure, so inside the region beside the navigation the form would leave
 a gap after the navigation column. The block caps the form's own `max-width` at the `content`
 measure instead, which keeps the start edge it shares with the header and the navigation.
+
+## Follow-up: icon mode replaces NavigationRail
+
+Accepted by the maintainer on 2026-12-03. The first change left `sidebar-03` on `NavigationRail`
+because icon mode was missing. This follow-up adds icon mode with shadcn's behaviour and retires
+the rail, so there is one component for the job.
+
+**`Sidebar collapsible="icon"`:**
+
+- Collapsing narrows the sidebar to the icon column. `defaultOpen={false}` on the provider starts
+  it as a rail.
+- **Behaviour follows shadcn:**
+  - The trigger, or the agent `toggle` action, expands and collapses it.
+  - Collapsed items show their label in a tooltip.
+  - The rail's hover and focus overlay expansion is not kept.
+- **Collapsed presentation:**
+  - `SidebarMenuButton` keeps its accessible name through its existing `aria-labelledby` and
+    shows the label in the shared `Tooltip`. The tooltip does not add `aria-describedby` with the
+    same text.
+  - A menu button without a `SidebarMenuIcon` warns in development when its sidebar is
+    `collapsible="icon"`.
+  - `SidebarGroupLabel`, `SidebarMenuDescription`, `SidebarMenuMeta` and `SidebarSearch` are
+    hidden.
+  - `SidebarMenuBadge` shrinks to a dot on the icon, keeping its text as the accessible name.
+    This covers the rail's `dot` markers.
+  - `SidebarHeader` and `SidebarFooter` keep only their leading icon or avatar, by theme rule.
+- **Compact:** still the drawer, fully expanded.
+- **Rail mapping:**
+
+  | NavigationRail                  | Replacement                                     |
+  | ------------------------------- | ----------------------------------------------- |
+  | `expanded`                      | provider `open` / `defaultOpen`                 |
+  | brand                           | `SidebarHeader`                                 |
+  | sections and section labels     | `SidebarGroup` and `SidebarGroupLabel`          |
+  | section shortcut                | a `Kbd` inside `SidebarGroupLabel`              |
+  | items, icon, label, meta, `dot` | `SidebarMenuButton` and its parts, badge as dot |
+  | footer                          | `SidebarFooter`                                 |
+
+- **Retire `NavigationRail`:** its parts, theme fragment, options, stories, fixtures and tests
+  go away. Their coverage moves to Sidebar icon-mode stories and tests. The audit lists the
+  retired names.
+
+**Trigger placement:** blocks put `SidebarTrigger` at the start of the page header, before the
+title, as shadcn does. This applies to `sidebar-02`, `sidebar-03` and `chat-02`.
+
+**Checks:**
+
+- Unit tests:
+  - Icon mode state, the dot badge and the missing-icon warning.
+- Browser tests, at 390, 768 and 1280:
+  - Collapsed items keep their accessible names and show tooltips on hover and focus.
+  - The trigger expands and collapses the rail.
+  - The block-source test drops the `sidebar-03` exception, so no block uses `matchMedia`.
+- Screenshot comparisons:
+  - `sidebar-03` against its current render, at both widths.
+  - `sidebar-02` and `chat-02` for the trigger move.

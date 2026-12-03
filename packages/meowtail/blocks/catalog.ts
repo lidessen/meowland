@@ -110,7 +110,8 @@ export const blocks: readonly BlockDefinition[] = [
   {
     name: "sidebar-01",
     title: "Workbench with grouped navigation",
-    description: "Grouped navigation and a main content region.",
+    description:
+      "Grouped navigation in a sidebar that opens as a drawer when narrow, and a main content region.",
     category: "sidebar",
     height: 640,
     host: "Supply the navigation groups, the active destination, the header actions and the main content.",

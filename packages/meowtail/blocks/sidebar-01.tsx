@@ -58,7 +58,7 @@ export function WorkbenchOverview() {
       navigation={workbenchNavigation}
       activeId="overview"
     >
-      <Page>
+      <Page width="full">
         <PageHeader>
           <PageHeaderCopy>
             <PageHeaderTitle>Overview</PageHeaderTitle>

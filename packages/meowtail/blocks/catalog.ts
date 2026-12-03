@@ -432,7 +432,8 @@ export const blocks: readonly BlockDefinition[] = [
   {
     name: "docs-01",
     title: "Documentation layout",
-    description: "Documentation navigation, content and outline.",
+    description:
+      "Documentation navigation in a drawer when narrow, content, and an outline beside it or above it.",
     category: "docs",
     height: 640,
     host: "Supply the navigation and outline groups, the active page, and the page content.",

@@ -68,8 +68,15 @@ export const DocsShellBlockStory = defineStory({
   groupOrder: 110,
   variant: "Navigation, content and outline",
   description:
-    "DocsShell: a site bar, navigation groups, one page of content and an outline of its sections.",
-  covers: ["DocsShell", "NavigationData", "PageHeader", "Section"],
+    "DocsShell: a site bar, navigation in a sidebar that opens as a drawer when narrow, one page of content and an outline of its sections beside the content or above it.",
+  covers: [
+    "DocsShell",
+    "SidebarProvider",
+    "RegionLayout",
+    "NavigationData",
+    "PageHeader",
+    "Section",
+  ],
   render: () => (
     <BlockFrame>
       <AuthenticationGuide />

@@ -32,6 +32,7 @@ export function AuthenticationGuide() {
       outlineLabel="On this page"
       outline={[
         {
+          label: "On this page",
           items: [
             { id: "create", label: "Create a key", href: "#create" },
             { id: "rotate", label: "Rotate a key", href: "#rotate" },

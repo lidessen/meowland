@@ -16,6 +16,7 @@ import {
   ItemTitle,
   Page,
   PageEyebrow,
+  PageFrame,
   PageHeader,
   PageHeaderActions,
   PageHeaderCopy,
@@ -335,5 +336,61 @@ export const PageLongContentStory = defineStory({
         </Section>
       </Page>
     </Container>
+  ),
+});
+
+const focusedFrame = {
+  height: "min(360px, var(--workshop-story-height))",
+  border: "1px solid var(--ui-line-edge)",
+  borderRadius: "var(--ui-radius-card)",
+  overflow: "hidden",
+};
+
+export const PageFocusedStory = defineStory({
+  id: "page-focused",
+  title: "Page · Focused page centered in its space",
+  group: "Pages and layout",
+  groupOrder: 10,
+  component: "Page",
+  variant: "align center",
+  description:
+    "A page with one focused task centers its column on the block axis of the frame it sits in. A column taller than the frame starts at the top and scrolls with the frame instead of being clipped.",
+  covers: ["align center", "focused task", "tall content stays reachable"],
+  render: () => (
+    <div style={{ display: "grid", gap: "var(--ui-space-section)" }}>
+      <div style={focusedFrame}>
+        <PageFrame variant="page" scrollOwner="layout">
+          <Page align="center" width="narrow">
+            <Section titled>
+              <SectionHeader>
+                <SectionTitle>Nothing here yet</SectionTitle>
+                <SectionDescription>
+                  Create a project to start tracking work with your team.
+                </SectionDescription>
+              </SectionHeader>
+              <SectionActions>
+                <Button variant="solid">Create project</Button>
+              </SectionActions>
+            </Section>
+          </Page>
+        </PageFrame>
+      </div>
+      <div style={focusedFrame}>
+        <PageFrame variant="page" scrollOwner="layout">
+          <Page align="center" width="narrow">
+            <Section titled>
+              <SectionHeader>
+                <SectionTitle>A column taller than the frame</SectionTitle>
+              </SectionHeader>
+              <SectionContent>
+                {Array.from({ length: 14 }, (_, index) => (
+                  <p>Line {index + 1} stays reachable by scrolling the frame.</p>
+                ))}
+              </SectionContent>
+            </Section>
+          </Page>
+        </PageFrame>
+      </div>
+    </div>
   ),
 });

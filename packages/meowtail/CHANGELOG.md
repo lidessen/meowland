@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- New `Page align`: `"start"` (the default) or `"center"`, written as `data-option-page-align`. A
+  centered page fills the block size it is given and centers its column in it with auto margins, so
+  a card taller than the space starts at the top and scrolls instead of being clipped. `login-01`
+  and `status-01` use it, and `settings-01` caps its form at the content measure.
+
 - New `SidebarProvider`, `SidebarInset` and `SidebarTrigger`, and `Sidebar collapsible`
   (`"offcanvas"` by default, or `"none"`): an application shell that owns whether the sidebar is
   open and whether it is compact. Compact is the provider's own width against the theme's 768px

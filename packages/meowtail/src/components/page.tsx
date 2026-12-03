@@ -1,11 +1,14 @@
 import { h, type Props, type Context } from "meowjsx";
+import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { Container } from "./container";
+import { pageOptions } from "./page.options";
+export { pageOptions } from "./page.options";
 import { sectionLevelContext } from "./heading-level";
 import { createPartScope, type PartProps } from "../internal/part-scope";
 
 export type PageWidth = "narrow" | "content" | "wide" | "full";
 
-export interface PageProps extends Props {
+export interface PageProps extends Props, ThemedProps<typeof pageOptions> {
   title?: never;
   description?: never;
   actions?: never;
@@ -30,7 +33,9 @@ const page = createPartScope<Context<typeof Page>["parts"]>("Page");
  * order: an identity block (`PageHeading` with `PageEyebrow` above a `PageHeader`, or a bare
  * `PageHeader`), then `PageToolbar` and `PageNotice` when needed, then the content. The page
  * owns the vertical rhythm between those regions. It creates no viewport and owns no scrolling;
- * `PageFrame` stays the frame primitive for shells and dialogs.
+ * `PageFrame` stays the frame primitive for shells and dialogs. `align="center"` centers the
+ * column on the block axis for a page with one focused task (sign in, not found, an error, an empty
+ * workspace); it fills the space it is given and never clips a column taller than that space.
  */
 export function Page(
   { width = "content", className, children, ...props }: PageProps,
@@ -55,6 +60,7 @@ export function Page(
 Page.meta = {
   name: "page",
   parts: ["root", "heading", "eyebrow", "toolbar", "notice", "content"],
+  style: defineStyleProps(pageOptions, { defaults: { align: "start" } }),
 } as const;
 
 /** The identity block: an optional `PageEyebrow` above a `PageHeader`. */

@@ -901,6 +901,7 @@ export {
   PageHeading,
   PageNotice,
   PageToolbar,
+  pageOptions,
   type PageProps,
   type PageWidth,
 } from "./page";

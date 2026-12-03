@@ -4817,10 +4817,15 @@
   {
     "name": "page",
     "symbol": "Page",
-    "description": "A content page inside an existing host region. Compose the page from its children in reading order: an identity block (`PageHeading` with `PageEyebrow` above a `PageHeader`, or a bare `PageHeader`), then `PageToolbar` and `PageNotice` when needed, then the content. The page owns the vertical rhythm between those regions. It creates no viewport and owns no scrolling; `PageFrame` stays the frame primitive for shells and dialogs.",
+    "description": "A content page inside an existing host region. Compose the page from its children in reading order: an identity block (`PageHeading` with `PageEyebrow` above a `PageHeader`, or a bare `PageHeader`), then `PageToolbar` and `PageNotice` when needed, then the content. The page owns the vertical rhythm between those regions. It creates no viewport and owns no scrolling; `PageFrame` stays the frame primitive for shells and dialogs. `align=\"center\"` centers the column on the block axis for a page with one focused task (sign in, not found, an error, an empty workspace); it fills the space it is given and never clips a column taller than that space.",
     "status": "Beta",
     "parts": ["root", "heading", "eyebrow", "toolbar", "notice", "content"],
-    "options": {},
+    "options": {
+      "align": {
+        "values": ["start", "center"],
+        "default": "start"
+      }
+    },
     "props": [
       {
         "name": "width",
@@ -4837,10 +4842,10 @@
         "liveness": "unknown"
       }
     ],
-    "extends": ["Props"],
+    "extends": ["Props", "ThemedProps<typeof pageOptions>"],
     "behaviors": [],
     "keyboard": [],
-    "examples": ["page", "page-long-content"]
+    "examples": ["page", "page-long-content", "page-focused"]
   },
   {
     "name": "page-frame",

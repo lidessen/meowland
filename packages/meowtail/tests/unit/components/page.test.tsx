@@ -74,7 +74,7 @@ test("Page arranges the identity block, toolbar, notice and content column", () 
       </Section>
     </Page>,
   );
-  expect(html).toContain('<div class="host-page" data-slot="page">');
+  expect(html).toContain('<div class="host-page" data-slot="page" data-option-page-align="start">');
   for (const part of [
     "page",
     "page-heading",
@@ -236,4 +236,12 @@ test("the standard theme paints every page part with the shared spacing step", (
   ])
     expect(standardTheme.cssText).toContain(`data-slot="${part}"`);
   expect(standardTheme.cssText).toContain(uiTokens.space.section.name);
+});
+
+test("Page align is a style option that defaults to start", () => {
+  const html = web().renderToHtml(<Page>Content</Page>);
+  expect(html).toContain('data-option-page-align="start"');
+  const centered = web().renderToHtml(<Page align="center">Content</Page>);
+  expect(centered).toContain('data-option-page-align="center"');
+  expect(centered).not.toContain(' align="center"');
 });

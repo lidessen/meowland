@@ -1,5 +1,4 @@
-import { h, type Child, type ComponentRenderContext } from "meowjsx";
-import { mapSignal, signal } from "meowjsx/signal";
+import { h } from "meowjsx";
 import {
   Alert,
   AlertActions,
@@ -17,9 +16,6 @@ import {
   CollapsibleSummary,
   ComposerPanel,
   Conversation,
-  Drawer,
-  DrawerContent,
-  DrawerTrigger,
   Icon,
   Inline,
   Menu,
@@ -43,13 +39,16 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarHeader,
+  SidebarInset,
   SidebarMenu,
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuIcon,
   SidebarMenuItem,
   SidebarMenuLabel,
+  SidebarProvider,
   SidebarSearch,
+  SidebarTrigger,
   Text,
 } from "meowtail";
 
@@ -153,7 +152,7 @@ function AppSidebar(props: { activeId: string }) {
   );
 }
 
-function Page(props: { navigation: Child }) {
+function Page() {
   return (
     <PageFrame variant="workspace">
       <PageFrameHeader>
@@ -165,12 +164,10 @@ function Page(props: { navigation: Child }) {
             </AppBarStatus>
           </AppBarIdentity>
           <AppBarActions>
-            {[
-              <Button variant="quiet" size="small">
-                Reconnect
-              </Button>,
-              props.navigation,
-            ]}
+            <Button variant="quiet" size="small">
+              Reconnect
+            </Button>
+            <SidebarTrigger aria-label="Toggle navigation" />
           </AppBarActions>
         </AppBar>
       </PageFrameHeader>
@@ -231,63 +228,16 @@ function Page(props: { navigation: Child }) {
 
 /**
  * An app shell: a sidebar with collapsible groups, a search field and an account menu, beside a
- * conversation page. On a narrow screen the sidebar moves into a drawer behind a menu button.
+ * conversation page. The sidebar collapses behind a toggle; when the shell is narrow the same
+ * sidebar opens as a drawer.
  */
-export function SidebarWithSearch(_props: unknown, context: ComponentRenderContext) {
-  const compact = signal(false);
-  const open = signal(false);
-  const query =
-    typeof window !== "undefined" && window.matchMedia
-      ? window.matchMedia("(max-width: 720px)")
-      : undefined;
-  if (query) {
-    const sync = () => {
-      compact.value = query.matches;
-      if (!query.matches) open.value = false;
-    };
-    sync();
-    query.addEventListener("change", sync);
-    context.onCleanup(() => query.removeEventListener("change", sync));
-  }
-  const menu = (
-    <Drawer
-      open={open}
-      onOpenChange={(next) => {
-        open.value = next;
-      }}
-    >
-      <DrawerTrigger
-        render={(bindings) => (
-          <Button
-            {...bindings}
-            variant="quiet"
-            size="icon"
-            aria-label="Open navigation"
-            hidden={mapSignal(compact, (value) => !value)}
-          >
-            <Icon name="menu" />
-          </Button>
-        )}
-      />
-      <DrawerContent aria-label="Navigation">
-        <AppSidebar activeId="desk" />
-      </DrawerContent>
-    </Drawer>
-  );
+export function SidebarWithSearch() {
   return (
-    <div style={{ display: "flex", height: "100%", minHeight: 0 }}>
-      <div
-        style={{
-          display: mapSignal(compact, (value) => (value ? "none" : "block")),
-          flex: "0 0 248px",
-          minWidth: 0,
-        }}
-      >
-        <AppSidebar activeId="desk" />
-      </div>
-      <div style={{ flex: "1 1 0", minWidth: 0, minHeight: 0 }}>
-        <Page navigation={menu} />
-      </div>
-    </div>
+    <SidebarProvider>
+      <AppSidebar activeId="desk" />
+      <SidebarInset>
+        <Page />
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

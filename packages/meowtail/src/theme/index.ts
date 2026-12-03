@@ -93,7 +93,6 @@ import { statusDotStyles } from "./components/status-dot.styles";
 import { statusStyles } from "./components/status.styles";
 import { processGroupStyles } from "./components/process-group.styles";
 import { workCardStyles } from "./components/work-card.styles";
-import { navigationRailStyles } from "./components/navigation-rail.styles";
 import { detailSectionStyles } from "./components/detail-section.styles";
 import { timelineStyles } from "./components/timeline.styles";
 import { entryStyles } from "./components/entry.styles";
@@ -168,7 +167,6 @@ export const standardThemeStyles = [
   statusStyles,
   processGroupStyles,
   workCardStyles,
-  navigationRailStyles,
   detailSectionStyles,
   timelineStyles,
   entryStyles,

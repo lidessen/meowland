@@ -8,17 +8,6 @@ import { AssistantView } from "../../../src/chat/assistant";
 import { AssistantQuestionView } from "../../../src/chat/assistant-question";
 import { Tool } from "../../../src/chat/tool";
 import {
-  NavigationRail,
-  NavigationRailDrawer,
-  NavigationRailItem,
-  NavigationRailItemIcon,
-  NavigationRailItemLabel,
-  NavigationRailSection,
-  NavigationRailSectionLabel,
-  NavigationRailSectionShortcut,
-  NavigationRailSectionItems,
-} from "../../../src/components/navigation-rail";
-import {
   ProcessGroup,
   ProcessGroupBody,
   ProcessGroupStatus,
@@ -104,55 +93,6 @@ test("work card is one native button with a status dot and an open affordance", 
   expect(html).toContain('data-status="returned"');
   expect(html).toContain("1 outcome linked");
   expect(html).toContain("Details");
-});
-
-test("rail items are routes or actions and keep the current location semantic", () => {
-  const route = renderToHtml(
-    <NavigationRailItem current render={(props) => <a {...props} href="/records" />}>
-      <NavigationRailItemIcon>i</NavigationRailItemIcon>
-      <NavigationRailItemLabel>Memory and knowledge</NavigationRailItemLabel>
-    </NavigationRailItem>,
-  );
-  expect(route.startsWith("<a")).toBe(true);
-  expect(route).toContain('aria-current="page"');
-  expect(route).toContain('data-current=""');
-  const action = renderToHtml(
-    <NavigationRailItem>
-      <NavigationRailItemIcon>i</NavigationRailItemIcon>
-      <NavigationRailItemLabel>Settings</NavigationRailItemLabel>
-    </NavigationRailItem>,
-  );
-  expect(action.startsWith("<button")).toBe(true);
-  expect(action).not.toContain("aria-current");
-});
-
-test("rail section folds into a shortcut while keeping all destinations in the document", () => {
-  const html = renderToHtml(
-    <NavigationRail aria-label="Main navigation">
-      <NavigationRailDrawer>
-        <NavigationRailSection>
-          <NavigationRailSectionLabel id="extensions-label">Extensions</NavigationRailSectionLabel>
-          <NavigationRailSectionShortcut>
-            <NavigationRailItem render={(props) => <a {...props} href="/extensions" />}>
-              Extensions
-            </NavigationRailItem>
-          </NavigationRailSectionShortcut>
-          <NavigationRailSectionItems>
-            <NavigationRailItem
-              render={(props) => <a {...props} href="/extensions?view=channels" />}
-            >
-              Communication
-            </NavigationRailItem>
-          </NavigationRailSectionItems>
-        </NavigationRailSection>
-      </NavigationRailDrawer>
-    </NavigationRail>,
-  );
-  expect(html).toContain('aria-label="Main navigation"');
-  expect(html).toContain('href="/extensions"');
-  expect(html).toContain('href="/extensions?view=channels"');
-  expect(html).toContain('role="group"');
-  expect(html).toContain('aria-labelledby="extensions-label"');
 });
 
 test("process disclosures follow signal changes and retain native interaction when omitted", async () => {

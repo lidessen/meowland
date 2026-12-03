@@ -130,20 +130,6 @@ export const MeowtailComponent = {
   ProcessGroup: "process-group",
   ProcessStep: "process-step",
   WorkCard: "work-card",
-  NavigationRail: "navigation-rail",
-  NavigationRailDrawer: "navigation-rail-drawer",
-  NavigationRailBrand: "navigation-rail-brand",
-  NavigationRailItems: "navigation-rail-items",
-  NavigationRailFooter: "navigation-rail-footer",
-  NavigationRailItem: "navigation-rail-item",
-  NavigationRailItemIcon: "navigation-rail-item-icon",
-  NavigationRailItemLabel: "navigation-rail-item-label",
-  NavigationRailItemMeta: "navigation-rail-item-meta",
-  NavigationRailItemIndicator: "navigation-rail-item-indicator",
-  NavigationRailSection: "navigation-rail-section",
-  NavigationRailSectionLabel: "navigation-rail-section-label",
-  NavigationRailSectionShortcut: "navigation-rail-section-shortcut",
-  NavigationRailSectionItems: "navigation-rail-section-items",
   DetailSection: "detail-section",
   DescriptionList: "description-list",
   DescriptionItem: "description-item",
@@ -294,20 +280,6 @@ export const meowtailComponents = [
   Components.ProcessGroup,
   Components.ProcessStep,
   Components.WorkCard,
-  Components.NavigationRail,
-  Components.NavigationRailDrawer,
-  Components.NavigationRailBrand,
-  Components.NavigationRailItems,
-  Components.NavigationRailFooter,
-  Components.NavigationRailItem,
-  Components.NavigationRailItemIcon,
-  Components.NavigationRailItemLabel,
-  Components.NavigationRailItemMeta,
-  Components.NavigationRailItemIndicator,
-  Components.NavigationRailSection,
-  Components.NavigationRailSectionLabel,
-  Components.NavigationRailSectionShortcut,
-  Components.NavigationRailSectionItems,
   Components.DetailSection,
   Components.Timeline,
   Components.TimelineItem,
@@ -536,56 +508,6 @@ declare module "meowjsx" {
       parts: ComponentParts<typeof import("../components/process-step").ProcessStep>;
     };
     "work-card": { parts: ComponentParts<typeof import("../components/work-card").WorkCard> };
-    "navigation-rail": {
-      parts: ComponentParts<typeof import("../components/navigation-rail").NavigationRail>;
-    };
-    "navigation-rail-drawer": {
-      parts: ComponentParts<typeof import("../components/navigation-rail").NavigationRailDrawer>;
-    };
-    "navigation-rail-brand": {
-      parts: ComponentParts<typeof import("../components/navigation-rail").NavigationRailBrand>;
-    };
-    "navigation-rail-items": {
-      parts: ComponentParts<typeof import("../components/navigation-rail").NavigationRailItems>;
-    };
-    "navigation-rail-footer": {
-      parts: ComponentParts<typeof import("../components/navigation-rail").NavigationRailFooter>;
-    };
-    "navigation-rail-item": {
-      parts: ComponentParts<typeof import("../components/navigation-rail").NavigationRailItem>;
-    };
-    "navigation-rail-item-icon": {
-      parts: ComponentParts<typeof import("../components/navigation-rail").NavigationRailItemIcon>;
-    };
-    "navigation-rail-item-label": {
-      parts: ComponentParts<typeof import("../components/navigation-rail").NavigationRailItemLabel>;
-    };
-    "navigation-rail-item-meta": {
-      parts: ComponentParts<typeof import("../components/navigation-rail").NavigationRailItemMeta>;
-    };
-    "navigation-rail-item-indicator": {
-      parts: ComponentParts<
-        typeof import("../components/navigation-rail").NavigationRailItemIndicator
-      >;
-    };
-    "navigation-rail-section": {
-      parts: ComponentParts<typeof import("../components/navigation-rail").NavigationRailSection>;
-    };
-    "navigation-rail-section-label": {
-      parts: ComponentParts<
-        typeof import("../components/navigation-rail").NavigationRailSectionLabel
-      >;
-    };
-    "navigation-rail-section-shortcut": {
-      parts: ComponentParts<
-        typeof import("../components/navigation-rail").NavigationRailSectionShortcut
-      >;
-    };
-    "navigation-rail-section-items": {
-      parts: ComponentParts<
-        typeof import("../components/navigation-rail").NavigationRailSectionItems
-      >;
-    };
     "detail-section": {
       parts: ComponentParts<typeof import("../components/detail-section").DetailSection>;
     };

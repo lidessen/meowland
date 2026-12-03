@@ -4355,322 +4355,6 @@
     "examples": ["select-states"]
   },
   {
-    "name": "navigation-rail",
-    "symbol": "NavigationRail",
-    "description": "A fixed-width application navigation rail whose drawer expands over adjacent content.",
-    "status": "Beta",
-    "parts": ["root"],
-    "options": {},
-    "props": [
-      {
-        "name": "expanded",
-        "type": "MaybeSignal<boolean>",
-        "optional": true,
-        "description": "Pins the drawer open; changes to a Signal remain live.",
-        "default": "false",
-        "liveness": "signal"
-      },
-      {
-        "name": "render",
-        "type": "PartRender<NavigationRailState>",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": ["icon-rail"]
-  },
-  {
-    "name": "navigation-rail-brand",
-    "symbol": "NavigationRailBrand",
-    "description": "",
-    "status": "Experimental",
-    "parts": ["root"],
-    "options": {},
-    "props": [
-      {
-        "name": "render",
-        "type": "PartRender",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": []
-  },
-  {
-    "name": "navigation-rail-drawer",
-    "symbol": "NavigationRailDrawer",
-    "description": "",
-    "status": "Experimental",
-    "parts": ["root"],
-    "options": {},
-    "dataAttributes": ["data-open"],
-    "props": [
-      {
-        "name": "render",
-        "type": "PartRender<NavigationRailState>",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": []
-  },
-  {
-    "name": "navigation-rail-footer",
-    "symbol": "NavigationRailFooter",
-    "description": "",
-    "status": "Experimental",
-    "parts": ["root"],
-    "options": {},
-    "props": [
-      {
-        "name": "render",
-        "type": "PartRender",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": []
-  },
-  {
-    "name": "navigation-rail-item",
-    "symbol": "NavigationRailItem",
-    "description": "A native button by default. Use render to supply a link or router element.",
-    "status": "Beta",
-    "parts": ["root"],
-    "options": {},
-    "dataAttributes": ["data-current", "data-dot"],
-    "props": [
-      {
-        "name": "current",
-        "type": "MaybeSignal<boolean>",
-        "optional": true,
-        "description": "Current page or location, not a selection in a collection.",
-        "default": "false",
-        "liveness": "signal"
-      },
-      {
-        "name": "dot",
-        "type": "MaybeSignal<\"warning\" | \"accent\" | undefined>",
-        "optional": true,
-        "description": "An attention marker shown in the compact rail.",
-        "liveness": "signal"
-      },
-      {
-        "name": "render",
-        "type": "PartRender<NavigationRailItemState>",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": []
-  },
-  {
-    "name": "navigation-rail-item-icon",
-    "symbol": "NavigationRailItemIcon",
-    "description": "",
-    "status": "Experimental",
-    "parts": ["root"],
-    "options": {},
-    "props": [
-      {
-        "name": "render",
-        "type": "PartRender",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": []
-  },
-  {
-    "name": "navigation-rail-item-indicator",
-    "symbol": "NavigationRailItemIndicator",
-    "description": "",
-    "status": "Experimental",
-    "parts": ["root"],
-    "options": {},
-    "props": [
-      {
-        "name": "render",
-        "type": "PartRender",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": []
-  },
-  {
-    "name": "navigation-rail-item-label",
-    "symbol": "NavigationRailItemLabel",
-    "description": "",
-    "status": "Experimental",
-    "parts": ["root"],
-    "options": {},
-    "props": [
-      {
-        "name": "render",
-        "type": "PartRender",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": []
-  },
-  {
-    "name": "navigation-rail-item-meta",
-    "symbol": "NavigationRailItemMeta",
-    "description": "",
-    "status": "Experimental",
-    "parts": ["root"],
-    "options": {
-      "tone": {
-        "values": ["neutral", "accent"],
-        "default": "neutral"
-      }
-    },
-    "props": [
-      {
-        "name": "render",
-        "type": "PartRender",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props", "ThemedProps<typeof navigationRailItemMetaOptions>"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": []
-  },
-  {
-    "name": "navigation-rail-items",
-    "symbol": "NavigationRailItems",
-    "description": "",
-    "status": "Experimental",
-    "parts": ["root"],
-    "options": {},
-    "props": [
-      {
-        "name": "render",
-        "type": "PartRender",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": []
-  },
-  {
-    "name": "navigation-rail-section",
-    "symbol": "NavigationRailSection",
-    "description": "A group of related destinations, with a compact shortcut supplied by its author.",
-    "status": "Beta",
-    "parts": ["root"],
-    "options": {},
-    "props": [
-      {
-        "name": "render",
-        "type": "PartRender",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": []
-  },
-  {
-    "name": "navigation-rail-section-items",
-    "symbol": "NavigationRailSectionItems",
-    "description": "",
-    "status": "Experimental",
-    "parts": ["root"],
-    "options": {},
-    "props": [
-      {
-        "name": "render",
-        "type": "PartRender",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": []
-  },
-  {
-    "name": "navigation-rail-section-label",
-    "symbol": "NavigationRailSectionLabel",
-    "description": "",
-    "status": "Experimental",
-    "parts": ["root"],
-    "options": {},
-    "props": [
-      {
-        "name": "render",
-        "type": "PartRender",
-        "optional": true,
-        "liveness": "unknown"
-      },
-      {
-        "name": "id",
-        "type": "MaybeSignal<string | undefined>",
-        "optional": true,
-        "liveness": "signal"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": []
-  },
-  {
-    "name": "navigation-rail-section-shortcut",
-    "symbol": "NavigationRailSectionShortcut",
-    "description": "",
-    "status": "Experimental",
-    "parts": ["root"],
-    "options": {},
-    "props": [
-      {
-        "name": "render",
-        "type": "PartRender",
-        "optional": true,
-        "liveness": "unknown"
-      }
-    ],
-    "extends": ["Props"],
-    "behaviors": [],
-    "keyboard": [],
-    "examples": []
-  },
-  {
     "name": "number-input",
     "symbol": "NumberInput",
     "description": "A native number control that commits a valid value on blur, Enter or a step.",
@@ -6488,7 +6172,7 @@
   {
     "name": "sidebar",
     "symbol": "Sidebar",
-    "description": "An application sidebar on the canvas: a `SidebarHeader`, an optional `SidebarSearch`, a scrolling body (usually a SidebarContent) and a pinned `SidebarFooter`. Compose the regions as direct children in any order; the sidebar lifts them out of its children by component identity and lays them around the body, so every other child scrolls with the body. A region wrapped in another element, Fragment or Signal throws in development. Inside a `SidebarProvider` the sidebar collapses and takes the shell's narrow-screen layout, a modal drawer, as the same element. On its own it always renders. Navigation and routing stay with the host.",
+    "description": "An application sidebar on the canvas: a `SidebarHeader`, an optional `SidebarSearch`, a scrolling body (usually a SidebarContent) and a pinned `SidebarFooter`. Compose the regions as direct children in any order; the sidebar lifts them out of its children by component identity and lays them around the body, so every other child scrolls with the body. A region wrapped in another element, Fragment or Signal throws in development. Inside a `SidebarProvider` the sidebar collapses (hidden, or to an icon column with `collapsible=\"icon\"`) and takes the shell's narrow-screen layout, a modal drawer, as the same element. In icon mode the header and footer keep only their first child, so put the icon or avatar first. On its own it always renders. Navigation and routing stay with the host.",
     "status": "Experimental",
     "parts": ["root", "header", "search", "body", "footer"],
     "options": {},
@@ -6503,9 +6187,9 @@
       },
       {
         "name": "collapsible",
-        "type": "\"offcanvas\" | \"none\"",
+        "type": "\"offcanvas\" | \"icon\" | \"none\"",
         "optional": true,
-        "description": "Inside a `SidebarProvider`: `\"offcanvas\"` (the default) lets the sidebar collapse and hides it with `hidden` when it does; `\"none\"` keeps it always present. Fixed for the mount. Without a provider the sidebar always renders.",
+        "description": "Inside a `SidebarProvider`: `\"offcanvas\"` (the default) lets the sidebar collapse and hides it with `hidden` when it does; `\"icon\"` collapses it to a column of icons instead, where each `SidebarMenuButton` keeps its name and shows its label in a tooltip, and group labels, descriptions, meta and the search are hidden; `\"none\"` keeps it always present. Fixed for the mount. Without a provider the sidebar always renders. The drawer a compact shell presents is always expanded.",
         "default": "\"offcanvas\"",
         "liveness": "fixed"
       },
@@ -6519,7 +6203,7 @@
     "extends": ["Props"],
     "behaviors": [],
     "keyboard": [],
-    "examples": ["sidebar"]
+    "examples": ["sidebar-icon", "sidebar-icon-expanded", "sidebar-icon-compact", "sidebar"]
   },
   {
     "name": "sidebar-content",
@@ -6600,7 +6284,7 @@
   {
     "name": "sidebar-menu-button",
     "symbol": "SidebarMenuButton",
-    "description": "A native action or rendered link identifying the host's current location. Inside a `SidebarProvider`, activating it closes an open drawer with the reason `item-press`.",
+    "description": "A native action or rendered link identifying the host's current location. Inside a `SidebarProvider`, activating it closes an open drawer with the reason `item-press`. In a `Sidebar collapsible=\"icon\"` that is collapsed, the item shows only its icon, keeps its name from the label and shows the label in a tooltip on hover and keyboard focus; it needs a `SidebarMenuIcon`, and development builds warn when it has none.",
     "status": "Beta",
     "parts": ["root", "icon", "label", "description", "badge", "meta"],
     "options": {},

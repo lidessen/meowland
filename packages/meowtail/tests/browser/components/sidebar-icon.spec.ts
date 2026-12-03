@@ -164,3 +164,38 @@ test("sidebar-03 is an icon sidebar whose trigger leads the page header", async 
   await expect(page.locator('dialog[data-slot="drawer-content"]')).toBeVisible();
   await expect(store.getByText("Customers")).toBeVisible();
 });
+
+test("collapsed items stay native destinations and keep keyboard focus", async ({
+  page,
+  browserName,
+}) => {
+  await open(page, "sidebar-icon", 1280);
+  const products = aside(page).getByRole("link", { name: "Products" });
+  await expect(products).toHaveAttribute("href", "#products");
+  await expect(products).not.toHaveAttribute("type", "button");
+  await expect(products).not.toHaveAttribute("aria-selected", "true");
+  // A modified click reaches the host's handler, which is what lets a router open a new tab.
+  await products.evaluate((element) =>
+    element.addEventListener("click", (event) => {
+      event.preventDefault();
+      Object.assign(window, {
+        navigationClick: {
+          meta: (event as MouseEvent).metaKey,
+          target: event.currentTarget === element,
+        },
+      });
+    }),
+  );
+  await products.click({ modifiers: ["Meta"] });
+  expect(
+    await page.evaluate(() => (window as unknown as { navigationClick: unknown }).navigationClick),
+  ).toEqual({ meta: true, target: true });
+  // Tab walks the icons in order and the focus ring stays on one item.
+  const forwards = browserName === "webkit" ? "Alt+Tab" : "Tab";
+  await aside(page).getByRole("link", { name: "Overview" }).focus();
+  await page.keyboard.press(forwards);
+  await expect(aside(page).getByRole("link", { name: "Orders" })).toBeFocused();
+  await page.keyboard.press(forwards);
+  await expect(products).toBeFocused();
+  await expect(aside(page).locator(":focus-visible")).toHaveCount(1);
+});

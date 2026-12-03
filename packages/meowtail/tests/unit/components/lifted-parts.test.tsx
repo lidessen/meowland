@@ -33,8 +33,6 @@ import {
   Empty,
   EmptyAction,
   EmptyIllustration,
-  NavigationRailItem,
-  NavigationRailItemIndicator,
   PageFrame,
   PageFrameFooter,
   PageFrameHeader,
@@ -151,19 +149,6 @@ test("DescriptionItem lifts its term in front of the value", () => {
   inOrder(html, "<dt", "<dd", "Value");
 });
 
-test("NavigationRailItem keeps the default indicator unless the author composes one", () => {
-  const plain = render(<NavigationRailItem>Home</NavigationRailItem>);
-  expect(plain.match(/navigation-rail-item-indicator/g)).toHaveLength(1);
-  const custom = render(
-    <NavigationRailItem>
-      Home
-      <NavigationRailItemIndicator>•</NavigationRailItemIndicator>
-    </NavigationRailItem>,
-  );
-  expect(custom.match(/navigation-rail-item-indicator/g)).toHaveLength(1);
-  expect(custom).toContain("•");
-});
-
 test("a lifted part inside a wrapper element, Fragment or Signal throws and names its owner", () => {
   const message = "SidebarHeader must be a direct child of Sidebar";
   expect(() =>
@@ -229,16 +214,6 @@ test("a lifted part inside a wrapper element, Fragment or Signal throws and name
       </Collapsible>,
     ),
   ).toThrow("CollapsibleSummary must be a direct child of Collapsible");
-  expect(() =>
-    render(
-      <NavigationRailItem>
-        Home
-        <span>
-          <NavigationRailItemIndicator>•</NavigationRailItemIndicator>
-        </span>
-      </NavigationRailItem>,
-    ),
-  ).toThrow("NavigationRailItemIndicator must be a direct child of NavigationRailItem");
 });
 
 test("a lifted part outside its owner throws, and direct parts keep rendering", () => {

@@ -1,6 +1,7 @@
 import { afterEach, expect, spyOn, test } from "bun:test";
 import { Window } from "happy-dom";
-import { createRuntime, h } from "meowjsx";
+import { createRuntime, h, type Child } from "meowjsx";
+import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import {
   Sidebar,
@@ -86,9 +87,10 @@ function Shell(
   props: Partial<SidebarProviderProps> & {
     collapsible?: "offcanvas" | "icon" | "none";
     icon?: boolean;
+    children?: Child;
   },
 ) {
-  const { collapsible = "icon", icon = true, ...rest } = props;
+  const { collapsible = "icon", icon = true, children, ...rest } = props;
   return (
     <SidebarProvider {...rest}>
       <Sidebar aria-label="Workspace" collapsible={collapsible}>
@@ -104,6 +106,7 @@ function Shell(
                   <SidebarMenuBadge>3</SidebarMenuBadge>
                 </SidebarMenuButton>
               </SidebarMenuItem>
+              {children}
             </SidebarMenu>
           </SidebarGroup>
         </SidebarContent>
@@ -218,5 +221,78 @@ test("the trigger and the controller expand and collapse the rail", async () => 
   expect(controller.toggle()).toBe(true);
   await flush();
   expect(aside.hasAttribute("data-collapsed")).toBe(false);
+  view.unmount();
+});
+
+test("items in an icon sidebar are routes or actions and keep the current location semantic", () => {
+  const text = html(
+    <Shell defaultOpen={false}>
+      <SidebarMenuButton current render={(props) => <a {...props} href="/records" />}>
+        <SidebarMenuIcon>i</SidebarMenuIcon>
+        <SidebarMenuLabel>Memory and knowledge</SidebarMenuLabel>
+      </SidebarMenuButton>
+      <SidebarMenuButton>
+        <SidebarMenuIcon>i</SidebarMenuIcon>
+        <SidebarMenuLabel>Settings</SidebarMenuLabel>
+      </SidebarMenuButton>
+    </Shell>,
+  );
+  const link = /<a [^>]*href="\/records"[^>]*>/.exec(text)?.[0] ?? "";
+  expect(link).toContain('aria-current="page"');
+  expect(link).toContain('data-current=""');
+  expect(link).not.toContain("type=");
+  const action = /<button [^>]*aria-labelledby[^>]*>/g;
+  const buttons = [...text.matchAll(action)].map((match) => match[0]);
+  expect(buttons.some((button) => button.includes("aria-current"))).toBe(false);
+  expect(buttons.some((button) => button.includes('type="button"'))).toBe(true);
+});
+
+test("a collapsed icon sidebar keeps every destination and group in the document", () => {
+  const text = html(
+    <Shell defaultOpen={false}>
+      <SidebarMenuButton render={(props) => <a {...props} href="/extensions" />}>
+        <SidebarMenuIcon>i</SidebarMenuIcon>
+        <SidebarMenuLabel>Extensions</SidebarMenuLabel>
+      </SidebarMenuButton>
+      <SidebarMenuButton render={(props) => <a {...props} href="/extensions?view=channels" />}>
+        <SidebarMenuIcon>i</SidebarMenuIcon>
+        <SidebarMenuLabel>Communication</SidebarMenuLabel>
+      </SidebarMenuButton>
+    </Shell>,
+  );
+  expect(text).toContain('href="/extensions"');
+  expect(text).toContain('href="/extensions?view=channels"');
+  expect(text).toContain("Communication");
+  expect(text).toContain("Destinations");
+});
+
+test("live current state keeps the native item and its focus in a collapsed sidebar", async () => {
+  const current = signal(false);
+  const view = mount(
+    <Shell defaultOpen={false}>
+      <SidebarMenuButton current={current}>
+        <SidebarMenuIcon>I</SidebarMenuIcon>
+        <SidebarMenuLabel>Project</SidebarMenuLabel>
+      </SidebarMenuButton>
+    </Shell>,
+  );
+  const find = () =>
+    [...view.host.querySelectorAll("button")].find((button) =>
+      button.textContent?.includes("Project"),
+    ) as HTMLButtonElement;
+  const item = find();
+  expect(item.type).toBe("button");
+  item.focus();
+  current.value = true;
+  await flush();
+  expect(item.getAttribute("aria-current")).toBe("page");
+  expect(item.hasAttribute("data-current")).toBe(true);
+  expect(item.hasAttribute("aria-selected")).toBe(false);
+  expect(find()).toBe(item);
+  expect(document.activeElement).toBe(item);
+  current.value = false;
+  await flush();
+  expect(item.hasAttribute("aria-current")).toBe(false);
+  expect(item.hasAttribute("data-current")).toBe(false);
   view.unmount();
 });

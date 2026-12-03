@@ -1,5 +1,6 @@
 import { chmod, cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, extname, join, resolve } from "node:path";
+import { compactCssTemplates } from "./css-templates";
 import { rewriteRelativeImports } from "./esm-specifiers";
 
 const root = resolve(import.meta.dir, "..");
@@ -57,11 +58,13 @@ for (const name of packages) {
     await mkdir(dirname(target), { recursive: true });
     await cp(source, target);
   }
-  // Preserve one ESM module graph while making emitted relative imports usable in Node.
+  // Preserve one ESM module graph while making emitted relative imports usable in Node, and ship
+  // css templates without the comments and indentation kept in source.
   for (const file of await files(join(directory, "dist"))) {
     if (!file.endsWith(".js") && !file.endsWith(".d.ts")) continue;
     const original = await readFile(file, "utf8");
-    const updated = await rewriteRelativeImports(file, original);
+    let updated = await rewriteRelativeImports(file, original);
+    if (file.endsWith(".js")) updated = compactCssTemplates(file, updated);
     if (updated !== original) await writeFile(file, updated);
   }
   const manifest = JSON.parse(await readFile(join(directory, "package.json"), "utf8")) as {

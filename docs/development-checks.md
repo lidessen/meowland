@@ -1,9 +1,16 @@
 # Development checks
 
 After building, run `bun scripts/size-budget.ts` to check the gzip budgets for every public
-Meowtail entry and a Button-only consumer. Run it with `--measure` to record the minified browser
-bundle sizes without enforcing the limits in `packages/meowtail/size-budget.json`. The budget file
-holds the limits; take current sizes from a `--measure` run rather than from this page.
+Meowtail entry and for two small consumers: `Button` alone, and `Button` with `standardTheme`
+mounted. Each target is bundled with code splitting. `initial` is what loads with the import;
+`lazy` is what loads only behind a dynamic `import()`, such as syntax grammars and the diagram
+renderer. Run it with `--measure` to print the sizes without enforcing the limits in
+`packages/meowtail/size-budget.json`. The budget file holds the limits; take current sizes from a
+`--measure` run rather than from this page.
+
+The build compacts the CSS inside every `css` template of the emitted JavaScript (comments,
+indentation and spaces beside `{`, `}`, `;` and `,`), so source comments in style files cost
+nothing in the browser.
 
 Status: current; commands follow the root `package.json`. Checks and fixes are separate: a failing check returns non-zero and does not automatically change source, update golden files, or publish packages.
 

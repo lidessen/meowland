@@ -69,7 +69,7 @@ describe("built-in theme utility values", () => {
 
   test("the theme root turns off the browser tap highlight for every part and host element", () => {
     expect(standardTheme.cssText).toMatch(
-      /:where\(\[data-meowcss-theme="meowtail"\], :scope\[data-meowcss-theme="meowtail"\]\)\s*\{\s*-webkit-tap-highlight-color: transparent;/,
+      /:where\(\[data-meowcss-theme="meowtail"\],\s*:scope\[data-meowcss-theme="meowtail"\]\)\s*\{\s*-webkit-tap-highlight-color: transparent;/,
     );
   });
 

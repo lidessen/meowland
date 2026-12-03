@@ -4,53 +4,109 @@ import { join, resolve } from "node:path";
 import meowtail from "../packages/meowtail/package.json";
 import budget from "../packages/meowtail/size-budget.json";
 
+/**
+ * Checks the gzip size of each public Meowtail entry and of a few small consumers.
+ *
+ * Each target is bundled for the browser with code splitting, the way an app bundler serves it.
+ * `initial` is what loads with the import: the entry chunk and every chunk it imports statically.
+ * `lazy` is everything behind a dynamic `import()`, such as syntax grammars and the diagram
+ * renderer, which loads only when a page uses it. A JSON entry has only an initial size.
+ */
+
 const root = resolve(import.meta.dir, "..");
 const measure = process.argv.includes("--measure");
-const publicEntries = Object.keys(meowtail.exports).map((entry) =>
-  entry === "." ? "meowtail" : `meowtail${entry.slice(1)}`,
-);
-const entries = [
-  ...publicEntries.map((entry) => [entry, undefined] as const),
-  ["meowtail:Button", "Button"] as const,
-];
-const limits: Record<string, number> = budget.gzipBytes;
+const resolveFrom = (specifier: string) => JSON.stringify(Bun.resolveSync(specifier, root));
 
-if (
-  !measure &&
-  (entries.some(([name]) => !Number.isSafeInteger(limits[name]) || limits[name]! <= 0) ||
-    Object.keys(limits).length !== entries.length)
-) {
-  throw new Error("Size budget must cover each public entry and the Button consumer");
+/** Small apps whose cost a reader can compare with their own. */
+const consumers: Record<string, string> = {
+  "consumer:Button": `export { Button } from ${resolveFrom("meowtail")};`,
+  "consumer:Button+standardTheme": [
+    `export { Button } from ${resolveFrom("meowtail")};`,
+    `export { render } from ${resolveFrom("meowjsx/web")};`,
+    `export { standardTheme } from ${resolveFrom("meowtail/theme")};`,
+    `export { applyTheme, mountStyles } from ${resolveFrom("meowcss/web")};`,
+  ].join("\n"),
+};
+const targets: [name: string, source: string | null][] = [
+  ...Object.keys(meowtail.exports).map((entry): [string, string | null] => {
+    const name = entry === "." ? "meowtail" : `meowtail${entry.slice(1)}`;
+    return [name, name.endsWith(".json") ? null : `export * from ${resolveFrom(name)};`];
+  }),
+  ...Object.entries(consumers),
+];
+
+type Limit = { initial: number; lazy?: number };
+const limits: Record<string, Limit> = budget.gzipBytes;
+if (!measure) {
+  const names = targets.map(([name]) => name);
+  const missing = names.filter((name) => !Number.isSafeInteger(limits[name]?.initial));
+  const stale = Object.keys(limits).filter((name) => !names.includes(name));
+  if (missing.length || stale.length)
+    throw new Error(
+      `Size budget must list exactly the public entries and consumers (missing: ${missing.join(", ") || "none"}; stale: ${stale.join(", ") || "none"})`,
+    );
 }
 
-const directory = await mkdtemp(join(tmpdir(), "meowtail-size-"));
-const input = join(directory, "consumer.ts");
-const gzipBytes = (bytes: ArrayBuffer) => Bun.gzipSync(new Uint8Array(bytes)).byteLength;
-try {
-  for (const [name, component] of entries) {
-    const file = Bun.resolveSync(component ? "meowtail" : name, root);
-    let size: number;
-    if (file.endsWith(".json")) size = gzipBytes(await Bun.file(file).arrayBuffer());
-    else {
-      const specifier = JSON.stringify(file);
-      await writeFile(input, `export ${component ? `{ ${component} }` : "*"} from ${specifier};\n`);
-      const result = await Bun.build({
-        entrypoints: [input],
-        target: "browser",
-        format: "esm",
-        minify: true,
-      });
-      if (!result.success) throw new Error(result.logs.map((log) => log.message).join("\n"));
-      // Compress each output separately to account for individually served files.
-      const sizes = await Promise.all(
-        result.outputs.map(async (output) => gzipBytes(await output.arrayBuffer())),
-      );
-      size = sizes.reduce((total, bytes) => total + bytes, 0);
+const gzip = (bytes: ArrayBuffer) => Bun.gzipSync(new Uint8Array(bytes)).byteLength;
+
+async function bundleSizes(source: string): Promise<{ initial: number; lazy: number }> {
+  const directory = await mkdtemp(join(tmpdir(), "meowtail-size-"));
+  try {
+    await writeFile(join(directory, "consumer.ts"), source + "\n");
+    const result = await Bun.build({
+      entrypoints: [join(directory, "consumer.ts")],
+      outdir: join(directory, "out"),
+      target: "browser",
+      format: "esm",
+      minify: true,
+      splitting: true,
+      metafile: true,
+    });
+    if (!result.success) throw new Error(result.logs.map((log) => log.message).join("\n"));
+    const outputs = result.metafile!.outputs;
+    const key = (path: string) => resolve(directory, "out", path);
+    const graph = new Map(Object.entries(outputs).map(([path, output]) => [key(path), output]));
+    const entry = [...graph].find(([, output]) => output.entryPoint)![0];
+    const initial = new Set<string>();
+    const pending = [entry];
+    while (pending.length) {
+      const path = pending.pop()!;
+      if (initial.has(path)) continue;
+      initial.add(path);
+      for (const imported of graph.get(path)?.imports ?? [])
+        if (imported.kind !== "dynamic-import") pending.push(key(imported.path));
     }
-    const limit = limits[name];
-    console.log(measure ? `${name} ${size}` : `${name} ${size} / ${limit} gzip bytes`);
-    if (!measure && size > limit!) process.exitCode = 1;
+    const sizes = { initial: 0, lazy: 0 };
+    for (const output of result.outputs) {
+      // Compress each chunk separately: each one is served as its own file.
+      sizes[initial.has(resolve(output.path)) ? "initial" : "lazy"] += gzip(
+        await output.arrayBuffer(),
+      );
+    }
+    return sizes;
+  } finally {
+    await rm(directory, { recursive: true, force: true });
   }
-} finally {
-  await rm(directory, { recursive: true, force: true });
+}
+
+for (const [name, source] of targets) {
+  const sizes =
+    source === null
+      ? { initial: gzip(await Bun.file(Bun.resolveSync(name, root)).arrayBuffer()), lazy: 0 }
+      : await bundleSizes(source);
+  if (measure) {
+    console.log(`${name} initial ${sizes.initial} lazy ${sizes.lazy}`);
+    continue;
+  }
+  const limit = limits[name]!;
+  const over =
+    sizes.initial > limit.initial || sizes.lazy > (limit.lazy ?? 0) ? "  OVER BUDGET" : "";
+  console.log(
+    `${name} initial ${sizes.initial} / ${limit.initial}` +
+      (limit.lazy === undefined && sizes.lazy === 0
+        ? ""
+        : `, lazy ${sizes.lazy} / ${limit.lazy ?? 0}`) +
+      ` gzip bytes${over}`,
+  );
+  if (over) process.exitCode = 1;
 }

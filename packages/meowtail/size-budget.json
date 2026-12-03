@@ -1,16 +1,17 @@
 {
   "gzipBytes": {
-    "meowtail": 597000,
-    "meowtail/components": 572000,
-    "meowtail/chat": 255000,
-    "meowtail/icons": 16000,
-    "meowtail/icons/lucide": 116000,
-    "meowtail/registry": 580000,
-    "meowtail/components-manifest.json": 40000,
-    "meowtail/theme": 84000,
-    "meowtail/web": 96000,
-    "meowtail/json": 255000,
-    "meowtail/agent": 3150,
-    "meowtail:Button": 9800
+    "meowtail": { "initial": 163500, "lazy": 477000 },
+    "meowtail/components": { "initial": 137500, "lazy": 477000 },
+    "meowtail/chat": { "initial": 81000, "lazy": 173500 },
+    "meowtail/icons": { "initial": 15500 },
+    "meowtail/icons/lucide": { "initial": 114000 },
+    "meowtail/registry": { "initial": 136500, "lazy": 477000 },
+    "meowtail/components-manifest.json": { "initial": 36500 },
+    "meowtail/theme": { "initial": 64500 },
+    "meowtail/web": { "initial": 7600, "lazy": 84500 },
+    "meowtail/json": { "initial": 84500, "lazy": 173500 },
+    "meowtail/agent": { "initial": 3100 },
+    "consumer:Button": { "initial": 10000 },
+    "consumer:Button+standardTheme": { "initial": 58500 }
   }
 }

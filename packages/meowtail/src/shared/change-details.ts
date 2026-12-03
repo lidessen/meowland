@@ -17,6 +17,7 @@ export type PopupChangeReason =
   | "focus-out"
   | "form-submit"
   | "native-close"
+  | "item-press"
   | "imperative";
 
 /** Reasons for selecting one item from a collection. */

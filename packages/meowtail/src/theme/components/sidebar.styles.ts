@@ -36,4 +36,25 @@ export const sidebarStyles = css`
   ${sidebar.footer} {
     flex: none;
   }
+
+  /* collapsible="icon": the footer is a row like the header, so an avatar and a name sit side by side. */
+  ${sidebar.root}[data-collapsible="icon"] ${sidebar.footer} {
+    display: flex;
+    align-items: center;
+    gap: ${uiTokens.space.group};
+    min-height: ${uiTokens.control.regular};
+    padding-inline: 4px;
+  }
+  /* collapsible="icon", collapsed: the search leaves, and the header and footer keep only their
+     leading child, which is the icon or avatar the author put first. */
+  ${sidebar.root}[data-collapsible="icon"][data-collapsed] ${sidebar.search} {
+    display: none;
+  }
+  ${sidebar.root}[data-collapsible="icon"][data-collapsed] :is(${sidebar.header}, ${sidebar.footer}) {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  ${sidebar.root}[data-collapsible="icon"][data-collapsed] :is(${sidebar.header}, ${sidebar.footer}) > :not(:first-child) {
+    display: none;
+  }
 `;

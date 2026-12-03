@@ -21,7 +21,12 @@ export interface SidebarShell {
   readonly presented: ReadableSignal<boolean>;
   /** The default accessible name of a `SidebarTrigger`, from the provider's `labels`. */
   readonly triggerLabel: ReadableSignal<string>;
-  readonly collapsible: WritableSignal<"offcanvas" | "none">;
+  readonly collapsible: WritableSignal<"offcanvas" | "icon" | "none">;
+  /**
+   * The inline sidebar is collapsed: hidden for `"offcanvas"`, narrowed to its icon column for
+   * `"icon"`. Never true in the drawer or for `"none"`.
+   */
+  readonly collapsed: ReadableSignal<boolean>;
   readonly asideId: WritableSignal<string | undefined>;
   readonly label: WritableSignal<string | undefined>;
   registerAside(element: HTMLElement): () => void;

@@ -3,6 +3,7 @@ import type { Drawer } from "../../components/drawer";
 import type { PageFrame } from "../../components/page-frame";
 import type { Sidebar } from "../../components/sidebar";
 import type { SidebarInset, SidebarProvider } from "../../components/sidebar-provider";
+import { uiTokens } from "../tokens";
 import { sidebarCompactBelow } from "../../components/sidebar-provider.options";
 const provider = parts<typeof SidebarProvider>("sidebar-provider");
 const inset = parts<typeof SidebarInset>("sidebar-inset");
@@ -31,6 +32,17 @@ export const sidebarProviderStyles = css`
   }
   ${sidebar.root}[hidden] {
     display: none;
+  }
+  /* collapsible="icon": the collapsed sidebar is one column of icon targets and its padding. */
+  ${provider.root} > ${sidebar.root}[data-collapsible="icon"][data-collapsed] {
+    flex: 0 0 calc(${uiTokens.control.regular} + 2 * ${uiTokens.space.group});
+    width: calc(${uiTokens.control.regular} + 2 * ${uiTokens.space.group});
+  }
+  @media (pointer: coarse) {
+    ${provider.root} > ${sidebar.root}[data-collapsible="icon"][data-collapsed] {
+      flex-basis: calc(${uiTokens.control.large} + 2 * ${uiTokens.space.group});
+      width: calc(${uiTokens.control.large} + 2 * ${uiTokens.space.group});
+    }
   }
   /* The inset stacks its children so a narrow navigation bar can follow the content. */
   ${inset.root} {

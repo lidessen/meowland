@@ -3,6 +3,12 @@ import { uiTokens } from "../tokens";
 import type { SidebarContent } from "../../components/sidebar-content";
 import { sidebarContentOptions } from "../../components/sidebar-content.options";
 import { ui } from "../utilities";
+import type { Sidebar } from "../../components/sidebar";
+import { badgeOptions } from "../../components/badge.options";
+import { selectorForPart } from "../selectors";
+// The list inside an icon sidebar that is collapsed to its column of icons.
+const collapsedSidebar = `${selectorForPart(parts<typeof Sidebar>("sidebar").root)}[data-collapsible="icon"][data-collapsed]`;
+const badgeTone = badgeOptions.attribute("tone");
 const sidebarContentPartRefs = parts<typeof SidebarContent>("sidebar-content");
 const list = (part: keyof typeof sidebarContentPartRefs) => sidebarContentPartRefs[part];
 const layout = sidebarContentOptions.attribute("layout");
@@ -197,6 +203,66 @@ export const sidebarContentStyles = css`
   }
   ${list("root")}[${layout}="rail"] ${list("menu")} > li {
     justify-items: center;
+  }
+
+  /* A collapsed icon sidebar lays its items out as the rail layout does: one square icon target
+     each, the label kept only as the accessible name. Group titles, descriptions and meta are
+     hidden and a badge shrinks to a dot on the icon, its text kept for assistive technology. */
+  ${collapsedSidebar} :is(${list("groupLabel")}, ${list("menuDescription")}, ${list("menuMeta")}) {
+    display: none;
+  }
+  ${collapsedSidebar} ${list("menuButton")} {
+    position: relative;
+    grid-template-columns: auto;
+    grid-template-areas: "icon";
+    place-content: center;
+    place-items: center;
+    width: ${uiTokens.control.regular};
+    height: ${uiTokens.control.regular};
+    min-height: 0;
+    padding: 0;
+    justify-self: center;
+  }
+  @media (pointer: coarse) {
+    ${collapsedSidebar} ${list("menuButton")} {
+      width: ${uiTokens.control.large};
+      height: ${uiTokens.control.large};
+    }
+  }
+  ${collapsedSidebar} ${list("menuIcon")} {
+    align-self: center;
+    margin: 0;
+    height: ${uiTokens.icon.size};
+  }
+  ${collapsedSidebar} ${list("menuLabel")},
+  ${collapsedSidebar} ${list("menuBadge")} > * {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  ${collapsedSidebar} ${list("menu")} > li {
+    justify-items: center;
+  }
+  ${collapsedSidebar} ${list("menuBadge")} {
+    position: absolute;
+    inset-block-start: 4px;
+    inset-inline-end: 4px;
+    width: 8px;
+    height: 8px;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: ${uiTokens.radius.full};
+    background: ${uiTokens.accent.base};
+    box-shadow: 0 0 0 2px ${uiTokens.surface.canvas};
+    font-size: 0;
+    line-height: 0;
+  }
+  ${collapsedSidebar} ${list("menuBadge")}:has([${badgeTone}="warning"]) {
+    background: ${uiTokens.status.warning};
   }
 
   /* Bar: a tab bar. Items share the row evenly, each an icon over a short caption; when they no

@@ -115,7 +115,11 @@ export function SidebarProvider(
   const drawerLayout = compactLayout === "drawer";
   const presented = derived(() => compact.value && drawerLayout);
   const state: SidebarProviderState = { open: inlineOpen, compact, drawerOpen };
-  const collapsible = signal<"offcanvas" | "none">("offcanvas");
+  const collapsible = signal<"offcanvas" | "icon" | "none">("offcanvas");
+  // In the drawer the sidebar is presented by the dialog, never collapsed.
+  const collapsed = derived(
+    () => !presented.value && collapsible.value !== "none" && !inlineOpen.value,
+  );
 
   let aside: HTMLElement | null = null;
   let drawer: HTMLElement | null = null;
@@ -189,6 +193,7 @@ export function SidebarProvider(
     presented,
     triggerLabel,
     collapsible,
+    collapsed,
     asideId: signal<string | undefined>(undefined),
     label: signal<string | undefined>(undefined),
     registerAside(element) {

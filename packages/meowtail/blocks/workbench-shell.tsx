@@ -14,12 +14,15 @@ import {
   AppBarActions,
   PageFrameHeader,
   Sidebar,
+  SidebarHeader,
   SidebarInset,
   SidebarProvider,
   SidebarTrigger,
 } from "meowtail";
 
 export interface WorkbenchShellProps {
+  /** The product mark and name at the top of the sidebar. */
+  brand?: Child;
   title: Child;
   status?: Child;
   actions?: Child;
@@ -39,6 +42,9 @@ export function WorkbenchShell(props: WorkbenchShellProps) {
   return (
     <SidebarProvider>
       <Sidebar aria-label={props.navigationLabel}>
+        {props.brand !== undefined && props.brand !== null ? (
+          <SidebarHeader>{props.brand}</SidebarHeader>
+        ) : null}
         <NavigationData
           label={`${props.navigationLabel} sections`}
           groups={props.navigation}

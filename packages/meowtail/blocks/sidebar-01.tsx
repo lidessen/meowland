@@ -1,15 +1,5 @@
 import { h } from "meowjsx";
-import {
-  Button,
-  Icon,
-  Page,
-  PageHeader,
-  PageHeaderActions,
-  PageHeaderCopy,
-  PageHeaderDescription,
-  PageHeaderTitle,
-  Text,
-} from "meowtail";
+import { Button, Icon, Page, Text } from "meowtail";
 import { WorkbenchShell } from "./workbench-shell";
 import { ActivityList } from "./activity-list";
 
@@ -46,7 +36,8 @@ const workbenchNavigation = [
 export function WorkbenchOverview() {
   return (
     <WorkbenchShell
-      title="Studio"
+      brand={[<Icon name="box" size={18} />, <Text variant="label">Studio</Text>]}
+      title="Overview"
       status={<Text variant="caption">3 projects need attention</Text>}
       actions={
         <Button size="small" variant="solid">
@@ -59,18 +50,6 @@ export function WorkbenchOverview() {
       activeId="overview"
     >
       <Page width="full">
-        <PageHeader>
-          <PageHeaderCopy>
-            <PageHeaderTitle>Overview</PageHeaderTitle>
-            <PageHeaderDescription>What your team is working on this week.</PageHeaderDescription>
-          </PageHeaderCopy>
-          <PageHeaderActions>
-            <Button size="small" variant="quiet">
-              <Icon name="refresh-cw" size={14} />
-              Refresh
-            </Button>
-          </PageHeaderActions>
-        </PageHeader>
         <ActivityList />
       </Page>
     </WorkbenchShell>

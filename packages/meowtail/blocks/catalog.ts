@@ -114,7 +114,7 @@ export const blocks: readonly BlockDefinition[] = [
       "Grouped navigation in a sidebar that opens as a drawer when narrow, and a main content region.",
     category: "sidebar",
     height: 640,
-    host: "Supply the navigation groups, the active destination, the header actions and the main content.",
+    host: "Supply the brand, the navigation groups, the active destination, the header actions and the main content.",
     files: [
       "blocks/sidebar-01.tsx",
       "blocks/activity-list.tsx",

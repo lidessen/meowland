@@ -30,7 +30,7 @@ export function StatusPages() {
   return (
     <PageFrame variant="page" scrollOwner="layout">
       <Page align="center" width="content">
-        <Stack gap="panel">
+        <Stack gap="panel" align="center">
           <SegmentedControl
             value={view}
             onValueChange={(next) => {

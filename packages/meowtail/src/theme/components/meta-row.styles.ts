@@ -10,13 +10,25 @@ export const metaRowStyles = css`
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: ${uiTokens.space.group};
+    /* Each item carries its separator in a leading gap. The row starts one gap early and clips it,
+       so a separator that would lead a wrapped line is cut off instead of dangling. */
+    row-gap: ${uiTokens.space.group};
+    column-gap: 0;
+    margin-inline-start: calc(-2 * ${uiTokens.space.group});
+    clip-path: inset(-8px -8px -8px calc(2 * ${uiTokens.space.group}));
     min-width: 0;
     color: ${uiTokens.ink.secondary};
     font: ${uiTokens.type.caption} / ${uiTokens.type.line.caption} ${uiTokens.type.sans};
   }
   ${metaRowPartRefs.root}[${metaRowOptions.attribute("align")}="center"] {
     justify-content: center;
+  }
+  ${metaRowPartRefs.root}:dir(rtl) {
+    clip-path: inset(-8px calc(2 * ${uiTokens.space.group}) -8px -8px);
+  }
+  :is(${metaRowPartRefs.item}, ${metaRowProgressPartRefs.root}) {
+    position: relative;
+    padding-inline-start: calc(2 * ${uiTokens.space.group});
   }
   ${metaRowPartRefs.item} {
     display: inline-flex;
@@ -39,8 +51,14 @@ export const metaRowStyles = css`
     overflow-wrap: anywhere;
   }
   ${metaRowPartRefs.separator} {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(2 * ${uiTokens.space.group});
     color: ${uiTokens.line.control};
-    margin-inline-end: calc(${uiTokens.space.group} - 4px);
   }
   ${metaRowPartRefs.separator}::before { content: "·"; }
   :is(${metaRowPartRefs.item}, ${metaRowProgressPartRefs.root}):first-child > ${metaRowPartRefs.separator} {

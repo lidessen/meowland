@@ -10,7 +10,6 @@ import {
   Checkbox,
   CheckboxInput,
   CheckboxLabel,
-  Container,
   Field,
   FieldControl,
   FieldLabel,
@@ -18,6 +17,7 @@ import {
   FormActions,
   Input,
   Link,
+  Page,
   PageFrame,
   Text,
 } from "meowtail";
@@ -33,7 +33,7 @@ export function SignInCard() {
   const status = signal<string | undefined>(undefined);
   return (
     <PageFrame variant="page" scrollOwner="layout">
-      <Container width="narrow">
+      <Page align="center" width="narrow">
         <Card>
           <CardHeader>
             <CardTitle>Sign in to Northwind</CardTitle>
@@ -93,7 +93,7 @@ export function SignInCard() {
             </Text>
           </CardFooter>
         </Card>
-      </Container>
+      </Page>
     </PageFrame>
   );
 }

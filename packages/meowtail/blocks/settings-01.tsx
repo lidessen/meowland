@@ -34,6 +34,7 @@ import {
   SidebarMenuLabel,
   Stack,
 } from "meowtail";
+import { uiTokens } from "meowtail/theme";
 
 /* Scenario data. A real app loads the saved settings and sends the changes to its own backend. */
 const sections = [
@@ -154,7 +155,8 @@ export function SettingsWithNavigation() {
                   feedback.value = "Settings saved.";
                 }}
               >
-                <Stack gap="panel">
+                {/* The form keeps the content measure and the start edge it shares with the header and navigation. */}
+                <Stack gap="panel" style={{ maxWidth: String(uiTokens.layout.containerContent) }}>
                   <Fieldset id="account">
                     <FieldsetLegend>Account</FieldsetLegend>
                     <FieldsetDescription>

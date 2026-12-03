@@ -52,8 +52,8 @@ export const ListAndDetailBlockStory = defineStory({
   groupOrder: 110,
   variant: "Search, a list and the open record",
   description:
-    "ListAndDetail: a search field above grouped records beside the open record's title, properties, body and actions.",
-  covers: ["ListAndDetail", "NavigationData", "SearchInput", "DetailSection", "MetaRow"],
+    "ListAndDetail: a search field above grouped records beside the open record's heading, properties, body and actions. When narrow, the list and the record take turns with a back control.",
+  covers: ["ListAndDetail", "NavigationData", "SearchInput", "Grid", "Section", "MetaRow"],
   render: () => (
     <BlockFrame>
       <MaintenanceRequests />

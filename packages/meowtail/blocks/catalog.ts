@@ -283,7 +283,7 @@ export const blocks: readonly BlockDefinition[] = [
   {
     name: "list-detail-01",
     title: "Searchable list with detail",
-    description: "A searchable list with a detail pane.",
+    description: "A searchable list with a detail pane; on a narrow screen they take turns.",
     category: "list-detail",
     height: 560,
     host: "Supply the list groups, the selection and search state, and the detail content.",

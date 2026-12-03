@@ -26,7 +26,7 @@ Blocks are complete screens: host code that composes Meowtail components and kee
 
 ### Sidebar
 
-- sidebar-01 — Workbench with grouped navigation: Grouped navigation and a main content region. Packages: meowjsx, meowtail; files: blocks/sidebar-01.tsx, blocks/activity-list.tsx, blocks/navigation-data.tsx, blocks/workbench-shell.tsx.
+- sidebar-01 — Workbench with grouped navigation: Grouped navigation in a sidebar that opens as a drawer when narrow, and a main content region. Packages: meowjsx, meowtail; files: blocks/sidebar-01.tsx, blocks/activity-list.tsx, blocks/navigation-data.tsx, blocks/workbench-shell.tsx.
 - sidebar-02 — Collapsible sidebar with search and account menu: Collapsible groups, search and a user menu in the footer. Packages: meowjsx, meowtail; files: blocks/sidebar-02.tsx.
 - sidebar-03 — Icon sidebar with a phone drawer: A sidebar that collapses to a column of icons, with a drawer on phones. Packages: meowjsx, meowtail; files: blocks/sidebar-03.tsx.
 - sidebar-04 — Console frame: The console frame: sidebar on the canvas, content on an inset panel. Packages: meowjsx, meowtail; files: blocks/sidebar-04.tsx, blocks/activity-list.tsx, blocks/console-shell.tsx, blocks/navigation-data.tsx.
@@ -47,7 +47,7 @@ Blocks are complete screens: host code that composes Meowtail components and kee
 
 ### List-detail
 
-- list-detail-01 — Searchable list with detail: A searchable list with a detail pane. Packages: meowjsx, meowtail; files: blocks/list-detail-01.tsx, blocks/list-and-detail.tsx, blocks/navigation-data.tsx.
+- list-detail-01 — Searchable list with detail: A searchable list with a detail pane; on a narrow screen they take turns. Packages: meowjsx, meowtail; files: blocks/list-detail-01.tsx, blocks/list-and-detail.tsx, blocks/navigation-data.tsx.
 - list-detail-02 — Task workbench: Grouped records beside a document and its properties. Packages: meowjsx, meowtail; files: blocks/list-detail-02.tsx, blocks/console-data.tsx, blocks/console-parts.tsx, blocks/console-shell.tsx, blocks/navigation-data.tsx, blocks/task-workbench.tsx.
 - list-detail-03 — Definition catalog: Definitions with load problems and one definition's detail. Packages: meowjsx, meowtail; files: blocks/list-detail-03.tsx, blocks/console-data.tsx, blocks/console-parts.tsx, blocks/console-shell.tsx, blocks/definition-catalog.tsx, blocks/navigation-data.tsx.
 - list-detail-04 — Inbox triage: An inbox that puts decisions first. Packages: meowjsx, meowtail; files: blocks/list-detail-04.tsx, blocks/console-data.tsx, blocks/console-parts.tsx, blocks/console-shell.tsx, blocks/navigation-data.tsx, blocks/task-workbench.tsx.
@@ -73,7 +73,7 @@ Blocks are complete screens: host code that composes Meowtail components and kee
 
 ### Docs
 
-- docs-01 — Documentation layout: Documentation navigation, content and outline. Packages: meowjsx, meowtail; files: blocks/docs-01.tsx, blocks/docs-shell.tsx, blocks/navigation-data.tsx.
+- docs-01 — Documentation layout: Documentation navigation in a drawer when narrow, content, and an outline beside it or above it. Packages: meowjsx, meowtail; files: blocks/docs-01.tsx, blocks/docs-shell.tsx, blocks/navigation-data.tsx.
 
 ## Component Catalog & Raw-HTML Replacements
 

@@ -15,7 +15,14 @@ test("no block watches the viewport for its sidebar shell", () => {
 });
 
 test("a block with a sidebar shell composes the provider, not a hand-built flex wrapper", () => {
-  for (const file of ["sidebar-02.tsx", "sidebar-03.tsx", "chat-02.tsx", "console-shell.tsx"]) {
+  for (const file of [
+    "sidebar-02.tsx",
+    "sidebar-03.tsx",
+    "chat-02.tsx",
+    "console-shell.tsx",
+    "workbench-shell.tsx",
+    "docs-shell.tsx",
+  ]) {
     const text = sources.find((source) => source.file === file)?.text ?? "";
     expect(text).toContain("<SidebarProvider");
     expect(text).toContain("<SidebarInset");
@@ -24,7 +31,13 @@ test("a block with a sidebar shell composes the provider, not a hand-built flex 
 });
 
 test("a block with a sidebar puts the trigger at the start of the page header, before the title", () => {
-  for (const file of ["sidebar-02.tsx", "sidebar-03.tsx", "chat-02.tsx"]) {
+  for (const file of [
+    "sidebar-02.tsx",
+    "sidebar-03.tsx",
+    "chat-02.tsx",
+    "workbench-shell.tsx",
+    "docs-shell.tsx",
+  ]) {
     const text = sources.find((source) => source.file === file)?.text ?? "";
     const trigger = text.indexOf("<SidebarTrigger");
     expect(trigger).toBeGreaterThan(-1);

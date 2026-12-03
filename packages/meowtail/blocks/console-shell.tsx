@@ -3,8 +3,8 @@ import {
   type BlockNavigationGroup as SidebarGroup,
   type BlockNavigationItem,
 } from "./navigation-data";
-import { h, type Child, type ComponentRenderContext } from "meowjsx";
-import { isSignal, mapSignal, signal, type MaybeSignal } from "meowjsx/signal";
+import { h, type Child } from "meowjsx";
+import { isSignal, mapSignal, type MaybeSignal } from "meowjsx/signal";
 import {
   AppBar,
   Card,
@@ -16,6 +16,8 @@ import {
   Sidebar,
   SidebarFooter,
   SidebarHeader,
+  SidebarInset,
+  SidebarProvider,
   SidebarSearch,
   Text,
   AppBarIdentity,
@@ -48,28 +50,18 @@ export interface ConsoleShellProps {
   actions?: Child;
   /** Pinned at the bottom of the sidebar, for example what agents are doing now. */
   footer?: Child;
-  /** Width at or below which the sidebar becomes the bottom tab bar. */
-  compactBelow?: number;
   children?: Child;
 }
 
 /**
  * An agent console frame: a labelled sidebar on the canvas and the content on one inset panel
- * whose header is the panel's top edge. On a narrow screen the sidebar gives way to a tab bar.
+ * whose header is the panel's top edge. When the shell is narrow, under the theme's breakpoint, the
+ * sidebar gives way to a tab bar after the content. The provider decides compact; the host owns
+ * the tab bar.
  */
-export function ConsoleShell(props: ConsoleShellProps, context: ComponentRenderContext) {
-  const compact = signal(false);
-  if (typeof window !== "undefined" && window.matchMedia) {
-    const query = window.matchMedia(`(max-width: ${props.compactBelow ?? 680}px)`);
-    const sync = () => {
-      compact.value = query.matches;
-    };
-    sync();
-    query.addEventListener("change", sync);
-    context.onCleanup(() => query.removeEventListener("change", sync));
-  }
+export function ConsoleShell(props: ConsoleShellProps) {
   const sidebar = (
-    <Sidebar aria-label={props.workspace}>
+    <Sidebar aria-label={props.workspace} collapsible="none">
       <SidebarHeader>
         <Inline gap="group" align="center" justify="between" style={{ flex: "1" }}>
           <Inline gap="group" align="center">
@@ -134,30 +126,28 @@ export function ConsoleShell(props: ConsoleShellProps, context: ComponentRenderC
     : props.activeId === undefined
       ? undefined
       : tabActive(props.activeId);
-  // Both layouts stay mounted; the breakpoint only changes styles, so the page keeps its state.
-  const when = <T,>(wide: T, narrow: T) => mapSignal(compact, (value) => (value ? narrow : wide));
+  // Both layouts stay mounted; the provider's state only hides one, so the page keeps its state.
   return (
-    <div
-      style={{
-        display: "flex",
-        flexDirection: when("row", "column"),
-        height: "100%",
-        minHeight: 0,
-      }}
-    >
-      <div style={{ display: when("block", "none"), flex: "0 0 232px", minWidth: 0 }}>
-        {sidebar}
-      </div>
-      <div style={{ flex: "1 1 0", minWidth: 0, minHeight: 0 }}>{panel}</div>
-      <div style={{ display: when("none", "block"), flex: "none" }}>
-        <NavigationData
-          label={props.navigationLabel}
-          layout="bar"
-          groups={[{ items: props.tabs }]}
-          activeId={tabActiveId}
-          onSelect={props.onSelect}
-        />
-      </div>
-    </div>
+    <SidebarProvider compactLayout="none">
+      {sidebar}
+      <SidebarInset
+        render={(bindings, state) => (
+          <main {...bindings}>
+            {bindings.children}
+            <div hidden={mapSignal(state.compact, (compact) => !compact)}>
+              <NavigationData
+                label={props.navigationLabel}
+                layout="bar"
+                groups={[{ items: props.tabs }]}
+                activeId={tabActiveId}
+                onSelect={props.onSelect}
+              />
+            </div>
+          </main>
+        )}
+      >
+        {panel}
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

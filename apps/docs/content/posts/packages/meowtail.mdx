@@ -13,14 +13,16 @@ contains `<main id="app"></main>`.
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { Button, createMeowtail } from "meowtail";
-import { standardTheme } from "meowtail/theme";
+import { defineMeowtailTheme } from "meowtail/theme";
 import { createMeowtailTheme } from "meowtail/web";
 
 const host = document.querySelector<HTMLElement>("#app");
 if (!host) throw new Error("Missing app root");
 
+// The core theme; add `families: [chatStyles]` when the app renders chat or the Assistant.
+const theme = defineMeowtailTheme();
 const runtime = createRuntime({
-  plugins: [createMeowtail(), createMeowtailTheme({ theme: standardTheme })],
+  plugins: [createMeowtail(), createMeowtailTheme({ theme })],
 });
 const mounted = createWebRenderer(runtime).render(<Button>Save</Button>, host);
 
@@ -116,11 +118,11 @@ options, then paints the parts with tokens and class-value declarations.
 // callout.theme.ts
 import type { Callout } from "./callout";
 import { css, parts } from "meowcss/meowjsx";
-import { extendStandardTheme, ui, uiTokens } from "meowtail/theme";
+import { defineMeowtailTheme, ui, uiTokens } from "meowtail/theme";
 import { calloutOptions } from "./callout.options";
 
 const callout = parts<typeof Callout>("callout");
-export const calloutTheme = extendStandardTheme({
+export const calloutTheme = defineMeowtailTheme({
   styles: [
     css`
       ${callout.root} {
@@ -151,15 +153,16 @@ hand-write those attributes. `parts<typeof Callout>("callout")` exposes only the
 
 To mount this custom component, use the same lifecycle as the first example with
 `calloutTheme` and `<Callout title="Saved" tone="accent">Your changes are
-ready.</Callout>`. Extended themes reuse the standard token and fragment objects, including one
-utility fragment after the component styles. Keep those shared identities when assembling a theme.
+ready.</Callout>`. `defineMeowtailTheme` reuses Meowtail's token and fragment objects and places host
+styles after the component rules and before the one utility fragment, so a utility class still
+overrides them. Keep those shared identities when assembling a theme.
 
 ## Import only what you use
 
 The package declares `sideEffects: false` and every public entry is plain ESM, so a bundler keeps
 only what you import. `uiTokens` or `ui` alone does not bring in components, the JSX runtime or the
-theme rules; `standardTheme` brings the complete stylesheet; a `Button` import does not bring other
-components. Shiki loads only with the code surfaces (`CodeBlock`,
+theme rules; `defineMeowtailTheme` brings the core stylesheet and `chatStyles` adds the chat
+family's rules; a `Button` import does not bring other components. Shiki loads only with the code surfaces (`CodeBlock`,
 `AssistantView`). Register components with `createMeowtail()`; `meowtailComponents`
 is the full catalog and keeps every component.
 

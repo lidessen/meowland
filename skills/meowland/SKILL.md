@@ -67,26 +67,32 @@ focus rings). Rendering is MeowJSX's own `render`, and `unmount()` releases ever
 import { createRuntime } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { createMeowtail } from "meowtail";
-import { standardTheme } from "meowtail/theme";
+import { defineMeowtailTheme } from "meowtail/theme";
 import { createMeowtailTheme } from "meowtail/web";
 import { App } from "./app";
 
+const theme = defineMeowtailTheme();
 const runtime = createRuntime({
-  plugins: [createMeowtail(), createMeowtailTheme({ theme: standardTheme })],
+  plugins: [createMeowtail(), createMeowtailTheme({ theme })],
 });
 createWebRenderer(runtime).render(<App />, document.querySelector<HTMLElement>("#app")!);
 ```
 
+`defineMeowtailTheme()` is the core: every component outside `meowtail/chat`. An app that renders
+chat components, the Assistant or `meowtail/json` assistant views adds the chat family with
+`defineMeowtailTheme({ families: [chatStyles] })` (both from `meowtail/theme`); without it those
+render unstyled, with one warning in development.
+
 Without the theme plugin, components render as bare native controls and nothing reports an error.
 `meowtail@0.4.0-alpha.1` and earlier do not export `createMeowtailTheme`; there, do its work by hand
-on the same root before rendering:
+on the same root before rendering, with the assembled theme that version exports:
 
 ```ts
 import { applyTheme, mountStyles } from "meowcss/web";
 import { installFocusModality } from "meowtail/web";
 
-mountStyles(root.ownerDocument, standardTheme.cssText);
-applyTheme(root, standardTheme);
+mountStyles(root.ownerDocument, theme.cssText);
+applyTheme(root, theme);
 installFocusModality(root.ownerDocument);
 ```
 
@@ -94,9 +100,10 @@ installFocusModality(root.ownerDocument);
   bundle later, pass only the components the app renders, including the ones its compositions
   render, for example `components: [Button, Card, Stack]`.
 - Host components with their own `meta` join the same list; their style fragments join the theme
-  through `extendStandardTheme({ styles: [...] })` from `meowtail/theme`; pass that theme to
-  `createMeowtailTheme` instead of `standardTheme`.
-- Other themes: `journalTheme` and `meowTheme` from `meowtail/theme`. Choose the scheme with
+  through `defineMeowtailTheme({ styles: [...] })` from `meowtail/theme`, which places them after
+  the component rules and before the utilities; pass that theme to `createMeowtailTheme`.
+- Other themes are presets: `defineMeowtailTheme({ preset: journalPreset })`, likewise
+  `meowPreset`, `ottrPreset`, `doodlePreset`, `pinePreset` and `irisPreset`. Choose the scheme with
   `createMeowtailTheme({ theme, config: standardOptions.select({ scheme: "dark" }) })`; it is
   `"light"`, `"dark"` or `"auto"` (the default), and a Signal `config` switches it live. A static or server-rendered page writes the CSS to a file and uses
   `themeAttributes` from `meowcss` instead; see "Component installation and style delivery" in the meowtail README.

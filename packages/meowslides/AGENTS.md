@@ -9,8 +9,9 @@ provided by Meowtail.
   or Meowbook; `/mdx` only provides the runtime adapter for generated content.
 - A new presentation Context, contract, token or fragment has exactly one owner; do not keep a reverse
   export from Meowtail or inline a second copy of core.
-- Out-of-package consumption uses public exports only. Theme assembly reuses the original
-  `standardThemeTokens` and `standardThemeStyles` objects; do not rebuild identity from CSS text.
+- Out-of-package consumption uses public exports only. Theme assembly goes through Meowtail's
+  `defineMeowtailTheme` with the presentation tokens and fragments; do not rebuild identity from CSS
+  text or copy Meowtail's token objects.
 - MDX, configuration and local components are trusted code; do not automatically execute
   uploaded/generated text, and do not turn finite JSON into an evaluator.
 - Source code, tests and documentation are written in English. Stories only consume shared components,

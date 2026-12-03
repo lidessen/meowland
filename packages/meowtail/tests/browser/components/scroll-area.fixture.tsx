@@ -2,7 +2,7 @@ import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { themeAttributes } from "meowcss";
 import { createMeowtail } from "../../../src/registry/factory";
-import { standardTheme, standardOptions } from "../../../src/theme";
+import { defineMeowtailTheme, standardOptions } from "../../../src/theme";
 import {
   ScrollArea,
   ScrollAreaViewport,
@@ -13,6 +13,7 @@ import {
   createScrollAreaController,
 } from "../../../src/components/scroll-area";
 
+const theme = defineMeowtailTheme();
 const controller = createScrollAreaController();
 const visibility =
   (window as unknown as { scrollAreaVisibility?: "auto" | "always" | "scroll" | "hover" })
@@ -21,11 +22,11 @@ const runtime = createRuntime({ plugins: [createMeowtail()] });
 const renderer = createWebRenderer(runtime);
 const host = document.getElementById("host")!;
 for (const [name, value] of Object.entries(
-  themeAttributes(standardTheme, standardOptions.select({ scheme: "light" })),
+  themeAttributes(theme, standardOptions.select({ scheme: "light" })),
 ))
   host.setAttribute(name, value);
 const style = document.createElement("style");
-style.textContent = standardTheme.cssText;
+style.textContent = theme.cssText;
 document.head.append(style);
 const dispose = renderer.render(
   <ScrollArea id="area" stickToEnd controller={controller} type={visibility} scrollHideDelay={80}>

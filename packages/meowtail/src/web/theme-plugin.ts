@@ -1,14 +1,16 @@
-import type { Cleanup, ContainerContext, RuntimePlugin } from "meowjsx";
+import type { Cleanup, ContainerContext, RuntimePlugin, VNode } from "meowjsx";
 import type { MaybeSignal } from "meowjsx/signal";
-import type { Selection, ThemeDefinition } from "meowcss";
+import type { Selection } from "meowcss";
+import type { MeowtailTheme } from "../theme";
+import { chatFamilyComponents } from "../theme/families";
 import { applyTheme, mountStyles } from "meowcss/web";
 import { installFocusModality } from "./focus-modality";
 import { createTailwind } from "./tailwind";
 import { pageAttribute } from "../shared/page-attribute";
 
 export interface MeowtailThemeOptions {
-  /** The theme every Web mount delivers, such as `standardTheme` from `meowtail/theme`. */
-  readonly theme: ThemeDefinition;
+  /** The theme every Web mount delivers, from `defineMeowtailTheme` in `meowtail/theme`. */
+  readonly theme: MeowtailTheme;
   /**
    * Whether Tailwind utility classes on rendered elements get their CSS, compiled at runtime by
    * Tailwind's own compiler with Meowland tokens under shadcn's names. Defaults to true; await
@@ -38,7 +40,7 @@ const pages = new WeakMap<Document, { count: number; release: Cleanup }>();
 function holdPage(
   document: Document,
   root: Element,
-  theme: ThemeDefinition,
+  theme: MeowtailTheme,
   config: MaybeSignal<Selection> | undefined,
 ): Cleanup {
   let entry = pages.get(document);
@@ -64,6 +66,25 @@ function holdPage(
     if (released) return;
     released = true;
     if (--held.count === 0) held.release();
+  };
+}
+
+/**
+ * In development, warns once when a chat component renders under a theme without `chatStyles`:
+ * its parts would otherwise render unstyled without any error.
+ */
+function familyWarning(theme: MeowtailTheme): ((vnode: VNode) => void) | undefined {
+  const nodeEnv = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
+    ?.NODE_ENV;
+  if (nodeEnv === "production" || theme.families.includes("chat")) return undefined;
+  let warned = false;
+  return (vnode) => {
+    const component = vnode.componentPart?.component;
+    if (warned || !component || !chatFamilyComponents.has(component)) return;
+    warned = true;
+    console.warn(
+      `meowtail: <${component}> renders under a theme without chatStyles; add it with defineMeowtailTheme({ families: [chatStyles] }).`,
+    );
   };
 }
 
@@ -112,7 +133,7 @@ function prepare(
  * (see `tailwind`). Install it next to `createMeowtail`:
  *
  * ```ts
- * const theme = createMeowtailTheme({ theme: standardTheme });
+ * const theme = createMeowtailTheme({ theme: defineMeowtailTheme({ families: [chatStyles] }) });
  * const runtime = createRuntime({
  *   plugins: [createMeowtail(), theme],
  * });
@@ -124,10 +145,22 @@ function prepare(
  */
 export function createMeowtailTheme(options: MeowtailThemeOptions): MeowtailThemePlugin {
   const scanner = options.tailwind === false ? undefined : createTailwind();
+  const missingFamily = familyWarning(options.theme);
   return {
     name: "meowtail-theme",
     ready: scanner?.ready ?? Promise.resolve(),
-    render: scanner?.render,
+    render:
+      missingFamily && scanner?.render
+        ? (context, next) => {
+            missingFamily(context.vnode);
+            return scanner.render!(context, next);
+          }
+        : missingFamily
+          ? (context, next) => {
+              missingFamily(context.vnode);
+              return next(context.vnode);
+            }
+          : scanner?.render,
     prepareContainer(context) {
       const releaseTheme = prepare(options, context);
       try {

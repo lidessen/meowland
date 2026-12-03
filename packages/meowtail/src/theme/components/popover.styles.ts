@@ -2,14 +2,12 @@ import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
 import type { Popover } from "../../components/popover";
-import type { PromptInput } from "../../chat/prompt-input";
 const popoverPartRefs = parts<typeof Popover>("popover");
-const composer = parts<typeof PromptInput>("prompt-input");
 export const popoverStyles = css`
   ${popoverPartRefs.root} {
     min-width: 0;
   }
-  :is(${popoverPartRefs.content}, ${composer.suggestions}) {
+  ${popoverPartRefs.content} {
     box-sizing: border-box;
     width: 300px;
     padding: 8px;
@@ -22,7 +20,7 @@ export const popoverStyles = css`
     font: ${uiTokens.type.body} / ${uiTokens.type.leading} ${uiTokens.type.sans};
     transform-origin: top center;
   }
-  :is(${popoverPartRefs.content}, ${composer.suggestions})[data-side="top"] {
+  ${popoverPartRefs.content}[data-side="top"] {
     transform-origin: bottom center;
   }
   ${popoverPartRefs.content}[data-presentation="sheet"] {
@@ -62,7 +60,7 @@ export const popoverStyles = css`
       background: ${uiTokens.state.hover};
     }
   }
-  :is(${popoverPartRefs.content}, ${composer.suggestions}):popover-open {
+  ${popoverPartRefs.content}:popover-open {
     animation: ui-popover-enter ${uiTokens.motion.settle} ${uiTokens.motion.enter};
   }
   @keyframes ui-popover-enter {
@@ -76,7 +74,7 @@ export const popoverStyles = css`
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    :is(${popoverPartRefs.content}, ${composer.suggestions}):popover-open {
+    ${popoverPartRefs.content}:popover-open {
       animation: none;
     }
   }

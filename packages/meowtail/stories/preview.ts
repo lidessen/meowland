@@ -7,20 +7,23 @@ import { createWebRenderer } from "meowjsx/web";
 import { createMeowtail, NativeSelect, NativeSelectOption } from "meowtail";
 import { compileTokens, type TokenSet } from "meowcss";
 import {
-  doodleTheme,
+  chatStyles,
+  defineMeowtailTheme,
+  doodlePreset,
   doodleUiTokens,
-  irisTheme,
+  irisPreset,
   irisUiTokens,
-  journalTheme,
+  journalPreset,
   journalUiTokens,
-  meowTheme,
+  meowPreset,
   meowUiTokens,
-  ottrTheme,
+  ottrPreset,
   ottrUiTokens,
-  pineTheme,
+  pinePreset,
   pineUiTokens,
   standardOptions,
-  standardTheme,
+  standardPreset,
+  type MeowtailPreset,
 } from "meowtail/theme";
 import { applyTheme, mountStyles } from "meowcss/web";
 import { installFocusModality } from "meowtail/web";
@@ -28,16 +31,16 @@ import type { PreviewEnvironment } from "meowbook";
 
 defaultRuntime.use(createMeowtail());
 
-/** Concrete themes the gallery can paint every story with; the markup is the same for each. */
-const themes = {
-  standard: standardTheme,
-  journal: journalTheme,
-  meow: meowTheme,
-  ottr: ottrTheme,
-  doodle: doodleTheme,
-  pine: pineTheme,
-  iris: irisTheme,
-} satisfies Record<GalleryTheme, typeof standardTheme>;
+/** Presets the gallery can paint every story with; the markup is the same for each. */
+const presets = {
+  standard: standardPreset,
+  journal: journalPreset,
+  meow: meowPreset,
+  ottr: ottrPreset,
+  doodle: doodlePreset,
+  pine: pinePreset,
+  iris: irisPreset,
+} satisfies Record<GalleryTheme, MeowtailPreset>;
 const fontFaces: Partial<Record<GalleryTheme, string>> = {
   journal: journalFontFaces,
   doodle: doodleFontFaces,
@@ -48,10 +51,10 @@ const fontFaces: Partial<Record<GalleryTheme, string>> = {
 /** A `?theme=` parameter wins, so captures and links are reproducible; otherwise the last choice. */
 function chosenTheme(): GalleryTheme {
   const requested = new URLSearchParams(location.search).get("theme");
-  if (requested && Object.hasOwn(themes, requested)) return requested as GalleryTheme;
+  if (requested && Object.hasOwn(presets, requested)) return requested as GalleryTheme;
   try {
     const saved = sessionStorage.getItem("meowui-preview:theme");
-    if (saved && Object.hasOwn(themes, saved)) return saved as GalleryTheme;
+    if (saved && Object.hasOwn(presets, saved)) return saved as GalleryTheme;
   } catch {
     // Storage can be unavailable in embedded or privacy-restricted previews.
   }
@@ -117,7 +120,11 @@ const preview: PreviewEnvironment = ({ root, onCleanup }) => {
       // A cross-origin embedding cannot supply its current selection; use the requested URL.
     }
   }
-  const theme = liveTheme ? standardTheme : themes[themeKey];
+  // Stories cover every component, so each theme carries the chat family too.
+  const theme = defineMeowtailTheme({
+    preset: liveTheme ? standardPreset : presets[themeKey],
+    families: [chatStyles],
+  });
   const embeddedCss = liveTheme
     ? [
         journalFontFaces,

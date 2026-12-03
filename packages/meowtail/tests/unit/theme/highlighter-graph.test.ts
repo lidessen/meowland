@@ -243,7 +243,7 @@ const highlighter = path.join(sourceRoot, "syntax-highlight.ts");
 
 test("theme and registry imports do not reach the syntax highlighter", () => {
   const reached = new Set<string>([
-    ...reach(theme, ["standardTheme"]),
+    ...reach(theme, ["defineMeowtailTheme", "chatStyles"]),
     ...reach(entry, ["Button", "createMeowtail"]),
   ]);
   expect(reached.has(highlighter)).toBe(false);

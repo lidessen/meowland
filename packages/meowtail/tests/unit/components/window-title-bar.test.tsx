@@ -8,8 +8,9 @@ import {
   WindowTitleBarTrailing,
 } from "../../../src/components/window-title-bar";
 import { createMeowtail } from "../../../src/registry";
-import { standardTheme } from "../../../src/theme";
+import { defineMeowtailTheme } from "../../../src/theme";
 
+const theme = defineMeowtailTheme();
 defaultRuntime.use(createMeowtail());
 
 test("the title bar is a header with leading, title and trailing slots", () => {
@@ -34,7 +35,7 @@ test("the title bar is a header with leading, title and trailing slots", () => {
 });
 
 test("the theme makes the bar a drag area that keeps clear of the shell's room", () => {
-  const css = standardTheme.cssText;
+  const css = theme.cssText;
   const root = 'data-slot="window-title-bar"';
   expect(css).toContain(root);
   expect(css).toContain("--app-region: drag");

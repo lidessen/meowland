@@ -10,12 +10,13 @@ import {
   NativeSelectOption,
   createMeowtail,
 } from "meowtail";
-import { standardTheme, standardOptions } from "meowtail/theme";
+import { defineMeowtailTheme, standardOptions } from "meowtail/theme";
 import { defineTokens, themeAttributes, type Selection } from "meowcss";
 import { css, defineStyleProps, defineTheme, parts, type ThemedProps } from "meowcss/meowjsx";
 import { Theme } from "meowcss/web";
 import { appOptions, buttonOptions, paneOptions } from "./theme-prototype.options";
 
+const referenceTheme = defineMeowtailTheme();
 export const ui = defineTokens("prototype-ui", {
   color: {
     surface: ["#ffffff", "#242426"],
@@ -310,7 +311,7 @@ export function PrototypeDemo(_props: Props) {
         </section>
         <section
           className="pt-card pt-reference"
-          {...themeAttributes(standardTheme, standardOptions.select({ scheme: "light" }))}
+          {...themeAttributes(referenceTheme, standardOptions.select({ scheme: "light" }))}
         >
           <h2>Existing component reference · light</h2>
           <div className="pt-row">

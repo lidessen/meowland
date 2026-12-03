@@ -1,5 +1,5 @@
 import { compileTokens, defineTokens, type TokenSet } from "meowcss";
-import { css, defineTheme, parts } from "meowcss/meowjsx";
+import { css, parts } from "meowcss/meowjsx";
 import { blockStyles } from "./block-styles";
 import type {
   Breadcrumb,
@@ -14,14 +14,13 @@ import type {
   Tabs,
 } from "meowtail";
 import {
+  defineMeowtailTheme,
   doodleUiTokens,
   journalUiTokens,
   meowUiTokens,
   ottrUiTokens,
   pineUiTokens,
   standardOptions,
-  standardThemeStyles,
-  standardThemeTokens,
   uiTokens,
 } from "meowtail/theme";
 
@@ -1495,13 +1494,13 @@ export const docsStyles = css`
   }
 `;
 
-/** One assembly retains the shared token identities and light/dark schemes. */
-export const docsTheme = defineTheme({
-  options: standardOptions,
-  defaults: { scheme: "auto", density: "comfortable" },
-  tokens: [...standardThemeTokens, docsTokens],
+/**
+ * One assembly retains the shared token identities and light/dark schemes. The site renders only
+ * core components, so it adds no style family; its own rules come before the utility catalog.
+ */
+export const docsTheme = defineMeowtailTheme({
+  tokens: [docsTokens],
   styles: [
-    ...standardThemeStyles,
     docsJournalTokenStyles,
     docsMeowTokenStyles,
     docsOttrTokenStyles,

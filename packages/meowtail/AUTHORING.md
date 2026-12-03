@@ -96,18 +96,18 @@ its text, attribute or child binding. An event handler reads the live value with
 
 ## Wiring
 
-Install the style-props adapter and assemble application styles with the standard theme.
+Install the style-props adapter and assemble application styles into a Meowtail theme.
 
 ```ts
 import { createRuntime } from "meowjsx";
 import { createMeowtail } from "meowtail";
-import { extendStandardTheme } from "meowtail/theme";
+import { defineMeowtailTheme } from "meowtail/theme";
 import { mountStyles } from "meowcss/web";
 
 const runtime = createRuntime({
   plugins: [createMeowtail()],
 });
-const appTheme = extendStandardTheme({
+const appTheme = defineMeowtailTheme({
   styles: [planBadgeStyles, statCardStyles, listRowStyles],
 });
 const removeStyles = mountStyles(document, appTheme.cssText);
@@ -118,8 +118,8 @@ descriptors. Prefix host names with an application name (for example, `app-badge
 runtime encounters two different component functions with the same name it throws. To swap a
 function deliberately, call `runtime.replaceComponent(original, replacement)`.
 
-`extendStandardTheme` keeps the foundation first, standard component rules before host fragments,
-and the shared utility sheet last. Part descriptors use zero-specificity selectors; complete rules
+`defineMeowtailTheme` keeps the foundation first, Meowtail's component rules (and any families
+passed in `families`) before host fragments, and the shared utility sheet last. Part descriptors use zero-specificity selectors; complete rules
 retain their ordinary specificity. Class order in `cx` does not override stylesheet order.
 
 ## Tailwind utilities
@@ -155,11 +155,11 @@ import {
   meowtailComponents,
   Text,
 } from "meowtail";
-import { cn, standardTheme } from "meowtail/theme";
+import { cn, defineMeowtailTheme } from "meowtail/theme";
 import { createMeowtailTheme } from "meowtail/web";
 
 const nearLimit = true;
-const theme = createMeowtailTheme({ theme: standardTheme });
+const theme = createMeowtailTheme({ theme: defineMeowtailTheme() });
 const runtime = createRuntime({
   plugins: [createMeowtail(), theme],
 });

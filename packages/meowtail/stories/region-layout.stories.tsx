@@ -35,9 +35,10 @@ import {
 } from "meowtail";
 import { PageHeaderCopy, PageHeaderTitle, PageHeaderDescription } from "meowtail";
 import { SidebarMenuLabel } from "meowtail";
-import { standardTheme, uiTokens } from "meowtail/theme";
+import { defineMeowtailTheme, uiTokens } from "meowtail/theme";
 import { applyTheme } from "meowcss/web";
 
+const isolatedTheme = defineMeowtailTheme();
 export const RegionLayoutStory = defineStory({
   id: "region-layout",
   title: "Region Layout · List, reading and input",
@@ -179,9 +180,9 @@ export const IsolatedRegionStory = defineStory({
         const content = surface.regions.content!;
         const shadow = content.getRootNode() as ShadowRoot;
         const style = host.ownerDocument.createElement("style");
-        style.textContent = standardTheme.cssText;
+        style.textContent = isolatedTheme.cssText;
         shadow.append(style);
-        const removeTheme = applyTheme(content, standardTheme);
+        const removeTheme = applyTheme(content, isolatedTheme);
         const selected = signal("Not selected");
         const mounted = render(
           <Stack align="start">

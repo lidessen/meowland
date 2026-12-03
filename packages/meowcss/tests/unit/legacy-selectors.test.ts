@@ -27,8 +27,9 @@ test("cleans inside at-rules and nested rules and leaves other vendor prefixes a
 });
 
 test("leaves the selectors of a real theme intact apart from the legacy copies", async () => {
-  const { standardTheme } = await import("meowtail/theme");
-  const bundled = standardTheme.cssText.replaceAll(":is(", ":-moz-any(") + standardTheme.cssText;
+  const { chatStyles, defineMeowtailTheme } = await import("meowtail/theme");
+  const { cssText } = defineMeowtailTheme({ families: [chatStyles] });
+  const bundled = cssText.replaceAll(":is(", ":-moz-any(") + cssText;
   expect(removeLegacyIsFallbacks(bundled)).not.toContain(":-moz-any(");
 });
 

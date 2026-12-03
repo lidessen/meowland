@@ -8,8 +8,9 @@ export type CSSFragment = Fragment;
 /** A composed element keeps one slot and may carry additional part identities. */
 export function selectorForPart(part: PartDescriptor): string {
   const slot = JSON.stringify(partSlot(part));
-  const selectors = [`[data-slot=${slot}]`, `[data-meowcss-part~=${slot}]`];
-  return `:where(${selectors.join(", ")}, ${selectors.map((selector) => `:scope${selector}`).join(", ")})`;
+  // A selector that names `:scope` is not prefixed with the scope root, and `@scope` still keeps
+  // its subject inside the scoped subtree, so `:where(:scope,*)` matches the root and descendants.
+  return `:where([data-slot=${slot}],[data-meowcss-part~=${slot}]):where(:scope,*)`;
 }
 
 /** CSS composition emits part selectors while leaving theme assembly registry-free. */

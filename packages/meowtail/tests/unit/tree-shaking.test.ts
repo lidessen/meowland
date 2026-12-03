@@ -4,10 +4,12 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const repository = resolve(import.meta.dir, "../../../..");
-// Literals that only appear when the default runtime, a style-props binding or the theme rules stay in.
+// Literals that only appear when the default runtime, a style-props binding, the core theme rules
+// or the chat family rules stay in.
 const runtimeMarker = "meowjsx renderer received an invalid child";
 const stylePropsMarker = "Invalid style option";
-const themeRulesMarker = '"prompt-input"';
+const themeRulesMarker = '"page-frame"';
+const chatRulesMarker = '"assistant-view"';
 
 /** The markers a bundle contains, so a failure names them instead of printing the bundle. */
 function found(text: string, markers: readonly string[]): string[] {
@@ -39,18 +41,25 @@ test("a Signal-only import leaves the default runtime and renderer out", async (
 test("token and class-value imports leave components, the runtime and theme rules out", async () => {
   for (const names of [["uiTokens"], ["ui"]]) {
     const text = await bundle("meowtail/theme", names);
-    expect(found(text, [runtimeMarker, stylePropsMarker, themeRulesMarker])).toEqual([]);
+    expect(
+      found(text, [runtimeMarker, stylePropsMarker, themeRulesMarker, chatRulesMarker]),
+    ).toEqual([]);
   }
 });
 
 test("presentation options leave the assembled presentation theme out", async () => {
   const text = await bundle("meowslides/theme", ["presentationOptions"]);
-  expect(found(text, [runtimeMarker, themeRulesMarker])).toEqual([]);
+  expect(found(text, [runtimeMarker, themeRulesMarker, chatRulesMarker])).toEqual([]);
 });
 
-test("the assembled standard theme still carries its rules", async () => {
-  const text = await bundle("meowtail/theme", ["standardTheme"]);
-  expect(found(text, [themeRulesMarker])).toEqual([themeRulesMarker]);
+test("the theme assembler carries the core rules and leaves the chat family to its import", async () => {
+  const core = await bundle("meowtail/theme", ["defineMeowtailTheme"]);
+  expect(found(core, [themeRulesMarker, chatRulesMarker])).toEqual([themeRulesMarker]);
+  const chat = await bundle("meowtail/theme", ["defineMeowtailTheme", "chatStyles"]);
+  expect(found(chat, [themeRulesMarker, chatRulesMarker])).toEqual([
+    themeRulesMarker,
+    chatRulesMarker,
+  ]);
 });
 
 test("a Dialog import leaves the other dialog pieces out", async () => {

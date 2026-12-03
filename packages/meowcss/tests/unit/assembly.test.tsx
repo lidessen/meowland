@@ -59,7 +59,7 @@ test("root-created token definitions and plain fragments share the adapter's mod
   expect(theme.cssText).toContain("--shared-entry-ink: navy;");
   expect(theme.cssText).toContain("color: var(--shared-entry-ink);");
   expect(theme.cssText).toContain(
-    ':where([data-slot="button"], [data-meowcss-part~="button"], :scope[data-slot="button"], :scope[data-meowcss-part~="button"]) {',
+    ':where([data-slot="button"],[data-meowcss-part~="button"]):where(:scope,*) {',
   );
 });
 
@@ -68,7 +68,7 @@ test("assembly derives sources through nested CSS without duplicate component li
   expect(theme.cssText).toContain('[data-option-button-size="small"]');
   expect(theme.cssText).toContain("--assembly-button-height: 24px");
   expect(theme.cssText).toContain(
-    ':where([data-slot="button"], [data-meowcss-part~="button"], :scope[data-slot="button"], :scope[data-meowcss-part~="button"]) {\n  --assembly-button-border-width: 1px;',
+    ':where([data-slot="button"],[data-meowcss-part~="button"]):where(:scope,*) {\n  --assembly-button-border-width: 1px;',
   );
   expect(theme.cssText).toContain('[data-option-assembly-test-density="compact"]');
   expect(theme.defaults.attributes[options.attribute("density")]).toBe("normal");

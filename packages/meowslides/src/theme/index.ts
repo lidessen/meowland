@@ -1,11 +1,4 @@
-import { defineTheme } from "meowcss/meowjsx";
-import {
-  standardFoundationStyles,
-  standardOptions,
-  standardThemeTokens,
-  standardThemeStyles,
-  utilityStyles,
-} from "meowtail/theme";
+import { defineMeowtailTheme, standardOptions } from "meowtail/theme";
 import { mdxSlideStyles } from "./mdx.styles";
 import { presentationStyles } from "./presentation/presentation.styles";
 import { presentationLayoutStyles } from "./presentation/layout.styles";
@@ -15,31 +8,23 @@ import { presentationImageStyles } from "./presentation/image.styles";
 import { presentationTokens } from "./presentation/presentation.tokens";
 
 export { presentationTokens } from "./presentation/presentation.tokens";
-/** The same options object as Meowtail's standard theme, including local scheme inheritance. */
+/** The same options object every Meowtail theme uses, including local scheme inheritance. */
 export const presentationOptions = standardOptions;
-// Pure IIFEs keep these top-level arrays droppable when a bundle uses none of them.
-export const presentationThemeTokens = /* @__PURE__ */ (() =>
-  [...standardThemeTokens, presentationTokens] as const)();
-// The floor comes first, then presentation rules, then shared utilities at the end.
-export const presentationThemeStyles = /* @__PURE__ */ (() =>
-  [
-    standardFoundationStyles,
-    ...standardThemeStyles.filter(
-      (fragment) => fragment !== standardFoundationStyles && fragment !== utilityStyles,
-    ),
-    presentationStyles,
-    presentationLayoutStyles,
-    presentationTextStyles,
-    presentationListStyles,
-    presentationImageStyles,
-    mdxSlideStyles,
-    utilityStyles,
-  ] as const)();
+/**
+ * The presentation's own fragments. `defineMeowtailTheme` places them after Meowtail's core rules
+ * and before the utility catalog, so an explicit `className` still overrides them.
+ */
+export const presentationThemeStyles = [
+  presentationStyles,
+  presentationLayoutStyles,
+  presentationTextStyles,
+  presentationListStyles,
+  presentationImageStyles,
+  mdxSlideStyles,
+] as const;
 
-/** One complete theme, assembled from the original UI token and fragment objects. */
-export const presentationTheme = /* @__PURE__ */ defineTheme({
-  options: presentationOptions,
-  defaults: { scheme: "auto", density: "comfortable" },
-  tokens: presentationThemeTokens,
+/** One complete theme: Meowtail's core with the presentation tokens and fragments added. */
+export const presentationTheme = /* @__PURE__ */ defineMeowtailTheme({
+  tokens: [presentationTokens],
   styles: presentationThemeStyles,
 });

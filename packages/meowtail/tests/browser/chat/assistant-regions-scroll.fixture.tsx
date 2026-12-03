@@ -2,17 +2,18 @@ import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { themeAttributes } from "meowcss";
 import { createMeowtail } from "../../../src/registry/factory";
-import { standardOptions, standardTheme } from "../../../src/theme";
+import { standardOptions, defineMeowtailTheme, chatStyles } from "../../../src/theme";
 import { AssistantView } from "../../../src/chat/assistant";
 import type { AssistantMessage } from "../../../src/chat/assistant-types";
 
+const theme = defineMeowtailTheme({ families: [chatStyles] });
 const host = document.getElementById("host")!;
 for (const [name, value] of Object.entries(
-  themeAttributes(standardTheme, standardOptions.select({ scheme: "light" })),
+  themeAttributes(theme, standardOptions.select({ scheme: "light" })),
 ))
   host.setAttribute(name, value);
 const sheet = document.createElement("style");
-sheet.textContent = standardTheme.cssText;
+sheet.textContent = theme.cssText;
 document.head.append(sheet);
 const messages: AssistantMessage[] = Array.from({ length: 35 }, (_, index) => ({
   id: `message-${index}`,

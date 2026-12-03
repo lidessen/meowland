@@ -3,19 +3,20 @@ import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { themeAttributes } from "meowcss";
 import { createMeowtail } from "../../../src/registry/factory";
-import { standardOptions, standardTheme } from "../../../src/theme";
+import { standardOptions, defineMeowtailTheme } from "../../../src/theme";
 import { PageFrame, PageFrameHeader, PageFrameFooter } from "../../../src/components/page-frame";
 import { mountRegionLayout } from "../../../src/components/region-layout";
 
+const theme = defineMeowtailTheme();
 const plugin = createMeowtail();
 defaultRuntime.use(plugin);
 const host = document.getElementById("host")!;
 for (const [name, value] of Object.entries(
-  themeAttributes(standardTheme, standardOptions.select({ scheme: "light" })),
+  themeAttributes(theme, standardOptions.select({ scheme: "light" })),
 ))
   host.setAttribute(name, value);
 const stylesheet = document.createElement("style");
-stylesheet.textContent = standardTheme.cssText;
+stylesheet.textContent = theme.cssText;
 document.head.append(stylesheet);
 const owner = signal<"content" | "layout">("content");
 const frameHost = document.createElement("div");

@@ -1,7 +1,8 @@
 # Theme size
 
-**Status:** proposed on 2026-12-03. The maintainer allows public interface changes for this work
-and asked for the correct shape without transitional layers.
+**Status:** accepted on 2026-12-03 after a challenger review (accept with changes; the required
+changes are applied below). The maintainer allows public interface changes for this work and asked
+for the correct shape without transitional layers.
 
 An app that renders one `Button` with `standardTheme` loads 57k of gzip JavaScript, and 46k of it
 is the theme. Once assembled, the theme's CSS text is 658k characters, which the browser parses on
@@ -53,61 +54,89 @@ Why the four alternatives exist:
    shows code or a diagram. The check now reports `initial` and `lazy` separately and adds two
    consumers: `Button`, and `Button` with `standardTheme` mounted.
 
-## Proposal
+## Decisions
 
-### 1. One styling attribute
+### 1. Part selectors drop the `:scope` doubling
 
-Every part element writes `data-meowcss-part` with its own slot first and then the parts it
-composes: `data-meowcss-part="button"` on a `Button`,
-`data-meowcss-part="popover-trigger button"` on a `PopoverTrigger` rendered as a `Button`.
-`data-slot` stays the public identity for hosts, tests and tools and is unchanged.
+`selectorForPart` emits
 
-`selectorForPart` then emits two alternatives instead of four:
-`:where([data-meowcss-part~="x"], :scope[data-meowcss-part~="x"])`.
+```css
+:where([data-slot="x"],[data-meowcss-part~="x"]): where(: scope, *);
+```
 
-- The assembled CSS drops from 658k to 478k characters (-27%) with no change to which elements
-  match.
-- Each part element carries one more attribute, about 25 bytes in server-rendered HTML.
-- The theme no longer matches on `data-slot`. Markup written by hand that sets only `data-slot`
-  (stories, tests, static fixtures) must also set `data-meowcss-part`; the theme-scope spec is
-  updated to say so.
+instead of the four alternatives. Both attributes stay, so nothing about the DOM, the style plugin
+or hand-written markup changes.
 
-### 2. A theme is tokens plus the style families an app uses
+- A selector that contains `:scope` is not implicitly prefixed with the scope root, and the
+  `@scope` block still limits the subject to the scoped subtree. `:where(:scope,*)` therefore
+  matches the scope root and its descendants, exactly as the `:scope[…]` alternatives did.
+- Checked in Chromium against the current form: the scope root, a descendant, an element past a
+  boundary, a nested theme root, a part outside every scope, a descendant combinator whose
+  ancestor is the root, and one whose ancestor is outside the scope all resolve identically.
+- Specificity stays zero.
+- The assembled CSS drops from 658k to 481k characters (-27%). JavaScript size does not change.
 
-The seven prebuilt themes (`standardTheme`, `journalTheme`, `meowTheme`, `ottrTheme`,
-`doodleTheme`, `pineTheme`, `irisTheme`) all carry the same 130 fragments and differ only in token
-values and default density. `extendStandardTheme` appends host fragments to the same list.
+The first draft proposed writing every part's slot into `data-meowcss-part` and matching only
+that attribute. The review found that it makes all styling depend on the style plugin (meowjsx
+core writes `data-slot`; only the plugin writes `data-meowcss-part`), breaks hand-written fixtures
+and the docs highlighter and search regexes, and still leaves raw `data-slot` selectors in base,
+layout, progress and several specificity bumps. The `:scope` change saves the same characters with
+none of that.
 
-They are replaced by one assembly function and token presets:
+### 2. A theme is a preset plus optional style families
+
+**Removed exports** (each consumer must migrate; none keeps a narrower meaning):
+`standardTheme`, `journalTheme`, `meowTheme`, `ottrTheme`, `doodleTheme`, `pineTheme`,
+`irisTheme`, `extendStandardTheme`, `standardThemeStyles`, `standardThemeTokens` and the
+`*ThemeTokens` arrays.
+
+**Added:**
 
 ```ts
-import { defineMeowtailTheme, irisPreset } from "meowtail/theme";
-import { chatStyles } from "meowtail/chat/theme";
+import { chatStyles, defineMeowtailTheme, irisPreset } from "meowtail/theme";
 
 export const theme = defineMeowtailTheme({
-  preset: irisPreset, // tokens and default density; standardPreset when omitted
-  families: [chatStyles], // optional style families beyond the components
+  preset: irisPreset, // ui tokens, default density; standardPreset when omitted
+  families: [chatStyles], // optional
   tokens: [hostTokens], // optional host tokens
-  styles: [hostStyles], // optional host fragments
+  styles: [hostStyles], // optional host fragments, placed before utilities
 });
 ```
 
-- **The core family is always present:** foundations, every `meowtail` and `meowtail/components`
-  component, shared styles and utilities.
-- **`chatStyles` is a family**, exported next to the chat components (`meowtail/chat/theme`) and
-  required by `meowtail/chat`, `meowtail/json` and the Assistant.
-- **Cascade order stays fixed by assembly, not by call order:** core component families, then
-  each family in a fixed rank, then the cross-family rules (state badge, action row), then
-  composites (Assistant), then base, then host styles, then utilities. A family declares which of
-  those slots its fragments go in.
-- **A missing family is reported, not silent.** Each family defines a marker custom property. In
-  development, the first chat component that mounts in a scope without it warns once, naming
-  `chatStyles`.
-- `standardTheme` remains as the prebuilt core theme for the common case
-  (`defineMeowtailTheme({})`). The six named prebuilt themes become presets.
+- **Presets** are `standardPreset`, `journalPreset`, `meowPreset`, `ottrPreset`, `doodlePreset`,
+  `pinePreset` and `irisPreset`: the `ui` token values and the default selection. Their fonts stay
+  exported as today.
+- **The core is always present:** foundations, every component outside `src/chat/`, shared styles,
+  base and utilities, and the core tokens (`ui`, alert, code highlight, chart).
+- **`chatStyles` is the only family.** It is an opaque constant built inside Meowtail: the
+  fragments for components under `src/chat/` and `chatTokens`, which no core fragment reads.
+  It is exported from `meowtail/theme`; an app that never imports it does not bundle it, because
+  its fragments live under `src/theme/chat/` and no core fragment refers to a chat part.
+  `defineMeowtailTheme` knows where its fragments go: chat component rules after the core
+  component rules, Assistant after the cross-family rules. Families do not declare positions;
+  there is no public slot mechanism until a second family needs one.
+- **Mixed fragments split by owner.** Core fragments that also paint chat parts move those rules
+  into the chat family: state badge (Message, ChatStatus, Task, Tool), prose (message content,
+  ChatBubble, AssistantMarkdown), action row (Question), image preview (Attachments, PromptInput)
+  and popover (PromptInput). The `Sources` rules in `chat/records.styles.ts` paint a core
+  component and move to a core fragment.
+- **The order moves on purpose.** Chat rules used to sit in the middle of the list; they now
+  follow all core component rules. Where a chat and a core rule tie on the same element
+  (Attachments and ImagePreview), the browser theme specs and a screenshot review of the chat
+  stories decide the order, not an assumption.
+- **`defineMeowtailTheme` also fixes a host-order bug.** Meowpress placed `siteStyles` after
+  `utilityStyles`, so a utility class could not override a site rule. Host styles now always come
+  before utilities.
+- **A missing family is reported during render.** The theme plugin's render hook checks each
+  rendered part's component name against the chat family's component list and warns once in
+  development (the `process.env.NODE_ENV` gate used elsewhere) when the mounted theme lacks
+  `chatStyles`. It needs no DOM reads. Static hosts assemble their theme themselves.
 
-An app with only core components drops chat's 169k characters; with proposal 1 the core theme is
-about 350k characters, about half of today's.
+**Consumers to migrate:** `examples/browser` (including `json-assistant.ts`, which needs
+`chatStyles`), `apps/showcase`, `apps/docs/theme.ts` and `component-theme.ts`, Meowbook's
+`default-preview.ts` (arbitrary stories, so core plus chat), Meowpress `src/theme.ts`, Meowslides
+`src/theme/index.ts`, the Meowtail fixtures and stories, and the docs that name the removed
+exports.
 
 ## Alternatives considered
 
@@ -115,20 +144,19 @@ about 350k characters, about half of today's.
   the page, but it breaks explicit CSS delivery: static hosts (Meowpress, Meowbook) write the theme
   CSS at build time and know nothing about which components a page mounts. Insertion order would
   also follow mount order and break the fixed cascade.
-- **Apps list each component's styles.** Exact, but with 130 fragments and composites that reuse
+- **Apps list each component's styles.** Exact, but with 113 fragments and composites that reuse
   other parts' styles (Dialog uses Button's), an app cannot know the list. A forgotten fragment is
   an unstyled control, not an error.
 - **Cascade layers for the fixed order.** `@layer` would make insertion order irrelevant, but
   unlayered host CSS then always wins over every theme rule, which changes how host overrides
-  work. Not needed for families, because assembly owns the order.
-- **Shorter attribute name (`data-part`).** Saves another 43k characters, but `data-meowcss-part`
-  is meowcss's namespaced hook and a bare `data-part` collides with other libraries.
+  work. Not needed, because assembly owns the order.
+- **A theme root is never a part.** That would remove the `:scope` forms without a suffix, but a
+  theme can be applied to any element, including a component's root (a dialog or a region a host
+  themes on its own), and `theme-scope.spec.ts` requires that root to keep its part styles.
 
 ## Plan
 
-1. Proposal 1 in meowjsx and meowcss: the style plugin writes the slot list, `selectorForPart`
-   emits two alternatives, hand-written fixtures add the attribute.
-2. Proposal 2 in meowtail: `defineMeowtailTheme`, the presets, the chat family and its marker,
-   the move of chat fragments, and every consumer in the repository (examples, apps, docs, blocks,
-   Meowpress, Meowbook, Meowslides).
-3. Budgets set from a `--measure` run after both, with the core-theme consumer as the guard.
+1. Decision 1 in meowcss, with its unit and theme-scope coverage.
+2. Decision 2 in Meowtail and every consumer listed above, in one change with no compatibility
+   exports.
+3. Budgets set from a `--measure` run after both, with the Button-plus-theme consumer as the guard.

@@ -3,8 +3,9 @@ import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { Alert, createMeowtail } from "meowtail";
 import { AlertDescription, AlertActions, AlertTitle } from "meowtail";
-import { standardTheme } from "../../../src/theme";
+import { defineMeowtailTheme } from "../../../src/theme";
 
+const theme = defineMeowtailTheme();
 function web() {
   const runtime = createRuntime();
   runtime.use(createMeowtail());
@@ -36,9 +37,9 @@ test("a neutral bar can omit the status dot", () => {
   expect(html).toContain('data-option-alert-tone="neutral"');
   expect(html).toContain('data-option-alert-marker="none"');
   expect(html).toContain('role="status"');
-  expect(standardTheme.cssText).toContain('[data-option-alert-tone="neutral"]');
-  expect(standardTheme.cssText).toContain('[data-option-alert-marker="none"]');
-  expect(standardTheme.cssText).toContain("content: none");
+  expect(theme.cssText).toContain('[data-option-alert-tone="neutral"]');
+  expect(theme.cssText).toContain('[data-option-alert-marker="none"]');
+  expect(theme.cssText).toContain("content: none");
 });
 
 test("Alert layout defaults to the block form", () => {

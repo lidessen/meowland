@@ -3,9 +3,10 @@ import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { themeAttributes } from "meowcss";
 import { Button, Input, Stack, createMeowtail } from "meowtail";
-import { standardOptions, standardTheme } from "meowtail/theme";
+import { standardOptions, defineMeowtailTheme } from "meowtail/theme";
 
-const rootAttributes = themeAttributes(standardTheme, standardOptions.select({ scheme: "light" }));
+const theme = defineMeowtailTheme();
+const rootAttributes = themeAttributes(theme, standardOptions.select({ scheme: "light" }));
 const attributes = Object.entries(rootAttributes)
   .map(([name, value]) => `${name}="${value}"`)
   .join(" ");
@@ -42,7 +43,7 @@ for (const placement of ["document", "embedded"]) {
     const markup = content();
     await page.setContent(`<!doctype html><html ${placement === "document" ? attributes : ""}>
       <head><style>:where([data-meowcss-theme="foreign"]) {color:rgb(90,30,50)}
-      ${standardTheme.cssText}</style></head>
+      ${theme.cssText}</style></head>
       <body style="margin:0">${placement === "document" ? markup : `<p id="outside" style="font:22px serif">Host text</p><main ${attributes}>${markup}</main>`}</body>
       </html>`);
     const typography = await page.locator("#control").evaluate((element) => {
@@ -70,7 +71,7 @@ for (const placement of ["document", "embedded"]) {
 }
 
 test("the preflight resets elements and any host rule still overrides it", async ({ page }) => {
-  await page.setContent(`<!doctype html><style>${standardTheme.cssText}
+  await page.setContent(`<!doctype html><style>${theme.cssText}
     .host {font:20px/1.8 serif;color:rgb(80,40,20)}
     .spaced {margin-top:12px}
     </style><main ${attributes} class="host"><p id="copy">Author typography</p>

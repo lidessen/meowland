@@ -41,6 +41,6 @@ export function defineTheme<O extends Options<any>>(config: {
       }),
       styles: config.styles,
     },
-    (attribute) => `:where([${attribute}], :scope[${attribute}])`,
+    (attribute) => `:where([${attribute}]):where(:scope,*)`,
   );
 }

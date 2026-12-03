@@ -7,14 +7,14 @@ import {
   irisUiTokenValues,
   journalUiTokenValues,
   meowUiTokenValues,
-  ottrTheme,
+  chatStyles,
+  defineMeowtailTheme,
+  ottrPreset,
   ottrUiTokenValues,
   pineUiTokenValues,
   standardAuditRules,
   standardCompactDensity,
   standardOptions,
-  standardTheme,
-  standardThemeStyles,
   standardUiTokenValues,
   ui,
   uiTokens,
@@ -30,6 +30,10 @@ const themes = {
   iris: irisUiTokenValues,
 } as const;
 
+const coreTheme = defineMeowtailTheme();
+/** Every rule a theme can carry, the chat family included. */
+const allRules = defineMeowtailTheme({ families: [chatStyles] }).cssText;
+
 const rule = (cssText: string, selector: string) => {
   const start = cssText.indexOf(selector);
   expect(start).toBeGreaterThan(-1);
@@ -39,12 +43,12 @@ const rule = (cssText: string, selector: string) => {
 test("density is a theme option that resolves the console scale to token values", () => {
   expect(standardOptions.axes.density).toEqual(["comfortable", "compact"]);
   const comfortable = rule(
-    standardTheme.cssText,
-    ':where([data-meowcss-scope], :scope[data-meowcss-scope]):where([data-option-meowtail-density="comfortable"])',
+    coreTheme.cssText,
+    ':where([data-meowcss-scope]):where(:scope,*):where([data-option-meowtail-density="comfortable"])',
   );
   const compact = rule(
-    standardTheme.cssText,
-    ':where([data-meowcss-scope], :scope[data-meowcss-scope]):where([data-option-meowtail-density="compact"])',
+    coreTheme.cssText,
+    ':where([data-meowcss-scope]):where(:scope,*):where([data-option-meowtail-density="compact"])',
   );
   expect(comfortable).toContain("--ui-type-body: 14px;");
   expect(comfortable).toContain("--ui-control-regular: 36px;");
@@ -59,8 +63,8 @@ test("density is a theme option that resolves the console scale to token values"
 
 test("a theme's own value is its comfortable branch and a host selects density per region", () => {
   const comfortable = rule(
-    ottrTheme.cssText,
-    ':where([data-meowcss-scope], :scope[data-meowcss-scope]):where([data-option-meowtail-density="comfortable"])',
+    defineMeowtailTheme({ preset: ottrPreset }).cssText,
+    ':where([data-meowcss-scope]):where(:scope,*):where([data-option-meowtail-density="comfortable"])',
   );
   expect(comfortable).toContain(`--ui-space-panel: ${ottrUiTokenValues.space.panel};`);
   expect(standardOptions.select({ density: "compact" }).attributes).toEqual({
@@ -94,7 +98,7 @@ test("every theme names each shape role and the default roles follow the ladder"
 });
 
 test("components paint with the shape roles where one fits", () => {
-  const text = standardThemeStyles.map((style) => style.text).join("\n");
+  const text = allRules;
   const blocks = [...text.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(
     (match) => [match[1]!, match[2]!] as const,
   );
@@ -119,7 +123,7 @@ test("components paint with the shape roles where one fits", () => {
 });
 
 test("a growing field is not a capsule: Textarea, list NativeSelect and TokenInput take the row shape", () => {
-  const text = standardThemeStyles.map((style) => style.text).join("\n");
+  const text = allRules;
   const at = text.indexOf('[data-slot="textarea"]', text.indexOf("A box that grows"));
   expect(at).toBeGreaterThan(-1);
   expect(text).toContain(`border-radius: ${String(uiTokens.radius.row)}`);
@@ -138,11 +142,11 @@ test("the glass surface is translucent over a blur with a solid fallback", () =>
   );
   expect(body).toContain(`backdrop-filter: ${uiTokens.effect.backdrop};`);
   expect(body).toContain(`background: ${uiTokens.surface.glass};`);
-  expect(auditCSS(standardTheme.cssText, standardAuditRules)).toEqual([]);
+  expect(auditCSS(coreTheme.cssText, standardAuditRules)).toEqual([]);
 });
 
 test("PageFrame inset raises the body as a panel inset from the canvas", () => {
-  const text = standardThemeStyles.map((style) => style.text).join("\n");
+  const text = allRules;
   expect(text).toContain('[data-option-page-frame-variant="inset"]');
   expect(text).toContain(`border-radius: ${String(uiTokens.radius.panel)}`);
 });

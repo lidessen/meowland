@@ -1,12 +1,12 @@
 import { expect, test } from "bun:test";
 import { auditCSS } from "meowcss";
 import {
+  defineMeowtailTheme,
   irisFonts,
-  irisTheme,
+  irisPreset,
   irisUiTokenValues,
   standardAuditRules,
-  standardTheme,
-  standardThemeStyles,
+  standardFoundationStyles,
   standardUiTokenValues,
 } from "../../../src/theme";
 
@@ -14,13 +14,14 @@ const declaredNames = (cssText: string) =>
   [...new Set(cssText.match(/--ui-[a-z0-9-]+(?=\s*:)/g) ?? [])].sort();
 
 test("Iris declares the standard roles, reuses the component rules and opens compact", () => {
-  expect(declaredNames(irisTheme.cssText)).toEqual(declaredNames(standardTheme.cssText));
-  expect(
-    irisTheme.cssText.endsWith(`${standardThemeStyles.map((style) => style.text).join("\n")}\n}`),
-  ).toBe(true);
-  expect(irisTheme.name).toBe(standardTheme.name);
-  expect(auditCSS(irisTheme.cssText, standardAuditRules)).toEqual([]);
-  expect(irisTheme.defaults.attributes["data-option-meowtail-density"]).toBe("compact");
+  const standard = defineMeowtailTheme();
+  const iris = defineMeowtailTheme({ preset: irisPreset });
+  const rules = standard.cssText.slice(standard.cssText.indexOf(standardFoundationStyles.text));
+  expect(declaredNames(iris.cssText)).toEqual(declaredNames(standard.cssText));
+  expect(iris.cssText.endsWith(rules)).toBe(true);
+  expect(iris.name).toBe(standard.name);
+  expect(auditCSS(iris.cssText, standardAuditRules)).toEqual([]);
+  expect(iris.defaults.attributes["data-option-meowtail-density"]).toBe("compact");
 });
 
 test("Iris makes controls and fields capsules without touching cards or the ladder", () => {

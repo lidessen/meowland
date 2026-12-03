@@ -106,8 +106,9 @@ export const BlogArticleStory = defineStory({
             </ul>
             <p>The component rules stay the same, so a theme is a set of values for named roles:</p>
             <pre>
-              <code>{`mountStyles(document, journalTheme.cssText);
-applyTheme(document.documentElement, journalTheme);`}</code>
+              <code>{`const theme = defineMeowtailTheme({ preset: journalPreset });
+mountStyles(document, theme.cssText);
+applyTheme(document.documentElement, theme);`}</code>
             </pre>
             <hr />
             <p>

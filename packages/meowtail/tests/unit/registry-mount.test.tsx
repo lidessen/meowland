@@ -5,8 +5,10 @@ import { signal } from "meowjsx/signal";
 import { createWebRenderer, render } from "meowjsx/web";
 import { mountStyles } from "meowcss/web";
 import { Button, createMeowtail } from "meowtail";
-import { standardOptions, standardTheme } from "meowtail/theme";
+import { defineMeowtailTheme, standardOptions } from "meowtail/theme";
 import { createMeowtailTheme, focusModalityAttribute } from "meowtail/web";
+
+const theme = defineMeowtailTheme();
 
 function freshDocument(): Document {
   const dom = new Window() as unknown as Record<string, unknown>;
@@ -17,7 +19,7 @@ function freshDocument(): Document {
 
 function styles(document: Document): number {
   return [...document.head.querySelectorAll("style")].filter(
-    (element) => element.textContent === standardTheme.cssText,
+    (element) => element.textContent === theme.cssText,
   ).length;
 }
 
@@ -28,7 +30,7 @@ function pressTab(document: Document): void {
 
 const themed = (config?: Parameters<typeof createMeowtailTheme>[0]["config"]) =>
   createRuntime({
-    plugins: [createMeowtail(), createMeowtailTheme({ theme: standardTheme, config })],
+    plugins: [createMeowtail(), createMeowtailTheme({ theme, config })],
   });
 
 test("the theme plugin delivers the stylesheet, the theme root and focus modality per mount", () => {
@@ -63,7 +65,7 @@ test("the theme plugin delivers the stylesheet, the theme root and focus modalit
 test("a host that also mounts the stylesheet shares the same style element", () => {
   const document = freshDocument();
   const root = document.createElement("main");
-  const removeStyles = mountStyles(document, standardTheme.cssText);
+  const removeStyles = mountStyles(document, theme.cssText);
   const mounted = createWebRenderer(themed()).render(h(Button, {}, "Save"), root);
   expect(styles(document)).toBe(1);
   mounted.unmount();
@@ -114,7 +116,7 @@ test("uninstalling the theme plugin takes its delivery away from a live mount", 
   const document = freshDocument();
   const root = document.createElement("main");
   const runtime = createRuntime({ plugins: [createMeowtail()] });
-  const uninstall = runtime.use(createMeowtailTheme({ theme: standardTheme }));
+  const uninstall = runtime.use(createMeowtailTheme({ theme }));
   const mounted = createWebRenderer(runtime).render(h(Button, {}, "Save"), root);
   expect(styles(document)).toBe(1);
   uninstall();
@@ -130,7 +132,7 @@ test("the default runtime and renderer take the same plugins", () => {
   const root = document.createElement("main");
   const uninstall = [
     defaultRuntime.use(createMeowtail()),
-    defaultRuntime.use(createMeowtailTheme({ theme: standardTheme })),
+    defaultRuntime.use(createMeowtailTheme({ theme })),
   ];
   try {
     const mounted = render(h(Button, {}, "Save"), root);
@@ -182,7 +184,7 @@ test("an embedded region leaves the page to its host", () => {
   const document = freshDocument();
   const root = document.createElement("main");
   const runtime = createRuntime({
-    plugins: [createMeowtail(), createMeowtailTheme({ theme: standardTheme, page: false })],
+    plugins: [createMeowtail(), createMeowtailTheme({ theme, page: false })],
   });
   const mounted = createWebRenderer(runtime).render(h(Button, {}, "Save"), root);
   expect(root.getAttribute("data-meowcss-theme")).toBe("meowtail");
@@ -192,7 +194,7 @@ test("an embedded region leaves the page to its host", () => {
 });
 
 test("the theme paints a marked page with its canvas and color scheme", () => {
-  const css = standardTheme.cssText;
+  const css = theme.cssText;
   expect(css).toContain(":scope:is(html[data-meowtail-page][data-meowcss-scope])");
   expect(css).toMatch(
     /:scope:is\(html\[data-meowtail-page\]\[data-meowcss-color-scheme="dark"\]\)\)\s*\{\s*color-scheme: dark;/,

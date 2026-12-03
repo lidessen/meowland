@@ -47,10 +47,10 @@ function assembleTheme<O extends Options<any>>(
     constantScopes.set(entry.values, entry.at);
     return entry.values;
   });
-  const scope = ":where([data-meowcss-scope], :scope[data-meowcss-scope])";
+  const scope = ":where([data-meowcss-scope]):where(:scope,*)";
   const root = `[data-meowcss-theme="${config.options.name}"]`;
   const declarations = compileTokens(groups, {
-    constants: `:where(${root}, :scope${root})`,
+    constants: `:where(${root}):where(:scope,*)`,
     constantScopes,
     sources: [
       { options: config.options, selector: scope },

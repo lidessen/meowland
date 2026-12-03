@@ -30,8 +30,9 @@ import {
   SectionHeader,
   SectionTitle,
 } from "../../../src/components";
-import { standardTheme, uiTokens } from "../../../src/theme";
+import { defineMeowtailTheme, uiTokens } from "../../../src/theme";
 
+const theme = defineMeowtailTheme();
 function web() {
   const runtime = createRuntime();
   runtime.use(createMeowtail());
@@ -316,7 +317,7 @@ test("Section can keep its plain variant inside an existing Card without a secon
   expect(html).toContain('<h2 data-slot="section-title">Nested region</h2>');
 });
 
-test("the standard theme paints every section part with the shared spacing step", () => {
+test("the core theme paints every section part with the shared spacing step", () => {
   for (const part of [
     "section",
     "section-header",
@@ -326,8 +327,8 @@ test("the standard theme paints every section part with the shared spacing step"
     "section-content",
     "section-footer",
   ])
-    expect(standardTheme.cssText).toContain(`data-slot="${part}"`);
-  expect(standardTheme.cssText).toContain(uiTokens.space.group.name);
+    expect(theme.cssText).toContain(`data-slot="${part}"`);
+  expect(theme.cssText).toContain(uiTokens.space.group.name);
 });
 
 test("card titles, detail sections and resource cards take the next level below their region", () => {

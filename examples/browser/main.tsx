@@ -2,17 +2,18 @@ import { defaultRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { render } from "meowjsx/web";
 import { Button, Card, createMeowtail } from "meowtail";
-import { standardTheme } from "meowtail/theme";
+import { defineMeowtailTheme } from "meowtail/theme";
 import { applyTheme, mountStyles } from "meowcss/web";
 import { installFocusModality } from "meowtail/web";
 
+const theme = defineMeowtailTheme();
 const root = document.querySelector("#app");
 if (!root) throw new Error("Example mount point is missing");
 const count = signal(0);
 const uninstall = defaultRuntime.use(createMeowtail());
 installFocusModality(document);
-const restoreTheme = applyTheme(document.documentElement, standardTheme);
-const removeStyles = mountStyles(document, standardTheme.cssText);
+const restoreTheme = applyTheme(document.documentElement, theme);
+const removeStyles = mountStyles(document, theme.cssText);
 const mounted = render(
   <Card>
     <h1>Meowland package example</h1>

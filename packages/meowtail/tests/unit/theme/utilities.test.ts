@@ -2,10 +2,9 @@ import { describe, expect, test } from "bun:test";
 import { cx, type ClassValue } from "meowcss";
 import { css } from "meowcss/meowjsx";
 import {
+  chatStyles,
+  defineMeowtailTheme,
   standardFoundationStyles,
-  standardThemeStyles,
-  standardTheme,
-  extendStandardTheme,
   ui,
   uiTokens,
   utilityStyles,
@@ -68,16 +67,19 @@ describe("built-in theme utility values", () => {
   });
 
   test("the theme root turns off the browser tap highlight for every part and host element", () => {
-    expect(standardTheme.cssText).toMatch(
+    expect(defineMeowtailTheme().cssText).toMatch(
       /:where\(\[data-meowcss-theme="meowtail"\],\s*:scope\[data-meowcss-theme="meowtail"\]\)\s*\{\s*-webkit-tap-highlight-color: transparent;/,
     );
   });
 
-  test("the standard and extended assemblies share one utility fragment last", () => {
-    expect(standardThemeStyles[0]).toBe(standardFoundationStyles);
-    expect(standardThemeStyles.at(-1)).toBe(utilityStyles);
-    expect(standardTheme.cssText.indexOf('data-slot="assistant-view"')).toBeLessThan(
-      standardTheme.cssText.indexOf(".ui-p-group"),
+  test("every assembly shares one utility fragment last, after families and host styles", () => {
+    const theme = defineMeowtailTheme({ families: [chatStyles] });
+    expect(theme.cssText.indexOf(standardFoundationStyles.text)).toBeLessThan(
+      theme.cssText.indexOf('data-slot="button"'),
+    );
+    expect(theme.cssText.endsWith(`${utilityStyles.text}\n}`)).toBe(true);
+    expect(theme.cssText.indexOf('data-slot="assistant-view"')).toBeLessThan(
+      theme.cssText.indexOf(".ui-p-group"),
     );
 
     const extension = css`
@@ -85,7 +87,7 @@ describe("built-in theme utility values", () => {
         color: red;
       }
     `;
-    const extended = extendStandardTheme({ styles: [extension] });
+    const extended = defineMeowtailTheme({ styles: [extension] });
     expect(extended.cssText.indexOf(".extension-marker")).toBeLessThan(
       extended.cssText.indexOf(".ui-p-group"),
     );

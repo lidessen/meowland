@@ -3,12 +3,10 @@ import { chatTokens, uiTokens } from "../tokens";
 
 import { ui } from "../utilities";
 import type { ChatProcess } from "../../chat/process";
-import type { Sources } from "../../components/sources";
 import { toolOptions } from "../../chat/tool.options";
 import type { Tool } from "../../chat/tool";
 import type { Terminal } from "../../components/terminal";
 const chatProcessPartRefs = parts<typeof ChatProcess>("chat-process");
-const chatSourcesPartRefs = parts<typeof Sources>("sources");
 const toolPartRefs = parts<typeof Tool>("tool");
 const terminalPartRefs = parts<typeof Terminal>("terminal");
 /** How far the chat type scale sits above the 14px body the row metrics were drawn at. */
@@ -24,8 +22,7 @@ export const chatRecordsStyles = css`
   around larger text. The pitch between rows stays the list's business. */
   :is(
   ${toolPartRefs.root},
-  ${chatProcessPartRefs.root},
-  ${chatSourcesPartRefs.root}
+  ${chatProcessPartRefs.root}
   ) {
     ${rowDelta}: calc(${chatTokens.fontBody} - 14px);
     /* Where a row's own label begins. What a row owns rather than sits beside — its
@@ -36,8 +33,7 @@ export const chatRecordsStyles = css`
 
   :is(
   ${toolPartRefs.header},
-  ${chatProcessPartRefs.summary},
-  ${chatSourcesPartRefs.summary}
+  ${chatProcessPartRefs.summary}
   ) {
     display: flex;
     align-items: center;
@@ -51,8 +47,7 @@ export const chatRecordsStyles = css`
   :is(
   ${toolPartRefs.icon},
   ${chatProcessPartRefs.icon},
-  ${chatProcessPartRefs.expandedIcon},
-  ${chatSourcesPartRefs.icon}
+  ${chatProcessPartRefs.expandedIcon}
   ) {
     display: grid;
     place-items: center;
@@ -67,7 +62,6 @@ export const chatRecordsStyles = css`
   ${toolPartRefs.icon},
   ${chatProcessPartRefs.icon},
   ${chatProcessPartRefs.expandedIcon},
-  ${chatSourcesPartRefs.icon},
   ${toolPartRefs.chevron}
   )
   svg {
@@ -221,14 +215,12 @@ export const chatRecordsStyles = css`
   }
 
   ${chatProcessPartRefs.icon},
-  ${chatProcessPartRefs.expandedIcon},
-  ${chatSourcesPartRefs.icon} {
+  ${chatProcessPartRefs.expandedIcon} {
     transform: rotate(0deg);
     transition: transform ${uiTokens.motion.settle} ${uiTokens.motion.ease};
   }
 
-  ${chatProcessPartRefs.root}[open]:not([data-process-icon="custom"]) > ${chatProcessPartRefs.summary} > ${chatProcessPartRefs.icon},
-  ${chatSourcesPartRefs.root}[open] > ${chatSourcesPartRefs.summary} > ${chatSourcesPartRefs.icon} {
+  ${chatProcessPartRefs.root}[open]:not([data-process-icon="custom"]) > ${chatProcessPartRefs.summary} > ${chatProcessPartRefs.icon} {
     transform: rotate(90deg);
   }
 
@@ -440,7 +432,6 @@ export const chatRecordsStyles = css`
 
   @media (prefers-reduced-motion: reduce) {
     ${chatProcessPartRefs.icon},
-    ${chatSourcesPartRefs.icon},
     ${toolPartRefs.root}[data-tool-interactive="true"] ${toolPartRefs.icon} {
       transition: none;
     }
@@ -486,10 +477,6 @@ export const chatRecordsStyles = css`
     overflow-wrap: anywhere;
   }
 
-  ${chatSourcesPartRefs.summary}:focus-visible {
-    ${ui.focus.ring}
-  }
-
   ${toolPartRefs.root}[data-tool-interactive="true"] > ${toolPartRefs.header}:focus-visible {
     outline: none;
   }
@@ -497,64 +484,6 @@ export const chatRecordsStyles = css`
   ${toolPartRefs.header}:focus-visible > ${toolPartRefs.chevron} {
     ${ui.focus.ring}
     border-radius: ${uiTokens.radius.xs};
-  }
-
-  ${chatSourcesPartRefs.root} {
-    margin-top: 16px;
-    padding-top: 0;
-    border-top: 0;
-    color: ${uiTokens.ink.tertiary};
-    font-size: calc(${chatTokens.fontBody} - 1px);
-  }
-
-  ${chatSourcesPartRefs.summary} {
-    list-style: none;
-    cursor: pointer;
-  }
-
-  ${chatSourcesPartRefs.summary}::-webkit-details-marker {
-    display: none;
-  }
-
-  ${chatSourcesPartRefs.summary}::marker {
-    content: "";
-  }
-
-  ${chatSourcesPartRefs.list} {
-    display: grid;
-    gap: 10px;
-    margin: 8px 0 0;
-    padding: 0;
-    list-style: none;
-    max-height: 320px;
-    overflow-y: auto;
-  }
-
-  ${chatSourcesPartRefs.item} {
-    display: grid;
-    gap: 2px;
-    min-width: 0;
-  }
-
-  ${chatSourcesPartRefs.link} {
-    color: ${uiTokens.status.info};
-    font-size: ${uiTokens.type.body};
-    font-weight: ${uiTokens.type.weight.medium};
-    line-height: ${uiTokens.type.line.bodyCompact};
-    text-decoration: none;
-    overflow-wrap: anywhere;
-    text-underline-offset: 3px;
-  }
-
-  ${chatSourcesPartRefs.link}:is(:hover, :focus-visible) {
-    text-decoration: underline dotted;
-  }
-
-  ${chatSourcesPartRefs.description} {
-    color: ${uiTokens.ink.secondary};
-    font-size: ${uiTokens.type.label};
-    line-height: ${uiTokens.type.line.label};
-    overflow-wrap: anywhere;
   }
 
   ${toolPartRefs.body} {
@@ -578,12 +507,6 @@ export const chatRecordsStyles = css`
   @media (prefers-reduced-motion: reduce) {
     ${toolPartRefs.chevron} {
       transition: none;
-    }
-  }
-
-  @media (pointer: coarse) {
-    ${chatSourcesPartRefs.summary} {
-      min-height: ${uiTokens.control.regular};
     }
   }
 

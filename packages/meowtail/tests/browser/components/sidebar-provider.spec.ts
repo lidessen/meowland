@@ -11,8 +11,9 @@ import {
   SidebarTrigger,
 } from "../../../src/components";
 import { createMeowtail } from "../../../src/registry";
-import { standardTheme } from "../../../src/theme";
+import { defineMeowtailTheme } from "../../../src/theme";
 
+const theme = defineMeowtailTheme();
 const story = (id: string) => `/canvas.html?story=${id}&embedded=1`;
 
 async function open(page: Page, id: string, width: number) {
@@ -278,9 +279,7 @@ test("static markup at 390 has no inline sidebar before any script runs", async 
     });
     const page = await context.newPage();
     await page.setContent(
-      `<!doctype html><style>${standardTheme.cssText}</style><div ${Object.entries(
-        themeAttributes(standardTheme),
-      )
+      `<!doctype html><style>${theme.cssText}</style><div ${Object.entries(themeAttributes(theme))
         .map(([name, value]) => `${name}="${value}"`)
         .join(" ")}>${markup}</div>`,
     );

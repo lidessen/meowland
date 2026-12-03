@@ -120,7 +120,9 @@ parts. Hover rules can interpolate `options.attribute` when the selector names t
 
 Components describe themselves through `meta`. Install `createMeowtail()` on the rendering runtime
 to bind their style options. The tooling catalog `meowtailComponents` lists the full library. A new
-library family goes in that catalog, and its fragment goes in `standardThemeStyles`.
+library family goes in that catalog, and its fragment goes in the core component list of
+`defineMeowtailTheme` (`src/theme/index.ts`), or, for a component under `src/chat/`, in the chat
+family (`src/theme/chat/family.ts`) with its name in `chatFamilyComponents`.
 Components do not hand-write generated marker or option attributes. Importing a styles module does
 not insert CSS; a browser host installs `createMeowtailTheme` from `meowtail/web`, which mounts the
 theme's `cssText` per document, or mounts it itself with `mountStyles`.
@@ -566,14 +568,14 @@ style-props adapter imports no complete component catalog. The syntax highlighte
 in the code-surface components, so a host registering only Button does not retain its engine graph.
 `sideEffects: false` lets a bundler drop unused component modules from the package barrel.
 Inside a kept module, esbuild and Bun drop an unused top-level value only when its call is marked
-`/* @__PURE__ */`; mark a top-level assembly from many imports (such as `standardTheme`) that way.
+`/* @__PURE__ */`; mark a top-level assembly from many imports (such as a theme from `defineMeowtailTheme`) that way.
 The MeowCSS factories carry `@__NO_SIDE_EFFECTS__`, which only Rollup applies across modules. Several
 components in one module are kept together by esbuild because `X.meta = …` is a statement, so a
 component a host can use alone gets its own module (`dialog.tsx` re-exports `dialog-panel.tsx`,
 `dialog-header.tsx` and `dialog-footer.tsx`). A compound family used as one (Timeline with its
 items) or a parent's internal pieces may share a module. `tests/unit/tree-shaking.test.ts` guards
 the token, `ui`, Signal-only, presentation-options and Dialog bundles.
-`standardTheme.cssText` is handed to the host for explicit composition: static builds generate CSS
+A theme's `cssText` from `defineMeowtailTheme` is handed to the host for explicit composition: static builds generate CSS
 assets; dynamic documents install `createMeowtailTheme` (the theme delivery plugin in `meowtail/web`,
 built on MeowJSX's `prepareContainer` hook) or use `mountStyles` and clean up; root configuration
 uses `Theme`, `applyTheme`, or `themeAttributes`. Theme delivery stays out of the style-props factory,

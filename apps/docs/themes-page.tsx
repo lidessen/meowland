@@ -66,11 +66,14 @@ export const THEME_GUIDES = [
   },
 ] as const;
 
-const INSTALL = `import { ottrTheme } from "meowtail/theme";
+const INSTALL = `import { chatStyles, defineMeowtailTheme, ottrPreset } from "meowtail/theme";
 import { createMeowtailTheme } from "meowtail/web";
 
 // One theme per document: every theme shares one root name and one set of --ui-* variables.
-const theme = createMeowtailTheme({ theme: ottrTheme });`;
+// Add chatStyles only when the app renders chat components or the Assistant.
+const theme = createMeowtailTheme({
+  theme: defineMeowtailTheme({ preset: ottrPreset, families: [chatStyles] }),
+});`;
 
 /** The scenes in the playground that compare themes. */
 export const THEME_SCENES = [

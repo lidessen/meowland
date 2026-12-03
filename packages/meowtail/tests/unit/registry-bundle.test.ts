@@ -52,11 +52,11 @@ test("registration alone leaves theme delivery and the focus tracker out", async
   }
 });
 
-test("standard theme bundle excludes optional engines from every output", async () => {
+test("a theme bundle with the chat family excludes optional engines from every output", async () => {
   const themePath = Bun.resolveSync("meowtail/theme", repository);
   const outputs = await bundleSource(`
-    import { standardTheme } from ${JSON.stringify(themePath)};
-    export const cssText = standardTheme.cssText;
+    import { chatStyles, defineMeowtailTheme } from ${JSON.stringify(themePath)};
+    export const cssText = defineMeowtailTheme({ families: [chatStyles] }).cssText;
   `);
 
   expect(outputs.length).toBeGreaterThan(0);

@@ -7,8 +7,7 @@ import { createMeowtail } from "meowtail";
 import {
   standardAuditRules,
   standardFoundationStyles,
-  standardTheme,
-  standardThemeStyles,
+  defineMeowtailTheme,
   ui,
   uiTokens,
   utilityStyles,
@@ -53,7 +52,7 @@ describe("host authoring floor", () => {
 
   test("the worked ports hold to the standard scales", () => {
     for (const fragment of appStyles) expect(auditCSS(fragment, standardAuditRules)).toEqual([]);
-    expect(auditCSS(standardTheme.cssText, standardAuditRules)).toEqual([]);
+    expect(auditCSS(defineMeowtailTheme().cssText, standardAuditRules)).toEqual([]);
   });
 
   test("drift is reported where it was written", () => {
@@ -98,15 +97,19 @@ describe("host authoring floor", () => {
   });
 
   test("the floor comes first and host fragments precede the shared utility catalog", () => {
-    expect(standardThemeStyles[0]).toBe(standardFoundationStyles);
-    expect(standardThemeStyles.at(-1)).toBe(utilityStyles);
+    const core = defineMeowtailTheme().cssText;
+    const utilities = core.indexOf(utilityStyles.text);
+    expect(core.indexOf(standardFoundationStyles.text)).toBeLessThan(
+      core.indexOf('data-slot="button"'),
+    );
+    expect(core.endsWith(`${utilityStyles.text}\n}`)).toBe(true);
+    // The host fragments sit between every core rule and the utilities, which stay last.
     const sheet = appTheme.cssText;
-    const lastStandard = sheet.lastIndexOf('data-slot="assistant-view"');
+    expect(sheet.startsWith(core.slice(0, utilities))).toBe(true);
+    expect(sheet.endsWith(core.slice(utilities))).toBe(true);
     const host = sheet.indexOf('data-slot="app-plan-badge"');
-    const utilities = sheet.indexOf(".ui-p-group");
-    expect(lastStandard).toBeGreaterThan(-1);
-    expect(host).toBeGreaterThan(lastStandard);
-    expect(utilities).toBeGreaterThan(host);
+    expect(host).toBeGreaterThanOrEqual(utilities);
+    expect(sheet.indexOf(".ui-p-group")).toBeGreaterThan(host);
   });
 
   test("theme utilities carry material and interaction declarations", () => {

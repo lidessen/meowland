@@ -3,7 +3,7 @@ import { mapSignal, signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { themeAttributes } from "meowcss";
 import { createMeowtail } from "../../../src/registry/factory";
-import { standardOptions, standardTheme } from "../../../src/theme";
+import { standardOptions, defineMeowtailTheme } from "../../../src/theme";
 import {
   Badge,
   Sidebar,
@@ -18,13 +18,14 @@ import {
   SidebarProvider,
 } from "../../../src/components";
 
+const theme = defineMeowtailTheme();
 const host = document.getElementById("host")!;
 for (const [name, value] of Object.entries(
-  themeAttributes(standardTheme, standardOptions.select({ scheme: "light" })),
+  themeAttributes(theme, standardOptions.select({ scheme: "light" })),
 ))
   host.setAttribute(name, value);
 const sheet = document.createElement("style");
-sheet.textContent = standardTheme.cssText;
+sheet.textContent = theme.cssText;
 document.head.append(sheet);
 const current = signal(false);
 const attention = signal(false);

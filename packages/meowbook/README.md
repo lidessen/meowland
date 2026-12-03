@@ -20,7 +20,7 @@ Read the `Scene ...` line of the output: it is the absolute path of the viewport
 - When the real application is already running with its backend, use `capture --url`; a `--pages` plan can call Playwright's `page.route` ([Batch capture of real pages](#batch-capture-of-real-pages)).
 - A whole app is photographed as a story or temporary component that renders its root component, so keep `App` in its own module apart from `main.tsx`.
 
-Without `--config`, Meowbook uses `meowbook.config.ts` in the current directory, then `story.config.ts`, then built-in defaults: the current directory is the root, stories come from `src/**/*.stories.{ts,tsx}`, the TypeScript project is `tsconfig.json`, and the canvas uses the built-in standard preview (Meowtail components, the standard theme and focus modality; `--color-scheme dark` photographs the dark theme). A project with its own theme, host components or providers still writes a `preview.ts`. Under the built-in defaults the capture manifest records `input.config: "builtin"`, has no `references.config`, and its rerun command starts with `cd <root> &&`.
+Without `--config`, Meowbook uses `meowbook.config.ts` in the current directory, then `story.config.ts`, then built-in defaults: the current directory is the root, stories come from `src/**/*.stories.{ts,tsx}`, the TypeScript project is `tsconfig.json`, and the canvas uses the built-in standard preview (Meowtail components, the core theme with the chat family and focus modality; `--color-scheme dark` photographs the dark theme). A project with its own theme, host components or providers still writes a `preview.ts`. Under the built-in defaults the capture manifest records `input.config: "builtin"`, has no `references.config`, and its rerun command starts with `cd <root> &&`.
 
 Captures go to `dist/meowbook/captures` under the root; add that directory to `.gitignore`.
 
@@ -97,12 +97,14 @@ The style lifecycle is owned by the environment; switching stories in the same d
 ```ts
 import { createRuntime } from "meowjsx";
 import { createMeowtail } from "meowtail";
-import { standardTheme } from "meowtail/theme";
+import { chatStyles, defineMeowtailTheme } from "meowtail/theme";
 import { applyTheme, mountStyles } from "meowcss/web";
 import type { PreviewEnvironment } from "meowbook";
+// Add chatStyles only when stories render chat components or the Assistant.
+const theme = defineMeowtailTheme({ families: [chatStyles] });
 export default (({ root, onCleanup }) => {
-  onCleanup(mountStyles(root.ownerDocument, standardTheme.cssText));
-  onCleanup(applyTheme(root.ownerDocument.documentElement, standardTheme));
+  onCleanup(mountStyles(root.ownerDocument, theme.cssText));
+  onCleanup(applyTheme(root.ownerDocument.documentElement, theme));
   return createRuntime({ plugins: [createMeowtail()] });
 }) satisfies PreviewEnvironment;
 ```

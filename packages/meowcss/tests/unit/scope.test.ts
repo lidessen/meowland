@@ -21,7 +21,7 @@ test("theme assembly scopes rules while keeping the root in token selectors", ()
     '@scope (:where([data-meowcss-theme="scope-test"])) to (:where([data-meowcss-boundary])) {',
   );
   expect(theme.cssText).toContain(
-    ':where([data-meowcss-scope], :scope[data-meowcss-scope]):where([data-option-scope-test-density="compact"])',
+    ':where([data-meowcss-scope]):where(:scope,*):where([data-option-scope-test-density="compact"])',
   );
   expect(theme.cssText).toContain(".control {\n        color: var(--scope-test-ink);");
 });

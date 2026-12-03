@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- Breaking: a theme is now a preset plus optional style families, assembled by
+  `defineMeowtailTheme({ preset, families, tokens, styles })` from `meowtail/theme`, which returns a
+  `MeowtailTheme` (the theme definition plus the names of its `families`). The removed exports have
+  no aliases: `standardTheme`, `journalTheme`, `meowTheme`, `ottrTheme`, `doodleTheme`, `pineTheme`,
+  `irisTheme`, `extendStandardTheme`, `standardThemeStyles`, `standardThemeTokens` and the
+  `*ThemeTokens` arrays. Migrate `standardTheme` to `defineMeowtailTheme()`, a named theme to its
+  preset (`standardPreset`, `journalPreset`, `meowPreset`, `ottrPreset`, `doodlePreset`, `pinePreset`,
+  `irisPreset`, each `{ ui, defaults }`), and `extendStandardTheme({ tokens, styles })` to
+  `defineMeowtailTheme({ tokens, styles })`. The core theme no longer carries the chat component
+  styles: an app that renders anything from `meowtail/chat`, the Assistant or the `meowtail/json`
+  assistant views passes `families: [chatStyles]`, and without it the theme plugin warns once in
+  development. Host `styles` always come after the component rules and before the utility catalog,
+  so a utility class overrides a host rule; Meowpress' `blogTheme` now places its site rules there
+  too. Types `MeowtailPreset`, `MeowtailTheme`, `ThemeFamily` and `ThemeFamilyName` are exported.
+  Meowslides' `presentationThemeTokens` is removed (use `presentationTokens`), and
+  `presentationThemeStyles` now lists only the presentation's own fragments. The size budget's
+  `consumer:Button+standardTheme` is renamed `consumer:Button+core theme`.
+
 - New `Sidebar collapsible="icon"`: the sidebar collapses to a column of icons instead of hiding.
   `defaultOpen={false}` on the provider starts it that way, and the trigger, the controller or the
   agent `toggle` action expands and collapses it. A collapsed `SidebarMenuButton` keeps its

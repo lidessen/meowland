@@ -56,9 +56,11 @@ const mounted = createWebRenderer(runtime).render(
 
 `presentationTheme` is the complete theme that includes generic UI; load only this one cssText.
 `presentationOptions` and Meowtail's `standardOptions` are the same object and can be used for
-light/dark/auto selection. `presentationThemeTokens` and `presentationThemeStyles` are read-only
-assembly parts that reuse the original token/fragment identity of Meowtail's `standardThemeTokens`
-and `standardThemeStyles`, not a second styles implementation.
+light/dark/auto selection. `presentationTheme` is `defineMeowtailTheme({ tokens: [presentationTokens], styles:
+presentationThemeStyles })`: Meowtail's core plus the read-only `presentationTokens` and
+`presentationThemeStyles`, placed after the core rules and before the utility catalog. It is not a
+second styles implementation. A host that adds its own fragments, or the `chatStyles` family for chat
+components inside slides, assembles its own theme the same way.
 
 Ordinary buttons in an MDX canvas inherit the presentation body scale by default, using em spacing and
 natural height; this is a low-specificity default scoped to MDX pages, and explicit component size and

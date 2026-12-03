@@ -47,20 +47,23 @@ the build.
 
 A story that renders Meowtail components needs a preview environment that registers them and mounts
 their theme. Point `preview` in `meowbook.config.ts` at this file. Without a config or a `preview`, Meowbook uses
-a built-in standard preview that does the same, so this step is only for a project with its own
+a built-in standard preview that does the same with the core theme and the chat family, so this step is only for a project with its own
 theme, host components or providers.
 
 ```ts
 import { createRuntime } from "meowjsx";
 import { applyTheme, mountStyles } from "meowcss/web";
 import { createMeowtail } from "meowtail";
-import { standardTheme } from "meowtail/theme";
+import { chatStyles, defineMeowtailTheme } from "meowtail/theme";
 import type { PreviewEnvironment } from "meowbook";
+
+// Add chatStyles only when stories render chat components or the Assistant.
+const theme = defineMeowtailTheme({ families: [chatStyles] });
 
 export default (({ root, onCleanup }) => {
   const document = root.ownerDocument;
-  onCleanup(mountStyles(document, standardTheme.cssText));
-  onCleanup(applyTheme(document.documentElement, standardTheme));
+  onCleanup(mountStyles(document, theme.cssText));
+  onCleanup(applyTheme(document.documentElement, theme));
   return createRuntime({ plugins: [createMeowtail()] });
 }) satisfies PreviewEnvironment;
 ```

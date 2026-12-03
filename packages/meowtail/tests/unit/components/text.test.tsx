@@ -2,8 +2,10 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { standardTheme } from "../../../src/theme/index";
+import { chatStyles, defineMeowtailTheme } from "../../../src/theme/index";
 import { Prose, Text, createMeowtail } from "../../../src/index";
+
+const theme = defineMeowtailTheme({ families: [chatStyles] });
 
 function render(child: Parameters<ReturnType<typeof createWebRenderer>["renderToHtml"]>[0]) {
   const runtime = createRuntime();
@@ -45,7 +47,7 @@ test("prose wraps native reading content and caps the measure by default", () =>
 });
 
 test("prose, chat content and assistant markdown share one reading rhythm", () => {
-  const css = standardTheme.cssText;
+  const css = theme.cssText;
   expect(css).toContain("prose");
   expect(css).toContain("message-content");
   expect(css).toContain("assistant-markdown");

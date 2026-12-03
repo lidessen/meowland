@@ -5,10 +5,11 @@ import { render } from "meowjsx/web";
 import { createMeowtail } from "meowtail";
 import type { AssistantDraft, AssistantMessage } from "meowtail/chat";
 import { createMeowtailCatalog } from "meowtail/json";
-import { standardTheme } from "meowtail/theme";
+import { defineMeowtailTheme, chatStyles } from "meowtail/theme";
 import { applyTheme, mountStyles } from "meowcss/web";
 import { installFocusModality } from "meowtail/web";
 
+const theme = defineMeowtailTheme({ families: [chatStyles] });
 const root = document.querySelector("#app");
 if (!root) throw new Error("Example mount point is missing");
 const messages = signal<readonly AssistantMessage[]>([
@@ -82,8 +83,8 @@ const child = createJsonView(description, {
 });
 const uninstall = defaultRuntime.use(createMeowtail());
 installFocusModality(document);
-const restoreTheme = applyTheme(document.documentElement, standardTheme);
-const removeStyles = mountStyles(document, standardTheme.cssText);
+const restoreTheme = applyTheme(document.documentElement, theme);
+const removeStyles = mountStyles(document, theme.cssText);
 const mounted = render(child, root);
 window.addEventListener(
   "pagehide",

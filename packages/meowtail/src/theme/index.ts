@@ -1,9 +1,9 @@
 import { defineTheme, type CSSFragment, type ScopedTokens } from "meowcss/meowjsx";
+import type { ThemeDefinition } from "meowcss";
+import type { ThemeFamily, ThemeFamilyName } from "./families";
 import type { TokenSet } from "meowcss";
-import { assistantStyles } from "./chat/assistant.styles";
 import { scrollAreaStyles } from "./components/scroll-area.styles";
 import { stateBadgeStyles } from "./shared/state-badge.styles";
-import { taskStyles } from "./chat/task.styles";
 import { baseStyles, foundationStyles, cornerShapeStyles } from "./base.styles";
 import { toggleStyles } from "./components/toggle.styles";
 import { imagePreviewStyles } from "./components/image-preview.styles";
@@ -29,7 +29,6 @@ import { selectStyles } from "./components/select.styles";
 import { tooltipStyles } from "./components/tooltip.styles";
 import { alertStyles } from "./components/alert.styles";
 import { toolbarStyles } from "./components/toolbar.styles";
-import { attachmentsStyles } from "./chat/attachments.styles";
 import { fieldsetStyles } from "./components/fieldset.styles";
 import { cardStyles } from "./components/card.styles";
 import { actionRailStyles } from "./components/action-rail.styles";
@@ -37,20 +36,11 @@ import { metaRowStyles } from "./components/meta-row.styles";
 import { popoverStyles } from "./components/popover.styles";
 import { tabsStyles } from "./components/tabs.styles";
 import { radioGroupStyles } from "./components/radio-group.styles";
-import { conversationStyles } from "./chat/conversation.styles";
 import { collapsibleStyles } from "./components/collapsible.styles";
 import { searchInputStyles } from "./components/search-input.styles";
 import { pathPickerStyles } from "./components/path-picker.styles";
-import { questionStyles } from "./chat/question.styles";
 import { spinnerStyles } from "./components/spinner.styles";
 import { skeletonStyles } from "./components/skeleton.styles";
-import { chatHeaderStyles } from "./chat/header.styles";
-import { chatStatusStyles } from "./chat/status.styles";
-import { chatFrameStyles } from "./chat/frame.styles";
-import { messageStyles } from "./chat/message.styles";
-import { promptInputStyles } from "./chat/prompt-input.styles";
-import { composerPanelStyles } from "./chat/composer-panel.styles";
-import { chatRecordsStyles } from "./chat/records.styles";
 import { codeBlockStyles } from "./components/code-block.styles";
 import { mermaidDiagramStyles } from "./components/mermaid-diagram.styles";
 import { layoutStyles } from "./components/layout.styles";
@@ -113,7 +103,6 @@ import { avatarStyles } from "./components/avatar.styles";
 import { linkStyles } from "./components/link.styles";
 import { textStyles } from "./components/text.styles";
 import { taskListStyles } from "./components/task-list.styles";
-import { reasoningStyles } from "./chat/reasoning.styles";
 import { proseStyles } from "./shared/prose.styles";
 import { tableStyles } from "./components/table.styles";
 import { sliderStyles } from "./components/slider.styles";
@@ -147,22 +136,49 @@ export { ui, utilityStyles } from "./utilities";
 export { cn, type CnInput } from "./cn";
 export { chartTokens } from "./shared/chart.tokens";
 
-export const standardThemeTokens = [
-  uiTokens,
-  chatTokens,
-  alertTokens,
-  codeHighlightTokens,
-  chartTokens,
-] as const;
+export { chatStyles } from "./chat/family";
+export type { ThemeFamily, ThemeFamilyName } from "./families";
 
-export const standardThemeStyles = [
+/** The ui token values and the default selection a theme starts from. */
+export interface MeowtailPreset {
+  readonly ui: TokenSet;
+  readonly defaults: {
+    readonly scheme: "light" | "dark" | "auto";
+    readonly density: "comfortable" | "compact";
+  };
+}
+
+const comfortable = { scheme: "auto", density: "comfortable" } as const;
+
+/** The standard values: neutral surfaces, one blue accent, comfortable density. */
+export const standardPreset: MeowtailPreset = { ui: uiTokens, defaults: comfortable };
+/** Journal, for blogs and long-form reading. */
+export const journalPreset: MeowtailPreset = { ui: journalUiTokens, defaults: comfortable };
+/** Meow, after the Meowland mark: black with one red accent. Only the colors differ. */
+export const meowPreset: MeowtailPreset = { ui: meowUiTokens, defaults: comfortable };
+/** Ottr, a compact workbench look with warm surfaces and mint interaction states. */
+export const ottrPreset: MeowtailPreset = { ui: ottrUiTokens, defaults: comfortable };
+/** Doodle, an editorial paper-and-ink treatment of the same structure. */
+export const doodlePreset: MeowtailPreset = { ui: doodleUiTokens, defaults: comfortable };
+/** Pine, a pine-green interface with a fixed-dark developer terminal. */
+export const pinePreset: MeowtailPreset = { ui: pineUiTokens, defaults: comfortable };
+/**
+ * Iris, a dense workbench for supervising agents: cool neutral surfaces, one iris accent, pill
+ * controls and Geist, Inter and Geist Mono type. It opens at compact density.
+ */
+export const irisPreset: MeowtailPreset = {
+  ui: irisUiTokens,
+  defaults: { scheme: "auto", density: "compact" },
+};
+
+/** Every core component's rules, in cascade order. Families and host styles follow them. */
+const coreComponentStyles = [
   // Shared foundations first: each family below overrides them.
   foundationStyles,
   // A global default: every family that rounds a circle overrides it.
   cornerShapeStyles,
   scrollAreaStyles,
   fieldSurfaceStyles,
-  taskStyles,
   statusDotStyles,
   statusStyles,
   processGroupStyles,
@@ -248,172 +264,69 @@ export const standardThemeStyles = [
   radioGroupStyles,
   tooltipStyles,
   selectStyles,
-  chatHeaderStyles,
-  chatStatusStyles,
-  chatFrameStyles,
-  messageStyles,
   proseStyles,
-  reasoningStyles,
-  promptInputStyles,
-  composerPanelStyles,
-  chatRecordsStyles,
-  questionStyles,
-  conversationStyles,
-  attachmentsStyles,
   imagePreviewStyles,
   iconsStyles,
   searchInputStyles,
   pathPickerStyles,
   collapsibleStyles,
   accordionStyles,
-  // One state badge across Status, tool rows and task headers, after the families that place it.
-  stateBadgeStyles,
-  // One fit rule for action rows, after the cards, dialogs and questions that hold them.
-  actionRowStyles,
-  // The complete Assistant composes the chat families above, so it follows them.
-  assistantStyles,
-  baseStyles,
-  // The utility catalog follows every component rule so explicit className values remain overridable.
-  utilityStyles,
 ] as const;
 
-export const standardTheme = /* @__PURE__ */ defineTheme({
-  options: standardOptions,
-  defaults: { scheme: "auto", density: "comfortable" },
-  tokens: standardThemeTokens,
-  styles: standardThemeStyles,
-});
+/** A Meowtail theme: the assembled CSS and the families it carries. */
+export interface MeowtailTheme extends ThemeDefinition {
+  readonly families: readonly ThemeFamilyName[];
+}
 
 /**
- * Journal, for blogs and long-form reading: every standard rule, painted with the Journal values of
- * the same `ui` roles. Mount it instead of `standardTheme`; components and markup do not change.
+ * Assembles a Meowtail theme: a preset's values, the core component rules, the families an app
+ * renders and the host's own tokens and fragments. The order is fixed by assembly: core
+ * components, family components, shared rules, family composites, base rules, host styles and
+ * the utility catalog last, so an explicit `className` still overrides everything. One assembly
+ * keeps one token identity; do not build a second theme from copied token objects.
+ *
+ * ```ts
+ * const theme = defineMeowtailTheme({ preset: irisPreset, families: [chatStyles] });
+ * ```
  */
-export const journalThemeTokens = [
-  journalUiTokens,
-  chatTokens,
-  alertTokens,
-  codeHighlightTokens,
-  chartTokens,
-] as const;
-
-export const journalTheme = /* @__PURE__ */ defineTheme({
-  options: standardOptions,
-  defaults: { scheme: "auto", density: "comfortable" },
-  tokens: journalThemeTokens,
-  styles: standardThemeStyles,
-});
-
-/**
- * Meow, after the Meowland mark: every standard rule, painted black with one red accent. Only the
- * colors differ from the standard theme. Mount it instead of `standardTheme`; components and
- * markup do not change.
- */
-export const meowThemeTokens = [
-  meowUiTokens,
-  chatTokens,
-  alertTokens,
-  codeHighlightTokens,
-  chartTokens,
-] as const;
-
-export const meowTheme = /* @__PURE__ */ defineTheme({
-  options: standardOptions,
-  defaults: { scheme: "auto", density: "comfortable" },
-  tokens: meowThemeTokens,
-  styles: standardThemeStyles,
-});
-
-/** Ottr is a compact workbench theme with warm surfaces and mint interaction states. */
-export const ottrThemeTokens = [
-  ottrUiTokens,
-  chatTokens,
-  alertTokens,
-  codeHighlightTokens,
-  chartTokens,
-] as const;
-
-export const ottrTheme = /* @__PURE__ */ defineTheme({
-  options: standardOptions,
-  defaults: { scheme: "auto", density: "comfortable" },
-  tokens: ottrThemeTokens,
-  styles: standardThemeStyles,
-});
-
-/** Doodle preserves the shared component structure with an editorial paper-and-ink treatment. */
-export const doodleThemeTokens = [
-  doodleUiTokens,
-  chatTokens,
-  alertTokens,
-  codeHighlightTokens,
-  chartTokens,
-] as const;
-
-export const doodleTheme = /* @__PURE__ */ defineTheme({
-  options: standardOptions,
-  defaults: { scheme: "auto", density: "comfortable" },
-  tokens: doodleThemeTokens,
-  styles: standardThemeStyles,
-});
-
-/** Pine pairs a pine-green interface with a fixed-dark developer terminal. */
-export const pineThemeTokens = [
-  pineUiTokens,
-  chatTokens,
-  alertTokens,
-  codeHighlightTokens,
-  chartTokens,
-] as const;
-
-export const pineTheme = /* @__PURE__ */ defineTheme({
-  options: standardOptions,
-  defaults: { scheme: "auto", density: "comfortable" },
-  tokens: pineThemeTokens,
-  styles: standardThemeStyles,
-});
-
-/**
- * Iris is a dense workbench theme for supervising agents: cool neutral surfaces, one iris accent,
- * pill controls and Geist, Inter and Geist Mono type. It opens at compact density; select
- * `comfortable` for the standard scale. Mount it instead of `standardTheme`; components and
- * markup do not change.
- */
-export const irisThemeTokens = [
-  irisUiTokens,
-  chatTokens,
-  alertTokens,
-  codeHighlightTokens,
-  chartTokens,
-] as const;
-
-export const irisTheme = /* @__PURE__ */ defineTheme({
-  options: standardOptions,
-  defaults: { scheme: "auto", density: "compact" },
-  tokens: irisThemeTokens,
-  styles: standardThemeStyles,
-});
+/* @__NO_SIDE_EFFECTS__ */
+export function defineMeowtailTheme(
+  config: {
+    preset?: MeowtailPreset;
+    families?: readonly ThemeFamily[];
+    tokens?: readonly (TokenSet | ScopedTokens)[];
+    styles?: readonly CSSFragment[];
+  } = {},
+): MeowtailTheme {
+  const preset = config.preset ?? standardPreset;
+  const families = config.families ?? [];
+  const theme = defineTheme({
+    options: standardOptions,
+    defaults: preset.defaults,
+    tokens: [
+      preset.ui,
+      chatTokens,
+      alertTokens,
+      codeHighlightTokens,
+      chartTokens,
+      ...(config.tokens ?? []),
+    ],
+    styles: [
+      ...coreComponentStyles,
+      ...families.flatMap((family) => family.components),
+      // One state badge and one fit rule for action rows, after every family that places them.
+      stateBadgeStyles,
+      actionRowStyles,
+      ...families.flatMap((family) => family.shared),
+      ...families.flatMap((family) => family.composites),
+      baseStyles,
+      ...(config.styles ?? []),
+      utilityStyles,
+    ],
+  });
+  return Object.freeze({ ...theme, families: families.map((family) => family.name) });
+}
 
 /** The floor every Meowland region starts from; an extended theme places it first. */
 export { foundationStyles as standardFoundationStyles } from "./base.styles";
 export { standardAuditRules } from "./audit";
-
-/**
- * The standard theme plus an application's own tokens and fragments, in the
- * order the cascade needs: the standard families first, then the host's, so a
- * host part never loses a tie to a library rule. One assembly keeps one token
- * identity; do not build a second theme from copied token objects.
- */
-export function extendStandardTheme(extension: {
-  tokens?: readonly (TokenSet | ScopedTokens)[];
-  styles?: readonly CSSFragment[];
-}) {
-  return defineTheme({
-    options: standardOptions,
-    defaults: { scheme: "auto", density: "comfortable" },
-    tokens: [...standardThemeTokens, ...(extension.tokens ?? [])],
-    styles: [
-      ...standardThemeStyles.filter((style) => style !== utilityStyles),
-      ...(extension.styles ?? []),
-      utilityStyles,
-    ],
-  });
-}

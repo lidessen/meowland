@@ -3,21 +3,22 @@ import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { themeAttributes } from "meowcss";
 import { createMeowtail } from "../../../src/registry/factory";
-import { standardOptions, standardTheme } from "../../../src/theme";
+import { standardOptions, defineMeowtailTheme } from "../../../src/theme";
 import { Terminal } from "../../../src/components/terminal";
 import { CodeBlock } from "../../../src/components/code-block";
 import { SearchResults } from "../../../src/components/search-results";
 
+const theme = defineMeowtailTheme();
 const output = signal(Array.from({ length: 30 }, (_, index) => `Line ${index + 1}`).join("\n"));
 const emptyOutput = signal("");
 let count = 30;
 const host = document.getElementById("host")!;
 for (const [name, value] of Object.entries(
-  themeAttributes(standardTheme, standardOptions.select({ scheme: "light" })),
+  themeAttributes(theme, standardOptions.select({ scheme: "light" })),
 ))
   host.setAttribute(name, value);
 const sheet = document.createElement("style");
-sheet.textContent = standardTheme.cssText;
+sheet.textContent = theme.cssText;
 document.head.append(sheet);
 const renderer = createWebRenderer(createRuntime({ plugins: [createMeowtail()] }));
 renderer.render(

@@ -1,8 +1,8 @@
 # Development checks
 
 After building, run `bun scripts/size-budget.ts` to check the gzip budgets for every public
-Meowtail entry and for two small consumers: `Button` alone, and `Button` with `standardTheme`
-mounted. Each target is bundled with code splitting. `initial` is what loads with the import;
+Meowtail entry and for two small consumers: `Button` alone, and `Button` with the core theme from
+`defineMeowtailTheme()` mounted. Each target is bundled with code splitting. `initial` is what loads with the import;
 `lazy` is what loads only behind a dynamic `import()`, such as syntax grammars and the diagram
 renderer. Run it with `--measure` to print the sizes without enforcing the limits in
 `packages/meowtail/size-budget.json`. The budget file holds the limits; take current sizes from a

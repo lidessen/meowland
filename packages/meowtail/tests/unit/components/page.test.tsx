@@ -24,8 +24,9 @@ import {
   Toolbar,
 } from "../../../src/components";
 import { AlertDescription } from "../../../src/components";
-import { standardTheme, uiTokens } from "../../../src/theme";
+import { defineMeowtailTheme, uiTokens } from "../../../src/theme";
 
+const theme = defineMeowtailTheme();
 function web() {
   const runtime = createRuntime();
   runtime.use(createMeowtail());
@@ -225,7 +226,7 @@ test("Page provides the level-1 section context to its content", () => {
   expect([...html.matchAll(/<h1[\s>]/g)]).toHaveLength(1);
 });
 
-test("the standard theme paints every page part with the shared spacing step", () => {
+test("the core theme paints every page part with the shared spacing step", () => {
   for (const part of [
     "page",
     "page-heading",
@@ -234,8 +235,8 @@ test("the standard theme paints every page part with the shared spacing step", (
     "page-notice",
     "page-content",
   ])
-    expect(standardTheme.cssText).toContain(`data-slot="${part}"`);
-  expect(standardTheme.cssText).toContain(uiTokens.space.section.name);
+    expect(theme.cssText).toContain(`data-slot="${part}"`);
+  expect(theme.cssText).toContain(uiTokens.space.section.name);
 });
 
 test("Page align is a style option that defaults to start", () => {

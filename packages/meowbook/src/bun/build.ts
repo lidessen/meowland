@@ -9,7 +9,7 @@ import type {
   StoryEntry,
 } from "../types";
 import { discoverStories, sourcePath, type DiscoveredStory, type TemporaryStory } from "./discover";
-import { standardTheme } from "meowtail/theme";
+import { defineMeowtailTheme } from "meowtail/theme";
 import { themeAttributes } from "meowcss";
 import { removeLegacyIsFallbacks } from "meowcss/bundle";
 import { canvasStyles } from "../web/canvas.styles";
@@ -232,9 +232,11 @@ export async function buildStories(
       ? `import(${JSON.stringify(await sourcePath(config.root, config.preview))})`
       : `import("meowbook/web/default-preview")`;
     await writeFile(join(prepared.directory, "canvas.css"), canvasStyles.text);
+    // The gallery chrome renders only core components, so it needs no style family.
+    const chromeTheme = defineMeowtailTheme();
     await writeFile(
       join(prepared.directory, "gallery.css"),
-      [standardTheme.cssText, chromeThemeStyles, galleryStyles.text].join("\n"),
+      [chromeTheme.cssText, chromeThemeStyles, galleryStyles.text].join("\n"),
     );
     await writeFile(
       join(prepared.directory, "canvas-entry.ts"),
@@ -254,7 +256,7 @@ export async function buildStories(
       (_match, key: string, path: string) =>
         `${key}="${relative(prepared.directory, resolve(dirname(galleryFile), path.replace(/\.ts$/, moduleExtension)))}"`,
     );
-    const attributes = Object.entries(themeAttributes(standardTheme))
+    const attributes = Object.entries(themeAttributes(chromeTheme))
       .map(([key, value]) => `${key}="${value}"`)
       .join(" ");
     await writeFile(

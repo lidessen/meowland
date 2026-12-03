@@ -1,12 +1,5 @@
-import { css, defineTheme } from "meowcss/meowjsx";
-import {
-  journalFonts,
-  journalThemeTokens,
-  standardOptions,
-  standardThemeStyles,
-  ui,
-  uiTokens,
-} from "meowtail/theme";
+import { css } from "meowcss/meowjsx";
+import { defineMeowtailTheme, journalFonts, journalPreset, ui, uiTokens } from "meowtail/theme";
 
 /** Site chrome and the host-owned skill browser; editorial components are painted by Journal. */
 const siteStyles = css`
@@ -547,13 +540,11 @@ const siteStyles = css`
   }
 `;
 
-/** Journal's component styles and token identities, with only site-owned chrome added. */
-export const blogTheme = defineTheme({
-  options: standardOptions,
-  defaults: { scheme: "auto", density: "comfortable" },
-  tokens: journalThemeTokens,
-  styles: [...standardThemeStyles, siteStyles],
-});
+/**
+ * Journal's values over Meowtail's core, with only site-owned chrome added. Site rules come
+ * before the utility catalog, so a utility class still overrides them.
+ */
+export const blogTheme = defineMeowtailTheme({ preset: journalPreset, styles: [siteStyles] });
 
 /** The build publishes Journal's three font families and their licenses locally. */
 export const blogFonts = journalFonts;

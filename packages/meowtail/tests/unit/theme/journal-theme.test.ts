@@ -1,74 +1,75 @@
 import { expect, test } from "bun:test";
 import { auditCSS } from "meowcss";
 import {
-  doodleTheme,
-  doodleUiTokenValues,
-  irisTheme,
+  chatStyles,
+  defineMeowtailTheme,
+  doodlePreset,
+  irisPreset,
   irisUiTokenValues,
   journalFonts,
-  journalTheme,
+  journalPreset,
   journalUiTokenValues,
-  meowTheme,
+  meowPreset,
   meowUiTokenValues,
-  ottrTheme,
+  ottrPreset,
   ottrUiTokenValues,
-  pineTheme,
+  pinePreset,
   pineUiTokenValues,
   standardAuditRules,
-  standardTheme,
-  standardThemeStyles,
+  standardFoundationStyles,
+  standardPreset,
   standardUiTokenValues,
+  doodleUiTokenValues,
+  type MeowtailPreset,
 } from "../../../src/theme";
 
 const declaredNames = (cssText: string) =>
   [...new Set(cssText.match(/--ui-[a-z0-9-]+(?=\s*:)/g) ?? [])].sort();
 
-test("journal declares exactly the standard ui roles and paints with the standard rules", () => {
-  expect(declaredNames(journalTheme.cssText)).toEqual(declaredNames(standardTheme.cssText));
-  const rules = standardThemeStyles.map((fragment) => fragment.text).join("\n");
-  expect(standardTheme.cssText.endsWith(`${rules}\n}`)).toBe(true);
-  expect(journalTheme.cssText.endsWith(`${rules}\n}`)).toBe(true);
-  expect(journalTheme.name).toBe(standardTheme.name);
-  expect(auditCSS(journalTheme.cssText, standardAuditRules)).toEqual([]);
+const presets: readonly (readonly [string, MeowtailPreset])[] = [
+  ["journal", journalPreset],
+  ["meow", meowPreset],
+  ["ottr", ottrPreset],
+  ["doodle", doodlePreset],
+  ["pine", pinePreset],
+  ["iris", irisPreset],
+];
+// The chat family is included so the comparison covers every rule a theme can carry.
+const assemble = (preset: MeowtailPreset) =>
+  defineMeowtailTheme({ preset, families: [chatStyles] });
+const standard = assemble(standardPreset);
+/** Everything after the token declarations: the component, family, base and utility rules. */
+const rules = standard.cssText.slice(standard.cssText.indexOf(standardFoundationStyles.text));
+
+test("every preset declares exactly the standard ui roles and paints with the same rules", () => {
+  expect(rules.length).toBeGreaterThan(standardFoundationStyles.text.length);
+  for (const [name, preset] of presets) {
+    const theme = assemble(preset);
+    expect({ name, names: declaredNames(theme.cssText) }).toEqual({
+      name,
+      names: declaredNames(standard.cssText),
+    });
+    expect({ name, sameRules: theme.cssText.endsWith(rules) }).toEqual({ name, sameRules: true });
+    expect(theme.name).toBe(standard.name);
+    expect({ name, audit: auditCSS(theme.cssText, standardAuditRules) }).toEqual({
+      name,
+      audit: [],
+    });
+  }
 });
 
-test("meow declares exactly the standard ui roles and changes only colors", () => {
-  expect(declaredNames(meowTheme.cssText)).toEqual(declaredNames(standardTheme.cssText));
-  const rules = standardThemeStyles.map((fragment) => fragment.text).join("\n");
-  expect(meowTheme.cssText.endsWith(`${rules}\n}`)).toBe(true);
-  expect(meowTheme.name).toBe(standardTheme.name);
-  expect(auditCSS(meowTheme.cssText, standardAuditRules)).toEqual([]);
+test("meow changes only colors", () => {
   for (const group of ["type", "space", "icon", "radius", "shadow", "motion", "layout"] as const)
     expect(meowUiTokenValues[group]).toEqual(standardUiTokenValues[group]);
 });
 
-test("the public Ottr theme declares the standard roles and reuses its component rules", () => {
-  expect(declaredNames(ottrTheme.cssText)).toEqual(declaredNames(standardTheme.cssText));
-  expect(
-    ottrTheme.cssText.endsWith(`${standardThemeStyles.map((style) => style.text).join("\n")}\n}`),
-  ).toBe(true);
-  expect(ottrTheme.name).toBe(standardTheme.name);
-  expect(auditCSS(ottrTheme.cssText, standardAuditRules)).toEqual([]);
-});
-
-test("the public Doodle theme uses the same roles and standard component rules", () => {
-  expect(declaredNames(doodleTheme.cssText)).toEqual(declaredNames(standardTheme.cssText));
-  expect(
-    doodleTheme.cssText.endsWith(`${standardThemeStyles.map((style) => style.text).join("\n")}\n}`),
-  ).toBe(true);
-  expect(doodleTheme.name).toBe(standardTheme.name);
-  expect(auditCSS(doodleTheme.cssText, standardAuditRules)).toEqual([]);
-});
-
-test("Iris declares the standard roles, reuses the component rules and opens compact", () => {
-  expect(declaredNames(irisTheme.cssText)).toEqual(declaredNames(standardTheme.cssText));
-  expect(
-    irisTheme.cssText.endsWith(`${standardThemeStyles.map((style) => style.text).join("\n")}\n}`),
-  ).toBe(true);
-  expect(irisTheme.name).toBe(standardTheme.name);
-  expect(auditCSS(irisTheme.cssText, standardAuditRules)).toEqual([]);
-  expect(irisTheme.defaults.attributes["data-option-meowtail-density"]).toBe("compact");
-  expect(standardTheme.defaults.attributes["data-option-meowtail-density"]).toBe("comfortable");
+test("Iris opens compact and every other preset opens comfortable", () => {
+  expect(assemble(irisPreset).defaults.attributes["data-option-meowtail-density"]).toBe("compact");
+  for (const [name, preset] of [["standard", standardPreset], ...presets] as const)
+    if (name !== "iris")
+      expect(assemble(preset).defaults.attributes["data-option-meowtail-density"]).toBe(
+        "comfortable",
+      );
 });
 
 test("journal lists every web font its type stacks name", () => {
@@ -165,8 +166,6 @@ test("Ottr can use its accent for compact text on canvas and chrome", () => {
 
 test("Pine's fixed dark terminal preserves readable command, output and state colors", () => {
   const { surface, divider, focus, ...inks } = pineUiTokenValues.terminal;
-  expect(pineTheme.name).toBe(standardTheme.name);
-  expect(declaredNames(pineTheme.cssText)).toEqual(declaredNames(standardTheme.cssText));
   for (const ink of Object.values(inks)) expect(contrast(ink, surface)).toBeGreaterThanOrEqual(4.5);
   expect(contrast(focus, surface)).toBeGreaterThanOrEqual(3);
   expect(divider).not.toBe(focus);

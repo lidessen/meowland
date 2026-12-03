@@ -104,7 +104,8 @@ manifest use the same keyboard rows from the owning component declarations.
 ## The boundaries
 
 - The site is a consumer of the library it documents. Its chrome is meowtail's own components,
-  and its theme extends `standardTheme` rather than defining a second palette.
+  and its theme is `defineMeowtailTheme` with the site's own tokens and styles rather than a
+  second palette.
 - The app never edits a story or a component. A story that changes changes the site with it. The
   stories follow Meowtail's [story metadata rules](../../packages/meowtail/AGENTS.md#story-metadata),
   so the playground groups them the way this site does.

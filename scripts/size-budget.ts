@@ -20,10 +20,11 @@ const resolveFrom = (specifier: string) => JSON.stringify(Bun.resolveSync(specif
 /** Small apps whose cost a reader can compare with their own. */
 const consumers: Record<string, string> = {
   "consumer:Button": `export { Button } from ${resolveFrom("meowtail")};`,
-  "consumer:Button+standardTheme": [
+  "consumer:Button+core theme": [
     `export { Button } from ${resolveFrom("meowtail")};`,
     `export { render } from ${resolveFrom("meowjsx/web")};`,
-    `export { standardTheme } from ${resolveFrom("meowtail/theme")};`,
+    `import { defineMeowtailTheme } from ${resolveFrom("meowtail/theme")};`,
+    `export const theme = defineMeowtailTheme();`,
     `export { applyTheme, mountStyles } from ${resolveFrom("meowcss/web")};`,
   ].join("\n"),
 };

@@ -23,7 +23,7 @@ import {
 } from "meowtail";
 import { Icon, IconSource } from "meowtail/icons";
 import { BookOpen, Monitor, Moon, Sun, Type } from "meowtail/icons/lucide";
-import { standardTheme } from "meowtail/theme";
+import { defineMeowtailTheme } from "meowtail/theme";
 import { installFocusModality } from "meowtail/web";
 import { applyTheme } from "meowcss/web";
 import type { GallerySettings, StoryEntry } from "../types";
@@ -1055,7 +1055,7 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
 export function mountGallery(props: GalleryProps) {
   const runtime = createRuntime();
   runtime.use(createMeowtail());
-  applyTheme(document.documentElement, standardTheme);
+  applyTheme(document.documentElement, defineMeowtailTheme());
   installFocusModality(document);
   return createWebRenderer(runtime).render(<Gallery {...props} />, document.body);
 }

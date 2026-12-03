@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { createRuntime, h, signal } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
-import { cn, irisTheme, ui, uiTokens } from "meowtail/theme";
+import { cn, defineMeowtailTheme, irisPreset, ui, uiTokens } from "meowtail/theme";
 import { createMeowtailTheme, createTailwind, tailwindEngine } from "meowtail/web";
 import { tailwindThemeSource } from "../../../../../scripts/tailwind-theme";
 import { tailwindThemeCss, tailwindThemeVersion } from "../../../src/web/tailwind-theme.generated";
@@ -90,7 +90,8 @@ test("createTailwind fills one sheet after ready, follows signals and leaves wit
 test("createMeowtailTheme compiles utilities by default and opts out with tailwind: false", async () => {
   const document = documentForTest();
   const root = document.createElement("main");
-  const theme = createMeowtailTheme({ theme: irisTheme });
+  const assembled = defineMeowtailTheme({ preset: irisPreset });
+  const theme = createMeowtailTheme({ theme: assembled });
   const mounted = createWebRenderer(createRuntime({ plugins: [theme] })).render(
     h("div", { className: "bg-muted" }),
     root,
@@ -102,7 +103,7 @@ test("createMeowtailTheme compiles utilities by default and opts out with tailwi
   mounted.unmount();
   expect(document.querySelector("style[data-meowtail-tailwind]")).toBeNull();
 
-  const plain = createMeowtailTheme({ theme: irisTheme, tailwind: false });
+  const plain = createMeowtailTheme({ theme: assembled, tailwind: false });
   await plain.ready;
   const disabled = createWebRenderer(createRuntime({ plugins: [plain] })).render(
     h("div", { className: "bg-muted" }),

@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
-import { chartTokens, standardTheme } from "../../../src/theme/index";
+import { chartTokens, defineMeowtailTheme } from "../../../src/theme/index";
+
+const theme = defineMeowtailTheme();
 
 const raised = { light: "#ffffff", dark: "#1a1a1a" };
 const series = {
@@ -19,14 +21,14 @@ const contrast = (a: string, b: string) => {
   return (high! + 0.05) / (low! + 0.05);
 };
 
-test("the chart series are eight theme variables emitted with the standard theme", () => {
+test("the chart series are eight theme variables emitted with the core theme", () => {
   for (let slot = 1; slot <= 8; slot++) {
     const ref = chartTokens[`series${slot}` as "series1"];
     expect(ref.name).toBe(`--chart-series${slot}`);
-    expect(standardTheme.cssText).toContain(`${ref.name}:`);
+    expect(theme.cssText).toContain(`${ref.name}:`);
   }
   for (const hex of [...series.light, ...series.dark])
-    expect(standardTheme.cssText.toLowerCase()).toContain(hex);
+    expect(theme.cssText.toLowerCase()).toContain(hex);
 });
 
 test("dark series reach 3:1 on the raised surface; light ones below it are the documented three", () => {

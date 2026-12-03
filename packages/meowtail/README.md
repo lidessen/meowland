@@ -42,13 +42,15 @@ to every Web mount. Rendering is then MeowJSX's own `render`.
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { Button, Inline, Stack, createMeowtail } from "meowtail";
-import { standardTheme } from "meowtail/theme";
+import { defineMeowtailTheme } from "meowtail/theme";
 import { createMeowtailTheme } from "meowtail/web";
 
 const root = document.querySelector<HTMLElement>("#app");
 if (!root) throw new Error("Missing app root");
+// The core theme; add `families: [chatStyles]` when the app renders chat or the Assistant.
+const theme = defineMeowtailTheme();
 const runtime = createRuntime({
-  plugins: [createMeowtail(), createMeowtailTheme({ theme: standardTheme })],
+  plugins: [createMeowtail(), createMeowtailTheme({ theme })],
 });
 const mounted = createWebRenderer(runtime).render(
   <Stack align="start">
@@ -144,7 +146,7 @@ cross-module contracts and shared use between built-ins and extensions.
 The original product's wiring and UI acceptance are historical evidence and cannot replace independent verification after this library's migration.
 
 `CodeBlock` accepts raw `code` and an optional `language`, loads Shiki highlighting on demand for known syntaxes, and provides independent copy and soft-wrap toggles. Its children replace the default header: compose `CodeBlockHeading` (`CodeBlockTitle`, `CodeBlockCaption`, `CodeBlockLanguage`) and `CodeBlockActions` (host buttons followed by the built-in controls). `MermaidDiagram` takes `MermaidDiagramTitle`, `MermaidDiagramCaption` and `MermaidDiagramActions` the same way.
-Shiki is reached only from the `CodeBlock` module. `AssistantView` renders a code surface, so importing it pulls the same highlighter. Importing `standardTheme`, `createMeowtail`, or any other component does not. The package declares `sideEffects: false`, which lets a bundler drop those modules when their exports are unused. The highlighter stays on demand for a mounted code surface; it is not registered as a side effect of the theme.
+Shiki is reached only from the `CodeBlock` module. `AssistantView` renders a code surface, so importing it pulls the same highlighter. Importing `defineMeowtailTheme`, `chatStyles`, `createMeowtail`, or any other component does not. The package declares `sideEffects: false`, which lets a bundler drop those modules when their exports are unused. The highlighter stays on demand for a mounted code surface; it is not registered as a side effect of the theme.
 
 `MermaidDiagram` draws Mermaid `source` as themed SVG with [Pele](https://pele.run), loaded on demand when a diagram mounts (each diagram type is its own chunk), so a host that never draws one does not bundle it. Pele's variables take the library's roles: shapes on the overlay rung with the control hairline, groups on the canvas rung, connectors in tertiary ink, emphasis in the accent and charts in `chartTokens` order. Charts follow the data-visualization rules: a pie reads as a donut with surface gaps and round legend dots, bars narrow to thin marks with a rounded end, line points are ringed in the surface, and grid and axes recede; text draws at the body size, and colors follow the scheme without a redraw. A Signal `source` redraws in place. Before the client mounts it, in server or static output, and when the source cannot be drawn, the component shows the source as text, with one error line on failure. Links, images and icons inside diagrams are off, and `limits` bounds the source (50,000 characters) and the edges (2,000) because drawing is synchronous. `title`, `caption`, `actions` and `onCopy` work as on `CodeBlock`; `zoom` (`"auto"` by default, fixed for the mount) shows zoom controls when the diagram is larger than its frame.
 Wrapping changes only the display; copying preserves the original whitespace. Soft wrap and copy are compact icon buttons named for assistive technology; a successful copy turns the copy icon into a check named "Copied" for a moment and is announced, and a failed copy shows one danger line aligned with the code until the next try. The host can bind `onCopy` to another
@@ -918,16 +920,46 @@ the parts are `root/summary/icon/content`. Compose Accordion with `AccordionItem
 and a controlled or default selection. `createAccordionController()` changes the
 selection through the same cancelable event as the trigger.
 
-## Standard theme (meowtail/theme)
+## Themes (meowtail/theme)
 
-The standard theme exports `standardTheme`, `standardOptions`, and typed `uiTokens`. The read-only `standardThemeTokens` and `standardThemeStyles` are theme assembly primitives that let extended themes such as MeowSlides reuse the same token/fragment objects; they do not install components or touch the DOM. `standardTheme.cssText` is one complete stylesheet. A second theme built by copying token objects would break that shared identity, and the theme entry lists every fragment, so unused rules are not dropped from this binding. Hosts mount the full sheet. Tokens and styles
+A theme is a preset plus optional style families, assembled by `defineMeowtailTheme({ preset,
+families, tokens, styles })`. It returns a `MeowtailTheme`: the theme definition (`name`,
+`defaults`, `cssText`) and the names of the families it carries.
+
+```ts
+import { chatStyles, defineMeowtailTheme, irisPreset } from "meowtail/theme";
+
+export const theme = defineMeowtailTheme({
+  preset: irisPreset, // ui token values and default density; standardPreset when omitted
+  families: [chatStyles], // optional: the chat family
+  tokens: [hostTokens], // optional host tokens
+  styles: [hostStyles], // optional host fragments, placed before the utilities
+});
+```
+
+- **The core is always present:** the foundation, every component outside `meowtail/chat`, the
+  shared rules, base rules, the utility catalog and the core tokens (`ui`, alert, code highlight,
+  chart).
+- **`chatStyles` is the one family.** It paints `meowtail/chat` (Message, PromptInput, Conversation,
+  Tool, Task, Reasoning and the rest), the complete Assistant and the `meowtail/json` assistant
+  views. An app that renders any of them passes `families: [chatStyles]`; without it they render
+  unstyled, and the theme plugin warns once in development.
+- **The order is fixed by assembly:** core component rules, family rules, shared rules, base rules,
+  host `styles` and the utility catalog last, so an explicit `className` still overrides a host rule.
+- **Presets** are `standardPreset`, `journalPreset`, `meowPreset`, `ottrPreset`, `doodlePreset`,
+  `pinePreset` and `irisPreset`, each `{ ui, defaults }`. Every preset values the same `ui` roles.
+
+`standardOptions` and typed `uiTokens` describe the selection and the roles. A theme's `cssText` is
+one complete stylesheet; one assembly keeps one token identity, so do not build a second theme from
+copied token objects, and the assembler lists every core fragment, so unused core rules are not
+dropped. Hosts mount the full sheet. Tokens and styles
 are both defined in TypeScript; components match CSS through stable part markers and style options, and theme plugins no longer generate
 visual class names. See TypeScript tokens and parameterized configuration (historical reference in the original product repository) for the complete design.
 
 ### Journal theme
 
-`journalTheme` is a second concrete theme for blogs and long-form reading. It is assembled from the
-same `standardThemeStyles` and supplies different values for the same `ui` roles
+`journalPreset` is a second concrete theme for blogs and long-form reading. It is assembled from the
+same rules and supplies different values for the same `ui` roles
 (`journalUiTokenValues`, compiled as `journalUiTokens`), after an editorial research site: warm paper
 and ink, Newsreader titles and reading copy over Inter controls, JetBrains Mono code, an oxblood
 accent, quiet hairlines, small radii and soft warm depth. Titles take a book weight (500), reading
@@ -936,31 +968,33 @@ The theme names those fonts first and falls back to system faces. `journalFonts`
 packages that carry them (Newsreader with its italic, Inter, JetBrains Mono); Meowtail ships no font
 files, so the host installs those packages and loads them, for example by passing the list to
 Meowpress as `fonts`.
-Control heights, icon sizes and code sizes keep the standard values. Mount it instead of `standardTheme`; components, markup and heading structure do
-not change.
+Control heights, icon sizes and code sizes keep the standard values. Pass it as the preset instead of
+`standardPreset`; components, markup and heading structure do not change.
 
 ```ts
-mountStyles(document, journalTheme.cssText);
-applyTheme(document.documentElement, journalTheme);
+const theme = defineMeowtailTheme({ preset: journalPreset });
+mountStyles(document, theme.cssText);
+applyTheme(document.documentElement, theme);
 ```
 
 ### Meow theme
 
-`meowTheme` recolors the standard theme after the Meowland mark and changes nothing else. It is
-assembled from the same `standardThemeStyles` with `meowUiTokenValues` (compiled as `meowUiTokens`):
+`meowPreset` recolors the standard theme after the Meowland mark and changes nothing else. It is
+assembled from the same rules with `meowUiTokenValues` (compiled as `meowUiTokens`):
 black carries the page (ink, filled actions, Tooltip and Toast, and the ground in the dark scheme),
 the mark's red (`#e71c22`) is the one accent for focus, selection, the current place and links, and
 the light ground is the mark's warm paper. Type, spacing, radii, control heights, depth and motion
 are the standard values.
 
 ```ts
-mountStyles(document, meowTheme.cssText);
-applyTheme(document.documentElement, meowTheme);
+const theme = defineMeowtailTheme({ preset: meowPreset });
+mountStyles(document, theme.cssText);
+applyTheme(document.documentElement, theme);
 ```
 
 ### Ottr theme
 
-`ottrTheme` translates the Tasks workbench prototype into a reusable theme: warm paper or charcoal,
+`ottrPreset` translates the Tasks workbench prototype into a reusable theme: warm paper or charcoal,
 mint actions and selected rows, compact system typography, quiet borders, and softly rounded panels.
 It supports light, dark and system appearance, with no additional fonts or business-specific markup.
 It shares the standard component styles; the theme supplies `ottrUiTokenValues` (compiled as
@@ -970,10 +1004,13 @@ master-detail lists, `Status` beside detail titles, `Stat` in `Card`s for overvi
 `ComposerPanel` with menu actions for record creation.
 
 ```ts
-import { ottrTheme } from "meowtail/theme";
+import { chatStyles, defineMeowtailTheme, ottrPreset } from "meowtail/theme";
 import { createMeowtailTheme } from "meowtail/web";
 
-const theme = createMeowtailTheme({ theme: ottrTheme });
+// ComposerPanel is a chat component, so a workbench like this one adds the chat family.
+const theme = createMeowtailTheme({
+  theme: defineMeowtailTheme({ preset: ottrPreset, families: [chatStyles] }),
+});
 ```
 
 ### Density
@@ -985,9 +1022,12 @@ selects it with the theme selection instead of redefining `--ui-type-body` or
 
 ```ts
 import { createMeowtailTheme } from "meowtail/web";
-import { ottrTheme, standardOptions } from "meowtail/theme";
+import { defineMeowtailTheme, ottrPreset, standardOptions } from "meowtail/theme";
 
-createMeowtailTheme({ theme: ottrTheme, config: standardOptions.select({ density: "compact" }) });
+createMeowtailTheme({
+  theme: defineMeowtailTheme({ preset: ottrPreset }),
+  config: standardOptions.select({ density: "compact" }),
+});
 ```
 
 ```html
@@ -996,8 +1036,9 @@ createMeowtailTheme({ theme: ottrTheme, config: standardOptions.select({ density
 
 A host that writes theme attributes by hand (rather than `themeAttributes`, `applyTheme` or
 `createMeowtailTheme`) must add `data-option-meowtail-density` with the theme's default, or the roles
-density moves stay undefined. A theme builds its roles with `defineUiTokens(values)`, which resolves
-density, and picks its default in `defineTheme({ defaults: { scheme, density } })`.
+density moves stay undefined. A host preset builds its roles with `defineUiTokens(values)`, which
+resolves density, and picks its default selection: `{ ui: defineUiTokens(values), defaults: { scheme,
+density } }` passed as `defineMeowtailTheme({ preset })`.
 
 ### Shape roles
 
@@ -1015,32 +1056,32 @@ callouts.
 
 ### Iris theme
 
-`irisTheme` is a dense workbench for supervising agents: cool neutral surfaces, one iris accent
+`irisPreset` is a dense workbench for supervising agents: cool neutral surfaces, one iris accent
 (`#5b5bd6` light, `#8e8ff7` dark, each scheme tuned on its own) for selection, progress and what needs
 the reader, status in green, amber and red, hairlines instead of shadows, pill controls and fields,
 and compact density by default (`comfortable` restores the standard scale). `irisFonts` names the
 optional web faces: Geist for titles, Inter for text and Geist Mono for ids, commands and logs.
 
 ```ts
-import { irisTheme } from "meowtail/theme";
+import { defineMeowtailTheme, irisPreset } from "meowtail/theme";
 import { createMeowtailTheme } from "meowtail/web";
 
-const theme = createMeowtailTheme({ theme: irisTheme });
+const theme = createMeowtailTheme({ theme: defineMeowtailTheme({ preset: irisPreset }) });
 ```
 
 ### Doodle theme
 
-`doodleTheme` gives the standard components an editorial paper-and-ink finish: warm paper,
+`doodlePreset` gives the standard components an editorial paper-and-ink finish: warm paper,
 rounded ink outlines, crisp offset shadows, and sparing blue, ochre, and coral accents. Important
 surfaces carry the outline; dividers and dense data stay quieter. Light, dark, and system appearances
 are supported. The optional `doodleFonts` manifest names Geist; the theme falls back to system
 fonts, including CJK. Illustrations, mascots, and page layouts stay with each application.
 
 ```ts
-import { doodleTheme } from "meowtail/theme";
+import { defineMeowtailTheme, doodlePreset } from "meowtail/theme";
 import { createMeowtailTheme } from "meowtail/web";
 
-const theme = createMeowtailTheme({ theme: doodleTheme });
+const theme = createMeowtailTheme({ theme: defineMeowtailTheme({ preset: doodlePreset }) });
 ```
 
 Doodle uses independent control stroke, resting lift, and press roles, so the ink border stays
@@ -1049,19 +1090,19 @@ separate. Compare the same form and metric cards in the gallery's Theme Workbenc
 
 ### Pine theme
 
-`pineTheme` uses cool paper and deep pine green in light mode, and blue-black with mint in dark
+`pinePreset` uses cool paper and deep pine green in light mode, and blue-black with mint in dark
 mode. Its Terminal stays dark in either scheme. Command and prompt ink use mint, ANSI
 magenta maps to lavender, and exit status has a separate color. `pineFonts` names the optional
 Inter web font. The monospace stack prefers IBM Plex Mono when supplied by the host.
 
 ```ts
-import { pineTheme } from "meowtail/theme";
+import { defineMeowtailTheme, pinePreset } from "meowtail/theme";
 import { createMeowtailTheme } from "meowtail/web";
 
-const theme = createMeowtailTheme({ theme: pineTheme });
+const theme = createMeowtailTheme({ theme: defineMeowtailTheme({ preset: pinePreset }) });
 ```
 
-All built-in themes share one theme root name and one set of `--ui-*` variables, so mount one theme per document. `standardUiTokenValues` and the `UiTokenValues` type let a host value the same roles for its own
+All presets share one theme root name and one set of `--ui-*` variables, so mount one theme per document. `standardUiTokenValues` and the `UiTokenValues` type let a host value the same roles for its own
 theme; a value tree that misses or adds a role does not typecheck. In Meowbook, the gallery's Theme
 control paints every story with any of them, and a query such as `?theme=doodle` selects one in a link.
 
@@ -1168,25 +1209,23 @@ A browser host normally installs both through the runtime, as in
 [Minimal browser integration](#minimal-browser-integration). The pieces below are what those two
 plugins do, and what a static host or a host with its own delivery uses directly.
 
-`createMeowtail()` installs the style-props adapter. Each component supplies its own part and style metadata. `standardTheme.cssText` provides
-the complete CSS with variable declarations, component rules and built-in utility classes. A dynamic
+`createMeowtail()` installs the style-props adapter. Each component supplies its own part and style metadata. The `cssText` of a theme from
+`defineMeowtailTheme` provides the complete CSS with variable declarations, component rules and
+built-in utility classes. A dynamic
 host can assemble it like this:
 
 ```tsx
 import { createRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { Button, createMeowtail } from "meowtail";
-import { standardTheme, standardOptions } from "meowtail/theme";
+import { defineMeowtailTheme, standardOptions } from "meowtail/theme";
 import { applyTheme, mountStyles } from "meowcss/web";
 
+const theme = defineMeowtailTheme();
 const runtime = createRuntime({ plugins: [createMeowtail()] });
 const web = createWebRenderer(runtime);
-const removeStyles = mountStyles(container.ownerDocument, standardTheme.cssText);
-const removeTheme = applyTheme(
-  container,
-  standardTheme,
-  standardOptions.select({ scheme: "light" }),
-);
+const removeStyles = mountStyles(container.ownerDocument, theme.cssText);
+const removeTheme = applyTheme(container, theme, standardOptions.select({ scheme: "light" }));
 const mounted = web.render(<Button variant="quiet">Cancel</Button>, container);
 
 // When the host is destroyed:
@@ -1203,8 +1242,8 @@ style props are declared by `meta.style: defineStyleProps(...)`; the adapter con
 style options such as variant are not passed through as ordinary DOM attributes.
 `ThemedProps` provides union types and Signal inputs; components keep open native Props and therefore do not promise to reject all unknown attributes.
 
-A static host composes `standardTheme.cssText` with application CSS at build time, writes a `.css` file loaded by HTML,
-and outputs root attributes through `themeAttributes(standardTheme, config)`. Styles can load before client-side
+A static host composes its theme's `cssText` with application CSS at build time, writes a `.css` file loaded by HTML,
+and outputs root attributes through `themeAttributes(theme, config)`. Styles can load before client-side
 JavaScript runs. The Dashboard and Meowbook use this delivery path;
 dynamic previews use `mountStyles(document, cssText)`, with the host holding the returned cleanup function.
 A static host that bundles that `.css` file with Bun runs `removeLegacyIsFallbacks` from
@@ -1226,7 +1265,7 @@ and the migration record (historical reference in the original product repositor
 ```tsx
 import { Theme } from "meowcss/web";
 
-<Theme theme={standardTheme} config={standardOptions.select({ scheme: "dark" })}>
+<Theme theme={theme} config={standardOptions.select({ scheme: "dark" })}>
   <Button>Save</Button>
   <Theme config={standardOptions.select({ scheme: "light" })}>
     <Preview />
@@ -1274,7 +1313,7 @@ const applicationStyles = css`
 `;
 ```
 
-The host explicitly composes CSS in the order of standard theme, application base, and application overrides. hover, focus, media queries, and animation
+The host passes its fragments as `defineMeowtailTheme({ styles })`, which places them after Meowtail's component rules and before the utility catalog; application base comes before application overrides in that list. hover, focus, media queries, and animation
 continue to be handled by CSS; native states match on native attributes, and component style options use `when`. `className` and
 `style` remain application extension entry points, and business layout does not enter the standard theme.
 
@@ -1303,7 +1342,9 @@ original function in the view.
 - `src/theme/tokens.ts`: the design system's role tree (`uiTokens`) and the chat, alert and logo sets.
 - `src/theme/base.styles.ts` and the `*.styles.ts` files under `components/chat/icons/shared`: CSS templates written by responsibility;
   highlight-specific tokens live in `shared/code-highlight.tokens.ts`.
-- `src/theme/index.ts`: explicit assembly and public exports of the standard theme.
+- `src/theme/index.ts`: `defineMeowtailTheme`, the presets, the core fragment order and the public
+  theme exports; `src/theme/chat/family.ts` is the chat family and `src/theme/families.ts` names the
+  components it paints.
 - `bun test packages/meowtail/tests/unit`: component and standard theme contracts; shared token/option contracts are verified in MeowCSS tests.
 - `tsc --noEmit --project packages/meowtail/tsconfig.json`: typechecks the implementation, showcase scenes, browser tests, and
   public type contracts in `tests/types/`; type cases are not run by Bun.

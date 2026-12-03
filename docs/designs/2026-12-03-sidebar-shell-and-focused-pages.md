@@ -1,0 +1,135 @@
+# Sidebar shell and focused pages
+
+**Status:** accepted on 2026-12-03 after a challenger review (accept with changes; all required
+changes are applied below). Reference: shadcn/ui `Sidebar` (`SidebarProvider`, `SidebarInset`,
+`SidebarTrigger`, `collapsible`), as with the
+[conventional component names](../../packages/meowtail/COMPONENTS.md).
+
+The [Blocks gallery](2026-12-02-blocks-gallery.md) found three gaps that blocks now work around
+by hand. This change closes them in Meowtail, so blocks stay compositions.
+
+## The gaps
+
+1. **The sidebar shell.**
+   - `sidebar-02`, `sidebar-03` and `chat-02` place the sidebar beside the page with inline flex wrappers. They watch `matchMedia` and render the sidebar a second time inside a `Drawer` on narrow screens.
+   - Rendering it twice duplicates ids such as `Menu id="sidebar-02-user"`. With a shared controller it would throw.
+   - `ConsoleShell` (`sidebar-04`) swaps the sidebar for a bottom tab bar the same way.
+   - `Sidebar`'s documentation leaves the narrow-screen layout to the host, so every host repeats this code.
+2. **Focused pages.** `login-01` and `status-01` should sit in the middle of the available space.
+   No primitive centers a page column on the block axis.
+3. **Form width.** `settings-01` stretches its inputs across the whole content column.
+
+## Decisions
+
+### 1. Sidebar owns its shell
+
+**Parts** (shadcn names):
+
+| Part              | Role                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------- |
+| `SidebarProvider` | The shell root: one `Sidebar` beside one `SidebarInset`. Owns the open and compact states and the controller. |
+| `SidebarInset`    | The main region. It renders `main` by default (`render` changes it) and usually holds a `PageFrame`.          |
+| `SidebarTrigger`  | A `Button` (`size="icon"`) that toggles the sidebar in its current presentation.                              |
+
+**`Sidebar`** gains `collapsible: "offcanvas" | "none"`, default `"offcanvas"`.
+
+- **offcanvas:** collapsing hides the sidebar. The `aside` gets `hidden`, so it is not only moved off-screen.
+- **none:** cannot collapse. ConsoleShell uses it.
+- Without a provider, `Sidebar` renders as it does today.
+
+**Not in this change:**
+
+- `collapsible="icon"` and `NavigationRail`. They are one job and get one later design that maps the rail's hover and focus overlay, pinning, section shortcuts, brand and dot markers. `sidebar-03` keeps `NavigationRail` for now.
+- `variant`. The inset look already exists as `PageFrame variant="inset"`, placed inside `SidebarInset`.
+- `side`. `Drawer` has no logical side yet.
+- `SidebarRail`, the cookie that remembers the state, and a `useSidebar` hook.
+
+**Open state:**
+
+- `SidebarProvider` takes `open?: MaybeSignal<boolean>`, `defaultOpen` and `onOpenChange(open, details)`, using the contract's `ChangeDetails`.
+- The sidebar carries the presence attribute `data-collapsed`, written through the shared helper, and the layout-valued `data-collapsible`. There is no `data-state`.
+
+**Compact state:**
+
+- The provider's inline size decides compact. It is not the viewport.
+- The visual switch is a theme container query (`container-type: inline-size` on the provider), so static HTML at 390px shows no inline sidebar and nothing flashes before JS runs.
+- The breakpoint is a theme value: 768px in the standard theme. There is no `compactBelow` prop, because no caller needs one.
+- JS measures in a ref through `ownerDocument.defaultView.ResizeObserver`, like `RegionLayout`. It starts at `compact = false` and never touches `window` during setup.
+
+**Narrow presentation (one mount):**
+
+- The sidebar subtree is mounted once.
+- When compact, the same `aside` is presented in place as a modal drawer: fixed, with a backdrop, focus trapped, and closing on Escape or a click outside. Focus returns to the trigger.
+- The shared popup engine owns that behaviour, so the reasons match other popups.
+- First, confirm that the engine can drive an element that is not a `<dialog>`. If it cannot, move the same `aside` node into the drawer's dialog, which keeps its descriptors and refs. Write down which mechanism was chosen.
+- If the layout becomes compact while focus is inside the inline sidebar, focus moves to the trigger (precedent: `region-layout.tsx`).
+- The drawer's accessible name is the Sidebar's `aria-label`.
+
+**Drawer state:**
+
+- The drawer has its own open state. It is not a public prop.
+- It closes:
+  - after a `SidebarMenuButton` is activated, with the new reason `item-press`, which is added to `PopupChangeReason` first;
+  - when the host calls `controller.close()`, for example chat-02's "New chat";
+  - silently when the layout stops being compact.
+
+**Host-owned narrow layout:**
+
+- `compactLayout: "drawer" | "none"`, default `"drawer"`.
+- With `"none"`, the provider hides the sidebar when compact and renders no drawer.
+- The host binds its own narrow navigation's `hidden` to `state.compact`.
+- ConsoleShell puts its tab bar inside `SidebarInset` after the `PageFrame`, with the inset laid out as a column. Both layouts stay mounted, and the tab bar stays after the content in DOM order.
+
+**Controller and state:**
+
+- **Controller:** `createSidebarProviderController()` from the shared `defineController`.
+  - Reads: `isOpen()`, `isCompact()`, `isDrawerOpen()`.
+  - Writes: `open()`, `close()`, `toggle()`, each returning `boolean` and acting on the current presentation.
+  - Agent actions: `open`, `close`, `toggle`.
+- **Part state:** `SidebarProviderState { open, compact, drawerOpen }`, read-only Signals passed to the provider's `render`.
+
+**`SidebarTrigger`:**
+
+- It takes `render` and children, so chat-02 can use a history icon and its own name.
+- Its default accessible name comes from `labels`.
+- Wide: it has `aria-expanded` and `aria-controls` pointing at the sidebar. Compact: it is the drawer's trigger.
+- `shortcut` is optional and off by default. It goes through `registerElementShortcut`, as `CommandTrigger` does, so a change reports `source: "keyboard"` and reason `trigger-press`.
+
+**Docs:** update the `Sidebar` JSDoc and `COMPONENTS.md`, which say the narrow layout belongs to the host. Register the theme fragment and the parts.
+
+### 2. Focused pages
+
+`Page` gains `align: "start" | "center"`, default `"start"`, through a new `page.options.ts`
+(`data-option-align`).
+
+- `align` is the block-axis alignment of the page column. Stack's `align` is cross-axis.
+- With `center`, the column fills the available block size and centers with `margin-block: auto`. A card taller than the space is not clipped at the top.
+- It is for a page with one focused task: sign in, not found, an error, an empty workspace.
+- `login-01` and `status-01` become `PageFrame > Page align="center"`. status-01's demo switcher centers with its content.
+
+### 3. Form width
+
+No new API. `settings-01` caps the form at the `content` measure (720px), not `narrow`, which is the
+sign-in card measure. `Container` centers itself, so check in the browser that the form keeps the
+start edge it shares with the header and the navigation. If it does not, cap the width at the
+start edge instead.
+
+## Changes in blocks
+
+- **`sidebar-02` and `chat-02`:** they use `SidebarProvider`, `Sidebar`, `SidebarInset` and `SidebarTrigger`, and lose `matchMedia`, the second sidebar mount and the flex wrappers.
+- **`sidebar-03`:** it keeps `NavigationRail`, but its shell uses `SidebarProvider` only if that fits without icon mode. Otherwise it stays as it is, and its `matchMedia` is recorded as waiting for the rail design.
+- **ConsoleShell:** it uses the provider with `collapsible="none"` and `compactLayout="none"`. Its own breakpoint (680px) moves to the theme's 768px, which is an intended change.
+- **`login-01` and `status-01`:** they use `Page align="center"`. `settings-01` caps its form.
+- **Breakpoints:** they move from 640, 680 and 720 to the theme's 768. Collapsing on wide screens is new behaviour. The screenshot comparison lists both as intended.
+- **Test:** no block uses `matchMedia` for the sidebar shell. sidebar-03 is the documented exception until the rail design.
+
+## Checks
+
+- **Unit tests:** the open state and `ChangeDetails`, the controller, the shortcut, `compactLayout`, and the compact switch driven by a resized container.
+- **Browser tests, at 390, 768 and 1280:**
+  - The drawer opens, traps focus, closes on Escape and returns focus to the trigger. An item closes it with `item-press`.
+  - Static HTML at 390 shows no inline sidebar before JS.
+  - Resizing from compact to wide closes an open drawer without an `onOpenChange` report and without losing focus.
+  - With several providers on one page, only the topmost layer handles a shortcut.
+- **The changed blocks:** screenshots against their current renders, with the intended differences listed.
+- **Contract:** `contract-audit` stays clean (`legacy-state`, controller naming, liveness, literal `aria-label`). `CONTRACT.md` and the component docs describe the new parts.

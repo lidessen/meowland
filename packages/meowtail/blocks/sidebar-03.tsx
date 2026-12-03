@@ -6,7 +6,6 @@ import {
   AppBarTitle,
   Badge,
   Button,
-  Container,
   Icon,
   Item,
   ItemContent,
@@ -94,7 +93,7 @@ export function RailWithDrawer() {
         </SidebarContent>
       </Sidebar>
       <SidebarInset>
-        <PageFrame variant="workspace">
+        <PageFrame variant="page" scrollOwner="layout">
           <PageFrameHeader>
             <AppBar>
               <SidebarTrigger />
@@ -109,27 +108,25 @@ export function RailWithDrawer() {
               </AppBarActions>
             </AppBar>
           </PageFrameHeader>
-          <Container width="content">
-            <Stack gap="section">
-              <ItemGroup>
-                {products.map(([title, description, status, label]) => (
-                  <Item>
-                    <ItemLine>
-                      <ItemContent>
-                        <ItemHeading>
-                          <ItemTitle>{title}</ItemTitle>
-                        </ItemHeading>
-                        <ItemDescription>{description}</ItemDescription>
-                      </ItemContent>
-                      <ItemStatus>
-                        <Status status={status}>{label}</Status>
-                      </ItemStatus>
-                    </ItemLine>
-                  </Item>
-                ))}
-              </ItemGroup>
-            </Stack>
-          </Container>
+          <Stack gap="section">
+            <ItemGroup>
+              {products.map(([title, description, status, label]) => (
+                <Item>
+                  <ItemLine>
+                    <ItemContent>
+                      <ItemHeading>
+                        <ItemTitle>{title}</ItemTitle>
+                      </ItemHeading>
+                      <ItemDescription>{description}</ItemDescription>
+                    </ItemContent>
+                    <ItemStatus>
+                      <Status status={status}>{label}</Status>
+                    </ItemStatus>
+                  </ItemLine>
+                </Item>
+              ))}
+            </ItemGroup>
+          </Stack>
         </PageFrame>
       </SidebarInset>
     </SidebarProvider>

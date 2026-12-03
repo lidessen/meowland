@@ -220,3 +220,29 @@ title, as shadcn does. This applies to `sidebar-02`, `sidebar-03` and `chat-02`.
 - Screenshot comparisons:
   - `sidebar-03` against its current render, at both widths.
   - `sidebar-02` and `chat-02` for the trigger move.
+
+### Follow-up implementation notes
+
+- **Collapsed state.** The provider exposes one derived `collapsed` Signal (inline, not in the
+  drawer, collapsible not `"none"`, and closed). `Sidebar` writes `hidden` from it only for
+  `"offcanvas"`; for `"icon"` it writes `data-collapsed` and leaves the aside in the layout. The
+  theme sets the collapsed width from the control size and the sidebar padding.
+- **Tooltip.** A `SidebarMenuButton` in an icon sidebar wraps its element in the shared `Tooltip`
+  (`side="right"`), mounted once and disabled while the sidebar is expanded. Whether it is an icon
+  sidebar is read at setup, like `collapsible`. The tooltip text is the label element's text,
+  read when the pointer enters or the button takes focus, so a label that changes later shows
+  its new text the next time. The button keeps its own `aria-describedby` (descriptions only);
+  the tooltip is not added to it.
+- **Dot badge.** The badge is the same element, restyled: an 8px dot on the icon corner whose
+  text is clipped, not removed. Its color follows a toned `Badge` child (`warning` uses the
+  warning status color, anything else the accent), through `:has()` on the badge's own tone
+  option, so there is no new prop.
+- **Header and footer.** The theme hides every child after the first, so the icon or avatar must
+  be the first direct child. A footer that is a single wrapper element is not reduced. In an icon
+  sidebar the footer is a flex row like the header, so an avatar and a name sit side by side.
+- **Rail mapping.** The section shortcut became a `Kbd` inside `SidebarGroupLabel`, which is
+  hidden when collapsed, so a collapsed sidebar shows no section headings. The rail's accent bar
+  and divider are gone; the current item uses the sidebar's selected fill.
+- **Blocks.** The trigger is the first child of `AppBar`, before `AppBarIdentity`. `sidebar-03`
+  starts collapsed (`defaultOpen={false}`); its catalog title and story copy now say icon
+  sidebar. The block-source test checks the trigger placement.

@@ -414,6 +414,23 @@ Name a `Toolbar` with `aria-label` or `aria-labelledby`. `ToolbarGroup` groups a
 `ToolbarSeparator` divides them, and `ToolbarItem` reuses Button; its `render` can forward
 the bindings to a native link. Ordinary native buttons and links also work as children.
 
+`SidebarProvider` is the shell around a `Sidebar`: it holds one `Sidebar` beside one `SidebarInset`, and a
+`SidebarTrigger` toggles the sidebar. `Sidebar collapsible` is `"offcanvas"` (the default) or `"none"`. The provider
+is compact when its own width is under the theme's 768px breakpoint (a container query, so static HTML is right
+before scripts run). A compact shell presents the same sidebar element as a modal drawer, and a destination press
+closes it with the reason `item-press`. `compactLayout="none"` hides the sidebar and leaves a narrow navigation to the
+host, which reads `state.compact` from the `render` of the provider or of `SidebarInset`. Render the `Sidebar` as a
+static child of the provider; `createSidebarProviderController()` opens, closes and toggles it.
+
+```tsx
+<SidebarProvider>
+  <Sidebar aria-label="Workspace">…</Sidebar>
+  <SidebarInset>
+    <SidebarTrigger />…
+  </SidebarInset>
+</SidebarProvider>
+```
+
 `SidebarContent` composes navigation landmarks from groups and lists. Each `SidebarMenuItem` wraps a
 `SidebarMenuButton`, which works the same standalone: it is a button by default and can forward its
 bindings through `render` to a native link. `SidebarMenuLabel` supplies its accessible name,

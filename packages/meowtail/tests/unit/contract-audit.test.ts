@@ -355,3 +355,13 @@ test("every retired prop of the published release is marked in the current sourc
   const current = await audit();
   expect(current.violations.filter((finding) => finding.kind === "retired-marker")).toEqual([]);
 });
+
+test("the audit rejects a viewport size query and keeps preference queries", () => {
+  const found = (text: string) => auditSource(text).map((finding) => finding.kind);
+  expect(found('const query = window.matchMedia("(max-width: 720px)");')).toEqual([
+    "viewport-query",
+  ]);
+  expect(found("const query = matchMedia(`(min-height: ${size}px)`);")).toEqual(["viewport-query"]);
+  expect(found('view.matchMedia("(prefers-reduced-motion: reduce)").matches')).toEqual([]);
+  expect(found('view.matchMedia?.("(prefers-color-scheme: dark)")')).toEqual([]);
+});

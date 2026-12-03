@@ -195,6 +195,17 @@ A component is assembled from its parts, not configured through props that carry
   during setup. A part wrapped in another element, Fragment or Signal is not lifted, so in
   development it throws and names itself and its owner (`SidebarHeader must be a direct child of
   Sidebar`) instead of staying in the content unnoticed.
+- **Shells own their narrow layout.** An application shell is a provider with the parts it
+  arranges: `SidebarProvider` holds one `Sidebar` beside one `SidebarInset`, and `SidebarTrigger`
+  toggles the sidebar. The provider decides compact from its own inline size against a theme
+  breakpoint, never from the viewport, and the theme applies the same breakpoint as a container
+  query so static HTML is right before any script runs. The sidebar mounts once. When the shell is
+  compact the provider presents that same element as a modal drawer (it moves the node into the
+  drawer's dialog, so descriptors, refs and ids stay), and `compactLayout="none"` leaves the
+  narrow navigation to the host, which binds it to the `state` the provider passes to `render`. A
+  layout change that closes the drawer is not an open change: no `onOpenChange` runs. A block does
+  not repeat this with `matchMedia`; the audit rejects a viewport size query in a component
+  source.
 - **Overlays from code.** `createOverlayHost()` returns a host bound to one runtime, rendered by
   `<OverlayHost host={host} />`. `await host.confirm({...})` resolves with the chosen action and
   renders an `AlertDialog`; `host.toast({...})` adds to the host's `ToastRegion` queue with
@@ -226,7 +237,8 @@ markup. Four props are allowlisted by `Symbol.prop`:
 
 The audit rejects a component source that writes `data-tone`, `data-variant`, `data-active`,
 `data-option-*` or `data-slot` by hand: style options and parts write them through the shared
-helpers. It also rejects a literal string in `aria-label`, `aria-roledescription`, `title` or
+helpers. It also rejects a `matchMedia` call with a `min-` or `max-` width or height query in a
+component source (a preference such as `prefers-reduced-motion` stays), and a literal string in `aria-label`, `aria-roledescription`, `title` or
 `placeholder`, and in an `announce("...")` call, inside `src/components` and `src/chat`: built-in
 copy comes from `labels`. It rejects the same copy written another way: a `?? "Text"` fallback
 (also through a ternary branch) that does not follow a `labels` lookup, a label-like destructured

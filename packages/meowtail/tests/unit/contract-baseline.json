@@ -1787,6 +1787,11 @@
       "source": "src/components/sidebar.tsx"
     },
     {
+      "name": "sidebar-inset",
+      "symbol": "SidebarInset",
+      "source": "src/components/sidebar-provider.tsx"
+    },
+    {
       "name": "sidebar-menu",
       "symbol": "SidebarMenu",
       "source": "src/components/sidebar-content.tsx"
@@ -1827,9 +1832,19 @@
       "source": "src/components/sidebar-menu-button.tsx"
     },
     {
+      "name": "sidebar-provider",
+      "symbol": "SidebarProvider",
+      "source": "src/components/sidebar-provider.tsx"
+    },
+    {
       "name": "sidebar-search",
       "symbol": "SidebarSearch",
       "source": "src/components/sidebar.tsx"
+    },
+    {
+      "name": "sidebar-trigger",
+      "symbol": "SidebarTrigger",
+      "source": "src/components/sidebar-provider.tsx"
     },
     {
       "name": "skeleton",

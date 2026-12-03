@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- New `SidebarProvider`, `SidebarInset` and `SidebarTrigger`, and `Sidebar collapsible`
+  (`"offcanvas"` by default, or `"none"`): an application shell that owns whether the sidebar is
+  open and whether it is compact. Compact is the provider's own width against the theme's 768px
+  breakpoint, applied as a container query so static HTML is right before scripts run. A compact
+  shell presents the one sidebar as a modal drawer (focus trap, Escape, outside press, focus
+  return to the trigger); `compactLayout="none"` leaves a narrow navigation to the host, which
+  binds it to the provider's `state`. New `createSidebarProviderController`, `labels.trigger`, the
+  `data-collapsed` and `data-collapsible` attributes, and the `item-press` popup change reason,
+  which a `SidebarMenuButton` reports when it closes the drawer. A kept-mounted `Drawer` no longer
+  paints while closed. `sidebar-02` and `chat-02` use the shell and drop their `matchMedia` code;
+  the contract audit rejects a viewport size query in a component.
+
 - Breaking: the block registry is gone. Block sources moved from `registry/blocks/` to `blocks/` with
   a typed `blocks/catalog.ts` (name, title, description, category, preview height, host contract,
   files and package dependencies). `registry/registry.json`, the `registry/themes/*.json` copies,

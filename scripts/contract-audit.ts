@@ -274,8 +274,16 @@ const jsxExpressionCopy = new RegExp(String.raw`>\s*\{\s*"(${copyText})"\s*\}\s*
 /** A string literal given as `children`. */
 const childrenCopy = new RegExp(String.raw`\bchildren\s*[:=]\s*\{?\s*"(${copyText})"`, "g");
 
+/**
+ * A media query on the viewport's size. A component lays itself out from its own container (a
+ * container query, or an observer on its own element); a viewport query would give two copies
+ * of one shell different answers. Preference queries such as `prefers-reduced-motion` stay.
+ */
+const viewportQuery =
+  /\bmatchMedia\(\s*(?:"[^"]*|'[^']*|`[^`]*)\(\s*(?:min|max)-(?:width|height)\b/g;
+
 export interface SourceFinding {
-  kind: "reserved-attribute" | "literal-copy";
+  kind: "reserved-attribute" | "literal-copy" | "viewport-query";
   detail: string;
   /** Offset of the match in the inspected text. */
   index: number;
@@ -296,6 +304,8 @@ export function auditSource(text: string, path = ""): SourceFinding[] {
     if (literalCopyAllowlist.has(`${path}|${attribute}|${value}`)) continue;
     found.push({ kind: "literal-copy", detail: `${attribute}: ${literal}`, index: match.index });
   }
+  for (const match of text.matchAll(viewportQuery))
+    found.push({ kind: "viewport-query", detail: "matchMedia", index: match.index });
   const flag = (copy: string, index: number, detail: string) => {
     if (literalCopyAllowlist.has(`${path}|${detail}|${copy}`)) return;
     found.push({ kind: "literal-copy", detail: `${detail}: "${copy}"`, index });
@@ -520,7 +530,7 @@ export function statusMarkdown(current: Audit, oldStatus: string): string {
   const findingSummary = summary
     ? `${current.violations.length} findings (${summary})`
     : "no findings";
-  return `# Component contract status\n\nThis table is generated from the v2 static audit: ${current.components.length} component entries and ${findingSummary}. The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.\n\nThe audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness, owned JSX state, retired props that must stay typed \`never\` on the symbols that dropped them, markup props, label string props, feature booleans, hand-written system attributes (\`data-tone\`, \`data-variant\`, \`data-active\`, \`data-option-*\`, \`data-slot\`) and literal built-in copy in accessible names, placeholders, titles, announcements, fallbacks, label-like defaults and JSX text. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).\n\n| Component | Tier | Static v2 findings |\n| --- | --- | --- |\n${rows.join("\n")}\n`;
+  return `# Component contract status\n\nThis table is generated from the v2 static audit: ${current.components.length} component entries and ${findingSummary}. The [baseline](tests/unit/contract-baseline.json) tracks existing findings while individual families migrate.\n\nThe audit covers a limited set of statically recognizable legacy names, props, change signatures, liveness, owned JSX state, retired props that must stay typed \`never\` on the symbols that dropped them, markup props, label string props, feature booleans, hand-written system attributes (\`data-tone\`, \`data-variant\`, \`data-active\`, \`data-option-*\`, \`data-slot\`), viewport size media queries and literal built-in copy in accessible names, placeholders, titles, announcements, fallbacks, label-like defaults and JSX text. It does not prove behavior, accessibility, story coverage, documentation, engine use or Stable status. Missing static findings are not evidence of conformance. Tiers are retained from the existing matrix; a new entry defaults to Experimental until reviewed against the [contract](CONTRACT.md).\n\n| Component | Tier | Static v2 findings |\n| --- | --- | --- |\n${rows.join("\n")}\n`;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

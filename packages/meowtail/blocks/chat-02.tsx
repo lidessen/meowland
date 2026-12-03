@@ -1,5 +1,5 @@
-import { h, keyed, type ComponentRenderContext } from "meowjsx";
-import { mapSignal, signal } from "meowjsx/signal";
+import { h, keyed } from "meowjsx";
+import { signal } from "meowjsx/signal";
 import {
   AppBar,
   AppBarActions,
@@ -8,9 +8,6 @@ import {
   Button,
   ComposerPanel,
   Conversation,
-  Drawer,
-  DrawerContent,
-  DrawerTrigger,
   Icon,
   Message,
   MessageList,
@@ -23,11 +20,16 @@ import {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarHeader,
+  SidebarInset,
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuLabel,
+  SidebarProvider,
+  SidebarTrigger,
   Text,
+  createSidebarProviderController,
+  type SidebarProviderController,
 } from "meowtail";
 
 /* Scenario data. A real app loads the history and streams replies from its own model. */
@@ -73,11 +75,11 @@ const opening: readonly Turn[] = [
   },
 ];
 
-function History(props: { activeId: string; onSelect?: () => void }) {
+function History(props: { activeId: string; onNewChat?: () => void }) {
   return (
     <Sidebar aria-label="Conversation history">
       <SidebarHeader>
-        <Button variant="outline" size="small" onClick={props.onSelect}>
+        <Button variant="outline" size="small" onClick={props.onNewChat}>
           <Icon name="plus" size={14} />
           New chat
         </Button>
@@ -106,28 +108,15 @@ function History(props: { activeId: string; onSelect?: () => void }) {
 }
 
 /**
- * A chat page: conversation history in a sidebar, the open conversation and a prompt input. On a
- * narrow screen the history moves into a drawer. The host owns the history and the model; this
- * block appends a canned reply so the composer can be tried.
+ * A chat page: conversation history in a sidebar, the open conversation and a prompt input. The
+ * sidebar collapses behind a toggle, and when the shell is narrow the same history opens as a
+ * drawer. The host owns the history and the model; this block appends a canned reply so the
+ * composer can be tried.
  */
-export function ChatWithHistory(_props: unknown, context: ComponentRenderContext) {
-  const compact = signal(false);
-  const open = signal(false);
+export function ChatWithHistory() {
   const draft = signal("");
   const turns = signal<readonly Turn[]>(opening);
-  const query =
-    typeof window !== "undefined" && window.matchMedia
-      ? window.matchMedia("(max-width: 720px)")
-      : undefined;
-  if (query) {
-    const sync = () => {
-      compact.value = query.matches;
-      if (!query.matches) open.value = false;
-    };
-    sync();
-    query.addEventListener("change", sync);
-    context.onCleanup(() => query.removeEventListener("change", sync));
-  }
+  const shell: SidebarProviderController = createSidebarProviderController();
   const send = (event: Event) => {
     event.preventDefault();
     const text = draft.value.trim();
@@ -146,17 +135,15 @@ export function ChatWithHistory(_props: unknown, context: ComponentRenderContext
     draft.value = "";
   };
   return (
-    <div style={{ display: "flex", height: "100%", minHeight: 0 }}>
-      <div
-        style={{
-          display: mapSignal(compact, (value) => (value ? "none" : "block")),
-          flex: "0 0 248px",
-          minWidth: 0,
+    <SidebarProvider controller={shell}>
+      <History
+        activeId="launch"
+        onNewChat={() => {
+          // A new chat leaves the drawer; the inline sidebar stays as it is.
+          if (shell.isCompact()) shell.close();
         }}
-      >
-        <History activeId="launch" />
-      </div>
-      <div style={{ flex: "1 1 0", minWidth: 0, minHeight: 0 }}>
+      />
+      <SidebarInset>
         <PageFrame variant="workspace">
           <PageFrameHeader>
             <AppBar>
@@ -164,34 +151,9 @@ export function ChatWithHistory(_props: unknown, context: ComponentRenderContext
                 <AppBarTitle>Launch email for the spring range</AppBarTitle>
               </AppBarIdentity>
               <AppBarActions>
-                <Drawer
-                  open={open}
-                  onOpenChange={(next) => {
-                    open.value = next;
-                  }}
-                >
-                  <DrawerTrigger
-                    render={(bindings) => (
-                      <Button
-                        {...bindings}
-                        variant="quiet"
-                        size="icon"
-                        aria-label="Open conversation history"
-                        hidden={mapSignal(compact, (value) => !value)}
-                      >
-                        <Icon name="history" />
-                      </Button>
-                    )}
-                  />
-                  <DrawerContent aria-label="Conversation history">
-                    <History
-                      activeId="launch"
-                      onSelect={() => {
-                        open.value = false;
-                      }}
-                    />
-                  </DrawerContent>
-                </Drawer>
+                <SidebarTrigger aria-label="Conversation history">
+                  <Icon name="history" />
+                </SidebarTrigger>
               </AppBarActions>
             </AppBar>
           </PageFrameHeader>
@@ -225,7 +187,7 @@ export function ChatWithHistory(_props: unknown, context: ComponentRenderContext
             </MessageList>
           </Conversation>
         </PageFrame>
-      </div>
-    </div>
+      </SidebarInset>
+    </SidebarProvider>
   );
 }

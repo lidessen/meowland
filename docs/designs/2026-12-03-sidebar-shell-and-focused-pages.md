@@ -133,3 +133,22 @@ start edge instead.
   - With several providers on one page, only the topmost layer handles a shortcut.
 - **The changed blocks:** screenshots against their current renders, with the intended differences listed.
 - **Contract:** `contract-audit` stays clean (`legacy-state`, controller naming, liveness, literal `aria-label`). `CONTRACT.md` and the component docs describe the new parts.
+
+## Implementation notes
+
+**Narrow presentation: the same `aside` node moves into the drawer's dialog.**
+
+The spike read the shared popup engine (`src/internal/popup.ts`) against an in-place `aside`:
+
+- The `dialog` target is bound to `HTMLDialogElement`: it calls `showModal()` and `close()` and reads `open`. An `aside` has none of them.
+- The `popover` target can show any element, but its `position()` always runs: it writes `position: fixed`, `inset: auto` and a computed `left` and `top` against an anchor, and sets `data-side`. A drawer at the start edge would have to fight those inline styles. The target also gives no native focus trap or backdrop modality; it relies on inert siblings.
+- Making the engine skip positioning for a third presentation would change a layer that every popup shares, for one consumer.
+
+So the provider uses the spec's fallback. It renders one `Drawer` as a leaf: an empty, always-mounted `DrawerContent` dialog. While the layout is compact, the provider moves the one `Sidebar` `aside` into that dialog and puts a comment marker where it was. When the layout stops being compact, the node goes back to the marker. The node is never rebuilt, so its refs, descriptors, ids and state survive. The drawer's open state, reasons, focus trap, Escape, outside press and focus return all come from the shared engine through `Drawer`.
+
+Consequences recorded here:
+
+- The `Sidebar` must be a static child of the provider (not returned from a Signal), because the renderer owns its original parent position.
+- The inline `aside` and the dialog never exist at the same time, so ids are not duplicated.
+- On a resize to wide, the provider moves the `aside` back before it closes the drawer. Focus inside the `aside` is restored to the same element, and the close reports nothing.
+- `SidebarInset` also receives the provider state in its `render`, so a host can bind its own narrow navigation (ConsoleShell's tab bar) inside the inset.

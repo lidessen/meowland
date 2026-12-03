@@ -141,3 +141,26 @@ test("a narrow shell opens the icon sidebar fully expanded in the drawer", async
   await expect(drawer).toBeHidden();
   await expect(trigger(page)).toBeFocused();
 });
+
+test("sidebar-03 is an icon sidebar whose trigger leads the page header", async ({ page }) => {
+  await open(page, "block-sidebar-03", 1280);
+  const store = page.locator('aside[aria-label="Store"]');
+  const toggle = page.getByRole("button", { name: "Toggle sidebar" });
+  await expect(store).toHaveAttribute("data-collapsed", "");
+  expect((await store.boundingBox())!.width).toBeLessThan(80);
+  await store.getByRole("link", { name: "Orders" }).hover();
+  await expect(tooltip(page).filter({ hasText: "Orders" })).toBeVisible();
+  // The trigger sits before the title in the page header.
+  const title = page.getByRole("heading", { name: "Products" });
+  expect((await toggle.boundingBox())!.x).toBeLessThan((await title.boundingBox())!.x);
+  await toggle.click();
+  await expect(store).not.toHaveAttribute("data-collapsed", "");
+  await expect(store.getByText("Customers")).toBeVisible();
+  await expect(store.getByText("Orders").first()).toBeVisible();
+
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(store).toBeHidden();
+  await toggle.click();
+  await expect(page.locator('dialog[data-slot="drawer-content"]')).toBeVisible();
+  await expect(store.getByText("Customers")).toBeVisible();
+});

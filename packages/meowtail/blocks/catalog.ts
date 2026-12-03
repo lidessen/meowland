@@ -134,8 +134,8 @@ export const blocks: readonly BlockDefinition[] = [
   },
   {
     name: "sidebar-03",
-    title: "Navigation rail with a phone drawer",
-    description: "A navigation rail that collapses to icons, with a drawer on phones.",
+    title: "Icon sidebar with a phone drawer",
+    description: "A sidebar that collapses to a column of icons, with a drawer on phones.",
     category: "sidebar",
     height: 640,
     host: "Supply the destinations, the current one and the page content; the host owns routing.",

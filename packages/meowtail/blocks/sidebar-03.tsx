@@ -87,6 +87,11 @@ function PhoneNavigation() {
  * On a phone the rail gives way to a drawer behind a menu button in the app bar.
  */
 export function RailWithDrawer(_props: unknown, context: ComponentRenderContext) {
+  // This shell does not use SidebarProvider yet. Its wide presentation is a NavigationRail, which
+  // is an icon rail rather than a collapsed Sidebar, so the provider has nothing to show beside
+  // the page. It waits for the rail design (collapsible="icon" and the rail's hover and focus
+  // overlay); until then the phone drawer and its matchMedia query stay here, and
+  // tests/unit/blocks/block-source.test.ts names this block as the one exception.
   const compact = signal(false);
   const open = signal(false);
   const query =

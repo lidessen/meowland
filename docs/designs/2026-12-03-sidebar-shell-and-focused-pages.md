@@ -152,3 +152,15 @@ Consequences recorded here:
 - The inline `aside` and the dialog never exist at the same time, so ids are not duplicated.
 - On a resize to wide, the provider moves the `aside` back before it closes the drawer. Focus inside the `aside` is restored to the same element, and the close reports nothing.
 - `SidebarInset` also receives the provider state in its `render`, so a host can bind its own narrow navigation (ConsoleShell's tab bar) inside the inset.
+
+**`sidebar-03` stays as it was.** Its wide presentation is a `NavigationRail`, an icon rail, and the
+provider's `Sidebar` is a labelled `aside` that is either inline or in the drawer. Without
+`collapsible="icon"` the provider has nothing to show beside the page on a wide screen, and hiding
+the sidebar there would leave a trigger that toggles an element the reader cannot see. The block
+keeps its phone drawer and its `matchMedia` query, now commented as waiting for the rail design, and
+`tests/unit/blocks/block-source.test.ts` names it as the one block allowed to use `matchMedia`.
+
+**`settings-01` caps the form at the start edge.** `Container` always centers itself: it writes
+`margin-inline: auto` as structure, so inside the region beside the navigation the form would leave
+a gap after the navigation column. The block caps the form's own `max-width` at the `content`
+measure instead, which keeps the start edge it shares with the header and the navigation.

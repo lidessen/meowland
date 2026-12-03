@@ -133,10 +133,17 @@ export function SidebarProvider(
         element.isConnected && element.getClientRects().length > 0 && !element.closest("[inert]"),
     ) ?? null;
   const returnTarget = () => (lastTrigger?.isConnected ? lastTrigger : (visibleTrigger() ?? null));
+  // When the container query hides the inline sidebar, the browser drops focus to the body before
+  // the resize observer reports. The element that last held focus inside the sidebar is kept until
+  // focus or a press lands elsewhere, so the shrink still knows focus was in the sidebar.
+  let droppedFocus: HTMLElement | null = null;
   const asideHasFocus = () => {
     if (!aside) return null;
     const focused = activeElementInRoot(aside);
-    return focused && aside.contains(focused) ? (focused as HTMLElement) : null;
+    if (focused && aside.contains(focused)) return focused as HTMLElement;
+    const active = aside.ownerDocument.activeElement;
+    const dropped = !active || active === aside.ownerDocument.body;
+    return dropped && droppedFocus && aside.contains(droppedFocus) ? droppedFocus : null;
   };
 
   /** Move the one aside between its place in the shell and the drawer's dialog. */
@@ -200,7 +207,21 @@ export function SidebarProvider(
       if (aside && aside !== element)
         throw new Error("A SidebarProvider holds one Sidebar; it received a second");
       aside = element;
+      const document = element.ownerDocument;
+      const onFocusIn = (event: FocusEvent) => {
+        droppedFocus = element.contains(event.target as Node)
+          ? (event.target as HTMLElement)
+          : null;
+      };
+      const onPointerDown = (event: PointerEvent) => {
+        if (!element.contains(event.target as Node)) droppedFocus = null;
+      };
+      document.addEventListener("focusin", onFocusIn, true);
+      document.addEventListener("pointerdown", onPointerDown, true);
       return () => {
+        document.removeEventListener("focusin", onFocusIn, true);
+        document.removeEventListener("pointerdown", onPointerDown, true);
+        droppedFocus = null;
         restore();
         if (aside === element) aside = null;
       };
@@ -337,7 +358,11 @@ export function SidebarInset(
 ) {
   const shell = useSidebarShell();
   if (!shell) throw new Error("SidebarInset must be rendered inside SidebarProvider");
-  const bindings: Props = { ...props, children, ref: [composePartRef(context.parts.root), ref] };
+  const bindings: Props = {
+    ...props,
+    children,
+    ref: [composePartRef(context.parts.root), ref],
+  };
   return render ? render(bindings, shell.state) : <main {...bindings} />;
 }
 SidebarInset.meta = { name: "sidebar-inset", parts: ["root"] } as const;

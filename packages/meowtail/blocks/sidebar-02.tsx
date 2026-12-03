@@ -157,6 +157,7 @@ function Page() {
     <PageFrame variant="workspace">
       <PageFrameHeader>
         <AppBar>
+          <SidebarTrigger aria-label="Toggle navigation" />
           <AppBarIdentity>
             <AppBarTitle>Desk setup</AppBarTitle>
             <AppBarStatus>
@@ -167,7 +168,6 @@ function Page() {
             <Button variant="quiet" size="small">
               Reconnect
             </Button>
-            <SidebarTrigger aria-label="Toggle navigation" />
           </AppBarActions>
         </AppBar>
       </PageFrameHeader>

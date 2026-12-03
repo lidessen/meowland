@@ -2,7 +2,6 @@ import { h, keyed } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import {
   AppBar,
-  AppBarActions,
   AppBarIdentity,
   AppBarTitle,
   Button,
@@ -147,14 +146,12 @@ export function ChatWithHistory() {
         <PageFrame variant="workspace">
           <PageFrameHeader>
             <AppBar>
+              <SidebarTrigger aria-label="Conversation history">
+                <Icon name="history" />
+              </SidebarTrigger>
               <AppBarIdentity>
                 <AppBarTitle>Launch email for the spring range</AppBarTitle>
               </AppBarIdentity>
-              <AppBarActions>
-                <SidebarTrigger aria-label="Conversation history">
-                  <Icon name="history" />
-                </SidebarTrigger>
-              </AppBarActions>
             </AppBar>
           </PageFrameHeader>
           <PageFrameFooter>

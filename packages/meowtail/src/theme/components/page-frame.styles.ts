@@ -78,13 +78,14 @@ export const pageFrameStyles = css`
       box-shadow: inset 0 calc(-1 * ${uiTokens.line.width}) 0 ${uiTokens.line.divider};
     }
   }
-  /* A page centers its content under the header. A classic scrollbar takes
-     width from one side only, so the page reserves both gutters to keep that
-     center line. Workspace frames (Dialog, Drawer) start content at the
-     header's edge, where a leading gutter would push the body off it. */
+  /* A page body scrolls under its header and starts at the header's edge. A
+     classic scrollbar reserves its gutter on the end side only, so the body
+     does not jump when it starts to scroll and its first column stays on the
+     header's start edge. Reserving both gutters would keep the center line
+     exact but move every page's content one gutter in from the header. */
   ${pageFramePartRefs.root}[${pageFrameOptions.attribute("variant")}="page"][${pageFrameOptions.attribute("scrollOwner")}="layout"] >
   ${pageFramePartRefs.body} {
-    scrollbar-gutter: stable both-edges;
+    scrollbar-gutter: stable;
   }
   @media (max-width: 768px) {
     ${pageFramePartRefs.root} {

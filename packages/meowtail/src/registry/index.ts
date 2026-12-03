@@ -215,6 +215,9 @@ export const meowtailComponents = [
   Components.Command,
   Components.CommandTrigger,
   Components.Sidebar,
+  Components.SidebarProvider,
+  Components.SidebarInset,
+  Components.SidebarTrigger,
   Components.Tree,
   Components.TokenInput,
   Components.Autocomplete,
@@ -390,6 +393,15 @@ declare module "meowjsx" {
       parts: ComponentParts<typeof import("../components/command-trigger").CommandTrigger>;
     };
     sidebar: { parts: ComponentParts<typeof import("../components/sidebar").Sidebar> };
+    "sidebar-provider": {
+      parts: ComponentParts<typeof import("../components/sidebar-provider").SidebarProvider>;
+    };
+    "sidebar-inset": {
+      parts: ComponentParts<typeof import("../components/sidebar-provider").SidebarInset>;
+    };
+    "sidebar-trigger": {
+      parts: ComponentParts<typeof import("../components/sidebar-provider").SidebarTrigger>;
+    };
     tree: { parts: ComponentParts<typeof import("../components/tree").Tree> };
     "token-input": { parts: ComponentParts<typeof import("../components/token-input").TokenInput> };
     autocomplete: {

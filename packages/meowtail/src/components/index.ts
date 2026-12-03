@@ -930,6 +930,19 @@ export {
   type SectionVariant,
 } from "./section";
 export { Sidebar, SidebarHeader, SidebarSearch, SidebarFooter, type SidebarProps } from "./sidebar";
+export {
+  SidebarProvider,
+  SidebarInset,
+  SidebarTrigger,
+  createSidebarProviderController,
+  type SidebarProviderProps,
+  type SidebarProviderController,
+  type SidebarProviderState,
+  type SidebarInsetProps,
+  type SidebarTriggerProps,
+  type SidebarLabels,
+  type SidebarOpenChangeReason,
+} from "./sidebar-provider";
 export { CommandTrigger, type CommandTriggerProps } from "./command-trigger";
 export {
   SidebarContent,

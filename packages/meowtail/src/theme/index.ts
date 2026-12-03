@@ -103,6 +103,7 @@ import { pageStyles } from "./components/page.styles";
 import { sectionStyles } from "./components/section.styles";
 import { sidebarContentStyles } from "./components/sidebar-content.styles";
 import { sidebarStyles } from "./components/sidebar.styles";
+import { sidebarProviderStyles } from "./components/sidebar-provider.styles";
 import { commandTriggerStyles } from "./components/command-trigger.styles";
 import { itemGroupStyles } from "./components/item-group.styles";
 import { resourceCardStyles } from "./components/resource-card.styles";
@@ -177,6 +178,7 @@ export const standardThemeStyles = [
   sectionStyles,
   sidebarContentStyles,
   sidebarStyles,
+  sidebarProviderStyles,
   itemGroupStyles,
   resourceCardStyles,
   windowTitleBarStyles,

@@ -6483,17 +6483,26 @@
   {
     "name": "sidebar",
     "symbol": "Sidebar",
-    "description": "An application sidebar on the canvas: a `SidebarHeader`, an optional `SidebarSearch`, a scrolling body (usually a SidebarContent) and a pinned `SidebarFooter`. Compose the regions as direct children in any order; the sidebar lifts them out of its children by component identity and lays them around the body, so every other child scrolls with the body. A region wrapped in another element, Fragment or Signal throws in development. Navigation, routing and the narrow-screen layout (rail or tab bar) stay with the host.",
+    "description": "An application sidebar on the canvas: a `SidebarHeader`, an optional `SidebarSearch`, a scrolling body (usually a SidebarContent) and a pinned `SidebarFooter`. Compose the regions as direct children in any order; the sidebar lifts them out of its children by component identity and lays them around the body, so every other child scrolls with the body. A region wrapped in another element, Fragment or Signal throws in development. Inside a `SidebarProvider` the sidebar collapses and takes the shell's narrow-screen layout, a modal drawer, as the same element. On its own it always renders. Navigation and routing stay with the host.",
     "status": "Experimental",
     "parts": ["root", "header", "search", "body", "footer"],
     "options": {},
+    "dataAttributes": ["data-collapsed", "data-collapsible"],
     "props": [
       {
         "name": "aria-label",
         "type": "string",
         "optional": false,
-        "description": "The landmark name; the sidebar renders as an `aside` with this label.",
+        "description": "The landmark name; the sidebar renders as an `aside` with this label. In a `SidebarProvider` it is also the accessible name of the drawer the sidebar moves into.",
         "liveness": "unknown"
+      },
+      {
+        "name": "collapsible",
+        "type": "\"offcanvas\" | \"none\"",
+        "optional": true,
+        "description": "Inside a `SidebarProvider`: `\"offcanvas\"` (the default) lets the sidebar collapse and hides it with `hidden` when it does; `\"none\"` keeps it always present. Fixed for the mount. Without a provider the sidebar always renders.",
+        "default": "\"offcanvas\"",
+        "liveness": "fixed"
       },
       {
         "name": "className",
@@ -6557,9 +6566,36 @@
     "examples": ["nav-list", "nav-list-long-labels"]
   },
   {
+    "name": "sidebar-inset",
+    "symbol": "SidebarInset",
+    "description": "The main region beside the sidebar. It renders `main` by default and usually holds a `PageFrame`; its children stack in a column, so a narrow navigation bar can follow the content.",
+    "status": "Experimental",
+    "parts": ["root"],
+    "options": {},
+    "props": [
+      {
+        "name": "render",
+        "type": "(props: Props, state: SidebarProviderState) => Child",
+        "optional": true,
+        "description": "Fixed for the mount. Receives the bindings and the provider's shell state.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "className",
+        "type": "Props[\"className\"]",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": []
+  },
+  {
     "name": "sidebar-menu-button",
     "symbol": "SidebarMenuButton",
-    "description": "A native action or rendered link identifying the host's current location.",
+    "description": "A native action or rendered link identifying the host's current location. Inside a `SidebarProvider`, activating it closes an open drawer with the reason `item-press`.",
     "status": "Beta",
     "parts": ["root", "icon", "label", "description", "badge", "meta"],
     "options": {},
@@ -6599,6 +6635,131 @@
       }
     ],
     "examples": ["navigation-cards", "navigation-file-metadata"]
+  },
+  {
+    "name": "sidebar-provider",
+    "symbol": "SidebarProvider",
+    "description": "The root of an application shell: one `Sidebar` beside one `SidebarInset`. It owns whether the sidebar is open, whether the shell is compact (the provider's own width against the theme's breakpoint, not the viewport) and the drawer a compact shell presents the sidebar in. The sidebar mounts once; when compact, that same element moves into the drawer, so ids, refs and state survive. Render the `Sidebar` as a static child of the provider.",
+    "status": "Experimental",
+    "parts": ["root"],
+    "agentActions": ["open", "close", "toggle"],
+    "options": {},
+    "props": [
+      {
+        "name": "open",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "description": "Controlled inline open state when provided; a Signal keeps it live. Defaults to a local state.",
+        "liveness": "signal"
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "optional": true,
+        "description": "The initial inline open state when `open` is omitted. Defaults to `true`.",
+        "default": "true",
+        "liveness": "unknown"
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean, details: ChangeDetails<SidebarOpenChangeReason>) => void",
+        "optional": true,
+        "description": "Proposes an open change in the sidebar's current presentation (inline when wide, the drawer when compact) before it applies; `details.cancel()` rejects it. A layout change that closes the drawer is not reported.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "compactLayout",
+        "type": "\"drawer\" | \"none\"",
+        "optional": true,
+        "description": "What a compact provider does with its sidebar. `\"drawer\"` presents the one sidebar as a modal drawer; `\"none\"` hides it and leaves the narrow navigation to the host, which binds it to `state.compact`. Fixed for the mount.",
+        "default": "\"drawer\"",
+        "liveness": "fixed"
+      },
+      {
+        "name": "controller",
+        "type": "SidebarProviderController",
+        "optional": true,
+        "description": "Fixed for the mount. Receives the provider's imperative actions.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "labels",
+        "type": "MaybeSignal<SidebarLabels>",
+        "optional": true,
+        "description": "Live built-in copy for the shell's parts.",
+        "liveness": "signal"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props, state: SidebarProviderState) => Child",
+        "optional": true,
+        "description": "Fixed for the mount. Receives the root bindings and the shell state.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "className",
+        "type": "Props[\"className\"]",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Escape"],
+        "action": "Close the drawer when the shell is compact and the drawer is open."
+      },
+      {
+        "keys": ["Tab", "Shift+Tab"],
+        "action": "Keep focus inside the drawer while it is open."
+      }
+    ],
+    "examples": ["sidebar-provider", "sidebar-provider-compact", "sidebar-provider-host-layout"]
+  },
+  {
+    "name": "sidebar-trigger",
+    "symbol": "SidebarTrigger",
+    "description": "A button that toggles the sidebar in its current presentation: the inline sidebar when the shell is wide, the drawer when it is compact. With no children it shows a panel icon and takes its name from the provider's `labels`.",
+    "status": "Experimental",
+    "parts": ["root"],
+    "options": {},
+    "dataAttributes": ["data-open"],
+    "props": [
+      {
+        "name": "shortcut",
+        "type": "string",
+        "optional": true,
+        "description": "A chord such as `mod+b`, fixed for the mount. Off by default.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "render",
+        "type": "(props: Props, state: SidebarProviderState) => Child",
+        "optional": true,
+        "description": "Fixed for the mount. Receives the bindings and the provider's shell state.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "className",
+        "type": "Props[\"className\"]",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Toggle the sidebar."
+      },
+      {
+        "keys": ["Configured shortcut"],
+        "action": "Toggle the sidebar with the `shortcut` chord."
+      }
+    ],
+    "examples": []
   },
   {
     "name": "skeleton",

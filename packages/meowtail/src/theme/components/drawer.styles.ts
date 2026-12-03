@@ -31,6 +31,10 @@ export const drawerStyles = css`
   ${drawerPartRefs.content} > ${pageFramePartRefs.root} {
     flex: 1;
   }
+  /* A drawer kept mounted while closed must not paint over the page. */
+  ${drawerPartRefs.content}:not([open]) {
+    display: none;
+  }
   ${drawerPartRefs.content}[open] {
     animation: ui-drawer-enter ${uiTokens.motion.draw} ${uiTokens.motion.enter};
   }

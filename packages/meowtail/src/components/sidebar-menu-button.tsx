@@ -11,6 +11,7 @@ import {
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
 import { elementId } from "../shared/element-id";
+import { useSidebarShell } from "../internal/sidebar-shell";
 import { useSidebarMenuParts } from "./sidebar-content";
 
 type MenuButtonParts = {
@@ -49,7 +50,8 @@ function useItem(): ItemScope {
 }
 
 /**
- * A native action or rendered link identifying the host's current location.
+ * A native action or rendered link identifying the host's current location. Inside a
+ * `SidebarProvider`, activating it closes an open drawer with the reason `item-press`.
  * @keyboard Enter, Space | Activate an enabled default navigation button.
  * @keyboard Enter | Follow an enabled item rendered as a native link.
  */
@@ -58,6 +60,7 @@ export function SidebarMenuButton(
   context: Context<typeof SidebarMenuButton>,
 ) {
   const parts = useSidebarMenuParts() ?? context.parts;
+  const shell = useSidebarShell();
   const state: SidebarMenuButtonState = {
     current: derived(() => !!unwrap(current)),
     disabled: derived(() => !!unwrap(disabled)),
@@ -84,6 +87,8 @@ export function SidebarMenuButton(
       return;
     }
     if (typeof props.onClick === "function") props.onClick(event);
+    // Choosing a destination closes the shell's drawer.
+    if (!event.defaultPrevented) shell?.itemPress(event);
   };
   const label = props["aria-label"];
   const labelledBy = props["aria-labelledby"];

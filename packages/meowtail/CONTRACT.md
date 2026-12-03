@@ -206,6 +206,15 @@ A component is assembled from its parts, not configured through props that carry
   layout change that closes the drawer is not an open change: no `onOpenChange` runs. A block does
   not repeat this with `matchMedia`; the audit rejects a viewport size query in a component
   source.
+- **One component per job: icon mode is a presentation of `Sidebar`.** `Sidebar
+  collapsible="icon"` collapses to the icon column; there is no separate rail component (the
+  `NavigationRail` family is retired and listed in the audit). Collapsing is the shell's open
+  state, so the trigger and the controller drive it, and `data-collapsed` says it is collapsed.
+  Everything else about the collapsed look is a theme rule on parts the author already composed:
+  hidden labels, descriptions, meta and search, a badge shrunk to a dot, and a header and footer
+  reduced to their first child. The one behavior is a tooltip with the item's label, which does
+  not repeat the accessible name as a description. The rail's hover and focus overlay expansion
+  is not kept.
 - **Overlays from code.** `createOverlayHost()` returns a host bound to one runtime, rendered by
   `<OverlayHost host={host} />`. `await host.confirm({...})` resolves with the chosen action and
   renders an `AlertDialog`; `host.toast({...})` adds to the host's `ToastRegion` queue with
@@ -410,7 +419,7 @@ plugin). The MeowUI names (`createMeowUI`, `installMeowUI`, `meowUIComponents`,
 carry MeowCSS's name (`data-meowcss-theme`, `data-meowcss-scope`, `data-meowcss-color-scheme`),
 because MeowCSS owns them and does not know about UI; MeowJSX code that reads the color scheme
 takes the attribute name as a parameter instead of hard-coding it. Component names use the familiar
-name when the behavior matches it (`RadioGroup`, `Fieldset`, `Kbd`, `NavigationRail`, `Command`,
+name when the behavior matches it (`RadioGroup`, `Fieldset`, `Kbd`, `Command`,
 `Tree`, `Collapsible`, `Empty`, `Toggle`, `DialogFooter`, `ItemGroup`, `Badge`, `Terminal`,
 `Conversation`, `Message`, `PromptInput`, `Reasoning`, `Tool`, `Task`, `Sources`), following UI SDK
 and shadcn/ui and its AI Elements, and keep a specific name only when a familiar one would promise

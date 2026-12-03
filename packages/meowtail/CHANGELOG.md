@@ -2,6 +2,32 @@
 
 ## Unreleased
 
+- New `Sidebar collapsible="icon"`: the sidebar collapses to a column of icons instead of hiding.
+  `defaultOpen={false}` on the provider starts it that way, and the trigger, the controller or the
+  agent `toggle` action expands and collapses it. A collapsed `SidebarMenuButton` keeps its
+  `aria-labelledby` name and shows its label in the shared `Tooltip` on hover and keyboard focus,
+  without repeating the label as `aria-describedby`; a button with no `SidebarMenuIcon` warns in
+  development. Group labels, descriptions, meta and the search are hidden, a `SidebarMenuBadge`
+  shrinks to a dot on the icon and keeps its text, and `SidebarHeader` and `SidebarFooter` keep
+  only their first child, the icon or avatar. A compact shell still opens the full sidebar in the
+  drawer. `sidebar-03` uses it, and `sidebar-02`, `sidebar-03` and `chat-02` put `SidebarTrigger`
+  at the start of the page header, before the title. New stories `sidebar-icon`,
+  `sidebar-icon-expanded` and `sidebar-icon-compact`.
+
+- Breaking: `NavigationRail` and all its parts are removed, with `navigationRailItemMetaOptions`,
+  their theme fragment, registration, stories and tests: `NavigationRailDrawer`,
+  `NavigationRailBrand`, `NavigationRailItems`, `NavigationRailFooter`, `NavigationRailItem`,
+  `NavigationRailItemIcon`, `NavigationRailItemLabel`, `NavigationRailItemMeta`,
+  `NavigationRailItemIndicator`, `NavigationRailSection`, `NavigationRailSectionLabel`,
+  `NavigationRailSectionShortcut` and `NavigationRailSectionItems`. The `icon-rail` story is gone.
+  Use `SidebarProvider` with `Sidebar collapsible="icon"`: `expanded` is the provider's `open` or
+  `defaultOpen`, the brand is `SidebarHeader`, sections are `SidebarGroup` with `SidebarGroupLabel`
+  (a section shortcut is a `Kbd` inside the label), items are `SidebarMenuButton` with its icon,
+  label and meta parts, a `dot` marker is a `SidebarMenuBadge`, and the footer is `SidebarFooter`.
+  The rail's hover and focus overlay expansion, which opened the drawer over the page, is
+  intentionally dropped: the sidebar is collapsed or expanded, and the trigger changes it. The
+  names are listed in the contract audit's retired components.
+
 - New `Page align`: `"start"` (the default) or `"center"`, written as `data-option-page-align`. A
   centered page fills the block size it is given and centers its column in it with auto margins, so
   a card taller than the space starts at the top and scrolls instead of being clipped. `login-01`

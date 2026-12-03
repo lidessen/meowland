@@ -257,41 +257,6 @@ default icon and "Details" label; the action part is not a separate interactive 
 </WorkCard>
 ```
 
-`NavigationRail`
-keeps a 56px place in the layout while its drawer expands on hover or keyboard focus. A section
-can provide one shortcut in the collapsed rail and its destinations in the expanded drawer.
-The shortcut reflects a current destination or attention dot visually; only the actual current
-destination receives `aria-current`.
-
-```tsx
-import {
-  Icon,
-  NavigationRail,
-  NavigationRailDrawer,
-  NavigationRailItems,
-  NavigationRailItem,
-  NavigationRailItemIcon,
-  NavigationRailItemLabel,
-} from "meowtail";
-
-<NavigationRail aria-label="Project navigation">
-  <NavigationRailDrawer>
-    <NavigationRailItems>
-      <NavigationRailItem current render={(props) => <a {...props} href="/project" />}>
-        <NavigationRailItemIcon>
-          <Icon name="folder" />
-        </NavigationRailItemIcon>
-        <NavigationRailItemLabel>Project</NavigationRailItemLabel>
-      </NavigationRailItem>
-    </NavigationRailItems>
-  </NavigationRailDrawer>
-</NavigationRail>;
-```
-
-An item is a native button by default. Use `render` and forward its bindings to render a link;
-`current` and `expanded` accept Signals. `NavigationRailSectionLabel` names its section, while
-`NavigationRailSectionShortcut` and `NavigationRailSectionItems` contain the collapsed shortcut
-and expanded destinations. Each part also accepts `render` to choose its element.
 `Button` combines `variant` (`solid`, `soft`, `outline`, or `quiet`) with `tone` (`neutral`,
 `accent`, or `danger`). It renders a native button by default. To render a link, forward the
 bindings through `render={(props) => <a {...props} href="/guide/" />}`. A promise returned by
@@ -415,12 +380,21 @@ Name a `Toolbar` with `aria-label` or `aria-labelledby`. `ToolbarGroup` groups a
 the bindings to a native link. Ordinary native buttons and links also work as children.
 
 `SidebarProvider` is the shell around a `Sidebar`: it holds one `Sidebar` beside one `SidebarInset`, and a
-`SidebarTrigger` toggles the sidebar. `Sidebar collapsible` is `"offcanvas"` (the default) or `"none"`. The provider
+`SidebarTrigger` toggles the sidebar. `Sidebar collapsible` is `"offcanvas"` (the default), `"icon"` or `"none"`. The provider
 is compact when its own width is under the theme's 768px breakpoint (a container query, so static HTML is right
 before scripts run). A compact shell presents the same sidebar element as a modal drawer, and a destination press
 closes it with the reason `item-press`. `compactLayout="none"` hides the sidebar and leaves a narrow navigation to the
 host, which reads `state.compact` from the `render` of the provider or of `SidebarInset`. Render the `Sidebar` as a
 static child of the provider; `createSidebarProviderController()` opens, closes and toggles it.
+
+`collapsible="icon"` collapses the sidebar to a column of icons instead of hiding it; `defaultOpen={false}` on
+the provider starts it that way. A collapsed item keeps its accessible name from its `SidebarMenuLabel` and shows
+that label in a tooltip on hover and keyboard focus, so give every `SidebarMenuButton` a `SidebarMenuIcon` (a
+development build warns when one has none). Group labels, descriptions, meta and the search are hidden, a
+`SidebarMenuBadge` shrinks to a dot on the icon and keeps its text, and `SidebarHeader` and `SidebarFooter` keep
+their first child, so put the icon or avatar first. A compact shell still opens the full sidebar in the drawer.
+There is no hover or focus overlay expansion: the trigger expands and collapses the sidebar. `SidebarTrigger`
+usually leads the page header, before the title.
 
 ```tsx
 <SidebarProvider>

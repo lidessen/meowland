@@ -9,6 +9,8 @@ import {
   AppBar,
   Grid,
   Page,
+  PageFrame,
+  PageFrameHeader,
   PageHeader,
   PageHeaderActions,
   PageHeaderCopy,
@@ -44,13 +46,15 @@ export interface DocsShellProps {
 export function DocsShell(props: DocsShellProps) {
   const hasSectionTitle = props.sectionTitle != null && props.sectionTitle !== false;
   return (
-    <div>
-      <AppBar>
-        <AppBarIdentity>
-          <AppBarTitle>{props.siteTitle}</AppBarTitle>
-        </AppBarIdentity>
-        {props.siteActions ? <AppBarActions>{props.siteActions}</AppBarActions> : null}
-      </AppBar>
+    <PageFrame variant="page">
+      <PageFrameHeader>
+        <AppBar>
+          <AppBarIdentity>
+            <AppBarTitle>{props.siteTitle}</AppBarTitle>
+          </AppBarIdentity>
+          {props.siteActions ? <AppBarActions>{props.siteActions}</AppBarActions> : null}
+        </AppBar>
+      </PageFrameHeader>
       <Grid minColumnWidth="compact">
         <NavigationData
           label={props.navigationLabel}
@@ -81,6 +85,6 @@ export function DocsShell(props: DocsShellProps) {
           <NavigationData label={props.outlineLabel ?? "On this page"} groups={props.outline} />
         ) : null}
       </Grid>
-    </div>
+    </PageFrame>
   );
 }

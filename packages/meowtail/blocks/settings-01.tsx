@@ -7,7 +7,6 @@ import {
   Checkbox,
   CheckboxInput,
   CheckboxLabel,
-  Container,
   Field,
   FieldControl,
   FieldDescription,
@@ -21,6 +20,7 @@ import {
   Input,
   NativeSelect,
   NativeSelectOption,
+  PageFrame,
   PageHeader,
   PageHeaderCopy,
   PageHeaderDescription,
@@ -73,7 +73,7 @@ export function SettingsWithNavigation() {
   };
 
   return (
-    <Container width="wide" style={{ height: "100%", minHeight: 0 }}>
+    <PageFrame variant="page">
       <div
         style={{ height: "100%", minHeight: 0 }}
         ref={(host: HTMLElement) => {
@@ -313,6 +313,6 @@ export function SettingsWithNavigation() {
           };
         }}
       />
-    </Container>
+    </PageFrame>
   );
 }

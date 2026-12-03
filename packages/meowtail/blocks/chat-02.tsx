@@ -143,7 +143,7 @@ export function ChatWithHistory() {
         }}
       />
       <SidebarInset>
-        <PageFrame variant="workspace">
+        <PageFrame variant="inset">
           <PageFrameHeader>
             <AppBar>
               <SidebarTrigger aria-label="Conversation history">

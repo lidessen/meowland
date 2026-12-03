@@ -154,7 +154,7 @@ function AppSidebar(props: { activeId: string }) {
 
 function Page() {
   return (
-    <PageFrame variant="workspace">
+    <PageFrame variant="inset">
       <PageFrameHeader>
         <AppBar>
           <SidebarTrigger aria-label="Toggle navigation" />

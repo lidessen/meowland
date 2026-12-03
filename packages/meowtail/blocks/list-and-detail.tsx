@@ -10,6 +10,7 @@ import {
   DetailSection,
   Grid,
   MetaRow,
+  PageFrame,
   SearchInput,
   Stack,
   DetailSectionBody,
@@ -54,32 +55,34 @@ export function ListAndDetail(props: ListAndDetailProps) {
     ),
   );
   return (
-    <Grid minColumnWidth="compact">
-      <Stack>
-        <SearchInput
-          aria-label={props.searchLabel}
-          value={props.searchValue}
-          onValueChange={props.onSearchValueChange}
-        />
-        <NavigationData
-          label={props.listLabel}
-          groups={props.groups}
-          activeId={props.activeId}
-          onSelect={props.onSelect}
-        />
-      </Stack>
-      <DetailSection>
-        <DetailSectionHeader>
-          <DetailSectionTitle>{props.detailTitle}</DetailSectionTitle>
-        </DetailSectionHeader>
-        <DetailSectionBody>
-          <Stack>
-            <MetaRow>{metadata}</MetaRow>
-            {props.children}
-            {props.actions ? <ActionRow>{props.actions}</ActionRow> : null}
-          </Stack>
-        </DetailSectionBody>
-      </DetailSection>
-    </Grid>
+    <PageFrame variant="page">
+      <Grid minColumnWidth="compact">
+        <Stack>
+          <SearchInput
+            aria-label={props.searchLabel}
+            value={props.searchValue}
+            onValueChange={props.onSearchValueChange}
+          />
+          <NavigationData
+            label={props.listLabel}
+            groups={props.groups}
+            activeId={props.activeId}
+            onSelect={props.onSelect}
+          />
+        </Stack>
+        <DetailSection>
+          <DetailSectionHeader>
+            <DetailSectionTitle>{props.detailTitle}</DetailSectionTitle>
+          </DetailSectionHeader>
+          <DetailSectionBody>
+            <Stack>
+              <MetaRow>{metadata}</MetaRow>
+              {props.children}
+              {props.actions ? <ActionRow>{props.actions}</ActionRow> : null}
+            </Stack>
+          </DetailSectionBody>
+        </DetailSection>
+      </Grid>
+    </PageFrame>
   );
 }

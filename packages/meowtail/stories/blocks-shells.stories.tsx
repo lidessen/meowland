@@ -13,8 +13,8 @@ export const WorkbenchShellBlockStory = defineStory({
   groupOrder: 110,
   variant: "Grouped navigation and a main region",
   description:
-    "WorkbenchShell: an app bar with status and actions, a toolbar, grouped navigation and a main region the host fills.",
-  covers: ["WorkbenchShell", "NavigationData", "AppBar", "PageFrameToolbar"],
+    "WorkbenchShell: an app bar with status and actions, grouped navigation and a main region the host fills.",
+  covers: ["WorkbenchShell", "NavigationData", "AppBar"],
   render: () => (
     <BlockFrame>
       <WorkbenchOverview />

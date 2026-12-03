@@ -4,6 +4,7 @@ import {
   Icon,
   Page,
   PageHeader,
+  PageHeaderActions,
   PageHeaderCopy,
   PageHeaderDescription,
   PageHeaderTitle,
@@ -17,7 +18,12 @@ const workbenchNavigation = [
     id: "main",
     items: [
       { id: "overview", label: "Overview", icon: <Icon name="gauge" /> },
-      { id: "projects", label: "Projects", icon: <Icon name="folder" />, badge: "6" },
+      {
+        id: "projects",
+        label: "Projects",
+        icon: <Icon name="folder" />,
+        badge: "6",
+      },
       {
         id: "reviews",
         label: "Reviews",
@@ -51,13 +57,6 @@ export function WorkbenchOverview() {
       navigationLabel="Studio"
       navigation={workbenchNavigation}
       activeId="overview"
-      toolbarLabel="Page actions"
-      toolbar={
-        <Button size="small" variant="quiet">
-          <Icon name="refresh-cw" size={14} />
-          Refresh
-        </Button>
-      }
     >
       <Page>
         <PageHeader>
@@ -65,6 +64,12 @@ export function WorkbenchOverview() {
             <PageHeaderTitle>Overview</PageHeaderTitle>
             <PageHeaderDescription>What your team is working on this week.</PageHeaderDescription>
           </PageHeaderCopy>
+          <PageHeaderActions>
+            <Button size="small" variant="quiet">
+              <Icon name="refresh-cw" size={14} />
+              Refresh
+            </Button>
+          </PageHeaderActions>
         </PageHeader>
         <ActivityList />
       </Page>

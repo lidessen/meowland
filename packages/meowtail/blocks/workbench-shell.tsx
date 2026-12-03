@@ -9,13 +9,11 @@ import {
   AppBar,
   Grid,
   PageFrame,
-  Toolbar,
   AppBarIdentity,
   AppBarTitle,
   AppBarStatus,
   AppBarActions,
   PageFrameHeader,
-  PageFrameToolbar,
 } from "meowtail";
 
 export interface WorkbenchShellProps {
@@ -27,15 +25,13 @@ export interface WorkbenchShellProps {
   navigation: readonly SidebarGroup[];
   activeId?: MaybeSignal<string>;
   onSelect?: (item: BlockNavigationItem) => void;
-  toolbarLabel: string;
-  toolbar?: Child;
   children?: Child;
 }
 
 /** A workbench frame; the host owns navigation, actions and the main content. */
 export function WorkbenchShell(props: WorkbenchShellProps) {
   return (
-    <PageFrame variant="workspace">
+    <PageFrame variant="page">
       <PageFrameHeader>
         <AppBar>
           <AppBarIdentity>
@@ -47,12 +43,6 @@ export function WorkbenchShell(props: WorkbenchShellProps) {
           {props.actions ? <AppBarActions>{props.actions}</AppBarActions> : null}
         </AppBar>
       </PageFrameHeader>
-      <PageFrameToolbar>
-        {props.toolbar ? (
-          <Toolbar aria-label={props.toolbarLabel}>{props.toolbar}</Toolbar>
-        ) : undefined}
-      </PageFrameToolbar>
-
       <Grid minColumnWidth="compact">
         <NavigationData
           label={props.navigationLabel}

@@ -106,7 +106,12 @@ export function createComponentContext<Meta extends ComponentMeta, PropsType ext
       meta,
     );
   return {
-    ...scope,
+    runtime: scope.runtime,
+    effect: scope.effect,
+    onCleanup: scope.onCleanup,
+    get abortSignal() {
+      return scope.abortSignal;
+    },
     component: meta,
     props,
     parts: Object.freeze(bindings) as ComponentRenderContext<Meta, PropsType>["parts"],

@@ -1,3 +1,9 @@
+import {
+  createAbortController,
+  createAbortedSignal,
+  type AbortControllerLike,
+  type AbortSignalLike,
+} from "./abort";
 import { createReactiveEffect } from "./reactive";
 import type { Cleanup, LifecycleScope, Runtime } from "./types";
 
@@ -8,6 +14,8 @@ import type { Cleanup, LifecycleScope, Runtime } from "./types";
  */
 export function createLifecycleScope(runtime: Runtime): LifecycleScope & { dispose(): void } {
   let active = true;
+  let controller: AbortControllerLike | undefined;
+  let disposedSignal: AbortSignalLike | undefined;
   const cleanups: Cleanup[] = [];
 
   const onCleanup = (cleanup: Cleanup): void => {
@@ -27,6 +35,10 @@ export function createLifecycleScope(runtime: Runtime): LifecycleScope & { dispo
 
   return {
     runtime,
+    get abortSignal() {
+      if (!active) return (disposedSignal ??= controller?.signal ?? createAbortedSignal());
+      return (controller ??= createAbortController()).signal;
+    },
     effect(run): Cleanup {
       const stop = createReactiveEffect(run);
       onCleanup(stop);
@@ -36,6 +48,7 @@ export function createLifecycleScope(runtime: Runtime): LifecycleScope & { dispo
     dispose(): void {
       if (!active) return;
       active = false;
+      controller?.abort();
       const pending = cleanups.splice(0);
       disposeCleanups(pending);
     },

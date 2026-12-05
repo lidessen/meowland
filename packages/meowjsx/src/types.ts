@@ -1,3 +1,4 @@
+import type { AbortSignalLike } from "./abort";
 import type { ContextScope } from "./context";
 import type { KeyedChild } from "./keyed";
 import type { PartDescriptor, RefBinding } from "./parts";
@@ -75,6 +76,7 @@ export type ComponentPartRef<
   Part extends string = string,
 > = PartDescriptor<Name, Part>;
 export interface LifecycleScope {
+  readonly abortSignal: AbortSignalLike;
   readonly runtime: Runtime;
   effect(run: Effect): Cleanup;
   onCleanup(cleanup: Cleanup): void;

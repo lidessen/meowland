@@ -49,9 +49,9 @@ import {
   StoryExample,
 } from "./parts";
 import { renderDocument, SITE_DESCRIPTION, SITE_NAME, type TrailItem } from "./document";
-import { BlockCategoryPage, BlocksIndex } from "./block-pages";
+import { BlockCategoryPage, BlockSuitePage, BlocksIndex } from "./block-pages";
 import { THEMES_PATH, THEMES_SUMMARY, ThemesPage } from "./themes-page";
-import { blocksByCategory, type BlockEntry } from "./blocks";
+import { availableBlockSuites, blocksByCategory, type BlockEntry } from "./blocks";
 
 /** Everything the page builders need that is not part of the Meowpress context. */
 export interface DocsState {
@@ -152,6 +152,10 @@ function trailFor(path: string, state: DocsState): TrailItem[] {
   if (path === BLOCKS_PATH) return [{ label: "Blocks" }];
   if (path === THEMES_PATH) return [{ label: "Guides" }, { label: "Themes" }];
   if (path.startsWith("blocks/")) {
+    const suite = availableBlockSuites(state.blocks ?? []).find(
+      (candidate) => candidate.path === path,
+    );
+    if (suite) return [{ label: "Blocks", href: "/blocks/" }, { label: suite.title }];
     const group = blocksByCategory(state.blocks ?? []).find((candidate) => candidate.path === path);
     return [{ label: "Blocks", href: "/blocks/" }, { label: group?.category.title ?? "Blocks" }];
   }
@@ -755,6 +759,10 @@ export function renderPageBody(
   if (path === BLOCKS_PATH) return <BlocksIndex blocks={state.blocks ?? []} />;
   if (path === THEMES_PATH) return <ThemesPage />;
   if (path.startsWith("blocks/")) {
+    const suite = availableBlockSuites(state.blocks ?? []).find(
+      (candidate) => candidate.path === path,
+    );
+    if (suite) return <BlockSuitePage suite={suite} entries={state.blocks ?? []} />;
     const group = blocksByCategory(state.blocks ?? []).find((candidate) => candidate.path === path);
     return group ? (
       <BlockCategoryPage
@@ -810,10 +818,16 @@ export function buildPages(
         theme,
         catalog: state.catalog,
         packages: state.packages,
-        blockPages: blocksByCategory(state.blocks ?? []).map((group) => ({
-          path: group.path,
-          title: group.category.title,
-        })),
+        blockPages: [
+          ...availableBlockSuites(state.blocks ?? []).map((suite) => ({
+            path: suite.path,
+            title: suite.title,
+          })),
+          ...blocksByCategory(state.blocks ?? []).map((group) => ({
+            path: group.path,
+            title: group.category.title,
+          })),
+        ],
         path,
         title: pageTitle,
         description,
@@ -827,6 +841,15 @@ export function buildPages(
   add(COMPONENTS_PATH, "Components", COMPONENTS_SUMMARY, "Overview", 5);
   add(BLOCKS_PATH, "Blocks", BLOCKS_SUMMARY, "Overview", 6);
   add(THEMES_PATH, "Themes", THEMES_SUMMARY, "Guides", 7);
+  for (const suite of availableBlockSuites(state.blocks ?? [])) {
+    add(
+      suite.path,
+      suite.title,
+      `${suite.description} ${suite.sourceNote} ${suite.searchTerms.join(" ")}`,
+      "Blocks",
+      24,
+    );
+  }
   for (const group of blocksByCategory(state.blocks ?? [])) {
     add(group.path, `${group.category.title} blocks`, group.category.description, "Blocks", 25);
   }

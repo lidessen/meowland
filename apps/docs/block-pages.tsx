@@ -21,7 +21,15 @@ import {
   type TreeItem,
 } from "meowtail";
 import { Icon } from "meowtail/icons";
-import { blockHref, blocksByCategory, featuredEntries, viewHref, type BlockEntry } from "./blocks";
+import {
+  blockHref,
+  blocksByCategory,
+  featuredEntries,
+  suiteHref,
+  viewHref,
+  type BlockEntry,
+  type BlockSuite,
+} from "./blocks";
 import { CodeSample } from "./parts";
 
 /** The narrowest width the drag handle sets, in pixels. */
@@ -43,6 +51,7 @@ export function frameSource(block: Pick<BlockEntry, "story">): string {
 function CategoryNav({ current, entries }: { current: string; entries: BlockEntry[] }): Child {
   const items = [
     { href: "/blocks/", label: "Featured", id: "" },
+    { href: suiteHref("agent-console"), label: "Agent Console", id: "agent-console" },
     ...blocksByCategory(entries).map((group) => ({
       href: `/${group.path}/`,
       label: group.category.title,
@@ -83,6 +92,59 @@ export function BlocksIndex({ blocks }: { blocks: readonly BlockEntry[] }): Chil
           <BlockViewer block={block} />
         ))}
       </Stack>
+      <script dangerouslySetInnerHTML={{ __html: BLOCK_VIEWER }} />
+    </Page>
+  );
+}
+
+const SUITE_SWITCHER = `(() => {
+  const suite = document.currentScript.parentElement;
+  for (const button of suite.querySelectorAll("[data-suite-view]")) {
+    button.addEventListener("click", () => {
+      for (const item of suite.querySelectorAll("[data-suite-view]")) item.setAttribute("aria-pressed", String(item === button));
+      for (const panel of suite.querySelectorAll("[data-suite-panel]")) panel.hidden = panel.dataset.suitePanel !== button.dataset.suiteView;
+    });
+  }
+})();`;
+
+export function BlockSuitePage({
+  suite,
+  entries,
+}: {
+  suite: BlockSuite;
+  entries: readonly BlockEntry[];
+}): Child {
+  return (
+    <Page className="docs-reference-page docs-blocks-page docs-block-suite" width="full">
+      <PageHeader>
+        <PageHeaderCopy>
+          <PageHeaderTitle>{suite.title}</PageHeaderTitle>
+          <PageHeaderDescription>{suite.description}</PageHeaderDescription>
+        </PageHeaderCopy>
+      </PageHeader>
+      <CategoryNav current={suite.id} entries={[...entries]} />
+      <p>
+        {suite.sourceNote} · Theme: {suite.theme} · {suite.views.length} views
+      </p>
+      <div className="docs-suite-switcher" role="group" aria-label="View switcher">
+        {suite.views.map((view) => (
+          <button
+            type="button"
+            data-suite-view={view.name}
+            data-suite-title={view.title}
+            data-suite-story={view.story.id}
+            aria-pressed={String(view.name === suite.defaultView)}
+          >
+            {view.title}
+          </button>
+        ))}
+      </div>
+      {suite.views.map((view) => (
+        <div data-suite-panel={view.name} hidden={view.name !== suite.defaultView}>
+          <BlockViewer block={view} />
+        </div>
+      ))}
+      <script dangerouslySetInnerHTML={{ __html: SUITE_SWITCHER }} />
       <script dangerouslySetInnerHTML={{ __html: BLOCK_VIEWER }} />
     </Page>
   );
@@ -511,6 +573,10 @@ export function blocksIndexMarkdown(blocks: readonly BlockEntry[]): string {
     "",
     "Complete screens built from Meowtail components. Each block is host code: copy its files into your app and connect your own data and actions. Each category has one Markdown page with the source of every block in it.",
     "",
+    "## App Suites",
+    "",
+    `- [Agent Console](/blocks/suites/agent-console.md): A suite for multi-agent workspaces such as Workcells.`,
+    "",
     ...blocksByCategory(blocks).flatMap((group) => [
       `## [${group.category.title}](/${group.path}.md)`,
       "",
@@ -522,6 +588,25 @@ export function blocksIndexMarkdown(blocks: readonly BlockEntry[]): string {
       ),
       "",
     ]),
+  ].join("\n");
+}
+
+export function blockSuiteMarkdown(suite: BlockSuite): string {
+  return [
+    `# ${suite.title}`,
+    "",
+    suite.description,
+    "",
+    suite.sourceNote,
+    "",
+    `Theme: ${suite.theme}.`,
+    "",
+    "## Views",
+    "",
+    ...suite.views.map(
+      (view) => `- [${view.title}](/blocks/${view.category}.md#${view.name}): ${view.description}`,
+    ),
+    "",
   ].join("\n");
 }
 

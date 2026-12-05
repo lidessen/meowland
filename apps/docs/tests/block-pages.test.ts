@@ -3,6 +3,7 @@ import { h } from "meowjsx";
 import { renderToHtml } from "../runtime";
 import {
   BlockCategoryPage,
+  BlockSuitePage,
   BlockViewer,
   BlocksIndex,
   blockCategoryMarkdown,
@@ -10,7 +11,8 @@ import {
   fileTree,
   renderViewPage,
 } from "../block-pages";
-import type { BlockEntry } from "../blocks";
+import { BLOCK_SUITES, blockSuites, type BlockEntry } from "../blocks";
+import { searchEntryFor } from "../search";
 import { buildCatalog } from "../catalog";
 import { withMarkdown } from "../markdown";
 import { buildPages, type DocsState } from "../pages";
@@ -121,4 +123,37 @@ describe("block pages", () => {
     expect(page?.html).toContain("Task workbench");
     expect(pages.some((entry) => entry.path.startsWith("view/"))).toBe(false);
   });
+});
+
+test("publishes and indexes the Agent Console suite", () => {
+  const entries = BLOCK_SUITES[0].views.map((name) => ({
+    ...block,
+    name,
+    story: { ...block.story, id: `block-${name}` },
+  }));
+  const suite = blockSuites(entries)[0]!;
+  const html = renderToHtml(h(BlockSuitePage, { suite, entries }));
+  expect(html).toContain('class="docs-suite-switcher"');
+  expect(html).toMatch(/data-suite-view="list-detail-02"[^>]*aria-pressed="true"/);
+  expect(html).toContain('data-suite-story="block-chat-01"');
+  const index = renderToHtml(h(BlocksIndex, { blocks: entries }));
+  const categoryPage = renderToHtml(h(BlockCategoryPage, { category, blocks: [block], entries }));
+  for (const page of [index, categoryPage])
+    expect(page).toContain('href="/blocks/suites/agent-console/"');
+  expect(blocksIndexMarkdown(entries)).toContain("/blocks/suites/agent-console.md");
+  const state: DocsState = {
+    catalog: buildCatalog([]),
+    packages: [],
+    sources: new Map(),
+    blocks: entries,
+  };
+  const pages = withMarkdown(buildPages(state, [], docsTheme), state, []);
+  const page = pages.find((entry) => entry.path === suite.path)!;
+  expect(page.title).toBe("Agent Console");
+  expect(page.markdown).toContain("Built for Workcells");
+  expect(page.html).toContain('href="/blocks/suites/agent-console/"');
+  const search = searchEntryFor("/blocks/suites/agent-console/", page.html)!;
+  expect(search.title).toBe("Agent Console");
+  expect(search.description.toLowerCase()).toContain("workcells");
+  expect(search.description.toLowerCase()).toContain("agent console");
 });

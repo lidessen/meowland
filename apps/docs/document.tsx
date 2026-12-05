@@ -791,7 +791,10 @@ function sidebarPages(
     { href: "/", label: "Home" },
     { href: "/components/", label: "Components" },
     { href: "/blocks/", label: "Blocks" },
-    ...blockPages.map((page) => ({ href: `/${page.path}/`, label: `${page.title} blocks` })),
+    ...blockPages.map((page) => ({
+      href: `/${page.path}/`,
+      label: page.path.startsWith("blocks/suites/") ? page.title : `${page.title} blocks`,
+    })),
     { href: "/guides/themes/", label: "Themes" },
     ...packages.map((entry) => ({ href: `/${entry.path}/`, label: entry.title })),
     ...catalog.navigation.flatMap((group) =>

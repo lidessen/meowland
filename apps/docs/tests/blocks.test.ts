@@ -6,7 +6,7 @@ import {
   featuredBlocks,
   type BlockDefinition,
 } from "../../../packages/meowtail/blocks/catalog";
-import { buildBlockCatalog, blocksByCategory } from "../blocks";
+import { buildBlockCatalog, blocksByCategory, blockSuites, suiteHref, suitePath } from "../blocks";
 
 const story = (id: string): StoryEntry => ({
   id,
@@ -96,4 +96,33 @@ describe("the block catalog", () => {
       expect(block.name).toMatch(new RegExp(`^${block.category}-\\d\\d$`));
     for (const name of featuredBlocks) expect(names).toContain(name);
   });
+});
+
+test("resolves every Agent Console view and rejects missing entries", async () => {
+  const entries = await buildBlockCatalog(
+    definitions,
+    blockCategories,
+    storiesFor(definitions),
+    async () => "source",
+  );
+  const suite = blockSuites(entries)[0]!;
+  expect(suite.defaultView).toBe("list-detail-02");
+  expect(suite.views.map((view) => view.name)).toEqual([
+    "list-detail-02",
+    "chat-01",
+    "chat-04",
+    "dashboard-03",
+    "dashboard-04",
+    "table-02",
+    "chat-03",
+    "list-detail-03",
+    "dashboard-02",
+    "sidebar-04",
+  ]);
+  expect(suitePath(suite.id)).toBe("blocks/suites/agent-console");
+  expect(suiteHref(suite.id)).toBe("/blocks/suites/agent-console/");
+  expect(() => blockSuites(entries.filter((entry) => entry.name !== "chat-01"))).toThrow("chat-01");
+  expect(() => blockSuites(entries.filter((entry) => entry.name !== "list-detail-02"))).toThrow(
+    "list-detail-02",
+  );
 });

@@ -3,6 +3,24 @@ import { uiTokens } from "meowtail/theme";
 
 /** Layout owned by the documentation site's Blocks pages and their viewer. */
 export const blockStyles = css`
+  .docs-suite-switcher {
+    display: flex;
+    flex-wrap: wrap;
+    gap: ${uiTokens.space.group};
+    margin-bottom: ${uiTokens.space.group};
+  }
+  .docs-suite-switcher button {
+    cursor: pointer;
+    padding: ${uiTokens.space.group};
+    border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
+    border-radius: ${uiTokens.radius.controlSmall};
+    background: ${uiTokens.surface.raised};
+    color: inherit;
+    font: inherit;
+  }
+  .docs-suite-switcher button[aria-pressed="true"] {
+    background: ${uiTokens.surface.fill};
+  }
   .docs-block-categories {
     display: flex;
     flex-wrap: wrap;

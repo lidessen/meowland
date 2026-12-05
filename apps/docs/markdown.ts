@@ -20,8 +20,8 @@ import { componentSlots, themeVariables } from "./component-theme";
 import * as meowtail from "meowtail";
 import * as meowtailIcons from "meowtail/icons";
 import { SITE_DESCRIPTION, SITE_NAME } from "./document";
-import { blockCategoryMarkdown, blocksIndexMarkdown } from "./block-pages";
-import { blocksByCategory } from "./blocks";
+import { blockCategoryMarkdown, blocksIndexMarkdown, blockSuiteMarkdown } from "./block-pages";
+import { availableBlockSuites, blocksByCategory } from "./blocks";
 import { THEMES_PATH, themesMarkdown } from "./themes-page";
 
 /**
@@ -471,6 +471,10 @@ function markdownFor(
   if (path === COMPONENTS_PATH) return componentsIndexMarkdown(state);
   if (path === THEMES_PATH) return themesMarkdown();
   if (path === "blocks") return blocksIndexMarkdown(state.blocks ?? []);
+  const suite = availableBlockSuites(state.blocks ?? []).find(
+    (candidate) => candidate.path === path,
+  );
+  if (suite) return blockSuiteMarkdown(suite);
   const group = blocksByCategory(state.blocks ?? []).find((candidate) => candidate.path === path);
   if (group) return blockCategoryMarkdown(group.category, group.blocks);
   const entry = state.packages.find((candidate) => candidate.path === path);

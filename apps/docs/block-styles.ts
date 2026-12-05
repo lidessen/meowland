@@ -187,6 +187,50 @@ export const blockStyles = css`
     padding: ${uiTokens.space.group} 20px ${uiTokens.space.group} ${uiTokens.space.group};
     background: ${uiTokens.surface.fill};
   }
+  body[data-docs-block-fullscreen="true"] {
+    overflow: hidden;
+  }
+  .docs-block[data-fullscreen="true"] .docs-block-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: block;
+    padding: 0;
+    background: ${uiTokens.surface.canvas};
+  }
+  .docs-block[data-fullscreen="true"] .docs-block-window {
+    width: 100% !important;
+    height: 100dvh;
+    max-width: none;
+  }
+  .docs-block[data-fullscreen="true"] .docs-block-frame {
+    height: 100dvh !important;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+  .docs-block[data-fullscreen="true"] .docs-block-handle {
+    display: none;
+  }
+  .docs-block-fullscreen-exit {
+    position: fixed;
+    top: calc(${uiTokens.space.group} + env(safe-area-inset-top, 0px));
+    right: calc(${uiTokens.space.group} + env(safe-area-inset-right, 0px));
+    z-index: 70;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
+    border-radius: ${uiTokens.radius.full};
+    background: ${uiTokens.surface.overlay};
+    color: ${uiTokens.ink.primary};
+    font: ${uiTokens.type.label} / ${uiTokens.type.line.label} ${uiTokens.type.sans};
+    cursor: pointer;
+  }
+  .docs-block-fullscreen-exit[hidden] {
+    display: none;
+  }
   .docs-block-window {
     position: relative;
     width: 100%;

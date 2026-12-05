@@ -20,7 +20,8 @@ import {
   Tree,
   type TreeItem,
 } from "meowtail";
-import { Icon } from "meowtail/icons";
+import { Icon, IconSource } from "meowtail/icons";
+import { Maximize, Minimize } from "meowtail/icons/lucide";
 import {
   availableBlockSuites,
   blockHref,
@@ -331,6 +332,16 @@ export function BlockViewer({
               <Button
                 variant="quiet"
                 size="icon-small"
+                aria-label="Full screen"
+                title="Full screen"
+                data-block-action="fullscreen"
+                hidden
+              >
+                <IconSource source={Maximize} size={14} />
+              </Button>
+              <Button
+                variant="quiet"
+                size="icon-small"
                 aria-label="Open full screen"
                 title="Open full screen"
                 render={(props) => <a {...props} href={viewHref(block.name)} target="_blank" />}
@@ -370,6 +381,15 @@ export function BlockViewer({
                 hidden
               />
             </div>
+            <button
+              className="docs-block-fullscreen-exit"
+              type="button"
+              data-block-action="exit-fullscreen"
+              hidden
+            >
+              <IconSource source={Minimize} size={14} />
+              <span>Exit full screen</span>
+            </button>
           </div>
         </TabsPanel>
         <TabsPanel value="code" className="docs-block-panel">
@@ -500,6 +520,29 @@ export const BLOCK_VIEWER = `(() => {
     const win = block.querySelector("[data-block-window]");
     const frame = block.querySelector(".docs-block-frame");
     const handle = block.querySelector("[data-block-handle]");
+    const fullscreen = block.querySelector('[data-block-action="fullscreen"]');
+    const exitFullscreen = block.querySelector('[data-block-action="exit-fullscreen"]');
+    const setFullscreen = (next) => {
+      if (next) {
+        const tabs = block.querySelectorAll('[role="tab"]');
+        if (tabs[0]?.getAttribute("aria-selected") !== "true") tabs[0]?.click();
+        activateFrame(frame);
+        block.setAttribute("data-fullscreen", "true");
+        document.body.setAttribute("data-docs-block-fullscreen", "true");
+        if (exitFullscreen) { exitFullscreen.hidden = false; exitFullscreen.focus(); }
+      } else {
+        const restoreFocus = block.contains(document.activeElement);
+        block.removeAttribute("data-fullscreen");
+        document.body.removeAttribute("data-docs-block-fullscreen");
+        if (exitFullscreen) exitFullscreen.hidden = true;
+        if (restoreFocus) fullscreen?.focus();
+      }
+    };
+    if (fullscreen) {
+      fullscreen.hidden = false;
+      fullscreen.addEventListener("click", () => setFullscreen(true));
+    }
+    exitFullscreen?.addEventListener("click", () => setFullscreen(false));
     const setWidth = (width) => {
       if (width == null) win.style.removeProperty("width");
       else win.style.width = Math.max(MIN, Math.round(width)) + "px";
@@ -660,6 +703,12 @@ export const BLOCK_VIEWER = `(() => {
     window.__meowDocsHydrators.push(hydrate);
   }
   hydrate();
+  if (!window.__meowDocsBlockEscBound) {
+    window.__meowDocsBlockEscBound = true;
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") document.querySelector('[data-docs-block][data-fullscreen="true"] [data-block-action="exit-fullscreen"]')?.click();
+    });
+  }
   // A block address opens with the block in view; the browser scrolls once the frames reserve their height.
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 })();`;
@@ -700,10 +749,10 @@ export function renderViewPage(block: BlockEntry): string {
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>${escapeHtml(title)}</title>
-<style>html,body{margin:0;height:100%}iframe{display:block;width:100%;height:100%;border:0}</style>
+<style>html{color-scheme:light dark;background:transparent}html,body{margin:0;height:100dvh;overflow:hidden}iframe{display:block;width:100%;height:100dvh;border:0}</style>
 </head>
 <body>
 <iframe src="${escapeHtml(source)}" title="${escapeHtml(block.title)}"></iframe>

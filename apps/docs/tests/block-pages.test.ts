@@ -63,6 +63,10 @@ describe("block pages", () => {
     for (const label of ["Preview", "Code", "Desktop", "Tablet", "Mobile", " 768", " 390", " 100%"])
       expect(html).toContain(label);
     expect(html).toContain('href="/view/list-detail-02/"');
+    expect(html).toContain('data-block-action="fullscreen"');
+    expect(html).toContain('data-block-action="exit-fullscreen"');
+    expect(BLOCK_VIEWER).toContain("data-fullscreen");
+    expect(BLOCK_VIEWER).toContain("data-docs-block-fullscreen");
     expect(html).toContain("Open full screen");
     expect(html).toContain("Reload preview");
     expect(html).toContain("Copy file");
@@ -105,6 +109,8 @@ describe("block pages", () => {
     const html = renderViewPage(block);
     expect(html).toContain("story=block-list-detail-02&amp;view=1");
     expect(html).toContain("data-meowcss-color-scheme");
+    expect(html).toContain("100dvh");
+    expect(html).toContain("color-scheme:light dark");
     expect(html).not.toContain("docs-sidebar");
     // The script reads the frame, so it comes after it.
     expect(html.indexOf("<iframe")).toBeLessThan(html.indexOf("<script>"));

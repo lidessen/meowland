@@ -10,10 +10,17 @@ export {
   defaultWebRenderer,
   render,
   renderToHtml,
+  renderToHtmlAsync,
+  renderToHtmlStream,
   type WebRenderer,
   type WebRendererOptions,
 } from "./render";
-export { renderToHtmlWithRuntime } from "./html";
+export {
+  renderToHtmlWithRuntime,
+  renderToHtmlAsyncWithRuntime,
+  renderToHtmlStreamWithRuntime,
+  type HtmlStreamOptions,
+} from "./html";
 export { useWebObservation } from "./observation";
 export { bindElementPart, getElementPart } from "./parts";
 export { deferStaticAttribute } from "./attributes";

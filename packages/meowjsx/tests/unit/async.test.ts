@@ -7,6 +7,7 @@ import {
   lazy,
   signal,
 } from "../../src/runtime";
+import { renderToHtml, renderToHtmlAsync, renderToHtmlStream } from "../../web/index";
 import type { RenderStrategy } from "../../src/renderer";
 
 test("abort controllers support native and fallback signals", () => {
@@ -177,4 +178,59 @@ test("boundary keeps resolved content while a new lazy child loads", async () =>
   await tick();
   expect(text()).toBe("second");
   mount.unmount();
+});
+
+test("async HTML resolves lazy content, promises, iterables and boundary errors", async () => {
+  const runtime = createRuntime();
+  const load = lazy(async () => () => "loaded");
+  async function* values() {
+    yield "old";
+    yield "latest &";
+  }
+  const tree = runtime.h(
+    "div",
+    {},
+    runtime.h(load, {}),
+    Promise.resolve(" promise"),
+    values(),
+    runtime.h(AsyncBoundary, {
+      children: ["discarded", runtime.h(() => Promise.reject(new Error("failed")), {})],
+      error: (error) => `error: ${(error as Error).message}`,
+    }),
+  );
+  expect(() => renderToHtml(Promise.resolve("async"))).toThrow("cannot render async content");
+  expect(await renderToHtmlAsync(tree)).toBe("<div>loaded promiselatest &amp;error: failed</div>");
+});
+
+test("streaming emits the shell and completes boundaries out of order", async () => {
+  const runtime = createRuntime();
+  let slow!: (value: string) => void;
+  let fast!: (value: string) => void;
+  const slowPromise = new Promise<string>((resolve) => {
+    slow = resolve;
+  });
+  const fastPromise = new Promise<string>((resolve) => {
+    fast = resolve;
+  });
+  const tree = runtime.h(
+    "main",
+    {},
+    runtime.h(AsyncBoundary, { fallback: "slow loading", children: slowPromise }),
+    runtime.h(AsyncBoundary, { fallback: "fast loading", children: fastPromise }),
+  );
+  const iterator = renderToHtmlStream(tree, { nonce: "abc123" })[Symbol.asyncIterator]();
+  let shell = "";
+  while (!shell.includes("</main>")) shell += (await iterator.next()).value;
+  expect(shell).toContain("<!--meow-b-start:1-->slow loading<!--meow-b-end:1-->");
+  expect(shell).toContain("fast loading");
+  fast("fast");
+  const first = (await iterator.next()).value as string;
+  expect(first).toContain('<template id="meow-t-2">fast</template>');
+  expect(first).toContain('nonce="abc123"');
+  slow("slow");
+  expect((await iterator.next()).value).toContain('<template id="meow-t-1">slow</template>');
+  expect((await iterator.next()).done).toBe(true);
+  const ordered: string[] = [];
+  for await (const chunk of renderToHtmlStream(tree, { mode: "in-order" })) ordered.push(chunk);
+  expect(ordered.join("")).toBe("<main>slowfast</main>");
 });

@@ -7,7 +7,12 @@ import {
   type Runtime,
 } from "../src/index";
 import type { RenderableChild, RendererOptions } from "../src/renderer";
-import { renderToHtmlWithRuntime } from "./html";
+import {
+  renderToHtmlWithRuntime,
+  renderToHtmlAsyncWithRuntime,
+  renderToHtmlStreamWithRuntime,
+  type HtmlStreamOptions,
+} from "./html";
 import { createDomStrategy, setDOMProperty, type DomNode } from "./strategy";
 import { WebObservationContext } from "./observation";
 
@@ -20,6 +25,8 @@ export interface WebRenderer {
   readonly runtime: Runtime;
   readonly render: (node: Child, container: Element) => MountResult;
   readonly renderToHtml: (node: Child) => string;
+  readonly renderToHtmlAsync: (node: Child) => Promise<string>;
+  readonly renderToHtmlStream: (node: Child, options?: HtmlStreamOptions) => AsyncIterable<string>;
 }
 
 export type WebRendererOptions = Pick<RendererOptions<DomNode>, "onError" | "observer"> & {
@@ -88,6 +95,8 @@ export function createWebRenderer(
     runtime,
     render,
     renderToHtml: (node) => renderToHtmlWithRuntime(runtime, node),
+    renderToHtmlAsync: (node) => renderToHtmlAsyncWithRuntime(runtime, node),
+    renderToHtmlStream: (node, options) => renderToHtmlStreamWithRuntime(runtime, node, options),
   };
 }
 
@@ -119,3 +128,5 @@ function defaultMember<Key extends keyof WebRenderer>(key: Key): WebRenderer[Key
 
 export const render = /* @__PURE__ */ defaultMember("render");
 export const renderToHtml = /* @__PURE__ */ defaultMember("renderToHtml");
+export const renderToHtmlAsync = /* @__PURE__ */ defaultMember("renderToHtmlAsync");
+export const renderToHtmlStream = /* @__PURE__ */ defaultMember("renderToHtmlStream");

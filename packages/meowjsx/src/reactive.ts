@@ -16,6 +16,7 @@ type ReactiveEffectState = {
  */
 declare const queueMicrotask: (callback: () => void) => void;
 
+const versions = new WeakMap<ReadableSignal<unknown>, () => number>();
 const pendingJobs = new Set<Job>();
 let flushScheduled = false;
 let batchDepth = 0;
@@ -53,6 +54,7 @@ export function batch<T>(run: () => T): T {
 
 export function signal<T>(initialValue: T): WritableSignal<T> {
   let value = initialValue;
+  let version = 0;
   const subscribers = new Set<(value: T) => void>();
 
   const notify = (): void => {
@@ -67,17 +69,20 @@ export function signal<T>(initialValue: T): WritableSignal<T> {
     set value(next: T) {
       if (Object.is(value, next)) return;
       value = next;
+      version += 1;
       schedule(notify);
     },
     set(next: T): void {
       if (Object.is(value, next)) return;
       value = next;
+      version += 1;
       schedule(notify);
     },
     update(updater: (previous: T) => T): void {
       const next = updater(value);
       if (Object.is(value, next)) return;
       value = next;
+      version += 1;
       schedule(notify);
     },
     subscribe(listener: (value: T) => void): () => void {
@@ -85,6 +90,7 @@ export function signal<T>(initialValue: T): WritableSignal<T> {
       return () => subscribers.delete(listener);
     },
   };
+  versions.set(source, () => version);
   return source;
 }
 
@@ -198,30 +204,44 @@ export function mapSignal<T, M>(
  */
 export function derived<T>(read: () => T): ReadableSignal<T> {
   const listeners = new Set<(value: T) => void>();
-  let cleanups: Cleanup[] = [];
+  const depVersions = new Map<ReadableSignal<unknown>, number>();
+  const subscriptions = new Map<ReadableSignal<unknown>, Cleanup>();
   let previous: T;
+  let notified: T;
+  let version = 0;
   let ready = false;
+  let allVersioned = false;
   let computing = false;
-  let queued = false;
+  let scheduledRefresh = false;
 
   const detach = (): void => {
-    for (const cleanup of cleanups) cleanup();
-    cleanups = [];
+    for (const cleanup of subscriptions.values()) cleanup();
+    subscriptions.clear();
   };
+  const isFresh = (): boolean =>
+    ready &&
+    allVersioned &&
+    [...depVersions].every(([dep, value]) => versions.get(dep)?.() === value);
 
-  const refresh = (notify: boolean): void => {
-    if (computing) {
-      queued = true;
-      return;
+  const flushRefresh = (): void => {
+    scheduledRefresh = false;
+    if (listeners.size === 0) return;
+    if (!isFresh()) evaluate();
+    if (!Object.is(notified, previous)) {
+      notified = previous;
+      for (const listener of Array.from(listeners)) listener(previous);
     }
+  };
+  const onDepChange = (): void => {
+    if (scheduledRefresh) return;
+    scheduledRefresh = true;
+    schedule(flushRefresh);
+  };
+  const evaluate = (): void => {
+    if (computing) throw new Error("derived read is cyclic");
     const dependencies = new Set<ReadableSignal<unknown>>();
     const previousEffect = activeEffect;
-    activeEffect = {
-      dependencies,
-      subscriptions: [],
-      stopped: false,
-      scheduled: false,
-    };
+    activeEffect = { dependencies, subscriptions: [], stopped: false, scheduled: false };
     computing = true;
     let next: T;
     try {
@@ -230,38 +250,45 @@ export function derived<T>(read: () => T): ReadableSignal<T> {
       activeEffect = previousEffect;
       computing = false;
     }
-    detach();
-    if (listeners.size > 0) {
-      cleanups = [...dependencies].map((source) => source.subscribe(() => refresh(true)));
+    if (!ready || !Object.is(previous, next)) {
+      previous = next;
+      version += 1;
     }
-    const changed = !ready || !Object.is(previous, next);
-    previous = next;
+    depVersions.clear();
+    allVersioned = true;
+    for (const dep of dependencies) {
+      const getVersion = versions.get(dep);
+      if (getVersion) depVersions.set(dep, getVersion());
+      else allVersioned = false;
+    }
     ready = true;
-    if (notify && changed) {
-      for (const listener of Array.from(listeners)) listener(next);
-    }
-    if (queued) {
-      queued = false;
-      refresh(true);
+    if (listeners.size > 0) {
+      for (const [dep, cleanup] of subscriptions) {
+        if (!dependencies.has(dep)) {
+          cleanup();
+          subscriptions.delete(dep);
+        }
+      }
+      for (const dep of dependencies) {
+        if (!subscriptions.has(dep)) subscriptions.set(dep, dep.subscribe(onDepChange));
+      }
     }
   };
-
   const computed: ReadableSignal<T> = {
     get value(): T {
       if (computing) throw new Error("derived read is cyclic");
       trackSignal(computed);
-      computing = true;
-      try {
-        return outsideComponentBody(read);
-      } finally {
-        computing = false;
-      }
+      if (!isFresh()) evaluate();
+      return previous;
     },
     subscribe(listener: (value: T) => void): () => void {
       const start = listeners.size === 0;
       listeners.add(listener);
       try {
-        if (start) refresh(false);
+        if (start) {
+          evaluate();
+          notified = previous;
+        }
       } catch (error) {
         listeners.delete(listener);
         detach();
@@ -270,12 +297,13 @@ export function derived<T>(read: () => T): ReadableSignal<T> {
       }
       return () => {
         listeners.delete(listener);
-        if (listeners.size === 0) {
-          detach();
-          ready = false;
-        }
+        if (listeners.size === 0) detach();
       };
     },
   };
+  versions.set(computed, () => {
+    if (!isFresh()) evaluate();
+    return version;
+  });
   return computed;
 }

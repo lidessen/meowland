@@ -1,7 +1,7 @@
 import { createAbortController, type AbortControllerLike, type AbortSignalLike } from "./abort";
 import type { LazyComponent } from "./async";
 import { createContext, useContext } from "./context";
-import { derived, mapSignal, signal } from "./signal";
+import { batch, derived, mapSignal, signal } from "./signal";
 import type { Child, Component, ComponentRenderContext, Props, ReadableSignal } from "./types";
 
 /** The standard URLSearchParams interface available in browsers and modern server runtimes. */
@@ -59,6 +59,23 @@ export type RouteLoadResult =
   | Component<any>
   | { default: Component<any> }
   | { component: Component<any>; data?: unknown };
+type ResolvedRouteData = { component?: Component<any>; data?: unknown };
+type PreloadedRoute = { key: string; promise: Promise<ResolvedRouteData | null> };
+
+function normalizeLoad(
+  result: RouteLoadResult | undefined,
+  loaded: Component<any> | undefined,
+  fallback: RouteDefinition["component"],
+): ResolvedRouteData {
+  const resolved =
+    typeof result === "function"
+      ? { component: result }
+      : result && "default" in result
+        ? { component: result.default }
+        : result;
+  return { component: resolved?.component ?? loaded ?? fallback, data: resolved?.data };
+}
+
 export interface RouteComponentProps {
   params: Record<string, string>;
   data?: unknown;
@@ -210,6 +227,7 @@ export function createRouter(options: RouterOptions = {}): Router {
   const route = signal<RouteMatch | null>(null);
   const pending = signal(false);
   const error = signal<unknown>(undefined);
+  const preloadCache = new Map<string, PreloadedRoute["promise"]>();
   let generation = 0;
   let activeController: AbortControllerLike | undefined;
   let disposed = false;
@@ -238,55 +256,60 @@ export function createRouter(options: RouterOptions = {}): Router {
     const matched = matchLocation(current);
     if (!matched) {
       activeController = undefined;
-      route.value = null;
-      pending.value = false;
-      error.value = undefined;
+      batch(() => {
+        route.value = null;
+        pending.value = false;
+        error.value = undefined;
+      });
       return;
     }
     const def = matched.route;
     const lazy = lazyComponent(def.component);
     if (!def.load && (!lazy || lazy.peek())) {
       activeController = undefined;
-      route.value = { ...matched, component: lazy ? lazy.peek() : def.component };
-      pending.value = false;
-      error.value = undefined;
+      batch(() => {
+        route.value = { ...matched, component: lazy ? lazy.peek() : def.component };
+        pending.value = false;
+        error.value = undefined;
+      });
       return;
     }
     const controller = createAbortController();
     activeController = controller;
-    pending.value = true;
-    error.value = undefined;
-    const run = async () => {
-      const [result, loaded] = await Promise.all([
-        def.load?.({
-          params: matched.params,
-          query: current.query,
-          pathname: current.pathname,
-          signal: controller.signal,
-        }),
-        lazy?.preload(),
-      ]);
-      if (disposed || token !== generation || controller.signal.aborted) return;
-      const resolved =
-        typeof result === "function"
-          ? { component: result }
-          : result && "default" in result
-            ? { component: result.default }
-            : result;
-      activeController = undefined;
-      route.value = {
-        ...matched,
-        component: resolved?.component ?? loaded ?? def.component,
-        data: resolved?.data,
-      };
-      pending.value = false;
+    batch(() => {
+      pending.value = true;
       error.value = undefined;
+    });
+    const run = async () => {
+      const key = current.pathname + current.search;
+      const preloaded = preloadCache.get(key);
+      if (preloaded) preloadCache.delete(key);
+      const resolved = preloaded
+        ? await preloaded
+        : await Promise.all([
+            def.load?.({
+              params: matched.params,
+              query: current.query,
+              pathname: current.pathname,
+              signal: controller.signal,
+            }),
+            lazy?.preload(),
+          ]).then(([result, loaded]) => normalizeLoad(result, loaded, def.component));
+      if (disposed || token !== generation || controller.signal.aborted) return;
+      activeController = undefined;
+      batch(() => {
+        route.value = { ...matched, ...resolved };
+        pending.value = false;
+        error.value = undefined;
+      });
     };
     void run().catch((err: unknown) => {
       if (disposed || token !== generation || controller.signal.aborted) return;
       activeController = undefined;
-      error.value = err;
-      pending.value = false;
+      batch(() => {
+        error.value = err;
+        pending.value = false;
+      });
     });
   };
   const resolve = (to: string): string => {
@@ -309,8 +332,10 @@ export function createRouter(options: RouterOptions = {}): Router {
   };
   const unsubscribe = adapter.subscribe(() => {
     if (!disposed) {
-      location.value = read();
-      resolveLocation(location.value);
+      batch(() => {
+        location.value = read();
+        resolveLocation(location.value);
+      });
     }
   });
   const router: Router = {
@@ -324,12 +349,17 @@ export function createRouter(options: RouterOptions = {}): Router {
       const url = resolve(to);
       if (navigation.replace) adapter.replace(url, navigation.state);
       else adapter.push(url, navigation.state);
-      location.value = read();
-      resolveLocation(location.value);
+      batch(() => {
+        location.value = read();
+        resolveLocation(location.value);
+      });
     },
     async preload(to) {
       if (disposed) return;
       const target = new URLConstructor(resolve(to), memoryOrigin);
+      const key = target.pathname + target.search;
+      const cached = preloadCache.get(key);
+      if (cached) return void (await cached);
       const current = {
         pathname: target.pathname,
         search: target.search,
@@ -339,15 +369,25 @@ export function createRouter(options: RouterOptions = {}): Router {
       const matched = matchLocation(current);
       if (!matched) return;
       const def = matched.route;
-      await Promise.all([
-        lazyComponent(def.component)?.preload(),
+      const lazy = lazyComponent(def.component);
+      if (!def.load && !lazy) return;
+      const promise = Promise.all([
         def.load?.({
           params: matched.params,
           query: current.query,
           pathname: current.pathname,
           signal: createAbortController().signal,
         }),
-      ]);
+        lazy?.preload(),
+      ]).then(([result, loaded]) => normalizeLoad(result, loaded, def.component));
+      if (preloadCache.size >= 16) preloadCache.delete(preloadCache.keys().next().value!);
+      preloadCache.set(key, promise);
+      try {
+        await promise;
+      } catch (error) {
+        if (preloadCache.get(key) === promise) preloadCache.delete(key);
+        throw error;
+      }
     },
     retry() {
       if (!disposed) resolveLocation(location.value);
@@ -358,6 +398,7 @@ export function createRouter(options: RouterOptions = {}): Router {
     dispose() {
       if (!disposed) {
         disposed = true;
+        preloadCache.clear();
         unsubscribe();
         activeController?.abort();
         activeController = undefined;

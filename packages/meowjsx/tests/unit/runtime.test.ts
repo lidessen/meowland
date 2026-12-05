@@ -409,3 +409,37 @@ test("hosts without a ref and components pass through create hooks exactly once"
   expect(host.props).toEqual({ id: "plain", children: "text" });
   expect(component.raw).toBeUndefined();
 });
+
+test("derived caches reads and invalidates synchronously through derived dependencies", () => {
+  const source = signal(1);
+  let reads = 0;
+  const doubled = derived(() => {
+    reads++;
+    return source.value * 2;
+  });
+  const nested = derived(() => doubled.value + 1);
+  expect(nested.value).toBe(3);
+  expect(nested.value).toBe(3);
+  expect(reads).toBe(1);
+  source.value = 4;
+  expect(nested.value).toBe(9);
+  expect(nested.value).toBe(9);
+  expect(reads).toBe(2);
+});
+
+test("derived coalesces diamond dependencies without intermediate values", async () => {
+  const source = signal(1);
+  const left = derived(() => source.value * 2);
+  const right = derived(() => source.value * 3);
+  let reads = 0;
+  const sum = derived(() => {
+    reads++;
+    return left.value + right.value;
+  });
+  const values: number[] = [];
+  sum.subscribe((value) => values.push(value));
+  source.value = 2;
+  await Promise.resolve();
+  expect(values).toEqual([10]);
+  expect(reads).toBe(2);
+});

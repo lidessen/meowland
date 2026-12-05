@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { lazy } from "../../src/async";
 import { createRuntime } from "../../src/runtime";
+import { derived } from "../../src/signal";
 import { createWebRenderer } from "../../web/index";
 import {
   createMemoryRouterAdapter,
@@ -303,4 +304,52 @@ test("lazy routes and link prefetch load on intent or render", async () => {
   expect(preloads).toBe(3);
   router.navigate("/lazy");
   expect(router.route.value?.component).toBe(Lazy.peek());
+});
+
+test("preload reuses route data for navigation", async () => {
+  let calls = 0;
+  const component = () => "Item";
+  const router = createRouter({
+    routes: [
+      {
+        path: "/item/:id",
+        load: async ({ params, query }) => {
+          calls++;
+          return { component, data: { id: params.id, x: query.get("x") } };
+        },
+      },
+    ],
+  });
+  await router.preload("/item/1?x=2");
+  router.navigate("/item/1?x=2");
+  await Promise.resolve();
+  expect(calls).toBe(1);
+  expect(router.route.value?.data).toEqual({ id: "1", x: "2" });
+  router.dispose();
+});
+
+test("route and pending transitions are observed atomically", async () => {
+  let finish!: (value: { component: () => string }) => void;
+  const router = createRouter({
+    initialPath: "/old",
+    routes: [
+      { path: "/old", component: () => "Old" },
+      {
+        path: "/new",
+        load: () =>
+          new Promise((resolve) => {
+            finish = resolve;
+          }),
+      },
+    ],
+  });
+  const states: string[] = [];
+  const state = derived(() => `${router.route.value?.pattern}:${router.pending.value}`);
+  state.subscribe((value) => states.push(value));
+  router.navigate("/new");
+  expect(states).toEqual(["/old:true"]);
+  finish({ component: () => "New" });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(states).toEqual(["/old:true", "/new:false"]);
+  router.dispose();
 });

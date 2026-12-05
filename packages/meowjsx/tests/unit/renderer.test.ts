@@ -153,6 +153,38 @@ describe("createRenderer", () => {
     expect(renderer.createText("same").kind).toBe("text");
   });
 
+  test("updates signal text in place and replaces other children", async () => {
+    const strategy = fakeStrategy();
+    const calls: Array<[FakeNode, string]> = [];
+    strategy.setText = (node, value) => {
+      calls.push([node, value]);
+      node.value = value;
+    };
+    const renderer = createRuntime().createRenderer(strategy);
+    const root = renderer.createElement("root");
+    const value = signal<RenderableChild>("hello");
+    const mounted = renderer.render(value, root);
+    const text = root.children[1]!;
+    value.value = 42;
+    await Promise.resolve();
+    expect(root.children[1]).toBe(text);
+    value.value = "world";
+    await Promise.resolve();
+    expect(root.children[1]).toBe(text);
+    expect(calls).toEqual([
+      [text, "42"],
+      [text, "world"],
+    ]);
+    value.value = h("span", null, "el");
+    await Promise.resolve();
+    expect(root.children[1]?.children[0]?.value).toBe("el");
+    value.value = "back";
+    await Promise.resolve();
+    expect(root.children[1]?.value).toBe("back");
+    mounted.unmount();
+    expect(root.children).toHaveLength(0);
+  });
+
   test("leaves property semantics and cleanup to the target strategy", () => {
     const renderer = createRenderer(fakeStrategy());
     const element = renderer.createElement("input");

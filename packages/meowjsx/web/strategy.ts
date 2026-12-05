@@ -6,6 +6,19 @@ import { bindElementPart } from "./parts";
 /** DOM nodes are text, comment, and element nodes; the strategy owns all three. */
 export type DomNode = Node;
 
+function cssPropertyName(property: string): string {
+  return property.startsWith("--")
+    ? property
+    : property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+}
+
+function applyStyleEntry(element: HTMLElement, cssProperty: string, value: unknown): void {
+  const resolved = unwrap(value);
+  if (resolved === null || resolved === undefined || resolved === false)
+    element.style.removeProperty(cssProperty);
+  else element.style.setProperty(cssProperty, String(resolved));
+}
+
 function setDOMStyle(element: Element, value: unknown): void {
   if (
     !(element instanceof HTMLElement) ||
@@ -26,12 +39,7 @@ function setDOMStyle(element: Element, value: unknown): void {
   if (isRecord(value)) {
     element.style.cssText = "";
     for (const [property, propertyValue] of Object.entries(value)) {
-      const resolved = unwrap(propertyValue);
-      if (resolved === null || resolved === undefined || resolved === false) continue;
-      const cssProperty = property.startsWith("--")
-        ? property
-        : property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
-      element.style.setProperty(cssProperty, String(resolved));
+      applyStyleEntry(element, cssPropertyName(property), propertyValue);
     }
     return;
   }
@@ -43,34 +51,45 @@ function setDOMStyle(element: Element, value: unknown): void {
  * Land one prop on a real element: class and style, raw HTML, events, and the
  * attribute/property split the Web runtime has always used.
  */
-export function setDOMProperty(element: Element, name: string, value: unknown): RendererCleanup {
+export function setDOMProperty(
+  element: Element,
+  name: string,
+  value: unknown,
+): RendererCleanup | void {
   const resolved = unwrap(value);
   const target = element as unknown as Record<string, unknown>;
 
   if (name === "ref") {
     const cleanup = typeof resolved === "function" ? resolved(element) : undefined;
-    return typeof cleanup === "function" ? cleanup : () => {};
+    if (typeof cleanup === "function") return cleanup;
+    return;
   }
 
   if (name === "class" || name === "className") {
     element.setAttribute("class", classText(resolved));
-    return () => {};
+    return;
   }
 
   if (name === "style") {
     setDOMStyle(element, resolved);
-    if (!isRecord(resolved)) return () => {};
+    if (!isRecord(resolved) || !(element instanceof HTMLElement)) return;
 
-    const subscriptions = Object.values(resolved)
-      .filter(isSignal)
-      .map((source) => source.subscribe(() => setDOMStyle(element, resolved)));
-    return () => subscriptions.forEach((unsubscribe) => unsubscribe());
+    const subscriptions: RendererCleanup[] = [];
+    for (const [property, propertyValue] of Object.entries(resolved)) {
+      if (!isSignal(propertyValue)) continue;
+      const cssProperty = cssPropertyName(property);
+      subscriptions.push(
+        propertyValue.subscribe((next) => applyStyleEntry(element, cssProperty, next)),
+      );
+    }
+    if (subscriptions.length) return () => subscriptions.forEach((unsubscribe) => unsubscribe());
+    return;
   }
 
   if (name === "dangerouslySetInnerHTML") {
     if (isRecord(resolved) && typeof resolved.__html === "string")
       element.innerHTML = resolved.__html;
-    return () => {};
+    return;
   }
 
   if (name.startsWith("on") && name.length > 2) {
@@ -79,7 +98,7 @@ export function setDOMProperty(element: Element, name: string, value: unknown): 
     const handler = typeof resolved === "function" ? resolved : null;
     // Bubbling focus events and custom events do not all expose on* properties.
     if (!(propertyName in element)) {
-      if (!handler) return () => {};
+      if (!handler) return;
       element.addEventListener(eventName, handler as EventListener);
       return () => element.removeEventListener(eventName, handler as EventListener);
     }
@@ -93,13 +112,13 @@ export function setDOMProperty(element: Element, name: string, value: unknown): 
   if (resolved === null || resolved === undefined || resolved === false) {
     if (typeof target[name] === "boolean") target[name] = false;
     element.removeAttribute(attributeName);
-    return () => {};
+    return;
   }
 
   if (resolved === true) {
     if (typeof target[name] === "boolean") target[name] = true;
     element.setAttribute(attributeName, "");
-    return () => {};
+    return;
   }
 
   if (
@@ -109,7 +128,7 @@ export function setDOMProperty(element: Element, name: string, value: unknown): 
     name in target
   ) {
     try {
-      if (Reflect.set(target, name, resolved)) return () => {};
+      if (Reflect.set(target, name, resolved)) return;
     } catch {
       // Some DOM setters reject values by throwing instead of returning false.
     }
@@ -117,7 +136,7 @@ export function setDOMProperty(element: Element, name: string, value: unknown): 
   }
 
   element.setAttribute(attributeName, String(resolved));
-  return () => {};
+  return;
 }
 
 function createHostElement(type: string, parent: DomNode | undefined): Element {
@@ -141,6 +160,9 @@ function createHostElement(type: string, parent: DomNode | undefined): Element {
 export function createDomStrategy(): RenderStrategy<DomNode> {
   return {
     createText: (value) => document.createTextNode(value),
+    setText(node, value) {
+      (node as Text).data = value;
+    },
     createElement: (type, parent) => createHostElement(type, parent),
     createMarker: (kind) => document.createComment(`meowjsx:${kind}`),
     getNextSibling: (node) => node.nextSibling,

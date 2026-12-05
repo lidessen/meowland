@@ -135,6 +135,48 @@ test("events without handler properties support signal replacement and unmount c
   });
 });
 
+test("signal text updates preserve the DOM text node", async () => {
+  await withTestDOM(async () => {
+    const value = signal<string | number>("hello");
+    const root = new TestElement("main");
+    const mounted = createWebRenderer(createRuntime()).render(value, root as unknown as Element);
+    const text = root.childNodes[1] as TestText;
+    value.value = 42;
+    await Promise.resolve();
+    expect(root.childNodes[1]).toBe(text);
+    expect(text.data).toBe("42");
+    value.value = "world";
+    await Promise.resolve();
+    expect(root.childNodes[1]).toBe(text);
+    expect(text.data).toBe("world");
+    mounted.unmount();
+  });
+});
+
+test("signal style updates leave sibling properties and cssText intact", async () => {
+  await withTestDOM(async () => {
+    const color = signal<string | undefined>("blue");
+    const root = new TestElement("main");
+    const mounted = createWebRenderer(createRuntime()).render(
+      h("div", { style: { color, backgroundColor: "red" } }),
+      root as unknown as Element,
+    );
+    const style = (root.childNodes[0] as TestElement).style;
+    const resets = style.resets;
+    color.value = "green";
+    await Promise.resolve();
+    expect(style.getPropertyValue("color")).toBe("green");
+    expect(style.getPropertyValue("background-color")).toBe("red");
+    expect(style.resets).toBe(resets);
+    color.value = undefined;
+    await Promise.resolve();
+    expect(style.getPropertyValue("color")).toBe("");
+    expect(style.getPropertyValue("background-color")).toBe("red");
+    expect(style.resets).toBe(resets);
+    mounted.unmount();
+  });
+});
+
 class TestNode extends EventTarget {
   parentNode: TestNode | null = null;
   readonly childNodes: TestNode[] = [];
@@ -157,11 +199,27 @@ class TestNode extends EventTarget {
 }
 
 class TestStyle {
-  cssText = "";
+  private text = "";
+  resets = 0;
+  get cssText(): string {
+    return this.text;
+  }
+  set cssText(value: string) {
+    this.text = value;
+    this.resets++;
+    this.properties.clear();
+  }
   private readonly properties = new Map<string, string>();
 
   setProperty(name: string, value: string): void {
     this.properties.set(name, value);
+  }
+
+  removeProperty(name: string): void {
+    this.properties.delete(name);
+  }
+  getPropertyValue(name: string): string {
+    return this.properties.get(name) ?? "";
   }
 }
 
@@ -206,7 +264,7 @@ class TestElement extends TestNode {
 }
 
 class TestText extends TestNode {
-  constructor(readonly data: string) {
+  constructor(public data: string) {
     super();
   }
 }

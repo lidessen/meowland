@@ -74,6 +74,7 @@ export interface RenderableVNode {
  */
 export interface RenderStrategy<TNode> {
   createText(value: string): TNode;
+  setText?(node: TNode, value: string): void;
   createElement(type: string, parent?: TNode): TNode;
   createMarker(kind: string): TNode;
   getNextSibling(node: TNode): TNode | null;
@@ -368,7 +369,9 @@ export function createRenderer<TNode>(
     owner?: Owner,
     observing = false,
   ): Mounted {
-    const mounts: Mounted[] = [];
+    // Preallocate slots for reverse mounting without shifting earlier entries.
+    // oxlint-disable-next-line unicorn/no-new-array
+    const mounts = new Array<Mounted>(children.length);
     let cursor = before;
 
     try {
@@ -381,13 +384,18 @@ export function createRenderer<TNode>(
           owner,
           observing,
         );
-        mounts.unshift(childMount);
+        mounts[index] = childMount;
         if (childMount.nodes.length > 0) cursor = childMount.nodes[0]!;
       }
     } catch (error) {
       // The mount error is the operation's primary failure. Still dispose
       // every already-mounted child before returning it to the caller.
-      tryCleanups(mounts.reverse().map((childMount) => childMount.dispose));
+      tryCleanups(
+        mounts
+          .filter(Boolean)
+          .reverse()
+          .map((childMount) => childMount.dispose),
+      );
       throw error;
     }
 
@@ -548,15 +556,22 @@ export function createRenderer<TNode>(
     const marker = strategy.createMarker("signal");
     strategy.insert(parent, marker, before);
     let current: Mounted;
+    let textNode: TNode | undefined;
     try {
+      const initialValue = source.value;
       current = mountChild(
-        source.value as RenderableChild,
+        initialValue as RenderableChild,
         parent,
         anchorAfter(marker, before),
         contextScope,
         owner,
         observing,
       );
+      if (
+        (typeof initialValue === "string" || typeof initialValue === "number") &&
+        current.nodes.length === 1
+      )
+        textNode = current.nodes[0];
     } catch (error) {
       tryCleanups([() => strategy.remove(marker)]);
       throw error;
@@ -565,6 +580,15 @@ export function createRenderer<TNode>(
 
     const replace = (next: unknown): void => {
       if (disposed) return;
+      if (
+        strategy.setText &&
+        textNode !== undefined &&
+        (typeof next === "string" || typeof next === "number")
+      ) {
+        strategy.setText(textNode, String(next));
+        invalidate(owner);
+        return;
+      }
       // Keep the old region intact if mounting the replacement fails.
       const nextMount = mountChild(
         next as RenderableChild,
@@ -576,6 +600,10 @@ export function createRenderer<TNode>(
       );
       const previous = current;
       current = nextMount;
+      textNode =
+        (typeof next === "string" || typeof next === "number") && nextMount.nodes.length === 1
+          ? nextMount.nodes[0]
+          : undefined;
       previous.dispose();
     };
     let unsubscribe: RendererCleanup;
@@ -768,8 +796,10 @@ export function createRenderer<TNode>(
     let observed = false;
 
     try {
-      if (vnode.componentPart && strategy.bindPart)
-        propertyCleanups.push(cleanupResult(strategy.bindPart(element, vnode.componentPart)));
+      if (vnode.componentPart && strategy.bindPart) {
+        const cleanup = strategy.bindPart(element, vnode.componentPart);
+        if (typeof cleanup === "function") propertyCleanups.push(cleanup);
+      }
       for (const [name, prop] of Object.entries(vnode.props)) {
         if (name === "children" || name === "key") continue;
         const value = name === "className" || name === "class" ? normalizeClassName(prop) : prop;
@@ -792,7 +822,8 @@ export function createRenderer<TNode>(
             runCleanups([unsubscribe, propertyCleanup]);
           });
         } else {
-          propertyCleanups.push(cleanupResult(strategy.setProperty(element, name, value)));
+          const cleanup = strategy.setProperty(element, name, value);
+          if (typeof cleanup === "function") propertyCleanups.push(cleanup);
         }
       }
 

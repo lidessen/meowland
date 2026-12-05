@@ -173,7 +173,6 @@ const CATALOG_FILTER = `(() => {
  * along with the frame, which then returns to its starting height and from then on only grows.
  */
 const PREVIEW_FIT = `(() => {
-  const frames = document.querySelectorAll(".docs-preview-frame");
   const FLOOR = 320;
   const fit = (frame, state) => {
     let doc;
@@ -224,7 +223,10 @@ const PREVIEW_FIT = `(() => {
     const floor = doc.querySelector("dialog") ? state.start : FLOOR;
     set(Math.max(floor, Math.min(content, cap)));
   };
-  for (const frame of frames) {
+  const hydrate = (root = document) => {
+  for (const frame of (root || document).querySelectorAll(".docs-preview-frame")) {
+    if (frame.hasAttribute("data-docs-fit-bound")) continue;
+    frame.setAttribute("data-docs-fit-bound", "");
     const state = {};
     const watch = () => {
       fit(frame, state);
@@ -255,6 +257,9 @@ const PREVIEW_FIT = `(() => {
     frame.addEventListener("load", watch);
     if (frame.contentDocument && frame.contentDocument.readyState === "complete") watch();
   }
+  };
+  window.__meowDocsHydrators.push(hydrate);
+  hydrate();
 })();`;
 
 /**
@@ -295,17 +300,17 @@ const APPEARANCE_MENU = `(() => {
     const choice = root.getAttribute("${DOCS_THEME_ATTRIBUTE}");
     return choice in themes ? choice : "standard";
   };
-  const frames = () => document.querySelectorAll("iframe.docs-preview-frame");
-  const paintScheme = (choice) => {
-    for (const frame of frames()) {
+  const frames = (scope = document) => scope.querySelectorAll("iframe.docs-preview-frame");
+  const paintScheme = (choice, scope = document) => {
+    for (const frame of frames(scope)) {
       try {
         const doc = frame.contentDocument;
         if (doc && doc.documentElement) doc.documentElement.setAttribute("data-meowcss-color-scheme", choice);
       } catch {}
     }
   };
-  const paintTheme = (choice) => {
-    for (const frame of frames()) {
+  const paintTheme = (choice, scope = document) => {
+    for (const frame of frames(scope)) {
       // A preview that names its theme, such as a theme guide, keeps it.
       if (frame.hasAttribute("data-docs-fixed-theme")) continue;
       const url = new URL(frame.getAttribute("src"), location.href);
@@ -389,11 +394,19 @@ const APPEARANCE_MENU = `(() => {
     });
     sync();
   };
-  for (const frame of frames()) {
-    frame.addEventListener("load", () => follow(frame));
-    if (frame.contentDocument && frame.contentDocument.readyState === "complete") follow(frame);
-  }
-  paintTheme(theme());
+  const syncFrames = (scope = document) => {
+    scope = scope || document;
+    paintTheme(theme(), scope);
+    paintScheme(scheme(), scope);
+    for (const frame of frames(scope)) {
+      if (frame.hasAttribute("data-docs-appearance-bound")) continue;
+      frame.setAttribute("data-docs-appearance-bound", "");
+      frame.addEventListener("load", () => follow(frame));
+      if (frame.contentDocument && frame.contentDocument.readyState === "complete") follow(frame);
+    }
+  };
+  window.__meowDocsHydrators.push(syncFrames);
+  syncFrames();
   show();
   button.hidden = false;
 })();`;
@@ -403,13 +416,15 @@ const APPEARANCE_MENU = `(() => {
  * but cannot run without its runtime. Copy reads the code's text, so it copies what the reader sees.
  */
 const CODE_ACTIONS = `(() => {
-  const blocks = document.querySelectorAll('.docs-article [data-slot="code-block"]');
+  const hydrate = (root = document) => {
+  const blocks = (root || document).querySelectorAll('.docs-article [data-slot="code-block"]:not([data-docs-code-bound])');
   for (const block of blocks) {
     const content = block.querySelector('[data-slot="code-block-content"]');
     const code = block.querySelector('[data-slot="code-block-code"]');
     const buttons = block.querySelectorAll('[data-slot="code-block-actions"] button');
     const [wrap, copy] = buttons;
     if (!content || !code || !wrap || !copy) continue;
+    block.setAttribute("data-docs-code-bound", "");
     wrap.addEventListener("click", () => {
       const next = content.getAttribute("data-wrap") === "true" ? "false" : "true";
       content.setAttribute("data-wrap", next);
@@ -432,9 +447,10 @@ const CODE_ACTIONS = `(() => {
       }, 1600);
     });
   }
-  for (const button of document.querySelectorAll(".docs-install-copy")) {
+  for (const button of (root || document).querySelectorAll(".docs-install-copy:not([data-docs-code-bound])")) {
     const text = button.parentElement?.querySelector("[data-docs-install-command]");
     if (!text) continue;
+    button.setAttribute("data-docs-code-bound", "");
     button.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(text.textContent || "");
@@ -451,6 +467,9 @@ const CODE_ACTIONS = `(() => {
     button.hidden = false;
   }
   document.documentElement.setAttribute("data-docs-code-actions", "");
+  };
+  window.__meowDocsHydrators.push(hydrate);
+  hydrate();
 })();`;
 
 /**
@@ -458,7 +477,8 @@ const CODE_ACTIONS = `(() => {
  * tabs with the preview selected, so the source stays one click away instead of filling the page.
  */
 const EXAMPLE_TABS = `(() => {
-  for (const example of document.querySelectorAll("[data-docs-tabs]")) {
+  const hydrate = (root = document) => {
+  for (const example of (root || document).querySelectorAll('[data-docs-tabs]:not([data-docs-tabs="ready"])')) {
     const list = example.querySelector('[role="tablist"]');
     if (!list) continue;
     const tabs = Array.from(list.querySelectorAll('[role="tab"]'));
@@ -492,6 +512,9 @@ const EXAMPLE_TABS = `(() => {
     select(0, false);
     example.setAttribute("data-docs-tabs", "ready");
   }
+  };
+  window.__meowDocsHydrators.push(hydrate);
+  hydrate();
 })();`;
 
 /**
@@ -685,15 +708,107 @@ const NAVIGATION_DISCLOSURE = `(() => {
   button.hidden = false;
 })();`;
 
-const NAVIGATION_RELEASE = `(() => {
+const HYDRATION_REGISTRY = `(() => {
+  window.__meowDocsHydrators = window.__meowDocsHydrators || [];
+  window.__meowDocsHydrate = (root) => { for (const fn of window.__meowDocsHydrators || []) fn(root); };
+})();`;
+
+const SOFT_NAVIGATION = `(() => {
+  const cache = new Map();
+  let activeController = null;
+  let sequence = 0;
+  const root = document.documentElement;
+  const selector = '.docs-sidebar a[href], .docs-header a[href], .docs-pager a[href], .docs-block-categories a[href], .docs-suite-banner a[href], .docs-article a[href]';
+  const isEligibleLink = (link) => {
+    if (!link || !link.matches(selector) || link.target === "_blank" || link.hasAttribute("download")) return false;
+    const url = new URL(link.href, location.href);
+    return url.origin === location.origin && !(url.pathname + url.search === location.pathname + location.search && url.hash)
+      && !url.pathname.startsWith("/playground" + "/") && !url.pathname.startsWith("/view/")
+      && !/[.](md|txt|json|xml|png|ico|css|js)$/i.test(url.pathname);
+  };
+  const store = (key, promise) => {
+    if (!cache.has(key) && cache.size >= 24) cache.delete(cache.keys().next().value);
+    cache.set(key, promise);
+    promise.then((html) => { if (!html && cache.get(key) === promise) cache.delete(key); });
+    return promise;
+  };
+  const read = (response) => response.ok && (response.headers.get("content-type") || "").includes("text/html") ? response.text() : null;
+  const prefetch = (url) => {
+    const key = url.pathname + url.search;
+    return cache.get(key) || store(key, fetch(url.href, { credentials: "same-origin" }).then(read).catch(() => null));
+  };
+  const intent = (event) => {
+    const link = event.target.closest?.("a[href]");
+    if (isEligibleLink(link)) void prefetch(new URL(link.href, location.href));
+  };
+  document.addEventListener("pointerover", intent);
+  document.addEventListener("focusin", intent);
+  const navigate = async (url, push) => {
+    activeController?.abort();
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    activeController = controller;
+    const currentSequence = ++sequence;
+    const stale = () => currentSequence !== sequence || activeController !== controller || controller?.signal.aborted;
+    for (const frame of document.querySelectorAll('iframe.docs-block-frame[src], iframe.docs-preview-frame[src]')) frame.setAttribute("src", "about:blank");
+    root.setAttribute("data-docs-navigating", "");
+    try {
+      const key = url.pathname + url.search;
+      const html = await (cache.get(key) || store(key, fetch(url.href, { credentials: "same-origin", signal: controller?.signal }).then(read).catch(() => null)));
+      if (stale()) return;
+      if (!html) { location.href = url.href; return; }
+      const nextDoc = new DOMParser().parseFromString(html, "text/html");
+      const nextMain = nextDoc.querySelector("main.docs-content");
+      const currentMain = document.querySelector("main.docs-content");
+      if (!nextMain || !currentMain) { location.href = url.href; return; }
+      document.title = nextDoc.title;
+      const breadcrumb = document.querySelector('.docs-header nav[aria-label="Breadcrumb"]');
+      const nextBreadcrumb = nextDoc.querySelector('.docs-header nav[aria-label="Breadcrumb"]');
+      if (breadcrumb && nextBreadcrumb) breadcrumb.innerHTML = nextBreadcrumb.innerHTML;
+      currentMain.className = nextMain.className;
+      currentMain.innerHTML = nextMain.innerHTML;
+      const catalog = document.getElementById("docs-catalog");
+      if (catalog) {
+        catalog.querySelectorAll('[aria-current="page"]').forEach((node) => node.removeAttribute("aria-current"));
+        catalog.querySelectorAll(".docs-nav-toggle[data-docs-current]").forEach((node) => node.removeAttribute("data-docs-current"));
+        const link = Array.from(catalog.querySelectorAll("a[href]")).find((item) => new URL(item.href, location.href).pathname === url.pathname);
+        if (link) {
+          link.setAttribute("aria-current", "page");
+          const toggle = link.closest('[data-slot="sidebar-content-group"]')?.querySelector(".docs-nav-toggle");
+          if (toggle) { toggle.setAttribute("aria-expanded", "true"); toggle.setAttribute("data-docs-current", ""); }
+        }
+      }
+      for (const script of currentMain.querySelectorAll("script:not([src])")) {
+        const clone = document.createElement("script");
+        for (const attribute of script.attributes) clone.setAttribute(attribute.name, attribute.value);
+        clone.textContent = script.textContent;
+        script.replaceWith(clone);
+      }
+      window.__meowDocsHydrate?.(currentMain);
+      if (push) history.pushState({ docsSoftNav: true }, "", url.pathname + url.search + url.hash);
+      let target = null;
+      try { if (url.hash) target = document.getElementById(decodeURIComponent(url.hash.slice(1))); } catch {}
+      if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
+    } catch {
+      if (!stale()) location.href = url.href;
+    } finally {
+      if (!stale()) { activeController = null; root.removeAttribute("data-docs-navigating"); }
+    }
+  };
   document.addEventListener("click", (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.target.closest('.docs-sidebar a[href], .docs-header a[href], .docs-pager a[href], .docs-block-categories a[href]');
-    if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
-    const url = new URL(link.href, location.href);
-    if (url.origin !== location.origin || url.pathname === location.pathname) return;
-    for (const frame of document.querySelectorAll('iframe.docs-block-frame[src], iframe.docs-preview-frame[src]')) frame.setAttribute("src", "about:blank");
+    const link = event.target.closest?.("a[href]");
+    if (!isEligibleLink(link)) {
+      if (link && link.matches('.docs-sidebar a[href], .docs-header a[href], .docs-pager a[href], .docs-block-categories a[href]') && link.target !== "_blank" && !link.hasAttribute("download")) {
+        const url = new URL(link.href, location.href);
+        if (url.origin === location.origin && url.pathname !== location.pathname)
+          for (const frame of document.querySelectorAll('iframe.docs-block-frame[src], iframe.docs-preview-frame[src]')) frame.setAttribute("src", "about:blank");
+      }
+      return;
+    }
+    event.preventDefault();
+    void navigate(new URL(link.href, location.href), true);
   });
+  window.addEventListener("popstate", () => void navigate(new URL(location.href), false));
 })();`;
 
 /** A sidebar row icon, sized to the SidebarContent icon slot. */
@@ -1109,9 +1224,10 @@ function Document({
             No pages match. Try a component name or a word from its description.
           </p>
         </dialog>
+        <script dangerouslySetInnerHTML={{ __html: HYDRATION_REGISTRY }} />
         <script dangerouslySetInnerHTML={{ __html: CATALOG_FILTER }} />
         <script dangerouslySetInnerHTML={{ __html: NAVIGATION_DISCLOSURE }} />
-        <script dangerouslySetInnerHTML={{ __html: NAVIGATION_RELEASE }} />
+        <script dangerouslySetInnerHTML={{ __html: SOFT_NAVIGATION }} />
         <script dangerouslySetInnerHTML={{ __html: NAVIGATION_GROUPS }} />
         <script dangerouslySetInnerHTML={{ __html: NAVIGATION_REVEAL }} />
         <script dangerouslySetInnerHTML={{ __html: PREVIEW_FIT }} />

@@ -44,6 +44,7 @@ export const docsTokens = defineTokens("docs", {
   previewHeight: "440px",
   previewHeightTall: "680px",
   codeHeight: "480px",
+  navigationProgress: "1.2s",
 });
 
 /** The root attribute that selects the reader's site theme; standard when absent. */
@@ -99,6 +100,33 @@ export const docsPineTokenStyles = scopedThemeTokens("pine", pineUiTokens);
 
 /** A reading environment built from the shared palette and component metadata. */
 export const docsStyles = css`
+  :root[data-docs-navigating]::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 40;
+    pointer-events: none;
+    background: ${uiTokens.accent.base};
+    transform-origin: left;
+    animation: docs-nav-progress ${docsTokens.navigationProgress} ease-out infinite;
+  }
+  @keyframes docs-nav-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root[data-docs-navigating]::before {
+      animation: none;
+    }
+  }
+
   html,
   body {
     margin: 0;

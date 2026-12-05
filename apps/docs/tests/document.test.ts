@@ -157,6 +157,20 @@ describe("the page document", () => {
     expect(html).toMatch(/<script>[\s\S]*sidebar-content-group[\s\S]*<\/script>/);
   });
 
+  test("soft navigation hydrates content and shows progress", () => {
+    const html = document("components/button");
+    for (const marker of [
+      "__meowDocsHydrate",
+      "history.pushState",
+      "DOMParser",
+      "data-docs-navigating",
+      "about:blank",
+    ]) {
+      expect(html).toContain(marker);
+    }
+    expect(docsTheme.cssText).toContain("data-docs-navigating");
+  });
+
   test("navigation closes the drawer and releases active preview frames", () => {
     const html = document("components/button");
     expect(html).toContain('navigation.addEventListener("click"');

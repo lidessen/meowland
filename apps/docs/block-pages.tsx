@@ -123,7 +123,8 @@ export function BlocksIndex({ blocks }: { blocks: readonly BlockEntry[] }): Chil
 
 const SUITE_SWITCHER = `(() => {
   const suite = document.currentScript.parentElement;
-  for (const button of suite.querySelectorAll("[data-suite-view]")) {
+  for (const button of suite.querySelectorAll("[data-suite-view]:not([data-docs-suite-bound])")) {
+    button.setAttribute("data-docs-suite-bound", "");
     button.addEventListener("click", () => {
       for (const item of suite.querySelectorAll("[data-suite-view]")) item.setAttribute("aria-pressed", String(item === button));
       for (const panel of suite.querySelectorAll("[data-suite-panel]")) {
@@ -404,7 +405,8 @@ export const BLOCK_VIEWER = `(() => {
       else root.removeAttribute("data-meowcss-color-scheme");
     } catch {}
   };
-  const frames = Array.from(document.querySelectorAll(".docs-block-frame"));
+  const frames = Array.from(document.querySelectorAll(".docs-block-frame:not([data-docs-block-frame-bound])"));
+  frames.forEach((frame) => frame.setAttribute("data-docs-block-frame-bound", ""));
   const hydrate = (frame) => {
     const panel = frame.closest("[data-suite-panel]");
     if (panel && panel.hidden) return false;
@@ -419,11 +421,16 @@ export const BLOCK_VIEWER = `(() => {
     deferred.forEach((frame) => observer.observe(frame));
   } else deferred.forEach(hydrate);
   for (const frame of frames) frame.addEventListener("load", () => paint(frame));
-  new MutationObserver(() => frames.forEach(paint)).observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["data-meowcss-color-scheme"],
-  });
-  for (const block of document.querySelectorAll("[data-docs-block]")) {
+  if (!window.__meowDocsBlockObserver) {
+    window.__meowDocsBlockObserver = new MutationObserver(() => document.querySelectorAll(".docs-block-frame").forEach(paint));
+    window.__meowDocsBlockObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-meowcss-color-scheme"],
+    });
+  }
+  frames.forEach(paint);
+  for (const block of document.querySelectorAll("[data-docs-block]:not([data-docs-block-bound])")) {
+    block.setAttribute("data-docs-block-bound", "");
     const stage = block.querySelector("[data-block-stage]");
     const win = block.querySelector("[data-block-window]");
     const frame = block.querySelector(".docs-block-frame");

@@ -136,7 +136,29 @@ test("publishes and indexes the Agent Console suite", () => {
   expect(html).toContain('class="docs-suite-switcher"');
   expect(html).toMatch(/data-suite-view="list-detail-02"[^>]*aria-pressed="true"/);
   expect(html).toContain('data-suite-story="block-chat-01"');
-  const index = renderToHtml(h(BlocksIndex, { blocks: entries }));
+  const frames = [...html.matchAll(/<iframe\b[^>]*class="docs-block-frame"[^>]*>/g)].map(
+    (match) => match[0],
+  );
+  expect(frames).toHaveLength(10);
+  expect(frames[0]).toMatch(/\ssrc="[^"]*block-list-detail-02/);
+  for (const frame of frames.slice(1)) {
+    expect(frame).toContain("data-src=");
+    expect(frame).not.toMatch(/\ssrc=/);
+  }
+  const index = renderToHtml(
+    h(BlocksIndex, { blocks: [...entries, { ...block, name: "dashboard-01" }] }),
+  );
+  expect(index).toContain('class="docs-suite-banner"');
+  expect(index).toContain('href="/blocks/suites/agent-console/"');
+  const indexFrames = [...index.matchAll(/<iframe\b[^>]*class="docs-block-frame"[^>]*>/g)].map(
+    (match) => match[0],
+  );
+  expect(indexFrames.length).toBeGreaterThan(1);
+  expect(indexFrames[0]).toMatch(/\ssrc=/);
+  for (const frame of indexFrames.slice(1)) {
+    expect(frame).toContain("data-src=");
+    expect(frame).not.toMatch(/\ssrc=/);
+  }
   const categoryPage = renderToHtml(h(BlockCategoryPage, { category, blocks: [block], entries }));
   for (const page of [index, categoryPage])
     expect(page).toContain('href="/blocks/suites/agent-console/"');

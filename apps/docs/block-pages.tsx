@@ -22,6 +22,7 @@ import {
 } from "meowtail";
 import { Icon } from "meowtail/icons";
 import {
+  availableBlockSuites,
   blockHref,
   blocksByCategory,
   featuredEntries,
@@ -50,12 +51,18 @@ export function frameSource(block: Pick<BlockEntry, "story">): string {
 /** The categories as links: Featured first, then one page per category. */
 function CategoryNav({ current, entries }: { current: string; entries: BlockEntry[] }): Child {
   const items = [
-    { href: "/blocks/", label: "Featured", id: "" },
-    { href: suiteHref("agent-console"), label: "Agent Console", id: "agent-console" },
+    { href: "/blocks/", label: "Featured", id: "", count: featuredEntries(entries).length },
+    {
+      href: suiteHref("agent-console"),
+      label: "Agent Console",
+      id: "agent-console",
+      count: availableBlockSuites(entries)[0]?.views.length ?? 0,
+    },
     ...blocksByCategory(entries).map((group) => ({
       href: `/${group.path}/`,
       label: group.category.title,
       id: group.category.id as string,
+      count: group.blocks.length,
     })),
   ];
   return (
@@ -66,7 +73,7 @@ function CategoryNav({ current, entries }: { current: string; entries: BlockEntr
           href={item.href}
           aria-current={item.id === current ? "page" : undefined}
         >
-          {item.label}
+          {item.label} <span className="docs-block-count">{item.count}</span>
         </a>
       ))}
     </nav>
@@ -75,6 +82,7 @@ function CategoryNav({ current, entries }: { current: string; entries: BlockEntr
 
 /** The Blocks index: the featured blocks, each in its viewer. */
 export function BlocksIndex({ blocks }: { blocks: readonly BlockEntry[] }): Child {
+  const suite = availableBlockSuites(blocks).find((item) => item.id === "agent-console");
   return (
     <Page className="docs-reference-page docs-blocks-page" width="full">
       <PageHeader>
@@ -87,9 +95,25 @@ export function BlocksIndex({ blocks }: { blocks: readonly BlockEntry[] }): Chil
         </PageHeaderCopy>
       </PageHeader>
       <CategoryNav current="" entries={[...blocks]} />
+      {suite ? (
+        <div className="docs-suite-banner">
+          <div>
+            <span className="docs-suite-eyebrow">{suite.sourceNote}</span>
+            <h2>{suite.title}</h2>
+            <p>{suite.description}</p>
+            <div className="docs-suite-meta">
+              <span className="docs-suite-pill">Iris theme</span>
+              <span className="docs-suite-pill">{suite.views.length} screens</span>
+            </div>
+          </div>
+          <a className="docs-suite-banner-cta" href={suiteHref(suite.id)}>
+            Explore suite
+          </a>
+        </div>
+      ) : null}
       <Stack gap="panel" className="docs-block-list">
-        {featuredEntries(blocks).map((block) => (
-          <BlockViewer block={block} />
+        {featuredEntries(blocks).map((block, index) => (
+          <BlockViewer block={block} defer={index > 0} />
         ))}
       </Stack>
       <script dangerouslySetInnerHTML={{ __html: BLOCK_VIEWER }} />
@@ -102,7 +126,12 @@ const SUITE_SWITCHER = `(() => {
   for (const button of suite.querySelectorAll("[data-suite-view]")) {
     button.addEventListener("click", () => {
       for (const item of suite.querySelectorAll("[data-suite-view]")) item.setAttribute("aria-pressed", String(item === button));
-      for (const panel of suite.querySelectorAll("[data-suite-panel]")) panel.hidden = panel.dataset.suitePanel !== button.dataset.suiteView;
+      for (const panel of suite.querySelectorAll("[data-suite-panel]")) {
+        panel.hidden = panel.dataset.suitePanel !== button.dataset.suiteView;
+        if (!panel.hidden) for (const frame of panel.querySelectorAll("iframe.docs-block-frame[data-src]")) {
+          if (!frame.hasAttribute("src")) frame.src = frame.dataset.src;
+        }
+      }
     });
   }
 })();`;
@@ -123,9 +152,11 @@ export function BlockSuitePage({
         </PageHeaderCopy>
       </PageHeader>
       <CategoryNav current={suite.id} entries={[...entries]} />
-      <p>
-        {suite.sourceNote} · Theme: {suite.theme} · {suite.views.length} views
-      </p>
+      <div className="docs-suite-meta">
+        <span className="docs-suite-pill">{suite.sourceNote}</span>
+        <span className="docs-suite-pill">Theme: {suite.theme}</span>
+        <span className="docs-suite-pill">{suite.views.length} views</span>
+      </div>
       <div className="docs-suite-switcher" role="group" aria-label="View switcher">
         {suite.views.map((view) => (
           <button
@@ -141,7 +172,7 @@ export function BlockSuitePage({
       </div>
       {suite.views.map((view) => (
         <div data-suite-panel={view.name} hidden={view.name !== suite.defaultView}>
-          <BlockViewer block={view} />
+          <BlockViewer block={view} defer={view.name !== suite.defaultView} />
         </div>
       ))}
       <script dangerouslySetInnerHTML={{ __html: SUITE_SWITCHER }} />
@@ -170,8 +201,8 @@ export function BlockCategoryPage({
       </PageHeader>
       <CategoryNav current={category.id} entries={[...entries]} />
       <Stack gap="panel" className="docs-block-list">
-        {blocks.map((block) => (
-          <BlockViewer block={block} />
+        {blocks.map((block, index) => (
+          <BlockViewer block={block} defer={index > 0} />
         ))}
       </Stack>
       <script dangerouslySetInnerHTML={{ __html: BLOCK_VIEWER }} />
@@ -212,7 +243,13 @@ function directoryIds(items: readonly TreeItem[]): string[] {
  * One block: its toolbar, the live preview at the chosen width and the code behind it. The page
  * script binds the toolbar; without it the preview and the source stay readable.
  */
-export function BlockViewer({ block }: { block: BlockEntry }): Child {
+export function BlockViewer({
+  block,
+  defer = false,
+}: {
+  block: BlockEntry;
+  defer?: boolean;
+}): Child {
   const tree = fileTree(block);
   const own = block.files[0]!;
   return (
@@ -294,7 +331,8 @@ export function BlockViewer({ block }: { block: BlockEntry }): Child {
             <div className="docs-block-window" data-block-window="">
               <iframe
                 className="docs-block-frame"
-                src={frameSource(block)}
+                src={defer ? undefined : frameSource(block)}
+                data-src={defer ? frameSource(block) : undefined}
                 title={`${block.title} preview`}
                 loading="lazy"
                 style={{ height: `${block.height}px` }}
@@ -367,6 +405,19 @@ export const BLOCK_VIEWER = `(() => {
     } catch {}
   };
   const frames = Array.from(document.querySelectorAll(".docs-block-frame"));
+  const hydrate = (frame) => {
+    const panel = frame.closest("[data-suite-panel]");
+    if (panel && panel.hidden) return false;
+    if (!frame.hasAttribute("src") && frame.dataset.src) frame.src = frame.dataset.src;
+    return true;
+  };
+  const deferred = frames.filter((frame) => frame.hasAttribute("data-src"));
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) if (entry.isIntersecting && hydrate(entry.target)) observer.unobserve(entry.target);
+    }, { rootMargin: "250px" });
+    deferred.forEach((frame) => observer.observe(frame));
+  } else deferred.forEach(hydrate);
   for (const frame of frames) frame.addEventListener("load", () => paint(frame));
   new MutationObserver(() => frames.forEach(paint)).observe(document.documentElement, {
     attributes: true,

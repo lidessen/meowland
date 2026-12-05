@@ -157,6 +157,13 @@ describe("the page document", () => {
     expect(html).toMatch(/<script>[\s\S]*sidebar-content-group[\s\S]*<\/script>/);
   });
 
+  test("navigation closes the drawer and releases active preview frames", () => {
+    const html = document("components/button");
+    expect(html).toContain('navigation.addEventListener("click"');
+    expect(html).toContain('narrow.matches && open && event.target.closest("a[href]")');
+    expect(html).toContain('frame.setAttribute("src", "about:blank")');
+  });
+
   test("navigation stays reachable without JavaScript and has one disclosure control", () => {
     const html = document("components/button");
     expect(html).toMatch(/<aside[^>]*id="docs-navigation"[^>]*>/);

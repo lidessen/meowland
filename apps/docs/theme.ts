@@ -1365,6 +1365,9 @@ export const docsStyles = css`
     }
   }
   @media (max-width: 900px) {
+    body {
+      background-attachment: scroll;
+    }
     html {
       scroll-padding-top: 120px;
     }
@@ -1375,7 +1378,10 @@ export const docsStyles = css`
       display: flex;
       align-items: center;
       justify-content: space-between;
-      min-height: 60px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      min-height: 56px;
       padding: 0 20px;
       border-bottom: ${uiTokens.line.width} solid ${uiTokens.line.divider};
       background: ${uiTokens.surface.canvas};
@@ -1421,10 +1427,14 @@ export const docsStyles = css`
       background: ${uiTokens.surface.fill};
     }
     .docs-sidebar {
-      position: static;
+      position: sticky;
+      top: 56px;
+      z-index: 19;
       height: auto;
-      max-height: 60vh;
-      padding: 16px 20px 0;
+      max-height: calc(100dvh - 56px);
+      overflow-y: auto;
+      padding: 16px 20px 20px;
+      box-shadow: ${uiTokens.shadow.float};
       border-right: 0;
       border-bottom: ${uiTokens.line.width} solid ${uiTokens.line.edge};
     }
@@ -1440,7 +1450,16 @@ export const docsStyles = css`
     }
     .docs-header {
       height: 44px;
+      min-width: 0;
+      gap: 8px;
       padding-inline: 20px;
+    }
+    .docs-header > nav {
+      min-width: 0;
+      overflow: hidden;
+    }
+    .docs-search-open kbd {
+      display: none;
     }
     .docs-content {
       padding: 32px 20px 0;
@@ -1490,6 +1509,20 @@ export const docsStyles = css`
     .docs-footer {
       margin-top: 48px;
       padding-bottom: 24px;
+    }
+  }
+  @media (max-width: 640px) {
+    .docs-search-open > span {
+      display: none;
+    }
+    .docs-search-open {
+      padding: 0 8px;
+    }
+    .docs-pager {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .docs-pager-link {
+      min-height: 44px;
     }
   }
 `;

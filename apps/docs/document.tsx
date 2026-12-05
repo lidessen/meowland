@@ -664,6 +664,9 @@ const NAVIGATION_DISCLOSURE = `(() => {
     open = !open;
     update();
   });
+  navigation.addEventListener("click", (event) => {
+    if (narrow.matches && open && event.target.closest("a[href]")) { open = false; update(); }
+  });
   const escape = (event) => {
     if (event.key !== "Escape" || !narrow.matches || !open) return;
     event.preventDefault();
@@ -680,6 +683,17 @@ const NAVIGATION_DISCLOSURE = `(() => {
   update();
   document.body.setAttribute("data-docs-navigation-enhanced", "true");
   button.hidden = false;
+})();`;
+
+const NAVIGATION_RELEASE = `(() => {
+  document.addEventListener("click", (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('.docs-sidebar a[href], .docs-header a[href], .docs-pager a[href], .docs-block-categories a[href]');
+    if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin || url.pathname === location.pathname) return;
+    for (const frame of document.querySelectorAll('iframe.docs-block-frame[src], iframe.docs-preview-frame[src]')) frame.setAttribute("src", "about:blank");
+  });
 })();`;
 
 /** A sidebar row icon, sized to the SidebarContent icon slot. */
@@ -1097,6 +1111,7 @@ function Document({
         </dialog>
         <script dangerouslySetInnerHTML={{ __html: CATALOG_FILTER }} />
         <script dangerouslySetInnerHTML={{ __html: NAVIGATION_DISCLOSURE }} />
+        <script dangerouslySetInnerHTML={{ __html: NAVIGATION_RELEASE }} />
         <script dangerouslySetInnerHTML={{ __html: NAVIGATION_GROUPS }} />
         <script dangerouslySetInnerHTML={{ __html: NAVIGATION_REVEAL }} />
         <script dangerouslySetInnerHTML={{ __html: PREVIEW_FIT }} />

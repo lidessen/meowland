@@ -40,17 +40,19 @@ button${cardPartRefs.root}:focus-visible {
   box-shadow: none;
 }
 ${cardHeaderPartRefs.root} {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: ${uiTokens.space.group} ${uiTokens.space.section};
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  gap: ${uiTokens.space.group};
   min-width: 0;
 }
 :where(${cardHeaderPartRefs.root}:has(> ${cardActionPartRefs.root})) {
+  display: grid;
   /* Fit up to two tracks within the card's own width, including for intrinsic cards. */
   grid-template-columns: repeat(auto-fit, minmax(min(100%, max(${uiTokens.layout.gridNormal}, calc(100% / 3))), max-content));
   grid-auto-flow: row dense;
   justify-content: space-between;
+  gap: ${uiTokens.space.group} ${uiTokens.space.section};
+  align-items: start;
 }
 :where(${cardHeaderPartRefs.root} > ${cardTitlePartRefs.root}, ${cardHeaderPartRefs.root} > ${cardDescriptionPartRefs.root}) {
   grid-column: 1;
@@ -87,7 +89,8 @@ ${cardActionPartRefs.root} {
   justify-self: end;
 }
 ${cardContentPartRefs.root} {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: ${uiTokens.space.section};
   min-width: 0;
 }

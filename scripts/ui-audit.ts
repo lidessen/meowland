@@ -158,7 +158,7 @@ async function main(): Promise<void> {
       });
       try {
         await page.goto(new URL(target, base).href, {
-          waitUntil: "domcontentloaded",
+          waitUntil: "load",
           timeout: 30000,
         });
         let auditFrame: Frame = page.mainFrame();
@@ -174,6 +174,19 @@ async function main(): Promise<void> {
               await state.waitFor({ state: "attached", timeout: 10000 });
               if ((await state.getAttribute("data-status")) === "error")
                 add("runtime", "Story reported an error");
+              await contentFrame
+                .waitForFunction(
+                  () => parseFloat(getComputedStyle(document.body).opacity || "1") >= 0.99,
+                  null,
+                  { timeout: 2000 },
+                )
+                .catch(() => {});
+              await contentFrame.evaluate(
+                () =>
+                  new Promise<void>((done) =>
+                    requestAnimationFrame(() => requestAnimationFrame(() => done())),
+                  ),
+              );
             }
           } catch {
             add("iframe", "Story did not become ready");
@@ -279,22 +292,26 @@ async function main(): Promise<void> {
           (viewport === "phone" && scheme === "dark") ||
           (viewport === "desktop" && scheme === "light")
         ) {
-          const slots = await auditFrame.evaluate(() => {
+          const slots = await auditFrame.evaluate((skipPendingIframes: boolean) => {
             const counts = new Map<string, number>();
-            return Array.from(document.querySelectorAll<HTMLElement>("[data-slot]")).map((el) => {
-              const slot = el.getAttribute("data-slot") ?? "";
-              const index = counts.get(slot) ?? 0;
-              counts.set(slot, index + 1);
-              const rect = el.getBoundingClientRect();
-              return {
-                slot,
-                index,
-                width: rect.width,
-                height: rect.height,
-                text: (el.innerText ?? "").trim().slice(0, 120),
-              };
-            });
-          });
+            return Array.from(document.querySelectorAll<HTMLElement>("[data-slot]"))
+              .filter(
+                (el) => !skipPendingIframes || !el.querySelector("iframe:not([data-frame-ready])"),
+              )
+              .map((el) => {
+                const slot = el.getAttribute("data-slot") ?? "";
+                const index = counts.get(slot) ?? 0;
+                counts.set(slot, index + 1);
+                const rect = el.getBoundingClientRect();
+                return {
+                  slot,
+                  index,
+                  width: rect.width,
+                  height: rect.height,
+                  text: (el.innerText ?? "").trim().slice(0, 120),
+                };
+              });
+          }, !target.startsWith("/view/"));
           slotData.set(`${target}\0${scheme}\0${viewport}\0${engine}`, slots);
         }
         if (

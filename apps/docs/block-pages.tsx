@@ -470,7 +470,9 @@ export const BLOCK_VIEWER = `(() => {
         if (!doc || doc.URL === "about:blank") return;
         const status = doc.getElementById("story-state");
         const check = () => {
-          if (!status || ["ready", "error"].includes(status.getAttribute("data-status"))) ready();
+          if (status && status.getAttribute("data-status") === "error") ready();
+          else if (!status || status.getAttribute("data-status") === "ready")
+            requestAnimationFrame(() => requestAnimationFrame(ready));
         };
         if (status) {
           statusObserver = new MutationObserver(check);

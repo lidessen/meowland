@@ -7,6 +7,10 @@ export const canvasStyles = css`
     margin: 0;
     min-width: 0;
   }
+  html {
+    color-scheme: light dark;
+    background: transparent;
+  }
   /* Before the theme loads, the scheme the host named already paints the frame, so a dark host
    never shows a white canvas first; the theme assigns the same values once it mounts. */
   :where(:root[data-meowcss-color-scheme="light"]) {

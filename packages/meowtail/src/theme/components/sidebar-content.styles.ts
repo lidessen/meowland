@@ -273,6 +273,8 @@ export const sidebarContentStyles = css`
        squeeze it and clip the captions; the bar keeps its own height. */
     flex: none;
     align-items: stretch;
+    padding: ${uiTokens.space.group};
+    padding-block-end: calc(${uiTokens.space.group} + env(safe-area-inset-bottom, 0px));
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
@@ -280,11 +282,17 @@ export const sidebarContentStyles = css`
   ${list("root")}[${layout}="bar"]::-webkit-scrollbar {
     display: none;
   }
-  ${list("root")}[${layout}="bar"] :is(${list("group")}, ${list("menu")}) {
+  ${list("root")}[${layout}="bar"] ${list("group")} {
     display: flex;
     flex: 1 0 auto;
     align-items: stretch;
     gap: 0;
+  }
+  ${list("root")}[${layout}="bar"] ${list("menu")} {
+    display: flex;
+    flex: 1 0 auto;
+    align-items: stretch;
+    gap: 4px;
   }
   ${list("root")}[${layout}="bar"] ${list("menu")} > li {
     display: flex;

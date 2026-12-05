@@ -1,4 +1,4 @@
-import { chromium, webkit, type Browser, type Page } from "@playwright/test";
+import { chromium, webkit, type Browser, type Frame, type Page } from "@playwright/test";
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { stat } from "node:fs/promises";
 import { join, resolve, sep } from "node:path";
@@ -161,12 +161,20 @@ async function main(): Promise<void> {
           waitUntil: "domcontentloaded",
           timeout: 30000,
         });
+        let auditFrame: Frame = page.mainFrame();
         if (target.startsWith("/view/")) {
           try {
-            const state = page.locator("#story-state[data-status]");
-            await state.waitFor({ state: "attached", timeout: 10000 });
-            if ((await state.getAttribute("data-status")) === "error")
-              add("runtime", "Story reported an error");
+            const iframe = await page.locator("iframe").first().elementHandle({ timeout: 5000 });
+            const contentFrame = await iframe?.contentFrame();
+            if (!contentFrame) {
+              add("iframe", "View iframe did not mount");
+            } else {
+              auditFrame = contentFrame;
+              const state = contentFrame.locator("#story-state[data-status]");
+              await state.waitFor({ state: "attached", timeout: 10000 });
+              if ((await state.getAttribute("data-status")) === "error")
+                add("runtime", "Story reported an error");
+            }
           } catch {
             add("iframe", "Story did not become ready");
           }
@@ -188,11 +196,13 @@ async function main(): Promise<void> {
             try {
               await frame.scrollIntoViewIfNeeded();
               await frame.waitFor({ state: "attached" });
+              const handle = await frame.elementHandle();
+              if (!handle) continue;
               await page.waitForFunction(
                 (element) =>
                   element.hasAttribute("data-frame-ready") &&
                   parseFloat(getComputedStyle(element).opacity || "1") >= 0.99,
-                await frame.elementHandle(),
+                handle,
                 { timeout: 6000 },
               );
               const content = await frame.evaluate((el: HTMLIFrameElement) => {
@@ -209,12 +219,12 @@ async function main(): Promise<void> {
           }
         }
         if (
-          await page.evaluate(
+          await auditFrame.evaluate(
             () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
           )
         )
           add("overflow", "Document overflows horizontally");
-        const controls = await page.evaluate(() =>
+        const controls = await auditFrame.evaluate(() =>
           Array.from(
             document.querySelectorAll<HTMLElement>('a, button, [role="tab"], [role="button"]'),
           )
@@ -269,7 +279,7 @@ async function main(): Promise<void> {
           (viewport === "phone" && scheme === "dark") ||
           (viewport === "desktop" && scheme === "light")
         ) {
-          const slots = await page.evaluate(() => {
+          const slots = await auditFrame.evaluate(() => {
             const counts = new Map<string, number>();
             return Array.from(document.querySelectorAll<HTMLElement>("[data-slot]")).map((el) => {
               const slot = el.getAttribute("data-slot") ?? "";

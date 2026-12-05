@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { h } from "meowjsx";
 import { renderToHtml } from "../runtime";
 import {
+  BLOCK_VIEWER,
   BlockCategoryPage,
   BlockSuitePage,
   BlockViewer,
@@ -44,12 +45,20 @@ const block: BlockEntry = {
 const category = { id: "list-detail", title: "List-detail", description: "Records beside detail." };
 
 describe("block pages", () => {
-  test("a viewer carries the toolbar, a lazy frame of the declared height and the code view", () => {
+  test("a viewer carries the toolbar, an eager frame of the declared height and the code view", () => {
     const html = renderToHtml(h(BlockViewer, { block }));
     expect(html).toContain('id="list-detail-02"');
     expect(html).toContain('href="#list-detail-02"');
     expect(html).toContain("story=block-list-detail-02");
-    expect(html).toContain('loading="lazy"');
+    expect(html).not.toContain('loading="lazy"');
+    const deferred = renderToHtml(h(BlockViewer, { block, defer: true }));
+    const frame = deferred.match(/<iframe[^>]*>/)?.[0] ?? "";
+    expect(frame).toContain("data-src=");
+    expect(frame).not.toMatch(/\ssrc=/);
+    expect(frame).not.toContain('loading="lazy"');
+    expect(BLOCK_VIEWER).toContain('rootMargin: "600px"');
+    expect(BLOCK_VIEWER).toContain("__meowDocsBlockHydratorBound");
+    expect(BLOCK_VIEWER).toContain("2500");
     expect(html).toContain("height:700px");
     for (const label of ["Preview", "Code", "Desktop", "Tablet", "Mobile", " 768", " 390", " 100%"])
       expect(html).toContain(label);

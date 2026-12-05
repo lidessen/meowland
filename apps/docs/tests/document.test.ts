@@ -256,10 +256,22 @@ describe("the docs pages", () => {
       (match) => match[0],
     );
     expect(frames).toHaveLength(2);
+    expect(frames.every((frame) => !frame.includes('loading="lazy"'))).toBe(true);
     expect(frames[0]).toMatch(/\ssrc="/);
     expect(frames[0]).not.toContain("data-src=");
     expect(frames[1]).toContain("data-src=");
     expect(frames[1]).not.toMatch(/\ssrc="/);
+  });
+
+  test("preview readiness, navigation retry and banner contrast are present", () => {
+    const html = page("components/button");
+    expect(html).toContain('rootMargin: "600px"');
+    expect(html).toContain('["ready", "error"]');
+    expect(html).toContain("2500");
+    expect(html).toContain('event.pointerType === "touch"');
+    expect(html).toContain("let html = cache.has(key) ? await cache.get(key) : null");
+    expect(html).toContain("if (!html && !stale())");
+    expect(docsTheme.cssText).toContain(".docs-shell .docs-suite-banner-cta");
   });
 
   test("the themes guide previews one block in every theme and keeps each theme fixed", () => {

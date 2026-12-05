@@ -60,7 +60,6 @@ export function Preview({
         className={tall ? "docs-preview-frame docs-preview-frame-tall" : "docs-preview-frame"}
         src={defer ? undefined : source}
         data-src={defer ? source : undefined}
-        loading="lazy"
         title={title}
       />
     </Card>

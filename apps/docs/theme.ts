@@ -896,6 +896,7 @@ export const docsStyles = css`
     overflow: hidden;
   }
   .docs-preview-frame {
+    background: ${uiTokens.surface.canvas};
     display: block;
     width: 100%;
     height: ${docsTokens.previewHeight};

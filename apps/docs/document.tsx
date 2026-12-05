@@ -231,30 +231,50 @@ const PREVIEW_FIT = `(() => {
     if (!frame.dataset.src) return;
     frame.src = frame.dataset.src;
     frame.removeAttribute("data-src");
+    frame.removeAttribute("loading");
   };
   if (typeof IntersectionObserver === "function") {
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) if (entry.isIntersecting) { start(entry.target); observer.unobserve(entry.target); }
-    }, { rootMargin: "250px" });
+    }, { rootMargin: "600px" });
     for (const frame of deferred) observer.observe(frame);
   } else {
     for (const frame of deferred) start(frame);
   }
-  for (const frame of (root || document).querySelectorAll(".docs-preview-frame, .docs-block-frame")) {
+  for (const frame of (root || document).querySelectorAll(".docs-preview-frame")) {
     if (frame.hasAttribute("data-docs-fit-bound")) continue;
     frame.setAttribute("data-docs-fit-bound", "");
     const state = {};
+    let timer;
+    let statusObserver;
+    const ready = () => {
+      window.clearTimeout(timer);
+      statusObserver?.disconnect();
+      markReady(frame);
+    };
+    const begin = () => {
+      window.clearTimeout(timer);
+      statusObserver?.disconnect();
+      frame.removeAttribute("data-frame-ready");
+      if (frame.getAttribute("src") && frame.getAttribute("src") !== "about:blank")
+        timer = window.setTimeout(ready, 2500);
+    };
+    new MutationObserver(begin).observe(frame, { attributes: true, attributeFilter: ["src"] });
+    begin();
     const watch = () => {
       if (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank") return;
       let doc;
-      try { doc = frame.contentDocument; } catch { return; }
+      try { doc = frame.contentDocument; } catch { ready(); return; }
       if (!doc || doc.URL === "about:blank") return;
       const status = doc.getElementById("story-state");
-      if (!status || status.getAttribute("data-status") === "ready") markReady(frame);
-      else new MutationObserver(() => {
-        if (status.getAttribute("data-status") === "ready") markReady(frame);
-      }).observe(status, { attributes: true, attributeFilter: ["data-status"] });
-      if (!frame.classList.contains("docs-preview-frame")) return;
+      const check = () => {
+        if (!status || ["ready", "error"].includes(status.getAttribute("data-status"))) ready();
+      };
+      if (status) {
+        statusObserver = new MutationObserver(check);
+        statusObserver.observe(status, { attributes: true, attributeFilter: ["data-status"] });
+      }
+      check();
       fit(frame, state);
       if (!window.ResizeObserver) return;
       // Resize on the next frame, outside the observer's delivery, so the story's own
@@ -278,7 +298,7 @@ const PREVIEW_FIT = `(() => {
       );
     };
     frame.addEventListener("load", watch);
-    if (frame.contentDocument && frame.contentDocument.readyState === "complete") watch();
+    try { if (frame.contentDocument && frame.contentDocument.readyState === "complete") watch(); } catch { ready(); }
   }
   };
   window.__meowDocsHydrators.push(hydrate);
@@ -766,6 +786,7 @@ const SOFT_NAVIGATION = `(() => {
     return store(key, fetch(url.href, { credentials: "same-origin", signal: prefetchController?.signal }).then(read).catch(() => null));
   };
   document.addEventListener("pointerover", (event) => {
+    if (event.pointerType === "touch") return;
     const link = event.target.closest?.("a[href]");
     if (!isEligibleLink(link)) return;
     clearTimeout(hoverTimer);
@@ -784,7 +805,8 @@ const SOFT_NAVIGATION = `(() => {
   const navigate = async (url, push) => {
     clearTimeout(hoverTimer);
     const key = url.pathname + url.search;
-    if (!cache.has(key)) prefetchController?.abort();
+    if (cache.has(key)) prefetchController = null;
+    else prefetchController?.abort();
     activeController?.abort();
     const controller = typeof AbortController === "function" ? new AbortController() : null;
     activeController = controller;
@@ -792,7 +814,10 @@ const SOFT_NAVIGATION = `(() => {
     const stale = () => currentSequence !== sequence || activeController !== controller || controller?.signal.aborted;
     root.setAttribute("data-docs-navigating", "");
     try {
-      const html = await (cache.get(key) || store(key, fetch(url.href, { credentials: "same-origin", signal: controller?.signal }).then(read).catch(() => null)));
+      let html = cache.has(key) ? await cache.get(key) : null;
+      if (!html && !stale()) {
+        html = await store(key, fetch(url.href, { credentials: "same-origin", signal: controller?.signal }).then(read).catch(() => null));
+      }
       if (stale()) return;
       if (!html) { location.href = url.href; return; }
       const nextDoc = new DOMParser().parseFromString(html, "text/html");

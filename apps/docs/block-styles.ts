@@ -92,12 +92,14 @@ export const blockStyles = css`
     border-radius: ${uiTokens.radius.full};
     font-size: ${uiTokens.type.caption};
   }
-  .docs-suite-banner-cta {
+  .docs-shell .docs-suite-banner-cta {
     padding: 10px 14px;
     border-radius: ${uiTokens.radius.controlSmall};
     background: ${uiTokens.action.primary};
     color: ${uiTokens.action.onPrimary};
     text-decoration: none;
+    text-align: center;
+    font-weight: ${uiTokens.type.weight.medium};
   }
   .docs-block-list {
     min-width: 0;

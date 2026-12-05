@@ -148,7 +148,11 @@ const SUITE_SWITCHER = `(() => {
       for (const panel of suite.querySelectorAll("[data-suite-panel]")) {
         panel.hidden = panel.dataset.suitePanel !== button.dataset.suiteView;
         if (!panel.hidden) for (const frame of panel.querySelectorAll("iframe.docs-block-frame[data-src]")) {
-          if (!frame.hasAttribute("src")) frame.src = frame.dataset.src;
+          if (!frame.hasAttribute("src") && frame.dataset.src) {
+            frame.src = frame.dataset.src;
+            frame.removeAttribute("data-src");
+            frame.removeAttribute("loading");
+          }
         }
       }
     });
@@ -353,7 +357,6 @@ export function BlockViewer({
                 src={defer ? undefined : frameSource(block)}
                 data-src={defer ? frameSource(block) : undefined}
                 title={`${block.title} preview`}
-                loading="lazy"
                 style={{ height: `${block.height}px` }}
               />
               <div
@@ -429,22 +432,57 @@ export const BLOCK_VIEWER = `(() => {
   const activateFrame = (frame) => {
     const panel = frame.closest("[data-suite-panel]");
     if (panel && panel.hidden) return false;
-    if (!frame.hasAttribute("src") && frame.dataset.src) frame.src = frame.dataset.src;
+    if (!frame.hasAttribute("src") && frame.dataset.src) {
+      frame.src = frame.dataset.src;
+      frame.removeAttribute("data-src");
+      frame.removeAttribute("loading");
+    }
     return true;
   };
   const deferred = frames.filter((frame) => frame.hasAttribute("data-src"));
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) if (entry.isIntersecting && activateFrame(entry.target)) observer.unobserve(entry.target);
-    }, { rootMargin: "250px" });
+    }, { rootMargin: "600px" });
     deferred.forEach((frame) => observer.observe(frame));
   } else deferred.forEach(activateFrame);
   for (const frame of frames) {
+    let timer;
+    let statusObserver;
+    const active = () => frame.getAttribute("src") && frame.getAttribute("src") !== "about:blank";
     const ready = () => {
-      if (frame.hasAttribute("src") && frame.getAttribute("src") !== "about:blank") frame.setAttribute("data-frame-ready", "");
+      if (!active()) return;
+      window.clearTimeout(timer);
+      statusObserver?.disconnect();
+      frame.setAttribute("data-frame-ready", "");
     };
-    frame.addEventListener("load", () => { ready(); paint(frame); });
-    if (frame.hasAttribute("src") && frame.getAttribute("src") !== "about:blank" && frame.contentDocument && frame.contentDocument.readyState === "complete") ready();
+    const begin = () => {
+      window.clearTimeout(timer);
+      statusObserver?.disconnect();
+      frame.removeAttribute("data-frame-ready");
+      if (active()) timer = window.setTimeout(ready, 2500);
+    };
+    const watch = () => {
+      if (!active()) return;
+      paint(frame);
+      try {
+        const doc = frame.contentDocument;
+        if (!doc || doc.URL === "about:blank") return;
+        const status = doc.getElementById("story-state");
+        const check = () => {
+          if (!status || ["ready", "error"].includes(status.getAttribute("data-status"))) ready();
+        };
+        if (status) {
+          statusObserver = new MutationObserver(check);
+          statusObserver.observe(status, { attributes: true, attributeFilter: ["data-status"] });
+        }
+        check();
+      } catch { ready(); }
+    };
+    new MutationObserver(begin).observe(frame, { attributes: true, attributeFilter: ["src"] });
+    frame.addEventListener("load", watch);
+    begin();
+    try { if (frame.contentDocument?.readyState === "complete") watch(); } catch { ready(); }
   }
   if (!window.__meowDocsBlockObserver) {
     window.__meowDocsBlockObserver = new MutationObserver(() => document.querySelectorAll(".docs-block-frame").forEach(paint));
@@ -524,7 +562,7 @@ export const BLOCK_VIEWER = `(() => {
       reload.hidden = false;
       reload.addEventListener("click", () => {
         frame.removeAttribute("data-frame-ready");
-        try { frame.contentWindow.location.reload(); } catch { frame.src = frame.src; }
+        frame.src = frame.src;
       });
     }
     // The tree picks the file the code view shows and the copy button copies.
@@ -615,7 +653,10 @@ export const BLOCK_VIEWER = `(() => {
   }
   };
   window.__meowDocsHydrators = window.__meowDocsHydrators || [];
-  window.__meowDocsHydrators.push(hydrate);
+  if (!window.__meowDocsBlockHydratorBound) {
+    window.__meowDocsBlockHydratorBound = true;
+    window.__meowDocsHydrators.push(hydrate);
+  }
   hydrate();
   // A block address opens with the block in view; the browser scrolls once the frames reserve their height.
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();

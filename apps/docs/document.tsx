@@ -174,6 +174,7 @@ const CATALOG_FILTER = `(() => {
  */
 const PREVIEW_FIT = `(() => {
   const FLOOR = 320;
+  const markReady = (frame) => frame.setAttribute("data-frame-ready", "");
   const fit = (frame, state) => {
     let doc;
     try { doc = frame.contentDocument; } catch { return; }
@@ -209,6 +210,7 @@ const PREVIEW_FIT = `(() => {
     // Until the story has mounted, the document only reports the frame back.
     const status = doc.getElementById("story-state");
     if (status && status.getAttribute("data-status") !== "ready") return;
+    if (status) markReady(frame);
     if (state.start === undefined) state.start = current;
     // Content that shrank after the frame did follows the viewport: keep the starting height.
     if (state.shrunk !== undefined && content < state.shrunk - 1 && current < state.start - 1) {
@@ -224,15 +226,37 @@ const PREVIEW_FIT = `(() => {
     set(Math.max(floor, Math.min(content, cap)));
   };
   const hydrate = (root = document) => {
-  for (const frame of (root || document).querySelectorAll(".docs-preview-frame")) {
+  const deferred = (root || document).querySelectorAll(".docs-preview-frame[data-src]");
+  const start = (frame) => {
+    if (!frame.dataset.src) return;
+    frame.src = frame.dataset.src;
+    frame.removeAttribute("data-src");
+  };
+  if (typeof IntersectionObserver === "function") {
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) if (entry.isIntersecting) { start(entry.target); observer.unobserve(entry.target); }
+    }, { rootMargin: "250px" });
+    for (const frame of deferred) observer.observe(frame);
+  } else {
+    for (const frame of deferred) start(frame);
+  }
+  for (const frame of (root || document).querySelectorAll(".docs-preview-frame, .docs-block-frame")) {
     if (frame.hasAttribute("data-docs-fit-bound")) continue;
     frame.setAttribute("data-docs-fit-bound", "");
     const state = {};
     const watch = () => {
-      fit(frame, state);
+      if (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank") return;
       let doc;
       try { doc = frame.contentDocument; } catch { return; }
-      if (!doc || !window.ResizeObserver) return;
+      if (!doc || doc.URL === "about:blank") return;
+      const status = doc.getElementById("story-state");
+      if (!status || status.getAttribute("data-status") === "ready") markReady(frame);
+      else new MutationObserver(() => {
+        if (status.getAttribute("data-status") === "ready") markReady(frame);
+      }).observe(status, { attributes: true, attributeFilter: ["data-status"] });
+      if (!frame.classList.contains("docs-preview-frame")) return;
+      fit(frame, state);
+      if (!window.ResizeObserver) return;
       // Resize on the next frame, outside the observer's delivery, so the story's own
       // observers never see a resize loop.
       let pending = 0;
@@ -245,7 +269,6 @@ const PREVIEW_FIT = `(() => {
       });
       if (doc.body) observer.observe(doc.body);
       // The story reports itself ready on its state element; fit again when it does.
-      const status = doc.getElementById("story-state");
       if (status) new MutationObserver(() => fit(frame, state)).observe(status, { attributes: true });
       // A popover positions itself after it opens; fit once it has settled.
       doc.addEventListener(
@@ -716,6 +739,8 @@ const HYDRATION_REGISTRY = `(() => {
 const SOFT_NAVIGATION = `(() => {
   const cache = new Map();
   let activeController = null;
+  let hoverTimer = 0;
+  let prefetchController = null;
   let sequence = 0;
   const root = document.documentElement;
   const selector = '.docs-sidebar a[href], .docs-header a[href], .docs-pager a[href], .docs-block-categories a[href], .docs-suite-banner a[href], .docs-article a[href]';
@@ -735,24 +760,38 @@ const SOFT_NAVIGATION = `(() => {
   const read = (response) => response.ok && (response.headers.get("content-type") || "").includes("text/html") ? response.text() : null;
   const prefetch = (url) => {
     const key = url.pathname + url.search;
-    return cache.get(key) || store(key, fetch(url.href, { credentials: "same-origin" }).then(read).catch(() => null));
+    if (cache.has(key)) return cache.get(key);
+    prefetchController?.abort();
+    prefetchController = typeof AbortController === "function" ? new AbortController() : null;
+    return store(key, fetch(url.href, { credentials: "same-origin", signal: prefetchController?.signal }).then(read).catch(() => null));
   };
-  const intent = (event) => {
+  document.addEventListener("pointerover", (event) => {
+    const link = event.target.closest?.("a[href]");
+    if (!isEligibleLink(link)) return;
+    clearTimeout(hoverTimer);
+    hoverTimer = setTimeout(() => {
+      if (isEligibleLink(link)) void prefetch(new URL(link.href, location.href));
+    }, 65);
+  });
+  document.addEventListener("pointerout", (event) => {
+    const link = event.target.closest?.("a[href]");
+    if (link && !link.contains(event.relatedTarget)) clearTimeout(hoverTimer);
+  });
+  document.addEventListener("focusin", (event) => {
     const link = event.target.closest?.("a[href]");
     if (isEligibleLink(link)) void prefetch(new URL(link.href, location.href));
-  };
-  document.addEventListener("pointerover", intent);
-  document.addEventListener("focusin", intent);
+  });
   const navigate = async (url, push) => {
+    clearTimeout(hoverTimer);
+    const key = url.pathname + url.search;
+    if (!cache.has(key)) prefetchController?.abort();
     activeController?.abort();
     const controller = typeof AbortController === "function" ? new AbortController() : null;
     activeController = controller;
     const currentSequence = ++sequence;
     const stale = () => currentSequence !== sequence || activeController !== controller || controller?.signal.aborted;
-    for (const frame of document.querySelectorAll('iframe.docs-block-frame[src], iframe.docs-preview-frame[src]')) frame.setAttribute("src", "about:blank");
     root.setAttribute("data-docs-navigating", "");
     try {
-      const key = url.pathname + url.search;
       const html = await (cache.get(key) || store(key, fetch(url.href, { credentials: "same-origin", signal: controller?.signal }).then(read).catch(() => null)));
       if (stale()) return;
       if (!html) { location.href = url.href; return; }
@@ -764,6 +803,7 @@ const SOFT_NAVIGATION = `(() => {
       const breadcrumb = document.querySelector('.docs-header nav[aria-label="Breadcrumb"]');
       const nextBreadcrumb = nextDoc.querySelector('.docs-header nav[aria-label="Breadcrumb"]');
       if (breadcrumb && nextBreadcrumb) breadcrumb.innerHTML = nextBreadcrumb.innerHTML;
+      for (const frame of currentMain.querySelectorAll('iframe.docs-block-frame[src], iframe.docs-preview-frame[src]')) frame.setAttribute("src", "about:blank");
       currentMain.className = nextMain.className;
       currentMain.innerHTML = nextMain.innerHTML;
       const catalog = document.getElementById("docs-catalog");

@@ -873,7 +873,24 @@ export const docsStyles = css`
     align-items: center;
     gap: 8px;
   }
+  @keyframes docs-frame-shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
   .docs-preview {
+    position: relative;
+    background: linear-gradient(
+      110deg,
+      ${uiTokens.surface.fill},
+      ${uiTokens.surface.raised},
+      ${uiTokens.surface.fill}
+    );
+    background-size: 200% 100%;
+    animation: docs-frame-shimmer ${uiTokens.motion.sweep} linear infinite;
     /* The embedded canvas supplies its own layout and inset. */
     padding: 0;
     overflow: hidden;
@@ -883,6 +900,20 @@ export const docsStyles = css`
     width: 100%;
     height: ${docsTokens.previewHeight};
     border: 0;
+  }
+  :root[data-docs-navigation-folds] .docs-preview-frame {
+    transition: opacity ${uiTokens.motion.response} ${uiTokens.motion.ease};
+  }
+  :root[data-docs-navigation-folds] .docs-preview-frame:not([data-frame-ready]) {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .docs-preview {
+      animation: none;
+    }
+    :root[data-docs-navigation-folds] .docs-preview-frame {
+      transition: none;
+    }
   }
   .docs-preview-frame-tall {
     height: ${docsTokens.previewHeightTall};

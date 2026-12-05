@@ -610,9 +610,10 @@ function ComponentPage({
           : undefined,
       children: stories.length ? (
         <Stack gap="panel">
-          {stories.map((story) => (
+          {stories.map((story, index) => (
             <StoryExample
               storyId={story.id}
+              defer={index > 0}
               title={storyLabel(story)}
               description={component.summary === story.description ? undefined : story.description}
               tall={isTallStory(story)}

@@ -41,21 +41,25 @@ function languageFor(file?: string): string | undefined {
 export function Preview({
   storyId,
   title,
+  defer = false,
   tall = false,
   theme = "standard",
   wide = false,
 }: {
   storyId: string;
   title: string;
+  defer?: boolean;
   tall?: boolean;
   theme?: string;
   wide?: boolean;
 }): Child {
+  const source = `/playground/canvas.html?story=${encodeURIComponent(storyId)}&embedded=1&theme=${encodeURIComponent(theme)}&liveTheme=1`;
   return (
     <Card variant="surface" className={wide ? "docs-preview docs-preview-wide" : "docs-preview"}>
       <iframe
         className={tall ? "docs-preview-frame docs-preview-frame-tall" : "docs-preview-frame"}
-        src={`/playground/canvas.html?story=${encodeURIComponent(storyId)}&embedded=1&theme=${encodeURIComponent(theme)}&liveTheme=1`}
+        src={defer ? undefined : source}
+        data-src={defer ? source : undefined}
         loading="lazy"
         title={title}
       />
@@ -96,6 +100,7 @@ export function StoryExample({
   source,
   file,
   line,
+  defer = false,
   tall = false,
   theme = "standard",
   wide = false,
@@ -106,11 +111,14 @@ export function StoryExample({
   source?: string;
   file?: string;
   line?: number;
+  defer?: boolean;
   tall?: boolean;
   theme?: string;
   wide?: boolean;
 }): Child {
-  const preview = <Preview storyId={storyId} title={title} tall={tall} theme={theme} wide={wide} />;
+  const preview = (
+    <Preview storyId={storyId} title={title} defer={defer} tall={tall} theme={theme} wide={wide} />
+  );
   return (
     <Stack gap="group" className="docs-example">
       <div className="docs-example-bar">

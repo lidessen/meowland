@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { resolve } from "node:path";
 import { h } from "meowjsx";
 import type { StoryEntry } from "meowbook";
+import { blockStyles } from "../block-styles";
 import { buildCatalog } from "../catalog";
 import { renderDocument } from "../document";
 import { componentMarkdown } from "../markdown";
@@ -171,6 +172,27 @@ describe("the page document", () => {
     expect(docsTheme.cssText).toContain("data-docs-navigating");
   });
 
+  test("navigation debounces hover and releases frames only at the swap", () => {
+    const html = document("components/button");
+    const script = html.slice(html.indexOf("let hoverTimer = 0"));
+    expect(script).toContain('addEventListener("pointerout"');
+    expect(script).toContain("clearTimeout(hoverTimer)");
+    expect(script).toContain("}, 65)");
+    const parser = script.indexOf("new DOMParser()");
+    const release = script.indexOf("currentMain.querySelectorAll('iframe.docs-block-frame[src]");
+    const swap = script.indexOf("currentMain.className = nextMain.className");
+    expect(parser).toBeGreaterThan(-1);
+    expect(release).toBeGreaterThan(parser);
+    expect(swap).toBeGreaterThan(release);
+    expect(script).toContain("document.querySelectorAll('iframe.docs-block-frame[src]");
+  });
+
+  test("frame loading styles include ready transitions and shimmer", () => {
+    expect(docsTheme.cssText).toContain("docs-frame-shimmer");
+    expect(docsTheme.cssText).toContain("data-frame-ready");
+    expect(String(blockStyles)).toContain("docs-block-source-status");
+  });
+
   test("navigation closes the drawer and releases active preview frames", () => {
     const html = document("components/button");
     expect(html).toContain('navigation.addEventListener("click"');
@@ -213,6 +235,31 @@ describe("the docs pages", () => {
     expect(html).toContain("docs-preview-frame");
     expect(html).toContain("liveTheme=1");
     expect(html).toContain("Component reference");
+  });
+
+  test("only the first component example starts loading eagerly", () => {
+    const twoStories = [
+      ...stories,
+      { ...stories[0]!, id: "button-secondary", title: "Button · Secondary" },
+    ];
+    const twoCatalog = buildCatalog(twoStories);
+    const html = renderDocument({
+      theme: docsTheme,
+      catalog: twoCatalog,
+      packages,
+      path: "components/button",
+      title: "Button",
+      trail: [],
+      children: renderPageBody("components/button", { ...state, catalog: twoCatalog }, noContent),
+    });
+    const frames = [...html.matchAll(/<iframe[^>]*class="docs-preview-frame[^>]*>/g)].map(
+      (match) => match[0],
+    );
+    expect(frames).toHaveLength(2);
+    expect(frames[0]).toMatch(/\ssrc="/);
+    expect(frames[0]).not.toContain("data-src=");
+    expect(frames[1]).toContain("data-src=");
+    expect(frames[1]).not.toMatch(/\ssrc="/);
   });
 
   test("the themes guide previews one block in every theme and keeps each theme fixed", () => {

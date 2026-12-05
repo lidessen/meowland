@@ -189,6 +189,14 @@ export const blockStyles = css`
     position: relative;
     width: 100%;
     max-width: 100%;
+    background: linear-gradient(
+      110deg,
+      ${uiTokens.surface.fill},
+      ${uiTokens.surface.raised},
+      ${uiTokens.surface.fill}
+    );
+    background-size: 200% 100%;
+    animation: docs-frame-shimmer ${uiTokens.motion.sweep} linear infinite;
   }
   .docs-block-frame {
     display: block;
@@ -196,6 +204,25 @@ export const blockStyles = css`
     border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
     border-radius: ${uiTokens.radius.card};
     background: ${uiTokens.surface.canvas};
+  }
+  :root[data-docs-navigation-folds] .docs-block-frame {
+    transition: opacity ${uiTokens.motion.response} ${uiTokens.motion.ease};
+  }
+  :root[data-docs-navigation-folds] .docs-block-frame:not([data-frame-ready]) {
+    opacity: 0;
+  }
+  .docs-block-source-status {
+    color: ${uiTokens.ink.secondary};
+    font-size: ${uiTokens.type.label};
+    padding: 4px 8px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .docs-block-window {
+      animation: none;
+    }
+    :root[data-docs-navigation-folds] .docs-block-frame {
+      transition: none;
+    }
   }
   .docs-block[data-resizing] .docs-block-frame {
     pointer-events: none;

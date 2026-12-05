@@ -263,6 +263,28 @@ describe("the docs pages", () => {
     expect(frames[1]).not.toMatch(/\ssrc="/);
   });
 
+  test("theme painting preserves deferred preview URLs", () => {
+    const html = document("components/button");
+    const start = html.indexOf("  const paintTheme = ");
+    const end = html.indexOf("  const show = ", start);
+    expect(start).toBeGreaterThan(-1);
+    expect(end).toBeGreaterThan(start);
+    const attributes = new Map([["data-src", "/preview/?story=button"]]);
+    const frame = {
+      hasAttribute: (name: string) => attributes.has(name),
+      getAttribute: (name: string) => attributes.get(name) ?? null,
+      setAttribute: (name: string, value: string) => attributes.set(name, value),
+    };
+    const paint = new Function(
+      "frames",
+      "location",
+      `${html.slice(start, end)}; return paintTheme;`,
+    )(() => [frame], { href: "https://example.test/components/button/" });
+    paint("standard", {});
+    expect(attributes.get("data-src")).toBe("/preview/?story=button&theme=standard");
+    expect(attributes.has("src")).toBe(false);
+  });
+
   test("preview readiness, navigation retry and banner contrast are present", () => {
     const html = page("components/button");
     expect(html).toContain('rootMargin: "600px"');

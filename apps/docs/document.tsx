@@ -359,8 +359,12 @@ const APPEARANCE_MENU = `(() => {
     for (const frame of frames(scope)) {
       // A preview that names its theme, such as a theme guide, keeps it.
       if (frame.hasAttribute("data-docs-fixed-theme")) continue;
-      const url = new URL(frame.getAttribute("src"), location.href);
+      const attr = frame.getAttribute("src") ? "src" : frame.getAttribute("data-src") ? "data-src" : null;
+      if (!attr) continue;
+      const raw = frame.getAttribute(attr);
+      const url = new URL(raw, location.href);
       if (url.searchParams.get("liveTheme") === "1") {
+        if (attr !== "src") continue;
         try {
           const root = frame.contentDocument?.documentElement;
           if (root?.hasAttribute("data-docs-live-theme")) {
@@ -372,7 +376,7 @@ const APPEARANCE_MENU = `(() => {
       }
       if (url.searchParams.get("theme") === choice) continue;
       url.searchParams.set("theme", choice);
-      frame.setAttribute("src", url.pathname + url.search);
+      frame.setAttribute(attr, url.pathname + url.search);
     }
   };
   const show = () => {

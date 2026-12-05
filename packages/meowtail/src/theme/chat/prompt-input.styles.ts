@@ -574,23 +574,24 @@ export const promptInputStyles = css`
 
   /* Bar: one rounded row (attach, text, trailing choices, send) that grows with the draft. */
   ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] > ${promptInputPartRefs.surface} {
-    /* Beside a fractional text column an auto track would shrink to min-content and fold the
-    trailing choices into a column; they keep one row up to the trailing cap instead. */
-    grid-template-columns: auto minmax(0, 1fr) fit-content(280px) auto;
-    align-items: end;
-    gap: 0 ${uiTokens.space.group};
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 4px ${uiTokens.space.group};
     padding: 6px;
     border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
     border-radius: ${chatTokens.composerRadius};
   }
   ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.attachments} {
-    grid-column: 1 / -1;
-    grid-row: 1;
+    flex: 1 0 100%;
+    order: 0;
     padding: 4px 4px ${uiTokens.space.group};
   }
   ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.input} {
-    grid-column: 2;
-    grid-row: 2;
+    order: 2;
+    flex: 1 1 120px;
+    width: auto;
+    min-width: 0;
     min-height: ${uiTokens.control.regular};
     padding: 6px 4px;
     line-height: ${uiTokens.type.line.reading};
@@ -611,8 +612,8 @@ export const promptInputStyles = css`
     color: ${uiTokens.ink.secondary};
   }
   ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.actions} > ${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"] {
-    grid-column: 1;
-    grid-row: 2;
+    order: 1;
+    flex: none;
   }
   @media (hover: hover) {
     ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.actions} > ${buttonPartRefs.root}[${buttonOptions.attribute("size")}^="icon"]:hover:not(:disabled),
@@ -622,19 +623,18 @@ export const promptInputStyles = css`
     }
   }
   ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.trailing} {
-    grid-column: 3;
-    grid-row: 2;
+    order: 3;
+    flex: 0 1 auto;
     display: flex;
     align-items: center;
     gap: 2px;
     min-width: 0;
-    /* The track caps the width; a percentage here would resolve against the track itself. */
-    max-width: none;
+    max-width: 280px;
     min-height: ${uiTokens.control.regular};
   }
   ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.submit} {
-    grid-column: 4;
-    grid-row: 2;
+    order: 4;
+    flex: none;
     width: ${uiTokens.control.regular};
     height: ${uiTokens.control.regular};
     min-width: ${uiTokens.control.regular};
@@ -663,8 +663,9 @@ export const promptInputStyles = css`
   /* In a narrow container the choices take a quiet row under the text. */
   @container (max-width: 480px) {
     ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.trailing}:has(${choiceSelectPartRefs.trigger}:not([hidden])) {
-      grid-column: 2 / 4;
-      grid-row: 3;
+      flex: 1 0 100%;
+      max-width: none;
+      order: 5;
     }
   }
 

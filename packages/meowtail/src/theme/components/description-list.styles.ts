@@ -50,18 +50,25 @@ export const descriptionListStyles = css`
   /* Properties: a side panel's facts. The term column keeps its width and the pairs never stack,
      even in a narrow panel; values center on their row so chips and marks line up. */
   ${list}[${descriptionListOptions.attribute("layout")}="properties"] {
-    grid-template-columns: minmax(64px, max-content) minmax(0, 1fr);
-    column-gap: ${uiTokens.space.section};
-    row-gap: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
   }
   ${list}[${descriptionListOptions.attribute("layout")}="properties"] ${item("root")} {
-    grid-template-columns: subgrid;
+    display: flex;
     align-items: center;
+    gap: ${uiTokens.space.section};
     min-height: 24px;
+    min-width: 0;
   }
   ${list}[${descriptionListOptions.attribute("layout")}="properties"] ${item("term")} {
+    flex: 0 0 72px;
     color: ${uiTokens.ink.tertiary};
     font-size: ${uiTokens.type.caption};
     line-height: ${uiTokens.type.line.caption};
+  }
+  ${list}[${descriptionListOptions.attribute("layout")}="properties"] ${item("value")} {
+    flex: 1 1 0;
+    min-width: 0;
   }
 `;

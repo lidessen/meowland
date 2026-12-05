@@ -37,8 +37,10 @@ export const workCardStyles = css`
   ${part("icon")} {
     display: grid;
     place-items: center;
+    align-self: start;
     width: 36px;
     height: 36px;
+    margin-top: 2px;
     border-radius: ${uiTokens.radius.lg};
     background: ${uiTokens.accent.soft};
     color: ${uiTokens.accent.base};

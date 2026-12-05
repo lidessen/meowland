@@ -1,5 +1,7 @@
+import { createAbortController, type AbortControllerLike, type AbortSignalLike } from "./abort";
+import type { LazyComponent } from "./async";
 import { createContext, useContext } from "./context";
-import { mapSignal, signal } from "./signal";
+import { derived, mapSignal, signal } from "./signal";
 import type { Child, Component, ComponentRenderContext, Props, ReadableSignal } from "./types";
 
 /** The standard URLSearchParams interface available in browsers and modern server runtimes. */
@@ -47,20 +49,44 @@ export interface RouterAdapter {
   back(): void;
   subscribe(listener: () => void): () => void;
 }
+export interface RouteLoadContext {
+  params: Record<string, string>;
+  query: RouterQuery;
+  pathname: string;
+  signal: AbortSignalLike;
+}
+export type RouteLoadResult =
+  | Component<any>
+  | { default: Component<any> }
+  | { component: Component<any>; data?: unknown };
+export interface RouteComponentProps {
+  params: Record<string, string>;
+  data?: unknown;
+  pending?: boolean;
+}
 export interface RouteDefinition {
   path: string;
-  component: Component<any>;
+  component?: Component<any> | LazyComponent<any>;
+  load?: (context: RouteLoadContext) => Promise<RouteLoadResult>;
+  fallback?: Child;
+  error?: Child | ((error: unknown, retry: () => void) => Child);
 }
 export interface RouteMatch {
   route: RouteDefinition;
   params: Record<string, string>;
   pattern: string;
+  component?: Component<any>;
+  data?: unknown;
 }
 export interface Router {
   readonly location: ReadableSignal<RouterLocation>;
   readonly route: ReadableSignal<RouteMatch | null>;
+  readonly pending: ReadableSignal<boolean>;
+  readonly error: ReadableSignal<unknown>;
   resolve(to: string): string;
   navigate(to: string, options?: { replace?: boolean; state?: unknown }): void;
+  preload(to: string): Promise<void>;
+  retry(): void;
   back(): void;
   dispose(): void;
 }
@@ -154,6 +180,8 @@ export function createMemoryRouterAdapter(initialPath = "/"): RouterAdapter {
   };
 }
 
+const routeMatchers = new WeakMap<Router, (location: RouterLocation) => RouteMatch | null>();
+
 export function createRouter(options: RouterOptions = {}): Router {
   const win = browserWindow();
   const adapter =
@@ -179,7 +207,13 @@ export function createRouter(options: RouterOptions = {}): Router {
     };
   };
   const location = signal(read());
-  const route = mapSignal(location, (current): RouteMatch | null => {
+  const route = signal<RouteMatch | null>(null);
+  const pending = signal(false);
+  const error = signal<unknown>(undefined);
+  let generation = 0;
+  let activeController: AbortControllerLike | undefined;
+  let disposed = false;
+  const matchLocation = (current: RouterLocation): RouteMatch | null => {
     if (base && current.pathname !== base && !current.pathname.startsWith(base + "/")) return null;
     const path = current.pathname.slice(base.length) || "/";
     for (const definition of options.routes ?? []) {
@@ -187,7 +221,74 @@ export function createRouter(options: RouterOptions = {}): Router {
       if (match) return { route: definition, ...match };
     }
     return null;
-  });
+  };
+  const lazyComponent = (
+    component: RouteDefinition["component"],
+  ): LazyComponent<any> | undefined =>
+    component &&
+    "peek" in component &&
+    typeof component.peek === "function" &&
+    "preload" in component &&
+    typeof component.preload === "function"
+      ? (component as LazyComponent<any>)
+      : undefined;
+  const resolveLocation = (current: RouterLocation): void => {
+    activeController?.abort();
+    const token = ++generation;
+    const matched = matchLocation(current);
+    if (!matched) {
+      activeController = undefined;
+      route.value = null;
+      pending.value = false;
+      error.value = undefined;
+      return;
+    }
+    const def = matched.route;
+    const lazy = lazyComponent(def.component);
+    if (!def.load && (!lazy || lazy.peek())) {
+      activeController = undefined;
+      route.value = { ...matched, component: lazy ? lazy.peek() : def.component };
+      pending.value = false;
+      error.value = undefined;
+      return;
+    }
+    const controller = createAbortController();
+    activeController = controller;
+    pending.value = true;
+    error.value = undefined;
+    const run = async () => {
+      const [result, loaded] = await Promise.all([
+        def.load?.({
+          params: matched.params,
+          query: current.query,
+          pathname: current.pathname,
+          signal: controller.signal,
+        }),
+        lazy?.preload(),
+      ]);
+      if (disposed || token !== generation || controller.signal.aborted) return;
+      const resolved =
+        typeof result === "function"
+          ? { component: result }
+          : result && "default" in result
+            ? { component: result.default }
+            : result;
+      activeController = undefined;
+      route.value = {
+        ...matched,
+        component: resolved?.component ?? loaded ?? def.component,
+        data: resolved?.data,
+      };
+      pending.value = false;
+      error.value = undefined;
+    };
+    void run().catch((err: unknown) => {
+      if (disposed || token !== generation || controller.signal.aborted) return;
+      activeController = undefined;
+      error.value = err;
+      pending.value = false;
+    });
+  };
   const resolve = (to: string): string => {
     const current = location.value;
     const origin = win?.location.origin ?? memoryOrigin;
@@ -206,13 +307,17 @@ export function createRouter(options: RouterOptions = {}): Router {
     const hash = to.includes("#") ? target.hash : current.hash;
     return target.pathname + target.search + hash;
   };
-  let disposed = false;
   const unsubscribe = adapter.subscribe(() => {
-    if (!disposed) location.value = read();
+    if (!disposed) {
+      location.value = read();
+      resolveLocation(location.value);
+    }
   });
-  return {
+  const router: Router = {
     location,
     route,
+    pending,
+    error,
     resolve,
     navigate(to, navigation = {}) {
       if (disposed) return;
@@ -220,6 +325,32 @@ export function createRouter(options: RouterOptions = {}): Router {
       if (navigation.replace) adapter.replace(url, navigation.state);
       else adapter.push(url, navigation.state);
       location.value = read();
+      resolveLocation(location.value);
+    },
+    async preload(to) {
+      if (disposed) return;
+      const target = new URLConstructor(resolve(to), memoryOrigin);
+      const current = {
+        pathname: target.pathname,
+        search: target.search,
+        hash: target.hash,
+        query: target.searchParams,
+      };
+      const matched = matchLocation(current);
+      if (!matched) return;
+      const def = matched.route;
+      await Promise.all([
+        lazyComponent(def.component)?.preload(),
+        def.load?.({
+          params: matched.params,
+          query: current.query,
+          pathname: current.pathname,
+          signal: createAbortController().signal,
+        }),
+      ]);
+    },
+    retry() {
+      if (!disposed) resolveLocation(location.value);
     },
     back() {
       if (!disposed) adapter.back();
@@ -228,9 +359,14 @@ export function createRouter(options: RouterOptions = {}): Router {
       if (!disposed) {
         disposed = true;
         unsubscribe();
+        activeController?.abort();
+        activeController = undefined;
       }
     },
   };
+  routeMatchers.set(router, matchLocation);
+  resolveLocation(location.value);
+  return router;
 }
 
 const RouterContext = createContext<Router | undefined>(undefined);
@@ -256,12 +392,35 @@ export interface LinkProps extends Props {
   target?: string;
   download?: unknown;
   onClick?: (event: LinkClickEvent) => void;
+  prefetch?: "none" | "intent" | "render";
+  onPointerEnter?: (event: unknown) => void;
+  onFocus?: (event: unknown) => void;
 }
 export function Link(
-  { href, replace, target, download, onClick, children, ...props }: LinkProps,
+  {
+    href,
+    replace,
+    target,
+    download,
+    onClick,
+    prefetch = "none",
+    onPointerEnter,
+    onFocus,
+    children,
+    ...props
+  }: LinkProps,
   context: ComponentRenderContext,
 ): Child {
   const router = useRouter();
+  const prefetchLink = () => {
+    try {
+      router.resolve(href);
+      void router.preload(href).catch(() => {});
+    } catch {
+      // Invalid and external links are not prefetched.
+    }
+  };
+  if (prefetch === "render") prefetchLink();
   const click = (event: LinkClickEvent): void => {
     onClick?.(event);
     if (
@@ -296,16 +455,60 @@ export function Link(
   });
   return context.runtime.h(
     "a",
-    { ...props, href: linkHref, target, download, onClick: click },
+    {
+      ...props,
+      href: linkHref,
+      target,
+      download,
+      onClick: click,
+      onPointerEnter: (event: unknown) => {
+        onPointerEnter?.(event);
+        if (prefetch === "intent") prefetchLink();
+      },
+      onFocus: (event: unknown) => {
+        onFocus?.(event);
+        if (prefetch === "intent") prefetchLink();
+      },
+    },
     children,
   );
 }
+export interface RouterViewProps {
+  fallback?: Child;
+  loading?: Child;
+  error?: Child | ((error: unknown, retry: () => void) => Child);
+  keepPrevious?: boolean;
+}
 export function RouterView(
-  { fallback = null }: { fallback?: Child },
+  { fallback = null, loading, error, keepPrevious = true }: RouterViewProps,
   context: ComponentRenderContext,
 ): Child {
   const router = useRouter();
-  return mapSignal(router.route, (match) =>
-    match ? context.runtime.h(match.route.component, { params: match.params }) : fallback,
-  );
+  return derived(() => {
+    const match = router.route.value;
+    const current = routeMatchers.get(router)?.(router.location.value);
+    const failure = router.error.value;
+    if (failure !== undefined) {
+      const renderer = current?.route.error ?? error;
+      return typeof renderer === "function"
+        ? renderer(failure, () => router.retry())
+        : (renderer ?? fallback);
+    }
+    if (router.pending.value) {
+      if (keepPrevious && match?.component)
+        return context.runtime.h(match.component, {
+          params: match.params,
+          data: match.data,
+          pending: true,
+        });
+      return current?.route.fallback ?? loading ?? fallback;
+    }
+    return match?.component
+      ? context.runtime.h(match.component, {
+          params: match.params,
+          data: match.data,
+          pending: false,
+        })
+      : fallback;
+  });
 }

@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { lazy } from "../../src/async";
 import { createRuntime } from "../../src/runtime";
 import { createWebRenderer } from "../../web/index";
 import {
@@ -188,4 +189,118 @@ test("browser adapter subscribes and removes popstate", () => {
     if (old) Object.defineProperty(globalThis, "window", old);
     else Reflect.deleteProperty(globalThis, "window");
   }
+});
+
+test("loads route data, aborts stale navigation and aborts on dispose", async () => {
+  const calls: { context: any; finish: (value: any) => void }[] = [];
+  const component = ({ params, data }: any) => `${params.id}:${data}`;
+  const router = createRouter({
+    routes: [
+      { path: "/:id", load: (context) => new Promise((finish) => calls.push({ context, finish })) },
+    ],
+  });
+  router.navigate("/one?q=first");
+  expect(calls[0]!.context.query.get("q")).toBe("first");
+  expect(calls[0]!.context.pathname).toBe("/one");
+  router.navigate("/two?q=second");
+  expect(calls[0]!.context.signal.aborted).toBe(true);
+  calls[1]!.finish({ component, data: "second" });
+  await Bun.sleep(0);
+  calls[0]!.finish({ component, data: "stale" });
+  await Bun.sleep(0);
+  expect(router.route.value?.params).toEqual({ id: "two" });
+  expect(router.route.value?.data).toBe("second");
+  const runtime = createRuntime();
+  const html = createWebRenderer(runtime).renderToHtml(
+    runtime.h(RouterProvider, { value: router }, runtime.h(RouterView, {})),
+  );
+  expect(html).toContain("two:second");
+  router.navigate("/three");
+  router.dispose();
+  expect(calls[2]!.context.signal.aborted).toBe(true);
+});
+
+test("view retains previous content, shows loading and retries route errors", async () => {
+  let finish!: (value: any) => void;
+  let fail!: (error: unknown) => void;
+  const router = createRouter({
+    initialPath: "/old",
+    routes: [
+      { path: "/old", component: ({ pending }: any) => (pending ? "Old pending" : "Old") },
+      {
+        path: "/new",
+        load: () =>
+          new Promise((resolve, reject) => {
+            finish = resolve;
+            fail = reject;
+          }),
+        error: (_error, retry) => {
+          retryAction = retry;
+          return "Failed";
+        },
+      },
+    ],
+  });
+  let retryAction = () => {};
+  const runtime = createRuntime();
+  const render = (keepPrevious: boolean) =>
+    createWebRenderer(runtime).renderToHtml(
+      runtime.h(
+        RouterProvider,
+        { value: router },
+        runtime.h(RouterView, { keepPrevious, loading: "Loading" }),
+      ),
+    );
+  router.navigate("/new");
+  expect(render(true)).toContain("Old pending");
+  expect(render(false)).toContain("Loading");
+  fail(new Error("failed"));
+  await Bun.sleep(0);
+  expect(render(true)).toContain("Failed");
+  retryAction();
+  finish(() => "New");
+  await Bun.sleep(0);
+  expect(render(true)).toContain("New");
+});
+
+test("lazy routes and link prefetch load on intent or render", async () => {
+  let loads = 0;
+  const Lazy = lazy(async () => {
+    loads++;
+    return () => "Lazy";
+  });
+  const router = createRouter({ routes: [{ path: "/lazy", component: Lazy }] });
+  let anchor: Record<string, any> = {};
+  const runtime = createRuntime({
+    plugins: [
+      {
+        create(context, next) {
+          if (context.type === "a") anchor = context.props;
+          return next(context);
+        },
+      },
+    ],
+  });
+  const render = (prefetch: "intent" | "render", href = "/lazy") =>
+    createWebRenderer(runtime).renderToHtml(
+      runtime.h(RouterProvider, { value: router }, runtime.h(Link, { href, prefetch }, "Go")),
+    );
+  let preloads = 0;
+  const preload = router.preload;
+  router.preload = async (href) => {
+    preloads++;
+    await preload(href);
+  };
+  render("intent");
+  anchor.onPointerEnter({});
+  anchor.onFocus({});
+  await Bun.sleep(0);
+  expect(preloads).toBe(2);
+  expect(loads).toBe(1);
+  render("render");
+  expect(preloads).toBe(3);
+  render("render", "https://example.com/");
+  expect(preloads).toBe(3);
+  router.navigate("/lazy");
+  expect(router.route.value?.component).toBe(Lazy.peek());
 });

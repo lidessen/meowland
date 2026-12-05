@@ -464,3 +464,9 @@ const rows = keyed(
 Keys must be unique and must be strings or finite numbers; duplicate/invalid keys and new-row mount failures keep the original rows and values, and later valid updates still continue.
 Target insert/remove failures provide no transactional rollback. Ordinary appends at either end do not move old rows; whether native focus survives arbitrary reordering depends on the target's move capability.
 Static HTML reads the list once and does not subscribe or mount a DOM.
+
+### Async components and routes
+
+Component setup receives `context.abortSignal`, which is aborted on cleanup. Use `lazy(() => import("./Component"))` to load a component on demand and `AsyncBoundary` to provide fallback, error, retry and previous-content behavior for async children.
+
+Routes may specify `load({ params, query, pathname, signal })` to resolve a component or `{ component, data }`. The router aborts superseded loads; route components receive `params`, `data` and `pending`. `RouterView` accepts `loading`, `error`, `fallback` and `keepPrevious`; route-specific `fallback` and `error` take precedence. Call `router.retry()` to retry a failed load. `Link` supports `prefetch="intent"` on pointer entry or focus, and `prefetch="render"` on mount. Preloading invokes the route loader independently of navigation.

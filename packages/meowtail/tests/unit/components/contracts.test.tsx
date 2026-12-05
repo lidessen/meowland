@@ -562,14 +562,28 @@ test("hover card cancels pending opens and closes when disabled changes", async 
     const panel = view.host.querySelector<HTMLElement>("[popover]")!;
     let shown = false;
     const matches = panel.matches.bind(panel);
-    panel.matches = ((selector: string) =>
-      selector === ":popover-open" ? shown : matches(selector)) as typeof panel.matches;
-    panel.showPopover = () => {
-      shown = true;
-    };
-    panel.hidePopover = () => {
-      shown = false;
-    };
+    Object.defineProperties(panel, {
+      matches: {
+        configurable: true,
+        writable: true,
+        value: ((selector: string) =>
+          selector === ":popover-open" ? shown : matches(selector)) as typeof panel.matches,
+      },
+      showPopover: {
+        configurable: true,
+        writable: true,
+        value: () => {
+          shown = true;
+        },
+      },
+      hidePopover: {
+        configurable: true,
+        writable: true,
+        value: () => {
+          shown = false;
+        },
+      },
+    });
     root.dispatchEvent(new dom.PointerEvent("pointerenter", { pointerType: "mouse" }));
     disabled.value = true;
     await new Promise((resolve) => setTimeout(resolve, 35));

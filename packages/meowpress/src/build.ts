@@ -791,3 +791,19 @@ async function writeSite(config: ResolvedSiteConfig, generatedDirectory: string)
     ? `${posts.length} content items and ${pages.length} site pages`
     : `${posts.length} posts and ${thoughts.length} thoughts`;
 }
+
+export { meowDocs, createDocsPages, renderDocsMarkdown } from "./docs";
+export type {
+  DocsAction,
+  DocsHero,
+  DocsFeature,
+  DocsNavLink,
+  DocsFooter,
+  DocsUiLabels,
+  DocsItem,
+  DocsHomeConfig,
+  DocsLocaleConfig,
+  DocsSiteOptions,
+  DocsSiteConfig,
+} from "./docs";
+export { docsTheme, docsStyles, DEFAULT_DOCS_STYLESHEET } from "./docs-theme";

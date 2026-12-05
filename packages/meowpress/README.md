@@ -291,3 +291,28 @@ browser regressions. The fixture server builds a temporary site through `meowpre
 cleans it up on exit. The suite covers desktop and mobile widths in light and dark schemes,
 repeated feed and skill-browser interactions, clipboard copy, deep 404 stylesheets, no-JavaScript
 content, and wide-content containment. Screenshots are written to `packages/meowpress/test-results/`.
+
+## Documentation sites
+
+Use `meowDocs` to build a documentation home, grouped sidebar, and Markdown copies:
+
+```ts
+import { meowDocs } from "meowpress/build";
+
+export default meowDocs({
+  site: { name: "Example", url: "https://example.com" },
+  docs: {
+    home: { hero: { subtitle: "Get started with Example." } },
+    items: [
+      {
+        slug: "intro",
+        title: "Introduction",
+        group: "Getting started",
+        markdown: "# Introduction\n\nWelcome.",
+      },
+    ],
+  },
+});
+```
+
+Supply `locales` in `docs` for separate language trees, or pass an async function as `docs` to load the content during the build.

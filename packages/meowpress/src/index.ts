@@ -68,3 +68,19 @@ export {
   type SkillFile,
   type SkillScope,
 } from "./skills";
+
+export { meowDocs, createDocsPages, renderDocsMarkdown } from "./docs";
+export type {
+  DocsAction,
+  DocsHero,
+  DocsFeature,
+  DocsNavLink,
+  DocsFooter,
+  DocsUiLabels,
+  DocsItem,
+  DocsHomeConfig,
+  DocsLocaleConfig,
+  DocsSiteOptions,
+  DocsSiteConfig,
+} from "./docs";
+export { docsTheme, docsStyles, DEFAULT_DOCS_STYLESHEET } from "./docs-theme";

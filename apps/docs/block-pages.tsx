@@ -1,4 +1,4 @@
-import { h, type Child } from "meowjsx";
+import { Fragment, h, type Child } from "meowjsx";
 import {
   Button,
   Page,
@@ -32,6 +32,7 @@ import {
   type BlockSuite,
 } from "./blocks";
 import { CodeSample } from "./parts";
+import { renderToHtml } from "./runtime";
 
 /** The narrowest width the drag handle sets, in pixels. */
 export const MIN_BLOCK_WIDTH = 320;
@@ -46,6 +47,23 @@ export const BLOCK_VIEWPORTS = [
 /** The address of the live canvas that draws a block, in the page's frames. */
 export function frameSource(block: Pick<BlockEntry, "story">): string {
   return `/playground/canvas.html?story=${encodeURIComponent(block.story.id)}&view=1&theme=standard&liveTheme=1`;
+}
+
+export function sourceHref(blockName: string): string {
+  return `/blocks/source/${encodeURIComponent(blockName)}.html`;
+}
+
+export function renderBlockSources(block: BlockEntry): string {
+  const own = block.files[0]!;
+  return renderToHtml(
+    <Fragment>
+      {block.files.map((file) => (
+        <div className="docs-block-source" data-block-file={file.path} hidden={file !== own}>
+          <CodeSample source={file.source} file={file.path} />
+        </div>
+      ))}
+    </Fragment>,
+  );
 }
 
 /** The categories as links: Featured first, then one page per category. */
@@ -369,16 +387,15 @@ export function BlockViewer({
                 defaultExpanded={directoryIds(tree)}
                 className="docs-block-tree"
               />
-              <div className="docs-block-sources">
-                {block.files.map((file) => (
-                  <div
-                    className="docs-block-source"
-                    data-block-file={file.path}
-                    hidden={file !== own}
-                  >
-                    <CodeSample source={file.source} file={file.path} />
-                  </div>
-                ))}
+              <div className="docs-block-sources" data-block-source-url={sourceHref(block.name)}>
+                <p className="docs-block-source-status">Loading source files...</p>
+                <noscript>
+                  <p>
+                    <a href={`/blocks/${block.category}.md#${block.name}`}>
+                      View source in Markdown
+                    </a>
+                  </p>
+                </noscript>
               </div>
             </div>
           </div>
@@ -405,9 +422,11 @@ export const BLOCK_VIEWER = `(() => {
       else root.removeAttribute("data-meowcss-color-scheme");
     } catch {}
   };
-  const frames = Array.from(document.querySelectorAll(".docs-block-frame:not([data-docs-block-frame-bound])"));
+  const sourceCache = (window.__meowDocsBlockSourceCache = window.__meowDocsBlockSourceCache || new Map());
+  const hydrate = (root) => {
+  const frames = Array.from((root || document).querySelectorAll(".docs-block-frame:not([data-docs-block-frame-bound])"));
   frames.forEach((frame) => frame.setAttribute("data-docs-block-frame-bound", ""));
-  const hydrate = (frame) => {
+  const activateFrame = (frame) => {
     const panel = frame.closest("[data-suite-panel]");
     if (panel && panel.hidden) return false;
     if (!frame.hasAttribute("src") && frame.dataset.src) frame.src = frame.dataset.src;
@@ -416,11 +435,17 @@ export const BLOCK_VIEWER = `(() => {
   const deferred = frames.filter((frame) => frame.hasAttribute("data-src"));
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) if (entry.isIntersecting && hydrate(entry.target)) observer.unobserve(entry.target);
+      for (const entry of entries) if (entry.isIntersecting && activateFrame(entry.target)) observer.unobserve(entry.target);
     }, { rootMargin: "250px" });
     deferred.forEach((frame) => observer.observe(frame));
-  } else deferred.forEach(hydrate);
-  for (const frame of frames) frame.addEventListener("load", () => paint(frame));
+  } else deferred.forEach(activateFrame);
+  for (const frame of frames) {
+    const ready = () => {
+      if (frame.hasAttribute("src") && frame.getAttribute("src") !== "about:blank") frame.setAttribute("data-frame-ready", "");
+    };
+    frame.addEventListener("load", () => { ready(); paint(frame); });
+    if (frame.hasAttribute("src") && frame.getAttribute("src") !== "about:blank" && frame.contentDocument && frame.contentDocument.readyState === "complete") ready();
+  }
   if (!window.__meowDocsBlockObserver) {
     window.__meowDocsBlockObserver = new MutationObserver(() => document.querySelectorAll(".docs-block-frame").forEach(paint));
     window.__meowDocsBlockObserver.observe(document.documentElement, {
@@ -429,7 +454,7 @@ export const BLOCK_VIEWER = `(() => {
     });
   }
   frames.forEach(paint);
-  for (const block of document.querySelectorAll("[data-docs-block]:not([data-docs-block-bound])")) {
+  for (const block of (root || document).querySelectorAll("[data-docs-block]:not([data-docs-block-bound])")) {
     block.setAttribute("data-docs-block-bound", "");
     const stage = block.querySelector("[data-block-stage]");
     const win = block.querySelector("[data-block-window]");
@@ -449,6 +474,7 @@ export const BLOCK_VIEWER = `(() => {
       const tabs = Array.from(block.querySelectorAll('[role="tab"]'));
       const index = tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true");
       block.setAttribute("data-view", index === 1 ? "code" : "preview");
+      if (index === 1) void ensureSources();
     };
     for (const tab of block.querySelectorAll('[role="tab"]')) {
       tab.addEventListener("click", () => setTimeout(syncView, 0));
@@ -497,6 +523,7 @@ export const BLOCK_VIEWER = `(() => {
     if (reload) {
       reload.hidden = false;
       reload.addEventListener("click", () => {
+        frame.removeAttribute("data-frame-ready");
         try { frame.contentWindow.location.reload(); } catch { frame.src = frame.src; }
       });
     }
@@ -513,11 +540,38 @@ export const BLOCK_VIEWER = `(() => {
         item.tabIndex = on ? 0 : -1;
       }
     };
+    const sourcesContainer = block.querySelector(".docs-block-sources");
+    const sourceUrl = sourcesContainer?.getAttribute("data-block-source-url");
+    const ensureSources = () => {
+      if (!sourcesContainer || !sourceUrl || sourcesContainer.getAttribute("data-block-source-loaded") === "true") return Promise.resolve(true);
+      if (block.__sourcesPromise) return block.__sourcesPromise;
+      let request = sourceCache.get(sourceUrl);
+      if (!request) {
+        request = fetch(sourceUrl, { credentials: "same-origin" })
+          .then((r) => r.ok ? r.text() : Promise.reject(new Error("HTTP " + r.status)))
+          .catch((error) => { sourceCache.delete(sourceUrl); throw error; });
+        sourceCache.set(sourceUrl, request);
+      }
+      block.__sourcesPromise = request.then((html) => {
+        sourcesContainer.innerHTML = html;
+        sourcesContainer.setAttribute("data-block-source-loaded", "true");
+        select(block.getAttribute("data-file"));
+        window.__meowDocsHydrate?.(sourcesContainer);
+        return true;
+      }).catch(() => {
+        const status = document.createElement("p");
+        status.className = "docs-block-source-status";
+        status.textContent = "Could not load source files.";
+        sourcesContainer.replaceChildren(status);
+        return false;
+      }).finally(() => { block.__sourcesPromise = null; });
+      return block.__sourcesPromise;
+    };
     if (tree) {
       const files = () => Array.from(tree.querySelectorAll('[role="treeitem"]')).filter((item) => !item.hasAttribute("aria-expanded"));
       tree.addEventListener("click", (event) => {
         const item = event.target.closest('[role="treeitem"]');
-        if (item && !item.hasAttribute("aria-expanded")) select(item.getAttribute("data-tree-id"));
+        if (item && !item.hasAttribute("aria-expanded")) { select(item.getAttribute("data-tree-id")); void ensureSources(); }
       });
       tree.addEventListener("keydown", (event) => {
         const list = files();
@@ -530,6 +584,7 @@ export const BLOCK_VIEWER = `(() => {
         } else if ((event.key === "Enter" || event.key === " ") && at >= 0) {
           event.preventDefault();
           select(list[at].getAttribute("data-tree-id"));
+          void ensureSources();
         }
       });
     }
@@ -538,6 +593,7 @@ export const BLOCK_VIEWER = `(() => {
       copy.hidden = false;
       const label = copy.getAttribute("aria-label");
       copy.addEventListener("click", async () => {
+        if (!(await ensureSources())) return;
         const panel = block.querySelector('[data-block-file="' + CSS.escape(block.getAttribute("data-file")) + '"]');
         const code = panel && panel.querySelector('[data-slot="code-block-code"]');
         try {
@@ -557,6 +613,10 @@ export const BLOCK_VIEWER = `(() => {
     }
     block.setAttribute("data-block-ready", "");
   }
+  };
+  window.__meowDocsHydrators = window.__meowDocsHydrators || [];
+  window.__meowDocsHydrators.push(hydrate);
+  hydrate();
   // A block address opens with the block in view; the browser scrolls once the frames reserve their height.
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 })();`;

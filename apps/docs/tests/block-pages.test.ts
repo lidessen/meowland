@@ -10,6 +10,8 @@ import {
   blocksIndexMarkdown,
   fileTree,
   renderViewPage,
+  renderBlockSources,
+  sourceHref,
 } from "../block-pages";
 import { BLOCK_SUITES, blockSuites, type BlockEntry } from "../blocks";
 import { searchEntryFor } from "../search";
@@ -59,6 +61,16 @@ describe("block pages", () => {
     expect(html).toContain("Supply records and selection handling.");
     expect(html).toContain("blocks/console-parts.tsx");
     expect(html).toContain("shared");
+    expect(html).toContain('data-block-source-url="/blocks/source/list-detail-02.html"');
+    expect(html).not.toContain("export const task = 1;");
+    const sources = renderBlockSources(block);
+    expect(sources).toContain('data-block-file="blocks/task-workbench.tsx"');
+    expect(sources).toContain("export const task = 1;");
+    expect(sources).toContain('data-block-file="blocks/console-parts.tsx"');
+  });
+
+  test("source links use the block name", () => {
+    expect(sourceHref("agent-console")).toBe("/blocks/source/agent-console.html");
   });
 
   test("the file tree lists the files at their import paths and marks shared ones", () => {

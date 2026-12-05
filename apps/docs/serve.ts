@@ -13,6 +13,17 @@ function resolveInsideSite(pathname: string): string | undefined {
   return target;
 }
 
+function cacheControl(pathname: string): string {
+  if (
+    /(?:^|\/)chunk-[^/]+\.(?:js|css)$/i.test(pathname) ||
+    /-[a-z0-9]{8}\.(?:js|css|woff2|svg|png|jpg|jpeg|webp|wav|ico)$/i.test(pathname) ||
+    /^\/fonts\//i.test(pathname)
+  )
+    return "public, max-age=31536000, immutable";
+  if (/^\/blocks\/source\/[^/]+\.html$/i.test(pathname)) return "public, max-age=3600";
+  return "no-cache";
+}
+
 /** Serve the built site over loopback. */
 export function serve(): void {
   const server = Bun.serve({
@@ -40,7 +51,8 @@ export function serve(): void {
         const target = resolveInsideSite(candidate);
         if (!target) break;
         const file = Bun.file(target);
-        if (await file.exists()) return new Response(file);
+        if (await file.exists())
+          return new Response(file, { headers: { "Cache-Control": cacheControl(url.pathname) } });
       }
       return new Response("Not found", { status: 404 });
     },

@@ -14,7 +14,7 @@ import { readComponentProps, splitSummary } from "./props";
 import { createSiteConfig } from "./site.config";
 import { type DocsState } from "./pages";
 import { blockHref, readBlockCatalog } from "./blocks";
-import { renderViewPage } from "./block-pages";
+import { renderBlockSources, renderViewPage } from "./block-pages";
 import { THEMES_PATH, THEME_SCENES } from "./themes-page";
 import { writeComponentManifest } from "../../scripts/manifest";
 import { DARK_LOGO, LIGHT_LOGO, SITE_NAME } from "./document";
@@ -74,6 +74,11 @@ export async function buildDocs(): Promise<void> {
     const directory = resolve(outputDirectory, "view", block.name);
     await mkdir(directory, { recursive: true });
     await writeFile(resolve(directory, "index.html"), renderViewPage(block));
+  }
+  const sourceDirectory = resolve(outputDirectory, "blocks/source");
+  await mkdir(sourceDirectory, { recursive: true });
+  for (const block of blocks) {
+    await writeFile(resolve(sourceDirectory, `${block.name}.html`), renderBlockSources(block));
   }
   await removeEmptyScriptChunks(outputDirectory);
   await highlightStaticCode(outputDirectory);

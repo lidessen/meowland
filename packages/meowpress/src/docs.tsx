@@ -109,6 +109,52 @@ export function renderDocsMarkdown(markdown: string): string {
   return Bun.markdown.html(markdown, { tagFilter: true });
 }
 
+function wrapDocsTables(html: string): string {
+  const stack: { tag: string; wrapper: boolean; added: boolean }[] = [];
+  const voidTags = new Set([
+    "area",
+    "base",
+    "br",
+    "col",
+    "embed",
+    "hr",
+    "img",
+    "input",
+    "link",
+    "meta",
+    "param",
+    "source",
+    "track",
+    "wbr",
+  ]);
+  return html.replace(
+    /<!--[\s\S]*?-->|<pre\b[^>]*>[\s\S]*?<\/pre\s*>|<\/?[a-z][\w:-]*(?:\s+(?:[^>"']|"[^"]*"|'[^']*')*)?\s*\/?\s*>/gi,
+    (token) => {
+      if (/^<!--|^<pre\b/i.test(token)) return token;
+      const match = /^<(\/)?([\w:-]+)/.exec(token);
+      if (!match) return token;
+      const tag = match[2]!.toLowerCase();
+      if (match[1]) {
+        let index = stack.length - 1;
+        while (index >= 0 && stack[index]?.tag !== tag) index--;
+        if (index < 0) return token;
+        const [entry] = stack.splice(index);
+        return entry?.added ? `${token}</div>` : token;
+      }
+      const parent = stack.at(-1);
+      const added = tag === "table" && !parent?.wrapper;
+      const classes = /\bclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i.exec(token);
+      const wrapper =
+        tag === "div" &&
+        (classes?.[1] ?? classes?.[2] ?? classes?.[3] ?? "")
+          .split(/\s+/)
+          .includes("docs-table-wrap");
+      if (!voidTags.has(tag) && !/\/\s*>$/.test(token)) stack.push({ tag, wrapper, added });
+      return added ? `<div class="docs-table-wrap">${token}` : token;
+    },
+  );
+}
+
 export function createDocsPages(
   input: DocsSiteOptions | (() => DocsSiteOptions | Promise<DocsSiteOptions>),
   stylesheet = DEFAULT_DOCS_STYLESHEET,
@@ -168,7 +214,9 @@ export function createDocsPages(
             </a>
           ) : null;
         const bodyHtml = item
-          ? (item.html ?? renderDocsMarkdown(item.markdown.replace(/^\s*#\s+[^\n]+\r?\n+/, "")))
+          ? wrapDocsTables(
+              item.html ?? renderDocsMarkdown(item.markdown.replace(/^\s*#\s+[^\n]+\r?\n+/, "")),
+            )
           : "";
         const document = (
           <html lang={loc.tag} data-meowtail-page="" {...themeAttributes(theme)}>

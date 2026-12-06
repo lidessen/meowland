@@ -134,6 +134,9 @@ export function readingRules(
       display: block;
       max-width: 100%;
       overflow-x: auto;
+      overflow-wrap: normal;
+      word-break: normal;
+      -webkit-overflow-scrolling: touch;
       border-collapse: collapse;
     }
     ${scope} :where(th, td) {
@@ -141,6 +144,8 @@ export function readingRules(
       border-bottom: ${uiTokens.line.width} solid ${uiTokens.line.divider};
       text-align: start;
       vertical-align: top;
+      overflow-wrap: break-word;
+      word-break: normal;
     }
     ${scope} :where(th) {
       color: ${uiTokens.ink.secondary};

@@ -330,22 +330,47 @@ export const docsStyles = css`
     font-size: ${t.type.label};
     line-height: 1.6;
   }
+  .docs-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 20px 0;
+  }
   .docs-article table,
   .docs-article [data-slot="prose"] table {
     width: 100%;
     border-collapse: collapse;
     margin: 20px 0;
+    overflow-wrap: normal;
+    word-break: normal;
+    font-size: ${t.type.label};
+    line-height: 1.55;
+  }
+  .docs-article .docs-table-wrap > table,
+  .docs-article [data-slot="prose"] .docs-table-wrap > table {
+    display: table;
+    width: 100%;
+    max-width: none;
+    overflow-x: visible;
+    margin: 0;
   }
   .docs-article th,
   .docs-article td,
   .docs-article [data-slot="prose"] th,
   .docs-article [data-slot="prose"] td {
-    padding: 8px 12px;
+    padding: 10px 12px;
     border: 1px solid ${t.line.divider};
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: break-word;
+    word-break: normal;
   }
   .docs-article th,
   .docs-article [data-slot="prose"] th {
     background: ${t.surface.fill};
+    color: ${t.ink.primary};
+    font-weight: ${t.type.weight.semibold};
   }
   .docs-article blockquote,
   .docs-article [data-slot="prose"] blockquote {
@@ -411,6 +436,19 @@ export const docsStyles = css`
     color: ${t.ink.tertiary};
   }
   @media (max-width: 860px) {
+    .docs-article th,
+    .docs-article td,
+    .docs-article [data-slot="prose"] th,
+    .docs-article [data-slot="prose"] td {
+      min-width: 9rem;
+      padding: 8px 10px;
+    }
+    .docs-article th:first-child,
+    .docs-article td:first-child,
+    .docs-article [data-slot="prose"] th:first-child,
+    .docs-article [data-slot="prose"] td:first-child {
+      min-width: 8rem;
+    }
     .docs-layout {
       grid-template-columns: minmax(0, 1fr);
       gap: 24px;

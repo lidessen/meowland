@@ -5,8 +5,19 @@ import { join } from "node:path";
 import { buildSite, meowDocs, type DocsItem } from "meowpress/build";
 
 const items: DocsItem[] = [
-  { slug: "intro", title: "Introduction", group: "Start", markdown: "# Introduction\n\nWelcome." },
-  { slug: "guide", title: "Guide", group: "Start", markdown: "# Guide\n\nRead on." },
+  {
+    slug: "intro",
+    title: "Introduction",
+    group: "Start",
+    markdown: "# Introduction\n\n| Name | Value |\n| --- | --- |\n| One | Two |",
+  },
+  {
+    slug: "guide",
+    title: "Guide",
+    group: "Start",
+    markdown: "# Guide",
+    html: '<table id="raw"><tr><td>Raw</td></tr></table><pre><code><table><tr><td>Example</td></tr></table></code></pre><div class="other docs-table-wrap"><table><tr><td>Existing</td></tr></table></div>',
+  },
 ];
 const home = {
   hero: {
@@ -61,9 +72,20 @@ for (const bilingual of [false, true]) {
         "--ui-line-edge",
         "--ui-surface-raised",
         "--ui-surface-fill",
+        ".docs-table-wrap",
+        "overflow-x:auto",
+        "overflow-wrap:normal",
+        "min-width:9rem",
       ])
         expect(css).toContain(value);
       const intro = await read("docs/intro/index.html");
+      expect(intro).toContain('<div class="docs-table-wrap"><table>');
+      const guide = await read("docs/guide/index.html");
+      expect(guide).toContain('<div class="docs-table-wrap"><table id="raw">');
+      expect(guide).toContain("<pre><code><table><tr><td>Example</td></tr></table></code></pre>");
+      expect(guide).toContain(
+        '<div class="other docs-table-wrap"><table><tr><td>Existing</td></tr></table></div>',
+      );
       expect(intro.match(/<h1/g)).toHaveLength(1);
       expect(intro).toContain('aria-current="page"');
       expect(intro).toContain('href="/docs/guide/"');

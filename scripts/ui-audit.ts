@@ -323,9 +323,12 @@ async function main(): Promise<void> {
             .filter(visible)
             .map((el) => {
               const style = getComputedStyle(el);
+              const range = document.createRange();
+              range.selectNodeContents(el);
+              const textRect = range.getBoundingClientRect();
               return {
                 selector: selector(el),
-                height: el.getBoundingClientRect().height,
+                height: textRect.height > 0 ? textRect.height : el.getBoundingClientRect().height,
                 lineHeight:
                   style.lineHeight === "normal"
                     ? parseFloat(style.fontSize) * 1.4

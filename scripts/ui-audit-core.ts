@@ -7,7 +7,12 @@ export type AuditCategory =
   | "overflow"
   | "contrast"
   | "height-parity"
-  | "interaction";
+  | "interaction"
+  | "overlap"
+  | "clipping"
+  | "wrap"
+  | "structure"
+  | "perf";
 export type AuditSeverity = "error" | "warn";
 export interface ShardSpec {
   index: number;
@@ -63,6 +68,104 @@ export interface HeightParityIssue {
   absDiff: number;
   ratioDiff: number;
   text: string;
+}
+
+export interface SiblingBoxMeasure {
+  parentKey: string;
+  selector: string;
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+  text: string;
+}
+export interface SiblingOverlapIssue {
+  parentKey: string;
+  first: string;
+  second: string;
+  overlapWidth: number;
+  overlapHeight: number;
+  overlapRatio: number;
+  text: string;
+}
+export interface ClipMeasure {
+  selector: string;
+  scrollWidth: number;
+  clientWidth: number;
+  text: string;
+}
+export interface WrapMeasure {
+  selector: string;
+  height: number;
+  lineHeight: number;
+  text: string;
+}
+
+export function findSiblingOverlaps(
+  boxes: readonly SiblingBoxMeasure[],
+  opts: { minOverlapPx?: number; minOverlapRatio?: number } = {},
+): SiblingOverlapIssue[] {
+  const groups = new Map<string, SiblingBoxMeasure[]>();
+  for (const box of boxes) {
+    const group = groups.get(box.parentKey) ?? [];
+    group.push(box);
+    groups.set(box.parentKey, group);
+  }
+  const issues: SiblingOverlapIssue[] = [];
+  for (const [parentKey, group] of groups) {
+    for (let i = 0; i < group.length; i++) {
+      for (let j = i + 1; j < group.length; j++) {
+        const a = group[i]!;
+        const b = group[j]!;
+        const overlapWidth = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+        const overlapHeight = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        const areaA = (a.right - a.left) * (a.bottom - a.top);
+        const areaB = (b.right - b.left) * (b.bottom - b.top);
+        const overlapRatio = (overlapWidth * overlapHeight) / Math.min(areaA, areaB);
+        if (
+          areaA > 0 &&
+          areaB > 0 &&
+          overlapWidth > (opts.minOverlapPx ?? 4) &&
+          overlapHeight > (opts.minOverlapPx ?? 4) &&
+          overlapRatio > (opts.minOverlapRatio ?? 0.05)
+        )
+          issues.push({
+            parentKey,
+            first: a.selector,
+            second: b.selector,
+            overlapWidth,
+            overlapHeight,
+            overlapRatio,
+            text: [a.text, b.text].filter(Boolean).join(" / "),
+          });
+      }
+    }
+  }
+  return issues;
+}
+export function findClippedElements(
+  elements: readonly ClipMeasure[],
+  tolerancePx = 2,
+): ClipMeasure[] {
+  return elements.filter(
+    (element) => element.clientWidth > 0 && element.scrollWidth > element.clientWidth + tolerancePx,
+  );
+}
+export function findAbnormalWraps(
+  elements: readonly WrapMeasure[],
+  maxLinesRatio = 1.9,
+): WrapMeasure[] {
+  return elements.filter(
+    (element) => element.lineHeight > 0 && element.height > element.lineHeight * maxLinesRatio,
+  );
+}
+export function evaluateDomBudget(
+  nodeCount: number,
+  opts: { warnAt?: number; errorAt?: number } = {},
+): AuditSeverity | null {
+  if (nodeCount > (opts.errorAt ?? 5000)) return "error";
+  if (nodeCount > (opts.warnAt ?? 3000)) return "warn";
+  return null;
 }
 
 export function parseShard(spec: string): ShardSpec {
@@ -178,6 +281,11 @@ export function summarizeFindings(
     contrast: 0,
     "height-parity": 0,
     interaction: 0,
+    overlap: 0,
+    clipping: 0,
+    wrap: 0,
+    structure: 0,
+    perf: 0,
   };
   let errorCount = 0;
   let warnCount = 0;

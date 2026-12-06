@@ -5,7 +5,11 @@ import { join, resolve, sep } from "node:path";
 import {
   compositeOver,
   contrastRatio,
+  evaluateDomBudget,
+  findAbnormalWraps,
+  findClippedElements,
   findHeightParityIssues,
+  findSiblingOverlaps,
   parseCssColor,
   parseShard,
   selectShard,
@@ -238,6 +242,127 @@ async function main(): Promise<void> {
           )
         )
           add("overflow", "Document overflows horizontally");
+        const measurements = await auditFrame.evaluate(() => {
+          const selector = (el: Element): string => {
+            const parts: string[] = [];
+            let node: Element | null = el;
+            while (node) {
+              const parent: Element | null = node.parentElement;
+              const siblings = parent
+                ? Array.from(parent.children).filter((child) => child.tagName === node!.tagName)
+                : [];
+              parts.unshift(
+                `${node.tagName.toLowerCase()}:nth-of-type(${siblings.indexOf(node) + 1 || 1})`,
+              );
+              node = parent;
+            }
+            return parts.join(" > ");
+          };
+          const visible = (el: HTMLElement) => {
+            const rect = el.getBoundingClientRect();
+            const style = getComputedStyle(el);
+            return (
+              style.visibility === "visible" &&
+              Number(style.opacity) > 0.1 &&
+              rect.width > 0 &&
+              rect.height > 0
+            );
+          };
+          const text = (el: HTMLElement) => (el.innerText ?? "").trim().slice(0, 120);
+          const parents = new Map<Element, string>();
+          const boxes = Array.from(
+            document.querySelectorAll<HTMLElement>(
+              '[data-slot="card"], [data-slot="grid"], [data-slot="table"]',
+            ),
+          )
+            .filter((el) => {
+              const style = getComputedStyle(el);
+              return (
+                visible(el) &&
+                !!el.parentElement &&
+                !["absolute", "fixed", "sticky"].includes(style.position) &&
+                [style.marginTop, style.marginRight, style.marginBottom, style.marginLeft].every(
+                  (margin) => parseFloat(margin) >= 0,
+                )
+              );
+            })
+            .map((el) => {
+              const parent = el.parentElement!;
+              if (!parents.has(parent)) parents.set(parent, `parent-${parents.size + 1}`);
+              const rect = el.getBoundingClientRect();
+              return {
+                parentKey: parents.get(parent)!,
+                selector: selector(el),
+                left: rect.left,
+                top: rect.top,
+                right: rect.right,
+                bottom: rect.bottom,
+                text: text(el),
+              };
+            });
+          const clips = Array.from(
+            document.querySelectorAll<HTMLElement>(
+              'th, [role="tab"], [data-slot="badge"]:not([data-option-badge-variant="mono"]), button, h1, h2, h3',
+            ),
+          )
+            .filter(
+              (el) =>
+                visible(el) &&
+                !el.closest('[aria-hidden="true"], .sr-only, [data-allow-truncate]') &&
+                (el.tagName !== "BUTTON" || !!text(el)),
+            )
+            .map((el) => ({
+              selector: selector(el),
+              scrollWidth: el.scrollWidth,
+              clientWidth: el.clientWidth,
+              text: text(el),
+            }));
+          const wraps = Array.from(
+            document.querySelectorAll<HTMLElement>('[data-slot="badge"], [role="tab"]'),
+          )
+            .filter(visible)
+            .map((el) => {
+              const style = getComputedStyle(el);
+              return {
+                selector: selector(el),
+                height: el.getBoundingClientRect().height,
+                lineHeight:
+                  style.lineHeight === "normal"
+                    ? parseFloat(style.fontSize) * 1.4
+                    : parseFloat(style.lineHeight),
+                text: text(el),
+              };
+            });
+          return {
+            boxes,
+            clips,
+            wraps,
+            nestedFrames: document.querySelectorAll(
+              '[data-slot="page-frame"] [data-slot="page-frame"]',
+            ).length,
+            nodeCount: document.querySelectorAll("*").length,
+          };
+        });
+        for (const issue of findSiblingOverlaps(measurements.boxes))
+          add("overlap", `Sibling overlap: ${issue.first} and ${issue.second} (${issue.text})`, {
+            ...issue,
+          });
+        for (const issue of findClippedElements(measurements.clips))
+          add("clipping", `Clipped element: ${issue.selector} (${issue.text})`, { ...issue });
+        for (const issue of findAbnormalWraps(measurements.wraps))
+          add("wrap", `Abnormal wrap: ${issue.selector} (${issue.text})`, { ...issue });
+        if (measurements.nestedFrames > 0) add("structure", "Nested PageFrame detected");
+        const severity = evaluateDomBudget(measurements.nodeCount);
+        if (severity)
+          findings.push({
+            target,
+            engine,
+            scheme,
+            viewport,
+            category: "perf",
+            severity,
+            message: `DOM node count: ${measurements.nodeCount}`,
+          });
         const controls = await auditFrame.evaluate(() =>
           Array.from(
             document.querySelectorAll<HTMLElement>('a, button, [role="tab"], [role="button"]'),

@@ -9,14 +9,15 @@ const items: DocsItem[] = [
     slug: "intro",
     title: "Introduction",
     group: "Start",
-    markdown: "# Introduction\n\n| Name | Value |\n| --- | --- |\n| One | Two |",
+    markdown:
+      "# Introduction\n\n| Name | Value |\n| --- | --- |\n| One | Two |\n\n```ts\nconst ready = a < b && b > 0;\n```",
   },
   {
     slug: "guide",
     title: "Guide",
     group: "Start",
     markdown: "# Guide",
-    html: '<table id="raw"><tr><td>Raw</td></tr></table><pre><code><table><tr><td>Example</td></tr></table></code></pre><div class="other docs-table-wrap"><table><tr><td>Existing</td></tr></table></div>',
+    html: '<table id="raw"><tr><td>Raw</td></tr></table><pre><code><table><tr><td>Example</td></tr></table></code></pre><pre><code class="language-sh">echo &quot;ok&quot; &amp;&amp; true</code></pre><pre><code class="language-unknown">raw text</code></pre><div class="other docs-table-wrap"><table><tr><td>Existing</td></tr></table></div>',
   },
 ];
 const home = {
@@ -76,11 +77,20 @@ for (const bilingual of [false, true]) {
         "overflow-x:auto",
         "overflow-wrap:normal",
         "min-width:9rem",
+        "--meowtail-code-token-keyword:var(--code-highlight-keyword)",
       ])
         expect(css).toContain(value);
       const intro = await read("docs/intro/index.html");
       expect(intro).toContain('<div class="docs-table-wrap"><table>');
+      expect(intro).toContain('<span style="color:var(--meowtail-code-token-');
+      expect(intro).toContain("&lt;");
+      expect(intro).toContain("&amp;&amp;");
       const guide = await read("docs/guide/index.html");
+      expect(guide).toContain(
+        '<code class="language-sh"><span style="color:var(--meowtail-code-token-',
+      );
+      expect(guide).toContain("&amp;&amp;");
+      expect(guide).toContain('<pre><code class="language-unknown">raw text</code></pre>');
       expect(guide).toContain('<div class="docs-table-wrap"><table id="raw">');
       expect(guide).toContain("<pre><code><table><tr><td>Example</td></tr></table></code></pre>");
       expect(guide).toContain(

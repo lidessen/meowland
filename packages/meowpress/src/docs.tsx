@@ -1,7 +1,7 @@
 import { themeAttributes } from "meowcss";
 import { createRuntime, h, Fragment } from "meowjsx";
 import { renderToHtmlWithRuntime } from "meowjsx/web";
-import { Button, Prose, createMeowtail } from "meowtail";
+import { Button, Prose, createMeowtail, highlightCode } from "meowtail";
 import { GithubIcon } from "meowtail/icons";
 import { meowSite, type ResolvedSiteConfig, type SiteConfig } from "./build";
 import { DEFAULT_DOCS_STYLESHEET, docsTheme } from "./docs-theme";
@@ -109,6 +109,66 @@ export function renderDocsMarkdown(markdown: string): string {
   return Bun.markdown.html(markdown, { tagFilter: true });
 }
 
+function escapeHtml(text: string): string {
+  return text.replace(
+    /[&<>"']/g,
+    (character) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]!,
+  );
+}
+
+async function highlightDocsCodeBlocks(html: string): Promise<string> {
+  const blocks = /<pre([^>]*)><code([^>]*)>([\s\S]*?)<\/code><\/pre>/gi;
+  let result = "";
+  let end = 0;
+  for (const match of html.matchAll(blocks)) {
+    result += html.slice(end, match.index);
+    end = match.index + match[0].length;
+    const language = /\bclass\s*=\s*"[^"]*?\blanguage-([a-z0-9_+-]+)(?=\s|"|$)/i.exec(match[2]!);
+    if (!language) {
+      result += match[0];
+      continue;
+    }
+    const decoded = match[3]!.replace(
+      /&(?:lt|gt|amp|quot|#39|#x27|#34|#\d+|#x[0-9a-f]+);/gi,
+      (entity) => {
+        const named: Record<string, string> = {
+          "&lt;": "<",
+          "&gt;": ">",
+          "&amp;": "&",
+          "&quot;": '"',
+        };
+        const lower = entity.toLowerCase();
+        if (named[lower]) return named[lower];
+        const value = lower.startsWith("&#x")
+          ? Number.parseInt(lower.slice(3, -1), 16)
+          : Number.parseInt(lower.slice(2, -1), 10);
+        return value <= 0x10ffff ? String.fromCodePoint(value) : entity;
+      },
+    );
+    const spans = await highlightCode(decoded, language[1]);
+    if (!spans) {
+      result += match[0];
+      continue;
+    }
+    const content = spans
+      .map((span) => {
+        const text = escapeHtml(span.text);
+        if (!span.color && !span.fontStyle) return text;
+        const styles = [
+          span.color && `color:${span.color}`,
+          (span.fontStyle ?? 0) & 1 ? "font-style:italic" : "",
+          (span.fontStyle ?? 0) & 2 ? "font-weight:bold" : "",
+          (span.fontStyle ?? 0) & 4 ? "text-decoration:underline" : "",
+        ].filter(Boolean);
+        return `<span style="${styles.join(";")}">${text}</span>`;
+      })
+      .join("");
+    result += `<pre${match[1]}><code${match[2]}>${content}</code></pre>`;
+  }
+  return result + html.slice(end);
+}
+
 function wrapDocsTables(html: string): string {
   const stack: { tag: string; wrapper: boolean; added: boolean }[] = [];
   const voidTags = new Set([
@@ -183,7 +243,7 @@ export function createDocsPages(
       const title = loc.title ?? site.name;
       const nav = loc.nav ?? options.nav ?? [];
       const footer = loc.footer ?? options.footer;
-      const render = (item?: DocsItem) => {
+      const render = async (item?: DocsItem) => {
         const path = pathFor(loc, item?.slug);
         const depth = path ? path.split("/").length : 0;
         const url = sitePageUrl(path);
@@ -214,8 +274,10 @@ export function createDocsPages(
             </a>
           ) : null;
         const bodyHtml = item
-          ? wrapDocsTables(
-              item.html ?? renderDocsMarkdown(item.markdown.replace(/^\s*#\s+[^\n]+\r?\n+/, "")),
+          ? await highlightDocsCodeBlocks(
+              wrapDocsTables(
+                item.html ?? renderDocsMarkdown(item.markdown.replace(/^\s*#\s+[^\n]+\r?\n+/, "")),
+              ),
             )
           : "";
         const document = (
@@ -409,7 +471,7 @@ export function createDocsPages(
       pages.push({
         path: pathFor(loc),
         title,
-        html: render(),
+        html: await render(),
         markdown:
           loc.home.markdown ?? `# ${loc.home.hero.title ?? title}\n\n${loc.home.hero.subtitle}\n`,
         description: loc.description,
@@ -419,7 +481,7 @@ export function createDocsPages(
         pages.push({
           path: pathFor(loc, item.slug),
           title: item.title,
-          html: render(item),
+          html: await render(item),
           markdown: item.markdown,
           description: item.description,
           group: item.group,

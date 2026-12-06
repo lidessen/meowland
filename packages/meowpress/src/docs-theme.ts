@@ -316,6 +316,17 @@ export const docsStyles = css`
   }
   .docs-article pre,
   .docs-article [data-slot="prose"] pre {
+    --meowtail-code-foreground: ${t.ink.primary};
+    --meowtail-code-background: ${t.surface.raised};
+    --meowtail-code-token-constant: var(--code-highlight-constant);
+    --meowtail-code-token-string: var(--code-highlight-string);
+    --meowtail-code-token-comment: var(--code-highlight-comment);
+    --meowtail-code-token-keyword: var(--code-highlight-keyword);
+    --meowtail-code-token-parameter: var(--code-highlight-parameter);
+    --meowtail-code-token-function: var(--code-highlight-function);
+    --meowtail-code-token-string-expression: var(--code-highlight-string-expression);
+    --meowtail-code-token-punctuation: var(--code-highlight-punctuation);
+    --meowtail-code-token-link: var(--code-highlight-link);
     background: ${t.surface.raised};
     border: 1px solid ${t.line.edge};
     border-radius: 10px;

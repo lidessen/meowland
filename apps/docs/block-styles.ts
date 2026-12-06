@@ -230,6 +230,7 @@ export const blockStyles = css`
     width: 100% !important;
     height: auto;
     max-width: none;
+    border-radius: 0;
   }
   .docs-block[data-fullscreen="true"] .docs-block-frame {
     height: 100% !important;
@@ -261,6 +262,7 @@ export const blockStyles = css`
     position: relative;
     width: 100%;
     max-width: 100%;
+    border-radius: ${uiTokens.radius.card};
     background: linear-gradient(
       110deg,
       ${uiTokens.surface.fill},
@@ -269,6 +271,10 @@ export const blockStyles = css`
     );
     background-size: 200% 100%;
     animation: docs-frame-shimmer ${uiTokens.motion.sweep} linear infinite;
+  }
+  .docs-block-window:has(> .docs-block-frame[data-frame-ready]) {
+    background: none;
+    animation: none;
   }
   .docs-block-frame {
     display: block;

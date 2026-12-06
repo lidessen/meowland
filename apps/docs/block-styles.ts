@@ -190,21 +190,49 @@ export const blockStyles = css`
   body[data-docs-block-fullscreen="true"] {
     overflow: hidden;
   }
+  .docs-block-fullscreen-bar,
+  .docs-block-fullscreen-bar[hidden] {
+    display: none;
+  }
   .docs-block[data-fullscreen="true"] .docs-block-stage {
     position: fixed;
     inset: 0;
     z-index: 60;
-    display: block;
+    display: flex;
+    flex-direction: column;
     padding: 0;
     background: ${uiTokens.surface.canvas};
   }
+  .docs-block[data-fullscreen="true"] .docs-block-fullscreen-bar:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex: 0 0 auto;
+    min-height: 44px;
+    padding: calc(6px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px))
+      6px max(12px, env(safe-area-inset-left, 0px));
+    border-bottom: ${uiTokens.line.width} solid ${uiTokens.line.edge};
+    background: ${uiTokens.surface.raised};
+  }
+  .docs-block-fullscreen-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: ${uiTokens.ink.secondary};
+    font: ${uiTokens.type.weight.medium} ${uiTokens.type.label} / ${uiTokens.type.line.label}
+      ${uiTokens.type.sans};
+  }
   .docs-block[data-fullscreen="true"] .docs-block-window {
+    flex: 1 1 auto;
+    min-height: 0;
     width: 100% !important;
-    height: 100dvh;
+    height: auto;
     max-width: none;
   }
   .docs-block[data-fullscreen="true"] .docs-block-frame {
-    height: 100dvh !important;
+    height: 100% !important;
     max-height: none;
     border: 0;
     border-radius: 0;
@@ -213,10 +241,8 @@ export const blockStyles = css`
     display: none;
   }
   .docs-block-fullscreen-exit {
-    position: fixed;
-    top: calc(${uiTokens.space.group} + env(safe-area-inset-top, 0px));
-    right: calc(${uiTokens.space.group} + env(safe-area-inset-right, 0px));
-    z-index: 70;
+    position: static;
+    flex-shrink: 0;
     display: inline-flex;
     align-items: center;
     gap: 6px;

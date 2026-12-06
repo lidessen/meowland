@@ -362,6 +362,18 @@ export function BlockViewer({
         </div>
         <TabsPanel value="preview" className="docs-block-panel">
           <div className="docs-block-stage" data-block-stage="">
+            <div className="docs-block-fullscreen-bar" data-block-fullscreen-bar="" hidden>
+              <span className="docs-block-fullscreen-title">{block.title}</span>
+              <button
+                className="docs-block-fullscreen-exit"
+                type="button"
+                data-block-action="exit-fullscreen"
+                hidden
+              >
+                <IconSource source={Minimize} size={14} />
+                <span>Exit full screen</span>
+              </button>
+            </div>
             <div className="docs-block-window" data-block-window="">
               <iframe
                 className="docs-block-frame"
@@ -381,15 +393,6 @@ export function BlockViewer({
                 hidden
               />
             </div>
-            <button
-              className="docs-block-fullscreen-exit"
-              type="button"
-              data-block-action="exit-fullscreen"
-              hidden
-            >
-              <IconSource source={Minimize} size={14} />
-              <span>Exit full screen</span>
-            </button>
           </div>
         </TabsPanel>
         <TabsPanel value="code" className="docs-block-panel">
@@ -521,6 +524,7 @@ export const BLOCK_VIEWER = `(() => {
     const frame = block.querySelector(".docs-block-frame");
     const handle = block.querySelector("[data-block-handle]");
     const fullscreen = block.querySelector('[data-block-action="fullscreen"]');
+    const fullscreenBar = block.querySelector("[data-block-fullscreen-bar]");
     const exitFullscreen = block.querySelector('[data-block-action="exit-fullscreen"]');
     const setFullscreen = (next) => {
       if (next) {
@@ -529,11 +533,13 @@ export const BLOCK_VIEWER = `(() => {
         activateFrame(frame);
         block.setAttribute("data-fullscreen", "true");
         document.body.setAttribute("data-docs-block-fullscreen", "true");
+        if (fullscreenBar) fullscreenBar.hidden = false;
         if (exitFullscreen) { exitFullscreen.hidden = false; exitFullscreen.focus(); }
       } else {
         const restoreFocus = block.contains(document.activeElement);
         block.removeAttribute("data-fullscreen");
         document.body.removeAttribute("data-docs-block-fullscreen");
+        if (fullscreenBar) fullscreenBar.hidden = true;
         if (exitFullscreen) exitFullscreen.hidden = true;
         if (restoreFocus) fullscreen?.focus();
       }

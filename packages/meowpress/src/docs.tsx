@@ -106,7 +106,27 @@ const assetHref = (value: string, depth: number) => {
   return `${depth === 0 ? "./" : "../".repeat(depth)}${clean}`;
 };
 export function renderDocsMarkdown(markdown: string): string {
-  return Bun.markdown.html(markdown, { tagFilter: true });
+  const used = new Set<string>();
+  return Bun.markdown
+    .html(markdown, { tagFilter: true })
+    .replace(
+      /<pre\b[^>]*>[\s\S]*?<\/pre>|<h([1-6])>([\s\S]*?)<\/h\1>/gi,
+      (whole, level: string | undefined, content: string | undefined) => {
+        if (!level || !content) return whole;
+        const base =
+          content
+            .replace(/<[^>]*>/g, "")
+            .toLowerCase()
+            .replace(/&[^;]+;/g, "")
+            .replace(/[^\p{L}\p{N}\s-]/gu, "")
+            .trim()
+            .replace(/\s+/g, "-") || "section";
+        let id = base;
+        for (let suffix = 1; used.has(id); suffix++) id = `${base}-${suffix}`;
+        used.add(id);
+        return `<h${level} id="${id}">${content}</h${level}>`;
+      },
+    );
 }
 
 function escapeHtml(text: string): string {
@@ -125,8 +145,10 @@ async function highlightDocsCodeBlocks(html: string): Promise<string> {
     result += html.slice(end, match.index);
     end = match.index + match[0].length;
     const language = /\bclass\s*=\s*"[^"]*?\blanguage-([a-z0-9_+-]+)(?=\s|"|$)/i.exec(match[2]!);
+    const wrap = (block: string) =>
+      `<div class="docs-code-block"><div class="docs-code-bar"><span class="docs-code-lang">${language?.[1]?.toLowerCase() ?? "text"}</span><button type="button" class="docs-code-copy" aria-label="Copy code">Copy</button></div>${block}</div>`;
     if (!language) {
-      result += match[0];
+      result += wrap(match[0]);
       continue;
     }
     const decoded = match[3]!.replace(
@@ -148,7 +170,7 @@ async function highlightDocsCodeBlocks(html: string): Promise<string> {
     );
     const spans = await highlightCode(decoded, language[1]);
     if (!spans) {
-      result += match[0];
+      result += wrap(match[0]);
       continue;
     }
     const content = spans
@@ -164,9 +186,28 @@ async function highlightDocsCodeBlocks(html: string): Promise<string> {
         return `<span style="${styles.join(";")}">${text}</span>`;
       })
       .join("");
-    result += `<pre${match[1]}><code${match[2]}>${content}</code></pre>`;
+    result += wrap(`<pre${match[1]}><code${match[2]}>${content}</code></pre>`);
   }
   return result + html.slice(end);
+}
+
+function extractDocsToc(html: string): { level: number; id: string; text: string }[] {
+  const entities: Record<string, string> = {
+    "&amp;": "&",
+    "&lt;": "<",
+    "&gt;": ">",
+    "&quot;": '"',
+    "&#39;": "'",
+  };
+  return [...html.matchAll(/<h([23])[^>]*\bid="([^"]+)"[^>]*>([\s\S]*?)<\/h\1>/gi)].map(
+    (match) => ({
+      level: Number(match[1]),
+      id: match[2]!,
+      text: match[3]!
+        .replace(/<[^>]*>/g, "")
+        .replace(/&(?:amp|lt|gt|quot|#39);/g, (entity) => entities[entity]!),
+    }),
+  );
 }
 
 function wrapDocsTables(html: string): string {
@@ -280,6 +321,26 @@ export function createDocsPages(
               ),
             )
           : "";
+        const toc = extractDocsToc(bodyHtml);
+        const sidebarGroups = groups.map((group) => (
+          <section className="docs-sidebar-group">
+            <h2 className="docs-sidebar-heading">{loc.groups?.[group] ?? group}</h2>
+            <ul className="docs-sidebar-list">
+              {items
+                .filter((entry) => entry.group === group)
+                .map((entry) => (
+                  <li>
+                    <a
+                      href={urlFor(loc, entry.slug)}
+                      aria-current={entry === item ? "page" : undefined}
+                    >
+                      {entry.title}
+                    </a>
+                  </li>
+                ))}
+            </ul>
+          </section>
+        ));
         const document = (
           <html lang={loc.tag} data-meowtail-page="" {...themeAttributes(theme)}>
             <head>
@@ -287,6 +348,20 @@ export function createDocsPages(
               <meta name="viewport" content="width=device-width, initial-scale=1" />
               <meta
                 name="description"
+                content={item?.description ?? loc.description ?? site.description}
+              />
+              <meta property="og:type" content={item ? "article" : "website"} />
+              <meta property="og:site_name" content={title} />
+              <meta property="og:title" content={item ? `${item.title} · ${title}` : title} />
+              <meta
+                property="og:description"
+                content={item?.description ?? loc.description ?? site.description}
+              />
+              {site.url ? <meta property="og:url" content={`${site.url}${url}`} /> : null}
+              <meta name="twitter:card" content="summary" />
+              <meta name="twitter:title" content={item ? `${item.title} · ${title}` : title} />
+              <meta
+                name="twitter:description"
                 content={item?.description ?? loc.description ?? site.description}
               />
               <link rel="stylesheet" href={`${"../".repeat(depth)}${stylesheet}`} />
@@ -344,27 +419,13 @@ export function createDocsPages(
                 </div>
               </header>
               {item ? (
-                <main className="docs-layout">
+                <main className="docs-layout" data-has-toc={toc.length >= 2 ? "true" : undefined}>
                   <aside className="docs-sidebar" aria-label={labels.sidebarTitle}>
-                    {groups.map((group) => (
-                      <section className="docs-sidebar-group">
-                        <h2 className="docs-sidebar-heading">{loc.groups?.[group] ?? group}</h2>
-                        <ul className="docs-sidebar-list">
-                          {items
-                            .filter((entry) => entry.group === group)
-                            .map((entry) => (
-                              <li>
-                                <a
-                                  href={urlFor(loc, entry.slug)}
-                                  aria-current={entry === item ? "page" : undefined}
-                                >
-                                  {entry.title}
-                                </a>
-                              </li>
-                            ))}
-                        </ul>
-                      </section>
-                    ))}
+                    <details className="docs-sidebar-mobile">
+                      <summary className="docs-sidebar-toggle">{labels.sidebarTitle}</summary>
+                      <div className="docs-sidebar-body">{sidebarGroups}</div>
+                    </details>
+                    <div className="docs-sidebar-desktop">{sidebarGroups}</div>
                   </aside>
                   <article className="docs-article">
                     <header className="docs-article-header">
@@ -383,6 +444,18 @@ export function createDocsPages(
                       {pager(items[itemIndex + 1], true)}
                     </nav>
                   </article>
+                  {toc.length >= 2 ? (
+                    <aside className="docs-toc" aria-label="On this page">
+                      <h2 className="docs-toc-heading">On this page</h2>
+                      <ul className="docs-toc-list">
+                        {toc.map((entry) => (
+                          <li data-level={String(entry.level)}>
+                            <a href={`#${entry.id}`}>{entry.text}</a>
+                          </li>
+                        ))}
+                      </ul>
+                    </aside>
+                  ) : null}
                 </main>
               ) : (
                 <main className="docs-home">
@@ -397,7 +470,15 @@ export function createDocsPages(
                     <h1>{loc.home.hero.title ?? title}</h1>
                     <p className="docs-hero-lead">{loc.home.hero.subtitle}</p>
                     {loc.home.hero.install ? (
-                      <pre className="docs-install">{loc.home.hero.install}</pre>
+                      <div className="docs-code-block">
+                        <div className="docs-code-bar">
+                          <span className="docs-code-lang">sh</span>
+                          <button type="button" className="docs-code-copy" aria-label="Copy code">
+                            Copy
+                          </button>
+                        </div>
+                        <pre className="docs-install">{loc.home.hero.install}</pre>
+                      </div>
                     ) : null}
                     <div className="docs-hero-actions">
                       {loc.home.hero.actions?.map((action) =>
@@ -466,7 +547,12 @@ export function createDocsPages(
             </body>
           </html>
         );
-        return `<!doctype html>\n${renderToHtmlWithRuntime(createRuntime({ plugins: [createMeowtail()] }), document)}`;
+        const rendered = renderToHtmlWithRuntime(
+          createRuntime({ plugins: [createMeowtail()] }),
+          document,
+        );
+        const copyScript = `<script>document.addEventListener("click",async(event)=>{const button=event.target.closest(".docs-code-copy");if(!button)return;const pre=button.closest(".docs-code-block")?.querySelector("pre");if(!pre||!navigator.clipboard?.writeText)return;await navigator.clipboard.writeText(pre.textContent??"");button.textContent="Copied";setTimeout(()=>{button.textContent="Copy"},1500)});</script>`;
+        return `<!doctype html>\n${rendered.includes('class="docs-code-copy"') ? rendered.replace("</body>", `${copyScript}</body>`) : rendered}`;
       };
       pages.push({
         path: pathFor(loc),

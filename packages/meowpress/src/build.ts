@@ -45,7 +45,13 @@ import {
 } from "./site";
 import { loadSkills, type Skill } from "./skills";
 import { contentRoute, reportedPath, translationReport } from "./translations";
-import { sitePageFile, sitePageMarkdownFile, type SitePage, type SitePageProvider } from "./pages";
+import {
+  sitePageFile,
+  sitePageMarkdownFile,
+  sitePageUrl,
+  type SitePage,
+  type SitePageProvider,
+} from "./pages";
 import { publishSite, validateBuildDestination, validateOutputDirectory } from "./output";
 
 /** The output path of a skill page, below the tree of the locale that renders it. */
@@ -228,6 +234,7 @@ async function buildStaticHtmlFromEntrypoints(
   entrypoints: string[],
   generatedDirectory: string,
   outputDirectory: string,
+  cleanEmptyScripts: boolean,
 ): Promise<void> {
   const result = await Bun.build({
     entrypoints,
@@ -243,6 +250,26 @@ async function buildStaticHtmlFromEntrypoints(
     throw new Error(
       ["Unable to build site static HTML", ...result.logs.map((log) => log.message)].join("\n"),
     );
+  const emptyScripts: string[] = [];
+  for (const output of result.outputs) {
+    if (
+      cleanEmptyScripts &&
+      output.path.endsWith(".js") &&
+      !(await readFile(output.path, "utf8")).trim()
+    ) {
+      emptyScripts.push(basename(output.path).replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      await rm(output.path, { force: true });
+    }
+  }
+  if (emptyScripts.length) {
+    const scripts = new RegExp(
+      `<script\\b[^>]*\\bsrc="[^"]*\\/?(?:${emptyScripts.join("|")})"[^>]*><\\/script>`,
+      "g",
+    );
+    for (const output of result.outputs)
+      if (output.path.endsWith(".html"))
+        await writeFile(output.path, (await readFile(output.path, "utf8")).replace(scripts, ""));
+  }
   // Bun writes legacy :-webkit-any()/:-moz-any() copies of every :is() rule; Safari misreads them.
   for (const output of result.outputs)
     if (output.path.endsWith(".css"))
@@ -703,7 +730,12 @@ async function writeSite(config: ResolvedSiteConfig, generatedDirectory: string)
     "utf8",
   );
   await writeAssets(generatedDirectory, config.content, "assets");
-  await buildStaticHtmlFromEntrypoints(entrypoints, generatedDirectory, config.outputDirectory);
+  await buildStaticHtmlFromEntrypoints(
+    entrypoints,
+    generatedDirectory,
+    config.outputDirectory,
+    !!pages,
+  );
   if (pages) await writeConsumerMarkdown(config.outputDirectory, pages);
   await writeAssets(config.outputDirectory, config.content, "posts/assets");
   const full = pages ? llmFullText(config.site, pages, config.agentGuide, rootLocale) : undefined;
@@ -717,6 +749,28 @@ async function writeSite(config: ResolvedSiteConfig, generatedDirectory: string)
     ...(full === undefined ? [] : ([["llms-full.txt", full]] as [string, string][])),
     ["agents.md", agentMarkdown(posts, thoughts, config.site, pages, mappedSections, rootLocale)],
   ];
+  if (config.site.url) {
+    const paths = pages
+      ? pages.map((page) => sitePageUrl(page.path))
+      : entrypoints
+          .map((entry) => relative(generatedDirectory, entry).replaceAll("\\", "/"))
+          .filter((path) => path.endsWith(".html") && !path.endsWith("404.html"))
+          .map((path) => sitePageUrl(path.replace(/(?:^|\/)index\.html$/, "")));
+    const escapeXml = (value: string) =>
+      value.replace(
+        /[&<>"']/g,
+        (character) =>
+          ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[character]!,
+      );
+    const urls = [...new Set(paths.map((path) => `${config.site.url}${path}`))].sort();
+    indexes.push(
+      ["robots.txt", `User-agent: *\nAllow: /\nSitemap: ${config.site.url}/sitemap.xml\n`],
+      [
+        "sitemap.xml",
+        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((url) => `<url><loc>${escapeXml(url)}</loc></url>`).join("")}</urlset>\n`,
+      ],
+    );
+  }
   // A target locale gets its own agent indexes next to the pages it publishes. A consumer that
   // owns the site map owns its indexes too, so no locale tree is written for it.
   if (!pages) {

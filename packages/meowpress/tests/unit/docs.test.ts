@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildSite, meowDocs, type DocsItem } from "meowpress/build";
@@ -9,8 +9,9 @@ const items: DocsItem[] = [
     slug: "intro",
     title: "Introduction",
     group: "Start",
+    description: "Get started",
     markdown:
-      "# Introduction\n\n| Name | Value |\n| --- | --- |\n| One | Two |\n\n```ts\nconst ready = a < b && b > 0;\n```",
+      "# Introduction\n\n## Install\n\n### Options\n\n| Name | Value |\n| --- | --- |\n| One | Two |\n\n```ts\nconst ready = a < b && b > 0;\n```",
   },
   {
     slug: "guide",
@@ -23,6 +24,7 @@ const items: DocsItem[] = [
 const home = {
   hero: {
     subtitle: "Documentation",
+    install: "bun add example",
     actions: [{ label: "Start", href: "/docs/intro/", variant: "primary" as const }],
   },
 };
@@ -69,6 +71,10 @@ for (const bilingual of [false, true]) {
       expect(cssHref).toBeDefined();
       const css = await read(cssHref!);
       for (const value of [
+        "scroll-margin-top:80px",
+        ".docs-sidebar-mobile",
+        ".docs-code-copy",
+        ".docs-toc",
         ".docs-directory-list",
         "--ui-line-edge",
         "--ui-surface-raised",
@@ -81,11 +87,39 @@ for (const bilingual of [false, true]) {
       ])
         expect(css).toContain(value);
       const intro = await read("docs/intro/index.html");
+      for (const value of [
+        'property="og:title" content="Introduction · Example"',
+        'property="og:description" content="Get started"',
+        'property="og:url" content="https://example.com/docs/intro/"',
+        'name="twitter:card" content="summary"',
+        '<details class="docs-sidebar-mobile"',
+        'class="docs-sidebar-desktop"',
+        'class="docs-code-block"',
+        'class="docs-code-lang"',
+        'class="docs-code-copy"',
+        "navigator.clipboard",
+        '<aside class="docs-toc"',
+        'href="#install"',
+        'href="#options"',
+      ])
+        expect(intro).toContain(value);
+      expect(homeHtml).toContain('class="docs-code-copy"');
+      expect(homeHtml).not.toContain('class="docs-toc"');
+      const sitemap = await read("sitemap.xml");
+      expect(sitemap).toContain("https://example.com/docs/intro/");
+      expect(sitemap).toContain("https://example.com/docs/guide/");
+      expect(await read("robots.txt")).toContain("https://example.com/sitemap.xml");
+      const files = await readdir(output, { recursive: true });
+      for (const file of files.filter((name) => name.endsWith(".js"))) {
+        expect((await stat(join(output, file))).size).toBeGreaterThan(0);
+      }
+      expect(intro).not.toMatch(/<script type="module"/);
       expect(intro).toContain('<div class="docs-table-wrap"><table>');
       expect(intro).toContain('<span style="color:var(--meowtail-code-token-');
       expect(intro).toContain("&lt;");
       expect(intro).toContain("&amp;&amp;");
       const guide = await read("docs/guide/index.html");
+      expect(guide).not.toContain('class="docs-toc"');
       expect(guide).toContain(
         '<code class="language-sh"><span style="color:var(--meowtail-code-token-',
       );

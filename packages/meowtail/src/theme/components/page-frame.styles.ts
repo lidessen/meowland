@@ -143,4 +143,13 @@ export const pageFrameStyles = css`
   ${pageFramePartRefs.root}[${pageFrameOptions.attribute("variant")}="inset"] > :where(${pageFramePartRefs.toolbar}, ${pageFramePartRefs.header}, ${pageFramePartRefs.notice}, ${pageFramePartRefs.footer}) {
     padding-inline: ${uiTokens.space.group};
   }
+  :where(${pageFramePartRefs.root}) ${pageFramePartRefs.root} {
+    height: auto;
+    overflow: visible;
+    padding: 0;
+  }
+  :where(${pageFramePartRefs.root}) ${pageFramePartRefs.root} > ${pageFramePartRefs.body} {
+    flex: 0 0 auto;
+    overflow: visible;
+  }
 `;

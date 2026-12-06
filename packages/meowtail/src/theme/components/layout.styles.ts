@@ -19,6 +19,9 @@ export const layoutStyles = css`
 :where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}, ${containerPartRefs.root}) > * {
   min-width: 0;
 }
+:where(${stackPartRefs.root}) > * {
+  flex-shrink: 0;
+}
 /* The gap owns the spacing between children; a plain paragraph's or heading's browser margin
    would add to it. Component parts keep the margins their own fragments give them. */
 :where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root})

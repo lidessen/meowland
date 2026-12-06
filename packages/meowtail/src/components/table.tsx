@@ -100,7 +100,7 @@ export interface TableProps extends Props {
   className?: Props["className"];
 }
 
-const defaultMinWidth = 80;
+const defaultMinWidth = 120;
 const selectColumnWidth = 44;
 
 function sortFor(column: TableColumn, current: TableSort | undefined): TableSort | undefined {

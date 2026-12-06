@@ -576,7 +576,7 @@ export const promptInputStyles = css`
   ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] > ${promptInputPartRefs.surface} {
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
+    align-items: center;
     gap: 4px ${uiTokens.space.group};
     padding: 6px;
     border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
@@ -660,12 +660,41 @@ export const promptInputStyles = css`
     color: ${uiTokens.ink.tertiary};
     font-size: ${uiTokens.type.caption};
   }
-  /* In a narrow container the choices take a quiet row under the text. */
-  @container (max-width: 480px) {
-    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.trailing}:has(${choiceSelectPartRefs.trigger}:not([hidden])) {
+  @media (pointer: coarse) {
+    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] ${promptInputPartRefs.trailing} {
+      min-height: 44px;
+    }
+  }
+
+  /* Give the draft a full row when trailing controls are present in a narrow container. */
+  @container prompt-input (max-width: 480px) {
+    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] > ${promptInputPartRefs.surface}:has(> ${promptInputPartRefs.actions} > ${promptInputPartRefs.trailing}:not(:empty)) {
+      align-items: center;
+      gap: 4px ${uiTokens.space.group};
+      padding: 10px 10px 8px 12px;
+      border-radius: ${uiTokens.radius.xl};
+    }
+    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] > ${promptInputPartRefs.surface}:has(> ${promptInputPartRefs.actions} > ${promptInputPartRefs.trailing}:not(:empty)) ${promptInputPartRefs.input} {
+      order: 1;
       flex: 1 0 100%;
+      padding: 2px 4px 4px;
+      min-height: 36px;
+    }
+    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] > ${promptInputPartRefs.surface}:has(> ${promptInputPartRefs.actions} > ${promptInputPartRefs.trailing}:not(:empty)) ${promptInputPartRefs.trailing} {
+      order: 3;
+      flex: 1 1 auto;
+      justify-content: flex-start;
+      margin-inline-start: 0;
       max-width: none;
-      order: 5;
+      min-height: 36px;
+    }
+    ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] > ${promptInputPartRefs.surface}:has(> ${promptInputPartRefs.actions} > ${promptInputPartRefs.trailing}:not(:empty)) ${promptInputPartRefs.submit} {
+      order: 4;
+      margin-inline-start: auto;
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      min-height: 36px;
     }
   }
 

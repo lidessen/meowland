@@ -1,5 +1,6 @@
 import { css, parts } from "meowcss/meowjsx";
 import { chatTokens, uiTokens } from "../tokens";
+import { promptInputOptions } from "../../chat/prompt-input.options";
 
 import type { PromptInput } from "../../chat/prompt-input";
 import type { ComposerPanel } from "../../chat/composer-panel";
@@ -29,6 +30,14 @@ export const composerPanelStyles = css`
   ${composerPanelPartRefs.surface}[data-slot] > ${promptInputPartRefs.root} > ${promptInputPartRefs.surface}:focus-within {
     border-color: ${uiTokens.line.control};
   }
+  ${composerPanelPartRefs.surface}[data-slot] > ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] > ${promptInputPartRefs.surface} {
+    padding: 6px 8px 6px 12px;
+  }
+  @container prompt-input (max-width: 480px) {
+    ${composerPanelPartRefs.surface}[data-slot] > ${promptInputPartRefs.root}[${promptInputOptions.attribute("layout")}="bar"] > ${promptInputPartRefs.surface}:has(> ${promptInputPartRefs.actions} > ${promptInputPartRefs.trailing}:not(:empty)) {
+      padding: 10px 10px 8px 12px;
+    }
+  }
   ${composerPanelPartRefs.meta} {
     min-width: 0;
     padding: 2px 8px 0;
@@ -45,6 +54,15 @@ export const composerPanelStyles = css`
     }
     ${composerPanelPartRefs.surface}[data-slot] ${promptInputPartRefs.root}[data-slot] ${promptInputPartRefs.input} {
       min-height: 44px;
+    }
+    @container prompt-input (max-width: 480px) {
+      ${composerPanelPartRefs.surface}[data-slot] ${promptInputPartRefs.root}[data-slot][${promptInputOptions.attribute("layout")}="bar"] > ${promptInputPartRefs.surface}:has(> ${promptInputPartRefs.actions} > ${promptInputPartRefs.trailing}:not(:empty)) ${promptInputPartRefs.input} {
+        min-height: 36px;
+      }
+      ${composerPanelPartRefs.surface}[data-slot] ${promptInputPartRefs.root}[data-slot][${promptInputOptions.attribute("layout")}="bar"] > ${promptInputPartRefs.surface}:has(> ${promptInputPartRefs.actions} > ${promptInputPartRefs.trailing}:not(:empty)) ${promptInputPartRefs.submit} {
+        min-width: 36px;
+        min-height: 36px;
+      }
     }
   }
 `;

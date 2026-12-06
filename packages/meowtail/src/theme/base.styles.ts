@@ -30,6 +30,32 @@ export const textEntry = [
 ].join(", ");
 
 export const foundationStyles = css`
+  @media (max-width: 640px) {
+    :where([data-meowcss-theme="meowtail"], :scope[data-meowcss-theme="meowtail"]) {
+      ${uiTokens.space.panel.name}: 16px;
+      ${uiTokens.space.section.name}: 16px;
+      ${uiTokens.space.pageInline.name}: 16px;
+      ${uiTokens.space.pageBlock.name}: 20px;
+      ${uiTokens.space.insetInline.name}: 14px;
+      ${uiTokens.space.insetBlock.name}: 10px;
+      ${uiTokens.type.pageTitle.name}: 22px;
+      ${uiTokens.type.line.pageTitle.name}: 28px;
+      ${uiTokens.type.heading.name}: 18px;
+      ${uiTokens.type.line.heading.name}: 24px;
+      ${uiTokens.type.hero.name}: 30px;
+      ${uiTokens.type.line.hero.name}: 36px;
+      ${uiTokens.type.readingSize.name}: 15px;
+      ${uiTokens.type.line.reading.name}: 24px;
+      ${uiTokens.radius.dialog.name}: 16px;
+      ${uiTokens.radius.panel.name}: 12px;
+    }
+  }
+  @media (max-width: 640px) and (pointer: coarse) {
+    :where([data-meowcss-theme="meowtail"], :scope[data-meowcss-theme="meowtail"]) {
+      ${uiTokens.control.small.name}: 32px;
+      ${uiTokens.control.regular.name}: 38px;
+    }
+  }
   /* A themed page: the document takes the canvas and tells the browser its scheme, so native
      controls, scrollbars and the overscroll area match instead of leaving a white page around a
      dark one. Only the theme plugin marks a page; an embedded region keeps its host's ground. */

@@ -81,8 +81,8 @@ export const doodleUiTokenValues = {
   },
   control: {
     ...standardUiTokenValues.control,
-    regular: "44px",
-    large: "48px",
+    regular: "40px",
+    large: "44px",
     thumb: ["#ffffff", "#514333"],
     knob: ["#ffffff", "#fbf3e5"],
   },

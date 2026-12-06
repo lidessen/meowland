@@ -16,6 +16,8 @@ interface Binding extends ScrollAreaController {
 }
 
 const configuredRealms = new WeakSet<typeof CSS>();
+const maxScrollTop = (element: HTMLElement) =>
+  Math.max(0, element.scrollHeight - element.clientHeight);
 
 function registerGeometry(element: HTMLElement): void {
   const css = element.ownerDocument.defaultView?.CSS;
@@ -167,7 +169,7 @@ export function createScrollAreaEngine(options: {
   const followEnd = (target: HTMLElement) => {
     const view = initialPlacementPending ? target.ownerDocument.defaultView : undefined;
     if (!view) {
-      target.scrollTop = target.scrollHeight;
+      target.scrollTop = maxScrollTop(target);
       return;
     }
     if (cancelInitialFrame || target.scrollHeight <= target.clientHeight) return;
@@ -178,6 +180,8 @@ export function createScrollAreaEngine(options: {
   };
   const resize = (alignEnd = false) => {
     if (!viewport) return;
+    if (viewport.scrollTop > maxScrollTop(viewport) + 1)
+      viewport.scrollTop = maxScrollTop(viewport);
     const { clientHeight, scrollHeight, scrollTop } = viewport;
     const geometryChanged =
       !initialized || observedHeight !== scrollHeight || observedClientHeight !== clientHeight;
@@ -266,7 +270,7 @@ export function createScrollAreaEngine(options: {
         return false;
       sticking = options.stickToEnd;
       jumpingToEnd = options.stickToEnd;
-      viewport.scrollTo({ ...settings, top: viewport.scrollHeight });
+      viewport.scrollTo({ ...settings, top: maxScrollTop(viewport) });
       observedTop = viewport.scrollTop;
       update();
       return true;

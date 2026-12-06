@@ -57,9 +57,13 @@ export function Conversation(
 ) {
   const hidden = signal(true);
   const controller = createScrollAreaController();
-  configureScrollAreaForChat(controller, () => {
-    hidden.value = controller.isAtEnd();
-  });
+  configureScrollAreaForChat(
+    controller,
+    () => {
+      hidden.value = controller.isAtEnd();
+    },
+    { deferInitialPlacement: true },
+  );
   let viewport: HTMLElement | undefined;
   const parts = context.parts;
   return (

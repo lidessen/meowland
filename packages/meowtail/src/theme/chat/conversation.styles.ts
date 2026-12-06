@@ -35,6 +35,11 @@ export const conversationStyles = css`
   ${conversationPartRefs.viewport}:focus-visible {
     ${ui.focus.inset}
   }
+  ${conversationPartRefs.content} {
+    box-sizing: border-box;
+    padding-inline-end: ${uiTokens.space.section};
+    padding-block-end: ${uiTokens.space.group};
+  }
   ${conversationPartRefs.content} ${messageList} {
     overflow: visible;
   }

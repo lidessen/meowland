@@ -142,10 +142,12 @@ export const docsStyles = css`
   .docs-install {
     margin: 0 0 24px;
     padding: 16px 20px;
+    max-width: 100%;
     background: ${t.surface.raised};
     border: 1px solid ${t.line.edge};
     border-radius: 10px;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     font-family: ${t.type.mono};
     font-size: ${t.type.label};
     line-height: 1.6;
@@ -425,8 +427,51 @@ export const docsStyles = css`
     .docs-pager-next {
       grid-column: auto;
     }
+  }
+  @media (max-width: 820px) {
     .docs-header-inner {
+      padding: 10px 16px;
+      min-height: 0;
+      gap: 10px 12px;
       flex-wrap: wrap;
+    }
+    .docs-header-left {
+      display: contents;
+    }
+    .docs-brand {
+      order: 1;
+    }
+    .docs-header-right {
+      order: 2;
+      margin-inline-start: auto;
+      gap: 10px;
+    }
+    .docs-nav {
+      order: 3;
+      flex: 1 0 100%;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      white-space: nowrap;
+      padding-top: 8px;
+      border-top: ${t.line.width} solid ${t.line.divider};
+      gap: 16px;
+    }
+    .docs-nav::-webkit-scrollbar {
+      display: none;
+    }
+  }
+  @media (max-width: 480px) {
+    .docs-header-inner {
+      padding: 8px 14px;
+      gap: 8px 10px;
+    }
+    .docs-header-right {
+      gap: 8px;
+    }
+    .docs-locale-switch a {
+      padding: 3px 9px;
     }
   }
 `;

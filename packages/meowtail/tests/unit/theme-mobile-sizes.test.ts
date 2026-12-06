@@ -35,7 +35,7 @@ test("mobile theme rules override the referenced tokens at the theme root", () =
     [String(uiTokens.radius.dialog), "16px"],
     [String(uiTokens.radius.panel), "12px"],
   ]);
-  check("@media (max-width: 640px) and (pointer: coarse)", [
+  check("@media (max-width: 1024px) and (pointer: coarse)", [
     [String(uiTokens.control.small), "32px"],
     [String(uiTokens.control.regular), "38px"],
   ]);

@@ -50,7 +50,18 @@ export const foundationStyles = css`
       ${uiTokens.radius.panel.name}: 12px;
     }
   }
-  @media (max-width: 640px) and (pointer: coarse) {
+  @media (min-width: 641px) and (max-width: 1024px) {
+    :where([data-meowcss-theme="meowtail"], :scope[data-meowcss-theme="meowtail"]) {
+      ${String(uiTokens.space.pageInline).slice(4, -1)}: 28px;
+      ${String(uiTokens.space.pageBlock).slice(4, -1)}: 28px;
+      ${String(uiTokens.space.panel).slice(4, -1)}: 20px;
+      ${String(uiTokens.space.section).slice(4, -1)}: 18px;
+      ${String(uiTokens.type.hero).slice(4, -1)}: 34px;
+      ${String(uiTokens.type.line.hero).slice(4, -1)}: 40px;
+      ${String(uiTokens.type.pageTitle).slice(4, -1)}: 24px;
+    }
+  }
+  @media (max-width: 1024px) and (pointer: coarse) {
     :where([data-meowcss-theme="meowtail"], :scope[data-meowcss-theme="meowtail"]) {
       ${uiTokens.control.small.name}: 32px;
       ${uiTokens.control.regular.name}: 38px;

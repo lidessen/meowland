@@ -1,3 +1,16 @@
+import {
+  createMeowtailPreset,
+  themeDecorations,
+  type ThemeRecipe,
+  type ThemeDecoration,
+} from "./compose";
+import { standardUiTokenValues, type UiTokenValues } from "./tokens";
+import { irisUiTokenValues } from "./iris.tokens";
+import { meowUiTokenValues } from "./meow.tokens";
+import { pineUiTokenValues } from "./pine.tokens";
+import { journalUiTokenValues } from "./journal.tokens";
+import { doodleUiTokenValues } from "./doodle.tokens";
+import { ottrUiTokenValues } from "./ottr.tokens";
 import { defineTheme, type CSSFragment, type ScopedTokens } from "meowcss/meowjsx";
 import type { ThemeDefinition } from "meowcss";
 import type { ThemeFamily, ThemeFamilyName } from "./families";
@@ -132,6 +145,21 @@ export { ottrUiTokenValues, ottrUiTokens } from "./ottr.tokens";
 export { doodleFonts, doodleUiTokenValues, doodleUiTokens } from "./doodle.tokens";
 export { pineFonts, pineUiTokenValues, pineUiTokens } from "./pine.tokens";
 export { irisFonts, irisUiTokenValues, irisUiTokens } from "./iris.tokens";
+export {
+  createMeowtailPreset,
+  composeUiTokenValues,
+  themeSizes,
+  themeRadii,
+  themeShadows,
+  themePalettes,
+  themeDecorations,
+  type ThemeSize,
+  type ThemeRadius,
+  type ThemeShadow,
+  type ThemePalette,
+  type ThemeDecoration,
+  type ThemeRecipe,
+} from "./compose";
 export { ui, utilityStyles } from "./utilities";
 export { cn, type CnInput } from "./cn";
 export { chartTokens } from "./shared/chart.tokens";
@@ -142,6 +170,8 @@ export type { ThemeFamily, ThemeFamilyName } from "./families";
 /** The ui token values and the default selection a theme starts from. */
 export interface MeowtailPreset {
   readonly ui: TokenSet;
+  readonly values?: UiTokenValues;
+  readonly decoration?: ThemeDecoration;
   readonly defaults: {
     readonly scheme: "light" | "dark" | "auto";
     readonly density: "comfortable" | "compact";
@@ -293,12 +323,49 @@ export interface MeowtailTheme extends ThemeDefinition {
 export function defineMeowtailTheme(
   config: {
     preset?: MeowtailPreset;
+    palette?: ThemeRecipe["palette"];
+    size?: ThemeRecipe["size"];
+    radius?: ThemeRecipe["radius"];
+    shadow?: ThemeRecipe["shadow"];
+    decoration?: ThemeRecipe["decoration"];
+    density?: ThemeRecipe["density"];
     families?: readonly ThemeFamily[];
     tokens?: readonly (TokenSet | ScopedTokens)[];
     styles?: readonly CSSFragment[];
   } = {},
 ): MeowtailTheme {
-  const preset = config.preset ?? standardPreset;
+  const original = config.preset ?? standardPreset;
+  const hasAxes = [
+    config.palette,
+    config.size,
+    config.radius,
+    config.shadow,
+    config.decoration,
+    config.density,
+  ].some((value) => value !== undefined);
+  const knownValues = new Map<TokenSet, UiTokenValues>([
+    [uiTokens, standardUiTokenValues],
+    [irisUiTokens, irisUiTokenValues],
+    [meowUiTokens, meowUiTokenValues],
+    [pineUiTokens, pineUiTokenValues],
+    [journalUiTokens, journalUiTokenValues],
+    [doodleUiTokens, doodleUiTokenValues],
+    [ottrUiTokens, ottrUiTokenValues],
+  ]);
+  const base = original.values ?? knownValues.get(original.ui);
+  if (hasAxes && !base) throw new Error("Composing a custom preset requires its values");
+  const preset = hasAxes
+    ? createMeowtailPreset({
+        base,
+        palette: config.palette,
+        size: config.size,
+        radius: config.radius,
+        shadow: config.shadow,
+        decoration: config.decoration,
+        density: config.density ?? original.defaults.density,
+      })
+    : original;
+  const decoration = preset.decoration ? themeDecorations[preset.decoration] : undefined;
   const families = config.families ?? [];
   const theme = defineTheme({
     options: standardOptions,
@@ -320,6 +387,7 @@ export function defineMeowtailTheme(
       ...families.flatMap((family) => family.shared),
       ...families.flatMap((family) => family.composites),
       baseStyles,
+      ...(decoration?.styles ? [decoration.styles] : []),
       ...(config.styles ?? []),
       utilityStyles,
     ],

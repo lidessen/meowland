@@ -9,7 +9,6 @@ import {
   CardTitle,
   Grid,
   Inline,
-  PageFrame,
   SearchInput,
   Stack,
   Text,
@@ -35,91 +34,119 @@ export function RequestsInspectorPage() {
   return gatewayShell(
     "requests",
     "Request inspector",
-    <PageFrame variant="page">
-      <Grid minColumnWidth="compact" gap="section">
-        <Stack style={{ minWidth: "0" }}>
-          <SearchInput
-            aria-label="Search requests"
-            placeholder="Search requests"
-            value={query}
-            onValueChange={(value) => {
-              query.value = value;
-            }}
-          />
-          {keyed(
-            visible,
-            (item) => item.id,
-            (item) => (
-              <Card>
-                <CardContent>
-                  <Stack gap="group">
-                    <Inline gap="group">
-                      <Badge>{item.value.method}</Badge>
-                      <Badge tone={item.value.status >= 400 ? "danger" : "success"}>
-                        {item.value.status}
-                      </Badge>
-                    </Inline>
-                    <Button
-                      variant="quiet"
-                      style={{ whiteSpace: "normal", overflowWrap: "anywhere", textAlign: "left" }}
-                      onClick={() => {
-                        active.value = item.value.id;
-                        replay.value = "";
-                      }}
-                    >
-                      {item.value.url}
-                    </Button>
-                    <Text variant="caption">{item.value.duration}</Text>
-                  </Stack>
-                </CardContent>
-              </Card>
-            ),
-          )}
-        </Stack>
-        <Card style={{ minWidth: "0", overflowWrap: "anywhere" }}>
-          <CardHeader>
-            <CardTitle>Captured exchange</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Stack>
-              <Text>{derived(() => selected.value.url)}</Text>
-              <Tabs id="exchange-tabs">
-                <TabsList aria-label="Exchange details">
-                  <TabsTab value="overview">Overview</TabsTab>
-                  <TabsTab value="headers">Headers</TabsTab>
-                  <TabsTab value="body">Body</TabsTab>
-                </TabsList>
-                <TabsPanel value="overview">
-                  <Text>
-                    {derived(
-                      () =>
-                        `${selected.value.method} · ${selected.value.status} · ${selected.value.duration} · ${selected.value.verdict}`,
-                    )}
+    <Grid minColumnWidth="normal" gap="section">
+      <Stack style={{ minWidth: "0" }}>
+        <SearchInput
+          aria-label="Search requests"
+          placeholder="Search requests"
+          value={query}
+          onValueChange={(value) => {
+            query.value = value;
+          }}
+        />
+        {keyed(
+          visible,
+          (item) => item.id,
+          (item) => (
+            <Card>
+              <CardContent>
+                <Stack gap="group">
+                  <Inline gap="group">
+                    <Badge>{item.value.method}</Badge>
+                    <Badge tone={item.value.status >= 400 ? "danger" : "success"}>
+                      {item.value.status}
+                    </Badge>
+                  </Inline>
+                  <Button
+                    variant="quiet"
+                    style={{
+                      justifyContent: "flex-start",
+                      width: "100%",
+                      paddingInline: "0",
+                      height: "auto",
+                      minHeight: "unset",
+                      textAlign: "left",
+                      whiteSpace: "normal",
+                      overflowWrap: "anywhere",
+                    }}
+                    onClick={() => {
+                      active.value = item.value.id;
+                      replay.value = "";
+                    }}
+                  >
+                    {item.value.url}
+                  </Button>
+                  <Text variant="caption">{item.value.duration}</Text>
+                </Stack>
+              </CardContent>
+            </Card>
+          ),
+        )}
+      </Stack>
+      <Card style={{ minWidth: "0", overflowWrap: "anywhere" }}>
+        <CardHeader>
+          <CardTitle>Captured exchange</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Stack>
+            <Text>{derived(() => selected.value.url)}</Text>
+            <Tabs id="exchange-tabs">
+              <TabsList aria-label="Exchange details">
+                <TabsTab value="overview">Overview</TabsTab>
+                <TabsTab value="headers">Headers</TabsTab>
+                <TabsTab value="body">Body</TabsTab>
+              </TabsList>
+              <TabsPanel value="overview">
+                <Text>
+                  {derived(
+                    () =>
+                      `${selected.value.method} · ${selected.value.status} · ${selected.value.duration} · ${selected.value.verdict}`,
+                  )}
+                </Text>
+              </TabsPanel>
+              <TabsPanel value="headers">
+                <Text
+                  style={{
+                    fontFamily: "var(--meowtail-font-mono, monospace)",
+                    whiteSpace: "pre-wrap",
+                  }}
+                >
+                  {derived(() => selected.value.headers)}
+                </Text>
+              </TabsPanel>
+              <TabsPanel value="body">
+                <Stack>
+                  <Text
+                    style={{
+                      fontFamily: "var(--meowtail-font-mono, monospace)",
+                      whiteSpace: "pre-wrap",
+                    }}
+                  >
+                    {derived(() => `Request: ${selected.value.request}`)}
                   </Text>
-                </TabsPanel>
-                <TabsPanel value="headers">
-                  <Text>{derived(() => selected.value.headers)}</Text>
-                </TabsPanel>
-                <TabsPanel value="body">
-                  <Stack>
-                    <Text>{derived(() => `Request: ${selected.value.request}`)}</Text>
-                    <Text>{derived(() => `Response: ${selected.value.response}`)}</Text>
-                  </Stack>
-                </TabsPanel>
-              </Tabs>
-              <Button
-                size="small"
-                onClick={() => {
-                  replay.value = `Replay requested: ${selected.value.verdict}`;
-                }}
-              >
-                Replay
-              </Button>
-              <Text>{replay}</Text>
-            </Stack>
-          </CardContent>
-        </Card>
-      </Grid>
-    </PageFrame>,
+                  <Text
+                    style={{
+                      fontFamily: "var(--meowtail-font-mono, monospace)",
+                      whiteSpace: "pre-wrap",
+                    }}
+                  >
+                    {derived(() => `Response: ${selected.value.response}`)}
+                  </Text>
+                </Stack>
+              </TabsPanel>
+            </Tabs>
+            <Button
+              size="small"
+              onClick={() => {
+                replay.value = `Replay requested: ${selected.value.verdict}`;
+              }}
+            >
+              Replay
+            </Button>
+            <Text>{replay}</Text>
+          </Stack>
+        </CardContent>
+      </Card>
+    </Grid>,
   );
 }

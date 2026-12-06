@@ -10,6 +10,8 @@ const remove = badgeParts.remove;
 
 export const badgeStyles = css`
   ${badge} {
+    white-space: nowrap;
+    flex-shrink: 0;
     --meowtail-badge-ink: ${uiTokens.ink.tertiary};
     --meowtail-badge-fill: ${uiTokens.surface.fill};
     --meowtail-badge-solid: ${uiTokens.ink.primary};

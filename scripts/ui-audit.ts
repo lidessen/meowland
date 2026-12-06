@@ -423,23 +423,25 @@ async function main(): Promise<void> {
         ) {
           const slots = await auditFrame.evaluate((skipPendingIframes: boolean) => {
             const counts = new Map<string, number>();
-            return Array.from(document.querySelectorAll<HTMLElement>("[data-slot]"))
-              .filter(
-                (el) => !skipPendingIframes || !el.querySelector("iframe:not([data-frame-ready])"),
-              )
-              .map((el) => {
+            return Array.from(document.querySelectorAll<HTMLElement>("[data-slot]")).flatMap(
+              (el) => {
                 const slot = el.getAttribute("data-slot") ?? "";
                 const index = counts.get(slot) ?? 0;
                 counts.set(slot, index + 1);
+                if (skipPendingIframes && el.querySelector("iframe:not([data-frame-ready])"))
+                  return [];
                 const rect = el.getBoundingClientRect();
-                return {
-                  slot,
-                  index,
-                  width: rect.width,
-                  height: rect.height,
-                  text: (el.innerText ?? "").trim().slice(0, 120),
-                };
-              });
+                return [
+                  {
+                    slot,
+                    index,
+                    width: rect.width,
+                    height: rect.height,
+                    text: (el.innerText ?? "").trim().slice(0, 120),
+                  },
+                ];
+              },
+            );
           }, !target.startsWith("/view/"));
           slotData.set(`${target}\0${scheme}\0${viewport}\0${engine}`, slots);
         }

@@ -108,6 +108,66 @@ export const featuredBlocks: readonly string[] = [
 
 export const blocks: readonly BlockDefinition[] = [
   {
+    name: "list-detail-05",
+    title: "Request inspector",
+    description: "Request inspector for a local proxy and gateway.",
+    category: "list-detail",
+    height: 760,
+    host: "Supply live data, navigation and action handlers.",
+    files: [
+      "blocks/list-detail-05.tsx",
+      "blocks/proxy-gateway-data.tsx",
+      "blocks/console-shell.tsx",
+      "blocks/navigation-data.tsx",
+    ],
+    dependencies: PACKAGES,
+  },
+  {
+    name: "dashboard-05",
+    title: "LLM gateway overview",
+    description: "LLM gateway overview for a local proxy and gateway.",
+    category: "dashboard",
+    height: 760,
+    host: "Supply live data, navigation and action handlers.",
+    files: [
+      "blocks/dashboard-05.tsx",
+      "blocks/proxy-gateway-data.tsx",
+      "blocks/console-shell.tsx",
+      "blocks/navigation-data.tsx",
+    ],
+    dependencies: PACKAGES,
+  },
+  {
+    name: "table-03",
+    title: "Proxy rules workbench",
+    description: "Proxy rules workbench for a local proxy and gateway.",
+    category: "table",
+    height: 760,
+    host: "Supply live data, navigation and action handlers.",
+    files: [
+      "blocks/table-03.tsx",
+      "blocks/proxy-gateway-data.tsx",
+      "blocks/console-shell.tsx",
+      "blocks/navigation-data.tsx",
+    ],
+    dependencies: PACKAGES,
+  },
+  {
+    name: "settings-03",
+    title: "Daemon and MITM status",
+    description: "Daemon and MITM status for a local proxy and gateway.",
+    category: "settings",
+    height: 760,
+    host: "Supply live data, navigation and action handlers.",
+    files: [
+      "blocks/settings-03.tsx",
+      "blocks/proxy-gateway-data.tsx",
+      "blocks/console-shell.tsx",
+      "blocks/navigation-data.tsx",
+    ],
+    dependencies: PACKAGES,
+  },
+  {
     name: "sidebar-01",
     title: "Workbench with grouped navigation",
     description:

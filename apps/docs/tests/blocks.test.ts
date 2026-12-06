@@ -6,7 +6,14 @@ import {
   featuredBlocks,
   type BlockDefinition,
 } from "../../../packages/meowtail/blocks/catalog";
-import { buildBlockCatalog, blocksByCategory, blockSuites, suiteHref, suitePath } from "../blocks";
+import {
+  buildBlockCatalog,
+  blocksByCategory,
+  blockSuites,
+  availableBlockSuites,
+  suiteHref,
+  suitePath,
+} from "../blocks";
 
 const story = (id: string): StoryEntry => ({
   id,
@@ -125,4 +132,19 @@ test("resolves every Agent Console view and rejects missing entries", async () =
   expect(() => blockSuites(entries.filter((entry) => entry.name !== "list-detail-02"))).toThrow(
     "list-detail-02",
   );
+});
+
+test("resolves complete suites independently", async () => {
+  const entries = await buildBlockCatalog(
+    definitions,
+    blockCategories,
+    storiesFor(definitions),
+    async () => "source",
+  );
+  expect(blockSuites(entries).map((suite) => suite.id)).toEqual(["agent-console", "proxy-gateway"]);
+  const proxy = entries.filter((entry) =>
+    ["list-detail-05", "dashboard-05", "table-03", "settings-03"].includes(entry.name),
+  );
+  expect(availableBlockSuites(proxy).map((suite) => suite.id)).toEqual(["proxy-gateway"]);
+  expect(availableBlockSuites(proxy.slice(1))).toEqual([]);
 });

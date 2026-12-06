@@ -71,12 +71,12 @@ export function renderBlockSources(block: BlockEntry): string {
 function CategoryNav({ current, entries }: { current: string; entries: BlockEntry[] }): Child {
   const items = [
     { href: "/blocks/", label: "Featured", id: "", count: featuredEntries(entries).length },
-    {
-      href: suiteHref("agent-console"),
-      label: "Agent Console",
-      id: "agent-console",
-      count: availableBlockSuites(entries)[0]?.views.length ?? 0,
-    },
+    ...availableBlockSuites(entries).map((suite) => ({
+      href: suiteHref(suite.id),
+      label: suite.title,
+      id: suite.id,
+      count: suite.views.length,
+    })),
     ...blocksByCategory(entries).map((group) => ({
       href: `/${group.path}/`,
       label: group.category.title,
@@ -101,7 +101,7 @@ function CategoryNav({ current, entries }: { current: string; entries: BlockEntr
 
 /** The Blocks index: the featured blocks, each in its viewer. */
 export function BlocksIndex({ blocks }: { blocks: readonly BlockEntry[] }): Child {
-  const suite = availableBlockSuites(blocks).find((item) => item.id === "agent-console");
+  const suites = availableBlockSuites(blocks);
   return (
     <Page className="docs-reference-page docs-blocks-page" width="full">
       <PageHeader>
@@ -114,7 +114,7 @@ export function BlocksIndex({ blocks }: { blocks: readonly BlockEntry[] }): Chil
         </PageHeaderCopy>
       </PageHeader>
       <CategoryNav current="" entries={[...blocks]} />
-      {suite ? (
+      {suites.map((suite) => (
         <div className="docs-suite-banner">
           <div>
             <span className="docs-suite-eyebrow">{suite.sourceNote}</span>
@@ -129,7 +129,7 @@ export function BlocksIndex({ blocks }: { blocks: readonly BlockEntry[] }): Chil
             Explore suite
           </a>
         </div>
-      ) : null}
+      ))}
       <Stack gap="panel" className="docs-block-list">
         {featuredEntries(blocks).map((block, index) => (
           <BlockViewer block={block} defer={index > 0} />
@@ -785,7 +785,9 @@ export function blocksIndexMarkdown(blocks: readonly BlockEntry[]): string {
     "",
     "## App Suites",
     "",
-    `- [Agent Console](/blocks/suites/agent-console.md): A suite for multi-agent workspaces such as Workcells.`,
+    ...availableBlockSuites(blocks).map(
+      (suite) => `- [${suite.title}](/${suite.path}.md): ${suite.description}`,
+    ),
     "",
     ...blocksByCategory(blocks).flatMap((group) => [
       `## [${group.category.title}](/${group.path}.md)`,

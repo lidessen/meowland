@@ -59,6 +59,16 @@ export const BLOCK_SUITES = [
     ],
     searchTerms: ["workcells", "agent console", "agent", "console", "workbench"],
   },
+  {
+    id: "proxy-gateway",
+    title: "Proxy & Gateway",
+    description: "A suite for local HTTP/MITM proxies and LLM gateways such as Crabbro.",
+    sourceNote: "Built for Crabbro",
+    theme: "iris",
+    defaultView: "list-detail-05",
+    views: ["list-detail-05", "dashboard-05", "table-03", "settings-03"],
+    searchTerms: ["crabbro", "proxy", "gateway", "mitm", "traffic", "rules", "quota"],
+  },
 ] as const;
 
 export function suitePath(id: string): string {
@@ -85,11 +95,16 @@ export function blockSuites(entries: readonly BlockEntry[]): BlockSuite[] {
 
 /** Resolve suites only when their complete catalog is available. */
 export function availableBlockSuites(entries: readonly BlockEntry[]): BlockSuite[] {
-  return BLOCK_SUITES.every((suite) =>
-    suite.views.every((name) => entries.some((entry) => entry.name === name)),
-  )
-    ? blockSuites(entries)
-    : [];
+  const names = new Set(entries.map((entry) => entry.name));
+  const resolved = new Map(entries.map((entry) => [entry.name, entry]));
+  return BLOCK_SUITES.filter((suite) => suite.views.every((name) => names.has(name))).map(
+    (suite) => ({
+      ...suite,
+      path: suitePath(suite.id),
+      views: suite.views.map((name) => resolved.get(name)!),
+      searchTerms: [...suite.searchTerms],
+    }),
+  );
 }
 
 /** The site path of a category page, without slashes at the ends. */

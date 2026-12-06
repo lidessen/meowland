@@ -153,7 +153,7 @@ describe("block pages", () => {
 });
 
 test("publishes and indexes the Agent Console suite", () => {
-  const entries = BLOCK_SUITES[0].views.map((name) => ({
+  const entries = BLOCK_SUITES.flatMap((suite) => suite.views).map((name) => ({
     ...block,
     name,
     story: { ...block.story, id: `block-${name}` },
@@ -190,6 +190,10 @@ test("publishes and indexes the Agent Console suite", () => {
   for (const page of [index, categoryPage])
     expect(page).toContain('href="/blocks/suites/agent-console/"');
   expect(blocksIndexMarkdown(entries)).toContain("/blocks/suites/agent-console.md");
+  for (const page of [index, categoryPage])
+    expect(page).toContain('href="/blocks/suites/proxy-gateway/"');
+  expect(index).toContain("Proxy &amp; Gateway");
+  expect(blocksIndexMarkdown(entries)).toContain("/blocks/suites/proxy-gateway.md");
   const state: DocsState = {
     catalog: buildCatalog([]),
     packages: [],
@@ -201,6 +205,11 @@ test("publishes and indexes the Agent Console suite", () => {
   expect(page.title).toBe("Agent Console");
   expect(page.markdown).toContain("Built for Workcells");
   expect(page.html).toContain('href="/blocks/suites/agent-console/"');
+  const proxyPage = pages.find((entry) => entry.path === "blocks/suites/proxy-gateway")!;
+  expect(proxyPage.markdown).toContain("Built for Crabbro");
+  expect(
+    searchEntryFor("/blocks/suites/proxy-gateway/", proxyPage.html)?.description.toLowerCase(),
+  ).toContain("crabbro");
   const search = searchEntryFor("/blocks/suites/agent-console/", page.html)!;
   expect(search.title).toBe("Agent Console");
   expect(search.description.toLowerCase()).toContain("workcells");

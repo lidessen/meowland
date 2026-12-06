@@ -52,6 +52,7 @@ const defaults = [
   "/",
   "/blocks/",
   "/blocks/suites/agent-console/",
+  "/blocks/suites/proxy-gateway/",
   "/components/prompt-input/",
   "/components/button/",
   "/components/dialog/",

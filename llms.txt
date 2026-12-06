@@ -33,6 +33,7 @@ Blocks are complete screens: host code that composes Meowtail components and kee
 
 ### Dashboard
 
+- dashboard-05 — LLM gateway overview: LLM gateway overview for a local proxy and gateway. Packages: meowjsx, meowtail; files: blocks/dashboard-05.tsx, blocks/proxy-gateway-data.tsx, blocks/console-shell.tsx, blocks/navigation-data.tsx.
 - dashboard-01 — Product dashboard: Stat cards, a chart and a data table: the general product dashboard. Packages: meowjsx, meowtail; files: blocks/dashboard-01.tsx.
 - dashboard-02 — System status: System figures, waiting work and recent runs. Packages: meowjsx, meowtail; files: blocks/dashboard-02.tsx, blocks/console-data.tsx, blocks/console-parts.tsx, blocks/console-shell.tsx, blocks/navigation-data.tsx, blocks/system-status.tsx.
 - dashboard-03 — Coordination board: Goals off track and findings beside active runs and the queue. Packages: meowjsx, meowtail; files: blocks/dashboard-03.tsx, blocks/console-data.tsx, blocks/console-parts.tsx, blocks/console-shell.tsx, blocks/coordination-board.tsx, blocks/navigation-data.tsx.
@@ -47,6 +48,7 @@ Blocks are complete screens: host code that composes Meowtail components and kee
 
 ### List-detail
 
+- list-detail-05 — Request inspector: Request inspector for a local proxy and gateway. Packages: meowjsx, meowtail; files: blocks/list-detail-05.tsx, blocks/proxy-gateway-data.tsx, blocks/console-shell.tsx, blocks/navigation-data.tsx.
 - list-detail-01 — Searchable list with detail: A searchable list with a detail pane; on a narrow screen they take turns. Packages: meowjsx, meowtail; files: blocks/list-detail-01.tsx, blocks/list-and-detail.tsx, blocks/navigation-data.tsx.
 - list-detail-02 — Task workbench: Grouped records beside a document and its properties. Packages: meowjsx, meowtail; files: blocks/list-detail-02.tsx, blocks/console-data.tsx, blocks/console-parts.tsx, blocks/console-shell.tsx, blocks/navigation-data.tsx, blocks/task-workbench.tsx.
 - list-detail-03 — Definition catalog: Definitions with load problems and one definition's detail. Packages: meowjsx, meowtail; files: blocks/list-detail-03.tsx, blocks/console-data.tsx, blocks/console-parts.tsx, blocks/console-shell.tsx, blocks/definition-catalog.tsx, blocks/navigation-data.tsx.
@@ -54,11 +56,13 @@ Blocks are complete screens: host code that composes Meowtail components and kee
 
 ### Table
 
+- table-03 — Proxy rules workbench: Proxy rules workbench for a local proxy and gateway. Packages: meowjsx, meowtail; files: blocks/table-03.tsx, blocks/proxy-gateway-data.tsx, blocks/console-shell.tsx, blocks/navigation-data.tsx.
 - table-01 — Data table: A data table page: filter toolbar, row selection, actions, pagination. Packages: meowjsx, meowtail; files: blocks/table-01.tsx.
 - table-02 — Resource list: Capacity-limited resources counted by state, with row actions. Packages: meowjsx, meowtail; files: blocks/table-02.tsx, blocks/console-data.tsx, blocks/console-parts.tsx, blocks/console-shell.tsx, blocks/navigation-data.tsx, blocks/resource-list.tsx.
 
 ### Settings
 
+- settings-03 — Daemon and MITM status: Daemon and MITM status for a local proxy and gateway. Packages: meowjsx, meowtail; files: blocks/settings-03.tsx, blocks/proxy-gateway-data.tsx, blocks/console-shell.tsx, blocks/navigation-data.tsx.
 - settings-01 — Settings with side navigation: Settings in sections with a side navigation and sticky save. Packages: meowjsx, meowtail; files: blocks/settings-01.tsx.
 - settings-02 — Operational form: A short operational form in a card. Packages: meowjsx, meowtail; files: blocks/settings-02.tsx, blocks/console-data.tsx, blocks/console-parts.tsx, blocks/console-shell.tsx, blocks/form-card.tsx, blocks/navigation-data.tsx.
 

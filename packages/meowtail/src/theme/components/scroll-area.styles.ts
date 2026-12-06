@@ -5,6 +5,7 @@ import { uiTokens } from "../tokens";
 const part = parts<typeof ScrollArea>("scroll-area");
 export const scrollAreaStyles = css`
   ${part.root} {
+    --scroll-area-gutter: 12px;
     --scroll-area-overflow-x-start: 0px;
     --scroll-area-overflow-x-end: 0px;
     --scroll-area-overflow-y-start: 0px;
@@ -30,6 +31,10 @@ export const scrollAreaStyles = css`
   }
   ${part.content} {
     min-width: 0;
+  }
+  :where(${part.root}[data-scrollable-y]) > ${part.viewport} > ${part.content} {
+    box-sizing: border-box;
+    padding-inline-end: var(--scroll-area-gutter, 12px);
   }
   ${part.scrollbar} {
     position: absolute;

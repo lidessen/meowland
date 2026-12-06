@@ -11,6 +11,7 @@ export const conversationStyles = css`
   /* Inside a flex parent the transcript takes the free space; the viewport's zero basis would
   otherwise collapse a content-sized root. An explicit height stays the basis. */
   ${conversationPartRefs.root} {
+    --scroll-area-gutter: ${uiTokens.space.section};
     container: conversation / inline-size;
     flex: 1 1 auto;
     position: relative;
@@ -37,7 +38,6 @@ export const conversationStyles = css`
   }
   ${conversationPartRefs.content} {
     box-sizing: border-box;
-    padding-inline-end: ${uiTokens.space.section};
     padding-block-end: ${uiTokens.space.group};
   }
   ${conversationPartRefs.content} ${messageList} {

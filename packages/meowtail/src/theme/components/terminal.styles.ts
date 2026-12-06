@@ -12,6 +12,7 @@ const terminalPartRefs = parts<typeof Terminal>("terminal");
 const scrollAreaPartRefs = parts<typeof ScrollArea>("scroll-area");
 export const terminalStyles = css`
   ${terminalPartRefs.root} {
+    --scroll-area-gutter: 0px;
     min-width: 0;
     overflow: hidden;
     border-radius: ${uiTokens.radius.card};

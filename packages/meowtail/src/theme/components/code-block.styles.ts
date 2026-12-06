@@ -10,6 +10,7 @@ const codeBlock = parts<typeof CodeBlock>("code-block");
  */
 export const codeBlockStyles = css`
   ${codeBlock.root} {
+    --scroll-area-gutter: 0px;
     min-width: 0;
     max-width: 100%;
     margin: 0;

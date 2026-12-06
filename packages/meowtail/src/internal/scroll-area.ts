@@ -96,7 +96,8 @@ export function createScrollAreaEngine(options: {
   let observedClientHeight = 0;
   let observedTop = 0;
   let cancelFocusScroll = () => {};
-  let initialPlacementPending = options.stickToEnd && configuration?.deferInitialPlacement === true;
+  let initialPlacementPending =
+    options.stickToEnd && configuration?.deferInitialPlacement !== false;
   let cancelInitialFrame: (() => void) | undefined;
   const bars = new Map<ScrollAreaAxis, HTMLElement>();
   const thumbs = new Map<ScrollAreaAxis, HTMLElement>();
@@ -116,6 +117,8 @@ export function createScrollAreaEngine(options: {
     const yMax = Math.max(0, scrollHeight - clientHeight);
     const x = Math.max(0, Math.min(xMax, Math.abs(scrollLeft)));
     const y = Math.max(0, Math.min(yMax, scrollTop));
+    mark(root, "data-scrollable-y", yMax > 0);
+    mark(root, "data-scrollable-x", xMax > 0);
     mark(root, "data-at-x-start", x <= 1);
     mark(root, "data-at-x-end", xMax - x <= 1);
     mark(root, "data-at-y-start", y <= 1);
@@ -319,6 +322,8 @@ export function createScrollAreaEngine(options: {
           ] as const,
       );
       const stateNames = [
+        "data-scrollable-y",
+        "data-scrollable-x",
         "data-at-x-start",
         "data-at-x-end",
         "data-at-y-start",

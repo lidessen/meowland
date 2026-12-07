@@ -1,20 +1,41 @@
 import { h } from "meowjsx";
-import { signal } from "meowjsx/signal";
+import { derived, signal } from "meowjsx/signal";
 import {
-  Badge,
   Button,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
+  Empty,
   Inline,
   Stack,
   Status,
   Text,
 } from "meowtail";
-import { gatewayShell } from "./proxy-gateway-data";
-export function DaemonStatusPage() {
-  const message = signal("No action requested");
+import {
+  daemon,
+  gatewayShell,
+  type DaemonStatus,
+  type GatewayShellOptions,
+} from "./proxy-gateway-data";
+
+interface DaemonStatusProps {
+  /** Daemon snapshot supplied for this mount. Pass null while status is unavailable. */
+  snapshot?: DaemonStatus | null;
+  shell?: GatewayShellOptions;
+  onRefresh?: () => void;
+  onRestart?: () => void;
+}
+
+export function DaemonStatusPage({
+  snapshot = daemon,
+  shell,
+  onRefresh,
+  onRestart,
+}: DaemonStatusProps = {}) {
+  const refreshRequested = signal(false);
+  const restartRequested = signal(false);
+  const certificate = snapshot?.certificate;
   return gatewayShell(
     "daemon",
     "Daemon and MITM status",
@@ -24,14 +45,23 @@ export function DaemonStatusPage() {
           <CardTitle>Local listeners</CardTitle>
         </CardHeader>
         <CardContent>
-          <Stack>
-            <Status status="success">Proxy listening on 127.0.0.1:23880</Status>
-            <Status status="success">Gateway listening on 127.0.0.1:23881</Status>
-            <Inline gap="group" align="center">
-              <Text>Unix socket</Text>
-              <Badge variant="mono">/tmp/crabbro.sock</Badge>
-            </Inline>
-          </Stack>
+          {snapshot?.listeners.length ? (
+            <Stack>
+              {snapshot.listeners.map((listener) => (
+                <Inline gap="group" align="center" justify="between">
+                  <Stack gap="group">
+                    <Text variant="label">{listener.name}</Text>
+                    <Text variant="caption">{listener.address}</Text>
+                  </Stack>
+                  <Status status={listener.listening ? "success" : "idle"}>
+                    {listener.listening ? "Listening" : "Stopped"}
+                  </Status>
+                </Inline>
+              ))}
+            </Stack>
+          ) : (
+            <Empty title={snapshot ? "No local listeners" : "Listener status unavailable"} />
+          )}
         </CardContent>
       </Card>
       <Card>
@@ -39,28 +69,46 @@ export function DaemonStatusPage() {
           <CardTitle>MITM certificate authority</CardTitle>
         </CardHeader>
         <CardContent>
-          <Status status="success">CA trusted on this machine</Status>
+          {certificate ? (
+            <Status status={certificate.trusted ? "success" : "warning"}>
+              {certificate.trusted ? "CA trusted on this machine" : "CA trust required"}
+            </Status>
+          ) : (
+            <Empty title="Certificate status unavailable" />
+          )}
         </CardContent>
       </Card>
-      <Inline gap="group">
+      <Inline gap="group" align="center">
         <Button
           variant="outline"
           onClick={() => {
-            message.value = "Refresh requested";
+            onRefresh?.();
+            refreshRequested.value = true;
           }}
         >
           Refresh status
         </Button>
         <Button
-          variant="outline"
+          tone="danger"
           onClick={() => {
-            message.value = "Restart requested";
+            onRestart?.();
+            restartRequested.value = true;
           }}
         >
           Restart daemon
         </Button>
       </Inline>
-      <Text variant="caption">{message}</Text>
+      <div aria-live="polite">
+        <Inline gap="group">
+          <span hidden={derived(() => !refreshRequested.value)}>
+            <Status status="queued">Refresh requested</Status>
+          </span>
+          <span hidden={derived(() => !restartRequested.value)}>
+            <Status status="queued">Restart requested</Status>
+          </span>
+        </Inline>
+      </div>
     </Stack>,
+    { daemonRunning: derived(() => snapshot?.running), ...shell },
   );
 }

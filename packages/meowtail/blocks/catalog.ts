@@ -113,7 +113,7 @@ export const blocks: readonly BlockDefinition[] = [
     description: "Request inspector for a local proxy and gateway.",
     category: "list-detail",
     height: 760,
-    host: "Supply live data, navigation and action handlers.",
+    host: "Supply captured exchanges, replay handling, and console navigation.",
     files: [
       "blocks/list-detail-05.tsx",
       "blocks/proxy-gateway-data.tsx",
@@ -128,7 +128,7 @@ export const blocks: readonly BlockDefinition[] = [
     description: "LLM gateway overview for a local proxy and gateway.",
     category: "dashboard",
     height: 760,
-    host: "Supply live data, navigation and action handlers.",
+    host: "Supply provider plans, quota windows, ordered route targets, and gateway metrics.",
     files: [
       "blocks/dashboard-05.tsx",
       "blocks/proxy-gateway-data.tsx",
@@ -143,7 +143,7 @@ export const blocks: readonly BlockDefinition[] = [
     description: "Proxy rules workbench for a local proxy and gateway.",
     category: "table",
     height: 760,
-    host: "Supply live data, navigation and action handlers.",
+    host: "Supply the initial enabled rules and YAML. Connect validation and commit to the host configuration workflow.",
     files: [
       "blocks/table-03.tsx",
       "blocks/proxy-gateway-data.tsx",
@@ -158,7 +158,7 @@ export const blocks: readonly BlockDefinition[] = [
     description: "Daemon and MITM status for a local proxy and gateway.",
     category: "settings",
     height: 760,
-    host: "Supply live data, navigation and action handlers.",
+    host: "Supply daemon health, listener and certificate status, and refresh and restart handlers.",
     files: [
       "blocks/settings-03.tsx",
       "blocks/proxy-gateway-data.tsx",

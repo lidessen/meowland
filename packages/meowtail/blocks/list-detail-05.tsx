@@ -1,40 +1,68 @@
 import { h, keyed } from "meowjsx";
 import { derived, signal } from "meowjsx/signal";
 import {
-  Badge,
   Button,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
+  CodeBlock,
+  Empty,
   Grid,
   Inline,
+  Item,
+  ItemContent,
+  ItemGroup,
+  ItemLine,
+  ItemMeta,
+  ItemStatus,
+  ItemTitle,
   SearchInput,
   Stack,
+  Status,
   Text,
   Tabs,
   TabsList,
   TabsTab,
   TabsPanel,
 } from "meowtail";
-import { exchanges, gatewayShell } from "./proxy-gateway-data";
+import {
+  exchanges,
+  gatewayShell,
+  type CapturedExchange,
+  type GatewayShellOptions,
+} from "./proxy-gateway-data";
 
-export function RequestsInspectorPage() {
+interface RequestsInspectorProps {
+  /** Captures supplied for this mount. */
+  captures?: readonly CapturedExchange[];
+  shell?: GatewayShellOptions;
+  onReplay?: (exchange: CapturedExchange) => void;
+}
+
+export function RequestsInspectorPage({
+  captures = exchanges,
+  shell,
+  onReplay,
+}: RequestsInspectorProps = {}) {
   const query = signal("");
-  const active = signal(exchanges[0]!.id);
+  const active = signal<string | undefined>(captures[0]?.id);
   const replay = signal("");
+  const visible = derived(() => {
+    const search = query.value.trim().toLowerCase();
+    return captures.filter((item) =>
+      `${item.method} ${item.url} ${item.status}`.toLowerCase().includes(search),
+    );
+  });
   const selected = derived(
-    () => exchanges.find((item) => item.id === active.value) ?? exchanges[0]!,
+    () => visible.value.find((item) => item.id === active.value) ?? visible.value[0],
   );
-  const visible = derived(() =>
-    exchanges.filter((item) =>
-      `${item.method} ${item.url} ${item.status}`.toLowerCase().includes(query.value.toLowerCase()),
-    ),
-  );
+  const hasSelection = derived(() => selected.value !== undefined);
+
   return gatewayShell(
     "requests",
     "Request inspector",
-    <Grid minColumnWidth="normal" gap="section">
+    <Grid minColumnWidth="normal" gap="section" style={{ alignItems: "start" }}>
       <Stack style={{ minWidth: "0" }}>
         <SearchInput
           aria-label="Search requests"
@@ -42,111 +70,156 @@ export function RequestsInspectorPage() {
           value={query}
           onValueChange={(value) => {
             query.value = value;
+            replay.value = "";
           }}
         />
-        {keyed(
-          visible,
-          (item) => item.id,
-          (item) => (
-            <Card>
-              <CardContent>
-                <Stack gap="group">
-                  <Inline gap="group">
-                    <Badge>{item.value.method}</Badge>
-                    <Badge tone={item.value.status >= 400 ? "danger" : "success"}>
-                      {item.value.status}
-                    </Badge>
-                  </Inline>
-                  <Button
-                    variant="quiet"
-                    style={{
-                      justifyContent: "flex-start",
-                      width: "100%",
-                      paddingInline: "0",
-                      height: "auto",
-                      minHeight: "unset",
-                      textAlign: "left",
-                      whiteSpace: "normal",
-                      overflowWrap: "anywhere",
-                    }}
-                    onClick={() => {
-                      active.value = item.value.id;
-                      replay.value = "";
-                    }}
+        <div hidden={hasSelection}>
+          <Empty
+            title={captures.length ? "No matching requests" : "No captured requests"}
+            copy={
+              captures.length
+                ? "Try a different method, URL, or status."
+                : "Captured traffic will appear here."
+            }
+          />
+        </div>
+        <div hidden={derived(() => !hasSelection.value)}>
+          <ItemGroup role="group" aria-label="Captured requests">
+            {keyed(
+              visible,
+              (item) => item.id,
+              (item) => {
+                const isSelected = derived(() => selected.value?.id === item.value.id);
+                return (
+                  <Item
+                    role="button"
+                    selected={isSelected}
+                    render={(bindings) => (
+                      <button
+                        {...bindings}
+                        type="button"
+                        aria-pressed={derived(() => String(isSelected.value))}
+                        onClick={() => {
+                          active.value = item.value.id;
+                          replay.value = "";
+                        }}
+                      />
+                    )}
                   >
-                    {item.value.url}
-                  </Button>
-                  <Text variant="caption">{item.value.duration}</Text>
-                </Stack>
-              </CardContent>
-            </Card>
-          ),
-        )}
+                    <ItemLine render={(bindings) => <span {...bindings} />}>
+                      <ItemContent style={{ overflowWrap: "anywhere" }}>
+                        <ItemMeta>
+                          {derived(() => `${item.value.method} · ${item.value.durationMs} ms`)}
+                        </ItemMeta>
+                        <ItemTitle>{derived(() => item.value.url)}</ItemTitle>
+                      </ItemContent>
+                      <ItemStatus>
+                        <Status
+                          status={derived(() =>
+                            item.value.status >= 500
+                              ? "error"
+                              : item.value.status >= 400
+                                ? "warning"
+                                : "success",
+                          )}
+                        >
+                          {derived(() => String(item.value.status))}
+                        </Status>
+                      </ItemStatus>
+                    </ItemLine>
+                  </Item>
+                );
+              },
+            )}
+          </ItemGroup>
+        </div>
       </Stack>
       <Card style={{ minWidth: "0", overflowWrap: "anywhere" }}>
         <CardHeader>
           <CardTitle>Captured exchange</CardTitle>
         </CardHeader>
         <CardContent>
-          <Stack>
-            <Text>{derived(() => selected.value.url)}</Text>
-            <Tabs id="exchange-tabs">
-              <TabsList aria-label="Exchange details">
-                <TabsTab value="overview">Overview</TabsTab>
-                <TabsTab value="headers">Headers</TabsTab>
-                <TabsTab value="body">Body</TabsTab>
-              </TabsList>
-              <TabsPanel value="overview">
-                <Text>
-                  {derived(
-                    () =>
-                      `${selected.value.method} · ${selected.value.status} · ${selected.value.duration} · ${selected.value.verdict}`,
-                  )}
-                </Text>
-              </TabsPanel>
-              <TabsPanel value="headers">
-                <Text
-                  style={{
-                    fontFamily: "var(--meowtail-font-mono, monospace)",
-                    whiteSpace: "pre-wrap",
+          <div hidden={hasSelection}>
+            <Empty title="No exchange to inspect" />
+          </div>
+          <div hidden={derived(() => !hasSelection.value)}>
+            <Stack>
+              <Text>{derived(() => selected.value?.url)}</Text>
+              <Tabs id="exchange-tabs">
+                <TabsList aria-label="Exchange details">
+                  <TabsTab value="overview">Overview</TabsTab>
+                  <TabsTab value="headers">Headers</TabsTab>
+                  <TabsTab value="body">Body</TabsTab>
+                </TabsList>
+                <TabsPanel value="overview">
+                  <Stack gap="group">
+                    <Text>
+                      {derived(() => {
+                        const exchange = selected.value;
+                        if (!exchange) return "";
+                        return [
+                          exchange.method,
+                          exchange.status,
+                          `${exchange.durationMs} ms`,
+                          exchange.verdict,
+                        ]
+                          .filter((part) => part !== undefined)
+                          .join(" · ");
+                      })}
+                    </Text>
+                    <Text variant="caption">{derived(() => selected.value?.startedAt)}</Text>
+                  </Stack>
+                </TabsPanel>
+                <TabsPanel value="headers">
+                  <CodeBlock
+                    aria-label="Headers"
+                    density="compact"
+                    defaultWrap
+                    code={derived(() => selected.value?.headers ?? "")}
+                  />
+                </TabsPanel>
+                <TabsPanel value="body">
+                  <Stack>
+                    <Text variant="label">Request</Text>
+                    <CodeBlock
+                      aria-label="Request body"
+                      density="compact"
+                      defaultWrap
+                      code={derived(() => selected.value?.request ?? "")}
+                    />
+                    <Text variant="label">Response</Text>
+                    <CodeBlock
+                      aria-label="Response body"
+                      density="compact"
+                      defaultWrap
+                      code={derived(() => selected.value?.response ?? "")}
+                    />
+                  </Stack>
+                </TabsPanel>
+              </Tabs>
+              <Inline gap="group" align="center">
+                <Button
+                  size="small"
+                  onClick={() => {
+                    const exchange = selected.value;
+                    if (!exchange) return;
+                    onReplay?.(exchange);
+                    replay.value = "Replay requested";
                   }}
                 >
-                  {derived(() => selected.value.headers)}
-                </Text>
-              </TabsPanel>
-              <TabsPanel value="body">
-                <Stack>
-                  <Text
-                    style={{
-                      fontFamily: "var(--meowtail-font-mono, monospace)",
-                      whiteSpace: "pre-wrap",
-                    }}
-                  >
-                    {derived(() => `Request: ${selected.value.request}`)}
-                  </Text>
-                  <Text
-                    style={{
-                      fontFamily: "var(--meowtail-font-mono, monospace)",
-                      whiteSpace: "pre-wrap",
-                    }}
-                  >
-                    {derived(() => `Response: ${selected.value.response}`)}
-                  </Text>
-                </Stack>
-              </TabsPanel>
-            </Tabs>
-            <Button
-              size="small"
-              onClick={() => {
-                replay.value = `Replay requested: ${selected.value.verdict}`;
-              }}
-            >
-              Replay
-            </Button>
-            <Text>{replay}</Text>
-          </Stack>
+                  Replay
+                </Button>
+                <span aria-live="polite">
+                  <span hidden={derived(() => !replay.value)}>
+                    <Status status="queued">{replay}</Status>
+                  </span>
+                </span>
+              </Inline>
+            </Stack>
+          </div>
         </CardContent>
       </Card>
     </Grid>,
+    shell,
   );
 }

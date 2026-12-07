@@ -1,96 +1,122 @@
 import { h } from "meowjsx";
 import { derived, signal } from "meowjsx/signal";
 import {
-  Badge,
   Button,
   Card,
   CardContent,
   CardHeader,
   CardTitle,
+  Checkbox,
+  CheckboxInput,
+  CodeBlock,
+  Empty,
   Inline,
   Stack,
+  Status,
   Table,
   Text,
 } from "meowtail";
-import { gatewayShell, rules } from "./proxy-gateway-data";
-export function ProxyRulesPage() {
-  const enabled = signal(rules.map(() => true));
-  const stage = signal("Draft");
+import {
+  gatewayShell,
+  rules,
+  type GatewayRule,
+  type GatewayShellOptions,
+} from "./proxy-gateway-data";
+
+const stages = {
+  draft: { label: "Draft", status: "idle" },
+  validated: { label: "Validated", status: "success" },
+  committed: { label: "Committed locally", status: "success" },
+} as const;
+
+interface ProxyRulesProps {
+  /** The initial rule set for this mount. */
+  initialRules?: readonly GatewayRule[];
+  shell?: GatewayShellOptions;
+}
+
+export function ProxyRulesPage({ initialRules = rules, shell }: ProxyRulesProps = {}) {
+  const enabled = initialRules.map((rule) => signal(rule.enabled));
+  const stage = signal<keyof typeof stages>("draft");
   return gatewayShell(
     "rules",
     "Proxy rules workbench",
     <Stack gap="panel">
-      <Text>Stage all rule changes together before applying them.</Text>
       <Card>
         <CardHeader>
           <CardTitle>Declarative YAML rules</CardTitle>
         </CardHeader>
         <CardContent>
-          <Table
-            aria-label="Proxy rules"
-            columns={[
-              { id: "rule", header: "Rule", width: 160 },
-              { id: "scope", header: "Match scope", width: 150 },
-              { id: "yaml", header: "YAML", width: 240 },
-              { id: "enabled", header: "Enabled", width: 90, align: "end" },
-            ]}
-            rows={rules.map((rule, index) => ({
-              id: rule.id,
-              cells: [
-                rule.id,
-                <Badge>{rule.scope}</Badge>,
-                <span
-                  style={{
-                    fontFamily: "var(--meowtail-font-mono, monospace)",
-                    whiteSpace: "pre-wrap",
-                    wordBreak: "break-word",
+          {initialRules.length ? (
+            <Stack>
+              <Text>Stage all rule changes together before applying them.</Text>
+              <Table
+                aria-label="Proxy rules"
+                columns={[
+                  { id: "rule", header: "Rule", width: 160 },
+                  { id: "scope", header: "Match scope", width: 150 },
+                  { id: "yaml", header: "YAML", width: 240 },
+                  { id: "enabled", header: "Enabled", width: 90, align: "end" },
+                ]}
+                rows={initialRules.map((rule, index) => {
+                  const checked = enabled[index]!;
+                  return {
+                    id: rule.id,
+                    cells: [
+                      rule.id,
+                      rule.scope,
+                      <CodeBlock
+                        aria-label={`YAML for ${rule.id}`}
+                        code={rule.yaml}
+                        language="yaml"
+                        density="compact"
+                        defaultWrap
+                      />,
+                      <Checkbox
+                        aria-label={`Enable ${rule.id}`}
+                        checked={checked}
+                        onCheckedChange={(value) => {
+                          checked.value = value === true;
+                          stage.value = "draft";
+                        }}
+                      >
+                        <CheckboxInput />
+                      </Checkbox>,
+                    ],
+                  };
+                })}
+              />
+              <Inline gap="group" align="center">
+                <Status aria-live="polite" status={derived(() => stages[stage.value].status)}>
+                  {derived(() => stages[stage.value].label)}
+                </Status>
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    stage.value = "validated";
                   }}
                 >
-                  {rule.yaml}
-                </span>,
-                <input
-                  type="checkbox"
-                  aria-label={`Enable ${rule.id}`}
-                  checked={derived(() => enabled.value[index])}
-                  onChange={() => {
-                    enabled.value = enabled.value.map((value, i) => (i === index ? !value : value));
-                    stage.value = "Draft";
+                  Validate
+                </Button>
+                <Button
+                  disabled={derived(() => stage.value !== "validated")}
+                  onClick={() => {
+                    stage.value = "committed";
                   }}
-                />,
-              ],
-            }))}
-          />
+                >
+                  Commit
+                </Button>
+              </Inline>
+            </Stack>
+          ) : (
+            <Empty
+              title="No proxy rules"
+              copy="Rules will appear when a configuration is loaded."
+            />
+          )}
         </CardContent>
       </Card>
-      <Inline gap="group" align="center">
-        <Badge
-          tone={derived(() =>
-            stage.value === "Validated"
-              ? "accent"
-              : stage.value === "Committed locally"
-                ? "success"
-                : "neutral",
-          )}
-        >
-          {stage}
-        </Badge>
-        <Button
-          variant="outline"
-          onClick={() => {
-            stage.value = "Validated";
-          }}
-        >
-          Validate
-        </Button>
-        <Button
-          disabled={derived(() => stage.value !== "Validated")}
-          onClick={() => {
-            stage.value = "Committed locally";
-          }}
-        >
-          Commit
-        </Button>
-      </Inline>
     </Stack>,
+    shell,
   );
 }

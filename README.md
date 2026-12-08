@@ -43,7 +43,7 @@ Another work for Grade 8 Volume 1 Unit 5 is the [Protecting pandas reading cours
 
 ## Local development
 
-Use Bun 1.4.2:
+Use Bun 1.4.4:
 
 ```sh
 bun install

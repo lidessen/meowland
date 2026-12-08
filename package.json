@@ -1,7 +1,7 @@
 {
   "name": "meowland",
   "private": true,
-  "packageManager": "bun@1.4.2",
+  "packageManager": "bun@1.4.4",
   "workspaces": [
     "packages/*",
     "apps/*"
@@ -24,7 +24,7 @@
     "audit:ui": "bun scripts/ui-audit.ts"
   },
   "devDependencies": {
-    "@playwright/test": "1.64.1",
+    "@playwright/test": "1.65.2",
     "@types/bun": "1.4.5",
     "@types/semver": "7.8.0",
     "happy-dom": "21.0.4",

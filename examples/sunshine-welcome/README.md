@@ -6,7 +6,7 @@ Student goals: understand and use the six words, offer help that respects the ot
 
 ## Running and continuing to edit
 
-In a same-version Meowland repository with Bun 1.4.2 and dependencies/package builds ready, run from the repository root:
+In a same-version Meowland repository with Bun 1.4.4 and dependencies/package builds ready, run from the repository root:
 
 ```sh
 bun examples/sunshine-welcome/build.ts

@@ -16,7 +16,7 @@ Status: current; commands follow the root `package.json`. Checks and fixes are s
 
 ## Installation and versions
 
-Use Bun 1.4.2; on first run or in CI, run `bun install --frozen-lockfile` first. Root dev dependencies pin Oxlint 1.88.0, Oxfmt 0.73.0, and TypeScript 7.0.2 exactly, and the resolution result is stored in the single `bun.lock`.
+Use Bun 1.4.4; on first run or in CI, run `bun install --frozen-lockfile` first. Root dev dependencies pin Oxlint 1.88.0, Oxfmt 0.73.0, and TypeScript 7.0.2 exactly, and the resolution result is stored in the single `bun.lock`.
 
 On a first check, run `bun run build` before `bun run check`. Cross-package public exports point at dist, and the existing typecheck and unit tests actually consume those entry points; after source or export changes, rebuild and do not let an old dist stand in for the current source. `check` itself never generates artifacts implicitly.
 

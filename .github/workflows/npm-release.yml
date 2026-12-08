@@ -40,7 +40,7 @@ jobs:
           persist-credentials: false
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.2
+          bun-version: 1.4.4
       - run: bun install --frozen-lockfile --ignore-scripts
       - run: bun run build
       - run: bun run check
@@ -78,7 +78,7 @@ jobs:
       - run: npm install --global npm@11.21.0 --ignore-scripts
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.2
+          bun-version: 1.4.4
       - name: Inspect the publishing executables
         run: |
           command -v npm

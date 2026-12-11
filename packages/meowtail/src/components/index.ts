@@ -976,3 +976,13 @@ export {
   type DrawerCloseProps,
 } from "./drawer";
 export { SkeletonBoundary, type SkeletonBoundaryProps } from "./skeleton-boundary";
+
+export {
+  Calendar,
+  createCalendarController,
+  type CalendarController,
+  type CalendarLabels,
+  type CalendarProps,
+  type CalendarMonthChangeReason,
+  type CalendarValueChangeReason,
+} from "./calendar";

@@ -71,6 +71,7 @@ import { emptyStyles } from "./components/empty.styles";
 import { sidebarMenuButtonStyles } from "./components/sidebar-menu-button.styles";
 import { iconsStyles } from "./icons/icons.styles";
 import { breadcrumbStyles } from "./components/breadcrumb.styles";
+import { calendarStyles } from "./components/calendar.styles";
 import { paginationStyles } from "./components/pagination.styles";
 import { markdownStyles } from "./components/markdown.styles";
 import { chartStyles } from "./components/chart.styles";
@@ -272,6 +273,7 @@ const coreComponentStyles = [
   tabsStyles,
   breadcrumbStyles,
   paginationStyles,
+  calendarStyles,
   markdownStyles,
   chartStyles,
   formStyles,

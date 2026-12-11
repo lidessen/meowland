@@ -102,6 +102,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - Badge (badge): A short, non-interactive label: a count, a category, a path or a fact. Use Toggle for an interactive filter and a status carrier for a status. Parts: root, remove. Options: variant=soft|outline|solid|quiet|mono (default soft); tone=neutral|accent|success|warning|danger (default neutral); size=small|default (default default).
 - Breadcrumb (breadcrumb): An explicitly named path to the current location. Parts: root, list, item, link, current, separator. Options: none. Replaces: breadcrumb navigation markup.
 - Button (button): A native button by default, with independent visual treatment and color. The `icon` sizes make a square icon-only button; it needs `aria-label` or `aria-labelledby`. Parts: root. Options: variant=solid|soft|outline|quiet (default solid); tone=neutral|accent|danger (default neutral); size=small|default|large|icon|icon-small|icon-large (default default). Replaces: <button>.
+- Calendar (calendar): Shows one month with independent date focus and single-date selection. Parts: root, header, title, actions, previous, today, next, grid, weekday, row, day, number, summary. Options: none.
 - Card (card): A bordered surface that groups one object's title, content and actions. Parts: root. Options: variant=auto|surface|embedded (default auto).
 - CardAction (card-action): The actions at the end of a card header. Parts: root. Options: none.
 - CardContent (card-content): The body of a card. Parts: root. Options: none.

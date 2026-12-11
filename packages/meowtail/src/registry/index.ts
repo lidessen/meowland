@@ -40,6 +40,7 @@ export const MeowtailComponent = {
   Tabs: "tabs",
   Breadcrumb: "breadcrumb",
   Pagination: "pagination",
+  Calendar: "calendar",
   Markdown: "markdown",
   Chart: "chart",
   Form: "form",
@@ -195,6 +196,7 @@ export const meowtailComponents = [
   Components.Tabs,
   Components.Breadcrumb,
   Components.Pagination,
+  Components.Calendar,
   Components.Markdown,
   Components.Chart,
   Components.Form,
@@ -354,6 +356,7 @@ declare module "meowjsx" {
     };
     tabs: { parts: ComponentParts<typeof import("../components/tabs").Tabs> };
     breadcrumb: { parts: ComponentParts<typeof import("../components/breadcrumb").Breadcrumb> };
+    calendar: { parts: ComponentParts<typeof import("../components/calendar").Calendar> };
     pagination: { parts: ComponentParts<typeof import("../components/pagination").Pagination> };
     markdown: { parts: ComponentParts<typeof import("../components/markdown").Markdown> };
     chart: { parts: ComponentParts<typeof import("../components/chart").Chart> };

@@ -351,3 +351,43 @@ Icons follow [Which icon where](src/icons/README.md#which-icon-where). Each inte
 leading icons name the type, trailing icons name an action, and state uses the shared status marker.
 Check a new composition in the real component scene, including focus, disabled state, a narrow
 viewport and both themes. Type and audit checks do not establish those observations.
+
+## Select a date with Calendar
+
+`Calendar` shows one Gregorian month. Pass a civil date as `YYYY-MM-DD` and a month as
+`YYYY-MM`, using years from 0001 through 9999. Today defaults to the host's local date at mount.
+For a fixed preview, server-rendered page, or a calendar that stays open past midnight, supply
+`today` explicitly. A Signal can keep it current.
+
+Use `defaultValue` for a local selection. Pass `value` and write the proposed value back to its
+Signal when the application owns selection. Use `null` for no selection. `month`, `defaultMonth`,
+and `onMonthChange` give the visible month the same ownership rules. Either change callback can
+call `details.cancel()` before the component writes local state. A controlled month needs a
+synchronous host write to carry grid focus to the destination of a cross-month key press.
+
+Keyboard navigation moves the grid's single tab stop. Enter and Space select the focused date.
+Unavailable dates can receive focus and report their disabled state. The header controls keep
+focus when they change the visible month. Today also sets the next grid tab stop to today's date.
+
+Return a short noninteractive summary from `renderDaySummary`. The grid cell announces it as a
+description alongside the full date. Place event links and other detail controls in the calendar's
+children, which follow the grid in reading and tab order.
+
+```tsx
+const selected = signal<string | null>(null);
+
+<Calendar
+  value={selected}
+  onValueChange={(date) => {
+    selected.value = date;
+  }}
+  defaultMonth="2024-02"
+  today="2024-02-29"
+  weekStartsOn={1}
+  renderDaySummary={(date) => (date === "2024-02-29" ? "1 event" : null)}
+>
+  <section aria-label="Events for the selected date">
+    {derived(() => (selected.value === "2024-02-29" ? "Planning review" : "No events"))}
+  </section>
+</Calendar>;
+```

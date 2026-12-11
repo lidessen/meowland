@@ -1162,6 +1162,160 @@
     "examples": ["icon-button", "actions-matrix", "buttons", "button-sizes", "button-action"]
   },
   {
+    "name": "calendar",
+    "symbol": "Calendar",
+    "description": "Shows one month with independent date focus and single-date selection.",
+    "status": "Experimental",
+    "parts": [
+      "root",
+      "header",
+      "title",
+      "actions",
+      "previous",
+      "today",
+      "next",
+      "grid",
+      "weekday",
+      "row",
+      "day",
+      "number",
+      "summary"
+    ],
+    "options": {},
+    "dataAttributes": ["data-disabled", "data-selected", "data-today"],
+    "props": [
+      {
+        "name": "value",
+        "type": "MaybeSignal<string | null>",
+        "optional": true,
+        "description": "Controlled selection as a live YYYY-MM-DD string or null.",
+        "liveness": "signal"
+      },
+      {
+        "name": "defaultValue",
+        "type": "string | null",
+        "optional": true,
+        "description": "Initial selection when uncontrolled. Fixed for the mount.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "onValueChange",
+        "type": "(value: string | null, details: ChangeDetails<CalendarValueChangeReason>) => void",
+        "optional": true,
+        "description": "Proposes a selection before writing it. Call details.cancel() to reject it. Fixed for the mount.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "month",
+        "type": "MaybeSignal<string>",
+        "optional": true,
+        "description": "Controlled visible month as a live YYYY-MM string.",
+        "liveness": "signal"
+      },
+      {
+        "name": "defaultMonth",
+        "type": "string",
+        "optional": true,
+        "description": "Initial visible month. Defaults to the initial selection's month or today's month. Fixed for the mount.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "onMonthChange",
+        "type": "(month: string, details: ChangeDetails<CalendarMonthChangeReason>) => void",
+        "optional": true,
+        "description": "Proposes navigation before writing the month. Call details.cancel() to reject it. Fixed for the mount.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "weekStartsOn",
+        "type": "MaybeSignal<WeekStart>",
+        "optional": true,
+        "description": "First weekday, 0 for Sunday through 6 for Saturday. Defaults to Sunday.",
+        "default": "0",
+        "liveness": "signal"
+      },
+      {
+        "name": "today",
+        "type": "MaybeSignal<string>",
+        "optional": true,
+        "description": "Today's civil date. Defaults to the local date at mount. Pass a Signal to update it.",
+        "default": "localToday()",
+        "liveness": "signal"
+      },
+      {
+        "name": "isDateDisabled",
+        "type": "MaybeSignal<(date: string) => boolean>",
+        "optional": true,
+        "description": "Live predicate for unavailable dates. These remain focusable and cannot be selected.",
+        "liveness": "signal"
+      },
+      {
+        "name": "renderDaySummary",
+        "type": "(date: string) => Child",
+        "optional": true,
+        "description": "Renders a noninteractive summary for each date. Fixed for the mount.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "children",
+        "type": "Child",
+        "optional": true,
+        "description": "Host-owned event details or other content after the grid.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "labels",
+        "type": "MaybeSignal<CalendarLabels>",
+        "optional": true,
+        "description": "Live navigation and date labels. Defaults to English.",
+        "liveness": "signal"
+      },
+      {
+        "name": "controller",
+        "type": "CalendarController",
+        "optional": true,
+        "description": "Optional mounted control. Fixed for the mount.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "render",
+        "type": "(bindings: Props) => Child",
+        "optional": true,
+        "description": "Replaces the root element. Forward the bindings. Fixed for the mount.",
+        "liveness": "fixed"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "keyboard": [
+      {
+        "keys": ["Tab"],
+        "action": "Enters the grid at its single date tab stop, then continues to content after the grid."
+      },
+      {
+        "keys": ["ArrowRight", "ArrowLeft"],
+        "action": "Move one day in the reading direction, across months."
+      },
+      {
+        "keys": ["ArrowUp", "ArrowDown"],
+        "action": "Move one week, across months."
+      },
+      {
+        "keys": ["Home", "End"],
+        "action": "Move to the first or last day of the week."
+      },
+      {
+        "keys": ["PageUp", "PageDown"],
+        "action": "Move one month, clamping the day at the end of shorter months."
+      },
+      {
+        "keys": ["Enter", "Space"],
+        "action": "Select the focused date when available."
+      }
+    ],
+    "examples": ["calendar", "calendar-booking"]
+  },
+  {
     "name": "card",
     "symbol": "Card",
     "description": "A bordered surface that groups one object's title, content and actions.",

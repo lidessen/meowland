@@ -22,6 +22,16 @@ export type PopupChangeReason =
 
 /** Reasons for selecting one item from a collection. */
 export type SelectionChangeReason = "item-press" | "arrow-key" | "imperative";
+export type CalendarMonthChangeReason =
+  | "previous-press"
+  | "next-press"
+  | "today-press"
+  | "arrow-key"
+  | "home-key"
+  | "end-key"
+  | "page-up-key"
+  | "page-down-key"
+  | "imperative";
 export type TableSelectionChangeReason = "row-press" | "select-all-press" | "imperative";
 export type TableSortChangeReason = "sort-press" | "imperative";
 

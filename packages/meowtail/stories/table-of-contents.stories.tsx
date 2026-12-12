@@ -17,9 +17,9 @@ const references = { id: "toc-references%20", label: "References", level: 2 } as
 export const TableOfContentsStory = defineStory({
   id: "table-of-contents",
   title: "Table Of Contents · Responsive document outline",
-  group: "Navigation",
-  groupOrder: 20,
-  component: "TableOfContents",
+  // Keep this in the playground until the component is exported and registered.
+  group: "Composition examples",
+  groupOrder: 110,
   variant: "Responsive document outline",
   covers: ["TableOfContents", "navigation", "long-label"],
   render: () => {

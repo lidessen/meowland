@@ -1151,7 +1151,8 @@ function Document({
         <script dangerouslySetInnerHTML={{ __html: focusModalityScript }} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content={description ?? SITE_DESCRIPTION} />
-        <link rel="icon" href={FAVICON} />
+        {/* Keep the versioned root URL out of Bun's page-relative icon bundling. */}
+        <link rel="shortcut icon" href={FAVICON} />
         <link rel="stylesheet" href={stylesheetHref(depth)} />
         <title>{documentTitle}</title>
       </head>

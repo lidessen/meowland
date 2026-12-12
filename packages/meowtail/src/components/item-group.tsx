@@ -9,7 +9,7 @@ export interface ItemGroupProps extends Props, ThemedProps<typeof itemGroupOptio
 
 export const itemGroupScope = createContext(false);
 
-/** Groups records in one frame with continuous rows or inset highlights. */
+/** Groups records in one frame with dividers, inset highlights or a contiguous selection. */
 export function ItemGroup(
   { render, ref, children, ...props }: ItemGroupProps,
   context: Context<typeof ItemGroup>,

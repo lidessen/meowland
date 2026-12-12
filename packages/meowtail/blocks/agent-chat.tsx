@@ -239,7 +239,7 @@ export function AgentChat(props: AgentChatProps) {
   const conversation = (
     <Stack gap="section" style={{ height: "100%" }}>
       <LayoutItem grow shrink style={{ display: "flex", flexDirection: "column", minHeight: 0 }}>
-        <Conversation labels={{ viewport: props.label }}>
+        <Conversation latestPlacement="below" labels={{ viewport: props.label }}>
           <MessageList aria-label={props.label}>
             {props.dateLabel ? <MessageListDate>{props.dateLabel}</MessageListDate> : null}
             {keyed(

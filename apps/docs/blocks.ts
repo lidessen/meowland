@@ -76,6 +76,15 @@ export const BLOCK_SUITES = [
     views: ["list-detail-05", "dashboard-05", "table-03", "settings-03"],
     searchTerms: ["crabbro", "proxy", "gateway", "mitm", "traffic", "rules", "quota"],
   },
+  {
+    id: "release-workspace",
+    title: "Release Workspace",
+    description: "Draft, check and review Atlas 2.4 release notes with an assistant.",
+    sourceNote: "Atlas 2.4",
+    defaultView: "chat-05",
+    views: ["chat-05", "chat-06", "chat-07", "docs-02", "table-04", "docs-03"],
+    searchTerms: ["agent", "assistant", "document", "database", "approval", "selection", "tool"],
+  },
 ] as const;
 
 /** Only known in-app destinations are connected to other block previews. */

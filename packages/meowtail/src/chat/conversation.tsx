@@ -1,3 +1,5 @@
+import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
+import { conversationOptions } from "./conversation.options";
 import { composePartRef, h, type Context, type Props } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import {
@@ -15,7 +17,7 @@ export interface ConversationLabels {
   latest?: string;
 }
 
-export interface ConversationProps extends Props {
+export interface ConversationProps extends Props, ThemedProps<typeof conversationOptions> {
   /** Live built-in copy: the reading area's name and the return-to-latest button. */
   labels?: MaybeSignal<ConversationLabels>;
   /** Retired. Use `labels.viewport`. */
@@ -56,6 +58,7 @@ export function Conversation(
   context: Context<typeof Conversation>,
 ) {
   const hidden = signal(true);
+  const reserve = derived(() => unwrap(props.latestPlacement) === "below");
   const controller = createScrollAreaController();
   configureScrollAreaForChat(
     controller,
@@ -93,7 +96,8 @@ export function Conversation(
       </ScrollAreaViewport>
       <ConversationLatest
         labels={labels}
-        hidden={hidden}
+        hidden={derived(() => hidden.value && !reserve.value)}
+        inert={derived(() => hidden.value && reserve.value)}
         onClick={() => {
           controller.scrollToEnd();
           viewport?.focus({ preventScroll: true });
@@ -106,6 +110,7 @@ export function Conversation(
 const conversationMeta = {
   name: "conversation",
   parts: ["root", "viewport", "content"],
+  style: defineStyleProps(conversationOptions, { defaults: { latestPlacement: "overlay" } }),
 } as const;
 Conversation.meta = conversationMeta;
 ConversationLatest.meta = { name: "conversation-latest", parts: ["root"] } as const;

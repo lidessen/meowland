@@ -141,7 +141,11 @@ test("resolves complete suites independently", async () => {
     storiesFor(definitions),
     async () => "source",
   );
-  expect(blockSuites(entries).map((suite) => suite.id)).toEqual(["agent-console", "proxy-gateway"]);
+  expect(blockSuites(entries).map((suite) => suite.id)).toEqual([
+    "agent-console",
+    "proxy-gateway",
+    "release-workspace",
+  ]);
   const proxy = entries.filter((entry) =>
     ["list-detail-05", "dashboard-05", "table-03", "settings-03"].includes(entry.name),
   );

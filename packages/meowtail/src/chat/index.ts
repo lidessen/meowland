@@ -111,6 +111,7 @@ export {
   type QuestionProps,
 } from "./question";
 export { ChatBubble, type ChatBubbleProps } from "./bubble";
+export { conversationOptions } from "./conversation.options";
 export { chatBubbleOptions } from "./bubble.options";
 export {
   Conversation,

@@ -138,3 +138,25 @@ Keep the public API open until those cases show which choices callers actually m
 Every new supported slot needs its own adaptation and fallback. Promote a rule to shared
 infrastructure only after unrelated families need the same behavior. Application selectors
 that reach through library parts would make each consumer maintain the same decisions.
+
+## Release workspace checks
+
+The [six Atlas screens](../../packages/meowtail/stories/release-workspace-blocks.stories.tsx)
+use local events and records. The suite follows the site theme until the reader picks
+a preset. Try Iris and Journal at 320, 390, 720 and 1120 pixels of available width.
+
+| Screen             | Exercise                                                          | Check                                                                                 |
+| ------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Agent transcript   | Reopen the first summary, advance to the draft, type a follow-up. | The earlier disclosure and the draft survive the next event.                          |
+| Tool execution     | Expand the long command, then retry the failed check.             | The command scrolls locally. The output and status agree.                             |
+| Approval           | Write a comment and cancel confirmation, then submit.             | Cancel keeps the draft. Confirmation replaces the actions with a receipt.             |
+| Document blocks    | Deselect the middle of a range and reorder paragraphs.            | Only exposed ends are rounded. Text stays aligned and selection follows identity.     |
+| Database workspace | Inspect one record, check another and edit a status.              | Escape closes the editor and returns to its trigger. Checkmarks stay independent.     |
+| Document assistant | Change a paragraph while reviewing its rewrite.                   | Applying stale text is blocked. A fresh suggestion applies to its original paragraph. |
+
+Two counterexamples determined the scope. Removing corner radii alone left the row borders
+and highlight insets visible as seams. In range mode the paint extends over the transparent
+borders at each join. A hidden or framed sibling breaks adjacency. A bottom spacer after the
+last message still left earlier tool records under the floating button. The optional placement
+instead reserves the button's measured height, with the same scroll owner and return action.
+The standalone button and AssistantView keep their existing contracts.

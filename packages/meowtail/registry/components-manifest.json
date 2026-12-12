@@ -2673,7 +2673,12 @@
     "description": "A scrolling transcript that follows new messages. Optional scroll owner for append-only transcripts. Give the root a constrained height, or place it in a height-constrained flex column, where it takes the free space. Do not combine with an application-owned scroll controller. Children can use MessageList.",
     "status": "Beta",
     "parts": ["root", "viewport", "content"],
-    "options": {},
+    "options": {
+      "latestPlacement": {
+        "values": ["overlay", "below"],
+        "default": "overlay"
+      }
+    },
     "props": [
       {
         "name": "labels",
@@ -2683,7 +2688,7 @@
         "liveness": "signal"
       }
     ],
-    "extends": ["Props"],
+    "extends": ["Props", "ThemedProps<typeof conversationOptions>"],
     "behaviors": [],
     "keyboard": [],
     "examples": ["chat-conversation"]
@@ -3760,12 +3765,12 @@
   {
     "name": "item-group",
     "symbol": "ItemGroup",
-    "description": "Groups records in one frame with continuous rows or inset highlights.",
+    "description": "Groups records in one frame with dividers, inset highlights or a contiguous selection.",
     "status": "Beta",
     "parts": ["root"],
     "options": {
       "variant": {
-        "values": ["continuous", "inset"],
+        "values": ["continuous", "inset", "range"],
         "default": "continuous"
       }
     },

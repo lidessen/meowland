@@ -1,6 +1,7 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 
+import { conversationOptions } from "../../chat/conversation.options";
 import { ui } from "../utilities";
 import type { Conversation, ConversationLatest } from "../../chat/conversation";
 import type { MessageList } from "../../chat/message-list";
@@ -80,6 +81,18 @@ export const conversationStyles = css`
   }
   ${latest}[hidden] {
     display: none;
+  }
+  /* Keep the same measured space even when following the tail. Resizing the viewport
+     at the follow threshold would feed back into the scroll controller. */
+  ${conversationPartRefs.root}[${conversationOptions.attribute("latestPlacement")}="below"] > ${latest} {
+    position: static;
+    align-self: center;
+    translate: none;
+    box-shadow: none;
+    background: ${uiTokens.surface.fill};
+    &[inert] {
+      visibility: hidden;
+    }
   }
   /* The hover overlay paints on the opaque base, since the owned action floats over text. */
   ${latest}:hover {

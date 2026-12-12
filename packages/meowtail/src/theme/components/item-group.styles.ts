@@ -1,5 +1,6 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
+import { selectorForPart } from "../selectors";
 import { ui } from "../utilities";
 
 import type { Item } from "../../components/item";
@@ -9,6 +10,9 @@ import { itemOptions } from "../../components/item.options";
 const itemGroupPartRefs = parts<typeof ItemGroup>("item-group");
 const itemPartRefs = parts<typeof Item>("item");
 const group = itemGroupPartRefs.root;
+const variant = itemGroupOptions.attribute("variant");
+const plain = `:not([data-open], [aria-expanded="true"], [${itemOptions.attribute("tone")}="accent"], [${itemOptions.attribute("variant")}="outline"])`;
+const selected = `${selectorForPart(itemPartRefs.root)}${plain}[data-selected]:not([hidden], [data-current], :disabled, [aria-disabled="true"])`;
 
 export const itemGroupStyles = css`
   ${group} {
@@ -36,11 +40,11 @@ export const itemGroupStyles = css`
 
   /* Keep the hit area and columns fixed. Expanded panels and explicitly framed items
      retain their own surface. Only the direct row paints an inset highlight. */
-  ${group}[${itemGroupOptions.attribute("variant")}="inset"] > ${itemPartRefs.root} {
+  ${group}:is([${variant}="inset"], [${variant}="range"]) > ${itemPartRefs.root} {
     & + ${itemPartRefs.root} {
       border-top-color: transparent;
     }
-    &:not([data-open], [aria-expanded="true"], [${itemOptions.attribute("tone")}="accent"], [${itemOptions.attribute("variant")}="outline"]) {
+    &${plain} {
       position: relative;
       isolation: isolate;
       background: transparent;
@@ -84,5 +88,20 @@ export const itemGroupStyles = css`
         &::before { transition: none; }
       }
     }
+  }
+  /* Only the paint crosses the transparent borders. Each row keeps its own hit box
+     and keyboard outline. Hidden, current and framed siblings break a run. */
+  ${group}[${variant}="range"] > ${itemPartRefs.root}${plain} {
+    border-block-width: ${uiTokens.line.width};
+  }
+  ${group}[${variant}="range"] > ${selected}:has(+ ${selected})::before {
+    inset-block-end: calc(-1 * ${uiTokens.line.width});
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+  ${group}[${variant}="range"] > ${selected} + ${selected}::before {
+    inset-block-start: calc(-1 * ${uiTokens.line.width});
+    border-start-start-radius: 0;
+    border-start-end-radius: 0;
   }
 `;

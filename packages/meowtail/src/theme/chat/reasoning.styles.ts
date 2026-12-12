@@ -124,13 +124,8 @@ export const reasoningStyles = css`
     max-height: 184px;
     overflow: hidden;
     padding-bottom: 12px;
-    mask-image: linear-gradient(
-      to bottom,
-      transparent,
-      black 32px,
-      black calc(100% - 20px),
-      transparent
-    );
+    /* Only the oldest lines of a full preview fade. A short activity stays legible. */
+    mask-image: linear-gradient(to top, black 152px, transparent 184px);
   }
   @media (prefers-reduced-motion: reduce) {
     ${part("icon")} svg {

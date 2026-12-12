@@ -65,7 +65,7 @@ selector. Check the installed component's actual parts, props and examples befor
 | Who draws the perimeter?                 | `frame=own` or `shared`                                                      | Own preserves the child's normal treatment, including a plain one. Shared assigns the outer border, corners and elevation to the host.                 |
 | How far can the background reach?        | `paint=contained` or `flush-inline`                                          | Contained stays inside the allocated content area. Flush-inline reaches both inner side edges of the host. It requires a full-width slot.              |
 | How far inside the row is the highlight? | `inset=none` or `group`                                                      | Leave no gutter or use `space.group` on both inline sides.                                                                                             |
-| Which corners does it draw?              | `shape=none` or `row`                                                        | Use square internal edges or the theme's `radius.row` on the highlight.                                                                                |
+| Which corners does it draw?              | `shape=none`, `row` or `range`                                               | Use square edges, round each row, or round only the outer edges of a selected run.                                                                     |
 | Where does content start?                | `start=` followed by a spacing role or a named reference such as `CardTitle` | Measure once from the allocated edge, independent of the highlight, or align to the reference. A leading checkbox counts as content.                   |
 | What separates adjacent peers?           | `between=none`, `divider`, `group`, `section` or `panel`                     | Use a continuous run, a single internal rule, or one layout gap of the named size. The host owns this decision for the set.                            |
 | How much width can the object use?       | `width=content` or `fill`                                                    | Content fits its contents up to the allocation. Fill takes the available slot, including when that slot sits inside a padded parent.                   |
@@ -124,6 +124,35 @@ panels, outlined items and accent summaries keep their own surfaces.
 
 Omit `variant` for continuous rows with dividers and square internal edges. Never add a
 second gutter to flush paint, or pass `inset` and `shape` as props on the individual items.
+
+### Adjacent selections and reading position
+
+In a document, say "Select paragraphs as one continuous region. Leave a gutter on each
+side. Removing a middle paragraph from the selection exposes two new rounded ends."
+
+```text
+ItemGroup > Item
+  frame=shared width=fill between=none
+  paint=contained inset=group shape=range
+  start=space.insetInline selected=Item focus=Item
+```
+
+Use [`<ItemGroup variant="range">`](blocks/docs-02.tsx) with native row buttons. The host
+keeps the selected IDs and handles range gestures. The theme joins the backgrounds of
+adjacent selected direct rows in DOM order. A single selection gets all four corners.
+A hidden sibling, a different group, a current destination, a disabled row, an open panel
+or a row with its own outline or accent breaks the run. Keyboard focus stays on one
+button. For separate records that should each retain four corners use `variant="inset"`.
+
+For moving content, add an observable sequence to the brief. In a transcript, expand an
+earlier tool result, append output and return to the latest message. Keep the reader's
+position while viewing history. Use [`<Conversation latestPlacement="below">`](blocks/release-chat.tsx)
+if the return action must leave every visible line unobstructed. It reserves the action's
+height even while hidden. The default overlay leaves more height for the transcript.
+
+In the [document assistant](blocks/docs-03.tsx), capture the paragraph identity and text
+when asking for a rewrite. Editing the original invalidates that suggestion. Accept or
+decline returns focus to the source. The theme cannot decide whether an edit is current.
 
 ### Limits of the available slots
 

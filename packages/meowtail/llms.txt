@@ -42,6 +42,9 @@ Blocks are complete screens: host code that composes Meowtail components and kee
 
 ### Chat
 
+- chat-05 — Agent transcript: Follow a draft through two summaries, a source lookup and a reply. Packages: meowjsx, meowtail; files: blocks/chat-05.tsx, blocks/release-chat.tsx.
+- chat-06 — Tool execution: Inspect the failed release check, review its output and retry. Packages: meowjsx, meowtail; files: blocks/chat-06.tsx, blocks/release-chat.tsx.
+- chat-07 — Approval: Review a proposed change and confirm a decision with a note. Packages: meowjsx, meowtail; files: blocks/chat-07.tsx, blocks/release-chat.tsx.
 - chat-01 — Agent chat: A conversation with a coding agent: reasoning, tools, plan. Packages: meowjsx, meowtail; files: blocks/chat-01.tsx, blocks/agent-chat.tsx, blocks/console-data.tsx, blocks/console-parts.tsx, blocks/console-shell.tsx, blocks/navigation-data.tsx.
 - chat-02 — Chat with history: A chat page with conversation history in a sidebar and a prompt input. Packages: meowjsx, meowtail; files: blocks/chat-02.tsx.
 - chat-03 — Task composer: Starting work from one prompt, with references and run choices. Packages: meowjsx, meowtail; files: blocks/chat-03.tsx, blocks/console-data.tsx, blocks/console-parts.tsx, blocks/console-shell.tsx, blocks/navigation-data.tsx, blocks/task-composer.tsx.
@@ -57,6 +60,7 @@ Blocks are complete screens: host code that composes Meowtail components and kee
 
 ### Table
 
+- table-04 — Database workspace: Inspect a release task, check records and edit a field independently. Packages: meowjsx, meowtail; files: blocks/table-04.tsx.
 - table-03 — Proxy rules workbench: Review one rule at a time and stage changes together. Packages: meowjsx, meowtail; files: blocks/table-03.tsx, blocks/proxy-gateway-data.tsx, blocks/console-shell.tsx, blocks/navigation-data.tsx.
 - table-01 — Data table: A data table page: filter toolbar, row selection, actions, pagination. Packages: meowjsx, meowtail; files: blocks/table-01.tsx.
 - table-02 — Resource list: Capacity-limited resources counted by state, with row actions. Packages: meowjsx, meowtail; files: blocks/table-02.tsx, blocks/console-data.tsx, blocks/console-parts.tsx, blocks/console-shell.tsx, blocks/navigation-data.tsx, blocks/resource-list.tsx.
@@ -78,6 +82,8 @@ Blocks are complete screens: host code that composes Meowtail components and kee
 
 ### Docs
 
+- docs-02 — Document blocks: Arrange release notes and select adjacent paragraphs for review. Packages: meowjsx, meowtail; files: blocks/docs-02.tsx.
+- docs-03 — Document assistant: Ask for a rewrite and compare it with the current paragraph before applying it. Packages: meowjsx, meowtail; files: blocks/docs-03.tsx.
 - docs-01 — Documentation layout: Documentation navigation in a drawer when narrow, content, and an outline beside it or above it. Packages: meowjsx, meowtail; files: blocks/docs-01.tsx, blocks/docs-shell.tsx, blocks/navigation-data.tsx.
 
 ## Component Catalog & Raw-HTML Replacements
@@ -127,7 +133,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - ComposerPanel (composer-panel): A PromptInput and optional page-level meta row. The composer keeps its single writing surface and external hint; this panel owns the surrounding composition. Its children are the composer's, plus an optional `ComposerPanelMeta` that the panel lifts out below the writing surface. Parts: root, surface, meta. Options: none.
 - Container (container): Centers content at one of the page widths. Parts: root. Options: width=narrow|content|wide|page|full (default content).
 - ContextMenu (context-menu): A menu opened at a pointer position or by the keyboard context-menu key. Parts: root, trigger. Options: none.
-- Conversation (conversation): A scrolling transcript that follows new messages. Optional scroll owner for append-only transcripts. Give the root a constrained height, or place it in a height-constrained flex column, where it takes the free space. Do not combine with an application-owned scroll controller. Children can use MessageList. Parts: root, viewport, content. Options: none.
+- Conversation (conversation): A scrolling transcript that follows new messages. Optional scroll owner for append-only transcripts. Give the root a constrained height, or place it in a height-constrained flex column, where it takes the free space. Do not combine with an application-owned scroll controller. Children can use MessageList. Parts: root, viewport, content. Options: latestPlacement=overlay|below (default overlay).
 - ConversationLatest (conversation-latest): A normal-flow action for hosts that already own transcript scrolling. Place it beside the host viewport in a height-constrained column; the host owns visibility, returning to the end and restoring viewport focus. Parts: root. Options: none.
 - DescriptionItem (description-item): A native description group. Put a `DescriptionItemTerm` among the children; the item lifts it out in front of the value, and every other child composes the value from text and existing layout components. Parts: root, term, value. Options: none.
 - DescriptionList (description-list): Related terms and values share a natural label column within the available width. Parts: root. Options: layout=auto|properties (default auto).
@@ -150,7 +156,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - Inline (inline): Lays out children in a row that wraps, with a gap from the spacing scale. Parts: root. Options: gap=none|group|section|panel (default section); rowGap=auto|none|group|section|panel (default auto); columnGap=auto|none|group|section|panel (default auto).
 - Input (input): A native single-line input with a cancelable value change path. Parts: root. Options: none. Replaces: <input>.
 - Item (item): A selectable, navigable or expandable row. Native action elements come from the host via render. Inside an `ItemGroup` a row is a list item unless `role` says otherwise. An `ItemLine` holds the row's content, status and actions, and an `ItemPanel` below it shows detail while `expanded`. Parts: root, leading, line, content, heading, title, tags, description, meta, status, actions, trailing, panel. Options: size=small|default (default default); density=default|compact (default default); variant=plain|outline (default plain); tone=neutral|accent (default neutral).
-- ItemGroup (item-group): Groups records in one frame with continuous rows or inset highlights. Parts: root. Options: variant=continuous|inset (default continuous).
+- ItemGroup (item-group): Groups records in one frame with dividers, inset highlights or a contiguous selection. Parts: root. Options: variant=continuous|inset|range (default continuous).
 - JsonTree (json-tree): A JSON value as an expandable tree. Children are materialized only when their branch is first expanded. Parts: root, heading, body, error, source, summary, children, property, punctuation, expander, value, copy, feedback. Options: variant=tree|disclosure (default tree). Replaces: JSON value as an expandable tree.
 - Kbd (kbd): A keyboard shortcut, shown as keys. Effective key labels belong to the command owner, including platform differences. Parts: root, key. Options: variant=plain|tooltip (default plain).
 - LayoutItem (layout-item): A wrapper that sets how one child of a Stack or Inline grows, shrinks and aligns. Parts: root. Options: none.

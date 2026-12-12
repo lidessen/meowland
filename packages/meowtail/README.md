@@ -872,7 +872,7 @@ onto a different element.
 
 `Conversation` is an optional scroll container, and the host must provide a constrained height.
 It follows appended content when near the bottom, keeps position when scrolled up, and provides a return-to-latest button.
-The return action floats over the lower edge of the viewport, so showing or hiding it never resizes the transcript; while history is being read it may cover the bottom of one line.
+The default `latestPlacement="overlay"` floats the return action over the lower edge of the viewport and may cover part of a line. Use `latestPlacement="below"` for tool records or other dense transcripts. It reserves the button's height below the viewport, even while the button is hidden. Neither placement resizes the transcript when toggling visibility.
 It does not implement history prepending, per-message anchors, or persisted reading restoration. Do not stack it on top of an existing application scroll controller;
 the Dashboard keeps using its own controller. `MessageList` still provides only message-record semantics.
 

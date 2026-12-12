@@ -22,8 +22,6 @@ export const chatFrameStyles = css`
   /* The frame supplies a coherent reading surface, not an application viewport. */
   ${chatFramePartRefs.root} {
     ${chatTokens.readingInset.name}: 24px;
-    /* Resolved here so a nested light/dark scope re-resolves the reference to its own background. */
-    ${uiTokens.surface.reading.name}: ${uiTokens.surface.reading};
     min-width: 0;
     color: ${uiTokens.ink.primary};
     background: ${uiTokens.surface.reading};

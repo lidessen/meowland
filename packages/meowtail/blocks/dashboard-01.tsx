@@ -124,7 +124,7 @@ export function ProductDashboard() {
               <CardTitle>Recent orders</CardTitle>
               <CardDescription>The five latest orders across all channels.</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent paint="flush-inline">
               <Table
                 aria-label="Recent orders"
                 columns={[

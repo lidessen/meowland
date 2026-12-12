@@ -51,7 +51,7 @@ export { Card, type CardProps, cardOptions } from "./card";
 export { CardHeader, type CardHeaderProps } from "./card-header";
 export { CardTitle, type CardTitleProps } from "./card-title";
 export { CardDescription, type CardDescriptionProps } from "./card-description";
-export { CardContent, type CardContentProps } from "./card-content";
+export { CardContent, type CardContentProps, cardContentOptions } from "./card-content";
 export { CardFooter, type CardFooterProps } from "./card-footer";
 export { CardAction, type CardActionProps } from "./card-action";
 export {

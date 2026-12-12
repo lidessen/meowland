@@ -6,7 +6,7 @@ import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import { suppressToggleAgentContext } from "../internal/toggle";
 import { Icon } from "../icons/icon";
-import { tableMinWidth } from "./table.options";
+import { selectColumnWidth, tableMinWidth } from "./table.options";
 import {
   createActivationOrigin,
   createChangeDetails,
@@ -101,7 +101,6 @@ export interface TableProps extends Props {
 }
 
 const defaultMinWidth = 120;
-const selectColumnWidth = 44;
 
 function sortFor(column: TableColumn, current: TableSort | undefined): TableSort | undefined {
   if (!column.sortable) return current;

@@ -1396,10 +1396,15 @@
   {
     "name": "card-content",
     "symbol": "CardContent",
-    "description": "The body of a card.",
+    "description": "The body of a card. With paint=\"flush-inline\", a direct Table in a padded Card shares its perimeter. Prose, wrappers and tables inside embedded cards keep their usual insets.",
     "status": "Beta",
     "parts": ["root"],
-    "options": {},
+    "options": {
+      "paint": {
+        "values": ["contained", "flush-inline"],
+        "default": "contained"
+      }
+    },
     "props": [
       {
         "name": "className",
@@ -1408,7 +1413,7 @@
         "liveness": "unknown"
       }
     ],
-    "extends": ["Props"],
+    "extends": ["Props", "ThemedProps<typeof cardContentOptions>"],
     "behaviors": [],
     "keyboard": [],
     "examples": []
@@ -7278,7 +7283,7 @@
         "action": "Toggle selection with a focused row or header checkbox in multiple selection mode."
       }
     ],
-    "examples": ["data-table", "table-change-requests"]
+    "examples": ["data-table", "table-card", "table-change-requests"]
   },
   {
     "name": "tabs",

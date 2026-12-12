@@ -1,7 +1,21 @@
 import { h } from "meowjsx";
 import { mapSignal, signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Stack, Table, type TableRow, type TableSort } from "meowtail";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  SegmentedControl,
+  SegmentedControlItem,
+  SegmentedControlItemLabel,
+  SegmentedControlLabel,
+  SegmentedControlList,
+  Stack,
+  Table,
+  type TableRow,
+  type TableSort,
+} from "meowtail";
 import { Note } from "./specimen";
 
 const files = [
@@ -74,6 +88,64 @@ export const TableStory = defineStory({
             ids.length === 0 ? "No files selected." : `Selected: ${ids.join(", ")}.`,
           )}
         </Note>
+      </Stack>
+    );
+  },
+});
+
+export const TableCardStory = defineStory({
+  id: "table-card",
+  title: "Table · Share the card frame",
+  component: "Table",
+  group: "Records and surfaces",
+  groupOrder: 60,
+  variant: "Inside CardContent",
+  description:
+    "Select a file, then change the card layout. The table keeps its selection and sort order.",
+  render() {
+    const paint = signal<"contained" | "flush-inline">("flush-inline");
+    const sort = signal<TableSort | undefined>(undefined);
+    return (
+      <Stack>
+        <SegmentedControl
+          value={paint}
+          onValueChange={(value) => {
+            if (value === "contained" || value === "flush-inline") paint.value = value;
+          }}
+        >
+          <SegmentedControlLabel>Table layout</SegmentedControlLabel>
+          <SegmentedControlList>
+            <SegmentedControlItem value="contained">
+              <SegmentedControlItemLabel>Contained</SegmentedControlItemLabel>
+            </SegmentedControlItem>
+            <SegmentedControlItem value="flush-inline">
+              <SegmentedControlItemLabel>Flush</SegmentedControlItemLabel>
+            </SegmentedControlItem>
+          </SegmentedControlList>
+        </SegmentedControl>
+        <Card>
+          <CardHeader>
+            <CardTitle>Workspace files</CardTitle>
+          </CardHeader>
+          <CardContent paint={paint}>
+            <p>Choose files to include in the handoff.</p>
+            <Table
+              aria-label="Files for handoff"
+              selectable
+              defaultSelected={["alpha"]}
+              columns={[
+                { id: "name", header: "Name", sortable: true, width: 180 },
+                { id: "kind", header: "Kind", sortable: true, width: 140 },
+                { id: "size", header: "Size", sortable: true, align: "end", width: 100 },
+              ]}
+              rows={mapSignal(sort, rowsFor)}
+              sort={sort}
+              onSortChange={(next) => {
+                sort.value = next;
+              }}
+            />
+          </CardContent>
+        </Card>
       </Stack>
     );
   },

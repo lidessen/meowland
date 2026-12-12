@@ -93,7 +93,7 @@ export function SystemStatus(props: {
             </CardDescription>
           ) : null}
         </CardHeader>
-        <CardContent>
+        <CardContent paint="flush-inline">
           {props.componentsUnavailable ? (
             <Alert tone="warning">
               <AlertTitle>{"Unavailable"}</AlertTitle>
@@ -103,9 +103,9 @@ export function SystemStatus(props: {
             <Table
               aria-label={title}
               columns={[
-                { id: "instance", header: "Instance" },
-                { id: "enabled", header: "Enabled", width: 96 },
-                { id: "state", header: "State", width: 128 },
+                { id: "instance", header: "Instance", minWidth: 148 },
+                { id: "enabled", header: "Enabled", width: 80 },
+                { id: "state", header: "State", width: 116 },
               ]}
               rows={props.components.map((component) => ({
                 id: component.id,

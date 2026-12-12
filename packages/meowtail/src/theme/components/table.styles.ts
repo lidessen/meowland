@@ -1,8 +1,18 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 import type { Table } from "../../components/table";
-import { tableMinWidth } from "../../components/table.options";
+import type { Card } from "../../components/card";
+import type { CardContent } from "../../components/card-content";
+import { cardOptions } from "../../components/card.options";
+import { cardContentOptions } from "../../components/card-content.options";
+import { selectColumnWidth, tableMinWidth } from "../../components/table.options";
 import { ui } from "../utilities";
+const card = parts<typeof Card>("card");
+const content = parts<typeof CardContent>("card-content");
+const variant = cardOptions.attribute("variant");
+const cellInset = 14;
+// Keep the space after the selection control when its leading edge moves with the title.
+const selectionExtra = css`max(0px, ${uiTokens.space.panel} - ${cellInset}px)`;
 const tablePartRefs = parts<typeof Table>("table");
 const part = (name: keyof typeof tablePartRefs) => tablePartRefs[name];
 
@@ -29,7 +39,7 @@ export const tableStyles = css`
   ${part("cell")} {
     box-sizing: border-box;
     min-width: 0;
-    padding: 10px 14px;
+    padding: 10px ${cellInset}px;
     overflow-wrap: anywhere;
     text-align: start;
     vertical-align: middle;
@@ -118,39 +128,75 @@ export const tableStyles = css`
       width: 2px;
     }
   }
-  ${part("body")} ${part("row")} ${part("cell")} {
+  ${part("body")} > ${part("row")} > ${part("cell")} {
     transition: background-color ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
-  ${part("row")} + ${part("row")} ${part("cell")} {
+  ${part("row")} + ${part("row")} > ${part("cell")} {
     border-top: ${uiTokens.line.width} solid ${uiTokens.line.divider};
   }
   @media (hover: hover) {
-    ${part("body")} ${part("row")}:hover ${part("cell")} {
+    ${part("body")} > ${part("row")}:hover > ${part("cell")} {
       background: ${uiTokens.state.hover};
     }
   }
-  ${part("body")} ${part("row")}[data-selected="true"] ${part("cell")} {
+  ${part("body")} > ${part("row")}[data-selected="true"] > ${part("cell")} {
     background: ${uiTokens.accent.selected};
   }
   @media (hover: hover) {
-    ${part("body")} ${part("row")}[data-selected="true"]:hover ${part("cell")} {
+    ${part("body")} > ${part("row")}[data-selected="true"]:hover > ${part("cell")} {
       background: color-mix(in srgb, ${uiTokens.accent.selected} 70%, ${uiTokens.state.hover});
     }
   }
-  ${part("body")} ${part("row")}:has(input:disabled) ${part("cell")} {
+  ${part("body")} > ${part("row")}:has(> ${part("cell")}[data-table-select] input:disabled) > ${part("cell")} {
     color: ${uiTokens.ink.tertiary};
   }
   ${part("cell")}[data-table-select],
-  ${part("heading")}:has(${part("select")}) {
-    width: 44px;
+  ${part("heading")}:has(> ${part("select")}) {
+    width: ${selectColumnWidth}px;
     padding-inline: 12px;
   }
   ${part("select")} {
     display: grid;
     place-items: center;
   }
+  /* The table stretches in the card's flex column. Keep sibling text inset and stop at
+     this table's own cells, even when a cell contains another table. */
+  ${card.root}:is([${variant}="surface"], [${variant}="auto"][data-card-depth="0"])
+  > ${content.root}[${cardContentOptions.attribute("paint")}="flush-inline"]
+  > ${part("root")} {
+    margin-inline: calc(-1 * ${uiTokens.space.panel});
+
+    & > ${part("scroller")} {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+
+      & > ${part("table")} {
+        &:has(> ${part("header")} > ${part("row")} > ${part("heading")} > ${part("select")}) {
+          min-width: max(24rem, ${tableMinWidth} + ${selectionExtra});
+        }
+        & > :is(${part("header")}, ${part("body")}) > ${part("row")}
+        > :is(${part("heading")}, ${part("cell")}) {
+          &:first-child {
+            padding-inline-start: ${uiTokens.space.panel};
+          }
+          &:last-child {
+            padding-inline-end: ${uiTokens.space.panel};
+          }
+          &:first-child:has(> ${part("select")}) {
+            width: calc(${selectColumnWidth}px + ${selectionExtra});
+            padding-inline-end: 0;
+            & > ${part("select")} {
+              justify-items: start;
+            }
+          }
+        }
+      }
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
-    ${part("body")} ${part("row")} ${part("cell")},
+    ${part("body")} > ${part("row")} > ${part("cell")},
     ${part("resize")}::after {
       transition: none;
     }

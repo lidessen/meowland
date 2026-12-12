@@ -1,7 +1,7 @@
 # How components fit their host
 
-Design proposal for Meowtail, December 12, 2026. The grouped rows and the docs view switcher
-are implemented examples. The card and table experiments below ran in a browser only.
+Design proposal for Meowtail, December 12, 2026. The grouped rows, docs view switcher and
+card table placement below are implemented examples.
 
 Use [Describe a composition](../../packages/meowtail/AUTHORING.md#describe-a-composition)
 for the vocabulary, conflict rules and translation to theme roles. The notation is for
@@ -62,11 +62,13 @@ cell each used the same inset from the perimeter, 24 px in Standard and 16 px in
 The measured difference was zero in both themes. These values describe the experiment.
 Use the host's spacing role in the implementation.
 
-For this arrangement the card would allocate a full-width content slot and inset its header
-separately. The table would lose its perimeter, keep the scroller and internal column spacing,
-and apply the host inset at its outer cells. Keep an inset slot for prose. A leading selection
-column needs space for its checkbox. Align the first control to the edge and preserve the
-column's target before aligning any text that follows it.
+In [Recent orders](../../packages/meowtail/blocks/dashboard-01.tsx),
+[System status](../../packages/meowtail/blocks/system-status.tsx) and
+[Action definitions](../../packages/meowtail/blocks/definition-catalog.tsx), the host now sets
+`CardContent paint="flush-inline"`. The table stretches over the inline padding of the card
+while its own scroller keeps the header and rows together. First and last cell insets come
+from the same `space.panel` as the title. A selection column aligns the control with the title
+and budgets additional width in both the header and the minimum scrollable width.
 
 ### Separate selection, focus and action
 
@@ -106,9 +108,8 @@ touch targets. Docs preview zoom is independent of these decisions.
 
 1. Use the existing part relationship where the structure is unambiguous. Direct Item children
    of ItemGroup already express a continuous list. No caller needs to turn off each radius.
-2. When two intentions fit the same tree, let the host choose once for a named slot. For a
-   first trial, give CardContent an explicit full-width treatment for a participating direct
-   Table. Keep the current inset behavior elsewhere. An explicit independent object keeps its
+2. When two intentions fit the same tree, let the host choose once for a named slot. For
+   example, CardContent can give a direct Table the full width. Keep other children inset. An explicit independent object keeps its
    frame and must receive a compatible allocation.
 3. Match the receiving root in the theme and style its own parts. Keep the relationship local
    to that root. Continue to inherit ordinary typography, theme and density within their scopes.
@@ -124,20 +125,23 @@ consumes a value once. Limit the first implementation to explicit part relations
 Keep the current [Card depth behavior](../../packages/meowtail/src/components/card.tsx)
 for compatibility. Depth alone cannot tell whether nested objects are independent.
 
-## Next trial
+## Card and table checks
 
-Test the full-width table in Recent orders and in
-[System status](../../packages/meowtail/blocks/system-status.tsx), including its empty state.
-Compare a standalone table, an inset body with prose, a selectable table, and a nested code
-sample. Check both densities and light and dark schemes. Resize the same mounted instance.
-Inspect the reading edges, sticky header, keyboard focus, scroll position and long values.
-Try Toolbar with SearchInput separately to see whether shared control sizing needs anything
-beyond the existing density scope.
+Independent review identified two limits. An embedded card has no padding to give back,
+so extending a table there would overflow. A selectable table reserves a fixed track,
+so increasing its start inset alone would crowd the checkbox. The theme checks for a
+padded card and extends the track when needed. This also keeps the unavailable message
+and empty state in the same slot without a special layout.
 
-Keep the public API open until those cases show which choices callers actually make.
-Every new supported slot needs its own adaptation and fallback. Promote a rule to shared
-infrastructure only after unrelated families need the same behavior. Application selectors
-that reach through library parts would make each consumer maintain the same decisions.
+Use the [interactive table](../../packages/meowtail/stories/table.stories.tsx) to switch
+paint while a file is selected. In the [boundary fixture](../../packages/meowtail/tests/fixtures/card-table.stories.tsx),
+the second row contains a table. Selecting the outer row once colored the inner cells too.
+Each row now paints its own cells. The inner table retains its own frame and dividers,
+and a code sample retains its fill. Check both reading edges at the corresponding ends of
+the scroll range. The first cell starts at the title when scrolled to the beginning.
+
+The next placement to test is Toolbar with SearchInput. Check whether the density scope
+already supplies enough control sizing before adding a new option.
 
 ## Release workspace checks
 

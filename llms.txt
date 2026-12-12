@@ -113,7 +113,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - Callout (callout): A static aside in a reading view. Compose optional CalloutIcon and CalloutTitle before CalloutBody as direct children. The title names the aside when present. Parts: root, title, icon, body. Options: tone=note|tip|warning|danger (default note).
 - Card (card): A bordered surface that groups one object's title, content and actions. Parts: root. Options: variant=auto|surface|embedded (default auto).
 - CardAction (card-action): The actions at the end of a card header. Parts: root. Options: none.
-- CardContent (card-content): The body of a card. Parts: root. Options: none.
+- CardContent (card-content): The body of a card. With paint="flush-inline", a direct Table in a padded Card shares its perimeter. Prose, wrappers and tables inside embedded cards keep their usual insets. Parts: root. Options: paint=contained|flush-inline (default contained).
 - CardDescription (card-description): The supporting line under a card title. Parts: root. Options: none.
 - CardFooter (card-footer): The row of actions at the end of a card; it stacks whole when it does not fit, like ActionRow. Parts: root. Options: none.
 - CardHeader (card-header): The top of a card: its title, description and actions. Parts: root. Options: none.

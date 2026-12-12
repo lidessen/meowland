@@ -178,12 +178,39 @@ A terminal alone in a disclosure uses the full content slot and retains its read
 inset. A long command scrolls locally. Use `wrap` for prose-like output. A separate
 stack or another child can change which host allocates that space.
 
-### Limits of the available slots
+### Share a card edge with a table
 
-For a table inside a card, a design may ask for `frame=shared paint=flush-inline start=CardTitle`
-and `Table.scroller` to own horizontal scrolling. The current `CardContent` and `Table`
-do not expose this treatment. Keep the standard table or place it beside a heading in a
-`Stack`. Do not invent a `flush` prop. A code sample in a cell still owns its own treatment.
+```text
+Card > CardContent > Table
+  frame=shared paint=flush-inline start=CardTitle
+  width=fill narrow=scroll-inline
+```
+
+Use [Recent orders](blocks/dashboard-01.tsx) as the reference. The host chooses the layout
+once. Only a direct table takes the slot. Text and empty states retain the reading inset.
+
+```tsx
+<Card>
+  <CardHeader>
+    <CardTitle>Recent orders</CardTitle>
+  </CardHeader>
+  <CardContent paint="flush-inline">
+    <Table aria-label="Recent orders" columns={columns} rows={rows} />
+  </CardContent>
+</Card>
+```
+
+The default `paint="contained"` keeps the table’s frame. Use `flush-inline` in a top-level
+automatic card or an explicit `variant="surface"` card. Its `space.panel` sets both the title
+inset and the first and last cell insets. On selectable tables, align the checkbox with the
+title and leave room for its target. The table owns horizontal scrolling and sticky headings.
+Changing the paint keeps sort, selection and resized columns on the same table.
+
+Stop at an intervening wrapper or an embedded card. Neither grants access to a padded edge.
+A nested table or code sample inside a cell keeps its own surface. Use a separate
+`CardContent` with the default paint for an independently framed table in the same card.
+
+### Density and reading insets
 
 Theme authors can change the reading inset through `space.insetInline` and vertical breathing
 room through `space.insetBlock`. Keep the distinction between the theme's `size` recipe,

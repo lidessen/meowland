@@ -3,6 +3,22 @@ import { blockStoryId, blocks } from "../../../blocks/catalog";
 
 const widths = [390, 768, 1280] as const;
 
+test("rule actions and trailing controls use the same theme inset", async ({ page }) => {
+  for (const theme of ["journal", "ottr"]) {
+    await page.goto(`/canvas.html?story=${blockStoryId("table-03")}&view=1&theme=${theme}`);
+    const rule = page.getByRole("group", { name: "rate-limit-guard", exact: true });
+    const button = rule.getByRole("button");
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    const inset = await rule.evaluate((row) => {
+      const style = getComputedStyle(row);
+      return style.getPropertyValue("--ui-space-inset-inline").trim();
+    });
+    expect(inset).toBeTruthy();
+    await expect(button).toHaveCSS("padding-inline-start", inset);
+    await expect(rule).toHaveCSS("padding-inline-end", inset);
+  }
+});
+
 test("request selection shares the group edge and keyboard focus stays inside it", async ({
   page,
 }) => {

@@ -12,5 +12,6 @@ export const AGENT_GUIDE = `## Before writing code
 - Use the library before writing markup: \`Stack\`, \`Inline\`, \`Grid\`, \`PageFrame\` and \`Container\` for layout, \`Text\` and \`Prose\` for copy. Where Tailwind would add utility classes, compose \`ui\` class values from \`meowtail/theme\` with \`cx\` from \`meowcss\`; colors, sizes and radii come from \`uiTokens\`, never literals.
 - Each component page below is Markdown with the entry point, documented props, any declared agent actions, and every example. Read it before using a component for the first time.
 - Search the [component manifest](/components-manifest.json) for props, parts and documented keyboard actions.
+- [Describe a composition](/packages/meowtail.md#describe-a-composition) by host and child. Identify who draws the frame, where content starts and which object carries each state. Use only documented props in code.
 - Browse [Blocks](/blocks.md) for complete screens. Each category page lists its blocks' host inputs, files and source; copy the files into your app and connect your own data and actions.
 - For a coding agent, install the Meowland skill in the project with \`npx skills add lidessen/meowland --skill meowland\`, or read it at [/skills/meowland/SKILL.md](/skills/meowland/SKILL.md).`;

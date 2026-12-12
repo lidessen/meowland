@@ -36,6 +36,81 @@ anything:
 Write a component when the library does not have its shape. Business components such as a plan
 badge, a stat card or a settings row belong to the host.
 
+## Describe a composition
+
+Describe one relationship at a time. Start with the nearest host and the object it places.
+For a rule list, say "Rows share the list frame. Highlight the whole selected row. The
+checkbox changes enablement independently." An agent can record the same decision in a review
+or design brief like this.
+
+```text
+ItemGroup > Item
+  frame=shared paint=flush-inline
+  start=space.insetInline
+  between=divider
+  selected=Item checked=Checkbox
+  focus=ItemContent,CheckboxInput
+```
+
+The first line names a direct placement. Use component names, a documented part such as
+`Table.scroller`, or the name of a specific region in the screen. The remaining lines are
+optional design notes. Keep only the decisions another author needs to reproduce. Never
+spread these keys onto JSX, send them to the UI JSON renderer or turn the path into a CSS
+selector. Check the installed component's actual parts, props and examples before coding.
+
+### Vocabulary
+
+| Question                            | Words                                                                        | Effect                                                                                                                                                 |
+| ----------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Who draws the perimeter?            | `frame=own` or `shared`                                                      | Own preserves the child's normal treatment, including a plain one. Shared assigns the outer border, corners and elevation to the host.                 |
+| How far can the background reach?   | `paint=contained` or `flush-inline`                                          | Contained stays inside the allocated content area. Flush-inline reaches both inner side edges of the host. It requires a full-width slot.              |
+| Where does content start?           | `start=` followed by a spacing role or a named reference such as `CardTitle` | Apply the role once from the painted edge, or align the first meaningful content to the reference. A leading checkbox counts as content.               |
+| What separates adjacent peers?      | `between=none`, `divider`, `group`, `section` or `panel`                     | Use a continuous run, a single internal rule, or one layout gap of the named size. The host owns this decision for the set.                            |
+| How much width can the object use?  | `width=content` or `fill`                                                    | Content fits its contents up to the allocation. Fill takes the available slot, including when that slot sits inside a padded parent.                   |
+| What happens when it stops fitting? | `narrow=wrap`, `stack` or `scroll-inline`                                    | The named object wraps peers, changes columns to rows, or scrolls horizontally in its own viewport. Name the values or actions that must stay visible. |
+
+State keys name their visible targets. `selected` marks the inspected record, `current` a
+destination, `checked` a choice, `focus` a keyboard target and `status` the part reporting a
+fact. A comma lists possible focus targets, one active at a time. A row can be selected,
+unchecked and in error while another row has focus. Keep the component's native and ARIA
+semantics. The state key does not prescribe a particular attribute.
+
+### Resolve a description
+
+1. Start from the documented composition. Omitted decisions retain its defaults. Without a
+   documented relationship, preserve the child's frame and the host's existing inset.
+   A field keeps its interactive edge and a code sample can keep a contrasting fill.
+2. Resolve explicit choices on this placement only. Stop at the receiver. An unrelated
+   wrapper, cell or popover gets no claim on a more distant host's edges. A shared frame
+   alone implies neither full width nor flush paint.
+3. Reject contradictory instructions. For `width=content paint=flush-inline`, decide whether
+   the full row should own the fill with a content-sized control inside, or the control
+   alone should be highlighted. Assign each distance once. If the host cannot express a
+   requested relationship, report the gap and keep the supported layout.
+4. Apply the theme after deciding geometry. Keep hit areas, focus visibility, editing keys
+   and scroll access in every scheme and density. Change the container width and the theme
+   separately. Selection, focus and drafts must survive both changes.
+
+### Translate into components and theme roles
+
+| Description                                     | Implementation and theme control                                                                                                                                                                                                                       |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ItemGroup > Item` as above                     | Put each `Item` directly in the group. The group supplies `surface.raised`, `line.edge`, `radius.card` and `shadow.raised`. Adjacent rows share `line.divider`. Only an independently rounded row uses `radius.row`.                                   |
+| `selected=Item checked=Checkbox`                | Bind `Item.selected` to the active record. Render `ItemContent` as a button beside the checkbox. Bind `Checkbox.checked` separately. The row uses `accent.selected`, the focused target uses `state.focus` and the status retains its `status.*` role. |
+| `Toolbar > SearchInput frame=own width=content` | Keep the field's `surface.field`, `line.control` and editing keys. The toolbar uses `space.group` between peers. Describe wrapping on the toolbar, never on the input.                                                                                 |
+| `Grid > Card frame=own between=section`         | Use `Grid gap="section"` and a card per object. Where nesting would otherwise embed an independent card, use its documented `variant="surface"`.                                                                                                       |
+
+For a table inside a card, a design may ask for `frame=shared paint=flush-inline start=CardTitle`
+and `Table.scroller` to own horizontal scrolling. The current `CardContent` and `Table`
+do not expose this treatment. Keep the standard table or place it beside a heading in a
+`Stack`. Do not invent a `flush` prop. A code sample in a cell still owns its own treatment.
+
+Theme authors can change the reading inset through `space.insetInline` and vertical breathing
+room through `space.insetBlock`. Keep the distinction between the theme's `size` recipe,
+scope `density` (`comfortable` or `compact`), and a particular control's `size`. The recipe
+sets a scale, density resolves a subset of roles, and control size selects a step. None
+changes which object is selected or where its painted area ends.
+
 ## The translation
 
 | shadcn + Tailwind                       | Meowland                                                                                            |

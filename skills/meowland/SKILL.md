@@ -172,6 +172,14 @@ export function Counter({ step = 1 }: { step?: number }) {
 
 ## 6. Style without leaving the theme
 
+For a compound view, describe the closest host and child in the brief. For example,
+`ItemGroup > Item frame=shared paint=flush-inline start=space.insetInline between=divider`.
+This means one frame, a highlight reaching both sides, inset text and a single divider.
+Name separate targets when actions differ, such as `selected=Item checked=Checkbox`.
+Read [Describe a composition](https://meowland.dev/packages/meowtail.md#describe-a-composition)
+or the same section in `node_modules/meowtail/AUTHORING.md`. These are design notes.
+Check the installed API before translating them to components. Never add undocumented props.
+
 Components arrive styled; a host rarely writes CSS. When it does:
 
 - On an instance, compose built-in class values: `className={cx(ui.p.panel, ui.bg.raised)}` or an

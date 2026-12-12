@@ -39,6 +39,67 @@ The standard theme provides typography, component rules and utility classes. It 
 `html` or `body` margins or allocate the page layout. Compose a page with `Page`, `Stack`, `Inline`
 and `Grid`.
 
+<h2 id="describe-a-composition">Describe a composition</h2>
+
+Describe one relationship at a time in a brief or review. Name the nearest host and the object it
+places. For example, in [Proxy rules](/blocks/suites/proxy-gateway/) the row selects a rule
+and the checkbox enables it. Both actions belong to the same record.
+
+```text
+ItemGroup > Item
+  frame=shared paint=flush-inline
+  start=space.insetInline
+  between=divider
+  selected=Item checked=Checkbox
+  focus=ItemContent,CheckboxInput
+```
+
+These words describe the result. Use the component's documented props and parts in code.
+Leave out decisions already clear from the component defaults.
+
+| Key       | Choices                                        | Meaning                                                                   |
+| --------- | ---------------------------------------------- | ------------------------------------------------------------------------- |
+| `frame`   | `own`, `shared`                                | Keep the child's normal frame or let the host draw the perimeter.         |
+| `paint`   | `contained`, `flush-inline`                    | Stay within the content area or reach both inner side edges.              |
+| `start`   | A spacing role or alignment target             | Use `space.insetInline` once or line up with a named part.                |
+| `between` | `none`, `divider`, `group`, `section`, `panel` | Allow no gap, one `line.divider` or one named gap between peers.          |
+| `width`   | `content`, `fill`                              | Fit the content or take the available slot.                               |
+| `narrow`  | `wrap`, `stack`, `scroll-inline`               | Wrap peers, stack regions or scroll horizontally inside the named object. |
+
+For the record above, place an [Item](/components/item/) directly in an
+[ItemGroup](/components/item-group/). Bind `selected` on the row. Render `ItemContent` as a
+button with a sibling `Checkbox`. The button and checkbox each receive keyboard focus.
+Changing the checkbox leaves the inspected record selected. The theme paints selection
+with `accent.selected` and the keyboard ring with `state.focus`. Use `current` for a
+destination and `status` for a fact such as an error. Multiple states can coexist.
+
+Switch presets in the [Blocks preview](/blocks/suites/proxy-gateway/) or choose one in code.
+The same composition can have wider text insets in Journal and tighter ones in Ottr.
+The selected area and keyboard targets stay the same.
+
+```ts
+import { defineMeowtailTheme, journalPreset, ottrPreset } from "meowtail/theme";
+
+export const reading = defineMeowtailTheme({ preset: journalPreset });
+export const workspace = defineMeowtailTheme({ preset: ottrPreset });
+```
+
+For a different relationship, give a toolbar the available width and let its children wrap.
+The search field keeps its own edge and editing keys.
+
+```text
+Page > Toolbar
+  width=fill narrow=wrap
+Toolbar > SearchInput
+  frame=own width=content
+```
+
+Keep each decision local to its placement. A child that fills a padded slot cannot paint
+to the outside edge without help from its host. When the
+documented parts cannot express a request, keep the supported layout and identify the gap.
+The full vocabulary and conflict rules are in the **Describe a composition** section of
+`meowtail/AUTHORING.md`.
+
 ## Class lists and cx
 
 Use `ui` from `meowtail/theme` for the built-in class catalog and `cx` from `meowcss` for a reusable

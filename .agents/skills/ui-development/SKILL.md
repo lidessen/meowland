@@ -21,6 +21,12 @@ For concrete JSON usage read the [UI catalog](../../../packages/meowtail/JSON.md
 
 ## Designing complete Blocks
 
+Use [Describe a composition](../../../packages/meowtail/AUTHORING.md#describe-a-composition)
+when a host and child compete over a surface, spacing or feedback. State the nearest placement,
+separate the highlight's reach from the content start, and identify the targets for selection,
+focus and independent controls. Resolve the description with existing parts and theme roles.
+If the composition cannot express it, identify the missing relationship before adding a prop.
+
 Start from the task. Identify what the reader needs to notice first, which values they compare across rows, what selecting a record reveals and which action follows. Use the same realistic records when comparing alternatives. Keep host facts such as a rule match out of generic controls.
 
 Give width to the work. A short list of destinations can sit above the content. Keep a sidebar where it helps navigate groups or levels. Use cards for independent groups, and use alignment, headings and separators for related information. Keep settings readable at a relaxed spacing. In an inspector, align technical fields, units and status across records, then let the selected record reveal new information. Keep a single detail or code view when the task involves comparing a list and editing one item.

@@ -3,6 +3,19 @@
 Design proposal for Meowtail, December 12, 2026. The grouped rows and the docs view switcher
 are implemented examples. The card and table experiments below ran in a browser only.
 
+Use [Describe a composition](../../packages/meowtail/AUTHORING.md#describe-a-composition)
+for the vocabulary, conflict rules and translation to theme roles. The notation is for
+briefs and reviews. Component APIs and the JSON catalog remain unchanged.
+
+In review, one reader described a request row as inset because the text starts inside the
+row. Another described the same row as flush because its highlight reaches both sides.
+Separate `paint` from `start`. A single term such as "joined" also leaves the divider and
+width unspecified. [Radix Inset](https://www.radix-ui.com/themes/docs/components/inset)
+illustrates choosing the edges that content can reach.
+[Chakra Group](https://chakra-ui.com/docs/components/group) distinguishes attaching peers
+from growing to fill space. Meowtail describes these decisions separately and maps them to
+the nearest supported placement.
+
 ## Start with the object a person sees
 
 In the [request inspector](../../packages/meowtail/blocks/list-detail-05.tsx), selecting a

@@ -70,7 +70,7 @@ export const itemStyles = css`
   }
   ${itemPartRefs.line},
   ${itemPartRefs.root} > button${itemPartRefs.content} {
-    padding: 12px 16px;
+    padding: ${uiTokens.space.insetBlock} ${uiTokens.space.insetInline};
   }
   ${itemPartRefs.line} {
     display: flex;
@@ -114,7 +114,7 @@ export const itemStyles = css`
     gap: 6px;
   }
   ${itemPartRefs.panel} {
-    padding: 12px 16px;
+    padding: ${uiTokens.space.insetBlock} ${uiTokens.space.insetInline};
     border-top: ${uiTokens.line.width} solid ${uiTokens.line.divider};
     background: ${uiTokens.surface.fill};
   }
@@ -182,7 +182,7 @@ export const itemStyles = css`
   /* The record owns selection. Its main action and trailing control have separate hit areas. */
   ${itemPartRefs.root}:has(> button${itemPartRefs.content}) {
     padding: 0;
-    padding-inline-end: ${uiTokens.space.section};
+    padding-inline-end: ${uiTokens.space.insetInline};
   }
   ${itemPartRefs.root} > button${itemPartRefs.content} {
     border: 0;

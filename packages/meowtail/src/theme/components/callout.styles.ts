@@ -19,20 +19,22 @@ export const calloutStyles = css`
     column-gap: ${uiTokens.space.group};
     min-inline-size: 0;
     padding: ${uiTokens.space.section};
-    border-inline-start: 3px solid var(--callout-accent);
     border-radius: ${uiTokens.radius.card};
-    background: color-mix(in srgb, var(--callout-accent) 8%, ${uiTokens.surface.knockout});
+    background: ${uiTokens.status.infoSoft};
     color: ${uiTokens.ink.reading};
     overflow-wrap: anywhere;
 
     ${calloutOptions.when({ tone: "tip" })} {
       --callout-accent: ${uiTokens.status.success};
+      background: ${uiTokens.status.successSoft};
     }
     ${calloutOptions.when({ tone: "warning" })} {
       --callout-accent: ${uiTokens.status.warning};
+      background: ${uiTokens.status.warningSoft};
     }
     ${calloutOptions.when({ tone: "danger" })} {
       --callout-accent: ${uiTokens.status.danger};
+      background: ${uiTokens.status.dangerSoft};
     }
   }
   ${callout.root}:has(> ${callout.icon}) {

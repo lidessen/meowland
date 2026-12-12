@@ -4,7 +4,6 @@ import {
   Button,
   Callout,
   CalloutBody,
-  CalloutIcon,
   CalloutTitle,
   Icon,
   Inline,
@@ -116,9 +115,6 @@ export function ReleaseDraft() {
             () => editing.value || (!hasNote.value && /^## Shared views$/im.test(source.value)),
           )}
         >
-          <CalloutIcon>
-            <Icon name="message-square" size={16} />
-          </CalloutIcon>
           <CalloutTitle>
             {derived(() => (hasNote.value ? "Rollout note added" : "Suggested addition"))}
           </CalloutTitle>

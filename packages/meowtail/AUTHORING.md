@@ -102,6 +102,14 @@ semantics. The state key does not prescribe a particular attribute.
 | `Toolbar > SearchInput frame=own width=content` | Keep the field's `surface.field`, `line.control` and editing keys. The toolbar uses `space.group` between peers. Describe wrapping on the toolbar, never on the input.                                                                                 |
 | `Grid > Card frame=own between=section`         | Use `Grid gap="section"` and a card per object. Where nesting would otherwise embed an independent card, use its documented `variant="surface"`.                                                                                                       |
 
+### Separate tone from the perimeter
+
+A rounded `Callout` uses a soft status fill and explicit wording for its tone. Keep the
+perimeter clear. A single colored border on a rounded edge curves into two hooks. Reserve
+straight rules for content such as block quotes with square edges. Use `CalloutIcon` when
+a glyph helps readers scan several kinds of notes. Omit it when the title already identifies
+the action and the body needs the full reading width.
+
 ### Inset selection with a full-width target
 
 For requests, keep the same columns and full-width buttons while leaving space on both

@@ -1,17 +1,7 @@
 import { h } from "meowjsx";
 import { derived, signal } from "meowjsx/signal";
-import {
-  Button,
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  Empty,
-  Inline,
-  Stack,
-  Status,
-  Text,
-} from "meowtail";
+import { Button, Empty, Inline, Stack, Status, Text } from "meowtail";
+import { uiTokens } from "meowtail/theme";
 import {
   daemon,
   gatewayShell,
@@ -40,47 +30,53 @@ export function DaemonStatusPage({
     "daemon",
     "Daemon and MITM status",
     <Stack gap="panel">
-      <Card>
-        <CardHeader>
-          <CardTitle>Local listeners</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {snapshot?.listeners.length ? (
-            <Stack>
-              {snapshot.listeners.map((listener) => (
-                <Inline gap="group" align="center" justify="between">
-                  <Stack gap="group">
-                    <Text variant="label">{listener.name}</Text>
-                    <Text variant="caption">{listener.address}</Text>
-                  </Stack>
-                  <Status status={listener.listening ? "success" : "idle"}>
-                    {listener.listening ? "Listening" : "Stopped"}
-                  </Status>
-                </Inline>
-              ))}
-            </Stack>
-          ) : (
-            <Empty title={snapshot ? "No local listeners" : "Listener status unavailable"} />
-          )}
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader>
-          <CardTitle>MITM certificate authority</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {certificate ? (
-            <Status status={certificate.trusted ? "success" : "warning"}>
-              {certificate.trusted ? "CA trusted on this machine" : "CA trust required"}
-            </Status>
-          ) : (
-            <Empty title="Certificate status unavailable" />
-          )}
-        </CardContent>
-      </Card>
+      <Stack gap="section">
+        <Text variant="label">Local listeners</Text>
+        {snapshot?.listeners.length ? (
+          <Stack gap="none">
+            {snapshot.listeners.map((listener) => (
+              <Inline
+                gap="section"
+                align="center"
+                justify="between"
+                style={{
+                  padding: `${uiTokens.space.section} 0`,
+                  borderBottom: `${uiTokens.line.width} solid ${uiTokens.line.divider}`,
+                }}
+              >
+                <Stack gap="group" style={{ minWidth: 0 }}>
+                  <Text variant="caption">{listener.name}</Text>
+                  <Text
+                    variant="label"
+                    style={{ fontFamily: String(uiTokens.type.mono), overflowWrap: "anywhere" }}
+                  >
+                    {listener.address}
+                  </Text>
+                </Stack>
+                <Status status={listener.listening ? "success" : "idle"}>
+                  {listener.listening ? "Listening" : "Stopped"}
+                </Status>
+              </Inline>
+            ))}
+          </Stack>
+        ) : (
+          <Empty title={snapshot ? "No local listeners" : "Listener status unavailable"} />
+        )}
+      </Stack>
+      <Inline gap="section" align="center" justify="between">
+        <Text variant="label">MITM certificate authority</Text>
+        {certificate ? (
+          <Status status={certificate.trusted ? "success" : "warning"}>
+            {certificate.trusted ? "CA trusted on this machine" : "CA trust required"}
+          </Status>
+        ) : (
+          <Text variant="caption">Certificate status unavailable</Text>
+        )}
+      </Inline>
       <Inline gap="group" align="center">
         <Button
           variant="outline"
+          size="small"
           onClick={() => {
             onRefresh?.();
             refreshRequested.value = true;
@@ -89,7 +85,8 @@ export function DaemonStatusPage({
           Refresh status
         </Button>
         <Button
-          tone="danger"
+          variant="quiet"
+          size="small"
           onClick={() => {
             onRestart?.();
             restartRequested.value = true;

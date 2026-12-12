@@ -3,6 +3,28 @@ import { uiTokens } from "meowtail/theme";
 
 /** Layout owned by the documentation site's Blocks pages and their viewer. */
 export const blockStyles = css`
+  /* Application previews can use the space a reading column leaves at its sides. */
+  .docs-content:has(.docs-blocks-page) .docs-article {
+    max-width: 1440px;
+  }
+  .docs-article .docs-blocks-page [data-slot="page-content"] {
+    gap: ${uiTokens.space.section};
+  }
+  .docs-block-suite [data-suite-panel] {
+    min-width: 0;
+  }
+  .docs-block-suite .docs-block-heading {
+    display: none;
+  }
+  .docs-block-suite .docs-block-tools {
+    flex: 1;
+  }
+  .docs-block-suite .docs-block-actions {
+    margin-inline-start: auto;
+  }
+  .docs-block-suite [data-suite-picker] {
+    display: none;
+  }
   .docs-suite-switcher {
     display: flex;
     flex-wrap: wrap;
@@ -30,7 +52,6 @@ export const blockStyles = css`
     display: flex;
     flex-wrap: wrap;
     gap: ${uiTokens.space.group};
-    margin-block-end: ${uiTokens.space.section};
   }
   .docs-block-category {
     display: inline-flex;
@@ -58,18 +79,27 @@ export const blockStyles = css`
     font-size: ${uiTokens.type.caption};
     color: ${uiTokens.ink.tertiary};
   }
+  .docs-suite-list {
+    display: grid;
+    gap: ${uiTokens.space.section};
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  }
+  .docs-suite-list:empty {
+    display: none;
+  }
   .docs-suite-banner {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: 20px;
-    padding: 24px;
-    margin-bottom: ${uiTokens.space.section};
+    padding: ${uiTokens.space.section};
     border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
     border-radius: ${uiTokens.radius.card};
     background: ${uiTokens.surface.raised};
   }
   .docs-suite-banner h2 {
+    font-size: ${uiTokens.type.title};
+    font-weight: ${uiTokens.type.weight.semibold};
     margin: 4px 0;
   }
   .docs-suite-banner p {
@@ -146,15 +176,10 @@ export const blockStyles = css`
     gap: ${uiTokens.space.group};
     min-width: 0;
   }
-  /* The preset widths are a detail of the wide toolbar; a phone keeps the names, and the groups wrap whole. */
-  .docs-block-viewports {
+  .docs-block-tools .docs-block-viewports,
+  .docs-block .docs-block-theme {
+    width: auto;
     flex: none;
-    white-space: nowrap;
-  }
-  @media (max-width: 720px) {
-    .docs-block-width {
-      display: none;
-    }
   }
   .docs-block-actions {
     flex: none;
@@ -172,6 +197,7 @@ export const blockStyles = css`
   }
   /* Without the page script both panels stay readable and the controls that need it stay out. */
   [data-docs-tabs=""].docs-block-tabs .docs-block-tools > [role="tablist"],
+  [data-docs-tabs=""].docs-block-tabs .docs-block-theme,
   [data-docs-tabs=""].docs-block-tabs .docs-block-viewports {
     display: none;
   }
@@ -179,6 +205,7 @@ export const blockStyles = css`
     display: block !important;
   }
   /* The viewport controls and reload belong to the preview. */
+  .docs-block[data-view="code"] .docs-block-theme,
   .docs-block[data-view="code"] .docs-block-viewports,
   .docs-block[data-view="code"] [data-block-action="reload"] {
     display: none;
@@ -216,6 +243,7 @@ export const blockStyles = css`
     background: ${uiTokens.surface.raised};
   }
   .docs-block-fullscreen-title {
+    margin-inline-end: auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -232,6 +260,7 @@ export const blockStyles = css`
     max-width: none;
     border-radius: 0;
   }
+  .docs-block[data-fullscreen="true"] .docs-block-surface,
   .docs-block[data-fullscreen="true"] .docs-block-frame {
     height: 100% !important;
     max-height: none;
@@ -258,7 +287,11 @@ export const blockStyles = css`
   .docs-block-fullscreen-exit[hidden] {
     display: none;
   }
+  .docs-block[data-view="preview"] .docs-block-panel {
+    padding-block: 0;
+  }
   .docs-block-window {
+    margin-inline: auto;
     position: relative;
     width: 100%;
     max-width: 100%;
@@ -272,11 +305,19 @@ export const blockStyles = css`
     background-size: 200% 100%;
     animation: docs-frame-shimmer ${uiTokens.motion.sweep} linear infinite;
   }
-  .docs-block-window:has(> .docs-block-frame[data-frame-ready]) {
+  .docs-block-surface .docs-block-frame {
+    border: none;
+  }
+  .docs-block-surface {
+    overflow: clip;
+    border-radius: inherit;
+  }
+  .docs-block-window:has(.docs-block-frame[data-frame-ready]) {
     background: none;
     animation: none;
   }
   .docs-block-frame {
+    transform-origin: top left;
     display: block;
     width: 100%;
     border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
@@ -370,16 +411,20 @@ export const blockStyles = css`
     min-width: 0;
   }
   @media (max-width: 720px) {
-    .docs-block-categories,
-    .docs-suite-switcher {
+    .docs-block-suite .docs-suite-switcher {
+      display: none;
+    }
+    .docs-block-suite [data-suite-picker] {
+      display: block;
+    }
+    .docs-block-categories {
       flex-wrap: nowrap;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
       padding-bottom: 4px;
     }
-    .docs-block-category,
-    .docs-suite-switcher button {
+    .docs-block-category {
       flex: none;
       white-space: nowrap;
     }
@@ -391,8 +436,8 @@ export const blockStyles = css`
     }
   }
   @media (max-width: 640px) {
-    .docs-block-handle,
-    .docs-block-viewports {
+    .docs-block-fullscreen-title,
+    .docs-block-handle {
       display: none;
     }
     .docs-block-bar {

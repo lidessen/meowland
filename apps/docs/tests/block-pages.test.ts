@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { Window, type HTMLElement, type HTMLSelectElement } from "happy-dom";
 import { h } from "meowjsx";
 import { renderToHtml } from "../runtime";
 import {
@@ -80,6 +81,80 @@ describe("block pages", () => {
     expect(sources).toContain('data-block-file="blocks/task-workbench.tsx"');
     expect(sources).toContain("export const task = 1;");
     expect(sources).toContain('data-block-file="blocks/console-parts.tsx"');
+  });
+
+  test("each viewer fits independently and switches themes without replacing its canvas", async () => {
+    const dom = new Window({
+      url: "https://example.test/blocks/",
+      settings: { disableIframePageLoading: true },
+    });
+    try {
+      const doc = dom.document;
+      doc.documentElement.dataset.docsTheme = "pine";
+      doc.body.innerHTML =
+        renderToHtml(h(BlockViewer, { block })) +
+        renderToHtml(
+          h(BlockViewer, { block: { ...block, name: "list-detail-05", theme: "iris" } }),
+        );
+      const viewers = [...doc.querySelectorAll("[data-docs-block]")];
+      const frames = viewers.map((viewer) => viewer.querySelector("iframe")!);
+      const roots = frames.map((frame) => {
+        const root = doc.createElement("div");
+        Object.defineProperty(frame, "contentDocument", {
+          value: { documentElement: root, URL: "about:blank" },
+        });
+        Object.defineProperty(frame.parentElement, "clientWidth", { value: 896 });
+        return root;
+      });
+      const run = new Function(
+        "window",
+        "document",
+        "location",
+        "MutationObserver",
+        "ResizeObserver",
+        "getComputedStyle",
+        "IntersectionObserver",
+        BLOCK_VIEWER,
+      );
+      run(
+        dom,
+        doc,
+        dom.location,
+        dom.MutationObserver,
+        dom.ResizeObserver,
+        dom.getComputedStyle.bind(dom),
+        dom.IntersectionObserver,
+      );
+      const preset = frames[1]!;
+      const original = preset.src;
+      const choose = (selector: string, value: string) => {
+        const select = viewers[1]!.querySelector<HTMLSelectElement>(selector)!;
+        select.value = value;
+        select.dispatchEvent(new dom.Event("change"));
+      };
+      expect(roots.map((root) => root.dataset.docsTheme)).toEqual(["pine", "iris"]);
+      expect(preset.style.width).toBe("1120px");
+      choose(".docs-block-viewports", "tablet");
+      expect(preset.style.transform).toBe("");
+      expect(viewers[1]!.querySelector<HTMLElement>("[data-block-window]")!.style.width).toBe(
+        "768px",
+      );
+      choose(".docs-block-theme", "standard");
+      expect(roots[1]!.hasAttribute("data-docs-theme")).toBe(false);
+      expect(doc.documentElement.dataset.docsTheme).toBe("pine");
+      doc.documentElement.dataset.docsTheme = "ottr";
+      await new Promise<void>((resolve) => dom.setTimeout(resolve, 0));
+      expect(roots[0]!.dataset.docsTheme).toBe("ottr");
+      expect(roots[1]!.hasAttribute("data-docs-theme")).toBe(false);
+      choose(".docs-block-theme", "site");
+      expect(roots[1]!.dataset.docsTheme).toBe("ottr");
+      expect(preset.src).toBe(original);
+      expect(viewers[1]!.querySelector("[data-block-open]")!.getAttribute("href")).toContain(
+        "?theme=site",
+      );
+    } finally {
+      await dom.happyDOM.close();
+    }
   });
 
   test("source links use the block name", () => {

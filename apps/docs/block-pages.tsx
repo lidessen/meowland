@@ -6,11 +6,8 @@ import {
   PageHeaderCopy,
   PageHeaderDescription,
   PageHeaderTitle,
-  SegmentedControl,
-  SegmentedControlItem,
-  SegmentedControlItemLabel,
-  SegmentedControlLabel,
-  SegmentedControlList,
+  NativeSelect,
+  NativeSelectOption,
   Stack,
   Tabs,
   TabsIndicator,
@@ -25,6 +22,7 @@ import { Maximize, Minimize } from "meowtail/icons/lucide";
 import {
   availableBlockSuites,
   blockHref,
+  blockLinks,
   blocksByCategory,
   featuredEntries,
   suiteHref,
@@ -32,6 +30,7 @@ import {
   type BlockEntry,
   type BlockSuite,
 } from "./blocks";
+import { galleryThemes, type GalleryTheme } from "../../packages/meowtail/stories/preview-themes";
 import { CodeSample } from "./parts";
 import { renderToHtml } from "./runtime";
 
@@ -40,6 +39,7 @@ export const MIN_BLOCK_WIDTH = 320;
 
 /** The preset widths of the viewport toggle; Desktop is the full content width. */
 export const BLOCK_VIEWPORTS = [
+  { value: "fit", label: "Fit", width: undefined },
   { value: "desktop", label: "Desktop", width: undefined },
   { value: "tablet", label: "Tablet", width: 768 },
   { value: "mobile", label: "Mobile", width: 390 },
@@ -108,28 +108,34 @@ export function BlocksIndex({ blocks }: { blocks: readonly BlockEntry[] }): Chil
         <PageHeaderCopy>
           <PageHeaderTitle>Blocks</PageHeaderTitle>
           <PageHeaderDescription>
-            Complete screens built from Meowtail components. Preview each at three widths, then copy
-            its source into your app.
+            Complete screens built from Meowtail components. Fit a desktop preview or inspect its
+            responsive layout, then copy its source into your app.
           </PageHeaderDescription>
         </PageHeaderCopy>
       </PageHeader>
       <CategoryNav current="" entries={[...blocks]} />
-      {suites.map((suite) => (
-        <div className="docs-suite-banner">
-          <div>
-            <span className="docs-suite-eyebrow">{suite.sourceNote}</span>
-            <h2>{suite.title}</h2>
-            <p>{suite.description}</p>
-            <div className="docs-suite-meta">
-              <span className="docs-suite-pill">Iris theme</span>
-              <span className="docs-suite-pill">{suite.views.length} screens</span>
+      <div className="docs-suite-list">
+        {suites.map((suite) => (
+          <div className="docs-suite-banner">
+            <div>
+              <span className="docs-suite-eyebrow">{suite.sourceNote}</span>
+              <h2>{suite.title}</h2>
+              <p>{suite.description}</p>
+              <div className="docs-suite-meta">
+                {suite.theme ? (
+                  <span className="docs-suite-pill">
+                    {galleryThemes.find(([key]) => key === suite.theme)?.[1]} theme
+                  </span>
+                ) : null}
+                <span className="docs-suite-pill">{suite.views.length} screens</span>
+              </div>
             </div>
+            <a className="docs-suite-banner-cta" href={suiteHref(suite.id)}>
+              Explore suite
+            </a>
           </div>
-          <a className="docs-suite-banner-cta" href={suiteHref(suite.id)}>
-            Explore suite
-          </a>
-        </div>
-      ))}
+        ))}
+      </div>
       <Stack gap="panel" className="docs-block-list">
         {featuredEntries(blocks).map((block, index) => (
           <BlockViewer block={block} defer={index > 0} />
@@ -142,12 +148,20 @@ export function BlocksIndex({ blocks }: { blocks: readonly BlockEntry[] }): Chil
 
 const SUITE_SWITCHER = `(() => {
   const suite = document.currentScript.parentElement;
+  const picker = suite.querySelector("[data-suite-picker]");
+  picker.addEventListener("change", () => {
+    suite.querySelector('[data-suite-view="' + picker.value + '"]')?.click();
+  });
   for (const button of suite.querySelectorAll("[data-suite-view]:not([data-docs-suite-bound])")) {
     button.setAttribute("data-docs-suite-bound", "");
     button.addEventListener("click", () => {
+      const previous = suite.querySelector("[data-suite-panel]:not([hidden]) [data-docs-block]");
+      if (previous?.id === button.dataset.suiteView) return;
+      picker.value = button.dataset.suiteView;
       for (const item of suite.querySelectorAll("[data-suite-view]")) item.setAttribute("aria-pressed", String(item === button));
       for (const panel of suite.querySelectorAll("[data-suite-panel]")) {
         panel.hidden = panel.dataset.suitePanel !== button.dataset.suiteView;
+        if (!panel.hidden) panel.querySelector("[data-docs-block]").dispatchEvent(new CustomEvent("block-show", { detail: previous }));
         if (!panel.hidden) for (const frame of panel.querySelectorAll("iframe.docs-block-frame[data-src]")) {
           if (!frame.hasAttribute("src") && frame.dataset.src) {
             frame.src = frame.dataset.src;
@@ -162,7 +176,6 @@ const SUITE_SWITCHER = `(() => {
 
 export function BlockSuitePage({
   suite,
-  entries,
 }: {
   suite: BlockSuite;
   entries: readonly BlockEntry[];
@@ -175,12 +188,11 @@ export function BlockSuitePage({
           <PageHeaderDescription>{suite.description}</PageHeaderDescription>
         </PageHeaderCopy>
       </PageHeader>
-      <CategoryNav current={suite.id} entries={[...entries]} />
-      <div className="docs-suite-meta">
-        <span className="docs-suite-pill">{suite.sourceNote}</span>
-        <span className="docs-suite-pill">Theme: {suite.theme}</span>
-        <span className="docs-suite-pill">{suite.views.length} views</span>
-      </div>
+      <NativeSelect data-suite-picker="" aria-label="Suite view" defaultValue={suite.defaultView}>
+        {suite.views.map((view) => (
+          <NativeSelectOption value={view.name}>{view.title}</NativeSelectOption>
+        ))}
+      </NativeSelect>
       <div className="docs-suite-switcher" role="group" aria-label="View switcher">
         {suite.views.map((view) => (
           <button
@@ -196,7 +208,11 @@ export function BlockSuitePage({
       </div>
       {suite.views.map((view) => (
         <div data-suite-panel={view.name} hidden={view.name !== suite.defaultView}>
-          <BlockViewer block={view} defer={view.name !== suite.defaultView} />
+          <BlockViewer
+            block={view}
+            theme={suite.theme ?? view.theme}
+            defer={view.name !== suite.defaultView}
+          />
         </div>
       ))}
       <script dangerouslySetInnerHTML={{ __html: SUITE_SWITCHER }} />
@@ -269,9 +285,11 @@ function directoryIds(items: readonly TreeItem[]): string[] {
  */
 export function BlockViewer({
   block,
+  theme = block.theme,
   defer = false,
 }: {
   block: BlockEntry;
+  theme?: GalleryTheme;
   defer?: boolean;
 }): Child {
   const tree = fileTree(block);
@@ -282,7 +300,7 @@ export function BlockViewer({
       id={block.name}
       data-docs-block=""
       data-view="preview"
-      data-viewport="desktop"
+      data-viewport="fit"
       data-file={own.path}
     >
       <Tabs data-docs-tabs="" className="docs-block-tabs">
@@ -299,25 +317,31 @@ export function BlockViewer({
               <TabsTab value="preview">Preview</TabsTab>
               <TabsTab value="code">Code</TabsTab>
             </TabsList>
-            <SegmentedControl
+            <NativeSelect
               className="docs-block-viewports"
-              defaultValue="desktop"
-              name={`viewport-${block.name}`}
+              aria-label="Preview width"
+              defaultValue="fit"
             >
-              <SegmentedControlLabel>Preview width</SegmentedControlLabel>
-              <SegmentedControlList>
-                {BLOCK_VIEWPORTS.map((viewport) => (
-                  <SegmentedControlItem value={viewport.value}>
-                    <SegmentedControlItemLabel>
-                      {viewport.label}
-                      <span className="docs-block-width">
-                        {viewport.width ? ` ${viewport.width}` : " 100%"}
-                      </span>
-                    </SegmentedControlItemLabel>
-                  </SegmentedControlItem>
-                ))}
-              </SegmentedControlList>
-            </SegmentedControl>
+              {BLOCK_VIEWPORTS.map((viewport) => (
+                <NativeSelectOption value={viewport.value}>
+                  {viewport.label}
+                  {viewport.width ? ` ${viewport.width}` : " 100%"}
+                </NativeSelectOption>
+              ))}
+              <NativeSelectOption value="custom" hidden disabled>
+                Custom
+              </NativeSelectOption>
+            </NativeSelect>
+            <NativeSelect
+              className="docs-block-theme"
+              aria-label="Preview theme"
+              defaultValue={theme ?? "site"}
+            >
+              <NativeSelectOption value="site">Follow site</NativeSelectOption>
+              {galleryThemes.map(([key, label]) => (
+                <NativeSelectOption value={key}>{label}</NativeSelectOption>
+              ))}
+            </NativeSelect>
             <div className="docs-block-actions">
               <Button
                 variant="quiet"
@@ -342,6 +366,7 @@ export function BlockViewer({
               <Button
                 variant="quiet"
                 size="icon-small"
+                data-block-open=""
                 aria-label="Open full screen"
                 title="Open full screen"
                 render={(props) => <a {...props} href={viewHref(block.name)} target="_blank" />}
@@ -375,13 +400,17 @@ export function BlockViewer({
               </button>
             </div>
             <div className="docs-block-window" data-block-window="">
-              <iframe
-                className="docs-block-frame"
-                src={defer ? undefined : frameSource(block)}
-                data-src={defer ? frameSource(block) : undefined}
-                title={`${block.title} preview`}
-                style={{ height: `${block.height}px` }}
-              />
+              <div className="docs-block-surface">
+                <iframe
+                  className="docs-block-frame"
+                  data-block-theme={theme}
+                  data-block-links={JSON.stringify(blockLinks(block.name))}
+                  src={defer ? undefined : frameSource(block)}
+                  data-src={defer ? frameSource(block) : undefined}
+                  title={`${block.title} preview`}
+                  style={{ height: `${block.height}px` }}
+                />
+              </div>
               <div
                 className="docs-block-handle"
                 role="separator"
@@ -431,11 +460,32 @@ export function BlockViewer({
   );
 }
 
+/** Resolve the demo's hash destinations without giving the copied app a docs dependency. */
+const FRAME_LINKS = `
+  const connect = (frame, links, navigate) => {
+    const doc = frame.contentDocument;
+    if (!doc || doc.URL === "about:blank" || doc.documentElement.hasAttribute("data-block-connected")) return;
+    doc.documentElement.setAttribute("data-block-connected", "");
+    doc.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !event.defaultPrevented)
+        frame.closest("[data-fullscreen]")?.querySelector('[data-block-action="exit-fullscreen"]')?.click();
+    });
+    if (!links) return;
+    doc.addEventListener("click", (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const href = event.target.closest?.('a[href^="#"]')?.getAttribute("href");
+      if (!href || !Object.hasOwn(links, href)) return;
+      event.preventDefault();
+      navigate(links[href]);
+    });
+  };`;
+
 /**
  * The viewer's behavior. It binds the view toggle, the width presets and the drag handle,
  * reloads and fits the frame, copies the shown file and picks the file in the tree.
  */
 export const BLOCK_VIEWER = `(() => {
+  ${FRAME_LINKS}
   const MIN = ${MIN_BLOCK_WIDTH};
   const PRESETS = ${JSON.stringify(Object.fromEntries(BLOCK_VIEWPORTS.map((v) => [v.value, v.width ?? null])))};
   const scheme = () => document.documentElement.getAttribute("data-meowcss-color-scheme");
@@ -443,6 +493,11 @@ export const BLOCK_VIEWER = `(() => {
     try {
       const root = frame.contentDocument && frame.contentDocument.documentElement;
       if (!root) return;
+      if (frame.closest("[data-docs-block]")) {
+        const name = frame.dataset.blockTheme || document.documentElement.dataset.docsTheme;
+        if (!name || name === "standard") root.removeAttribute("data-docs-theme");
+        else root.setAttribute("data-docs-theme", name);
+      }
       const choice = scheme();
       if (choice) root.setAttribute("data-meowcss-color-scheme", choice);
       else root.removeAttribute("data-meowcss-color-scheme");
@@ -477,6 +532,7 @@ export const BLOCK_VIEWER = `(() => {
       if (!active()) return;
       window.clearTimeout(timer);
       statusObserver?.disconnect();
+      paint(frame);
       frame.setAttribute("data-frame-ready", "");
     };
     const begin = () => {
@@ -491,6 +547,14 @@ export const BLOCK_VIEWER = `(() => {
       try {
         const doc = frame.contentDocument;
         if (!doc || doc.URL === "about:blank") return;
+        connect(frame, frame.dataset.blockLinks && JSON.parse(frame.dataset.blockLinks), (name) => {
+          const target = frame.closest(".docs-block-suite")?.querySelector('[data-suite-view="' + name + '"]');
+          if (target) {
+            target.click();
+            const destination = document.getElementById(name);
+            if (destination?.dataset.view === "code") destination.querySelector('[role="tab"]')?.click();
+          } else location.assign("/view/" + name + "/?theme=" + (frame.dataset.blockTheme || "site"));
+        });
         const status = doc.getElementById("story-state");
         const check = () => {
           if (status && status.getAttribute("data-status") === "error") ready();
@@ -513,7 +577,7 @@ export const BLOCK_VIEWER = `(() => {
     window.__meowDocsBlockObserver = new MutationObserver(() => document.querySelectorAll(".docs-block-frame").forEach(paint));
     window.__meowDocsBlockObserver.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-meowcss-color-scheme"],
+      attributeFilter: ["data-meowcss-color-scheme", "data-docs-theme"],
     });
   }
   frames.forEach(paint);
@@ -526,6 +590,21 @@ export const BLOCK_VIEWER = `(() => {
     const fullscreen = block.querySelector('[data-block-action="fullscreen"]');
     const fullscreenBar = block.querySelector("[data-block-fullscreen-bar]");
     const exitFullscreen = block.querySelector('[data-block-action="exit-fullscreen"]');
+    const suite = block.closest(".docs-block-suite");
+    const siblings = suite ? suite.querySelectorAll("[data-docs-block]") : [block];
+    const theme = block.querySelector(".docs-block-theme");
+    const updateTheme = (target, value) => {
+      const canvas = target.querySelector(".docs-block-frame");
+      const link = target.querySelector("[data-block-open]");
+      target.querySelector(".docs-block-theme").value = value;
+      canvas.dataset.blockTheme = value === "site" ? "" : value;
+      link.search = "?theme=" + value;
+      paint(canvas);
+    };
+    updateTheme(block, frame.dataset.blockTheme || "site");
+    theme.addEventListener("change", () => {
+      for (const target of siblings) updateTheme(target, theme.value);
+    });
     const setFullscreen = (next) => {
       if (next) {
         const tabs = block.querySelectorAll('[role="tab"]');
@@ -533,31 +612,55 @@ export const BLOCK_VIEWER = `(() => {
         activateFrame(frame);
         block.setAttribute("data-fullscreen", "true");
         document.body.setAttribute("data-docs-block-fullscreen", "true");
-        if (fullscreenBar) fullscreenBar.hidden = false;
+        fullscreenBar.insertBefore(theme, exitFullscreen);
+        fullscreenBar.hidden = false;
         if (exitFullscreen) { exitFullscreen.hidden = false; exitFullscreen.focus(); }
       } else {
         const restoreFocus = block.contains(document.activeElement);
         block.removeAttribute("data-fullscreen");
         document.body.removeAttribute("data-docs-block-fullscreen");
-        if (fullscreenBar) fullscreenBar.hidden = true;
+        widthPicker.after(theme);
+        fullscreenBar.hidden = true;
         if (exitFullscreen) exitFullscreen.hidden = true;
         if (restoreFocus) fullscreen?.focus();
       }
+      layout();
     };
     if (fullscreen) {
       fullscreen.hidden = false;
       fullscreen.addEventListener("click", () => setFullscreen(true));
     }
     exitFullscreen?.addEventListener("click", () => setFullscreen(false));
-    const setWidth = (width) => {
-      if (width == null) win.style.removeProperty("width");
-      else win.style.width = Math.max(MIN, Math.round(width)) + "px";
-      if (handle) handle.setAttribute("aria-valuenow", String(Math.round(win.getBoundingClientRect().width)));
+    const widthPicker = block.querySelector(".docs-block-viewports");
+    const surface = frame.parentElement;
+    const fitLabel = widthPicker.querySelector('[value="fit"]');
+    const customLabel = widthPicker.querySelector('[value="custom"]');
+    const layout = () => {
+      const width = surface.clientWidth;
+      if (!width) return;
+      const fit = block.dataset.viewport === "fit" && !block.hasAttribute("data-fullscreen");
+      const scale = fit && width >= 768 ? Math.min(1, Math.max(0.8, width / 1120)) : 1;
+      const logical = Math.round(width / scale);
+      frame.style.width = scale < 1 ? logical + "px" : "";
+      frame.style.transform = scale < 1 ? "scale(" + scale + ")" : "";
+      surface.style.height = scale < 1 ? Math.round(frame.offsetHeight * scale) + "px" : "";
+      fitLabel.textContent = fit ? "Fit " + Math.round(scale * 100) + "%" : "Fit";
+      customLabel.textContent = width + " px";
+      widthPicker.title = logical + " px at " + Math.round(scale * 100) + "%";
+      handle.setAttribute("aria-valuenow", String(width));
+      handle.setAttribute("aria-valuemax", String(limit()));
     };
-    const setViewport = (value) => {
-      block.setAttribute("data-viewport", value);
-      setWidth(PRESETS[value] ?? null);
+    const limit = () => stage.clientWidth - parseFloat(getComputedStyle(stage).paddingLeft) - parseFloat(getComputedStyle(stage).paddingRight);
+    const setViewport = (value, width = PRESETS[value]) => {
+      block.dataset.viewport = value;
+      widthPicker.value = value;
+      win.style.width = width == null ? "" : Math.max(MIN, Math.round(width)) + "px";
+      layout();
     };
+    const resize = new ResizeObserver(() => requestAnimationFrame(layout));
+    resize.observe(stage);
+    resize.observe(win);
+    layout();
     // The view follows the selected tab: the first tab is the preview.
     const syncView = () => {
       const tabs = Array.from(block.querySelectorAll('[role="tab"]'));
@@ -569,14 +672,9 @@ export const BLOCK_VIEWER = `(() => {
       tab.addEventListener("click", () => setTimeout(syncView, 0));
       tab.addEventListener("keydown", () => setTimeout(syncView, 0));
     }
-    block.querySelector(".docs-block-viewports")?.addEventListener("change", (event) => {
-      if (event.target && event.target.value) setViewport(event.target.value);
-    });
+    widthPicker.addEventListener("change", () => setViewport(widthPicker.value));
     if (handle) {
       handle.hidden = false;
-      handle.setAttribute("aria-valuenow", String(Math.round(win.getBoundingClientRect().width)));
-      const limit = () => Math.floor(stage.getBoundingClientRect().width);
-      handle.setAttribute("aria-valuemax", String(limit()));
       handle.addEventListener("pointerdown", (event) => {
         event.preventDefault();
         handle.setPointerCapture(event.pointerId);
@@ -584,9 +682,7 @@ export const BLOCK_VIEWER = `(() => {
         const start = event.clientX;
         const from = win.getBoundingClientRect().width;
         const move = (next) => {
-          block.setAttribute("data-viewport", "custom");
-          for (const radio of block.querySelectorAll(".docs-block-viewports input")) radio.checked = false;
-          setWidth(Math.min(limit(), from + (next.clientX - start)));
+          setViewport("custom", Math.min(limit(), from + 2 * (next.clientX - start)));
         };
         const stop = () => {
           block.removeAttribute("data-resizing");
@@ -603,9 +699,7 @@ export const BLOCK_VIEWER = `(() => {
         const delta = event.key === "ArrowRight" ? step : event.key === "ArrowLeft" ? -step : 0;
         if (!delta) return;
         event.preventDefault();
-        block.setAttribute("data-viewport", "custom");
-        for (const radio of block.querySelectorAll(".docs-block-viewports input")) radio.checked = false;
-        setWidth(Math.min(limit(), win.getBoundingClientRect().width + delta));
+        setViewport("custom", Math.min(limit(), win.getBoundingClientRect().width + delta));
       });
     }
     const reload = block.querySelector('[data-block-action="reload"]');
@@ -700,6 +794,14 @@ export const BLOCK_VIEWER = `(() => {
         }, 1600);
       });
     }
+    block.addEventListener("block-show", (event) => {
+      const previous = event.detail;
+      setViewport(previous.dataset.viewport, parseFloat(previous.querySelector("[data-block-window]").style.width) || null);
+      if (previous.hasAttribute("data-fullscreen")) {
+        previous.querySelector('[data-block-action="exit-fullscreen"]').click();
+        setFullscreen(true);
+      }
+    });
     block.setAttribute("data-block-ready", "");
   }
   };
@@ -721,34 +823,35 @@ export const BLOCK_VIEWER = `(() => {
 
 /** The page that shows a block alone, at page size, in the reader's appearance. */
 export function renderViewPage(block: BlockEntry): string {
-  const source = `/playground/canvas.html?story=${encodeURIComponent(block.story.id)}&view=1&theme=standard&liveTheme=1`;
+  const source = frameSource(block);
   const script = `(() => {
+    ${FRAME_LINKS}
     const root = document.documentElement;
-    try {
-      const scheme = localStorage.getItem("meowland-docs-appearance");
-      if (scheme === "light" || scheme === "dark") root.setAttribute("data-meowcss-color-scheme", scheme);
-      const theme = localStorage.getItem("meowland-docs-theme");
-      if (theme) root.setAttribute("data-docs-theme", theme);
-    } catch {}
     const frame = document.querySelector("iframe");
+    const themes = ${JSON.stringify(galleryThemes.map(([value]) => value))};
+    const requested = new URLSearchParams(location.search).get("theme");
+    const selected = requested === "site" || themes.includes(requested) ? requested : ${JSON.stringify(block.theme ?? "site")};
     const paint = () => {
+      let name = selected;
+      let scheme = "auto";
       try {
-        const doc = frame.contentDocument && frame.contentDocument.documentElement;
-        const scheme = root.getAttribute("data-meowcss-color-scheme");
-        if (!doc) return;
-        if (scheme) doc.setAttribute("data-meowcss-color-scheme", scheme);
-        else doc.removeAttribute("data-meowcss-color-scheme");
+        const preference = localStorage.getItem("meowland-docs-appearance");
+        if (preference === "light" || preference === "dark") scheme = preference;
+        if (name === "site") name = localStorage.getItem("meowland-docs-theme");
       } catch {}
+      for (const element of [root, frame.contentDocument?.documentElement]) {
+        if (!element) continue;
+        element.setAttribute("data-meowcss-color-scheme", scheme);
+        if (themes.includes(name) && name !== "standard") element.setAttribute("data-docs-theme", name);
+        else element.removeAttribute("data-docs-theme");
+      }
+      connect(frame, ${JSON.stringify(blockLinks(block.name) ?? null)}, (target) => {
+        location.assign("/view/" + target + "/?theme=" + selected);
+      });
     };
+    paint();
     frame.addEventListener("load", paint);
-    addEventListener("storage", () => {
-      try {
-        const scheme = localStorage.getItem("meowland-docs-appearance");
-        if (scheme === "light" || scheme === "dark") root.setAttribute("data-meowcss-color-scheme", scheme);
-        else root.removeAttribute("data-meowcss-color-scheme");
-      } catch {}
-      paint();
-    });
+    addEventListener("storage", paint);
   })();`;
   const title = `${block.title} · Meowland`;
   return `<!doctype html>
@@ -817,7 +920,7 @@ export function blockSuiteMarkdown(suite: BlockSuite): string {
     "",
     suite.sourceNote,
     "",
-    `Theme: ${suite.theme}.`,
+    `Theme: ${suite.theme ?? "Follow site"}.`,
     "",
     "## Views",
     "",

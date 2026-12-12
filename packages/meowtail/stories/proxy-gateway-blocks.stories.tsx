@@ -13,10 +13,14 @@ export const RequestsInspectorStory = defineStory({
   groupOrder: 110,
   variant: "Captured exchanges",
   description: "Inspect captured proxy requests.",
-  covers: ["ConsoleShell", "Card", "Item", "CodeBlock", "Empty"],
+  covers: ["PageFrame", "Progress", "Item", "CodeBlock", "Empty"],
   render: () => (
     <BlockFrame>
-      <RequestsInspectorPage />
+      <RequestsInspectorPage
+        relatedRule={(exchange) =>
+          exchange.status === 429 ? { label: "View rules", href: "#rules" } : undefined
+        }
+      />
     </BlockFrame>
   ),
 });
@@ -27,7 +31,7 @@ export const GatewayDashboardStory = defineStory({
   groupOrder: 110,
   variant: "Gateway overview",
   description: "Provider quotas and routes.",
-  covers: ["ConsoleShell", "Progress", "Table", "Empty"],
+  covers: ["PageFrame", "Progress", "Stat", "Empty"],
   render: () => (
     <BlockFrame>
       <GatewayDashboardPage />
@@ -41,10 +45,10 @@ export const ProxyRulesStory = defineStory({
   groupOrder: 110,
   variant: "Rule staging",
   description: "Stage declarative proxy rules.",
-  covers: ["ConsoleShell", "Table", "Checkbox", "CodeBlock", "Empty"],
+  covers: ["PageFrame", "Item", "Checkbox", "CodeBlock", "Empty"],
   render: () => (
     <BlockFrame>
-      <ProxyRulesPage />
+      <ProxyRulesPage initialRuleId="rate-limit-guard" />
     </BlockFrame>
   ),
 });
@@ -55,7 +59,7 @@ export const DaemonStatusStory = defineStory({
   groupOrder: 110,
   variant: "Local status",
   description: "Inspect local listeners and trust.",
-  covers: ["ConsoleShell", "Status", "Empty"],
+  covers: ["PageFrame", "Status", "Empty"],
   render: () => (
     <BlockFrame>
       <DaemonStatusPage />

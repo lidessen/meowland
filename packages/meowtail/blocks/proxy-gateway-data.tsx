@@ -1,7 +1,19 @@
 import { h, type Child } from "meowjsx";
-import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
-import { Icon, Status } from "meowtail";
-import { ConsoleShell, type ConsoleShellProps } from "./console-shell";
+import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
+import {
+  Button,
+  CommandTrigger,
+  Icon,
+  Inline,
+  PageFrame,
+  PageFrameHeader,
+  Stack,
+  Status,
+  Text,
+} from "meowtail";
+import { uiTokens } from "meowtail/theme";
+import type { ConsoleShellProps } from "./console-shell";
+import type { BlockNavigationItem } from "./navigation-data";
 
 export type GatewaySection = "overview" | "plans" | "routes" | "usage" | "credentials";
 export type Freshness = "unknown" | "fresh" | "stale";
@@ -277,6 +289,28 @@ export interface GatewayShellOptions extends Partial<
   daemonRunning?: MaybeSignal<boolean | undefined>;
 }
 
+/** Each region responds to its own available width, including in an embedded preview. */
+export function observeWidth(update: (width: number) => void) {
+  return (element: HTMLElement) => {
+    const view = element.ownerDocument.defaultView;
+    if (!view?.ResizeObserver) return;
+    let frame = 0;
+    let width = 0;
+    const observer = new view.ResizeObserver(([entry]) => {
+      if (!entry || !entry.contentRect.width || width === entry.contentRect.width) return;
+      width = entry.contentRect.width;
+      // Wrapping this same region can change its height during resize delivery.
+      view.cancelAnimationFrame(frame);
+      frame = view.requestAnimationFrame(() => update(width));
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+      view.cancelAnimationFrame(frame);
+    };
+  };
+}
+
 export function gatewayShell(
   activeId: ConsoleShellProps["activeId"],
   title: Child,
@@ -305,28 +339,99 @@ export function gatewayShell(
         })}
       </Status>
     ),
-    ...options
+    onCreate,
+    createLabel,
+    onCommand,
+    commandLabel,
+    commandShortcut,
+    actions,
   }: GatewayShellOptions = {},
 ) {
-  const defaultTabs = onSelect
-    ? destinations.map(({ href: _href, ...item }) => item)
-    : destinations;
-  const defaultGroups = onSelect
-    ? defaultTabs.map((item) => ({ id: item.id, items: [item] }))
-    : navigation;
+  const compact = signal(false);
+  const navigationItems: readonly BlockNavigationItem[] = groups
+    ? groups.flatMap((group) => group.items)
+    : (tabs ?? (onSelect ? destinations.map(({ href: _href, ...item }) => item) : destinations));
   return (
-    <ConsoleShell
-      {...options}
-      workspace={workspace}
-      navigationLabel={navigationLabel}
-      navigation={groups ?? defaultGroups}
-      tabs={tabs ?? defaultTabs}
-      onSelect={onSelect}
-      activeId={activeId}
-      title={title}
-      footer={footer}
-    >
-      {children}
-    </ConsoleShell>
+    <PageFrame variant="workspace" scrollOwner="layout">
+      <PageFrameHeader>
+        <Stack gap="none" style={{ background: String(uiTokens.surface.canvas) }}>
+          <Inline
+            ref={observeWidth((width) => {
+              compact.value = width < 570;
+            })}
+            gap="group"
+            align="center"
+            style={{
+              padding: `${uiTokens.space.group} ${uiTokens.space.section}`,
+              borderBottom: `${uiTokens.line.width} solid ${uiTokens.line.edge}`,
+            }}
+          >
+            <Inline gap="group" align="center">
+              <Icon name="box" size={18} />
+              <Text variant="label" style={{ fontWeight: String(uiTokens.type.weight.semibold) }}>
+                {workspace}
+              </Text>
+            </Inline>
+            <Inline
+              gap="none"
+              style={derived(() =>
+                compact.value
+                  ? { order: 1, flex: "1 0 100%", justifyContent: "space-between" }
+                  : { flex: "1 1 auto" },
+              )}
+              render={(bindings) => <nav {...bindings} aria-label={navigationLabel} />}
+            >
+              {navigationItems.map((item) => (
+                <Button
+                  variant={derived(() => (unwrap(activeId) === item.id ? "soft" : "quiet"))}
+                  size="small"
+                  style={{ whiteSpace: "nowrap" }}
+                  disabled={item.disabled}
+                  aria-current={derived(() => (unwrap(activeId) === item.id ? "page" : undefined))}
+                  onClick={item.href === undefined ? () => onSelect?.(item) : undefined}
+                  render={
+                    item.href !== undefined
+                      ? (bindings) => <a {...bindings} href={item.href} />
+                      : undefined
+                  }
+                >
+                  {item.label}
+                </Button>
+              ))}
+            </Inline>
+            <span style={{ marginInlineStart: "auto" }}>{footer}</span>
+            {onCommand ? (
+              <CommandTrigger shortcut={commandShortcut ?? "mod+k"} onClick={onCommand}>
+                {commandLabel ?? "Search or command"}
+              </CommandTrigger>
+            ) : null}
+            {onCreate ? (
+              <Button size="small" onClick={onCreate}>
+                {createLabel ?? "New"}
+              </Button>
+            ) : null}
+          </Inline>
+          <Inline
+            gap="section"
+            align="center"
+            justify="between"
+            style={{ padding: `${uiTokens.space.section} ${uiTokens.space.panel}` }}
+          >
+            <Text
+              variant="label"
+              style={{
+                fontSize: String(uiTokens.type.heading),
+                fontWeight: String(uiTokens.type.weight.semibold),
+              }}
+              render={(bindings) => <h1 {...bindings} />}
+            >
+              {title}
+            </Text>
+            {actions}
+          </Inline>
+        </Stack>
+      </PageFrameHeader>
+      <div style={{ padding: `0 ${uiTokens.space.panel} ${uiTokens.space.panel}` }}>{children}</div>
+    </PageFrame>
   );
 }

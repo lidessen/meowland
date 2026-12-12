@@ -77,15 +77,15 @@ function scopedThemeTokens(name: (typeof DOCS_THEMES)[number], tokens: TokenSet)
   const scope = `[${DOCS_THEME_ATTRIBUTE}="${name}"]`;
   return css`
     ${compileTokens(tokens, {
-      constants: `:where(${scope}[data-meowcss-theme], ${scope} [data-meowcss-theme])`,
+      constants: `:where(${scope}[data-meowcss-theme], ${scope} [data-meowcss-theme]):where(:scope,*)`,
       sources: [
         {
           options: "scheme",
-          selector: `:where(${scope}[data-meowcss-scope], ${scope} [data-meowcss-scope])`,
+          selector: `:where(${scope}[data-meowcss-scope], ${scope} [data-meowcss-scope]):where(:scope,*)`,
         },
         {
           options: standardOptions,
-          selector: `:where(${scope}[data-meowcss-scope], ${scope} [data-meowcss-scope])`,
+          selector: `:where(${scope}[data-meowcss-scope], ${scope} [data-meowcss-scope]):where(:scope,*)`,
         },
       ],
     })}

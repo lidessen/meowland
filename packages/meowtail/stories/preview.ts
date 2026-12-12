@@ -5,6 +5,7 @@ import { doodleFontFaces, irisFontFaces, journalFontFaces, pineFontFaces } from 
 import { defaultRuntime, h } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { createMeowtail, NativeSelect, NativeSelectOption } from "meowtail";
+import { css } from "meowcss/meowjsx";
 import { compileTokens, type TokenSet } from "meowcss";
 import {
   chatStyles,
@@ -87,15 +88,15 @@ function embeddedScopedThemeCss(): string {
     .map(([name, tokens]) => {
       const selector = `[data-docs-theme="${name}"]`;
       return compileTokens(tokens, {
-        constants: `:where(${selector}[data-meowcss-theme], ${selector} [data-meowcss-theme])`,
+        constants: `:where(${selector}[data-meowcss-theme], ${selector} [data-meowcss-theme]):where(:scope,*)`,
         sources: [
           {
             options: "scheme",
-            selector: `:where(${selector}[data-meowcss-scope], ${selector} [data-meowcss-scope])`,
+            selector: `:where(${selector}[data-meowcss-scope], ${selector} [data-meowcss-scope]):where(:scope,*)`,
           },
           {
             options: standardOptions,
-            selector: `:where(${selector}[data-meowcss-scope], ${selector} [data-meowcss-scope])`,
+            selector: `:where(${selector}[data-meowcss-scope], ${selector} [data-meowcss-scope]):where(:scope,*)`,
           },
         ],
       });
@@ -114,7 +115,9 @@ const preview: PreviewEnvironment = ({ root, onCleanup }) => {
   let themeKey = chosenTheme();
   if (liveTheme && window.parent !== window) {
     try {
-      const selection = window.parent.document.documentElement.getAttribute("data-docs-theme");
+      const selection =
+        window.frameElement?.getAttribute("data-block-theme") ||
+        window.parent.document.documentElement.getAttribute("data-docs-theme");
       themeKey = galleryThemes.find(([name]) => name === selection)?.[0] ?? "standard";
     } catch {
       // A cross-origin embedding cannot supply its current selection; use the requested URL.
@@ -124,16 +127,17 @@ const preview: PreviewEnvironment = ({ root, onCleanup }) => {
   const theme = defineMeowtailTheme({
     preset: liveTheme ? standardPreset : presets[themeKey],
     families: [chatStyles],
+    // Put live overrides in the same CSS scope as the defaults so source order wins.
+    styles: liveTheme
+      ? [
+          css`
+            ${embeddedScopedThemeCss()}
+          `,
+        ]
+      : [],
   });
   const embeddedCss = liveTheme
-    ? [
-        journalFontFaces,
-        doodleFontFaces,
-        pineFontFaces,
-        irisFontFaces,
-        theme.cssText,
-        embeddedScopedThemeCss(),
-      ].join("\n")
+    ? [journalFontFaces, doodleFontFaces, pineFontFaces, irisFontFaces, theme.cssText].join("\n")
     : (fontFaces[themeKey] ?? "") + "\n" + theme.cssText;
   onCleanup(
     mountStyles(root.ownerDocument, embeddedCss + previewStyles.text + languageStyles.text),
@@ -143,7 +147,17 @@ const preview: PreviewEnvironment = ({ root, onCleanup }) => {
     scope.dataset.docsLiveTheme = "";
     if (themeKey === "standard") scope.removeAttribute("data-docs-theme");
     else scope.setAttribute("data-docs-theme", themeKey);
+    // Live token switching must also restore the preset's density without remounting the story.
+    const applyDensity = () => {
+      const name =
+        galleryThemes.find(([key]) => key === scope.dataset.docsTheme)?.[0] ?? "standard";
+      scope.setAttribute("data-option-meowtail-density", presets[name].defaults.density);
+    };
+    applyDensity();
+    const observer = new MutationObserver(applyDensity);
+    observer.observe(scope, { attributes: true, attributeFilter: ["data-docs-theme"] });
     onCleanup(() => {
+      observer.disconnect();
       scope.removeAttribute("data-docs-theme");
       delete scope.dataset.docsLiveTheme;
     });

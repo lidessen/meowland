@@ -175,7 +175,7 @@ export function TaskWorkbench(props: TaskWorkbenchProps, context: ComponentRende
           />
         </Stack>
       </div>
-      <div style={{ display: shown(detailVisible), flex: when("1 1 0", "none"), minWidth: 0 }}>
+      <div style={{ display: shown(detailVisible), flex: when("1 1 360px", "none"), minWidth: 0 }}>
         <Stack gap="section">
           <div style={{ display: when("none", "block") }}>
             <Button

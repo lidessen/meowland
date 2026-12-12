@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import type { GalleryTheme } from "../../packages/meowtail/stories/preview-themes";
 import type { StoryEntry } from "meowbook";
 import {
   blockCategories,
@@ -31,7 +32,7 @@ export interface BlockSuite {
   title: string;
   description: string;
   sourceNote: string;
-  theme: string;
+  theme?: GalleryTheme;
   defaultView: string;
   views: BlockEntry[];
   searchTerms: string[];
@@ -66,10 +67,24 @@ export const BLOCK_SUITES = [
     sourceNote: "Built for Crabbro",
     theme: "iris",
     defaultView: "list-detail-05",
+    links: {
+      "#requests": "list-detail-05",
+      "#gateway": "dashboard-05",
+      "#rules": "table-03",
+      "#daemon": "settings-03",
+    },
     views: ["list-detail-05", "dashboard-05", "table-03", "settings-03"],
     searchTerms: ["crabbro", "proxy", "gateway", "mitm", "traffic", "rules", "quota"],
   },
 ] as const;
+
+/** Only known in-app destinations are connected to other block previews. */
+export function blockLinks(name: string): Readonly<Record<string, string>> | undefined {
+  for (const suite of BLOCK_SUITES) {
+    if ("links" in suite && suite.views.some((view) => view === name)) return suite.links;
+  }
+  return undefined;
+}
 
 export function suitePath(id: string): string {
   return `blocks/suites/${id}`;

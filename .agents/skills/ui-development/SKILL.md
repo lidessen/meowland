@@ -19,6 +19,14 @@ For complete compositions read the [Assistant contract](../../../packages/meowta
 
 For concrete JSON usage read the [UI catalog](../../../packages/meowtail/JSON.md). JSON and JSX use the same components/themes; do not build a second UI. Extend only the finite fields that are actually supported, and keep schema, catalog and component types joined; handle File, function slots and similar capabilities per the current contract, and do not bypass limits through arbitrary props or renderer escape hatches. To change the generic description/reference mechanism, read [JSX/CSS development](../jsx-css-development/SKILL.md) instead of re-reviewing core for every UI field.
 
+## Designing complete Blocks
+
+Start from the task. Identify what the reader needs to notice first, which values they compare across rows, what selecting a record reveals and which action follows. Use the same realistic records when comparing alternatives. Keep host facts such as a rule match out of generic controls.
+
+Give width to the work. A short list of destinations can sit above the content. Keep a sidebar where it helps navigate groups or levels. Use cards for independent groups, and use alignment, headings and separators for related information. Keep settings readable at a relaxed spacing. In an inspector, align technical fields, units and status across records, then let the selected record reveal new information. Keep a single detail or code view when the task involves comparing a list and editing one item.
+
+Check the actual docs preview as well as the standalone story. Compare Fit and unscaled views, especially around a layout change. Check long identifiers, an error, empty results and enough rows to scroll. Verify that the key action stays visible, labels remain readable, and selection and drafts survive theme and width changes. At phone width keep comparable values aligned as rows reflow. Treat a clean overflow check as one piece of evidence and inspect the resulting hierarchy.
+
 ## Choose sufficient observation and regression
 
 Look first in a real component scene, then check the affected composition; representative content should cover long text, errors, waiting and disabled states that change layout or action, and placeholder images do not stand in for complete capability. Cover keyboard/focus, scrolling, input drafts and cleanup according to the change; do not mechanically re-run every scene.

@@ -1,3 +1,5 @@
+import type { GalleryTheme } from "../stories/preview-themes";
+
 /**
  * The block catalog: every complete screen the documentation site shows under Blocks.
  *
@@ -83,6 +85,8 @@ export interface BlockDefinition {
   category: BlockCategoryId;
   /** The height, in pixels, of the preview frame on a category page. */
   height: number;
+  /** An initial preview theme. Omit it to follow the documentation site. */
+  theme?: GalleryTheme;
   /** What the host connects: data, actions and navigation. */
   host: string;
   /**
@@ -109,8 +113,9 @@ export const featuredBlocks: readonly string[] = [
 export const blocks: readonly BlockDefinition[] = [
   {
     name: "list-detail-05",
+    theme: "iris",
     title: "Request inspector",
-    description: "Request inspector for a local proxy and gateway.",
+    description: "Compare latency and status, then inspect a captured exchange.",
     category: "list-detail",
     height: 760,
     host: "Supply captured exchanges, replay handling, and console navigation.",
@@ -124,8 +129,9 @@ export const blocks: readonly BlockDefinition[] = [
   },
   {
     name: "dashboard-05",
+    theme: "iris",
     title: "LLM gateway overview",
-    description: "LLM gateway overview for a local proxy and gateway.",
+    description: "Check plan health, quota windows and route targets.",
     category: "dashboard",
     height: 760,
     host: "Supply provider plans, quota windows, ordered route targets, and gateway metrics.",
@@ -139,8 +145,9 @@ export const blocks: readonly BlockDefinition[] = [
   },
   {
     name: "table-03",
+    theme: "iris",
     title: "Proxy rules workbench",
-    description: "Proxy rules workbench for a local proxy and gateway.",
+    description: "Review one rule at a time and stage changes together.",
     category: "table",
     height: 760,
     host: "Supply the initial enabled rules and YAML. Connect validation and commit to the host configuration workflow.",
@@ -154,8 +161,9 @@ export const blocks: readonly BlockDefinition[] = [
   },
   {
     name: "settings-03",
+    theme: "iris",
     title: "Daemon and MITM status",
-    description: "Daemon and MITM status for a local proxy and gateway.",
+    description: "Inspect listeners and certificate trust.",
     category: "settings",
     height: 760,
     host: "Supply daemon health, listener and certificate status, and refresh and restart handlers.",

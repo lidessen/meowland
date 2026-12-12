@@ -1,9 +1,6 @@
 import { h } from "meowjsx";
+import { derived, signal } from "meowjsx/signal";
 import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
   Empty,
   Grid,
   Inline,
@@ -13,11 +10,12 @@ import {
   StatLabel,
   StatValue,
   Status,
-  Table,
   Text,
 } from "meowtail";
+import { uiTokens } from "meowtail/theme";
 import {
   gatewayShell,
+  observeWidth,
   providers,
   quotaWindowState,
   routes,
@@ -59,7 +57,12 @@ export function GatewayDashboardPage({
   shell,
 }: GatewayDashboardProps = {}) {
   const activeRoutes = snapshot.routes.filter((route) => route.enabled);
+  const readyCount = snapshot.providers.filter((provider) => provider.state === "ready").length;
   const names = new Map(snapshot.providers.map((provider) => [provider.id, provider.name]));
+  const columns = signal(2);
+  const observeMetrics = observeWidth((width) => {
+    columns.value = width >= 720 ? 4 : width >= 280 ? 2 : 1;
+  });
   return gatewayShell(
     "gateway",
     "LLM gateway overview",
@@ -67,29 +70,51 @@ export function GatewayDashboardPage({
       <Empty title="Gateway is off" />
     ) : (
       <Stack gap="panel">
+        <Inline gap="group" align="center">
+          <Text variant="label">Plan health</Text>
+          <Status
+            status={
+              snapshot.providers.length === 0
+                ? "unknown"
+                : readyCount === snapshot.providers.length
+                  ? "success"
+                  : "warning"
+            }
+          >
+            {snapshot.providers.length
+              ? `${readyCount} of ${snapshot.providers.length} plans ready`
+              : "No providers"}
+          </Status>
+        </Inline>
         {snapshot.metrics.length ? (
-          <Grid minColumnWidth="compact">
+          <div
+            ref={observeMetrics}
+            style={{
+              display: "grid",
+              gridTemplateColumns: derived(() => `repeat(${columns.value}, minmax(0, 1fr))`),
+              gap: String(uiTokens.space.section),
+              padding: String(uiTokens.space.section),
+              background: String(uiTokens.surface.raised),
+              borderRadius: String(uiTokens.radius.card),
+            }}
+          >
             {snapshot.metrics.map(({ label, value }) => (
-              <Card>
-                <CardContent>
-                  <Stat>
-                    <StatLabel>{label}</StatLabel>
-                    <StatValue>{value}</StatValue>
-                  </Stat>
-                </CardContent>
-              </Card>
+              <Stat>
+                <StatLabel>{label}</StatLabel>
+                <StatValue>{value}</StatValue>
+              </Stat>
             ))}
-          </Grid>
+          </div>
         ) : (
           <Empty title="No gateway metrics" />
         )}
-        <Card>
-          <CardHeader>
-            <CardTitle>Provider quotas</CardTitle>
-          </CardHeader>
-          <CardContent>
+        <Grid minColumnWidth="wide" gap="panel" align="start">
+          <Stack gap="section">
+            <Text variant="label" style={{ fontSize: String(uiTokens.type.title) }}>
+              Provider quotas
+            </Text>
             {snapshot.providers.length ? (
-              <Stack>
+              <Stack gap="section">
                 {snapshot.providers.map((provider) => {
                   const plan = planStatus[provider.state];
                   return (
@@ -142,36 +167,34 @@ export function GatewayDashboardPage({
                 copy="Provider quotas will appear when a plan is configured."
               />
             )}
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle>Active routes</CardTitle>
-          </CardHeader>
-          <CardContent>
+          </Stack>
+          <Stack gap="section">
+            <Text variant="label" style={{ fontSize: String(uiTokens.type.title) }}>
+              Active routes · targets in order
+            </Text>
             {activeRoutes.length ? (
-              <Table
-                aria-label="Active routes"
-                columns={[
-                  { id: "route", header: "Route", width: 180 },
-                  { id: "targets", header: "Targets in order", width: 250 },
-                ]}
-                rows={activeRoutes.map((route) => ({
-                  id: route.id,
-                  cells: [
-                    route.name,
-                    route.targets
+              activeRoutes.map((route) => (
+                <Stack
+                  gap="group"
+                  style={{
+                    borderBottom: `${uiTokens.line.width} solid ${uiTokens.line.divider}`,
+                    paddingBottom: String(uiTokens.space.section),
+                  }}
+                >
+                  <Text variant="label">{route.name}</Text>
+                  <Text variant="caption">
+                    {route.targets
                       .filter((target) => target.enabled)
                       .map((target) => names.get(target.plan) ?? target.plan)
-                      .join(" → ") || "No enabled targets",
-                  ],
-                }))}
-              />
+                      .join(" → ") || "No enabled targets"}
+                  </Text>
+                </Stack>
+              ))
             ) : (
               <Empty title="No active routes" copy="Enabled routes will appear here." />
             )}
-          </CardContent>
-        </Card>
+          </Stack>
+        </Grid>
       </Stack>
     ),
     shell,

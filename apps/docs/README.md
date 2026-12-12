@@ -138,7 +138,7 @@ catalog rail, header and breadcrumb use the same sizes as the pages, and each st
 page that documents it. Each example on a component page links the other way, to the same story
 in the playground. The component and presentation playgrounds link to each other.
 
-The appearance menu is one choice across the site: the pages, their live previews and the
+The appearance menu is shared across the site by default. The pages, their live previews and the
 playground read the same `localStorage` keys, so a theme or scheme picked on a page is the one the
 playground opens with, and the reverse. The chosen theme paints the playground's own chrome as well
 as its stories; the chrome keeps the system faces, since only the stories load Journal's web fonts.
@@ -161,6 +161,25 @@ The theme supplies the same surfaces, hairlines and type scale to every page. Th
 the layout a reference needs — the reading column, the code panel and the API table — and every
 one of them uses the shared tokens.
 
-The catalog filter is the one piece of behavior the site owns: the search field is meowtail's
+### Block previews
+
+Use the optional `theme` on a catalog block to choose its initial preview theme. Omit it to follow the
+site. A suite can set its own shared default. The preview selector changes only that block or suite,
+including views opened later. Choose **Follow site** to resume live changes. The reader's color scheme
+still applies. Opening a preview in a new tab passes the choice in `?theme=`, without writing the
+site's preferences.
+
+**Fit** uses the available width. From 768 px it aims for a 1120 px desktop canvas, shrinking to at
+most 80% of the original size and reducing the canvas width if needed. Below 768 px the preview uses
+the actual available width. Desktop 100%, tablet, phone, manual resizing and full screen use unscaled
+layouts. The tablet and phone sizes are capped by the available space. Resize the existing frame to
+keep selections and drafts. The toolbar shows the scale and its width control reports the layout width
+on hover.
+
+For a suite with internal navigation, declare the known hash links alongside its views in `blocks.ts`.
+The viewer selects the matching screen and keeps previously opened frames mounted. The standalone
+view opens the destination at its own address.
+
+The catalog filter's search field is meowtail's
 `SearchInput`, and the page matches the catalog entries with it. The matching runs in the page
 itself, so the site stays a static directory.

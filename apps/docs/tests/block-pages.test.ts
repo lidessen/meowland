@@ -92,7 +92,7 @@ describe("block pages", () => {
       const doc = dom.document;
       doc.documentElement.dataset.docsTheme = "pine";
       doc.body.innerHTML =
-        renderToHtml(h(BlockViewer, { block })) +
+        renderToHtml(h(BlockViewer, { block: { ...block, fitWidth: 960 } })) +
         renderToHtml(
           h(BlockViewer, { block: { ...block, name: "list-detail-05", theme: "iris" } }),
         );
@@ -133,6 +133,7 @@ describe("block pages", () => {
         select.dispatchEvent(new dom.Event("change"));
       };
       expect(roots.map((root) => root.dataset.docsTheme)).toEqual(["pine", "iris"]);
+      expect(frames[0]!.style.width).toBe("960px");
       expect(preset.style.width).toBe("1120px");
       choose(".docs-block-viewports", "tablet");
       expect(preset.style.transform).toBe("");

@@ -169,8 +169,10 @@ including views opened later. Choose **Follow site** to resume live changes. The
 still applies. Opening a preview in a new tab passes the choice in `?theme=`, without writing the
 site's preferences.
 
-**Fit** uses the available width. From 768 px it aims for a 1120 px desktop canvas, shrinking to at
-most 80% of the original size and reducing the canvas width if needed. Below 768 px the preview uses
+**Fit** uses the available width. From 768 px it aims for the block’s `fitWidth` (1120 px by default).
+Use the smallest width that shows the intended panes at a comfortable reading size. The agent
+transcript uses 960 px for two reading columns. The viewer scales down to 80% before reducing
+the layout width. Below 768 px the preview uses
 the actual available width. Desktop 100%, tablet, phone, manual resizing and full screen use unscaled
 layouts. The tablet and phone sizes are capped by the available space. Resize the existing frame to
 keep selections and drafts. The toolbar shows the scale and its width control reports the layout width

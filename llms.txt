@@ -42,7 +42,7 @@ Blocks are complete screens: host code that composes Meowtail components and kee
 
 ### Chat
 
-- chat-05 — Agent transcript: Follow a draft through two summaries, a source lookup and a reply. Packages: meowjsx, meowtail; files: blocks/chat-05.tsx, blocks/release-chat.tsx.
+- chat-05 — Agent transcript: Review the sources, edit a release draft and ask a follow-up without losing your place. Packages: meowjsx, meowtail; files: blocks/chat-05.tsx, blocks/release-chat.tsx, blocks/release-draft.tsx.
 - chat-06 — Tool execution: Inspect the failed release check, review its output and retry. Packages: meowjsx, meowtail; files: blocks/chat-06.tsx, blocks/release-chat.tsx.
 - chat-07 — Approval: Review a proposed change and confirm a decision with a note. Packages: meowjsx, meowtail; files: blocks/chat-07.tsx, blocks/release-chat.tsx.
 - chat-01 — Agent chat: A conversation with a coding agent: reasoning, tools, plan. Packages: meowjsx, meowtail; files: blocks/chat-01.tsx, blocks/agent-chat.tsx, blocks/console-data.tsx, blocks/console-parts.tsx, blocks/console-shell.tsx, blocks/navigation-data.tsx.

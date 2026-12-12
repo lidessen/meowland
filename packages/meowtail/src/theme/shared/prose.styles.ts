@@ -17,22 +17,23 @@ const prose = selectorForPart(prosePartRefs.root);
 const markdownRoot = selectorForPart(markdownPartRefs.root);
 const coreScope = `:where(${prose}, ${markdownRoot})`;
 
-/** Standalone Prose is a reading page: h2 is a heading and h3 a title, in the display face. */
+/** A direct Markdown child supplies the same document blocks as native children. */
+const documentBlocks = `:is(${prose}, ${prose} > :where(${markdownRoot}))`;
 const proseHeadings = css`
-  ${prose} > :where(h1, h2, h3, h4, h5, h6) {
+  ${documentBlocks} > :where(h1, h2, h3, h4, h5, h6) {
     color: ${uiTokens.ink.primary};
     font-family: ${uiTokens.type.display};
     font-weight: ${uiTokens.type.weight.display};
   }
-  ${prose} > :where(h1) {
+  ${documentBlocks} > :where(h1) {
     font-size: ${uiTokens.type.pageTitle};
     line-height: ${uiTokens.type.line.pageTitle};
   }
-  ${prose} > :where(h2) {
+  ${documentBlocks} > :where(h2) {
     font-size: ${uiTokens.type.heading};
     line-height: ${uiTokens.type.line.heading};
   }
-  ${prose} > :where(h3) {
+  ${documentBlocks} > :where(h3) {
     font-size: ${uiTokens.type.title};
     line-height: ${uiTokens.type.line.title};
   }

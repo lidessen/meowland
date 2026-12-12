@@ -62,22 +62,68 @@ test("a contiguous range joins without seams and splits without moving text", as
   await expect(rows.nth(1)).toHaveAttribute("aria-pressed", "true");
 });
 
-test("reading an earlier summary survives a later activity and a draft", async ({ page }) => {
-  await openBlock(page, "chat-05");
+test("changing panes preserves source disclosures, the editor and a queued question", async ({
+  page,
+}) => {
+  await openBlock(page, "chat-05", 960);
   const input = page.getByRole("textbox", { name: "Message" });
-  await expect(page.locator("[data-reasoning-dot]").first()).toBeVisible();
-  await input.fill("What about permissions?");
-  await page.getByText("Read release summary", { exact: true }).click();
+  const editor = page.getByRole("textbox", { name: "Draft Markdown" });
   const history = page.locator('[data-slot="chat-process"]');
+  const button = (name: string) => page.getByRole("button", { name, exact: true });
+  await input.fill("What about permissions?");
   await history.locator('[data-slot="tool-header"]').first().click();
-  await page.locator('[data-slot="reasoning-summary"]').first().click();
-  await page.getByText("Continue reasoning", { exact: true }).click();
-  await page.getByText("Show draft", { exact: true }).click();
-  await expect(page.getByText(/Start with customer-visible/)).toBeVisible();
-  await expect(history.getByText(/AT-252/)).toBeVisible();
+  await history.locator('[data-slot="reasoning-summary"]').first().click();
+  await button("Edit").click();
+  await expect(editor).toBeFocused();
+  const copy = (await editor.inputValue()) + "\n\nUpdated by the reviewer.";
+  await editor.fill(copy);
+  await page.setViewportSize({ width: 390, height: 852 });
+  await expect(input).toBeHidden();
+  await expect(editor).toBeFocused();
+  await button("Chat").click();
   await expect(input).toHaveValue("What about permissions?");
   await input.press("Enter");
   await expect(page.getByRole("log").getByText("What about permissions?")).toBeVisible();
+  await expect(page.locator("[data-reasoning-dot]").first()).toBeVisible();
+  await input.fill("And CSV?");
+  await expect(button("Send message")).toBeDisabled();
+  await expect(page.getByText(/AT-268 has no confirmed date/)).toBeVisible();
+  await expect(button("Send message")).toBeEnabled();
+  await expect(page.getByText(/Start with customer-visible/)).toBeVisible();
+  await expect(history.getByText(/AT-252/)).toBeVisible();
+  await button("Draft").click();
+  await expect(editor).toHaveValue(copy);
+  await page.setViewportSize({ width: 960, height: 852 });
+  await expect(input).toHaveValue("And CSV?");
+  await button("Preview").click();
+  await expect(page.getByText("Updated by the reviewer.")).toBeVisible();
+  await button("Add rollout note").click();
+  await expect(page.getByRole("heading", { name: "Shared views" })).toBeVisible();
+  await button("Remove note").click();
+  await button("Edit").click();
+  await expect(editor).toHaveValue(copy);
+});
+
+test("the process owns disclosure alignment and the document owns its heading scale", async ({
+  page,
+}) => {
+  await openBlock(page, "chat-05", 960);
+  const column = async (slot: string) =>
+    (await page.locator(`[data-slot="${slot}"]`).first().boundingBox())!.x;
+  expect(await column("composer-panel")).toBeCloseTo(await column("message-list-content"));
+  const tool = await column("tool-label");
+  expect(await column("reasoning-label")).toBeCloseTo(tool);
+  await page.locator('[data-slot="reasoning-summary"]').first().click();
+  expect(await column("reasoning-text")).toBeCloseTo(tool);
+  const headings = await page
+    .locator('[data-slot="prose"] :is(h1, h2)')
+    .evaluateAll((nodes) => nodes.map((node) => parseFloat(getComputedStyle(node).fontSize)));
+  expect(headings[0]).toBeGreaterThan(headings[1]!);
+  await page.setViewportSize({ width: 320, height: 780 });
+  await expect(page.getByRole("button", { name: "Draft", exact: true })).toBeVisible();
+  expect(await column("composer-panel")).toBeCloseTo(await column("message-list-content"));
+  expect(await column("reasoning-label")).toBeCloseTo(await column("tool-label"));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
 test("a command scrolls locally and retry replaces the failed output", async ({ page }) => {

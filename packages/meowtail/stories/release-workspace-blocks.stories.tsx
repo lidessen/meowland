@@ -14,8 +14,18 @@ export const Chat05Story = defineStory({
   group: "Composition examples",
   groupOrder: 110,
   variant: "Agent transcript",
-  description: "Follow a draft through two summaries, a source lookup and a reply.",
-  covers: ["ChatProcess", "Reasoning", "Tool", "ComposerPanel"],
+  description:
+    "Review the sources, edit a release draft and ask a follow-up without losing your place.",
+  covers: [
+    "ChatProcess",
+    "Reasoning",
+    "Tool",
+    "ComposerPanel",
+    "Markdown",
+    "Prose",
+    "Callout",
+    "Textarea",
+  ],
   render: () => (
     <BlockFrame>
       <Chat05 />

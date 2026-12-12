@@ -2,12 +2,14 @@ import { css, parts } from "meowcss/meowjsx";
 import { chatTokens, uiTokens } from "../tokens";
 
 import { ui } from "../utilities";
+import type { Reasoning } from "../../chat/reasoning";
 import type { ChatProcess } from "../../chat/process";
 import { toolOptions } from "../../chat/tool.options";
 import type { Tool } from "../../chat/tool";
 import type { Collapsible } from "../../components/collapsible";
 import type { Terminal } from "../../components/terminal";
 const chatProcessPartRefs = parts<typeof ChatProcess>("chat-process");
+const reasoning = parts<typeof Reasoning>("reasoning");
 const toolPartRefs = parts<typeof Tool>("tool");
 const disclosure = parts<typeof Collapsible>("collapsible");
 const terminalPartRefs = parts<typeof Terminal>("terminal");
@@ -35,7 +37,8 @@ export const chatRecordsStyles = css`
 
   :is(
   ${toolPartRefs.header},
-  ${chatProcessPartRefs.summary}
+  ${chatProcessPartRefs.summary},
+  :where(${chatProcessPartRefs.body}) ${reasoning.summary}
   ) {
     display: flex;
     align-items: center;
@@ -49,7 +52,8 @@ export const chatRecordsStyles = css`
   :is(
   ${toolPartRefs.icon},
   ${chatProcessPartRefs.icon},
-  ${chatProcessPartRefs.expandedIcon}
+  ${chatProcessPartRefs.expandedIcon},
+  :where(${chatProcessPartRefs.body}) ${reasoning.icon}
   ) {
     display: grid;
     place-items: center;
@@ -259,6 +263,14 @@ export const chatRecordsStyles = css`
     line-height: calc(${uiTokens.type.line.label} + var(${rowDelta}, 0px));
   }
 
+  /* A process owns row pitch and label alignment, even through a layout wrapper. */
+  ${chatProcessPartRefs.body} ${reasoning.root} {
+    padding-block: 0;
+  }
+  ${chatProcessPartRefs.body} ${reasoning.body} {
+    padding-inline-start: var(${rowIndent});
+  }
+
   ${chatProcessPartRefs.body} > :first-child {
     margin-top: 0;
   }
@@ -451,6 +463,7 @@ export const chatRecordsStyles = css`
 
   @media (pointer: coarse) {
     ${chatProcessPartRefs.summary},
+    ${chatProcessPartRefs.body} ${reasoning.summary},
     ${toolPartRefs.root}[data-tool-interactive="true"] > ${toolPartRefs.header} {
       min-height: ${uiTokens.control.regular};
     }
@@ -543,13 +556,15 @@ export const chatRecordsStyles = css`
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
-    gap: ${uiTokens.space.group};
+    gap: ${chatTokens.leadingGap};
   }
   ${toolPartRefs.root}[${toolOptions.attribute("density")}="row"] ${toolPartRefs.icon} {
     display: none;
   }
   ${toolPartRefs.root}[${toolOptions.attribute("density")}="row"] ${toolPartRefs.mark} {
-    display: inline-flex;
+    display: inline-grid;
+    place-items: center;
+    width: calc(${uiTokens.icon.size} + var(${rowDelta}, 0px));
     flex: none;
   }
   ${toolPartRefs.root}[${toolOptions.attribute("density")}="row"] :is(${toolPartRefs.label}, ${toolPartRefs.summary}) {

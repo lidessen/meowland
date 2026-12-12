@@ -301,6 +301,7 @@ export function BlockViewer({
       data-docs-block=""
       data-view="preview"
       data-viewport="fit"
+      data-fit-width={block.fitWidth}
       data-file={own.path}
     >
       <Tabs data-docs-tabs="" className="docs-block-tabs">
@@ -633,13 +634,14 @@ export const BLOCK_VIEWER = `(() => {
     exitFullscreen?.addEventListener("click", () => setFullscreen(false));
     const widthPicker = block.querySelector(".docs-block-viewports");
     const surface = frame.parentElement;
+    const fitWidth = Number(block.dataset.fitWidth) || 1120;
     const fitLabel = widthPicker.querySelector('[value="fit"]');
     const customLabel = widthPicker.querySelector('[value="custom"]');
     const layout = () => {
       const width = surface.clientWidth;
       if (!width) return;
       const fit = block.dataset.viewport === "fit" && !block.hasAttribute("data-fullscreen");
-      const scale = fit && width >= 768 ? Math.min(1, Math.max(0.8, width / 1120)) : 1;
+      const scale = fit && width >= 768 ? Math.min(1, Math.max(0.8, width / fitWidth)) : 1;
       const logical = Math.round(width / scale);
       frame.style.width = scale < 1 ? logical + "px" : "";
       frame.style.transform = scale < 1 ? "scale(" + scale + ")" : "";

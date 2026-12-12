@@ -1,11 +1,10 @@
-import { h, keyed } from "meowjsx";
+import { Fragment, h, keyed, type ComponentRenderContext } from "meowjsx";
 import { derived, signal } from "meowjsx/signal";
 import {
-  Button,
   ChatProcess,
   ComposerPanel,
   Icon,
-  Inline,
+  Markdown,
   Message,
   PromptInputSubmitContent,
   Reasoning,
@@ -15,34 +14,54 @@ import {
   Tool,
 } from "meowtail";
 import { ReleaseChatFrame } from "./release-chat";
+import { ReleaseDraft } from "./release-draft";
 
-/** A locally stepped assistant transcript, with a working follow-up draft. */
-export function Chat05() {
-  const step = signal(0);
+function answer(question: string) {
+  if (/permission|shared|AT-268/i.test(question))
+    return "AT-268 has no confirmed date. Only workspace search and CSV exports ship Thursday. The draft suggestion keeps those timelines separate.";
+  if (/csv|export|AT-252/i.test(question))
+    return "AT-252 keeps the saved view’s column order in CSV exports. Reopen the view before exporting to verify the order persists.";
+  if (/search|AT-241/i.test(question))
+    return "AT-241 adds workspace-wide search. Each result includes its project path so readers can tell similarly named pages apart.";
+  if (/when|date|rollout|thursday/i.test(question))
+    return "Thursday covers workspace search and CSV exports. The team is still reviewing the date for shared views.";
+  return "This local example can answer questions about search, CSV exports and shared-view permissions from the Atlas 2.4 release files.";
+}
+
+/** Local source data and simulated replies. The host supplies real activity and delivery. */
+export function Chat05(_props: {}, context: ComponentRenderContext) {
   const draft = signal("");
   const followups = signal<readonly { id: number; text: string }[]>([]);
+  const pending = signal<number | undefined>(undefined);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  context.onCleanup(() => {
+    if (timer !== undefined) clearTimeout(timer);
+  });
   return (
     <ReleaseChatFrame
-      status={
-        <Status status={derived(() => (step.value < 3 ? "running" : "success"))}>
-          {derived(() => (step.value < 3 ? "Preparing" : "Draft ready"))}
-        </Status>
-      }
+      status={<Status status="success">Draft ready</Status>}
+      document={<ReleaseDraft />}
       footer={
         <ComposerPanel
           labels={{ input: "Message", submit: "Send message" }}
-          placeholder="Add a follow-up"
+          placeholder="Ask about this release"
           value={draft}
           onValueChange={(value) => {
             draft.value = value;
           }}
+          submitDisabled={derived(() => !draft.value.trim() || pending.value !== undefined)}
           submitOn="enter"
           onSubmit={(event) => {
             event.preventDefault();
             const text = draft.value.trim();
-            if (!text) return;
-            followups.value = [...followups.value, { id: followups.value.length + 1, text }];
+            if (!text || pending.value !== undefined) return;
+            const id = followups.value.length + 1;
+            pending.value = id;
+            followups.value = [...followups.value, { id, text }];
             draft.value = "";
+            timer = setTimeout(() => {
+              pending.value = undefined;
+            }, 1000);
           }}
         >
           <PromptInputSubmitContent>
@@ -53,14 +72,19 @@ export function Chat05() {
     >
       <Message role="user" author="You" timestamp="10:14">
         <Text>
-          Draft release notes for Atlas 2.4. Highlight the changes customers will notice and flag
-          anything that needs review.
+          Draft the Atlas 2.4 announcement. Highlight what’s changing for customers and flag
+          anything uncertain.
         </Text>
       </Message>
       <Message role="assistant" author="Assistant" timestamp="10:15" surface="none">
-        <Stack gap="group">
-          <ChatProcess summary="Found 3 changes in 2 sources" open>
+        <Stack gap="section">
+          <ChatProcess summary="Reviewed 3 changes in 2 files" open>
             <Stack gap="group">
+              <Reasoning
+                activity="Reviewing the release scope"
+                doneActivity="Reviewed the release scope"
+                text="Start with customer-visible changes. Check each release item against the rollout schedule before including a date."
+              />
               <Tool
                 density="row"
                 tool="Search"
@@ -75,75 +99,63 @@ export function Chat05() {
               <Tool
                 density="row"
                 tool="Read"
+                summary="docs/releases/atlas-2.4.md"
+                status="success"
+                duration="0.4s"
+                collapsible
+                output={
+                  "Workspace search shows the full project path.\nCSV exports preserve saved column order.\nShared views have new permissions."
+                }
+              />
+              <Tool
+                density="row"
+                tool="Read"
                 summary="docs/releases/rollout.md"
                 status="success"
                 duration="0.3s"
                 collapsible
                 output="Workspace search and exports ship Thursday. The permissions rollout date is pending review."
               />
+              <Reasoning
+                activity="Checking dates"
+                doneActivity="Checked rollout dates"
+                text="Search and CSV exports share a release date. Shared views have a separate rollout, so the announcement needs a separate note."
+              />
             </Stack>
           </ChatProcess>
-          <Reasoning
-            activity="Reviewing the release scope"
-            doneActivity="Reviewed the release scope"
-            text="Start with customer-visible changes. Check the release summary for items that still need confirmation."
-            active={derived(() => step.value === 0)}
+          <Markdown
+            text={
+              "The draft covers **workspace search** and **CSV exports**. Both ship Thursday.\n\nShared-view permissions are still under review. I suggested a separate note so readers won’t expect that change on Thursday."
+            }
           />
-          <div hidden={derived(() => step.value < 1)}>
-            <Tool
-              tool="Read"
-              summary="Atlas 2.4 release summary"
-              status="success"
-              icon="file-text"
-              collapsible
-              input="docs/releases/atlas-2.4.md"
-              output={
-                "New workspace search\nCSV export improvements\nUpdated permissions for shared views"
-              }
-            />
-          </div>
-          <div hidden={derived(() => step.value < 2)}>
-            <Reasoning
-              activity="Organizing the customer changes"
-              doneActivity="Organized the customer changes"
-              text="Group search and exports as improvements. Call out the permission change so the team can confirm its rollout wording."
-              active={derived(() => step.value === 2)}
-            />
-          </div>
-          <div hidden={derived(() => step.value < 3)}>
-            <Text>
-              Atlas 2.4 makes workspace search faster to use and improves CSV exports. Shared-view
-              permissions have changed. Please confirm the rollout details before publishing.
-            </Text>
-          </div>
-          <div hidden={derived(() => step.value >= 3)}>
-            <Inline gap="group">
-              <Button
-                size="small"
-                variant="outline"
-                onClick={() => {
-                  step.value = Math.min(step.value + 1, 3);
-                }}
-              >
-                {derived(
-                  () =>
-                    ["Read release summary", "Continue reasoning", "Show draft"][step.value] ??
-                    "Show draft",
-                )}
-              </Button>
-              <Text variant="caption">{derived(() => `${step.value + 1} of 4`)}</Text>
-            </Inline>
-          </div>
         </Stack>
       </Message>
       {keyed(
         followups,
         (item) => item.id,
-        (item) => (
-          <Message role="user" author="You">
-            <Text>{derived(() => item.value.text)}</Text>
-          </Message>
-        ),
+        (item) => {
+          const active = derived(() => pending.value === item.value.id);
+          return (
+            <Fragment>
+              <Message role="user" author="You">
+                <Text>{item.value.text}</Text>
+              </Message>
+              <Message role="assistant" author="Assistant" surface="none">
+                <Stack gap="group">
+                  <Reasoning
+                    active={active}
+                    activity="Checking release files"
+                    doneActivity="Checked release files"
+                    text="Comparing the release summary with the current rollout schedule."
+                  />
+                  <div hidden={active}>
+                    <Text>{answer(item.value.text)}</Text>
+                  </div>
+                </Stack>
+              </Message>
+            </Fragment>
+          );
+        },
       )}
     </ReleaseChatFrame>
   );

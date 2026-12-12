@@ -85,6 +85,8 @@ export interface BlockDefinition {
   category: BlockCategoryId;
   /** The height, in pixels, of the preview frame on a category page. */
   height: number;
+  /** Target layout width in Fit mode. Defaults to 1120 px. */
+  fitWidth?: number;
   /** An initial preview theme. Omit it to follow the documentation site. */
   theme?: GalleryTheme;
   /** What the host connects: data, actions and navigation. */
@@ -114,11 +116,13 @@ export const blocks: readonly BlockDefinition[] = [
   {
     name: "chat-05",
     title: "Agent transcript",
-    description: "Follow a draft through two summaries, a source lookup and a reply.",
+    description:
+      "Review the sources, edit a release draft and ask a follow-up without losing your place.",
     category: "chat",
-    height: 760,
+    height: 680,
+    fitWidth: 960,
     host: "Provide public activity summaries, tool events and delivery of follow-ups.",
-    files: ["blocks/chat-05.tsx", "blocks/release-chat.tsx"],
+    files: ["blocks/chat-05.tsx", "blocks/release-chat.tsx", "blocks/release-draft.tsx"],
     dependencies: PACKAGES,
   },
   {

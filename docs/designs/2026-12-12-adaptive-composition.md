@@ -145,14 +145,30 @@ The [six Atlas screens](../../packages/meowtail/stories/release-workspace-blocks
 use local events and records. The suite follows the site theme until the reader picks
 a preset. Try Iris and Journal at 320, 390, 720 and 1120 pixels of available width.
 
-| Screen             | Exercise                                                          | Check                                                                                 |
-| ------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Agent transcript   | Reopen the first summary, advance to the draft, type a follow-up. | The earlier disclosure and the draft survive the next event.                          |
-| Tool execution     | Expand the long command, then retry the failed check.             | The command scrolls locally. The output and status agree.                             |
-| Approval           | Write a comment and cancel confirmation, then submit.             | Cancel keeps the draft. Confirmation replaces the actions with a receipt.             |
-| Document blocks    | Deselect the middle of a range and reorder paragraphs.            | Only exposed ends are rounded. Text stays aligned and selection follows identity.     |
-| Database workspace | Inspect one record, check another and edit a status.              | Escape closes the editor and returns to its trigger. Checkmarks stay independent.     |
-| Document assistant | Change a paragraph while reviewing its rewrite.                   | Applying stale text is blocked. A fresh suggestion applies to its original paragraph. |
+| Screen             | Exercise                                               | Check                                                                                 |
+| ------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| Agent transcript   | Open a source, edit the draft, then ask a follow-up.   | The earlier disclosure and the draft survive the next event.                          |
+| Tool execution     | Expand the long command, then retry the failed check.  | The command scrolls locally. The output and status agree.                             |
+| Approval           | Write a comment and cancel confirmation, then submit.  | Cancel keeps the draft. Confirmation replaces the actions with a receipt.             |
+| Document blocks    | Deselect the middle of a range and reorder paragraphs. | Only exposed ends are rounded. Text stays aligned and selection follows identity.     |
+| Database workspace | Inspect one record, check another and edit a status.   | Escape closes the editor and returns to its trigger. Checkmarks stay independent.     |
+| Document assistant | Change a paragraph while reviewing its rewrite.        | Applying stale text is blocked. A fresh suggestion applies to its original paragraph. |
+
+### Reading a conversation beside a document
+
+In the [transcript](../../packages/meowtail/blocks/chat-05.tsx), the host gives the message list
+and composer the same inline inset and maximum reading width. The conversation owns scrolling
+and the composer stays outside it. At 840 px of available width the document has room beside
+the conversation. Below that threshold switch panes in place. Keep the focused editor visible
+when the host narrows, and retain each pane’s draft, scroll position and disclosures.
+
+| Intent                         | Compose                                                                                  | Check                                                                                               |
+| ------------------------------ | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Show the work behind one reply | Put `Reasoning` and row-density `Tool` in `ChatProcess`. Use a single stack for spacing. | The first letters of the labels and the expanded summary share an edge. Icons keep their own state. |
+| Read a draft as a page         | Put `Markdown` directly in `Prose` inside the document pane.                             | Document headings step down the theme’s type scale. The same Markdown in a message stays compact.   |
+| Review an optional change      | Keep the `Callout` beside the document text and outside the Markdown source.             | Copying the file includes only accepted text. Editing and previewing keep the source intact.        |
+
+### Selection and scrolling
 
 Two counterexamples determined the scope. Removing corner radii alone left the row borders
 and highlight insets visible as seams. In range mode the paint extends over the transparent

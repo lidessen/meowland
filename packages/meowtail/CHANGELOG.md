@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added `Callout`, a static document aside with note, tip, warning and danger tones and optional
+  `CalloutTitle` and `CalloutIcon` parts alongside `CalloutBody`.
+
 - Breaking: a theme is now a preset plus optional style families, assembled by
   `defineMeowtailTheme({ preset, families, tokens, styles })` from `meowtail/theme`, which returns a
   `MeowtailTheme` (the theme definition plus the names of its `families`). The removed exports have

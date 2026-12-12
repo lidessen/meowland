@@ -88,6 +88,7 @@ export const MeowtailComponent = {
   Link: "link",
   Text: "text",
   Prose: "prose",
+  Callout: "callout",
   TaskList: "task-list",
   Reasoning: "reasoning",
   NativeSelect: "native-select",
@@ -181,6 +182,7 @@ export const meowtailComponents = [
   Components.Link,
   Components.Text,
   Components.Prose,
+  Components.Callout,
   Components.TaskList,
   Components.Accordion,
   Components.Table,
@@ -434,6 +436,7 @@ declare module "meowjsx" {
     link: { parts: ComponentParts<typeof import("../components/link").Link> };
     text: { parts: ComponentParts<typeof import("../components/text").Text> };
     prose: { parts: ComponentParts<typeof import("../components/prose").Prose> };
+    callout: { parts: ComponentParts<typeof import("../components/callout").Callout> };
     "task-list": { parts: ComponentParts<typeof import("../components/task-list").TaskList> };
     reasoning: { parts: ComponentParts<typeof import("../chat/reasoning").Reasoning> };
     "native-select": {

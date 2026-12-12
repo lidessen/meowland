@@ -1,10 +1,6 @@
-import { mountStyles } from "meowcss/web";
 import { h } from "meowjsx";
 import { defineStory } from "meowbook";
-import { Icon, Prose } from "meowtail";
-
-import { Callout, CalloutBody, CalloutIcon, CalloutTitle } from "../src/components/callout";
-import { calloutStyles } from "../src/theme/components/callout.styles";
+import { Callout, CalloutBody, CalloutIcon, CalloutTitle, Icon, Prose } from "meowtail";
 
 export const CalloutAnnotations = defineStory({
   id: "callout",
@@ -12,10 +8,6 @@ export const CalloutAnnotations = defineStory({
   group: "Content and inspection",
   groupOrder: 70,
   title: "Callout · Reading annotations",
-  setup({ root, onCleanup }) {
-    // Load the standard fragment locally until it joins the shared theme.
-    onCleanup(mountStyles(root.ownerDocument, calloutStyles.text));
-  },
   render: () => (
     <Prose>
       <Callout>

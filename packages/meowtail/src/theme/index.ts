@@ -49,6 +49,7 @@ import { metaRowStyles } from "./components/meta-row.styles";
 import { popoverStyles } from "./components/popover.styles";
 import { tabsStyles } from "./components/tabs.styles";
 import { radioGroupStyles } from "./components/radio-group.styles";
+import { calloutStyles } from "./components/callout.styles";
 import { collapsibleStyles } from "./components/collapsible.styles";
 import { searchInputStyles } from "./components/search-input.styles";
 import { pathPickerStyles } from "./components/path-picker.styles";
@@ -297,6 +298,7 @@ const coreComponentStyles = [
   tooltipStyles,
   selectStyles,
   proseStyles,
+  calloutStyles,
   imagePreviewStyles,
   iconsStyles,
   searchInputStyles,

@@ -103,6 +103,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - Breadcrumb (breadcrumb): An explicitly named path to the current location. Parts: root, list, item, link, current, separator. Options: none. Replaces: breadcrumb navigation markup.
 - Button (button): A native button by default, with independent visual treatment and color. The `icon` sizes make a square icon-only button; it needs `aria-label` or `aria-labelledby`. Parts: root. Options: variant=solid|soft|outline|quiet (default solid); tone=neutral|accent|danger (default neutral); size=small|default|large|icon|icon-small|icon-large (default default). Replaces: <button>.
 - Calendar (calendar): Shows one month with independent date focus and single-date selection. Parts: root, header, title, actions, previous, today, next, grid, weekday, row, day, number, summary. Options: none.
+- Callout (callout): A static aside in a reading view. Compose optional CalloutIcon and CalloutTitle before CalloutBody as direct children. The title names the aside when present. Parts: root, title, icon, body. Options: tone=note|tip|warning|danger (default note).
 - Card (card): A bordered surface that groups one object's title, content and actions. Parts: root. Options: variant=auto|surface|embedded (default auto).
 - CardAction (card-action): The actions at the end of a card header. Parts: root. Options: none.
 - CardContent (card-content): The body of a card. Parts: root. Options: none.

@@ -3,9 +3,8 @@ import { Window } from "happy-dom";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { createMeowtail } from "meowtail";
-
-import { Callout, CalloutBody, CalloutIcon, CalloutTitle } from "../../../src/components/callout";
+import { Callout, CalloutBody, CalloutIcon, CalloutTitle, createMeowtail } from "meowtail";
+import { defineMeowtailTheme } from "meowtail/theme";
 
 function renderer() {
   return createWebRenderer(createRuntime({ plugins: [createMeowtail()] }));
@@ -98,5 +97,16 @@ test("Callout updates a tone signal without recreating its root or body", async 
     if (existingDocument) Object.defineProperty(globalThis, "document", existingDocument);
     else Reflect.deleteProperty(globalThis, "document");
     await dom.happyDOM.close();
+  }
+});
+
+test("the standard theme includes the Callout surface, parts, and tone rules", () => {
+  const { cssText } = defineMeowtailTheme();
+  expect(cssText).toContain('[data-slot="callout"]');
+  expect(cssText).toContain('[data-slot="callout-body"]');
+  expect(cssText).toContain('[data-slot="callout-icon"]');
+  expect(cssText).toContain('[data-slot="callout-title"]');
+  for (const tone of ["tip", "warning", "danger"]) {
+    expect(cssText).toContain(`[data-option-callout-tone="${tone}"]`);
   }
 });

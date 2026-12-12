@@ -1316,6 +1316,32 @@
     "examples": ["calendar", "calendar-booking"]
   },
   {
+    "name": "callout",
+    "symbol": "Callout",
+    "description": "A static aside in a reading view. Compose optional CalloutIcon and CalloutTitle before CalloutBody as direct children. The title names the aside when present.",
+    "status": "Experimental",
+    "parts": ["root", "title", "icon", "body"],
+    "options": {
+      "tone": {
+        "values": ["note", "tip", "warning", "danger"],
+        "default": "note"
+      }
+    },
+    "props": [
+      {
+        "name": "render",
+        "type": "(props: Props) => Child",
+        "optional": true,
+        "description": "Chooses the part's element once per mount. Forward the supplied bindings.",
+        "liveness": "unknown"
+      }
+    ],
+    "extends": ["Props", "ThemedProps<typeof calloutOptions>"],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": ["callout"]
+  },
+  {
     "name": "card",
     "symbol": "Card",
     "description": "A bordered surface that groups one object's title, content and actions.",

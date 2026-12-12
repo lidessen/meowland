@@ -516,6 +516,12 @@ by default; use its `render` binding if the surrounding document needs a differe
 
 `Prose` holds long-form reading content: native `h2`–`h4`, paragraphs, lists, quotes, `pre`/`code`, rules, tables, links and images inside it take one reading rhythm, shared with chat message content and rendered assistant markdown. `measure="reading"` (default) caps lines at `uiTokens.layout.measure`; `measure="fill"` takes the parent's width. The default element is a div. Use `render` for an article or section. Arranging controls and cards stays with Stack, Inline and Grid. Neither component joins the JSON catalog, and Meowslides keeps its own presentation typography.
 
+Use `Callout` inside reading content to set apart a note, tip, warning or danger annotation.
+Put paragraphs, lists and other document content in `CalloutBody`. An optional `CalloutTitle`
+names the aside, and `CalloutIcon` holds a decorative glyph. The standard theme paints the
+`tone` option, which defaults to `"note"` and accepts a Signal. Use a native `blockquote` in
+`Prose` for quotations and compose with `Collapsible` when readers need disclosure.
+
 `DescriptionList` / `DescriptionItem` (with a `DescriptionItemTerm` part) organize related labels and values with native `dl` / `dt` / `dd`.
 Labels in the same group take their natural width up to a cap, and values share a column start; when the local container is too narrow, each item stacks label above value
 based on the local width, not the whole window. By default it keeps semantic font sizes and wrappable long text, and provides no surface, padding, or independent scrolling.

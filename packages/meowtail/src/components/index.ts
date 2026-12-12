@@ -189,6 +189,15 @@ export { Link, type LinkProps } from "./link";
 export { Text, type TextProps, textOptions } from "./text";
 export { Prose, type ProseProps, proseOptions } from "./prose";
 export {
+  Callout,
+  CalloutBody,
+  CalloutIcon,
+  CalloutTitle,
+  calloutOptions,
+  type CalloutPartProps,
+  type CalloutProps,
+} from "./callout";
+export {
   TaskList,
   type TaskListProps,
   type TaskListLabels,

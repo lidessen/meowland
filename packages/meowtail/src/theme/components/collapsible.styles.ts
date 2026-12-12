@@ -61,7 +61,8 @@ export const collapsibleStyles = css`
 
   ${collapsiblePartRefs.content} {
     min-width: 0;
-    padding: 4px 0 4px 22px;
+    padding-block: 4px;
+    padding-inline-start: calc(${uiTokens.icon.size} + 6px);
     overflow-wrap: anywhere;
     line-height: ${uiTokens.type.leading};
   }

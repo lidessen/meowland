@@ -65,12 +65,16 @@ test("a contiguous range joins without seams and splits without moving text", as
 test("reading an earlier summary survives a later activity and a draft", async ({ page }) => {
   await openBlock(page, "chat-05");
   const input = page.getByRole("textbox", { name: "Message" });
+  await expect(page.locator("[data-reasoning-dot]").first()).toBeVisible();
   await input.fill("What about permissions?");
   await page.getByText("Read release summary", { exact: true }).click();
-  await page.locator("summary").first().click();
+  const history = page.locator('[data-slot="chat-process"]');
+  await history.locator('[data-slot="tool-header"]').first().click();
+  await page.locator('[data-slot="reasoning-summary"]').first().click();
   await page.getByText("Continue reasoning", { exact: true }).click();
   await page.getByText("Show draft", { exact: true }).click();
   await expect(page.getByText(/Start with customer-visible/)).toBeVisible();
+  await expect(history.getByText(/AT-252/)).toBeVisible();
   await expect(input).toHaveValue("What about permissions?");
   await input.press("Enter");
   await expect(page.getByRole("log").getByText("What about permissions?")).toBeVisible();
@@ -78,7 +82,12 @@ test("reading an earlier summary survives a later activity and a draft", async (
 
 test("a command scrolls locally and retry replaces the failed output", async ({ page }) => {
   await openBlock(page, "chat-06", 320);
+  const tool = page.locator('[data-slot="tool"]');
+  const output = tool.locator('[data-slot="terminal"]:visible');
+  const box = (await tool.boundingBox())!;
+  expect((await output.boundingBox())!.width).toBeCloseTo(box.width, 0);
   await page.getByText("Command", { exact: true }).click();
+  expect((await tool.boundingBox())!.width).toBeCloseTo(box.width, 0);
   const command = page.getByLabel("Command", { exact: true });
   await expect(command).toBeVisible();
   expect(await command.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
@@ -135,4 +144,28 @@ test("rewriting requires a fresh source and restores focus to that paragraph", a
   await accept.click();
   await expect(source).toHaveValue("You can export this view.");
   await expect(source).toBeFocused();
+});
+
+test("each paragraph retains its own edits, proposal and stale status", async ({ page }) => {
+  await openBlock(page, "docs-03", 390);
+  const editor = page.getByRole("textbox");
+  const accept = page.getByRole("button", { name: "Accept" });
+  await page.getByText("Suggest a rewrite").click();
+  await editor.fill("You can now check permissions.");
+  await expect(accept).toBeDisabled();
+  await page.getByRole("button", { name: "Edit Saved views" }).click();
+  await expect(editor).toBeFocused();
+  await expect(editor).toHaveAccessibleName("Saved views paragraph");
+  await expect(accept).toBeHidden();
+  await page.getByText("Suggest a rewrite").click();
+  await expect(accept).toBeEnabled();
+  await page.getByRole("button", { name: "Edit Overview" }).click();
+  await expect(editor).toHaveValue("You can now check permissions.");
+  await expect(accept).toBeDisabled();
+  await page.getByRole("button", { name: "Decline" }).click();
+  await page.getByRole("button", { name: "Edit Saved views" }).click();
+  await accept.click();
+  await expect(editor).toHaveValue(
+    "You can save filters and sort order to return to the records that are important to your team.",
+  );
 });

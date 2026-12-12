@@ -47,6 +47,14 @@ export const terminalStyles = css`
     overflow: auto;
     font: ${uiTokens.type.code} / ${uiTokens.type.line.body} ${uiTokens.type.mono};
   }
+  /* A disclosure already names the output. An untitled terminal keeps its copy
+     action at the trailing edge, with one shared gap before the first line. */
+  ${terminalPartRefs.header} > ${terminalPartRefs.actions}:only-child {
+    margin-inline-start: auto;
+  }
+  ${terminalPartRefs.header}:has(> ${terminalPartRefs.actions}:only-child) + ${terminalPartRefs.body} {
+    padding-block-start: 0;
+  }
   ${terminalPartRefs.line} {
     min-height: 22px;
     white-space: pre;

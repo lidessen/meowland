@@ -41,6 +41,11 @@ export const conversationStyles = css`
     box-sizing: border-box;
     padding-block-end: ${uiTokens.space.group};
   }
+  /* A single message list already reserves both reading edges. Keep the column
+     stable when opening a tool makes its viewport scroll for the first time. */
+  ${conversationPartRefs.content}:has(> ${messageList}:only-child) {
+    padding-inline-end: 0;
+  }
   ${conversationPartRefs.content} ${messageList} {
     overflow: visible;
   }

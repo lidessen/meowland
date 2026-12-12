@@ -89,26 +89,24 @@ export function Chat06(_props: {}, context: ComponentRenderContext) {
               }, 700);
             }}
           >
-            <Stack gap="group">
-              <Collapsible>
-                <CollapsibleSummary>Command</CollapsibleSummary>
-                <Terminal output={command} labels={{ content: "Command" }} />
-              </Collapsible>
-              <Collapsible open>
-                <CollapsibleSummary>Output</CollapsibleSummary>
-                <Terminal
-                  wrap
-                  output={derived(() =>
-                    state.value === "success"
-                      ? passedOutput
-                      : state.value === "running"
-                        ? "Checking release notes…"
-                        : failedOutput,
-                  )}
-                  labels={{ content: "Output" }}
-                />
-              </Collapsible>
-            </Stack>
+            <Collapsible>
+              <CollapsibleSummary>Command</CollapsibleSummary>
+              <Terminal output={command} labels={{ content: "Command" }} />
+            </Collapsible>
+            <Collapsible open>
+              <CollapsibleSummary>Output</CollapsibleSummary>
+              <Terminal
+                wrap
+                output={derived(() =>
+                  state.value === "success"
+                    ? passedOutput
+                    : state.value === "running"
+                      ? "Checking release notes…"
+                      : failedOutput,
+                )}
+                labels={{ content: "Output" }}
+              />
+            </Collapsible>
           </Tool>
         </Stack>
       </Message>

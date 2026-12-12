@@ -118,10 +118,14 @@ export const chatFrameStyles = css`
       padding: ${uiTokens.space.group} ${uiTokens.space.section} ${uiTokens.space.panel};
     }
   }
-  /* A phone-width transcript keeps a slim inset so cards and code keep their line length. */
+  /* Embedded lists already sit inside a padded panel. A ChatFrame instead owns
+     the reading surface all the way to both edges. */
   @container conversation (max-width: 480px) {
     ${messageListPartRefs.root} {
-      padding-inline: 4px;
+      padding-inline: ${uiTokens.space.group};
+    }
+    ${chatFramePartRefs.root} ${messageListPartRefs.root} {
+      padding-inline: ${uiTokens.space.insetInline};
     }
   }
 `;

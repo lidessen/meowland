@@ -15,7 +15,7 @@ export const Chat05Story = defineStory({
   groupOrder: 110,
   variant: "Agent transcript",
   description: "Follow a draft through two summaries, a source lookup and a reply.",
-  covers: ["Reasoning", "Tool", "ComposerPanel"],
+  covers: ["ChatProcess", "Reasoning", "Tool", "ComposerPanel"],
   render: () => (
     <BlockFrame>
       <Chat05 />
@@ -90,7 +90,7 @@ export const Docs03Story = defineStory({
   groupOrder: 110,
   variant: "Document assistant",
   description: "Ask for a rewrite and compare it with the current paragraph before applying it.",
-  covers: ["Textarea", "Button"],
+  covers: ["ItemGroup", "Item", "Textarea", "Button"],
   render: () => (
     <BlockFrame>
       <Docs03 />

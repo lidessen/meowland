@@ -2,6 +2,7 @@ import { h, keyed } from "meowjsx";
 import { derived, signal } from "meowjsx/signal";
 import {
   Button,
+  ChatProcess,
   ComposerPanel,
   Icon,
   Inline,
@@ -58,6 +59,30 @@ export function Chat05() {
       </Message>
       <Message role="assistant" author="Assistant" timestamp="10:15" surface="none">
         <Stack gap="group">
+          <ChatProcess summary="Found 3 changes in 2 sources" open>
+            <Stack gap="group">
+              <Tool
+                density="row"
+                tool="Search"
+                summary="Merged changes · Atlas 2.4"
+                status="success"
+                duration="1.2s"
+                collapsible
+                output={
+                  "AT-241  Workspace search\nAT-252  CSV column order\nAT-268  Shared-view permissions"
+                }
+              />
+              <Tool
+                density="row"
+                tool="Read"
+                summary="docs/releases/rollout.md"
+                status="success"
+                duration="0.3s"
+                collapsible
+                output="Workspace search and exports ship Thursday. The permissions rollout date is pending review."
+              />
+            </Stack>
+          </ChatProcess>
           <Reasoning
             activity="Reviewing the release scope"
             doneActivity="Reviewed the release scope"

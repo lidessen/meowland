@@ -5,9 +5,11 @@ import { ui } from "../utilities";
 import type { ChatProcess } from "../../chat/process";
 import { toolOptions } from "../../chat/tool.options";
 import type { Tool } from "../../chat/tool";
+import type { Collapsible } from "../../components/collapsible";
 import type { Terminal } from "../../components/terminal";
 const chatProcessPartRefs = parts<typeof ChatProcess>("chat-process");
 const toolPartRefs = parts<typeof Tool>("tool");
+const disclosure = parts<typeof Collapsible>("collapsible");
 const terminalPartRefs = parts<typeof Terminal>("terminal");
 /** How far the chat type scale sits above the 14px body the row metrics were drawn at. */
 const rowDelta = "--chat-row-delta";
@@ -70,7 +72,7 @@ export const chatRecordsStyles = css`
   }
 
   ${toolPartRefs.root} {
-    container-type: inline-size;
+    container: tool / inline-size;
     min-width: 0;
     display: grid;
     gap: 0;
@@ -375,8 +377,19 @@ export const chatRecordsStyles = css`
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
+  /* The terminal already has a reading inset. When it is the only content of a
+     disclosure directly owned by a tool, keep the disclosure's gutter for text only. */
+  ${toolPartRefs.body} > ${disclosure.root} > ${disclosure.content}:has(> ${terminalPartRefs.root}:only-child) {
+    padding-inline: 0;
+  }
+
   /* A narrow host gives each fact a readable line instead of making two thin text columns. */
-  @container (max-width: 400px) {
+  @container tool (max-width: 400px) {
+    /* Disclosures bring their own leading glyph. Align them with the tool glyph so
+       the labels share a column and terminal content can use the entire row. */
+    ${toolPartRefs.body}:has(> ${disclosure.root}):not(:has(> :not(${disclosure.root}, ${toolPartRefs.actions}))) {
+      margin-inline-start: 0;
+    }
     ${toolPartRefs.header} {
       display: grid;
       grid-template-columns: calc(${uiTokens.icon.size} + var(${rowDelta}, 0px)) minmax(0, 1fr);
@@ -404,6 +417,19 @@ export const chatRecordsStyles = css`
     ${toolPartRefs.status} {
       justify-self: start;
       margin-block: 2px;
+    }
+    ${toolPartRefs.header}:has(> ${toolPartRefs.status}:not([hidden])):not(:has(> ${toolPartRefs.duration}:not([hidden]))) {
+      grid-template-columns: calc(${uiTokens.icon.size} + var(${rowDelta}, 0px)) minmax(0, 1fr) auto;
+      > ${toolPartRefs.label} {
+        max-width: none;
+      }
+      > ${toolPartRefs.status} {
+        grid-column: 3;
+        grid-row: 1;
+      }
+      > ${toolPartRefs.summary}, > ${toolPartRefs.fact} {
+        grid-column: 2 / -1;
+      }
     }
     ${toolPartRefs.fact} {
       grid-column: 2;

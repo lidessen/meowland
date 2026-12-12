@@ -5,11 +5,15 @@ import {
   Button,
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
   Container,
   Grid,
+  Item,
+  ItemContent,
+  ItemGroup,
+  ItemLine,
+  ItemTitle,
   Inline,
   PageFrame,
   PageHeader,
@@ -54,146 +58,112 @@ function proposeRewrite(text: string): string {
     .replace(/\bwithout switching between different tools\b/gi, "without switching tools");
 }
 
-type Proposal = { index: number; source: string; text: string };
+type Proposal = { source: string; text: string };
 
-/** An editable document and local agent suggestion, with a guard against stale changes. */
+/** Keep edits and pending suggestions with the paragraph when the reader switches context. */
 export function Docs03() {
-  const paragraphs = initialParagraphs.map((paragraph) => signal<string>(paragraph.text));
-  const controllers = initialParagraphs.map(() => createTextareaController());
-  const selected = signal(0);
-  const proposal = signal<Proposal | undefined>(undefined);
-  const notice = signal("");
-  const current = derived(() => paragraphs[selected.value]!.value);
-  const stale = derived(() => {
-    const draft = proposal.value;
-    return draft !== undefined && paragraphs[draft.index]!.value !== draft.source;
-  });
-  const propose = (index: number) => {
-    const source = paragraphs[index]!.value;
+  const paragraphs = initialParagraphs.map(({ title, text }) => ({
+    title,
+    text: signal<string>(text),
+    proposal: signal<Proposal | undefined>(undefined),
+    notice: signal(""),
+  }));
+  const selected = signal(paragraphs[0]!);
+  const editor = createTextareaController();
+  const current = derived(() => selected.value.text.value);
+  const proposal = derived(() => selected.value.proposal.value);
+  const stale = derived(
+    () => proposal.value !== undefined && current.value !== proposal.value.source,
+  );
+  const propose = () => {
+    const source = current.value;
     if (!source.trim()) return;
-    selected.value = index;
     const text = proposeRewrite(source);
-    if (text === source) {
-      proposal.value = undefined;
-      notice.value = "No further wording changes suggested.";
-      return;
-    }
-    proposal.value = { index, source, text };
-    notice.value = "Suggestion ready for review.";
+    selected.value.proposal.value = text === source ? undefined : { source, text };
+    selected.value.notice.value = text === source ? "No further wording changes suggested." : "";
   };
-  const restoreFocus = (index: number) => {
-    controllers[index]!.focus();
-  };
-  const accept = () => {
-    const draft = proposal.value;
-    if (!draft || paragraphs[draft.index]!.value !== draft.source) return;
-    paragraphs[draft.index]!.value = draft.text;
-    proposal.value = undefined;
-    notice.value = "Suggestion applied to the document.";
-    restoreFocus(draft.index);
-  };
-  const decline = () => {
-    const draft = proposal.value;
-    if (!draft) return;
-    proposal.value = undefined;
-    notice.value = "Suggestion dismissed.";
-    restoreFocus(draft.index);
-  };
+  function resolve(accept: boolean) {
+    const paragraph = selected.value;
+    const draft = paragraph.proposal.value;
+    if (!draft || (accept && stale.value)) return;
+    paragraph.proposal.value = undefined;
+    if (accept) paragraph.text.value = draft.text;
+    paragraph.notice.value = accept ? "Suggestion applied." : "Suggestion dismissed.";
+    editor.focus();
+  }
   return (
     <PageFrame scrollOwner="layout">
       <Container width="wide">
         <Stack gap="section">
-          <Inline gap="group">
-            <Badge>Atlas</Badge>
-            <Text variant="caption">Workspace / Release planning</Text>
-          </Inline>
           <PageHeader>
             <PageHeaderCopy>
               <PageHeaderTitle>Atlas 2.4 release notes</PageHeaderTitle>
               <PageHeaderDescription>
-                Draft the announcement and review wording alongside your document.
+                Select a paragraph to edit it or review a shorter version.
               </PageHeaderDescription>
             </PageHeaderCopy>
           </PageHeader>
           <Grid minColumnWidth="wide" gap="section" align="start">
+            <ItemGroup variant="inset" role="group" aria-label="Release announcement">
+              {paragraphs.map((paragraph) => (
+                <Item
+                  role="button"
+                  selected={derived(() => selected.value === paragraph)}
+                  render={(props, state) => (
+                    <button
+                      {...props}
+                      type="button"
+                      aria-label={`Edit ${paragraph.title}`}
+                      aria-description={paragraph.text}
+                      aria-pressed={derived(() => String(state.selected.value))}
+                      onClick={() => {
+                        selected.value = paragraph;
+                        editor.focus();
+                      }}
+                    />
+                  )}
+                >
+                  <ItemLine render={(props) => <span {...props} />}>
+                    <ItemContent>
+                      <ItemTitle>{paragraph.title}</ItemTitle>
+                      <span>{derived(() => paragraph.text.value || "Empty paragraph")}</span>
+                    </ItemContent>
+                  </ItemLine>
+                </Item>
+              ))}
+            </ItemGroup>
             <Card>
               <CardHeader>
-                <CardTitle>Release announcement</CardTitle>
-                <CardDescription>Select a paragraph to review with the assistant.</CardDescription>
+                <Inline gap="group" align="center" justify="between">
+                  <CardTitle>Writing assistant</CardTitle>
+                  <Badge>{derived(() => selected.value.title)}</Badge>
+                </Inline>
               </CardHeader>
               <CardContent>
                 <Stack gap="section">
-                  {initialParagraphs.map((paragraph, index) => (
-                    <Stack gap="group">
-                      <Inline gap="group" justify="between" align="center">
-                        <Text variant="label">{paragraph.title}</Text>
-                        <Button
-                          size="small"
-                          variant={derived(() => (selected.value === index ? "soft" : "quiet"))}
-                          aria-pressed={derived(() => String(selected.value === index))}
-                          onClick={() => {
-                            if (selected.value !== index) {
-                              proposal.value = undefined;
-                              notice.value = "";
-                              selected.value = index;
-                            }
-                          }}
-                        >
-                          {derived(() =>
-                            selected.value === index ? "Selected as context" : "Select as context",
-                          )}
-                        </Button>
-                      </Inline>
-                      <Textarea
-                        aria-label={`${paragraph.title} paragraph`}
-                        rows={3}
-                        value={paragraphs[index]}
-                        controller={controllers[index]}
-                        onValueChange={(value) => {
-                          paragraphs[index]!.value = value;
-                        }}
-                      />
-                    </Stack>
-                  ))}
-                </Stack>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Writing assistant</CardTitle>
-                <CardDescription>
-                  Compare a shorter version with your original paragraph.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Stack gap="section">
-                  <Stack gap="group">
-                    <Inline align="center" gap="group">
-                      <Text variant="label">Selected context</Text>
-                      <Badge>{derived(() => initialParagraphs[selected.value]!.title)}</Badge>
-                    </Inline>
-                    <Text>{current}</Text>
-                  </Stack>
-                  <Button
-                    size="small"
-                    variant="outline"
-                    disabled={derived(() => !current.value.trim())}
-                    onClick={() => {
-                      propose(selected.value);
+                  <Textarea
+                    aria-label={derived(() => `${selected.value.title} paragraph`)}
+                    rows={5}
+                    value={current}
+                    controller={editor}
+                    onValueChange={(value) => {
+                      selected.value.text.value = value;
+                      selected.value.notice.value = "";
                     }}
-                  >
-                    Suggest a rewrite
-                  </Button>
-                  <div hidden={derived(() => proposal.value === undefined)}>
+                  />
+                  <div hidden={derived(() => !!proposal.value)}>
+                    <Button
+                      size="small"
+                      variant="outline"
+                      disabled={derived(() => !current.value.trim())}
+                      onClick={propose}
+                    >
+                      Suggest a rewrite
+                    </Button>
+                  </div>
+                  <div hidden={derived(() => !proposal.value)}>
                     <Stack gap="group">
-                      <Inline gap="group">
-                        <Text variant="label">Suggested wording</Text>
-                        <Text variant="caption">
-                          {derived(() =>
-                            proposal.value ? initialParagraphs[proposal.value.index]!.title : "",
-                          )}
-                        </Text>
-                      </Inline>
+                      <Text variant="label">Suggested wording</Text>
                       <Text>{derived(() => proposal.value?.text ?? "")}</Text>
                       <div hidden={derived(() => !stale.value)}>
                         <Text role="alert">
@@ -203,32 +173,32 @@ export function Docs03() {
                       <Inline gap="group" wrap>
                         <Button
                           size="small"
-                          disabled={derived(() => stale.value || proposal.value === undefined)}
-                          onClick={accept}
+                          disabled={derived(() => stale.value || !proposal.value)}
+                          onClick={() => resolve(true)}
                         >
                           Accept
                         </Button>
-                        <Button size="small" variant="outline" onClick={decline}>
+                        <Button size="small" variant="outline" onClick={() => resolve(false)}>
                           Decline
                         </Button>
-                        <span hidden={derived(() => !stale.value)}>
-                          <Button
-                            size="small"
-                            variant="quiet"
-                            disabled={derived(() => !current.value.trim())}
-                            onClick={() => {
-                              const draft = proposal.value;
-                              if (draft) propose(draft.index);
-                            }}
-                          >
-                            Re-propose
-                          </Button>
-                        </span>
+                        <Button
+                          size="small"
+                          variant="quiet"
+                          hidden={derived(() => !stale.value)}
+                          disabled={derived(() => !current.value.trim())}
+                          onClick={propose}
+                        >
+                          Re-propose
+                        </Button>
                       </Inline>
                     </Stack>
                   </div>
-                  <Text variant="caption" aria-live="polite">
-                    {notice}
+                  <Text
+                    variant="caption"
+                    aria-live="polite"
+                    hidden={derived(() => !selected.value.notice.value)}
+                  >
+                    {derived(() => selected.value.notice.value)}
                   </Text>
                 </Stack>
               </CardContent>

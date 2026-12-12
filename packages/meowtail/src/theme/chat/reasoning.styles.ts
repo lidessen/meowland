@@ -50,6 +50,7 @@ export const reasoningStyles = css`
   ${part("root")}[data-status="running"] ${part("icon")} {
     grid-template-columns: repeat(3, 2.5px);
     grid-auto-rows: 2.5px;
+    place-items: stretch;
     gap: 3px;
     place-content: center;
     color: ${uiTokens.ink.secondary};

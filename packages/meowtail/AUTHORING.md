@@ -151,8 +151,24 @@ if the return action must leave every visible line unobstructed. It reserves the
 height even while hidden. The default overlay leaves more height for the transcript.
 
 In the [document assistant](blocks/docs-03.tsx), capture the paragraph identity and text
-when asking for a rewrite. Editing the original invalidates that suggestion. Accept or
-decline returns focus to the source. The theme cannot decide whether an edit is current.
+when asking for a rewrite. Keep edits and pending suggestions with each paragraph while
+one editor follows the selection. Editing the original invalidates that suggestion. Accept
+or decline returns focus to the source. The theme cannot decide whether an edit is current.
+
+For [tool output](blocks/chat-06.tsx), describe the direct placements separately.
+
+```text
+Tool.body > Collapsible
+  frame=shared start=Tool.label width=fill
+Collapsible.content > Terminal
+  frame=own width=fill narrow=scroll-inline
+```
+
+Put the disclosures directly in the tool body. When the body consists of disclosures
+and optional tool actions, a narrow tool aligns the disclosure glyphs with its own.
+A terminal alone in a disclosure uses the full content slot and retains its reading
+inset. A long command scrolls locally. Use `wrap` for prose-like output. A separate
+stack or another child can change which host allocates that space.
 
 ### Limits of the available slots
 

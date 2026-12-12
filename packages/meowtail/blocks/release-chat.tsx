@@ -13,7 +13,6 @@ import {
   Stack,
   Status,
 } from "meowtail";
-import { uiTokens } from "meowtail/theme";
 
 /** Shared frame for the Atlas 2.4 conversation examples. */
 export function ReleaseChatFrame({
@@ -44,10 +43,7 @@ export function ReleaseChatFrame({
         ) : null}
         <Conversation latestPlacement="below" labels={{ viewport: "Release notes conversation" }}>
           <MessageList aria-label="Release notes messages">
-            <Stack
-              gap="section"
-              style={{ ...inset, paddingInline: String(uiTokens.space.insetInline) }}
-            >
+            <Stack gap="section" style={inset}>
               {children}
             </Stack>
           </MessageList>

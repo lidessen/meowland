@@ -16,7 +16,7 @@ const references = { id: "toc-references%20", label: "References", level: 2 } as
 
 export const TableOfContentsStory = defineStory({
   id: "table-of-contents",
-  title: "Table of contents",
+  title: "Table Of Contents · Responsive document outline",
   group: "Navigation",
   groupOrder: 20,
   component: "TableOfContents",

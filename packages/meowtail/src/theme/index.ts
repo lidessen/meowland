@@ -225,7 +225,6 @@ const coreComponentStyles = [
   sidebarContentStyles,
   sidebarStyles,
   sidebarProviderStyles,
-  itemGroupStyles,
   resourceCardStyles,
   windowTitleBarStyles,
   progressStyles,
@@ -268,6 +267,8 @@ const coreComponentStyles = [
   codeBlockStyles,
   mermaidDiagramStyles,
   itemStyles,
+  // Part selectors have zero specificity. The group owns the shared edges of its rows.
+  itemGroupStyles,
   statStyles,
   statGroupStyles,
   toolbarStyles,

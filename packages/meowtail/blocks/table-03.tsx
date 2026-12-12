@@ -12,7 +12,6 @@ import {
   ItemContent,
   ItemDescription,
   ItemGroup,
-  ItemLine,
   ItemTitle,
   Stack,
   Status,
@@ -63,37 +62,27 @@ export function ProxyRulesPage({
         <Grid minColumnWidth="normal" gap="section" align="start">
           <ItemGroup role="group" aria-label="Proxy rules">
             {initialRules.map((rule, index) => (
-              <Inline
-                gap="group"
-                align="center"
-                style={{
-                  paddingInlineEnd: String(uiTokens.space.group),
-                  borderBottom: `${uiTokens.line.width} solid ${uiTokens.line.divider}`,
-                }}
+              <Item
+                role="group"
+                aria-label={rule.id}
+                density="compact"
+                selected={derived(() => active.value === rule.id)}
               >
-                <Item
-                  role="button"
-                  density="compact"
-                  selected={derived(() => active.value === rule.id)}
-                  style={{ flex: "1 1 0", minWidth: "0" }}
-                  render={(bindings) => (
+                <ItemContent
+                  render={(bindings, state) => (
                     <button
                       {...bindings}
                       type="button"
-                      aria-pressed={derived(() => String(active.value === rule.id))}
+                      aria-pressed={derived(() => String(state.selected.value))}
                       onClick={() => {
                         active.value = rule.id;
                       }}
                     />
                   )}
                 >
-                  <ItemLine render={(bindings) => <span {...bindings} />}>
-                    <ItemContent>
-                      <ItemTitle>{rule.id}</ItemTitle>
-                      <ItemDescription>{rule.scope}</ItemDescription>
-                    </ItemContent>
-                  </ItemLine>
-                </Item>
+                  <ItemTitle>{rule.id}</ItemTitle>
+                  <ItemDescription>{rule.scope}</ItemDescription>
+                </ItemContent>
                 <Checkbox
                   aria-label={`Enable ${rule.id}`}
                   checked={enabled[index]}
@@ -104,7 +93,7 @@ export function ProxyRulesPage({
                 >
                   <CheckboxInput />
                 </Checkbox>
-              </Inline>
+              </Item>
             ))}
           </ItemGroup>
           <Stack gap="section" style={{ minWidth: "0" }}>

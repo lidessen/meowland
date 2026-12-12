@@ -68,13 +68,16 @@ export const itemStyles = css`
     min-height: 0;
     padding: 0;
   }
+  ${itemPartRefs.line},
+  ${itemPartRefs.root} > button${itemPartRefs.content} {
+    padding: 12px 16px;
+  }
   ${itemPartRefs.line} {
     display: flex;
     flex-wrap: wrap;
     min-width: 0;
     align-items: center;
     gap: 8px 16px;
-    padding: 12px 16px;
   }
   ${itemPartRefs.line} > ${itemPartRefs.content} {
     flex: 1 1 ${uiTokens.layout.gridCompact};
@@ -175,6 +178,26 @@ export const itemStyles = css`
     flex: 1 1 auto;
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+  /* The record owns selection. Its main action and trailing control have separate hit areas. */
+  ${itemPartRefs.root}:has(> button${itemPartRefs.content}) {
+    padding: 0;
+    padding-inline-end: ${uiTokens.space.section};
+  }
+  ${itemPartRefs.root} > button${itemPartRefs.content} {
+    border: 0;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  ${itemPartRefs.root} > button${itemPartRefs.content}:focus-visible {
+    ${ui.focus.inset}
+  }
+  @media (hover: hover) {
+    ${itemPartRefs.root}:not([data-selected], [data-current]):has(> button${itemPartRefs.content}:enabled:hover) {
+      background: ${uiTokens.state.hover};
+    }
   }
   ${itemPartRefs.title} {
     font-weight: ${uiTokens.type.weight.medium};

@@ -28,25 +28,27 @@ export const blockStyles = css`
   .docs-suite-switcher {
     display: flex;
     flex-wrap: wrap;
-    gap: ${uiTokens.space.group};
-    margin-bottom: ${uiTokens.space.group};
+    column-gap: ${uiTokens.space.section};
+    border-bottom: ${uiTokens.line.width} solid ${uiTokens.line.edge};
   }
   .docs-suite-switcher button {
     cursor: pointer;
-    padding: ${uiTokens.space.group};
-    border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
-    border-radius: ${uiTokens.radius.controlSmall};
-    background: ${uiTokens.surface.raised};
-    color: inherit;
+    min-height: ${uiTokens.control.regular};
+    padding: ${uiTokens.space.group} 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    background: transparent;
+    color: ${uiTokens.ink.secondary};
     font: inherit;
   }
   .docs-suite-switcher button[aria-pressed="true"] {
-    background: ${uiTokens.action.primary};
-    color: ${uiTokens.action.onPrimary};
-    border-color: transparent;
+    color: ${uiTokens.ink.primary};
+    border-bottom-color: currentColor;
   }
   .docs-suite-switcher button:hover:not([aria-pressed="true"]) {
-    background: ${uiTokens.surface.fill};
+    color: ${uiTokens.ink.primary};
+    border-bottom-color: ${uiTokens.line.controlHover};
   }
   .docs-block-categories {
     display: flex;

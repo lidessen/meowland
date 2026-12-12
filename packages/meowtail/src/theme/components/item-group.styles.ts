@@ -1,5 +1,6 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
+import { ui } from "../utilities";
 
 import type { Item } from "../../components/item";
 import type { ItemGroup } from "../../components/item-group";
@@ -22,8 +23,11 @@ export const itemGroupStyles = css`
   ${group} > ${itemPartRefs.root} + ${itemPartRefs.root} {
     border-top: ${uiTokens.line.width} solid ${uiTokens.line.divider};
   }
+  ${group} > :is(button, a)${itemPartRefs.root}:focus-visible {
+    ${ui.focus.inset}
+  }
   @media (hover: hover) {
-    ${group} > ${itemPartRefs.root}[data-closed] > ${itemPartRefs.line}:hover {
+    ${group} > ${itemPartRefs.root}[data-closed]:not([data-selected], [data-current], :disabled) > ${itemPartRefs.line}:hover {
       background: ${uiTokens.state.hover};
     }
   }

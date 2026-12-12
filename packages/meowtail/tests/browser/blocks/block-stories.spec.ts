@@ -3,6 +3,29 @@ import { blockStoryId, blocks } from "../../../blocks/catalog";
 
 const widths = [390, 768, 1280] as const;
 
+test("request selection shares the group edge and keyboard focus stays inside it", async ({
+  page,
+}) => {
+  await page.goto(`/canvas.html?story=${blockStoryId("list-detail-05")}&embedded=1`);
+  const rows = page.getByRole("group", { name: "Captured requests" }).getByRole("button");
+  const middle = rows.nth(1);
+  await expect(middle).toHaveAttribute("aria-pressed", "true");
+  // The group clips the outside corners. A middle row has no exposed corner of its own.
+  expect(await middle.evaluate((el) => parseFloat(getComputedStyle(el).borderRadius))).toBe(0);
+  await rows.first().click();
+  await page.keyboard.press("Tab");
+  await expect(middle).toBeFocused();
+  await expect(rows.first()).toHaveAttribute("aria-pressed", "true");
+  const ring = await middle.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { width: parseFloat(style.outlineWidth), offset: parseFloat(style.outlineOffset) };
+  });
+  expect(ring.width).toBeGreaterThan(0);
+  expect(ring.width + ring.offset).toBeLessThanOrEqual(0);
+  await page.keyboard.press("Enter");
+  await expect(middle).toHaveAttribute("aria-pressed", "true");
+});
+
 for (const block of blocks) {
   test(`${block.name} fits at 390, 768 and 1280 without overflow or console errors`, async ({
     page,

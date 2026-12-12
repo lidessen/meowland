@@ -409,6 +409,11 @@ File names, catalog entries, and `mountStyles` / `applyTheme` / `Theme` stay in
 
 ### Content layout
 
+For nested surfaces, grouped controls and selection, see
+[How components fit their host](../../docs/designs/2026-12-12-adaptive-composition.md).
+Check the reading edge and the painted area separately. Inspect a middle row while it is
+selected and a different control has keyboard focus.
+
 Composed screens read as one system when every region follows the same relationships. These are
 relationships, not numbers; values come from `uiTokens`.
 

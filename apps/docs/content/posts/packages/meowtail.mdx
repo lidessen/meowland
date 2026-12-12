@@ -94,19 +94,21 @@ For a continuous selection use `<ItemGroup variant="range">`. The host selects t
 The theme joins adjacent selected backgrounds, rounding only the exposed edges. Try
 [deselecting the middle paragraph](/view/docs-02/) and moving the remaining paragraphs.
 
-For [Recent orders](/view/dashboard-01/), let the table paint to the card edges while
-keeping the first value aligned with the title.
+For [Recent orders](/view/dashboard-01/), the table shares the card frame and stays
+inside its reading area. Line up the title with the edge of the header fill. Keep the
+first value inset from that edge.
 
 ```text
 Card > CardContent > Table
-  frame=shared paint=flush-inline start=CardTitle
+  frame=shared paint=contained
   width=fill narrow=scroll-inline
 ```
 
-Choose `<CardContent paint="flush-inline">` on a padded card. Place the table directly
-inside the content. Only the table extends to both sides. Adjacent text stays inset.
-The first checkbox or value follows the title. Wrappers and embedded cards keep the table
-independent. [Switch between Contained and Flush](/components/table/) with a row selected.
+Use `<CardContent paint="inset">` for this combination. Place the table directly inside
+the content of a padded card. Use the default `contained` to keep the table's own frame.
+Choose `flush-inline` to extend the rows to the card edges and align the first value
+or checkbox with the title. Sibling text keeps its inset in all three layouts.
+[Compare all three treatments](/components/table/) with a row selected.
 
 In the [Release Workspace](/blocks/suites/release-workspace/), open a tool inside a reply
 and scroll up. The transcript uses `<Conversation latestPlacement="below">` to keep the

@@ -10,6 +10,7 @@ import { ui } from "../utilities";
 const card = parts<typeof Card>("card");
 const content = parts<typeof CardContent>("card-content");
 const variant = cardOptions.attribute("variant");
+const paint = cardContentOptions.attribute("paint");
 const cellInset = 14;
 // Keep the space after the selection control when its leading edge moves with the title.
 const selectionExtra = css`max(0px, ${uiTokens.space.panel} - ${cellInset}px)`;
@@ -159,20 +160,49 @@ export const tableStyles = css`
     display: grid;
     place-items: center;
   }
-  /* The table stretches in the card's flex column. Keep sibling text inset and stop at
-     this table's own cells, even when a cell contains another table. */
+  /* Only direct tables can use a padded card's edges. Each scroller still owns overflow. */
   ${card.root}:is([${variant}="surface"], [${variant}="auto"][data-card-depth="0"])
-  > ${content.root}[${cardContentOptions.attribute("paint")}="flush-inline"]
-  > ${part("root")} {
-    margin-inline: calc(-1 * ${uiTokens.space.panel});
-
-    & > ${part("scroller")} {
+  > ${content.root} {
+    &:is([${paint}="inset"], [${paint}="flush-inline"]) > ${part("root")} > ${part("scroller")} {
       border: 0;
       border-radius: 0;
       background: transparent;
       box-shadow: none;
+    }
 
-      & > ${part("table")} {
+    /* The header groups the columns without drawing a second perimeter. */
+    &[${paint}="inset"] > ${part("root")} > ${part("scroller")} > ${part("table")} {
+      border-collapse: separate;
+      border-spacing: 0 calc(${uiTokens.space.group} / 2);
+
+      & > ${part("header")} > ${part("row")} > ${part("heading")},
+      & > ${part("body")} > ${part("row")}:is(:hover, [data-selected="true"]) > ${part("cell")} {
+        &:first-child {
+          border-start-start-radius: ${uiTokens.radius.row};
+          border-end-start-radius: ${uiTokens.radius.row};
+        }
+        &:last-child {
+          border-start-end-radius: ${uiTokens.radius.row};
+          border-end-end-radius: ${uiTokens.radius.row};
+        }
+      }
+      @media (hover: hover) {
+        & > ${part("header")} > ${part("row")} > ${part("heading")}:not(:hover):not(:focus-within) > ${part("resize")}::after {
+          opacity: 0;
+        }
+      }
+      & > ${part("body")} > ${part("row")}:is(:hover, [data-selected="true"]) {
+        & > ${part("cell")},
+        & + ${part("row")} > ${part("cell")} {
+          border-top-color: transparent;
+        }
+      }
+    }
+
+    &[${paint}="flush-inline"] > ${part("root")} {
+      margin-inline: calc(-1 * ${uiTokens.space.panel});
+
+      & > ${part("scroller")} > ${part("table")} {
         &:has(> ${part("header")} > ${part("row")} > ${part("heading")} > ${part("select")}) {
           min-width: max(24rem, ${tableMinWidth} + ${selectionExtra});
         }

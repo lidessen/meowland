@@ -1396,12 +1396,12 @@
   {
     "name": "card-content",
     "symbol": "CardContent",
-    "description": "The body of a card. With paint=\"flush-inline\", a direct Table in a padded Card shares its perimeter. Prose, wrappers and tables inside embedded cards keep their usual insets.",
+    "description": "In a padded Card, a direct Table keeps its frame by default. Use paint=\"inset\" to share the frame within the reading area or paint=\"flush-inline\" to reach both edges. Prose, wrappers and embedded cards keep their usual layout.",
     "status": "Beta",
     "parts": ["root"],
     "options": {
       "paint": {
-        "values": ["contained", "flush-inline"],
+        "values": ["contained", "inset", "flush-inline"],
         "default": "contained"
       }
     },

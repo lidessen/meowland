@@ -103,20 +103,24 @@ export const TableCardStory = defineStory({
   description:
     "Select a file, then change the card layout. The table keeps its selection and sort order.",
   render() {
-    const paint = signal<"contained" | "flush-inline">("flush-inline");
+    const paint = signal<"contained" | "inset" | "flush-inline">("inset");
     const sort = signal<TableSort | undefined>(undefined);
     return (
       <Stack>
         <SegmentedControl
           value={paint}
           onValueChange={(value) => {
-            if (value === "contained" || value === "flush-inline") paint.value = value;
+            if (value === "contained" || value === "inset" || value === "flush-inline")
+              paint.value = value;
           }}
         >
           <SegmentedControlLabel>Table layout</SegmentedControlLabel>
           <SegmentedControlList>
             <SegmentedControlItem value="contained">
               <SegmentedControlItemLabel>Contained</SegmentedControlItemLabel>
+            </SegmentedControlItem>
+            <SegmentedControlItem value="inset">
+              <SegmentedControlItemLabel>Inset</SegmentedControlItemLabel>
             </SegmentedControlItem>
             <SegmentedControlItem value="flush-inline">
               <SegmentedControlItemLabel>Flush</SegmentedControlItemLabel>

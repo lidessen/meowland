@@ -1,4 +1,5 @@
 import { h } from "meowjsx";
+import { derived, signal } from "meowjsx/signal";
 import {
   Button,
   Card,
@@ -10,12 +11,14 @@ import {
   Container,
   Grid,
   Icon,
+  Inline,
   PageFrame,
   PageHeader,
   PageHeaderActions,
   PageHeaderCopy,
   PageHeaderDescription,
   PageHeaderTitle,
+  Separator,
   Stack,
   Stat,
   StatDetail,
@@ -23,6 +26,7 @@ import {
   StatValue,
   Status,
   Table,
+  Text,
   type TableRow,
 } from "meowtail";
 
@@ -59,6 +63,66 @@ const rows: TableRow[] = orders.map((order) => ({
     order.total,
   ],
 }));
+
+const orderWidth = 124;
+const detailWidth = 160;
+
+function RecentOrders() {
+  const compact = signal(false);
+  const observe = (host: HTMLElement) => {
+    const view = host.ownerDocument.defaultView;
+    if (!view?.ResizeObserver) return;
+    const observer = new view.ResizeObserver(([entry]) => {
+      if (entry?.contentRect.width)
+        compact.value = entry.contentRect.width < orderWidth + 3 * detailWidth;
+    });
+    observer.observe(host);
+    return () => observer.disconnect();
+  };
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>Recent orders</CardTitle>
+        <CardDescription>The five latest orders across all channels.</CardDescription>
+      </CardHeader>
+      <CardContent paint="inset" ref={observe}>
+        <Table
+          hidden={compact}
+          aria-label="Recent orders"
+          columns={[
+            { id: "order", header: "Order", width: orderWidth, minWidth: 88 },
+            { id: "customer", header: "Customer", minWidth: detailWidth },
+            { id: "status", header: "Status", minWidth: detailWidth },
+            { id: "total", header: "Total", align: "end", minWidth: detailWidth },
+          ]}
+          rows={rows}
+        />
+        <Stack
+          gap="group"
+          role="list"
+          aria-label="Recent orders"
+          hidden={derived(() => !compact.value)}
+        >
+          {orders.map((order, index) => (
+            <Stack gap="group" role="listitem">
+              {index ? <Separator aria-hidden="true" /> : null}
+              <Inline justify="between" gap="group" wrap={false}>
+                <Stack gap="none">
+                  <Text variant="label">{order.customer}</Text>
+                  <Text variant="caption">{order.id}</Text>
+                </Stack>
+                <Stack gap="none" align="end">
+                  <Text variant="label">{order.total}</Text>
+                  <Status status={order.status}>{order.label}</Status>
+                </Stack>
+              </Inline>
+            </Stack>
+          ))}
+        </Stack>
+      </CardContent>
+    </Card>
+  );
+}
 
 /** A product dashboard: figures, a trend chart and the latest records in one scrolling page. */
 export function ProductDashboard() {
@@ -119,24 +183,7 @@ export function ProductDashboard() {
               />
             </CardContent>
           </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>Recent orders</CardTitle>
-              <CardDescription>The five latest orders across all channels.</CardDescription>
-            </CardHeader>
-            <CardContent paint="flush-inline">
-              <Table
-                aria-label="Recent orders"
-                columns={[
-                  { id: "order", header: "Order", width: 90 },
-                  { id: "customer", header: "Customer", width: 180 },
-                  { id: "status", header: "Status", width: 120 },
-                  { id: "total", header: "Total", align: "end", width: 100 },
-                ]}
-                rows={rows}
-              />
-            </CardContent>
-          </Card>
+          <RecentOrders />
         </Stack>
       </Container>
     </PageFrame>

@@ -62,13 +62,23 @@ cell each used the same inset from the perimeter, 24 px in Standard and 16 px in
 The measured difference was zero in both themes. These values describe the experiment.
 Use the host's spacing role in the implementation.
 
-In [Recent orders](../../packages/meowtail/blocks/dashboard-01.tsx),
+That zero offset describes only one alignment choice. In a summary, readers can group
+the table by its outline. Extending every divider to the card edge interrupts the gutter
+and makes the remaining space above and below feel uneven. [Recent orders](../../packages/meowtail/blocks/dashboard-01.tsx)
+now uses `CardContent paint="inset"`. The title, header fill and dividers share an edge.
+The cells have a second, consistent reading edge. The card supplies the frame. When the
+columns no longer fit, the host presents all four facts together in each order.
+
 [System status](../../packages/meowtail/blocks/system-status.tsx) and
-[Action definitions](../../packages/meowtail/blocks/definition-catalog.tsx), the host now sets
-`CardContent paint="flush-inline"`. The table stretches over the inline padding of the card
-while its own scroller keeps the header and rows together. First and last cell insets come
-from the same `space.panel` as the title. A selection column aligns the control with the title
-and budgets additional width in both the header and the minimum scrollable width.
+[Action definitions](../../packages/meowtail/blocks/definition-catalog.tsx) keep
+`paint="flush-inline"`. These tables use the card width for comparing records.
+First and last cell insets come from the same `space.panel` as the title. A selection column
+aligns the control with the title and budgets additional width in the minimum scrollable width.
+
+These are three supported combinations of frame and paint. One host option selects the
+combination. Separate switches would also allow a framed table with flush edges and would
+require deciding which frame wins. The default `contained` still preserves an independent
+table within the gutter. See the [mapping for authors](../../packages/meowtail/AUTHORING.md#choose-which-edges-align-in-a-card).
 
 ### Separate selection, focus and action
 

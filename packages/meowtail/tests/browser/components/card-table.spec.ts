@@ -3,13 +3,13 @@ import { expect, test } from "@playwright/test";
 test("the card owns the table edges while the first and last values follow its reading inset", async ({
   page,
 }) => {
-  await page.goto("/canvas.html?story=block-dashboard-01&view=1&theme=standard");
-  const table = page.getByRole("table", { name: "Recent orders" });
+  await page.goto("/canvas.html?story=block-dashboard-02&view=1&theme=standard");
+  const table = page.getByRole("table", { name: "Plugin instances" });
   const edges = () =>
     table.evaluate((node) => {
       const card = node.closest('[data-slot="card"]')!;
       const frame = card.getBoundingClientRect();
-      const title = card.querySelector('[data-slot="card-title"]')!.getBoundingClientRect();
+      const title = card.querySelector('[data-slot="card-header"]')!.getBoundingClientRect();
       const box = node.parentElement!.getBoundingClientRect();
       const cells = node.querySelector("tbody tr")!.children;
       const first = cells[0]!;
@@ -40,6 +40,42 @@ test("the card owns the table edges while the first and last values follow its r
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
 
+test("the order summary keeps card gutters and shows every field when the table stops fitting", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 960, height: 820 });
+  await page.goto("/canvas.html?story=block-dashboard-01&view=1&theme=standard");
+  const table = page.getByRole("table", { name: "Recent orders" });
+  const card = page.locator('[data-slot="card"]').filter({ hasText: "Recent orders" });
+  await card.scrollIntoViewIfNeeded();
+  const title = (await card.getByRole("heading", { name: "Recent orders" }).boundingBox())!;
+  const surface = (await card.locator('[data-slot="table-scroller"]').boundingBox())!;
+  expect(surface.x).toBeCloseTo(title.x);
+  expect(surface.width).toBeCloseTo(title.width);
+  expect(surface.x).toBeGreaterThan((await card.boundingBox())!.x);
+  const customer = table.getByRole("columnheader", { name: "Customer" });
+  const width = (await customer.boundingBox())!.width;
+  const grip = (await customer.getByRole("separator").boundingBox())!;
+  await page.mouse.move(grip.x + 4, grip.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(grip.x + 28, grip.y + 8);
+  await page.mouse.up();
+  expect((await customer.boundingBox())!.width).toBeCloseTo(width + 24, 0);
+  await page.setViewportSize({ width: 375, height: 800 });
+  const list = page.getByRole("list", { name: "Recent orders" });
+  await expect(table).toBeHidden();
+  await expect(list.getByRole("listitem")).toHaveCount(5);
+  const row = list.getByRole("listitem").filter({ hasText: "Tomas Lindqvist" });
+  for (const value of ["#5127", "Shipping", "$62.50"])
+    await expect(row.getByText(value)).toBeVisible();
+  expect(await list.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(
+    (await list.boundingBox())!.width,
+  );
+  await page.setViewportSize({ width: 960, height: 820 });
+  await expect(list).toBeHidden();
+  expect((await customer.boundingBox())!.width).toBeCloseTo(width + 24, 0);
+});
+
 test("changing the table frame keeps selection, sort and keyboard targets", async ({ page }) => {
   await page.goto("/canvas.html?story=table-card&embedded=1&theme=iris");
   const table = page.getByRole("table", { name: "Files for handoff" });
@@ -51,6 +87,19 @@ test("changing the table frame keeps selection, sort and keyboard targets", asyn
   await expect(scroll).toHaveCSS("box-shadow", "none");
   await expect(heading).toHaveCSS("position", "sticky");
   const start = (await title.boundingBox())!.x;
+  expect((await scroll.boundingBox())!.x).toBeCloseTo(start);
+  expect((await notes.boundingBox())!.x).toBeGreaterThan(start);
+  const first = table.getByRole("columnheader").first();
+  expect(
+    await first.evaluate((el) => parseFloat(getComputedStyle(el).borderEndStartRadius)),
+  ).toBeGreaterThan(0);
+  await notes.press("Space");
+  const selected = table.locator('tbody tr[data-selected="true"]');
+  await expect(selected).toHaveCount(2);
+  const top = (await selected.first().boundingBox())!;
+  expect((await selected.last().boundingBox())!.y).toBeGreaterThan(top.y + top.height);
+  await page.getByRole("radio", { name: "Flush" }).check();
+  await expect(first).toHaveCSS("border-end-start-radius", "0px");
   expect(
     (await page.getByText("Choose files to include in the handoff.").boundingBox())!.x,
   ).toBeCloseTo(start);
@@ -62,10 +111,9 @@ test("changing the table frame keeps selection, sort and keyboard targets", asyn
     (await table.getByRole("columnheader").first().boundingBox())!.width,
   ).toBeGreaterThanOrEqual(44);
   await heading.getByRole("button").press("Enter");
-  await notes.press("Space");
   await page.getByRole("radio", { name: "Contained" }).check();
   await expect(scroll).not.toHaveCSS("border-inline-start-width", "0px");
-  await page.getByRole("radio", { name: "Flush" }).check();
+  await page.getByRole("radio", { name: "Inset" }).check();
   await expect(scroll).toHaveCSS("border-inline-start-width", "0px");
   await notes.focus();
   await page.setViewportSize({ width: 375, height: 700 });

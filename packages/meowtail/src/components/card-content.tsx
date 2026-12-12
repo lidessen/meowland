@@ -8,8 +8,9 @@ export interface CardContentProps extends Props, ThemedProps<typeof cardContentO
   className?: Props["className"];
 }
 
-/** The body of a card. With paint="flush-inline", a direct Table in a padded Card shares
- * its perimeter. Prose, wrappers and tables inside embedded cards keep their usual insets. */
+/** In a padded Card, a direct Table keeps its frame by default. Use paint="inset" to
+ * share the frame within the reading area or paint="flush-inline" to reach both edges.
+ * Prose, wrappers and embedded cards keep their usual layout. */
 export function CardContent(
   { children, className, ref, ...props }: CardContentProps,
   context: Context<typeof CardContent>,

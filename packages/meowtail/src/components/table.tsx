@@ -318,8 +318,10 @@ export function Table(
             onPointerDown={(event: PointerEvent) => {
               if (event.button !== 0) return;
               event.preventDefault();
-              (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
-              const startWidth = widths.value[column.id] ?? column.width ?? defaultMinWidth;
+              const handle = event.currentTarget as HTMLElement;
+              handle.setPointerCapture(event.pointerId);
+              // A flexible column may have grown well beyond its minimum before the drag.
+              const startWidth = handle.parentElement?.offsetWidth || columnWidth(column);
               resize = {
                 id: column.id,
                 startX: event.clientX,

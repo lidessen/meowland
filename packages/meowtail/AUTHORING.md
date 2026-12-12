@@ -178,37 +178,48 @@ A terminal alone in a disclosure uses the full content slot and retains its read
 inset. A long command scrolls locally. Use `wrap` for prose-like output. A separate
 stack or another child can change which host allocates that space.
 
-### Share a card edge with a table
+### Choose which edges align in a card
+
+In [Recent orders](blocks/dashboard-01.tsx), the title lines up with the table's **outline**.
+The header and rows keep an internal text inset. The header has its own rounded fill,
+and dividers stop at the reading area. The card supplies the only frame.
 
 ```text
 Card > CardContent > Table
-  frame=shared paint=flush-inline start=CardTitle
+  frame=shared paint=contained
   width=fill narrow=scroll-inline
 ```
-
-Use [Recent orders](blocks/dashboard-01.tsx) as the reference. The host chooses the layout
-once. Only a direct table takes the slot. Text and empty states retain the reading inset.
 
 ```tsx
 <Card>
   <CardHeader>
     <CardTitle>Recent orders</CardTitle>
   </CardHeader>
-  <CardContent paint="flush-inline">
+  <CardContent paint="inset">
     <Table aria-label="Recent orders" columns={columns} rows={rows} />
   </CardContent>
 </Card>
 ```
 
-The default `paint="contained"` keeps the table’s frame. Use `flush-inline` in a top-level
-automatic card or an explicit `variant="surface"` card. Its `space.panel` sets both the title
-inset and the first and last cell insets. On selectable tables, align the checkbox with the
-title and leave room for its target. The table owns horizontal scrolling and sticky headings.
-Changing the paint keeps sort, selection and resized columns on the same table.
+The `paint` prop on `CardContent` selects a complete treatment for a direct table. Choose
+one of these mappings from the brief.
 
-Stop at an intervening wrapper or an embedded card. Neither grants access to a padded edge.
-A nested table or code sample inside a cell keeps its own surface. Use a separate
-`CardContent` with the default paint for an independently framed table in the same card.
+| Brief                             | JSX paint value       | Use when                                                                               |
+| --------------------------------- | --------------------- | -------------------------------------------------------------------------------------- |
+| `frame=own paint=contained`       | `contained` (default) | An independent table needs a visible perimeter inside the card.                        |
+| `frame=shared paint=contained`    | `inset`               | The table is part of a summary and the title should align with the table's outline.    |
+| `frame=shared paint=flush-inline` | `flush-inline`        | The first value or checkbox should align with the title and rows should span the card. |
+
+Both shared treatments require a top-level automatic card or an explicit `variant="surface"`
+card. An intervening wrapper or an embedded card ends the relationship. Prose and empty
+states stay inset. A code sample or second table in a cell keeps its own surface.
+The theme uses `space.panel` for the card inset and `radius.row` for inset header and
+highlight corners. Changing the treatment preserves sort, selection and resized columns.
+
+The table owns horizontal scrolling and sticky headings. When all values must remain
+visible at once, the host can provide a narrow layout. Recent orders groups each customer
+with the order number, amount and status when four columns no longer fit. Keep a table for
+tasks that require comparing columns or using its controls.
 
 ### Density and reading insets
 

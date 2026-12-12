@@ -1,5 +1,5 @@
 import { h } from "meowjsx";
-import { signal } from "meowjsx/signal";
+import { derived, signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import {
   Button,
@@ -14,6 +14,11 @@ import {
   ItemStatus,
   ItemTags,
   ItemTitle,
+  SegmentedControl,
+  SegmentedControlItem,
+  SegmentedControlItemLabel,
+  SegmentedControlLabel,
+  SegmentedControlList,
 } from "meowtail";
 import { Specimen, Specimens } from "./specimen";
 
@@ -23,12 +28,54 @@ export const ItemGroupStory = defineStory({
   component: "ItemGroup",
   group: "Records and surfaces",
   groupOrder: 60,
-  description: "Rows share a boundary while the host controls their actions and expanded details.",
-  covers: ["ItemGroup", "Item", "status", "actions", "expanded"],
+  description: "Compare continuous rows and inset highlights without moving the row contents.",
+  covers: ["ItemGroup", "Item", "status", "actions", "expanded", "selected", "inset"],
   render: () => {
     const expanded = signal(false);
+    const variant = signal<"continuous" | "inset">("inset");
+    const active = signal("Production");
     return (
       <Specimens>
+        <Specimen label="Selection" width="narrow">
+          <SegmentedControl
+            value={variant}
+            onValueChange={(value) => {
+              if (value === "continuous" || value === "inset") variant.value = value;
+            }}
+          >
+            <SegmentedControlLabel>Row treatment</SegmentedControlLabel>
+            <SegmentedControlList>
+              <SegmentedControlItem value="continuous">
+                <SegmentedControlItemLabel>Continuous</SegmentedControlItemLabel>
+              </SegmentedControlItem>
+              <SegmentedControlItem value="inset">
+                <SegmentedControlItemLabel>Inset</SegmentedControlItemLabel>
+              </SegmentedControlItem>
+            </SegmentedControlList>
+          </SegmentedControl>
+          <ItemGroup variant={variant} role="group" aria-label="Environments">
+            {["Development", "Production", "Staging"].map((name) => (
+              <Item
+                selected={derived(() => active.value === name)}
+                role="button"
+                render={(props, state) => (
+                  <button
+                    {...props}
+                    type="button"
+                    aria-pressed={derived(() => String(state.selected.value))}
+                    onClick={() => {
+                      active.value = name;
+                    }}
+                  />
+                )}
+              >
+                <ItemLine render={(props) => <span {...props} />}>
+                  <ItemTitle>{name}</ItemTitle>
+                </ItemLine>
+              </Item>
+            ))}
+          </ItemGroup>
+        </Specimen>
         <Specimen label="Connections" width="content">
           <ItemGroup>
             <Item tone="accent">

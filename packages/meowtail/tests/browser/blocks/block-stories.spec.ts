@@ -19,27 +19,48 @@ test("rule actions and trailing controls use the same theme inset", async ({ pag
   }
 });
 
-test("request selection shares the group edge and keyboard focus stays inside it", async ({
+test("request highlights leave both edges clickable and keep keyboard focus inside", async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`/canvas.html?story=${blockStoryId("list-detail-05")}&embedded=1`);
   const rows = page.getByRole("group", { name: "Captured requests" }).getByRole("button");
   const middle = rows.nth(1);
   await expect(middle).toHaveAttribute("aria-pressed", "true");
-  // The group clips the outside corners. A middle row has no exposed corner of its own.
+  // Only the highlight is rounded. The button still occupies the full row.
   expect(await middle.evaluate((el) => parseFloat(getComputedStyle(el).borderRadius))).toBe(0);
-  await rows.first().click();
+  const paint = await middle.evaluate((el) => {
+    const style = getComputedStyle(el, "::before");
+    return {
+      start: parseFloat(style.insetInlineStart),
+      end: parseFloat(style.insetInlineEnd),
+      radius: parseFloat(style.borderRadius),
+      color: style.backgroundColor,
+    };
+  });
+  expect(paint.start).toBeGreaterThan(0);
+  expect(paint.end).toBe(paint.start);
+  expect(paint.radius).toBeGreaterThan(0);
+  await expect(middle).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await middle.hover();
+  expect(await middle.evaluate((el) => getComputedStyle(el, "::before").backgroundColor)).toBe(
+    paint.color,
+  );
+  await rows.first().click({ position: { x: paint.start / 2, y: 12 } });
   await page.keyboard.press("Tab");
   await expect(middle).toBeFocused();
   await expect(rows.first()).toHaveAttribute("aria-pressed", "true");
   const ring = await middle.evaluate((el) => {
-    const style = getComputedStyle(el);
+    const style = getComputedStyle(el, "::before");
     return { width: parseFloat(style.outlineWidth), offset: parseFloat(style.outlineOffset) };
   });
   expect(ring.width).toBeGreaterThan(0);
   expect(ring.width + ring.offset).toBeLessThanOrEqual(0);
   await page.keyboard.press("Enter");
   await expect(middle).toHaveAttribute("aria-pressed", "true");
+  const width = await middle.evaluate((el) => el.clientWidth);
+  await rows.last().click({ position: { x: width - paint.end / 2, y: 12 } });
+  await expect(rows.last()).toHaveAttribute("aria-pressed", "true");
 });
 
 for (const block of blocks) {

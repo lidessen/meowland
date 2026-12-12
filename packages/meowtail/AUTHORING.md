@@ -60,14 +60,16 @@ selector. Check the installed component's actual parts, props and examples befor
 
 ### Vocabulary
 
-| Question                            | Words                                                                        | Effect                                                                                                                                                 |
-| ----------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Who draws the perimeter?            | `frame=own` or `shared`                                                      | Own preserves the child's normal treatment, including a plain one. Shared assigns the outer border, corners and elevation to the host.                 |
-| How far can the background reach?   | `paint=contained` or `flush-inline`                                          | Contained stays inside the allocated content area. Flush-inline reaches both inner side edges of the host. It requires a full-width slot.              |
-| Where does content start?           | `start=` followed by a spacing role or a named reference such as `CardTitle` | Apply the role once from the painted edge, or align the first meaningful content to the reference. A leading checkbox counts as content.               |
-| What separates adjacent peers?      | `between=none`, `divider`, `group`, `section` or `panel`                     | Use a continuous run, a single internal rule, or one layout gap of the named size. The host owns this decision for the set.                            |
-| How much width can the object use?  | `width=content` or `fill`                                                    | Content fits its contents up to the allocation. Fill takes the available slot, including when that slot sits inside a padded parent.                   |
-| What happens when it stops fitting? | `narrow=wrap`, `stack` or `scroll-inline`                                    | The named object wraps peers, changes columns to rows, or scrolls horizontally in its own viewport. Name the values or actions that must stay visible. |
+| Question                                 | Words                                                                        | Effect                                                                                                                                                 |
+| ---------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Who draws the perimeter?                 | `frame=own` or `shared`                                                      | Own preserves the child's normal treatment, including a plain one. Shared assigns the outer border, corners and elevation to the host.                 |
+| How far can the background reach?        | `paint=contained` or `flush-inline`                                          | Contained stays inside the allocated content area. Flush-inline reaches both inner side edges of the host. It requires a full-width slot.              |
+| How far inside the row is the highlight? | `inset=none` or `group`                                                      | Leave no gutter or use `space.group` on both inline sides.                                                                                             |
+| Which corners does it draw?              | `shape=none` or `row`                                                        | Use square internal edges or the theme's `radius.row` on the highlight.                                                                                |
+| Where does content start?                | `start=` followed by a spacing role or a named reference such as `CardTitle` | Measure once from the allocated edge, independent of the highlight, or align to the reference. A leading checkbox counts as content.                   |
+| What separates adjacent peers?           | `between=none`, `divider`, `group`, `section` or `panel`                     | Use a continuous run, a single internal rule, or one layout gap of the named size. The host owns this decision for the set.                            |
+| How much width can the object use?       | `width=content` or `fill`                                                    | Content fits its contents up to the allocation. Fill takes the available slot, including when that slot sits inside a padded parent.                   |
+| What happens when it stops fitting?      | `narrow=wrap`, `stack` or `scroll-inline`                                    | The named object wraps peers, changes columns to rows, or scrolls horizontally in its own viewport. Name the values or actions that must stay visible. |
 
 State keys name their visible targets. `selected` marks the inspected record, `current` a
 destination, `checked` a choice, `focus` a keyboard target and `status` the part reporting a
@@ -99,6 +101,31 @@ semantics. The state key does not prescribe a particular attribute.
 | `selected=Item checked=Checkbox`                | Bind `Item.selected` to the active record. Render `ItemContent` as a button beside the checkbox. Bind `Checkbox.checked` separately. The row uses `accent.selected`, the focused target uses `state.focus` and the status retains its `status.*` role. |
 | `Toolbar > SearchInput frame=own width=content` | Keep the field's `surface.field`, `line.control` and editing keys. The toolbar uses `space.group` between peers. Describe wrapping on the toolbar, never on the input.                                                                                 |
 | `Grid > Card frame=own between=section`         | Use `Grid gap="section"` and a card per object. Where nesting would otherwise embed an independent card, use its documented `variant="surface"`.                                                                                                       |
+
+### Inset selection with a full-width target
+
+For requests, keep the same columns and full-width buttons while leaving space on both
+sides of the highlight. The highlight and the content start are measured independently
+from the row. Changing the highlight must leave the hit area and text positions intact.
+
+```text
+ItemGroup > Item
+  frame=shared width=fill between=none
+  paint=contained inset=group shape=row
+  start=space.insetInline selected=Item
+```
+
+`inset` describes the gap between the row and its painted sides. `shape` describes the
+painted corners. Here they map to `space.group` and `radius.row`. Use one documented
+choice, `<ItemGroup variant="inset">`, for this combination. The group applies it to
+direct plain rows, including hover, selection and current location. A row button's
+keyboard ring follows the highlight. A separate checkbox keeps its own ring. Expanded
+panels, outlined items and accent summaries keep their own surfaces.
+
+Omit `variant` for continuous rows with dividers and square internal edges. Never add a
+second gutter to flush paint, or pass `inset` and `shape` as props on the individual items.
+
+### Limits of the available slots
 
 For a table inside a card, a design may ask for `frame=shared paint=flush-inline start=CardTitle`
 and `Table.scroller` to own horizontal scrolling. The current `CardContent` and `Table`

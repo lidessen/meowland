@@ -152,7 +152,7 @@ export function RequestsInspectorPage({
           <span>Latency</span>
           <span style={{ textAlign: "end" }}>Status</span>
         </div>
-        <ItemGroup role="group" aria-label="Captured requests">
+        <ItemGroup variant="inset" role="group" aria-label="Captured requests">
           {keyed(
             visible,
             (item) => item.id,

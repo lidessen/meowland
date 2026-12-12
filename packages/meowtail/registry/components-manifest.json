@@ -3760,10 +3760,15 @@
   {
     "name": "item-group",
     "symbol": "ItemGroup",
-    "description": "",
+    "description": "Groups records in one frame with continuous rows or inset highlights.",
     "status": "Beta",
     "parts": ["root"],
-    "options": {},
+    "options": {
+      "variant": {
+        "values": ["continuous", "inset"],
+        "default": "continuous"
+      }
+    },
     "props": [
       {
         "name": "render",
@@ -3772,7 +3777,7 @@
         "liveness": "unknown"
       }
     ],
-    "extends": ["Props"],
+    "extends": ["Props", "ThemedProps<typeof itemGroupOptions>"],
     "behaviors": [],
     "keyboard": [],
     "examples": ["list-group"]

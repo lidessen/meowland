@@ -5,7 +5,7 @@ are implemented examples. The card and table experiments below ran in a browser 
 
 Use [Describe a composition](../../packages/meowtail/AUTHORING.md#describe-a-composition)
 for the vocabulary, conflict rules and translation to theme roles. The notation is for
-briefs and reviews. Component APIs and the JSON catalog remain unchanged.
+briefs and reviews. The JSX example uses the `ItemGroup` variant. The JSON catalog remains unchanged.
 
 In review, one reader described a request row as inset because the text starts inside the
 row. Another described the same row as flush because its highlight reaches both sides.
@@ -73,10 +73,12 @@ column's target before aligning any text that follows it.
 Selection identifies the object being inspected. Focus identifies the next keyboard target.
 Hover previews a possible action. An error describes the record. All four can coexist.
 
-- In Requests the group owns the outline, clips the outer corners and divides adjacent rows.
-  The selected row fills its width. Tab can focus another row without moving selection.
-  The focus outline sits inside the clipped boundary. The status stays readable on both fills.
-- In Rules the row owns the selected fill. Its content button chooses the record and its
+- In Requests the group uses `variant="inset"`. The button occupies the entire row.
+  Its highlight uses `space.group` on both sides and `radius.row` at the corners.
+  The theme paints a separate layer behind the existing content. The keyboard ring follows
+  that layer and Tab can focus another row without moving selection.
+- In Rules the default continuous group divides adjacent rows and the selected fill reaches
+  both sides. Its content button chooses the record and its
   sibling checkbox changes enablement. Only the focused control gets a ring.
 - The docs view switcher indicates the current view with an underline. It leaves the strongest
   filled action available for a command. A segmented control can still use its own thumb.

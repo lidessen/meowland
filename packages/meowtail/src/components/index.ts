@@ -946,7 +946,7 @@ export {
   WindowTitleBarTrailing,
   type WindowTitleBarProps,
 } from "./window-title-bar";
-export { ItemGroup, type ItemGroupProps } from "./item-group";
+export { ItemGroup, itemGroupOptions, type ItemGroupProps } from "./item-group";
 export {
   Terminal,
   TerminalTitle,

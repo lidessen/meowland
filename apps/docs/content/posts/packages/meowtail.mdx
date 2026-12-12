@@ -61,7 +61,9 @@ Leave out decisions already clear from the component defaults.
 | --------- | ---------------------------------------------- | ------------------------------------------------------------------------- |
 | `frame`   | `own`, `shared`                                | Keep the child's normal frame or let the host draw the perimeter.         |
 | `paint`   | `contained`, `flush-inline`                    | Stay within the content area or reach both inner side edges.              |
-| `start`   | A spacing role or alignment target             | Use `space.insetInline` once or line up with a named part.                |
+| `inset`   | `none`, `group`                                | Leave a gutter beside the row highlight when using `group`.               |
+| `shape`   | `none`, `row`                                  | Keep square internal edges or round the highlight.                        |
+| `start`   | A spacing role or alignment target             | Measure from the allocated edge or line up with a named part.             |
 | `between` | `none`, `divider`, `group`, `section`, `panel` | Allow no gap, one `line.divider` or one named gap between peers.          |
 | `width`   | `content`, `fill`                              | Fit the content or take the available slot.                               |
 | `narrow`  | `wrap`, `stack`, `scroll-inline`               | Wrap peers, stack regions or scroll horizontally inside the named object. |
@@ -72,6 +74,21 @@ button with a sibling `Checkbox`. The button and checkbox each receive keyboard 
 Changing the checkbox leaves the inspected record selected. The theme paints selection
 with `accent.selected` and the keyboard ring with `state.focus`. Use `current` for a
 destination and `status` for a fact such as an error. Multiple states can coexist.
+
+In the request inspector, the row button spans the list while the highlight leaves room
+on both sides. Describe the highlight separately from the text and the click target.
+
+```text
+ItemGroup > Item
+  frame=shared width=fill between=none
+  paint=contained inset=group shape=row
+  start=space.insetInline selected=Item
+```
+
+Choose `<ItemGroup variant="inset">` for this treatment. The theme uses `space.group`
+for the highlight gutter and `radius.row` for its shape. The default `continuous` variant
+keeps dividers and full-width highlights. [Switch between both treatments](/components/item-group/)
+while keeping the same row selected.
 
 Switch presets in the [Blocks preview](/blocks/suites/proxy-gateway/) or choose one in code.
 The same composition can have wider text insets in Journal and tighter ones in Ottr.

@@ -1,6 +1,6 @@
 import { tokenRef } from "meowcss";
 import type { ThemeFont } from "./journal.tokens";
-import { defineUiTokens, standardUiTokenValues, type UiTokenValues } from "./tokens";
+import { definePresetUiTokens, standardUiTokenValues, type UiTokenValues } from "./tokens";
 
 const sans =
   '"Geist Variable", Geist, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif';
@@ -141,7 +141,7 @@ export const doodleUiTokenValues = {
   },
 } as const satisfies UiTokenValues;
 
-export const doodleUiTokens = /* @__PURE__ */ defineUiTokens(doodleUiTokenValues);
+export const doodleUiTokens = /* @__PURE__ */ definePresetUiTokens(doodleUiTokenValues);
 
 /** Optional Geist web font; system and CJK faces come from the host. */
 export const doodleFonts = [

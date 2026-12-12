@@ -1,5 +1,5 @@
 import type { ThemeFont } from "./journal.tokens";
-import { defineUiTokens, standardUiTokenValues, type UiTokenValues } from "./tokens";
+import { definePresetUiTokens, standardUiTokenValues, type UiTokenValues } from "./tokens";
 
 const sans =
   '"Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif';
@@ -132,7 +132,7 @@ export const irisUiTokenValues = {
 } as const satisfies UiTokenValues;
 
 /** The Iris values under the shared `ui` token names. */
-export const irisUiTokens = /* @__PURE__ */ defineUiTokens(irisUiTokenValues);
+export const irisUiTokens = /* @__PURE__ */ definePresetUiTokens(irisUiTokenValues);
 
 /** Optional web faces: Geist titles, Inter text and Geist Mono ids, commands and logs. */
 export const irisFonts = [

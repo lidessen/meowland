@@ -1,11 +1,11 @@
 {
   "gzipBytes": {
     "meowtail": {
-      "initial": 163500,
+      "initial": 164500,
       "lazy": 497500
     },
     "meowtail/components": {
-      "initial": 137500,
+      "initial": 139300,
       "lazy": 497500
     },
     "meowtail/chat": {
@@ -23,10 +23,10 @@
       "lazy": 497500
     },
     "meowtail/components-manifest.json": {
-      "initial": 36500
+      "initial": 36700
     },
     "meowtail/theme": {
-      "initial": 65500
+      "initial": 67000
     },
     "meowtail/web": {
       "initial": 7900,
@@ -40,10 +40,10 @@
       "initial": 3100
     },
     "consumer:Button": {
-      "initial": 10000
+      "initial": 10300
     },
     "consumer:Button+core theme": {
-      "initial": 49500
+      "initial": 58700
     }
   }
 }

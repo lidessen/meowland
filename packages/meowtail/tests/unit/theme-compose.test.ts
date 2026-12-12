@@ -4,8 +4,10 @@ import {
   composeUiTokenValues,
   createMeowtailPreset,
   defineMeowtailTheme,
+  defineUiTokens,
   irisPreset,
   standardAuditRules,
+  standardUiTokenValues,
 } from "../../src/theme";
 
 test("axes preserve unrelated roles and sketch changes its own roles", () => {
@@ -44,6 +46,16 @@ test("composed themes audit and retain preset values", () => {
   ).toBe("compact");
   expect(createMeowtailPreset({ palette: "pine" }).values?.surface).toEqual(
     composeUiTokenValues({ palette: "pine" }).surface,
+  );
+});
+
+test("theme axes resolve built-in token sets by identity", () => {
+  const { ui, defaults } = irisPreset;
+  const theme = defineMeowtailTheme({ preset: { ui, defaults }, radius: "none" });
+  expect(theme.cssText).toBe(defineMeowtailTheme({ preset: irisPreset, radius: "none" }).cssText);
+  const customUi = defineUiTokens(standardUiTokenValues);
+  expect(() => defineMeowtailTheme({ preset: { ui: customUi, defaults }, radius: "none" })).toThrow(
+    "Composing a custom preset requires its values",
   );
 });
 

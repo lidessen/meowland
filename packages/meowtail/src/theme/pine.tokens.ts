@@ -1,5 +1,5 @@
 import type { ThemeFont } from "./journal.tokens";
-import { defineUiTokens, standardUiTokenValues, type UiTokenValues } from "./tokens";
+import { definePresetUiTokens, standardUiTokenValues, type UiTokenValues } from "./tokens";
 
 const sans =
   '"Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif';
@@ -129,7 +129,7 @@ export const pineUiTokenValues = {
   },
 } as const satisfies UiTokenValues;
 
-export const pineUiTokens = /* @__PURE__ */ defineUiTokens(pineUiTokenValues);
+export const pineUiTokens = /* @__PURE__ */ definePresetUiTokens(pineUiTokenValues);
 
 /** Optional web face. The mono stack prefers IBM Plex Mono when the host supplies it. */
 export const pineFonts = [

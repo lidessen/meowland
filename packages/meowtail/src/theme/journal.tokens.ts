@@ -1,4 +1,4 @@
-import { defineUiTokens, standardUiTokenValues, type UiTokenValues } from "./tokens";
+import { definePresetUiTokens, standardUiTokenValues, type UiTokenValues } from "./tokens";
 
 const serif =
   '"Newsreader Variable", Newsreader, "Iowan Old Style", Charter, Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif';
@@ -177,7 +177,7 @@ export const journalUiTokenValues = {
 } as const satisfies UiTokenValues;
 
 /** The Journal values under the shared `ui` names, so every standard theme rule paints with them. */
-export const journalUiTokens = /* @__PURE__ */ defineUiTokens(journalUiTokenValues);
+export const journalUiTokens = /* @__PURE__ */ definePresetUiTokens(journalUiTokenValues);
 
 /**
  * A web font a theme names in its type stacks, as a Fontsource variable package: `family` is the

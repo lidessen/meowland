@@ -1,4 +1,4 @@
-import { defineUiTokens, standardUiTokenValues, type UiTokenValues } from "./tokens";
+import { definePresetUiTokens, standardUiTokenValues, type UiTokenValues } from "./tokens";
 
 /**
  * Meow: the standard theme recolored after the Meowland mark. Black carries the page (ink, filled
@@ -96,4 +96,4 @@ export const meowUiTokenValues = {
 } as const satisfies UiTokenValues;
 
 /** The Meow values under the shared `ui` names, so every standard theme rule paints with them. */
-export const meowUiTokens = /* @__PURE__ */ defineUiTokens(meowUiTokenValues);
+export const meowUiTokens = /* @__PURE__ */ definePresetUiTokens(meowUiTokenValues);

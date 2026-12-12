@@ -428,7 +428,21 @@ export function defineUiTokens<const T extends UiTokenValues>(
   return defineTokens("ui", densityTree(values, compact)) as unknown as TokenRefs<T> & TokenSet;
 }
 
-export const uiTokens = /* @__PURE__ */ defineUiTokens(standardUiTokenValues);
+const presetValues = new WeakMap<TokenSet, UiTokenValues>();
+
+// Keep the base values with the built-in token set so composition only needs the token
+// instances a consumer imports.
+export function definePresetUiTokens<const T extends UiTokenValues>(values: T) {
+  const ui = defineUiTokens(values);
+  presetValues.set(ui, values);
+  return ui;
+}
+
+export function getPresetUiTokenValues(ui: TokenSet): UiTokenValues | undefined {
+  return presetValues.get(ui);
+}
+
+export const uiTokens = /* @__PURE__ */ definePresetUiTokens(standardUiTokenValues);
 
 /** Chat-only measures; colors and surfaces come from uiTokens. */
 export const chatTokens = defineTokens("chat", {

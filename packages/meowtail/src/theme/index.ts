@@ -4,13 +4,6 @@ import {
   type ThemeRecipe,
   type ThemeDecoration,
 } from "./compose";
-import { standardUiTokenValues, type UiTokenValues } from "./tokens";
-import { irisUiTokenValues } from "./iris.tokens";
-import { meowUiTokenValues } from "./meow.tokens";
-import { pineUiTokenValues } from "./pine.tokens";
-import { journalUiTokenValues } from "./journal.tokens";
-import { doodleUiTokenValues } from "./doodle.tokens";
-import { ottrUiTokenValues } from "./ottr.tokens";
 import { defineTheme, type CSSFragment, type ScopedTokens } from "meowcss/meowjsx";
 import type { ThemeDefinition } from "meowcss";
 import type { ThemeFamily, ThemeFamilyName } from "./families";
@@ -30,7 +23,14 @@ import { hoverCardStyles } from "./components/hover-card.styles";
 import { menuStyles } from "./components/menu.styles";
 import { toastStyles } from "./components/toast.styles";
 import { alertDialogStyles } from "./components/alert-dialog.styles";
-import { standardOptions, uiTokens, chatTokens, alertTokens } from "./tokens";
+import {
+  standardOptions,
+  uiTokens,
+  chatTokens,
+  alertTokens,
+  getPresetUiTokenValues,
+  type UiTokenValues,
+} from "./tokens";
 import { journalUiTokens } from "./journal.tokens";
 import { ottrUiTokens } from "./ottr.tokens";
 import { doodleUiTokens } from "./doodle.tokens";
@@ -348,16 +348,7 @@ export function defineMeowtailTheme(
     config.decoration,
     config.density,
   ].some((value) => value !== undefined);
-  const knownValues = new Map<TokenSet, UiTokenValues>([
-    [uiTokens, standardUiTokenValues],
-    [irisUiTokens, irisUiTokenValues],
-    [meowUiTokens, meowUiTokenValues],
-    [pineUiTokens, pineUiTokenValues],
-    [journalUiTokens, journalUiTokenValues],
-    [doodleUiTokens, doodleUiTokenValues],
-    [ottrUiTokens, ottrUiTokenValues],
-  ]);
-  const base = original.values ?? knownValues.get(original.ui);
+  const base = hasAxes ? (original.values ?? getPresetUiTokenValues(original.ui)) : undefined;
   if (hasAxes && !base) throw new Error("Composing a custom preset requires its values");
   const preset = hasAxes
     ? createMeowtailPreset({

@@ -1,4 +1,4 @@
-import { defineUiTokens, standardUiTokenValues, type UiTokenValues } from "./tokens";
+import { definePresetUiTokens, standardUiTokenValues, type UiTokenValues } from "./tokens";
 
 const sans =
   '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang SC", "Segoe UI", system-ui, sans-serif';
@@ -153,4 +153,4 @@ export const ottrUiTokenValues = {
 } as const satisfies UiTokenValues;
 
 /** The Ottr values under the shared `ui` token names. */
-export const ottrUiTokens = /* @__PURE__ */ defineUiTokens(ottrUiTokenValues);
+export const ottrUiTokens = /* @__PURE__ */ definePresetUiTokens(ottrUiTokenValues);

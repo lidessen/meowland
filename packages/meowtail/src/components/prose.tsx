@@ -1,6 +1,7 @@
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { composePartRef, h, type Child, type Props, type Context } from "meowjsx";
 
+import { containedHost } from "../shared/host-context";
 import { proseOptions } from "./prose.options";
 export { proseOptions } from "./prose.options";
 
@@ -19,7 +20,11 @@ export function Prose(
   { render, children, ref, ...props }: ProseProps,
   context: Context<typeof Prose>,
 ) {
-  const bindings: Props = { ...props, children, ref: [composePartRef(context.parts.root), ref] };
+  const bindings: Props = {
+    ...props,
+    children: containedHost(children),
+    ref: [composePartRef(context.parts.root), ref],
+  };
   return render ? render(bindings) : <div {...bindings} />;
 }
 Prose.meta = {

@@ -23,6 +23,23 @@ export const itemGroupStyles = css`
     background: ${uiTokens.surface.raised};
     box-shadow: ${uiTokens.shadow.raised};
   }
+  ${group}:is([data-host-edge="shared"], [data-host-edge="bleed-inline"]) {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  ${group}[data-host-edge="bleed-inline"] {
+    margin-inline: calc(-1 * var(--host-inset-inline, ${uiTokens.space.panel}));
+  }
+  ${group}[data-host-edge="bleed-inline"] > ${itemPartRefs.root}:not(:has(> ${itemPartRefs.line}), :has(> button${itemPartRefs.content})) {
+    padding-inline: var(--host-inset-inline, ${uiTokens.space.panel});
+  }
+  ${group}[data-host-edge="bleed-inline"] > ${itemPartRefs.root}:has(> button${itemPartRefs.content}) {
+    padding-inline-end: var(--host-inset-inline, ${uiTokens.space.panel});
+  }
+  ${group}[data-host-edge="bleed-inline"] > ${itemPartRefs.root} > :is(${itemPartRefs.line}, button${itemPartRefs.content}, ${itemPartRefs.panel}) {
+    padding-inline: var(--host-inset-inline, ${uiTokens.space.panel});
+  }
   ${group} > ${itemPartRefs.root} {
     border-radius: 0;
   }

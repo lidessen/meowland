@@ -103,15 +103,15 @@ export const TableCardStory = defineStory({
   description:
     "Select a file, then change the card layout. The table keeps its selection and sort order.",
   render() {
-    const paint = signal<"contained" | "inset" | "flush-inline">("inset");
+    const edge = signal<"contained" | "shared" | "bleed-inline">("shared");
     const sort = signal<TableSort | undefined>(undefined);
     return (
       <Stack>
         <SegmentedControl
-          value={paint}
+          value={edge}
           onValueChange={(value) => {
-            if (value === "contained" || value === "inset" || value === "flush-inline")
-              paint.value = value;
+            if (value === "contained" || value === "shared" || value === "bleed-inline")
+              edge.value = value;
           }}
         >
           <SegmentedControlLabel>Table layout</SegmentedControlLabel>
@@ -119,10 +119,10 @@ export const TableCardStory = defineStory({
             <SegmentedControlItem value="contained">
               <SegmentedControlItemLabel>Contained</SegmentedControlItemLabel>
             </SegmentedControlItem>
-            <SegmentedControlItem value="inset">
+            <SegmentedControlItem value="shared">
               <SegmentedControlItemLabel>Inset</SegmentedControlItemLabel>
             </SegmentedControlItem>
-            <SegmentedControlItem value="flush-inline">
+            <SegmentedControlItem value="bleed-inline">
               <SegmentedControlItemLabel>Flush</SegmentedControlItemLabel>
             </SegmentedControlItem>
           </SegmentedControlList>
@@ -131,7 +131,7 @@ export const TableCardStory = defineStory({
           <CardHeader>
             <CardTitle>Workspace files</CardTitle>
           </CardHeader>
-          <CardContent paint={paint}>
+          <CardContent edge={edge}>
             <p>Choose files to include in the handoff.</p>
             <Table
               aria-label="Files for handoff"

@@ -20,7 +20,9 @@ export const cardStyles = css`
 ${cardPartRefs.root} {
   box-sizing: border-box;
   min-width: 0;
-  padding: ${uiTokens.space.panel};
+  --host-inset-block: ${uiTokens.space.panel};
+  --host-inset-inline: ${uiTokens.space.panel};
+  padding: var(--host-inset-block) var(--host-inset-inline);
   /* The in-flow surface every bordered container shares: raised layer on the edge hairline. */
   ${ui.surface.raised}
   font: ${uiTokens.type.body} / ${uiTokens.type.leading} ${uiTokens.type.sans};
@@ -32,7 +34,9 @@ button${cardPartRefs.root}:focus-visible {
 }
 
 :where(${cardPartRefs.root}:is([${cardOptions.attribute("variant")}="embedded"], [${cardOptions.attribute("variant")}="auto"]:not([data-card-depth="0"]))) {
-  padding: 0;
+  --host-inset-block: 0;
+  --host-inset-inline: 0;
+  padding: var(--host-inset-block) var(--host-inset-inline);
   border: 0;
   border-radius: 0;
   background: transparent;

@@ -19,7 +19,10 @@ export const drawerStyles = css`
     height: 100dvh;
     max-height: none;
     margin: 0;
-    padding: max(24px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
+    --host-inset-block: ${uiTokens.space.panel};
+    --host-inset-inline: ${uiTokens.space.panel};
+    padding: max(var(--host-inset-block), env(safe-area-inset-top)) var(--host-inset-inline)
+      max(var(--host-inset-block), env(safe-area-inset-bottom));
     overflow: hidden;
     border: 0;
     border-radius: 0;

@@ -30,6 +30,7 @@ import {
   type PopupChangeReason,
 } from "../shared/change-details";
 import { elementId } from "../shared/element-id";
+import { containedHost } from "../shared/host-context";
 
 export type PopoverOpenChangeReason = PopupChangeReason;
 export type PopoverPresentation = "popup" | "sheet" | "auto";
@@ -542,6 +543,7 @@ export function PopoverContent({
       "aria-describedby": deferStaticAttribute(scope.descriptionId),
       ...props,
       id: contentId,
+      children: containedHost(children),
       popover: "manual",
       role: "dialog",
       tabIndex: -1,
@@ -563,7 +565,7 @@ export function PopoverContent({
         presentation: scope.presentation,
       })
     ) : (
-      <div {...bindings}>{children}</div>
+      <div {...bindings} />
     );
   };
   return keepMounted

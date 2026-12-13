@@ -29,16 +29,18 @@ export const dialogStyles = css`
     max-height: inherit;
     margin: 0;
     padding: 0;
+    --host-inset-block: ${uiTokens.space.panel};
+    --host-inset-inline: ${uiTokens.space.panel};
   }
   ${dialogPanelPartRefs.root} > ${pageFramePartRefs.root} {
     flex: 1;
   }
   /* Keep panel insets inside the body scrollport so edge controls retain their focus ink. */
   ${dialogPanelPartRefs.root} > ${pageFramePartRefs.root} > ${pageFramePartRefs.header} {
-    padding: ${uiTokens.space.panel} ${uiTokens.space.panel} 0;
+    padding: var(--host-inset-block) var(--host-inset-inline) 0;
   }
   ${dialogPanelPartRefs.root} > ${pageFramePartRefs.root} > ${pageFramePartRefs.body} {
-    padding: ${uiTokens.space.panel};
+    padding: var(--host-inset-block) var(--host-inset-inline);
   }
   /* The section step splits around the header's edge (see page-frame.styles): a group step stays
      under the header so scrolled text never touches it, and the rest stays inside the scrollport. */

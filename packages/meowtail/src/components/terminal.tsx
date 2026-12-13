@@ -12,6 +12,7 @@ import { copyTextToClipboard } from "../clipboard";
 import { createAnnouncements } from "../internal/announcer";
 import { ScrollArea, ScrollAreaContent, ScrollAreaViewport } from "./scroll-area";
 import { StatusDot } from "./status-dot";
+import { HostContext, hostEdgeSignal } from "../shared/host-context";
 
 export interface TerminalLabels {
   /** The scrollable output region's accessible name. Defaults to "Output content". */
@@ -158,6 +159,7 @@ export function Terminal(
   }: TerminalProps,
   context: Context<typeof Terminal>,
 ) {
+  const hostEdge = hostEdgeSignal(useContext(HostContext));
   const feedback = signal("");
   const busy = signal(false);
   const copyFailed = signal(false);
@@ -310,6 +312,7 @@ export function Terminal(
     <ScrollArea
       {...props}
       data-output-wrap={wrap ? "true" : undefined}
+      data-host-edge={hostEdge}
       data-terminal-body={
         commandMode ? derived(() => (hasBody.value ? "true" : "false")) : undefined
       }
@@ -317,39 +320,41 @@ export function Terminal(
       render={(bindings) => <section {...bindings} />}
       ref={[composePartRef(context.parts.root), announcements.attach, ref]}
     >
-      {header}
-      <ScrollAreaViewport
-        tabIndex={0}
-        aria-label={derived(() => words.value.content)}
-        ref={composePartRef(context.parts.body)}
-      >
-        <ScrollAreaContent>
-          {derived(() => {
-            const values = unwrap(rows);
-            return values.length === 0
-              ? words.value.empty
-              : renderRows(window.value.hidden ? values.slice(0, window.value.head) : values);
-          })}
-          <details hidden={derived(() => window.value.hidden === 0)} ref={context.parts.fold}>
-            <summary ref={context.parts.toggle}>
-              <span data-fold-closed>
-                {derived(() => words.value.showMiddle(window.value.hidden))}
-              </span>
-              <span data-fold-open>{derived(() => words.value.hideMiddle)}</span>
-            </summary>
+      <HostContext.Provider value="contained">
+        {header}
+        <ScrollAreaViewport
+          tabIndex={0}
+          aria-label={derived(() => words.value.content)}
+          ref={composePartRef(context.parts.body)}
+        >
+          <ScrollAreaContent>
             {derived(() => {
               const values = unwrap(rows);
-              return window.value.hidden
-                ? renderRows(values.slice(window.value.head, values.length - window.value.tail))
-                : null;
+              return values.length === 0
+                ? words.value.empty
+                : renderRows(window.value.hidden ? values.slice(0, window.value.head) : values);
             })}
-          </details>
-          {derived(() =>
-            window.value.hidden ? renderRows(unwrap(rows).slice(-window.value.tail)) : null,
-          )}
-        </ScrollAreaContent>
-      </ScrollAreaViewport>
-      <span ref={context.parts.feedback}>{feedback}</span>
+            <details hidden={derived(() => window.value.hidden === 0)} ref={context.parts.fold}>
+              <summary ref={context.parts.toggle}>
+                <span data-fold-closed>
+                  {derived(() => words.value.showMiddle(window.value.hidden))}
+                </span>
+                <span data-fold-open>{derived(() => words.value.hideMiddle)}</span>
+              </summary>
+              {derived(() => {
+                const values = unwrap(rows);
+                return window.value.hidden
+                  ? renderRows(values.slice(window.value.head, values.length - window.value.tail))
+                  : null;
+              })}
+            </details>
+            {derived(() =>
+              window.value.hidden ? renderRows(unwrap(rows).slice(-window.value.tail)) : null,
+            )}
+          </ScrollAreaContent>
+        </ScrollAreaViewport>
+        <span ref={context.parts.feedback}>{feedback}</span>
+      </HostContext.Provider>
     </ScrollArea>
   );
 }

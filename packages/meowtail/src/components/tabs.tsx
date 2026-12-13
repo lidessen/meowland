@@ -20,6 +20,7 @@ import {
 } from "../shared/change-details";
 import { elementId } from "../shared/element-id";
 import { layoutStyle } from "../shared/layout-style";
+import { containedHost, HostContext, hostEdgeSignal, type HostEdge } from "../shared/host-context";
 import { tabsCount, tabsIndex } from "./tabs.options";
 export { tabsCount, tabsIndex } from "./tabs.options";
 
@@ -77,6 +78,8 @@ export interface TabsTabProps extends Props {
 export interface TabsPanelProps extends Props {
   /** Identity used to associate this part with its record; fixed for the mount. */
   value: string;
+  /** Live edge contract for tables, groups and terminals in this panel. */
+  edge?: MaybeSignal<HostEdge>;
   render?: (props: Props, state: TabsPanelState) => Child;
 }
 
@@ -250,7 +253,7 @@ export function Tabs(
         }),
       ref,
     ],
-    children: <tabsScope.Provider value={scope}>{children}</tabsScope.Provider>,
+    children: <tabsScope.Provider value={scope}>{containedHost(children)}</tabsScope.Provider>,
   };
   return render ? render(bindings, state) : <div {...bindings} />;
 }
@@ -377,7 +380,15 @@ export function TabsTab({ render, ref, id, value, disabled = false, ...props }: 
 }
 
 /** Retains its DOM and exposes the name of its matching tab. */
-export function TabsPanel({ render, ref, id, value, ...props }: TabsPanelProps) {
+export function TabsPanel({
+  render,
+  ref,
+  id,
+  value,
+  edge = "contained",
+  children,
+  ...props
+}: TabsPanelProps) {
   const scope = useTabs();
   const tab = derived(() => scope.tabs.value.find((tab) => tab.value === value));
   const state = {
@@ -401,6 +412,7 @@ export function TabsPanel({ render, ref, id, value, ...props }: TabsPanelProps) 
     ),
     hidden: deferStaticAttribute(derived(() => !state.selected.value)),
     tabIndex: props.tabIndex ?? 0,
+    children: <HostContext.Provider value={hostEdgeSignal(edge)}>{children}</HostContext.Provider>,
     ref: [composePartRef(scope.parts.panel), () => release, ref],
   };
   return render ? render(bindings, state) : <div {...bindings} />;

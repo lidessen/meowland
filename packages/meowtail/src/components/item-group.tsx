@@ -1,5 +1,14 @@
-import { composePartRef, createContext, type Child, type Props, type Context, h } from "meowjsx";
+import {
+  composePartRef,
+  createContext,
+  useContext,
+  type Child,
+  type Props,
+  type Context,
+  h,
+} from "meowjsx";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
+import { HostContext, hostEdgeSignal } from "../shared/host-context";
 import { itemGroupOptions } from "./item-group.options";
 export { itemGroupOptions } from "./item-group.options";
 
@@ -14,9 +23,11 @@ export function ItemGroup(
   { render, ref, children, ...props }: ItemGroupProps,
   context: Context<typeof ItemGroup>,
 ) {
+  const hostEdge = hostEdgeSignal(useContext(HostContext));
   const bindings: Props = {
     role: "list",
     ...props,
+    "data-host-edge": hostEdge,
     ref: [composePartRef(context.parts.root), ref],
     children: <itemGroupScope.Provider value={true}>{children}</itemGroupScope.Provider>,
   };

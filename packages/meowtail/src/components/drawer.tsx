@@ -1,5 +1,7 @@
 import { createContext, h, useContext, type Context } from "meowjsx";
 import { dialogAgentOwner } from "../internal/dialog-agent";
+import { HostContext, hostEdgeSignal, type HostEdge } from "../shared/host-context";
+import type { MaybeSignal } from "meowjsx/signal";
 import { projectDialogPart } from "../internal/dialog-preset";
 import {
   Dialog,
@@ -79,16 +81,27 @@ export function DrawerTrigger({ children, render, ref, ...props }: DrawerTrigger
     />
   );
 }
-export interface DrawerContentProps extends DialogContentProps {}
-export function DrawerContent({ children, render, ref, ...props }: DrawerContentProps) {
+export interface DrawerContentProps extends DialogContentProps {
+  /** Live edge contract for tables, groups and terminals in the drawer. */
+  edge?: MaybeSignal<HostEdge>;
+}
+export function DrawerContent({
+  children,
+  edge = "contained",
+  render,
+  ref,
+  ...props
+}: DrawerContentProps) {
   const parts = useDrawer();
   return (
     <DialogContent
       {...props}
-      children={children}
+      children={
+        <HostContext.Provider value={hostEdgeSignal(edge)}>{children}</HostContext.Provider>
+      }
       render={(bindings, state) => {
         const value = projectDialogPart(bindings, parts.content, ref);
-        return render ? render(value, state) : <dialog {...value}>{children}</dialog>;
+        return render ? render(value, state) : <dialog {...value} />;
       }}
     />
   );

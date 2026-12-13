@@ -1396,12 +1396,12 @@
   {
     "name": "card-content",
     "symbol": "CardContent",
-    "description": "In a padded Card, a direct Table keeps its frame by default. Use paint=\"inset\" to share the frame within the reading area or paint=\"flush-inline\" to reach both edges. Prose, wrappers and embedded cards keep their usual layout.",
+    "description": "Provides the card's edge contract to direct consumers. Shared keeps their content inside the reading inset; bleed-inline reaches both card edges. Embedded cards stay contained.",
     "status": "Beta",
     "parts": ["root"],
     "options": {
-      "paint": {
-        "values": ["contained", "inset", "flush-inline"],
+      "edge": {
+        "values": ["contained", "shared", "bleed-inline"],
         "default": "contained"
       }
     },
@@ -2937,6 +2937,14 @@
         "liveness": "unknown"
       },
       {
+        "name": "edge",
+        "type": "MaybeSignal<HostEdge>",
+        "optional": true,
+        "description": "Live edge contract for tables, groups and terminals in the panel body.",
+        "default": "\"contained\"",
+        "liveness": "signal"
+      },
+      {
         "name": "className",
         "type": "Props[\"className\"]",
         "optional": true,
@@ -3779,6 +3787,7 @@
         "default": "continuous"
       }
     },
+    "dataAttributes": ["data-host-edge"],
     "props": [
       {
         "name": "render",
@@ -7186,7 +7195,13 @@
     ],
     "agentActions": ["setSort", "setSelected"],
     "options": {},
-    "dataAttributes": ["data-align", "data-row-id", "data-selected", "data-table-select"],
+    "dataAttributes": [
+      "data-align",
+      "data-host-edge",
+      "data-row-id",
+      "data-selected",
+      "data-table-select"
+    ],
     "props": [
       {
         "name": "aria-label",
@@ -7531,6 +7546,7 @@
       "data-error",
       "data-fold-closed",
       "data-fold-open",
+      "data-host-edge",
       "data-output-wrap",
       "data-pending",
       "data-status",

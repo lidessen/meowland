@@ -1,10 +1,11 @@
-import { h, keyed, type Child, type Props, type Context } from "meowjsx";
+import { h, keyed, useContext, type Child, type Props, type Context } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import type { JsonValue } from "meowjsx/json";
 import { Checkbox, CheckboxInput } from "./checkbox";
 import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import { suppressToggleAgentContext } from "../internal/toggle";
+import { containedHost, HostContext, hostEdgeSignal } from "../shared/host-context";
 import { Icon } from "../icons/icon";
 import { selectColumnWidth, tableMinWidth } from "./table.options";
 import {
@@ -138,6 +139,7 @@ export function Table(
   }: TableProps,
   context: Context<typeof Table>,
 ) {
+  const hostEdge = hostEdgeSignal(useContext(HostContext));
   const localSort = signal<TableSort | undefined>(defaultSort);
   const localSelected = signal<readonly string[]>(defaultSelected);
   const rowsView = derived(() => unwrap(rows));
@@ -342,6 +344,7 @@ export function Table(
     <div
       {...props}
       className={className}
+      data-host-edge={hostEdge}
       ref={[
         context.parts.root,
         (root: HTMLElement) =>
@@ -461,7 +464,7 @@ export function Table(
                         ) : null}
                         {columns.map((column, index) => (
                           <td data-align={column.align} ref={[context.parts.cell]}>
-                            {derived(() => row.value.cells[index])}
+                            {containedHost(derived(() => row.value.cells[index]))}
                           </td>
                         ))}
                       </tr>

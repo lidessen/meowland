@@ -96,7 +96,7 @@ export function DefinitionCatalog(props: {
             {props.description ? `${props.description} ${enabledText}` : enabledText}
           </CardDescription>
         </CardHeader>
-        <CardContent paint="flush-inline">
+        <CardContent edge="bleed-inline">
           {props.definitions.length ? (
             <Table
               aria-label={props.title}

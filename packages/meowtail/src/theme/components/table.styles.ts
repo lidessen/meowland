@@ -1,19 +1,12 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 import type { Table } from "../../components/table";
-import type { Card } from "../../components/card";
-import type { CardContent } from "../../components/card-content";
-import { cardOptions } from "../../components/card.options";
-import { cardContentOptions } from "../../components/card-content.options";
 import { selectColumnWidth, tableMinWidth } from "../../components/table.options";
 import { ui } from "../utilities";
-const card = parts<typeof Card>("card");
-const content = parts<typeof CardContent>("card-content");
-const variant = cardOptions.attribute("variant");
-const paint = cardContentOptions.attribute("paint");
 const cellInset = 14;
+const hostInset = css`var(--host-inset-inline, ${uiTokens.space.panel})`;
 // Keep the space after the selection control when its leading edge moves with the title.
-const selectionExtra = css`max(0px, ${uiTokens.space.panel} - ${cellInset}px)`;
+const selectionExtra = css`max(0px, ${hostInset} - ${cellInset}px)`;
 const tablePartRefs = parts<typeof Table>("table");
 const part = (name: keyof typeof tablePartRefs) => tablePartRefs[name];
 
@@ -160,66 +153,63 @@ export const tableStyles = css`
     display: grid;
     place-items: center;
   }
-  /* Only direct tables can use a padded card's edges. Each scroller still owns overflow. */
-  ${card.root}:is([${variant}="surface"], [${variant}="auto"][data-card-depth="0"])
-  > ${content.root} {
-    &:is([${paint}="inset"], [${paint}="flush-inline"]) > ${part("root")} > ${part("scroller")} {
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-      box-shadow: none;
+  /* A shared host owns the perimeter; each table scroller still owns overflow. */
+  ${part("root")}:is([data-host-edge="shared"], [data-host-edge="bleed-inline"]) > ${part("scroller")} {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  /* The header groups the columns without drawing a second perimeter. */
+  ${part("root")}[data-host-edge="shared"] > ${part("scroller")} > ${part("table")} {
+    border-collapse: separate;
+    border-spacing: 0 calc(${uiTokens.space.group} / 2);
+
+    & > ${part("header")} > ${part("row")} > ${part("heading")},
+    & > ${part("body")} > ${part("row")}:is(:hover, [data-selected="true"]) > ${part("cell")} {
+      &:first-child {
+        border-start-start-radius: ${uiTokens.radius.row};
+        border-end-start-radius: ${uiTokens.radius.row};
+      }
+      &:last-child {
+        border-start-end-radius: ${uiTokens.radius.row};
+        border-end-end-radius: ${uiTokens.radius.row};
+      }
     }
+    @media (hover: hover) {
+      & > ${part("header")} > ${part("row")} > ${part("heading")}:not(:hover):not(:focus-within) > ${part("resize")}::after {
+        opacity: 0;
+      }
+    }
+    & > ${part("body")} > ${part("row")}:is(:hover, [data-selected="true"]) {
+      & > ${part("cell")},
+      & + ${part("row")} > ${part("cell")} {
+        border-top-color: transparent;
+      }
+    }
+  }
 
-    /* The header groups the columns without drawing a second perimeter. */
-    &[${paint}="inset"] > ${part("root")} > ${part("scroller")} > ${part("table")} {
-      border-collapse: separate;
-      border-spacing: 0 calc(${uiTokens.space.group} / 2);
+  ${part("root")}[data-host-edge="bleed-inline"] {
+    margin-inline: calc(-1 * ${hostInset});
 
-      & > ${part("header")} > ${part("row")} > ${part("heading")},
-      & > ${part("body")} > ${part("row")}:is(:hover, [data-selected="true"]) > ${part("cell")} {
+    & > ${part("scroller")} > ${part("table")} {
+      &:has(> ${part("header")} > ${part("row")} > ${part("heading")} > ${part("select")}) {
+        min-width: max(24rem, ${tableMinWidth} + ${selectionExtra});
+      }
+      & > :is(${part("header")}, ${part("body")}) > ${part("row")}
+      > :is(${part("heading")}, ${part("cell")}) {
         &:first-child {
-          border-start-start-radius: ${uiTokens.radius.row};
-          border-end-start-radius: ${uiTokens.radius.row};
+          padding-inline-start: ${hostInset};
         }
         &:last-child {
-          border-start-end-radius: ${uiTokens.radius.row};
-          border-end-end-radius: ${uiTokens.radius.row};
+          padding-inline-end: ${hostInset};
         }
-      }
-      @media (hover: hover) {
-        & > ${part("header")} > ${part("row")} > ${part("heading")}:not(:hover):not(:focus-within) > ${part("resize")}::after {
-          opacity: 0;
-        }
-      }
-      & > ${part("body")} > ${part("row")}:is(:hover, [data-selected="true"]) {
-        & > ${part("cell")},
-        & + ${part("row")} > ${part("cell")} {
-          border-top-color: transparent;
-        }
-      }
-    }
-
-    &[${paint}="flush-inline"] > ${part("root")} {
-      margin-inline: calc(-1 * ${uiTokens.space.panel});
-
-      & > ${part("scroller")} > ${part("table")} {
-        &:has(> ${part("header")} > ${part("row")} > ${part("heading")} > ${part("select")}) {
-          min-width: max(24rem, ${tableMinWidth} + ${selectionExtra});
-        }
-        & > :is(${part("header")}, ${part("body")}) > ${part("row")}
-        > :is(${part("heading")}, ${part("cell")}) {
-          &:first-child {
-            padding-inline-start: ${uiTokens.space.panel};
-          }
-          &:last-child {
-            padding-inline-end: ${uiTokens.space.panel};
-          }
-          &:first-child:has(> ${part("select")}) {
-            width: calc(${selectColumnWidth}px + ${selectionExtra});
-            padding-inline-end: 0;
-            & > ${part("select")} {
-              justify-items: start;
-            }
+        &:first-child:has(> ${part("select")}) {
+          width: calc(${selectColumnWidth}px + ${selectionExtra});
+          padding-inline-end: 0;
+          & > ${part("select")} {
+            justify-items: start;
           }
         }
       }

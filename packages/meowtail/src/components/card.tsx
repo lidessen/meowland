@@ -1,4 +1,6 @@
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
+import { derived, unwrap } from "meowjsx/signal";
+import { CardHostBoundary, containedHost } from "../shared/host-context";
 import {
   composePartRef,
   createContext,
@@ -22,15 +24,25 @@ export interface CardProps extends Props, ThemedProps<typeof cardOptions> {
 
 /** A bordered surface that groups one object's title, content and actions. */
 export function Card(
-  { children, render, ref, ...props }: CardProps,
+  { children, render, variant = "auto", ref, ...props }: CardProps,
   context: Context<typeof Card>,
 ) {
   const depth = useContext(CardDepth);
+  const embedded = derived(
+    () => unwrap(variant) === "embedded" || (unwrap(variant) === "auto" && depth > 0),
+  );
   const bindings: Props = {
     ...props,
+    variant,
     "data-card-depth": depth,
     ref: [composePartRef(context.parts.root), ref],
-    children: <CardDepth.Provider value={depth + 1}>{children}</CardDepth.Provider>,
+    children: (
+      <CardDepth.Provider value={depth + 1}>
+        <CardHostBoundary.Provider value={embedded}>
+          {containedHost(children)}
+        </CardHostBoundary.Provider>
+      </CardDepth.Provider>
+    ),
   };
   return render ? render(bindings) : <div {...bindings} />;
 }

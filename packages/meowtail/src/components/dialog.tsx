@@ -33,6 +33,7 @@ import {
 import { elementId } from "../shared/element-id";
 import { activeElementInRoot } from "../shared/dom-root";
 import { sectionLevelContext } from "./heading-level";
+import { containedHost } from "../shared/host-context";
 
 export type DialogOpenChangeReason = PopupChangeReason;
 export interface DialogResult {
@@ -405,7 +406,7 @@ export function DialogContent({
       "aria-labelledby": deferStaticAttribute(scope.titleId),
       "aria-describedby": deferStaticAttribute(scope.descriptionId),
       ...props,
-      children,
+      children: containedHost(children),
       id: deferStaticAttribute(scope.contentId),
       "aria-modal": mapSignal(scope.modal, (value) => (value === true ? "true" : undefined)),
       "data-open": mapSignal(scope.state, (value) => (value ? "" : undefined)),
@@ -415,11 +416,7 @@ export function DialogContent({
         if (event.key !== "Escape") onKeyDown?.(event);
       },
     };
-    return render ? (
-      render(bindings, { open: scope.state })
-    ) : (
-      <dialog {...bindings}>{children}</dialog>
-    );
+    return render ? render(bindings, { open: scope.state }) : <dialog {...bindings} />;
   };
   return keepMounted ? content() : mapSignal(scope.present, (shown) => (shown ? content() : null));
 }

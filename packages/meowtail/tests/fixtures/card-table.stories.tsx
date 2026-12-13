@@ -20,16 +20,16 @@ export const CardTableBoundaries = defineStory({
     <Stack>
       <Card>
         <CardContent>{files("Default")}</CardContent>
-        <CardContent paint="flush-inline">
+        <CardContent edge="bleed-inline">
           <Stack>{files("Wrapped")}</Stack>
           <Card>
-            <CardContent paint="flush-inline">{files("Automatic embedding")}</CardContent>
+            <CardContent edge="bleed-inline">{files("Automatic embedding")}</CardContent>
           </Card>
           <Card variant="embedded">
-            <CardContent paint="flush-inline">{files("Explicit embedding")}</CardContent>
+            <CardContent edge="bleed-inline">{files("Explicit embedding")}</CardContent>
           </Card>
           <Card variant="surface">
-            <CardContent paint="flush-inline">{files("Nested surface")}</CardContent>
+            <CardContent edge="bleed-inline">{files("Nested surface")}</CardContent>
           </Card>
           <Table
             aria-label="Inspections"

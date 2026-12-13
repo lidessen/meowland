@@ -93,7 +93,7 @@ export function SystemStatus(props: {
             </CardDescription>
           ) : null}
         </CardHeader>
-        <CardContent paint="flush-inline">
+        <CardContent edge="bleed-inline">
           {props.componentsUnavailable ? (
             <Alert tone="warning">
               <AlertTitle>{"Unavailable"}</AlertTitle>

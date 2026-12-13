@@ -3,6 +3,7 @@ import { composePartRef, h, type Props, type Context, type Child } from "meowjsx
 import type { LayoutAlign } from "./layout-types";
 import { layoutStyle } from "../shared/layout-style";
 import { gridMinColumn, gridOptions } from "./grid.options";
+import { containedHost } from "../shared/host-context";
 export { gridMinColumn, gridOptions } from "./grid.options";
 
 export interface GridProps extends Props, ThemedProps<typeof gridOptions> {
@@ -20,7 +21,7 @@ export function Grid(
 ) {
   const bindings: Props = {
     ...props,
-    children,
+    children: containedHost(children),
     ref: [composePartRef(context.parts.root), ref],
     style: layoutStyle(props.style, {
       display: "grid",

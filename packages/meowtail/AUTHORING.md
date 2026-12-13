@@ -195,26 +195,29 @@ Card > CardContent > Table
   <CardHeader>
     <CardTitle>Recent orders</CardTitle>
   </CardHeader>
-  <CardContent paint="inset">
+  <CardContent edge="shared">
     <Table aria-label="Recent orders" columns={columns} rows={rows} />
   </CardContent>
 </Card>
 ```
 
-The `paint` prop on `CardContent` selects a complete treatment for a direct table. Choose
+The `edge` prop on `CardContent` gives direct consumers a reactive host contract. Choose
 one of these mappings from the brief.
 
-| Brief                             | JSX paint value       | Use when                                                                               |
+| Brief                             | JSX edge value        | Use when                                                                               |
 | --------------------------------- | --------------------- | -------------------------------------------------------------------------------------- |
 | `frame=own paint=contained`       | `contained` (default) | An independent table needs a visible perimeter inside the card.                        |
-| `frame=shared paint=contained`    | `inset`               | The table is part of a summary and the title should align with the table's outline.    |
-| `frame=shared paint=flush-inline` | `flush-inline`        | The first value or checkbox should align with the title and rows should span the card. |
+| `frame=shared paint=contained`    | `shared`              | The table is part of a summary and the title should align with the table's outline.    |
+| `frame=shared paint=flush-inline` | `bleed-inline`        | The first value or checkbox should align with the title and rows should span the card. |
 
-Both shared treatments require a top-level automatic card or an explicit `variant="surface"`
-card. An intervening wrapper or an embedded card ends the relationship. Prose and empty
-states stay inset. A code sample or second table in a cell keeps its own surface.
-The theme uses `space.panel` for the card inset and `radius.row` for inset header and
-highlight corners. Changing the treatment preserves sort, selection and resized columns.
+`Table`, `ItemGroup` and `Terminal` consume the same contract. `Stack` forwards it, while
+`Grid` and `Inline` contain their children so a bleed cannot enter a sibling track. An
+embedded or automatically nested card also contains its content. Prose, popovers, dialogs,
+terminal output and table cells are semantic barriers: a code sample or second table in a
+cell keeps its own surface. Hosts author their reading inset through `--host-inset-block`
+and `--host-inset-inline`; bleeding consumers use the inline value for both their margins
+and first/last content alignment. The theme uses `radius.row` for shared table header and
+highlight corners. Changing the edge Signal preserves sort, selection and resized columns.
 
 The table owns horizontal scrolling and sticky headings. When all values must remain
 visible at once, the host can provide a narrow layout. Recent orders groups each customer

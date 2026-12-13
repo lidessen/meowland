@@ -85,7 +85,7 @@ function RecentOrders() {
         <CardTitle>Recent orders</CardTitle>
         <CardDescription>The five latest orders across all channels.</CardDescription>
       </CardHeader>
-      <CardContent paint="inset" ref={observe}>
+      <CardContent edge="shared" ref={observe}>
         <Table
           hidden={compact}
           aria-label="Recent orders"

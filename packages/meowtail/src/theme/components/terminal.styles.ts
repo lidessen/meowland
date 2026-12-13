@@ -231,6 +231,18 @@ export const terminalStyles = css`
     color: ${uiTokens.terminal.muted};
   }
 
+  ${terminalPartRefs.root}:is([data-host-edge="shared"], [data-host-edge="bleed-inline"]) {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  ${terminalPartRefs.root}[data-host-edge="bleed-inline"] {
+    margin-inline: calc(-1 * var(--host-inset-inline, ${uiTokens.space.panel}));
+  }
+  ${terminalPartRefs.root}[data-host-edge="bleed-inline"] :is(${terminalPartRefs.header}, ${terminalPartRefs.body}, ${terminalPartRefs.feedback}) {
+    padding-inline: var(--host-inset-inline, ${uiTokens.space.panel});
+  }
+
   @media (pointer: coarse) {
     ${terminalPartRefs.actions}[data-slot],
     ${terminalPartRefs.toggle}[data-slot] {

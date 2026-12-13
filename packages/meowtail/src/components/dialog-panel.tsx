@@ -1,10 +1,14 @@
 import { composePartRef, h, type Child, type Props, type Context } from "meowjsx";
 import { PageFrame } from "./page-frame";
+import { HostContext, hostEdgeSignal, type HostEdge } from "../shared/host-context";
+import type { MaybeSignal } from "meowjsx/signal";
 
 export interface DialogPanelProps extends Props {
   as?: never;
   render?: (props: Props) => Child;
   header?: never;
+  /** Live edge contract for tables, groups and terminals in the panel body. */
+  edge?: MaybeSignal<HostEdge>;
   className?: Props["className"];
 }
 
@@ -13,13 +17,17 @@ export interface DialogPanelProps extends Props {
  * them for a header that stays in place while the body scrolls.
  */
 export function DialogPanel(
-  { render, children, ref, ...props }: DialogPanelProps,
+  { render, children, edge = "contained", ref, ...props }: DialogPanelProps,
   context: Context<typeof DialogPanel>,
 ) {
   const bindings: Props = {
     ...props,
     ref: [composePartRef(context.parts.root), ref],
-    children: h(PageFrame, { variant: "workspace", scrollOwner: "layout" }, children),
+    children: (
+      <HostContext.Provider value={hostEdgeSignal(edge)}>
+        {h(PageFrame, { variant: "workspace", scrollOwner: "layout" }, children)}
+      </HostContext.Provider>
+    ),
   };
   return render ? render(bindings) : <div {...bindings} />;
 }

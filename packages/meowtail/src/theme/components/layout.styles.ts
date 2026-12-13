@@ -16,6 +16,10 @@ export const layoutStyles = css`
 :where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}, ${containerPartRefs.root}) {
   box-sizing: border-box;
 }
+:where(${inlinePartRefs.root}, ${gridPartRefs.root}) {
+  --host-inset-block: 0;
+  --host-inset-inline: 0;
+}
 :where(${stackPartRefs.root}, ${inlinePartRefs.root}, ${gridPartRefs.root}, ${containerPartRefs.root}) > * {
   min-width: 0;
 }

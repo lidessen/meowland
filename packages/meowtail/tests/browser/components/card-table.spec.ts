@@ -124,7 +124,7 @@ test("changing the table frame keeps selection, sort and keyboard targets", asyn
   expect(await scroll.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);
 });
 
-test("the shared frame stops at a wrapper, embedded card or cell", async ({ page }) => {
+test("the shared frame crosses Stack but stops at an embedded card or cell", async ({ page }) => {
   await page.goto("/canvas.html?story=card-table-boundaries&embedded=1");
   const table = (name: string) => page.getByRole("table", { name, exact: true });
   for (const name of [
@@ -139,7 +139,8 @@ test("the shared frame stops at a wrapper, embedded card or cell", async ({ page
     const border = await table(name).evaluate((el) =>
       parseFloat(getComputedStyle(el.parentElement!).borderInlineStartWidth),
     );
-    if (name === "Nested surface" || name === "Inspections") expect(border).toBe(0);
+    if (name === "Wrapped" || name === "Nested surface" || name === "Inspections")
+      expect(border).toBe(0);
     else expect(border).toBeGreaterThan(0);
   }
   const cell = table("Inside a cell").getByRole("cell");

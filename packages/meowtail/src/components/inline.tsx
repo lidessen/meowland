@@ -2,6 +2,7 @@ import { defineStyleProps } from "meowcss/meowjsx";
 import { composePartRef, h, type Context, type Props } from "meowjsx";
 import { layoutOptions, justifyStyle, type LayoutProps } from "./layout-types";
 import { layoutStyle } from "../shared/layout-style";
+import { containedHost } from "../shared/host-context";
 
 export interface InlineProps extends LayoutProps {
   wrap?: boolean;
@@ -21,7 +22,7 @@ export function Inline(
 ) {
   const bindings: Props = {
     ...props,
-    children,
+    children: containedHost(children),
     ref: [composePartRef(context.parts.root), ref],
     style: layoutStyle(props.style, {
       display: "flex",

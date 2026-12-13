@@ -89,7 +89,9 @@ export const tabsStyles = css`
     outline-offset: -2px;
   }
   ${tabsPartRefs.panel} {
-    padding-block: ${uiTokens.space.section};
+    --host-inset-block: ${uiTokens.space.section};
+    --host-inset-inline: 0;
+    padding: var(--host-inset-block) var(--host-inset-inline);
     overflow-wrap: anywhere;
   }
   ${tabsPartRefs.panel}[hidden] {

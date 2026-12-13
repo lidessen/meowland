@@ -34,3 +34,32 @@ test("Table can veto mixed selection and sort, then accept delayed controlled ch
   await expect(page.locator("#table-sort-event")).toHaveText("sort-press:keyboard");
   await expect(sort.locator("xpath=ancestor::th")).toHaveAttribute("aria-sort", "descending");
 });
+
+test("the stacked table keeps cells, labels and no horizontal overflow", async ({ page }) => {
+  await page.setViewportSize({ width: 960, height: 700 });
+  await page.goto("/canvas.html?story=table-stack&embedded=1");
+  await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+  const table = page.getByRole("table", { name: "Workspace files" });
+  await expect(table).toBeVisible();
+  await table.getByRole("checkbox", { name: "Select alpha.md" }).focus();
+  await page.setViewportSize({ width: 375, height: 700 });
+  // Below the columns' combined minimum the same DOM reflows into labeled rows.
+  await expect(page.locator('[data-slot="table"][data-narrow="true"]')).toHaveCount(1);
+  await expect(table).toBeVisible();
+  const row = table.locator("tbody tr").filter({ hasText: "alpha.md" });
+  await expect(row.getByRole("checkbox", { name: "Select alpha.md" })).toBeFocused();
+  for (const label of ["Name", "Kind", "Size"]) {
+    const cell = row.locator(`td[data-label="${label}"]`);
+    await expect(cell).toHaveCSS("display", "grid");
+  }
+  const scroller = page.locator('[data-slot="table-scroller"]');
+  expect(await scroller.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(
+    await scroller.evaluate((el) => el.clientWidth),
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  // Back to the wide layout, nothing was remounted or lost.
+  await page.setViewportSize({ width: 960, height: 700 });
+  await expect(page.locator('[data-slot="table"][data-narrow="true"]')).toHaveCount(0);
+  await expect(row.getByRole("checkbox", { name: "Select alpha.md" })).toBeFocused();
+  await expect(table.getByRole("columnheader", { name: "Kind" })).toBeVisible();
+});

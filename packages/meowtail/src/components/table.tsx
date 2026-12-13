@@ -95,6 +95,16 @@ export interface TableProps extends Props {
     details: ChangeDetails<TableSelectedChangeReason>,
   ) => void;
   selectable?: boolean;
+  /**
+   * Behavior when the content no longer fits the container. `scroll-inline`
+   * (default) keeps the columns and scrolls horizontally. `stack` reflows the
+   * same cells into labeled rows whenever the container width drops below the
+   * columns' combined minimum, on the single mounted DOM: no cell is remounted,
+   * so selection, sort, focus, IME and in-cell inputs survive the transition.
+   * Like `columns`, the choice is fixed for the mount; a Signal may still swap
+   * the two behaviors, and `stack` inherits `columns` mount-time fixity.
+   */
+  narrow?: MaybeSignal<"scroll-inline" | "stack">;
   controller?: TableController;
   /** Live accessible names for the selection checkboxes and the resize handles. */
   labels?: MaybeSignal<TableLabels>;
@@ -132,6 +142,7 @@ export function Table(
     defaultSelected = [],
     onSelectedChange,
     selectable = false,
+    narrow,
     controller,
     labels,
     className,
@@ -266,6 +277,47 @@ export function Table(
     () =>
       `${columns.reduce((sum, column) => sum + columnWidth(column), selectable ? selectColumnWidth : 0)}px`,
   );
+  const stackThreshold = () =>
+    columns.reduce((sum, column) => sum + columnWidth(column), selectable ? selectColumnWidth : 0);
+  /*
+   * narrow="stack" flips below a content-derived threshold: the same sum the
+   * table paints as its minimum width, so stacking starts exactly when the
+   * columns would no longer fit. A zero contentRect means the element is not
+   * laid out yet and is ignored.
+   */
+  const stackNarrow = derived(() => (unwrap(narrow) ?? "scroll-inline") === "stack");
+  const belowThreshold = signal(false);
+  let narrowElement: HTMLElement | undefined;
+  let narrowObserver: ResizeObserver | undefined;
+  const syncNarrowObserver = () => {
+    if (!stackNarrow.value) {
+      narrowObserver?.disconnect();
+      narrowObserver = undefined;
+      belowThreshold.value = false;
+      return;
+    }
+    if (narrowObserver || !narrowElement) return;
+    const view = narrowElement.ownerDocument.defaultView;
+    if (!view?.ResizeObserver) return;
+    const observer = new view.ResizeObserver((entries) => {
+      const width = entries.at(-1)?.contentRect.width ?? narrowElement?.clientWidth ?? 0;
+      if (!(width > 0)) return;
+      // Apply outside the observer's delivery: the reflow must not feed back into it.
+      view.requestAnimationFrame(() => {
+        if (narrowObserver !== observer) return;
+        belowThreshold.value = width < stackThreshold();
+      });
+    });
+    observer.observe(narrowElement);
+    narrowObserver = observer;
+  };
+  // Re-runs when `narrow` is a live Signal; the ref below starts the first run after mount.
+  context.effect(() => {
+    syncNarrowObserver();
+  });
+  const narrowActive = derived(() =>
+    stackNarrow.value && belowThreshold.value ? "true" : undefined,
+  );
   const headerCell = (column: TableColumn) => {
     const origin = createActivationOrigin();
     const heading = column.sortable ? (
@@ -345,6 +397,7 @@ export function Table(
       {...props}
       className={className}
       data-host-edge={hostEdge}
+      data-narrow={narrowActive}
       ref={[
         context.parts.root,
         (root: HTMLElement) =>
@@ -356,7 +409,21 @@ export function Table(
       ]}
     >
       {
-        <div ref={[context.parts.scroller]}>
+        <div
+          ref={[
+            context.parts.scroller,
+            (element: HTMLElement) => {
+              narrowElement = element;
+              syncNarrowObserver();
+              return () => {
+                narrowElement = undefined;
+                narrowObserver?.disconnect();
+                narrowObserver = undefined;
+                belowThreshold.value = false;
+              };
+            },
+          ]}
+        >
           {
             <table
               aria-label={ariaLabel}
@@ -463,7 +530,14 @@ export function Table(
                           </td>
                         ) : null}
                         {columns.map((column, index) => (
-                          <td data-align={column.align} ref={[context.parts.cell]}>
+                          <td
+                            data-align={column.align}
+                            /* The stacked reflow prints this beside the value; non-text headers stay out. */
+                            data-label={
+                              typeof column.header === "string" ? column.header : undefined
+                            }
+                            ref={[context.parts.cell]}
+                          >
                             {containedHost(derived(() => row.value.cells[index]))}
                           </td>
                         ))}

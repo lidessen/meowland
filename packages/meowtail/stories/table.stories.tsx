@@ -155,6 +155,50 @@ export const TableCardStory = defineStory({
   },
 });
 
+export const TableStackStory = defineStory({
+  id: "table-stack",
+  title: "Table · Stack when narrow",
+  component: "Table",
+  group: "Records and surfaces",
+  groupOrder: 60,
+  variant: "narrow=stack",
+  description:
+    'narrow="stack" reflows the same cells into labeled rows when the container drops below the columns\' combined minimum. The single DOM keeps every cell mounted, so selection, sort, focus and drafts survive the transition.',
+  covers: ["Table narrow stack"],
+  render: () => {
+    const sort = signal<TableSort | undefined>(undefined);
+    const selected = signal<readonly string[]>(["alpha"]);
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Workspace files</CardTitle>
+        </CardHeader>
+        <CardContent edge="shared">
+          <Table
+            aria-label="Workspace files"
+            narrow="stack"
+            selectable
+            columns={[
+              { id: "name", header: "Name", sortable: true, width: 180 },
+              { id: "kind", header: "Kind", sortable: true, width: 140 },
+              { id: "size", header: "Size", sortable: true, align: "end", width: 100 },
+            ]}
+            rows={mapSignal(sort, rowsFor)}
+            sort={sort}
+            onSortChange={(next) => {
+              sort.value = next;
+            }}
+            selected={selected}
+            onSelectedChange={(ids) => {
+              selected.value = ids;
+            }}
+          />
+        </CardContent>
+      </Card>
+    );
+  },
+});
+
 export const TableRequestsStory = defineStory({
   id: "table-change-requests",
   title: "Table · Change requests",

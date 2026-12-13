@@ -40,7 +40,7 @@ test("the card owns the table edges while the first and last values follow its r
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
 });
 
-test("the order summary keeps card gutters and shows every field when the table stops fitting", async ({
+test("the order summary keeps card gutters and stacks in place when the table stops fitting", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 960, height: 820 });
@@ -62,17 +62,26 @@ test("the order summary keeps card gutters and shows every field when the table 
   await page.mouse.up();
   expect((await customer.boundingBox())!.width).toBeCloseTo(width + 24, 0);
   await page.setViewportSize({ width: 375, height: 800 });
-  const list = page.getByRole("list", { name: "Recent orders" });
-  await expect(table).toBeHidden();
-  await expect(list.getByRole("listitem")).toHaveCount(5);
-  const row = list.getByRole("listitem").filter({ hasText: "Tomas Lindqvist" });
+  // The same table reflows into stacked rows; the wide layout returns afterwards.
+  await expect(card.locator('[data-slot="table"][data-narrow="true"]')).toHaveCount(1);
+  await expect(table).toBeVisible();
+  await expect(table.locator("tbody tr")).toHaveCount(5);
+  const row = table.locator("tbody tr").filter({ hasText: "Tomas Lindqvist" });
   for (const value of ["#5127", "Shipping", "$62.50"])
     await expect(row.getByText(value)).toBeVisible();
-  expect(await list.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(
-    (await list.boundingBox())!.width,
+  expect(
+    await row
+      .locator("td")
+      .nth(1)
+      .evaluate((el) => getComputedStyle(el, "::before").content),
+  ).toBe('"Customer"');
+  const scroller = card.locator('[data-slot="table-scroller"]');
+  expect(await scroller.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(
+    (await scroller.boundingBox())!.width,
   );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
   await page.setViewportSize({ width: 960, height: 820 });
-  await expect(list).toBeHidden();
+  await expect(card.locator('[data-slot="table"][data-narrow="true"]')).toHaveCount(0);
   expect((await customer.boundingBox())!.width).toBeCloseTo(width + 24, 0);
 });
 

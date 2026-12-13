@@ -215,6 +215,69 @@ export const tableStyles = css`
       }
     }
   }
+  /* Single-DOM stacked reflow for narrow="stack": every cell stays mounted, so
+     selection, sort, focus, IME and in-cell inputs survive the width transition.
+     The block comes last so it can reset the edge-mode geometry above. */
+  ${part("root")}[data-narrow="true"] {
+    & > ${part("scroller")} > ${part("table")} {
+      display: block;
+      min-width: 0;
+    }
+    /* Screen readers keep the columns; the geometry leaves the flow. */
+    & > ${part("scroller")} > ${part("table")} > ${part("header")} {
+      display: block;
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    & > ${part("scroller")} > ${part("table")} > ${part("body")} {
+      display: block;
+    }
+    & > ${part("scroller")} > ${part("table")} > ${part("body")} > ${part("row")} {
+      display: block;
+      & + ${part("row")} {
+        border-top: ${uiTokens.line.width} solid ${uiTokens.line.divider};
+      }
+    }
+    & > ${part("scroller")} > ${part("table")} > ${part("body")} > ${part("row")} > ${part("cell")} {
+      /* The row owns the divider in stacked mode. */
+      border-top: 0;
+    }
+    & > ${part("scroller")} > ${part("table")} > ${part("body")} > ${part("row")} > ${part("cell")}[data-label] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: ${uiTokens.space.group};
+      align-items: baseline;
+    }
+    & > ${part("scroller")} > ${part("table")} > ${part("body")} > ${part("row")} > ${part("cell")}[data-label]::before {
+      content: attr(data-label);
+      color: ${uiTokens.ink.tertiary};
+      font-size: ${uiTokens.type.caption};
+    }
+    & > ${part("scroller")} > ${part("table")} > ${part("body")} > ${part("row")} > ${part("cell")}[data-table-select] {
+      display: block;
+      width: auto;
+      & ${part("select")} {
+        justify-items: start;
+      }
+    }
+    /* The edge modes round the outer corners of a floating row; the stacked band
+       sits between dividers, so it stays square. */
+    & > ${part("scroller")} > ${part("table")} > ${part("body")} > ${part("row")}:is(:hover, [data-selected="true"]) {
+      & > ${part("cell")}:first-child {
+        border-start-start-radius: 0;
+        border-end-start-radius: 0;
+      }
+      & > ${part("cell")}:last-child {
+        border-start-end-radius: 0;
+        border-end-end-radius: 0;
+      }
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     ${part("body")} > ${part("row")} > ${part("cell")},
     ${part("resize")}::after {

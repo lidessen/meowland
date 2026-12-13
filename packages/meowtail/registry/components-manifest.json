@@ -7198,6 +7198,8 @@
     "dataAttributes": [
       "data-align",
       "data-host-edge",
+      "data-label",
+      "data-narrow",
       "data-row-id",
       "data-selected",
       "data-table-select"
@@ -7267,6 +7269,13 @@
         "liveness": "unknown"
       },
       {
+        "name": "narrow",
+        "type": "MaybeSignal<\"scroll-inline\" | \"stack\">",
+        "optional": true,
+        "description": "Behavior when the content no longer fits the container. `scroll-inline` (default) keeps the columns and scrolls horizontally. `stack` reflows the same cells into labeled rows whenever the container width drops below the columns' combined minimum, on the single mounted DOM: no cell is remounted, so selection, sort, focus, IME and in-cell inputs survive the transition. Like `columns`, the choice is fixed for the mount; a Signal may still swap the two behaviors, and `stack` inherits `columns` mount-time fixity.",
+        "liveness": "signal"
+      },
+      {
         "name": "controller",
         "type": "TableController",
         "optional": true,
@@ -7298,7 +7307,7 @@
         "action": "Toggle selection with a focused row or header checkbox in multiple selection mode."
       }
     ],
-    "examples": ["data-table", "table-card", "table-change-requests"]
+    "examples": ["data-table", "table-card", "table-stack", "table-change-requests"]
   },
   {
     "name": "tabs",

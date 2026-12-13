@@ -1,5 +1,4 @@
 import { h } from "meowjsx";
-import { derived, signal } from "meowjsx/signal";
 import {
   Button,
   Card,
@@ -11,14 +10,12 @@ import {
   Container,
   Grid,
   Icon,
-  Inline,
   PageFrame,
   PageHeader,
   PageHeaderActions,
   PageHeaderCopy,
   PageHeaderDescription,
   PageHeaderTitle,
-  Separator,
   Stack,
   Stat,
   StatDetail,
@@ -26,7 +23,6 @@ import {
   StatValue,
   Status,
   Table,
-  Text,
   type TableRow,
 } from "meowtail";
 
@@ -64,61 +60,25 @@ const rows: TableRow[] = orders.map((order) => ({
   ],
 }));
 
-const orderWidth = 124;
-const detailWidth = 160;
-
 function RecentOrders() {
-  const compact = signal(false);
-  const observe = (host: HTMLElement) => {
-    const view = host.ownerDocument.defaultView;
-    if (!view?.ResizeObserver) return;
-    const observer = new view.ResizeObserver(([entry]) => {
-      if (entry?.contentRect.width)
-        compact.value = entry.contentRect.width < orderWidth + 3 * detailWidth;
-    });
-    observer.observe(host);
-    return () => observer.disconnect();
-  };
   return (
     <Card>
       <CardHeader>
         <CardTitle>Recent orders</CardTitle>
         <CardDescription>The five latest orders across all channels.</CardDescription>
       </CardHeader>
-      <CardContent edge="shared" ref={observe}>
+      <CardContent edge="shared">
         <Table
-          hidden={compact}
           aria-label="Recent orders"
+          narrow="stack"
           columns={[
-            { id: "order", header: "Order", width: orderWidth, minWidth: 88 },
-            { id: "customer", header: "Customer", minWidth: detailWidth },
-            { id: "status", header: "Status", minWidth: detailWidth },
-            { id: "total", header: "Total", align: "end", minWidth: detailWidth },
+            { id: "order", header: "Order", width: 124, minWidth: 88 },
+            { id: "customer", header: "Customer", minWidth: 160 },
+            { id: "status", header: "Status", minWidth: 160 },
+            { id: "total", header: "Total", align: "end", minWidth: 160 },
           ]}
           rows={rows}
         />
-        <Stack
-          gap="group"
-          role="list"
-          aria-label="Recent orders"
-          hidden={derived(() => !compact.value)}
-        >
-          {orders.map((order, index) => (
-            <Stack gap="group" role="listitem">
-              {index ? <Separator aria-hidden="true" /> : null}
-              <Inline justify="between" gap="group" wrap={false}>
-                <Stack gap="none">
-                  <Text variant="label">{order.customer}</Text>
-                  <Text variant="caption">{order.id}</Text>
-                </Stack>
-                <Stack gap="none" align="end">
-                  <Text variant="label">{order.total}</Text>
-                  <Status status={order.status}>{order.label}</Status>
-                </Stack>
-              </Inline>
-            </Stack>
-          ))}
-        </Stack>
       </CardContent>
     </Card>
   );

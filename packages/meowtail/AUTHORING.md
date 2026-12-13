@@ -187,7 +187,7 @@ and dividers stop at the reading area. The card supplies the only frame.
 ```text
 Card > CardContent > Table
   frame=shared paint=contained
-  width=fill narrow=scroll-inline
+  width=fill narrow=stack
 ```
 
 ```tsx
@@ -196,7 +196,7 @@ Card > CardContent > Table
     <CardTitle>Recent orders</CardTitle>
   </CardHeader>
   <CardContent edge="shared">
-    <Table aria-label="Recent orders" columns={columns} rows={rows} />
+    <Table aria-label="Recent orders" narrow="stack" columns={columns} rows={rows} />
   </CardContent>
 </Card>
 ```
@@ -219,10 +219,19 @@ and `--host-inset-inline`; bleeding consumers use the inline value for both thei
 and first/last content alignment. The theme uses `radius.row` for shared table header and
 highlight corners. Changing the edge Signal preserves sort, selection and resized columns.
 
-The table owns horizontal scrolling and sticky headings. When all values must remain
-visible at once, the host can provide a narrow layout. Recent orders groups each customer
-with the order number, amount and status when four columns no longer fit. Keep a table for
-tasks that require comparing columns or using its controls.
+The table owns horizontal scrolling and sticky headings. When every value must stay
+visible at once, pass `narrow="stack"`: below the columns' combined minimum the same
+cells reflow into labeled rows, each value beside its `data-label` header, and the
+single DOM keeps every cell mounted so selection, sort, focus, IME and in-cell
+inputs survive the transition. Recent orders does this inside a shared card when
+four columns no longer fit. Keep a table for tasks that require comparing columns
+or using its controls.
+
+```tsx
+<CardContent edge="shared">
+  <Table aria-label="Recent orders" narrow="stack" columns={columns} rows={rows} />
+</CardContent>
+```
 
 ### Density and reading insets
 

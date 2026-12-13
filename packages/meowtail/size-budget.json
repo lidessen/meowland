@@ -5,7 +5,7 @@
       "lazy": 497500
     },
     "meowtail/components": {
-      "initial": 139300,
+      "initial": 139400,
       "lazy": 497500
     },
     "meowtail/chat": {
@@ -19,14 +19,14 @@
       "initial": 114000
     },
     "meowtail/registry": {
-      "initial": 136600,
+      "initial": 136800,
       "lazy": 497500
     },
     "meowtail/components-manifest.json": {
-      "initial": 36700
+      "initial": 36900
     },
     "meowtail/theme": {
-      "initial": 67000
+      "initial": 67100
     },
     "meowtail/web": {
       "initial": 7900,
@@ -43,7 +43,7 @@
       "initial": 10300
     },
     "consumer:Button+core theme": {
-      "initial": 58700
+      "initial": 58800
     }
   }
 }

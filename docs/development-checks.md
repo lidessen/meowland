@@ -24,18 +24,20 @@ On 2026-10-16, versions were cross-checked against the official npm registry met
 
 ## Local commands and scope
 
-| Command                     | Scope and purpose                                                                                                                                                                                                                 |
-| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `bun run lint`              | Oxlint correctness rules and default plugins covering source, unit tests, browser specs, examples, scripts, and TS config; warnings also fail                                                                                     |
-| `bun run lint:fix`          | Plain `--fix` for the same rules; suggestions and dangerous fixes are not enabled, and the diff still needs review after changes                                                                                                  |
-| `bun run format:check`      | Oxfmt checks supported source, docs, and config; does not write files                                                                                                                                                             |
-| `bun run format`            | Oxfmt writes formatting; for local tasks prefer passing the exact paths changed this time, to avoid overwriting other authors' WIP                                                                                                |
-| `bun run typecheck`         | Production entry points, JSX and CSS platform environments, public-type cases, Meowtail tests, stories, prototypes and Blocks, root scripts, examples, and the Showcase and docs apps                                             |
-| `bun run test`              | JSX/CSS/UI/Slides unit tests, Slides MDX/build tool tests, Book's Bun/unit tests and lifecycle, Press unit tests, and root project script unit tests; `.spec.ts(x)` browser scenarios use Playwright separately                   |
-| `bun run test:presentation` | Standalone browser contract for presentation components, including cross-slide signals, Reveal, activity permission, media, and cleanup; uses a dedicated local server and does not mix in the Meowbook component showcase config |
-| `bun run check`             | Runs format:check → lint → typecheck → test in order; stops at the first failing step                                                                                                                                             |
-| `bun run build`             | Builds ESM and declarations plus necessary resources for the six packages; cleans and updates each package's dist; does not publish                                                                                               |
-| `bun run pack`              | Packs the current dist into local tarballs; does not build automatically and does not imply installed-state or browser acceptance                                                                                                 |
+| Command                     | Scope and purpose                                                                                                                                                                                                                                   |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bun run lint`              | Oxlint correctness rules and default plugins covering source, unit tests, browser specs, examples, scripts, and TS config; warnings also fail                                                                                                       |
+| `bun run lint:fix`          | Plain `--fix` for the same rules; suggestions and dangerous fixes are not enabled, and the diff still needs review after changes                                                                                                                    |
+| `bun run format:check`      | Oxfmt checks supported source, docs, and config; does not write files                                                                                                                                                                               |
+| `bun run format`            | Oxfmt writes formatting; for local tasks prefer passing the exact paths changed this time, to avoid overwriting other authors' WIP                                                                                                                  |
+| `bun run typecheck`         | Production entry points, JSX and CSS platform environments, public-type cases, Meowtail tests, stories, prototypes and Blocks, root scripts, examples, and the Showcase and docs apps; uses native `bun check` on Bun 1.5.0+ and `tsc` on older Bun |
+| `bun run typecheck:tsc`     | Same scope with TypeScript 7 `tsc` forced; the authoritative fallback and defense retained for release and older Bun                                                                                                                                |
+| `bun run typecheck:bun`     | Same scope with native `bun check` forced; refuses Bun older than 1.5.0                                                                                                                                                                             |
+| `bun run test`              | JSX/CSS/UI/Slides unit tests, Slides MDX/build tool tests, Book's Bun/unit tests and lifecycle, Press unit tests, and root project script unit tests; `.spec.ts(x)` browser scenarios use Playwright separately                                     |
+| `bun run test:presentation` | Standalone browser contract for presentation components, including cross-slide signals, Reveal, activity permission, media, and cleanup; uses a dedicated local server and does not mix in the Meowbook component showcase config                   |
+| `bun run check`             | Runs format:check → lint → typecheck → test in order; stops at the first failing step                                                                                                                                                               |
+| `bun run build`             | Builds ESM and declarations plus necessary resources for the six packages; cleans and updates each package's dist; does not publish                                                                                                                 |
+| `bun run pack`              | Packs the current dist into local tarballs; does not build automatically and does not imply installed-state or browser acceptance                                                                                                                   |
 
 Checks exclude `node_modules`, `dist`, `artifacts`, Playwright reports, test results, and Book-generated directories. The formatter additionally skips Bun-generated lockfiles and the preserved-as-is `packages/meowtail/THIRD_PARTY_NOTICES.md`; packages or test directories are not ignored wholesale just because historical source has warnings. The exact boundaries are in `.oxlintrc.json` and `.oxfmtrc.json`.
 
@@ -69,4 +71,56 @@ First distinguish real defects, type expression, and tool-environment difference
 
 Check results should state the input version, actual command, and exit status. Format, lint, types, unit tests, browser observations, installed-state consumption, and official release are reported separately. When check scripts or CI themselves change, plant format, lint, type, or assertion errors in an isolated copy and verify the corresponding command returns non-zero; negative cases are not left in product source, and no production branch or persistent state is added for them.
 
-Official behavior references: [Oxlint config](https://oxc.rs/docs/guide/usage/linter/config), [Oxlint CLI](https://oxc.rs/docs/guide/usage/linter/cli), [Oxfmt config](https://oxc.rs/docs/guide/usage/formatter/config).
+## Bun 1.5 check and build evaluation
+
+Measured on macOS arm64 (Darwin 27.2.0) with Bun 1.5.0 (`9749a871a`), TypeScript 7.0.2, and a warm filesystem cache; no persistent incremental cache was enabled for either checker. On the baseline `e7ca7cce`, `bun run build` took 1.18 s and `bun run typecheck` passed. `bun run check` passed format, lint and typecheck, then failed two Meowpress output snapshots because Bun 1.5's CSS minifier changed the generated stylesheet content hash (`chunk-rb8ft3vb.css` to `chunk-qahr20qa.css`); the same snapshot test passes under Bun 1.4.2, so this is a Bun-version baseline difference rather than a source regression. No asynchronous assertion required an `await` change. `scripts/size-budget.ts` reported `consumer:Button+core theme` at 58909 / 58800 gzip bytes under Bun 1.5.0, while the same build measured 58714 / 58800 under Bun 1.4.2, another Bun-version bundler difference. The Showcase and docs scripts call `packages/meowbook/dist/src/cli.js` directly because a fresh `bun install --frozen-lockfile` before the first build did not create the `node_modules/.bin/meowbook` link under Bun 1.5.0 until a later install.
+
+Native `bun check` was compared with the current `tsc` command on every type-checking entry: `bun node_modules/typescript/bin/tsc -p <config>` (with `--noEmit` for `tsconfig.build.json`) and `bun check --no-script -p <config>`. Each value is the median wall time of five interleaved runs after one warmup run. All commands exited 0 with zero diagnostics.
+
+| Config / command                                 | tsc ms | Bun check ms | Speedup |
+| ------------------------------------------------ | -----: | -----------: | ------: |
+| `tsconfig.scripts.json`                          |   65.6 |         36.0 |   1.82× |
+| `packages/meowjsx/tsconfig.core.json`            |   31.6 |         14.0 |   2.26× |
+| `packages/meowjsx/tsconfig.renderer.json`        |   26.4 |         12.6 |   2.10× |
+| `packages/meowjsx/tsconfig.web.json`             |   65.3 |         20.6 |   3.17× |
+| `packages/meowjsx/tsconfig.web-automatic.json`   |   68.0 |         21.6 |   3.15× |
+| `packages/meowjsx/tsconfig.json`                 |   46.4 |         19.4 |   2.40× |
+| `packages/meowcss/tsconfig.core.json`            |   22.6 |         11.6 |   1.95× |
+| `packages/meowcss/tsconfig.types.json`           |   25.0 |         11.4 |   2.18× |
+| `packages/meowtail/tsconfig.json`                |  343.9 |         87.6 |   3.93× |
+| `packages/meowtail/tsconfig.types.json`          |  221.9 |         59.4 |   3.74× |
+| `packages/meowtail/tsconfig.build.json`          |  254.6 |         48.7 |   5.23× |
+| `packages/meowslides/tsconfig.json`              |   91.3 |         40.2 |   2.27× |
+| `packages/meowslides/tsconfig.types.json`        |  119.1 |         45.0 |   2.64× |
+| `packages/meowslides/tsconfig.build.json`        |   70.6 |         35.1 |   2.01× |
+| `packages/meowbook/tsconfig.json`                |  123.2 |         38.9 |   3.17× |
+| `packages/meowbook/tsconfig.build.json`          |  102.0 |         36.9 |   2.77× |
+| `packages/meowpress/tsconfig.json`               |   88.2 |         46.1 |   1.91× |
+| `packages/meowpress/tsconfig.build.json`         |   80.9 |         37.5 |   2.16× |
+| `packages/meowjsx/tsconfig.build.json`           |   81.9 |         28.8 |   2.84× |
+| `packages/meowcss/tsconfig.build.json`           |   43.8 |         17.6 |   2.49× |
+| `examples/browser/tsconfig.json`                 |  121.2 |         43.1 |   2.81× |
+| `examples/presentation/tsconfig.json`            |   42.2 |         18.9 |   2.24× |
+| `examples/image-loading/tsconfig.json`           |   55.9 |         32.9 |   1.70× |
+| `examples/sunshine-welcome/tsconfig.json`        |   51.3 |         29.8 |   1.72× |
+| `examples/protecting-pandas/tsconfig.json`       |   54.8 |         29.8 |   1.84× |
+| `examples/image-loading/tests/tsconfig.json`     |   46.1 |         21.5 |   2.14× |
+| `examples/sunshine-welcome/tests/tsconfig.json`  |   87.1 |         29.9 |   2.91× |
+| `examples/protecting-pandas/tests/tsconfig.json` |   67.1 |         20.4 |   3.30× |
+| `apps/showcase/tsconfig.json`                    |   46.1 |         24.1 |   1.91× |
+| `apps/docs/tsconfig.json`                        |   87.8 |         43.9 |   2.00× |
+| `bun run typecheck:tsc` / `bun run typecheck`    | 2531.9 |        923.9 |   2.74× |
+
+The last row compares the full 22-config root `typecheck` command with five interleaved runs under the same conditions. Diagnostic parity was checked on all 30 configurations with planted errors in an isolated copy: TS2304, TS2307, TS2322, TS2339, TS2584, TS2578, TS2741, TS2874, TS7006, TS1039 (including `skipLibCheck: false` and `true`), and TS2882 under `noUncheckedSideEffectImports` produced identical normalized file/line/column/code/text lines and matching non-zero exit codes. `scripts/typecheck.ts` therefore selects native `bun check` on Bun 1.5.0+, keeps `tsc` for the pinned Bun 1.4.4 (including CI), and keeps `bun run typecheck:tsc` as the explicit fallback; production builds still use `tsc` for emission and declaration checking.
+
+`bun build --dts` and `bun build --library` were also compared on representative packages via real artifacts and three-run medians; the current `scripts/build.ts --package <name>` path stays:
+
+| Package  |                           Current build |                           Bun `--dts` |                         Bun `--library` | Decision reason                                                                                                                                                                                                                           |
+| -------- | --------------------------------------: | ------------------------------------: | --------------------------------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| meowcss  |    54.7 ms (14 JS, 14 `.d.ts`, 53.5 KB) |            22.6 ms (4 JS, 14 `.d.ts`) |                                 66.0 ms | `--dts --no-bundle` emits only entry JS with extensionless imports to missing internal modules; `--dts` adds a bundled `index.js` and `.aot.ts`; layout and exports differ                                                                |
+| meowjsx  |            106.3 ms (34 JS, 34 `.d.ts`) |           31.7 ms (11 JS, 31 `.d.ts`) |                                158.0 ms | `--dts` omits internal JS modules and 3 declarations and keeps extensionless imports; `--library` generates wrong export keys (`./src` instead of `.`) and a consumer typecheck fails with TS2307 for `meowjsx` and `meowjsx/signal`      |
+| meowtail | 443.8 ms (391 JS, 391 `.d.ts`, 2.11 MB) | 1541.5 ms (1 bundled JS, 245 `.d.ts`) | 1086.3 ms (10 JS, 389 `.d.ts`, 4.15 MB) | `--dts` drops subpath files and emits no per-module JS; `--library` duplicates internal modules across five bundles (`createMeowtail`, `readPopupAnchor`), drops the `./components-manifest.json` export, and flattens the package layout |
+
+The current tsconfig emits no sourcemaps, so neither migration preserves or adds one; Bun `--library` also warns about type errors in its generated `.aot.ts` on clean sources. Because neither Bun output preserves the per-module `dist/src` layout, extension-complete ESM specifiers, CSS template compaction, copied resources, or the public export map, no Bun bundler migration is adopted.
+
+Official behavior references: [Oxlint config](https://oxc.rs/docs/guide/usage/linter/config), [Oxlint CLI](https://oxc.rs/docs/guide/usage/linter/cli), [Oxfmt config](https://oxfmt.dev/docs/guide/usage/formatter/config), [Bun check](https://bun.com/docs/runtime/check).

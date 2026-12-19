@@ -9,6 +9,29 @@ const selected = process.argv.indexOf("--package");
 const packages = selected < 0 ? allPackages : [process.argv[selected + 1]!];
 if (packages.some((name) => !allPackages.includes(name))) throw new Error("Unknown package");
 const checking = process.argv.includes("--check");
+const nativeCheck = process.argv.includes("--bun");
+
+if (nativeCheck && !checking) throw new Error("--bun requires --check");
+if (nativeCheck && !supportsNativeCheck()) throw new Error("bun check requires Bun 1.5.0 or newer");
+
+function supportsNativeCheck(): boolean {
+  const [major = 0, minor = 0] = Bun.version.split(".").map(Number);
+  return major > 1 || (major === 1 && minor >= 5);
+}
+
+async function checkProject(config: string, message: string, noEmit = false): Promise<void> {
+  const command = nativeCheck
+    ? [process.execPath, "check", "--no-script", "-p", config]
+    : [
+        process.execPath,
+        join(root, "node_modules/typescript/bin/tsc"),
+        "-p",
+        config,
+        ...(noEmit ? ["--noEmit"] : []),
+      ];
+  const child = Bun.spawn(command, { cwd: root, stdout: "inherit", stderr: "inherit" });
+  if ((await child.exited) !== 0) throw new Error(message);
+}
 
 async function files(directory: string): Promise<string[]> {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -29,29 +52,31 @@ if (checking && selected < 0) {
     "meowjsx/tsconfig.web.json",
     "meowcss/tsconfig.core.json",
   ]) {
-    const child = Bun.spawn(
-      ["bun", join(root, "node_modules/typescript/bin/tsc"), "-p", join(root, "packages", config)],
-      { cwd: root, stdout: "inherit", stderr: "inherit" },
-    );
-    if ((await child.exited) !== 0) throw new Error(config + " environment check failed");
+    await checkProject(join(root, "packages", config), config + " environment check failed");
   }
 }
 
 for (const name of packages) {
   const directory = join(root, "packages", name);
   if (!checking) await rm(join(directory, "dist"), { recursive: true, force: true });
+  if (checking) {
+    await checkProject(
+      join(directory, "tsconfig.build.json"),
+      name + " TypeScript compilation failed",
+      true,
+    );
+    continue;
+  }
   const child = Bun.spawn(
     [
-      "bun",
+      process.execPath,
       join(root, "node_modules/typescript/bin/tsc"),
       "-p",
       join(directory, "tsconfig.build.json"),
-      ...(checking ? ["--noEmit"] : []),
     ],
     { cwd: root, stdout: "inherit", stderr: "inherit" },
   );
   if ((await child.exited) !== 0) throw new Error(name + " TypeScript compilation failed");
-  if (checking) continue;
   for (const source of await files(join(directory, "src"))) {
     if ([".ts", ".tsx"].includes(extname(source))) continue;
     const target = join(directory, "dist", source.slice(directory.length + 1));
@@ -77,15 +102,9 @@ for (const name of packages) {
 
 if (checking && selected < 0) {
   for (const name of ["meowcss", "meowtail", "meowslides"]) {
-    const child = Bun.spawn(
-      [
-        "bun",
-        join(root, "node_modules/typescript/bin/tsc"),
-        "-p",
-        join(root, "packages", name, "tsconfig.types.json"),
-      ],
-      { cwd: root, stdout: "inherit", stderr: "inherit" },
+    await checkProject(
+      join(root, "packages", name, "tsconfig.types.json"),
+      name + " public type contracts failed",
     );
-    if ((await child.exited) !== 0) throw new Error(name + " public type contracts failed");
   }
 }

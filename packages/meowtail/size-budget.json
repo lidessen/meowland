@@ -23,7 +23,7 @@
       "lazy": 497500
     },
     "meowtail/components-manifest.json": {
-      "initial": 36900
+      "initial": 37300
     },
     "meowtail/theme": {
       "initial": 67100
@@ -43,7 +43,7 @@
       "initial": 10300
     },
     "consumer:Button+core theme": {
-      "initial": 58800
+      "initial": 59000
     }
   }
 }

@@ -16,7 +16,7 @@ Status: current; commands follow the root `package.json`. Checks and fixes are s
 
 ## Installation and versions
 
-Use Bun 1.4.4; on first run or in CI, run `bun install --frozen-lockfile` first. Root dev dependencies pin Oxlint 1.88.0, Oxfmt 0.73.0, and TypeScript 7.0.2 exactly, and the resolution result is stored in the single `bun.lock`.
+Use Bun 1.5.0; on first run or in CI, run `bun install --frozen-lockfile` first. Root dev dependencies pin Oxlint 1.88.0, Oxfmt 0.73.0, and TypeScript 7.0.2 exactly, and the resolution result is stored in the single `bun.lock`.
 
 On a first check, run `bun run build` before `bun run check`. Cross-package public exports point at dist, and the existing typecheck and unit tests actually consume those entry points; after source or export changes, rebuild and do not let an old dist stand in for the current source. `check` itself never generates artifacts implicitly.
 
@@ -111,7 +111,7 @@ Native `bun check` was compared with the current `tsc` command on every type-che
 | `apps/docs/tsconfig.json`                        |   87.8 |         43.9 |   2.00× |
 | `bun run typecheck:tsc` / `bun run typecheck`    | 2531.9 |        923.9 |   2.74× |
 
-The last row compares the full 22-config root `typecheck` command with five interleaved runs under the same conditions. Diagnostic parity was checked on all 30 configurations with planted errors in an isolated copy: TS2304, TS2307, TS2322, TS2339, TS2584, TS2578, TS2741, TS2874, TS7006, TS1039 (including `skipLibCheck: false` and `true`), and TS2882 under `noUncheckedSideEffectImports` produced identical normalized file/line/column/code/text lines and matching non-zero exit codes. `scripts/typecheck.ts` therefore selects native `bun check` on Bun 1.5.0+, keeps `tsc` for the pinned Bun 1.4.4 (including CI), and keeps `bun run typecheck:tsc` as the explicit fallback; production builds still use `tsc` for emission and declaration checking.
+The last row compares the full 22-config root `typecheck` command with five interleaved runs under the same conditions. Diagnostic parity was checked on all 30 configurations with planted errors in an isolated copy: TS2304, TS2307, TS2322, TS2339, TS2584, TS2578, TS2741, TS2874, TS7006, TS1039 (including `skipLibCheck: false` and `true`), and TS2882 under `noUncheckedSideEffectImports` produced identical normalized file/line/column/code/text lines and matching non-zero exit codes. `scripts/typecheck.ts` therefore selects native `bun check` on Bun 1.5.0+ (including CI), keeps `tsc` on older Bun, and keeps `bun run typecheck:tsc` as the explicit fallback; production builds still use `tsc` for emission and declaration checking.
 
 `bun build --dts` and `bun build --library` were also compared on representative packages via real artifacts and three-run medians; the current `scripts/build.ts --package <name>` path stays:
 

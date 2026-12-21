@@ -1,54 +1,72 @@
 #!/usr/bin/env python3
-"""Warn when an edit leaves CJK Han characters in this English-only repository.
+"""Warn when an edit leaves CJK Han characters in this Tier A English-only repo.
 
-The hook is portable and fail-open: malformed input, missing files, binary
-files and paths outside the repository all produce `{}` and exit 0.
+Portable Agent Plugins 1.1.0 PostToolUse hook (fail-open): malformed input,
+non-edit tools, missing files, binary files, and paths outside the repository
+all produce `{}` and exit 0.
 """
 
 from __future__ import annotations
 
 import json
-import os
 import re
 import sys
+import unicodedata
 from pathlib import Path
 
-HAN_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
+REPO_NAME = "Meowland"
+WRITE_TOOLS = {
+    "edit_file",
+    "write_file",
+    "replace_file_content",
+    "write_to_file",
+    "multi_replace_file_content",
+    "Edit",
+    "Write",
+}
+PATH_KEYS = (
+    "file_path",
+    "Path",
+    "path",
+    "TargetFile",
+    "targetFile",
+    "filePath",
+    "AbsolutePath",
+)
 SKIP_PARTS = {".git", "node_modules", "dist"}
-PATH_KEYS = ("file_path", "path", "Path", "TargetFile")
+HAN_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 MAX_REPORTED_LINES = 5
 MAX_EXCERPT_CHARS = 80
 
 
-def emit(payload: dict[str, str] | None = None) -> None:
+def emit(payload: dict | None = None) -> None:
     print(json.dumps(payload or {}, ensure_ascii=False, separators=(",", ":")))
 
 
-def find_repo_root() -> Path:
-    script = Path(__file__).resolve()
-    # The script lives at <repo>/.agents/plugins/meowland-tier-a/hooks/.
-    if len(script.parents) > 4:
-        candidate = script.parents[4]
-        if (candidate / ".agents").is_dir() or (candidate / ".git").exists():
-            return candidate
-
-    cwd = Path.cwd().resolve()
-    for candidate in (cwd, *cwd.parents):
-        if (candidate / ".agents").is_dir() or (candidate / ".git").exists():
-            return candidate
-    return cwd
+def contains_han(line: str) -> bool:
+    if HAN_RE.search(line):
+        return True
+    return any(
+        ord(ch) > 0xFFFF
+        and unicodedata.name(ch, "").startswith(
+            ("CJK UNIFIED IDEOGRAPH-", "CJK COMPATIBILITY IDEOGRAPH-")
+        )
+        for ch in line
+    )
 
 
-def find_payload_style(payload: object) -> tuple[str, dict] | None:
+def extract_tool_and_args(payload: object) -> tuple[bool, str, dict] | None:
     if not isinstance(payload, dict):
         return None
-    if "toolCall" in payload:
-        tool_call = payload.get("toolCall")
-        args = tool_call.get("args") if isinstance(tool_call, dict) else None
-        return ("overwriteResult", args if isinstance(args, dict) else {})
+    if "toolCall" in payload and isinstance(payload["toolCall"], dict):
+        tc = payload["toolCall"]
+        name = tc.get("name") if isinstance(tc.get("name"), str) else ""
+        args = tc.get("args") if isinstance(tc.get("args"), dict) else {}
+        return True, name, args
     if "tool_input" in payload:
-        tool_input = payload.get("tool_input")
-        return ("systemMessage", tool_input if isinstance(tool_input, dict) else {})
+        name = payload.get("tool_name") if isinstance(payload.get("tool_name"), str) else ""
+        args = payload.get("tool_input") if isinstance(payload.get("tool_input"), dict) else {}
+        return False, name, args
     return None
 
 
@@ -61,13 +79,19 @@ def resolve_target(raw_path: str, payload: dict, repo_root: Path) -> Path | None
         payload_cwd = payload.get("cwd")
         if isinstance(payload_cwd, str) and payload_cwd:
             candidates.append(Path(payload_cwd) / raw)
+        workspaces = payload.get("workspacePaths")
+        if isinstance(workspaces, list):
+            for entry in workspaces:
+                if isinstance(entry, str) and entry:
+                    candidates.append(Path(entry) / raw)
+                    break
         candidates.append(Path.cwd() / raw)
         candidates.append(repo_root / raw)
 
     resolved_root = repo_root.resolve()
     for candidate in candidates:
         try:
-            resolved = candidate.resolve()
+            resolved = candidate.resolve(strict=True)
         except OSError:
             continue
         if resolved != resolved_root and resolved_root not in resolved.parents:
@@ -98,7 +122,7 @@ def warning_for(target: Path, repo_root: Path) -> str | None:
 
     offending: list[tuple[int, str]] = []
     for number, line in enumerate(text.splitlines(), start=1):
-        if HAN_RE.search(line):
+        if contains_han(line):
             excerpt = " ".join(line.strip().split())
             if len(excerpt) > MAX_EXCERPT_CHARS:
                 excerpt = excerpt[: MAX_EXCERPT_CHARS - 3] + "..."
@@ -111,58 +135,56 @@ def warning_for(target: Path, repo_root: Path) -> str | None:
     line_numbers = ", ".join(str(number) for number, _ in shown)
     if len(offending) > len(shown):
         line_numbers += f" (+{len(offending) - len(shown)} more)"
-    excerpts = "; ".join(
-        f'line {number}: "{excerpt}"' for number, excerpt in shown
-    )
+    excerpts = "; ".join(f'line {number}: "{excerpt}"' for number, excerpt in shown)
     return (
-        f"English-only (Tier A) guard: {relative.as_posix()} contains CJK Han "
-        f"characters on line(s) {line_numbers}: {excerpts}. Meowland is an "
-        "English-only repository; the edit is already written on disk, so "
-        "translate those lines to English."
+        f"{REPO_NAME} Tier A English-only policy: {relative.as_posix()} contains "
+        f"CJK Han characters on line(s) {line_numbers}: {excerpts}. "
+        "The edit is already on disk; please translate those lines to English."
     )
 
 
 def main() -> None:
-    try:
-        raw_input = sys.stdin.buffer.read()
-        payload = json.loads(raw_input)
-    except Exception:
+    payload = json.loads(sys.stdin.buffer.read())
+    parsed = extract_tool_and_args(payload)
+    if parsed is None:
         emit()
         return
 
-    style = find_payload_style(payload)
-    if style is None:
+    camel_case, tool_name, args = parsed
+    if tool_name and tool_name not in WRITE_TOOLS:
         emit()
         return
 
-    output_key, args = style
     raw_path = next(
-        (
-            args[key]
-            for key in PATH_KEYS
-            if isinstance(args.get(key), str) and args[key]
-        ),
+        (args[k] for k in PATH_KEYS if isinstance(args.get(k), str) and args[k]),
         None,
     )
     if raw_path is None:
         emit()
         return
 
-    try:
-        repo_root = find_repo_root()
-        target = resolve_target(raw_path, payload, repo_root)
-        if target is None:
-            emit()
-            return
-        warning = warning_for(target, repo_root)
-    except Exception:
+    repo_root = Path(__file__).resolve().parents[4]
+    target = resolve_target(raw_path, payload, repo_root)
+    if target is None:
         emit()
         return
 
+    warning = warning_for(target, repo_root)
     if warning is None:
         emit()
+        return
+
+    if camel_case:
+        emit({"overwriteResult": warning})
     else:
-        emit({output_key: warning})
+        emit(
+            {
+                "hookSpecificOutput": {
+                    "hookEventName": "PostToolUse",
+                    "additionalContext": warning,
+                }
+            }
+        )
 
 
 if __name__ == "__main__":

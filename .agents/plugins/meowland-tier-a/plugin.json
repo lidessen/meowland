@@ -1,0 +1,5 @@
+{
+  "name": "meowland-tier-a",
+  "version": "1.0.0",
+  "description": "Portable PostToolUse guard that warns when edits write CJK Han characters into this English-only repository."
+}

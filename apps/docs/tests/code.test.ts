@@ -5,7 +5,7 @@ import {
   namedRenderSource,
   renderSourceOf,
   statementEnd,
-} from "../code";
+} from "meowbook/catalog";
 
 const SOURCE = `import { h } from "meowjsx/runtime";
 import { defineStory } from "meowbook";

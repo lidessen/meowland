@@ -23,18 +23,21 @@ import { Icon, IconSource } from "meowtail/icons";
 import type { ContentItem, SitePage } from "meowpress/build";
 import type { StoryEntry } from "meowbook";
 import {
+  displayName,
+  exampleSource,
+  firstElementOf,
   kebabCase,
+  splitSummary,
   styleAxes,
   type Catalog,
   type CatalogComponent,
+  type ComponentProps,
   type ComponentStatus,
-} from "./catalog";
-import { displayName } from "./families";
+  type StorySource,
+} from "meowbook/catalog";
 import { themeVariables } from "./component-theme";
-import { firstElementOf, exampleSource, type StorySource } from "./code";
 import { groupIcon, packageIcon, PAGE_ICONS } from "./icons";
 import type { DocsPackage } from "./packages";
-import { splitSummary, type ComponentProps } from "./props";
 import {
   CodeSample,
   InlineCodeNote,

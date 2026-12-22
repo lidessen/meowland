@@ -6,8 +6,8 @@ import {
   featuredBlocks,
   type BlockDefinition,
 } from "../../../packages/meowtail/blocks/catalog";
+import { buildBlockCatalog } from "meowbook/catalog";
 import {
-  buildBlockCatalog,
   blocksByCategory,
   blockSuites,
   availableBlockSuites,

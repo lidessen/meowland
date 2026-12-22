@@ -15,9 +15,10 @@ import {
   renderBlockSources,
   sourceHref,
 } from "../block-pages";
-import { BLOCK_SUITES, blockSuites, type BlockEntry } from "../blocks";
-import { StoryCanvas } from "../mdx";
-import { searchEntryFor } from "../search";
+import { BLOCK_SUITES } from "meowbook/catalog";
+import { StoryCanvas } from "meowbook/press";
+import { blockSuites, type BlockEntry } from "../blocks";
+import { extractDocsSearchEntry as searchEntryFor } from "meowpress/docs";
 import { buildCatalog } from "../catalog";
 import { withMarkdown } from "../markdown";
 import { buildPages, type DocsState } from "../pages";

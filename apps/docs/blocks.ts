@@ -1,20 +1,12 @@
-import { resolve } from "node:path";
 import type { GalleryTheme } from "../../packages/meowtail/stories/preview-themes";
-import type { StoryEntry } from "meowbook";
 import {
   blockCategories,
-  blocks as definitions,
   featuredBlocks,
   type BlockCategory,
   type BlockDefinition,
 } from "../../packages/meowtail/blocks/catalog";
 
-import {
-  buildBlockCatalog as build,
-  readBlockCatalog as read,
-  type BlockEntry as Entry,
-} from "meowbook/catalog";
-export type { BlockFile } from "meowbook/catalog";
+import { BLOCK_SUITES, type BlockEntry as Entry } from "meowbook/catalog";
 export type BlockEntry = Entry<BlockDefinition>;
 
 export interface BlockSuite {
@@ -28,9 +20,6 @@ export interface BlockSuite {
   views: BlockEntry[];
   searchTerms: string[];
 }
-
-import { BLOCK_SUITES } from "meowbook/catalog";
-export { BLOCK_SUITES } from "meowbook/catalog";
 
 /** Only known in-app destinations are connected to other block previews. */
 export function blockLinks(name: string): Readonly<Record<string, string>> | undefined {
@@ -89,26 +78,6 @@ export function blockHref(block: Pick<BlockDefinition, "name" | "category">): st
 /** The full-screen address of a block: only the block, at page size. */
 export function viewHref(name: string): string {
   return `/view/${name}/`;
-}
-
-export function buildBlockCatalog(
-  list: readonly BlockDefinition[],
-  categories: readonly BlockCategory[],
-  stories: readonly StoryEntry[],
-  readSource: (path: string) => Promise<string>,
-  featured: readonly string[] = featuredBlocks,
-) {
-  return build(list, categories, stories, readSource, featured);
-}
-
-export async function readBlockCatalog(root: string, stories: readonly StoryEntry[]) {
-  return read(
-    resolve(root, "packages/meowtail"),
-    definitions,
-    blockCategories,
-    stories,
-    featuredBlocks,
-  );
 }
 
 /** The categories that have blocks, in the catalog's order, each with its blocks. */

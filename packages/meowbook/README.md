@@ -462,3 +462,17 @@ component families and block definitions to both the documentation and gallery b
 `categorizeStories` and `catalogStoryLabel` project the shared taxonomy into gallery entries;
 `buildStories` accepts a parsed manifest through its `catalog` option.
 The standalone parsers and discovery functions are also exported from this entry.
+
+## Meowpress bridge
+
+The browser- and SSR-safe `meowbook/press` entry adapts `meowbook/catalog`, `meowbook/canvas`
+and `meowbook/stage` into Meowpress without introducing any dependency from `meowpress` back onto
+`meowbook` (`meowpress` is an optional peer dependency used for types only):
+
+- `storyFrameUrl` and `blockFrameUrl` build canvas iframe URLs via `meowbook/canvas`.
+- `StoryCanvas`, `createStoryCanvas`, `createPressMdxComponents` and `StoryPreview` embed live
+  stories inside Meowpress MDX and static reference pages.
+- `BlockViewer`, `renderBlockSourcesHtml` and `renderCanvasViewPage` adapt catalog blocks into
+  preview stages, deferred source fragments and standalone full-screen preview pages.
+- `createPressPageProvider` binds a `CatalogManifest` (value or lazy loader) into a Meowpress
+  `SitePageProvider`.

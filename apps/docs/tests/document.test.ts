@@ -8,7 +8,7 @@ import { renderDocument } from "../document";
 import { componentMarkdown } from "../markdown";
 import { renderPageBody, type DocsState } from "../pages";
 import type { DocsPackage } from "../packages";
-import { readComponentProps } from "../props";
+import { readComponentProps } from "meowbook/catalog";
 import { docsTheme } from "../theme";
 
 const stories: StoryEntry[] = [
@@ -420,7 +420,8 @@ describe("the docs pages", () => {
 describe("the page sequence", () => {
   test("a page links the pages before and after it in sidebar order", () => {
     const html = document("packages/meowtail");
-    const pager = html.slice(html.indexOf('class="docs-pager"'));
+    const pagerStart = html.indexOf('class="docs-pager"');
+    const pager = html.slice(pagerStart, html.indexOf("</nav>", pagerStart));
     expect(pager).toContain('href="/guides/themes/" rel="prev"');
     expect(pager).toContain("Themes");
     expect(pager).toContain('rel="next"');

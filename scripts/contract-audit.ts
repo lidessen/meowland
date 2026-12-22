@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { format } from "oxfmt";
-import { componentAliases, readComponentProps, type PropDoc } from "../apps/docs/props";
+import { componentAliases, readComponentProps, type PropDoc } from "meowbook/catalog";
 
 export interface Finding {
   component: string;

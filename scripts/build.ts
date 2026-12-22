@@ -4,7 +4,7 @@ import { compactCssTemplates } from "./css-templates";
 import { rewriteRelativeImports } from "./esm-specifiers";
 
 const root = resolve(import.meta.dir, "..");
-const allPackages = ["meowjsx", "meowcss", "meowtail", "meowslides", "meowbook", "meowpress"];
+const allPackages = ["meowjsx", "meowcss", "meowtail", "meowslides", "meowpress", "meowbook"];
 const selected = process.argv.indexOf("--package");
 const packages = selected < 0 ? allPackages : [process.argv[selected + 1]!];
 if (packages.some((name) => !allPackages.includes(name))) throw new Error("Unknown package");

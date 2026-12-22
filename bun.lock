@@ -64,13 +64,18 @@
         "@types/pngjs": "^6.0.5",
         "meowcss": "workspace:*",
         "meowjsx": "workspace:*",
+        "meowpress": "workspace:*",
         "meowtail": "workspace:*",
       },
       "peerDependencies": {
         "meowcss": "^0.3.0-alpha.5",
         "meowjsx": "^0.3.0-alpha.5",
+        "meowpress": "^0.3.0-alpha.14",
         "meowtail": "^0.4.0-alpha.13",
       },
+      "optionalPeers": [
+        "meowpress",
+      ],
     },
     "packages/meowcss": {
       "name": "meowcss",

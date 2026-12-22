@@ -23,7 +23,7 @@ import {
   SquareLibrary,
   TextCursorInput,
 } from "meowtail/icons/lucide";
-import { EXAMPLE_GROUP, FOUNDATIONS_GROUP, UNCATEGORIZED_GROUP } from "./catalog";
+import { EXAMPLE_GROUP, FOUNDATIONS_GROUP, UNCATEGORIZED_GROUP } from "meowbook/catalog";
 
 /**
  * The site's own wayfinding icons: one per entry page, package and catalog group. The sidebar,

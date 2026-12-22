@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { searchEntryFor } from "../search";
+import { extractDocsSearchEntry as searchEntryFor } from "meowpress/docs";
 
 const page = `<html><head><meta name="description" content="Buttons trigger one action."><title>Button · Meowland</title></head><body>
 <aside class="docs-sidebar"><h2>Basic controls</h2></aside>

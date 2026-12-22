@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { format } from "oxfmt";
-import { interfaceMembers } from "../../../../apps/docs/props";
+import { interfaceMembers } from "meowbook/catalog";
 import {
   audit,
   auditComponent,

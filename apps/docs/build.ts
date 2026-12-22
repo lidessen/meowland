@@ -2,19 +2,21 @@ import { cp, mkdir, readdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { buildStories } from "meowbook/bun";
 import { buildSite } from "meowpress/build";
+import { highlightStaticCode, writeDocsSearchIndex } from "meowpress/docs";
 import { registeredComponents } from "./catalog";
-import { readCatalogManifest, catalogStoryLabel, BLOCK_SUITES } from "meowbook/catalog";
+import {
+  readCatalogManifest,
+  catalogStoryLabel,
+  displayName,
+  BLOCK_SUITES,
+} from "meowbook/catalog";
 import {
   blocks as definitions,
   blockCategories,
   featuredBlocks,
 } from "../../packages/meowtail/blocks/catalog";
 import { componentSlots, catalogThemeCss } from "./component-theme";
-import { removeEmptyScriptChunks } from "./cleanup";
-import { displayName } from "./families";
 import { writeFavicon } from "./favicon";
-import { highlightStaticCode } from "./highlight";
-import { writeSearchIndex } from "./search";
 import { readPackages } from "./packages";
 import { createSiteConfig } from "./site.config";
 import { type DocsState } from "./pages";
@@ -90,9 +92,8 @@ export async function buildDocs(): Promise<void> {
   for (const block of blocks) {
     await writeFile(resolve(sourceDirectory, `${block.name}.html`), renderBlockSources(block));
   }
-  await removeEmptyScriptChunks(outputDirectory);
-  await highlightStaticCode(outputDirectory);
-  await writeSearchIndex(outputDirectory);
+  await highlightStaticCode(outputDirectory, { excludePrefixes: ["playground/"] });
+  await writeDocsSearchIndex(outputDirectory, { excludePrefixes: ["playground/"] });
   await writeFavicon(outputDirectory);
   // The consumer skill is published as written, so an agent without the Skills CLI can read it.
   await mkdir(dirname(resolve(outputDirectory, AGENT_SKILL)), { recursive: true });

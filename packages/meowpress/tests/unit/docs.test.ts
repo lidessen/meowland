@@ -3,6 +3,18 @@ import { mkdir, mkdtemp, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildSite, meowDocs, type DocsItem } from "meowpress/build";
+import {
+  DOCS_CATALOG_FILTER_SCRIPT,
+  DOCS_CODE_ACTIONS_SCRIPT,
+  createDocsAppearanceScripts,
+  createDocsNavigationGroupsScript,
+  createDocsSearchScript,
+  createDocsSoftNavigationScript,
+  extractDocsSearchEntry,
+  highlightCodeMarkup,
+  highlightStaticCode,
+  writeDocsSearchIndex,
+} from "meowpress/docs";
 
 const items: DocsItem[] = [
   {
@@ -157,3 +169,62 @@ for (const bilingual of [false, true]) {
     }
   });
 }
+
+test("meowpress/docs exports converged highlighting, search indexing and shell script helpers", async () => {
+  const highlighted = await highlightCodeMarkup("const ready = a &lt; b;", "ts");
+  expect(highlighted).toContain('style="color:var(--meowtail-code-');
+  expect(highlighted?.replace(/<[^>]+>/g, "")).toBe("const ready = a &lt; b;");
+  expect(await highlightCodeMarkup("<span>already</span>", "ts")).toBeUndefined();
+  expect(await highlightCodeMarkup("plain", "not-a-language")).toBeUndefined();
+
+  const root = await mkdtemp(join(tmpdir(), "meowpress-docs-converge-"));
+  try {
+    await mkdir(join(root, "playground"), { recursive: true });
+    await writeFile(
+      join(root, "index.html"),
+      '<html><head><meta name="description" content="Docs home"><title>Home</title></head><body><article class="docs-article"><p data-slot="page-eyebrow">Guide</p><h1 data-slot="page-header-title">Start</h1><section id="install"><header><h2>Install</h2></header><pre><code class="language-ts">const x = 1;</code></pre></section></article></body></html>',
+    );
+    await writeFile(
+      join(root, "playground/index.html"),
+      '<article class="docs-article"><pre><code class="language-ts">const skip = 2;</code></pre></article>',
+    );
+    expect(await highlightStaticCode(root, { excludePrefixes: ["playground/"] })).toBe(1);
+    const home = await Bun.file(join(root, "index.html")).text();
+    expect(home).toContain('data-slot="code-block"');
+    expect(home).toContain('style="color:var(--meowtail-code-');
+    expect(await Bun.file(join(root, "playground/index.html")).text()).not.toContain(
+      'data-slot="code-block"',
+    );
+
+    expect(extractDocsSearchEntry("/", home)).toMatchObject({
+      url: "/",
+      title: "Start",
+      group: "Guide",
+      description: "Docs home",
+      sections: [{ id: "install", title: "Install" }],
+    });
+    expect(await writeDocsSearchIndex(root, { excludePrefixes: ["playground/"] })).toBe(1);
+    const index = JSON.parse(await Bun.file(join(root, "search-index.json")).text()) as {
+      url: string;
+    }[];
+    expect(index.map((entry) => entry.url)).toEqual(["/"]);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+
+  expect(DOCS_CODE_ACTIONS_SCRIPT).toContain("data-docs-code-actions");
+  expect(DOCS_CODE_ACTIONS_SCRIPT).toContain(".docs-code-copy");
+  expect(DOCS_CATALOG_FILTER_SCRIPT).toContain("data-docs-filtering");
+  const appearance = createDocsAppearanceScripts({
+    appearanceStore: "site-appearance",
+    themeStore: "site-theme",
+    themeAttribute: "data-site-theme",
+    themes: ["iris"],
+    themeLabels: { standard: "Standard", iris: "Iris" },
+  });
+  expect(appearance.early).toContain("site-appearance");
+  expect(appearance.menu).toContain("data-site-theme");
+  expect(createDocsNavigationGroupsScript("site-nav")).toContain("site-nav");
+  expect(createDocsSearchScript("/custom-search.json")).toContain("/custom-search.json");
+  expect(createDocsSoftNavigationScript({ excludePrefixes: ["/app/"] })).toContain('"/app/"');
+});

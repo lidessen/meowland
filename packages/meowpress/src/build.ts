@@ -846,7 +846,26 @@ async function writeSite(config: ResolvedSiteConfig, generatedDirectory: string)
     : `${posts.length} posts and ${thoughts.length} thoughts`;
 }
 
-export { meowDocs, createDocsPages, renderDocsMarkdown } from "./docs";
+export {
+  meowDocs,
+  createDocsPages,
+  renderDocsMarkdown,
+  highlightCodeMarkup,
+  highlightStaticCode,
+  extractDocsSearchEntry,
+  writeDocsSearchIndex,
+  DOCS_HYDRATION_SCRIPT,
+  DOCS_CATALOG_FILTER_SCRIPT,
+  DOCS_FILTER_SHORTCUT_SCRIPT,
+  DOCS_NAVIGATION_REVEAL_SCRIPT,
+  DOCS_NAVIGATION_DISCLOSURE_SCRIPT,
+  DOCS_CODE_ACTIONS_SCRIPT,
+  DOCS_SEARCH_SCRIPT,
+  createDocsNavigationGroupsScript,
+  createDocsAppearanceScripts,
+  createDocsSearchScript,
+  createDocsSoftNavigationScript,
+} from "./docs";
 export type {
   DocsAction,
   DocsHero,
@@ -859,5 +878,10 @@ export type {
   DocsLocaleConfig,
   DocsSiteOptions,
   DocsSiteConfig,
+  HighlightStaticCodeOptions,
+  DocsSearchEntry,
+  WriteDocsSearchIndexOptions,
+  DocsAppearanceScriptOptions,
+  DocsSoftNavigationOptions,
 } from "./docs";
 export { docsTheme, docsStyles, DEFAULT_DOCS_STYLESHEET } from "./docs-theme";

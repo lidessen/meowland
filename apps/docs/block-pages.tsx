@@ -1,5 +1,13 @@
-import { canvas as canvasProtocol, createCanvasProtocol } from "meowbook/canvas";
-import { Fragment, h, type Child } from "meowjsx";
+import { createCanvasProtocol } from "meowbook/canvas";
+import {
+  BlockViewer as PressBlockViewer,
+  blockFrameUrl,
+  fileTree,
+  renderBlockSourcesHtml,
+  renderCanvasViewPage,
+  stageScript,
+} from "meowbook/press";
+import { h, type Child } from "meowjsx";
 import {
   Page,
   PageHeader,
@@ -22,17 +30,11 @@ import {
   type BlockSuite,
 } from "./blocks";
 import { galleryThemes, type GalleryTheme } from "../../packages/meowtail/stories/preview-themes";
-import { Stage, StageSources, stageScript } from "meowbook/stage";
 import { renderToHtml } from "./runtime";
 
 /** The address of the live canvas that draws a block, in the page's frames. */
 export function frameSource(block: Pick<BlockEntry, "story">): string {
-  return canvasProtocol.url("/playground/canvas.html", {
-    story: block.story.id,
-    view: true,
-    theme: "standard",
-    liveTheme: true,
-  });
+  return blockFrameUrl(block);
 }
 
 export function sourceHref(blockName: string): string {
@@ -40,7 +42,7 @@ export function sourceHref(blockName: string): string {
 }
 
 export function renderBlockSources(block: BlockEntry): string {
-  return renderToHtml(<StageSources files={block.files} />);
+  return renderBlockSourcesHtml(block, renderToHtml);
 }
 
 /** The categories as links: Featured first, then one page per category. */
@@ -234,7 +236,7 @@ export function BlockCategoryPage({
   );
 }
 
-export { fileTree } from "meowbook/stage";
+export { fileTree };
 export function BlockViewer({
   block,
   theme = block.theme,
@@ -245,110 +247,27 @@ export function BlockViewer({
   defer?: boolean;
 }): Child {
   return (
-    <Stage
-      id={block.name}
-      title={block.title}
-      description={block.description}
-      source={frameSource(block)}
+    <PressBlockViewer
+      block={block}
+      theme={theme}
+      defer={defer}
       standalone={viewHref(block.name)}
-      files={block.files}
       sourceUrl={sourceHref(block.name)}
       sourceFallbackUrl={`/blocks/${block.category}.md#${block.name}`}
       themes={galleryThemes}
-      theme={theme}
-      themeAttribute="data-docs-theme"
-      standaloneThemeChoice
-      defer={defer}
-      height={block.height}
-      fitWidth={block.fitWidth}
       links={blockLinks(block.name)}
-      contract={
-        <Fragment>
-          <p>
-            <strong>Packages</strong> <code>{block.dependencies.join(", ")}</code>
-          </p>
-          <p>
-            <strong>Connect your app</strong> {block.host}
-          </p>
-        </Fragment>
-      }
     />
   );
 }
-/** Resolve the demo's hash destinations without giving the copied app a docs dependency. */
-const FRAME_LINKS = `
-  const connect = (frame, links, navigate) => {
-    const doc = frame.contentDocument;
-    if (!doc || doc.URL === "about:blank" || doc.documentElement.hasAttribute("data-block-connected")) return;
-    doc.documentElement.setAttribute("data-block-connected", "");
-    doc.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && !event.defaultPrevented)
-        frame.closest("[data-fullscreen]")?.querySelector('[data-block-action="exit-fullscreen"]')?.click();
-    });
-    if (!links) return;
-    doc.addEventListener("click", (event) => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const href = event.target.closest?.('a[href^="#"]')?.getAttribute("href");
-      if (!href || !Object.hasOwn(links, href)) return;
-      event.preventDefault();
-      navigate(links[href]);
-    });
-  };`;
 
 export const BLOCK_VIEWER = stageScript;
 /** The page that shows a block alone, at page size, in the reader's appearance. */
 export function renderViewPage(block: BlockEntry): string {
-  const source = frameSource(block);
-  const script = `(() => {
-    ${FRAME_LINKS}
-    const root = document.documentElement;
-    const frame = document.querySelector("iframe");
-    const themes = ${JSON.stringify(galleryThemes.map(([value]) => value))};
-    const requested = new URLSearchParams(location.search).get("theme");
-    const selected = requested === "site" || themes.includes(requested) ? requested : ${JSON.stringify(block.theme ?? "site")};
-    const paint = () => {
-      let name = selected;
-      let scheme = "auto";
-      try {
-        const preference = localStorage.getItem("meowland-docs-appearance");
-        if (preference === "light" || preference === "dark") scheme = preference;
-        if (name === "site") name = localStorage.getItem("meowland-docs-theme");
-      } catch {}
-      root.setAttribute("data-meowcss-color-scheme", scheme);
-      const protocol = (${createCanvasProtocol.toString()})();
-      protocol.sync(frame, { theme: themes.includes(name) ? name : "standard", scheme });
-      connect(frame, ${JSON.stringify(blockLinks(block.name) ?? null)}, (target) => {
-        location.assign("/view/" + target + "/?theme=" + selected);
-      });
-    };
-    paint();
-    frame.addEventListener("load", paint);
-    addEventListener("storage", paint);
-  })();`;
-  const title = `${block.title} · Meowland`;
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex">
-<title>${escapeHtml(title)}</title>
-<style>html{color-scheme:light dark;background:transparent}html,body{margin:0;height:100dvh;overflow:hidden}iframe{display:block;width:100%;height:100dvh;border:0}</style>
-</head>
-<body>
-<iframe src="${escapeHtml(source)}" title="${escapeHtml(block.title)}"></iframe>
-<script>${script}</script>
-</body>
-</html>
-`;
-}
-
-function escapeHtml(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+  return renderCanvasViewPage(block, {
+    themes: galleryThemes.map(([value]) => value),
+    siteName: "Meowland",
+    links: blockLinks(block.name),
+  });
 }
 
 function codeFence(source: string, language = "tsx") {

@@ -1,6 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import { resolve } from "node:path";
-import { interfaceMembers, patternDefaults, readComponentProps, readPropsSource } from "../props";
+import {
+  interfaceMembers,
+  patternDefaults,
+  readComponentProps,
+  readPropsSource,
+} from "meowbook/catalog";
 
 describe("the props reader", () => {
   test("reads keyboard alternatives and keeps their tags out of the summary", () => {

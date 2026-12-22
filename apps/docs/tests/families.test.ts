@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { StoryEntry } from "meowbook";
-import { buildCatalog, EXAMPLE_GROUP, FOUNDATIONS_GROUP } from "../catalog";
-import { displayName, parseFamilies } from "../families";
+import { buildCatalog } from "../catalog";
+import { displayName, EXAMPLE_GROUP, FOUNDATIONS_GROUP, parseFamilies } from "meowbook/catalog";
 
 const CATALOG = `# Component catalog
 

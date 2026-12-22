@@ -316,3 +316,15 @@ export default meowDocs({
 ```
 
 Supply `locales` in `docs` for separate language trees, or pass an async function as `docs` to load the content during the build.
+
+The `meowpress/docs` subpath (also re-exported from `meowpress/build`) exposes the shared
+documentation utilities used by both `meowDocs` and custom docs sites:
+
+- `highlightCodeMarkup` and `highlightStaticCode` run Meowtail's single syntax-highlighting
+  pipeline at build time, upgrading Markdown fences into static `CodeBlock` elements.
+- `extractDocsSearchEntry` and `writeDocsSearchIndex` build the static JSON search index.
+- `DOCS_HYDRATION_SCRIPT`, `DOCS_CATALOG_FILTER_SCRIPT`, `DOCS_FILTER_SHORTCUT_SCRIPT`,
+  `DOCS_NAVIGATION_REVEAL_SCRIPT`, `DOCS_NAVIGATION_DISCLOSURE_SCRIPT`, `DOCS_CODE_ACTIONS_SCRIPT`,
+  `DOCS_SEARCH_SCRIPT`, `createDocsNavigationGroupsScript`, `createDocsAppearanceScripts`,
+  `createDocsSearchScript` and `createDocsSoftNavigationScript` provide the progressive shell
+  enhancements for static docs layouts.

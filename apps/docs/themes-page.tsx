@@ -1,4 +1,4 @@
-import { canvas } from "meowbook/canvas";
+import { storyFrameUrl } from "meowbook/press";
 import { h, type Child } from "meowjsx";
 import {
   Link,
@@ -85,7 +85,7 @@ export const THEME_SCENES = [
 
 /** The address of the block's canvas in a given theme. */
 export function themeFrameSource(theme: string, story = `block-${THEME_PREVIEW_BLOCK}`): string {
-  return canvas.url("/playground/canvas.html", { story, view: true, theme });
+  return storyFrameUrl(story, { view: true, theme });
 }
 
 /** The Themes guide: the same block, previewed in every theme. */

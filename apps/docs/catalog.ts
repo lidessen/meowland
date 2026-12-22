@@ -9,7 +9,6 @@ import {
   type FamilyCategory,
   type StoryEntry,
 } from "meowbook/catalog";
-export * from "meowbook/catalog";
 /** Registered components with finite metadata, projected without importing implementation types. */
 export function registeredComponents(): CatalogRegistryEntry[] {
   const statuses = new Map<string, ComponentStatus>(

@@ -46,6 +46,10 @@
     "./stage": {
       "types": "./dist/src/stage/index.d.ts",
       "import": "./dist/src/stage/index.js"
+    },
+    "./press": {
+      "types": "./dist/src/press/index.d.ts",
+      "import": "./dist/src/press/index.js"
     }
   },
   "bin": {
@@ -63,13 +67,20 @@
   "peerDependencies": {
     "meowjsx": "^0.3.0-alpha.5",
     "meowcss": "^0.3.0-alpha.5",
-    "meowtail": "^0.4.0-alpha.13"
+    "meowtail": "^0.4.0-alpha.13",
+    "meowpress": "^0.3.0-alpha.14"
+  },
+  "peerDependenciesMeta": {
+    "meowpress": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@types/pngjs": "^6.0.5",
     "meowjsx": "workspace:*",
     "meowcss": "workspace:*",
-    "meowtail": "workspace:*"
+    "meowtail": "workspace:*",
+    "meowpress": "workspace:*"
   },
   "repository": {
     "type": "git",

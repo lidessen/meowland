@@ -1,4 +1,16 @@
 import { stageScript } from "meowbook/stage";
+import {
+  DOCS_CATALOG_FILTER_SCRIPT,
+  DOCS_CODE_ACTIONS_SCRIPT,
+  DOCS_FILTER_SHORTCUT_SCRIPT,
+  DOCS_HYDRATION_SCRIPT,
+  DOCS_NAVIGATION_DISCLOSURE_SCRIPT,
+  DOCS_NAVIGATION_REVEAL_SCRIPT,
+  DOCS_SEARCH_SCRIPT,
+  createDocsAppearanceScripts,
+  createDocsNavigationGroupsScript,
+  createDocsSoftNavigationScript,
+} from "meowpress/docs";
 import { themeAttributes, type ThemeDefinition } from "meowcss";
 import { h, type Child } from "meowjsx";
 import { renderToHtml } from "./runtime";
@@ -33,7 +45,7 @@ import {
   TreePine,
   Waves,
 } from "meowtail/icons/lucide";
-import type { Catalog, NavigationGroup } from "./catalog";
+import type { Catalog, NavigationGroup } from "meowbook/catalog";
 import { groupIcon, packageIcon, PAGE_ICONS } from "./icons";
 import type { DocsPackage } from "./packages";
 import {
@@ -121,521 +133,20 @@ export function stylesheetHref(depth: number): string {
   return depth <= 0 ? `./${THEME_STYLESHEET}` : `${"../".repeat(depth)}${THEME_STYLESHEET}`;
 }
 
-/**
- * The catalog filter. The catalog is static HTML, so the search field and the
- * matching it drives run in the page itself; the field itself is a Meowtail
- * control, and the matching belongs to the site.
- */
-const CATALOG_FILTER = `(() => {
-  const input = document.querySelector('[data-slot="search-input-control"]');
-  const catalog = document.getElementById("docs-catalog");
-  if (!input || !catalog) return;
-  const groups = Array.from(
-    catalog.querySelectorAll('[data-slot="sidebar-content-group"]'),
-  );
-  const empty = document.getElementById("docs-catalog-empty");
-  // Spaces do not count, so "card action", "cardaction" and "CardAction" find Card Action.
-  const plain = (text) => text.toLowerCase().replace(/\\s+/g, "");
-  input.addEventListener("input", () => {
-    const query = plain(input.value);
-    let visible = 0;
-    for (const group of groups) {
-      let shown = 0;
-      const title = group.querySelector('[data-slot="sidebar-content-group-label"]');
-      // A query that names the group shows the whole group.
-      const named = !!query && !!title && plain(title.textContent || "").includes(query);
-      const items = Array.from(
-        group.querySelectorAll('[data-slot="sidebar-content-menu-button"]'),
-      );
-      for (const item of items) {
-        const terms = item.querySelector("[data-docs-terms]");
-        const text = (item.textContent || "") + " " + (terms ? terms.getAttribute("data-docs-terms") : "");
-        const match = !query || named || plain(text).includes(query);
-        const row = item.closest("li") ?? item;
-        row.hidden = !match;
-        if (match) shown++;
-      }
-      group.hidden = shown === 0;
-      visible += shown;
-    }
-    if (empty) empty.hidden = visible > 0 || !query;
-    // While filtering, every match shows, whether or not its group is folded.
-    catalog.toggleAttribute("data-docs-filtering", !!query);
-  });
-})();`;
-
-/**
- * The reader's appearance and theme choices, applied before the stylesheet paints so no page
- * flashes.
- */
-const APPEARANCE_STORE = DOCS_APPEARANCE_STORE;
-const THEME_STORE = DOCS_THEME_STORE;
 /** Where the reader's folded and unfolded navigation groups persist. */
 const NAVIGATION_STORE = "meowland-docs-navigation";
-const APPEARANCE_EARLY = `(() => {
-  // Groups fold only where the script can unfold them again.
-  document.documentElement.setAttribute("data-docs-navigation-folds", "");
-  try {
-    const choice = localStorage.getItem("${APPEARANCE_STORE}");
-    if (choice === "light" || choice === "dark")
-      document.documentElement.setAttribute("data-meowcss-color-scheme", choice);
-    const theme = localStorage.getItem("${THEME_STORE}");
-    if (${JSON.stringify(DOCS_THEMES)}.includes(theme))
-      document.documentElement.setAttribute("${DOCS_THEME_ATTRIBUTE}", theme);
-  } catch {}
-})();`;
-
-/**
- * The appearance menu: one button opens the theme and scheme choices. Both persist for the reader.
- * Docs previews read the current selection when they mount. Once mounted, they switch token
- * scopes in place without reloading the story.
- */
-const APPEARANCE_MENU = `(() => {
-  document.addEventListener("stage-navigate", (event) => {
-    if (!event.target.closest("[data-stage-group]")) location.assign("/view/" + event.detail + "/?theme=" + event.target.dataset.themeChoice);
-  });
-  const button = document.getElementById("docs-appearance");
-  const panel = document.getElementById("docs-appearance-panel");
-  if (!button || !panel) return;
-  const names = { auto: "System", light: "Light", dark: "Dark" };
-  const root = document.documentElement;
-  const scheme = () => root.getAttribute("data-meowcss-color-scheme") || "auto";
-  const themes = ${JSON.stringify(DOCS_THEME_LABELS)};
-  const theme = () => {
-    const choice = root.getAttribute("${DOCS_THEME_ATTRIBUTE}");
-    return choice in themes ? choice : "standard";
-  };
-  const show = () => {
-    const choice = scheme();
-    button.setAttribute("data-appearance", choice);
-    button.title = "Appearance: " + themes[theme()] + ", " + names[choice];
-    for (const input of panel.querySelectorAll("input")) {
-      input.checked = input.value === (input.name === "docs-theme" ? theme() : choice);
-    }
-  };
-  const open = (next) => {
-    panel.hidden = !next;
-    button.setAttribute("aria-expanded", String(next));
-  };
-  button.addEventListener("click", () => {
-    open(panel.hidden);
-    if (!panel.hidden) (panel.querySelector("input:checked") || panel.querySelector("input")).focus();
-  });
-  panel.addEventListener("change", (event) => {
-    const input = event.target;
-    if (input.name === "docs-theme") {
-      if (input.value === "standard") root.removeAttribute("${DOCS_THEME_ATTRIBUTE}");
-      else root.setAttribute("${DOCS_THEME_ATTRIBUTE}", input.value);
-      try {
-        if (input.value === "standard") localStorage.removeItem("${THEME_STORE}");
-        else localStorage.setItem("${THEME_STORE}", input.value);
-      } catch {}
-    } else {
-      root.setAttribute("data-meowcss-color-scheme", input.value);
-      try {
-        if (input.value === "auto") localStorage.removeItem("${APPEARANCE_STORE}");
-        else localStorage.setItem("${APPEARANCE_STORE}", input.value);
-      } catch {}
-    }
-    show();
-  });
-  panel.addEventListener("keydown", (event) => {
-    if (event.key !== "Escape") return;
-    event.preventDefault();
-    open(false);
-    button.focus();
-  });
-  const closeOutside = (event) => {
-    if (!panel.hidden && !button.parentElement.contains(event.target)) open(false);
-  };
-  document.addEventListener("pointerdown", closeOutside);
-  // A tap can blur the checked radio without focusing the next one. Dismiss only when
-  // focus actually lands outside, not between blur and the radio's click.
-  document.addEventListener("focusin", closeOutside);
-  show();
-  button.hidden = false;
-})();`;
-
-/**
- * Wire each static code surface's own Soft wrap and Copy code buttons, which the library renders
- * but cannot run without its runtime. Copy reads the code's text, so it copies what the reader sees.
- */
-const CODE_ACTIONS = `(() => {
-  const hydrate = (root = document) => {
-  const blocks = (root || document).querySelectorAll('.docs-article [data-slot="code-block"]:not([data-docs-code-bound])');
-  for (const block of blocks) {
-    const content = block.querySelector('[data-slot="code-block-content"]');
-    const code = block.querySelector('[data-slot="code-block-code"]');
-    const buttons = block.querySelectorAll('[data-slot="code-block-actions"] button');
-    const [wrap, copy] = buttons;
-    if (!content || !code || !wrap || !copy) continue;
-    block.setAttribute("data-docs-code-bound", "");
-    wrap.addEventListener("click", () => {
-      const next = content.getAttribute("data-wrap") === "true" ? "false" : "true";
-      content.setAttribute("data-wrap", next);
-      wrap.setAttribute("aria-pressed", next);
-    });
-    const label = copy.getAttribute("aria-label");
-    copy.addEventListener("click", async () => {
-      try {
-        const lines = [...code.querySelectorAll("[data-line-text]")];
-        const source = lines.length ? lines.map((line) => line.textContent || "").join("") : code.textContent || "";
-        await navigator.clipboard.writeText(source);
-        copy.setAttribute("data-copied", "true");
-        copy.setAttribute("aria-label", "Copied");
-      } catch {
-        copy.setAttribute("aria-label", "Copy failed");
-      }
-      setTimeout(() => {
-        copy.setAttribute("data-copied", "false");
-        copy.setAttribute("aria-label", label || "Copy code");
-      }, 1600);
-    });
-  }
-  for (const button of (root || document).querySelectorAll(".docs-install-copy:not([data-docs-code-bound])")) {
-    const text = button.parentElement?.querySelector("[data-docs-install-command]");
-    if (!text) continue;
-    button.setAttribute("data-docs-code-bound", "");
-    button.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(text.textContent || "");
-        button.setAttribute("data-copied", "");
-        button.setAttribute("aria-label", "Copied");
-      } catch {
-        button.setAttribute("aria-label", "Copy failed");
-      }
-      setTimeout(() => {
-        button.removeAttribute("data-copied");
-        button.setAttribute("aria-label", "Copy install command");
-      }, 1600);
-    });
-    button.hidden = false;
-  }
-  document.documentElement.setAttribute("data-docs-code-actions", "");
-  };
-  window.__meowDocsHydrators.push(hydrate);
-  hydrate();
-})();`;
-
-/**
- * Preview and Code tabs on each example. The page ships both panels; the script turns them into
- * tabs with the preview selected, so the source stays one click away instead of filling the page.
- */
-/**
- * Site search: a dialog over the index the build writes. The index loads on first open, titles
- * outrank section names, which outrank descriptions and body text, and a result can land on the
- * section that matched.
- */
-const SEARCH = `(() => {
-  const open = document.getElementById("docs-search-open");
-  const dialog = document.getElementById("docs-search-dialog");
-  if (!open || !dialog || !dialog.showModal) return;
-  const input = dialog.querySelector("input");
-  const list = dialog.querySelector("ul");
-  const empty = dialog.querySelector(".docs-search-empty");
-  let index, active = 0, results = [];
-  const load = () => (index ??= fetch("/search-index.json").then((r) => r.json()).catch(() => []));
-  const snippet = (entry, term) => {
-    const source = entry.description || entry.text;
-    const at = source.toLowerCase().indexOf(term);
-    if (at < 0) return source.slice(0, 110);
-    const from = Math.max(0, at - 40);
-    return (from > 0 ? "…" : "") + source.slice(from, from + 110);
-  };
-  const score = (entry, terms) => {
-    let total = 0, section;
-    const title = entry.title.toLowerCase();
-    // Titles read with spaces; "CardHeader" still finds "Card Header".
-    const flat = title.replace(/\\s+/g, "");
-    for (const term of terms) {
-      let best = 0;
-      if (title === term || flat === term) best = 40;
-      else if (title.startsWith(term) || flat.startsWith(term)) best = 24;
-      else if (title.includes(term) || flat.includes(term)) best = 16;
-      const hit = entry.sections.find((s) => s.title.toLowerCase().includes(term));
-      if (hit && best < 8) { best = 8; section = hit; }
-      if (!best && (entry.description + " " + entry.group).toLowerCase().includes(term)) best = 4;
-      if (!best && entry.text.toLowerCase().includes(term)) best = 1;
-      if (!best) return undefined;
-      total += best;
-    }
-    return { entry, total, section };
-  };
-  const paint = () => {
-    list.replaceChildren(...results.map((result, i) => {
-      const item = document.createElement("li");
-      const link = document.createElement("a");
-      link.href = result.entry.url + (result.section ? "#" + result.section.id : "");
-      link.id = "docs-search-result-" + i;
-      link.setAttribute("role", "option");
-      link.setAttribute("aria-selected", String(i === active));
-      const head = document.createElement("span");
-      head.className = "docs-search-title";
-      head.textContent = result.entry.title + (result.section ? " › " + result.section.title : "");
-      const meta = document.createElement("span");
-      meta.className = "docs-search-meta";
-      meta.textContent = [result.entry.group, result.snippet].filter(Boolean).join(" · ");
-      link.append(head, meta);
-      link.addEventListener("mousemove", () => { if (active !== i) { active = i; mark(); } });
-      item.append(link);
-      return item;
-    }));
-    empty.hidden = results.length > 0 || !input.value.trim();
-    mark();
-  };
-  const mark = () => {
-    list.querySelectorAll("a").forEach((link, i) => link.setAttribute("aria-selected", String(i === active)));
-    const current = list.querySelector('[aria-selected="true"]');
-    if (current) { input.setAttribute("aria-activedescendant", current.id); current.scrollIntoView({ block: "nearest" }); }
-    else input.removeAttribute("aria-activedescendant");
-  };
-  const search = async () => {
-    const entries = await load();
-    const terms = input.value.toLowerCase().split(/\\s+/).filter(Boolean);
-    results = terms.length
-      ? entries.map((entry) => score(entry, terms)).filter(Boolean)
-          .sort((a, b) => b.total - a.total).slice(0, 12)
-          .map((r) => ({ ...r, snippet: snippet(r.entry, terms[0]) }))
-      : [];
-    active = 0;
-    paint();
-  };
-  const show = () => {
-    if (dialog.open) return;
-    dialog.showModal();
-    input.select();
-    load();
-  };
-  open.addEventListener("click", show);
-  document.addEventListener("keydown", (event) => {
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-      event.preventDefault();
-      dialog.open ? dialog.close() : show();
-    }
-  });
-  input.addEventListener("input", search);
-  input.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      if (!results.length) return;
-      active = (active + (event.key === "ArrowDown" ? 1 : results.length - 1)) % results.length;
-      mark();
-    } else if (event.key === "Enter" && results[active]) {
-      event.preventDefault();
-      list.querySelectorAll("a")[active].click();
-    }
-  });
-  dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
-  open.hidden = false;
-})();`;
-
-/**
- * Fold and unfold the component groups. Every group starts open; a group the reader folds stays
- * folded from page to page, except the one that holds the current page, so the reader never lands
- * on a hidden row.
- */
-const NAVIGATION_GROUPS = `(() => {
-  const toggles = document.querySelectorAll("#docs-catalog .docs-nav-toggle");
-  let stored = {};
-  try { stored = JSON.parse(localStorage.getItem("${NAVIGATION_STORE}") || "{}") || {}; } catch {}
-  for (const toggle of toggles) {
-    const name = toggle.getAttribute("data-docs-group");
-    // Every group starts open; only a group the reader folded stays folded, and never the current one.
-    if (stored[name] === false && !toggle.hasAttribute("data-docs-current"))
-      toggle.setAttribute("aria-expanded", "false");
-    toggle.addEventListener("click", () => {
-      const open = toggle.getAttribute("aria-expanded") !== "true";
-      toggle.setAttribute("aria-expanded", String(open));
-      stored[name] = open;
-      try { localStorage.setItem("${NAVIGATION_STORE}", JSON.stringify(stored)); } catch {}
-    });
-  }
-})();`;
-
-/** Bring the current page's row into the rail's view, without scrolling the page itself. */
-const NAVIGATION_REVEAL = `(() => {
-  const catalog = document.getElementById("docs-catalog");
-  const current = catalog && catalog.querySelector('[aria-current="page"]');
-  if (!current || !catalog.clientHeight) return;
-  const box = catalog.getBoundingClientRect();
-  const row = current.getBoundingClientRect();
-  if (row.top < box.top || row.bottom > box.bottom) catalog.scrollTop += row.top - box.top - box.height / 3;
-})();`;
-
-/** Press "/" anywhere outside a field to filter the navigation. */
-const FILTER_SHORTCUT = `(() => {
-  const input = document.querySelector('[data-slot="search-input-control"]');
-  if (!input) return;
-  document.addEventListener("keydown", (event) => {
-    if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
-    const target = event.target;
-    if (target instanceof HTMLElement && target.closest("input, textarea, select, [contenteditable]")) return;
-    event.preventDefault();
-    input.focus();
-  });
-})();`;
-
-/** Enhance the one navigation rail into an inline disclosure on narrow screens. */
-const NAVIGATION_DISCLOSURE = `(() => {
-  const button = document.getElementById("docs-navigation-toggle");
-  const navigation = document.getElementById("docs-navigation");
-  if (!button || !navigation || !window.matchMedia) return;
-  const narrow = window.matchMedia("(max-width: 900px)");
-  let open = false;
-  const update = () => {
-    navigation.hidden = narrow.matches && !open;
-    button.setAttribute("aria-expanded", String(!narrow.matches || open));
-    document.body.setAttribute("data-docs-navigation-open", String(open));
-  };
-  button.addEventListener("click", () => {
-    open = !open;
-    update();
-  });
-  navigation.addEventListener("click", (event) => {
-    if (narrow.matches && open && event.target.closest("a[href]")) { open = false; update(); }
-  });
-  const escape = (event) => {
-    if (event.key !== "Escape" || !narrow.matches || !open) return;
-    event.preventDefault();
-    open = false;
-    update();
-    button.focus();
-  };
-  navigation.addEventListener("keydown", escape);
-  button.addEventListener("keydown", escape);
-  narrow.addEventListener("change", () => {
-    open = narrow.matches && navigation.contains(document.activeElement);
-    update();
-  });
-  update();
-  document.body.setAttribute("data-docs-navigation-enhanced", "true");
-  button.hidden = false;
-})();`;
-
-const HYDRATION_REGISTRY = `(() => {
-  window.__meowDocsHydrators = window.__meowDocsHydrators || [];
-  window.__meowDocsHydrate = (root) => { for (const fn of window.__meowDocsHydrators || []) fn(root); };
-})();`;
-
-const SOFT_NAVIGATION = `(() => {
-  const cache = new Map();
-  let activeController = null;
-  let hoverTimer = 0;
-  let prefetchController = null;
-  let sequence = 0;
-  const root = document.documentElement;
-  const selector = '.docs-sidebar a[href], .docs-header a[href], .docs-pager a[href], .docs-block-categories a[href], .docs-suite-banner a[href], .docs-article a[href]';
-  const isEligibleLink = (link) => {
-    if (!link || !link.matches(selector) || link.target === "_blank" || link.hasAttribute("download")) return false;
-    const url = new URL(link.href, location.href);
-    return url.origin === location.origin && !(url.pathname + url.search === location.pathname + location.search && url.hash)
-      && !url.pathname.startsWith("/playground" + "/") && !url.pathname.startsWith("/view/")
-      && !/[.](md|txt|json|xml|png|ico|css|js)$/i.test(url.pathname);
-  };
-  const store = (key, promise) => {
-    if (!cache.has(key) && cache.size >= 24) cache.delete(cache.keys().next().value);
-    cache.set(key, promise);
-    promise.then((html) => { if (!html && cache.get(key) === promise) cache.delete(key); });
-    return promise;
-  };
-  const read = (response) => response.ok && (response.headers.get("content-type") || "").includes("text/html") ? response.text() : null;
-  const prefetch = (url) => {
-    const key = url.pathname + url.search;
-    if (cache.has(key)) return cache.get(key);
-    prefetchController?.abort();
-    prefetchController = typeof AbortController === "function" ? new AbortController() : null;
-    return store(key, fetch(url.href, { credentials: "same-origin", signal: prefetchController?.signal }).then(read).catch(() => null));
-  };
-  document.addEventListener("pointerover", (event) => {
-    if (event.pointerType === "touch") return;
-    const link = event.target.closest?.("a[href]");
-    if (!isEligibleLink(link)) return;
-    clearTimeout(hoverTimer);
-    hoverTimer = setTimeout(() => {
-      if (isEligibleLink(link)) void prefetch(new URL(link.href, location.href));
-    }, 65);
-  });
-  document.addEventListener("pointerout", (event) => {
-    const link = event.target.closest?.("a[href]");
-    if (link && !link.contains(event.relatedTarget)) clearTimeout(hoverTimer);
-  });
-  document.addEventListener("focusin", (event) => {
-    const link = event.target.closest?.("a[href]");
-    if (isEligibleLink(link)) void prefetch(new URL(link.href, location.href));
-  });
-  const navigate = async (url, push) => {
-    clearTimeout(hoverTimer);
-    const key = url.pathname + url.search;
-    if (cache.has(key)) prefetchController = null;
-    else prefetchController?.abort();
-    activeController?.abort();
-    const controller = typeof AbortController === "function" ? new AbortController() : null;
-    activeController = controller;
-    const currentSequence = ++sequence;
-    const stale = () => currentSequence !== sequence || activeController !== controller || controller?.signal.aborted;
-    root.setAttribute("data-docs-navigating", "");
-    try {
-      let html = cache.has(key) ? await cache.get(key) : null;
-      if (!html && !stale()) {
-        html = await store(key, fetch(url.href, { credentials: "same-origin", signal: controller?.signal }).then(read).catch(() => null));
-      }
-      if (stale()) return;
-      if (!html) { location.href = url.href; return; }
-      const nextDoc = new DOMParser().parseFromString(html, "text/html");
-      const nextMain = nextDoc.querySelector("main.docs-content");
-      const currentMain = document.querySelector("main.docs-content");
-      if (!nextMain || !currentMain) { location.href = url.href; return; }
-      document.title = nextDoc.title;
-      const breadcrumb = document.querySelector('.docs-header nav[aria-label="Breadcrumb"]');
-      const nextBreadcrumb = nextDoc.querySelector('.docs-header nav[aria-label="Breadcrumb"]');
-      if (breadcrumb && nextBreadcrumb) breadcrumb.innerHTML = nextBreadcrumb.innerHTML;
-      for (const frame of currentMain.querySelectorAll('iframe.docs-block-frame[src]')) frame.setAttribute("src", "about:blank");
-      currentMain.className = nextMain.className;
-      currentMain.innerHTML = nextMain.innerHTML;
-      const catalog = document.getElementById("docs-catalog");
-      if (catalog) {
-        catalog.querySelectorAll('[aria-current="page"]').forEach((node) => node.removeAttribute("aria-current"));
-        catalog.querySelectorAll(".docs-nav-toggle[data-docs-current]").forEach((node) => node.removeAttribute("data-docs-current"));
-        const link = Array.from(catalog.querySelectorAll("a[href]")).find((item) => new URL(item.href, location.href).pathname === url.pathname);
-        if (link) {
-          link.setAttribute("aria-current", "page");
-          const toggle = link.closest('[data-slot="sidebar-content-group"]')?.querySelector(".docs-nav-toggle");
-          if (toggle) { toggle.setAttribute("aria-expanded", "true"); toggle.setAttribute("data-docs-current", ""); }
-        }
-      }
-      for (const script of currentMain.querySelectorAll("script:not([src])")) {
-        const clone = document.createElement("script");
-        for (const attribute of script.attributes) clone.setAttribute(attribute.name, attribute.value);
-        clone.textContent = script.textContent;
-        script.replaceWith(clone);
-      }
-      window.__meowDocsHydrate?.(currentMain);
-      if (push) history.pushState({ docsSoftNav: true }, "", url.pathname + url.search + url.hash);
-      let target = null;
-      try { if (url.hash) target = document.getElementById(decodeURIComponent(url.hash.slice(1))); } catch {}
-      if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
-    } catch {
-      if (!stale()) location.href = url.href;
-    } finally {
-      if (!stale()) { activeController = null; root.removeAttribute("data-docs-navigating"); }
-    }
-  };
-  document.addEventListener("click", (event) => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.target.closest?.("a[href]");
-    if (!isEligibleLink(link)) {
-      if (link && link.matches('.docs-sidebar a[href], .docs-header a[href], .docs-pager a[href], .docs-block-categories a[href]') && link.target !== "_blank" && !link.hasAttribute("download")) {
-        const url = new URL(link.href, location.href);
-        if (url.origin === location.origin && url.pathname !== location.pathname)
-          for (const frame of document.querySelectorAll('iframe.docs-block-frame[src]')) frame.setAttribute("src", "about:blank");
-      }
-      return;
-    }
-    event.preventDefault();
-    void navigate(new URL(link.href, location.href), true);
-  });
-  window.addEventListener("popstate", () => void navigate(new URL(location.href), false));
-})();`;
+const APPEARANCE_SCRIPTS = createDocsAppearanceScripts({
+  appearanceStore: DOCS_APPEARANCE_STORE,
+  themeStore: DOCS_THEME_STORE,
+  themeAttribute: DOCS_THEME_ATTRIBUTE,
+  themes: DOCS_THEMES,
+  themeLabels: DOCS_THEME_LABELS,
+});
+const STAGE_VIEW_NAVIGATE = `document.addEventListener("stage-navigate", (event) => {
+  if (!event.target.closest("[data-stage-group]")) location.assign("/view/" + event.detail + "/?theme=" + event.target.dataset.themeChoice);
+});`;
+const NAVIGATION_GROUPS = createDocsNavigationGroupsScript(NAVIGATION_STORE);
+const SOFT_NAVIGATION = createDocsSoftNavigationScript();
 
 /** A sidebar row icon, sized to the SidebarContent icon slot. */
 function navIcon(source: IconSourceProps["source"]): Child {
@@ -900,7 +411,7 @@ function Document({
     <html lang="en" {...themeAttributes(theme)}>
       <head>
         <meta charSet="UTF-8" />
-        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_EARLY }} />
+        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_SCRIPTS.early }} />
         {/* Focus rings follow the keyboard, not the browser's guess after a tap. */}
         <script dangerouslySetInnerHTML={{ __html: focusModalityScript }} />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -1051,17 +562,18 @@ function Document({
             No pages match. Try a component name or a word from its description.
           </p>
         </dialog>
-        <script dangerouslySetInnerHTML={{ __html: HYDRATION_REGISTRY }} />
-        <script dangerouslySetInnerHTML={{ __html: CATALOG_FILTER }} />
-        <script dangerouslySetInnerHTML={{ __html: NAVIGATION_DISCLOSURE }} />
+        <script dangerouslySetInnerHTML={{ __html: DOCS_HYDRATION_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: DOCS_CATALOG_FILTER_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: DOCS_NAVIGATION_DISCLOSURE_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: SOFT_NAVIGATION }} />
         <script dangerouslySetInnerHTML={{ __html: NAVIGATION_GROUPS }} />
-        <script dangerouslySetInnerHTML={{ __html: NAVIGATION_REVEAL }} />
-        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_MENU }} />
-        <script dangerouslySetInnerHTML={{ __html: FILTER_SHORTCUT }} />
+        <script dangerouslySetInnerHTML={{ __html: DOCS_NAVIGATION_REVEAL_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: STAGE_VIEW_NAVIGATE }} />
+        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_SCRIPTS.menu }} />
+        <script dangerouslySetInnerHTML={{ __html: DOCS_FILTER_SHORTCUT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: stageScript }} />
-        <script dangerouslySetInnerHTML={{ __html: CODE_ACTIONS }} />
-        <script dangerouslySetInnerHTML={{ __html: SEARCH }} />
+        <script dangerouslySetInnerHTML={{ __html: DOCS_CODE_ACTIONS_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: DOCS_SEARCH_SCRIPT }} />
       </body>
     </html>
   );

@@ -1,8 +1,14 @@
 import { sitePageMarkdownFile, type ContentItem, type SitePage } from "meowpress/build";
 import type { StoryEntry } from "meowbook";
-import { styleAxes, type CatalogComponent, type CatalogStyleProps } from "./catalog";
-import { splitTopLevel } from "./code";
-import { displayName } from "./families";
+import {
+  displayName,
+  splitSummary,
+  splitTopLevel,
+  styleAxes,
+  type CatalogComponent,
+  type CatalogStyleProps,
+  type ComponentProps,
+} from "meowbook/catalog";
 import type { DocsPackage } from "./packages";
 import {
   COMPONENT_PACKAGE,
@@ -14,7 +20,6 @@ import {
   usageFor,
   type DocsState,
 } from "./pages";
-import { splitSummary, type ComponentProps } from "./props";
 import { undocumentedKeyboard } from "./parts";
 import { componentSlots, themeVariables } from "./component-theme";
 import * as meowtail from "meowtail";

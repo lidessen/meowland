@@ -24,6 +24,10 @@
     "./build": {
       "types": "./dist/src/build.d.ts",
       "import": "./dist/src/build.js"
+    },
+    "./docs": {
+      "types": "./dist/src/docs.d.ts",
+      "import": "./dist/src/docs.js"
     }
   },
   "bin": {

@@ -2,8 +2,13 @@ import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { format } from "oxfmt";
-import { blockEnd, splitTopLevel } from "../apps/docs/code";
-import { interfaceMembers, readComponentProps, type KeyboardBinding } from "../apps/docs/props";
+import {
+  blockEnd,
+  interfaceMembers,
+  readComponentProps,
+  splitTopLevel,
+  type KeyboardBinding,
+} from "meowbook/catalog";
 
 export interface ManifestProp {
   name: string;

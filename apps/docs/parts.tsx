@@ -1,6 +1,5 @@
 import { galleryThemes } from "../../packages/meowtail/stories/preview-themes";
-import { Stage } from "meowbook/stage";
-import { canvas } from "meowbook/canvas";
+import { StoryPreview } from "meowbook/press";
 import { Fragment, h, type Child } from "meowjsx";
 import {
   Card,
@@ -16,16 +15,18 @@ import {
 } from "meowtail";
 import { Icon } from "meowtail/icons";
 import {
+  displayName,
   kebabCase,
+  splitSummary,
+  splitTopLevel,
   styleAxes,
   type CatalogComponent,
   type CatalogMeta,
   type CatalogStyleProps,
-} from "./catalog";
-import { displayName } from "./families";
+  type ComponentProps,
+  type KeyboardBinding,
+} from "meowbook/catalog";
 import { componentSlots } from "./component-theme";
-import { splitTopLevel } from "./code";
-import { splitSummary, type ComponentProps, type KeyboardBinding } from "./props";
 
 /** The language label of the code surface, from the source file extension. */
 function languageFor(file?: string): string | undefined {
@@ -85,25 +86,17 @@ export function StoryExample({
 }): Child {
   return (
     <div className={wide ? "docs-preview-wide" : undefined}>
-      <Stage
-        id={`example-${storyId}`}
+      <StoryPreview
+        storyId={storyId}
         title={title}
-        themes={galleryThemes}
-        themeAttribute="data-docs-theme"
         description={description}
-        source={canvas.url("/playground/canvas.html", {
-          story: storyId,
-          embedded: true,
-          theme,
-          liveTheme: true,
-          fit: true,
-        })}
-        standalone={`/playground/canvas.html?story=${encodeURIComponent(storyId)}`}
-        files={source ? [{ path: file ?? "example.tsx", source, line }] : []}
+        source={source}
+        file={file}
+        line={line}
         defer={defer}
-        height={tall ? 680 : 440}
-        autoHeightCap={tall ? 960 : 720}
-        autoHeight
+        tall={tall}
+        theme={theme}
+        themes={galleryThemes}
       />
     </div>
   );

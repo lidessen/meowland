@@ -2,8 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { resolve } from "node:path";
 import type { StoryEntry } from "meowbook";
 import { discoverStories } from "meowbook/bun";
-import { buildCatalog, sceneName, kebabCase, storyCoverage, styleAxes } from "../catalog";
-import { readStorySource } from "../code";
+import { buildCatalog } from "../catalog";
+import { kebabCase, readStorySource, sceneName, storyCoverage, styleAxes } from "meowbook/catalog";
 import config from "../meowbook.config";
 
 function story(overrides: Partial<StoryEntry> & { id: string }): StoryEntry {

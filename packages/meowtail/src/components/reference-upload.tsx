@@ -1,7 +1,9 @@
 import { h, keyed, type Context } from "meowjsx";
 import { derived, mapSignal, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
+import { Badge } from "./badge";
 import { Button } from "./button";
 import { Text } from "./text";
+import type { StudioAsset } from "./asset-card";
 import { ImagePreview } from "./image-preview";
 
 export interface StudioReference {
@@ -11,11 +13,24 @@ export interface StudioReference {
   status: "uploading" | "ready" | "error";
   message?: string;
 }
+/** Convert a library asset to a reference without taking ownership of its URL. */
+export function referenceFromAsset(asset: StudioAsset): StudioReference {
+  return {
+    id: asset.id,
+    name: asset.title,
+    thumbnail: asset.kind === "image" ? asset.src : asset.thumbnail,
+    status: "ready",
+  };
+}
+
 const defaultLabels = {
   title: "Reference media",
   remove: "Remove",
   choose: "Choose reference files",
   drop: "Drop images, video or audio here",
+  invalidType: "Choose an image, video or audio file.",
+  invalidSize: "File is empty or exceeds the size limit.",
+  invalidCount: "Reference limit reached.",
   invalid: "Some files were rejected. Choose nonempty media within the size limit.",
 };
 
@@ -26,6 +41,8 @@ export interface ReferenceUploadProps {
   onFiles: (files: readonly File[]) => void;
   onRemove: (id: string) => void;
   maxBytes?: number;
+  maxCount?: number;
+  error?: MaybeSignal<string>;
 }
 
 /** A file picker and drop target with host-owned reference records and validation. */
@@ -35,6 +52,8 @@ export function ReferenceUpload(
     references,
     onFiles,
     onRemove,
+    maxCount = Infinity,
+    error: hostError = "",
     maxBytes = 20 * 1024 * 1024,
   }: ReferenceUploadProps,
   context: Context<typeof ReferenceUpload>,
@@ -45,10 +64,16 @@ export function ReferenceUpload(
   const dragging = signal(false);
   const error = signal("");
   function accept(files: File[]) {
-    const valid = files.filter(
-      (file) => /^(image|video|audio)\//.test(file.type) && file.size <= maxBytes && file.size > 0,
-    );
-    error.value = valid.length === files.length ? "" : labels.invalid;
+    const valid: File[] = [];
+    const errors = new Set<string>();
+    const available = Math.max(0, maxCount - unwrap(references).length);
+    for (const file of files) {
+      if (!/^(image|video|audio)\//.test(file.type)) errors.add(labels.invalidType);
+      else if (!file.size || file.size > maxBytes) errors.add(labels.invalidSize);
+      else if (valid.length >= available) errors.add(labels.invalidCount);
+      else valid.push(file);
+    }
+    error.value = errors.size ? (labelOverrides?.invalid ?? [...errors].join(" ")) : "";
     if (valid.length) onFiles(valid);
   }
   return (
@@ -91,10 +116,15 @@ export function ReferenceUpload(
         </Button>
         <Text variant="caption">
           {labels.drop} · Up to {Math.round(maxBytes / 1024 / 1024)} MB each
+          {Number.isFinite(maxCount) ? ` · ${maxCount} references maximum` : ""}
         </Text>
       </div>
-      <Text role="alert" hidden={derived(() => !error.value)}>
-        {error}
+      <Text
+        ref={context.parts.error}
+        role="alert"
+        hidden={derived(() => !error.value && !unwrap(hostError))}
+      >
+        {derived(() => [error.value, unwrap(hostError)].filter(Boolean).join(" "))}
       </Text>
       <div ref={context.parts.list}>
         {keyed(
@@ -107,7 +137,17 @@ export function ReferenceUpload(
                 <div ref={context.parts.copy}>
                   <Text>{item.name}</Text>
                   <Text variant="caption" role="status">
-                    {item.status}
+                    <Badge
+                      tone={
+                        item.status === "error"
+                          ? "danger"
+                          : item.status === "ready"
+                            ? "success"
+                            : "neutral"
+                      }
+                    >
+                      {item.status}
+                    </Badge>
                     {item.message ? ` · ${item.message}` : ""}
                   </Text>
                 </div>
@@ -128,5 +168,5 @@ export function ReferenceUpload(
 }
 ReferenceUpload.meta = {
   name: "reference-upload",
-  parts: ["root", "drop", "list", "item", "copy"],
+  parts: ["root", "drop", "list", "item", "copy", "error"],
 } as const;

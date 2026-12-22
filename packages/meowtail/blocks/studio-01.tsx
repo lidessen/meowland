@@ -1,11 +1,12 @@
 import { h, type ComponentRenderContext } from "meowjsx";
 import { ui } from "meowtail/theme";
-import { derived, signal } from "meowjsx/signal";
+import { signal } from "meowjsx/signal";
 import {
   AudioPreview,
   Gallery,
   Lightbox,
   ReferenceUpload,
+  referenceFromAsset,
   Page,
   PageHeader,
   PageHeaderCopy,
@@ -14,7 +15,6 @@ import {
   Stack,
   Section,
   SectionTitle,
-  Text,
   type StudioAsset,
   type StudioReference,
 } from "meowtail";
@@ -39,15 +39,7 @@ export function StudioWorkspace(
   }
   function useAsset(asset: StudioAsset) {
     if (!references.value.some((item) => item.id === asset.id)) {
-      references.value = [
-        ...references.value,
-        {
-          id: asset.id,
-          name: asset.title,
-          thumbnail: asset.kind === "image" ? asset.src : asset.thumbnail,
-          status: "ready",
-        },
-      ];
+      references.value = [...references.value, referenceFromAsset(asset)];
     }
     active.value = null;
   }
@@ -65,18 +57,11 @@ export function StudioWorkspace(
       <Stack>
         <Section titled>
           <SectionTitle>Asset library</SectionTitle>
-          <Text variant="secondary">
-            {derived(() =>
-              selected.value
-                ? `Selected: ${assets.find((asset) => asset.id === selected.value)?.title ?? ""}`
-                : "Select an asset or open its preview.",
-            )}
-          </Text>
           <Gallery
             assets={assets}
             selected={selected}
-            onSelect={(asset) => {
-              selected.value = selected.value === asset.id ? null : asset.id;
+            onSelect={(_asset, id) => {
+              selected.value = id;
             }}
             onOpen={(asset) => {
               active.value = asset.id;

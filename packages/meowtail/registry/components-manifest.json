@@ -840,9 +840,9 @@
     "symbol": "AudioPreview",
     "description": "An accessible audio transport with native seeking and playback state.",
     "status": "Experimental",
-    "parts": ["root", "track", "scrubber", "waveform", "bar"],
+    "parts": ["root", "track", "scrubber", "waveform", "bar", "timeline"],
     "options": {},
-    "dataAttributes": ["data-played"],
+    "dataAttributes": ["data-peaks", "data-played"],
     "props": [
       {
         "name": "labels",
@@ -3365,8 +3365,9 @@
       },
       {
         "name": "onSelect",
-        "type": "(asset: StudioAsset) => void",
+        "type": "(asset: StudioAsset, nextId: string | null) => void",
         "optional": true,
+        "description": "Selection action with the proposed toggled ID (null when deselecting).",
         "liveness": "unknown"
       },
       {
@@ -4115,7 +4116,7 @@
     "symbol": "Lightbox",
     "description": "A modal media viewer with host-owned selection and shared Dialog focus management.",
     "status": "Experimental",
-    "parts": ["root", "detail", "media", "metadata", "field"],
+    "parts": ["root", "detail", "media", "metadata", "field", "summary"],
     "options": {},
     "dataAttributes": ["data-zoom"],
     "props": [
@@ -4159,7 +4160,16 @@
     ],
     "extends": [],
     "behaviors": [],
-    "keyboard": [],
+    "keyboard": [
+      {
+        "keys": ["ArrowLeft", "ArrowRight"],
+        "action": "Navigate media outside native playback controls."
+      },
+      {
+        "keys": ["Escape"],
+        "action": "Dismiss and restore focus to the opener."
+      }
+    ],
     "examples": []
   },
   {
@@ -5765,7 +5775,7 @@
     "symbol": "ReferenceUpload",
     "description": "A file picker and drop target with host-owned reference records and validation.",
     "status": "Experimental",
-    "parts": ["root", "drop", "list", "item", "copy"],
+    "parts": ["root", "drop", "list", "item", "copy", "error"],
     "options": {},
     "dataAttributes": ["data-dragging"],
     "props": [
@@ -5800,6 +5810,20 @@
         "optional": true,
         "default": "20 * 1024 * 1024",
         "liveness": "unknown"
+      },
+      {
+        "name": "maxCount",
+        "type": "number",
+        "optional": true,
+        "default": "Infinity",
+        "liveness": "unknown"
+      },
+      {
+        "name": "error",
+        "type": "MaybeSignal<string>",
+        "optional": true,
+        "default": "\"\"",
+        "liveness": "signal"
       }
     ],
     "extends": [],

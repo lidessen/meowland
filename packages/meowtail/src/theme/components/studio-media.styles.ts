@@ -15,26 +15,45 @@ const upload = parts<typeof ReferenceUpload>("reference-upload");
 export const studioMediaStyles = css`
   ${card.root} {
     min-width: 0;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
     border: ${t.line.width} solid ${t.line.edge};
     border-radius: ${t.radius.card};
     background: ${t.surface.raised};
-    transition: border-color ${t.motion.response} ${t.motion.ease};
+    box-shadow: ${t.shadow.raised};
+    transition:
+      box-shadow ${t.motion.response} ${t.motion.ease},
+      border-color ${t.motion.response} ${t.motion.ease};
   }
   ${card.root}:hover {
     border-color: ${t.line.control};
+    box-shadow: ${t.shadow.action};
   }
   ${card.root}[data-selected] {
     border-color: ${t.action.primary};
+    box-shadow:
+      0 0 0 1px ${t.action.primary},
+      ${t.shadow.action};
   }
   ${card.preview} {
     display: grid;
     place-items: center;
     width: 100%;
     aspect-ratio: 4 / 3;
+    flex: none;
+    padding: 0;
+    border: 0;
     overflow: hidden;
     background: ${t.surface.fill};
     cursor: pointer;
+  }
+  ${card.preview}:focus-visible {
+    outline: 2px solid ${t.state.focus};
+    outline-offset: -3px;
+  }
+  ${card.preview}:active {
+    opacity: 0.85;
   }
   ${card.preview}:hover {
     background: ${t.state.hover};
@@ -56,6 +75,8 @@ export const studioMediaStyles = css`
     overflow-wrap: anywhere;
   }
   ${card.copy} {
+    flex: 1;
+    grid-template-rows: auto auto 1fr auto;
     padding: ${t.space.insetInline};
   }
   ${card.title} {
@@ -63,10 +84,7 @@ export const studioMediaStyles = css`
     font-weight: ${t.type.weight.semibold};
   }
   ${card.prompt} {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    overflow-wrap: anywhere;
   }
   ${gallery.root}, ${upload.root} {
     display: grid;
@@ -115,6 +133,13 @@ export const studioMediaStyles = css`
   ${viewer.detail} {
     margin-top: ${t.space.section};
     gap: ${t.space.section};
+  }
+  ${viewer.summary} {
+    display: grid;
+    gap: ${t.space.group};
+    overflow-wrap: anywhere;
+    padding-block: ${t.space.group};
+    border-bottom: ${t.line.width} solid ${t.line.edge};
   }
   ${viewer.metadata} {
     display: grid;
@@ -183,6 +208,37 @@ export const studioMediaStyles = css`
   ${audio.bar}[data-played] {
     background: ${t.action.primary};
   }
+  ${audio.timeline} {
+    position: relative;
+    min-width: 0;
+  }
+  ${audio.timeline}[data-peaks] ${audio.scrubber} {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    margin: 0;
+    appearance: none;
+    background: transparent;
+  }
+  ${audio.timeline}[data-peaks] ${audio.scrubber}::-webkit-slider-thumb {
+    appearance: none;
+    width: 4px;
+    height: 32px;
+    border-radius: ${t.radius.sm};
+    background: ${t.action.primary};
+  }
+  ${audio.timeline}[data-peaks] ${audio.scrubber}::-moz-range-thumb {
+    width: 4px;
+    height: 32px;
+    border: 0;
+    border-radius: ${t.radius.sm};
+    background: ${t.action.primary};
+  }
+  ${audio.timeline}:focus-within {
+    outline: 2px solid ${t.state.focus};
+    outline-offset: 3px;
+    border-radius: ${t.radius.sm};
+  }
   ${audio.scrubber} {
     width: 100%;
     min-width: 0;
@@ -204,9 +260,22 @@ export const studioMediaStyles = css`
     border-radius: ${t.radius.card};
     background: ${t.surface.fill};
   }
-  ${upload.drop}:hover, ${upload.drop}[data-dragging] {
+  ${upload.drop}:hover {
     background: ${t.state.hover};
     border-color: ${t.action.primary};
+  }
+  ${upload.drop}[data-dragging] {
+    border-color: ${t.action.primary};
+    background: ${t.accent.soft};
+    outline: 2px solid ${t.action.primary};
+    outline-offset: -2px;
+  }
+  ${upload.error} {
+    color: ${t.status.danger};
+    background: ${t.status.dangerSoft};
+    padding: ${t.space.insetInline};
+    border-radius: ${t.radius.field};
+    overflow-wrap: anywhere;
   }
   ${upload.list} {
     display: grid;
@@ -227,6 +296,7 @@ export const studioMediaStyles = css`
   }
   ${upload.copy} {
     flex: 1;
+    min-width: 0;
   }
   @media (prefers-reduced-motion: reduce) {
     ${card.root} {

@@ -32,7 +32,11 @@ export interface LightboxProps {
   onUse?: (asset: StudioAsset) => void;
 }
 
-/** A modal media viewer with host-owned selection and shared Dialog focus management. */
+/**
+ * A modal media viewer with host-owned selection and shared Dialog focus management.
+ * @keyboard ArrowLeft, ArrowRight | Navigate media outside native playback controls.
+ * @keyboard Escape | Dismiss and restore focus to the opener.
+ */
 export function Lightbox(
   { labels: labelOverrides, assets, activeId, onNavigate, onDismiss, onUse }: LightboxProps,
   context: Context<typeof Lightbox>,
@@ -42,8 +46,12 @@ export function Lightbox(
   const current = derived(() => (index.value < 0 ? [] : [unwrap(assets)[index.value]!]));
   function move(offset: number) {
     const next = unwrap(assets)[index.value + offset];
-    if (next) onNavigate(next.id);
+    if (next) {
+      closeButton?.focus({ preventScroll: true });
+      onNavigate(next.id);
+    }
   }
+  let closeButton: HTMLElement | null = null;
   return (
     <Dialog
       open={derived(() => index.value >= 0)}
@@ -53,6 +61,7 @@ export function Lightbox(
     >
       <DialogContent
         ref={context.parts.root}
+        initialFocus={() => closeButton}
         onKeyDown={(event) => {
           if ((event.target as HTMLElement).closest("input, video, audio")) return;
           if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
@@ -68,7 +77,16 @@ export function Lightbox(
           </Text>
           <DialogClose
             render={(bindings) => (
-              <Button {...bindings} variant="outline">
+              <Button
+                {...bindings}
+                ref={[
+                  bindings.ref,
+                  (element: HTMLElement) => {
+                    closeButton = element;
+                  },
+                ]}
+                variant="outline"
+              >
                 {labels.close}
               </Button>
             )}
@@ -98,6 +116,12 @@ export function Lightbox(
               const zoom = signal(false);
               return (
                 <div ref={context.parts.detail}>
+                  <div ref={context.parts.summary}>
+                    <strong>{asset.title}</strong>
+                    <Text variant="caption" aria-label={labels.details}>
+                      {[asset.kind, assetDetails(asset)].filter(Boolean).join(" · ")}
+                    </Text>
+                  </div>
                   <div
                     ref={context.parts.media}
                     data-zoom={derived(() => (zoom.value ? "" : undefined))}
@@ -120,11 +144,9 @@ export function Lightbox(
                       {derived(() => (zoom.value ? labels.fit : labels.zoom))}
                     </Button>
                   )}
-                  <strong>{asset.title}</strong>
                   <dl ref={context.parts.metadata}>
                     {[
                       [labels.prompt, asset.prompt],
-                      [labels.details, assetDetails(asset)],
                       [labels.model, asset.model],
                       [labels.parameters, asset.parameters],
                       [labels.created, asset.createdAt],
@@ -148,5 +170,5 @@ export function Lightbox(
 }
 Lightbox.meta = {
   name: "lightbox",
-  parts: ["root", "detail", "media", "metadata", "field"],
+  parts: ["root", "detail", "media", "metadata", "field", "summary"],
 } as const;

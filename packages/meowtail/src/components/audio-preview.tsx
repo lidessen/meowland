@@ -84,38 +84,44 @@ export function AudioPreview(
       </Button>
       <div ref={context.parts.track}>
         <Text variant="label">{title ?? labels.title}</Text>
-        {peaks?.length ? (
-          <div ref={context.parts.waveform} aria-hidden="true">
-            {peaks.map((peak, index) => (
-              <span
-                ref={context.parts.bar}
-                style={{
-                  height: `${Math.max(8, Math.min(100, Number.isFinite(peak) ? peak * 100 : 0))}%`,
-                }}
-                data-played={derived(() =>
-                  duration.value > 0 && elapsed.value / duration.value >= (index + 1) / peaks.length
-                    ? ""
-                    : undefined,
-                )}
-              />
-            ))}
-          </div>
-        ) : null}
-        <input
-          ref={context.parts.scrubber}
-          type="range"
-          min={0}
-          max={duration}
-          step="any"
-          value={elapsed}
-          disabled={disabled}
-          aria-label={labels.position}
-          aria-valuetext={derived(() => mediaTime(elapsed.value))}
-          onInput={(event: Event) => {
-            if (audio) audio.currentTime = Number((event.target as HTMLInputElement).value);
-          }}
-        />
-        <Text variant="caption" role="status">
+        <div ref={context.parts.timeline} data-peaks={peaks?.length ? "" : undefined}>
+          {peaks?.length ? (
+            <div ref={context.parts.waveform} aria-hidden="true">
+              {peaks.map((peak, index) => (
+                <span
+                  ref={context.parts.bar}
+                  style={{
+                    height: `${Math.max(8, Math.min(100, Number.isFinite(peak) ? peak * 100 : 0))}%`,
+                  }}
+                  data-played={derived(() =>
+                    duration.value > 0 &&
+                    elapsed.value / duration.value >= (index + 1) / peaks.length
+                      ? ""
+                      : undefined,
+                  )}
+                />
+              ))}
+            </div>
+          ) : null}
+          <input
+            ref={context.parts.scrubber}
+            type="range"
+            min={0}
+            max={duration}
+            step="any"
+            value={elapsed}
+            disabled={disabled}
+            aria-label={labels.position}
+            aria-valuetext={derived(() => mediaTime(elapsed.value))}
+            onInput={(event: Event) => {
+              if (audio) {
+                audio.currentTime = Number((event.target as HTMLInputElement).value);
+                elapsed.value = audio.currentTime;
+              }
+            }}
+          />
+        </div>
+        <Text variant="caption">
           {derived(() =>
             error.value
               ? labels.unavailable
@@ -128,5 +134,5 @@ export function AudioPreview(
 }
 AudioPreview.meta = {
   name: "audio-preview",
-  parts: ["root", "track", "scrubber", "waveform", "bar"],
+  parts: ["root", "track", "scrubber", "waveform", "bar", "timeline"],
 } as const;

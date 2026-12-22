@@ -1006,6 +1006,7 @@ export { AudioPreview, type AudioPreviewProps } from "./audio-preview";
 
 export {
   ReferenceUpload,
+  referenceFromAsset,
   type ReferenceUploadProps,
   type StudioReference,
 } from "./reference-upload";

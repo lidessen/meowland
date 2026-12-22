@@ -12,6 +12,8 @@ export interface StudioAsset {
   kind: "image" | "video" | "audio";
   src: string;
   thumbnail?: string;
+  /** Optional host-provided format label, such as PNG or WAV. */
+  format?: string;
   prompt: string;
   width?: number;
   height?: number;
@@ -30,6 +32,7 @@ export function mediaTime(seconds: number): string {
 
 export function assetDetails(asset: StudioAsset): string {
   return [
+    asset.format,
     asset.width && asset.height ? `${asset.width} × ${asset.height}` : "",
     asset.duration === undefined ? "" : mediaTime(asset.duration),
     asset.status,

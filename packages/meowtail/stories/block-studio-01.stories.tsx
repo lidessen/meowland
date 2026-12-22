@@ -13,6 +13,7 @@ const assets: StudioAsset[] = [
   {
     id: "coast",
     kind: "image",
+    format: "JPEG",
     title: "Coastal study",
     src: coast,
     prompt: "Soft coastal light, layered hills and a calm maritime palette.",
@@ -25,6 +26,7 @@ const assets: StudioAsset[] = [
   {
     id: "panda",
     kind: "image",
+    format: "JPEG",
     title: "Wildlife portrait",
     src: panda,
     prompt: "A close view of a young panda for a nature editorial.",
@@ -37,6 +39,7 @@ const assets: StudioAsset[] = [
   {
     id: "motion",
     kind: "video",
+    format: "MP4",
     title: "Wildlife observation",
     src: video,
     thumbnail: poster,
@@ -49,6 +52,7 @@ const assets: StudioAsset[] = [
   {
     id: "tone",
     kind: "audio",
+    format: "WAV",
     title: "Quiet tone",
     src: tone,
     prompt: "A low, steady tone with a gentle fade.",

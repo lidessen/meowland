@@ -28,7 +28,8 @@ export interface GalleryProps {
   assets: MaybeSignal<readonly StudioAsset[]>;
   loading?: MaybeSignal<boolean>;
   selected?: MaybeSignal<string | null>;
-  onSelect?: (asset: StudioAsset) => void;
+  /** Selection action with the proposed toggled ID (null when deselecting). */
+  onSelect?: (asset: StudioAsset, nextId: string | null) => void;
   onOpen: (asset: StudioAsset) => void;
 }
 
@@ -128,7 +129,11 @@ export function Gallery(
               <AssetCard
                 asset={asset}
                 selected={derived(() => unwrap(selected) === asset.id)}
-                onSelect={onSelect}
+                onSelect={
+                  onSelect
+                    ? (item) => onSelect(item, unwrap(selected) === item.id ? null : item.id)
+                    : undefined
+                }
                 onOpen={onOpen}
               />
             )),

@@ -77,7 +77,7 @@ test("Meowtail appearance persists across story navigation and gallery reset cle
     .check();
   await page.keyboard.press("Escape");
   await canvas.getByLabel("Project name", { exact: true }).fill("Unsaved rename");
-  await page.locator("#reset").click();
+  await page.getByRole("button", { name: "Reload preview" }).click();
   await expect(canvas.getByLabel("Project name", { exact: true })).toHaveValue("Meowland");
   await expect(canvas.locator("html")).toHaveAttribute("data-meowcss-color-scheme", "dark");
   await page.goto("/?story=dialog");

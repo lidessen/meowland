@@ -1,3 +1,4 @@
+import { Stage } from "meowbook/stage";
 import { canvas } from "meowbook/canvas";
 import { h, type Child, type Props } from "meowjsx";
 
@@ -13,22 +14,22 @@ export function StoryCanvas(props: Props): Child {
   if (!story) {
     return h("p", { className: "docs-note" }, "A story canvas needs a story id.");
   }
-  return h(
-    "div",
-    { className: "docs-preview" },
-    h("iframe", {
-      className: "docs-preview-frame docs-preview-frame-tall",
-      src: canvas.url("/playground/canvas.html", {
-        story,
-        embedded: true,
-        theme,
-        liveTheme: true,
-        fit: true,
-      }),
-      loading: "lazy",
-      title,
-      // A preview that names its theme keeps it when the reader picks another one.
-      "data-docs-fixed-theme": typeof props.theme === "string" ? "" : undefined,
-    }),
-  );
+  const source = canvas.url("/playground/canvas.html", {
+    story,
+    embedded: true,
+    theme,
+    liveTheme: true,
+    fit: true,
+  });
+  return h(Stage, {
+    id: story,
+    title,
+    source,
+    standalone: source,
+    theme: typeof props.theme === "string" ? theme : "site",
+    height: 560,
+    autoHeight: true,
+    themeAttribute: "data-docs-theme",
+    defer: true,
+  });
 }

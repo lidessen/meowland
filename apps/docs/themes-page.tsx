@@ -16,7 +16,7 @@ import {
   SectionTitle,
   Stack,
 } from "meowtail";
-import { BLOCK_VIEWER } from "./block-pages";
+import { Stage } from "meowbook/stage";
 import { CodeSample } from "./parts";
 
 export const THEMES_PATH = "guides/themes";
@@ -121,14 +121,16 @@ export function ThemesPage(): Child {
               <SectionDescription>{theme.summary}</SectionDescription>
             </SectionHeader>
             <SectionContent>
-              <div className="docs-theme-preview">
-                <iframe
-                  className="docs-block-frame docs-theme-frame"
-                  src={themeFrameSource(theme.id)}
-                  title={`${theme.title} theme preview`}
-                  loading="lazy"
-                />
-              </div>
+              <Stage
+                id={`theme-${theme.id}`}
+                title={theme.title}
+                source={themeFrameSource(theme.id)}
+                standalone={themeFrameSource(theme.id)}
+                theme={theme.id}
+                themeAttribute="data-docs-theme"
+                height={560}
+                defer
+              />
             </SectionContent>
           </Section>
         ))}
@@ -151,7 +153,6 @@ export function ThemesPage(): Child {
           </SectionContent>
         </Section>
       </Stack>
-      <script dangerouslySetInnerHTML={{ __html: BLOCK_VIEWER }} />
     </Page>
   );
 }

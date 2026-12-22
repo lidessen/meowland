@@ -26,6 +26,7 @@ export interface CatalogManifest<D extends BlockDefinition = BlockDefinition> ex
   stories: StoryEntry[];
   sources: Record<string, StorySource>;
   props: Record<string, ComponentProps>;
+  componentFiles?: Record<string, string>;
   usage: Record<string, string>;
   themeVariables: Record<string, string[]>;
   families: readonly FamilyCategory[];
@@ -53,7 +54,10 @@ export interface CatalogInput<D extends BlockDefinition> extends DiscoveryConfig
 export interface CatalogTaxonomy {
   families: readonly FamilyCategory[];
   blockCategories?: readonly BlockCategory[];
-  blocks?: readonly Pick<BlockDefinition, "name" | "title" | "category">[];
+  blocks?: readonly (Pick<BlockDefinition, "name" | "title" | "category"> &
+    Partial<Pick<BlockDefinition, "files">>)[];
+  blockDirectory?: string;
+  componentDirectory?: string;
 }
 
 /** Use the reference's categories and order for gallery stories, preserving story ids. */
@@ -134,8 +138,11 @@ export async function readCatalogManifest<D extends BlockDefinition>(
     input.registry,
     families,
   );
+  const componentFiles = new Map<string, string>();
   const props = input.componentDirectory
-    ? Object.fromEntries(await readComponentProps(resolve(input.root, input.componentDirectory)))
+    ? Object.fromEntries(
+        await readComponentProps(resolve(input.root, input.componentDirectory), componentFiles),
+      )
     : {};
   const blocks = input.blocks
     ? await readBlockCatalog(
@@ -174,6 +181,12 @@ export async function readCatalogManifest<D extends BlockDefinition>(
     stories,
     sources,
     props,
+    componentFiles: Object.fromEntries(
+      [...componentFiles].map(([name, file]) => [
+        name,
+        relative(input.root, file).replaceAll("\\", "/"),
+      ]),
+    ),
     usage,
     themeVariables,
     families,

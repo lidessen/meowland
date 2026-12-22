@@ -1,9 +1,8 @@
-import { canvas } from "meowbook/canvas";
 import { describe, expect, test } from "bun:test";
 import { resolve } from "node:path";
 import { h } from "meowjsx";
 import type { StoryEntry } from "meowbook";
-import { blockStyles } from "../block-styles";
+import { stageStyles } from "meowbook/stage";
 import { buildCatalog } from "../catalog";
 import { renderDocument } from "../document";
 import { componentMarkdown } from "../markdown";
@@ -191,7 +190,7 @@ describe("the page document", () => {
   test("frame loading styles include ready transitions and shimmer", () => {
     expect(docsTheme.cssText).toContain("docs-frame-shimmer");
     expect(docsTheme.cssText).toContain("data-meowbook-ready");
-    expect(String(blockStyles)).toContain("docs-block-source-status");
+    expect(String(stageStyles)).toContain("docs-block-source-status");
   });
 
   test("navigation closes the drawer and releases active preview frames", () => {
@@ -232,8 +231,8 @@ describe("the docs pages", () => {
     expect(html).toContain('data-slot="section"');
     expect(html).toContain('data-slot="section-title"');
     expect(html).toContain(">API</");
-    expect(html).toMatch(/<div(?=[^>]*class="docs-preview")(?=[^>]*data-slot="card")/);
-    expect(html).toContain("docs-preview-frame");
+    expect(html).toContain("data-meowbook-stage");
+    expect(html).toContain("docs-block-frame");
     expect(html).toContain("liveTheme=1");
     expect(html).toContain("Component reference");
   });
@@ -253,7 +252,7 @@ describe("the docs pages", () => {
       trail: [],
       children: renderPageBody("components/button", { ...state, catalog: twoCatalog }, noContent),
     });
-    const frames = [...html.matchAll(/<iframe[^>]*class="docs-preview-frame[^>]*>/g)].map(
+    const frames = [...html.matchAll(/<iframe[^>]*class="docs-block-frame[^>]*>/g)].map(
       (match) => match[0],
     );
     expect(frames).toHaveLength(2);
@@ -262,29 +261,6 @@ describe("the docs pages", () => {
     expect(frames[0]).not.toContain("data-meowbook-src=");
     expect(frames[1]).toContain("data-meowbook-src=");
     expect(frames[1]).not.toMatch(/\ssrc="/);
-  });
-
-  test("theme painting preserves deferred preview URLs", () => {
-    const html = document("components/button");
-    const start = html.indexOf("  const paintTheme = ");
-    const end = html.indexOf("  const show = ", start);
-    expect(start).toBeGreaterThan(-1);
-    expect(end).toBeGreaterThan(start);
-    const attributes = new Map([["data-meowbook-src", "/preview/?story=button"]]);
-    const frame = {
-      hasAttribute: (name: string) => attributes.has(name),
-      getAttribute: (name: string) => attributes.get(name) ?? null,
-      setAttribute: (name: string, value: string) => attributes.set(name, value),
-    };
-    const paint = new Function(
-      "frames",
-      "protocol",
-      `${html.slice(start, end)}; return paintTheme;`,
-    )(() => [frame], canvas);
-    paint("standard", {});
-    expect(attributes.get("data-meowbook-src")).toBe("/preview/?story=button");
-    expect(attributes.get("data-meowbook-theme")).toBe("standard");
-    expect(attributes.has("src")).toBe(false);
   });
 
   test("preview readiness, navigation retry and banner contrast are present", () => {
@@ -335,7 +311,9 @@ describe("the docs pages", () => {
     ];
     for (const component of catalog.components) {
       const html = page(component.path);
-      const sectionIds = [...html.matchAll(/<section[^>]*id="([^"]+)"/g)].map((match) => match[1]);
+      const sectionIds = [
+        ...html.matchAll(/<section(?![^>]*data-meowbook-stage)[^>]*id="([^"]+)"/g),
+      ].map((match) => match[1]);
       const toc = html.match(/<nav aria-label="On this page">([\s\S]*?)<\/nav>/)?.[1] ?? "";
       const links = [...toc.matchAll(/href="#([^"]+)"/g)].map((match) => match[1]);
       expect(sectionIds).toEqual(ids);
@@ -407,12 +385,12 @@ describe("the docs pages", () => {
 
   test("examples ship a preview and code tab pair, and usage shows a real first use", () => {
     const html = page("components/button");
-    expect(html).toContain('data-slot="tabs-list"');
-    expect(html).toContain('data-slot="tabs-panel"');
+    expect(html).toContain('role="tablist"');
+    expect(html).toContain('role="tabpanel"');
     expect(html).toMatch(
-      /<button(?=[^>]*data-slot="tabs-tab")(?=[^>]*aria-selected="true")[^>]*>Preview<\/button>/,
+      /<button(?=[^>]*role="tab")(?=[^>]*aria-selected="true")[^>]*>Preview<\/button>/,
     );
-    expect(html).toContain(`example.setAttribute("data-docs-tabs", "ready")`);
+    expect(html).toContain(`data-stage-tabs`);
     const usage = html.match(/<section[^>]*id="usage"[\s\S]*?<\/section>/)?.[0] ?? "";
     expect(usage).toContain("usage.tsx");
     expect(usage).toContain("Button");

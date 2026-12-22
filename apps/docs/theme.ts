@@ -1,3 +1,4 @@
+import { stageStyles } from "meowbook/stage";
 import { compileTokens, defineTokens, type TokenSet } from "meowcss";
 import { css, parts } from "meowcss/meowjsx";
 import { blockStyles } from "./block-styles";
@@ -11,7 +12,6 @@ import type {
   SearchInput,
   Section,
   Table,
-  Tabs,
 } from "meowtail";
 import {
   defineMeowtailTheme,
@@ -33,7 +33,6 @@ const prose = parts<typeof Prose>("prose");
 const searchInput = parts<typeof SearchInput>("search-input");
 const section = parts<typeof Section>("section");
 const table = parts<typeof Table>("table");
-const tabs = parts<typeof Tabs>("tabs");
 
 /** Measurements owned by the documentation layout. */
 export const docsTokens = defineTokens("docs", {
@@ -41,8 +40,6 @@ export const docsTokens = defineTokens("docs", {
   headerHeight: "56px",
   readingWidth: "720px",
   homeWidth: "960px",
-  previewHeight: "440px",
-  previewHeightTall: "680px",
   codeHeight: "480px",
   navigationProgress: "1.2s",
 });
@@ -853,15 +850,6 @@ export const docsStyles = css`
     font-size: ${uiTokens.type.label};
     line-height: ${uiTokens.type.line.label};
   }
-  .docs-example {
-    min-width: 0;
-    gap: 12px;
-  }
-  .docs-example-head {
-    display: grid;
-    gap: 4px;
-    min-width: 0;
-  }
   .docs-example-title {
     margin: 0;
     font-size: ${uiTokens.type.body};
@@ -873,53 +861,6 @@ export const docsStyles = css`
     align-items: center;
     gap: 8px;
   }
-  @keyframes docs-frame-shimmer {
-    from {
-      background-position: 100% 0;
-    }
-    to {
-      background-position: -100% 0;
-    }
-  }
-  .docs-preview {
-    position: relative;
-    background: linear-gradient(
-      110deg,
-      ${uiTokens.surface.fill},
-      ${uiTokens.surface.raised},
-      ${uiTokens.surface.fill}
-    );
-    background-size: 200% 100%;
-    animation: docs-frame-shimmer ${uiTokens.motion.sweep} linear infinite;
-    /* The embedded canvas supplies its own layout and inset. */
-    padding: 0;
-    overflow: hidden;
-  }
-  .docs-preview-frame {
-    background: ${uiTokens.surface.canvas};
-    display: block;
-    width: 100%;
-    height: ${docsTokens.previewHeight};
-    border: 0;
-  }
-  :root[data-docs-navigation-folds] .docs-preview-frame {
-    transition: opacity ${uiTokens.motion.response} ${uiTokens.motion.ease};
-  }
-  :root[data-docs-navigation-folds] .docs-preview-frame:not([data-meowbook-ready]) {
-    opacity: 0;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .docs-preview {
-      animation: none;
-    }
-    :root[data-docs-navigation-folds] .docs-preview-frame {
-      transition: none;
-    }
-  }
-  .docs-preview-frame-tall {
-    height: ${docsTokens.previewHeightTall};
-  }
-
   /* Props: the name, a required mark and its JSDoc stack in the first column; types wrap. */
   .docs-prop {
     display: grid;
@@ -959,12 +900,6 @@ export const docsStyles = css`
   .docs-prop-none {
     color: ${uiTokens.ink.tertiary};
   }
-  .docs-example-bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 8px 16px;
-  }
   .docs-status {
     margin-inline-start: 10px;
     vertical-align: middle;
@@ -982,19 +917,6 @@ export const docsStyles = css`
   }
   .docs-family-part[open] > summary {
     margin-bottom: 10px;
-  }
-  .docs-example-open {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin-inline-start: auto;
-  }
-  /* Static fallback: both panels are readable until the page binds the tabs. */
-  [data-docs-tabs=""] > ${tabs.list} {
-    display: none;
-  }
-  [data-docs-tabs=""] > ${tabs.panel}[hidden] {
-    display: block !important;
   }
   /* The code actions need script; they appear once the page wires them. */
   .docs-article ${codeBlock.actions} {
@@ -1396,9 +1318,6 @@ export const docsStyles = css`
     .docs-article:has(.docs-preview-wide) .docs-toc-disclosure {
       display: block;
     }
-    .docs-preview-wide .docs-preview-frame-tall {
-      height: 680px;
-    }
   }
   @media (max-width: 1100px) {
     .docs-home-hero {
@@ -1601,5 +1520,6 @@ export const docsTheme = defineMeowtailTheme({
     docsPineTokenStyles,
     docsStyles,
     blockStyles,
+    stageStyles,
   ],
 });

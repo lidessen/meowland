@@ -55,13 +55,13 @@ test("viewport preserves input; reset and navigation clean up", async ({ page })
   const frame = page.frameLocator("#canvas");
   await expect(frame.locator("#story-state")).toHaveAttribute("data-status", "ready");
   await frame.getByRole("textbox", { name: "Draft" }).fill("Retained draft");
-  await page.getByRole("button", { name: "Mobile", exact: true }).click();
+  await page.getByRole("combobox", { name: "Preview width" }).selectOption("mobile");
   await expect(page.locator("#canvas")).toHaveCSS("width", "390px");
   await expect(frame.getByRole("textbox", { name: "Draft" })).toHaveValue("Retained draft");
   const oldWindow = await page.evaluateHandle(
     () => (document.querySelector("#canvas") as HTMLIFrameElement).contentWindow,
   );
-  await page.getByRole("button", { name: "Reset sample" }).click();
+  await page.getByRole("button", { name: "Reload preview" }).click();
   await expect(frame.getByRole("textbox", { name: "Draft" })).toHaveValue("");
   await page.evaluate(
     (old) =>

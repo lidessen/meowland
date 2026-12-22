@@ -42,6 +42,10 @@
     "./canvas": {
       "types": "./dist/src/canvas/index.d.ts",
       "import": "./dist/src/canvas/index.js"
+    },
+    "./stage": {
+      "types": "./dist/src/stage/index.d.ts",
+      "import": "./dist/src/stage/index.js"
     }
   },
   "bin": {

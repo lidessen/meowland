@@ -1,3 +1,5 @@
+import { readComponentProps } from "../catalog/props";
+import { stageStyles } from "../stage/styles";
 import { categorizeStories } from "../catalog/manifest";
 import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
@@ -22,7 +24,10 @@ const jsxEntry = fileURLToPath(import.meta.resolve("meowjsx"));
 
 export interface BuildStoriesOptions {
   /** Parsed reference metadata for the gallery. */
-  catalog?: Pick<import("../catalog/manifest").CatalogManifest, "stories">;
+  catalog?: Pick<import("../catalog/manifest").CatalogManifest, "stories"> &
+    Partial<
+      Pick<import("../catalog/manifest").CatalogManifest, "blocks" | "sources" | "componentFiles">
+    >;
   capture?: boolean;
   watch?: boolean;
   skipCheck?: boolean;
@@ -389,7 +394,7 @@ export async function buildStories(
     const chromeTheme = defineMeowtailTheme();
     await writeFile(
       join(prepared.directory, "gallery.css"),
-      [chromeTheme.cssText, chromeThemeStyles, galleryStyles.text].join("\n"),
+      [chromeTheme.cssText, chromeThemeStyles, galleryStyles.text, stageStyles.text].join("\n"),
     );
     await writeFile(
       join(prepared.directory, "canvas-entry.ts"),
@@ -451,10 +456,57 @@ export async function buildStories(
     }
     // The published manifest names each story file from the config root, so a deployed gallery
     // does not carry the build machine's directories.
-    const published = entries.map((entry) => ({
-      ...entry,
-      file: relative(config.root, entry.file).split(sep).join("/"),
-    }));
+    const componentFiles = new Map(Object.entries(options.catalog?.componentFiles ?? {}));
+    if (!options.catalog?.componentFiles && config.taxonomy?.componentDirectory)
+      await readComponentProps(
+        resolve(config.root, config.taxonomy.componentDirectory),
+        componentFiles,
+      );
+    const sourceReads = new Map<string, Promise<string>>();
+    const read = (file: string) => {
+      let pending = sourceReads.get(file);
+      if (!pending) {
+        pending = readFile(file, "utf8");
+        sourceReads.set(file, pending);
+      }
+      return pending;
+    };
+    const published = await Promise.all(
+      entries.map(async (entry) => {
+        const path = relative(config.root, entry.file).split(sep).join("/");
+        const block = options.catalog?.blocks?.find((block) => block.story.id === entry.id);
+        const definition = config.taxonomy?.blocks?.find(
+          (item) => entry.id === `block-${item.name}`,
+        );
+        const blockFiles =
+          block?.files ??
+          (config.taxonomy?.blockDirectory && definition?.files
+            ? await Promise.all(
+                definition.files.map(async (path, index) => ({
+                  path,
+                  shared: index > 0,
+                  source: await read(
+                    await sourcePath(resolve(config.root, config.taxonomy!.blockDirectory!), path),
+                  ),
+                })),
+              )
+            : []);
+        const component = componentFiles.get(entry.component ?? "");
+        const files = [
+          ...blockFiles,
+          ...(component
+            ? [
+                {
+                  path: relative(config.root, resolve(config.root, component)).split(sep).join("/"),
+                  source: await read(resolve(config.root, component)),
+                },
+              ]
+            : []),
+          { path, source: await read(entry.file) },
+        ];
+        return { ...entry, file: path, files };
+      }),
+    );
     await writeFile(join(resolve(outdir), "manifest.json"), JSON.stringify(published, null, 2));
     if (config.gallery)
       await writeFile(

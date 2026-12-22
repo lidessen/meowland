@@ -303,7 +303,15 @@ test("build emits a static gallery, independent canvas and manifest, then remove
     for (const css of bundled) expect(css).not.toMatch(/:-(webkit|moz)-any\(/);
     // The published manifest names story files from the config root, never the build machine.
     expect(JSON.parse(await readFile(join(outdir, "manifest.json"), "utf8"))).toEqual(
-      entries.map((entry) => ({ ...entry, file: relative(config.root, entry.file) })),
+      await Promise.all(
+        entries.map(async (entry) => ({
+          ...entry,
+          file: relative(config.root, entry.file),
+          files: [
+            { path: relative(config.root, entry.file), source: await readFile(entry.file, "utf8") },
+          ],
+        })),
+      ),
     );
     expect(entries.find((entry) => entry.id === "build/search")).toMatchObject({
       description: "Component description",

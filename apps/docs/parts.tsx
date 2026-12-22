@@ -1,3 +1,5 @@
+import { galleryThemes } from "../../packages/meowtail/stories/preview-themes";
+import { Stage } from "meowbook/stage";
 import { canvas } from "meowbook/canvas";
 import { Fragment, h, type Child } from "meowjsx";
 import {
@@ -8,14 +10,8 @@ import {
   CodeBlockHeading,
   CodeBlockLanguage,
   CodeBlockTitle,
-  Link,
   Stack,
   Table,
-  Tabs,
-  TabsIndicator,
-  TabsList,
-  TabsPanel,
-  TabsTab,
   Button,
 } from "meowtail";
 import { Icon } from "meowtail/icons";
@@ -36,41 +32,6 @@ function languageFor(file?: string): string | undefined {
   if (!file) return undefined;
   const separator = file.lastIndexOf(".");
   return separator < 0 ? undefined : file.slice(separator + 1) || undefined;
-}
-
-/** The live example of one story. */
-export function Preview({
-  storyId,
-  title,
-  defer = false,
-  tall = false,
-  theme = "standard",
-  wide = false,
-}: {
-  storyId: string;
-  title: string;
-  defer?: boolean;
-  tall?: boolean;
-  theme?: string;
-  wide?: boolean;
-}): Child {
-  const source = canvas.url("/playground/canvas.html", {
-    story: storyId,
-    embedded: true,
-    theme,
-    liveTheme: true,
-    fit: true,
-  });
-  return (
-    <Card variant="surface" className={wide ? "docs-preview docs-preview-wide" : "docs-preview"}>
-      <iframe
-        className={tall ? "docs-preview-frame docs-preview-frame-tall" : "docs-preview-frame"}
-        src={defer ? undefined : source}
-        data-meowbook-src={defer ? source : undefined}
-        title={title}
-      />
-    </Card>
-  );
 }
 
 /**
@@ -122,40 +83,29 @@ export function StoryExample({
   theme?: string;
   wide?: boolean;
 }): Child {
-  const preview = (
-    <Preview storyId={storyId} title={title} defer={defer} tall={tall} theme={theme} wide={wide} />
-  );
   return (
-    <Stack gap="group" className="docs-example">
-      <div className="docs-example-bar">
-        <div className="docs-example-head">
-          <h3 className="docs-example-title">{title}</h3>
-          {description ? <p className="docs-note">{description}</p> : null}
-        </div>
-        <Link
-          className="docs-quiet-link docs-example-open"
-          href={`/playground/?story=${encodeURIComponent(storyId)}`}
-        >
-          Open in playground
-          <Icon name="arrow-right" size={14} />
-        </Link>
-      </div>
-      {source ? (
-        <Tabs data-docs-tabs="">
-          <TabsList aria-label={`${title}: preview or code`}>
-            <TabsIndicator />
-            <TabsTab value="preview">Preview</TabsTab>
-            <TabsTab value="code">Code</TabsTab>
-          </TabsList>
-          <TabsPanel value="preview">{preview}</TabsPanel>
-          <TabsPanel value="code">
-            <CodeSample source={source} file={file} line={line} />
-          </TabsPanel>
-        </Tabs>
-      ) : (
-        preview
-      )}
-    </Stack>
+    <div className={wide ? "docs-preview-wide" : undefined}>
+      <Stage
+        id={`example-${storyId}`}
+        title={title}
+        themes={galleryThemes}
+        themeAttribute="data-docs-theme"
+        description={description}
+        source={canvas.url("/playground/canvas.html", {
+          story: storyId,
+          embedded: true,
+          theme,
+          liveTheme: true,
+          fit: true,
+        })}
+        standalone={`/playground/canvas.html?story=${encodeURIComponent(storyId)}`}
+        files={source ? [{ path: file ?? "example.tsx", source, line }] : []}
+        defer={defer}
+        height={tall ? 680 : 440}
+        autoHeightCap={tall ? 960 : 720}
+        autoHeight
+      />
+    </div>
   );
 }
 

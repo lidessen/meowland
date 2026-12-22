@@ -344,7 +344,10 @@ async function sourceFiles(directory: string): Promise<string[]> {
  * props are not listed one by one; `extends` names where they come from. The JSDoc on the
  * component's own declaration becomes its summary.
  */
-export async function readComponentProps(directory: string): Promise<Map<string, ComponentProps>> {
+export async function readComponentProps(
+  directory: string,
+  filesByComponent?: Map<string, string>,
+): Promise<Map<string, ComponentProps>> {
   const interfaces = new Map<string, InterfaceDoc>();
   const components = new Map<string, ComponentDoc>();
   const aliases = new Map<string, string>();
@@ -352,9 +355,15 @@ export async function readComponentProps(directory: string): Promise<Map<string,
   const bindings = new Map<string, ReturnType<typeof readSourceBindings>>();
   for (const file of await sourceFiles(resolvePath(directory))) {
     const source = await readFile(file, "utf8");
-    bindings.set(file, readSourceBindings(file, source));
+    const sourceBindings = readSourceBindings(file, source);
+    bindings.set(file, sourceBindings);
+    if (filesByComponent)
+      for (const name of sourceBindings.functions.keys()) filesByComponent.set(name, file);
     readPropsSource(source, interfaces, components);
-    for (const [name, target] of componentAliases(source)) aliases.set(name, target);
+    for (const [name, target] of componentAliases(source)) {
+      aliases.set(name, target);
+      filesByComponent?.set(name, file);
+    }
     for (const match of source.matchAll(/\btype (\w+Reason)\s*=\s*/g)) {
       const start = match.index + match[0].length;
       reasonAliases.set(match[1]!, source.slice(start, statementEnd(source, start) - 1).trim());

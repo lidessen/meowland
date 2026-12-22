@@ -1,4 +1,4 @@
-import { createCanvasProtocol } from "meowbook/canvas";
+import { stageScript } from "meowbook/stage";
 import { themeAttributes, type ThemeDefinition } from "meowcss";
 import { h, type Child } from "meowjsx";
 import { renderToHtml } from "./runtime";
@@ -11,7 +11,6 @@ import {
   BreadcrumbSeparator,
   SidebarContent,
   SearchInput,
-  tabsIndex,
   SidebarGroup,
   SidebarGroupLabel,
   SidebarMenu,
@@ -166,51 +165,6 @@ const CATALOG_FILTER = `(() => {
 })();`;
 
 /**
- * Fit each live preview to the height reported by its canvas. The fixed height is the
- * no-script fallback, and a cap keeps a tall story
- * scrolling inside its frame. A story that sizes itself to its content shrinks to it, down to a
- * floor; one with a dialog or popover keeps its starting height, since those open inside the frame. A story that fills its viewport never reads shorter than
- * its frame, so it only grows; one that sizes itself from the viewport shows itself by shrinking
- * along with the frame, which then returns to its starting height and from then on only grows.
- */
-const PREVIEW_FIT = `(() => {
-  const protocol = (${createCanvasProtocol.toString()})();
-  const hydrate = (root = document) => {
-    const frames = root.querySelectorAll(".docs-preview-frame");
-    for (const frame of frames) {
-      if (frame.hasAttribute("data-docs-fit-bound")) continue;
-      frame.setAttribute("data-docs-fit-bound", "");
-      let start, shrunk, fixed = false;
-      let source = frame.getAttribute("src");
-      protocol.bind(frame, (content, dialog) => {
-        if (source !== frame.getAttribute("src")) {
-          source = frame.getAttribute("src");
-          start = shrunk = undefined;
-          fixed = false;
-        }
-        const cap = frame.classList.contains("docs-preview-frame-tall") ? 960 : 720;
-        const current = frame.getBoundingClientRect().height;
-        const set = (height) => {
-          if (Math.abs(current - height) > 1) frame.style.height = height + "px";
-        };
-        if (start === undefined) start = current;
-        if (fixed) return set(Math.max(start, Math.min(content, cap)));
-        if (shrunk !== undefined && content < shrunk - 1 && current < start - 1) {
-          fixed = true;
-          return set(start);
-        }
-        if (content >= current - 1) return set(Math.max(current, Math.min(content, cap)));
-        shrunk = content;
-        set(Math.max(dialog ? start : 320, Math.min(content, cap)));
-      });
-    }
-    protocol.lazy(root.querySelectorAll(".docs-preview-frame[data-meowbook-src]"));
-  };
-  window.__meowDocsHydrators.push(hydrate);
-  hydrate();
-})();`;
-
-/**
  * The reader's appearance and theme choices, applied before the stylesheet paints so no page
  * flashes.
  */
@@ -237,6 +191,9 @@ const APPEARANCE_EARLY = `(() => {
  * scopes in place without reloading the story.
  */
 const APPEARANCE_MENU = `(() => {
+  document.addEventListener("stage-navigate", (event) => {
+    if (!event.target.closest("[data-stage-group]")) location.assign("/view/" + event.detail + "/?theme=" + event.target.dataset.themeChoice);
+  });
   const button = document.getElementById("docs-appearance");
   const panel = document.getElementById("docs-appearance-panel");
   if (!button || !panel) return;
@@ -247,17 +204,6 @@ const APPEARANCE_MENU = `(() => {
   const theme = () => {
     const choice = root.getAttribute("${DOCS_THEME_ATTRIBUTE}");
     return choice in themes ? choice : "standard";
-  };
-  const frames = (scope = document) => scope.querySelectorAll("iframe.docs-preview-frame");
-  const protocol = (${createCanvasProtocol.toString()})();
-  const paintScheme = (choice, scope = document) => {
-    for (const frame of frames(scope)) protocol.sync(frame, { scheme: choice });
-  };
-  const paintTheme = (choice, scope = document) => {
-    for (const frame of frames(scope)) {
-      if (frame.hasAttribute("data-docs-fixed-theme")) continue;
-      protocol.sync(frame, { theme: choice });
-    }
   };
   const show = () => {
     const choice = scheme();
@@ -284,14 +230,12 @@ const APPEARANCE_MENU = `(() => {
         if (input.value === "standard") localStorage.removeItem("${THEME_STORE}");
         else localStorage.setItem("${THEME_STORE}", input.value);
       } catch {}
-      paintTheme(input.value);
     } else {
       root.setAttribute("data-meowcss-color-scheme", input.value);
       try {
         if (input.value === "auto") localStorage.removeItem("${APPEARANCE_STORE}");
         else localStorage.setItem("${APPEARANCE_STORE}", input.value);
       } catch {}
-      paintScheme(input.value);
     }
     show();
   });
@@ -308,12 +252,6 @@ const APPEARANCE_MENU = `(() => {
   // A tap can blur the checked radio without focusing the next one. Dismiss only when
   // focus actually lands outside, not between blur and the radio's click.
   document.addEventListener("focusin", closeOutside);
-  const syncFrames = (scope = document) => {
-    paintTheme(theme(), scope);
-    paintScheme(scheme(), scope);
-  };
-  window.__meowDocsHydrators.push(syncFrames);
-  syncFrames();
   show();
   button.hidden = false;
 })();`;
@@ -383,47 +321,6 @@ const CODE_ACTIONS = `(() => {
  * Preview and Code tabs on each example. The page ships both panels; the script turns them into
  * tabs with the preview selected, so the source stays one click away instead of filling the page.
  */
-const EXAMPLE_TABS = `(() => {
-  const hydrate = (root = document) => {
-  for (const example of (root || document).querySelectorAll('[data-docs-tabs]:not([data-docs-tabs="ready"])')) {
-    const list = example.querySelector('[role="tablist"]');
-    if (!list) continue;
-    const tabs = Array.from(list.querySelectorAll('[role="tab"]'));
-    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute("aria-controls")));
-    if (!tabs.length || panels.some((panel) => !panel)) continue;
-    const select = (selected, focus) => {
-      list.style.setProperty("${tabsIndex.name}", String(selected));
-      tabs.forEach((tab, index) => {
-        const on = index === selected;
-        tab.setAttribute("aria-selected", String(on));
-        tab.tabIndex = on ? 0 : -1;
-        panels[index].hidden = !on;
-      });
-      if (focus) tabs[selected].focus();
-    };
-    tabs.forEach((tab, index) => {
-      tab.addEventListener("click", () => select(index, false));
-      tab.addEventListener("keydown", (event) => {
-        const last = tabs.length - 1;
-        const next =
-          event.key === "ArrowRight" ? (index === last ? 0 : index + 1)
-          : event.key === "ArrowLeft" ? (index === 0 ? last : index - 1)
-          : event.key === "Home" ? 0
-          : event.key === "End" ? last
-          : -1;
-        if (next < 0) return;
-        event.preventDefault();
-        select(next, true);
-      });
-    });
-    select(0, false);
-    example.setAttribute("data-docs-tabs", "ready");
-  }
-  };
-  window.__meowDocsHydrators.push(hydrate);
-  hydrate();
-})();`;
-
 /**
  * Site search: a dialog over the index the build writes. The index loads on first open, titles
  * outrank section names, which outrank descriptions and body text, and a result can land on the
@@ -692,7 +589,7 @@ const SOFT_NAVIGATION = `(() => {
       const breadcrumb = document.querySelector('.docs-header nav[aria-label="Breadcrumb"]');
       const nextBreadcrumb = nextDoc.querySelector('.docs-header nav[aria-label="Breadcrumb"]');
       if (breadcrumb && nextBreadcrumb) breadcrumb.innerHTML = nextBreadcrumb.innerHTML;
-      for (const frame of currentMain.querySelectorAll('iframe.docs-block-frame[src], iframe.docs-preview-frame[src]')) frame.setAttribute("src", "about:blank");
+      for (const frame of currentMain.querySelectorAll('iframe.docs-block-frame[src]')) frame.setAttribute("src", "about:blank");
       currentMain.className = nextMain.className;
       currentMain.innerHTML = nextMain.innerHTML;
       const catalog = document.getElementById("docs-catalog");
@@ -730,7 +627,7 @@ const SOFT_NAVIGATION = `(() => {
       if (link && link.matches('.docs-sidebar a[href], .docs-header a[href], .docs-pager a[href], .docs-block-categories a[href]') && link.target !== "_blank" && !link.hasAttribute("download")) {
         const url = new URL(link.href, location.href);
         if (url.origin === location.origin && url.pathname !== location.pathname)
-          for (const frame of document.querySelectorAll('iframe.docs-block-frame[src], iframe.docs-preview-frame[src]')) frame.setAttribute("src", "about:blank");
+          for (const frame of document.querySelectorAll('iframe.docs-block-frame[src]')) frame.setAttribute("src", "about:blank");
       }
       return;
     }
@@ -1160,10 +1057,9 @@ function Document({
         <script dangerouslySetInnerHTML={{ __html: SOFT_NAVIGATION }} />
         <script dangerouslySetInnerHTML={{ __html: NAVIGATION_GROUPS }} />
         <script dangerouslySetInnerHTML={{ __html: NAVIGATION_REVEAL }} />
-        <script dangerouslySetInnerHTML={{ __html: PREVIEW_FIT }} />
         <script dangerouslySetInnerHTML={{ __html: APPEARANCE_MENU }} />
         <script dangerouslySetInnerHTML={{ __html: FILTER_SHORTCUT }} />
-        <script dangerouslySetInnerHTML={{ __html: EXAMPLE_TABS }} />
+        <script dangerouslySetInnerHTML={{ __html: stageScript }} />
         <script dangerouslySetInnerHTML={{ __html: CODE_ACTIONS }} />
         <script dangerouslySetInnerHTML={{ __html: SEARCH }} />
       </body>

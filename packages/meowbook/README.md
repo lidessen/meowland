@@ -316,6 +316,25 @@ use the `meowbook` channel and a `type` field. Readiness is reported after the s
 are ready; fit reports content height and dialog presence so the host can choose height limits.
 Gallery configurations that support live themes can set `appearance.liveTheme: true`.
 
+## Preview stage
+
+The browser-safe `meowbook/stage` entry provides the preview toolbar, viewport presets and
+resizing, fullscreen, source navigation, and code copying. The stage uses the canvas protocol
+for readiness, fit reports and live appearance.
+
+Render `Stage` in a static page, include `stageStyles` in the page's Meowtail theme assembly,
+and include `stageScript` once at the end of the document. The inline controller attaches the
+`data-meowbook-stage` contract without hydration. Use `LiveStage` in an interactive MeowJSX
+shell to render the same DOM and automatically attach and dispose the controller. For direct DOM
+integration, `attachStage(element)` returns a cleanup function.
+
+Supply the canvas and standalone URLs, portable source files, and optional theme choices.
+`sourceUrl` can defer a static HTML source fragment rendered with `StageSources`.
+A stage follows the host's `data-meowbook-theme` and `data-meowcss-color-scheme` attributes
+by default. Hosts can specify their own theme attribute using `themeAttribute`.
+The shared source catalog can include component file paths and block files, which the gallery
+build publishes alongside story sources in its manifest.
+
 ## Browser and Agent
 
 ### Focus assets

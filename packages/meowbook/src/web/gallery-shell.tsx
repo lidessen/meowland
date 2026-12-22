@@ -1,3 +1,4 @@
+import { LiveStage } from "../stage";
 import { canvas } from "../canvas";
 import { h, createRuntime, keyed, type Child, type ComponentRenderContext } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
@@ -192,7 +193,6 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
   const batchResults = signal<readonly { story: StoryInfo; width: string; issues: string[] }[]>([]);
   const catalogOpen = signal(false);
   const narrow = signal(matchMedia(narrowQuery).matches);
-  const frameWidth = signal(0);
 
   let frame: HTMLIFrameElement | undefined;
   let title: HTMLElement | undefined;
@@ -270,6 +270,7 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
   context.effect(() => {
     const root = document.documentElement;
     root.dataset.meowcssColorScheme = scheme.value;
+    root.dataset.meowbookTheme = theme.value ?? "standard";
     const chrome = themes.find((item) => item.value === theme.value)?.chrome;
     if (chrome && chrome !== "standard") root.setAttribute(chromeThemeAttribute, chrome);
     else root.removeAttribute(chromeThemeAttribute);
@@ -288,9 +289,6 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
     const choice = scheme.value;
     if (frame) canvas.sync(frame, { scheme: choice });
   });
-  const followScheme = (target: HTMLIFrameElement) => {
-    target.addEventListener("load", () => canvas.sync(target, { scheme: scheme.value }));
-  };
   const onMessage = (event: MessageEvent) => {
     if (!frame) return;
     const data = canvas.receive(event, frame.contentWindow, location.origin);
@@ -317,7 +315,8 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
           ? {
               ...entry,
               ...data.entry,
-              group: data.entry.group ?? entry.group,
+              group: entry.group ?? data.entry.group,
+              component: entry.component ?? data.entry.component,
               covers: data.entry.covers ?? [],
             }
           : entry,
@@ -604,7 +603,8 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
           }}
         />
         <div className="catalog-label">
-          Components <span id="story-count">{mapSignal(catalog, (view) => view.count)}</span>
+          Components and Blocks{" "}
+          <span id="story-count">{mapSignal(catalog, (view) => view.count)}</span>
         </div>
         {/* One delegated handler keeps plain catalog clicks inside the workbench; modified clicks
             keep the anchor's own navigation to the scenario URL. */}
@@ -762,18 +762,6 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
                 </fieldset>
               </PopoverContent>
             </Popover>
-            <a
-              id="standalone"
-              className="workshop-icon-button"
-              href={derived(() => canvasURL(active.value, false))}
-              target="_blank"
-              rel="noopener"
-              aria-label="Open the canvas on its own"
-              title="Open the canvas on its own"
-              inert={covered}
-            >
-              <Icon name="arrow-up-right" size={16} />
-            </a>
           </div>
         </header>
         <section className="workshop-intro" aria-label="Current component scenario" inert={covered}>
@@ -818,40 +806,6 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
           </nav>
         </section>
         <Toolbar className="workshop-toolbar" aria-label="Preview tools" inert={covered}>
-          <div
-            id="viewport"
-            className="workshop-viewport"
-            role="group"
-            aria-label="Preview devices"
-          >
-            {[
-              ["1100", "Desktop"],
-              ["768", "Tablet"],
-              ["390", "Mobile"],
-              ["fluid", "Fluid"],
-            ].map(([value, label]) => (
-              <Button
-                variant="quiet"
-                size="small"
-                data-width={value}
-                aria-pressed={mapSignal(width, (current) => String(current === value))}
-                onClick={() => {
-                  if (width.value === value) return;
-                  width.value = value!;
-                  updateURL();
-                }}
-              >
-                {label}
-              </Button>
-            ))}
-          </div>
-          {/* The readout names the width the story actually gets, the fluid one included. */}
-          <span id="viewport-size" className="viewport-size">
-            {derived(() => {
-              const pixels = width.value === "fluid" ? frameWidth.value : Number(width.value);
-              return pixels ? `${pixels} px` : "";
-            })}
-          </span>
           <div className="workshop-tools">
             <NativeSelect
               id="measure-mode"
@@ -884,41 +838,51 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
               <IconSource source={Type} size={14} />
               <span>Text placeholders</span>
             </Button>
-            <Button
-              id="reset"
-              variant="quiet"
-              size="small"
-              aria-label="Reset sample"
-              title="Reset sample"
-              onClick={load}
-            >
-              <Icon name="refresh-cw" size={14} />
-            </Button>
           </div>
         </Toolbar>
         <div className="workshop-stage" inert={covered}>
           {keyed(
             mapSignal(generation, (count) => [count]),
             (count) => count,
-            () => (
-              <iframe
-                id="canvas"
-                title="Component preview canvas"
-                src={loaded.value ? canvasURL(active.value) : undefined}
-                style={{
-                  width: mapSignal(width, (value) => (value === "fluid" ? "100%" : `${value}px`)),
-                }}
-                ref={(element: HTMLIFrameElement) => {
-                  frame = element;
-                  followScheme(element);
-                  const observer = new ResizeObserver(() => {
-                    if (frame === element) frameWidth.value = Math.round(element.clientWidth);
-                  });
-                  observer.observe(element);
-                  return () => observer.disconnect();
-                }}
-              />
-            ),
+            () =>
+              loaded.value ? (
+                <LiveStage
+                  id="gallery-stage"
+                  title={current.value?.title ?? "Preview"}
+                  source={canvasURL(active.value)}
+                  standalone={canvasURL(active.value, false)}
+                  files={current.value?.files}
+                  themes={themes.map((item) => [item.value, item.label] as const)}
+                  theme="site"
+                  frameId="canvas"
+                  standaloneId="standalone"
+                  height={Math.max(320, window.innerHeight - 270)}
+                  desktopWidth={1100}
+                  viewport={
+                    { fluid: "fit", "1100": "desktop", "768": "tablet", "390": "mobile" }[
+                      width.value
+                    ] ?? "fit"
+                  }
+                  onAttach={(root) => {
+                    frame = root.querySelector("iframe")!;
+                    root.addEventListener("stage-reload", (event) => {
+                      event.preventDefault();
+                      load();
+                    });
+                    root.addEventListener("stage-viewport", (event) => {
+                      const value = (event as CustomEvent<string>).detail;
+                      width.value =
+                        (
+                          { desktop: "1100", tablet: "768", mobile: "390", fit: "fluid" } as Record<
+                            string,
+                            string
+                          >
+                        )[value] ?? "fluid";
+                      updateURL(true);
+                    });
+                  }}
+                />
+              ) : null,
           )}
         </div>
         <section

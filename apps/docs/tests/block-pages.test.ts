@@ -58,7 +58,7 @@ describe("block pages", () => {
     expect(frame).not.toMatch(/\ssrc=/);
     expect(frame).not.toContain('loading="lazy"');
     expect(BLOCK_VIEWER).toContain('rootMargin: "600px"');
-    expect(BLOCK_VIEWER).toContain("__meowDocsBlockHydratorBound");
+    expect(BLOCK_VIEWER).toContain("data-meowbook-stage");
     expect(BLOCK_VIEWER).toContain('data.type === "ready" || data.type === "error"');
     expect(html).toContain("height:700px");
     for (const label of ["Preview", "Code", "Desktop", "Tablet", "Mobile", " 768", " 390", " 100%"])

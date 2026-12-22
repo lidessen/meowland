@@ -11,6 +11,7 @@ export interface StoryEntry {
   /** Literal metadata available before loading the story; dynamic values arrive with the canvas. */
   description?: string;
   covers?: readonly string[];
+  files?: readonly { path: string; source: string; shared?: boolean }[];
 }
 
 export interface DiscoveryConfig {

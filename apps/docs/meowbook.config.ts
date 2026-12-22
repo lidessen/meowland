@@ -13,7 +13,13 @@ const root = resolve(import.meta.dir, "../..");
  */
 export default defineConfig({
   root,
-  taxonomy: { families: await readFamilies(root), blockCategories, blocks },
+  taxonomy: {
+    families: await readFamilies(root),
+    blockCategories,
+    blocks,
+    blockDirectory: "packages/meowtail",
+    componentDirectory: "packages/meowtail/src",
+  },
   gallery: { componentLabel: catalogStoryLabel },
   stories: ["packages/meowtail/stories/*.stories.tsx"],
   preview: "packages/meowtail/stories/preview.ts",

@@ -1,5 +1,5 @@
 import { attachStage } from "./controller";
-import { h, type Child } from "meowjsx";
+import { Fragment, h, type Child } from "meowjsx";
 import {
   Button,
   NativeSelect,
@@ -109,6 +109,7 @@ export interface StageProps {
   standalone: string;
   files?: readonly StageFile[];
   sourceUrl?: string;
+  sourceFallbackUrl?: string;
   contract?: Child;
   themes?: readonly (readonly [string, string])[];
   theme?: string;
@@ -116,6 +117,7 @@ export interface StageProps {
   height?: number;
   fitWidth?: number;
   viewport?: string;
+  viewportWidth?: number;
   links?: Readonly<Record<string, string>>;
   frameId?: string;
   standaloneId?: string;
@@ -300,7 +302,15 @@ export function Stage(props: StageProps): Child {
                 <span>Exit full screen</span>
               </button>
             </div>
-            <div className="docs-block-window" data-block-window="">
+            <div
+              className="docs-block-window"
+              data-block-window=""
+              style={
+                props.viewportWidth
+                  ? { width: `${Math.max(MIN_BLOCK_WIDTH, Math.round(props.viewportWidth))}px` }
+                  : undefined
+              }
+            >
               <div className="docs-block-surface">
                 <iframe
                   className="docs-block-frame"
@@ -340,7 +350,16 @@ export function Stage(props: StageProps): Child {
               </nav>
               <div className="docs-block-sources" data-block-source-url={props.sourceUrl}>
                 {props.sourceUrl ? (
-                  <p className="docs-block-source-status">Loading source files...</p>
+                  <Fragment>
+                    <p className="docs-block-source-status">Loading source files...</p>
+                    <noscript>
+                      <p>
+                        <a href={props.sourceFallbackUrl ?? props.sourceUrl}>
+                          {props.sourceFallbackUrl ? "View source in Markdown" : "View source"}
+                        </a>
+                      </p>
+                    </noscript>
+                  </Fragment>
                 ) : block.files.length ? (
                   <StageSources files={block.files} />
                 ) : (

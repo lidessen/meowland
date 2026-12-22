@@ -16,6 +16,7 @@ import {
   sourceHref,
 } from "../block-pages";
 import { BLOCK_SUITES, blockSuites, type BlockEntry } from "../blocks";
+import { StoryCanvas } from "../mdx";
 import { searchEntryFor } from "../search";
 import { buildCatalog } from "../catalog";
 import { withMarkdown } from "../markdown";
@@ -76,6 +77,9 @@ describe("block pages", () => {
     expect(html).toContain("blocks/console-parts.tsx");
     expect(html).toContain("shared");
     expect(html).toContain('data-block-source-url="/blocks/source/list-detail-02.html"');
+    expect(html).toContain(
+      '<noscript><p><a href="/blocks/list-detail.md#list-detail-02">View source in Markdown</a></p></noscript>',
+    );
     expect(html).not.toContain("export const task = 1;");
     const sources = renderBlockSources(block);
     expect(sources).toContain('data-block-file="blocks/task-workbench.tsx"');
@@ -160,6 +164,16 @@ describe("block pages", () => {
 
   test("source links use the block name", () => {
     expect(sourceHref("agent-console")).toBe("/blocks/source/agent-console.html");
+  });
+
+  test("MDX StoryCanvas standalone link opens the non-embedded canvas URL", () => {
+    const html = renderToHtml(h(StoryCanvas, { story: "button", title: "Button", theme: "iris" }));
+    const standalone = html.match(/<a[^>]*data-block-open=""[^>]*href="([^"]+)"/)?.[1] ?? "";
+    expect(standalone).toContain("/playground/canvas.html?story=button");
+    expect(standalone).toContain("theme=iris");
+    expect(standalone).not.toContain("embedded=1");
+    expect(standalone).not.toContain("liveTheme=1");
+    expect(standalone).not.toContain("fit=1");
   });
 
   test("the file tree lists the files at their import paths and marks shared ones", () => {

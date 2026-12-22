@@ -253,6 +253,7 @@ export function BlockViewer({
       standalone={viewHref(block.name)}
       files={block.files}
       sourceUrl={sourceHref(block.name)}
+      sourceFallbackUrl={`/blocks/${block.category}.md#${block.name}`}
       themes={galleryThemes}
       theme={theme}
       themeAttribute="data-docs-theme"

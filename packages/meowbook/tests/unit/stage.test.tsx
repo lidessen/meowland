@@ -196,3 +196,179 @@ test("deferred source selection and appearance preserve the frame URL until acti
     await dom.happyDOM.close();
   }
 });
+
+test("stage SSR includes a noscript fallback link when sourceUrl is supplied", () => {
+  const defaultFallback = renderer().renderToHtml(<Stage {...props} sourceUrl="/source.html" />);
+  expect(defaultFallback).toContain(
+    '<noscript><p><a href="/source.html">View source</a></p></noscript>',
+  );
+  const markdownFallback = renderer().renderToHtml(
+    <Stage
+      {...props}
+      sourceUrl="/blocks/source/example.html"
+      sourceFallbackUrl="/blocks/list-detail.md#example"
+    />,
+  );
+  expect(markdownFallback).toContain(
+    '<noscript><p><a href="/blocks/list-detail.md#example">View source in Markdown</a></p></noscript>',
+  );
+});
+
+test("detach and reattach preserve code view state, selected file and custom viewport width", async () => {
+  const dom = new Window({
+    url: "https://example.test",
+    settings: { disableIframePageLoading: true },
+  });
+  try {
+    const doc = dom.document;
+    doc.body.innerHTML = renderer().renderToHtml(
+      <div data-stage-defer="" hidden>
+        <Stage {...props} />
+      </div>,
+    );
+    const stage = doc.querySelector<import("happy-dom").HTMLElement>("[data-meowbook-stage]")!;
+    const frame = stage.querySelector("iframe")!;
+    const surface = frame.parentElement!;
+    Object.defineProperty(surface, "clientWidth", { value: 540, configurable: true });
+    Object.defineProperty(stage.querySelector("[data-block-stage]"), "clientWidth", {
+      value: 1000,
+    });
+    const handle = stage.querySelector<import("happy-dom").HTMLElement>("[data-block-handle]")!;
+    const win = stage.querySelector<import("happy-dom").HTMLElement>("[data-block-window]")!;
+    const select =
+      stage.querySelector<import("happy-dom").HTMLSelectElement>(".docs-block-viewports")!;
+    const previewTab = stage.querySelector<import("happy-dom").HTMLElement>(
+      '[data-stage-tab="preview"]',
+    )!;
+    const codeTab =
+      stage.querySelector<import("happy-dom").HTMLElement>('[data-stage-tab="code"]')!;
+    const previewPanel = stage.querySelector<import("happy-dom").HTMLElement>(
+      '[data-stage-panel="preview"]',
+    )!;
+    const codePanel = stage.querySelector<import("happy-dom").HTMLElement>(
+      '[data-stage-panel="code"]',
+    )!;
+    const copyButton = stage.querySelector<import("happy-dom").HTMLElement>(
+      '[data-block-action="copy"]',
+    )!;
+    Object.defineProperty(win, "getBoundingClientRect", { value: () => ({ width: 500 }) });
+    Object.defineProperty(handle, "setPointerCapture", { value: () => {} });
+
+    const stopFirst = attachStage(stage as unknown as HTMLElement);
+    // Reattaching in preview keeps the deferred frame deferred.
+    expect(frame.getAttribute("src")).toBeNull();
+    expect(frame.getAttribute("data-meowbook-src")).toContain("story=example");
+
+    handle.dispatchEvent(new dom.PointerEvent("pointerdown", { pointerId: 1, clientX: 100 }));
+    handle.dispatchEvent(new dom.PointerEvent("pointermove", { pointerId: 1, clientX: 120 }));
+    handle.dispatchEvent(new dom.PointerEvent("lostpointercapture", { pointerId: 1 }));
+    expect(stage.dataset.viewport).toBe("custom");
+    expect(win.style.width).toBe("540px");
+
+    codeTab.click();
+    stage.querySelector<import("happy-dom").HTMLElement>('[data-tree-id="src/shared.ts"]')!.click();
+    expect(stage.dataset.view).toBe("code");
+    expect(codePanel.hidden).toBe(false);
+    expect(previewPanel.hidden).toBe(true);
+    expect(copyButton.hidden).toBe(false);
+
+    stopFirst();
+    expect(stage.hasAttribute("data-block-ready")).toBe(false);
+
+    // Simulate a reattach while Code view and a custom width are already in the DOM.
+    const stopSecond = attachStage(stage as unknown as HTMLElement);
+    expect(stage.dataset.view).toBe("code");
+    expect(previewTab.getAttribute("aria-selected")).toBe("false");
+    expect(previewTab.tabIndex).toBe(-1);
+    expect(codeTab.getAttribute("aria-selected")).toBe("true");
+    expect(codeTab.tabIndex).toBe(0);
+    expect(previewPanel.hidden).toBe(true);
+    expect(codePanel.hidden).toBe(false);
+    expect(copyButton.hidden).toBe(false);
+    expect(stage.dataset.file).toBe("src/shared.ts");
+    expect(stage.querySelector('[data-block-file="src/shared.ts"]')!.hasAttribute("hidden")).toBe(
+      false,
+    );
+    expect(stage.dataset.viewport).toBe("custom");
+    expect(select.value).toBe("custom");
+    expect(win.style.width).toBe("540px");
+    expect(frame.getAttribute("src")).toBeNull();
+    stopSecond();
+  } finally {
+    await dom.happyDOM.close();
+  }
+});
+
+test("disposal guards pending source fetch and clipboard feedback", async () => {
+  const dom = new Window({
+    url: "https://example.test",
+    settings: { disableIframePageLoading: true },
+  });
+  try {
+    const doc = dom.document;
+    doc.body.innerHTML = renderer().renderToHtml(<Stage {...props} sourceUrl="/source.html" />);
+    const stage = doc.querySelector<import("happy-dom").HTMLElement>("[data-meowbook-stage]")!;
+    const sources = stage.querySelector<import("happy-dom").HTMLElement>(".docs-block-sources")!;
+    const copyButton = stage.querySelector<import("happy-dom").HTMLElement>(
+      '[data-block-action="copy"]',
+    )!;
+    const initialSourcesHtml = sources.innerHTML;
+    const resolvers: ((response: Response) => void)[] = [];
+    const rejectors: ((reason: unknown) => void)[] = [];
+    let requests = 0;
+    Object.defineProperty(dom, "fetch", {
+      value: () => {
+        requests++;
+        return new Promise<Response>((resolve, reject) => {
+          resolvers.push(resolve);
+          rejectors.push(reject);
+        });
+      },
+    });
+    let resolveCopy!: () => void;
+    Object.defineProperty(dom.navigator, "clipboard", {
+      value: {
+        writeText: () =>
+          new Promise<void>((resolve) => {
+            resolveCopy = resolve;
+          }),
+      },
+    });
+
+    const stopFirst = attachStage(stage as unknown as HTMLElement);
+    stage.querySelector<import("happy-dom").HTMLElement>('[data-stage-tab="code"]')!.click();
+    expect(requests).toBe(1);
+    stopFirst();
+
+    // Late rejection after abort/dispose must not clobber the container with an error.
+    rejectors[0]!(new dom.DOMException("Aborted", "AbortError"));
+    await new Promise<void>((resolve) => dom.setTimeout(resolve, 0));
+    expect(sources.innerHTML).toBe(initialSourcesHtml);
+    expect(sources.dataset.blockSourceLoaded).toBeUndefined();
+
+    // Reattaching in code view fetches again and ignores late resolutions after disposal.
+    const stopSecond = attachStage(stage as unknown as HTMLElement);
+    expect(requests).toBe(2);
+    stopSecond();
+    resolvers[1]!(new Response(renderer().renderToHtml(<StageSources files={props.files!} />)));
+    await new Promise<void>((resolve) => dom.setTimeout(resolve, 0));
+    expect(sources.innerHTML).toBe(initialSourcesHtml);
+    expect(sources.dataset.blockSourceLoaded).toBeUndefined();
+
+    // Third attach completes the fetch, then disposes while clipboard write is pending.
+    const stopThird = attachStage(stage as unknown as HTMLElement);
+    expect(requests).toBe(3);
+    resolvers[2]!(new Response(renderer().renderToHtml(<StageSources files={props.files!} />)));
+    await new Promise<void>((resolve) => dom.setTimeout(resolve, 0));
+    expect(sources.dataset.blockSourceLoaded).toBe("true");
+    copyButton.click();
+    await Promise.resolve();
+    stopThird();
+    resolveCopy();
+    await new Promise<void>((resolve) => dom.setTimeout(resolve, 0));
+    expect(copyButton.hasAttribute("data-copied")).toBe(false);
+    expect(copyButton.getAttribute("aria-label")).toBe("Copy file");
+  } finally {
+    await dom.happyDOM.close();
+  }
+});

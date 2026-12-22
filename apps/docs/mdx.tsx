@@ -21,11 +21,16 @@ export function StoryCanvas(props: Props): Child {
     liveTheme: true,
     fit: true,
   });
+  const standalone = canvas.url("/playground/canvas.html", {
+    story,
+    embedded: false,
+    theme: typeof props.theme === "string" ? theme : undefined,
+  });
   return h(Stage, {
     id: story,
     title,
     source,
-    standalone: source,
+    standalone,
     theme: typeof props.theme === "string" ? theme : "site",
     height: 560,
     autoHeight: true,

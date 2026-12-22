@@ -138,13 +138,13 @@ export function attachStage(block: HTMLElement, protocol = createCanvasProtocol(
     },
     options,
   );
+  let disposed = false;
   let feedbackTimer: number | undefined;
   const resetCopy = () => {
     copy.removeAttribute("data-copied");
     copy.setAttribute("aria-label", "Copy file");
   };
-  const selectFile = (id: string) => {
-    resetCopy();
+  const syncFile = (id: string) => {
     block.dataset.file = id;
     for (const panel of block.querySelectorAll<HTMLElement>("[data-block-file]"))
       panel.hidden = panel.dataset.blockFile !== id;
@@ -155,6 +155,10 @@ export function attachStage(block: HTMLElement, protocol = createCanvasProtocol(
       item.toggleAttribute("data-selected", selected);
     }
   };
+  const selectFile = (id: string) => {
+    resetCopy();
+    syncFile(id);
+  };
   const sources = query(".docs-block-sources");
   let request: Promise<boolean> | undefined;
   const ensureSources = () => {
@@ -164,12 +168,15 @@ export function attachStage(block: HTMLElement, protocol = createCanvasProtocol(
       .fetch(url, { credentials: "same-origin", signal: abort.signal })
       .then(async (response) => {
         if (!response.ok) throw new Error("Source request failed");
-        sources.innerHTML = await response.text();
+        const html = await response.text();
+        if (disposed || abort.signal.aborted) return false;
+        sources.innerHTML = html;
         sources.dataset.blockSourceLoaded = "true";
         selectFile(block.dataset.file || "");
         return true;
       })
       .catch(() => {
+        if (disposed || abort.signal.aborted) return false;
         sources.textContent = "Could not load source files.";
         return false;
       })
@@ -178,7 +185,7 @@ export function attachStage(block: HTMLElement, protocol = createCanvasProtocol(
       }));
   };
   const tabs = Array.from(block.querySelectorAll<HTMLElement>("[data-stage-tab]"));
-  const setView = (value: string) => {
+  const setView = (value: string, activateFrame = true) => {
     block.dataset.view = value;
     for (const tab of tabs) {
       const selected = tab.dataset.stageTab === value;
@@ -190,7 +197,7 @@ export function attachStage(block: HTMLElement, protocol = createCanvasProtocol(
     copy.hidden = value !== "code" || !block.dataset.file;
     if (value === "code") void ensureSources();
     else {
-      protocol.activate(frame);
+      if (activateFrame) protocol.activate(frame);
       layout();
     }
   };
@@ -227,7 +234,7 @@ export function attachStage(block: HTMLElement, protocol = createCanvasProtocol(
   copy.addEventListener(
     "click",
     async () => {
-      if (!(await ensureSources())) return;
+      if (!(await ensureSources()) || disposed || abort.signal.aborted) return;
       const panel = Array.from(block.querySelectorAll<HTMLElement>("[data-block-file]")).find(
         (item) => item.dataset.blockFile === block.dataset.file,
       );
@@ -239,13 +246,19 @@ export function attachStage(block: HTMLElement, protocol = createCanvasProtocol(
             ? lines.map((line) => line.textContent || "").join("")
             : code?.textContent || "",
         );
+        if (disposed || abort.signal.aborted) return;
         copy.setAttribute("data-copied", "");
         copy.setAttribute("aria-label", "Copied");
       } catch {
+        if (disposed || abort.signal.aborted) return;
         copy.setAttribute("aria-label", "Copy failed");
       }
+      if (disposed || abort.signal.aborted) return;
       host.clearTimeout(feedbackTimer);
-      feedbackTimer = host.setTimeout(resetCopy, 1600);
+      feedbackTimer = host.setTimeout(() => {
+        feedbackTimer = undefined;
+        if (!disposed && !abort.signal.aborted) resetCopy();
+      }, 1600);
     },
     options,
   );
@@ -362,16 +375,31 @@ export function attachStage(block: HTMLElement, protocol = createCanvasProtocol(
     [frame].filter((frame) => frame.hasAttribute("data-meowbook-src")),
     (frame) => !frame.closest("[data-stage-defer]")?.hasAttribute("hidden"),
   );
+  const initialView = (() => {
+    const candidate =
+      block.dataset.view ||
+      tabs.find((tab) => tab.getAttribute("aria-selected") === "true")?.dataset.stageTab ||
+      "preview";
+    return tabs.some((tab) => tab.dataset.stageTab === candidate) ? candidate : "preview";
+  })();
+  const initialViewport = block.dataset.viewport || "fit";
+  const initialWidth =
+    initialViewport === "custom" ? Number.parseFloat(win.style.width) || undefined : undefined;
   paint();
   block.setAttribute("data-block-ready", "");
   query("[data-stage-tabs]").setAttribute("data-stage-tabs", "ready");
-  setViewport(block.dataset.viewport || "fit", undefined, false);
-  // Keep deferred frames deferred during initial attachment.
-  for (const panel of block.querySelectorAll<HTMLElement>("[data-stage-panel]"))
-    panel.hidden = panel.dataset.stagePanel !== "preview";
+  if (block.dataset.file) syncFile(block.dataset.file);
+  setViewport(initialViewport, initialWidth, false);
+  // Keep deferred frames deferred while preserving and synchronizing existing DOM state.
+  setView(initialView, false);
   return () => {
+    disposed = true;
     if (block.hasAttribute("data-fullscreen")) setFullscreen(false);
-    host.clearTimeout(feedbackTimer);
+    if (feedbackTimer !== undefined) {
+      host.clearTimeout(feedbackTimer);
+      feedbackTimer = undefined;
+      resetCopy();
+    }
     abort.abort();
     resize.disconnect();
     appearance.disconnect();

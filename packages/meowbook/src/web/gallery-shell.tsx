@@ -44,6 +44,27 @@ type StoryInfo = StoryEntry & {
   covers: string[];
 };
 const widths = ["fluid", "390", "768", "1100"];
+const presetViewports: Record<string, string> = {
+  fluid: "fit",
+  "1100": "desktop",
+  "768": "tablet",
+  "390": "mobile",
+};
+const viewportWidths: Record<string, string> = {
+  fit: "fluid",
+  desktop: "1100",
+  tablet: "768",
+  mobile: "390",
+};
+function parseWidth(value: string | null): string {
+  if (!value) return "fluid";
+  if (widths.includes(value)) return value;
+  if (/^\d+$/.test(value)) {
+    const pixels = Number(value);
+    if (pixels >= 320) return String(Math.round(pixels));
+  }
+  return "fluid";
+}
 const schemes = ["auto", "light", "dark"] as const;
 type Scheme = (typeof schemes)[number];
 const narrowQuery = "(max-width: 640px)";
@@ -175,10 +196,11 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
   const stories = signal<StoryInfo[]>([]);
   const loaded = signal(false);
   const active = signal(params.get("story") ?? "");
-  const width = signal(widths.includes(params.get("width") ?? "") ? params.get("width")! : "fluid");
+  const width = signal(parseWidth(params.get("width")));
   const query = signal("");
   const scheme = signal(readScheme());
   const theme = signal(readTheme());
+  const stageTheme = signal("site");
   /** Each load is a new canvas: a fresh WindowProxy cannot deliver a reset document's messages. */
   const generation = signal(0);
   const events = signal<readonly { id: number; message: string }[]>([]);
@@ -213,12 +235,21 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
    * the theme and the scheme, so the environment draws no controls of its own. The standalone link
    * leaves the canvas its own controls.
    */
-  const canvasURL = (id: string, embedded = true) =>
+  const effectiveStageTheme = () => (stageTheme.value === "site" ? theme.value : stageTheme.value);
+  const followSiteTheme = () => {
+    stageTheme.value = "site";
+    const stage = frame?.closest<HTMLElement>("[data-meowbook-stage]");
+    if (!stage) return;
+    stage.dataset.themeChoice = "site";
+    const select = stage.querySelector<HTMLSelectElement>(".docs-block-theme");
+    if (select) select.value = "site";
+  };
+  const canvasURL = (id: string, embedded = true, chosenTheme = theme.value) =>
     canvas.url("./canvas.html", {
       story: id,
       embedded,
       scheme: embedded ? scheme.value : undefined,
-      theme: theme.value,
+      theme: chosenTheme,
       liveTheme: embedded && appearance?.liveTheme,
     });
   const updateURL = (replace = false) => {
@@ -422,6 +453,7 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
     if (event.key === schemeKey) scheme.value = readScheme();
     else if (event.key && event.key === appearance?.themeStorageKey) {
       theme.value = readTheme();
+      followSiteTheme();
       if (appearance?.liveTheme && frame) canvas.sync(frame, { theme: theme.value });
       else load();
     }
@@ -429,7 +461,7 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
   const onPopState = () => {
     const query = new URL(location.href).searchParams;
     active.value = query.get("story") ?? "";
-    width.value = widths.includes(query.get("width") ?? "") ? query.get("width")! : "fluid";
+    width.value = parseWidth(query.get("width"));
     load();
   };
   const onKeyDown = (event: KeyboardEvent) => {
@@ -569,6 +601,7 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
           if (group === "gallery-theme") {
             write(appearance?.themeStorageKey, value, themes[0]?.value ?? "");
             theme.value = value;
+            followSiteTheme();
             if (appearance?.liveTheme && frame) canvas.sync(frame, { theme: value });
             else load();
           } else {
@@ -849,37 +882,50 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
                 <LiveStage
                   id="gallery-stage"
                   title={current.value?.title ?? "Preview"}
-                  source={canvasURL(active.value)}
-                  standalone={canvasURL(active.value, false)}
+                  source={canvasURL(active.value, true, effectiveStageTheme())}
+                  standalone={canvasURL(active.value, false, effectiveStageTheme())}
                   files={current.value?.files}
                   themes={themes.map((item) => [item.value, item.label] as const)}
-                  theme="site"
+                  theme={stageTheme.value}
                   frameId="canvas"
                   standaloneId="standalone"
                   height={Math.max(320, window.innerHeight - 270)}
                   desktopWidth={1100}
-                  viewport={
-                    { fluid: "fit", "1100": "desktop", "768": "tablet", "390": "mobile" }[
-                      width.value
-                    ] ?? "fit"
-                  }
+                  viewport={presetViewports[width.value] ?? "custom"}
+                  viewportWidth={presetViewports[width.value] ? undefined : Number(width.value)}
                   onAttach={(root) => {
                     frame = root.querySelector("iframe")!;
-                    root.addEventListener("stage-reload", (event) => {
+                    const themeSelect = root.querySelector<HTMLSelectElement>(".docs-block-theme");
+                    const onThemeChange = () => {
+                      if (themeSelect) stageTheme.value = themeSelect.value;
+                    };
+                    const onReload = (event: Event) => {
                       event.preventDefault();
                       load();
-                    });
-                    root.addEventListener("stage-viewport", (event) => {
+                    };
+                    const onViewport = (event: Event) => {
                       const value = (event as CustomEvent<string>).detail;
-                      width.value =
-                        (
-                          { desktop: "1100", tablet: "768", mobile: "390", fit: "fluid" } as Record<
-                            string,
-                            string
-                          >
-                        )[value] ?? "fluid";
+                      if (value === "custom") {
+                        const pixels = Number.parseFloat(
+                          root.querySelector<HTMLElement>("[data-block-window]")?.style.width || "",
+                        );
+                        if (Number.isFinite(pixels) && pixels > 0) {
+                          width.value = String(Math.max(320, Math.round(pixels)));
+                          updateURL(true);
+                          return;
+                        }
+                      }
+                      width.value = viewportWidths[value] ?? "fluid";
                       updateURL(true);
-                    });
+                    };
+                    themeSelect?.addEventListener("change", onThemeChange);
+                    root.addEventListener("stage-reload", onReload);
+                    root.addEventListener("stage-viewport", onViewport);
+                    return () => {
+                      themeSelect?.removeEventListener("change", onThemeChange);
+                      root.removeEventListener("stage-reload", onReload);
+                      root.removeEventListener("stage-viewport", onViewport);
+                    };
                   }}
                 />
               ) : null,

@@ -5,8 +5,21 @@ export {
   type DiscoveredStory,
   type TemporaryStory,
 } from "./discover";
-export { checkStories, buildStories } from "./build";
-export { serveStories } from "./server";
+export {
+  checkStories,
+  buildStories,
+  supportsNativeCheck,
+  resolveTypecheckCommand,
+  resolveWorkspaceSourceAliases,
+  type BuildStoriesOptions,
+} from "./build";
+export {
+  serveStories,
+  resolveWatchDirectories,
+  shouldIgnoreWatchEvent,
+  type ServeStoriesOptions,
+  type ServeRebuildEvent,
+} from "./server";
 export { captureStories, captureEnvironment, type CaptureOptions } from "./capture";
 export {
   capturePages,

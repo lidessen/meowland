@@ -243,6 +243,12 @@ describe("capture command inputs", () => {
     expect(() => parseCLI(["capture", "--all", "--device", "unknown"])).toThrow("Unknown device");
     expect(() => parseCLI(["list", "--all"])).toThrow("Unknown option");
     expect(parseCLI(["serve", "--capture", "--port", "0"]).observeCapture).toBe(true);
+    expect(parseCLI(["serve", "--watch", "--port", "0"]).watch).toBe(true);
+    expect(parseCLI(["serve", "--port", "0"]).watch).toBe(false);
+    expect(() => parseCLI(["serve", "--watch", "--watch"])).toThrow("Duplicate");
+    expect(() => parseCLI(["check", "--watch"])).toThrow("Unknown option");
+    expect(() => parseCLI(["list", "--watch"])).toThrow("Unknown option");
+    expect(() => parseCLI(["capture", "--all", "--watch"])).toThrow("Unknown option");
     expect(parseCLI(["capture", "--all", "--full-page"]).capture.fullPage).toBe(true);
     expect(() => parseCLI(["serve", "--full-page"])).toThrow("Unknown option");
   });

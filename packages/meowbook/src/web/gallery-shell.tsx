@@ -489,23 +489,66 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
     batch?.abort();
   });
 
+  const applyManifest = (entries: readonly StoryEntry[], fallbackOnMissing = false) => {
+    stories.value = entries.map((entry) => ({
+      ...entry,
+      group: entry.group ?? "Components",
+      description: entry.description ?? "",
+      covers: [...(entry.covers ?? [])],
+    }));
+    if (
+      !active.value ||
+      (fallbackOnMissing && !stories.value.some((entry) => entry.id === active.value))
+    ) {
+      active.value = stories.value[0]?.id ?? "";
+    }
+    loaded.value = true;
+    updateURL(true);
+    load();
+  };
   manifest.then(
-    (entries) => {
-      stories.value = entries.map((entry) => ({
-        ...entry,
-        group: entry.group ?? "Components",
-        description: entry.description ?? "",
-        covers: [...(entry.covers ?? [])],
-      }));
-      if (!active.value) active.value = stories.value[0]?.id ?? "";
-      loaded.value = true;
-      updateURL(true);
-      load();
-    },
+    (entries) => applyManifest(entries),
     (error) => {
       inspection.value = { text: String(error) };
     },
   );
+  if (
+    document.documentElement.dataset.meowbookWatch === "true" &&
+    typeof EventSource !== "undefined"
+  ) {
+    const source = new EventSource("./__meowbook/events");
+    source.addEventListener("reload", (event) => {
+      try {
+        const data = JSON.parse((event as MessageEvent<string>).data) as {
+          manifestChanged?: boolean;
+        };
+        if (data.manifestChanged) {
+          void fetch("./manifest.json")
+            .then(async (response) => {
+              if (!response.ok) throw new Error("Failed to reload the scenario manifest");
+              applyManifest((await response.json()) as StoryEntry[], true);
+            })
+            .catch((error) => {
+              log(error instanceof Error ? error.message : String(error));
+            });
+          return;
+        }
+      } catch {
+        /* Fall back to reloading the canvas iframe. */
+      }
+      load();
+    });
+    source.addEventListener("build-error", (event) => {
+      try {
+        const data = JSON.parse((event as MessageEvent<string>).data) as { message?: string };
+        inspection.value = { text: "Rebuild failed — see terminal", warning: true };
+        if (data.message) log(data.message);
+      } catch {
+        inspection.value = { text: "Rebuild failed — see terminal", warning: true };
+      }
+    });
+    context.onCleanup(() => source.close());
+  }
 
   const { name, tag = "UI", logo, href } = settings.brand ?? {};
   const label = (text: (story: StoryInfo | undefined) => string, before: string) =>

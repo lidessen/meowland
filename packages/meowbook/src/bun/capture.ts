@@ -237,6 +237,7 @@ export async function captureStories(
         port: 0,
         temporary: options.temporary,
         capture: true,
+        storyId: options.temporary ? "temporary/component" : options.story,
       });
       timings.buildMs = Math.round(performance.now() - buildStarted);
     }

@@ -32,7 +32,7 @@ const usage = [
   "  [--focus <CSS selector> (repeatable)] [--focus-padding <0..128 CSS px>]",
   "Focus: preserves selected regions and skeletonizes peripheral details, with 12 CSS px context padding by default.",
   "Guides: --guides uses selected components; --guide uses explicit DOM groups. Choose any comma-separated guide lines (default: all). Saves annotated PNGs and CSS-pixel measurements beside originals.",
-  "Serve: [--port <port>] [--capture] [--component <file> --export <name> [--props-file <file>] [--mocks-file <file>]]",
+  "Serve: [--port <port>] [--watch] [--capture] [--component <file> --export <name> [--props-file <file>] [--mocks-file <file>]]",
   "List: [--query <text>] filters story id, title, group, component and variant (case-insensitive).",
   "Use list --json to discover available stories; narrow large catalogs with --query.",
 ].join("\n");
@@ -89,7 +89,8 @@ export function parseCLI(argv: readonly string[]) {
       (command === "capture" && flag === "--all") ||
       (command === "capture" && flag === "--full-page") ||
       (command === "capture" && flag === "--guides") ||
-      (command === "serve" && flag === "--capture")
+      (command === "serve" && flag === "--capture") ||
+      (command === "serve" && flag === "--watch")
     ) {
       flags.add(flag);
       continue;
@@ -195,6 +196,7 @@ export function parseCLI(argv: readonly string[]) {
     temporary,
     capture,
     observeCapture: flags.has("--capture"),
+    watch: flags.has("--watch"),
     query,
     live,
     url: values.get("--url"),
@@ -347,13 +349,23 @@ async function main() {
   process.once("SIGTERM", stop);
   let served: Awaited<ReturnType<typeof serveStories>> | undefined;
   try {
-    served = await serveStories(config!, { port, temporary, capture: parsed.observeCapture });
+    served = await serveStories(config!, {
+      port,
+      temporary,
+      capture: parsed.observeCapture,
+      watch: parsed.watch,
+    });
     if (requestedStop) return;
     const url = temporary ? `${served.url}canvas.html?story=temporary%2Fcomponent` : served.url;
     console.log(
       json
-        ? JSON.stringify({ status: "ready", url, stories: served.manifest.length })
-        : `Meowbook: ${url}`,
+        ? JSON.stringify({
+            status: "ready",
+            url,
+            stories: served.manifest.length,
+            ...(parsed.watch ? { watch: true } : {}),
+          })
+        : `Meowbook: ${url}${parsed.watch ? " (watching for changes)" : ""}`,
     );
     await new Promise<void>((done) => {
       finish = done;

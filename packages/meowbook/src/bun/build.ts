@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import type {
@@ -18,6 +18,127 @@ import { chromeThemeStyles, galleryStyles } from "../web/gallery.styles";
 const sourceDirectory = resolve(import.meta.dir, "..");
 const moduleExtension = import.meta.url.endsWith(".ts") ? ".ts" : ".js";
 const jsxEntry = fileURLToPath(import.meta.resolve("meowjsx"));
+
+export interface BuildStoriesOptions {
+  capture?: boolean;
+  watch?: boolean;
+  skipCheck?: boolean;
+  storyId?: string;
+  sourceAliases?: ReadonlyMap<string, string>;
+}
+
+/** Matches scripts/typecheck.ts: native `bun check --no-script` landed in Bun 1.5.0. */
+export function supportsNativeCheck(version: string = Bun.version): boolean {
+  const [major = 0, minor = 0] = version.split(".").map(Number);
+  return major > 1 || (major === 1 && minor >= 5);
+}
+
+/** Builds the project typecheck command for the current (or provided) Bun version. */
+export function resolveTypecheckCommand(
+  tsconfig: string,
+  options: { bunVersion?: string; execPath?: string; tscPath?: string } = {},
+): string[] {
+  const execPath = options.execPath ?? process.execPath;
+  if (supportsNativeCheck(options.bunVersion)) {
+    return [execPath, "check", "--no-script", "-p", tsconfig, "--pretty", "false"];
+  }
+  const tsc =
+    options.tscPath ??
+    join(dirname(fileURLToPath(import.meta.resolve("typescript/package.json"))), "bin/tsc");
+  return [execPath, tsc, "--project", tsconfig, "--pretty", "false"];
+}
+
+function exportImportTarget(target: unknown): string | undefined {
+  if (typeof target === "string") return target;
+  if (target && typeof target === "object") {
+    const entry = (target as Record<string, unknown>).import;
+    if (typeof entry === "string") return entry;
+    if (entry && typeof entry === "object") {
+      const nested = (entry as Record<string, unknown>).default;
+      if (typeof nested === "string") return nested;
+    }
+  }
+  return undefined;
+}
+
+async function existingSourceFile(base: string): Promise<string | undefined> {
+  for (const ext of [".ts", ".tsx", ".mts", ".cts"]) {
+    const candidate = `${base}${ext}`;
+    if (
+      await stat(candidate).then(
+        (info) => info.isFile(),
+        () => false,
+      )
+    ) {
+      return candidate;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Maps workspace package export specifiers (`packages/<pkg>/package.json`) pointing at
+ * `./dist/<rel>.js` directly to their source files (`<pkg>/<rel>.ts{,x}`) for watch builds.
+ */
+export async function resolveWorkspaceSourceAliases(root: string): Promise<Map<string, string>> {
+  const aliases = new Map<string, string>();
+  const packagesDir = join(resolve(root), "packages");
+  let entries;
+  try {
+    entries = await readdir(packagesDir, { withFileTypes: true });
+  } catch {
+    return aliases;
+  }
+  for (const entry of entries) {
+    if (!entry.isDirectory()) continue;
+    const pkgDir = join(packagesDir, entry.name);
+    let pkg: { name?: unknown; exports?: unknown };
+    try {
+      pkg = JSON.parse(await readFile(join(pkgDir, "package.json"), "utf8")) as {
+        name?: unknown;
+        exports?: unknown;
+      };
+    } catch {
+      continue;
+    }
+    if (typeof pkg.name !== "string" || !pkg.exports || typeof pkg.exports !== "object") continue;
+    for (const [subpath, target] of Object.entries(pkg.exports as Record<string, unknown>)) {
+      const importTarget = exportImportTarget(target);
+      if (!importTarget || !importTarget.startsWith("./dist/") || !importTarget.endsWith(".js")) {
+        continue;
+      }
+      const sourceBase = join(pkgDir, importTarget.slice("./dist/".length, -".js".length));
+      const sourceFile = await existingSourceFile(sourceBase);
+      if (!sourceFile) continue;
+      const specifier = subpath === "." ? pkg.name : `${pkg.name}${subpath.slice(1)}`;
+      aliases.set(specifier, sourceFile);
+    }
+  }
+  return aliases;
+}
+
+/** Resolves bare workspace specifiers to their source entrypoints during watch builds. */
+export function createWorkspaceSourcePlugin(aliases: ReadonlyMap<string, string>): Bun.BunPlugin {
+  return {
+    name: "meowbook-workspace-source",
+    setup(build) {
+      build.onResolve({ filter: /^[^./]/ }, (args) => {
+        const target = aliases.get(args.path);
+        return target ? { path: target } : undefined;
+      });
+    },
+  };
+}
+
+/**
+ * Reloads standalone canvas windows on watch rebuilds. Inside the gallery iframe, the gallery
+ * shell owns the single EventSource connection and swaps only the iframe.
+ */
+const canvasWatchScript = `(() => {
+  if (parent !== window || typeof EventSource === "undefined") return;
+  const source = new EventSource("./__meowbook/events");
+  source.addEventListener("reload", () => location.reload());
+})();`;
 /**
  * Runs before the canvas paints: the scheme comes from the `scheme` parameter, or else from the
  * same-origin page that embeds the canvas, so the frame starts in the host's scheme instead of
@@ -52,8 +173,17 @@ function literal(value: unknown): string {
 export async function prepareStories(
   config: StoryConfig,
   temporary?: TemporaryStory,
+  options: { storyId?: string; jsxEntry?: string } = {},
 ): Promise<PreparedStories> {
-  const stories = await discoverStories(config, temporary);
+  const discovered = await discoverStories(config, temporary);
+  const stories = options.storyId
+    ? discovered.filter((story) => story.id === options.storyId)
+    : discovered;
+  if (options.storyId && !stories.length)
+    throw new Error(
+      `No stories matched ${options.storyId}. Available stories: ${discovered.map((story) => story.id).join(", ") || "(none)"}`,
+    );
+  const resolvedJsxEntry = options.jsxEntry ?? jsxEntry;
   // Keep generated sources within the consumer root so TS/Bun resolve its dependencies.
   const directory = await mkdtemp(join(resolve(config.root), ".meowbook-"));
   const modules = new Map<string, { file: string; exportName: string }>();
@@ -68,7 +198,7 @@ export async function prepareStories(
       await writeFile(
         file,
         [
-          `import { h } from ${JSON.stringify(jsxEntry)};`,
+          `import { h } from ${JSON.stringify(resolvedJsxEntry)};`,
           `import { defineStory } from ${JSON.stringify(join(sourceDirectory, `index${moduleExtension}`))};`,
           `import { ${story.generated.component} as Target } from ${JSON.stringify(story.file)};`,
           ...(story.generated.props
@@ -101,11 +231,14 @@ export async function checkPrepared(config: StoryConfig, prepared: PreparedStori
   );
   // Let the installed compiler resolve extends, includes and explicit files. In particular,
   // consumer ambient declarations must survive adding generated story roots.
-  const show = Bun.spawn(["bun", tsc, "--project", project, "--showConfig", "--pretty", "false"], {
-    cwd: config.root,
-    stdout: "pipe",
-    stderr: "pipe",
-  });
+  const show = Bun.spawn(
+    [process.execPath, tsc, "--project", project, "--showConfig", "--pretty", "false"],
+    {
+      cwd: config.root,
+      stdout: "pipe",
+      stderr: "pipe",
+    },
+  );
   const [resolvedText, resolvedErrors, resolvedCode] = await Promise.all([
     new Response(show.stdout).text(),
     new Response(show.stderr).text(),
@@ -133,15 +266,16 @@ export async function checkPrepared(config: StoryConfig, prepared: PreparedStori
         ),
     }),
   );
-  const process = Bun.spawn(["bun", tsc, "--project", tsconfig, "--pretty", "false"], {
+  const command = resolveTypecheckCommand(tsconfig, { tscPath: tsc });
+  const child = Bun.spawn(command, {
     cwd: config.root,
     stdout: "pipe",
     stderr: "pipe",
   });
   const [stdout, stderr, code] = await Promise.all([
-    new Response(process.stdout).text(),
-    new Response(process.stderr).text(),
-    process.exited,
+    new Response(child.stdout).text(),
+    new Response(child.stderr).text(),
+    child.exited,
   ]);
   if (code === 0) return;
   let diagnostic = `${stdout}${stderr}`.trim();
@@ -214,11 +348,19 @@ export async function buildStories(
   config: StoryConfig,
   outdir: string,
   temporary?: TemporaryStory,
-  options: { capture?: boolean } = {},
+  options: BuildStoriesOptions = {},
 ): Promise<StoryEntry[]> {
-  const prepared = await prepareStories(config, temporary);
+  const watch = Boolean(options.watch);
+  const skipCheck = options.skipCheck ?? watch;
+  const sourceAliases = watch
+    ? (options.sourceAliases ?? (await resolveWorkspaceSourceAliases(config.root)))
+    : undefined;
+  const prepared = await prepareStories(config, temporary, {
+    storyId: options.storyId,
+    jsxEntry: sourceAliases?.get("meowjsx"),
+  });
   try {
-    await checkPrepared(config, prepared);
+    if (!skipCheck) await checkPrepared(config, prepared);
     const entries = manifest(prepared.stories);
     const loaders = [...prepared.modules]
       .map(
@@ -248,7 +390,7 @@ export async function buildStories(
     );
     await writeFile(
       join(prepared.directory, "canvas.html"),
-      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meowbook canvas</title><link rel="icon" href="data:,"><style>html{color-scheme:light dark;background:transparent}</style>${options.capture ? "" : `<script>${canvasSchemeScript}</script>`}<link rel="stylesheet" href="./canvas.css"></head><body><div id="story-state" data-status="loading" role="status">Loading the scenario…</div><main id="story-root"></main><script type="module" src="./canvas-entry.ts"></script></body></html>`,
+      `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Meowbook canvas</title><link rel="icon" href="data:,"><style>html{color-scheme:light dark;background:transparent}</style>${options.capture ? "" : `<script>${canvasSchemeScript}</script>`}${watch ? `<script>${canvasWatchScript}</script>` : ""}<link rel="stylesheet" href="./canvas.css"></head><body><div id="story-state" data-status="loading" role="status">Loading the scenario…</div><main id="story-root"></main><script type="module" src="./canvas-entry.ts"></script></body></html>`,
     );
     const galleryFile = join(sourceDirectory, "web/index.html");
     const gallery = (await readFile(galleryFile, "utf8")).replace(
@@ -259,13 +401,21 @@ export async function buildStories(
     const attributes = Object.entries(themeAttributes(chromeTheme))
       .map(([key, value]) => `${key}="${value}"`)
       .join(" ");
+    const watchAttribute = watch ? ' data-meowbook-watch="true"' : "";
     await writeFile(
       join(prepared.directory, "index.html"),
       gallery
-        .replace("<html ", `<html ${attributes} `)
+        .replace("<html ", `<html ${attributes}${watchAttribute} `)
         .replace("</head>", '<link rel="stylesheet" href="./gallery.css"></head>'),
     );
     await mkdir(resolve(outdir), { recursive: true });
+    const plugins =
+      sourceAliases && sourceAliases.size > 0 ? [createWorkspaceSourcePlugin(sourceAliases)] : [];
+    const minify = watch
+      ? false
+      : options.capture
+        ? { whitespace: true, syntax: true, identifiers: false, keepNames: true }
+        : true;
     // The gallery and the canvas build apart. One build with `splitting` would share a chunk
     // between them, and the canvas entry calls `bootCanvas` at its top level: the gallery would
     // import that chunk and boot a second, bare copy of the current story above its own shell.
@@ -276,9 +426,8 @@ export async function buildStories(
         outdir: resolve(outdir),
         target: "browser",
         splitting: true,
-        minify: options.capture
-          ? { whitespace: true, syntax: true, identifiers: false, keepNames: true }
-          : true,
+        minify,
+        plugins,
       });
       if (!result.success) throw new Error(result.logs.map(String).join("\n"));
       // Bun writes legacy :-webkit-any()/:-moz-any() copies of every :is() rule; Safari misreads them.

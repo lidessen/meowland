@@ -3,11 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "bun ../../packages/meowbook/dist/src/cli.js serve --config meowbook.config.ts --port 13003",
+    "dev": "bun ../../packages/meowbook/dist/src/cli.js serve --config meowbook.config.ts --port 13003 --watch",
     "check": "bun ../../packages/meowbook/dist/src/cli.js check --config meowbook.config.ts",
     "test": "playwright test --config playwright.config.ts",
     "build": "bun build.ts",
-    "dev:slides": "bun ../../packages/meowbook/dist/src/cli.js serve --config slides.meowbook.config.ts --port 13006",
+    "dev:slides": "bun ../../packages/meowbook/dist/src/cli.js serve --config slides.meowbook.config.ts --port 13006 --watch",
     "check:slides": "bun ../../packages/meowbook/dist/src/cli.js check --config slides.meowbook.config.ts",
     "build:slides": "bun slides.build.ts"
   },

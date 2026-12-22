@@ -15,14 +15,17 @@ export async function listTextFiles(directory: string): Promise<string[]> {
 }
 
 /**
- * Two values differ between otherwise identical builds and are normalised: the footer prints the
- * build year, and Bun names the empty script chunk it emits for every page after a hash of the
- * temporary build path. Stylesheet names are content hashes and stay verbatim.
+ * Three values differ between otherwise identical builds and are normalised: the footer prints the
+ * build year, Bun names the empty script chunk it emits for every page after a hash of the
+ * temporary build path, and Bun names the bundled stylesheet chunk after a hash of its CSS
+ * content, which follows the installed Meowtail theme styles. The output snapshot test asserts the
+ * real stylesheet wiring on the un-normalized build output.
  */
 export function normalizeOutput(text: string): string {
   return text
     .replaceAll(/©\s*\d{4}/g, "© YEAR")
-    .replaceAll(/chunk-[a-z0-9]+\.js/g, "chunk-HASH.js");
+    .replaceAll(/chunk-[a-z0-9]+\.js/g, "chunk-HASH.js")
+    .replaceAll(/chunk-[a-z0-9]+\.css/g, "chunk-HASH.css");
 }
 /** The content, skills and artwork of the fixture site the output tests build. */
 export async function writeFixtureSite(root: string): Promise<void> {

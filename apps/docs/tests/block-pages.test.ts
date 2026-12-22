@@ -54,12 +54,12 @@ describe("block pages", () => {
     expect(html).not.toContain('loading="lazy"');
     const deferred = renderToHtml(h(BlockViewer, { block, defer: true }));
     const frame = deferred.match(/<iframe[^>]*>/)?.[0] ?? "";
-    expect(frame).toContain("data-src=");
+    expect(frame).toContain("data-meowbook-src=");
     expect(frame).not.toMatch(/\ssrc=/);
     expect(frame).not.toContain('loading="lazy"');
     expect(BLOCK_VIEWER).toContain('rootMargin: "600px"');
     expect(BLOCK_VIEWER).toContain("__meowDocsBlockHydratorBound");
-    expect(BLOCK_VIEWER).toContain("2500");
+    expect(BLOCK_VIEWER).toContain('data.type === "ready" || data.type === "error"');
     expect(html).toContain("height:700px");
     for (const label of ["Preview", "Code", "Desktop", "Tablet", "Mobile", " 768", " 390", " 100%"])
       expect(html).toContain(label);
@@ -132,7 +132,7 @@ describe("block pages", () => {
         select.value = value;
         select.dispatchEvent(new dom.Event("change"));
       };
-      expect(roots.map((root) => root.dataset.docsTheme)).toEqual(["pine", "iris"]);
+      expect(roots.map((root) => root.dataset.meowbookTheme)).toEqual(["pine", "iris"]);
       expect(frames[0]!.style.width).toBe("960px");
       expect(preset.style.width).toBe("1120px");
       choose(".docs-block-viewports", "tablet");
@@ -141,14 +141,14 @@ describe("block pages", () => {
         "768px",
       );
       choose(".docs-block-theme", "standard");
-      expect(roots[1]!.hasAttribute("data-docs-theme")).toBe(false);
+      expect(roots[1]!.getAttribute("data-meowbook-theme")).toBe("standard");
       expect(doc.documentElement.dataset.docsTheme).toBe("pine");
       doc.documentElement.dataset.docsTheme = "ottr";
       await new Promise<void>((resolve) => dom.setTimeout(resolve, 0));
-      expect(roots[0]!.dataset.docsTheme).toBe("ottr");
-      expect(roots[1]!.hasAttribute("data-docs-theme")).toBe(false);
+      expect(roots[0]!.dataset.meowbookTheme).toBe("ottr");
+      expect(roots[1]!.getAttribute("data-meowbook-theme")).toBe("standard");
       choose(".docs-block-theme", "site");
-      expect(roots[1]!.dataset.docsTheme).toBe("ottr");
+      expect(roots[1]!.dataset.meowbookTheme).toBe("ottr");
       expect(preset.src).toBe(original);
       expect(viewers[1]!.querySelector("[data-block-open]")!.getAttribute("href")).toContain(
         "?theme=site",
@@ -245,7 +245,7 @@ test("publishes and indexes the Agent Console suite", () => {
   expect(frames).toHaveLength(10);
   expect(frames[0]).toMatch(/\ssrc="[^"]*block-list-detail-02/);
   for (const frame of frames.slice(1)) {
-    expect(frame).toContain("data-src=");
+    expect(frame).toContain("data-meowbook-src=");
     expect(frame).not.toMatch(/\ssrc=/);
   }
   const index = renderToHtml(
@@ -259,7 +259,7 @@ test("publishes and indexes the Agent Console suite", () => {
   expect(indexFrames.length).toBeGreaterThan(1);
   expect(indexFrames[0]).toMatch(/\ssrc=/);
   for (const frame of indexFrames.slice(1)) {
-    expect(frame).toContain("data-src=");
+    expect(frame).toContain("data-meowbook-src=");
     expect(frame).not.toMatch(/\ssrc=/);
   }
   const categoryPage = renderToHtml(h(BlockCategoryPage, { category, blocks: [block], entries }));

@@ -1,3 +1,4 @@
+import { canvas } from "../canvas";
 import { h, createRuntime, keyed, type Child, type ComponentRenderContext } from "meowjsx";
 import { createWebRenderer } from "meowjsx/web";
 import { batch as flush, derived, mapSignal, signal } from "meowjsx/signal";
@@ -212,17 +213,14 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
    * the theme and the scheme, so the environment draws no controls of its own. The standalone link
    * leaves the canvas its own controls.
    */
-  const canvasURL = (id: string, embedded = true) => {
-    const address = new URLSearchParams();
-    if (id) address.set("story", id);
-    if (embedded) {
-      address.set("embedded", "1");
-      address.set("scheme", scheme.value);
-    }
-    if (theme.value) address.set("theme", theme.value);
-    const text = address.toString();
-    return `./canvas.html${text ? `?${text}` : ""}`;
-  };
+  const canvasURL = (id: string, embedded = true) =>
+    canvas.url("./canvas.html", {
+      story: id,
+      embedded,
+      scheme: embedded ? scheme.value : undefined,
+      theme: theme.value,
+      liveTheme: embedded && appearance?.liveTheme,
+    });
   const updateURL = (replace = false) => {
     const url = new URL(location.href);
     if (active.value) url.searchParams.set("story", active.value);
@@ -231,8 +229,7 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
     if (replace) history.replaceState(null, "", url);
     else history.pushState(null, "", url);
   };
-  const post = (target: HTMLIFrameElement | undefined, data: Record<string, unknown>) =>
-    target?.contentWindow?.postMessage({ channel: "meowbook", ...data }, location.origin);
+  const post = canvas.post;
   const syncMeasurements = () =>
     post(frame, { type: "measure", mode: measureMode.value, placeholder: placeholder.value });
   const log = (message: string) => {
@@ -287,41 +284,17 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
         ? `${label} · ${name}`
         : name;
   });
-  const canvasRoot = () => {
-    try {
-      return frame?.contentDocument?.documentElement ?? null;
-    } catch {
-      return null;
-    }
-  };
-  // The open canvas follows a new scheme in place, so its input survives.
   context.effect(() => {
     const choice = scheme.value;
-    const root = canvasRoot();
-    if (root && root.dataset.meowcssColorScheme !== choice)
-      root.dataset.meowcssColorScheme = choice;
+    if (frame) canvas.sync(frame, { scheme: choice });
   });
-  /** An environment can re-apply its theme while the story mounts; the reader's scheme stays. */
   const followScheme = (target: HTMLIFrameElement) => {
-    target.addEventListener("load", () => {
-      const root = canvasRoot();
-      if (target !== frame || !root) return;
-      const keep = () => {
-        if (root.dataset.meowcssColorScheme !== scheme.value)
-          root.dataset.meowcssColorScheme = scheme.value;
-      };
-      new MutationObserver(keep).observe(root, {
-        attributes: true,
-        attributeFilter: ["data-meowcss-color-scheme"],
-      });
-      keep();
-    });
+    target.addEventListener("load", () => canvas.sync(target, { scheme: scheme.value }));
   };
-
   const onMessage = (event: MessageEvent) => {
-    if (!frame || event.source !== frame.contentWindow || event.origin !== location.origin) return;
-    const data = event.data;
-    if (!data || data.channel !== "meowbook" || data.story !== active.value) return;
+    if (!frame) return;
+    const data = canvas.receive(event, frame.contentWindow, location.origin);
+    if (!data || data.story !== active.value) return;
     if (data.type === "measurement") {
       const detail = data.detail;
       measured.value =
@@ -396,9 +369,8 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
       };
       const cancel = () => finish(null);
       const receive = (event: MessageEvent) => {
-        if (event.source !== probe.contentWindow || event.origin !== location.origin) return;
-        const data = event.data;
-        if (!data || data.channel !== "meowbook" || data.story !== story.id) return;
+        const data = canvas.receive(event, probe.contentWindow, location.origin);
+        if (!data || data.story !== story.id) return;
         if (data.type === "ready") {
           requested = true;
           post(probe, { type: "inspect" });
@@ -451,7 +423,8 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
     if (event.key === schemeKey) scheme.value = readScheme();
     else if (event.key && event.key === appearance?.themeStorageKey) {
       theme.value = readTheme();
-      load();
+      if (appearance?.liveTheme && frame) canvas.sync(frame, { theme: theme.value });
+      else load();
     }
   };
   const onPopState = () => {
@@ -597,8 +570,8 @@ function Gallery({ settings, manifest }: GalleryProps, context: ComponentRenderC
           if (group === "gallery-theme") {
             write(appearance?.themeStorageKey, value, themes[0]?.value ?? "");
             theme.value = value;
-            // An environment mounts its theme once, so a new theme is a new canvas.
-            load();
+            if (appearance?.liveTheme && frame) canvas.sync(frame, { theme: value });
+            else load();
           } else {
             write(schemeKey, value, "auto");
             scheme.value = value as Scheme;

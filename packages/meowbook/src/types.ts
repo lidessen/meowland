@@ -124,6 +124,8 @@ export interface GalleryConfig {
     themeStorageKey?: string;
     /** Themes the environment can paint; fewer than two shows no theme choice. */
     themes?: readonly GalleryTheme[];
+    /** The preview environment supports reload-free theme changes. */
+    liveTheme?: boolean;
   };
 }
 /** The browser-side form of `GalleryConfig`, written to `gallery.json` by the build. */

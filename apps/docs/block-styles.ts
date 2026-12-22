@@ -314,7 +314,7 @@ export const blockStyles = css`
     overflow: clip;
     border-radius: inherit;
   }
-  .docs-block-window:has(.docs-block-frame[data-frame-ready]) {
+  .docs-block-window:has(.docs-block-frame[data-meowbook-ready]) {
     background: none;
     animation: none;
   }
@@ -329,7 +329,7 @@ export const blockStyles = css`
   :root[data-docs-navigation-folds] .docs-block-frame {
     transition: opacity ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
-  :root[data-docs-navigation-folds] .docs-block-frame:not([data-frame-ready]) {
+  :root[data-docs-navigation-folds] .docs-block-frame:not([data-meowbook-ready]) {
     opacity: 0;
   }
   .docs-block-source-status {

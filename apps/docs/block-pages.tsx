@@ -1,3 +1,4 @@
+import { canvas as canvasProtocol, createCanvasProtocol } from "meowbook/canvas";
 import { Fragment, h, type Child } from "meowjsx";
 import {
   Button,
@@ -47,7 +48,12 @@ export const BLOCK_VIEWPORTS = [
 
 /** The address of the live canvas that draws a block, in the page's frames. */
 export function frameSource(block: Pick<BlockEntry, "story">): string {
-  return `/playground/canvas.html?story=${encodeURIComponent(block.story.id)}&view=1&theme=standard&liveTheme=1`;
+  return canvasProtocol.url("/playground/canvas.html", {
+    story: block.story.id,
+    view: true,
+    theme: "standard",
+    liveTheme: true,
+  });
 }
 
 export function sourceHref(blockName: string): string {
@@ -147,6 +153,7 @@ export function BlocksIndex({ blocks }: { blocks: readonly BlockEntry[] }): Chil
 }
 
 const SUITE_SWITCHER = `(() => {
+  const protocol = (${createCanvasProtocol.toString()})();
   const suite = document.currentScript.parentElement;
   const picker = suite.querySelector("[data-suite-picker]");
   picker.addEventListener("change", () => {
@@ -162,12 +169,8 @@ const SUITE_SWITCHER = `(() => {
       for (const panel of suite.querySelectorAll("[data-suite-panel]")) {
         panel.hidden = panel.dataset.suitePanel !== button.dataset.suiteView;
         if (!panel.hidden) panel.querySelector("[data-docs-block]").dispatchEvent(new CustomEvent("block-show", { detail: previous }));
-        if (!panel.hidden) for (const frame of panel.querySelectorAll("iframe.docs-block-frame[data-src]")) {
-          if (!frame.hasAttribute("src") && frame.dataset.src) {
-            frame.src = frame.dataset.src;
-            frame.removeAttribute("data-src");
-            frame.removeAttribute("loading");
-          }
+        if (!panel.hidden) for (const frame of panel.querySelectorAll("iframe.docs-block-frame[data-meowbook-src]")) {
+          protocol.activate(frame);
         }
       }
     });
@@ -299,6 +302,7 @@ export function BlockViewer({
       className="docs-block"
       id={block.name}
       data-docs-block=""
+      data-theme-choice={theme ?? "site"}
       data-view="preview"
       data-viewport="fit"
       data-fit-width={block.fitWidth}
@@ -404,10 +408,9 @@ export function BlockViewer({
               <div className="docs-block-surface">
                 <iframe
                   className="docs-block-frame"
-                  data-block-theme={theme}
                   data-block-links={JSON.stringify(blockLinks(block.name))}
                   src={defer ? undefined : frameSource(block)}
-                  data-src={defer ? frameSource(block) : undefined}
+                  data-meowbook-src={defer ? frameSource(block) : undefined}
                   title={`${block.title} preview`}
                   style={{ height: `${block.height}px` }}
                 />
@@ -490,19 +493,14 @@ export const BLOCK_VIEWER = `(() => {
   const MIN = ${MIN_BLOCK_WIDTH};
   const PRESETS = ${JSON.stringify(Object.fromEntries(BLOCK_VIEWPORTS.map((v) => [v.value, v.width ?? null])))};
   const scheme = () => document.documentElement.getAttribute("data-meowcss-color-scheme");
+  const protocol = (${createCanvasProtocol.toString()})();
+  const themeChoice = (frame) => frame.closest("[data-docs-block]")?.dataset.themeChoice || "site";
   const paint = (frame) => {
-    try {
-      const root = frame.contentDocument && frame.contentDocument.documentElement;
-      if (!root) return;
-      if (frame.closest("[data-docs-block]")) {
-        const name = frame.dataset.blockTheme || document.documentElement.dataset.docsTheme;
-        if (!name || name === "standard") root.removeAttribute("data-docs-theme");
-        else root.setAttribute("data-docs-theme", name);
-      }
-      const choice = scheme();
-      if (choice) root.setAttribute("data-meowcss-color-scheme", choice);
-      else root.removeAttribute("data-meowcss-color-scheme");
-    } catch {}
+    const choice = themeChoice(frame);
+    protocol.sync(frame, {
+      theme: choice === "site" ? (document.documentElement.dataset.docsTheme || "standard") : choice,
+      scheme: scheme() || "auto",
+    });
   };
   const sourceCache = (window.__meowDocsBlockSourceCache = window.__meowDocsBlockSourceCache || new Map());
   const hydrate = (root) => {
@@ -511,69 +509,29 @@ export const BLOCK_VIEWER = `(() => {
   const activateFrame = (frame) => {
     const panel = frame.closest("[data-suite-panel]");
     if (panel && panel.hidden) return false;
-    if (!frame.hasAttribute("src") && frame.dataset.src) {
-      frame.src = frame.dataset.src;
-      frame.removeAttribute("data-src");
-      frame.removeAttribute("loading");
-    }
+    protocol.activate(frame);
     return true;
   };
-  const deferred = frames.filter((frame) => frame.hasAttribute("data-src"));
-  if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) if (entry.isIntersecting && activateFrame(entry.target)) observer.unobserve(entry.target);
-    }, { rootMargin: "600px" });
-    deferred.forEach((frame) => observer.observe(frame));
-  } else deferred.forEach(activateFrame);
   for (const frame of frames) {
-    let timer;
-    let statusObserver;
-    const active = () => frame.getAttribute("src") && frame.getAttribute("src") !== "about:blank";
-    const ready = () => {
-      if (!active()) return;
-      window.clearTimeout(timer);
-      statusObserver?.disconnect();
-      paint(frame);
-      frame.setAttribute("data-frame-ready", "");
-    };
-    const begin = () => {
-      window.clearTimeout(timer);
-      statusObserver?.disconnect();
-      frame.removeAttribute("data-frame-ready");
-      if (active()) timer = window.setTimeout(ready, 2500);
-    };
+    protocol.bind(frame);
     const watch = () => {
-      if (!active()) return;
       paint(frame);
-      try {
-        const doc = frame.contentDocument;
-        if (!doc || doc.URL === "about:blank") return;
-        connect(frame, frame.dataset.blockLinks && JSON.parse(frame.dataset.blockLinks), (name) => {
-          const target = frame.closest(".docs-block-suite")?.querySelector('[data-suite-view="' + name + '"]');
-          if (target) {
-            target.click();
-            const destination = document.getElementById(name);
-            if (destination?.dataset.view === "code") destination.querySelector('[role="tab"]')?.click();
-          } else location.assign("/view/" + name + "/?theme=" + (frame.dataset.blockTheme || "site"));
-        });
-        const status = doc.getElementById("story-state");
-        const check = () => {
-          if (status && status.getAttribute("data-status") === "error") ready();
-          else if (!status || status.getAttribute("data-status") === "ready")
-            requestAnimationFrame(() => requestAnimationFrame(ready));
-        };
-        if (status) {
-          statusObserver = new MutationObserver(check);
-          statusObserver.observe(status, { attributes: true, attributeFilter: ["data-status"] });
-        }
-        check();
-      } catch { ready(); }
+      connect(frame, frame.dataset.blockLinks && JSON.parse(frame.dataset.blockLinks), (name) => {
+        const target = frame.closest(".docs-block-suite")?.querySelector('[data-suite-view="' + name + '"]');
+        if (target) {
+          target.click();
+          const destination = document.getElementById(name);
+          if (destination?.dataset.view === "code") destination.querySelector('[role="tab"]')?.click();
+        } else location.assign("/view/" + name + "/?theme=" + themeChoice(frame));
+      });
     };
-    new MutationObserver(begin).observe(frame, { attributes: true, attributeFilter: ["src"] });
     frame.addEventListener("load", watch);
-    begin();
-    try { if (frame.contentDocument?.readyState === "complete") watch(); } catch { ready(); }
+    watch();
   }
+  protocol.lazy(frames.filter((frame) => frame.hasAttribute("data-meowbook-src")), (frame) => {
+    const panel = frame.closest("[data-suite-panel]");
+    return !panel || !panel.hidden;
+  });
   if (!window.__meowDocsBlockObserver) {
     window.__meowDocsBlockObserver = new MutationObserver(() => document.querySelectorAll(".docs-block-frame").forEach(paint));
     window.__meowDocsBlockObserver.observe(document.documentElement, {
@@ -598,11 +556,11 @@ export const BLOCK_VIEWER = `(() => {
       const canvas = target.querySelector(".docs-block-frame");
       const link = target.querySelector("[data-block-open]");
       target.querySelector(".docs-block-theme").value = value;
-      canvas.dataset.blockTheme = value === "site" ? "" : value;
+      target.dataset.themeChoice = value;
       link.search = "?theme=" + value;
       paint(canvas);
     };
-    updateTheme(block, frame.dataset.blockTheme || "site");
+    updateTheme(block, themeChoice(frame));
     theme.addEventListener("change", () => {
       for (const target of siblings) updateTheme(target, theme.value);
     });
@@ -708,7 +666,7 @@ export const BLOCK_VIEWER = `(() => {
     if (reload) {
       reload.hidden = false;
       reload.addEventListener("click", () => {
-        frame.removeAttribute("data-frame-ready");
+        frame.removeAttribute("data-meowbook-ready");
         frame.src = frame.src;
       });
     }
@@ -841,12 +799,9 @@ export function renderViewPage(block: BlockEntry): string {
         if (preference === "light" || preference === "dark") scheme = preference;
         if (name === "site") name = localStorage.getItem("meowland-docs-theme");
       } catch {}
-      for (const element of [root, frame.contentDocument?.documentElement]) {
-        if (!element) continue;
-        element.setAttribute("data-meowcss-color-scheme", scheme);
-        if (themes.includes(name) && name !== "standard") element.setAttribute("data-docs-theme", name);
-        else element.removeAttribute("data-docs-theme");
-      }
+      root.setAttribute("data-meowcss-color-scheme", scheme);
+      const protocol = (${createCanvasProtocol.toString()})();
+      protocol.sync(frame, { theme: themes.includes(name) ? name : "standard", scheme });
       connect(frame, ${JSON.stringify(blockLinks(block.name) ?? null)}, (target) => {
         location.assign("/view/" + target + "/?theme=" + selected);
       });

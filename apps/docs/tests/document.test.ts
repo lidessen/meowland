@@ -1,3 +1,4 @@
+import { canvas } from "meowbook/canvas";
 import { describe, expect, test } from "bun:test";
 import { resolve } from "node:path";
 import { h } from "meowjsx";
@@ -189,7 +190,7 @@ describe("the page document", () => {
 
   test("frame loading styles include ready transitions and shimmer", () => {
     expect(docsTheme.cssText).toContain("docs-frame-shimmer");
-    expect(docsTheme.cssText).toContain("data-frame-ready");
+    expect(docsTheme.cssText).toContain("data-meowbook-ready");
     expect(String(blockStyles)).toContain("docs-block-source-status");
   });
 
@@ -258,8 +259,8 @@ describe("the docs pages", () => {
     expect(frames).toHaveLength(2);
     expect(frames.every((frame) => !frame.includes('loading="lazy"'))).toBe(true);
     expect(frames[0]).toMatch(/\ssrc="/);
-    expect(frames[0]).not.toContain("data-src=");
-    expect(frames[1]).toContain("data-src=");
+    expect(frames[0]).not.toContain("data-meowbook-src=");
+    expect(frames[1]).toContain("data-meowbook-src=");
     expect(frames[1]).not.toMatch(/\ssrc="/);
   });
 
@@ -269,7 +270,7 @@ describe("the docs pages", () => {
     const end = html.indexOf("  const show = ", start);
     expect(start).toBeGreaterThan(-1);
     expect(end).toBeGreaterThan(start);
-    const attributes = new Map([["data-src", "/preview/?story=button"]]);
+    const attributes = new Map([["data-meowbook-src", "/preview/?story=button"]]);
     const frame = {
       hasAttribute: (name: string) => attributes.has(name),
       getAttribute: (name: string) => attributes.get(name) ?? null,
@@ -277,19 +278,19 @@ describe("the docs pages", () => {
     };
     const paint = new Function(
       "frames",
-      "location",
+      "protocol",
       `${html.slice(start, end)}; return paintTheme;`,
-    )(() => [frame], { href: "https://example.test/components/button/" });
+    )(() => [frame], canvas);
     paint("standard", {});
-    expect(attributes.get("data-src")).toBe("/preview/?story=button&theme=standard");
+    expect(attributes.get("data-meowbook-src")).toBe("/preview/?story=button");
+    expect(attributes.get("data-meowbook-theme")).toBe("standard");
     expect(attributes.has("src")).toBe(false);
   });
 
   test("preview readiness, navigation retry and banner contrast are present", () => {
     const html = page("components/button");
     expect(html).toContain('rootMargin: "600px"');
-    expect(html).toContain('["ready", "error"]');
-    expect(html).toContain("2500");
+    expect(html).toContain('data.type === "ready" || data.type === "error"');
     expect(html).toContain('event.pointerType === "touch"');
     expect(html).toContain("let html = cache.has(key) ? await cache.get(key) : null");
     expect(html).toContain("if (!html && !stale())");

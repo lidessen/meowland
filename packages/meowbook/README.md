@@ -299,6 +299,23 @@ Capture creates its own context and at the end releases only that context and co
 Sources, the current page and visible iframe regions are kept in the report; ordinary pages have no component instance tree, so `--select` / automatic `--guides` are not supported, but an explicit CSS `--guide` is available. When the skeleton capture interface is missing, `--focus` fails explicitly.
 Capture does not change CSP, iframe sandbox or authentication mechanisms. Remote URLs require HTTPS, HTTP is allowed only on loopback, and embedded usernames and passwords in URLs are rejected; query parameters and fragments do not enter the manifest or rerun commands, and reproduction of navigation conditions containing them is the trusted plan's responsibility. Photos and ARIA may contain page content, and the caller keeps the artifacts.
 
+## Canvas embedding
+
+The browser-safe `meowbook/canvas` entry exports the shared frame protocol. Build an address with
+`canvas.url("./canvas.html", { story, embedded: true, theme: "standard", scheme: "auto",
+liveTheme: true, fit: true })`. A full-page view uses `view: true`, which also implies embedding.
+The canvas applies the query to the document's `data-meowbook-*` attributes before running the
+preview environment. An environment that supports live themes uses `canvas.liveTheme(root,
+fallback, update)` and registers the returned cleanup with its preview lifecycle.
+
+The host calls `canvas.sync(frame, { theme, scheme })` to update the selection without navigation.
+Use `canvas.bind(frame, onFit)` to receive readiness and content height, and register the returned
+cleanup for a removed frame. Deferred frames carry `data-meowbook-src`; `canvas.lazy(frames)` observes
+their proximity, and `canvas.activate(frame)` starts a specific frame. The same-origin messages
+use the `meowbook` channel and a `type` field. Readiness is reported after the story and its fonts
+are ready; fit reports content height and dialog presence so the host can choose height limits.
+Gallery configurations that support live themes can set `appearance.liveTheme: true`.
+
 ## Browser and Agent
 
 ### Focus assets

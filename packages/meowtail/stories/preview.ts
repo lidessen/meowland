@@ -1,3 +1,4 @@
+import { canvas } from "meowbook/canvas";
 import { previewStyles } from "./preview.styles";
 import { galleryThemes, type GalleryTheme } from "./preview-themes";
 import { languageStyles } from "./language.styles";
@@ -51,7 +52,7 @@ const fontFaces: Partial<Record<GalleryTheme, string>> = {
 
 /** A `?theme=` parameter wins, so captures and links are reproducible; otherwise the last choice. */
 function chosenTheme(): GalleryTheme {
-  const requested = new URLSearchParams(location.search).get("theme");
+  const requested = canvas.parse(location.search).theme;
   if (requested && Object.hasOwn(presets, requested)) return requested as GalleryTheme;
   try {
     const saved = sessionStorage.getItem("meowui-preview:theme");
@@ -60,19 +61,6 @@ function chosenTheme(): GalleryTheme {
     // Storage can be unavailable in embedded or privacy-restricted previews.
   }
   return "standard";
-}
-/**
- * An embedded canvas is a frame inside a page that already carries its own
- * chrome. The theme toolbar would repeat in every frame, so an embedded canvas
- * leaves it out and follows the reader's system scheme.
- */
-function isEmbedded(): boolean {
-  const query = new URLSearchParams(location.search);
-  return query.has("embedded") || query.has("view");
-}
-/** A full-screen view shows one story at page size, with no inset and no gallery chrome. */
-function isView(): boolean {
-  return new URLSearchParams(location.search).has("view");
 }
 const embeddedThemeTokens: ReadonlyArray<readonly [Exclude<GalleryTheme, "standard">, TokenSet]> = [
   ["journal", journalUiTokens],
@@ -86,7 +74,7 @@ const embeddedThemeTokens: ReadonlyArray<readonly [Exclude<GalleryTheme, "standa
 function embeddedScopedThemeCss(): string {
   return embeddedThemeTokens
     .map(([name, tokens]) => {
-      const selector = `[data-docs-theme="${name}"]`;
+      const selector = `[data-meowbook-theme="${name}"]`;
       return compileTokens(tokens, {
         constants: `:where(${selector}[data-meowcss-theme], ${selector} [data-meowcss-theme]):where(:scope,*)`,
         sources: [
@@ -107,22 +95,10 @@ function embeddedScopedThemeCss(): string {
 const preview: PreviewEnvironment = ({ root, onCleanup }) => {
   root.classList.add("meowui-story");
   const scope = document.documentElement;
-  const embedded = isEmbedded();
-  const liveTheme =
-    embedded &&
-    scope.dataset.meowbookCapture !== "true" &&
-    new URLSearchParams(location.search).get("liveTheme") === "1";
-  let themeKey = chosenTheme();
-  if (liveTheme && window.parent !== window) {
-    try {
-      const selection =
-        window.frameElement?.getAttribute("data-block-theme") ||
-        window.parent.document.documentElement.getAttribute("data-docs-theme");
-      themeKey = galleryThemes.find(([name]) => name === selection)?.[0] ?? "standard";
-    } catch {
-      // A cross-origin embedding cannot supply its current selection; use the requested URL.
-    }
-  }
+  const embedded = scope.hasAttribute("data-meowbook-embedded");
+  const liveTheme = scope.hasAttribute("data-meowbook-live-theme");
+  const requested = scope.getAttribute("data-meowbook-theme");
+  const themeKey = galleryThemes.find(([name]) => name === requested)?.[0] ?? chosenTheme();
   // Stories cover every component, so each theme carries the chat family too.
   const theme = defineMeowtailTheme({
     preset: liveTheme ? standardPreset : presets[themeKey],
@@ -144,23 +120,12 @@ const preview: PreviewEnvironment = ({ root, onCleanup }) => {
   );
   onCleanup(applyTheme(scope, theme));
   if (liveTheme) {
-    scope.dataset.docsLiveTheme = "";
-    if (themeKey === "standard") scope.removeAttribute("data-docs-theme");
-    else scope.setAttribute("data-docs-theme", themeKey);
-    // Live token switching must also restore the preset's density without remounting the story.
-    const applyDensity = () => {
-      const name =
-        galleryThemes.find(([key]) => key === scope.dataset.docsTheme)?.[0] ?? "standard";
-      scope.setAttribute("data-option-meowtail-density", presets[name].defaults.density);
-    };
-    applyDensity();
-    const observer = new MutationObserver(applyDensity);
-    observer.observe(scope, { attributes: true, attributeFilter: ["data-docs-theme"] });
-    onCleanup(() => {
-      observer.disconnect();
-      scope.removeAttribute("data-docs-theme");
-      delete scope.dataset.docsLiveTheme;
-    });
+    onCleanup(
+      canvas.liveTheme(scope, themeKey, (selection) => {
+        const name = galleryThemes.find(([key]) => key === selection)?.[0] ?? "standard";
+        scope.setAttribute("data-option-meowtail-density", presets[name].defaults.density);
+      }),
+    );
   }
   onCleanup(installFocusModality(root.ownerDocument));
   if (scope.dataset.meowbookCapture === "true") {
@@ -178,12 +143,8 @@ const preview: PreviewEnvironment = ({ root, onCleanup }) => {
     return defaultRuntime;
   }
   if (embedded) {
-    scope.dataset.workshopEmbedded = "";
-    if (isView()) scope.dataset.workshopView = "";
     onCleanup(() => {
       root.classList.remove("meowui-story");
-      delete scope.dataset.workshopEmbedded;
-      delete scope.dataset.workshopView;
     });
     return defaultRuntime;
   }

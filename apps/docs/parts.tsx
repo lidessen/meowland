@@ -1,3 +1,4 @@
+import { canvas } from "meowbook/canvas";
 import { Fragment, h, type Child } from "meowjsx";
 import {
   Card,
@@ -53,13 +54,19 @@ export function Preview({
   theme?: string;
   wide?: boolean;
 }): Child {
-  const source = `/playground/canvas.html?story=${encodeURIComponent(storyId)}&embedded=1&theme=${encodeURIComponent(theme)}&liveTheme=1`;
+  const source = canvas.url("/playground/canvas.html", {
+    story: storyId,
+    embedded: true,
+    theme,
+    liveTheme: true,
+    fit: true,
+  });
   return (
     <Card variant="surface" className={wide ? "docs-preview docs-preview-wide" : "docs-preview"}>
       <iframe
         className={tall ? "docs-preview-frame docs-preview-frame-tall" : "docs-preview-frame"}
         src={defer ? undefined : source}
-        data-src={defer ? source : undefined}
+        data-meowbook-src={defer ? source : undefined}
         title={title}
       />
     </Card>

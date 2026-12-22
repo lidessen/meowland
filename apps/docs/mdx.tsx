@@ -1,3 +1,4 @@
+import { canvas } from "meowbook/canvas";
 import { h, type Child, type Props } from "meowjsx";
 
 /**
@@ -17,7 +18,13 @@ export function StoryCanvas(props: Props): Child {
     { className: "docs-preview" },
     h("iframe", {
       className: "docs-preview-frame docs-preview-frame-tall",
-      src: `/playground/canvas.html?story=${encodeURIComponent(story)}&embedded=1&theme=${encodeURIComponent(theme)}`,
+      src: canvas.url("/playground/canvas.html", {
+        story,
+        embedded: true,
+        theme,
+        liveTheme: true,
+        fit: true,
+      }),
       loading: "lazy",
       title,
       // A preview that names its theme keeps it when the reader picks another one.

@@ -132,6 +132,7 @@ export async function buildDocs(): Promise<void> {
       appearance: {
         schemeStorageKey: DOCS_APPEARANCE_STORE,
         themeStorageKey: DOCS_THEME_STORE,
+        liveTheme: true,
         // The values are the `theme` parameter the Meowtail stories' environment reads.
         themes: (["standard", ...DOCS_THEMES] as const).map((value) => ({
           value,

@@ -905,7 +905,7 @@ export const docsStyles = css`
   :root[data-docs-navigation-folds] .docs-preview-frame {
     transition: opacity ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
-  :root[data-docs-navigation-folds] .docs-preview-frame:not([data-frame-ready]) {
+  :root[data-docs-navigation-folds] .docs-preview-frame:not([data-meowbook-ready]) {
     opacity: 0;
   }
   @media (prefers-reduced-motion: reduce) {

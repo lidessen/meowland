@@ -1,3 +1,4 @@
+import { canvas, connectCanvas, observeCanvasFit } from "../canvas";
 import { createWebRenderer } from "meowjsx/web";
 import {
   createComponentObservation,
@@ -34,19 +35,16 @@ export async function bootCanvas(options: CanvasOptions): Promise<() => void> {
   const id = new URL(location.href).searchParams.get("story") ?? options.manifest[0]?.id ?? "";
   const captureMode = options.capture === true;
   if (captureMode) document.documentElement.dataset.meowbookCapture = "true";
-  // The gallery names its scheme up front, so an embedded story paints in it from the start.
-  const scheme = new URL(location.href).searchParams.get("scheme");
-  if (!captureMode && (scheme === "light" || scheme === "dark" || scheme === "auto"))
-    document.documentElement.dataset.meowcssColorScheme = scheme;
+  const query = canvas.parse(location.search);
+  const connection = connectCanvas(window, { ...query, story: id }, captureMode);
   state.dataset.story = id;
   const abort = new AbortController();
   let mounted: MountResult | undefined;
   let failed = false;
   let disposed = false;
   let uninstall: (() => void) | undefined;
-  const send = (data: Record<string, unknown>) => {
-    if (!disposed && parent !== window)
-      parent.postMessage({ channel: "meowbook", story: id, ...data }, location.origin);
+  const send = (data: import("../canvas").CanvasMessage) => {
+    if (!disposed) connection.send(data);
   };
   const fail = (error: unknown) => {
     if (disposed) return;
@@ -68,6 +66,7 @@ export async function bootCanvas(options: CanvasOptions): Promise<() => void> {
   const resources = cleanupScope(fail);
   const environment = cleanupScope(fail);
   const listeners = cleanupScope(fail);
+  listeners.add(connection.dispose);
   let captureReplacements: NonNullable<import("../capture/types").CaptureSnapshot["replacements"]> =
     [];
   let captureRequests: () => import("../capture/types").CaptureSnapshot["requests"] = () =>
@@ -100,11 +99,7 @@ export async function bootCanvas(options: CanvasOptions): Promise<() => void> {
   const onError = (event: ErrorEvent) => fail(event.error ?? event.message);
   const onRejection = (event: PromiseRejectionEvent) => fail(event.reason);
   const onMessage = (event: MessageEvent) => {
-    if (
-      event.source === parent &&
-      event.origin === location.origin &&
-      event.data?.channel === "meowbook"
-    ) {
+    if (canvas.receive(event, parent, location.origin)) {
       if (event.data.type === "inspect") inspect();
       if (
         !captureMode &&
@@ -258,7 +253,11 @@ export async function bootCanvas(options: CanvasOptions): Promise<() => void> {
     state.textContent = replacements.length
       ? "Partial preview · Component replacements included"
       : "";
-    send({ type: "ready" });
+    connection.ready();
+    if (query.fit)
+      resources.add(
+        observeCanvasFit(document, (height, dialog) => send({ type: "fit", height, dialog })),
+      );
     inspect();
     const observer = new ResizeObserver(inspect);
     observer.observe(root);

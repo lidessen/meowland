@@ -1,3 +1,4 @@
+import { createCanvasProtocol } from "meowbook/canvas";
 import { themeAttributes, type ThemeDefinition } from "meowcss";
 import { h, type Child } from "meowjsx";
 import { renderToHtml } from "./runtime";
@@ -165,144 +166,45 @@ const CATALOG_FILTER = `(() => {
 })();`;
 
 /**
- * Fit each live preview to its story. The canvas is same-origin, so the page reads the story's
- * height directly; the fixed height is the no-script fallback, and a cap keeps a tall story
+ * Fit each live preview to the height reported by its canvas. The fixed height is the
+ * no-script fallback, and a cap keeps a tall story
  * scrolling inside its frame. A story that sizes itself to its content shrinks to it, down to a
  * floor; one with a dialog or popover keeps its starting height, since those open inside the frame. A story that fills its viewport never reads shorter than
  * its frame, so it only grows; one that sizes itself from the viewport shows itself by shrinking
  * along with the frame, which then returns to its starting height and from then on only grows.
  */
 const PREVIEW_FIT = `(() => {
-  const FLOOR = 320;
-  const markReady = (frame) => frame.setAttribute("data-frame-ready", "");
-  const fit = (frame, state) => {
-    let doc;
-    try { doc = frame.contentDocument; } catch { return; }
-    if (!doc || !doc.documentElement) return;
-    const tall = frame.classList.contains("docs-preview-frame-tall");
-    const cap = tall ? 960 : 720;
-    // The body's own extent, not the document's: the document never reports less than the frame.
-    const body = doc.body;
-    if (!body) return;
-    const margin = parseFloat(getComputedStyle(body).marginBottom) || 0;
-    let content = Math.ceil(Math.max(body.scrollHeight, body.getBoundingClientRect().bottom + margin));
-    // An open popover is out of flow and squeezed to the room it finds: make room for its whole
-    // content below its trigger, where it opens when it fits.
-    const scroll = doc.defaultView ? doc.defaultView.scrollY : 0;
-    for (const panel of doc.querySelectorAll("[popover]")) {
-      if (!panel.matches(":popover-open")) continue;
-      const trigger = panel.id ? doc.querySelector('[aria-controls="' + CSS.escape(panel.id) + '"]') : null;
-      const top = trigger ? trigger.getBoundingClientRect().bottom + 6 : panel.getBoundingClientRect().top;
-      // The panel or a scroller inside it hides what the squeeze cut off.
-      let hidden = 0;
-      for (const node of [panel, ...panel.querySelectorAll("*")])
-        hidden = Math.max(hidden, node.scrollHeight - node.clientHeight);
-      const extent = panel.offsetHeight + hidden;
-      state.reach = Math.max(state.reach || 0, Math.ceil(scroll + top + extent + 8));
-    }
-    // Room a popover once needed stays, so closing it does not pull the page up.
-    content = Math.max(content, state.reach || 0);
-    const current = frame.getBoundingClientRect().height;
-    const set = (height) => {
-      if (Math.abs(current - height) > 1) frame.style.height = height + "px";
-    };
-    if (state.fixed) return set(Math.max(state.start, Math.min(content, cap)));
-    // Until the story has mounted, the document only reports the frame back.
-    const status = doc.getElementById("story-state");
-    if (status && status.getAttribute("data-status") !== "ready") return;
-    if (status) markReady(frame);
-    if (state.start === undefined) state.start = current;
-    // Content that shrank after the frame did follows the viewport: keep the starting height.
-    if (state.shrunk !== undefined && content < state.shrunk - 1 && current < state.start - 1) {
-      state.fixed = true;
-      return set(state.start);
-    }
-    // Content that reaches the frame may fill it: grow, never shrink.
-    if (content >= current - 1) return set(Math.max(current, Math.min(content, cap)));
-    state.shrunk = content;
-    // A dialog opens centered in the frame, so a story that has one keeps its room; a popover
-    // grows the frame when it opens instead.
-    const floor = doc.querySelector("dialog") ? state.start : FLOOR;
-    set(Math.max(floor, Math.min(content, cap)));
-  };
+  const protocol = (${createCanvasProtocol.toString()})();
   const hydrate = (root = document) => {
-  const deferred = (root || document).querySelectorAll(".docs-preview-frame[data-src]");
-  const start = (frame) => {
-    if (!frame.dataset.src) return;
-    frame.src = frame.dataset.src;
-    frame.removeAttribute("data-src");
-    frame.removeAttribute("loading");
-  };
-  if (typeof IntersectionObserver === "function") {
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) if (entry.isIntersecting) { start(entry.target); observer.unobserve(entry.target); }
-    }, { rootMargin: "600px" });
-    for (const frame of deferred) observer.observe(frame);
-  } else {
-    for (const frame of deferred) start(frame);
-  }
-  for (const frame of (root || document).querySelectorAll(".docs-preview-frame")) {
-    if (frame.hasAttribute("data-docs-fit-bound")) continue;
-    frame.setAttribute("data-docs-fit-bound", "");
-    const state = {};
-    let timer;
-    let statusObserver;
-    const ready = () => {
-      window.clearTimeout(timer);
-      statusObserver?.disconnect();
-      markReady(frame);
-    };
-    const begin = () => {
-      window.clearTimeout(timer);
-      statusObserver?.disconnect();
-      frame.removeAttribute("data-frame-ready");
-      if (frame.getAttribute("src") && frame.getAttribute("src") !== "about:blank")
-        timer = window.setTimeout(ready, 2500);
-    };
-    new MutationObserver(begin).observe(frame, { attributes: true, attributeFilter: ["src"] });
-    begin();
-    const watch = () => {
-      if (!frame.getAttribute("src") || frame.getAttribute("src") === "about:blank") return;
-      let doc;
-      try { doc = frame.contentDocument; } catch { ready(); return; }
-      if (!doc || doc.URL === "about:blank") return;
-      const status = doc.getElementById("story-state");
-      const check = () => {
-        if (!status || ["ready", "error"].includes(status.getAttribute("data-status"))) {
-          if (status && status.getAttribute("data-status") === "error") ready();
-          else requestAnimationFrame(() => requestAnimationFrame(ready));
+    const frames = root.querySelectorAll(".docs-preview-frame");
+    for (const frame of frames) {
+      if (frame.hasAttribute("data-docs-fit-bound")) continue;
+      frame.setAttribute("data-docs-fit-bound", "");
+      let start, shrunk, fixed = false;
+      let source = frame.getAttribute("src");
+      protocol.bind(frame, (content, dialog) => {
+        if (source !== frame.getAttribute("src")) {
+          source = frame.getAttribute("src");
+          start = shrunk = undefined;
+          fixed = false;
         }
-      };
-      if (status) {
-        statusObserver = new MutationObserver(check);
-        statusObserver.observe(status, { attributes: true, attributeFilter: ["data-status"] });
-      }
-      check();
-      fit(frame, state);
-      if (!window.ResizeObserver) return;
-      // Resize on the next frame, outside the observer's delivery, so the story's own
-      // observers never see a resize loop.
-      let pending = 0;
-      const observer = new ResizeObserver(() => {
-        if (pending) return;
-        pending = requestAnimationFrame(() => {
-          pending = 0;
-          fit(frame, state);
-        });
+        const cap = frame.classList.contains("docs-preview-frame-tall") ? 960 : 720;
+        const current = frame.getBoundingClientRect().height;
+        const set = (height) => {
+          if (Math.abs(current - height) > 1) frame.style.height = height + "px";
+        };
+        if (start === undefined) start = current;
+        if (fixed) return set(Math.max(start, Math.min(content, cap)));
+        if (shrunk !== undefined && content < shrunk - 1 && current < start - 1) {
+          fixed = true;
+          return set(start);
+        }
+        if (content >= current - 1) return set(Math.max(current, Math.min(content, cap)));
+        shrunk = content;
+        set(Math.max(dialog ? start : 320, Math.min(content, cap)));
       });
-      if (doc.body) observer.observe(doc.body);
-      // The story reports itself ready on its state element; fit again when it does.
-      if (status) new MutationObserver(() => fit(frame, state)).observe(status, { attributes: true });
-      // A popover positions itself after it opens; fit once it has settled.
-      doc.addEventListener(
-        "toggle",
-        () => requestAnimationFrame(() => requestAnimationFrame(() => fit(frame, state))),
-        true,
-      );
-    };
-    frame.addEventListener("load", watch);
-    try { if (frame.contentDocument && frame.contentDocument.readyState === "complete") watch(); } catch { ready(); }
-  }
+    }
+    protocol.lazy(root.querySelectorAll(".docs-preview-frame[data-meowbook-src]"));
   };
   window.__meowDocsHydrators.push(hydrate);
   hydrate();
@@ -347,36 +249,14 @@ const APPEARANCE_MENU = `(() => {
     return choice in themes ? choice : "standard";
   };
   const frames = (scope = document) => scope.querySelectorAll("iframe.docs-preview-frame");
+  const protocol = (${createCanvasProtocol.toString()})();
   const paintScheme = (choice, scope = document) => {
-    for (const frame of frames(scope)) {
-      try {
-        const doc = frame.contentDocument;
-        if (doc && doc.documentElement) doc.documentElement.setAttribute("data-meowcss-color-scheme", choice);
-      } catch {}
-    }
+    for (const frame of frames(scope)) protocol.sync(frame, { scheme: choice });
   };
   const paintTheme = (choice, scope = document) => {
     for (const frame of frames(scope)) {
-      // A preview that names its theme, such as a theme guide, keeps it.
       if (frame.hasAttribute("data-docs-fixed-theme")) continue;
-      const attr = frame.getAttribute("src") ? "src" : frame.getAttribute("data-src") ? "data-src" : null;
-      if (!attr) continue;
-      const raw = frame.getAttribute(attr);
-      const url = new URL(raw, location.href);
-      if (url.searchParams.get("liveTheme") === "1") {
-        if (attr !== "src") continue;
-        try {
-          const root = frame.contentDocument?.documentElement;
-          if (root?.hasAttribute("data-docs-live-theme")) {
-            if (choice === "standard") root.removeAttribute("${DOCS_THEME_ATTRIBUTE}");
-            else root.setAttribute("${DOCS_THEME_ATTRIBUTE}", choice);
-          }
-        } catch {}
-        continue;
-      }
-      if (url.searchParams.get("theme") === choice) continue;
-      url.searchParams.set("theme", choice);
-      frame.setAttribute(attr, url.pathname + url.search);
+      protocol.sync(frame, { theme: choice });
     }
   };
   const show = () => {
@@ -428,32 +308,9 @@ const APPEARANCE_MENU = `(() => {
   // A tap can blur the checked radio without focusing the next one. Dismiss only when
   // focus actually lands outside, not between blur and the radio's click.
   document.addEventListener("focusin", closeOutside);
-  // A story re-applies its theme as it mounts; keep the reader's scheme on each preview.
-  const follow = (frame) => {
-    let doc;
-    try { doc = frame.contentDocument; } catch { return; }
-    if (!doc || !doc.documentElement) return;
-    const sync = () => {
-      const choice = scheme();
-      if (doc.documentElement.getAttribute("data-meowcss-color-scheme") !== choice)
-        doc.documentElement.setAttribute("data-meowcss-color-scheme", choice);
-    };
-    new MutationObserver(sync).observe(doc.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-meowcss-color-scheme"],
-    });
-    sync();
-  };
   const syncFrames = (scope = document) => {
-    scope = scope || document;
     paintTheme(theme(), scope);
     paintScheme(scheme(), scope);
-    for (const frame of frames(scope)) {
-      if (frame.hasAttribute("data-docs-appearance-bound")) continue;
-      frame.setAttribute("data-docs-appearance-bound", "");
-      frame.addEventListener("load", () => follow(frame));
-      if (frame.contentDocument && frame.contentDocument.readyState === "complete") follow(frame);
-    }
   };
   window.__meowDocsHydrators.push(syncFrames);
   syncFrames();

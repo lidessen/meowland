@@ -34,11 +34,11 @@ export const previewStyles = css`
     font-size: ${uiTokens.type.body};
     line-height: ${uiTokens.type.leading};
   }
-  [data-workshop-embedded] .meowui-story {
+  [data-meowbook-embedded] .meowui-story {
     --workshop-story-height: calc(100dvh - 2 * var(--workshop-story-inset));
   }
   /* A full-screen view fills the window: no inset around the story. */
-  [data-workshop-view] .meowui-story {
+  [data-meowbook-view] .meowui-story {
     --workshop-story-inset: 0px;
     padding: 0;
   }
@@ -52,7 +52,7 @@ export const previewStyles = css`
     border: ${uiTokens.line.width} solid ${uiTokens.line.edge};
     border-radius: ${uiTokens.radius.card};
   }
-  [data-workshop-view] [data-block-frame] {
+  [data-meowbook-view] [data-block-frame] {
     padding: 0;
     border: 0;
     border-radius: 0;

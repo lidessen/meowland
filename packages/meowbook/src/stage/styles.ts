@@ -343,10 +343,14 @@ export const stageStyles = css`
       gap: 10px;
     }
     .docs-block-stage {
-      padding: 8px;
+      padding: 0;
+    }
+    .docs-block-window {
+      border-radius: 0;
     }
     .docs-block-frame {
       max-height: 70dvh;
+      border-radius: 0;
     }
   }
 `;

@@ -63,6 +63,12 @@ export const studioMediaStyles = css`
     height: 100%;
     border-radius: 0;
   }
+  ${card.preview} img, ${card.preview} video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
   ${card.placeholder} {
     display: grid;
     place-items: center;
@@ -102,12 +108,22 @@ export const studioMediaStyles = css`
     min-width: 0;
   }
   ${gallery.filter} {
+    appearance: none;
     min-height: ${t.control.regular};
-    padding-inline: ${t.space.insetInline};
+    padding-inline: ${t.control.fieldInset} 34px;
     border: ${t.line.width} solid ${t.line.control};
     border-radius: ${t.radius.field};
     color: ${t.ink.primary};
-    background: ${t.surface.raised};
+    background-color: ${t.surface.raised};
+    background-image: ${t.glyph.selectChevron};
+    background-position: right 10px center;
+    background-size: 14px 14px;
+    background-repeat: no-repeat;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  ${gallery.filter}:dir(rtl) {
+    background-position: left 10px center;
   }
   ${gallery.grid} {
     display: grid;
@@ -297,6 +313,21 @@ export const studioMediaStyles = css`
   ${upload.copy} {
     flex: 1;
     min-width: 0;
+  }
+  @media (max-width: 480px) {
+    ${gallery.filters} {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    ${gallery.filters} > :first-child {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (forced-colors: active) {
+    ${gallery.filter} {
+      appearance: auto;
+      background-image: none;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     ${card.root} {

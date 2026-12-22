@@ -31,7 +31,7 @@ import {
 } from "./catalog";
 import { displayName } from "./families";
 import { themeVariables } from "./component-theme";
-import { firstElementOf, renderSourceOf, type StorySource } from "./code";
+import { firstElementOf, exampleSource, type StorySource } from "./code";
 import { groupIcon, packageIcon, PAGE_ICONS } from "./icons";
 import type { DocsPackage } from "./packages";
 import { splitSummary, type ComponentProps } from "./props";
@@ -62,6 +62,8 @@ export interface DocsState {
   props?: Map<string, ComponentProps>;
   /** The block catalog joined to its stories and sources. */
   blocks?: BlockEntry[];
+  usage?: Record<string, string>;
+  themeVariables?: Record<string, string[]>;
 }
 
 /** The index of every component page. */
@@ -125,20 +127,7 @@ export function sourceFor(
 ): { source?: string; file?: string; line?: number } {
   const source = state.sources.get(story.id);
   if (!source) return {};
-  // Show what draws the example; the story's id, title and coverage notes stay in its file.
-  if (source.render)
-    return {
-      source: source.render.code,
-      file: source.file,
-      line: source.render.line,
-    };
-  const render = renderSourceOf(source.code);
-  if (!render) return { source: source.code, file: source.file, line: source.line };
-  return {
-    source: render.code,
-    file: source.file,
-    line: source.line + render.lineOffset,
-  };
+  return exampleSource(source);
 }
 
 /** The trail that says where the reader is. */
@@ -444,6 +433,7 @@ export function usageFor(
 ): { importLine: string; snippet?: string } | undefined {
   const importLine = importLineFor(component.title);
   if (!importLine) return undefined;
+  if (state.usage) return { importLine, snippet: state.usage[component.title] };
   const stories = component.stories.length > 0 ? component.stories : component.usedIn;
   for (const story of stories) {
     const { source } = sourceFor(state, story);
@@ -567,7 +557,7 @@ function ComponentPage({
   const usage = usageFor(component, state);
   const axes = styleAxes(component.meta?.style);
   const props = state.props?.get(component.title);
-  const variables = themeVariables(component.meta);
+  const variables = state.themeVariables?.[component.title] ?? themeVariables(component.meta);
   const sections: ReadingSection[] = [
     {
       id: "overview",

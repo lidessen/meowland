@@ -1,3 +1,4 @@
+import { categorizeStories } from "../catalog/manifest";
 import { mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -20,6 +21,8 @@ const moduleExtension = import.meta.url.endsWith(".ts") ? ".ts" : ".js";
 const jsxEntry = fileURLToPath(import.meta.resolve("meowjsx"));
 
 export interface BuildStoriesOptions {
+  /** Parsed reference metadata for the gallery. */
+  catalog?: Pick<import("../catalog/manifest").CatalogManifest, "stories">;
   capture?: boolean;
   watch?: boolean;
   skipCheck?: boolean;
@@ -361,7 +364,15 @@ export async function buildStories(
   });
   try {
     if (!skipCheck) await checkPrepared(config, prepared);
-    const entries = manifest(prepared.stories);
+    const parsed =
+      options.catalog?.stories ??
+      (config.taxonomy ? categorizeStories(manifest(prepared.stories), config.taxonomy) : []);
+    const catalogStories = new Map(parsed.map((story) => [story.id, story]));
+    const entries = manifest(prepared.stories).map((entry) => ({
+      ...entry,
+      ...catalogStories.get(entry.id),
+      file: entry.file,
+    }));
     const loaders = [...prepared.modules]
       .map(
         ([id, module]) =>

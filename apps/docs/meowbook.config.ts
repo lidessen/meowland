@@ -1,5 +1,9 @@
 import { resolve } from "node:path";
 import { defineConfig } from "meowbook";
+import { readFamilies, catalogStoryLabel } from "meowbook/catalog";
+import { blockCategories, blocks } from "../../packages/meowtail/blocks/catalog";
+
+const root = resolve(import.meta.dir, "../..");
 
 /**
  * The component gallery behind the documentation site.
@@ -8,7 +12,9 @@ import { defineConfig } from "meowbook";
  * are for the gallery and the tests, not the reference, so the glob leaves them out.
  */
 export default defineConfig({
-  root: resolve(import.meta.dir, "../.."),
+  root,
+  taxonomy: { families: await readFamilies(root), blockCategories, blocks },
+  gallery: { componentLabel: catalogStoryLabel },
   stories: ["packages/meowtail/stories/*.stories.tsx"],
   preview: "packages/meowtail/stories/preview.ts",
   tsconfig: "packages/meowtail/tsconfig.json",

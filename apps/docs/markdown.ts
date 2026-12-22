@@ -309,7 +309,7 @@ export function componentMarkdown(component: CatalogComponent, state: DocsState)
       ...props.dataAttributes.map((attribute) => `| ${codeCell(attribute)} |`),
     );
   }
-  const variables = themeVariables(component.meta);
+  const variables = state.themeVariables?.[component.title] ?? themeVariables(component.meta);
   if (variables.length) {
     lines.push(
       "",

@@ -58,20 +58,8 @@ export interface Story {
    */
   mocks?: Readonly<Record<string, MockAnswer>>;
 }
-export interface StoryEntry {
-  id: string;
-  title: string;
-  file: string;
-  exportName: string;
-  line: number;
-  group?: string;
-  groupOrder?: number;
-  component?: string;
-  variant?: string;
-  /** Literal metadata available before loading the story; dynamic values arrive with the canvas. */
-  description?: string;
-  covers?: readonly string[];
-}
+import type { StoryEntry } from "./catalog/story";
+export type { StoryEntry } from "./catalog/story";
 export interface StoryConfig {
   /** Workspace root; relative paths below resolve from here. */
   root: string;
@@ -84,6 +72,8 @@ export interface StoryConfig {
   tsconfig: string;
   /** How the gallery presents itself inside a host site; omitted, it is Meowbook's own chrome. */
   gallery?: GalleryConfig;
+  /** Shared component and block taxonomy for the gallery. */
+  taxonomy?: import("./catalog/manifest").CatalogTaxonomy;
 }
 /** A link the gallery shows in its header. */
 export interface GalleryLink {

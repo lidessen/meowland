@@ -1,19 +1,24 @@
 import { cp, mkdir, readdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
-import { buildStories, discoverStories } from "meowbook/bun";
+import { buildStories } from "meowbook/bun";
 import { buildSite } from "meowpress/build";
-import { buildCatalog, sceneName } from "./catalog";
+import { registeredComponents } from "./catalog";
+import { readCatalogManifest, catalogStoryLabel, BLOCK_SUITES } from "meowbook/catalog";
+import {
+  blocks as definitions,
+  blockCategories,
+  featuredBlocks,
+} from "../../packages/meowtail/blocks/catalog";
+import { componentSlots, catalogThemeCss } from "./component-theme";
 import { removeEmptyScriptChunks } from "./cleanup";
-import { displayName, readFamilies } from "./families";
-import { readStorySource, type StorySource } from "./code";
+import { displayName } from "./families";
 import { writeFavicon } from "./favicon";
 import { highlightStaticCode } from "./highlight";
 import { writeSearchIndex } from "./search";
 import { readPackages } from "./packages";
-import { readComponentProps, splitSummary } from "./props";
 import { createSiteConfig } from "./site.config";
 import { type DocsState } from "./pages";
-import { blockHref, readBlockCatalog } from "./blocks";
+import { blockHref } from "./blocks";
 import { renderBlockSources, renderViewPage } from "./block-pages";
 import { THEMES_PATH, THEME_SCENES } from "./themes-page";
 import { writeComponentManifest } from "../../scripts/manifest";
@@ -40,32 +45,37 @@ export const outputDirectory = resolve(import.meta.dir, "dist");
  * directory; the galleries are built last, because they live inside it.
  */
 export async function buildDocs(): Promise<void> {
-  const stories = await discoverStories(meowbookConfig);
-  const packages = await readPackages(root);
-  const sources = new Map<string, StorySource>();
-  for (const story of stories) {
-    const source = await readStorySource(root, story);
-    if (source) sources.set(story.id, source);
-  }
-  const catalog = buildCatalog(
-    stories,
-    (story) => {
-      const source = sources.get(story.id);
-      return source?.render?.code ?? source?.code;
+  const manifest = await readCatalogManifest({
+    ...meowbookConfig,
+    registry: registeredComponents(),
+    families: meowbookConfig.taxonomy.families,
+    componentDirectory: "packages/meowtail/src",
+    theme: {
+      cssText: catalogThemeCss,
+      slots: (meta) => componentSlots(meta).map(({ slot }) => slot),
     },
-    undefined,
-    await readFamilies(root),
-  );
-  const blocks = await readBlockCatalog(root, stories);
-
-  const props = await readComponentProps(resolve(root, "packages/meowtail/src"));
-  // What a component is comes from the first sentence of its JSDoc; a story description says
-  // what one example shows.
-  for (const component of catalog.components) {
-    const summary = props.get(component.title)?.summary;
-    if (summary) component.summary = splitSummary(summary).summary.replace(/`/g, "");
-  }
-  const state: DocsState = { catalog, packages, sources, props, blocks };
+    blocks: {
+      directory: "packages/meowtail",
+      definitions,
+      categories: blockCategories,
+      featured: featuredBlocks,
+      suites: BLOCK_SUITES,
+    },
+  });
+  const catalog = manifest;
+  const { blocks } = manifest;
+  const sources = new Map(Object.entries(manifest.sources));
+  const props = new Map(Object.entries(manifest.props));
+  const packages = await readPackages(root);
+  const state: DocsState = {
+    catalog,
+    packages,
+    sources,
+    props,
+    blocks,
+    usage: manifest.usage,
+    themeVariables: manifest.themeVariables,
+  };
   await buildSite(createSiteConfig(state, outputDirectory));
   await writeComponentManifest(root, resolve(outputDirectory, "components-manifest.json"));
   // Each block also has a page that shows it alone at page size. These are not site pages, so
@@ -114,8 +124,7 @@ export async function buildDocs(): Promise<void> {
     withGallery(meowbookConfig, {
       brand,
       links: [{ label: "Presentations", href: "/playground/slides/" }],
-      componentLabel: (story) =>
-        story.component ? displayName(story.component) : sceneName(story.title),
+      componentLabel: catalogStoryLabel,
       docsLink: (story) => {
         const href = pages.get(story.id);
         return href ? { label: "Docs", href } : undefined;
@@ -132,6 +141,8 @@ export async function buildDocs(): Promise<void> {
       },
     }),
     resolve(outputDirectory, "playground"),
+    undefined,
+    { catalog: manifest },
   );
   await buildStories(
     withGallery(slidesConfig, {

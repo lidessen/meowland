@@ -400,3 +400,29 @@ Meowbook only keeps fixture specs. Integration with real consumers is executed b
 the Meowtail catalog, search and mobile specs are in `packages/meowtail/tests/browser` and run through its `playwright.config.ts`;
 product page specs and data are maintained by each consumer and are not distributed with this package.
 Browser commands require an installed Playwright Chromium. Installing the package does not download a browser automatically; prepare it explicitly in your own environment with `bunx --no-install playwright install chromium`, or use an installed Chrome through `--channel chrome` during capture.
+
+## Source catalog
+
+The Bun-only `meowbook/catalog` entry reads local TypeScript and TSX sources without loading
+story modules. It has its own discovery and metadata types, and requires no DOM, UI runtime
+or browser automation imports.
+
+```ts
+import { readCatalogManifest } from "meowbook/catalog";
+
+const manifest = await readCatalogManifest({
+  root: import.meta.dir,
+  stories: ["src/**/*.stories.tsx"],
+  componentDirectory: "src",
+});
+const json = JSON.stringify(manifest);
+```
+
+`CatalogManifest` contains portable story paths, source excerpts, component metadata, props,
+keyboard and render-state documentation, data attributes, usage snippets keyed by component
+name, theme variables and block sources. Optional registry metadata, theme CSS and slot names,
+family categories, and block definitions come from the host. Meowland supplies its maintained
+component families and block definitions to both the documentation and gallery builds.
+`categorizeStories` and `catalogStoryLabel` project the shared taxonomy into gallery entries;
+`buildStories` accepts a parsed manifest through its `catalog` option.
+The standalone parsers and discovery functions are also exported from this entry.

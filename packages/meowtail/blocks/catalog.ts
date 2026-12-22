@@ -17,7 +17,8 @@ export type BlockCategoryId =
   | "settings"
   | "login"
   | "status"
-  | "docs";
+  | "docs"
+  | "studio";
 
 export interface BlockCategory {
   id: BlockCategoryId;
@@ -27,6 +28,7 @@ export interface BlockCategory {
 
 /** The categories in the order the site lists them. */
 export const blockCategories: readonly BlockCategory[] = [
+  { id: "studio", title: "Studio", description: "Media libraries and reference workspaces." },
   {
     id: "sidebar",
     title: "Sidebar",
@@ -113,6 +115,16 @@ export const featuredBlocks: readonly string[] = [
 ];
 
 export const blocks: readonly BlockDefinition[] = [
+  {
+    name: "studio-01",
+    title: "Media studio",
+    description: "Browse media, inspect assets and assemble references.",
+    category: "studio",
+    height: 900,
+    host: "Supply media records, file handling and reference persistence.",
+    files: ["blocks/studio-01.tsx"],
+    dependencies: PACKAGES,
+  },
   {
     name: "chat-05",
     title: "Agent transcript",

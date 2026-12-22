@@ -293,6 +293,53 @@
     "examples": ["aspect-ratio"]
   },
   {
+    "name": "asset-card",
+    "symbol": "AssetCard",
+    "description": "A media record with separate preview and selection actions.",
+    "status": "Experimental",
+    "parts": ["root", "preview", "placeholder", "copy", "title", "prompt"],
+    "options": {},
+    "dataAttributes": ["data-selected"],
+    "props": [
+      {
+        "name": "labels",
+        "type": "Partial<typeof defaultLabels>",
+        "optional": true,
+        "description": "Fixed labels for this mount.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "asset",
+        "type": "StudioAsset",
+        "optional": false,
+        "liveness": "unknown"
+      },
+      {
+        "name": "selected",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "onOpen",
+        "type": "(asset: StudioAsset) => void",
+        "optional": false,
+        "liveness": "unknown"
+      },
+      {
+        "name": "onSelect",
+        "type": "(asset: StudioAsset) => void",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": [],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": []
+  },
+  {
     "name": "assistant-composer",
     "symbol": "AssistantComposer",
     "description": "",
@@ -787,6 +834,48 @@
       }
     ],
     "examples": ["attachments-sent", "attachment-scales"]
+  },
+  {
+    "name": "audio-preview",
+    "symbol": "AudioPreview",
+    "description": "An accessible audio transport with native seeking and playback state.",
+    "status": "Experimental",
+    "parts": ["root", "track", "scrubber", "waveform", "bar"],
+    "options": {},
+    "dataAttributes": ["data-played"],
+    "props": [
+      {
+        "name": "labels",
+        "type": "Partial<typeof defaultLabels>",
+        "optional": true,
+        "description": "Fixed labels for this mount.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "src",
+        "type": "string",
+        "optional": true,
+        "description": "Media source for this mount.",
+        "liveness": "unknown"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "peaks",
+        "type": "readonly number[]",
+        "optional": true,
+        "description": "Fixed, normalized peak amplitudes for this media source.",
+        "liveness": "unknown"
+      }
+    ],
+    "extends": [],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": []
   },
   {
     "name": "autocomplete",
@@ -3240,6 +3329,59 @@
     "examples": ["form"]
   },
   {
+    "name": "gallery",
+    "symbol": "Gallery",
+    "description": "Filter a library of media records by text, media kind and aspect ratio.",
+    "status": "Experimental",
+    "parts": ["root", "filters", "filter", "empty", "grid"],
+    "options": {},
+    "props": [
+      {
+        "name": "labels",
+        "type": "Partial<typeof defaultLabels>",
+        "optional": true,
+        "description": "Fixed labels for this mount.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "assets",
+        "type": "MaybeSignal<readonly StudioAsset[]>",
+        "optional": false,
+        "liveness": "signal"
+      },
+      {
+        "name": "loading",
+        "type": "MaybeSignal<boolean>",
+        "optional": true,
+        "default": "false",
+        "liveness": "signal"
+      },
+      {
+        "name": "selected",
+        "type": "MaybeSignal<string | null>",
+        "optional": true,
+        "default": "null",
+        "liveness": "signal"
+      },
+      {
+        "name": "onSelect",
+        "type": "(asset: StudioAsset) => void",
+        "optional": true,
+        "liveness": "unknown"
+      },
+      {
+        "name": "onOpen",
+        "type": "(asset: StudioAsset) => void",
+        "optional": false,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": [],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": []
+  },
+  {
     "name": "grid",
     "symbol": "Grid",
     "description": "Lays out children in responsive columns.",
@@ -3967,6 +4109,58 @@
     "behaviors": [],
     "keyboard": [],
     "examples": ["layout-composition", "layout-nested-scroll"]
+  },
+  {
+    "name": "lightbox",
+    "symbol": "Lightbox",
+    "description": "A modal media viewer with host-owned selection and shared Dialog focus management.",
+    "status": "Experimental",
+    "parts": ["root", "detail", "media", "metadata", "field"],
+    "options": {},
+    "dataAttributes": ["data-zoom"],
+    "props": [
+      {
+        "name": "labels",
+        "type": "Partial<typeof defaultLabels>",
+        "optional": true,
+        "description": "Fixed labels for this mount.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "assets",
+        "type": "MaybeSignal<readonly StudioAsset[]>",
+        "optional": false,
+        "liveness": "signal"
+      },
+      {
+        "name": "activeId",
+        "type": "MaybeSignal<string | null>",
+        "optional": false,
+        "liveness": "signal"
+      },
+      {
+        "name": "onNavigate",
+        "type": "(id: string) => void",
+        "optional": false,
+        "liveness": "unknown"
+      },
+      {
+        "name": "onDismiss",
+        "type": "() => void",
+        "optional": false,
+        "liveness": "unknown"
+      },
+      {
+        "name": "onUse",
+        "type": "(asset: StudioAsset) => void",
+        "optional": true,
+        "liveness": "unknown"
+      }
+    ],
+    "extends": [],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": []
   },
   {
     "name": "link",
@@ -5565,6 +5759,53 @@
     "behaviors": [],
     "keyboard": [],
     "examples": ["chat-reasoning"]
+  },
+  {
+    "name": "reference-upload",
+    "symbol": "ReferenceUpload",
+    "description": "A file picker and drop target with host-owned reference records and validation.",
+    "status": "Experimental",
+    "parts": ["root", "drop", "list", "item", "copy"],
+    "options": {},
+    "dataAttributes": ["data-dragging"],
+    "props": [
+      {
+        "name": "labels",
+        "type": "Partial<typeof defaultLabels>",
+        "optional": true,
+        "description": "Fixed labels for this mount.",
+        "liveness": "fixed"
+      },
+      {
+        "name": "references",
+        "type": "MaybeSignal<readonly StudioReference[]>",
+        "optional": false,
+        "liveness": "signal"
+      },
+      {
+        "name": "onFiles",
+        "type": "(files: readonly File[]) => void",
+        "optional": false,
+        "liveness": "unknown"
+      },
+      {
+        "name": "onRemove",
+        "type": "(id: string) => void",
+        "optional": false,
+        "liveness": "unknown"
+      },
+      {
+        "name": "maxBytes",
+        "type": "number",
+        "optional": true,
+        "default": "20 * 1024 * 1024",
+        "liveness": "unknown"
+      }
+    ],
+    "extends": [],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": []
   },
   {
     "name": "region-layout",

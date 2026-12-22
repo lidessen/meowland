@@ -146,6 +146,11 @@ export const MeowtailComponent = {
   SidebarContent: "sidebar-content",
   WindowTitleBar: "window-title-bar",
   ItemGroup: "item-group",
+  AssetCard: "asset-card",
+  Gallery: "gallery",
+  Lightbox: "lightbox",
+  AudioPreview: "audio-preview",
+  ReferenceUpload: "reference-upload",
   ResourceCard: "resource-card",
   Drawer: "drawer",
 } as const satisfies Record<string, string>;
@@ -296,6 +301,11 @@ export const meowtailComponents = [
   Components.SidebarContent,
   Components.WindowTitleBar,
   Components.ItemGroup,
+  Components.AssetCard,
+  Components.Gallery,
+  Components.Lightbox,
+  Components.AudioPreview,
+  Components.ReferenceUpload,
   Components.ResourceCard,
   Components.Drawer,
 ] as const satisfies readonly RegisteredComponent[];
@@ -542,6 +552,15 @@ declare module "meowjsx" {
       parts: ComponentParts<typeof import("../components/window-title-bar").WindowTitleBar>;
     };
     "item-group": { parts: ComponentParts<typeof import("../components/item-group").ItemGroup> };
+    "asset-card": { parts: ComponentParts<typeof import("../components/asset-card").AssetCard> };
+    gallery: { parts: ComponentParts<typeof import("../components/gallery").Gallery> };
+    lightbox: { parts: ComponentParts<typeof import("../components/lightbox").Lightbox> };
+    "audio-preview": {
+      parts: ComponentParts<typeof import("../components/audio-preview").AudioPreview>;
+    };
+    "reference-upload": {
+      parts: ComponentParts<typeof import("../components/reference-upload").ReferenceUpload>;
+    };
     "resource-card": {
       parts: ComponentParts<typeof import("../components/resource-card").ResourceCard>;
     };

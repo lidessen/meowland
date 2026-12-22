@@ -995,3 +995,17 @@ export {
   type CalendarMonthChangeReason,
   type CalendarValueChangeReason,
 } from "./calendar";
+
+export { AssetCard, type AssetCardProps, type StudioAsset } from "./asset-card";
+
+export { Gallery, type GalleryProps } from "./gallery";
+
+export { Lightbox, type LightboxProps } from "./lightbox";
+
+export { AudioPreview, type AudioPreviewProps } from "./audio-preview";
+
+export {
+  ReferenceUpload,
+  type ReferenceUploadProps,
+  type StudioReference,
+} from "./reference-upload";

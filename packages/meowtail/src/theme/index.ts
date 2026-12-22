@@ -110,6 +110,7 @@ import { sidebarStyles } from "./components/sidebar.styles";
 import { sidebarProviderStyles } from "./components/sidebar-provider.styles";
 import { commandTriggerStyles } from "./components/command-trigger.styles";
 import { itemGroupStyles } from "./components/item-group.styles";
+import { studioMediaStyles } from "./components/studio-media.styles";
 import { resourceCardStyles } from "./components/resource-card.styles";
 import { drawerStyles } from "./components/drawer.styles";
 import { windowTitleBarStyles } from "./components/window-title-bar.styles";
@@ -301,6 +302,7 @@ const coreComponentStyles = [
   proseStyles,
   calloutStyles,
   imagePreviewStyles,
+  studioMediaStyles,
   iconsStyles,
   searchInputStyles,
   pathPickerStyles,

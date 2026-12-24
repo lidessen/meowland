@@ -1,5 +1,7 @@
 # Meowtail foundational controls review (`f4f165fb`)
 
+> **Verified at `fa00721c`.** The findings below describe earlier snapshots. Button press feedback (`cef3dbbd`), RadioGroup keyboard events (`8ea420d1`), text reset ordering (`f151c6ce`), field states, touch sizing and Slider feedback (`52a8dea7` through `72c72b19`) passed 95 targeted Chromium cases, including all 12 form probes with both sliders set to 30. The package passed 1,030 unit tests. WebKit replay covered radio events only. Seven gzip budgets remain over their limits.
+
 - Date: 2026-12-24 (refined the same day into this actionable handoff baseline).
 - Meowland source: reviewed at `f4f165fb` (`packages/meowtail`). The Tabs P0 follow-up shipped separately in `857b4623` and was replay-verified on the host (see [1. Tabs](#1-tabs)); the findings below are a dated baseline with verification paths, not a claim that open items are resolved.
 - Upstream reference: `vercel-labs/ui` @ [tree `d85944b9462a77849e8809ce5025a7ef3f87b7eb`](https://github.com/vercel-labs/ui/tree/d85944b9462a77849e8809ce5025a7ef3f87b7eb) (shorthand `d85944b9`; file links below pin this commit), host-verified directly against source. Earlier contract basis at `6965fac689a248d9385d23afae296f30ed2e44ac` in [CONTRACT.md](../../packages/meowtail/CONTRACT.md) and [UI foundations](../designs/2026-12-01-meowtail-ui-foundations.md).

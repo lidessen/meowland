@@ -870,3 +870,122 @@ test("TabsList updates --tabs-count and --tabs-index without wiping imperative i
     expect(html).toContain("--tabs-index:2");
   }
 });
+
+for (const indicator of [true, false]) {
+  const mode = indicator ? "with indicator" : "without indicator";
+
+  test(`delayed programmatic scroll after End + gap change does not lose reveal (${mode})`, async () => {
+    const harness = createLayoutHarness();
+    try {
+      const mounted = harness.mountOne({
+        indicator,
+        initialValue: "profile",
+        activation: "manual",
+      });
+      await Promise.resolve();
+      harness.flushFrames();
+
+      const [profile, , apiKeys] = mounted.tabs;
+      profile!.focus();
+      profile!.dispatchEvent(
+        new harness.dom.KeyboardEvent("keydown", {
+          key: "End",
+          bubbles: true,
+          cancelable: true,
+        }) as unknown as KeyboardEvent,
+      );
+      expect(harness.getScrollLeft()).toBe(20);
+
+      // Gap grows before the async scroll event for scrollLeft=20 is delivered.
+      harness.setGap(12, mounted.list);
+      mounted.list.dispatchEvent(new harness.dom.Event("scroll") as unknown as Event);
+      harness.flushFrames();
+
+      expect(harness.getScrollLeft()).toBe(44);
+      expect(apiKeys!.getBoundingClientRect().right).toBe(320);
+    } finally {
+      harness.cleanup();
+    }
+  });
+
+  test(`delayed programmatic scroll after programmatic selection + gap change does not lose reveal (${mode})`, async () => {
+    const harness = createLayoutHarness();
+    try {
+      const mounted = harness.mountOne({
+        indicator,
+        initialValue: "profile",
+        activation: "manual",
+      });
+      await Promise.resolve();
+      harness.flushFrames();
+
+      harness.setGap(12, mounted.list);
+      harness.flushFrames();
+      mounted.tabs[0]!.focus();
+
+      mounted.value.value = "api-keys";
+      await Promise.resolve();
+      harness.notifyMutations(mounted.tabs[2]!, "attributes");
+      harness.flushFrames();
+      expect(harness.getScrollLeft()).toBe(44);
+
+      // Gap grows before the async scroll event for scrollLeft=44 is delivered.
+      harness.setGap(20, mounted.list);
+      mounted.list.dispatchEvent(new harness.dom.Event("scroll") as unknown as Event);
+      harness.flushFrames();
+
+      expect(harness.getScrollLeft()).toBe(60);
+      expect(mounted.tabs[2]!.getBoundingClientRect().right).toBe(320);
+    } finally {
+      harness.cleanup();
+    }
+  });
+
+  test(`deliberate user scroll right after Enter is not overwritten by stale reveal or gap change (${mode})`, async () => {
+    const harness = createLayoutHarness();
+    try {
+      const mounted = harness.mountOne({
+        indicator,
+        initialValue: "profile",
+        activation: "manual",
+      });
+      await Promise.resolve();
+      harness.flushFrames();
+
+      const [profile, notifications, apiKeys] = mounted.tabs;
+      profile!.focus();
+      profile!.dispatchEvent(
+        new harness.dom.KeyboardEvent("keydown", {
+          key: "End",
+          bubbles: true,
+          cancelable: true,
+        }) as unknown as KeyboardEvent,
+      );
+      harness.setGap(12, mounted.list);
+      harness.flushFrames();
+      expect(harness.getScrollLeft()).toBe(44);
+
+      mounted.value.value = "notifications";
+      await Promise.resolve();
+      harness.notifyMutations(notifications!, "attributes");
+      harness.flushFrames();
+      expect(harness.getScrollLeft()).toBe(44);
+
+      // Enter flips aria-selected to apiKeys and queues measure(), but the user scrolls
+      // away before that rAF executes.
+      apiKeys!.click();
+      await Promise.resolve();
+      harness.notifyMutations(apiKeys!, "attributes");
+      expect(apiKeys!.getAttribute("aria-selected")).toBe("true");
+      harness.setUserScroll(mounted.list, 0);
+      harness.flushFrames();
+      expect(harness.getScrollLeft()).toBe(0);
+
+      harness.setGap(20, mounted.list);
+      harness.flushFrames();
+      expect(harness.getScrollLeft()).toBe(0);
+    } finally {
+      harness.cleanup();
+    }
+  });
+}

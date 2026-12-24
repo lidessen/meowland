@@ -86,7 +86,11 @@ function revealTabInList(tab: HTMLElement, list: HTMLElement, style: CSSStyleDec
   const { x, y } = revealDelta(tab, list, style);
   const left = x !== 0 && list.scrollWidth > list.clientWidth ? x : 0;
   const top = y !== 0 && list.scrollHeight > list.clientHeight ? y : 0;
-  if (left || top) list.scrollBy({ left, top, behavior: "instant" });
+  if (!left && !top) return false;
+  const prevLeft = list.scrollLeft;
+  const prevTop = list.scrollTop;
+  list.scrollBy({ left, top, behavior: "instant" });
+  return list.scrollLeft !== prevLeft || list.scrollTop !== prevTop;
 }
 
 interface DocumentLayoutEntry {
@@ -135,7 +139,7 @@ function subscribeDocumentLayout(doc: Document, subscriber: () => void): () => v
 
 export interface TabsListObserver {
   syncIndicators(): void;
-  noteRevealed(tab: HTMLElement): void;
+  reveal(tab: HTMLElement, style: CSSStyleDeclaration): void;
   dispose(): void;
 }
 
@@ -146,8 +150,9 @@ export function focusTabInList(tab: HTMLElement) {
   const list = tab.closest<HTMLElement>(tabList);
   const style = list?.ownerDocument.defaultView?.getComputedStyle(list);
   if (!list || !style) return;
-  revealTabInList(tab, list, style);
-  listObservers.get(list)?.noteRevealed(tab);
+  const observer = listObservers.get(list);
+  if (observer) observer.reveal(tab, style);
+  else revealTabInList(tab, list, style);
 }
 
 export interface TabsListObserverOptions {
@@ -165,7 +170,7 @@ export function observeTabsList(
   if (!win) {
     return {
       syncIndicators() {},
-      noteRevealed() {},
+      reveal() {},
       dispose() {},
     };
   }
@@ -175,6 +180,7 @@ export function observeTabsList(
   let ancestorsObserved = false;
   let observedTabs = new Set<HTMLElement>();
   const indicatorGeometry = new WeakMap<HTMLElement, number[]>();
+  const pendingProgrammatic: { left: number; top: number }[] = [];
 
   let lastActive: HTMLElement | null = null;
   let lastTarget: HTMLElement | null = null;
@@ -183,6 +189,14 @@ export function observeTabsList(
 
   const schedule = () => {
     frame ??= view.requestAnimationFrame(measure);
+  };
+
+  const getListTabs = () => options.getTabs().filter((tab) => tab.closest(tabList) === list);
+
+  const performReveal = (tab: HTMLElement, style: CSSStyleDeclaration) => {
+    if (!revealTabInList(tab, list, style)) return;
+    if (pendingProgrammatic.length >= 8) pendingProgrammatic.shift();
+    pendingProgrammatic.push({ left: list.scrollLeft, top: list.scrollTop });
   };
 
   const isIndicatorTarget = (target: Node) =>
@@ -202,8 +216,33 @@ export function observeTabsList(
   const unsubscribeDocument = subscribeDocumentLayout(list.ownerDocument, schedule);
 
   const onScroll = () => {
-    if (!lastTarget) return;
-    targetWasVisible = isTabVisible(lastTarget, list, view.getComputedStyle(list));
+    const left = list.scrollLeft;
+    const top = list.scrollTop;
+    const match = pendingProgrammatic.findIndex(
+      (entry) => Math.abs(left - entry.left) <= 1 && Math.abs(top - entry.top) <= 1,
+    );
+    if (match >= 0) {
+      pendingProgrammatic.splice(0, match + 1);
+      return;
+    }
+    pendingProgrammatic.length = 0;
+
+    if (!list.clientWidth || !list.clientHeight) return;
+    const tabs = getListTabs();
+    const active = tabs.find((tab) => tab.getAttribute("aria-selected") === "true") ?? null;
+    if (manualFocus && !tabs.includes(manualFocus)) manualFocus = null;
+    const manualOverride = options.isManual() && manualFocus !== null && manualFocus !== active;
+    const target = manualOverride ? manualFocus : active;
+    if (!target) return;
+
+    const rect = target.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+
+    // Deliberate user scroll takes precedence over an already-selected tab whose rAF
+    // has not run yet (for example, Enter followed immediately by scrolling away).
+    if (active && !manualOverride) lastActive = active;
+    lastTarget = target;
+    targetWasVisible = isTabVisible(target, list, view.getComputedStyle(list));
   };
 
   const onFocusIn = (event: FocusEvent) => {
@@ -265,7 +304,7 @@ export function observeTabsList(
         mutations?.observe(ancestor, { attributes: true });
     }
 
-    const tabs = options.getTabs().filter((tab) => tab.closest(tabList) === list);
+    const tabs = getListTabs();
     const targets = new Set(tabs);
     for (const tab of observedTabs) if (!targets.has(tab)) resize?.unobserve(tab);
     for (const tab of targets)
@@ -311,7 +350,7 @@ export function observeTabsList(
       shouldReveal = target === lastTarget && targetWasVisible;
     }
 
-    if (shouldReveal) revealTabInList(target, list, style);
+    if (shouldReveal) performReveal(target, style);
 
     lastActive = active;
     lastTarget = target;
@@ -333,12 +372,14 @@ export function observeTabsList(
 
   const observer: TabsListObserver = {
     syncIndicators: schedule,
-    noteRevealed(tab) {
+    reveal(tab, style) {
+      performReveal(tab, style);
       lastTarget = tab;
-      targetWasVisible = isTabVisible(tab, list, view.getComputedStyle(list));
+      targetWasVisible = isTabVisible(tab, list, style);
     },
     dispose() {
       if (frame !== undefined) view.cancelAnimationFrame(frame);
+      pendingProgrammatic.length = 0;
       unsubscribeDocument();
       list.removeEventListener("scroll", onScroll);
       list.removeEventListener("focusin", onFocusIn);

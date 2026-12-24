@@ -109,7 +109,7 @@ interface DialogScope {
     event?: Event,
     result?: unknown,
     source?: "agent",
-    preserveOpener?: boolean,
+    opener?: HTMLElement | null,
   ): boolean;
   attach(element: HTMLDialogElement): () => void;
   configure(settings: {
@@ -192,7 +192,7 @@ export function Dialog(
     trigger: null,
     opener: null,
     surface: null,
-    request(next, reason, event, value, source, preserveOpener) {
+    request(next, reason, event, value, source, opener) {
       if (next === unwrap(current)) return false;
       if (!next && (reason === "escape-key" || reason === "outside-press")) {
         if (event) onDismissAttempt?.({ reason, event });
@@ -204,8 +204,8 @@ export function Dialog(
         onOpenChange?.(next, details);
         if (details.canceled) return false;
         if (next) {
-          if (reason === "trigger-press" && scope.trigger) scope.opener = scope.trigger;
-          else if (!preserveOpener) rememberOpener();
+          if (opener) scope.opener = opener;
+          else rememberOpener();
           if (scope.surface) scope.surface.returnValue = "";
         } else if (scope.surface && typeof value === "string") scope.surface.returnValue = value;
         if (open === undefined) local.value = next;
@@ -268,14 +268,7 @@ export function Dialog(
           };
         },
         show: () =>
-          scope.request(
-            true,
-            "imperative",
-            undefined,
-            undefined,
-            undefined,
-            Boolean(options?.anchor),
-          ),
+          scope.request(true, "imperative", undefined, undefined, undefined, options?.anchor),
         hide: () => scope.request(false, "imperative"),
       }),
   });
@@ -360,7 +353,14 @@ export function DialogTrigger({
     onClick: (event: MouseEvent) => {
       if (typeof props.onClick === "function") props.onClick(event);
       if (!event.defaultPrevented)
-        scope.request(!scope.state.value, "trigger-press", shortcutOrigin(event));
+        scope.request(
+          !scope.state.value,
+          "trigger-press",
+          shortcutOrigin(event),
+          undefined,
+          undefined,
+          event.currentTarget as HTMLElement | null,
+        );
     },
   };
   return render ? (

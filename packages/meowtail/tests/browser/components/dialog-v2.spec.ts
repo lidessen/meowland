@@ -1,5 +1,29 @@
 import { expect, test } from "@playwright/test";
 
+test("a plain dialog scrolls to its close action in a short viewport", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 330 });
+  await page.goto("/canvas.html?story=dialog-v2");
+  const trigger = page.getByRole("button", { name: "Open native dialog" });
+  await trigger.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Review draft" });
+  const close = dialog.getByRole("button", { name: "Close dialog", exact: true });
+  await expect(dialog.getByRole("textbox", { name: "Dialog draft" })).toBeFocused();
+  await close.evaluate((button) => {
+    for (let index = 0; index < 20; index++) {
+      const paragraph = button.ownerDocument.createElement("p");
+      paragraph.textContent = "Review the current draft before closing.";
+      button.before(paragraph);
+    }
+  });
+  await expect(close).not.toBeInViewport();
+  await dialog.hover();
+  await page.mouse.wheel(0, 2000);
+  await expect(close).toBeInViewport({ ratio: 1 });
+  await close.click();
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
 test("native dialog switches modality without replacing the draft or focused button", async ({
   page,
 }) => {

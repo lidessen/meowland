@@ -54,7 +54,9 @@ export const dialogStyles = css`
     width: min(380px, calc(100vw - 48px));
     max-height: calc(100dvh - 48px);
     padding: 0;
-    overflow: hidden;
+    /* Plain content can scroll when it has no DialogPanel body to own scrolling. */
+    overflow: auto;
+    overscroll-behavior: contain;
     box-shadow: ${uiTokens.shadow.float};
   }
   ${dialogPartRefs.content}::backdrop {

@@ -39,7 +39,7 @@ function useToolbar() {
 const actionSelector =
   'button, a[href], input[type="button"], input[type="submit"], input[type="reset"]';
 const compositeSelector =
-  '[role="toolbar"], [role="menu"], [role="menubar"], [role="tablist"], [role="listbox"], [role="tree"], [role="grid"], [role="radiogroup"], [role="combobox"], [contenteditable]:not([contenteditable="false"])';
+  '[role="toolbar"], dialog, [role="dialog"], [role="alertdialog"], [role="menu"], [role="menubar"], [role="tablist"], [role="listbox"], [role="tree"], [role="grid"], [role="radiogroup"], [role="combobox"], [contenteditable]:not([contenteditable="false"])';
 
 /** Rove native actions only; editing and composite controls keep their own keyboard contract. */
 function mountToolbar(root: HTMLElement, orientation: "horizontal" | "vertical") {

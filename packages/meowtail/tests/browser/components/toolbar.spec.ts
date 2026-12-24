@@ -227,10 +227,10 @@ test("the actual Meowbook toolbar retains its native Select and action navigatio
 }) => {
   await page.goto("/?story=toolbar");
   const toolbar = page.getByRole("toolbar", { name: "Preview tools", exact: true });
-  const desktop = toolbar.getByRole("button", { name: "Desktop", exact: true });
-  await desktop.focus();
+  const placeholders = toolbar.getByRole("button", { name: "Text placeholders", exact: true });
+  await placeholders.focus();
   await page.keyboard.press("End");
-  await expect(toolbar.getByRole("button", { name: "Reset sample" })).toBeFocused();
+  await expect(placeholders).toBeFocused();
   const select = toolbar.getByRole("combobox", { name: "Annotation category" });
   await select.focus();
   await select.evaluate((element) => {
@@ -245,7 +245,32 @@ test("the actual Meowbook toolbar retains its native Select and action navigatio
   await page.keyboard.press("Escape");
   await select.selectOption("controls");
   await expect(select).toHaveValue("controls");
-  // The actions keep one Tab entry: the last one reached with the arrow keys.
+  // The stage owns the viewport picker. The toolbar retains its independent action stop.
   await page.keyboard.press("Tab");
-  await expect(toolbar.getByRole("button", { name: "Reset sample" })).toBeFocused();
+  await expect(placeholders).toBeFocused();
+});
+
+test("a nested dialog keeps its own focus and Tab order inside a toolbar", async ({ page }) => {
+  const toolbar = page.getByRole("toolbar", { name: "Filter and preview", exact: true });
+  await toolbar.evaluate((root) => {
+    const panel = document.createElement("div");
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-label", "Schedule");
+    for (const text of ["Edit", "Done"]) {
+      const action = document.createElement("button");
+      action.textContent = text;
+      panel.append(action);
+    }
+    root.append(panel);
+  });
+  const panel = toolbar.getByRole("dialog", { name: "Schedule" });
+  const edit = panel.getByRole("button", { name: "Edit" });
+  const done = panel.getByRole("button", { name: "Done" });
+  await edit.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(edit).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(done).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(done).toBeFocused();
 });

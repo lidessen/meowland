@@ -14,11 +14,12 @@ test("report rows distinguish a filter, passive metadata and a navigation action
   await expect(disabled).toBeDisabled();
   await expect(disabled).toHaveAttribute("aria-pressed", "true");
   await expect(badge).toHaveJSProperty("tagName", "SPAN");
-  const badgeBorder = await badge.evaluate((el) => getComputedStyle(el).borderTopStyle);
-  await expect(toggle).not.toHaveCSS("border-top-style", badgeBorder);
+  const badgeBorder = await badge.evaluate((el) => getComputedStyle(el).borderTopWidth);
+  await expect(toggle).not.toHaveCSS("border-top-width", badgeBorder);
   await expect(link).toHaveCSS("text-decoration-line", "underline");
 
-  await page.keyboard.press("Tab");
+  await link.focus();
+  await page.keyboard.press("Shift+Tab");
   await expect(toggle).toBeFocused();
   await expect(toggle).toHaveCSS("outline-style", "solid");
   await page.keyboard.down("Space");

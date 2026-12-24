@@ -90,6 +90,9 @@ export const numberInputStyles = css`
     ${stepper} {
       width: ${uiTokens.control.large};
       height: ${uiTokens.control.large};
+      margin-block: calc(-1 * ${uiTokens.line.width});
+      padding-block: ${uiTokens.line.width};
+      background-clip: content-box;
     }
   }
   @media (prefers-reduced-motion: reduce) {

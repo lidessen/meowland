@@ -18,10 +18,8 @@ export const popoverStyles = css`
     background: ${uiTokens.surface.overlay};
     box-shadow: ${uiTokens.shadow.float};
     font: ${uiTokens.type.body} / ${uiTokens.type.leading} ${uiTokens.type.sans};
-    transform-origin: top center;
-  }
-  ${popoverPartRefs.content}[data-side="top"] {
-    transform-origin: bottom center;
+    overflow-wrap: anywhere;
+    transform-origin: var(--transform-origin, top center);
   }
   ${popoverPartRefs.content}[data-presentation="sheet"] {
     border-radius: ${uiTokens.radius.overlay} ${uiTokens.radius.overlay} 0 0;
@@ -76,6 +74,11 @@ export const popoverStyles = css`
   @media (prefers-reduced-motion: reduce) {
     ${popoverPartRefs.content}:popover-open {
       animation: none;
+    }
+  }
+  @media (forced-colors: active) {
+    ${popoverPartRefs.content} {
+      border: 1px solid CanvasText;
     }
   }
 `;

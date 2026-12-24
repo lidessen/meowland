@@ -9,6 +9,8 @@ import {
   PopoverTrigger,
 } from "../../../src/components";
 import { createMeowtail } from "../../../src/registry";
+import { popoverStyles } from "../../../src/theme/components/popover.styles";
+import { tooltipStyles } from "../../../src/theme/components/tooltip.styles";
 import { createOverlayHost, OverlayHost } from "../../../src/internal/overlay-host";
 import { Window } from "happy-dom";
 import { signal, type Signal } from "meowjsx/signal";
@@ -119,4 +121,15 @@ test("a controlled Signal warns only when defined ownership changes", async () =
     if (previousDocument) Object.defineProperty(globalThis, "document", previousDocument);
     else Reflect.deleteProperty(globalThis, "document");
   }
+});
+
+test("popover and tooltip styles guard wrapping, dynamic origin, width cap, and forced colors", () => {
+  expect(popoverStyles.text).toContain("overflow-wrap: anywhere;");
+  expect(popoverStyles.text).toContain("transform-origin: var(--transform-origin, top center);");
+  expect(popoverStyles.text).toContain("@media (forced-colors: active)");
+  expect(tooltipStyles.text).toContain(
+    "max-inline-size: min(30ch, var(--available-width, calc(100vw - 16px))) !important;",
+  );
+  expect(tooltipStyles.text).toContain("overflow-wrap: anywhere;");
+  expect(tooltipStyles.text).toContain("@media (forced-colors: active)");
 });

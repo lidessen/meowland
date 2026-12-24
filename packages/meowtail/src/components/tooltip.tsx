@@ -18,6 +18,7 @@ import {
 } from "../internal/hover-popup";
 import type { PopupAnchor } from "../internal/popup";
 import type { ChangeDetails } from "../shared/change-details";
+import { activeElementInRoot } from "../shared/dom-root";
 import { elementId } from "../shared/element-id";
 
 export type TooltipOpenChangeReason = HoverPopupChangeReason;
@@ -61,6 +62,8 @@ const tooltipScope = createContext<{
   parts: Context<typeof Tooltip>["parts"];
   popup: ReturnType<typeof createHoverPopup>;
   contentId: ReturnType<typeof signal<ReadableSignal<string> | undefined>>;
+  triggerElement: HTMLElement | undefined;
+  contentElement: HTMLElement | undefined;
   defaultId(): string;
 } | null>(null);
 
@@ -113,6 +116,8 @@ export function Tooltip(
     parts: context.parts,
     popup,
     contentId,
+    triggerElement: undefined as HTMLElement | undefined,
+    contentElement: undefined as HTMLElement | undefined,
     defaultId: () =>
       (generated ??= typeof id === "string" ? `${id}-content` : elementId("tooltip")),
   };
@@ -142,7 +147,8 @@ Tooltip.meta = {
 } as const;
 
 export function TooltipTrigger({ render, ref, ...props }: TooltipPartProps) {
-  const { parts, popup, contentId } = useTooltip();
+  const scope = useTooltip();
+  const { parts, popup, contentId } = scope;
   const bindings: Props = {
     ...props,
     "aria-describedby": deferStaticAttribute(
@@ -154,7 +160,17 @@ export function TooltipTrigger({ render, ref, ...props }: TooltipPartProps) {
         return [...new Set(own ? [...ids, own] : ids)].join(" ") || undefined;
       }),
     ),
-    ref: [composePartRef(parts.trigger), popup.triggerRef, ref],
+    ref: [
+      composePartRef(parts.trigger),
+      popup.triggerRef,
+      (element: HTMLElement) => {
+        scope.triggerElement = element;
+        return () => {
+          if (scope.triggerElement === element) scope.triggerElement = undefined;
+        };
+      },
+      ref,
+    ],
   };
   return render ? render(bindings, popup.state) : <button type="button" {...bindings} />;
 }
@@ -172,7 +188,8 @@ export function TooltipContent({
   ref,
   ...props
 }: TooltipContentProps) {
-  const { parts, popup, contentId, defaultId } = useTooltip();
+  const scope = useTooltip();
+  const { parts, popup, contentId, defaultId } = scope;
   if (contentId.value) throw new Error("A Tooltip can have one content part");
   const current = derived(() => (unwrap(id) as string | undefined) ?? defaultId());
   contentId.value = current;
@@ -183,6 +200,20 @@ export function TooltipContent({
     alignOffset,
     collisionPadding,
     positionAnchor: anchor,
+    // Keep focus where it is when Escape dismisses a hovered tooltip whose trigger is unfocused.
+    onKeyDown(event) {
+      if (event.key !== "Escape") return;
+      const active = scope.contentElement ? activeElementInRoot(scope.contentElement) : null;
+      const triggerFocused = Boolean(
+        active &&
+        scope.triggerElement &&
+        (active === scope.triggerElement || scope.triggerElement.contains(active)),
+      );
+      if (triggerFocused) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      popup.request(false, "escape-key", event);
+    },
   });
   const bindings: Props = {
     ...props,
@@ -194,8 +225,12 @@ export function TooltipContent({
     ref: [
       composePartRef(parts.content),
       popup.attach,
-      () => () => {
-        if (contentId.value === current) contentId.value = undefined;
+      (element: HTMLElement) => {
+        scope.contentElement = element;
+        return () => {
+          if (scope.contentElement === element) scope.contentElement = undefined;
+          if (contentId.value === current) contentId.value = undefined;
+        };
       },
       ref,
     ],

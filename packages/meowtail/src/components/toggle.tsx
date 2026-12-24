@@ -79,7 +79,8 @@ export function Toggle(
   };
   let element: HTMLElement | undefined;
   const origin = createActivationOrigin();
-  const unavailable = () => state.disabled.value || Boolean(element?.matches(":disabled"));
+  const unavailable = () =>
+    state.disabled.value || Boolean(element?.matches(':disabled, [aria-disabled="true"]'));
   const request = (
     next: boolean,
     reason: TogglePressedChangeReason,

@@ -128,9 +128,18 @@ export const badgeStyles = css`
     width: 12px;
     height: 12px;
   }
-  ${remove}:hover {
+  @media (hover: hover) {
+    ${remove}:hover:not(:disabled) {
+      opacity: 1;
+      background: ${uiTokens.state.hover};
+    }
+  }
+  ${remove}:active:not(:disabled) {
     opacity: 1;
-    background: ${uiTokens.state.hover};
+    background: ${uiTokens.state.active};
+  }
+  ${remove}:disabled {
+    cursor: default;
   }
   ${remove}:focus-visible {
     opacity: 1;
@@ -141,6 +150,11 @@ export const badgeStyles = css`
     ${remove} {
       width: 24px;
       height: 24px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ${remove} {
+      transition: none;
     }
   }
 `;

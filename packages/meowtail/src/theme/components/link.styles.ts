@@ -22,6 +22,10 @@ export const linkStyles = css`
     color: ${uiTokens.ink.primary};
     text-decoration-color: ${uiTokens.ink.primary};
   }
+  ${root}:active {
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 2px;
+  }
   ${root}:focus-visible {
     ${ui.focus.ring}
     border-radius: ${uiTokens.radius.xs};

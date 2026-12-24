@@ -11,8 +11,8 @@ export const toggleStyles = css`
     gap: 4px;
     height: 24px;
     box-sizing: border-box;
-    padding: 0 8px;
-    border: 0;
+    padding: 0 7px;
+    border: 1px solid transparent;
     border-radius: ${uiTokens.radius.full};
     corner-shape: round;
     font: ${uiTokens.type.caption} / ${uiTokens.type.line.caption} ${uiTokens.type.sans};
@@ -20,25 +20,29 @@ export const toggleStyles = css`
     background: ${uiTokens.surface.fill};
     white-space: nowrap;
   }
-  button${togglePartRefs.root} {
+  ${togglePartRefs.root}[aria-pressed] {
+    border-color: ${uiTokens.line.control};
     cursor: pointer;
   }
-  button${togglePartRefs.root}:hover:not(:disabled) {
-    background: ${uiTokens.state.hover};
-  }
-  /* An active filter is the current selection, so it takes the accent. */
   ${togglePartRefs.root}[data-pressed] {
     color: ${uiTokens.accent.ink};
     background: ${uiTokens.accent.selected};
-    box-shadow: inset 0 0 0 1px ${uiTokens.accent.line};
+    border-color: ${uiTokens.accent.line};
   }
-  button${togglePartRefs.root}[data-pressed]:hover:not(:disabled) {
-    background: color-mix(in srgb, ${uiTokens.accent.base} 14%, ${uiTokens.accent.soft});
+  ${togglePartRefs.root}[aria-pressed]:not(:disabled, [aria-disabled="true"]) {
+    @media (hover: hover) {
+      &:hover {
+        background-image: linear-gradient(${uiTokens.state.hover}, ${uiTokens.state.hover});
+      }
+    }
+    &:active {
+      background-image: linear-gradient(${uiTokens.state.active}, ${uiTokens.state.active});
+    }
   }
-  button${togglePartRefs.root}:focus-visible {
+  ${togglePartRefs.root}[aria-pressed]:focus-visible {
     ${ui.focus.ring}
   }
-  button${togglePartRefs.root}:disabled {
+  ${togglePartRefs.root}[aria-pressed]:is(:disabled, [aria-disabled="true"]) {
     opacity: 0.4;
     cursor: default;
   }

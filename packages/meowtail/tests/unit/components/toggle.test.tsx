@@ -45,3 +45,26 @@ test("Toggle controller changes the same pressed state and respects cancellation
     view.unmount();
   }
 });
+
+test("an aria-disabled Toggle blocks activation and controller writes", () => {
+  const controller = createToggleController();
+  let changes = 0;
+  const view = mountComponent(
+    <Toggle
+      controller={controller}
+      aria-disabled="true"
+      onPressedChange={() => changes++}
+      render={(props) => <button {...props} />}
+    >
+      Locked filter
+    </Toggle>,
+  );
+  try {
+    view.host.querySelector("button")!.click();
+    expect(controller.toggle()).toBe(false);
+    expect(controller.isPressed()).toBe(false);
+    expect(changes).toBe(0);
+  } finally {
+    view.unmount();
+  }
+});

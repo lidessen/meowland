@@ -23,6 +23,8 @@ export const accordionStyles = css`
     border-top: ${uiTokens.line.width} solid ${uiTokens.line.divider};
   }
   ${item} {
+    min-width: 0;
+    overflow-wrap: anywhere;
     font-size: ${uiTokens.type.body};
   }
   ${trigger} {

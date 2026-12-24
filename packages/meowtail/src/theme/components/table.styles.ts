@@ -249,12 +249,13 @@ export const tableStyles = css`
     }
     & > ${part("scroller")} > ${part("table")} > ${part("body")} > ${part("row")} > ${part("cell")}[data-label] {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr) fit-content(68%);
       gap: ${uiTokens.space.group};
       align-items: baseline;
     }
     & > ${part("scroller")} > ${part("table")} > ${part("body")} > ${part("row")} > ${part("cell")}[data-label]::before {
       content: attr(data-label);
+      justify-self: start;
       color: ${uiTokens.ink.tertiary};
       font-size: ${uiTokens.type.caption};
     }

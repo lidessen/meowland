@@ -52,6 +52,18 @@ test("the stacked table keeps cells, labels and no horizontal overflow", async (
     const cell = row.locator(`td[data-label="${label}"]`);
     await expect(cell).toHaveCSS("display", "grid");
   }
+  await row.locator(`td[data-label="Kind"]`).evaluate((cell) => {
+    cell.textContent = "Global cross-region replication and data transfer";
+  });
+  expect(
+    await row
+      .locator(`td[data-label="Kind"]`)
+      .evaluate((cell) => getComputedStyle(cell, "::before").height),
+  ).toBe(
+    await row
+      .locator(`td[data-label="Size"]`)
+      .evaluate((cell) => getComputedStyle(cell, "::before").height),
+  );
   const scroller = page.locator('[data-slot="table-scroller"]');
   expect(await scroller.evaluate((el) => el.scrollWidth)).toBeLessThanOrEqual(
     await scroller.evaluate((el) => el.clientWidth),

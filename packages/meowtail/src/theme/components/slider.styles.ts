@@ -86,6 +86,12 @@ export const sliderStyles = css`
         ${uiTokens.shadow.knob};
     }
   }
+  ${control}[data-readonly]:not(:disabled) {
+    cursor: default;
+  }
+  ${root}[data-readonly]:not(:has(${control}:is(:disabled, :focus-visible))) ${thumb} {
+    box-shadow: none;
+  }
   ${root}:has(${control}:active:not(:disabled):not(:focus-visible)) ${thumb} {
     box-shadow: none;
   }

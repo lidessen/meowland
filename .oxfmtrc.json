@@ -9,6 +9,7 @@
     "**/test-results/**",
     "**/.meowbook-*/**",
     "bun.lock",
+    ".agents/skills/visual-language/**",
     "packages/meowtail/THIRD_PARTY_NOTICES.md"
   ]
 }

@@ -31,7 +31,7 @@ and documentation remain English. Keep `skills-lock.json` under version control 
 skill changes upstream, rather than customizing the installed copies.
 
 The [development pack](https://skills.sh/p/SazSJU8yDLRSqIF5) groups ten general methods for projects
-that need a wider selection. Meowland currently uses only `architecture`, `concept-naming`,
+that need a wider selection. From this pack, Meowland uses only `architecture`, `concept-naming`,
 `doc-writing` and `research-synthesis`; adopting the other methods is an explicit project choice.
 Pack installation has not passed local acceptance: download rate limits interrupted verification,
 and the available validation copies are incomplete. Keep the repository installation below until

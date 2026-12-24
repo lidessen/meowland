@@ -9,27 +9,37 @@ const switchPartRefs = parts<typeof Switch>("switch");
 export const checkboxSwitchStyles = css`
   :where(${checkboxPartRefs.root}, ${switchPartRefs.root}) {
     position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
+    /* Grid aligns wrapped labels to the first line while keeping single-line rows centered in 44px touch targets. */
+    display: inline-grid;
+    grid-auto-flow: column;
+    align-items: start;
+    align-content: center;
+    justify-content: start;
+    column-gap: 8px;
     color: ${uiTokens.ink.primary};
     font: ${uiTokens.type.body} / ${uiTokens.type.line.bodyCompact} ${uiTokens.type.sans};
     cursor: pointer;
+  }
+  :where(${checkboxPartRefs.label}, ${switchPartRefs.label}) {
+    min-width: 0;
   }
   :where(${checkboxPartRefs.root}[data-readonly], ${switchPartRefs.root}[data-readonly]) {
     cursor: default;
   }
   ${checkboxPartRefs.input} {
-    flex: 0 0 auto;
     width: 16px;
     height: 16px;
-    margin: 0;
+    margin: calc((${uiTokens.type.line.bodyCompact} - 16px) / 2) 0;
     accent-color: ${uiTokens.action.primary};
     cursor: inherit;
     transition: outline-color ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
   ${switchPartRefs.input} {
     position: absolute;
+    /* Anchor to cell (1, 1) so the overlay tracks align-content: center and RTL mirroring. */
+    grid-row: 1 / 2;
+    grid-column: 1 / 2;
+    inset-block-start: calc((${uiTokens.type.line.bodyCompact} - 20px) / 2);
     inset-inline-start: 0;
     width: 36px;
     height: 20px;
@@ -39,9 +49,9 @@ export const checkboxSwitchStyles = css`
   }
   ${switchPartRefs.track} {
     box-sizing: border-box;
-    flex: 0 0 auto;
     width: 36px;
     height: 20px;
+    margin-block: calc((${uiTokens.type.line.bodyCompact} - 20px) / 2);
     padding: 2px;
     border-radius: ${uiTokens.radius.full};
     corner-shape: round;

@@ -148,6 +148,23 @@ ${buttonPartRefs.root} {
 :where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="outline"]):active:not(:disabled, [aria-disabled="true"]) {
   background-image: linear-gradient(${uiTokens.state.active}, ${uiTokens.state.active});
 }
+/* A momentary press adds a translucent fill step over the hover color, so filled and tinted
+   actions stay distinguishable even without a label or a resting shadow. */
+:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="soft"]):active:not(:disabled, [aria-disabled="true"]) {
+  background-image: linear-gradient(${uiTokens.state.active}, ${uiTokens.state.active});
+}
+:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="solid"]):active:not(:disabled, [aria-disabled="true"]) {
+  background-image: linear-gradient(
+    color-mix(in srgb, ${uiTokens.action.onPrimary} 12%, transparent),
+    color-mix(in srgb, ${uiTokens.action.onPrimary} 12%, transparent)
+  );
+}
+:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="solid"][${buttonOptions.attribute("tone")}="danger"]):active:not(:disabled, [aria-disabled="true"]) {
+  background-image: linear-gradient(
+    color-mix(in srgb, ${uiTokens.action.onDanger} 12%, transparent),
+    color-mix(in srgb, ${uiTokens.action.onDanger} 12%, transparent)
+  );
+}
 :where(${buttonPartRefs.root}):focus-visible {
   ${ui.focus.ring}
 }

@@ -538,3 +538,16 @@ Runtime fixes for these failures are owned by separate follow-up workers; this r
 - **Keep row labels primary.** Use underlined Link text for inline destinations. Use a small Avatar alongside a visible name when the image helps identify the person, and keep the footprint stable through loading and error.
 - **Use one inline work indicator per row.** Pair a plain StatusDot with readable status text, keeping `returned` distinct from `success`. Use a thin, named Progress bar when a measured amount helps scan the row. For an unknown amount, use a labeled Spinner for waiting or a named indeterminate bar when the progress track matters. Place shared loading feedback at table level and reserve rings, halos, and step glyphs for summaries or execution detail.
 - **What to retest.** Across all 14 baseline combinations, confirm distinct Toggle hover and momentary `:active` fills with persistent selection intact. Check that interactive Toggle reads distinctly from passive Badge, filter clicks still work, the Standard report fits at 360px, and inline status, progress, and loading remain stable as rows update.
+
+## 6. Selection and input patterns (baseline `9d5854c0`)
+
+The schedule form pairs a button picker with an editable team picker, a free subject and multiple labels. The pinned Vercel UI SDK keyboard implementation informed the comparison. Meowtail keeps its own form values, host filtering and theme roles.
+
+- **Select.** A check marks the saved choice. Arrow keys move the keyboard target independently of hover. Reconcile focus when options disappear and keep the destination visible while scrolling. Allow open options to wrap so names with a common prefix stay distinguishable.
+- **Combobox.** A draft that no longer identifies the selected team must exclude the old key from form data. Test the optional trigger beside a plain input and verify the native fallback with JavaScript off and the theme enabled.
+- **Autocomplete.** Preserve arbitrary subject text. Compare modified navigation with a native input at the same caret position and selection direction.
+- **TokenInput.** Verify committed labels separately from the draft. Guard composition and locked states, and restore editing focus on label clicks.
+
+In Chromium at 800px and 360px across seven themes and both schemes, page overflow was absent before and after. Yet the team trigger fell below its input in all 28 baseline cases. It stayed inside after the change, and all 14 wide pairs aligned. Shift+ArrowDown reopened both closed suggestion lists in 28 cases before and none after. Verify component boundaries and submission directly. See [the comparison guidance](../../.agents/skills/visual-language/references/styles-and-controls.md) for transferable checks.
+
+The package passed 1,076 unit tests and 53 targeted Chromium cases. Physical input methods, screen readers and other engines remain unverified. Seven gzip limits remain exceeded.

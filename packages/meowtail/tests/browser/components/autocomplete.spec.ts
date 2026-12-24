@@ -78,3 +78,46 @@ test("IME composition preserves the in-progress draft until it commits", async (
   await expect(input).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByRole("option", { name: /button\.tsx/ })).toBeVisible();
 });
+
+test("shifted selection keys extend the text selection in the editable input", async ({ page }) => {
+  await page.goto("/canvas.html?story=autocomplete");
+  await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+  const input = page.getByRole("combobox", { name: "Path", exact: true });
+  const selection = () =>
+    input.evaluate((node: HTMLInputElement) => ({
+      start: node.selectionStart,
+      end: node.selectionEnd,
+    }));
+
+  await input.fill("src");
+  await expect(input).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  const highlighted = await input.getAttribute("aria-activedescendant");
+  await expect(input).toBeFocused();
+
+  // Shift+Home extends the selection to the start instead of moving the highlight.
+  await page.keyboard.press("Shift+Home");
+  expect(await selection()).toEqual({ start: 0, end: 3 });
+  await expect(input).toHaveAttribute("aria-activedescendant", highlighted!);
+  await expect(input).toHaveAttribute("aria-expanded", "true");
+
+  // Shift+End extends the selection back over the whole text.
+  await input.evaluate((node: HTMLInputElement) => node.setSelectionRange(0, 0));
+  await page.keyboard.press("Shift+End");
+  expect(await selection()).toEqual({ start: 0, end: 3 });
+  await expect(input).toHaveAttribute("aria-activedescendant", highlighted!);
+
+  // Closed: Shift+ArrowUp stays the input's native selection key, so the list stays closed.
+  await input.fill("zzz");
+  await expect(input).toHaveAttribute("aria-expanded", "false");
+  await page.keyboard.press("Shift+ArrowUp");
+  expect(await selection()).toEqual({ start: 0, end: 3 });
+  await expect(input).toHaveAttribute("aria-expanded", "false");
+
+  // Meta+Arrow keeps the native caret motion and never opens the list.
+  await input.evaluate((node: HTMLInputElement) => node.setSelectionRange(0, 0));
+  await page.keyboard.press("Meta+ArrowDown");
+  await expect(input).toHaveAttribute("aria-expanded", "false");
+  await expect(input).not.toHaveAttribute("aria-activedescendant");
+});

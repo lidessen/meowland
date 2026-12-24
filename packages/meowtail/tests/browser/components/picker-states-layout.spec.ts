@@ -10,7 +10,8 @@ import {
   Icon,
   createMeowtail,
 } from "meowtail";
-import { defineMeowtailTheme, standardPreset } from "meowtail/theme";
+import { themeAttributes } from "meowcss";
+import { defineMeowtailTheme, standardPreset, standardOptions } from "meowtail/theme";
 
 // Bundle a browser-only fixture in this spec so the production stories stay unchanged.
 const fixture = Bun.build({
@@ -343,7 +344,14 @@ test("unenhanced Combobox hides its orphaned trigger beside the native fallback"
   const context = await browser.newContext({ javaScriptEnabled: false });
   try {
     const page = await context.newPage();
-    await page.setContent(`<style>${theme.cssText}</style>${html}`);
+    const attrs = Object.entries(
+      themeAttributes(theme, standardOptions.select({ scheme: "light" })),
+    )
+      .map(([key, value]) => key + "=" + JSON.stringify(value))
+      .join(" ");
+    await page.setContent(
+      `<!doctype html><html ${attrs}><head><style>${theme.cssText}</style></head><body>${html}</body></html>`,
+    );
     await expect(page.locator('[data-slot="combobox-native"]')).toBeVisible();
     await expect(page.locator('[data-slot="combobox-input"]')).toHaveAttribute("hidden", "");
     await expect(page.locator('[data-slot="combobox-input"]')).toBeHidden();

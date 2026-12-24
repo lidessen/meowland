@@ -37,6 +37,48 @@ test("only a confirmed available choice participates in native form validation",
   await expect.poll(status).toEqual({ valid: false, value: null, has: false });
 });
 
+test("shifted selection keys extend the text selection in the editable input", async ({ page }) => {
+  await page.goto("/canvas.html?story=combobox");
+  await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+  const input = page.getByRole("combobox", { name: "Environment" });
+  const selection = () =>
+    input.evaluate((node: HTMLInputElement) => ({
+      start: node.selectionStart,
+      end: node.selectionEnd,
+    }));
+
+  await input.fill("dev");
+  await expect(input).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("ArrowDown");
+  const highlighted = await input.getAttribute("aria-activedescendant");
+  await expect(input).toBeFocused();
+
+  // Shift+Home extends the selection to the start instead of moving the highlight.
+  await page.keyboard.press("Shift+Home");
+  expect(await selection()).toEqual({ start: 0, end: 3 });
+  await expect(input).toHaveAttribute("aria-activedescendant", highlighted!);
+
+  // Shift+End extends the selection back over the whole text.
+  await input.evaluate((node: HTMLInputElement) => node.setSelectionRange(0, 0));
+  await page.keyboard.press("Shift+End");
+  expect(await selection()).toEqual({ start: 0, end: 3 });
+  await expect(input).toHaveAttribute("aria-activedescendant", highlighted!);
+
+  // Closed: Shift+ArrowUp stays the input's native selection key, so the list stays closed.
+  await page.keyboard.press("Escape");
+  await expect(input).toHaveAttribute("aria-expanded", "false");
+  await input.evaluate((node: HTMLInputElement) => node.setSelectionRange(3, 3));
+  await page.keyboard.press("Shift+ArrowUp");
+  expect(await selection()).toEqual({ start: 0, end: 3 });
+  await expect(input).toHaveAttribute("aria-expanded", "false");
+
+  // Meta+Arrow keeps the native caret motion and never opens the list.
+  await input.evaluate((node: HTMLInputElement) => node.setSelectionRange(0, 0));
+  await page.keyboard.press("Meta+ArrowDown");
+  await expect(input).toHaveAttribute("aria-expanded", "false");
+  await expect(input).not.toHaveAttribute("aria-activedescendant");
+});
+
 test("static output gives a native fallback without scripts, including an empty key", async ({
   browser,
 }) => {

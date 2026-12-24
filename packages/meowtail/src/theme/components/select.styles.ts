@@ -15,7 +15,8 @@ export const selectStyles = css`
     gap: 6px;
     width: 100%;
     /* The chevron sits where the NativeSelect draws its own. */
-    padding: 0 10px 0 ${uiTokens.control.fieldInset};
+    padding-block: 0;
+    padding-inline: ${uiTokens.control.fieldInset} 10px;
     text-align: start;
     cursor: pointer;
   }
@@ -40,6 +41,7 @@ export const selectStyles = css`
   }
   ${selectPartRefs.indicator} {
     display: flex;
+    flex: none;
     color: ${uiTokens.ink.secondary};
   }
   ${selectPartRefs.indicator} svg {
@@ -110,7 +112,7 @@ export const selectStyles = css`
   ${selectPartRefs.item} {
     box-sizing: border-box;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 12px;
+    grid-template-columns: minmax(0, 1fr) ${uiTokens.icon.small};
     align-items: center;
     column-gap: 6px;
     width: 100%;
@@ -123,7 +125,6 @@ export const selectStyles = css`
     font: ${uiTokens.type.body} / ${uiTokens.type.line.bodyCompact} ${uiTokens.type.sans};
     text-align: start;
     cursor: pointer;
-    overflow-wrap: anywhere;
     transition:
       background-color ${uiTokens.motion.response} ${uiTokens.motion.ease},
       color ${uiTokens.motion.response} ${uiTokens.motion.ease};
@@ -132,14 +133,16 @@ export const selectStyles = css`
     content: "";
     grid-column: 2;
     grid-row: 1 / span 2;
-    width: 12px;
+    text-align: center;
   }
-  ${selectPartRefs.itemLabel} {
-    grid-column: 1;
-    min-width: 0;
-  }
+  ${selectPartRefs.itemLabel},
   ${selectPartRefs.itemDescription} {
     grid-column: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  ${selectPartRefs.itemDescription} {
     color: ${uiTokens.ink.secondary};
     font-size: ${uiTokens.type.caption};
     line-height: ${uiTokens.type.line.caption};
@@ -155,8 +158,11 @@ export const selectStyles = css`
     font-weight: ${uiTokens.type.weight.medium};
   }
   ${selectPartRefs.item}:focus {
-    background: ${uiTokens.state.hover};
     outline: none;
+  }
+  /* Keep keyboard position visible independently of the selection mark. */
+  ${selectPartRefs.item}[data-highlighted]:not(:disabled) {
+    background-color: ${uiTokens.state.active};
   }
   ${selectPartRefs.item}:disabled {
     color: ${uiTokens.ink.tertiary};
@@ -187,8 +193,11 @@ export const selectStyles = css`
     ${selectPartRefs.trigger}:hover:not(:disabled):not([data-readonly]):not([aria-invalid="true"]) {
       border-color: ${uiTokens.line.controlHover};
     }
-    ${selectPartRefs.item}:hover:not(:disabled) {
-      background: ${uiTokens.state.hover};
+    ${selectPartRefs.item}:hover:not(:disabled):where(:not([data-highlighted])) {
+      background-color: ${uiTokens.state.hover};
+    }
+    ${selectPartRefs.item}[data-highlighted]:hover:not(:disabled) {
+      background-color: color-mix(in srgb, ${uiTokens.state.active}, ${uiTokens.ink.primary} 4%);
     }
   }
   @media (pointer: coarse) {

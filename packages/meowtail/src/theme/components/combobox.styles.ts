@@ -1,7 +1,13 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
+import { selectorForPart } from "../selectors";
 import type { Combobox } from "../../components/combobox";
 const combobox = parts<typeof Combobox>("combobox");
+const root = selectorForPart(combobox.root);
+const input = selectorForPart(combobox.input);
+const triggerPart = selectorForPart(combobox.trigger);
+const trigger = `${triggerPart}:where(:not([hidden]):has(> svg:only-child))`;
+const paired = `:where(${root}:has(> ${input}:not([hidden])):has(> ${triggerPart}:not([hidden]) > svg:only-child))`;
 export const comboboxStyles = css`
   ${combobox.root} {
     min-width: 0;
@@ -10,6 +16,41 @@ export const comboboxStyles = css`
   ${combobox.input} {
     width: 100%;
     padding: 0 ${uiTokens.control.fieldInset};
+  }
+  /* A direct icon trigger shares the field box with the input. */
+  ${paired} {
+    --suggestion-trigger-width: calc(${uiTokens.icon.small} + 20px);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  ${paired} > ${combobox.input},
+  ${paired} > ${trigger} {
+    grid-area: 1 / 1;
+  }
+  ${paired} > ${combobox.input} {
+    padding-inline-end: calc(var(--suggestion-trigger-width) + 1px);
+  }
+  ${paired} > ${trigger} {
+    display: grid;
+    place-items: center;
+    justify-self: end;
+    z-index: 1;
+    box-sizing: border-box;
+    width: var(--suggestion-trigger-width);
+    margin: 1px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: ${uiTokens.ink.secondary};
+    cursor: pointer;
+  }
+  ${paired} > ${trigger}:disabled {
+    color: ${uiTokens.ink.tertiary};
+    cursor: not-allowed;
+  }
+  ${paired} > ${trigger} > svg {
+    width: ${uiTokens.icon.small};
+    height: ${uiTokens.icon.small};
   }
   ${combobox.input}::placeholder {
     color: ${uiTokens.ink.secondary};
@@ -32,6 +73,8 @@ export const comboboxStyles = css`
   ${combobox.item} {
     box-sizing: border-box;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
     gap: 2px;
     min-height: 32px;
     padding: 6px 10px;
@@ -39,20 +82,28 @@ export const comboboxStyles = css`
     color: ${uiTokens.ink.primary};
     font: ${uiTokens.type.body} / ${uiTokens.type.line.bodyCompact} ${uiTokens.type.sans};
     cursor: pointer;
-    overflow-wrap: anywhere;
   }
-  /* The active option is where the arrow keys are; it is painted like a focused menu item. */
-  ${combobox.item}[aria-selected="true"] {
-    background: ${uiTokens.state.hover};
+  /* The keyboard position is independent of pointer hover. */
+  ${combobox.item}[data-highlighted]:not([aria-disabled="true"]) {
+    background-color: ${uiTokens.state.active};
   }
   ${combobox.item}[aria-disabled="true"] {
     color: ${uiTokens.ink.tertiary};
     cursor: not-allowed;
   }
   @media (hover: hover) {
-    ${combobox.item}:hover:not([aria-disabled="true"]) {
-      background: ${uiTokens.state.hover};
+    ${combobox.item}:hover:not([aria-disabled="true"]):where(:not([data-highlighted])) {
+      background-color: ${uiTokens.state.hover};
     }
+    ${combobox.item}[data-highlighted]:hover:not([aria-disabled="true"]) {
+      background-color: color-mix(in srgb, ${uiTokens.state.active}, ${uiTokens.ink.primary} 4%);
+    }
+  }
+  ${combobox.itemLabel},
+  ${combobox.itemDescription} {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   ${combobox.itemDescription} {
     color: ${uiTokens.ink.secondary};

@@ -100,7 +100,9 @@ test("job report composes all seven components with honest roles and read-only s
     .toBeGreaterThan(0);
 
   // Image error falls back to hidden img while keeping initials in place.
-  await mayaAvatar.locator("img").dispatchEvent("error");
+  await mayaAvatar
+    .locator("img")
+    .evaluate((image: HTMLImageElement) => (image.src = "data:image/png;base64,AAAA"));
   await expect(mayaAvatar.locator("img")).toBeHidden();
   await expect(mayaAvatar.locator('[data-slot="avatar-initials"]')).toHaveText("ML");
 

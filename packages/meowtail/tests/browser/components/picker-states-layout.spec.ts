@@ -1,4 +1,16 @@
 import { expect, test, type Locator } from "@playwright/test";
+import { createRuntime, h } from "meowjsx";
+import { createWebRenderer } from "meowjsx/web";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxInput,
+  ComboboxList,
+  ComboboxTrigger,
+  Icon,
+  createMeowtail,
+} from "meowtail";
+import { defineMeowtailTheme, standardPreset } from "meowtail/theme";
 
 // Bundle a browser-only fixture in this spec so the production stories stay unchanged.
 const fixture = Bun.build({
@@ -38,8 +50,16 @@ const fixture = Bun.build({
             )) document.documentElement.setAttribute(key, value);
 
             const items = [
-              { value: "current", label: "ReleaseCandidateWithAnExceptionallyLongIdentifier", description: "Primary release candidate for the next deployment window" },
-              { value: "review", label: "Review", description: "Awaiting approval" },
+              {
+                value: "current",
+                label: "ReleaseCandidateWithAnExceptionallyLongIdentifier-OptionA",
+                description: "Primary release candidate for the next deployment window Alpha",
+              },
+              {
+                value: "review",
+                label: "ReleaseCandidateWithAnExceptionallyLongIdentifier-OptionB",
+                description: "Primary release candidate for the next deployment window Beta",
+              },
               { value: "draft", label: "Draft", description: "Internal only" },
             ];
             const runtime = createRuntime({ plugins: [createMeowtail()] });
@@ -122,42 +142,143 @@ for (const theme of themes) {
       expect(selectBox!.glyphCenterOffset).toBeLessThanOrEqual(1);
       expect(selectBox!.glyphWidth).toBeGreaterThan(0);
 
+      // Keep truncation/ellipsis on the closed Select trigger value.
+      const closedValueStyle = await page.locator('[data-slot="select-value"]').evaluate((el) => {
+        const style = getComputedStyle(el);
+        return {
+          overflow: style.overflow,
+          textOverflow: style.textOverflow,
+          whiteSpace: style.whiteSpace,
+        };
+      });
+      expect(closedValueStyle).toEqual({
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        whiteSpace: "nowrap",
+      });
+
       for (const [index, control] of (await controls.all()).entries()) {
         const select = index === 0;
         await control.press("ArrowDown");
         const list = page.getByRole("listbox");
         await expect(list).toBeVisible();
-        const current = list.getByRole("option", { name: /ReleaseCandidate/ });
-        const review = list.getByRole("option", { name: /Review/ });
+        const current = list.getByRole("option", { name: /OptionA/ });
+        const review = list.getByRole("option", { name: /OptionB/ });
         const draft = list.getByRole("option", { name: /Draft/ });
         await page.keyboard.press("ArrowDown");
         await expect(review).toHaveAttribute("data-highlighted", "");
 
-        const layout = await current.evaluate((row) => {
+        const measureRow = (
+          row: HTMLElement,
+          { labelSuffix, descriptionSuffix }: { labelSuffix: string; descriptionSuffix: string },
+        ) => {
           const bounds = row.getBoundingClientRect();
+          const rowStyle = getComputedStyle(row);
           const marker = getComputedStyle(row, "::after");
           const label = row.querySelector<HTMLElement>('[data-slot$="-item-label"]')!;
           const description = row.querySelector<HTMLElement>('[data-slot$="-item-description"]')!;
+          const labelStyle = getComputedStyle(label);
+          const descriptionStyle = getComputedStyle(description);
+          const labelBounds = label.getBoundingClientRect();
+          const descriptionBounds = description.getBoundingClientRect();
+          const rangeLines = (el: HTMLElement) => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            return range.getClientRects().length;
+          };
+          const suffixFits = (el: HTMLElement, suffix: string) => {
+            const node = [...el.childNodes].find(
+              (child) => child.nodeType === Node.TEXT_NODE && child.textContent?.includes(suffix),
+            );
+            if (!node) return false;
+            const start = node.textContent!.indexOf(suffix);
+            const range = document.createRange();
+            range.setStart(node, start);
+            range.setEnd(node, start + suffix.length);
+            const rects = [...range.getClientRects()];
+            return (
+              rects.length > 0 &&
+              rects.every(
+                (rect) =>
+                  rect.width > 0 &&
+                  rect.height > 0 &&
+                  rect.left >= bounds.left - 1 &&
+                  rect.right <= bounds.right + 1 &&
+                  rect.top >= bounds.top - 1 &&
+                  rect.bottom <= bounds.bottom + 1,
+              )
+            );
+          };
+          const paddingRight = parseFloat(rowStyle.paddingRight);
+          const markerWidth = parseFloat(marker.width);
+          const columnGap = parseFloat(rowStyle.columnGap) || 0;
+          const markerLeft = bounds.right - paddingRight - markerWidth;
           return {
             height: bounds.height,
             overflow: row.scrollWidth - row.clientWidth,
-            labelClipped: label.scrollWidth > label.clientWidth,
-            descriptionClipped: description.scrollWidth > description.clientWidth,
-            labelOverflow: getComputedStyle(label).textOverflow,
-            descriptionOverflow: getComputedStyle(description).textOverflow,
-            trailingSpace: bounds.right - label.getBoundingClientRect().right,
-            markerWidth: parseFloat(marker.width),
+            labelOverflowX: label.scrollWidth - label.clientWidth,
+            descriptionOverflowX: description.scrollWidth - description.clientWidth,
+            labelTextOverflow: labelStyle.textOverflow,
+            descriptionTextOverflow: descriptionStyle.textOverflow,
+            labelWhiteSpace: labelStyle.whiteSpace,
+            descriptionWhiteSpace: descriptionStyle.whiteSpace,
+            labelOverflowWrap: labelStyle.overflowWrap,
+            descriptionOverflowWrap: descriptionStyle.overflowWrap,
+            labelLines: rangeLines(label),
+            descriptionLines: rangeLines(description),
+            labelSuffixFits: suffixFits(label, labelSuffix),
+            descriptionSuffixFits: suffixFits(description, descriptionSuffix),
+            textRight: Math.max(labelBounds.right, descriptionBounds.right),
+            markerWidth,
+            markerHeight: parseFloat(marker.height),
+            markerLeft,
+            columnGap,
+            markerColumn: marker.gridColumnStart,
+            markerAlignSelf: marker.alignSelf,
+            rowAlignItems: rowStyle.alignItems,
           };
+        };
+
+        const currentLayout = await current.evaluate(measureRow, {
+          labelSuffix: "-OptionA",
+          descriptionSuffix: "Alpha",
         });
-        expect(layout.overflow).toBeLessThanOrEqual(1);
-        expect(layout.labelClipped).toBe(true);
-        expect(layout.descriptionClipped).toBe(true);
-        expect(layout.labelOverflow).toBe("ellipsis");
-        expect(layout.descriptionOverflow).toBe("ellipsis");
-        expect(layout.height).toBeCloseTo((await review.boundingBox())!.height);
+        const reviewLayout = await review.evaluate(measureRow, {
+          labelSuffix: "-OptionB",
+          descriptionSuffix: "Beta",
+        });
+        const draftBounds = (await draft.boundingBox())!;
+        const listOverflow = await list.evaluate((el) => el.scrollWidth - el.clientWidth);
+
+        expect(listOverflow).toBeLessThanOrEqual(1);
+        for (const layout of [currentLayout, reviewLayout]) {
+          expect(layout.overflow).toBeLessThanOrEqual(1);
+          expect(layout.labelOverflowX).toBeLessThanOrEqual(1);
+          expect(layout.descriptionOverflowX).toBeLessThanOrEqual(1);
+          expect(layout.labelTextOverflow).not.toBe("ellipsis");
+          expect(layout.descriptionTextOverflow).not.toBe("ellipsis");
+          expect(layout.labelWhiteSpace).not.toBe("nowrap");
+          expect(layout.descriptionWhiteSpace).not.toBe("nowrap");
+          expect(layout.labelOverflowWrap).toBe("anywhere");
+          expect(layout.descriptionOverflowWrap).toBe("anywhere");
+          expect(layout.labelLines).toBeGreaterThan(1);
+          expect(layout.descriptionLines).toBeGreaterThan(1);
+          expect(layout.labelSuffixFits).toBe(true);
+          expect(layout.descriptionSuffixFits).toBe(true);
+          expect(layout.height).toBeGreaterThan(draftBounds.height);
+        }
+        expect(await current.textContent()).toContain("-OptionA");
+        expect(await review.textContent()).toContain("-OptionB");
+
         if (select) {
-          expect(layout.markerWidth).toBeGreaterThan(0);
-          expect(layout.trailingSpace).toBeGreaterThan(layout.markerWidth);
+          expect(currentLayout.markerWidth).toBeGreaterThan(0);
+          expect(currentLayout.markerHeight).toBeGreaterThan(0);
+          expect(currentLayout.markerColumn).toBe("2");
+          expect(currentLayout.markerAlignSelf).toBe("center");
+          expect(currentLayout.rowAlignItems).toBe("center");
+          expect(currentLayout.markerLeft).toBeGreaterThanOrEqual(
+            currentLayout.textRight + currentLayout.columnGap - 1,
+          );
         }
 
         const resting = await paint(current);
@@ -201,3 +322,35 @@ for (const theme of themes) {
     });
   }
 }
+
+test("unenhanced Combobox hides its orphaned trigger beside the native fallback", async ({
+  browser,
+}) => {
+  const runtime = createRuntime({ plugins: [createMeowtail()] });
+  const theme = defineMeowtailTheme({ preset: standardPreset });
+  const html = createWebRenderer(runtime).renderToHtml(
+    h(Combobox, {
+      id: "unenhanced-choice",
+      name: "choice",
+      items: [{ value: "alpha", label: "Alpha" }],
+      children: [
+        h(ComboboxInput, { placeholder: "Target" }),
+        h(ComboboxTrigger, { children: h(Icon, { name: "chevron-down" }) }),
+        h(ComboboxContent, { children: h(ComboboxList, {}) }),
+      ],
+    }),
+  );
+  const context = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const page = await context.newPage();
+    await page.setContent(`<style>${theme.cssText}</style>${html}`);
+    await expect(page.locator('[data-slot="combobox-native"]')).toBeVisible();
+    await expect(page.locator('[data-slot="combobox-input"]')).toHaveAttribute("hidden", "");
+    await expect(page.locator('[data-slot="combobox-input"]')).toBeHidden();
+    const trigger = page.locator('[data-slot="combobox-trigger"]');
+    await expect(trigger).toBeHidden();
+    expect(await trigger.evaluate((el) => getComputedStyle(el).display)).toBe("none");
+  } finally {
+    await context.close();
+  }
+});

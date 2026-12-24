@@ -82,6 +82,7 @@ export const autocompleteStyles = css`
     color: ${uiTokens.ink.primary};
     font: ${uiTokens.type.body} / ${uiTokens.type.line.bodyCompact} ${uiTokens.type.sans};
     cursor: pointer;
+    overflow-wrap: anywhere;
   }
   /* The keyboard position is independent of pointer hover. */
   ${autocomplete.item}[data-highlighted]:not([aria-disabled="true"]) {
@@ -101,9 +102,7 @@ export const autocompleteStyles = css`
   }
   ${autocomplete.itemLabel},
   ${autocomplete.itemDescription} {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    min-width: 0;
   }
   ${autocomplete.itemDescription} {
     color: ${uiTokens.ink.secondary};

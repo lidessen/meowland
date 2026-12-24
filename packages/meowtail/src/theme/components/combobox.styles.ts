@@ -4,6 +4,7 @@ import { selectorForPart } from "../selectors";
 import type { Combobox } from "../../components/combobox";
 const combobox = parts<typeof Combobox>("combobox");
 const root = selectorForPart(combobox.root);
+const native = selectorForPart(combobox.native);
 const input = selectorForPart(combobox.input);
 const triggerPart = selectorForPart(combobox.trigger);
 const trigger = `${triggerPart}:where(:not([hidden]):has(> svg:only-child))`;
@@ -11,6 +12,10 @@ const paired = `:where(${root}:has(> ${input}:not([hidden])):has(> ${triggerPart
 export const comboboxStyles = css`
   ${combobox.root} {
     min-width: 0;
+  }
+  /* Hide the enhancement trigger while the native fallback select is active. */
+  :where(${root}:has(> ${native}:not([hidden]))) ${combobox.trigger} {
+    display: none;
   }
   /* Surface, height and states come from the shared field surface. */
   ${combobox.input} {
@@ -82,6 +87,7 @@ export const comboboxStyles = css`
     color: ${uiTokens.ink.primary};
     font: ${uiTokens.type.body} / ${uiTokens.type.line.bodyCompact} ${uiTokens.type.sans};
     cursor: pointer;
+    overflow-wrap: anywhere;
   }
   /* The keyboard position is independent of pointer hover. */
   ${combobox.item}[data-highlighted]:not([aria-disabled="true"]) {
@@ -101,9 +107,7 @@ export const comboboxStyles = css`
   }
   ${combobox.itemLabel},
   ${combobox.itemDescription} {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    min-width: 0;
   }
   ${combobox.itemDescription} {
     color: ${uiTokens.ink.secondary};

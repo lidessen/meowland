@@ -114,6 +114,7 @@ export const selectStyles = css`
     display: grid;
     grid-template-columns: minmax(0, 1fr) ${uiTokens.icon.small};
     align-items: center;
+    align-content: center;
     column-gap: 6px;
     width: 100%;
     min-height: 32px;
@@ -125,6 +126,7 @@ export const selectStyles = css`
     font: ${uiTokens.type.body} / ${uiTokens.type.line.bodyCompact} ${uiTokens.type.sans};
     text-align: start;
     cursor: pointer;
+    overflow-wrap: anywhere;
     transition:
       background-color ${uiTokens.motion.response} ${uiTokens.motion.ease},
       color ${uiTokens.motion.response} ${uiTokens.motion.ease};
@@ -133,14 +135,14 @@ export const selectStyles = css`
     content: "";
     grid-column: 2;
     grid-row: 1 / span 2;
+    align-self: center;
+    line-height: 1;
     text-align: center;
   }
   ${selectPartRefs.itemLabel},
   ${selectPartRefs.itemDescription} {
     grid-column: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    min-width: 0;
   }
   ${selectPartRefs.itemDescription} {
     color: ${uiTokens.ink.secondary};

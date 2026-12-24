@@ -18,29 +18,37 @@ export interface ProgressProps extends Props, ThemedProps<typeof progressOptions
   className?: Props["className"];
 }
 
+function normalizeProgress(rawValue: number | undefined, rawMax: number) {
+  const validMax = typeof rawMax === "number" && Number.isFinite(rawMax) && rawMax > 0;
+  const safeMax = validMax ? rawMax : 1;
+  if (rawValue === undefined || typeof rawValue !== "number" || !Number.isFinite(rawValue)) {
+    return { value: undefined, max: safeMax, share: 0 };
+  }
+  if (!validMax) {
+    return { value: 0, max: 1, share: 0 };
+  }
+  const safeValue = Math.min(safeMax, Math.max(0, rawValue));
+  return { value: safeValue, max: safeMax, share: safeValue / safeMax };
+}
+
 /** Native progress: a known amount, or an indeterminate bar when value is omitted. */
 export function Progress(
   { value, max = 1, className, children, ref, ...props }: ProgressProps,
   context: Context<typeof Progress>,
 ) {
-  // The ring paints from this share; the bar keeps the native element's own rendering.
-  const share = derived(() => {
-    const current = unwrap(value);
-    const total = unwrap(max);
-    if (current === undefined || !Number.isFinite(current) || !(total > 0)) return "0";
-    return String(Math.min(1, Math.max(0, current / total)));
-  });
+  // Normalize once so the native bar and the ring agree on clamping and invalid values.
+  const state = derived(() => normalizeProgress(unwrap(value), unwrap(max)));
   warnWithoutName("Progress", props);
   return (
     <div
       className={className}
-      style={derived(() => `--progress-share: ${share.value}`)}
+      style={derived(() => `--progress-share: ${state.value.share}`)}
       ref={[context.parts.root, ref]}
     >
       <progress
         {...props}
-        {...(value === undefined ? {} : { value })}
-        max={max}
+        value={derived(() => state.value.value)}
+        max={derived(() => state.value.max)}
         ref={context.parts.bar}
       />
       {children !== undefined ? (

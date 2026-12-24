@@ -7,9 +7,13 @@ const progressPartRefs = parts<typeof Progress>("progress");
 const root = progressPartRefs.root;
 const bar = progressPartRefs.bar;
 const native = `progress[data-slot="progress-bar"]`;
+const ring = `${root}[${progressOptions.attribute("shape")}="ring"]`;
+const indeterminateBar = `${root}:not([${progressOptions.attribute("shape")}="ring"]):has(${bar}:not([value]))::after`;
+const indeterminateRing = `${ring}:has(${bar}:not([value]))::before`;
 
 export const progressStyles = css`
   ${root} {
+    --progress-ink: ${uiTokens.accent.base};
     position: relative;
     display: block;
     box-sizing: border-box;
@@ -29,7 +33,9 @@ export const progressStyles = css`
     border: 0;
     border-radius: inherit;
     background: transparent;
-    accent-color: ${uiTokens.accent.base};
+    -webkit-appearance: none;
+    appearance: none;
+    accent-color: var(--progress-ink);
     vertical-align: middle;
   }
   ${native}::-webkit-progress-bar {
@@ -37,24 +43,24 @@ export const progressStyles = css`
     border-radius: inherit;
   }
   ${native}::-webkit-progress-value {
-    background: ${uiTokens.accent.base};
+    background: var(--progress-ink);
     border-radius: inherit;
   }
   ${native}::-moz-progress-bar {
-    background: ${uiTokens.accent.base};
+    background: var(--progress-ink);
     border-radius: inherit;
   }
   ${native}:not([value]) {
     opacity: 0;
   }
-  ${root}:has(${bar}:not([value]))::after {
+  ${indeterminateBar} {
     content: "";
     position: absolute;
     inset-block: 0;
     inset-inline-start: 0;
     width: 36%;
     border-radius: inherit;
-    background: ${uiTokens.accent.base};
+    background: var(--progress-ink);
     animation: ui-progress-indeterminate ${uiTokens.motion.loop} ${uiTokens.motion.ease} infinite;
   }
   @keyframes ui-progress-indeterminate {
@@ -65,40 +71,33 @@ export const progressStyles = css`
       inset-inline-start: 100%;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    ${root}:has(${bar}:not([value]))::after {
-      animation: none;
-      inset-inline-start: 32%;
+  @keyframes ui-progress-ring-turn {
+    to {
+      transform: rotate(360deg);
     }
   }
   /* Tones: an amount near or past its limit takes the status ink instead of the accent. */
-  ${root}[${progressOptions.attribute("tone")}="warning"] ${native}::-webkit-progress-value {
-    background: ${uiTokens.status.warning};
+  ${root}[${progressOptions.attribute("tone")}="warning"] {
+    --progress-ink: ${uiTokens.status.warning};
   }
-  ${root}[${progressOptions.attribute("tone")}="warning"] ${native}::-moz-progress-bar {
-    background: ${uiTokens.status.warning};
-  }
-  ${root}[${progressOptions.attribute("tone")}="danger"] ${native}::-webkit-progress-value {
-    background: ${uiTokens.status.danger};
-  }
-  ${root}[${progressOptions.attribute("tone")}="danger"] ${native}::-moz-progress-bar {
-    background: ${uiTokens.status.danger};
+  ${root}[${progressOptions.attribute("tone")}="danger"] {
+    --progress-ink: ${uiTokens.status.danger};
   }
   ${progressPartRefs.center} {
     display: none;
   }
   /* Ring: the share fills clockwise from the top; the native element stays for assistive
      technology and the middle shows the host's value. */
-  ${root}[${progressOptions.attribute("shape")}="ring"] {
-    --progress-ink: ${uiTokens.accent.base};
+  ${ring} {
     display: grid;
+    flex-shrink: 0;
     place-items: center;
     width: 56px;
     height: 56px;
     border-radius: 50%;
     background: transparent;
   }
-  ${root}[${progressOptions.attribute("shape")}="ring"]::before {
+  ${ring}::before {
     content: "";
     position: absolute;
     inset: 0;
@@ -107,31 +106,54 @@ export const progressStyles = css`
       var(--progress-ink) calc(var(--progress-share) * 360deg),
       ${uiTokens.surface.fill} 0
     );
+    -webkit-mask: radial-gradient(
+      farthest-side,
+      transparent calc(100% - 6.5px),
+      black calc(100% - 6px)
+    );
     mask: radial-gradient(
       farthest-side,
-      transparent calc(100% - 6px),
-      currentColor calc(100% - 6px)
+      transparent calc(100% - 6.5px),
+      black calc(100% - 6px)
     );
   }
-  ${root}[${progressOptions.attribute("shape")}="ring"] ${progressPartRefs.center} {
+  ${indeterminateRing} {
+    background: conic-gradient(var(--progress-ink) 90deg, ${uiTokens.surface.fill} 0);
+    animation: ui-progress-ring-turn ${uiTokens.motion.loop} linear infinite;
+  }
+  ${ring} ${progressPartRefs.center} {
     position: relative;
     display: block;
+    max-width: calc(100% - 16px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: center;
     color: ${uiTokens.ink.primary};
     font-size: ${uiTokens.type.caption};
     line-height: ${uiTokens.type.line.caption};
     font-weight: ${uiTokens.type.weight.semibold};
     font-variant-numeric: tabular-nums;
   }
-  ${root}[${progressOptions.attribute("shape")}="ring"][${progressOptions.attribute("tone")}="warning"] {
-    --progress-ink: ${uiTokens.status.warning};
-  }
-  ${root}[${progressOptions.attribute("shape")}="ring"][${progressOptions.attribute("tone")}="danger"] {
-    --progress-ink: ${uiTokens.status.danger};
-  }
-  ${root}[${progressOptions.attribute("shape")}="ring"] ${bar} {
+  ${ring} ${bar} {
     position: absolute;
     width: 1px;
     height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
     opacity: 0;
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    ${indeterminateBar} {
+      animation: none;
+      inset-inline-start: 32%;
+    }
+    ${indeterminateRing} {
+      animation: none;
+    }
   }
 `;

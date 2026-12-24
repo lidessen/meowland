@@ -31,6 +31,11 @@ labels, fixtures or mixed-language sections.
   managed by the official Skills CLI from public [lidessen/skills](https://github.com/lidessen/skills),
   with their source recorded in `skills-lock.json`; do not translate or customize the installed copies.
   The five project-owned skills and all other project content remain subject to the English-only rule.
+- User-authorized skill installation exception (2026-12-24): upstream content in only
+  `.agents/skills/visual-language/` keeps its original language. This directory is managed by the
+  official Skills CLI from public [lidessen/readme](https://github.com/lidessen/readme), with its
+  source recorded in `skills-lock.json`; do not translate or customize the installed copy. The five
+  project-owned skills and all other project content remain subject to the English-only rule.
 - Language changes preserve behavior and contracts: never rename APIs, identifiers, package names,
   exports, story `id`s or `data-*` names/values, and keep numbers, dates, versions, commands, links and
   the strength of claims unchanged.
@@ -43,7 +48,7 @@ labels, fixtures or mixed-language sections.
   reconcile cross-file anchors in the same change. Historical records may change language only, not
   chronology, scope or evidence.
 - Before handoff, run the sweep and report its result when a change touches language-visible content:
-  `rg -n '[\p{Han}]' --hidden -g '!.git' -g '!node_modules' -g '!.agents/skills/architecture/**' -g '!.agents/skills/doc-writing/**' -g '!.agents/skills/concept-naming/**' -g '!.agents/skills/research-synthesis/**'`. It must print only the approved test files
+  `rg -n '[\p{Han}]' --hidden -g '!.git' -g '!node_modules' -g '!.agents/skills/architecture/**' -g '!.agents/skills/doc-writing/**' -g '!.agents/skills/concept-naming/**' -g '!.agents/skills/research-synthesis/**' -g '!.agents/skills/visual-language/**'`. It must print only the approved test files
   above; anything else fails the change.
 
 ## Work by risk

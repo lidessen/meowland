@@ -24,6 +24,12 @@
       "sourceType": "github",
       "skillPath": "skills/research-synthesis/SKILL.md",
       "computedHash": "00db7fc332cf3da06bdac9d8bab96b317fa6ec9160a30893511fe94023e748ca"
+    },
+    "visual-language": {
+      "source": "lidessen/readme",
+      "sourceType": "github",
+      "skillPath": "skills/visual-language/SKILL.md",
+      "computedHash": "28104fb8f445ebd31aae4bb8a0e88397ab7297510803aed4abf3dc0844c8200f"
     }
   }
 }

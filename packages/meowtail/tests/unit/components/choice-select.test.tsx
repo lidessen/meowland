@@ -9,6 +9,7 @@ import {
   SelectContent,
   SelectEmpty,
   SelectIndicator,
+  SelectItem,
   type SelectItemData,
   SelectList,
   SelectSearch,
@@ -498,20 +499,36 @@ test("controlled value changes while open keep highlight and in-list focus in sy
   }
 });
 
-test("pointer move syncs highlight for mouse without stealing search focus or reacting to touch", async () => {
+test("pointer move keeps hover independent from keyboard highlight and focus", async () => {
   const rows = [
     { value: "alpha", label: "Alpha" },
     { value: "beta", label: "Beta" },
     { value: "locked", label: "Locked", disabled: true },
     { value: "gamma", label: "Gamma" },
   ];
+  const changes: (string | null)[] = [];
+  const pointerMoves: string[] = [];
+  const explicitClicks: string[] = [];
   const view = mount(
-    <Select id="pointer-sync" items={rows} defaultValue="alpha">
+    <Select
+      id="pointer-sync"
+      items={rows}
+      defaultValue="alpha"
+      onValueChange={(next) => changes.push(next)}
+    >
       <SelectTrigger>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
-        <SelectList />
+        <SelectList>
+          {rows.map((row) => (
+            <SelectItem
+              value={row.value}
+              onPointerMove={() => pointerMoves.push(row.value)}
+              onClick={() => explicitClicks.push(row.value)}
+            />
+          ))}
+        </SelectList>
       </SelectContent>
     </Select>,
   );
@@ -521,20 +538,45 @@ test("pointer move syncs highlight for mouse without stealing search focus or re
     await Promise.resolve();
     const buttons = [...view.root.querySelectorAll<HTMLButtonElement>('[role="option"]')];
     expect(view.active()).toBe(buttons[0]);
-    // Touch pointer move is ignored.
+    // Touch pointer move is ignored for highlight/focus while still firing explicit handler.
     view.pointerMove(buttons[1]!, "touch");
     expect(view.active()).toBe(buttons[0]);
-    // Disabled option is ignored.
+    expect(buttons[0]!.hasAttribute("data-highlighted")).toBe(true);
+    expect(buttons[1]!.hasAttribute("data-highlighted")).toBe(false);
+    // Disabled option pointer move and click do not move highlight or select.
     view.pointerMove(buttons[2]!, "mouse");
     expect(view.active()).toBe(buttons[0]);
-    // Mouse move syncs highlight and focus; ArrowDown continues from hovered item.
+    buttons[2]!.click();
+    await Promise.resolve();
+    expect(changes).toEqual([]);
+    // Mouse move does NOT change keyboard highlight or focus; explicit handler still runs.
     view.pointerMove(buttons[1]!, "mouse");
     await Promise.resolve();
-    expect(buttons[1]!.hasAttribute("data-highlighted")).toBe(true);
-    expect(view.active()).toBe(buttons[1]);
-    view.key(buttons[1]!, "ArrowDown");
+    expect(buttons[0]!.hasAttribute("data-highlighted")).toBe(true);
+    expect(buttons[1]!.hasAttribute("data-highlighted")).toBe(false);
+    expect(view.active()).toBe(buttons[0]);
+    expect(pointerMoves).toEqual(["beta", "locked", "beta"]);
+    // ArrowDown continues from keyboard target (alpha -> beta), not hovered item.
+    view.key(buttons[0]!, "ArrowDown");
     await Promise.resolve();
-    expect(view.active()).toBe(buttons[3]);
+    expect(view.active()).toBe(buttons[1]);
+    // Hovering gamma while beta is focused does not change Enter target.
+    view.pointerMove(buttons[3]!, "mouse");
+    await Promise.resolve();
+    expect(buttons[1]!.hasAttribute("data-highlighted")).toBe(true);
+    expect(buttons[3]!.hasAttribute("data-highlighted")).toBe(false);
+    expect(view.active()).toBe(buttons[1]);
+    view.key(buttons[1]!, "Enter");
+    await Promise.resolve();
+    expect(changes).toEqual(["beta"]);
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    // Reopen and verify click selection still works alongside explicit onClick.
+    trigger.click();
+    await Promise.resolve();
+    buttons[3]!.click();
+    await Promise.resolve();
+    expect(explicitClicks).toEqual(["gamma"]);
+    expect(changes).toEqual(["beta", "gamma"]);
   } finally {
     await view.unmount();
   }
@@ -559,11 +601,12 @@ test("pointer move syncs highlight for mouse without stealing search focus or re
     expect(searchable.active()).toBe(search);
     searchable.pointerMove(buttons[3]!, "mouse");
     await Promise.resolve();
-    expect(buttons[3]!.hasAttribute("data-highlighted")).toBe(true);
+    expect(buttons[0]!.hasAttribute("data-highlighted")).toBe(true);
+    expect(buttons[3]!.hasAttribute("data-highlighted")).toBe(false);
     expect(searchable.active()).toBe(search);
     searchable.key(search, "ArrowDown");
     await Promise.resolve();
-    expect(searchable.active()).toBe(buttons[3]);
+    expect(searchable.active()).toBe(buttons[0]);
   } finally {
     await searchable.unmount();
   }
@@ -603,6 +646,65 @@ test("dynamic item updates move focus off a removed or disabled focused option",
     expect(updated[1]!.disabled).toBe(true);
     expect(view.active()).toBe(updated[0]);
     expect(updated[0]!.hasAttribute("data-highlighted")).toBe(true);
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("searchable Select recovers list focus on focused option removal without stealing search focus", async () => {
+  const rows = signal<SelectItemData[]>([
+    { value: "one", label: "One" },
+    { value: "two", label: "Two" },
+    { value: "three", label: "Three" },
+  ]);
+  const view = mount(
+    <Select id="live-search-focus" items={rows}>
+      <SelectTrigger>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectSearch />
+        <SelectList />
+      </SelectContent>
+    </Select>,
+  );
+  try {
+    const trigger = view.root.querySelector<HTMLButtonElement>("#live-search-focus")!;
+    const search = view.root.querySelector<HTMLInputElement>('input[type="search"]')!;
+    const list = view.root.querySelector<HTMLElement>('[role="listbox"]')!;
+    trigger.click();
+    await Promise.resolve();
+    expect(view.active()).toBe(search);
+    // Enter the list via ArrowDown and move to the second option.
+    view.key(search, "ArrowDown");
+    await Promise.resolve();
+    const initial = [...view.root.querySelectorAll<HTMLButtonElement>('[role="option"]')];
+    expect(view.active()).toBe(initial[0]);
+    view.key(initial[0]!, "ArrowDown");
+    await Promise.resolve();
+    expect(view.active()).toBe(initial[1]);
+    // Remove the focused option; focus recovers inside the list (not document.body).
+    rows.value = [
+      { value: "one", label: "One" },
+      { value: "three", label: "Three" },
+    ];
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    const remaining = [...view.root.querySelectorAll<HTMLButtonElement>('[role="option"]')];
+    expect(remaining).toHaveLength(2);
+    expect(view.active()).not.toBe(view.root.ownerDocument.body);
+    expect(list.contains(view.active())).toBe(true);
+    expect(view.active()).toBe(remaining[0]);
+    expect(remaining[0]!.hasAttribute("data-highlighted")).toBe(true);
+    // When search input holds focus, removing an option must preserve search focus.
+    search.focus();
+    expect(view.active()).toBe(search);
+    rows.value = [{ value: "three", label: "Three" }];
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(view.active()).toBe(search);
   } finally {
     await view.unmount();
   }

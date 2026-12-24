@@ -655,7 +655,7 @@ export function Select(
           queueMicrotask(() => {
             if (disposed || !state.open.value) return;
             const next = listbox.reconcile();
-            if (hadFocusInList && !searching.value && next !== null) {
+            if (hadFocusInList && next !== null) {
               const active = scope.trigger ? activeElementInRoot(scope.trigger) : null;
               if (
                 !active ||
@@ -1123,21 +1123,6 @@ export function SelectItem({ value, render, ref, children, shortcut, ...props }:
     onFocus: (event: FocusEvent) => {
       if (typeof props.onFocus === "function") props.onFocus(event);
       if (!event.defaultPrevented && !state.itemDisabled.value) group.highlighted.value = value;
-    },
-    onPointerMove: (event: PointerEvent) => {
-      if (typeof props.onPointerMove === "function") props.onPointerMove(event);
-      if (
-        event.defaultPrevented ||
-        event.pointerType === "touch" ||
-        !group.state.open.value ||
-        state.itemDisabled.value ||
-        group.state.readOnly.value ||
-        group.highlighted.value === value
-      )
-        return;
-      group.highlighted.value = value;
-      if (!group.searching.value)
-        (event.currentTarget as HTMLElement).focus({ preventScroll: true });
     },
     onPointerDown: (event: PointerEvent) => {
       if (typeof props.onPointerDown === "function") props.onPointerDown(event);

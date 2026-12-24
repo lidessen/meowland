@@ -522,6 +522,8 @@ Runtime fixes for these failures are owned by separate follow-up workers; this r
 
 ## 5. Action toggles & marks review (`fe7f2470`)
 
+> **Verified after the third pass.** At 940px and 360px, all seven themes in light and dark distinguished Toggle hover from active press. Filtering and navigation remained functional. Chromium passed 115 targeted cases including image recovery, indeterminate progress and reduced motion. The package passed 1,039 unit tests. The seven existing gzip overruns remain open.
+
 ### Baseline observations
 
 - **Rendered facts (host Chromium).** Toggle hover and momentary press (`:active`) fills were identical across all 14 baseline combinations, and the selected (pressed) state remained intact. The passive gray pill Badge competed visually with Toggle. Filter clicks worked, and the Standard report fit at 360px.

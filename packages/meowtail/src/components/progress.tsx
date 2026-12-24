@@ -11,7 +11,7 @@ export interface ProgressProps extends Props, ThemedProps<typeof progressOptions
   "aria-label": MaybeSignal<string>;
   label?: never;
   /** Omit for an indeterminate bar. Finite values are handed to the native progress element. */
-  value?: MaybeSignal<number>;
+  value?: MaybeSignal<number | undefined>;
   max?: MaybeSignal<number>;
   /** What a ring shows in its middle, such as "42%". Ignored by the bar. */
   children?: Child;

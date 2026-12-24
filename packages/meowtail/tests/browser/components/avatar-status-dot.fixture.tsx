@@ -20,7 +20,6 @@ const portrait =
   encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="#c81e1e"/></svg>`,
   );
-const broken = "data:image/png;base64,AAAA";
 
 export function mountAvatarStatusDots({ scheme = "light" }: MountOptions = {}) {
   const theme = defineMeowtailTheme();

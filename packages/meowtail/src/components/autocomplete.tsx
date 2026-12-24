@@ -165,6 +165,7 @@ interface Scope {
   records: ReadableSignal<readonly AutocompleteItemData[]>;
   active: ReturnType<typeof signal<string | null>>;
   input: HTMLInputElement | null;
+  editing?: EditableInput;
   requestValue(
     value: string,
     reason: AutocompleteValueChangeReason,
@@ -276,16 +277,12 @@ export function Autocomplete(
   const text = derived(() =>
     value === undefined ? localValue.value : normalizeSingleLineText(unwrap(value)),
   );
+  const hasPopupContent = () =>
+    records.value.length > 0 || !!unwrap(loading) || (hasEmpty.value && text.value.trim() !== "");
   const state: AutocompleteState = {
     value: text,
     open: derived(
-      () =>
-        !!unwrap(requested) &&
-        !unwrap(disabled) &&
-        !unwrap(readOnly) &&
-        (records.value.length > 0 ||
-          !!unwrap(loading) ||
-          (hasEmpty.value && text.value.trim() !== "")),
+      () => !!unwrap(requested) && !unwrap(disabled) && !unwrap(readOnly) && hasPopupContent(),
     ),
     disabled: derived(() => !!unwrap(disabled)),
     readOnly: derived(() => !!unwrap(readOnly)),
@@ -340,12 +337,14 @@ export function Autocomplete(
     }
     return true;
   };
+  let tabClosing = false;
   const requestOpen = (
     next: boolean,
     reason: AutocompleteOpenChangeReason,
     event?: Event,
     source?: "agent",
   ) => {
+    if (next) tabClosing = false;
     if (
       (next && !canWrite()) ||
       next === !!unwrap(requested) ||
@@ -363,6 +362,7 @@ export function Autocomplete(
     const apply = () => {
       onOpenChange?.(next, details);
       if (details.canceled) return false;
+      if (next && reason === "arrow-key" && open === undefined && !hasPopupContent()) return false;
       if (open === undefined) localOpen.value = next;
       popup.sync();
       return true;
@@ -374,12 +374,15 @@ export function Autocomplete(
       if (alive) elementFor(key)?.scrollIntoView?.({ block: "nearest" });
     });
   const keydown = (event: KeyboardEvent) => {
-    if (!canWrite() || event.isComposing) return;
+    if (!canWrite() || event.isComposing || event.keyCode === 229) return;
+    const unmodified = !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
+    const altOpen = event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       if (!state.open.value) {
-        requestOpen(true, "arrow-key", event);
+        if (!unmodified && !altOpen) return;
+        if (!requestOpen(true, "arrow-key", event)) return;
         event.preventDefault();
-        if (!event.altKey && !event.ctrlKey && !event.metaKey) {
+        if (unmodified) {
           const key = event.key;
           queueMicrotask(() => {
             if (!alive || !state.open.value || !scope.input) return;
@@ -393,22 +396,46 @@ export function Autocomplete(
         }
         return;
       }
+      if (!unmodified) return;
       if (listbox.keydown(event) && active.value !== null) reveal(active.value);
-    } else if ((event.key === "Home" || event.key === "End") && active.value !== null) {
+    } else if (
+      (event.key === "Home" || event.key === "End") &&
+      unmodified &&
+      state.open.value &&
+      active.value !== null
+    ) {
       if (listbox.keydown(event) && active.value !== null) reveal(active.value);
-    } else if (event.key === "Enter") {
+    } else if (event.key === "Enter" && unmodified) {
       if (!state.open.value || active.value === null || !elementFor(active.value)) return;
       event.preventDefault();
       scope.accept(active.value, event);
     } else if (event.key === "Escape" && state.open.value) {
       event.preventDefault();
       requestOpen(false, "escape-key", event);
-    } else if (event.key === "Tab" && state.open.value) requestOpen(false, "focus-out", event);
+    } else if (
+      event.key === "Tab" &&
+      !event.altKey &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      state.open.value
+    ) {
+      tabClosing = true;
+      queueMicrotask(() => {
+        tabClosing = false;
+      });
+      requestOpen(false, "focus-out", event);
+    }
   };
   const popup = createPopup({
     getOpen: () => state.open.value,
     anchor: () => scope.input,
-    requestClose: (reason, event) => requestOpen(false, reason, event),
+    requestClose: (reason, event) => {
+      if (reason === "focus-out" && tabClosing) {
+        tabClosing = false;
+        return false;
+      }
+      return requestOpen(false, reason, event);
+    },
   });
   const scope: Scope = {
     parts: component.parts,
@@ -475,8 +502,10 @@ export function Autocomplete(
       if (!item || !elementFor(key)) return;
       const next = normalizeSingleLineText(item.value);
       const accepted = next === state.value.value || requestValue(next, "item-press", event);
+      if (!accepted) return;
+      scope.editing?.clearComposition();
       if (scope.input) scope.input.value = state.value.value;
-      if (accepted) requestOpen(false, "item-press", event);
+      requestOpen(false, "item-press", event);
     },
     attach(element, settings) {
       popup.configure(settings);
@@ -487,6 +516,17 @@ export function Autocomplete(
     if (!next) active.value = null;
     popup.sync();
   });
+  const offAvailability = derived(() => state.disabled.value || state.readOnly.value).subscribe(
+    (unavailable) => {
+      if (unavailable && open === undefined && localOpen.value) {
+        requestOpen(false, "imperative");
+        if (localOpen.value) {
+          localOpen.value = false;
+          popup.sync();
+        }
+      }
+    },
+  );
   const offItems = isSignal(items)
     ? items.subscribe(() => {
         if (
@@ -526,6 +566,7 @@ export function Autocomplete(
   component.onCleanup(() => {
     alive = false;
     offOpen();
+    offAvailability();
     offItems();
     listbox.dispose();
     session.dispose();
@@ -620,12 +661,16 @@ export function AutocompleteInput({ render, ref, ...props }: AutocompletePartPro
       ref,
       (element: HTMLInputElement) => {
         scope.input = element;
+        scope.editing = editing;
         element.defaultValue = scope.state.value.value;
         const releaseReset = scope.bindReset(element, editing);
         return () => {
           releaseReset();
           editing.dispose();
-          if (scope.input === element) scope.input = null;
+          if (scope.input === element) {
+            scope.input = null;
+            scope.editing = undefined;
+          }
         };
       },
     ],
@@ -642,7 +687,10 @@ export function AutocompleteTrigger({ render, ref, children, ...props }: Autocom
     "aria-label":
       props["aria-label"] ?? derived(() => unwrap(scope.labels)?.trigger ?? "Show suggestions"),
     "aria-expanded": derived(() => String(scope.state.open.value)),
-    onMouseDown: (event: MouseEvent) => event.preventDefault(),
+    onMouseDown: (event: MouseEvent) => {
+      if (typeof props.onMouseDown === "function") props.onMouseDown(event);
+      if (!event.defaultPrevented) event.preventDefault();
+    },
     onClick: (event: MouseEvent) => {
       if (typeof props.onClick === "function") props.onClick(event);
       if (!event.defaultPrevented) {

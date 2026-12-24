@@ -7,8 +7,10 @@ import { createWebRenderer } from "meowjsx/web";
 import {
   Autocomplete,
   AutocompleteInput,
+  AutocompleteTrigger,
   AutocompleteContent,
   AutocompleteList,
+  AutocompleteEmpty,
   AutocompleteStatus,
   createAutocompleteController,
   Field,
@@ -325,10 +327,14 @@ test("cancelled changes restore the controlled value and leave disabled items in
     const input = view.root.querySelector<HTMLInputElement>('input[role="combobox"]')!;
     input.value = "rejected";
     input.dispatchEvent(new input.ownerDocument.defaultView!.Event("input", { bubbles: true }));
+    await Promise.resolve();
     expect(input.value).toBe("initial");
+    expect(input.getAttribute("aria-expanded")).toBe("false");
     view.key(input, "ArrowDown");
     await Promise.resolve();
+    await Promise.resolve();
     view.key(input, "ArrowDown");
+    await Promise.resolve();
     expect(input.getAttribute("aria-activedescendant")).toBe("disabled-option-enabled");
   } finally {
     await view.unmount();
@@ -714,6 +720,398 @@ test("a cancelled edit restores the text selection", async () => {
     input.dispatchEvent(new win.InputEvent("input", { bubbles: true }) as unknown as Event);
     expect(input.value).toBe("hello");
     expect(input.selectionStart).toBe(2);
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("rejected, prevented, and unchanged compositionend edits do not clear highlight or open popup", async () => {
+  const view = mount(
+    <Autocomplete
+      id="edit-guard"
+      items={[{ value: "alpha" }, { value: "beta" }]}
+      defaultValue="alpha"
+      onValueChange={(_next, details) => details.cancel()}
+    >
+      <AutocompleteInput />
+      <AutocompleteContent>
+        <AutocompleteList />
+      </AutocompleteContent>
+    </Autocomplete>,
+  );
+  try {
+    const input = view.root.querySelector<HTMLInputElement>('input[role="combobox"]')!;
+    const win = input.ownerDocument.defaultView!;
+    input.focus();
+
+    input.value = "alpha!";
+    input.dispatchEvent(new win.InputEvent("input", { bubbles: true }) as unknown as Event);
+    expect(input.value).toBe("alpha");
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+
+    view.key(input, "ArrowDown");
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(input.getAttribute("aria-activedescendant")).toBe("edit-guard-option-alpha");
+
+    input.value = "alpha!";
+    input.dispatchEvent(new win.InputEvent("input", { bubbles: true }) as unknown as Event);
+    await Promise.resolve();
+    expect(input.getAttribute("aria-activedescendant")).toBe("edit-guard-option-alpha");
+
+    input.dispatchEvent(
+      new win.CompositionEvent("compositionstart", { bubbles: true }) as unknown as Event,
+    );
+    input.value = "draft";
+    input.dispatchEvent(
+      new win.InputEvent("input", { bubbles: true, isComposing: true }) as unknown as Event,
+    );
+    input.value = "alpha";
+    input.dispatchEvent(
+      new win.CompositionEvent("compositionend", {
+        bubbles: true,
+        data: "alpha",
+      }) as unknown as Event,
+    );
+    await Promise.resolve();
+    expect(input.getAttribute("aria-activedescendant")).toBe("edit-guard-option-alpha");
+
+    view.key(input, "Escape");
+    await Promise.resolve();
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+    input.dispatchEvent(
+      new win.CompositionEvent("compositionstart", { bubbles: true }) as unknown as Event,
+    );
+    input.value = "draft";
+    input.dispatchEvent(
+      new win.InputEvent("input", { bubbles: true, isComposing: true }) as unknown as Event,
+    );
+    input.value = "alpha";
+    input.dispatchEvent(
+      new win.CompositionEvent("compositionend", {
+        bubbles: true,
+        data: "alpha",
+      }) as unknown as Event,
+    );
+    await Promise.resolve();
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("modifier arrow, Home, End, and Enter keys preserve native editing shortcuts", async () => {
+  const accepted: string[] = [];
+  const view = mount(
+    <Autocomplete
+      id="modifiers"
+      items={[{ value: "one" }, { value: "two" }]}
+      onValueChange={(next, details) => {
+        if (details.reason === "item-press") accepted.push(next);
+      }}
+    >
+      <AutocompleteInput />
+      <AutocompleteContent>
+        <AutocompleteList />
+      </AutocompleteContent>
+    </Autocomplete>,
+  );
+  try {
+    const input = view.root.querySelector<HTMLInputElement>('input[role="combobox"]')!;
+    input.focus();
+    for (const extra of [
+      { metaKey: true },
+      { ctrlKey: true },
+      { shiftKey: true },
+      { altKey: true, shiftKey: true },
+      { ctrlKey: true, shiftKey: true },
+    ]) {
+      expect(view.key(input, "ArrowDown", extra).defaultPrevented).toBe(false);
+      expect(view.key(input, "ArrowUp", extra).defaultPrevented).toBe(false);
+      expect(input.getAttribute("aria-expanded")).toBe("false");
+    }
+
+    view.key(input, "ArrowDown");
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(input.getAttribute("aria-activedescendant")).toBe("modifiers-option-one");
+
+    expect(view.key(input, "ArrowDown", { shiftKey: true }).defaultPrevented).toBe(false);
+    expect(view.key(input, "ArrowUp", { shiftKey: true }).defaultPrevented).toBe(false);
+    expect(view.key(input, "Home", { shiftKey: true }).defaultPrevented).toBe(false);
+    expect(view.key(input, "End", { shiftKey: true }).defaultPrevented).toBe(false);
+    expect(view.key(input, "Enter", { metaKey: true }).defaultPrevented).toBe(false);
+    expect(view.key(input, "Enter", { ctrlKey: true }).defaultPrevented).toBe(false);
+    expect(view.key(input, "Enter", { shiftKey: true }).defaultPrevented).toBe(false);
+    expect(accepted).toEqual([]);
+    expect(input.getAttribute("aria-activedescendant")).toBe("modifiers-option-one");
+    expect(view.key(input, "End").defaultPrevented).toBe(true);
+    await Promise.resolve();
+    expect(input.getAttribute("aria-activedescendant")).toBe("modifiers-option-two");
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("ArrowDown/ArrowUp with no popup content do not leave stale localOpen=true", async () => {
+  const options = signal<readonly { value: string }[]>([]);
+  const controller = createAutocompleteController();
+  const view = mount(
+    <Autocomplete items={options} controller={controller}>
+      <AutocompleteInput />
+      <AutocompleteContent>
+        <AutocompleteList />
+        <AutocompleteEmpty />
+      </AutocompleteContent>
+    </Autocomplete>,
+  );
+  try {
+    const input = view.root.querySelector<HTMLInputElement>('input[role="combobox"]')!;
+    input.focus();
+    expect(view.key(input, "ArrowDown").defaultPrevented).toBe(false);
+    expect(view.key(input, "ArrowUp").defaultPrevented).toBe(false);
+    expect(controller.isOpen()).toBe(false);
+
+    options.value = [{ value: "late" }];
+    await Promise.resolve();
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+    expect(controller.isOpen()).toBe(false);
+
+    expect(view.key(input, "ArrowDown").defaultPrevented).toBe(true);
+    await Promise.resolve();
+    expect(input.getAttribute("aria-expanded")).toBe("true");
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("IME keyCode 229 Escape, Enter, and ArrowDown do not close, commit, or navigate", async () => {
+  const accepted: string[] = [];
+  const view = mount(
+    <Autocomplete
+      id="ime-229"
+      items={[{ value: "one" }, { value: "two" }]}
+      onValueChange={(next, details) => {
+        if (details.reason === "item-press") accepted.push(next);
+      }}
+    >
+      <AutocompleteInput />
+      <AutocompleteContent>
+        <AutocompleteList />
+      </AutocompleteContent>
+    </Autocomplete>,
+  );
+  try {
+    const input = view.root.querySelector<HTMLInputElement>('input[role="combobox"]')!;
+    input.focus();
+    expect(view.key(input, "ArrowDown", { keyCode: 229 }).defaultPrevented).toBe(false);
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+
+    view.key(input, "ArrowDown");
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(input.getAttribute("aria-expanded")).toBe("true");
+    expect(input.getAttribute("aria-activedescendant")).toBe("ime-229-option-one");
+
+    expect(view.key(input, "Escape", { keyCode: 229 }).defaultPrevented).toBe(false);
+    expect(view.key(input, "Enter", { keyCode: 229 }).defaultPrevented).toBe(false);
+    expect(view.key(input, "ArrowDown", { keyCode: 229 }).defaultPrevented).toBe(false);
+    expect(accepted).toEqual([]);
+    expect(input.getAttribute("aria-expanded")).toBe("true");
+    expect(input.getAttribute("aria-activedescendant")).toBe("ime-229-option-one");
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("pointer selection during active IME composition clears stale composition and preserves free-text ownership", async () => {
+  const value = signal("");
+  const view = mount(
+    <form>
+      <Autocomplete
+        id="ime-click"
+        name="path"
+        value={value}
+        onValueChange={(next) => {
+          value.value = next;
+        }}
+        items={[{ value: "src/index.ts" }, { value: "README.md" }]}
+      >
+        <AutocompleteInput />
+        <AutocompleteContent>
+          <AutocompleteList />
+        </AutocompleteContent>
+      </Autocomplete>
+    </form>,
+  );
+  try {
+    const input = view.root.querySelector<HTMLInputElement>('input[role="combobox"]')!;
+    const win = input.ownerDocument.defaultView!;
+    input.focus();
+    view.key(input, "ArrowDown");
+    await Promise.resolve();
+
+    input.dispatchEvent(
+      new win.CompositionEvent("compositionstart", { bubbles: true }) as unknown as Event,
+    );
+    input.value = "sr";
+    input.dispatchEvent(
+      new win.InputEvent("input", { bubbles: true, isComposing: true }) as unknown as Event,
+    );
+
+    const option = view.root.querySelector<HTMLElement>('[id="ime-click-option-src%2Findex.ts"]')!;
+    option.dispatchEvent(
+      new win.MouseEvent("mousedown", { bubbles: true, cancelable: true }) as unknown as Event,
+    );
+    option.click();
+    await Promise.resolve();
+
+    expect(value.value).toBe("src/index.ts");
+    expect(input.value).toBe("src/index.ts");
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+
+    // Trailing compositionend must not revert or reopen.
+    input.value = "sr";
+    input.dispatchEvent(
+      new win.CompositionEvent("compositionend", { bubbles: true, data: "sr" }) as unknown as Event,
+    );
+    expect(value.value).toBe("src/index.ts");
+    expect(input.value).toBe("src/index.ts");
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+
+    // Free text updates value directly and submits without requiring an option match.
+    input.value = "docs/custom.md";
+    input.dispatchEvent(
+      new win.InputEvent("input", { bubbles: true, inputType: "insertText" }) as unknown as Event,
+    );
+    expect(value.value).toBe("docs/custom.md");
+    expect(new win.FormData(input.form!).get("path")).toBe("docs/custom.md");
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("uncontrolled localOpen resets when disabled or readOnly toggles to true", async () => {
+  const disabled = signal(false);
+  const readOnly = signal(false);
+  const view = mount(
+    <Autocomplete items={[{ value: "one" }]} disabled={disabled} readOnly={readOnly}>
+      <AutocompleteInput />
+      <AutocompleteContent>
+        <AutocompleteList />
+      </AutocompleteContent>
+    </Autocomplete>,
+  );
+  try {
+    const input = view.root.querySelector<HTMLInputElement>('input[role="combobox"]')!;
+    input.focus();
+    view.key(input, "ArrowDown");
+    await Promise.resolve();
+    expect(input.getAttribute("aria-expanded")).toBe("true");
+    disabled.value = true;
+    await Promise.resolve();
+    disabled.value = false;
+    await Promise.resolve();
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+
+    view.key(input, "ArrowDown");
+    await Promise.resolve();
+    expect(input.getAttribute("aria-expanded")).toBe("true");
+    readOnly.value = true;
+    await Promise.resolve();
+    readOnly.value = false;
+    await Promise.resolve();
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("AutocompleteTrigger preserves caller onMouseDown and reopen after Escape works reliably", async () => {
+  let called = 0;
+  const view = mount(
+    <Autocomplete id="reopen" items={[{ value: "one" }, { value: "two" }]} defaultValue="free">
+      <AutocompleteInput />
+      <AutocompleteTrigger
+        onMouseDown={() => {
+          called++;
+        }}
+      />
+      <AutocompleteContent>
+        <AutocompleteList />
+      </AutocompleteContent>
+    </Autocomplete>,
+  );
+  try {
+    const input = view.root.querySelector<HTMLInputElement>('input[role="combobox"]')!;
+    const trigger = view.root.querySelector<HTMLButtonElement>("button")!;
+    const win = trigger.ownerDocument.defaultView!;
+    const event = new win.MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    trigger.dispatchEvent(event as unknown as Event);
+    expect(called).toBe(1);
+    expect(event.defaultPrevented).toBe(true);
+
+    trigger.click();
+    await Promise.resolve();
+    expect(input.getAttribute("aria-expanded")).toBe("true");
+    expect(input.hasAttribute("aria-activedescendant")).toBe(false);
+
+    view.key(input, "ArrowDown");
+    await Promise.resolve();
+    expect(input.getAttribute("aria-activedescendant")).toBe("reopen-option-one");
+    view.key(input, "Escape");
+    await Promise.resolve();
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+    expect(input.value).toBe("free");
+
+    view.key(input, "ArrowDown");
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(input.getAttribute("aria-expanded")).toBe("true");
+    expect(input.getAttribute("aria-activedescendant")).toBe("reopen-option-one");
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("Tab dismisses once even when focusin follows immediately, and Ctrl/Meta/Alt+Tab are ignored", async () => {
+  const attempts: string[] = [];
+  const view = mount(
+    <div>
+      <Autocomplete
+        items={[{ value: "one" }]}
+        dismissible={false}
+        onDismissAttempt={(attempt) => attempts.push(attempt.reason)}
+      >
+        <AutocompleteInput />
+        <AutocompleteContent>
+          <AutocompleteList />
+        </AutocompleteContent>
+      </Autocomplete>
+      <button type="button">Next</button>
+    </div>,
+  );
+  try {
+    const input = view.root.querySelector<HTMLInputElement>('input[role="combobox"]')!;
+    const next = view.root.querySelector<HTMLButtonElement>("button")!;
+    input.focus();
+    view.key(input, "ArrowDown");
+    await Promise.resolve();
+    expect(input.getAttribute("aria-expanded")).toBe("true");
+
+    view.key(input, "Tab", { ctrlKey: true });
+    view.key(input, "Tab", { metaKey: true });
+    view.key(input, "Tab", { altKey: true });
+    expect(attempts).toEqual([]);
+
+    view.key(input, "Tab");
+    next.focus();
+    expect(attempts).toEqual(["focus-out"]);
+
+    await Promise.resolve();
+    input.focus();
+    next.focus();
+    expect(attempts).toEqual(["focus-out", "focus-out"]);
   } finally {
     await view.unmount();
   }

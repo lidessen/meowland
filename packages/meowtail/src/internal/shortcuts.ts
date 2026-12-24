@@ -22,7 +22,7 @@ export function registerShortcut(
   if (!phase) {
     const shortcuts = new Set<Shortcut>();
     const dispatch = (event: KeyboardEvent) => {
-      if (event.isComposing) return;
+      if (event.isComposing || event.keyCode === 229) return;
       const order = [...shortcuts].reverse().map((shortcut) => ({
         shortcut,
         priority: shortcut.priority?.() ?? 0,
@@ -99,6 +99,7 @@ export function registerElementShortcut(
         event.defaultPrevented ||
         event.repeat ||
         event.isComposing ||
+        event.keyCode === 229 ||
         !element.isConnected ||
         element.matches(':disabled, [aria-disabled="true"]') ||
         element.closest("[inert], [hidden]") ||

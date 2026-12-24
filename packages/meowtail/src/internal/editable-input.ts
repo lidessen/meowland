@@ -28,7 +28,7 @@ export function createEditableInput({
   value: ReadableSignal<string>;
   props: Props;
   recordDraft: () => number;
-  propose: (value: string, event: Event) => void;
+  propose: (value: string, event: Event) => boolean | void;
   onEdit?: (event: Event) => void;
   onNavigate: (event: KeyboardEvent) => void;
   onCompositionChange?: (draft: string | null) => void;
@@ -48,8 +48,9 @@ export function createEditableInput({
     if (input.value !== next) input.value = next;
   };
   const apply = (input: HTMLInputElement, event: Event, next: string) => {
-    if (!event.defaultPrevented)
-      propose(next, keyboard && event.timeStamp - keyboard.timeStamp < 750 ? keyboard : event);
+    const accepted = !event.defaultPrevented
+      ? propose(next, keyboard && event.timeStamp - keyboard.timeStamp < 750 ? keyboard : event)
+      : false;
     keyboard = undefined;
     if (input.value !== value.value || next !== value.value) {
       restore(input, value.value);
@@ -61,9 +62,9 @@ export function createEditableInput({
         );
     }
     selection = undefined;
-    onEdit?.(event);
+    if (accepted !== false) onEdit?.(event);
   };
-  const clearComposition = () => {
+  const resetComposition = () => {
     const wasComposing = composition !== undefined;
     composition = undefined;
     displayedComposition.value = null;
@@ -83,7 +84,7 @@ export function createEditableInput({
     apply(input, event, current.draft);
     if (composition !== current) return;
     finished = receivedFinalInput ? undefined : current.draft;
-    clearComposition();
+    resetComposition();
   };
 
   const bindings = {
@@ -117,7 +118,7 @@ export function createEditableInput({
           composition.end.receivedFinalInput = true;
           return;
         }
-        clearComposition();
+        resetComposition();
       }
       if (composition || nativeEvent.isComposing) {
         const current = composition ?? begin(input);
@@ -158,7 +159,12 @@ export function createEditableInput({
     onKeyDown(event: KeyboardEvent) {
       if (typeof props.onKeyDown === "function") props.onKeyDown(event);
       keyboard = event.defaultPrevented ? undefined : event;
-      if (!event.defaultPrevented && !event.isComposing && (!composition || composition.end))
+      if (
+        !event.defaultPrevented &&
+        !event.isComposing &&
+        event.keyCode !== 229 &&
+        (!composition || composition.end)
+      )
         onNavigate(event);
     },
   };
@@ -167,6 +173,14 @@ export function createEditableInput({
     displayedValue: derived(() => displayedComposition.value ?? value.value),
     get composing() {
       return composition !== undefined;
+    },
+    clearComposition() {
+      if (!composition && displayedComposition.value === null) return;
+      if (composition) discarded = { finalValue: composition.draft };
+      resetComposition();
+      finished = undefined;
+      selection = undefined;
+      keyboard = undefined;
     },
     trackReset(revision: number) {
       const reset = { revision };
@@ -186,7 +200,7 @@ export function createEditableInput({
       if (composition?.end && !composition.end.receivedFinalInput)
         discarded = { finalValue: composition.draft };
       if (!composition && finished !== undefined) discarded = { finalValue: finished };
-      clearComposition();
+      resetComposition();
       finished = undefined;
       selection = undefined;
       keyboard = undefined;

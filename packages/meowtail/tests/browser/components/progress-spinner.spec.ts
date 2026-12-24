@@ -75,7 +75,7 @@ test("spinner hides empty label gap, assigns status only when named, and wraps l
     const label = element.querySelector('[data-slot="spinner-label"]')!;
     return {
       rootWidth: element.getBoundingClientRect().width,
-      iconWidth: icon.getBoundingClientRect().width,
+      iconWidth: (icon as HTMLElement).offsetWidth,
       labelDisplay: getComputedStyle(label).display,
     };
   });

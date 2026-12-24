@@ -1,11 +1,12 @@
 import { css, parts } from "meowcss/meowjsx";
+import { selectorForPart } from "../selectors";
 import { uiTokens } from "../tokens";
 
 import type { Progress } from "../../components/progress";
 import { progressOptions } from "../../components/progress.options";
 const progressPartRefs = parts<typeof Progress>("progress");
-const root = progressPartRefs.root;
-const bar = progressPartRefs.bar;
+const root = selectorForPart(progressPartRefs.root);
+const bar = selectorForPart(progressPartRefs.bar);
 const native = `progress[data-slot="progress-bar"]`;
 const ring = `${root}[${progressOptions.attribute("shape")}="ring"]`;
 const indeterminateBar = `${root}:not([${progressOptions.attribute("shape")}="ring"]):has(${bar}:not([value]))::after`;

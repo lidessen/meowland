@@ -120,7 +120,9 @@ test("single-line controls share outer height across schemes and densities while
       const h = (selector: string) =>
         document.querySelector<HTMLElement>(selector)?.getBoundingClientRect().height ?? 0;
       const rootOf = (name: string, part: string) =>
-        document.querySelector<HTMLElement>(`[name="${name}"]`)?.closest<HTMLElement>(part)
+        document
+          .querySelector<HTMLElement>(`[name="${name}"]`)
+          ?.closest<HTMLElement>(part)
           ?.getBoundingClientRect().height ?? 0;
       return {
         search: rootOf("query", '[data-slot="search-input"]'),

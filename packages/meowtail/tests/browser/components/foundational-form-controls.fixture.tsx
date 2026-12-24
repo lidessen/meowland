@@ -224,12 +224,7 @@ export function mountFoundationalFormControls({
         <button type="button" id="before-multiple">
           Before multiple
         </button>
-        <NativeSelect
-          aria-label="Multiple modes"
-          multiple
-          size={3}
-          defaultValue={["alpha"]}
-        >
+        <NativeSelect aria-label="Multiple modes" multiple size={3} defaultValue={["alpha"]}>
           <NativeSelectOption value="alpha">Alpha</NativeSelectOption>
           <NativeSelectOption value="beta">Beta</NativeSelectOption>
           <NativeSelectOption value="gamma">Gamma</NativeSelectOption>

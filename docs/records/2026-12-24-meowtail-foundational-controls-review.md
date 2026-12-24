@@ -551,3 +551,14 @@ The schedule form pairs a button picker with an editable team picker, a free sub
 In Chromium at 800px and 360px across seven themes and both schemes, page overflow was absent before and after. Yet the team trigger fell below its input in all 28 baseline cases. It stayed inside after the change, and all 14 wide pairs aligned. Shift+ArrowDown reopened both closed suggestion lists in 28 cases before and none after. Verify component boundaries and submission directly. See [the comparison guidance](../../.agents/skills/visual-language/references/styles-and-controls.md) for transferable checks.
 
 The package passed 1,076 unit tests and 53 targeted Chromium cases. Physical input methods, screen readers and other engines remain unverified. Seven gzip limits remain exceeded.
+
+## 7. Disclosure, toolbar and overlays (baseline `e5155046`)
+
+A local delivery report combined eight components using existing theme parts. The Vercel UI SDK toolbar model informed keyboard review. Meowtail keeps native editing keys and its own disabled-item rules.
+
+- **Accordion and Collapsible.** Adjacent build identifiers differed only at the suffix. The narrow Standard view clipped text at 344px while the text extended to 447px, even though both page and summary reported zero overflow. Let the item shrink and wrap, then measure the actual last character against the clipping ancestor. Nested disclosure toggling and preservation already worked.
+- **Toolbar and Menu.** Moving right from Done inside the schedule popover used to close it and focus View in the parent toolbar. Restrict navigation to the surface that owns focus. Menu labels follow the reading direction. Existing menu dismissal and keyboard movement passed as controls.
+- **Popover and Tooltip.** Wrap long content, anchor the transform origin to placement and preserve edges in forced colors. When focus was on Schedule and the mouse revealed the Refresh hint, Escape moved focus to Refresh. Keep focus on Schedule.
+- **Dialog and AlertDialog.** Allow scrolling plain content in a short window and return focus to the actual opener when two triggers share one dialog. Cancel already received initial focus. Escape closed the inner alert before the parent. Verify the next action after each exit.
+
+Chromium covered seven themes in light and dark at 360px and 820px. Clipped identifiers fell from 14 narrow cases to zero. Both incorrect focus destinations went from 28 cases each to zero. The package passed 1,083 unit tests and 99 targeted Chromium cases. Other engines and physical assistive devices were not tested. Seven existing gzip overruns remain. See [clipping checks](../../.agents/skills/visual-language/references/scenarios-and-validation.md) and [focus return](../../.agents/skills/visual-language/references/styles-and-controls.md).

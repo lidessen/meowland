@@ -52,82 +52,186 @@ function revealOffset(start: number, end: number, portStart: number, portEnd: nu
   return 0;
 }
 
-export function focusTabInList(tab: HTMLElement) {
-  tab.focus({ preventScroll: true });
-  const list = tab.closest<HTMLElement>(tabList);
-  const style = list?.ownerDocument.defaultView?.getComputedStyle(list);
-  if (!list || !style) return;
-
+function revealDelta(tab: HTMLElement, list: HTMLElement, style: CSSStyleDeclaration) {
   const tabRect = tab.getBoundingClientRect();
   const listRect = list.getBoundingClientRect();
   const left = listRect.left + list.clientLeft;
   const top = listRect.top + list.clientTop;
   const width = list.clientWidth;
   const height = list.clientHeight;
-  const x = revealOffset(
-    tabRect.left,
-    tabRect.right,
-    left + scrollPadding(style.scrollPaddingLeft, width),
-    left + width - scrollPadding(style.scrollPaddingRight, width),
-  );
-  const y = revealOffset(
-    tabRect.top,
-    tabRect.bottom,
-    top + scrollPadding(style.scrollPaddingTop, height),
-    top + height - scrollPadding(style.scrollPaddingBottom, height),
-  );
-  if (x || y) list.scrollBy({ left: x, top: y, behavior: "instant" });
+  return {
+    x: revealOffset(
+      tabRect.left,
+      tabRect.right,
+      left + scrollPadding(style.scrollPaddingLeft, width),
+      left + width - scrollPadding(style.scrollPaddingRight, width),
+    ),
+    y: revealOffset(
+      tabRect.top,
+      tabRect.bottom,
+      top + scrollPadding(style.scrollPaddingTop, height),
+      top + height - scrollPadding(style.scrollPaddingBottom, height),
+    ),
+  };
 }
 
-export function observeTabsIndicator(indicator: HTMLElement, getTabs: () => HTMLElement[]) {
-  const view = indicator.ownerDocument.defaultView;
-  if (!view) return;
+function isTabVisible(tab: HTMLElement, list: HTMLElement, style: CSSStyleDeclaration) {
+  const rect = tab.getBoundingClientRect();
+  if (!rect.width || !rect.height || !list.clientWidth || !list.clientHeight) return false;
+  const { x, y } = revealDelta(tab, list, style);
+  return Math.abs(x) <= 1 && Math.abs(y) <= 1;
+}
+
+function revealTabInList(tab: HTMLElement, list: HTMLElement, style: CSSStyleDeclaration) {
+  const { x, y } = revealDelta(tab, list, style);
+  const left = x !== 0 && list.scrollWidth > list.clientWidth ? x : 0;
+  const top = y !== 0 && list.scrollHeight > list.clientHeight ? y : 0;
+  if (left || top) list.scrollBy({ left, top, behavior: "instant" });
+}
+
+interface DocumentLayoutEntry {
+  readonly view: Window;
+  readonly subscribers: Set<() => void>;
+  readonly headObserver?: MutationObserver;
+  readonly notify: () => void;
+}
+
+const documentLayouts = new WeakMap<Document, DocumentLayoutEntry>();
+
+function subscribeDocumentLayout(doc: Document, subscriber: () => void): () => void {
+  const view = doc.defaultView;
+  if (!view) return () => {};
+  let entry = documentLayouts.get(doc);
+  if (!entry) {
+    const subscribers = new Set<() => void>();
+    const notify = () => {
+      for (const listener of subscribers) listener();
+    };
+    const headObserver = view.MutationObserver ? new view.MutationObserver(notify) : undefined;
+    // Stylesheet text and theme installation can alter gaps without resizing any tab.
+    if (doc.head) {
+      headObserver?.observe(doc.head, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+    }
+    view.addEventListener("resize", notify);
+    entry = { view, subscribers, headObserver, notify };
+    documentLayouts.set(doc, entry);
+  }
+  entry.subscribers.add(subscriber);
+  return () => {
+    const current = documentLayouts.get(doc);
+    if (!current) return;
+    current.subscribers.delete(subscriber);
+    if (current.subscribers.size === 0) {
+      current.headObserver?.disconnect();
+      current.view.removeEventListener("resize", current.notify);
+      documentLayouts.delete(doc);
+    }
+  };
+}
+
+export interface TabsListObserver {
+  syncIndicators(): void;
+  noteRevealed(tab: HTMLElement): void;
+  dispose(): void;
+}
+
+const listObservers = new WeakMap<HTMLElement, TabsListObserver>();
+
+export function focusTabInList(tab: HTMLElement) {
+  tab.focus({ preventScroll: true });
+  const list = tab.closest<HTMLElement>(tabList);
+  const style = list?.ownerDocument.defaultView?.getComputedStyle(list);
+  if (!list || !style) return;
+  revealTabInList(tab, list, style);
+  listObservers.get(list)?.noteRevealed(tab);
+}
+
+export interface TabsListObserverOptions {
+  getTabs(): HTMLElement[];
+  getIndicators(): HTMLElement[];
+  isManual(): boolean;
+  onOrderChange(): void;
+}
+
+export function observeTabsList(
+  list: HTMLElement,
+  options: TabsListObserverOptions,
+): TabsListObserver {
+  const win = list.ownerDocument.defaultView;
+  if (!win) {
+    return {
+      syncIndicators() {},
+      noteRevealed() {},
+      dispose() {},
+    };
+  }
+  const view = win;
+
   let frame: number | undefined;
-  let list: HTMLElement | null = null;
-  let observed = new Set<HTMLElement>();
-  let previous: number[] = [];
+  let ancestorsObserved = false;
+  let observedTabs = new Set<HTMLElement>();
+  const indicatorGeometry = new WeakMap<HTMLElement, number[]>();
+
+  let lastActive: HTMLElement | null = null;
+  let lastTarget: HTMLElement | null = null;
+  let targetWasVisible = false;
+  let manualFocus: HTMLElement | null = null;
 
   const schedule = () => {
     frame ??= view.requestAnimationFrame(measure);
   };
+
+  const isIndicatorTarget = (target: Node) =>
+    options.getIndicators().some((indicator) => indicator === target || indicator.contains(target));
+
   const resize = view.ResizeObserver && new view.ResizeObserver(schedule);
-  const mutations = new view.MutationObserver((records) => {
-    if (records.some(({ target }) => !indicator.contains(target))) schedule();
-  });
+  const mutations =
+    view.MutationObserver &&
+    new view.MutationObserver((records) => {
+      if (
+        records.some((record) => record.type === "childList" && !isIndicatorTarget(record.target))
+      )
+        options.onOrderChange();
+      if (records.some(({ target }) => !isIndicatorTarget(target))) schedule();
+    });
 
-  function measure() {
-    frame = undefined;
-    if (!list) {
-      list = indicator.closest<HTMLElement>(tabList);
-      if (!list) return;
-      mutations.observe(list, {
-        attributes: true,
-        childList: true,
-        characterData: true,
-        subtree: true,
-      });
-      for (let ancestor = list.parentElement; ancestor; ancestor = ancestor.parentElement)
-        mutations.observe(ancestor, { attributes: true });
-      // Stylesheet text and theme installation can alter gaps without resizing any tab.
-      mutations.observe(list.ownerDocument.head, {
-        childList: true,
-        characterData: true,
-        subtree: true,
-      });
-      resize?.observe(list, { box: "border-box" });
+  const unsubscribeDocument = subscribeDocumentLayout(list.ownerDocument, schedule);
+
+  const onScroll = () => {
+    if (!lastTarget) return;
+    targetWasVisible = isTabVisible(lastTarget, list, view.getComputedStyle(list));
+  };
+
+  const onFocusIn = (event: FocusEvent) => {
+    if (!(event.target instanceof view.Element)) return;
+    const tab = event.target.closest<HTMLElement>('[role="tab"]');
+    if (!tab || tab.closest(tabList) !== list) return;
+    manualFocus = tab;
+    if (options.isManual()) {
+      lastTarget = tab;
+      targetWasVisible = isTabVisible(tab, list, view.getComputedStyle(list));
     }
+  };
 
-    const tabs = getTabs().filter((tab) => tab.closest(tabList) === list);
-    const targets = new Set(tabs);
-    for (const tab of observed) if (!targets.has(tab)) resize?.unobserve(tab);
-    for (const tab of targets) if (!observed.has(tab)) resize?.observe(tab, { box: "border-box" });
-    observed = targets;
+  const onFocusOut = (event: FocusEvent) => {
+    const next = event.relatedTarget;
+    if (next instanceof view.Node && list.contains(next)) return;
+    manualFocus = null;
+  };
 
-    const selected = tabs.find((tab) => tab.getAttribute("aria-selected") === "true");
-    const rect = selected?.getBoundingClientRect();
+  function clearIndicator(indicator: HTMLElement) {
+    indicator.removeAttribute("data-measured");
+    indicatorGeometry.delete(indicator);
+  }
+
+  function updateIndicators(indicators: HTMLElement[], active: HTMLElement | null) {
+    const rect = active?.getBoundingClientRect();
     if (!rect?.width || !rect.height) {
-      indicator.removeAttribute("data-measured");
-      previous = [];
+      for (const indicator of indicators) clearIndicator(indicator);
       return;
     }
 
@@ -139,22 +243,114 @@ export function observeTabsIndicator(indicator: HTMLElement, getTabs: () => HTML
       rect.width,
       rect.height,
     ];
-    // The marker is out of flow and never a resize target. Its writes are ignored above.
-    for (const [index, name] of ["x", "y", "width", "height"].entries()) {
-      const value = geometry[index]!;
-      if (Math.abs(value - (previous[index] ?? Infinity)) < 0.01) continue;
-      indicator.style.setProperty(`--tabs-indicator-${name}`, `${value}px`);
-      previous[index] = value;
+    for (const indicator of indicators) {
+      const previous = indicatorGeometry.get(indicator) ?? [];
+      // The marker is out of flow and never a resize target. Its writes are ignored above.
+      for (const [index, name] of ["x", "y", "width", "height"].entries()) {
+        const value = geometry[index]!;
+        if (Math.abs(value - (previous[index] ?? Infinity)) < 0.01) continue;
+        indicator.style.setProperty(`--tabs-indicator-${name}`, `${value}px`);
+        previous[index] = value;
+      }
+      indicatorGeometry.set(indicator, previous);
+      if (!indicator.hasAttribute("data-measured")) indicator.setAttribute("data-measured", "");
     }
-    if (!indicator.hasAttribute("data-measured")) indicator.setAttribute("data-measured", "");
   }
 
-  schedule();
-  view.addEventListener("resize", schedule);
-  return () => {
-    if (frame !== undefined) view.cancelAnimationFrame(frame);
-    view.removeEventListener("resize", schedule);
-    mutations.disconnect();
-    resize?.disconnect();
+  function measure() {
+    frame = undefined;
+    if (!ancestorsObserved && list.isConnected) {
+      ancestorsObserved = true;
+      for (let ancestor = list.parentElement; ancestor; ancestor = ancestor.parentElement)
+        mutations?.observe(ancestor, { attributes: true });
+    }
+
+    const tabs = options.getTabs().filter((tab) => tab.closest(tabList) === list);
+    const targets = new Set(tabs);
+    for (const tab of observedTabs) if (!targets.has(tab)) resize?.unobserve(tab);
+    for (const tab of targets)
+      if (!observedTabs.has(tab)) resize?.observe(tab, { box: "border-box" });
+    observedTabs = targets;
+
+    if (manualFocus && !targets.has(manualFocus)) manualFocus = null;
+
+    const active = tabs.find((tab) => tab.getAttribute("aria-selected") === "true") ?? null;
+    const indicators = options.getIndicators();
+
+    if (!active) {
+      lastActive = null;
+      lastTarget = null;
+      targetWasVisible = false;
+      updateIndicators(indicators, null);
+      return;
+    }
+
+    const activeRect = active.getBoundingClientRect();
+    if (!activeRect.width || !activeRect.height || !list.clientWidth || !list.clientHeight) {
+      updateIndicators(indicators, active);
+      return;
+    }
+
+    const style = view.getComputedStyle(list);
+    const manual = options.isManual();
+    const activeChanged = active !== lastActive;
+    const hadManualFocusOverride =
+      manual && manualFocus !== null && manualFocus !== active && manualFocus !== lastActive;
+
+    let target: HTMLElement;
+    let shouldReveal: boolean;
+    if (activeChanged && !hadManualFocusOverride) {
+      if (manualFocus === lastActive) manualFocus = null;
+      target = active;
+      shouldReveal = true;
+    } else if (manual && manualFocus !== null && manualFocus !== active) {
+      target = manualFocus;
+      shouldReveal = target === lastTarget && targetWasVisible;
+    } else {
+      target = active;
+      shouldReveal = target === lastTarget && targetWasVisible;
+    }
+
+    if (shouldReveal) revealTabInList(target, list, style);
+
+    lastActive = active;
+    lastTarget = target;
+    targetWasVisible = isTabVisible(target, list, style);
+
+    updateIndicators(indicators, active);
+  }
+
+  mutations?.observe(list, {
+    attributes: true,
+    childList: true,
+    characterData: true,
+    subtree: true,
+  });
+  resize?.observe(list, { box: "border-box" });
+  list.addEventListener("scroll", onScroll, { passive: true });
+  list.addEventListener("focusin", onFocusIn);
+  list.addEventListener("focusout", onFocusOut);
+
+  const observer: TabsListObserver = {
+    syncIndicators: schedule,
+    noteRevealed(tab) {
+      lastTarget = tab;
+      targetWasVisible = isTabVisible(tab, list, view.getComputedStyle(list));
+    },
+    dispose() {
+      if (frame !== undefined) view.cancelAnimationFrame(frame);
+      unsubscribeDocument();
+      list.removeEventListener("scroll", onScroll);
+      list.removeEventListener("focusin", onFocusIn);
+      list.removeEventListener("focusout", onFocusOut);
+      mutations?.disconnect();
+      resize?.disconnect();
+      listObservers.delete(list);
+    },
   };
+
+  listObservers.set(list, observer);
+  queueMicrotask(options.onOrderChange);
+  schedule();
+  return observer;
 }

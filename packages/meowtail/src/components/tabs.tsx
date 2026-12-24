@@ -21,7 +21,12 @@ import {
 import { elementId } from "../shared/element-id";
 import { layoutStyle } from "../shared/layout-style";
 import { containedHost, HostContext, hostEdgeSignal, type HostEdge } from "../shared/host-context";
-import { focusTabInList, observeTabsIndicator, tabKeyTarget } from "./tabs.layout";
+import {
+  focusTabInList,
+  observeTabsList,
+  tabKeyTarget,
+  type TabsListObserver,
+} from "./tabs.layout";
 import { tabsCount, tabsIndex } from "./tabs.options";
 export { tabsCount, tabsIndex } from "./tabs.options";
 
@@ -102,6 +107,10 @@ interface TabsScope {
   readonly stop: ReadableSignal<string | null>;
   addTab(tab: Tab): () => void;
   addPanel(panel: Panel): () => void;
+  isManual(): boolean;
+  registerListObserver(observer: TabsListObserver): () => void;
+  registerIndicator(indicator: HTMLElement): () => void;
+  getIndicators(): readonly HTMLElement[];
   partId(part: "tab" | "panel", value: string): string;
   refreshOrder(): void;
   focusTab(value: string): void;
@@ -141,6 +150,8 @@ export function Tabs(
 ) {
   const tabs = signal<readonly Tab[]>([]);
   const panels = signal<readonly Panel[]>([]);
+  const indicators = new Set<HTMLElement>();
+  const listObservers = new Set<TabsListObserver>();
   const selected = signal(defaultValue);
   const eligible = () => tabs.value.find((tab) => !tab.disabled.value)?.value ?? null;
   const state: TabsState = {
@@ -201,6 +212,26 @@ export function Tabs(
       return () => {
         panels.value = panels.value.filter((item) => item !== panel);
       };
+    },
+    isManual() {
+      return unwrap(activation) === "manual";
+    },
+    registerListObserver(observer) {
+      listObservers.add(observer);
+      return () => {
+        listObservers.delete(observer);
+      };
+    },
+    registerIndicator(indicator) {
+      indicators.add(indicator);
+      for (const observer of listObservers) observer.syncIndicators();
+      return () => {
+        indicators.delete(indicator);
+        for (const observer of listObservers) observer.syncIndicators();
+      };
+    },
+    getIndicators() {
+      return [...indicators];
     },
     partId(part, key) {
       baseId ??= typeof id === "string" ? id : elementId("tabs");
@@ -291,11 +322,20 @@ export function TabsList({ render, ref, ...props }: TabsPartProps) {
     ref: [
       composePartRef(scope.parts.list),
       (element: HTMLElement) => {
-        const Observer = element.ownerDocument.defaultView?.MutationObserver;
-        const observer = Observer && new Observer(() => scope.refreshOrder());
-        observer?.observe(element, { childList: true, subtree: true });
-        queueMicrotask(scope.refreshOrder);
-        return () => observer?.disconnect();
+        const observer = observeTabsList(element, {
+          getTabs: () => scope.tabs.value.flatMap((tab) => tab.element ?? []),
+          getIndicators: () =>
+            scope
+              .getIndicators()
+              .filter((indicator) => indicator.closest('[role="tablist"]') === element),
+          isManual: () => scope.isManual(),
+          onOrderChange: scope.refreshOrder,
+        });
+        const releaseObserver = scope.registerListObserver(observer);
+        return () => {
+          releaseObserver();
+          observer.dispose();
+        };
       },
       ref,
     ],
@@ -314,8 +354,7 @@ export function TabsIndicator({ render, ref, ...props }: TabsPartProps) {
     ),
     ref: [
       composePartRef(scope.parts.indicator),
-      (element: HTMLElement) =>
-        observeTabsIndicator(element, () => scope.tabs.value.flatMap((tab) => tab.element ?? [])),
+      (element: HTMLElement) => scope.registerIndicator(element),
       ref,
     ],
   };

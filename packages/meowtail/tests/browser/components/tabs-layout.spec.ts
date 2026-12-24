@@ -237,6 +237,193 @@ for (const orientation of ["horizontal", "vertical"] as const) {
   }
 }
 
+async function expectTabVisible(tab: Locator) {
+  await expect
+    .poll(() =>
+      tab.evaluate((element) => {
+        const list = element.closest<HTMLElement>('[role="tablist"]');
+        if (!list) return Infinity;
+        const tabRect = element.getBoundingClientRect();
+        const listRect = list.getBoundingClientRect();
+        const left = listRect.left + list.clientLeft;
+        const right = left + list.clientWidth;
+        const top = listRect.top + list.clientTop;
+        const bottom = top + list.clientHeight;
+        return Math.max(
+          left - tabRect.left,
+          tabRect.right - right,
+          top - tabRect.top,
+          tabRect.bottom - bottom,
+          0,
+        );
+      }),
+    )
+    .toBeLessThanOrEqual(1);
+}
+
+async function waitFrames(page: Page, count = 3) {
+  await page.evaluate(async (count) => {
+    for (let i = 0; i < count; i++)
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  }, count);
+}
+
+const regressionItems = ["profile", "notifications", "api-keys"];
+const regressionLabels = {
+  profile: "Profile",
+  notifications: "Notification preferences",
+  "api-keys": "API keys",
+};
+
+for (const indicator of [true, false]) {
+  const mode = indicator ? "with indicator" : "without indicator";
+
+  test(`manual-mode 320px End -> Enter -> gap 0 to 12px reveals active tab (${mode})`, async ({
+    page,
+  }) => {
+    const list = await mount(page, {
+      indicator,
+      activation: "manual",
+      initialItems: regressionItems,
+      labels: regressionLabels,
+      initialValue: "profile",
+    });
+    await list.evaluate((element) => {
+      element.style.width = "320px";
+      element.style.gap = "0px";
+    });
+    await waitFrames(page);
+    const widthBefore = (await list.boundingBox())!.width;
+    expect(widthBefore).toBe(320);
+
+    const profile = list.getByRole("tab", { name: "Profile" });
+    const apiKeys = list.getByRole("tab", { name: "API keys" });
+    await profile.focus();
+    await page.keyboard.press("End");
+    await expect(apiKeys).toBeFocused();
+    await expectTabVisible(apiKeys);
+    await page.keyboard.press("Enter");
+    await expect(apiKeys).toHaveAttribute("aria-selected", "true");
+    if (indicator) await expectAligned(list);
+
+    await list.evaluate((element) => {
+      element.style.gap = "12px";
+    });
+    await expect(list).toHaveJSProperty("clientWidth", 320);
+    await expect
+      .poll(() => list.evaluate((element) => element.scrollWidth > element.clientWidth))
+      .toBe(true);
+    await expectTabVisible(apiKeys);
+    expect((await list.boundingBox())!.width).toBe(widthBefore);
+    if (indicator) await expectAligned(list);
+  });
+
+  test(`initial and programmatic selection reveal active tab without scrolling page (${mode})`, async ({
+    page,
+  }) => {
+    await page.setContent(
+      '<style>#host [role="tablist"] { width: 320px; gap: 12px }</style><div style="height: 400px"></div><div id="scroller" style="height: 120px; overflow: auto"><div style="height: 80px"></div><div id="host"></div><div style="height: 400px"></div></div><div style="height: 900px"></div>',
+    );
+    const result = await bundle;
+    expect(result.success).toBe(true);
+    await page.addScriptTag({ content: await result.outputs[0]!.text() });
+    await page.evaluate(
+      (options) => {
+        window.scrollTo(0, 200);
+        document.getElementById("scroller")!.scrollTop = 40;
+        (window as unknown as FixtureWindow).mountTabs(options);
+      },
+      {
+        indicator,
+        activation: "manual" as const,
+        initialItems: regressionItems,
+        labels: regressionLabels,
+        initialValue: "api-keys",
+      },
+    );
+    const list = page.getByRole("tablist");
+    const profile = list.getByRole("tab", { name: "Profile" });
+    const apiKeys = list.getByRole("tab", { name: "API keys" });
+    await expectTabVisible(apiKeys);
+    if (indicator) await expectAligned(list);
+    expect(await page.evaluate(() => window.scrollY)).toBe(200);
+    expect(await page.evaluate(() => document.getElementById("scroller")!.scrollTop)).toBe(40);
+
+    await update(page, { value: "profile" });
+    await expectTabVisible(profile);
+    await profile.focus();
+    await update(page, { value: "api-keys" });
+    await expectTabVisible(apiKeys);
+    if (indicator) await expectAligned(list);
+    expect(await page.evaluate(() => window.scrollY)).toBe(200);
+    expect(await page.evaluate(() => document.getElementById("scroller")!.scrollTop)).toBe(40);
+
+    // Subsequent layout change still preserves the newly selected active tab even though
+    // DOM focus stayed on the previously active tab.
+    await list.evaluate((element) => {
+      element.style.gap = "20px";
+    });
+    await waitFrames(page);
+    await expectTabVisible(apiKeys);
+    if (indicator) await expectAligned(list);
+  });
+
+  test(`manual focused tab precedence and deliberate user scroll are respected (${mode})`, async ({
+    page,
+  }) => {
+    const list = await mount(page, {
+      indicator,
+      activation: "manual",
+      initialItems: regressionItems,
+      labels: regressionLabels,
+      initialValue: "profile",
+    });
+    await list.evaluate((element) => {
+      element.style.width = "320px";
+      element.style.gap = "0px";
+    });
+    await waitFrames(page);
+
+    const profile = list.getByRole("tab", { name: "Profile" });
+    const apiKeys = list.getByRole("tab", { name: "API keys" });
+
+    // Manual focus on another tab wins over active tab during layout change.
+    await profile.focus();
+    await page.keyboard.press("End");
+    await expect(apiKeys).toBeFocused();
+    await expect(profile).toHaveAttribute("aria-selected", "true");
+    await expectTabVisible(apiKeys);
+    await list.evaluate((element) => {
+      element.style.gap = "12px";
+    });
+    await waitFrames(page);
+    await expectTabVisible(apiKeys);
+    expect(await list.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+
+    // Manual focus on another tab also prevents programmatic selection from stealing scroll.
+    const scrollBeforeProgrammatic = await list.evaluate((element) => element.scrollLeft);
+    await update(page, { value: "notifications" });
+    await waitFrames(page);
+    expect(await list.evaluate((element) => element.scrollLeft)).toBe(scrollBeforeProgrammatic);
+    await expectTabVisible(apiKeys);
+
+    // User selects active tab, then deliberately scrolls it out of view.
+    await page.keyboard.press("Enter");
+    await expect(apiKeys).toHaveAttribute("aria-selected", "true");
+    await expectTabVisible(apiKeys);
+    await list.evaluate((element) => {
+      element.scrollLeft = 0;
+    });
+    await waitFrames(page);
+    await list.evaluate((element) => {
+      element.style.gap = "20px";
+    });
+    await waitFrames(page);
+    expect(await list.evaluate((element) => element.scrollLeft)).toBe(0);
+    if (indicator) await expectAligned(list);
+  });
+}
+
 test("CSS alone distinguishes the selected tab, including in forced colors", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
   const list = await mount(page, { indicator: false, orientation: "vertical", direction: "rtl" });

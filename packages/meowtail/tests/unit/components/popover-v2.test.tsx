@@ -35,6 +35,11 @@ test("static popover references follow custom sibling ids", () => {
 test("overlay hosts stay bound to their first mounted runtime", () => {
   const document = new Window().document;
   const previousDocument = Object.getOwnPropertyDescriptor(globalThis, "document");
+  const previousElement = Object.getOwnPropertyDescriptor(globalThis, "HTMLElement");
+  Object.defineProperty(globalThis, "HTMLElement", {
+    value: document.defaultView!.HTMLElement,
+    configurable: true,
+  });
   Object.defineProperty(globalThis, "document", { value: document, configurable: true });
   try {
     const host = createOverlayHost();
@@ -56,6 +61,8 @@ test("overlay hosts stay bound to their first mounted runtime", () => {
       createWebRenderer(createRuntime()).render(<OverlayHost host={host} />, second as never),
     ).toThrow();
   } finally {
+    if (previousElement) Object.defineProperty(globalThis, "HTMLElement", previousElement);
+    else Reflect.deleteProperty(globalThis, "HTMLElement");
     if (previousDocument) Object.defineProperty(globalThis, "document", previousDocument);
     else Reflect.deleteProperty(globalThis, "document");
   }

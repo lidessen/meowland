@@ -25,8 +25,10 @@ function withMounted(node: unknown, run: (host: HTMLElement) => Promise<void> | 
   const mounted = mountComponent(node as never, runtime, { popover: true });
   return Promise.resolve()
     .then(() => run(mounted.host))
-    .finally(() => {
+    .finally(async () => {
       mounted.unmount();
+      // Let pending Floating UI measurements settle before restoring the DOM globals.
+      await new Promise<void>((resolve) => setImmediate(resolve));
       for (const [key, descriptor] of before) {
         if (descriptor) Object.defineProperty(globalThis, key, descriptor);
         else Reflect.deleteProperty(globalThis, key);

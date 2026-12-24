@@ -302,30 +302,180 @@ test("a controlled group without a change callback refuses controller writes", (
   }
 });
 
-test("arrow navigation uses the keyboard change path and skips disabled radios", async () => {
+test("arrow navigation uses the keyboard change path, fires native input/change once, and skips disabled radios", async () => {
   const events: string[] = [];
+  const formEvents: string[] = [];
+  const seenKeyEvents: Array<Event | undefined> = [];
+  let submits = 0;
   const view = mountComponent(
-    <RadioGroup
-      defaultValue="one"
-      onValueChange={(value, details) =>
-        events.push(`${value}:${details.reason}:${details.source}`)
-      }
-    >
-      <RadioGroupLabel>Mode</RadioGroupLabel>
-      <RadioGroupItem value="one">
-        <RadioGroupItemLabel>One</RadioGroupItemLabel>
-      </RadioGroupItem>
-      <RadioGroupItem value="disabled" disabled>
-        <RadioGroupItemLabel>Disabled</RadioGroupItemLabel>
-      </RadioGroupItem>
-      <RadioGroupItem value="two">
-        <RadioGroupItemLabel>Two</RadioGroupItemLabel>
-      </RadioGroupItem>
-      <RadioGroupItem value="three">
-        <RadioGroupItemLabel>Three</RadioGroupItemLabel>
-      </RadioGroupItem>
-    </RadioGroup>,
+    <form>
+      <RadioGroup
+        name="mode"
+        defaultValue="one"
+        onValueChange={(value, details) => {
+          events.push(`${value}:${details.reason}:${details.source}`);
+          seenKeyEvents.push(details.event);
+        }}
+      >
+        <RadioGroupLabel>Mode</RadioGroupLabel>
+        <RadioGroupItem value="one">
+          <RadioGroupItemLabel>One</RadioGroupItemLabel>
+        </RadioGroupItem>
+        <RadioGroupItem value="disabled" disabled>
+          <RadioGroupItemLabel>Disabled</RadioGroupItemLabel>
+        </RadioGroupItem>
+        <RadioGroupItem value="two">
+          <RadioGroupItemLabel>Two</RadioGroupItemLabel>
+        </RadioGroupItem>
+        <RadioGroupItem value="three">
+          <RadioGroupItemLabel>Three</RadioGroupItemLabel>
+        </RadioGroupItem>
+      </RadioGroup>
+    </form>,
   );
+  const form = view.host.querySelector("form")!;
+  for (const type of ["input", "change"] as const) {
+    form.addEventListener(type, (event) => {
+      const target = event.target as HTMLInputElement;
+      formEvents.push(
+        `${type}:${target.value}:checked=${target.checked}:active=${target.ownerDocument.activeElement === target}`,
+      );
+    });
+  }
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    submits++;
+  });
+  const one = view.host.querySelector<HTMLInputElement>('input[value="one"]')!;
+  const two = view.host.querySelector<HTMLInputElement>('input[value="two"]')!;
+  one.focus();
+  const win = one.ownerDocument.defaultView!;
+  const keyEvent = new win.KeyboardEvent("keydown", {
+    key: "ArrowRight",
+    bubbles: true,
+    cancelable: true,
+  });
+  one.dispatchEvent(keyEvent);
+  await Promise.resolve();
+  expect(two.checked).toBe(true);
+  expect(one.checked).toBe(false);
+  expect(one.ownerDocument.activeElement).toBe(two);
+  expect(events).toEqual(["two:arrow-key:keyboard"]);
+  expect(seenKeyEvents).toEqual([keyEvent]);
+  expect(formEvents).toEqual([
+    "input:two:checked=true:active=true",
+    "change:two:checked=true:active=true",
+  ]);
+  expect(submits).toBe(0);
+  expect(new win.FormData(form).get("mode")).toBe("two");
+  form.reset();
+  await new Promise((resolve) => setTimeout(resolve, 1));
+  expect(one.checked).toBe(true);
+  expect(two.checked).toBe(false);
+  view.unmount();
+});
+
+test("arrow navigation respects controlled cancellation, silent rejection, and read-only without native events", async () => {
+  const formEvents: string[] = [];
+  const changes: string[] = [];
+  const selected = signal<string | null>("draft");
+  const readOnly = signal(false);
+  const mode = signal<"accept" | "cancel" | "silent">("cancel");
+  const view = mountComponent(
+    <form>
+      <RadioGroup
+        name="delivery"
+        value={selected}
+        readOnly={readOnly}
+        onValueChange={(value, details) => {
+          changes.push(`${value}:${details.reason}:${details.source}`);
+          if (mode.value === "cancel") details.cancel();
+          else if (mode.value === "accept") selected.value = value;
+        }}
+      >
+        <RadioGroupLabel>Delivery</RadioGroupLabel>
+        <RadioGroupItem value="draft">
+          <RadioGroupItemLabel>Draft</RadioGroupItemLabel>
+        </RadioGroupItem>
+        <RadioGroupItem value="review">
+          <RadioGroupItemLabel>Review</RadioGroupItemLabel>
+        </RadioGroupItem>
+      </RadioGroup>
+    </form>,
+  );
+  const form = view.host.querySelector("form")!;
+  for (const type of ["input", "change"] as const) {
+    form.addEventListener(type, (event) => {
+      formEvents.push(`${type}:${(event.target as HTMLInputElement).value}`);
+    });
+  }
+  const draft = view.host.querySelector<HTMLInputElement>('input[value="draft"]')!;
+  const review = view.host.querySelector<HTMLInputElement>('input[value="review"]')!;
+  const win = draft.ownerDocument.defaultView!;
+  const pressArrow = (target: HTMLInputElement, key: string) =>
+    target.dispatchEvent(
+      new win.KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }),
+    );
+
+  draft.focus();
+  pressArrow(draft, "ArrowRight");
+  await Promise.resolve();
+  expect(draft.checked).toBe(true);
+  expect(review.checked).toBe(false);
+  expect(draft.ownerDocument.activeElement).toBe(draft);
+  expect(changes).toEqual(["review:arrow-key:keyboard"]);
+  expect(formEvents).toEqual([]);
+
+  mode.value = "silent";
+  pressArrow(draft, "ArrowRight");
+  await Promise.resolve();
+  expect(draft.checked).toBe(true);
+  expect(review.checked).toBe(false);
+  expect(draft.ownerDocument.activeElement).toBe(draft);
+  expect(changes).toEqual(["review:arrow-key:keyboard", "review:arrow-key:keyboard"]);
+  expect(formEvents).toEqual([]);
+
+  mode.value = "accept";
+  readOnly.value = true;
+  await Promise.resolve();
+  pressArrow(draft, "ArrowRight");
+  await Promise.resolve();
+  expect(draft.checked).toBe(true);
+  expect(draft.ownerDocument.activeElement).toBe(draft);
+  expect(changes).toHaveLength(2);
+  expect(formEvents).toEqual([]);
+
+  readOnly.value = false;
+  await Promise.resolve();
+  pressArrow(draft, "ArrowRight");
+  await Promise.resolve();
+  expect(review.checked).toBe(true);
+  expect(draft.checked).toBe(false);
+  expect(draft.ownerDocument.activeElement).toBe(review);
+  expect(changes).toHaveLength(3);
+  expect(formEvents).toEqual(["input:review", "change:review"]);
+  view.unmount();
+});
+
+test("controlled radio group without onValueChange ignores arrow keys with no native events", async () => {
+  const formEvents: string[] = [];
+  const view = mountComponent(
+    <form>
+      <RadioGroup value="one">
+        <RadioGroupLabel>Mode</RadioGroupLabel>
+        <RadioGroupItem value="one">
+          <RadioGroupItemLabel>One</RadioGroupItemLabel>
+        </RadioGroupItem>
+        <RadioGroupItem value="two">
+          <RadioGroupItemLabel>Two</RadioGroupItemLabel>
+        </RadioGroupItem>
+      </RadioGroup>
+    </form>,
+  );
+  const form = view.host.querySelector("form")!;
+  for (const type of ["input", "change"] as const) {
+    form.addEventListener(type, () => formEvents.push(type));
+  }
   const one = view.host.querySelector<HTMLInputElement>('input[value="one"]')!;
   const two = view.host.querySelector<HTMLInputElement>('input[value="two"]')!;
   one.focus();
@@ -334,9 +484,91 @@ test("arrow navigation uses the keyboard change path and skips disabled radios",
     new win.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }),
   );
   await Promise.resolve();
-  expect(two.checked).toBe(true);
-  expect(one.ownerDocument.activeElement).toBe(two);
-  expect(events).toEqual(["two:arrow-key:keyboard"]);
+  expect(one.checked).toBe(true);
+  expect(two.checked).toBe(false);
+  expect(one.ownerDocument.activeElement).toBe(one);
+  expect(formEvents).toEqual([]);
+  view.unmount();
+});
+
+test("sole enabled radio fires native events on arrow only when transitioning from unchecked", async () => {
+  const formEvents: string[] = [];
+  const changes: string[] = [];
+  const view = mountComponent(
+    <form>
+      <RadioGroup
+        defaultValue={null}
+        onValueChange={(value, details) =>
+          changes.push(`${value}:${details.reason}:${details.source}`)
+        }
+      >
+        <RadioGroupLabel>Single</RadioGroupLabel>
+        <RadioGroupItem value="only">
+          <RadioGroupItemLabel>Only</RadioGroupItemLabel>
+        </RadioGroupItem>
+      </RadioGroup>
+    </form>,
+  );
+  const form = view.host.querySelector("form")!;
+  for (const type of ["input", "change"] as const) {
+    form.addEventListener(type, (event) => {
+      formEvents.push(`${type}:${(event.target as HTMLInputElement).value}`);
+    });
+  }
+  const only = view.host.querySelector<HTMLInputElement>('input[value="only"]')!;
+  const win = only.ownerDocument.defaultView!;
+  only.focus();
+  only.dispatchEvent(
+    new win.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }),
+  );
+  await Promise.resolve();
+  expect(only.checked).toBe(true);
+  expect(changes).toEqual(["only:arrow-key:keyboard"]);
+  expect(formEvents).toEqual(["input:only", "change:only"]);
+
+  only.dispatchEvent(
+    new win.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }),
+  );
+  await Promise.resolve();
+  expect(only.checked).toBe(true);
+  expect(changes).toEqual(["only:arrow-key:keyboard"]);
+  expect(formEvents).toEqual(["input:only", "change:only"]);
+  view.unmount();
+});
+
+test("disabled radio group ignores arrow keys without firing native events", async () => {
+  const formEvents: string[] = [];
+  const changes: string[] = [];
+  const view = mountComponent(
+    <form>
+      <RadioGroup
+        defaultValue="one"
+        disabled
+        onValueChange={(value) => changes.push(value ?? "none")}
+      >
+        <RadioGroupLabel>Mode</RadioGroupLabel>
+        <RadioGroupItem value="one">
+          <RadioGroupItemLabel>One</RadioGroupItemLabel>
+        </RadioGroupItem>
+        <RadioGroupItem value="two">
+          <RadioGroupItemLabel>Two</RadioGroupItemLabel>
+        </RadioGroupItem>
+      </RadioGroup>
+    </form>,
+  );
+  const form = view.host.querySelector("form")!;
+  for (const type of ["input", "change"] as const) {
+    form.addEventListener(type, () => formEvents.push(type));
+  }
+  const one = view.host.querySelector<HTMLInputElement>('input[value="one"]')!;
+  const win = one.ownerDocument.defaultView!;
+  one.dispatchEvent(
+    new win.KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true }),
+  );
+  await Promise.resolve();
+  expect(one.checked).toBe(true);
+  expect(changes).toEqual([]);
+  expect(formEvents).toEqual([]);
   view.unmount();
 });
 

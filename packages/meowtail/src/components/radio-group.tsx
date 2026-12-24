@@ -98,6 +98,8 @@ interface RadioGroupScope {
     source?: "agent",
   ): boolean;
   keydown(event: KeyboardEvent, input: HTMLInputElement): boolean;
+  isArrowActivation(input: HTMLInputElement): boolean;
+  consumeArrowActivation(input: HTMLInputElement): boolean;
   reconcile(): void;
 }
 interface RadioItemScope {
@@ -157,13 +159,19 @@ export function RadioGroup(
   };
   const items = new Map<string, RegisteredItem>();
   let revision = 0;
+  let arrowActivation: { input: HTMLInputElement; handled: boolean } | undefined;
   const roving = createRovingFocus<string>({
     items: () =>
       [...items]
         .flatMap(([key, item]) =>
           item.input ? [{ key, el: item.input, disabled: !!unwrap(item.disabled) }] : [],
         )
-        .sort((a, b) => (a.el.compareDocumentPosition(b.el) & 4 ? -1 : 1)),
+        .sort((a, b) => {
+          const position = a.el.compareDocumentPosition(b.el);
+          if (position & a.el.DOCUMENT_POSITION_FOLLOWING) return -1;
+          if (position & a.el.DOCUMENT_POSITION_PRECEDING) return 1;
+          return 0;
+        }),
   });
   const reconcile = () => {
     for (const [key, item] of items) if (item.input) item.input.checked = state.value.value === key;
@@ -230,10 +238,45 @@ export function RadioGroup(
         event.preventDefault();
         return true;
       }
-      if (!arrow || !roving.keydown(event)) return false;
-      const next = roving.stop.value;
-      if (next !== null && !request(next, "arrow-key", event)) input.focus();
+      if (!arrow || state.disabled.value || input.matches(":disabled")) return false;
+      const target = roving.resolve(event);
+      if (!target) return false;
+      event.preventDefault();
+      const targetInput = target.el as HTMLInputElement;
+      if (state.value.value === target.key && targetInput.checked) return true;
+      const accepted = request(target.key, "arrow-key", event);
+      if (
+        !accepted ||
+        state.value.value !== target.key ||
+        !targetInput.isConnected ||
+        state.disabled.value ||
+        state.readOnly.value ||
+        targetInput.matches(":disabled")
+      ) {
+        reconcile();
+        return true;
+      }
+      roving.focus(target.key);
+      // Drive the native radio activation path so form listeners receive input/change once.
+      if (!targetInput.checked) {
+        const activation = { input: targetInput, handled: false };
+        arrowActivation = activation;
+        try {
+          targetInput.click();
+        } finally {
+          if (arrowActivation === activation) arrowActivation = undefined;
+        }
+      }
       reconcile();
+      return true;
+    },
+    isArrowActivation(input) {
+      return arrowActivation?.input === input && !arrowActivation.handled;
+    },
+    consumeArrowActivation(input) {
+      if (arrowActivation?.input !== input || arrowActivation.handled) return false;
+      arrowActivation.handled = true;
+      arrowActivation = undefined;
       return true;
     },
   };
@@ -401,6 +444,12 @@ export function RadioGroupItem({
         keyboardPress = undefined;
       }}
       onClick={(event: MouseEvent) => {
+        if (group.isArrowActivation(event.currentTarget as HTMLInputElement)) {
+          keyboardPress = undefined;
+          clearTimeout(keyTimer);
+          if (state.readOnly.value) event.preventDefault();
+          return;
+        }
         const origin = keyboardPress ?? event;
         keyboardPress = undefined;
         clearTimeout(keyTimer);
@@ -412,6 +461,12 @@ export function RadioGroupItem({
         remember(origin);
       }}
       onChange={(event: Event) => {
+        if (group.consumeArrowActivation(event.currentTarget as HTMLInputElement)) {
+          lastEvent = undefined;
+          clearTimeout(eventTimer);
+          group.reconcile();
+          return;
+        }
         if ((event.currentTarget as HTMLInputElement).checked)
           group.request(value, "item-press", lastEvent ?? event);
         lastEvent = undefined;

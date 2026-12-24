@@ -118,3 +118,90 @@ test("controller and agent writes respect disabled items, read-only state, and c
   }
   expect(controller.setValue("list")).toBe(false);
 });
+
+test("segmented control arrow navigation fires native input/change once, honors cancellation, and resets", async () => {
+  const changes: string[] = [];
+  const formEvents: string[] = [];
+  const seenKeyEvents: Array<Event | undefined> = [];
+  let submits = 0;
+  const view = mountComponent(
+    <form>
+      <SegmentedControl
+        name="view"
+        defaultValue="list"
+        onValueChange={(value, details) => {
+          changes.push(`${value}:${details.reason}:${details.source}`);
+          seenKeyEvents.push(details.event);
+          if (value === "blocked") details.cancel();
+        }}
+      >
+        <SegmentedControlLabel>View</SegmentedControlLabel>
+        <SegmentedControlList>
+          <SegmentedControlItem value="list">
+            <SegmentedControlItemLabel>List</SegmentedControlItemLabel>
+          </SegmentedControlItem>
+          <SegmentedControlItem value="disabled" disabled>
+            <SegmentedControlItemLabel>Disabled</SegmentedControlItemLabel>
+          </SegmentedControlItem>
+          <SegmentedControlItem value="grid">
+            <SegmentedControlItemLabel>Grid</SegmentedControlItemLabel>
+          </SegmentedControlItem>
+          <SegmentedControlItem value="blocked">
+            <SegmentedControlItemLabel>Blocked</SegmentedControlItemLabel>
+          </SegmentedControlItem>
+        </SegmentedControlList>
+      </SegmentedControl>
+    </form>,
+  );
+  try {
+    const form = view.host.querySelector("form")!;
+    for (const type of ["input", "change"] as const) {
+      form.addEventListener(type, (event) => {
+        const target = event.target as HTMLInputElement;
+        formEvents.push(`${type}:${target.value}:checked=${target.checked}`);
+      });
+    }
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      submits++;
+    });
+    const list = view.host.querySelector<HTMLInputElement>('input[value="list"]')!;
+    const grid = view.host.querySelector<HTMLInputElement>('input[value="grid"]')!;
+    const win = list.ownerDocument.defaultView!;
+    list.focus();
+    const firstKey = new win.KeyboardEvent("keydown", {
+      key: "ArrowRight",
+      bubbles: true,
+      cancelable: true,
+    });
+    list.dispatchEvent(firstKey);
+    await Promise.resolve();
+    expect(grid.checked).toBe(true);
+    expect(list.ownerDocument.activeElement).toBe(grid);
+    expect(changes).toEqual(["grid:arrow-key:keyboard"]);
+    expect(seenKeyEvents[0]).toBe(firstKey);
+    expect(formEvents).toEqual(["input:grid:checked=true", "change:grid:checked=true"]);
+    expect(submits).toBe(0);
+    expect(new win.FormData(form).get("view")).toBe("grid");
+
+    const secondKey = new win.KeyboardEvent("keydown", {
+      key: "ArrowRight",
+      bubbles: true,
+      cancelable: true,
+    });
+    grid.dispatchEvent(secondKey);
+    await Promise.resolve();
+    expect(grid.checked).toBe(true);
+    expect(list.ownerDocument.activeElement).toBe(grid);
+    expect(changes).toEqual(["grid:arrow-key:keyboard", "blocked:arrow-key:keyboard"]);
+    expect(seenKeyEvents[1]).toBe(secondKey);
+    expect(formEvents).toEqual(["input:grid:checked=true", "change:grid:checked=true"]);
+
+    form.reset();
+    await new Promise((resolve) => setTimeout(resolve, 1));
+    expect(list.checked).toBe(true);
+    expect(grid.checked).toBe(false);
+  } finally {
+    view.unmount();
+  }
+});

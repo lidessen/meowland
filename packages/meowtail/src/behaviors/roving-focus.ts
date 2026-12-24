@@ -62,7 +62,7 @@ export function createRovingFocus<T extends string = string>(options: RovingFocu
     item.el.focus();
     return true;
   };
-  const keydown = (event: KeyboardEvent, { allowShift = false, enterFromEdge = false } = {}) => {
+  const resolve = (event: KeyboardEvent, { allowShift = false, enterFromEdge = false } = {}) => {
     if (
       event.defaultPrevented ||
       event.altKey ||
@@ -71,10 +71,10 @@ export function createRovingFocus<T extends string = string>(options: RovingFocu
       (event.shiftKey && !allowShift) ||
       event.isComposing
     )
-      return false;
+      return null;
     reconcile();
     const available = eligible();
-    if (!available.length) return false;
+    if (!available.length) return null;
     const current = Math.max(
       0,
       available.findIndex((item) => item.key === stop.value),
@@ -94,13 +94,21 @@ export function createRovingFocus<T extends string = string>(options: RovingFocu
     else if (orientation !== "vertical" && event.key === "ArrowLeft") next = step(rtl ? 1 : -1);
     else if (orientation !== "horizontal" && event.key === "ArrowDown") next = step(1);
     else if (orientation !== "horizontal" && event.key === "ArrowUp") next = step(-1);
-    else return false;
+    else return null;
     next =
       options.loop === false
         ? Math.max(0, Math.min(available.length - 1, next))
         : (next + available.length) % available.length;
+    return available[next]!;
+  };
+  const keydown = (
+    event: KeyboardEvent,
+    options?: { allowShift?: boolean; enterFromEdge?: boolean },
+  ) => {
+    const target = resolve(event, options);
+    if (!target) return false;
     event.preventDefault();
-    return focus(available[next]!.key);
+    return focus(target.key);
   };
   return {
     stop,
@@ -116,6 +124,7 @@ export function createRovingFocus<T extends string = string>(options: RovingFocu
     tabIndex(key: T) {
       return stop.value === key && eligible().some((item) => item.key === key) ? 0 : -1;
     },
+    resolve,
     keydown,
     focus,
     reconcile,

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { h } from "meowjsx";
 import { renderToHtml } from "meowjsx/web";
 import { RadioGroup, RadioGroupItem } from "../../../src/components/radio-group";
@@ -110,4 +110,165 @@ test("uncontrolled radio group participates in form data and reset", async ({ pa
   ).toBe("new");
   await form.getByRole("button", { name: "Reset selection" }).click();
   await expect(last).toBeChecked();
+});
+
+async function recordFormEvents(page: Page, testId: string) {
+  await page.getByTestId(testId).evaluate((form: HTMLFormElement) => {
+    const record: { events: string[]; submits: number } = { events: [], submits: 0 };
+    (form as HTMLFormElement & { __eventLog?: typeof record }).__eventLog = record;
+    for (const type of ["input", "change"] as const) {
+      form.addEventListener(type, (event) => {
+        const target = event.target as HTMLInputElement;
+        record.events.push(
+          `${type}:${target.value}:checked=${target.checked}:active=${document.activeElement === target}`,
+        );
+      });
+    }
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      record.submits += 1;
+    });
+  });
+}
+
+async function readFormEvents(page: Page, testId: string) {
+  return page.getByTestId(testId).evaluate((form: HTMLFormElement) => {
+    const record = (
+      form as HTMLFormElement & { __eventLog?: { events: string[]; submits: number } }
+    ).__eventLog!;
+    return { events: [...record.events], submits: record.submits };
+  });
+}
+
+test("arrow navigation fires native input and change once per accepted change and resets without submit", async ({
+  page,
+}) => {
+  await page.goto("/canvas.html?story=radio-group-native-events");
+  await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+  await recordFormEvents(page, "uncontrolled-form");
+  const group = page.getByRole("radiogroup", { name: "Uncontrolled group" });
+  const one = group.getByRole("radio", { name: "One" });
+  const two = group.getByRole("radio", { name: "Two" });
+  await one.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(two).toBeFocused();
+  await expect(two).toBeChecked();
+  expect(await readFormEvents(page, "uncontrolled-form")).toEqual({
+    events: ["input:two:checked=true:active=true", "change:two:checked=true:active=true"],
+    submits: 0,
+  });
+  await expect(page.getByTestId("uncontrolled-log")).toHaveText("two:arrow-key:keyboard:keydown");
+  expect(
+    await page
+      .getByTestId("uncontrolled-form")
+      .evaluate((form: HTMLFormElement) => new FormData(form).get("uncontrolled")),
+  ).toBe("two");
+  await page.getByRole("button", { name: "Reset uncontrolled" }).click();
+  await expect(one).toBeChecked();
+  await expect(two).not.toBeChecked();
+});
+
+test("controlled rejection, silent rejection, read-only and disabled fire no native events on arrow keys", async ({
+  page,
+}) => {
+  await page.goto("/canvas.html?story=radio-group-native-events");
+  await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+  await recordFormEvents(page, "controlled-form");
+  const controlled = page.getByRole("radiogroup", { name: "Controlled group" });
+  const draft = controlled.getByRole("radio", { name: "Draft" });
+  const review = controlled.getByRole("radio", { name: "Review" });
+  await draft.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(review).toBeFocused();
+  await expect(review).toBeChecked();
+  await page.keyboard.press("ArrowRight");
+  await expect(review).toBeFocused();
+  await expect(review).toBeChecked();
+  expect(await readFormEvents(page, "controlled-form")).toEqual({
+    events: ["input:review:checked=true:active=true", "change:review:checked=true:active=true"],
+    submits: 0,
+  });
+  await expect(page.getByTestId("controlled-log")).toHaveText(
+    "review:arrow-key:keyboard:keydown,blocked:arrow-key:keyboard:keydown",
+  );
+
+  await page.getByRole("button", { name: "Toggle controlled read-only" }).click();
+  await review.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(review).toBeFocused();
+  await expect(review).toBeChecked();
+  expect(await readFormEvents(page, "controlled-form")).toEqual({
+    events: ["input:review:checked=true:active=true", "change:review:checked=true:active=true"],
+    submits: 0,
+  });
+
+  await recordFormEvents(page, "silent-form");
+  const silent = page.getByRole("radiogroup", { name: "Silent reject group" });
+  const alpha = silent.getByRole("radio", { name: "Alpha" });
+  const beta = silent.getByRole("radio", { name: "Beta" });
+  await alpha.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(alpha).toBeFocused();
+  await expect(alpha).toBeChecked();
+  await expect(beta).not.toBeChecked();
+  expect(await readFormEvents(page, "silent-form")).toEqual({ events: [], submits: 0 });
+  await expect(page.getByTestId("silent-log")).toHaveText("beta:arrow-key:keyboard:keydown");
+
+  await recordFormEvents(page, "disabled-form");
+  const disabled = page.getByRole("radiogroup", { name: "Disabled group" });
+  const first = disabled.getByRole("radio", { name: "First" });
+  await expect(first).toBeDisabled();
+  await first.dispatchEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true });
+  await expect(first).toBeChecked();
+  expect(await readFormEvents(page, "disabled-form")).toEqual({ events: [], submits: 0 });
+});
+
+test("segmented control shares native keyboard event semantics and form reset", async ({
+  page,
+}) => {
+  await page.goto("/canvas.html?story=radio-group-native-events");
+  await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+  await recordFormEvents(page, "segmented-controlled-form");
+  const group = page.getByRole("radiogroup", { name: "Controlled view" });
+  const list = group.getByRole("radio", { name: "List" });
+  const grid = group.getByRole("radio", { name: "Grid" });
+  await list.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(grid).toBeFocused();
+  await expect(grid).toBeChecked();
+  await page.keyboard.press("ArrowRight");
+  await expect(grid).toBeFocused();
+  await expect(grid).toBeChecked();
+  expect(await readFormEvents(page, "segmented-controlled-form")).toEqual({
+    events: ["input:grid:checked=true:active=true", "change:grid:checked=true:active=true"],
+    submits: 0,
+  });
+  await expect(page.getByTestId("segmented-log")).toHaveText(
+    "grid:arrow-key:keyboard:keydown,blocked:arrow-key:keyboard:keydown",
+  );
+  await page.getByRole("button", { name: "Toggle segmented read-only" }).click();
+  await grid.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(grid).toBeFocused();
+  await expect(grid).toBeChecked();
+  expect(await readFormEvents(page, "segmented-controlled-form")).toEqual({
+    events: ["input:grid:checked=true:active=true", "change:grid:checked=true:active=true"],
+    submits: 0,
+  });
+
+  await recordFormEvents(page, "segmented-uncontrolled-form");
+  const range = page.getByRole("radiogroup", { name: "Range" });
+  const day = range.getByRole("radio", { name: "Day" });
+  const week = range.getByRole("radio", { name: "Week" });
+  await day.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(week).toBeFocused();
+  await expect(week).toBeChecked();
+  expect(await readFormEvents(page, "segmented-uncontrolled-form")).toEqual({
+    events: ["input:week:checked=true:active=true", "change:week:checked=true:active=true"],
+    submits: 0,
+  });
+  await page.getByRole("button", { name: "Reset range" }).click();
+  await expect(day).toBeChecked();
+  await expect(week).not.toBeChecked();
 });

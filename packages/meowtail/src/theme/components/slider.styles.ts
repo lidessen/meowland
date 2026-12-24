@@ -80,8 +80,10 @@ export const sliderStyles = css`
     outline: none;
   }
   @media (hover: hover) {
-    ${root}:has(${control}:hover:not(:disabled):not(:focus-visible)) ${thumb} {
-      box-shadow: ${uiTokens.shadow.knob};
+    ${root}:not([data-readonly]):has(${control}:hover:not(:disabled):not(:focus-visible)) ${thumb} {
+      box-shadow:
+        0 0 0 4px ${uiTokens.state.hover},
+        ${uiTokens.shadow.knob};
     }
   }
   ${root}:has(${control}:active:not(:disabled):not(:focus-visible)) ${thumb} {
@@ -136,6 +138,12 @@ export const sliderStyles = css`
     font-variant-numeric: tabular-nums;
     line-height: 1;
     text-align: end;
+  }
+  @media (pointer: coarse) {
+    ${control},
+    ${value} {
+      height: ${uiTokens.control.large};
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     ${thumb} {

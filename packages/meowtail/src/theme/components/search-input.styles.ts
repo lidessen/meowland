@@ -64,4 +64,10 @@ export const searchInputStyles = css`
     color: inherit;
     cursor: not-allowed;
   }
+  @media (pointer: coarse) {
+    ${searchInputPartRefs.control} {
+      min-height: calc(${uiTokens.control.large} - 2px);
+      font-size: ${uiTokens.type.touchField};
+    }
+  }
 `;

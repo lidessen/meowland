@@ -34,6 +34,7 @@ const select = selectorForPart(selectPartRefs.root);
 const choice = selectorForPart(choiceSelectPartRefs.trigger);
 const search = selectorForPart(searchInputPartRefs.root);
 const number = selectorForPart(numberInputPartRefs.root);
+const numberControl = selectorForPart(numberInputPartRefs.control);
 const suggest = `:is(${selectorForPart(autocompletePartRefs.input)}, ${selectorForPart(comboboxPartRefs.input)}, ${selectorForPart(comboboxPartRefs.native)})`;
 const tokens = selectorForPart(tokenInputPartRefs.control);
 
@@ -44,8 +45,8 @@ const singleLine = `:where(${input}, ${select}:not([multiple]):is(:not([size]), 
 const focused = `:where(${input}:focus-visible, ${textarea}:focus-visible, ${select}:focus-visible, ${choice}:focus-visible, ${choice}[aria-expanded="true"], ${search}:focus-within, ${number}:focus-within, ${suggest}:focus-visible, ${tokens}:has(> input:focus-visible))`;
 const invalid = `:where(${input}[aria-invalid="true"], ${textarea}[aria-invalid="true"], ${select}[aria-invalid="true"], ${choice}[aria-invalid="true"], ${search}:has([aria-invalid="true"]), ${number}:has([aria-invalid="true"]), ${suggest}[aria-invalid="true"], ${tokens}:has(input[aria-invalid="true"]))`;
 /* Read-only text stays at full contrast; only the surface steps back. */
-const readOnly = `:where(${input}[readonly], ${textarea}[readonly], ${search}:has([readonly]), ${number}:has([readonly]), ${suggest}[readonly])`;
-const disabled = `:where(${input}:disabled, ${textarea}:disabled, ${select}:disabled, ${choice}:disabled, ${search}:has(:disabled), ${number}:has(:disabled), ${suggest}:disabled, ${tokens}:has(input:disabled))`;
+const readOnly = `:where(${input}[readonly], ${textarea}[readonly], ${select}[data-readonly], ${search}:has([readonly]), ${number}:has([readonly]), ${suggest}[readonly])`;
+const disabled = `:where(${input}:disabled, ${textarea}:disabled, ${select}:disabled, ${choice}:disabled, ${search}:has(:disabled), ${number}:has(${numberControl}:disabled), ${suggest}:disabled, ${tokens}:has(input:disabled))`;
 
 export const fieldSurfaceStyles = css`
   ${surfaces} {

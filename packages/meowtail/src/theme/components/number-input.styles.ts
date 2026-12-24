@@ -83,6 +83,15 @@ export const numberInputStyles = css`
     cursor: not-allowed;
     color: inherit;
   }
+  ${root}[data-readonly] ${stepper}:disabled {
+    color: ${uiTokens.ink.tertiary};
+  }
+  @media (pointer: coarse) {
+    ${stepper} {
+      width: ${uiTokens.control.large};
+      height: ${uiTokens.control.large};
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     ${stepper} {
       transition: none;

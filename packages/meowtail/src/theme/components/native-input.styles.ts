@@ -41,6 +41,8 @@ export const nativeInputStyles = css`
     background-position: right 10px center;
     background-size: 14px 14px;
     background-repeat: no-repeat;
+  }
+  :where(${selectPartRefs.root}:not([multiple]):is(:not([size]), [size="0"], [size="1"]):not(:disabled)) {
     cursor: pointer;
   }
   :where(${selectPartRefs.root}:dir(rtl):not([multiple]):is(:not([size]), [size="0"], [size="1"])) {
@@ -48,10 +50,14 @@ export const nativeInputStyles = css`
   }
   :where(${selectPartRefs.root}[data-readonly]) {
     background-image: none;
+  }
+  :where(${selectPartRefs.root}[data-readonly]:not(:disabled)) {
     cursor: default;
   }
   :where(${selectPartRefs.root}:is([multiple], [size]:not([size="0"]):not([size="1"]))) {
     padding: ${uiTokens.space.group};
+  }
+  :where(${selectPartRefs.root}:is([multiple], [size]:not([size="0"]):not([size="1"])):not(:focus-visible)) {
     box-shadow: none;
   }
   :where(${selectPartRefs.root}:is([multiple], [size]:not([size="0"]):not([size="1"]))) option {

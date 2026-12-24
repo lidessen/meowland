@@ -17,8 +17,9 @@ fixtures are not registered and are not product components.
 
 ## Ongoing implementation reference
 
-Use the Vercel UI SDK (`vercel-labs/ui`, pinned local reference `~/workspaces/vercel-ui` @
-`d85944b9462a77849e8809ce5025a7ef3f87b7eb` / `d85944b9`; earlier contract basis at
+Use the Vercel UI SDK (`vercel-labs/ui`, pinned upstream reference
+[`d85944b9462a77849e8809ce5025a7ef3f87b7eb`](https://github.com/vercel-labs/ui/tree/d85944b9462a77849e8809ce5025a7ef3f87b7eb);
+earlier contract basis at
 `6965fac689a248d9385d23afae296f30ed2e44ac` in [CONTRACT.md](CONTRACT.md) and
 [UI foundations](../../docs/designs/2026-12-01-meowtail-ui-foundations.md)) as an ongoing reference
 for **implementation mechanics, geometry, keyboard/accessibility behavior, interaction contracts,
@@ -28,7 +29,8 @@ state ownership, and structural patterns**.
 themes, token roles, and visual identity stay intact. Do not add runtime dependencies on
 `@ui-sdk/*`; see the [core validation record](../../docs/records/2026-11-27-ui-sdk-core-validation.md).
 
-Track control-by-control reviews, `#2012` baseline measurements, and priority follow-ups in the
+Track control-by-control reviews, `#2012` / `06cfb078` baseline measurements, and priority
+follow-ups in the
 [foundational controls review record](../../docs/records/2026-12-24-meowtail-foundational-controls-review.md).
 Separate code observations from rendered browser facts, and mark behavior not yet observed in a
 real browser explicitly as unverified.

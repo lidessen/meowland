@@ -17,4 +17,4 @@ generated API references live in each package and in [`apps/docs`](../apps/docs/
   - [Local releasing](releasing.md)
   - [Local migration receipt](local-migration-receipt.md)
 - **Historical receipts (`records/`)** — dated implementation, audit, and publication records.
-  - [Foundational controls review (`f4f165fb`)](records/2026-12-24-meowtail-foundational-controls-review.md) — ongoing Vercel UI SDK implementation-reference baseline (`#2012` Tabs facts, 7 foundational control reviews, catalog queue).
+  - [Foundational controls review (`f4f165fb`)](records/2026-12-24-meowtail-foundational-controls-review.md) — ongoing Vercel UI SDK implementation-reference baseline (`#2012` / `06cfb078` browser facts, 7 foundational control reviews, Tabs shipped in `857b4623` with one open replay follow-up, catalog queue).

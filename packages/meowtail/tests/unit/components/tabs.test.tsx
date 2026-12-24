@@ -281,3 +281,44 @@ test("an authored id connects parts in reverse order and rejected changes leave 
   }
   expect(controller.focus("first")).toBe(false);
 });
+
+test("keyboard navigation skips custom-rendered disabled tabs and leaves canceled selection in place", async () => {
+  const changes: string[] = [];
+  const mounted = mountComponent(
+    <Tabs
+      onValueChange={(next, details) => {
+        changes.push(next);
+        details.cancel();
+      }}
+    >
+      <TabsList aria-label="Views">
+        <TabsTab value="first">First</TabsTab>
+        <TabsTab value="locked" disabled render={(props) => <div {...props} />}>
+          Locked
+        </TabsTab>
+        <TabsTab value="last">Last</TabsTab>
+      </TabsList>
+    </Tabs>,
+  );
+  try {
+    await Promise.resolve();
+    const [first, locked, last] = mounted.host.querySelectorAll<HTMLElement>('[role="tab"]');
+    expect(locked!.getAttribute("aria-disabled")).toBe("true");
+    expect(locked!.hasAttribute("data-disabled")).toBe(true);
+    first!.focus();
+    first!.dispatchEvent(
+      new mounted.host.ownerDocument.defaultView!.KeyboardEvent("keydown", {
+        key: "ArrowRight",
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await Promise.resolve();
+    expect(mounted.host.ownerDocument.activeElement).toBe(last!);
+    expect(last!.tabIndex).toBe(0);
+    expect(first!.getAttribute("aria-selected")).toBe("true");
+    expect(changes).toEqual(["last"]);
+  } finally {
+    mounted.unmount();
+  }
+});

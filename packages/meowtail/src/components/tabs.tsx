@@ -21,6 +21,7 @@ import {
 import { elementId } from "../shared/element-id";
 import { layoutStyle } from "../shared/layout-style";
 import { containedHost, HostContext, hostEdgeSignal, type HostEdge } from "../shared/host-context";
+import { focusTabInList, observeTabsIndicator, tabKeyTarget } from "./tabs.layout";
 import { tabsCount, tabsIndex } from "./tabs.options";
 export { tabsCount, tabsIndex } from "./tabs.options";
 
@@ -222,8 +223,12 @@ export function Tabs(
     },
     keydown(event) {
       scope.refreshOrder();
-      if (roving.keydown(event) && unwrap(activation) === "automatic" && stop.value !== null)
-        select(stop.value, "arrow-key", event);
+      const tab = tabKeyTarget(event, roving.available(), state.orientation.value);
+      if (!tab) return;
+      event.preventDefault();
+      stop.value = tab.key;
+      focusTabInList(tab.el);
+      if (unwrap(activation) === "automatic") select(tab.key, "arrow-key", event);
     },
     select,
   };
@@ -307,7 +312,12 @@ export function TabsIndicator({ render, ref, ...props }: TabsPartProps) {
     hidden: deferStaticAttribute(
       derived(() => !scope.tabs.value.some((tab) => tab.value === scope.state.value.value)),
     ),
-    ref: [composePartRef(scope.parts.indicator), ref],
+    ref: [
+      composePartRef(scope.parts.indicator),
+      (element: HTMLElement) =>
+        observeTabsIndicator(element, () => scope.tabs.value.flatMap((tab) => tab.element ?? [])),
+      ref,
+    ],
   };
   return render ? render(bindings, scope.state) : <span {...bindings} />;
 }

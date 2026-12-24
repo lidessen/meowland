@@ -1,7 +1,6 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 import type { Tabs } from "../../components/tabs";
-import { tabsCount, tabsIndex } from "../../components/tabs.options";
 import { ui } from "../utilities";
 const tabsPartRefs = parts<typeof Tabs>("tabs");
 export const tabsStyles = css`
@@ -11,45 +10,52 @@ export const tabsStyles = css`
     font-size: ${uiTokens.type.body};
   }
   ${tabsPartRefs.list} {
+    --tabs-edge-color: ${uiTokens.accent.base};
+    --tabs-edge-size: 2px;
     position: relative;
-    display: grid;
-    grid-template-columns: repeat(${tabsCount}, minmax(0, 1fr));
-    /* Navigation tabs sit open on a shared baseline rather than inside a boxed track. */
+    display: flex;
+    /* Navigation tabs sit open on a shared baseline. */
     width: fit-content;
     max-width: 100%;
+    box-sizing: border-box;
     padding: 0;
-    border-bottom: ${uiTokens.line.width} solid ${uiTokens.line.divider};
+    overflow: auto;
+    border-block-end: ${uiTokens.line.width} solid ${uiTokens.line.divider};
     background: transparent;
+  }
+  ${tabsPartRefs.list}[data-orientation="vertical"] {
+    flex-direction: column;
+    border-block-end: 0;
+    border-inline-start: ${uiTokens.line.width} solid ${uiTokens.line.divider};
   }
   ${tabsPartRefs.indicator} {
     position: absolute;
     z-index: 1;
-    inset-block: auto calc(-1 * ${uiTokens.line.width});
-    inset-inline-start: 0;
-    width: calc(100% / ${tabsCount});
-    height: 2px;
+    top: 0;
+    left: 0;
+    width: var(--tabs-indicator-width);
+    height: var(--tabs-edge-size);
     border-radius: ${uiTokens.radius.full};
-    background: ${uiTokens.accent.base};
-    transform: translateX(calc(${tabsIndex} * 100%));
+    background: var(--tabs-edge-color);
+    transform: translate(
+      var(--tabs-indicator-x),
+      calc(var(--tabs-indicator-y) + var(--tabs-indicator-height) - var(--tabs-edge-size))
+    );
     transition: transform ${uiTokens.motion.settle} ${uiTokens.motion.ease};
     pointer-events: none;
   }
-  ${tabsPartRefs.indicator}:dir(rtl) {
-    transform: translateX(calc(${tabsIndex} * -100%));
-  }
-  ${tabsPartRefs.list}[data-orientation="vertical"] {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: repeat(${tabsCount}, minmax(0, 1fr));
-    border-bottom: 0;
-    border-inline-start: ${uiTokens.line.width} solid ${uiTokens.line.divider};
-  }
   ${tabsPartRefs.list}[data-orientation="vertical"] > ${tabsPartRefs.indicator} {
-    inset-inline: calc(-1 * ${uiTokens.line.width}) auto;
-    inset-block: 0 auto;
-    width: 2px;
-    height: calc(100% / ${tabsCount});
-    transform: translateY(calc(${tabsIndex} * 100%));
+    width: var(--tabs-edge-size);
+    height: var(--tabs-indicator-height);
+    transform: translate(var(--tabs-indicator-x), var(--tabs-indicator-y));
   }
+  ${tabsPartRefs.list}[data-orientation="vertical"]:dir(rtl) > ${tabsPartRefs.indicator} {
+    transform: translate(
+      calc(var(--tabs-indicator-x) + var(--tabs-indicator-width) - var(--tabs-edge-size)),
+      var(--tabs-indicator-y)
+    );
+  }
+  ${tabsPartRefs.indicator}:not([data-measured]),
   ${tabsPartRefs.indicator}[hidden] {
     display: none;
   }
@@ -59,7 +65,7 @@ export const tabsStyles = css`
     align-items: center;
     justify-content: center;
     gap: 6px;
-    min-width: 0;
+    flex: 0 0 auto;
     box-sizing: border-box;
     min-height: ${uiTokens.control.regular};
     padding: 0 14px;
@@ -70,8 +76,6 @@ export const tabsStyles = css`
     font: inherit;
     font-weight: ${uiTokens.type.weight.regular};
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
     cursor: pointer;
     transition:
       color ${uiTokens.motion.response} ${uiTokens.motion.ease},
@@ -81,22 +85,40 @@ export const tabsStyles = css`
   ${tabsPartRefs.tab}[aria-selected="true"] {
     color: ${uiTokens.ink.primary};
   }
+  ${tabsPartRefs.tab}[aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--tabs-edge-size);
+    border-radius: ${uiTokens.radius.full};
+    background: var(--tabs-edge-color);
+    pointer-events: none;
+  }
+  ${tabsPartRefs.list}[data-orientation="vertical"] ${tabsPartRefs.tab}[aria-selected="true"]::after {
+    inset-block: 0;
+    inset-inline: 0 auto;
+    width: var(--tabs-edge-size);
+    height: auto;
+  }
+  ${tabsPartRefs.list}:has(> ${tabsPartRefs.indicator}[data-measured]:not([hidden])) ${tabsPartRefs.tab}[aria-selected="true"]::after {
+    content: none;
+  }
   @media (hover: hover) {
-    ${tabsPartRefs.tab}:hover:not(:disabled, [aria-selected="true"]) {
+    ${tabsPartRefs.tab}:hover:not(:disabled, [aria-disabled="true"], [aria-selected="true"]) {
       color: ${uiTokens.ink.primary};
       box-shadow: inset 0 -1px 0 ${uiTokens.line.controlHover};
     }
-    ${tabsPartRefs.list}[data-orientation="vertical"] > ${tabsPartRefs.tab}:hover:not(:disabled, [aria-selected="true"]) {
+    ${tabsPartRefs.list}[data-orientation="vertical"] > ${tabsPartRefs.tab}:hover:not(:disabled, [aria-disabled="true"], [aria-selected="true"]) {
       box-shadow: inset 1px 0 0 ${uiTokens.line.controlHover};
     }
-    ${tabsPartRefs.list}[data-orientation="vertical"]:dir(rtl) > ${tabsPartRefs.tab}:hover:not(:disabled, [aria-selected="true"]) {
+    ${tabsPartRefs.list}[data-orientation="vertical"]:dir(rtl) > ${tabsPartRefs.tab}:hover:not(:disabled, [aria-disabled="true"], [aria-selected="true"]) {
       box-shadow: inset -1px 0 0 ${uiTokens.line.controlHover};
     }
   }
-  ${tabsPartRefs.tab}:active:not(:disabled) {
+  ${tabsPartRefs.tab}:active:not(:disabled, [aria-disabled="true"]) {
     background: ${uiTokens.state.hover};
   }
-  ${tabsPartRefs.tab}:disabled {
+  ${tabsPartRefs.tab}:is(:disabled, [aria-disabled="true"]) {
     color: ${uiTokens.ink.tertiary};
     opacity: 0.6;
     cursor: not-allowed;
@@ -106,7 +128,7 @@ export const tabsStyles = css`
     ${ui.focus.inset}
   }
   ${tabsPartRefs.tab}:focus-visible {
-    outline-offset: -2px;
+    outline-offset: calc(-2px - var(--tabs-edge-size));
   }
   ${tabsPartRefs.panel} {
     --host-inset-block: ${uiTokens.space.section};
@@ -119,12 +141,17 @@ export const tabsStyles = css`
   }
   @media (pointer: coarse) {
     ${tabsPartRefs.tab} {
+      min-width: 44px;
       min-height: 44px;
     }
   }
   @media (forced-colors: active) {
-    ${tabsPartRefs.indicator} {
-      background: Highlight;
+    ${tabsPartRefs.list} {
+      --tabs-edge-color: Highlight;
+    }
+    ${tabsPartRefs.indicator},
+    ${tabsPartRefs.tab}[aria-selected="true"]::after {
+      forced-color-adjust: none;
     }
     ${tabsPartRefs.tab}[aria-selected="true"] {
       color: Highlight;

@@ -33,7 +33,7 @@ export const menuStyles = css`
     background: transparent;
     color: inherit;
     font: inherit;
-    text-align: left;
+    text-align: start;
     cursor: pointer;
     transition: background-color ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }

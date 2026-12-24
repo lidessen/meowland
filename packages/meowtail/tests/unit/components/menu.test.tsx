@@ -16,6 +16,8 @@ import {
   MenuSubTrigger,
   MenuSubContent,
 } from "../../../src/components/menu";
+import { Toolbar, ToolbarItem } from "../../../src/components/toolbar";
+import { defineMeowtailTheme } from "../../../src/theme";
 import { createMeowtail } from "../../../src/registry/factory";
 import { checkSsrPurity } from "../pattern-kit";
 import { mountComponent } from "./mount";
@@ -569,4 +571,51 @@ test("an aborted open request closes the menu and settles as aborted", async () 
   } finally {
     view.unmount();
   }
+});
+
+test("a menu inside a toolbar roves its own items and Escape returns to the toolbar trigger", async () => {
+  const view = mountComponent(
+    <Toolbar aria-label="Document actions">
+      <ToolbarItem id="toolbar-act">Save</ToolbarItem>
+      <Menu id="document-menu">
+        <MenuTrigger id="document-trigger">Document</MenuTrigger>
+        <MenuContent id="document-content">
+          <MenuItem id="document-rename">Rename</MenuItem>
+          <MenuItem id="document-duplicate">Duplicate</MenuItem>
+        </MenuContent>
+      </Menu>
+    </Toolbar>,
+    createRuntime(),
+    { popover: true },
+  );
+  try {
+    const document = view.host.ownerDocument;
+    const trigger = document.getElementById("document-trigger")!;
+    trigger.focus();
+    trigger.click();
+    await Promise.resolve();
+    // Menu items rove the menu surface, not the toolbar's actions.
+    expect(press(document.getElementById("document-rename")!, "ArrowDown")).toBe(true);
+    expect(document.activeElement?.id).toBe("document-duplicate");
+    // Escape closes the menu and hands focus back to the trigger inside the toolbar.
+    expect(press(document.activeElement!, "Escape")).toBe(true);
+    await Promise.resolve();
+    expect(document.activeElement?.id).toBe("document-trigger");
+    expect(trigger.getAttribute("tabindex")).toBe("0");
+    // The toolbar's arrows keep moving along its own actions afterwards.
+    expect(press(trigger, "ArrowRight")).toBe(true);
+    expect(document.activeElement?.id).toBe("toolbar-act");
+  } finally {
+    view.unmount();
+  }
+});
+
+test("menu styles align item text with the reading direction and keep shortcut hints intact", () => {
+  const css = defineMeowtailTheme().cssText;
+  // Logical start alignment keeps labels beside their icon when the menu inherits RTL.
+  expect(/\[data-slot="menu-item"\][^{}]*\{[^}]*text-align: start;/.test(css)).toBe(true);
+  // Long labels truncate inside the row instead of pushing shortcut hints out of the panel.
+  expect(/\[data-slot="menu-label"\][^{}]*\{[^}]*min-width: 0;/.test(css)).toBe(true);
+  expect(/\[data-slot="menu-label"\][^{}]*\{[^}]*text-overflow: ellipsis;/.test(css)).toBe(true);
+  expect(/\[data-slot="menu-shortcut"\][^{}]*\{[^}]*white-space: nowrap;/.test(css)).toBe(true);
 });

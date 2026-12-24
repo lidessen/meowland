@@ -26,11 +26,14 @@ export const segmentedControlStyles = css`
     border-radius: calc(${uiTokens.radius.controlSmall} + ${uiTokens.control.trackInset});
     background: ${uiTokens.surface.fill};
     box-shadow: inset 0 0 0 ${uiTokens.line.width} ${uiTokens.line.divider};
+    /* Pills that cannot fit their host scroll inside the track instead of overlapping it. */
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
   }
   ${part.item} {
     position: relative;
-    flex: 1 1 auto;
-    min-width: 0;
+    /* Spare space is shared equally, but a pill never shrinks under its own label. */
+    flex: 1 0 auto;
     cursor: pointer;
   }
   :where(${part.item}[data-readonly]) {
@@ -38,6 +41,7 @@ export const segmentedControlStyles = css`
   }
   ${part.item} > input {
     position: absolute;
+    inset: 0;
     opacity: 0;
     width: 100%;
     height: 100%;
@@ -48,7 +52,16 @@ export const segmentedControlStyles = css`
     display: block;
     box-sizing: border-box;
     min-height: calc(${uiTokens.control.regular} - 2 * ${uiTokens.control.trackInset});
-    padding: 4px 12px;
+    /* Block padding completes the control height around the line box, so the track lands on the
+       shared ladder (36px regular, 32px compact) and the label stays on the vertical center. */
+    padding: calc(
+        (
+            ${uiTokens.control.regular} - 2 * ${uiTokens.control.trackInset} -
+              ${uiTokens.type.line.body}
+          ) /
+          2
+      )
+      12px;
     border-radius: ${uiTokens.radius.controlSmall};
     text-align: center;
     font: ${uiTokens.type.weight.medium} ${uiTokens.type.body} / ${uiTokens.type.line.body}
@@ -92,6 +105,18 @@ export const segmentedControlStyles = css`
     color: ${uiTokens.ink.tertiary};
     font-variant-numeric: tabular-nums;
     font-weight: ${uiTokens.type.weight.regular};
+  }
+  /* A finger gets the large control height on the same ladder as fields and tabs, and every
+     pill carries the full height as its touch target rather than sitting inside the inset. */
+  @media (pointer: coarse) {
+    ${part.list} {
+      padding-block: 0;
+    }
+    ${part.itemContent} {
+      min-width: 44px;
+      min-height: ${uiTokens.control.large};
+      padding-block: calc(((${uiTokens.control.large}) - ${uiTokens.type.line.body}) / 2);
+    }
   }
   @media (forced-colors: active) {
     ${part.list} {

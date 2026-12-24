@@ -235,7 +235,7 @@ export function mountFoundationalFormControls({
           <NativeSelectOption value="gamma">Gamma</NativeSelectOption>
         </NativeSelect>
 
-        <Slider defaultValue={40} readOnly>
+        <Slider defaultValue={30} readOnly>
           <SliderControl aria-label="Read-only volume" />
           <SliderTrack>
             <SliderThumb />

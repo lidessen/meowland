@@ -37,19 +37,29 @@ async function update(page: Page, next: UpdateControls) {
   );
 }
 
+/** Flush queued macrotasks and follow-up microtasks from form.reset() handlers. */
+async function flushResetTasks(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        setTimeout(() => queueMicrotask(resolve), 0);
+      }),
+  );
+}
+
 test("Fieldset and Field propagate labels, live errors, and disabled state across all controls", async ({
   page,
 }) => {
   await mount(page);
 
-  const fieldset = page.getByRole("group", { name: "Workspace preferences" });
+  const fieldset = page.getByRole("group", { name: "Workspace preferences", exact: true });
   await expect(fieldset).toHaveAccessibleDescription("Applies to all fields below.");
 
-  const notes = page.getByRole("textbox", { name: "Notes" });
-  const search = page.getByRole("searchbox", { name: "Search" });
-  const limit = page.getByRole("spinbutton", { name: "Limit" });
-  const volume = page.getByRole("slider", { name: "Volume" });
-  const mode = page.getByRole("combobox", { name: "Mode" });
+  const notes = page.getByRole("textbox", { name: "Notes", exact: true });
+  const search = page.getByRole("searchbox", { name: "Search", exact: true });
+  const limit = page.getByRole("spinbutton", { name: "Limit", exact: true });
+  const volume = page.getByRole("slider", { name: "Volume", exact: true });
+  const mode = page.getByRole("combobox", { name: "Mode", exact: true });
   const all = [
     { locator: notes, desc: "Multiline release summary." },
     { locator: search, desc: "Filter matching records." },
@@ -58,7 +68,6 @@ test("Fieldset and Field propagate labels, live errors, and disabled state acros
     { locator: mode, desc: "Execution profile." },
   ];
 
-  // Edit drafts before toggling live error state.
   await notes.fill("updated notes");
   await search.fill("updated query");
   await limit.fill("24");
@@ -70,7 +79,6 @@ test("Fieldset and Field propagate labels, live errors, and disabled state acros
     await expect(locator).not.toHaveAttribute("aria-invalid", "true");
   }
 
-  // Live error reaches every control without clearing drafts.
   await update(page, { error: "Fix this value." });
   for (const { locator, desc } of all) {
     await expect(locator).toHaveAttribute("aria-invalid", "true");
@@ -80,14 +88,14 @@ test("Fieldset and Field propagate labels, live errors, and disabled state acros
   await expect(notes).toHaveValue("updated notes");
   await expect(search).toHaveValue("updated query");
   await expect(limit).toHaveValue("24");
+  await expect(volume).toHaveValue("30");
   await expect(mode).toHaveValue("balanced");
 
-  // Ancestor Fieldset disabled propagates natively and removes entries from FormData.
   await update(page, { fieldsetDisabled: true });
   for (const { locator } of all) await expect(locator).toBeDisabled();
   const limitRoot = limit.locator('xpath=ancestor::*[@data-slot="number-input"]');
-  await expect(limitRoot.getByRole("button", { name: "Increase" })).toBeDisabled();
-  await expect(limitRoot.getByRole("button", { name: "Decrease" })).toBeDisabled();
+  await expect(limitRoot.getByRole("button", { name: "Increase", exact: true })).toBeDisabled();
+  await expect(limitRoot.getByRole("button", { name: "Decrease", exact: true })).toBeDisabled();
 
   const entries = await page
     .locator("#controls-form")
@@ -99,10 +107,10 @@ test("single-line controls share outer height across schemes and densities while
   page,
 }) => {
   await mount(page, { scheme: "light", density: "comfortable" });
-  const search = page.getByRole("searchbox", { name: "Search" });
-  const limit = page.getByRole("spinbutton", { name: "Limit" });
-  const mode = page.getByRole("combobox", { name: "Mode" });
-  const notes = page.getByRole("textbox", { name: "Notes" });
+  const search = page.getByRole("searchbox", { name: "Search", exact: true });
+  const limit = page.getByRole("spinbutton", { name: "Limit", exact: true });
+  const mode = page.getByRole("combobox", { name: "Mode", exact: true });
+  const notes = page.getByRole("textbox", { name: "Notes", exact: true });
 
   await notes.fill("kept draft");
   await search.fill("kept query");
@@ -136,33 +144,29 @@ test("NumberInput, Slider, and NativeSelect keep a write made immediately after 
 }) => {
   await mount(page);
   await update(page, { resetThenWrite: true });
-  await page.waitForTimeout(50);
+  await flushResetTasks(page);
 
-  await expect(page.getByRole("spinbutton", { name: "Limit" })).toHaveValue("77");
-  await expect(page.getByRole("slider", { name: "Volume" })).toHaveValue("80");
-  await expect(page.getByRole("combobox", { name: "Mode" })).toHaveValue("thorough");
+  await expect(page.getByRole("spinbutton", { name: "Limit", exact: true })).toHaveValue("77");
+  await expect(page.getByRole("slider", { name: "Volume", exact: true })).toHaveValue("80");
+  await expect(page.getByRole("combobox", { name: "Mode", exact: true })).toHaveValue("thorough");
 });
-
-// --- Expected-failure bug probes grounded in source at 64151be4 ---
 
 test("Textarea and SearchInput keep a write made immediately after form.reset()", async ({
   page,
 }) => {
-  // Known bug at 64151be4: src/internal/text-control.ts installs its own setTimeout reset handler
-  // instead of using bindFormReset with a revision check, so delayed resets overwrite newer writes.
-  test.fail();
   await mount(page);
   await update(page, { resetThenWrite: true });
-  await page.waitForTimeout(50);
+  await flushResetTasks(page);
 
-  await expect(page.getByRole("textbox", { name: "Notes" })).toHaveValue("after-reset");
-  await expect(page.getByRole("searchbox", { name: "Search" })).toHaveValue("after-reset");
+  await expect(page.getByRole("textbox", { name: "Notes", exact: true })).toHaveValue(
+    "after-reset",
+  );
+  await expect(page.getByRole("searchbox", { name: "Search", exact: true })).toHaveValue(
+    "after-reset",
+  );
 });
 
 test("readOnly NumberInput with steppers keeps read-only contrast and cursor", async ({ page }) => {
-  // Known bug at 64151be4: NumberInputDecrement/Increment receive native disabled under readOnly,
-  // matching :has(:disabled) in field-surface.styles.ts (after :has([readonly])).
-  test.fail();
   await mount(page);
   const styles = await page.evaluate(() => {
     const read = (el: Element | null) => {
@@ -177,12 +181,11 @@ test("readOnly NumberInput with steppers keeps read-only contrast and cursor", a
   });
 
   expect(styles.roNumber.color).toBe(styles.roTextarea.color);
+  expect(styles.roNumber.borderColor).toBe(styles.roTextarea.borderColor);
   expect(styles.roNumber.cursor).not.toBe("not-allowed");
 });
 
 test("readOnly NativeSelect uses the read-only field surface", async ({ page }) => {
-  // Known bug at 64151be4: field-surface.styles.ts readOnly selector omits NativeSelect [data-readonly].
-  test.fail();
   await mount(page);
   const styles = await page.evaluate(() => {
     const read = (selector: string) => {
@@ -200,62 +203,58 @@ test("readOnly NativeSelect uses the read-only field surface", async ({ page }) 
 });
 
 test("disabled single-line NativeSelect shows not-allowed cursor", async ({ page }) => {
-  // Known bug at 64151be4: nativeInputStyles mounts after fieldSurfaceStyles in theme/index.ts;
-  // zero-specificity cursor: pointer overrides :disabled cursor: not-allowed.
-  test.fail();
   await mount(page);
   const cursor = await page
-    .getByRole("combobox", { name: "Disabled mode" })
+    .getByRole("combobox", { name: "Disabled mode", exact: true })
     .evaluate((el) => getComputedStyle(el).cursor);
   expect(cursor).toBe("not-allowed");
 });
 
 test("multiple NativeSelect keeps a visible focus ring on keyboard focus", async ({ page }) => {
-  // Known bug at 64151be4: nativeInputStyles mounts after fieldSurfaceStyles in theme/index.ts;
-  // zero-specificity box-shadow: none wipes out the focus ring on multiple/size>1 selects.
-  test.fail();
   await mount(page);
   await page.locator("#before-multiple").focus();
   await page.keyboard.press("Tab");
-  const multiple = page.getByRole("listbox", { name: "Multiple modes" });
+  const multiple = page.getByRole("listbox", { name: "Multiple modes", exact: true });
   await expect(multiple).toBeFocused();
   const boxShadow = await multiple.evaluate((el) => getComputedStyle(el).boxShadow);
   expect(boxShadow).not.toBe("none");
 });
 
-test("readOnly Slider is visually distinguishable from an editable Slider", async ({ page }) => {
-  // Known bug at 64151be4: slider.styles.ts defines no [data-readonly] or [aria-readonly="true"] rule.
-  test.fail();
+test("readOnly Slider is visually distinguishable from an editable Slider at the same value", async ({
+  page,
+}) => {
   await mount(page);
   const styles = await page.evaluate(() => {
-    const read = (label: string) => {
-      const control = document.querySelector<HTMLInputElement>(
-        `[aria-label="${label}"], [name="${label}"]`,
-      )!;
+    const read = (selector: string) => {
+      const control = document.querySelector<HTMLInputElement>(selector)!;
       const root = control.closest('[data-slot="slider"]')!;
       const track = root.querySelector('[data-slot="slider-track"]')!;
+      const thumb = root.querySelector('[data-slot="slider-thumb"]')!;
       return {
+        value: control.value,
         cursor: getComputedStyle(control).cursor,
         trackBackground: getComputedStyle(track).backgroundImage,
+        thumbBoxShadow: getComputedStyle(thumb).boxShadow,
       };
     };
     return {
-      editable: read("volume"),
-      readOnly: read("Read-only volume"),
+      editable: read('[name="volume"]'),
+      readOnly: read('[aria-label="Read-only volume"]'),
     };
   });
 
+  expect(styles.editable.value).toBe("30");
+  expect(styles.readOnly.value).toBe("30");
   expect(
     styles.readOnly.cursor !== styles.editable.cursor ||
-      styles.readOnly.trackBackground !== styles.editable.trackBackground,
+      styles.readOnly.trackBackground !== styles.editable.trackBackground ||
+      styles.readOnly.thumbBoxShadow !== styles.editable.thumbBoxShadow,
   ).toBe(true);
 });
 
 test("Slider thumb shows a visible hover change", async ({ page }) => {
-  // Known bug at 64151be4: slider.styles.ts hover rule repeats the resting uiTokens.shadow.knob.
-  test.fail();
   await mount(page);
-  const volume = page.getByRole("slider", { name: "Volume" });
+  const volume = page.getByRole("slider", { name: "Volume", exact: true });
   const readThumb = () =>
     volume.evaluate((el) => {
       const thumb = el
@@ -266,8 +265,7 @@ test("Slider thumb shows a visible hover change", async ({ page }) => {
     });
   const before = await readThumb();
   await volume.hover();
-  const after = await readThumb();
-  expect(after).not.toBe(before);
+  await expect.poll(readThumb, { timeout: 1000 }).not.toBe(before);
 });
 
 test.describe("coarse pointer", () => {
@@ -312,10 +310,6 @@ test.describe("coarse pointer", () => {
   test("SearchInput control, NumberInput steppers, and Slider control meet coarse-pointer targets", async ({
     page,
   }) => {
-    // Known gaps at 64151be4: search-input.styles.ts hardcodes body font (14px, not inherited
-    // 16px touchField) and control min-height at regular - 2px; number-input.styles.ts leaves
-    // steppers at 28px; slider.styles.ts has no @media (pointer: coarse) rule.
-    test.fail();
     await mount(page);
     const metrics = await page.evaluate(() => {
       const h = (el: Element | null) => el?.getBoundingClientRect().height ?? 0;

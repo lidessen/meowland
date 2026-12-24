@@ -3,6 +3,7 @@ import { derived, signal, unwrap } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
 import { bindAgentActions } from "./agent-actions";
 import { defineController } from "./controller";
+import { bindFormReset } from "./native-form";
 import { activeElementInRoot } from "../shared/dom-root";
 import { createChangeDetails } from "../shared/change-details";
 import type {
@@ -64,6 +65,7 @@ export function createTextControl(
     }),
   );
   let element: HTMLInputElement | HTMLTextAreaElement | undefined;
+  let revision = 0;
   let keyboard: KeyboardEvent | undefined;
   const composition = signal<string | null>(null);
   let finishedComposition: string | undefined;
@@ -92,6 +94,7 @@ export function createTextControl(
     const details = createChangeDetails(reason, event, source);
     onValueChange?.(next, details);
     if (details.canceled) return false;
+    revision++;
     if (!controlled) local.value = next;
     return true;
   };
@@ -188,32 +191,23 @@ export function createTextControl(
           clear: () => request("", "imperative", undefined, "agent"),
           focus: mountBinding.focus,
         });
-        let alive = true;
-        let resetRoot: Node | undefined;
-        let resetTimer: ReturnType<typeof setTimeout> | undefined;
-        const reset = (event: Event) => {
-          if (event.target !== control.form) return;
-          clearTimeout(resetTimer);
-          resetTimer = setTimeout(() => {
-            if (!alive || event.defaultPrevented) return;
+        const releaseReset = bindFormReset(
+          control,
+          () => revision,
+          (superseded) => {
+            if (element !== control || superseded) return;
             if (!controlled) local.value = initial;
             composition.value = null;
             finishedComposition = undefined;
             selection = undefined;
             keyboard = undefined;
             control.value = state.value.value;
-          }, 0);
-        };
+          },
+          { defer: "task" },
+        );
         control.defaultValue = controlled ? state.value.value : initial;
-        queueMicrotask(() => {
-          if (!alive) return;
-          resetRoot = control.getRootNode();
-          resetRoot.addEventListener("reset", reset, true);
-        });
         return () => {
-          alive = false;
-          clearTimeout(resetTimer);
-          resetRoot?.removeEventListener("reset", reset, true);
+          releaseReset();
           release?.();
           if (element === control) element = undefined;
         };

@@ -810,3 +810,63 @@ test("document head observer and window resize listener are shared and indicator
     harness.cleanup();
   }
 });
+
+test("TabsList updates --tabs-count and --tabs-index without wiping imperative inline styles", async () => {
+  const cases: { name: string; style: Props["style"]; expectedHost?: [string, string] }[] = [
+    { name: "undefined", style: undefined },
+    { name: "object", style: { borderTopWidth: "1px" }, expectedHost: ["border-top-width", "1px"] },
+    { name: "string", style: "padding-inline: 8px", expectedHost: ["padding-inline", "8px"] },
+  ];
+
+  for (const entry of cases) {
+    const value = signal("profile");
+    const items = signal(["profile", "notifications", "api-keys"]);
+    const mounted = mountComponent(
+      <Tabs value={value}>
+        <TabsList aria-label="Views" style={entry.style}>
+          {items.value.map((item) => (
+            <TabsTab value={item}>{item}</TabsTab>
+          ))}
+        </TabsList>
+      </Tabs>,
+    );
+    try {
+      await Promise.resolve();
+      await Promise.resolve();
+      const list = mounted.host.querySelector('[role="tablist"]') as HTMLElement;
+      expect(list.style.getPropertyValue("--tabs-count")).toBe("3");
+      expect(list.style.getPropertyValue("--tabs-index")).toBe("0");
+      if (entry.expectedHost) {
+        expect(list.style.getPropertyValue(entry.expectedHost[0])).toBe(entry.expectedHost[1]);
+      }
+
+      list.style.width = "320px";
+      list.style.gap = "12px";
+
+      value.value = "api-keys";
+      await Promise.resolve();
+      expect(list.style.getPropertyValue("--tabs-index")).toBe("2");
+      expect(list.style.getPropertyValue("--tabs-count")).toBe("3");
+      expect(list.style.width).toBe("320px");
+      expect(list.style.gap).toBe("12px");
+      if (entry.expectedHost) {
+        expect(list.style.getPropertyValue(entry.expectedHost[0])).toBe(entry.expectedHost[1]);
+      }
+    } finally {
+      mounted.unmount();
+      await Promise.resolve();
+    }
+
+    const html = createWebRenderer(createRuntime()).renderToHtml(
+      <Tabs value="api-keys">
+        <TabsList aria-label="Views" style={entry.style}>
+          <TabsTab value="profile">Profile</TabsTab>
+          <TabsTab value="notifications">Notification preferences</TabsTab>
+          <TabsTab value="api-keys">API keys</TabsTab>
+        </TabsList>
+      </Tabs>,
+    );
+    expect(html).toContain("--tabs-count:3");
+    expect(html).toContain("--tabs-index:2");
+  }
+});

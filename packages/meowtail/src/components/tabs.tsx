@@ -7,7 +7,14 @@ import {
   type Context,
   type Props,
 } from "meowjsx";
-import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
+import {
+  derived,
+  isSignal,
+  signal,
+  unwrap,
+  type MaybeSignal,
+  type ReadableSignal,
+} from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
 import { createRovingFocus, type FocusItem } from "../behaviors";
 import { defineController } from "../internal/controller";
@@ -302,17 +309,41 @@ Tabs.meta = {
 /** Supplies the accessible name and orientation for the tab buttons. */
 export function TabsList({ render, ref, ...props }: TabsPartProps) {
   const scope = useTabs();
-  const style = deferStaticAttribute(
-    derived(() =>
-      layoutStyle(unwrap(props.style), {
-        [tabsCount.name]: Math.max(1, scope.tabs.value.length),
-        [tabsIndex.name]: Math.max(
-          0,
-          scope.tabs.value.findIndex((tab) => tab.value === scope.state.value.value),
-        ),
-      }),
+  const count = derived(() => Math.max(1, scope.tabs.value.length));
+  const index = derived(() =>
+    Math.max(
+      0,
+      scope.tabs.value.findIndex((tab) => tab.value === scope.state.value.value),
     ),
   );
+  const hostStyle = props.style;
+  const updateTokensDirectly = typeof hostStyle === "string";
+  // Per-property signals let meowjsx/web call setProperty for --tabs-count / --tabs-index
+  // without resetting style.cssText and wiping imperative inline styles on the tablist.
+  const styleRecord =
+    hostStyle && typeof hostStyle === "object" && !Array.isArray(hostStyle) && !isSignal(hostStyle)
+      ? { ...hostStyle, [tabsCount.name]: count, [tabsIndex.name]: index }
+      : { [tabsCount.name]: count, [tabsIndex.name]: index };
+  const style = isSignal(hostStyle)
+    ? deferStaticAttribute(
+        derived(() =>
+          layoutStyle(unwrap(hostStyle), {
+            [tabsCount.name]: count.value,
+            [tabsIndex.name]: index.value,
+          }),
+        ),
+      )
+    : deferStaticAttribute({
+        get value() {
+          return updateTokensDirectly
+            ? layoutStyle(hostStyle, {
+                [tabsCount.name]: count.value,
+                [tabsIndex.name]: index.value,
+              })
+            : styleRecord;
+        },
+        subscribe: () => () => {},
+      });
   const bindings: Props = {
     ...props,
     role: "tablist",
@@ -322,6 +353,12 @@ export function TabsList({ render, ref, ...props }: TabsPartProps) {
     ref: [
       composePartRef(scope.parts.list),
       (element: HTMLElement) => {
+        const stopCount = updateTokensDirectly
+          ? count.subscribe((next) => element.style.setProperty(tabsCount.name, String(next)))
+          : undefined;
+        const stopIndex = updateTokensDirectly
+          ? index.subscribe((next) => element.style.setProperty(tabsIndex.name, String(next)))
+          : undefined;
         const observer = observeTabsList(element, {
           getTabs: () => scope.tabs.value.flatMap((tab) => tab.element ?? []),
           getIndicators: () =>
@@ -333,6 +370,8 @@ export function TabsList({ render, ref, ...props }: TabsPartProps) {
         });
         const releaseObserver = scope.registerListObserver(observer);
         return () => {
+          stopCount?.();
+          stopIndex?.();
           releaseObserver();
           observer.dispose();
         };

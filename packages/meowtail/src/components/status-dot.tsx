@@ -26,16 +26,18 @@ export interface StatusDotProps extends Props, ThemedProps<typeof statusDotOptio
   halo?: MaybeSignal<boolean>;
 }
 
-/** A decorative work-status mark; the owner supplies adjacent accessible text. */
+/** A decorative work-status mark by default; supplying an accessible name exposes the status. */
 export function StatusDot(
   { status = "unknown", size = 8, halo = false, className, style, ref, ...props }: StatusDotProps,
   context: Context<typeof StatusDot>,
 ) {
+  const named = props["aria-label"] !== undefined || props["aria-labelledby"] !== undefined;
   return (
     <span
+      aria-hidden={named ? undefined : "true"}
+      role={named ? "img" : undefined}
       {...props}
       className={className}
-      aria-hidden="true"
       data-status={status}
       data-halo={derived(() => (unwrap(halo) ? "true" : undefined))}
       style={{ ...(typeof style === "object" ? style : null), "--status-dot-size": `${size}px` }}

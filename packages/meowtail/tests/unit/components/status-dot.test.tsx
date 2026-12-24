@@ -39,6 +39,20 @@ test("status dots expose work status independently of variant", () => {
   expect(halo).toContain("10px");
 });
 
+test("status dot stays decorative by default and exposes an accessible name when supplied", () => {
+  const decorative = renderToHtml(<StatusDot status="error" />);
+  expect(decorative).toContain('aria-hidden="true"');
+  expect(decorative).not.toContain("aria-label=");
+  const named = renderToHtml(<StatusDot status="error" role="img" aria-label="Failed" />);
+  expect(named).toContain('role="img"');
+  expect(named).toContain('aria-label="Failed"');
+  expect(named).toContain('data-status="error"');
+  expect(named).not.toContain('aria-hidden="true"');
+  const implicit = renderToHtml(<StatusDot status="success" aria-label="Succeeded" />);
+  expect(implicit).toContain('role="img"');
+  expect(implicit).not.toContain('aria-hidden="true"');
+});
+
 test("status dot updates a live work status without remounting", async () => {
   const dom = new Window();
   for (const key of ["document", "HTMLElement", "Element", "Node"]) {

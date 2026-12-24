@@ -11,6 +11,7 @@ export const avatarStyles = css`
     position: relative;
     display: inline-grid;
     place-items: center;
+    flex: 0 0 auto;
     overflow: hidden;
     box-sizing: border-box;
     width: 32px;

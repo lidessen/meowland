@@ -1,14 +1,16 @@
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
 import { h, type Props, type Context } from "meowjsx";
-import { signal } from "meowjsx/signal";
+import { mapSignal, signal, type MaybeSignal } from "meowjsx/signal";
 
 import { avatarOptions } from "./avatar.options";
 export { avatarOptions } from "./avatar.options";
 
 export interface AvatarProps extends Props, ThemedProps<typeof avatarOptions> {
-  /** Used for initials and the accessible name. */
+  /** Used for initials and the default accessible name. */
   name: string;
-  src?: string;
+  /** Live when a Signal; initials stay visible until the image loads. */
+  src?: MaybeSignal<string | undefined>;
+  /** Overrides the accessible name; an empty string marks the avatar decorative. */
   alt?: string;
   className?: Props["className"];
 }
@@ -26,18 +28,29 @@ export function initialsFromName(name: string): string {
   return `${leading ?? ""}${next ?? ""}`.toUpperCase() || "?";
 }
 
-/** A face or the initials that remain when the image is missing. */
+/** A face or the initials that remain while the image is missing or fails to load. */
 export function Avatar(
   { name, src, alt, className, ...props }: AvatarProps,
   context: Context<typeof Avatar>,
 ) {
-  const failed = signal(false);
+  const state = signal<"loading" | "loaded" | "error">("loading");
+  const decorative = alt === "";
+  let image: HTMLImageElement | undefined;
+  const check = (element: HTMLImageElement) => {
+    if (!element.getAttribute("src")) state.value = "error";
+    else if (!element.complete) state.value = "loading";
+    else state.value = element.naturalWidth > 0 ? "loaded" : "error";
+  };
+  const sync = () => {
+    if (image) check(image);
+  };
   return (
     <span
+      role={decorative ? undefined : "img"}
+      aria-label={decorative ? undefined : alt || name}
+      aria-hidden={decorative ? "true" : undefined}
       {...props}
       className={className}
-      role="img"
-      aria-label={name}
       ref={[context.parts.root, props.ref]}
     >
       <span aria-hidden="true" ref={[context.parts.initials]}>
@@ -46,13 +59,25 @@ export function Avatar(
       {src ? (
         <img
           src={src}
-          alt={alt ?? ""}
-          hidden={failed}
+          alt=""
+          hidden={mapSignal(state, (value) => value !== "loaded")}
           referrerPolicy="no-referrer"
-          onError={() => {
-            failed.value = true;
-          }}
-          ref={[context.parts.image]}
+          onLoad={sync}
+          onError={sync}
+          ref={[
+            context.parts.image,
+            (element: HTMLImageElement) => {
+              image = element;
+              const Observer = element.ownerDocument.defaultView?.MutationObserver;
+              const observer = Observer ? new Observer(sync) : undefined;
+              observer?.observe(element, { attributeFilter: ["src"] });
+              check(element);
+              return () => {
+                image = undefined;
+                observer?.disconnect();
+              };
+            },
+          ]}
         />
       ) : null}
     </span>

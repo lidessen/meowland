@@ -17,8 +17,10 @@ test("one tab indicator follows selection and layout, including RTL and reduced 
     );
   };
   await expect.poll(aligns).toBe(true);
+  const initialWidth = (await list.boundingBox())!.width;
   await notes.click();
   await expect(notes).toHaveAttribute("aria-selected", "true");
+  expect((await list.boundingBox())!.width).toBeCloseTo(initialWidth, 0);
   await expect.poll(aligns).toBe(true);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect.poll(aligns).toBe(true);

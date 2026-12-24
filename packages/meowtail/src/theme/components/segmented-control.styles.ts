@@ -71,7 +71,6 @@ export const segmentedControlStyles = css`
   ${part.item}[data-checked] > ${part.itemContent} {
     background: ${uiTokens.control.thumb};
     color: ${uiTokens.ink.primary};
-    font-weight: ${uiTokens.type.weight.semibold};
     box-shadow: ${uiTokens.shadow.thumb};
   }
   ${part.item}[data-checked]:not([data-disabled], [data-readonly]):active > ${part.itemContent} {

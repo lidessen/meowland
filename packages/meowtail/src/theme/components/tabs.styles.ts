@@ -80,7 +80,6 @@ export const tabsStyles = css`
   }
   ${tabsPartRefs.tab}[aria-selected="true"] {
     color: ${uiTokens.ink.primary};
-    font-weight: ${uiTokens.type.weight.semibold};
   }
   @media (hover: hover) {
     ${tabsPartRefs.tab}:hover:not(:disabled, [aria-selected="true"]) {

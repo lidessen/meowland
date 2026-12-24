@@ -13,20 +13,35 @@ import { Search } from "../../../src/icons/lucide";
 import { defineMeowtailTheme, logoTokens, standardAuditRules } from "../../../src/theme";
 
 function parseSvgPaths(svg: string): Array<Record<string, string>> {
-  return [...svg.matchAll(/<path\s+([^>]+)\/>/g)].map((match) =>
+  return [...svg.matchAll(/<path\s+([^>]*?)\s*\/?>/g)].map((match) =>
     Object.fromEntries(
-      [...match[1]!.matchAll(/([a-z-]+)="([^"]+)"/g)].map((attr) => [attr[1]!, attr[2]!]),
+      [...match[1]!.matchAll(/([a-z-]+)="([^"]*)"/g)].map((attr) => [attr[1]!, attr[2]!]),
     ),
   );
 }
 
+function readElementPaths(
+  elements: Iterable<{ attributes: Iterable<{ name: string; value: string | null }> }>,
+): Array<Record<string, string | null>> {
+  return [...elements].map((element) =>
+    Object.fromEntries([...element.attributes].map((attr) => [attr.name, attr.value])),
+  );
+}
+
+async function readOfficialLogoSvgs(): Promise<{ lightSvg: string; darkSvg: string }> {
+  const [lightSvg, darkSvg] = await Promise.all([
+    Bun.file(
+      new URL("../../../../../apps/docs/content/assets/meowland-logo-a.svg", import.meta.url),
+    ).text(),
+    Bun.file(
+      new URL("../../../../../apps/docs/content/assets/meowland-logo-c.svg", import.meta.url),
+    ).text(),
+  ]);
+  return { lightSvg, darkSvg };
+}
+
 test("meowland-logo-data matches official light A and dark C SVG assets verbatim", async () => {
-  const lightSvg = await Bun.file(
-    new URL("../../../../../apps/docs/content/assets/meowland-logo-a.svg", import.meta.url),
-  ).text();
-  const darkSvg = await Bun.file(
-    new URL("../../../../../apps/docs/content/assets/meowland-logo-c.svg", import.meta.url),
-  ).text();
+  const { lightSvg, darkSvg } = await readOfficialLogoSvgs();
 
   expect(lightSvg.match(/viewBox="([^"]+)"/)?.[1]).toBe(MEOWLAND_LOGO_VIEW_BOX);
   expect(darkSvg.match(/viewBox="([^"]+)"/)?.[1]).toBe(MEOWLAND_LOGO_VIEW_BOX);
@@ -56,7 +71,13 @@ test("meowland-logo-data matches official light A and dark C SVG assets verbatim
   expect(darkForeground).toEqual(MEOWLAND_LOGO_PATHS.map((path) => ({ ...path })));
 });
 
-test("MeowlandMark and AssistantMark render unified artwork and preserve exports", () => {
+test("MeowlandMark and AssistantMark render unified artwork and preserve exports", async () => {
+  const { lightSvg, darkSvg } = await readOfficialLogoSvgs();
+  const lightPaths = parseSvgPaths(lightSvg);
+  const darkPaths = parseSvgPaths(darkSvg);
+  expect(lightPaths).toHaveLength(15);
+  expect(darkPaths).toHaveLength(27);
+
   const markHtml = renderToHtml(<MeowlandMark className="brand-mark" />);
   const assistantHtml = renderToHtml(<AssistantMark className="avatar-mark" />);
 
@@ -75,10 +96,34 @@ test("MeowlandMark and AssistantMark render unified artwork and preserve exports
   expect(assistantHtml).not.toContain("assistant-mark-glyph");
   expect(assistantHtml).not.toContain("M17.5 42");
   expect(assistantHtml.match(/<svg\b/g)).toHaveLength(1);
+  expect(assistantHtml.match(/<path\b/g)).toHaveLength(27);
 
-  const markPaths = parseSvgPaths(markHtml.replace(/<g[^>]*>|<\/g>/g, ""));
-  const assistantPaths = parseSvgPaths(assistantHtml.replace(/<g[^>]*>|<\/g>/g, ""));
-  expect(assistantPaths).toEqual(markPaths);
+  const markPaths = parseSvgPaths(markHtml);
+  const assistantPaths = parseSvgPaths(assistantHtml);
+  expect(markPaths).toHaveLength(27);
+  expect(assistantPaths).toHaveLength(27);
+  expect(markPaths).toEqual(darkPaths);
+  expect(assistantPaths).toEqual(darkPaths);
+  expect(markPaths.slice(12)).toEqual(lightPaths);
+  expect(assistantPaths.slice(12)).toEqual(lightPaths);
+
+  const window = new Window({ url: "http://localhost/" });
+  try {
+    for (const html of [markHtml, assistantHtml]) {
+      window.document.body.innerHTML = html;
+      const svg = window.document.querySelector("svg");
+      expect(svg?.getAttribute("viewBox")).toBe(MEOWLAND_LOGO_VIEW_BOX);
+      const halo = svg?.querySelector(":scope > g.meowland-mark-halo");
+      expect(halo?.getAttribute("display")).toBe("none");
+      expect(readElementPaths(halo?.querySelectorAll(":scope > path") ?? [])).toEqual(
+        darkPaths.slice(0, 12),
+      );
+      expect(readElementPaths(svg?.querySelectorAll(":scope > path") ?? [])).toEqual(lightPaths);
+    }
+  } finally {
+    window.close();
+  }
+
   expect(logoTokens.ink.name).toBe("--meowland-logo-ink");
 });
 

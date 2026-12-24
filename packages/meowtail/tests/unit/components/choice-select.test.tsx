@@ -9,6 +9,7 @@ import {
   SelectContent,
   SelectEmpty,
   SelectIndicator,
+  type SelectItemData,
   SelectList,
   SelectSearch,
   SelectTrigger,
@@ -187,6 +188,32 @@ function mount(view: unknown, shadow = false) {
       });
       target.dispatchEvent(event as unknown as Event);
       return event;
+    },
+    pointerMove(target: Element, pointerType = "mouse") {
+      const Pointer = (dom.PointerEvent ?? dom.MouseEvent) as unknown as typeof PointerEvent;
+      const event = new Pointer("pointermove", {
+        bubbles: true,
+        cancelable: true,
+        composed: true,
+        pointerType,
+      });
+      target.dispatchEvent(event as unknown as Event);
+      return event;
+    },
+    input(target: HTMLInputElement, value: string) {
+      target.value = value;
+      target.dispatchEvent(new dom.Event("input", { bubbles: true }) as unknown as Event);
+    },
+    outsideClick(target: Element) {
+      const Pointer = (dom.PointerEvent ?? dom.MouseEvent) as unknown as typeof PointerEvent;
+      target.dispatchEvent(
+        new Pointer("pointerdown", {
+          bubbles: true,
+          cancelable: true,
+          composed: true,
+          pointerType: "mouse",
+        }) as unknown as Event,
+      );
     },
     async unmount() {
       mounted.unmount();
@@ -377,6 +404,555 @@ test("an open list follows changed items without selecting stale or duplicate re
     await Promise.resolve();
     expect(view.root.querySelectorAll('[role="option"]')).toHaveLength(0);
     expect(changes).toEqual(["three"]);
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("defaultOpen and external controlled open sync highlight and clear stale search query", async () => {
+  const mountedDefault = mount(
+    <Select id="def-open" items={options} defaultValue="review" defaultOpen>
+      <SelectTrigger>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectList />
+      </SelectContent>
+    </Select>,
+  );
+  try {
+    const buttons = [...mountedDefault.root.querySelectorAll<HTMLButtonElement>('[role="option"]')];
+    expect(buttons[1]!.hasAttribute("data-highlighted")).toBe(true);
+    expect(buttons.map((button) => button.tabIndex)).toEqual([-1, 0, -1]);
+  } finally {
+    await mountedDefault.unmount();
+  }
+
+  const open = signal(false);
+  const selected = signal<string | null>("review");
+  const controlled = mount(
+    <Select id="ext-open" items={options} value={selected} open={open} onOpenChange={() => {}}>
+      <SelectTrigger>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectSearch />
+        <SelectList />
+        <SelectEmpty />
+      </SelectContent>
+    </Select>,
+  );
+  try {
+    open.value = true;
+    await Promise.resolve();
+    const search = controlled.root.querySelector<HTMLInputElement>('input[type="search"]')!;
+    const buttons = [...controlled.root.querySelectorAll<HTMLButtonElement>('[role="option"]')];
+    expect(buttons[1]!.hasAttribute("data-highlighted")).toBe(true);
+    controlled.input(search, "draft");
+    await Promise.resolve();
+    expect(buttons[0]!.hasAttribute("data-highlighted")).toBe(true);
+    expect(buttons[1]!.hidden).toBe(true);
+    open.value = false;
+    await Promise.resolve();
+    expect(buttons.every((button) => !button.hasAttribute("data-highlighted"))).toBe(true);
+    selected.value = "review";
+    open.value = true;
+    await Promise.resolve();
+    expect(search.value).toBe("");
+    expect(buttons[1]!.hidden).toBe(false);
+    expect(buttons[1]!.hasAttribute("data-highlighted")).toBe(true);
+  } finally {
+    await controlled.unmount();
+  }
+});
+
+test("controlled value changes while open keep highlight and in-list focus in sync", async () => {
+  const selected = signal<string | null>("draft");
+  const view = mount(
+    <Select id="live-val" items={options} value={selected} onValueChange={() => {}}>
+      <SelectTrigger>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectList />
+      </SelectContent>
+    </Select>,
+  );
+  try {
+    const trigger = view.root.querySelector<HTMLButtonElement>("#live-val")!;
+    trigger.click();
+    await Promise.resolve();
+    const buttons = [...view.root.querySelectorAll<HTMLButtonElement>('[role="option"]')];
+    expect(view.active()).toBe(buttons[0]);
+    selected.value = "review";
+    await Promise.resolve();
+    expect(buttons[1]!.hasAttribute("data-highlighted")).toBe(true);
+    expect(view.active()).toBe(buttons[1]);
+    // Disabled values do not steal highlight.
+    selected.value = "locked";
+    await Promise.resolve();
+    expect(buttons[1]!.hasAttribute("data-highlighted")).toBe(true);
+    expect(buttons[2]!.hasAttribute("data-highlighted")).toBe(false);
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("pointer move syncs highlight for mouse without stealing search focus or reacting to touch", async () => {
+  const rows = [
+    { value: "alpha", label: "Alpha" },
+    { value: "beta", label: "Beta" },
+    { value: "locked", label: "Locked", disabled: true },
+    { value: "gamma", label: "Gamma" },
+  ];
+  const view = mount(
+    <Select id="pointer-sync" items={rows} defaultValue="alpha">
+      <SelectTrigger>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectList />
+      </SelectContent>
+    </Select>,
+  );
+  try {
+    const trigger = view.root.querySelector<HTMLButtonElement>("#pointer-sync")!;
+    trigger.click();
+    await Promise.resolve();
+    const buttons = [...view.root.querySelectorAll<HTMLButtonElement>('[role="option"]')];
+    expect(view.active()).toBe(buttons[0]);
+    // Touch pointer move is ignored.
+    view.pointerMove(buttons[1]!, "touch");
+    expect(view.active()).toBe(buttons[0]);
+    // Disabled option is ignored.
+    view.pointerMove(buttons[2]!, "mouse");
+    expect(view.active()).toBe(buttons[0]);
+    // Mouse move syncs highlight and focus; ArrowDown continues from hovered item.
+    view.pointerMove(buttons[1]!, "mouse");
+    await Promise.resolve();
+    expect(buttons[1]!.hasAttribute("data-highlighted")).toBe(true);
+    expect(view.active()).toBe(buttons[1]);
+    view.key(buttons[1]!, "ArrowDown");
+    await Promise.resolve();
+    expect(view.active()).toBe(buttons[3]);
+  } finally {
+    await view.unmount();
+  }
+
+  const searchable = mount(
+    <Select id="pointer-search" items={rows} defaultValue="alpha">
+      <SelectTrigger>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectSearch />
+        <SelectList />
+      </SelectContent>
+    </Select>,
+  );
+  try {
+    const trigger = searchable.root.querySelector<HTMLButtonElement>("#pointer-search")!;
+    trigger.click();
+    await Promise.resolve();
+    const search = searchable.root.querySelector<HTMLInputElement>('input[type="search"]')!;
+    const buttons = [...searchable.root.querySelectorAll<HTMLButtonElement>('[role="option"]')];
+    expect(searchable.active()).toBe(search);
+    searchable.pointerMove(buttons[3]!, "mouse");
+    await Promise.resolve();
+    expect(buttons[3]!.hasAttribute("data-highlighted")).toBe(true);
+    expect(searchable.active()).toBe(search);
+    searchable.key(search, "ArrowDown");
+    await Promise.resolve();
+    expect(searchable.active()).toBe(buttons[3]);
+  } finally {
+    await searchable.unmount();
+  }
+});
+
+test("dynamic item updates move focus off a removed or disabled focused option", async () => {
+  const rows = signal<SelectItemData[]>([
+    { value: "one", label: "One" },
+    { value: "two", label: "Two" },
+    { value: "three", label: "Three" },
+  ]);
+  const view = mount(
+    <Select id="live-focus" items={rows} defaultValue="two">
+      <SelectTrigger>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectList />
+      </SelectContent>
+    </Select>,
+  );
+  try {
+    const trigger = view.root.querySelector<HTMLButtonElement>("#live-focus")!;
+    trigger.click();
+    await Promise.resolve();
+    const initial = [...view.root.querySelectorAll<HTMLButtonElement>('[role="option"]')];
+    expect(view.active()).toBe(initial[1]);
+    rows.value = [
+      { value: "one", label: "One" },
+      { value: "two", label: "Two", disabled: true },
+      { value: "three", label: "Three" },
+    ];
+    await Promise.resolve();
+    await Promise.resolve();
+    await Promise.resolve();
+    const updated = [...view.root.querySelectorAll<HTMLButtonElement>('[role="option"]')];
+    expect(updated[1]!.disabled).toBe(true);
+    expect(view.active()).toBe(updated[0]);
+    expect(updated[0]!.hasAttribute("data-highlighted")).toBe(true);
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("typing on a closed searchable Select highlights the first match and never picks a hidden value", async () => {
+  const changes: (string | null)[] = [];
+  const view = mount(
+    <Select
+      id="search-typeahead"
+      items={options}
+      defaultValue="draft"
+      onValueChange={(next) => changes.push(next)}
+    >
+      <SelectTrigger>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectSearch />
+        <SelectList />
+        <SelectEmpty />
+      </SelectContent>
+    </Select>,
+  );
+  try {
+    const trigger = view.root.querySelector<HTMLButtonElement>("#search-typeahead")!;
+    const search = view.root.querySelector<HTMLInputElement>('input[type="search"]')!;
+    const buttons = [...view.root.querySelectorAll<HTMLButtonElement>('[role="option"]')];
+    const empty = view.root.querySelector<HTMLElement>('[data-slot="select-empty"]')!;
+    // Non-matching letter opens with no highlight and Enter does not select hidden "draft".
+    trigger.focus();
+    view.key(trigger, "z");
+    await Promise.resolve();
+    expect(search.value).toBe("z");
+    expect(view.active()).toBe(search);
+    expect(empty.hidden).toBe(false);
+    expect(buttons.every((button) => !button.hasAttribute("data-highlighted"))).toBe(true);
+    view.key(search, "Enter");
+    await Promise.resolve();
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(changes).toEqual([]);
+    // Escape closes and returns focus to trigger.
+    view.key(search, "Escape");
+    await Promise.resolve();
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(view.active()).toBe(trigger);
+    // Matching letter opens with "review" highlighted and caret at end; Enter selects it.
+    view.key(trigger, "v");
+    await Promise.resolve();
+    expect(search.value).toBe("v");
+    expect(search.selectionStart).toBe(1);
+    expect(search.selectionEnd).toBe(1);
+    expect(buttons[0]!.hidden).toBe(true);
+    expect(buttons[1]!.hasAttribute("data-highlighted")).toBe(true);
+    view.key(search, "Enter");
+    await Promise.resolve();
+    expect(changes).toEqual(["review"]);
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(view.active()).toBe(trigger);
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("filtering hides empty auto-generated group labels and clearing restores selected highlight", async () => {
+  const view = mount(
+    <Select id="search-groups" items={options} defaultValue="review">
+      <SelectTrigger>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectSearch />
+        <SelectList />
+        <SelectEmpty />
+      </SelectContent>
+    </Select>,
+  );
+  try {
+    const trigger = view.root.querySelector<HTMLButtonElement>("#search-groups")!;
+    const search = view.root.querySelector<HTMLInputElement>('input[type="search"]')!;
+    const labels = [...view.root.querySelectorAll<HTMLElement>('[data-slot="select-group-label"]')];
+    const buttons = [...view.root.querySelectorAll<HTMLButtonElement>('[role="option"]')];
+    const empty = view.root.querySelector<HTMLElement>('[data-slot="select-empty"]')!;
+    expect(labels.map((label) => label.textContent)).toEqual(["Local", "Remote"]);
+    trigger.click();
+    await Promise.resolve();
+    // ArrowDown from search enters at selected "review", not index 0 ("draft").
+    view.key(search, "ArrowDown");
+    await Promise.resolve();
+    expect(view.active()).toBe(buttons[1]);
+    // Filtering to Remote hides Local heading.
+    search.focus();
+    view.input(search, "review");
+    await Promise.resolve();
+    expect(labels.map((label) => label.hidden)).toEqual([true, false]);
+    expect(empty.hidden).toBe(true);
+    // Filtering to no matches hides all group labels and shows empty status.
+    view.input(search, "no-such-option");
+    await Promise.resolve();
+    expect(labels.map((label) => label.hidden)).toEqual([true, true]);
+    expect(empty.hidden).toBe(false);
+    // Clearing restores both group labels and selected value highlight.
+    view.input(search, "");
+    await Promise.resolve();
+    expect(labels.map((label) => label.hidden)).toEqual([false, false]);
+    expect(buttons[1]!.hasAttribute("data-highlighted")).toBe(true);
+    // Outside click closes without pulling focus back to trigger.
+    const outside = view.root.ownerDocument.createElement("button");
+    outside.textContent = "Outside";
+    view.root.append(outside);
+    outside.focus();
+    view.outsideClick(outside);
+    await Promise.resolve();
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(view.active()).toBe(outside);
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("non-matching typeahead fallback, ArrowUp with disabled value, and disabled defaultValue protection", async () => {
+  const changes: (string | null)[] = [];
+  const view = mount(
+    <Select
+      id="disabled-edge"
+      items={[
+        { value: "locked", label: "Locked", disabled: true },
+        { value: "first", label: "First" },
+        { value: "skip", label: "Skip", disabled: true },
+        { value: "last", label: "Last" },
+      ]}
+      defaultValue="locked"
+      onValueChange={(next) => changes.push(next)}
+    >
+      <SelectTrigger>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectList />
+      </SelectContent>
+    </Select>,
+  );
+  try {
+    const trigger = view.root.querySelector<HTMLButtonElement>("#disabled-edge")!;
+    const buttons = [...view.root.querySelectorAll<HTMLButtonElement>('[role="option"]')];
+    // Disabled defaultValue cannot be selected or close the popup via Enter.
+    trigger.click();
+    await Promise.resolve();
+    expect(view.active()).toBe(buttons[1]);
+    expect(buttons[0]!.hasAttribute("data-highlighted")).toBe(false);
+    buttons[0]!.click();
+    await Promise.resolve();
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(changes).toEqual([]);
+    view.key(buttons[1]!, "Escape");
+    await Promise.resolve();
+    expect(view.active()).toBe(trigger);
+    // Non-matching typeahead on closed non-searchable Select falls back to first enabled option.
+    view.key(trigger, "z");
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(view.active()).toBe(buttons[1]);
+    expect(buttons[1]!.tabIndex).toBe(0);
+    // Skip disabled options on ArrowDown / ArrowUp / typeahead.
+    view.key(buttons[1]!, "ArrowDown");
+    await Promise.resolve();
+    expect(view.active()).toBe(buttons[3]);
+    view.key(buttons[3]!, "ArrowUp");
+    await Promise.resolve();
+    expect(view.active()).toBe(buttons[1]);
+    view.key(buttons[1]!, "s");
+    await Promise.resolve();
+    expect(view.active()).toBe(buttons[1]);
+    view.key(buttons[1]!, "Escape");
+    await Promise.resolve();
+    // ArrowUp on closed Select with disabled value opens at last enabled option.
+    view.key(trigger, "ArrowUp");
+    await Promise.resolve();
+    expect(view.active()).toBe(buttons[3]);
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("disabling Select closes an open popup and all-disabled options navigate safely", async () => {
+  const disabled = signal(false);
+  const view = mount(
+    <Select
+      id="all-disabled"
+      disabled={disabled}
+      items={[
+        { value: "a", label: "Alpha", disabled: true },
+        { value: "b", label: "Beta", disabled: true },
+      ]}
+    >
+      <SelectTrigger>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectList />
+      </SelectContent>
+    </Select>,
+  );
+  try {
+    const trigger = view.root.querySelector<HTMLButtonElement>("#all-disabled")!;
+    trigger.focus();
+    trigger.click();
+    await Promise.resolve();
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    for (const key of ["ArrowDown", "ArrowUp", "Home", "End", "PageDown", "PageUp", "Enter", "a"]) {
+      view.key(trigger, key);
+      await Promise.resolve();
+    }
+    const buttons = [...view.root.querySelectorAll<HTMLButtonElement>('[role="option"]')];
+    expect(buttons.every((button) => button.tabIndex === -1)).toBe(true);
+    disabled.value = true;
+    await Promise.resolve();
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(trigger.disabled).toBe(true);
+    trigger.click();
+    await Promise.resolve();
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("long list scrolls selected and keyboard-active options into view inside padding box", async () => {
+  const rows = Array.from({ length: 20 }, (_, index) => ({
+    value: `item-${index}`,
+    label: `Item ${index}`,
+  }));
+  const view = mount(
+    <Select id="long-list" items={rows} defaultValue="item-18">
+      <SelectTrigger>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectList />
+      </SelectContent>
+    </Select>,
+  );
+  try {
+    const trigger = view.root.querySelector<HTMLButtonElement>("#long-list")!;
+    const panel = view.root.querySelector<HTMLElement>('[data-slot="select-content"]')!;
+    const buttons = [...view.root.querySelectorAll<HTMLButtonElement>('[role="option"]')];
+    const rowHeight = 32;
+    const viewportHeight = 160;
+    const pad = 6;
+    panel.style.paddingTop = `${pad}px`;
+    panel.style.paddingBottom = `${pad}px`;
+    Object.defineProperties(panel, {
+      scrollHeight: { configurable: true, get: () => rows.length * rowHeight + pad * 2 },
+      clientHeight: { configurable: true, get: () => viewportHeight },
+      offsetHeight: { configurable: true, get: () => viewportHeight },
+    });
+    panel.getBoundingClientRect = () =>
+      ({
+        top: 0,
+        bottom: viewportHeight,
+        left: 0,
+        right: 200,
+        width: 200,
+        height: viewportHeight,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }) as DOMRect;
+    buttons.forEach((button, index) => {
+      button.getBoundingClientRect = () => {
+        const top = pad + index * rowHeight - panel.scrollTop;
+        return {
+          top,
+          bottom: top + rowHeight,
+          left: 0,
+          right: 200,
+          width: 200,
+          height: rowHeight,
+          x: 0,
+          y: top,
+          toJSON: () => ({}),
+        } as DOMRect;
+      };
+    });
+
+    trigger.click();
+    await Promise.resolve();
+    expect(view.active()).toBe(buttons[18]);
+    const item18Rect = buttons[18]!.getBoundingClientRect();
+    expect(item18Rect.top).toBeGreaterThanOrEqual(pad);
+    expect(item18Rect.bottom).toBeLessThanOrEqual(viewportHeight - pad);
+
+    view.key(buttons[18]!, "Home");
+    await Promise.resolve();
+    expect(view.active()).toBe(buttons[0]);
+    expect(panel.scrollTop).toBe(0);
+
+    view.key(buttons[0]!, "End");
+    await Promise.resolve();
+    expect(view.active()).toBe(buttons[19]);
+    const item19Rect = buttons[19]!.getBoundingClientRect();
+    expect(item19Rect.top).toBeGreaterThanOrEqual(pad);
+    expect(item19Rect.bottom).toBeLessThanOrEqual(viewportHeight - pad);
+
+    view.key(buttons[19]!, "PageUp");
+    await Promise.resolve();
+    expect(view.active()).toBe(buttons[9]);
+    const item9Rect = buttons[9]!.getBoundingClientRect();
+    expect(item9Rect.top).toBeGreaterThanOrEqual(pad);
+    expect(item9Rect.bottom).toBeLessThanOrEqual(viewportHeight - pad);
+  } finally {
+    await view.unmount();
+  }
+});
+
+test("filtering in a scrolled searchable long list resets scrollTop to keep search and top matches visible", async () => {
+  const rows = Array.from({ length: 20 }, (_, index) => ({
+    value: `item-${index}`,
+    label: `Item ${index}`,
+  }));
+  const view = mount(
+    <Select id="long-search" items={rows}>
+      <SelectTrigger>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectSearch />
+        <SelectList />
+        <SelectEmpty />
+      </SelectContent>
+    </Select>,
+  );
+  try {
+    const trigger = view.root.querySelector<HTMLButtonElement>("#long-search")!;
+    const panel = view.root.querySelector<HTMLElement>('[data-slot="select-content"]')!;
+    const search = view.root.querySelector<HTMLInputElement>('input[type="search"]')!;
+    trigger.click();
+    await Promise.resolve();
+    panel.scrollTop = 240;
+    view.input(search, "item-1");
+    await Promise.resolve();
+    expect(panel.scrollTop).toBe(0);
+    panel.scrollTop = 180;
+    view.key(search, "Escape");
+    await Promise.resolve();
+    trigger.click();
+    await Promise.resolve();
+    expect(panel.scrollTop).toBe(0);
+    expect(search.value).toBe("");
   } finally {
     await view.unmount();
   }

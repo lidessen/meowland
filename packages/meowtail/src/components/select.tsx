@@ -162,8 +162,12 @@ interface SelectScope {
   invalid: ReturnType<typeof signal<boolean>>;
   validation: ReturnType<typeof signal<string>>;
   trigger: HTMLElement | null;
+  content: HTMLElement | null;
   search: HTMLInputElement | null;
   native: HTMLSelectElement | null;
+  matches(item: SelectItemData): boolean;
+  eligibleSelected(): string | null;
+  scrollContentToTop(): void;
   register(value: string, element: HTMLElement): () => void;
   requestValue(
     value: string | null,
@@ -296,10 +300,52 @@ export function Select(
     (origin) => ({ ...origin, value: state.value.value }),
   );
   let pendingOpenFocus = false;
+  let wasOpen = state.open.value;
   const matches = (item: SelectItemData) =>
     `${item.label} ${item.value}`
       .toLocaleLowerCase()
       .includes(query.value.trim().toLocaleLowerCase());
+  const eligibleSelected = () => {
+    const selected = state.value.value;
+    return selected !== null &&
+      records.value.some((item) => item.value === selected && !item.disabled)
+      ? selected
+      : null;
+  };
+  const scrollContentToTop = () => {
+    if (scope.content) scope.content.scrollTop = 0;
+  };
+  const revealItem = (element: HTMLElement) => {
+    const boundary = scope.content;
+    if (!boundary || !boundary.contains(element)) return;
+    let container: HTMLElement | null = element.parentElement;
+    while (container && container !== boundary) {
+      const style = container.ownerDocument.defaultView?.getComputedStyle(container);
+      const scrollable = style?.overflowY === "auto" || style?.overflowY === "scroll";
+      if (scrollable && container.scrollHeight > container.clientHeight) break;
+      container = container.parentElement;
+    }
+    const scroller = container ?? boundary;
+    if (scroller.scrollHeight <= scroller.clientHeight) return;
+    const bounds = scroller.getBoundingClientRect();
+    const item = element.getBoundingClientRect();
+    const scale = bounds.height / scroller.offsetHeight || 1;
+    const style = scroller.ownerDocument.defaultView?.getComputedStyle(scroller);
+    const padTop =
+      (parseFloat(style?.borderTopWidth ?? "0") || 0) + (parseFloat(style?.paddingTop ?? "0") || 0);
+    const padBottom =
+      (parseFloat(style?.borderBottomWidth ?? "0") || 0) +
+      (parseFloat(style?.paddingBottom ?? "0") || 0);
+    const topEdge = bounds.top + padTop * scale;
+    const bottomEdge = bounds.bottom - padBottom * scale;
+    if (item.top < topEdge)
+      scroller.scrollTop = Math.max(
+        0,
+        scroller.scrollTop + Math.floor((item.top - topEdge) / scale),
+      );
+    else if (item.bottom > bottomEdge)
+      scroller.scrollTop += Math.ceil((item.bottom - bottomEdge) / scale);
+  };
   const itemElement = (key: string) => {
     const found = elements.get(key);
     return found?.size === 1 ? [...found][0] : undefined;
@@ -317,6 +363,17 @@ export function Select(
           : [];
       }),
   });
+  const highlightAndReveal = (key: string) => {
+    if (!listbox.highlight(key)) return false;
+    const el = itemElement(key);
+    if (el) revealItem(el);
+    return true;
+  };
+  const prepareOpen = () => {
+    query.value = "";
+    highlighted.value = eligibleSelected();
+    scrollContentToTop();
+  };
   const canInteract = () =>
     !state.disabled.value &&
     !state.readOnly.value &&
@@ -377,12 +434,19 @@ export function Select(
       onOpenChange?.(next, details);
       if (details.canceled) return false;
       if (open === undefined) localOpen.value = next;
+      const isNowOpen = state.open.value;
       if (next) {
-        query.value = "";
-        highlighted.value = state.value.value;
-        pendingOpenFocus = !state.open.value;
+        if (isNowOpen && !wasOpen) {
+          wasOpen = true;
+          prepareOpen();
+        }
+        pendingOpenFocus = !isNowOpen;
       } else {
         pendingOpenFocus = false;
+        if (!isNowOpen && wasOpen) {
+          wasOpen = false;
+          highlighted.value = null;
+        }
       }
       popup.sync();
       return true;
@@ -392,8 +456,17 @@ export function Select(
   const focusInitial = (typeahead?: string) =>
     queueMicrotask(() => {
       if (disposed || !state.open.value) return;
-      if (searching.value && scope.search) scope.search.focus();
-      else {
+      if (searching.value && scope.search) {
+        scope.search.focus();
+        if (typeahead) {
+          const end = scope.search.value.length;
+          try {
+            scope.search.setSelectionRange(end, end);
+          } catch {
+            // Non-text inputs may reject setSelectionRange.
+          }
+        }
+      } else {
         const available = records.value.filter((item) => !item.disabled && matches(item));
         const key = available.some((item) => item.value === highlighted.value)
           ? highlighted.value
@@ -401,12 +474,13 @@ export function Select(
         if (typeahead && scope.trigger) {
           highlighted.value = null;
           const Keyboard = scope.trigger.ownerDocument.defaultView!.KeyboardEvent;
-          if (
-            !listbox.keydown(new Keyboard("keydown", { key: typeahead, cancelable: true })) &&
-            key !== null
-          )
-            listbox.highlight(key);
-        } else if (key !== null) listbox.highlight(key);
+          listbox.keydown(new Keyboard("keydown", { key: typeahead, cancelable: true }));
+          if (highlighted.value === null && key !== null) highlightAndReveal(key);
+          else if (highlighted.value !== null) {
+            const el = itemElement(highlighted.value);
+            if (el) revealItem(el);
+          }
+        } else if (key !== null) highlightAndReveal(key);
       }
     });
   const keydown = (event: KeyboardEvent) => {
@@ -432,9 +506,15 @@ export function Select(
         if (requestOpen(true, "trigger-press", event)) {
           const available = records.value.filter((item) => !item.disabled);
           if (event.key === "Home") highlighted.value = available[0]?.value ?? null;
-          else if (event.key === "End" || (event.key === "ArrowUp" && state.value.value === null))
+          else if (
+            event.key === "End" ||
+            (event.key === "ArrowUp" && !available.some((item) => item.value === state.value.value))
+          )
             highlighted.value = available.at(-1)?.value ?? null;
-          if (typeahead && searching.value) query.value = typeahead;
+          if (typeahead && searching.value) {
+            query.value = typeahead;
+            highlighted.value = available.find((item) => matches(item))?.value ?? null;
+          }
           focusInitial(typeahead);
         }
       }
@@ -442,17 +522,27 @@ export function Select(
     }
     if (inSearch && !["ArrowDown", "ArrowUp", "Enter"].includes(event.key)) return;
     if (event.key === "Enter" || (event.key === " " && !inSearch)) {
-      const selected =
-        highlighted.value ?? records.value.find((item) => !item.disabled && matches(item))?.value;
+      const available = records.value.filter((item) => !item.disabled && matches(item));
+      const selected = available.some((item) => item.value === highlighted.value)
+        ? highlighted.value!
+        : available[0]?.value;
       if (selected !== undefined) {
         event.preventDefault();
         scope.choose(selected, event);
       }
       return;
     }
-    if (inSearch && (event.key === "ArrowDown" || event.key === "ArrowUp"))
-      highlighted.value = null;
-    listbox.keydown(event);
+    if (inSearch && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+      const current = highlighted.value;
+      if (current !== null && highlightAndReveal(current)) {
+        event.preventDefault();
+        return;
+      }
+    }
+    if (listbox.keydown(event) && highlighted.value !== null) {
+      const el = itemElement(highlighted.value);
+      if (el) revealItem(el);
+    }
   };
   const popup = createPopup({
     getOpen: () => state.open.value,
@@ -483,8 +573,12 @@ export function Select(
     invalid,
     validation,
     trigger: null,
+    content: null,
     search: null,
     native: null,
+    matches,
+    eligibleSelected,
+    scrollContentToTop,
     register(key, element) {
       let entries = elements.get(key);
       if (!entries) elements.set(key, (entries = new Set()));
@@ -509,7 +603,9 @@ export function Select(
     keydown,
     focusInitial,
     choose(key, event) {
-      if (!itemElement(key)) return;
+      if (!canInteract()) return;
+      const record = records.value.find((item) => item.value === key);
+      if (!record || record.disabled || !matches(record) || !itemElement(key)) return;
       const accepted = key === state.value.value || requestValue(key, "item-press", event);
       if (accepted) requestOpen(false, "item-press", event);
     },
@@ -518,15 +614,38 @@ export function Select(
       return popup.attach(element);
     },
   };
+  if (wasOpen) highlighted.value = eligibleSelected();
   const unsubscribeOpen = state.open.subscribe((next) => {
-    popup.sync();
-    if (next && pendingOpenFocus) {
-      pendingOpenFocus = false;
-      focusInitial();
+    const opened = !wasOpen && next;
+    wasOpen = next;
+    if (opened) {
+      prepareOpen();
+      popup.sync();
+      if (pendingOpenFocus) {
+        pendingOpenFocus = false;
+        focusInitial();
+      }
+      return;
     }
+    if (!next) highlighted.value = null;
+    popup.sync();
+  });
+  const unsubscribeValue = state.value.subscribe((next) => {
+    if (!state.open.value || next === null) return;
+    const entry = records.value.find((item) => item.value === next && !item.disabled);
+    if (!entry || !matches(entry) || highlighted.value === next) return;
+    const active = scope.trigger ? activeElementInRoot(scope.trigger) : null;
+    const focusInList = !!active && active !== scope.search && !!scope.content?.contains(active);
+    if (focusInList) highlightAndReveal(next);
+    else highlighted.value = next;
   });
   const unsubscribeItems = isSignal(items)
     ? items.subscribe(() => {
+        const hadFocusInList =
+          !!scope.content &&
+          !!scope.trigger &&
+          scope.content.contains(activeElementInRoot(scope.trigger)) &&
+          activeElementInRoot(scope.trigger) !== scope.search;
         if (
           highlighted.value !== null &&
           !records.value.some((item) => item.value === highlighted.value && !item.disabled)
@@ -534,7 +653,18 @@ export function Select(
           highlighted.value = null;
         if (state.open.value)
           queueMicrotask(() => {
-            if (!disposed) listbox.reconcile();
+            if (disposed || !state.open.value) return;
+            const next = listbox.reconcile();
+            if (hadFocusInList && !searching.value && next !== null) {
+              const active = scope.trigger ? activeElementInRoot(scope.trigger) : null;
+              if (
+                !active ||
+                active === scope.trigger?.ownerDocument.body ||
+                !scope.content?.contains(active) ||
+                active.matches(":disabled")
+              )
+                highlightAndReveal(next);
+            }
           });
       })
     : () => {};
@@ -585,6 +715,7 @@ export function Select(
   context.onCleanup(() => {
     disposed = true;
     unsubscribeOpen();
+    unsubscribeValue();
     unsubscribeItems();
     unsubscribeDisabled();
     unsubscribeReadOnly();
@@ -886,31 +1017,45 @@ export function SelectContent({
     ref: [
       composePartRef(scope.parts.content),
       ref,
-      (element: HTMLElement) =>
-        scope.attachContent(element, {
+      (element: HTMLElement) => {
+        scope.content = element;
+        const release = scope.attachContent(element, {
           side,
           align,
           sideOffset,
           alignOffset,
           collisionPadding,
           positionAnchor: anchor,
-        }),
+        });
+        return () => {
+          release();
+          if (scope.content === element) scope.content = null;
+        };
+      },
     ],
     children,
   };
   return render ? render(bindings, scope.state) : <div {...bindings} />;
 }
-type SelectRow = { key: string; group: string } | { key: string; value: string };
+type SelectRow =
+  | { key: string; group: string; values: readonly string[] }
+  | { key: string; value: string };
 export function SelectList({ render, ref, children, ...props }: SelectPartProps) {
   const scope = useSelect();
   scope.listId.value = typeof props.id === "string" ? props.id : `${scope.id}-list`;
   const rows = derived<readonly SelectRow[]>(() => {
     const result: SelectRow[] = [];
-    scope.records.value.forEach((item, index) => {
-      if (item.group && item.group !== scope.records.value[index - 1]?.group)
-        result.push({ key: `group:${item.group}:${index}`, group: item.group });
+    const list = scope.records.value;
+    for (let index = 0; index < list.length; index++) {
+      const item = list[index]!;
+      if (item.group && item.group !== list[index - 1]?.group) {
+        const values: string[] = [];
+        for (let end = index; end < list.length && list[end]!.group === item.group; end++)
+          values.push(list[end]!.value);
+        result.push({ key: `group:${item.group}:${index}`, group: item.group, values });
+      }
       result.push({ key: `item:${item.value}`, value: item.value });
-    });
+    }
     return result;
   });
   const content =
@@ -920,7 +1065,20 @@ export function SelectList({ render, ref, children, ...props }: SelectPartProps)
       (row) => row.key,
       (row) =>
         "group" in row.value ? (
-          <SelectGroupLabel>{row.value.group}</SelectGroupLabel>
+          <SelectGroupLabel
+            hidden={derived(() => {
+              const current = row.value;
+              return (
+                "group" in current &&
+                !current.values.some((value) => {
+                  const entry = scope.records.value.find((item) => item.value === value);
+                  return entry !== undefined && scope.matches(entry);
+                })
+              );
+            })}
+          >
+            {row.value.group}
+          </SelectGroupLabel>
         ) : (
           <SelectItem value={row.value.value} />
         ),
@@ -960,17 +1118,26 @@ export function SelectItem({ value, render, ref, children, shortcut, ...props }:
     "data-selected": state.selected,
     "data-highlighted": state.highlighted,
     "data-disabled": state.itemDisabled,
-    hidden: derived(
-      () =>
-        !item.value ||
-        !`${item.value.label} ${item.value.value}`
-          .toLocaleLowerCase()
-          .includes(group.query.value.trim().toLocaleLowerCase()),
-    ),
+    hidden: derived(() => !item.value || !group.matches(item.value)),
     tabIndex: derived(() => (group.state.open.value && state.highlighted.value ? 0 : -1)),
     onFocus: (event: FocusEvent) => {
       if (typeof props.onFocus === "function") props.onFocus(event);
       if (!event.defaultPrevented && !state.itemDisabled.value) group.highlighted.value = value;
+    },
+    onPointerMove: (event: PointerEvent) => {
+      if (typeof props.onPointerMove === "function") props.onPointerMove(event);
+      if (
+        event.defaultPrevented ||
+        event.pointerType === "touch" ||
+        !group.state.open.value ||
+        state.itemDisabled.value ||
+        group.state.readOnly.value ||
+        group.highlighted.value === value
+      )
+        return;
+      group.highlighted.value = value;
+      if (!group.searching.value)
+        (event.currentTarget as HTMLElement).focus({ preventScroll: true });
     },
     onPointerDown: (event: PointerEvent) => {
       if (typeof props.onPointerDown === "function") props.onPointerDown(event);
@@ -1060,12 +1227,14 @@ export function SelectSearch({ render, ref, ...props }: SelectPartProps) {
       if (typeof props.onInput === "function") props.onInput(event);
       if (!event.defaultPrevented) {
         scope.query.value = (event.currentTarget as HTMLInputElement).value;
-        const query = scope.query.value.trim().toLocaleLowerCase();
+        scope.scrollContentToTop();
         scope.highlighted.value =
-          scope.records.value.find(
-            (item) =>
-              !item.disabled && `${item.label} ${item.value}`.toLocaleLowerCase().includes(query),
-          )?.value ?? null;
+          scope.query.value.trim() === ""
+            ? (scope.eligibleSelected() ??
+              scope.records.value.find((item) => !item.disabled)?.value ??
+              null)
+            : (scope.records.value.find((item) => !item.disabled && scope.matches(item))?.value ??
+              null);
       }
     },
     ref: [
@@ -1087,13 +1256,7 @@ export function SelectEmpty({ render, ref, children, ...props }: SelectPartProps
   const bindings: Props = {
     ...props,
     role: "status",
-    hidden: derived(() =>
-      scope.records.value.some((item) =>
-        `${item.label} ${item.value}`
-          .toLocaleLowerCase()
-          .includes(scope.query.value.trim().toLocaleLowerCase()),
-      ),
-    ),
+    hidden: derived(() => scope.records.value.some((item) => scope.matches(item))),
     ref: [composePartRef(scope.parts.empty), ref],
     children: children ?? derived(() => scope.labels.value.empty),
   };

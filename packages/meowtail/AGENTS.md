@@ -15,6 +15,24 @@ Read the two sections below before writing a component or its styles. The typech
 canonical examples is [component-model.types.tsx](tests/types/component-model.types.tsx). Those
 fixtures are not registered and are not product components.
 
+## Ongoing implementation reference
+
+Use the Vercel UI SDK (`vercel-labs/ui`, pinned local reference `~/workspaces/vercel-ui` @
+`d85944b9462a77849e8809ce5025a7ef3f87b7eb` / `d85944b9`; earlier contract basis at
+`6965fac689a248d9385d23afae296f30ed2e44ac` in [CONTRACT.md](CONTRACT.md) and
+[UI foundations](../../docs/designs/2026-12-01-meowtail-ui-foundations.md)) as an ongoing reference
+for **implementation mechanics, geometry, keyboard/accessibility behavior, interaction contracts,
+state ownership, and structural patterns**.
+
+**Boundary:** never use Vercel UI SDK for visual imitation or new theme creation. Existing Meowtail
+themes, token roles, and visual identity stay intact. Do not add runtime dependencies on
+`@ui-sdk/*`; see the [core validation record](../../docs/records/2026-11-27-ui-sdk-core-validation.md).
+
+Track control-by-control reviews, `#2012` baseline measurements, and priority follow-ups in the
+[foundational controls review record](../../docs/records/2026-12-24-meowtail-foundational-controls-review.md).
+Separate code observations from rendered browser facts, and mark behavior not yet observed in a
+real browser explicitly as unverified.
+
 ## Component model: MeowJSX is not React
 
 A component function body is setup. It runs once for that mount. Nothing runs it again: there is no

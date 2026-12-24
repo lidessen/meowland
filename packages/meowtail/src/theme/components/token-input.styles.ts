@@ -18,6 +18,20 @@ export const tokenInputStyles = css`
     padding: 3px;
     cursor: text;
   }
+  /* Read-only keeps the tokens at full contrast on a fill and does not invite typing. */
+  ${tokenInput.control}:has(${tokenInput.input}[readonly]) {
+    background: ${uiTokens.surface.fill};
+    cursor: default;
+  }
+  ${tokenInput.control}:has(${tokenInput.input}[readonly]:not([aria-invalid="true"])) {
+    border-color: transparent;
+  }
+  ${tokenInput.control}:has(${tokenInput.input}[readonly]:focus-visible:not([aria-invalid="true"])) {
+    border-color: ${uiTokens.state.focus};
+  }
+  ${tokenInput.control}:has(${tokenInput.input}:disabled) {
+    cursor: not-allowed;
+  }
   ${tokenInput.list} {
     display: contents;
     list-style: none;
@@ -92,7 +106,8 @@ export const tokenInputStyles = css`
   }
   ${tokenInput.input} {
     flex: 1 1 96px;
-    min-width: 96px;
+    /* Keep the draft comfortable at normal widths without overflowing a narrow field. */
+    min-width: min(96px, 100%);
     min-height: ${uiTokens.control.small};
     padding: 0 6px;
     border: 0;

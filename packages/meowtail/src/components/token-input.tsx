@@ -278,6 +278,9 @@ export function TokenInput(
   };
   const isModified = (event: KeyboardEvent) =>
     event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey;
+  // Safari can end a composition before the committing keydown, with isComposing false and
+  // keyCode 229. Both signals must keep an input method from submitting or deleting a token.
+  const isComposing = (event: KeyboardEvent) => event.isComposing || event.keyCode === 229;
   const forwardKey = (element: HTMLElement) =>
     element.ownerDocument.defaultView?.getComputedStyle(element).direction === "rtl"
       ? "ArrowLeft"
@@ -292,7 +295,7 @@ export function TokenInput(
     element.value = next;
   };
   const draftKeydown = (event: KeyboardEvent) => {
-    if (isModified(event) || editing.composing || !editable()) return;
+    if (isModified(event) || editing.composing || isComposing(event) || !editable()) return;
     const element = event.currentTarget as HTMLInputElement;
     if (event.key === "Enter" || delimiters.includes(event.key)) {
       if (event.key === "Enter" && !element.value.trim()) return;
@@ -340,7 +343,7 @@ export function TokenInput(
   };
 
   const tokenKeydown = (event: KeyboardEvent, key: string) => {
-    if (isModified(event) || event.isComposing || !editable()) return;
+    if (isModified(event) || isComposing(event) || !editable()) return;
     const element = event.currentTarget as HTMLButtonElement;
     if (event.key === "Backspace" || event.key === "Delete") {
       event.preventDefault();
@@ -399,7 +402,14 @@ export function TokenInput(
               const itemInvalid = derived(() => metadata.value.get(key)?.invalid === true);
               const activation = createActivationOrigin();
               return (
-                <li data-invalid={itemInvalid} ref={context.parts.token}>
+                <li
+                  data-invalid={itemInvalid}
+                  onClick={(event: MouseEvent) => {
+                    // The token's label and padding are part of the field, not a dead click zone.
+                    if (!buttons.get(key)?.contains(event.target as Node)) focusDraft();
+                  }}
+                  ref={context.parts.token}
+                >
                   <span ref={context.parts.label}>{label}</span>
                   <span
                     id={descriptionId}
@@ -463,6 +473,11 @@ export function TokenInput(
           data-invalid={deferStaticAttribute(derived(() => invalidAttribute.value === "true"))}
           autoComplete="off"
           {...editing.bindings}
+          onBeforeInput={(event: InputEvent) => {
+            // Disabled and read-only fields must also refuse edits an input method proposes.
+            if (!editable()) event.preventDefault();
+            editing.bindings.onBeforeInput(event);
+          }}
           onPaste={paste}
           ref={[
             context.parts.input,

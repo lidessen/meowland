@@ -1,5 +1,5 @@
 import { css } from "meowcss/meowjsx";
-import { logoTokens, uiTokens } from "./tokens";
+import { uiTokens } from "./tokens";
 import { ui } from "./utilities";
 import { pageAttribute } from "../shared/page-attribute";
 export const cornerShapeStyles = css`
@@ -209,8 +209,5 @@ export const baseStyles = css`
     flex-shrink: 0;
     vertical-align: middle;
     stroke-width: ${uiTokens.icon.stroke};
-  }
-  .meowland-mark-silhouette {
-    fill: var(${logoTokens.ink.name}, currentColor);
   }
 `;

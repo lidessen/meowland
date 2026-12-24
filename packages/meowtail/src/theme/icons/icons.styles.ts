@@ -9,17 +9,35 @@ export const iconsStyles = css`
     fill: currentColor;
     vertical-align: middle;
   }
-  /* The assistant's mark: an ink disc that fills its avatar slot, the silhouette knocked out. */
+  /* Light A is the default; dark C adds its halo and mask layer under dark schemes. */
+  .meowland-mark-halo {
+    display: var(--meowland-logo-halo, none);
+  }
+  :where([data-meowcss-color-scheme="light"], :scope[data-meowcss-color-scheme="light"]) {
+    --meowland-logo-halo: none;
+  }
+  :where([data-meowcss-color-scheme="auto"], :scope[data-meowcss-color-scheme="auto"]) {
+    --meowland-logo-halo: none;
+  }
+  :where([data-meowcss-color-scheme="dark"], :scope[data-meowcss-color-scheme="dark"]) {
+    --meowland-logo-halo: inline;
+  }
+  :where(:root[data-meowcss-color-scheme="dark"]) :scope:not([data-meowcss-color-scheme]) {
+    --meowland-logo-halo: inline;
+  }
+  @media (prefers-color-scheme: dark) {
+    :where([data-meowcss-color-scheme="auto"], :scope[data-meowcss-color-scheme="auto"]) {
+      --meowland-logo-halo: inline;
+    }
+    :where(:root[data-meowcss-color-scheme="auto"]) :scope:not([data-meowcss-color-scheme]) {
+      --meowland-logo-halo: inline;
+    }
+  }
+  /* The assistant's mark fills its avatar or standalone slot with the unified Meowland mark. */
   .meow-assistant-mark {
     display: block;
     width: 100%;
     height: 100%;
-  }
-  .meow-assistant-mark .assistant-mark-disc {
-    fill: ${uiTokens.ink.primary};
-  }
-  .meow-assistant-mark .assistant-mark-glyph {
-    fill: ${uiTokens.surface.raised};
   }
   /* Empty's default art: receding cards from the surface ladder, one accent spark. */
   .meow-empty-stack {

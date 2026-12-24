@@ -140,8 +140,14 @@ export const ottrUiTokenValues = {
   },
   shadow: {
     ...standardUiTokenValues.shadow,
-    action: ["0 1px 2px rgb(20 20 19 / 4%)", "0 1px 2px rgb(0 0 0 / 24%)"],
-    filled: ["0 1px 2px rgb(20 20 19 / 10%)", "0 1px 2px rgb(0 0 0 / 30%)"],
+    action: [
+      "0 1px 2px rgb(20 20 19 / 3.5%)",
+      "inset 0 1px 0 rgb(255 245 230 / 6%), 0 1px 2px rgb(0 0 0 / 22%)",
+    ],
+    filled: [
+      "inset 0 1px 0 rgb(255 255 255 / 12%), 0 1px 2px rgb(20 20 19 / 9%)",
+      "inset 0 1px 0 rgb(255 245 230 / 12%), 0 1px 2px rgb(0 0 0 / 24%)",
+    ],
     float: softDepth,
     dock: softDepth,
   },

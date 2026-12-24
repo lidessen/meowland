@@ -66,8 +66,8 @@ export const standardUiTokenValues = {
     filledStroke: "0",
     outlineStroke: uiRole("line", "width"),
     pressOffset: "0.5px",
-    filledPressed: uiRole("shadow", "filled"),
-    outlinePressed: uiRole("shadow", "action"),
+    filledPressed: "none",
+    outlinePressed: uiRole("shadow", "pressed"),
   },
   /** A terminal can keep its own contrast and syntax colors regardless of the host scheme. */
   terminal: {
@@ -100,8 +100,8 @@ export const standardUiTokenValues = {
     raisedWidth: uiRole("line", "width"),
     edge: ["rgb(0 0 0 / 8%)", "rgb(255 255 255 / 9%)"],
     divider: ["rgb(0 0 0 / 6%)", "rgb(255 255 255 / 6%)"],
-    control: ["rgb(0 0 0 / 13%)", "rgb(255 255 255 / 14%)"],
-    controlHover: ["rgb(0 0 0 / 24%)", "rgb(255 255 255 / 28%)"],
+    control: ["rgb(0 0 0 / 12%)", "rgb(255 255 255 / 13%)"],
+    controlHover: ["rgb(0 0 0 / 24%)", "rgb(255 255 255 / 26%)"],
   },
   /**
    * Text: primary for content, secondary for supporting copy and placeholders,
@@ -302,25 +302,25 @@ export const standardUiTokenValues = {
   shadow: {
     /** In-flow surfaces are flat in light; a faint top highlight separates them in dark. */
     raised: ["none", "inset 0 1px 0 rgb(255 255 255 / 3%)"],
-    field: ["0 1px 1px rgb(0 0 0 / 2.5%)", "none"],
+    field: ["0 1px 1px rgb(0 0 0 / 2%)", "none"],
     action: [
-      "0 1px 2px rgb(0 0 0 / 5%)",
-      "inset 0 1px 0 rgb(255 255 255 / 5%), 0 1px 2px rgb(0 0 0 / 30%)",
+      "0 1px 2px rgb(0 0 0 / 3.5%)",
+      "inset 0 1px 0 rgb(255 255 255 / 6%), 0 1px 2px rgb(0 0 0 / 22%)",
     ],
     filled: [
-      "inset 0 1px 0 rgb(255 255 255 / 12%), 0 1px 2px rgb(0 0 0 / 18%)",
-      "inset 0 1px 0 rgb(255 255 255 / 70%), 0 1px 2px rgb(0 0 0 / 40%)",
+      "inset 0 1px 0 rgb(255 255 255 / 14%), 0 1px 2px rgb(0 0 0 / 10%)",
+      "inset 0 1px 0 rgb(255 255 255 / 12%), 0 1px 2px rgb(0 0 0 / 26%)",
     ],
     thumb: [
-      "0 0 0 1px rgb(0 0 0 / 6%), 0 1px 2px rgb(0 0 0 / 8%)",
-      "0 0 0 1px rgb(255 255 255 / 8%), 0 1px 2px rgb(0 0 0 / 32%)",
+      "0 0 0 1px rgb(0 0 0 / 5%), 0 1px 2px rgb(0 0 0 / 6%)",
+      "inset 0 1px 0 rgb(255 255 255 / 8%), 0 0 0 1px rgb(255 255 255 / 7%), 0 1px 2px rgb(0 0 0 / 26%)",
     ],
     /** An operated surface held down: the press sinks into it. */
-    pressed: "inset 0 1px 2px rgb(0 0 0 / 12%)",
+    pressed: "inset 0 1px 2px rgb(0 0 0 / 10%)",
     /** A sheet attached to a screen edge (Drawer, expanded rail) throws its shadow sideways. */
     sheet: ["12px 0 40px rgb(0 0 0 / 12%)", "12px 0 40px rgb(0 0 0 / 50%)"],
     /** A slider knob resting on its track. */
-    knob: ["0 1px 2px rgb(0 0 0 / 16%)", "0 1px 2px rgb(0 0 0 / 40%)"],
+    knob: ["0 1px 2px rgb(0 0 0 / 12%)", "0 1px 2px rgb(0 0 0 / 28%)"],
     /** A bar docked over scrolling content (the Assistant composer): a wide, faint drop. */
     dock: [
       "0 10px 15px -3px rgb(0 0 0 / 5%), 0 4px 6px -4px rgb(0 0 0 / 5%)",

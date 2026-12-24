@@ -11,7 +11,7 @@ export const buttonStyles = css`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 6px;
   min-height: ${uiTokens.control.regular};
   padding: 0 14px;
   border: 0;
@@ -24,6 +24,7 @@ export const buttonStyles = css`
   transition:
     background-color ${uiTokens.motion.response} ${uiTokens.motion.ease},
     border-color ${uiTokens.motion.response} ${uiTokens.motion.ease},
+    color ${uiTokens.motion.response} ${uiTokens.motion.ease},
     box-shadow ${uiTokens.motion.settle} ${uiTokens.motion.ease},
     transform ${uiTokens.motion.response} ${uiTokens.motion.ease};
 }
@@ -121,23 +122,38 @@ ${buttonPartRefs.root} {
     ${buttonOptions.when({ variant: "soft", tone: "danger" })}:hover:not(:disabled, [aria-disabled="true"]) {
       background: color-mix(in srgb, ${uiTokens.status.danger} 10%, ${uiTokens.status.dangerSoft});
     }
-    :is(${buttonOptions.when({ variant: "quiet" })}, ${buttonOptions.when({ variant: "outline" })}):hover:not(:disabled, [aria-disabled="true"]) {
+    ${buttonOptions.when({ variant: "quiet" })}:hover:not(:disabled, [aria-disabled="true"]) {
       background: ${uiTokens.state.hover};
+    }
+    ${buttonOptions.when({ variant: "outline" })}:hover:not(:disabled, [aria-disabled="true"]) {
+      background-image: linear-gradient(${uiTokens.state.hover}, ${uiTokens.state.hover});
+    }
+    ${buttonOptions.when({ variant: "outline", tone: "neutral" })}:hover:not(:disabled, [aria-disabled="true"]) {
+      border-color: ${uiTokens.line.controlHover};
+    }
+    ${buttonOptions.when({ variant: "outline", tone: "accent" })}:hover:not(:disabled, [aria-disabled="true"]) {
+      border-color: color-mix(in srgb, ${uiTokens.accent.base} 52%, transparent);
+    }
+    ${buttonOptions.when({ variant: "outline", tone: "danger" })}:hover:not(:disabled, [aria-disabled="true"]) {
+      border-color: color-mix(in srgb, ${uiTokens.status.danger} 56%, transparent);
     }
     ${buttonOptions.when({ variant: "quiet", tone: "danger" })}:hover:not(:disabled, [aria-disabled="true"]) {
       background: color-mix(in srgb, ${uiTokens.status.danger} 8%, transparent);
     }
   }
 }
-:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="quiet"], ${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="outline"]):active:not(:disabled, [aria-disabled="true"]) {
+:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="quiet"]):active:not(:disabled, [aria-disabled="true"]) {
   background: ${uiTokens.state.active};
+}
+:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="outline"]):active:not(:disabled, [aria-disabled="true"]) {
+  background-image: linear-gradient(${uiTokens.state.active}, ${uiTokens.state.active});
 }
 :where(${buttonPartRefs.root}):focus-visible {
   ${ui.focus.ring}
 }
 :where(${buttonPartRefs.root}):is(:disabled, [aria-disabled="true"]) {
   cursor: not-allowed;
-  opacity: 0.4;
+  opacity: 0.48;
 }
 ${buttonPartRefs.root}:is(:disabled, [aria-disabled="true"]) {
   box-shadow: none;

@@ -29,10 +29,10 @@ export const meowUiTokenValues = {
   line: {
     ...standardUiTokenValues.line,
     width: "1px",
-    edge: ["rgb(10 10 10 / 10%)", "rgb(255 255 255 / 10%)"],
-    divider: ["rgb(10 10 10 / 7%)", "rgb(255 255 255 / 7%)"],
-    control: ["rgb(10 10 10 / 16%)", "rgb(255 255 255 / 16%)"],
-    controlHover: ["rgb(10 10 10 / 32%)", "rgb(255 255 255 / 30%)"],
+    edge: ["rgb(10 10 10 / 9%)", "rgb(255 255 255 / 9%)"],
+    divider: ["rgb(10 10 10 / 6%)", "rgb(255 255 255 / 6%)"],
+    control: ["rgb(10 10 10 / 13%)", "rgb(255 255 255 / 14%)"],
+    controlHover: ["rgb(10 10 10 / 26%)", "rgb(255 255 255 / 28%)"],
   },
   ink: {
     primary: ["#0a0a0a", "#f5f5f5"],

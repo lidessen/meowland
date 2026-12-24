@@ -59,6 +59,7 @@ export const fieldSurfaceStyles = css`
     font: ${uiTokens.type.body} / ${uiTokens.type.line.body} ${uiTokens.type.sans};
     outline: none;
     transition:
+      background-color ${uiTokens.motion.response} ${uiTokens.motion.ease},
       border-color ${uiTokens.motion.response} ${uiTokens.motion.ease},
       box-shadow ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }

@@ -11,10 +11,13 @@ export const checkboxSwitchStyles = css`
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
     color: ${uiTokens.ink.primary};
     font: ${uiTokens.type.body} / ${uiTokens.type.line.bodyCompact} ${uiTokens.type.sans};
     cursor: pointer;
+  }
+  :where(${checkboxPartRefs.root}[data-readonly], ${switchPartRefs.root}[data-readonly]) {
+    cursor: default;
   }
   ${checkboxPartRefs.input} {
     flex: 0 0 auto;
@@ -23,9 +26,11 @@ export const checkboxSwitchStyles = css`
     margin: 0;
     accent-color: ${uiTokens.action.primary};
     cursor: inherit;
+    transition: outline-color ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
   ${switchPartRefs.input} {
     position: absolute;
+    inset-inline-start: 0;
     width: 36px;
     height: 20px;
     margin: 0;
@@ -40,8 +45,12 @@ export const checkboxSwitchStyles = css`
     padding: 2px;
     border-radius: ${uiTokens.radius.full};
     corner-shape: round;
-    background: ${uiTokens.line.edge};
+    background: color-mix(in srgb, ${uiTokens.ink.primary} 18%, ${uiTokens.surface.fill});
+    box-shadow: inset 0 0 0 ${uiTokens.line.width} ${uiTokens.line.divider};
     pointer-events: none;
+    transition:
+      background-color ${uiTokens.motion.settle} ${uiTokens.motion.ease},
+      box-shadow ${uiTokens.motion.settle} ${uiTokens.motion.ease};
   }
   ${switchPartRefs.thumb} {
     display: block;
@@ -50,24 +59,58 @@ export const checkboxSwitchStyles = css`
     border-radius: 50%;
     corner-shape: round;
     background: ${uiTokens.control.knob};
-    transition: transform ${uiTokens.motion.settle} ${uiTokens.motion.ease};
+    box-shadow: ${uiTokens.shadow.knob};
+    transition:
+      transform ${uiTokens.motion.settle} ${uiTokens.motion.ease},
+      background-color ${uiTokens.motion.settle} ${uiTokens.motion.ease};
   }
   ${switchPartRefs.track}[data-checked] {
     background: ${uiTokens.action.primary};
+    box-shadow: none;
   }
   ${switchPartRefs.track}[data-checked] ${switchPartRefs.thumb} {
     transform: translateX(16px);
     background: ${uiTokens.action.onPrimary};
   }
+  ${switchPartRefs.track}[data-checked]:dir(rtl) ${switchPartRefs.thumb} {
+    transform: translateX(-16px);
+  }
+  @media (hover: hover) {
+    ${checkboxPartRefs.root}:not([data-disabled], [data-readonly]):hover ${checkboxPartRefs.input}:not(:disabled, :focus-visible) {
+      outline: 3px solid ${uiTokens.state.hover};
+      outline-offset: 0;
+    }
+    ${switchPartRefs.root}:not([data-disabled], [data-readonly]):has(${switchPartRefs.input}:not(:disabled)):hover ${switchPartRefs.track}:not([data-checked]) {
+      background: color-mix(in srgb, ${uiTokens.ink.primary} 26%, ${uiTokens.surface.fill});
+    }
+    ${switchPartRefs.root}:not([data-disabled], [data-readonly]):has(${switchPartRefs.input}:not(:disabled)):hover ${switchPartRefs.track}[data-checked] {
+      background: ${uiTokens.action.primaryHover};
+    }
+  }
+  ${checkboxPartRefs.root}:not([data-disabled], [data-readonly]):active ${checkboxPartRefs.input}:not(:disabled, :focus-visible) {
+    outline: 3px solid ${uiTokens.state.active};
+    outline-offset: 0;
+  }
+  ${switchPartRefs.root}:not([data-disabled], [data-readonly]):has(${switchPartRefs.input}:not(:disabled)):active ${switchPartRefs.track} {
+    box-shadow: ${uiTokens.shadow.pressed};
+  }
   :where(${checkboxPartRefs.input}:focus-visible, ${switchPartRefs.root}:has(${switchPartRefs.input}:focus-visible) ${switchPartRefs.track}) {
     ${ui.focus.ring}
   }
   :where(${checkboxPartRefs.root}, ${switchPartRefs.root}):has(input:disabled) {
-    cursor: default;
+    cursor: not-allowed;
     opacity: 0.5;
   }
+  ${switchPartRefs.root}:has(input:disabled) ${switchPartRefs.thumb} {
+    box-shadow: none;
+  }
+  @media (pointer: coarse) {
+    :where(${checkboxPartRefs.root}, ${switchPartRefs.root}) {
+      min-height: 44px;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
-    ${switchPartRefs.thumb} {
+    :where(${checkboxPartRefs.input}, ${switchPartRefs.track}, ${switchPartRefs.thumb}) {
       transition: none;
     }
   }

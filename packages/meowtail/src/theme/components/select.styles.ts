@@ -70,9 +70,13 @@ export const selectStyles = css`
     background: ${uiTokens.surface.field};
     color: ${uiTokens.ink.primary};
     font: ${uiTokens.type.body} / ${uiTokens.type.line.body} ${uiTokens.type.sans};
+    transition:
+      border-color ${uiTokens.motion.response} ${uiTokens.motion.ease},
+      box-shadow ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
   ${selectPartRefs.search}:focus-visible {
     border-color: ${uiTokens.state.focus};
+    box-shadow: 0 0 0 3px ${uiTokens.state.focusRing};
     outline: none;
   }
   ${selectPartRefs.search}::placeholder {
@@ -120,6 +124,9 @@ export const selectStyles = css`
     text-align: start;
     cursor: pointer;
     overflow-wrap: anywhere;
+    transition:
+      background-color ${uiTokens.motion.response} ${uiTokens.motion.ease},
+      color ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
   ${selectPartRefs.item}::after {
     content: "";
@@ -142,9 +149,10 @@ export const selectStyles = css`
   }
   ${selectPartRefs.item}[aria-selected="true"]::after {
     content: "✓";
+    color: ${uiTokens.accent.ink};
   }
   ${selectPartRefs.item}[aria-selected="true"] {
-    font-weight: ${uiTokens.type.weight.regular};
+    font-weight: ${uiTokens.type.weight.medium};
   }
   ${selectPartRefs.item}:focus {
     background: ${uiTokens.state.hover};
@@ -177,7 +185,7 @@ export const selectStyles = css`
   }
   @media (hover: hover) {
     ${selectPartRefs.trigger}:hover:not(:disabled):not([data-readonly]):not([aria-invalid="true"]) {
-      border-color: ${uiTokens.ink.secondary};
+      border-color: ${uiTokens.line.controlHover};
     }
     ${selectPartRefs.item}:hover:not(:disabled) {
       background: ${uiTokens.state.hover};
@@ -192,7 +200,9 @@ export const selectStyles = css`
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    ${selectPartRefs.trigger} {
+    ${selectPartRefs.trigger},
+    ${selectPartRefs.search},
+    ${selectPartRefs.item} {
       transition: none;
     }
   }

@@ -140,16 +140,22 @@ export const journalUiTokenValues = {
   },
   shadow: {
     raised: ["none", "inset 0 1px 0 rgb(255 255 255 / 3%)"],
-    field: ["0 1px 1px rgb(40 30 20 / 4%)", "none"],
-    action: ["0 1px 1px rgb(40 30 20 / 4%)", "0 1px 1px rgb(0 0 0 / 30%)"],
-    filled: ["inset 0 1px 0 rgb(255 255 255 / 10%)", "inset 0 1px 0 rgb(255 255 255 / 40%)"],
-    thumb: [
-      "0 0 0 1px rgb(40 30 20 / 8%), 0 1px 1px rgb(40 30 20 / 6%)",
-      "0 0 0 1px rgb(255 245 230 / 8%)",
+    field: ["0 1px 1px rgb(40 30 20 / 3%)", "none"],
+    action: [
+      "0 1px 1px rgb(40 30 20 / 4%)",
+      "inset 0 1px 0 rgb(255 245 230 / 5%), 0 1px 2px rgb(0 0 0 / 22%)",
     ],
-    pressed: "inset 0 1px 2px rgb(40 30 20 / 12%)",
+    filled: [
+      "inset 0 1px 0 rgb(255 255 255 / 12%), 0 1px 2px rgb(40 30 20 / 8%)",
+      "inset 0 1px 0 rgb(255 245 230 / 14%), 0 1px 2px rgb(0 0 0 / 24%)",
+    ],
+    thumb: [
+      "0 0 0 1px rgb(40 30 20 / 7%), 0 1px 2px rgb(40 30 20 / 6%)",
+      "inset 0 1px 0 rgb(255 245 230 / 8%), 0 0 0 1px rgb(255 245 230 / 8%), 0 1px 2px rgb(0 0 0 / 24%)",
+    ],
+    pressed: "inset 0 1px 2px rgb(40 30 20 / 10%)",
     sheet: ["12px 0 40px -12px rgb(40 30 20 / 22%)", "12px 0 40px rgb(0 0 0 / 55%)"],
-    knob: ["0 1px 2px rgb(40 30 20 / 16%)", "0 1px 2px rgb(0 0 0 / 40%)"],
+    knob: ["0 1px 2px rgb(40 30 20 / 12%)", "0 1px 2px rgb(0 0 0 / 28%)"],
     dock: ["0 6px 18px -10px rgb(40 30 20 / 22%)", "0 6px 18px -10px rgb(0 0 0 / 70%)"],
     float: [
       "0 0 0 1px rgb(40 30 20 / 4%), 0 24px 60px -24px rgb(40 30 20 / 32%)",

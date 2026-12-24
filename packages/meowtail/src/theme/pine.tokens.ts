@@ -40,7 +40,7 @@ export const pineUiTokenValues = {
     ...standardUiTokenValues.line,
     edge: ["#d8ddd6", "#343e4a"],
     divider: ["#e1e5df", "#303b42"],
-    control: ["#bbc5bc", "#495766"],
+    control: ["#c9d1ca", "#404d5a"],
     controlHover: ["#83988a", "#8293a3"],
   },
   ink: {

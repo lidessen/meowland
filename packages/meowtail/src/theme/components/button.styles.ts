@@ -149,9 +149,22 @@ ${buttonPartRefs.root} {
   background-image: linear-gradient(${uiTokens.state.active}, ${uiTokens.state.active});
 }
 /* A momentary press adds a translucent fill step over the hover color, so filled and tinted
-   actions stay distinguishable even without a label or a resting shadow. */
+   actions stay distinguishable even without a label or a resting shadow. Colored tones tint
+   in their hover direction so labels keep contrast and mouse down never reverses hover. */
 :where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="soft"]):active:not(:disabled, [aria-disabled="true"]) {
   background-image: linear-gradient(${uiTokens.state.active}, ${uiTokens.state.active});
+}
+:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="soft"][${buttonOptions.attribute("tone")}="accent"]):active:not(:disabled, [aria-disabled="true"]) {
+  background-image: linear-gradient(
+    color-mix(in srgb, ${uiTokens.accent.base} 8%, transparent),
+    color-mix(in srgb, ${uiTokens.accent.base} 8%, transparent)
+  );
+}
+:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="soft"][${buttonOptions.attribute("tone")}="danger"]):active:not(:disabled, [aria-disabled="true"]) {
+  background-image: linear-gradient(
+    color-mix(in srgb, ${uiTokens.status.danger} 6%, transparent),
+    color-mix(in srgb, ${uiTokens.status.danger} 6%, transparent)
+  );
 }
 :where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="solid"]):active:not(:disabled, [aria-disabled="true"]) {
   background-image: linear-gradient(
@@ -159,10 +172,11 @@ ${buttonPartRefs.root} {
     color-mix(in srgb, ${uiTokens.action.onPrimary} 12%, transparent)
   );
 }
+:where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="solid"][${buttonOptions.attribute("tone")}="accent"]):active:not(:disabled, [aria-disabled="true"]),
 :where(${buttonPartRefs.root}[${buttonOptions.attribute("variant")}="solid"][${buttonOptions.attribute("tone")}="danger"]):active:not(:disabled, [aria-disabled="true"]) {
   background-image: linear-gradient(
-    color-mix(in srgb, ${uiTokens.action.onDanger} 12%, transparent),
-    color-mix(in srgb, ${uiTokens.action.onDanger} 12%, transparent)
+    color-mix(in srgb, ${uiTokens.ink.primary} 12%, transparent),
+    color-mix(in srgb, ${uiTokens.ink.primary} 12%, transparent)
   );
 }
 :where(${buttonPartRefs.root}):focus-visible {

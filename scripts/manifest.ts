@@ -1,7 +1,6 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { format } from "oxfmt";
 import {
   blockEnd,
   interfaceMembers,
@@ -244,17 +243,17 @@ export async function buildComponentManifest(rootDir: string): Promise<Component
   return entries.sort((a, b) => a.name.localeCompare(b.name, "en"));
 }
 
+/** Serialize component manifest entries as compact JSON with a trailing newline. */
+export function formatComponentManifest(entries: ComponentEntry[]): string {
+  return `${JSON.stringify(entries)}\n`;
+}
+
 export async function writeComponentManifest(
   rootDir: string,
   path = join(rootDir, "packages/meowtail/registry/components-manifest.json"),
 ): Promise<ComponentEntry[]> {
   const entries = await buildComponentManifest(rootDir);
-  const result = await format(path, JSON.stringify(entries, null, 2));
-  if (result.errors.length)
-    throw new Error(
-      `Cannot format manifest: ${result.errors.map((error) => error.message).join(", ")}`,
-    );
-  await writeFile(path, result.code);
+  await writeFile(path, formatComponentManifest(entries));
   return entries;
 }
 

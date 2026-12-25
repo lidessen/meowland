@@ -10,6 +10,7 @@
     "**/.meowbook-*/**",
     "bun.lock",
     ".agents/skills/visual-language/**",
-    "packages/meowtail/THIRD_PARTY_NOTICES.md"
+    "packages/meowtail/THIRD_PARTY_NOTICES.md",
+    "packages/meowtail/registry/components-manifest.json"
   ]
 }

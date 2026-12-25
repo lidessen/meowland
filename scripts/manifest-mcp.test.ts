@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { buildComponentManifest } from "./manifest";
+import { buildComponentManifest, formatComponentManifest } from "./manifest";
 
 const root = resolve(import.meta.dir, "..");
 describe("component manifest", () => {
@@ -63,9 +63,11 @@ describe("component manifest", () => {
       "data-readonly",
       "data-required",
     ]);
-    const generated = JSON.parse(
-      await readFile(join(root, "packages/meowtail/registry/components-manifest.json"), "utf8"),
+    const raw = await readFile(
+      join(root, "packages/meowtail/registry/components-manifest.json"),
+      "utf8",
     );
-    expect(generated).toEqual(entries);
+    expect(raw).toBe(formatComponentManifest(entries));
+    expect(JSON.parse(raw)).toEqual(entries);
   });
 });

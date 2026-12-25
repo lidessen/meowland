@@ -11,10 +11,77 @@ import budget from "../packages/meowtail/size-budget.json";
  * `initial` is what loads with the import: the entry chunk and every chunk it imports statically.
  * `lazy` is everything behind a dynamic `import()`, such as syntax grammars and the diagram
  * renderer, which loads only when a page uses it. A JSON entry has only an initial size.
+ *
+ * Pass `--attribute` to print an opt-in per-module breakdown from the Bun.build metafile,
+ * separating `initial` and `lazy` chunks/modules. Per-module attribution figures are minified,
+ * un-gzipped bytes (not gzipped), while the entry totals and budgets remain gzipped bytes.
  */
 
+const USAGE = `Usage: bun scripts/size-budget.ts [options]
+
+Options:
+  --measure       Print measured gzipped entry sizes without enforcing budgets.
+  --attribute     Print opt-in initial vs lazy per-module bundle attribution from the metafile.
+                  Note: per-module breakdown values are minified, un-gzipped bytes (not gzipped).
+                  Entry totals and budgets remain gzipped bytes.
+  --entry <name>  Filter attribution output to a specific entry (repeatable; requires --attribute).
+  --top <n>       Show the top N modules per initial/lazy section (default: 15; requires --attribute).
+  -h, --help      Show this help message.
+`;
+
+interface CliOptions {
+  help: boolean;
+  measure: boolean;
+  attribute: boolean;
+  entries: string[];
+  top: number;
+}
+
+function parseArgs(args: string[]): CliOptions {
+  const options: CliOptions = {
+    help: false,
+    measure: false,
+    attribute: false,
+    entries: [],
+    top: 15,
+  };
+  let hasTop = false;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]!;
+    if (arg === "-h" || arg === "--help") {
+      options.help = true;
+    } else if (arg === "--measure") {
+      options.measure = true;
+    } else if (arg === "--attribute") {
+      options.attribute = true;
+    } else if (arg === "--entry") {
+      const value = args[++i];
+      if (!value || value.startsWith("-")) throw new Error("Missing value for --entry");
+      options.entries.push(value);
+    } else if (arg === "--top") {
+      const value = args[++i];
+      const parsed = value === undefined ? Number.NaN : Number(value);
+      if (!Number.isSafeInteger(parsed) || parsed <= 0)
+        throw new Error(`--top must be a positive integer (received: ${value ?? "none"})`);
+      options.top = parsed;
+      hasTop = true;
+    } else {
+      throw new Error(`Unknown argument: ${arg}\n\n${USAGE}`);
+    }
+  }
+  if (!options.attribute && (options.entries.length > 0 || hasTop)) {
+    throw new Error("--entry and --top require --attribute");
+  }
+  return options;
+}
+
 const root = resolve(import.meta.dir, "..");
-const measure = process.argv.includes("--measure");
+const options = parseArgs(process.argv.slice(2));
+if (options.help) {
+  console.log(USAGE);
+  process.exit(0);
+}
+const { measure, attribute } = options;
 const resolveFrom = (specifier: string) => JSON.stringify(Bun.resolveSync(specifier, root));
 
 /** Small apps whose cost a reader can compare with their own. */
@@ -48,9 +115,50 @@ if (!measure) {
     );
 }
 
+const selectedTargets =
+  options.entries.length === 0
+    ? targets
+    : (() => {
+        const known = new Set(targets.map(([name]) => name));
+        const unknown = options.entries.filter((name) => !known.has(name));
+        if (unknown.length)
+          throw new Error(
+            `Unknown entry for --entry: ${unknown.join(", ")} (available: ${[...known].join(", ")})`,
+          );
+        const requested = new Set(options.entries);
+        return targets.filter(([name]) => requested.has(name));
+      })();
+
+interface BucketAttribution {
+  chunks: number;
+  chunkBytes: number;
+  moduleBytes: number;
+  modules: { path: string; bytes: number }[];
+}
+
+interface BundleAttribution {
+  initial: BucketAttribution;
+  lazy: BucketAttribution;
+}
+
 const gzip = (bytes: ArrayBuffer) => Bun.gzipSync(new Uint8Array(bytes)).byteLength;
 
-async function bundleSizes(source: string): Promise<{ initial: number; lazy: number }> {
+function buildBucket(
+  chunks: number,
+  chunkBytes: number,
+  totals: Map<string, number>,
+): BucketAttribution {
+  const modules = [...totals.entries()]
+    .map(([path, bytes]) => ({ path, bytes }))
+    .sort((a, b) => b.bytes - a.bytes || a.path.localeCompare(b.path, "en"));
+  const moduleBytes = modules.reduce((sum, item) => sum + item.bytes, 0);
+  return { chunks, chunkBytes, moduleBytes, modules };
+}
+
+async function bundleSizes(
+  source: string,
+  includeAttribution: boolean,
+): Promise<{ initial: number; lazy: number; attribution?: BundleAttribution }> {
   const directory = await mkdtemp(join(tmpdir(), "meowtail-size-"));
   try {
     await writeFile(join(directory, "consumer.ts"), source + "\n");
@@ -84,30 +192,98 @@ async function bundleSizes(source: string): Promise<{ initial: number; lazy: num
         await output.arrayBuffer(),
       );
     }
-    return sizes;
+    if (!includeAttribution) return sizes;
+    const initialModules = new Map<string, number>();
+    const lazyModules = new Map<string, number>();
+    let initialChunks = 0;
+    let lazyChunks = 0;
+    let initialChunkBytes = 0;
+    let lazyChunkBytes = 0;
+    for (const [path, output] of graph) {
+      const isInitial = initial.has(path);
+      const target = isInitial ? initialModules : lazyModules;
+      if (isInitial) {
+        initialChunks++;
+        initialChunkBytes += output.bytes;
+      } else {
+        lazyChunks++;
+        lazyChunkBytes += output.bytes;
+      }
+      for (const [modulePath, info] of Object.entries(output.inputs)) {
+        target.set(modulePath, (target.get(modulePath) ?? 0) + info.bytesInOutput);
+      }
+    }
+    return {
+      ...sizes,
+      attribution: {
+        initial: buildBucket(initialChunks, initialChunkBytes, initialModules),
+        lazy: buildBucket(lazyChunks, lazyChunkBytes, lazyModules),
+      },
+    };
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
 }
 
-for (const [name, source] of targets) {
-  const sizes =
+function printBucket(label: "initial" | "lazy", bucket: BucketAttribution, top: number): void {
+  const count = bucket.modules.length;
+  const shown = Math.min(count, top);
+  const overhead = bucket.chunkBytes - bucket.moduleBytes;
+  const overheadNote = overhead === 0 ? "" : `, ${overhead} chunk overhead`;
+  const showingNote = count === 0 ? "" : ` (showing top ${shown} of ${count})`;
+  console.log(
+    `    ${label}: ${bucket.chunks} chunk${bucket.chunks === 1 ? "" : "s"}, ` +
+      `${bucket.chunkBytes} minified un-gzipped bytes (${bucket.moduleBytes} in modules${overheadNote}), ` +
+      `${count} module${count === 1 ? "" : "s"}${showingNote}`,
+  );
+  for (const item of bucket.modules.slice(0, shown)) {
+    console.log(`      ${String(item.bytes).padStart(7)}  ${item.path}`);
+  }
+  if (count > shown) {
+    const rest = bucket.modules.slice(shown).reduce((sum, item) => sum + item.bytes, 0);
+    const remaining = count - shown;
+    console.log(
+      `      ... ${remaining} more module${remaining === 1 ? "" : "s"} (${rest} minified un-gzipped bytes)`,
+    );
+  }
+}
+
+for (const [name, source] of selectedTargets) {
+  let rawJsonBytes: number | undefined;
+  const sizes: { initial: number; lazy: number; attribution?: BundleAttribution } =
     source === null
-      ? { initial: gzip(await Bun.file(Bun.resolveSync(name, root)).arrayBuffer()), lazy: 0 }
-      : await bundleSizes(source);
+      ? await (async () => {
+          const bytes = await Bun.file(Bun.resolveSync(name, root)).arrayBuffer();
+          rawJsonBytes = bytes.byteLength;
+          return { initial: gzip(bytes), lazy: 0 };
+        })()
+      : await bundleSizes(source, attribute);
   if (measure) {
     console.log(`${name} initial ${sizes.initial} lazy ${sizes.lazy}`);
-    continue;
+  } else {
+    const limit = limits[name]!;
+    const over =
+      sizes.initial > limit.initial || sizes.lazy > (limit.lazy ?? 0) ? "  OVER BUDGET" : "";
+    console.log(
+      `${name} initial ${sizes.initial} / ${limit.initial}` +
+        (limit.lazy === undefined && sizes.lazy === 0
+          ? ""
+          : `, lazy ${sizes.lazy} / ${limit.lazy ?? 0}`) +
+        ` gzip bytes${over}`,
+    );
+    if (over) process.exitCode = 1;
   }
-  const limit = limits[name]!;
-  const over =
-    sizes.initial > limit.initial || sizes.lazy > (limit.lazy ?? 0) ? "  OVER BUDGET" : "";
-  console.log(
-    `${name} initial ${sizes.initial} / ${limit.initial}` +
-      (limit.lazy === undefined && sizes.lazy === 0
-        ? ""
-        : `, lazy ${sizes.lazy} / ${limit.lazy ?? 0}`) +
-      ` gzip bytes${over}`,
-  );
-  if (over) process.exitCode = 1;
+  if (attribute) {
+    if (sizes.attribution) {
+      console.log(
+        "  attribution (minified, un-gzipped bytes; entry totals above are gzipped bytes):",
+      );
+      printBucket("initial", sizes.attribution.initial, options.top);
+      printBucket("lazy", sizes.attribution.lazy, options.top);
+    } else if (rawJsonBytes !== undefined) {
+      console.log(
+        `  attribution: single JSON asset (${rawJsonBytes} raw un-gzipped bytes; no module graph; entry total above is gzipped bytes)`,
+      );
+    }
+  }
 }

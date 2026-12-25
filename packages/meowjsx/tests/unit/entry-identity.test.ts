@@ -445,4 +445,20 @@ test("bundling h, JSX, or Fragment drops the generic renderer while createRender
   );
   expect(bytesFor(controlInputs, "src/renderer.js")).toBeGreaterThan(0);
   expect(bytesFor(controlInputs, "src/runtime.js")).toBeGreaterThan(0);
+
+  // Importing only the DOM `render` export from meowjsx/web must drop the HTML serializer helpers.
+  const webPath = JSON.stringify(join(distRoot, "web/index.js"));
+  const domRenderInputs = await bundleInputs(
+    `import { render } from ${webPath}; export { render };`,
+  );
+  expect(bytesFor(domRenderInputs, "web/strategy.js")).toBeGreaterThan(0);
+  expect(bytesFor(domRenderInputs, "src/renderer.js")).toBeGreaterThan(0);
+  expect(bytesFor(domRenderInputs, "web/html.js")).toBe(0);
+  expect(bytesFor(domRenderInputs, "src/async.js")).toBe(0);
+
+  // Positive control: importing renderToHtml must retain web/html.js.
+  const htmlInputs = await bundleInputs(
+    `import { renderToHtml } from ${webPath}; export { renderToHtml };`,
+  );
+  expect(bytesFor(htmlInputs, "web/html.js")).toBeGreaterThan(0);
 });

@@ -33,10 +33,10 @@ export type WebRendererOptions = Pick<RendererOptions<DomNode>, "onError" | "obs
   observation?: ComponentObservation<DomNode>;
 };
 
-export function createWebRenderer(
+function createDomMount(
   runtime: Runtime = defaultRuntime,
   options: WebRendererOptions = {},
-): WebRenderer {
+): WebRenderer["render"] {
   if (options.observation && options.observer)
     throw new Error("Web renderer accepts observation or observer, not both");
   const renderer = runtime.createRenderer<DomNode>(createDomStrategy(), {
@@ -58,7 +58,7 @@ export function createWebRenderer(
       }),
   });
 
-  const render = (node: Child, container: Element): MountResult => {
+  return (node: Child, container: Element): MountResult => {
     const child = options.observation
       ? h(WebObservationContext.Provider, { value: options.observation }, node)
       : node;
@@ -90,7 +90,9 @@ export function createWebRenderer(
       },
     };
   };
+}
 
+function createWebRendererWithMount(runtime: Runtime, render: WebRenderer["render"]): WebRenderer {
   return {
     runtime,
     render,
@@ -98,6 +100,13 @@ export function createWebRenderer(
     renderToHtmlAsync: (node) => renderToHtmlAsyncWithRuntime(runtime, node),
     renderToHtmlStream: (node, options) => renderToHtmlStreamWithRuntime(runtime, node, options),
   };
+}
+
+export function createWebRenderer(
+  runtime: Runtime = defaultRuntime,
+  options: WebRendererOptions = {},
+): WebRenderer {
+  return createWebRendererWithMount(runtime, createDomMount(runtime, options));
 }
 
 /**
@@ -117,8 +126,13 @@ function resetSelectedness(select: HTMLSelectElement): void {
   if (chosen) chosen.selected = true;
 }
 
+const defaultDomRender = /* @__PURE__ */ createDomMount(defaultRuntime);
+
 /** The default runtime's Web renderer; apps that install into it use this one. */
-export const defaultWebRenderer = /* @__PURE__ */ createWebRenderer();
+export const defaultWebRenderer = /* @__PURE__ */ createWebRendererWithMount(
+  defaultRuntime,
+  defaultDomRender,
+);
 
 // A pure read lets bundlers drop the default renderer when none of these members is used.
 /* @__NO_SIDE_EFFECTS__ */
@@ -126,7 +140,8 @@ function defaultMember<Key extends keyof WebRenderer>(key: Key): WebRenderer[Key
   return defaultWebRenderer[key];
 }
 
-export const render = /* @__PURE__ */ defaultMember("render");
+// Re-export the DOM mount directly so importing `render` does not retain the HTML helpers.
+export const render: WebRenderer["render"] = defaultDomRender;
 export const renderToHtml = /* @__PURE__ */ defaultMember("renderToHtml");
 export const renderToHtmlAsync = /* @__PURE__ */ defaultMember("renderToHtmlAsync");
 export const renderToHtmlStream = /* @__PURE__ */ defaultMember("renderToHtmlStream");

@@ -4,6 +4,7 @@ import {
   createThemePlugin,
   createPartDescriptor,
   composePartRef,
+  defaultRuntime,
   h,
   raw,
   signal,
@@ -15,8 +16,10 @@ import {
 } from "../../src/index";
 import {
   createWebRenderer,
+  defaultWebRenderer,
   deferStaticAttribute,
   getElementPart,
+  render,
   renderToHtml,
   renderToHtmlWithRuntime,
 } from "../../web/index";
@@ -1037,4 +1040,49 @@ test("a composed part exposes appearanceParts on the vnode without writing a sty
   expect(html).toContain('data-slot="outer-popover-trigger"');
   expect(html).not.toContain("data-meowcss");
   expect(seen).toHaveLength(1);
+});
+
+test("top-level render shares identity and defaultRuntime container hooks with defaultWebRenderer.render", async () => {
+  expect(render).toBe(defaultWebRenderer.render);
+  await withTestDOM(async () => {
+    const events: string[] = [];
+    const root = new TestElement("div");
+    const containerEl = root as unknown as Element;
+    const uninstall = defaultRuntime.use({
+      name: "shared-mount-probe",
+      prepareContainer: ({ container, target }) => {
+        if (container !== containerEl) return;
+        events.push(`prepare:${target}`);
+        return () => events.push(`release:${target}`);
+      },
+    });
+    try {
+      const label = signal("first");
+      const firstMount = render(h("span", {}, label), containerEl);
+      const span = root.childNodes[0] as TestElement;
+      expect(span.tagName).toBe("span");
+      const textOf = (el: TestElement) =>
+        el.childNodes
+          .filter((node): node is TestText => node instanceof TestText)
+          .map((n) => n.data)
+          .join("");
+      expect(textOf(span)).toBe("first");
+      label.value = "second";
+      await Promise.resolve();
+      expect(textOf(span)).toBe("second");
+      firstMount.unmount();
+      expect(root.childNodes).toEqual([]);
+
+      const secondMount = defaultWebRenderer.render(h("em", {}, "via-default"), containerEl);
+      const em = root.childNodes[0] as TestElement;
+      expect(em.tagName).toBe("em");
+      expect(textOf(em)).toBe("via-default");
+      secondMount.unmount();
+      expect(root.childNodes).toEqual([]);
+
+      expect(events).toEqual(["prepare:web", "release:web", "prepare:web", "release:web"]);
+    } finally {
+      uninstall();
+    }
+  });
 });

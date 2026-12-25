@@ -1059,3 +1059,29 @@ test("filtering in a scrolled searchable long list resets scrollTop to keep sear
     await view.unmount();
   }
 });
+
+test("SelectValue marks unselected state with data-empty until an item is selected", async () => {
+  const view = mount(
+    <Select id="empty-state" items={options}>
+      <SelectTrigger>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectList />
+      </SelectContent>
+    </Select>,
+  );
+  try {
+    const trigger = view.root.querySelector<HTMLButtonElement>("#empty-state")!;
+    const value = view.root.querySelector<HTMLElement>('[data-slot="select-value"]')!;
+    expect(value.hasAttribute("data-empty")).toBe(true);
+    trigger.click();
+    await Promise.resolve();
+    view.root.querySelectorAll<HTMLButtonElement>('[role="option"]')[1]!.click();
+    await Promise.resolve();
+    expect(value.hasAttribute("data-empty")).toBe(false);
+    expect(value.textContent).toBe("Submit for review");
+  } finally {
+    await view.unmount();
+  }
+});

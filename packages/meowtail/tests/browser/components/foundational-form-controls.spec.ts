@@ -204,6 +204,79 @@ test("readOnly NativeSelect uses the read-only field surface", async ({ page }) 
   expect(styles.roSelect.borderColor).toBe(styles.roTextarea.borderColor);
 });
 
+test("readOnly Select trigger uses the read-only field surface", async ({ page }) => {
+  await mount(page);
+  const styles = await page.evaluate(() => {
+    const read = (selector: string) => {
+      const s = getComputedStyle(document.querySelector(selector)!);
+      return {
+        backgroundColor: s.backgroundColor,
+        borderColor: s.borderTopColor,
+        color: s.color,
+        cursor: s.cursor,
+      };
+    };
+    return {
+      roTextarea: read('[aria-label="Read-only notes"]'),
+      roNativeSelect: read('[aria-label="Read-only mode"]'),
+      roChoice: read('[aria-label="Read-only choice"]'),
+    };
+  });
+
+  expect(styles.roChoice.backgroundColor).toBe(styles.roTextarea.backgroundColor);
+  expect(styles.roChoice.borderColor).toBe(styles.roTextarea.borderColor);
+  expect(styles.roChoice.backgroundColor).toBe(styles.roNativeSelect.backgroundColor);
+  expect(styles.roChoice.borderColor).toBe(styles.roNativeSelect.borderColor);
+  expect(styles.roChoice.color).toBe(styles.roTextarea.color);
+  expect(styles.roChoice.cursor).toBe("default");
+});
+
+test("empty SelectValue uses secondary placeholder ink while selected uses primary ink", async ({
+  page,
+}) => {
+  await mount(page);
+  const colors = await page.evaluate(() => {
+    const valueOf = (label: string) => {
+      const trigger = document.querySelector(`[aria-label="${label}"]`)!;
+      const value = trigger.querySelector('[data-slot="select-value"]')!;
+      return {
+        empty: value.hasAttribute("data-empty"),
+        color: getComputedStyle(value).color,
+      };
+    };
+    const rootStyle = getComputedStyle(document.getElementById("host")!);
+    return {
+      empty: valueOf("Empty choice"),
+      selected: valueOf("Selected choice"),
+      secondaryInk: rootStyle.getPropertyValue("--ui-ink-secondary").trim(),
+      primaryInk: rootStyle.getPropertyValue("--ui-ink-primary").trim(),
+    };
+  });
+
+  expect(colors.empty.empty).toBe(true);
+  expect(colors.selected.empty).toBe(false);
+  expect(colors.empty.color).not.toBe(colors.selected.color);
+
+  // Compare resolved RGB via a hidden probe on the host element.
+  const resolved = await page.evaluate(() => {
+    const host = document.getElementById("host")!;
+    const resolveColor = (value: string) => {
+      const probe = document.createElement("span");
+      probe.style.color = value;
+      host.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    };
+    return {
+      secondary: resolveColor("var(--ui-ink-secondary)"),
+      primary: resolveColor("var(--ui-ink-primary)"),
+    };
+  });
+  expect(colors.empty.color).toBe(resolved.secondary);
+  expect(colors.selected.color).toBe(resolved.primary);
+});
+
 test("disabled single-line NativeSelect shows not-allowed cursor", async ({ page }) => {
   await mount(page);
   const cursor = await page

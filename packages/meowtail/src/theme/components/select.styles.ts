@@ -30,6 +30,9 @@ export const selectStyles = css`
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  ${selectPartRefs.value}[data-empty] {
+    color: ${uiTokens.ink.secondary};
+  }
   ${selectPartRefs.icon} {
     display: flex;
     flex: none;

@@ -955,6 +955,7 @@ export function SelectValue({ render, ref, children, ...props }: SelectPartProps
   const bindings: Props = {
     ...props,
     id: scope.valueId,
+    "data-empty": derived(() => scope.state.value.value === null),
     ref: [
       composePartRef(scope.parts.value),
       ref,

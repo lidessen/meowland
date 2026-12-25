@@ -30,6 +30,14 @@ import {
 } from "../../../src/components/number-input";
 import { SearchInput, createSearchInputController } from "../../../src/components/search-input";
 import {
+  Select,
+  SelectContent,
+  SelectIndicator,
+  SelectList,
+  SelectTrigger,
+  SelectValue,
+} from "../../../src/components/select";
+import {
   Slider,
   SliderControl,
   SliderThumb,
@@ -215,6 +223,58 @@ export function mountFoundationalFormControls({
           <NativeSelectOption value="fast">Fast</NativeSelectOption>
           <NativeSelectOption value="slow">Slow</NativeSelectOption>
         </NativeSelect>
+
+        <Select
+          aria-label="Read-only choice"
+          items={[
+            { value: "fast", label: "Fast" },
+            { value: "slow", label: "Slow" },
+          ]}
+          defaultValue="fast"
+          readOnly
+        >
+          <SelectTrigger>
+            <SelectValue />
+            <SelectIndicator />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectList />
+          </SelectContent>
+        </Select>
+
+        <Select
+          aria-label="Empty choice"
+          items={[
+            { value: "fast", label: "Fast" },
+            { value: "slow", label: "Slow" },
+          ]}
+          labels={{ placeholder: "Pick a mode" }}
+        >
+          <SelectTrigger>
+            <SelectValue />
+            <SelectIndicator />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectList />
+          </SelectContent>
+        </Select>
+
+        <Select
+          aria-label="Selected choice"
+          items={[
+            { value: "fast", label: "Fast" },
+            { value: "slow", label: "Slow" },
+          ]}
+          defaultValue="fast"
+        >
+          <SelectTrigger>
+            <SelectValue />
+            <SelectIndicator />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectList />
+          </SelectContent>
+        </Select>
 
         <NativeSelect aria-label="Disabled mode" defaultValue="fast" disabled>
           <NativeSelectOption value="fast">Fast</NativeSelectOption>

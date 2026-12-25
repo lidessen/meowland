@@ -99,14 +99,19 @@ export const fieldSurfaceStyles = css`
   ${invalid} {
     border-color: ${uiTokens.status.danger};
   }
+  /* Keep error attribution on the border and show focus with an offset thin outline
+     instead of a shadow-only ring or a thick stacked border. */
   :where(${invalid}:where(:focus-visible, :focus-within, [aria-expanded="true"])) {
-    box-shadow: 0 0 0 3px color-mix(in srgb, ${uiTokens.status.danger} 22%, transparent);
+    box-shadow: none;
+    outline: 1px solid ${uiTokens.state.focus};
+    outline-offset: 2px;
   }
   ${disabled} {
     color: ${uiTokens.ink.tertiary};
     border-color: ${uiTokens.line.divider};
     background: ${uiTokens.surface.fill};
     box-shadow: none;
+    outline: none;
     cursor: not-allowed;
   }
   @media (forced-colors: active) {

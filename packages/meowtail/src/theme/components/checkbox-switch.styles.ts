@@ -128,7 +128,7 @@ export const checkboxSwitchStyles = css`
     color: ${uiTokens.ink.tertiary};
     cursor: not-allowed;
   }
-  :where(${checkboxPartRefs.input}:disabled, ${switchPartRefs.root}:has(${switchPartRefs.input}:disabled) ${switchPartRefs.track}) {
+  :where(${switchPartRefs.root}:has(${switchPartRefs.input}:disabled) ${switchPartRefs.track}) {
     opacity: 0.5;
   }
   ${switchPartRefs.root}:has(input:disabled) ${switchPartRefs.thumb} {

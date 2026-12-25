@@ -86,7 +86,7 @@ export const radioGroupStyles = css`
     cursor: inherit;
   }
   ${radioGroupPartRefs.item} > input:disabled {
-    opacity: 0.5;
+    opacity: 1;
   }
   ${radioGroupPartRefs.itemContent} {
     display: grid;

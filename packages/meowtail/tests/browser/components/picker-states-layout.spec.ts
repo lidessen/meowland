@@ -70,7 +70,7 @@ const fixture = Bun.build({
                   <SelectTrigger><SelectValue /><SelectIndicator /></SelectTrigger>
                   <SelectContent><SelectList /></SelectContent>
                 </Select>
-                <Combobox items={items}>
+                <Combobox items={items} defaultValue="current">
                   <ComboboxInput aria-label="Environment" placeholder="Target" />
                   <ComboboxTrigger><Icon name="chevron-down" /></ComboboxTrigger>
                   <ComboboxContent><ComboboxList /></ComboboxContent>
@@ -160,6 +160,7 @@ for (const theme of themes) {
 
       for (const [index, control] of (await controls.all()).entries()) {
         const select = index === 0;
+        const combobox = index === 1;
         await control.press("ArrowDown");
         const list = page.getByRole("listbox");
         await expect(list).toBeVisible();
@@ -271,12 +272,12 @@ for (const theme of themes) {
         expect(await current.textContent()).toContain("-OptionA");
         expect(await review.textContent()).toContain("-OptionB");
 
-        if (select) {
+        if (select || combobox) {
           expect(currentLayout.markerWidth).toBeGreaterThan(0);
           expect(currentLayout.markerHeight).toBeGreaterThan(0);
           expect(currentLayout.markerColumn).toBe("2");
           expect(currentLayout.markerAlignSelf).toBe("center");
-          expect(currentLayout.rowAlignItems).toBe("center");
+          if (select) expect(currentLayout.rowAlignItems).toBe("center");
           expect(currentLayout.markerLeft).toBeGreaterThanOrEqual(
             currentLayout.textRight + currentLayout.columnGap - 1,
           );
@@ -296,8 +297,14 @@ for (const theme of themes) {
         const overlap = await paint(review);
         expect([resting.fill, hovered.fill, highlighted.fill]).not.toContain(overlap.fill);
 
-        if (select) {
+        if (select || combobox) {
           await expect(current).toHaveAttribute("aria-selected", "true");
+          await expect(current).toHaveAttribute("data-selected", "");
+          await expect(review).toHaveAttribute("aria-selected", "false");
+          await expect(review).not.toHaveAttribute("data-selected");
+          const selectedWeight = await current.evaluate((el) => getComputedStyle(el).fontWeight);
+          const unselectedWeight = await review.evaluate((el) => getComputedStyle(el).fontWeight);
+          expect(Number(selectedWeight)).toBeGreaterThan(Number(unselectedWeight));
           expect(resting.mark).toContain("✓");
           expect(highlighted.mark).not.toBe(resting.mark);
           await current.hover();
@@ -308,7 +315,9 @@ for (const theme of themes) {
           expect(await paint(current)).toEqual({ ...resting, fill: highlighted.fill });
           await current.hover();
           expect(await paint(current)).toEqual({ ...resting, fill: overlap.fill });
-          await page.screenshot({ path: info.outputPath("select-overlap.png") });
+          await page.screenshot({
+            path: info.outputPath(select ? "select-overlap.png" : "combobox-overlap.png"),
+          });
         }
         await page.keyboard.press("Escape");
         await expect(list).toBeHidden();
@@ -324,7 +333,7 @@ for (const theme of themes) {
   }
 }
 
-test("unenhanced Combobox hides its orphaned trigger beside the native fallback", async ({
+test("unenhanced Combobox hides its orphaned trigger and styles the native fallback", async ({
   browser,
 }) => {
   const runtime = createRuntime({ plugins: [createMeowtail()] });
@@ -350,14 +359,55 @@ test("unenhanced Combobox hides its orphaned trigger beside the native fallback"
       .map(([key, value]) => key + "=" + JSON.stringify(value))
       .join(" ");
     await page.setContent(
-      `<!doctype html><html ${attrs}><head><style>${theme.cssText}</style></head><body>${html}</body></html>`,
+      `<!doctype html><html ${attrs}><head><style>${theme.cssText}</style></head><body>${html}<div dir="rtl">${html.replaceAll("unenhanced-choice", "unenhanced-choice-rtl")}</div></body></html>`,
     );
-    await expect(page.locator('[data-slot="combobox-native"]')).toBeVisible();
-    await expect(page.locator('[data-slot="combobox-input"]')).toHaveAttribute("hidden", "");
-    await expect(page.locator('[data-slot="combobox-input"]')).toBeHidden();
-    const trigger = page.locator('[data-slot="combobox-trigger"]');
+    const native = page.locator("#unenhanced-choice");
+    await expect(native).toBeVisible();
+    await expect(page.locator('[data-slot="combobox-input"]').first()).toHaveAttribute(
+      "hidden",
+      "",
+    );
+    await expect(page.locator('[data-slot="combobox-input"]').first()).toBeHidden();
+    const trigger = page.locator('[data-slot="combobox-trigger"]').first();
     await expect(trigger).toBeHidden();
     expect(await trigger.evaluate((el) => getComputedStyle(el).display)).toBe("none");
+
+    const ltrStyle = await native.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return {
+        appearance: style.appearance,
+        backgroundImage: style.backgroundImage,
+        backgroundPosition: style.backgroundPosition,
+        backgroundSize: style.backgroundSize,
+        backgroundRepeat: style.backgroundRepeat,
+        paddingInlineEnd: style.paddingInlineEnd,
+        textOverflow: style.textOverflow,
+        cursor: style.cursor,
+        widthMatchesParent:
+          Math.abs(el.getBoundingClientRect().width - el.parentElement!.clientWidth) <= 1,
+      };
+    });
+    expect(ltrStyle.appearance).toBe("none");
+    expect(ltrStyle.backgroundImage).not.toBe("none");
+    expect(ltrStyle.backgroundPosition).toBe("calc(100% - 10px) 50%");
+    expect(ltrStyle.backgroundSize).toBe("14px 14px");
+    expect(ltrStyle.backgroundRepeat).toBe("no-repeat");
+    expect(ltrStyle.paddingInlineEnd).toBe("34px");
+    expect(ltrStyle.textOverflow).toBe("ellipsis");
+    expect(ltrStyle.cursor).toBe("pointer");
+    expect(ltrStyle.widthMatchesParent).toBe(true);
+
+    const rtlPosition = await page
+      .locator("#unenhanced-choice-rtl")
+      .evaluate((el) => getComputedStyle(el).backgroundPosition);
+    expect(rtlPosition).toBe("10px 50%");
+
+    await page.emulateMedia({ forcedColors: "active" });
+    const forcedStyle = await native.evaluate((el) => {
+      const style = getComputedStyle(el);
+      return { appearance: style.appearance, backgroundImage: style.backgroundImage };
+    });
+    expect(forcedStyle).toEqual({ appearance: "auto", backgroundImage: "none" });
   } finally {
     await context.close();
   }

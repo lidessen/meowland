@@ -1077,3 +1077,56 @@ test("Tab dismisses once even when focusin follows immediately, and Ctrl/Meta/Al
     await view.unmount();
   }
 });
+
+test("selected item state stays separate from keyboard highlight across navigation, selection, and Escape", async () => {
+  const controller = createComboboxController();
+  const view = mount(
+    <Combobox id="sel-channel" items={items} defaultValue="one" controller={controller}>
+      {parts}
+    </Combobox>,
+  );
+  try {
+    const input = view.root.querySelector<HTMLInputElement>('[role="combobox"]')!;
+    const emptyOption = view.root.querySelector<HTMLElement>("#sel-channel-option-")!;
+    const oneOption = view.root.querySelector<HTMLElement>("#sel-channel-option-one")!;
+
+    expect(oneOption.hasAttribute("data-selected")).toBe(true);
+    expect(oneOption.getAttribute("aria-selected")).toBe("true");
+    expect(emptyOption.hasAttribute("data-selected")).toBe(false);
+    expect(emptyOption.getAttribute("aria-selected")).toBe("false");
+
+    // ArrowDown opens and highlights the first item without flipping committed selection.
+    input.focus();
+    view.key(input, "ArrowDown");
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(emptyOption.hasAttribute("data-highlighted")).toBe(true);
+    expect(emptyOption.hasAttribute("data-selected")).toBe(false);
+    expect(emptyOption.getAttribute("aria-selected")).toBe("false");
+    expect(oneOption.hasAttribute("data-highlighted")).toBe(false);
+    expect(oneOption.hasAttribute("data-selected")).toBe(true);
+    expect(oneOption.getAttribute("aria-selected")).toBe("true");
+
+    // Escape clears highlight while preserving committed selection.
+    view.key(input, "Escape");
+    await Promise.resolve();
+    expect(emptyOption.hasAttribute("data-highlighted")).toBe(false);
+    expect(oneOption.hasAttribute("data-selected")).toBe(true);
+    expect(oneOption.getAttribute("aria-selected")).toBe("true");
+
+    // Reopen, highlight the first item, and press Enter to move selection.
+    view.key(input, "ArrowDown");
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(emptyOption.hasAttribute("data-highlighted")).toBe(true);
+    view.key(input, "Enter");
+    await Promise.resolve();
+    expect(controller.getValue()).toBe("");
+    expect(emptyOption.hasAttribute("data-selected")).toBe(true);
+    expect(emptyOption.getAttribute("aria-selected")).toBe("true");
+    expect(oneOption.hasAttribute("data-selected")).toBe(false);
+    expect(oneOption.getAttribute("aria-selected")).toBe("false");
+  } finally {
+    await view.unmount();
+  }
+});

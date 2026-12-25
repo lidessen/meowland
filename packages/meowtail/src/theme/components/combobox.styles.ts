@@ -17,6 +17,30 @@ export const comboboxStyles = css`
   :where(${root}:has(> ${native}:not([hidden]))) ${combobox.trigger} {
     display: none;
   }
+  /* Match the native single-line select appearance when unenhanced. */
+  ${native} {
+    appearance: none;
+    width: 100%;
+    padding-block: 0;
+    padding-inline: ${uiTokens.control.fieldInset} 34px;
+    text-overflow: ellipsis;
+    background-image: ${uiTokens.glyph.selectChevron};
+    background-position: right 10px center;
+    background-size: 14px 14px;
+    background-repeat: no-repeat;
+  }
+  :where(${native}:dir(rtl)) {
+    background-position: left 10px center;
+  }
+  :where(${native}:not(:disabled)) {
+    cursor: pointer;
+  }
+  @media (forced-colors: active) {
+    ${native} {
+      appearance: auto;
+      background-image: none;
+    }
+  }
   /* Surface, height and states come from the shared field surface. */
   ${combobox.input} {
     width: 100%;
@@ -82,9 +106,9 @@ export const comboboxStyles = css`
   ${combobox.item} {
     box-sizing: border-box;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) ${uiTokens.icon.small};
     align-content: center;
-    gap: 2px;
+    gap: 2px 6px;
     min-height: 32px;
     padding: 6px 10px;
     border-radius: ${uiTokens.radius.md};
@@ -92,6 +116,21 @@ export const comboboxStyles = css`
     font: ${uiTokens.type.body} / ${uiTokens.type.line.bodyCompact} ${uiTokens.type.sans};
     cursor: pointer;
     overflow-wrap: anywhere;
+  }
+  ${combobox.item}::after {
+    content: "";
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    line-height: 1;
+    text-align: center;
+  }
+  ${combobox.item}[data-selected]::after {
+    content: "✓";
+    color: ${uiTokens.accent.ink};
+  }
+  ${combobox.item}[data-selected] {
+    font-weight: ${uiTokens.type.weight.medium};
   }
   /* The keyboard position is independent of pointer hover. */
   ${combobox.item}[data-highlighted]:not([aria-disabled="true"]) {
@@ -111,6 +150,7 @@ export const comboboxStyles = css`
   }
   ${combobox.itemLabel},
   ${combobox.itemDescription} {
+    grid-column: 1;
     min-width: 0;
   }
   ${combobox.itemDescription} {

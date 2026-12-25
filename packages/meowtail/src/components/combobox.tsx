@@ -62,6 +62,7 @@ export interface ComboboxState {
   readonly readOnly: ReadableSignal<boolean>;
 }
 export interface ComboboxItemState extends ComboboxState {
+  readonly selected: ReadableSignal<boolean>;
   readonly highlighted: ReadableSignal<boolean>;
   readonly itemDisabled: ReadableSignal<boolean>;
 }
@@ -996,6 +997,7 @@ export function ComboboxItem({
   const item = derived(() => scope.records.value.find((item) => item.value === value));
   const state: ComboboxItemState = {
     ...scope.state,
+    selected: derived(() => scope.state.value.value === value),
     highlighted: derived(() => scope.active.value === value),
     itemDisabled: derived(() => scope.state.disabled.value || !item.value || !!item.value.disabled),
   };
@@ -1003,8 +1005,9 @@ export function ComboboxItem({
     ...props,
     id: scope.idForKey(value),
     role: "option",
-    "aria-selected": derived(() => String(state.highlighted.value)),
+    "aria-selected": derived(() => String(state.selected.value)),
     "aria-disabled": derived(() => (state.itemDisabled.value ? "true" : undefined)),
+    "data-selected": state.selected,
     "data-highlighted": state.highlighted,
     "data-disabled": state.itemDisabled,
     hidden: derived(() => !item.value),

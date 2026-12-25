@@ -55,6 +55,8 @@ export interface ToggleScope<T extends ToggleChecked> {
   value?: MaybeSignal<string | undefined>;
   mixed: boolean;
   request(next: T, reason: ToggleChangeReason, event?: Event, source?: "agent"): boolean;
+  activateFromRoot(event: Event): boolean;
+  takeRootActivation(): Event | undefined;
   attach(element: HTMLInputElement): () => void;
   focus(): boolean;
 }
@@ -104,6 +106,7 @@ export function createToggle<T extends ToggleChecked>(
   let input: HTMLInputElement | null = null;
   let alive = true;
   let revision = 0;
+  let rootActivationEvent: Event | undefined;
   const sync = () => {
     if (input) {
       input.checked = state.checked.value === true;
@@ -153,6 +156,21 @@ export function createToggle<T extends ToggleChecked>(
     value,
     mixed,
     request,
+    activateFromRoot(event) {
+      if (!input || unavailable()) return false;
+      rootActivationEvent = event;
+      try {
+        input.click();
+      } finally {
+        rootActivationEvent = undefined;
+      }
+      return true;
+    },
+    takeRootActivation() {
+      const event = rootActivationEvent;
+      rootActivationEvent = undefined;
+      return event;
+    },
     attach(element) {
       input = element;
       element.defaultChecked = nativeDefault === true;
@@ -228,9 +246,10 @@ export function toggleInputBindings(
     required: scope.required,
     readOnly: scope.state.readOnly,
     "aria-readonly": derived(() => (scope.state.readOnly.value ? "true" : undefined)),
-    "aria-checked": derived(() =>
-      scope.mixed && scope.state.checked.value === "indeterminate" ? "mixed" : undefined,
-    ),
+    "aria-checked": derived(() => {
+      if (switchRole) return scope.state.checked.value === true ? "true" : "false";
+      return scope.mixed && scope.state.checked.value === "indeterminate" ? "mixed" : undefined;
+    }),
     "data-checked": derived(() => scope.state.checked.value === true),
     "data-indeterminate": derived(() => scope.state.checked.value === "indeterminate"),
     "data-disabled": scope.state.disabled,
@@ -252,7 +271,8 @@ export function toggleInputBindings(
         scope.input?.matches(":disabled")
       )
         event.preventDefault();
-      activation = event.defaultPrevented ? undefined : origin.take(event);
+      const raw = scope.takeRootActivation() ?? event;
+      activation = event.defaultPrevented ? undefined : origin.take(raw as MouseEvent);
     },
     onChange(event: Event) {
       if (typeof props.onChange === "function") props.onChange(event);

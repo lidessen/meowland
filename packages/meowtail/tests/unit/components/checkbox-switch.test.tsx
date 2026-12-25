@@ -19,6 +19,20 @@ import {
   createCheckboxController,
   createSwitchController,
 } from "../../../src/index";
+import { auditCSS } from "meowcss";
+import { checkboxSwitchStyles } from "../../../src/theme/components/checkbox-switch.styles";
+import {
+  doodleUiTokenValues,
+  irisUiTokenValues,
+  journalUiTokenValues,
+  meowUiTokenValues,
+  ottrUiTokenValues,
+  pineUiTokenValues,
+  standardAuditRules,
+  standardUiTokenValues,
+  uiTokens,
+  type UiTokenValues,
+} from "../../../src/theme";
 import { createAgentBridge } from "../../../src/agent/bridge";
 import { mountComponent } from "./mount";
 
@@ -45,7 +59,190 @@ test("native controls render labeled, submittable markup and mixed state", () =>
   expect(html).toContain('aria-checked="mixed"');
   expect(html).toContain('<label for="remember"');
   expect(html).toContain('role="switch"');
+  expect(html).toContain('aria-checked="false"');
   expect(html).toContain('<label for="notify"');
+});
+
+test("switch emits explicit aria-checked updates when toggled", async () => {
+  const checked = signal(false);
+  const view = mountComponent(
+    <Switch
+      checked={checked}
+      onCheckedChange={(next) => {
+        checked.value = next;
+      }}
+    >
+      <SwitchInput />
+      <SwitchTrack>
+        <SwitchThumb />
+      </SwitchTrack>
+      <SwitchLabel>Auto-save</SwitchLabel>
+    </Switch>,
+  );
+  try {
+    const input = view.host.querySelector<HTMLInputElement>("input")!;
+    expect(input.getAttribute("aria-checked")).toBe("false");
+    input.click();
+    await Promise.resolve();
+    expect(input.checked).toBe(true);
+    expect(input.getAttribute("aria-checked")).toBe("true");
+    checked.value = false;
+    await Promise.resolve();
+    expect(input.getAttribute("aria-checked")).toBe("false");
+  } finally {
+    view.unmount();
+  }
+});
+
+test("direct clicks on toggle root activate writable controls, preserve source, and ignore disabled/readonly", async () => {
+  const sources: string[] = [];
+  const disabled = signal(false);
+  const readOnly = signal(false);
+  const view = mountComponent(
+    <div>
+      <Checkbox
+        disabled={disabled}
+        readOnly={readOnly}
+        onCheckedChange={(_next, details) => {
+          sources.push(`checkbox:${details.reason}:${details.source}`);
+        }}
+      >
+        <CheckboxInput aria-label="Row checkbox" />
+      </Checkbox>
+      <Switch
+        disabled={disabled}
+        readOnly={readOnly}
+        onCheckedChange={(_next, details) => {
+          sources.push(`switch:${details.reason}:${details.source}`);
+        }}
+      >
+        <SwitchInput aria-label="Row switch" />
+        <SwitchTrack>
+          <SwitchThumb />
+        </SwitchTrack>
+        <SwitchLabel>
+          Accept <a href="#terms">terms</a>
+        </SwitchLabel>
+      </Switch>
+    </div>,
+  );
+  try {
+    const checkboxRoot = view.host.querySelector<HTMLElement>('[data-slot="checkbox"]')!;
+    const checkboxInput = checkboxRoot.querySelector<HTMLInputElement>("input")!;
+    const switchRoot = view.host.querySelector<HTMLElement>('[data-slot="switch"]')!;
+    const switchInput = switchRoot.querySelector<HTMLInputElement>("input")!;
+    const link = switchRoot.querySelector<HTMLAnchorElement>("a")!;
+    const MouseEvent = checkboxRoot.ownerDocument.defaultView!.MouseEvent;
+
+    checkboxRoot.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
+    );
+    switchRoot.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
+    );
+    await Promise.resolve();
+    expect(checkboxInput.checked).toBe(true);
+    expect(switchInput.checked).toBe(true);
+    expect(sources).toEqual(["checkbox:input-press:mouse", "switch:input-press:mouse"]);
+
+    link.addEventListener("click", (event) => event.preventDefault());
+    link.click();
+    await Promise.resolve();
+    expect(switchInput.checked).toBe(true);
+    expect(sources).toHaveLength(2);
+
+    readOnly.value = true;
+    checkboxRoot.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
+    );
+    switchRoot.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
+    );
+    expect(checkboxInput.checked).toBe(true);
+    expect(switchInput.checked).toBe(true);
+
+    readOnly.value = false;
+    disabled.value = true;
+    checkboxRoot.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
+    );
+    switchRoot.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
+    );
+    expect(sources).toHaveLength(2);
+  } finally {
+    view.unmount();
+  }
+});
+
+test("checkbox and switch styles keep gap inside label, real switch border, and accessible disabled contrast across all themes", () => {
+  const css = checkboxSwitchStyles.text;
+  expect(auditCSS(checkboxSwitchStyles, standardAuditRules)).toEqual([]);
+  // Visual gap lives inside the native label rather than an unclickable root column-gap.
+  expect(css).not.toContain("column-gap: 8px");
+  expect(css).toContain("padding-inline-start: 8px");
+  expect(css).toContain("padding-inline-end: 8px");
+  // Unchecked switch track carries a real border so press shadow and no-shadow modes preserve its edge.
+  expect(css).toContain(`border: ${uiTokens.line.width} solid ${uiTokens.line.control}`);
+  expect(css).toContain(`border-color: ${uiTokens.line.controlHover}`);
+  expect(css).toContain(`padding: calc(2px - ${uiTokens.line.width})`);
+  // Disabled labels stay at full opacity in ink.tertiary instead of halving the root opacity.
+  expect(css).toContain(`color: ${uiTokens.ink.tertiary}`);
+  expect(css).toContain("color: GrayText");
+  expect(css).not.toMatch(/has\(input:disabled\)\s*\{[^}]*opacity:\s*0\.5/);
+
+  const parse = (value: string) => {
+    const clean = value.trim();
+    const hex = clean.slice(1);
+    const full =
+      hex.length === 3
+        ? hex
+            .split("")
+            .map((char) => char + char)
+            .join("")
+        : hex;
+    return [0, 2, 4].map((index) => parseInt(full.slice(index, index + 2), 16)) as [
+      number,
+      number,
+      number,
+    ];
+  };
+  const luminance = (rgb: [number, number, number]) => {
+    const channel = (value: number) => {
+      const s = value / 255;
+      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2]);
+  };
+  const contrast = (a: string, b: string) => {
+    const l1 = luminance(parse(a));
+    const l2 = luminance(parse(b));
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  };
+  const pick = (value: string | readonly [string, string], index: number) =>
+    typeof value === "string" ? value : value[index]!;
+  const themes: Record<string, UiTokenValues> = {
+    standard: standardUiTokenValues,
+    journal: journalUiTokenValues,
+    meow: meowUiTokenValues,
+    ottr: ottrUiTokenValues,
+    doodle: doodleUiTokenValues,
+    pine: pineUiTokenValues,
+    iris: irisUiTokenValues,
+  };
+  for (const [name, tokens] of Object.entries(themes)) {
+    for (const index of [0, 1]) {
+      const inkTertiary = pick(tokens.ink.tertiary, index);
+      expect(
+        contrast(inkTertiary, pick(tokens.surface.raised, index)),
+        `${name} scheme ${index} disabled label on raised`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrast(inkTertiary, pick(tokens.surface.fill, index)),
+        `${name} scheme ${index} disabled label on fill`,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  }
 });
 
 test.each([

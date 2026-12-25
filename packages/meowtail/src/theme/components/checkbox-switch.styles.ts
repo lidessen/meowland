@@ -15,13 +15,27 @@ export const checkboxSwitchStyles = css`
     align-items: start;
     align-content: center;
     justify-content: start;
-    column-gap: 8px;
     color: ${uiTokens.ink.primary};
     font: ${uiTokens.type.body} / ${uiTokens.type.line.bodyCompact} ${uiTokens.type.sans};
     cursor: pointer;
   }
   :where(${checkboxPartRefs.label}, ${switchPartRefs.label}) {
     min-width: 0;
+    cursor: inherit;
+    overflow-wrap: anywhere;
+  }
+  /* Carry the visual gap inside the native label so clicking between control and text activates the toggle. */
+  :where(
+  ${checkboxPartRefs.input} + ${checkboxPartRefs.label},
+  ${switchPartRefs.track} + ${switchPartRefs.label}
+  ) {
+    padding-inline-start: 8px;
+  }
+  :where(
+  ${checkboxPartRefs.label}:has(+ ${checkboxPartRefs.input}),
+  ${switchPartRefs.label}:has(+ ${switchPartRefs.input}, + ${switchPartRefs.track})
+  ) {
+    padding-inline-end: 8px;
   }
   :where(${checkboxPartRefs.root}[data-readonly], ${switchPartRefs.root}[data-readonly]) {
     cursor: default;
@@ -52,14 +66,15 @@ export const checkboxSwitchStyles = css`
     width: 36px;
     height: 20px;
     margin-block: calc((${uiTokens.type.line.bodyCompact} - 20px) / 2);
-    padding: 2px;
+    padding: calc(2px - ${uiTokens.line.width});
+    border: ${uiTokens.line.width} solid ${uiTokens.line.control};
     border-radius: ${uiTokens.radius.full};
     corner-shape: round;
     background: color-mix(in srgb, ${uiTokens.ink.primary} 18%, ${uiTokens.surface.fill});
-    box-shadow: inset 0 0 0 ${uiTokens.line.width} ${uiTokens.line.divider};
     pointer-events: none;
     transition:
       background-color ${uiTokens.motion.settle} ${uiTokens.motion.ease},
+      border-color ${uiTokens.motion.settle} ${uiTokens.motion.ease},
       box-shadow ${uiTokens.motion.settle} ${uiTokens.motion.ease};
   }
   ${switchPartRefs.thumb} {
@@ -75,8 +90,8 @@ export const checkboxSwitchStyles = css`
       background-color ${uiTokens.motion.settle} ${uiTokens.motion.ease};
   }
   ${switchPartRefs.track}[data-checked] {
+    border-color: transparent;
     background: ${uiTokens.action.primary};
-    box-shadow: none;
   }
   ${switchPartRefs.track}[data-checked] ${switchPartRefs.thumb} {
     transform: translateX(16px);
@@ -91,6 +106,7 @@ export const checkboxSwitchStyles = css`
       outline-offset: 0;
     }
     ${switchPartRefs.root}:not([data-disabled], [data-readonly]):has(${switchPartRefs.input}:not(:disabled)):hover ${switchPartRefs.track}:not([data-checked]) {
+      border-color: ${uiTokens.line.controlHover};
       background: color-mix(in srgb, ${uiTokens.ink.primary} 26%, ${uiTokens.surface.fill});
     }
     ${switchPartRefs.root}:not([data-disabled], [data-readonly]):has(${switchPartRefs.input}:not(:disabled)):hover ${switchPartRefs.track}[data-checked] {
@@ -107,8 +123,12 @@ export const checkboxSwitchStyles = css`
   :where(${checkboxPartRefs.input}:focus-visible, ${switchPartRefs.root}:has(${switchPartRefs.input}:focus-visible) ${switchPartRefs.track}) {
     ${ui.focus.ring}
   }
+  /* Keep disabled label text at full opacity in ink.tertiary (WCAG AA) while dimming only the control graphic. */
   :where(${checkboxPartRefs.root}, ${switchPartRefs.root}):has(input:disabled) {
+    color: ${uiTokens.ink.tertiary};
     cursor: not-allowed;
+  }
+  :where(${checkboxPartRefs.input}:disabled, ${switchPartRefs.root}:has(${switchPartRefs.input}:disabled) ${switchPartRefs.track}) {
     opacity: 0.5;
   }
   ${switchPartRefs.root}:has(input:disabled) ${switchPartRefs.thumb} {
@@ -126,16 +146,33 @@ export const checkboxSwitchStyles = css`
   }
   @media (forced-colors: active) {
     ${switchPartRefs.track} {
-      border: 1px solid ButtonText;
+      border-color: ButtonText;
     }
     ${switchPartRefs.thumb} {
       background: ButtonText;
     }
     ${switchPartRefs.track}[data-checked] {
+      border-color: Highlight;
       background: Highlight;
     }
     ${switchPartRefs.track}[data-checked] ${switchPartRefs.thumb} {
       background: HighlightText;
+    }
+    :where(${checkboxPartRefs.root}, ${switchPartRefs.root}):has(input:disabled) {
+      color: GrayText;
+    }
+    ${switchPartRefs.root}:has(input:disabled) ${switchPartRefs.track} {
+      border-color: GrayText;
+      opacity: 1;
+    }
+    ${switchPartRefs.root}:has(input:disabled) ${switchPartRefs.thumb} {
+      background: GrayText;
+    }
+    ${switchPartRefs.root}:has(input:disabled) ${switchPartRefs.track}[data-checked] {
+      background: GrayText;
+    }
+    ${switchPartRefs.root}:has(input:disabled) ${switchPartRefs.track}[data-checked] ${switchPartRefs.thumb} {
+      background: Canvas;
     }
   }
 `;

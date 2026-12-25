@@ -113,6 +113,10 @@ export function Checkbox(
     "data-indeterminate": derived(() => scope.state.checked.value === "indeterminate"),
     "data-disabled": scope.state.disabled,
     "data-readonly": scope.state.readOnly,
+    onClick(event: MouseEvent) {
+      if (event.target !== event.currentTarget || event.defaultPrevented) return;
+      scope.activateFromRoot(event);
+    },
     ref: [
       composePartRef(component.parts.root),
       ref,

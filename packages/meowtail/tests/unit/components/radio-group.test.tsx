@@ -18,6 +18,9 @@ import {
   SegmentedControlList,
   createSegmentedControlController,
 } from "../../../src/components/segmented-control";
+import { auditCSS } from "meowcss";
+import { radioGroupStyles } from "../../../src/theme/components/radio-group.styles";
+import { standardAuditRules, uiTokens } from "../../../src/theme";
 import { mountComponent } from "./mount";
 
 test("radio group preserves native form semantics and wires composed item text in SSR", () => {
@@ -591,4 +594,31 @@ test("space activation keeps the keyboard source until its native click", async 
   input.click();
   expect(changes).toEqual(["one:keyboard"]);
   view.unmount();
+});
+
+test("radio group styles align with checkbox/switch family tokens, first-line rhythm, focus, disabled, and media rules", () => {
+  const css = radioGroupStyles.text;
+  expect(auditCSS(radioGroupStyles, standardAuditRules)).toEqual([]);
+  // Align native dot accent with Checkbox and Switch across themes (including Ottr, Doodle, and Pine).
+  expect(css).toContain(`accent-color: ${uiTokens.action.primary}`);
+  expect(css).not.toContain(`accent-color: ${uiTokens.ink.primary}`);
+  // Match Checkbox/Switch first-line box instead of hardcoded 4px margin against varying line.reading heights.
+  expect(css).toContain(`calc((${uiTokens.type.line.bodyCompact} - 16px) / 2)`);
+  expect(css).not.toContain("margin: 4px 0 0");
+  expect(css).toContain(`line-height: ${uiTokens.type.line.bodyCompact}`);
+  // Keep cursor consistent, RTL-safe inline padding, and focus ring painted above sibling rows.
+  expect(css).toContain("cursor: inherit");
+  expect(css).toContain("padding-inline: 8px 12px");
+  expect(css).toContain("z-index: 1");
+  // Scope hover feedback, dim disabled descriptions, and distinguish disabled+checked rows.
+  expect(css).toContain("@media (hover: hover)");
+  expect(css).toMatch(/input:checked:disabled[\s\S]*surface-fill/);
+  expect(css).toMatch(/input:disabled[\s\S]*radio-group-item-description[\s\S]*ink-tertiary/);
+  // Honor coarse-pointer target height, reduced motion, and forced colors.
+  expect(css).toContain("@media (pointer: coarse)");
+  expect(css).toContain(`min-height: ${uiTokens.control.large}`);
+  expect(css).toContain("@media (prefers-reduced-motion: reduce)");
+  expect(css).toContain("@media (forced-colors: active)");
+  expect(css).toContain("border-color: Highlight");
+  expect(css).toContain("color: GrayText");
 });

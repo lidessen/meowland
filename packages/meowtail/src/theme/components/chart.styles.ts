@@ -72,6 +72,28 @@ export const chartStyles = css`
   :is(${chart.swatch}, ${chart.bar}, ${chart.series})[data-series="8"] {
     color: ${chartTokens.series8};
   }
+  ${chart.highlight} {
+    margin: 0;
+    min-width: 0;
+    padding-inline-start: ${uiTokens.space.group};
+    border-inline-start: 2px solid ${uiTokens.accent.base};
+    color: ${uiTokens.ink.secondary};
+    font-size: ${uiTokens.type.caption};
+    line-height: ${uiTokens.type.line.caption};
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  ${chart.highlight}[hidden] {
+    display: none;
+  }
+  ${chart.highlight} > strong {
+    color: ${uiTokens.accent.ink};
+    font-weight: ${uiTokens.type.weight.medium};
+  }
+  ${chart.highlight} > strong[data-missing] {
+    color: ${uiTokens.ink.secondary};
+    font-weight: ${uiTokens.type.weight.regular};
+  }
   ${chart.plot} {
     position: relative;
     min-width: 0;
@@ -100,6 +122,20 @@ export const chartStyles = css`
     font-size: ${uiTokens.type.caption};
     font-variant-numeric: tabular-nums;
   }
+  ${chart.category}[data-target] {
+    fill: ${uiTokens.ink.primary};
+    font-weight: ${uiTokens.type.weight.medium};
+  }
+  ${chart.valueLabel} {
+    fill: ${uiTokens.ink.secondary};
+    font-size: ${uiTokens.type.caption};
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  ${chart.valueLabel}[data-target] {
+    fill: ${uiTokens.accent.ink};
+    font-weight: ${uiTokens.type.weight.medium};
+  }
   ${chart.cursor} {
     stroke: ${uiTokens.line.controlHover};
     stroke-width: 1;
@@ -109,8 +145,14 @@ export const chartStyles = css`
     fill: currentColor;
     transition: opacity ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
-  /* The inspected category stays full; the others step back. */
-  ${chart.plot}:has(${chart.bar}[data-highlighted]) ${chart.bar}:not([data-highlighted]) {
+  ${chart.bar}[data-target] {
+    color: ${uiTokens.accent.base};
+  }
+  /* The inspected category and persistent target stay full; the others step back. */
+  ${chart.plot}:has(${chart.bar}[data-highlighted])
+    ${chart.bar}:not([data-highlighted]):not([data-target]),
+  ${chart.plot}:has(${chart.bar}[data-target])
+    ${chart.bar}:not([data-target]):not([data-highlighted]) {
     opacity: 0.45;
   }
   ${chart.line} {
@@ -123,6 +165,9 @@ export const chartStyles = css`
     fill: currentColor;
     stroke: ${uiTokens.surface.knockout};
     stroke-width: 1.5;
+  }
+  ${chart.marker}[data-target] {
+    fill: ${uiTokens.accent.base};
   }
   ${chart.tooltip} {
     position: absolute;

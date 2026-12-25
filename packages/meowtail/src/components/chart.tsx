@@ -1,5 +1,5 @@
 import { h, keyed, type Context, type Props } from "meowjsx";
-import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
+import { derived, isSignal, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Table, type TableRow } from "./table";
 import { elementId } from "../shared/element-id";
 import {
@@ -53,12 +53,25 @@ export interface ChartProps extends Props {
   formatValue?: (value: number) => string;
   /** Plot height in px. The width follows the container. */
   height?: number;
+  /** Positional index in `categories` to keep emphasized on a single-series chart. */
+  highlightIndex?: MaybeSignal<number | null>;
+  /**
+   * Direct value labels on a single-series chart: every valid value (`"all"`) or only the
+   * persistent highlight (`"highlight"`). Fixed for the mount. Defaults to `"highlight"`.
+   */
+  valueLabels?: "all" | "highlight";
   /** Live built-in copy: the legend name, a missing value, the data toggle and the keyboard hint. */
   labels?: MaybeSignal<ChartLabels>;
   className?: Props["className"];
 }
 
 const defaultWidth = 600;
+
+function resolveHighlightIndex(raw: number | null | undefined, count: number): number | undefined {
+  if (typeof raw !== "number" || !Number.isInteger(raw)) return undefined;
+  if (raw < 0 || raw >= count) return undefined;
+  return raw === 0 ? 0 : raw;
+}
 
 /**
  * A bar or line chart of host data. Color is never the only cue: a legend names every series,
@@ -77,6 +90,8 @@ export function Chart(
     unit = "",
     formatValue,
     height = 240,
+    highlightIndex,
+    valueLabels = "highlight",
     labels,
     className,
     ref,
@@ -96,7 +111,14 @@ export function Chart(
   const format = formatValue ?? ((value: number) => `${numbers.format(value)}${unit}`);
   const width = signal(defaultWidth);
   const hintId = elementId("chart-hint");
+  const highlightId = elementId("chart-highlight");
   const cursor = signal<number | undefined>(undefined);
+  const trackTarget =
+    isSignal(highlightIndex) ||
+    (typeof highlightIndex === "number" &&
+      Number.isInteger(highlightIndex) &&
+      highlightIndex >= 0);
+  const showAllLabels = valueLabels === "all";
   let warned = false;
 
   const names = derived(() => unwrap(categories));
@@ -108,6 +130,41 @@ export function Chart(
     }
     return admitSeries(given, names.value.length);
   });
+  const isSingleSeries = derived(() => admitted.value.length === 1);
+  const targetIndex = derived(() => {
+    if (!isSingleSeries.value) return undefined;
+    return resolveHighlightIndex(unwrap(highlightIndex), names.value.length);
+  });
+  const targetSummary = derived(() => {
+    const index = targetIndex.value;
+    if (index === undefined) return undefined;
+    const entry = admitted.value[0]!;
+    const value = entry.values[index] ?? null;
+    return {
+      index,
+      category: names.value[index]!,
+      series: entry.label,
+      value: value === null ? words.value.missing : format(value),
+      missing: value === null,
+    };
+  });
+  const hasTarget = derived(() => targetSummary.value !== undefined);
+  const hasTargetValue = derived(
+    () => targetSummary.value !== undefined && !targetSummary.value.missing,
+  );
+  const labelsActive = derived(
+    () => isSingleSeries.value && (showAllLabels || hasTargetValue.value),
+  );
+  const hasNegativeLabeledBar = derived(() => {
+    if (type !== "bar" || !labelsActive.value) return false;
+    const entry = admitted.value[0]!;
+    if (showAllLabels) return entry.values.some((value) => value !== null && value < 0);
+    const index = targetIndex.value;
+    if (index === undefined) return false;
+    const value = entry.values[index];
+    return value !== null && value !== undefined && value < 0;
+  });
+  const describedBy = derived(() => (hasTarget.value ? `${hintId} ${highlightId}` : hintId));
   const ticks = derived(() => valueDomain(admitted.value, type === "bar"));
   const frame = derived<ChartFrame>(() => {
     const longest = Math.max(...ticks.value.map((tick) => format(tick).length));
@@ -117,8 +174,8 @@ export function Chart(
       // Room for the longest tick label at the caption size.
       left: Math.min(96, 12 + longest * 7),
       right: 12,
-      top: 12,
-      bottom: 28,
+      top: labelsActive.value ? 28 : 12,
+      bottom: hasNegativeLabeledBar.value ? 44 : 28,
     };
   });
   // Category labels thin out when the bands are narrower than the labels.
@@ -197,6 +254,58 @@ export function Chart(
       entry.values.map((value, index) => ({ key: `${entry.id}:${index}`, slot, index, value })),
     ),
   );
+  const valueLabelEntries = derived(() => {
+    if (!isSingleSeries.value) return [];
+    if (!showAllLabels && !hasTargetValue.value) return [];
+    const entry = admitted.value[0]!;
+    const count = names.value.length;
+    const indices = showAllLabels ? entry.values.map((_, index) => index) : [targetIndex.value!];
+    const results: {
+      key: string | number;
+      index: number;
+      x: number;
+      y: number;
+      text: string;
+      baseline: "auto" | "hanging";
+      anchor: "start" | "middle" | "end";
+      target: boolean;
+    }[] = [];
+    for (const index of indices) {
+      const value = entry.values[index];
+      if (value === null || value === undefined) continue;
+      const text = format(value);
+      const center = bandCenter(frame.value, count, index);
+      const half = (text.length * 7) / 2;
+      const anchor: "start" | "middle" | "end" =
+        center - half < 0 ? "start" : center + half > frame.value.width ? "end" : "middle";
+      const x = anchor === "start" ? 0 : anchor === "end" ? frame.value.width : center;
+      const target = targetIndex.value === index;
+      let y: number;
+      let baseline: "auto" | "hanging" = "auto";
+      if (type === "bar") {
+        const rect = barRect(frame.value, ticks.value, count, 1, index, 0, value);
+        if (value < 0) {
+          y = rect.y + rect.height + 6;
+          baseline = "hanging";
+        } else {
+          y = rect.y - 6;
+        }
+      } else {
+        y = valueY(frame.value, ticks.value, value) - (target ? 10 : 8);
+      }
+      results.push({
+        key: showAllLabels ? index : "target",
+        index,
+        x,
+        y,
+        text,
+        baseline,
+        anchor,
+        target,
+      });
+    }
+    return results;
+  });
   const tableColumns = derived(
     () =>
       `${words.value.category}\u0002${admitted.value.map((entry) => `${entry.id}\u0000${entry.label}`).join("\u0001")}`,
@@ -248,10 +357,22 @@ export function Chart(
           ),
         )}
       </ul>
+      {trackTarget ? (
+        <p id={highlightId} hidden={derived(() => !hasTarget.value)} ref={context.parts.highlight}>
+          {derived(() =>
+            targetSummary.value
+              ? `${targetSummary.value.category} · ${targetSummary.value.series}: `
+              : "",
+          )}
+          <strong data-missing={derived(() => (targetSummary.value?.missing ? "" : undefined))}>
+            {derived(() => targetSummary.value?.value ?? "")}
+          </strong>
+        </p>
+      ) : null}
       <div
         role="group"
         aria-label={title}
-        aria-describedby={hintId}
+        aria-describedby={describedBy}
         tabIndex={0}
         onKeyDown={keydown}
         onPointerMove={pointer}
@@ -361,6 +482,13 @@ export function Chart(
                         data-highlighted={derived(() =>
                           cursor.value === item.value.index ? "" : undefined,
                         )}
+                        data-target={derived(() =>
+                          hasTargetValue.value &&
+                          item.value.slot === 0 &&
+                          item.value.index === targetIndex.value
+                            ? ""
+                            : undefined,
+                        )}
                         ref={context.parts.bar}
                       />
                     );
@@ -382,26 +510,70 @@ export function Chart(
                         ref={context.parts.line}
                       />
                       <path
-                        d={derived(() =>
-                          item.value.entry.values
-                            .map((value, index) =>
-                              value === null
-                                ? ""
-                                : markerPath(
-                                    item.value.slot,
-                                    bandCenter(frame.value, names.value.length, index),
-                                    valueY(frame.value, ticks.value, value),
-                                    cursor.value === index ? 5 : 3.5,
-                                  ),
-                            )
-                            .join(""),
-                        )}
+                        d={derived(() => {
+                          const activeTarget = hasTargetValue.value ? targetIndex.value : undefined;
+                          return item.value.entry.values
+                            .map((value, index) => {
+                              if (
+                                value === null ||
+                                (item.value.slot === 0 && activeTarget === index)
+                              )
+                                return "";
+                              return markerPath(
+                                item.value.slot,
+                                bandCenter(frame.value, names.value.length, index),
+                                valueY(frame.value, ticks.value, value),
+                                cursor.value === index ? 5 : 3.5,
+                              );
+                            })
+                            .join("");
+                        })}
                         ref={context.parts.marker}
                       />
+                      {trackTarget ? (
+                        <path
+                          d={derived(() => {
+                            if (!hasTargetValue.value || item.value.slot !== 0) return "";
+                            const index = targetIndex.value!;
+                            const value = item.value.entry.values[index];
+                            if (value === null || value === undefined) return "";
+                            return markerPath(
+                              item.value.slot,
+                              bandCenter(frame.value, names.value.length, index),
+                              valueY(frame.value, ticks.value, value),
+                              cursor.value === index ? 6 : 5.5,
+                            );
+                          })}
+                          data-target={derived(() =>
+                            hasTargetValue.value && item.value.slot === 0 ? "" : undefined,
+                          )}
+                          ref={context.parts.marker}
+                        />
+                      ) : null}
                     </g>
                   ),
                 )}
           </g>
+          {trackTarget || showAllLabels ? (
+            <g>
+              {keyed(
+                valueLabelEntries,
+                (item) => item.key,
+                (item) => (
+                  <text
+                    x={derived(() => item.value.x.toFixed(1))}
+                    y={derived(() => item.value.y.toFixed(1))}
+                    text-anchor={derived(() => item.value.anchor)}
+                    dominant-baseline={derived(() => item.value.baseline)}
+                    data-target={derived(() => (item.value.target ? "" : undefined))}
+                    ref={context.parts.valueLabel}
+                  >
+                    {derived(() => item.value.text)}
+                  </text>
+                ),
+              )}
+            </g>
+          ) : null}
           <g>
             {keyed(
               categoryEntries,
@@ -415,6 +587,9 @@ export function Chart(
                   text-anchor="middle"
                   visibility={derived(() =>
                     item.value.index % labelStep.value === 0 ? "visible" : "hidden",
+                  )}
+                  data-target={derived(() =>
+                    targetIndex.value === item.value.index ? "" : undefined,
                   )}
                   ref={context.parts.category}
                 >
@@ -481,6 +656,7 @@ Chart.meta = {
     "legend",
     "legendItem",
     "swatch",
+    "highlight",
     "plot",
     "svg",
     "grid",
@@ -491,6 +667,7 @@ Chart.meta = {
     "series",
     "line",
     "marker",
+    "valueLabel",
     "category",
     "tooltip",
     "live",

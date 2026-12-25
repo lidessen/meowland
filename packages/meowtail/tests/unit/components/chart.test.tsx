@@ -1,8 +1,69 @@
 import { expect, test } from "bun:test";
+import { Window } from "happy-dom";
 import { createRuntime, h } from "meowjsx";
+import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Chart, admitSeries, createMeowtail, niceTicks } from "../../../src/index";
+import {
+  Chart,
+  admitSeries,
+  createMeowtail,
+  niceTicks,
+  type ChartSeries,
+} from "../../../src/index";
 import { barRect, linePath, valueDomain } from "../../../src/components/chart-scale";
+
+function renderHtml(node: unknown) {
+  const runtime = createRuntime();
+  runtime.use(createMeowtail());
+  return createWebRenderer(runtime).renderToHtml(node as never);
+}
+
+function mountChart(node: unknown) {
+  const window = new Window();
+  const dom = window as unknown as Record<string, unknown>;
+  const keys = [
+    "document",
+    "window",
+    "HTMLElement",
+    "SVGElement",
+    "Element",
+    "Node",
+    "KeyboardEvent",
+    "FocusEvent",
+    "Event",
+  ] as const;
+  const previous = new Map<string, PropertyDescriptor | undefined>();
+  for (const key of keys) {
+    previous.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
+    Object.defineProperty(globalThis, key, { value: dom[key], configurable: true, writable: true });
+  }
+  const host = document.createElement("div");
+  document.body.append(host);
+  const runtime = createRuntime();
+  runtime.use(createMeowtail());
+  const mounted = createWebRenderer(runtime).render(node as never, host);
+  return {
+    host,
+    document,
+    unmount() {
+      mounted.dispose();
+      host.remove();
+      window.close();
+      for (const key of keys) {
+        const descriptor = previous.get(key);
+        if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+        else Reflect.deleteProperty(globalThis, key);
+      }
+    },
+  };
+}
+
+const usd = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+const formatUsd = (value: number) => usd.format(value);
 
 test("ticks are round numbers covering the range, and degenerate ranges stay usable", () => {
   expect(niceTicks(0, 51)).toEqual([0, 20, 40, 60]);
@@ -59,4 +120,247 @@ test("the figure is labelled, the drawing is hidden and the plot is the focus ta
   expect(output).toMatch(/<svg aria-hidden="true"[^>]*data-slot="chart-svg"/);
   expect(output).toContain('role="status"');
   expect(output).toContain("<details");
+});
+
+test("omitting highlightIndex and valueLabels keeps the original DOM without new parts or targets", () => {
+  expect(Chart.meta.parts).toContain("highlight");
+  expect(Chart.meta.parts).toContain("valueLabel");
+  const output = renderHtml(
+    <Chart
+      type="bar"
+      title="Tasks"
+      categories={["A", "B"]}
+      series={[{ id: "x", label: "X", values: [1, 2] }]}
+    />,
+  );
+  expect(output).not.toContain('data-slot="chart-highlight"');
+  expect(output).not.toContain('data-slot="chart-value-label"');
+  expect(output).not.toContain("data-target");
+  expect(output).toMatch(/aria-describedby="chart-hint-\d+"/);
+});
+
+test("invalid highlightIndex values never select a persistent target or fall back", () => {
+  const invalid: (number | null | undefined)[] = [
+    undefined,
+    null,
+    -1,
+    1.5,
+    Number.NaN,
+    Number.POSITIVE_INFINITY,
+    Number.NEGATIVE_INFINITY,
+    3,
+  ];
+  for (const index of invalid) {
+    const output = renderHtml(
+      <Chart
+        type="bar"
+        title="Spend"
+        categories={["Mon", "Tue", "Wed"]}
+        highlightIndex={index}
+        formatValue={formatUsd}
+        series={[{ id: "spend", label: "Spend", values: [100, 200, 300] }]}
+      />,
+    );
+    expect(output).not.toContain("data-target");
+    expect(output).not.toContain('data-slot="chart-value-label"');
+    expect(output).not.toMatch(/aria-describedby="chart-hint-\d+ chart-highlight-\d+"/);
+    expect(output).not.toContain("Mon · Spend:");
+    expect(output).not.toContain("Wed · Spend:");
+  }
+});
+
+test("a valid highlightIndex with null or non-finite value keeps the summary without fake marks", () => {
+  for (const bad of [null, Number.NaN, Number.POSITIVE_INFINITY]) {
+    const output = renderHtml(
+      <Chart
+        type="bar"
+        title="Spend"
+        categories={["Mon", "Tue", "Wed"]}
+        highlightIndex={1}
+        formatValue={formatUsd}
+        series={[{ id: "spend", label: "Spend", values: [100, bad, 300] }]}
+      />,
+    );
+    expect(output).toContain('data-slot="chart-highlight"');
+    expect(output).toContain("Tue · Spend: ");
+    expect(output).toContain("No value");
+    expect(output).toContain("data-missing");
+    expect(output).toMatch(/aria-describedby="chart-hint-\d+ chart-highlight-\d+"/);
+    expect(output.indexOf('data-slot="chart-highlight"')).toBeLessThan(
+      output.indexOf('data-slot="chart-plot"'),
+    );
+    // No bar gets data-target, and no value label is fabricated.
+    expect(output).not.toMatch(/data-target=""[^>]*data-slot="chart-bar"/);
+    expect(output).not.toContain('data-slot="chart-value-label"');
+  }
+});
+
+test("zero is treated as a valid highlightIndex and a valid value", () => {
+  const output = renderHtml(
+    <Chart
+      type="bar"
+      title="Spend"
+      categories={["Mon", "Tue"]}
+      highlightIndex={0}
+      formatValue={formatUsd}
+      series={[{ id: "spend", label: "Spend", values: [0, 200] }]}
+    />,
+  );
+  expect(output).toContain("Mon · Spend: ");
+  expect(output).toContain("$0");
+  expect(output).not.toContain("No value");
+  expect(output).not.toContain("data-missing");
+  expect(output).toContain('data-slot="chart-value-label"');
+  expect(output).toMatch(/data-target=""[^>]*data-slot="chart-bar"/);
+});
+
+test("multi-series charts ignore highlightIndex and valueLabels including an all-null second series", () => {
+  const output = renderHtml(
+    <Chart
+      type="bar"
+      title="Comparison"
+      categories={["Mon", "Tue", "Wed"]}
+      highlightIndex={1}
+      valueLabels="all"
+      formatValue={formatUsd}
+      series={[
+        { id: "a", label: "Primary", values: [100, 200, 300] },
+        { id: "b", label: "Empty", values: [null, null, null] },
+      ]}
+    />,
+  );
+  expect(output).not.toContain("data-target");
+  expect(output).not.toContain('data-slot="chart-value-label"');
+  expect(output).not.toMatch(/aria-describedby="chart-hint-\d+ chart-highlight-\d+"/);
+  expect(output).toMatch(/<p[^>]*hidden[^>]*data-slot="chart-highlight"/);
+});
+
+test("seven-day single-series bar chart with valueLabels=all renders one label per non-missing bar", () => {
+  const output = renderHtml(
+    <Chart
+      type="bar"
+      title="Daily spend"
+      categories={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]}
+      highlightIndex={3}
+      valueLabels="all"
+      formatValue={formatUsd}
+      series={[
+        { id: "spend", label: "Spend", values: [1240, 980, 1520, 2150, 1890, 1120, 1460] },
+      ]}
+    />,
+  );
+  const labels = output.match(/data-slot="chart-value-label"/g) ?? [];
+  expect(labels).toHaveLength(7);
+  for (const text of ["$1,240", "$980", "$1,520", "$2,150", "$1,890", "$1,120", "$1,460"]) {
+    expect(output).toContain(text);
+  }
+  const missingOne = renderHtml(
+    <Chart
+      type="bar"
+      title="Daily spend"
+      categories={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]}
+      valueLabels="all"
+      formatValue={formatUsd}
+      series={[
+        { id: "spend", label: "Spend", values: [1240, null, 1520, 2150, 1890, 1120, 1460] },
+      ]}
+    />,
+  );
+  expect(missingOne.match(/data-slot="chart-value-label"/g) ?? []).toHaveLength(6);
+});
+
+test("signals switch cleanly between single/multi-series, target updates, data updates, and missing values", () => {
+  const categories = signal<readonly string[]>(["Mon", "Tue", "Wed", "Thu"]);
+  const series = signal<readonly ChartSeries[]>([
+    { id: "rev", label: "Revenue", values: [100, 200, 300, 400] },
+  ]);
+  const target = signal<number | null>(1);
+  const mounted = mountChart(
+    <Chart
+      type="line"
+      title="Revenue"
+      categories={categories}
+      series={series}
+      highlightIndex={target}
+      formatValue={formatUsd}
+    />,
+  );
+  try {
+    const plot = mounted.host.querySelector('[data-slot="chart-plot"]')!;
+    const highlight = mounted.host.querySelector('[data-slot="chart-highlight"]') as HTMLElement;
+    const line = mounted.host.querySelector('[data-slot="chart-line"]')!;
+    const marker = mounted.host.querySelector('[data-slot="chart-marker"]')!;
+    const targetMarker = mounted.host.querySelector('[data-slot="chart-marker"][data-target]')!;
+    const live = mounted.host.querySelector('[role="status"]')!;
+
+    expect(highlight.hidden).toBe(false);
+    expect(highlight.textContent).toBe("Tue · Revenue: $200");
+    expect(highlight.compareDocumentPosition(plot) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(plot.getAttribute("aria-describedby")).toContain(highlight.id);
+
+    // Move target and update data; existing SVG nodes keep their identity.
+    target.value = 3;
+    expect(highlight.textContent).toBe("Thu · Revenue: $400");
+    expect(mounted.host.querySelector('[data-slot="chart-line"]')).toBe(line);
+    expect(mounted.host.querySelector('[data-slot="chart-marker"]')).toBe(marker);
+    expect(mounted.host.querySelector('[data-slot="chart-marker"][data-target]')).toBe(
+      targetMarker,
+    );
+
+    series.value = [{ id: "rev", label: "Revenue", values: [100, 200, 300, 550] }];
+    expect(highlight.textContent).toBe("Thu · Revenue: $550");
+    expect(mounted.host.querySelector('[data-slot="chart-value-label"]')?.textContent).toBe("$550");
+    expect(mounted.host.querySelector('[data-slot="chart-line"]')).toBe(line);
+
+    // Keyboard cursor, Escape, and blur never clear the persistent target.
+    plot.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    expect(live.textContent).toBe("Mon. Revenue: $100");
+    expect(highlight.textContent).toBe("Thu · Revenue: $550");
+    plot.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    expect(live.textContent).toBe("");
+    expect(highlight.textContent).toBe("Thu · Revenue: $550");
+    plot.dispatchEvent(new FocusEvent("blur"));
+    expect(highlight.textContent).toBe("Thu · Revenue: $550");
+
+    // Table keeps all values untouched.
+    const rows = mounted.host.querySelectorAll("tbody tr");
+    expect(rows).toHaveLength(4);
+    expect(rows[3]!.textContent).toContain("$550");
+
+    // Invalid target hides summary and drops aria-describedby reference.
+    target.value = 9;
+    expect(highlight.hidden).toBe(true);
+    expect(plot.getAttribute("aria-describedby")).not.toContain(highlight.id);
+
+    // Switching back to a valid index with a null value shows No value without marker/label.
+    target.value = 2;
+    series.value = [{ id: "rev", label: "Revenue", values: [100, 200, null, 550] }];
+    expect(highlight.hidden).toBe(false);
+    expect(highlight.textContent).toBe("Wed · Revenue: No value");
+    expect(mounted.host.querySelector('[data-slot="chart-value-label"]')).toBeNull();
+    expect(mounted.host.querySelector('[data-slot="chart-marker"][data-target]')).toBeNull();
+
+    // Switching to multi-series (even all-null second series) disables highlight completely.
+    series.value = [
+      { id: "rev", label: "Revenue", values: [100, 200, 300, 550] },
+      { id: "empty", label: "Empty", values: [null, null, null, null] },
+    ];
+    expect(highlight.hidden).toBe(true);
+    expect(plot.getAttribute("aria-describedby")).not.toContain(highlight.id);
+    expect(mounted.host.querySelector('[data-slot="chart-value-label"]')).toBeNull();
+    expect(mounted.host.querySelector('[data-slot="chart-marker"][data-target]')).toBeNull();
+
+    // Switching back to single-series restores highlight and target marker.
+    series.value = [{ id: "rev", label: "Revenue", values: [100, 200, 300, 550] }];
+    expect(highlight.hidden).toBe(false);
+    expect(highlight.textContent).toBe("Wed · Revenue: $300");
+    expect(mounted.host.querySelector('[data-slot="chart-marker"][data-target]')).not.toBeNull();
+
+    // Shrinking categories makes index 2 still valid; shrinking to 2 makes it out-of-range.
+    categories.value = ["Mon", "Tue"];
+    expect(highlight.hidden).toBe(true);
+    expect(plot.getAttribute("aria-describedby")).not.toContain(highlight.id);
+  } finally {
+    mounted.unmount();
+  }
 });

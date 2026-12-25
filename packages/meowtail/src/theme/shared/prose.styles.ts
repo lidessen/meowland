@@ -39,6 +39,12 @@ const proseHeadings = css`
   }
 `;
 
+/** Heading rhythm derived from the active theme's section and prose spacing tokens. */
+export const headingSpaceBefore = `calc(${uiTokens.space.section} + ${uiTokens.space.prose} / 2)`;
+export const headingSpaceAfter = `calc(${uiTokens.space.prose} / 2)`;
+const gridHeadingMarginTop = `calc(${uiTokens.space.section} - ${uiTokens.space.prose} / 2)`;
+const gridHeadingMarginBottom = `calc(-1 * ${uiTokens.space.prose} / 2)`;
+
 /** The shared reading rhythm under `scope`; `afterReset` and `headings` slot in where they win. */
 /* @__NO_SIDE_EFFECTS__ */
 export function readingRules(
@@ -53,11 +59,18 @@ export function readingRules(
     ${afterReset}
     /* Headings step down the type ramp. Inside a conversation they stay compact: h2 is a title,
      h3 and h4 are semibold body. Standalone Prose is a reading page, so h2 is a heading and h3 a
-     title. */
+     title. Grid containers already put space.prose between rows, so heading margins adjust the
+     distance to section + prose/2 before and prose/2 after (26px / 12px / 6px in standard). */
     ${scope} > :where(h1, h2, h3, h4, h5, h6) {
-      margin-top: ${uiTokens.space.group};
+      margin-top: ${gridHeadingMarginTop};
       font-weight: ${uiTokens.type.weight.semibold};
       letter-spacing: ${uiTokens.type.trackingTight};
+    }
+    ${scope} > :where(:is(h1, h2, h3, h4, h5, h6):not(:last-child)) {
+      margin-bottom: ${gridHeadingMarginBottom};
+    }
+    ${scope} > :where(h1, h2, h3, h4, h5, h6) + :where(h1, h2, h3, h4, h5, h6) {
+      margin-top: 0;
     }
     ${scope} > :where(h1, h2) {
       font-size: ${uiTokens.type.title};
@@ -68,7 +81,7 @@ export function readingRules(
       line-height: ${uiTokens.type.line.body};
     }
     ${headings}
-    ${scope} > :where(h1, h2, h3, h4, h5, h6):first-child {
+    ${scope} > :where(:is(h1, h2, h3, h4, h5, h6):first-child) {
       margin-top: 0;
     }
     ${scope} :where(ul) {

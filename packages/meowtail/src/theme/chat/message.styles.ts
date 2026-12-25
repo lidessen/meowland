@@ -177,9 +177,8 @@ export const messageStyles = css`
     border-radius: ${chatTokens.bubbleRadius};
   }
 
-  ${messagePartRefs.content} p,
-  ${chatBubblePartRefs.root} p {
-    margin: 0;
+  ${messagePartRefs.content} :where(p),
+  ${chatBubblePartRefs.root} :where(p) {
     white-space: pre-wrap;
   }
 

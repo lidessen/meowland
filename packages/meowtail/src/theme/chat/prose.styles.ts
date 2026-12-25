@@ -1,6 +1,6 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
-import { readingRules } from "../shared/prose.styles";
+import { headingSpaceAfter, headingSpaceBefore, readingRules } from "../shared/prose.styles";
 import { selectorForPart } from "../selectors";
 import type { AssistantMarkdown } from "../../chat/assistant-markdown";
 import type { ChatBubble } from "../../chat/bubble";
@@ -28,4 +28,15 @@ export const chatProseStyles = css`
     `,
     "",
   )}
+  /* Chat bubbles use margins instead of grid gap, so headings own the full vertical rhythm. */
+  ${chatBubblePartRefs.root} > :where(h1, h2, h3, h4, h5, h6) {
+    margin-top: ${headingSpaceBefore};
+    margin-bottom: 0;
+  }
+  ${chatBubblePartRefs.root} > :where(h1, h2, h3, h4, h5, h6) + :where(*) {
+    margin-top: ${headingSpaceAfter};
+  }
+  ${chatBubblePartRefs.root} > :where(:is(h1, h2, h3, h4, h5, h6):first-child) {
+    margin-top: 0;
+  }
 `;

@@ -359,4 +359,17 @@ export const previewStyles = css`
       grid-template-columns: minmax(0, 1fr);
     }
   }
+  /* Outer host layout for composite filter bars; controls keep their theme styles. */
+  .workshop-filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+  }
+  .workshop-filter-field {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
 `;

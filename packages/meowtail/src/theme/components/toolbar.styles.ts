@@ -89,13 +89,15 @@ export const toolbarStyles = css`
       ${uiTokens.state.focus} 38%
     );
     --toolbar-focus-edge: color-mix(in oklab, var(--toolbar-focus-color) 86%, transparent);
-    --toolbar-focus-halo: color-mix(in oklab, var(--toolbar-focus-color) 16%, transparent);
+    --toolbar-focus-halo: color-mix(in oklab, ${uiTokens.state.focus} 16%, transparent);
     --toolbar-focus-border: 0px;
     position: relative;
     outline: 1px solid var(--toolbar-focus-edge);
     outline-offset: -1px;
   }
   ${toolbarFocusSelectors(toolbarButtons, `[${buttonOptions.attribute("variant")}="solid"]:focus-visible`)} {
+    /* Every solid button variant sets color to its on-fill token (onPrimary / onDanger). */
+    --toolbar-focus-color: color-mix(in oklab, currentColor 62%, ${uiTokens.state.focus} 38%);
     --toolbar-focus-border: ${uiTokens.button.filledStroke};
   }
   ${toolbarFocusSelectors(toolbarButtons, `[${buttonOptions.attribute("variant")}="outline"]:focus-visible`)} {
@@ -119,6 +121,9 @@ export const toolbarStyles = css`
     ${toolbarFocusSelectors(toolbarControls, ":focus-visible")} {
       outline-width: 2px;
       outline-offset: -2px;
+    }
+    ${toolbarFocusSelectors(toolbarControls, ":focus-visible::after")} {
+      content: none;
     }
   }
   @media (forced-colors: active) {

@@ -61,7 +61,7 @@ describe("toolbar fine focus edge", () => {
       "--toolbar-focus-edge: color-mix(in oklab, var(--toolbar-focus-color) 86%, transparent);",
     );
     expect(toolbarCss).toContain(
-      "--toolbar-focus-halo: color-mix(in oklab, var(--toolbar-focus-color) 16%, transparent);",
+      `--toolbar-focus-halo: color-mix(in oklab, ${uiTokens.state.focus} 16%, transparent);`,
     );
     expect(toolbarCss).toContain("outline: 1px solid var(--toolbar-focus-edge);");
     expect(toolbarCss).toContain("outline-offset: -1px;");
@@ -79,9 +79,32 @@ describe("toolbar fine focus edge", () => {
     expect(focusRuleMatch![1]).not.toContain("box-shadow");
 
     expect(standardUiTokenValues.button.filledStroke).toBe("0px");
+    expect(toolbarCss).toContain(
+      `--toolbar-focus-color: color-mix(in oklab, currentColor 62%, ${uiTokens.state.focus} 38%);`,
+    );
     expect(toolbarCss).toContain(`--toolbar-focus-border: ${uiTokens.button.filledStroke};`);
     expect(toolbarCss).toContain(`--toolbar-focus-border: ${uiTokens.button.outlineStroke};`);
     expect(toolbarCss).toContain("--toolbar-focus-border: 1px;");
+  });
+
+  test("uses on-fill color for solid toolbar buttons while keeping toggle fills untouched", () => {
+    const solidRuleMatch = toolbarCss.match(
+      /\[data-option-button-variant="solid"\]:focus-visible\s*\{([^}]*)\}/,
+    );
+    expect(solidRuleMatch).not.toBeNull();
+    expect(solidRuleMatch![1]).toContain(
+      `--toolbar-focus-color: color-mix(in oklab, currentColor 62%, ${uiTokens.state.focus} 38%);`,
+    );
+    expect(buttonStyles.text).toMatch(
+      /variant="solid"[\s\S]*?color:\s*var\(--ui-action-on-primary\)/,
+    );
+    expect(buttonStyles.text).toMatch(
+      /variant="solid"[\s\S]*?tone="danger"[\s\S]*?color:\s*var\(--ui-action-on-danger\)/,
+    );
+    // Toggle pressed state stays a soft tinted surface with accent ink rather than a dark solid fill.
+    expect(toggleStyles.text).toMatch(
+      /\[data-pressed\]\s*\{[^}]*background:\s*var\(--ui-accent-selected\)/,
+    );
   });
 
   test("handles pointer focus modality, high contrast, and forced colors", () => {
@@ -89,19 +112,38 @@ describe("toolbar fine focus edge", () => {
       /:where\(\[data-meowtail-focus-modality="pointer"\]\)[^{]+::after\s*\{\s*content:\s*none;\s*\}/,
     );
     expect(toolbarCss).toMatch(
-      /@media \(prefers-contrast: more\)\s*\{[^{]+\{\s*outline-width:\s*2px;\s*outline-offset:\s*-2px;\s*\}\s*\}/,
+      /@media \(prefers-contrast: more\)\s*\{[^{]+\{\s*outline-width:\s*2px;\s*outline-offset:\s*-2px;\s*\}[^{]+::after\s*\{\s*content:\s*none;\s*\}\s*\}/,
     );
     expect(toolbarCss).toMatch(
       /@media \(forced-colors: active\)\s*\{[^{]+\{\s*outline:\s*2px solid Highlight;\s*outline-offset:\s*1px;\s*\}[^{]+::after\s*\{\s*content:\s*none;\s*\}\s*\}/,
     );
   });
 
-  test("stays scoped to toolbarStyles and passes theme audit rules", () => {
+  test("stays scoped to toolbarStyles, overrides base focus rings in cascade order, and passes theme audit rules", () => {
     expect(toolbarStyles.text).not.toContain("[object Object]");
+    expect(fullThemeCss).not.toContain("[object Object]");
     expect(buttonStyles.text).not.toContain("--toolbar-focus-color");
     expect(buttonStyles.text).not.toContain("oklab");
     expect(toggleStyles.text).not.toContain("--toolbar-focus-color");
     expect(toggleStyles.text).not.toContain("oklab");
+
+    const baseFocusIdx = fullThemeCss.indexOf('[data-meowcss-theme="meowtail"] :focus-visible');
+    const toggleFocusIdx = fullThemeCss.indexOf(
+      ':where([data-slot="toggle"],[data-meowcss-part~="toggle"]):where(:scope,*)[aria-pressed]:focus-visible',
+    );
+    const buttonFocusIdx = fullThemeCss.indexOf(
+      ':where(:where([data-slot="button"],[data-meowcss-part~="button"]):where(:scope,*)):focus-visible',
+    );
+    const toolbarFocusIdx = fullThemeCss.indexOf("--toolbar-focus-color:");
+    expect(baseFocusIdx).toBeGreaterThan(-1);
+    expect(toggleFocusIdx).toBeGreaterThan(baseFocusIdx);
+    expect(buttonFocusIdx).toBeGreaterThan(baseFocusIdx);
+    expect(toolbarFocusIdx).toBeGreaterThan(buttonFocusIdx);
+    expect(toolbarFocusIdx).toBeGreaterThan(toggleFocusIdx);
+    expect(fullThemeCss.slice(toolbarFocusIdx)).toContain(
+      "outline: 1px solid var(--toolbar-focus-edge);",
+    );
+
     expect(auditCSS(toolbarStyles, standardAuditRules)).toEqual([]);
     expect(auditCSS(fullThemeCss, standardAuditRules)).toEqual([]);
   });

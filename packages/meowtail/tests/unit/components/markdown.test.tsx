@@ -137,3 +137,129 @@ test("Assistant text draws fences with the shared CodeBlock, like its code parts
   expect(output).not.toContain('<pre><code class="language-ts">');
   expect(output).toContain("let a = 1");
 });
+
+test("streaming standalone task marker preserves its text until item text arrives", async () => {
+  const text = signal("- [x]");
+  const streaming = signal(true);
+  const mounted = mountComponent(<Markdown text={text} streaming={streaming} />, runtime());
+  const root = mounted.host.querySelector('[data-slot="markdown"]')!;
+
+  expect(root.querySelector("ul > li")?.textContent?.trim()).toBe("[x]");
+  expect(root.querySelector('input[type="checkbox"]')).toBeNull();
+
+  text.value = "- [x] ";
+  await Promise.resolve();
+  expect(root.querySelector("ul > li")?.textContent?.trim()).toBe("[x]");
+  expect(root.querySelector('input[type="checkbox"]')).toBeNull();
+
+  text.value = "- [x] Ship release\n- [ ] Verify docs";
+  streaming.value = false;
+  await Promise.resolve();
+  const items = [...root.querySelectorAll("ul > li")];
+  expect(items).toHaveLength(2);
+  const checkboxes = items.map((item) => item.querySelector<HTMLInputElement>('input[type="checkbox"]'));
+  expect(checkboxes.map((box) => [box?.checked, box?.disabled])).toEqual([
+    [true, true],
+    [false, true],
+  ]);
+  expect(items.map((item) => item.textContent?.trim())).toEqual(["Ship release", "Verify docs"]);
+  mounted.unmount();
+});
+
+test("GFM nested lists and task items preserve list hierarchy and states", () => {
+  const mounted = mountComponent(
+    <Markdown
+      text={
+        "1. First\n   - Alpha\n   - Beta\n2. Second\n\n- [x] Parent\n  - [ ] Child todo\n  - [x] Child done"
+      }
+    />,
+    runtime(),
+  );
+  const root = mounted.host.querySelector('[data-slot="markdown"]')!;
+
+  const orderedItems = [...root.querySelectorAll(":scope > ol > li")];
+  expect(orderedItems).toHaveLength(2);
+  expect(orderedItems[0]!.firstChild?.textContent?.trim()).toBe("First");
+  expect([...orderedItems[0]!.querySelectorAll(":scope > ul > li")].map((li) => li.textContent?.trim())).toEqual([
+    "Alpha",
+    "Beta",
+  ]);
+  expect(orderedItems[1]!.textContent?.trim()).toBe("Second");
+
+  const parentTask = root.querySelector(":scope > ul > li")!;
+  const parentBox = parentTask.querySelector<HTMLInputElement>(':scope > input[type="checkbox"]');
+  expect([parentBox?.checked, parentBox?.disabled]).toEqual([true, true]);
+  expect(parentTask.childNodes[1]?.textContent?.trim()).toBe("Parent");
+  const childTasks = [...parentTask.querySelectorAll(":scope > ul > li")];
+  expect(
+    childTasks.map((item) => {
+      const box = item.querySelector<HTMLInputElement>('input[type="checkbox"]');
+      return [box?.checked, box?.disabled, item.textContent?.trim()];
+    }),
+  ).toEqual([
+    [false, true, "Child todo"],
+    [true, true, "Child done"],
+  ]);
+  mounted.unmount();
+});
+
+test("nested blockquotes and links preserve structure and safe navigation", () => {
+  const mounted = mountComponent(
+    <Markdown
+      text={
+        "> Outer line\n>\n> > Nested line\n> > See [docs](https://example.com/a(b)) and [mail](mailto:hi@example.com) and [blocked](javascript:alert(1))."
+      }
+    />,
+    runtime(),
+  );
+  const root = mounted.host.querySelector('[data-slot="markdown"]')!;
+  const outer = root.querySelector(":scope > blockquote")!;
+  const inner = outer.querySelector("blockquote")!;
+  expect(outer.textContent).toContain("Outer line");
+  expect(inner.textContent).toContain("Nested line");
+  expect(inner.textContent).toContain("blocked");
+
+  const links = [...inner.querySelectorAll("a")];
+  expect(
+    links.map((link) => ({
+      text: link.textContent,
+      href: link.getAttribute("href"),
+      target: link.getAttribute("target"),
+      rel: link.getAttribute("rel"),
+    })),
+  ).toEqual([
+    {
+      text: "docs",
+      href: "https://example.com/a(b)",
+      target: "_blank",
+      rel: "noreferrer",
+    },
+    {
+      text: "mail",
+      href: "mailto:hi@example.com",
+      target: "_blank",
+      rel: "noreferrer",
+    },
+  ]);
+  mounted.unmount();
+});
+
+test("streaming half-typed link hides its target until the link closes", async () => {
+  const text = signal("See [docs](https://example.com/gu");
+  const streaming = signal(true);
+  const mounted = mountComponent(<Markdown text={text} streaming={streaming} />, runtime());
+  const root = mounted.host.querySelector('[data-slot="markdown"]')!;
+
+  expect(root.textContent?.trim()).toBe("See docs");
+  expect(root.querySelector("a")).toBeNull();
+
+  text.value = "See [docs](https://example.com/guide)";
+  streaming.value = false;
+  await Promise.resolve();
+  const link = root.querySelector("a")!;
+  expect(link.textContent).toBe("docs");
+  expect(link.getAttribute("href")).toBe("https://example.com/guide");
+  expect(link.getAttribute("target")).toBe("_blank");
+  expect(link.getAttribute("rel")).toBe("noreferrer");
+  mounted.unmount();
+});

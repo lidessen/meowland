@@ -18,8 +18,36 @@ function renderHtml(node: unknown) {
   return createWebRenderer(runtime).renderToHtml(node as never);
 }
 
+class FakeResizeObserver {
+  private static observers = new Set<{
+    element: Element;
+    callback: (entries: unknown[]) => void;
+  }>();
+  private record: { element: Element; callback: (entries: unknown[]) => void } | undefined;
+  constructor(private readonly callback: (entries: unknown[]) => void) {}
+  observe(element: Element) {
+    this.record = { element, callback: this.callback };
+    FakeResizeObserver.observers.add(this.record);
+  }
+  unobserve() {}
+  disconnect() {
+    if (this.record) FakeResizeObserver.observers.delete(this.record);
+  }
+  static resize(element: Element, width: number) {
+    Object.defineProperty(element, "clientWidth", {
+      value: width,
+      configurable: true,
+      writable: true,
+    });
+    for (const observer of FakeResizeObserver.observers) {
+      if (observer.element === element) observer.callback([{ target: element }]);
+    }
+  }
+}
+
 function mountChart(node: unknown) {
   const window = new Window();
+  (window as unknown as { ResizeObserver: unknown }).ResizeObserver = FakeResizeObserver;
   const dom = window as unknown as Record<string, unknown>;
   const keys = [
     "document",
@@ -31,6 +59,7 @@ function mountChart(node: unknown) {
     "KeyboardEvent",
     "FocusEvent",
     "Event",
+    "ResizeObserver",
   ] as const;
   const previous = new Map<string, PropertyDescriptor | undefined>();
   for (const key of keys) {
@@ -360,6 +389,90 @@ test("signals switch cleanly between single/multi-series, target updates, data u
     categories.value = ["Mon", "Tue"];
     expect(highlight.hidden).toBe(true);
     expect(plot.getAttribute("aria-describedby")).not.toContain(highlight.id);
+  } finally {
+    mounted.unmount();
+  }
+});
+
+test("narrow single-series bar chart with valueLabels=all falls back consistently without overlapping labels", () => {
+  const categories = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const reported = [1260, 1310, 1240, 1380, 1290, 3530, 1170];
+  const series = signal<readonly ChartSeries[]>([
+    { id: "spend", label: "Spend", values: reported },
+  ]);
+  const target = signal<number | null>(5);
+  const mounted = mountChart(
+    <Chart
+      type="bar"
+      title="Weekly spend"
+      categories={categories}
+      series={series}
+      highlightIndex={target}
+      valueLabels="all"
+      formatValue={formatUsd}
+    />,
+  );
+  try {
+    const plot = mounted.host.querySelector('[data-slot="chart-plot"]')!;
+    const highlight = mounted.host.querySelector('[data-slot="chart-highlight"]') as HTMLElement;
+    const labels = () =>
+      Array.from(mounted.host.querySelectorAll('[data-slot="chart-value-label"]')).map(
+        (node) => node.textContent,
+      );
+
+    // At 328px content width, the 7 currency labels would collide; only the target label stays.
+    FakeResizeObserver.resize(plot, 328);
+    expect(labels()).toEqual(["$3,530"]);
+    expect(
+      mounted.host
+        .querySelector('[data-slot="chart-value-label"]')
+        ?.hasAttribute("data-target"),
+    ).toBe(true);
+    expect(highlight.hidden).toBe(false);
+    expect(highlight.textContent).toBe("Sat · Spend: $3,530");
+    expect(mounted.host.querySelectorAll("tbody tr")).toHaveLength(7);
+
+    // Expanding back to 600px restores all seven formatted labels.
+    FakeResizeObserver.resize(plot, 600);
+    expect(labels()).toEqual([
+      "$1,260",
+      "$1,310",
+      "$1,240",
+      "$1,380",
+      "$1,290",
+      "$3,530",
+      "$1,170",
+    ]);
+
+    // Shrinking back to 328px with no valid target hides the entire direct label group.
+    FakeResizeObserver.resize(plot, 328);
+    target.value = null;
+    expect(labels()).toEqual([]);
+    expect(highlight.hidden).toBe(true);
+    expect(plot.getAttribute("aria-describedby")).not.toContain(highlight.id);
+
+    // Valid target with missing value at 328px keeps No value summary without fabricating a label.
+    target.value = 2;
+    series.value = [
+      { id: "spend", label: "Spend", values: [1260, 1310, null, 1380, 1290, 3530, 1170] },
+    ];
+    expect(labels()).toEqual([]);
+    expect(highlight.hidden).toBe(false);
+    expect(highlight.textContent).toBe("Wed · Spend: No value");
+    expect(mounted.host.querySelector('[data-slot="chart-bar"][data-target]')).toBeNull();
+
+    // Dynamic data changes recompute collision checks at a fixed medium width (460px).
+    target.value = 5;
+    FakeResizeObserver.resize(plot, 460);
+    series.value = [{ id: "spend", label: "Spend", values: [100, 200, 150, 300, 250, 180, 220] }];
+    expect(labels()).toHaveLength(7);
+    series.value = [
+      { id: "spend", label: "Spend", values: [12600, 13100, 12400, 13800, 12900, 35300, 11700] },
+    ];
+    expect(labels()).toEqual(["$35,300"]);
+    expect(highlight.textContent).toBe("Sat · Spend: $35,300");
+    series.value = [{ id: "spend", label: "Spend", values: [100, 200, 150, 300, 250, 180, 220] }];
+    expect(labels()).toHaveLength(7);
   } finally {
     mounted.unmount();
   }

@@ -227,5 +227,14 @@ for (const scheme of ["light", "dark"] as const) {
     };
     expect(boxes.highlight.y + boxes.highlight.height).toBeLessThanOrEqual(boxes.plot.y + 1);
     expect(boxes.tooltip.y).toBeGreaterThanOrEqual(boxes.plot.y + boxes.plot.height - 1);
+
+    // On a 360px viewport (~328px content width), Daily spend collapses all-labels to the target.
+    const spend = page.getByRole("figure", { name: "Daily spend" });
+    const spendHighlight = spend.locator('[data-slot="chart-highlight"]');
+    await spendHighlight.scrollIntoViewIfNeeded();
+    await expect(spendHighlight).toBeVisible();
+    await expect(spendHighlight).toHaveText("Thu · Spend: $2,150");
+    await expect(spend.locator('[data-slot="chart-value-label"]')).toHaveText(["$2,150"]);
+    await expect(spend.locator('[data-slot="chart-value-label"][data-target]')).toHaveCount(1);
   });
 }

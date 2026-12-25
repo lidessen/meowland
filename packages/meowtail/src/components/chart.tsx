@@ -66,6 +66,9 @@ export interface ChartProps extends Props {
 }
 
 const defaultWidth = 600;
+const plotRightMargin = 12;
+const captionCharWidth = 7;
+const captionLabelGap = 8;
 
 function resolveHighlightIndex(raw: number | null | undefined, count: number): number | undefined {
   if (typeof raw !== "number" || !Number.isInteger(raw)) return undefined;
@@ -152,38 +155,72 @@ export function Chart(
   const hasTargetValue = derived(
     () => targetSummary.value !== undefined && !targetSummary.value.missing,
   );
+  const ticks = derived(() => valueDomain(admitted.value, type === "bar"));
+  const plotLeft = derived(() => {
+    const longestTick = Math.max(...ticks.value.map((tick) => format(tick).length));
+    return Math.min(96, 12 + longestTick * captionCharWidth);
+  });
+  const barLabelsFit = derived(() => {
+    if (!isSingleSeries.value || !showAllLabels || type !== "bar") return true;
+    const entry = admitted.value[0]!;
+    const count = names.value.length;
+    const formatted = entry.values
+      .filter((value): value is number => value !== null)
+      .map((value) => format(value));
+    if (formatted.length === 0) return true;
+    const left = plotLeft.value;
+    const band = (width.value - left - plotRightMargin) / Math.max(1, count);
+    const longestLabel = Math.max(...formatted.map((text) => text.length));
+    if (band < longestLabel * captionCharWidth + captionLabelGap) return false;
+    let previousEnd = Number.NEGATIVE_INFINITY;
+    for (let index = 0; index < entry.values.length; index++) {
+      const value = entry.values[index];
+      if (value === null || value === undefined) continue;
+      const half = (format(value).length * captionCharWidth) / 2;
+      const center = left + band * (index + 0.5);
+      const start =
+        center - half < 0
+          ? 0
+          : center + half > width.value
+            ? width.value - half * 2
+            : center - half;
+      if (start < previousEnd + captionLabelGap) return false;
+      previousEnd = start + half * 2;
+    }
+    return true;
+  });
+  const effectiveShowAll = derived(() => showAllLabels && barLabelsFit.value);
   const labelsActive = derived(
-    () => isSingleSeries.value && (showAllLabels || hasTargetValue.value),
+    () => isSingleSeries.value && (effectiveShowAll.value || hasTargetValue.value),
   );
   const hasNegativeLabeledBar = derived(() => {
     if (type !== "bar" || !labelsActive.value) return false;
     const entry = admitted.value[0]!;
-    if (showAllLabels) return entry.values.some((value) => value !== null && value < 0);
+    if (effectiveShowAll.value) return entry.values.some((value) => value !== null && value < 0);
     const index = targetIndex.value;
     if (index === undefined) return false;
     const value = entry.values[index];
     return value !== null && value !== undefined && value < 0;
   });
   const describedBy = derived(() => (hasTarget.value ? `${hintId} ${highlightId}` : hintId));
-  const ticks = derived(() => valueDomain(admitted.value, type === "bar"));
-  const frame = derived<ChartFrame>(() => {
-    const longest = Math.max(...ticks.value.map((tick) => format(tick).length));
-    return {
-      width: width.value,
-      height,
-      // Room for the longest tick label at the caption size.
-      left: Math.min(96, 12 + longest * 7),
-      right: 12,
-      top: labelsActive.value ? 28 : 12,
-      bottom: hasNegativeLabeledBar.value ? 44 : 28,
-    };
-  });
+  const frame = derived<ChartFrame>(() => ({
+    width: width.value,
+    height,
+    // Room for the longest tick label at the caption size.
+    left: plotLeft.value,
+    right: plotRightMargin,
+    top: labelsActive.value ? 28 : 12,
+    bottom: hasNegativeLabeledBar.value ? 44 : 28,
+  }));
   // Category labels thin out when the bands are narrower than the labels.
   const labelStep = derived(() => {
     const count = names.value.length;
     const band = (frame.value.width - frame.value.left - frame.value.right) / Math.max(1, count);
     const longest = Math.max(1, ...names.value.map((name) => name.length));
-    return Math.max(1, Math.ceil((longest * 7 + 8) / Math.max(1, band)));
+    return Math.max(
+      1,
+      Math.ceil((longest * captionCharWidth + captionLabelGap) / Math.max(1, band)),
+    );
   });
   const readout = derived(() => {
     const index = cursor.value;
@@ -256,10 +293,12 @@ export function Chart(
   );
   const valueLabelEntries = derived(() => {
     if (!isSingleSeries.value) return [];
-    if (!showAllLabels && !hasTargetValue.value) return [];
+    if (!effectiveShowAll.value && !hasTargetValue.value) return [];
     const entry = admitted.value[0]!;
     const count = names.value.length;
-    const indices = showAllLabels ? entry.values.map((_, index) => index) : [targetIndex.value!];
+    const indices = effectiveShowAll.value
+      ? entry.values.map((_, index) => index)
+      : [targetIndex.value!];
     const results: {
       key: string | number;
       index: number;
@@ -275,7 +314,7 @@ export function Chart(
       if (value === null || value === undefined) continue;
       const text = format(value);
       const center = bandCenter(frame.value, count, index);
-      const half = (text.length * 7) / 2;
+      const half = (text.length * captionCharWidth) / 2;
       const anchor: "start" | "middle" | "end" =
         center - half < 0 ? "start" : center + half > frame.value.width ? "end" : "middle";
       const x = anchor === "start" ? 0 : anchor === "end" ? frame.value.width : center;

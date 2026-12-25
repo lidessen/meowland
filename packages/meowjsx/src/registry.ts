@@ -1,11 +1,10 @@
-import { createPartDescriptor, normalizeRefBinding, isNormalizedRef, partSlot } from "./parts";
+import { createPartDescriptor, partSlot } from "./parts";
 import type {
   Child,
   Cleanup,
   Component,
   ComponentMeta,
   ComponentRenderContext,
-  CreateContext,
   CreateHook,
   LifecycleScope,
   Props,
@@ -18,11 +17,9 @@ import type {
 } from "./types";
 import { contextScopeForProvider, runComponentBody, type ContextScope } from "./context";
 import { createLifecycleScope } from "./lifecycle";
+import { normalizeHostVNode, type HookEntry } from "./vnode";
 
-export interface HookEntry<Hook> {
-  readonly handler: Hook;
-  readonly enforce?: RuntimePluginEnforce;
-}
+export type { HookEntry };
 export interface RuntimeState {
   createHooks: HookEntry<CreateHook>[];
   renderHooks: HookEntry<RenderHook>[];
@@ -141,27 +138,6 @@ export function invokeComponent(
     throw error;
   }
 }
-export function createBaseVNode(context: CreateContext): VNode {
-  const props: Props = { ...context.props };
-  if (context.children.length > 0)
-    props.children = context.children.length === 1 ? context.children[0] : context.children;
-  const key = props.key;
-  return {
-    type: context.type,
-    props,
-    ...(typeof key === "string" || typeof key === "number" ? { key } : {}),
-    ...(context.raw ? { raw: true } : {}),
-  };
-}
-export function runCreateHooks(state: RuntimeState, context: CreateContext): VNode {
-  if (context.raw || state.createHooks.length === 0) return createBaseVNode(context);
-  const dispatch = (index: number, next: CreateContext): VNode => {
-    const entry = state.createHooks[index];
-    if (!entry) return createBaseVNode(next);
-    return entry.handler(next, (updated) => dispatch(index + 1, updated));
-  };
-  return dispatch(0, context);
-}
 export function runRenderHooks(state: RuntimeState, runtime: Runtime, vnode: VNode): VNode {
   if (state.renderHooks.length === 0) return vnode;
   const dispatch = (index: number, node: VNode): VNode => {
@@ -170,28 +146,5 @@ export function runRenderHooks(state: RuntimeState, runtime: Runtime, vnode: VNo
     return entry.handler({ vnode: node, runtime }, (updated) => dispatch(index + 1, updated));
   };
   return normalizeHostVNode(dispatch(0, vnode));
-}
-export function normalizeHostVNode(vnode: VNode): VNode {
-  if (typeof vnode.type !== "string" || !Object.hasOwn(vnode.props, "ref")) return vnode;
-  if (isNormalizedRef(vnode.props.ref)) return vnode;
-  const normalized = normalizeRefBinding(vnode.props.ref);
-  const props = { ...vnode.props };
-  if (normalized.ref) (props as Record<string, unknown>).ref = normalized.ref;
-  else delete props.ref;
-  if (!normalized.part) return { ...vnode, props };
-  const current = vnode.componentPart;
-  if (
-    current &&
-    (current.component !== normalized.part.component || current.part !== normalized.part.part)
-  )
-    throw new Error("meowjsx host refs cannot bind multiple distinct parts");
-  (props as Record<string, unknown>)["data-slot"] = partSlot(normalized.part);
-  return {
-    ...vnode,
-    raw: true,
-    props,
-    componentPart: normalized.part,
-    ...(normalized.appearanceParts ? { appearanceParts: normalized.appearanceParts } : {}),
-  };
 }
 export { isNormalizedRef, isPartDescriptor, mountRefBindings } from "./parts";

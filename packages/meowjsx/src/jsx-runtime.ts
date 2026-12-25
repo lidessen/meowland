@@ -1,12 +1,5 @@
-import {
-  defaultRuntime,
-  type ElementType,
-  type FragmentComponent,
-  type Key,
-  type Props,
-  type Runtime,
-  type VNode,
-} from "./runtime";
+import { Fragment as defaultFragment, h as defaultH } from "./vnode";
+import type { ElementType, FragmentComponent, HFactory, Key, Props, Runtime, VNode } from "./types";
 
 export interface JSXRuntime {
   Fragment: FragmentComponent;
@@ -25,17 +18,17 @@ export type JSXDevFactory = (
   self?: unknown,
 ) => VNode;
 
-function createJSX(runtime: Runtime, type: ElementType, props: Props | null, key?: Key): VNode {
+function createJSX(factory: HFactory, type: ElementType, props: Props | null, key?: Key): VNode {
   const { children, ...rest } = props ?? {};
   if (key !== undefined) rest.key = key;
   return children === undefined
-    ? runtime.h(type as any, rest as any)
-    : runtime.h(type as any, rest as any, children);
+    ? factory(type as any, rest as any)
+    : factory(type as any, rest as any, children);
 }
 
 export function createJSXRuntime(runtime: Runtime): JSXRuntime {
-  const jsx: JSXFactory = (type, props, key) => createJSX(runtime, type, props, key);
-  const jsxDEV: JSXDevFactory = (type, props, key) => createJSX(runtime, type, props, key);
+  const jsx: JSXFactory = (type, props, key) => createJSX(runtime.h, type, props, key);
+  const jsxDEV: JSXDevFactory = (type, props, key) => createJSX(runtime.h, type, props, key);
   return {
     Fragment: runtime.Fragment,
     jsx,
@@ -44,15 +37,7 @@ export function createJSXRuntime(runtime: Runtime): JSXRuntime {
   };
 }
 
-const defaultJSXRuntime = /* @__PURE__ */ createJSXRuntime(defaultRuntime);
-
-// A pure read lets bundlers drop the default JSX runtime when none of these members is used.
-/* @__NO_SIDE_EFFECTS__ */
-function defaultMember<Key extends keyof JSXRuntime>(key: Key): JSXRuntime[Key] {
-  return defaultJSXRuntime[key];
-}
-
-export const Fragment = /* @__PURE__ */ defaultMember("Fragment");
-export const jsx = /* @__PURE__ */ defaultMember("jsx");
-export const jsxs = /* @__PURE__ */ defaultMember("jsxs");
-export const jsxDEV = /* @__PURE__ */ defaultMember("jsxDEV");
+export const Fragment: FragmentComponent = defaultFragment;
+export const jsx: JSXFactory = (type, props, key) => createJSX(defaultH, type, props, key);
+export const jsxs: JSXFactory = jsx;
+export const jsxDEV: JSXDevFactory = jsx;

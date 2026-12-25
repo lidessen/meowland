@@ -23,16 +23,23 @@ import {
 } from "./renderer";
 import {
   addHook,
-  createBaseVNode,
   createComponentNames,
   invokeComponent,
   removeHook,
-  runCreateHooks,
   runRenderHooks,
-  normalizeHostVNode,
   type HookEntry,
   type RuntimeState,
 } from "./registry";
+import {
+  Fragment as defaultFragment,
+  createFragment,
+  createRawVNode,
+  createVNode,
+  defaultCreateHooks,
+  h as defaultH,
+  isFragment,
+  raw as defaultRaw,
+} from "./vnode";
 import { disposeCleanups } from "./lifecycle";
 import type {
   Child,
@@ -127,15 +134,21 @@ function isRuntimePluginArray(
   return Array.isArray(option);
 }
 
-const fragments = new WeakSet<Function>();
-
 function replacementFor(state: RuntimeState, node: VNode): Component<any> | undefined {
   if (node.raw || typeof node.type !== "string") return undefined;
   return state.overrides.get(node.type);
 }
-export function createRuntime(options: RuntimeOptions = {}): Runtime {
+
+interface SharedVNodeDefaults {
+  createHooks: HookEntry<CreateHook>[];
+  h: HFactory;
+  raw: (type: string, props: Props | null, ...children: Child[]) => VNode;
+  Fragment: FragmentComponent;
+}
+
+function createRuntimeInstance(options: RuntimeOptions, shared?: SharedVNodeDefaults): Runtime {
   const state: RuntimeState = {
-    createHooks: [],
+    createHooks: shared ? shared.createHooks : [],
     renderHooks: [],
     resolveComponentHooks: [],
     containerHooks: [],
@@ -206,7 +219,13 @@ export function createRuntime(options: RuntimeOptions = {}): Runtime {
 
     try {
       if (plugin.create) {
-        createEntry = addHook(state.createHooks, plugin.create, plugin.enforce);
+        const create = plugin.create;
+        // Default VNode helpers do not reference defaultRuntime, so bind it when installing a hook.
+        const handler: CreateHook = shared
+          ? (context, next) =>
+              create(context.runtime === undefined ? { ...context, runtime } : context, next)
+          : create;
+        createEntry = addHook(state.createHooks, handler, plugin.enforce);
         contributionCleanups.push(() => removeHook(state.createHooks, createEntry!));
       }
       if (plugin.render) {
@@ -285,27 +304,17 @@ export function createRuntime(options: RuntimeOptions = {}): Runtime {
     return installPlugin(option);
   };
 
-  const h: HFactory = (
-    type: string | Component<any, any>,
-    props: object | null,
-    ...children: Child[]
-  ): VNode => {
-    const context = { type, props: { ...props }, children, runtime };
-    // Only a host ref can carry a part, and a part bypasses create hooks; skip the probe otherwise.
-    if (typeof type === "string" && Object.hasOwn(context.props, "ref")) {
-      const normalized = normalizeHostVNode(createBaseVNode(context));
-      if (normalized.raw) return normalized;
-    }
-    return normalizeHostVNode(runCreateHooks(state, context));
-  };
+  const h: HFactory = shared
+    ? shared.h
+    : (type: string | Component<any, any>, props: object | null, ...children: Child[]): VNode =>
+        createVNode(state.createHooks, type, props, children, runtime);
 
-  const raw = (type: string, props: Props | null, ...children: Child[]): VNode =>
-    normalizeHostVNode(
-      createBaseVNode({ type, props: { ...props }, children, runtime, raw: true }),
-    );
+  const raw = shared
+    ? shared.raw
+    : (type: string, props: Props | null, ...children: Child[]): VNode =>
+        createRawVNode(type, props, children, runtime);
 
-  const Fragment: FragmentComponent = (props) => props.children ?? null;
-  fragments.add(Fragment);
+  const Fragment: FragmentComponent = shared ? shared.Fragment : createFragment();
   const targetHooks: RuntimeTargetHooks = {
     invokeComponent(component, props, contextScope) {
       const declared = replacements.get(component);
@@ -322,7 +331,7 @@ export function createRuntime(options: RuntimeOptions = {}): Runtime {
       return {
         ...invokeComponent(selected, props, runtime, contextScope),
         component: selected,
-        semantic: fragments.has(selected)
+        semantic: isFragment(selected)
           ? "fragment"
           : isContextProvider(selected)
             ? "context-provider"
@@ -411,17 +420,21 @@ export function createRuntime(options: RuntimeOptions = {}): Runtime {
   return runtime;
 }
 
-export const defaultRuntime = /* @__PURE__ */ createRuntime();
-
-// A pure read lets bundlers drop the default runtime when none of these members is used.
-/* @__NO_SIDE_EFFECTS__ */
-function defaultMember<Key extends keyof Runtime>(key: Key): Runtime[Key] {
-  return defaultRuntime[key];
+export function createRuntime(options: RuntimeOptions = {}): Runtime {
+  return createRuntimeInstance(options);
 }
 
-export const h = /* @__PURE__ */ defaultMember("h");
-export const raw = /* @__PURE__ */ defaultMember("raw");
-export const Fragment = /* @__PURE__ */ defaultMember("Fragment");
+export const defaultRuntime = /* @__PURE__ */ createRuntimeInstance(
+  {},
+  {
+    createHooks: defaultCreateHooks,
+    h: defaultH,
+    raw: defaultRaw,
+    Fragment: defaultFragment,
+  },
+);
+
+export { Fragment, h, raw } from "./vnode";
 
 export function useRuntime(plugin: RuntimePluginOption): Cleanup {
   return defaultRuntime.use(plugin);

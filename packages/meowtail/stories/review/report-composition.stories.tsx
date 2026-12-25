@@ -85,7 +85,11 @@ function deltaText(value: number | null): string {
   return value === null ? "No baseline" : signedDollars(value);
 }
 
-function deltaScale(rows: readonly ReportRow[]): { maxAbs: number; known: number; missing: number } {
+function deltaScale(rows: readonly ReportRow[]): {
+  maxAbs: number;
+  known: number;
+  missing: number;
+} {
   let maxAbs = 0;
   let known = 0;
   let missing = 0;
@@ -165,7 +169,6 @@ function CostReport({ mode }: { mode: ReportMode }) {
   const serviceLink = (row: ReportRow) => (
     <Item
       size="small"
-      density="compact"
       render={(part) => (
         <button
           {...part}
@@ -200,7 +203,12 @@ function CostReport({ mode }: { mode: ReportMode }) {
         dollars(row.cost),
         baselineText(row.baseline),
         mode === "drivers" ? (
-          <DeltaBar value={row.delta} maxAbs={maxAbs} formatValue={signedDollars} />
+          <DeltaBar
+            value={row.delta}
+            maxAbs={maxAbs}
+            formatValue={dollars}
+            missingLabel="No baseline"
+          />
         ) : (
           deltaText(row.delta)
         ),
@@ -314,6 +322,9 @@ function CostReport({ mode }: { mode: ReportMode }) {
 
               <Inline align="center" justify="between" gap="group">
                 <Inline align="baseline" gap="group">
+                  <Text variant="caption" render={(part) => <span {...part} />}>
+                    Largest increase
+                  </Text>
                   <Text variant="label" render={(part) => <span {...part} />}>
                     {derived(() => topDriver.value?.name ?? "No baseline")}
                   </Text>
@@ -346,14 +357,14 @@ function CostReport({ mode }: { mode: ReportMode }) {
             </Stack>
           ) : (
             <Stack gap="panel">
-              <Grid minColumnWidth="wide" gap="panel" align="start">
+              <Grid minColumnWidth="wide" gap="panel" align="center">
                 <Stack gap="section" align="start">
                   <Stack gap="group">
                     <Text variant="label">
                       {derived(() => topDriver.value?.name ?? "No baseline")}
                     </Text>
                     <Stat>
-                      <StatLabel>{derived(() => report.value.peakDate)}</StatLabel>
+                      <StatLabel>Largest increase</StatLabel>
                       <StatValue>
                         {derived(() => {
                           const driver = topDriver.value;
@@ -368,7 +379,7 @@ function CostReport({ mode }: { mode: ReportMode }) {
                           if (!driver || driver.baseline === null) {
                             return "No baseline for comparison.";
                           }
-                          return `${dollars(driver.cost)} peak vs ${dollars(driver.baseline)} baseline`;
+                          return `${report.value.peakDate} · ${dollars(driver.cost)} peak vs ${dollars(driver.baseline)} baseline`;
                         })}
                       </StatDetail>
                     </Stat>
@@ -435,7 +446,9 @@ function CostReport({ mode }: { mode: ReportMode }) {
 
             <Section titled>
               <SectionHeader>
-                <SectionTitle>{derived(() => detailRow.value?.name ?? "Service usage")}</SectionTitle>
+                <SectionTitle>
+                  {derived(() => detailRow.value?.name ?? "Service usage")}
+                </SectionTitle>
                 <SectionDescription>
                   {derived(() => {
                     const row = detailRow.value;

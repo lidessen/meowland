@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { reportFor } from "./report-data.ts";
+import { reportFor } from "../../stories/review/report-data.ts";
 
 describe("reportFor", () => {
   it("derives week 0 non-stress metrics and sorts rows by descending delta", () => {

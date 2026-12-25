@@ -1130,3 +1130,56 @@ test("selected item state stays separate from keyboard highlight across navigati
     await view.unmount();
   }
 });
+
+const environments = [
+  { value: "dev", label: "Development" },
+  { value: "prod", label: "Production" },
+  { value: "locked", label: "Archived", disabled: true },
+];
+
+test("a diverging draft withdraws the confirmed marker until a value is confirmed again", async () => {
+  const controller = createComboboxController();
+  const view = mount(
+    <Combobox id="draft" items={environments} defaultValue="prod" controller={controller}>
+      <ComboboxInput />
+      <ComboboxContent>
+        <ComboboxList />
+      </ComboboxContent>
+    </Combobox>,
+  );
+  try {
+    const input = view.root.querySelector<HTMLInputElement>('[role="combobox"]')!;
+    const option = (key: string) => view.root.querySelector<HTMLElement>(`#draft-option-${key}`)!;
+    const win = input.ownerDocument.defaultView!;
+    await Promise.resolve();
+    expect(option("prod").hasAttribute("data-selected")).toBe(true);
+
+    // Editing the draft diverges from the committed label: the marker leaves prod.
+    input.focus();
+    input.value = "Pro";
+    input.dispatchEvent(new win.Event("input", { bubbles: true }));
+    await Promise.resolve();
+    expect(option("prod").hasAttribute("data-selected")).toBe(false);
+    expect(input.getAttribute("aria-invalid")).toBe("true");
+
+    // A cleared draft is also a divergence, not a hidden confirmation.
+    input.value = "";
+    input.dispatchEvent(new win.Event("input", { bubbles: true }));
+    await Promise.resolve();
+    expect(option("prod").hasAttribute("data-selected")).toBe(false);
+
+    // Confirming from the open list restores the marker on the accepted value.
+    view.key(input, "ArrowDown");
+    await Promise.resolve();
+    await Promise.resolve();
+    view.key(input, "Enter");
+    await Promise.resolve();
+    expect(controller.getValue()).toBe("dev");
+    expect(input.value).toBe("Development");
+    expect(option("dev").hasAttribute("data-selected")).toBe(true);
+    expect(option("prod").hasAttribute("data-selected")).toBe(false);
+    expect(input.hasAttribute("aria-invalid")).toBe(false);
+  } finally {
+    await view.unmount();
+  }
+});

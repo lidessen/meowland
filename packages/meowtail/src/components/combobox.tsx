@@ -62,6 +62,7 @@ export interface ComboboxState {
   readonly readOnly: ReadableSignal<boolean>;
 }
 export interface ComboboxItemState extends ComboboxState {
+  /** The draft still represents this item as the confirmed, eligible value. */
   readonly selected: ReadableSignal<boolean>;
   readonly highlighted: ReadableSignal<boolean>;
   readonly itemDisabled: ReadableSignal<boolean>;
@@ -169,6 +170,7 @@ interface Scope {
   compositionDirty: ReturnType<typeof signal<boolean>>;
   syncNative(): void;
   invalid: ReadableSignal<boolean>;
+  submitted: ReadableSignal<string | null>;
   requestInputValue(value: string, event: Event): boolean;
   requestValue(
     value: string | null,
@@ -515,6 +517,7 @@ export function Combobox(
     compositionDirty,
     syncNative,
     invalid,
+    submitted,
     requestValue,
     requestInputValue,
     requestOpen,
@@ -997,7 +1000,10 @@ export function ComboboxItem({
   const item = derived(() => scope.records.value.find((item) => item.value === value));
   const state: ComboboxItemState = {
     ...scope.state,
-    selected: derived(() => scope.state.value.value === value),
+    // The confirmed marker follows the draft-valid submitted model, so a diverging draft
+    // withdraws it instead of marking a stale item. Keyboard and pointer highlighting is
+    // the separate `highlighted` channel.
+    selected: derived(() => scope.submitted.value === value),
     highlighted: derived(() => scope.active.value === value),
     itemDisabled: derived(() => scope.state.disabled.value || !item.value || !!item.value.disabled),
   };

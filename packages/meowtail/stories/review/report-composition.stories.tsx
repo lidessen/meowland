@@ -4,6 +4,7 @@ import { defineStory } from "meowbook";
 import {
   ActionRow,
   Button,
+  CardContent,
   Chart,
   Container,
   DeltaBar,
@@ -71,18 +72,16 @@ function dollars(value: number): string {
   return Number.isInteger(value) ? wholeDollars.format(value) : exactDollars.format(value);
 }
 
-function signedDollars(value: number): string {
-  if (value > 0) return `+${dollars(value)}`;
-  if (value < 0) return `-${dollars(Math.abs(value))}`;
-  return dollars(0);
+function signedDollars(value: number, format = dollars): string {
+  return value > 0 ? `+${format(value)}` : format(value);
 }
 
 function baselineText(value: number | null): string {
-  return value === null ? "No baseline" : dollars(value);
+  return value === null ? "No baseline" : exactDollars.format(value);
 }
 
 function deltaText(value: number | null): string {
-  return value === null ? "No baseline" : signedDollars(value);
+  return value === null ? "No baseline" : signedDollars(value, exactDollars.format);
 }
 
 function deltaScale(rows: readonly ReportRow[]): {
@@ -200,7 +199,7 @@ function CostReport({ mode }: { mode: ReportMode }) {
       id: row.id,
       cells: [
         serviceLink(row),
-        dollars(row.cost),
+        exactDollars.format(row.cost),
         baselineText(row.baseline),
         mode === "drivers" ? (
           <DeltaBar
@@ -228,12 +227,12 @@ function CostReport({ mode }: { mode: ReportMode }) {
         entry.quantity == null
           ? "No quantity"
           : `${quantityFormat.format(entry.quantity)} ${entry.unit}`,
-        dollars(entry.cost),
+        exactDollars.format(entry.cost),
       ],
     }));
   });
 
-  const inspectButton = (variant: "solid" | "outline") => (
+  const inspectButton = (variant: "quiet" | "outline") => (
     <span hidden={derived(() => topDriver.value === undefined)}>
       <Button
         variant={variant}
@@ -252,6 +251,14 @@ function CostReport({ mode }: { mode: ReportMode }) {
         Inspect usage
       </Button>
     </span>
+  );
+
+  const peakDayDescription = (
+    <Text variant="secondary">
+      {derived(
+        () => `${report.value.peakDate} · Service costs on the highest-spend day of the week.`,
+      )}
+    </Text>
   );
 
   const baselineControls = (
@@ -341,28 +348,33 @@ function CostReport({ mode }: { mode: ReportMode }) {
                 {inspectButton("outline")}
               </Inline>
 
-              <Table
-                aria-label="Peak day service costs"
-                narrow="stack"
-                columns={[
-                  { id: "service", header: "Service", minWidth: 160 },
-                  { id: "cost", header: "Peak cost", align: "end", width: 120, minWidth: 96 },
-                  { id: "baseline", header: "Baseline", align: "end", width: 128, minWidth: 104 },
-                  { id: "delta", header: "vs baseline", align: "end", width: 128, minWidth: 104 },
-                ]}
-                rows={serviceRows}
-              />
+              <CardContent edge="shared">
+                {peakDayDescription}
+                <Table
+                  aria-label="Peak day service costs"
+                  narrow="stack"
+                  columns={[
+                    { id: "service", header: "Service", minWidth: 160 },
+                    { id: "cost", header: "Peak-day cost", align: "end", width: 120, minWidth: 96 },
+                    { id: "baseline", header: "Baseline", align: "end", width: 128, minWidth: 104 },
+                    { id: "delta", header: "vs baseline", align: "end", width: 128, minWidth: 104 },
+                  ]}
+                  rows={serviceRows}
+                />
+              </CardContent>
 
               {baselineControls}
             </Stack>
           ) : (
             <Stack gap="panel">
-              <Grid minColumnWidth="wide" gap="panel" align="center">
+              <Grid minColumnWidth="wide" gap="panel" align="start">
                 <Stack gap="section" align="start">
-                  <Stack gap="group">
-                    <Text variant="label">
-                      {derived(() => topDriver.value?.name ?? "No baseline")}
-                    </Text>
+                  <Section titled>
+                    <SectionHeader>
+                      <SectionTitle>
+                        {derived(() => topDriver.value?.name ?? "No baseline")}
+                      </SectionTitle>
+                    </SectionHeader>
                     <Stat>
                       <StatLabel>Largest increase</StatLabel>
                       <StatValue>
@@ -379,18 +391,20 @@ function CostReport({ mode }: { mode: ReportMode }) {
                           if (!driver || driver.baseline === null) {
                             return "No baseline for comparison.";
                           }
-                          return `${report.value.peakDate} · ${dollars(driver.cost)} peak vs ${dollars(driver.baseline)} baseline`;
+                          return `${report.value.peakDate} · ${dollars(driver.cost)} spent vs ${dollars(driver.baseline)} baseline`;
                         })}
                       </StatDetail>
                     </Stat>
-                  </Stack>
-                  {inspectButton("solid")}
+                  </Section>
+                  {inspectButton("quiet")}
                 </Stack>
 
                 <Stack gap="group">
                   <Stat density="compact">
-                    <StatLabel>Weekly total</StatLabel>
-                    <StatValue>{derived(() => dollars(report.value.total))}</StatValue>
+                    <Inline align="baseline" gap="group">
+                      <StatLabel>Weekly total</StatLabel>
+                      <StatValue>{derived(() => dollars(report.value.total))}</StatValue>
+                    </Inline>
                   </Stat>
                   <Chart
                     type="line"
@@ -405,20 +419,21 @@ function CostReport({ mode }: { mode: ReportMode }) {
                 </Stack>
               </Grid>
 
-              <Stack gap="group">
+              <CardContent edge="shared">
+                {peakDayDescription}
                 <Table
                   aria-label="Service cost drivers"
                   narrow="stack"
                   columns={[
                     { id: "service", header: "Service", minWidth: 160 },
-                    { id: "cost", header: "Peak cost", align: "end", width: 112, minWidth: 96 },
+                    { id: "cost", header: "Peak-day cost", align: "end", width: 112, minWidth: 96 },
                     { id: "baseline", header: "Baseline", align: "end", width: 120, minWidth: 104 },
                     { id: "delta", header: "Change vs baseline", minWidth: 220 },
                   ]}
                   rows={serviceRows}
                 />
                 <Text variant="caption">{derived(() => scaleBasisNote(report.value.rows))}</Text>
-              </Stack>
+              </CardContent>
 
               {baselineControls}
             </Stack>

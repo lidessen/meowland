@@ -30,6 +30,14 @@ export const statStyles = css`
     font-variant-numeric: tabular-nums;
     overflow-wrap: anywhere;
   }
+  /* Give headline figures more room in a measured layout. Intrinsic-width
+     placements still use the page-title scale. */
+  @container (inline-size > 0px) {
+    ${stat.value} {
+      font-size: clamp(${uiTokens.type.pageTitle}, 10cqi, ${uiTokens.type.hero});
+      line-height: clamp(${uiTokens.type.line.pageTitle}, 12cqi, ${uiTokens.type.line.hero});
+    }
+  }
   ${stat.root}[${statOptions.attribute("density")}="compact"] ${stat.value} {
     font-size: ${uiTokens.type.title};
     line-height: ${uiTokens.type.line.title};

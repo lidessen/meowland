@@ -42,6 +42,9 @@ export const tableStyles = css`
   ${part("cell")}[data-align="end"] {
     text-align: end;
   }
+  ${part("cell")}[data-align="end"] {
+    font-variant-numeric: tabular-nums;
+  }
   ${part("heading")} {
     position: sticky;
     top: 0;

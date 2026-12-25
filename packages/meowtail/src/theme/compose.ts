@@ -34,6 +34,7 @@ export interface ThemeRecipe {
   density?: "comfortable" | "compact";
 }
 
+const zero = "0px";
 export const themeSizes = {
   compact: {
     control: { small: "26px", regular: "32px", large: "38px" },
@@ -87,20 +88,20 @@ export const themeSizes = {
 
 export const themeRadii = {
   none: {
-    xs: "0px",
-    sm: "0px",
-    md: "0px",
-    lg: "0px",
-    xl: "0px",
-    xxl: "0px",
-    control: "0px",
-    controlSmall: "0px",
-    field: "0px",
-    row: "0px",
-    card: "0px",
-    panel: "0px",
-    overlay: "0px",
-    dialog: "0px",
+    xs: zero,
+    sm: zero,
+    md: zero,
+    lg: zero,
+    xl: zero,
+    xxl: zero,
+    control: zero,
+    controlSmall: zero,
+    field: zero,
+    row: zero,
+    card: zero,
+    panel: zero,
+    overlay: zero,
+    dialog: zero,
   },
   sm: { xs: "2px", sm: "4px", md: "4px", lg: "6px", xl: "8px", xxl: "10px" },
   md: { xs: "4px", sm: "6px", md: "8px", lg: "8px", xl: "12px", xxl: "16px" },

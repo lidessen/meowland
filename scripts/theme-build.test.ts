@@ -30,6 +30,48 @@ test("inlines static options.when and options.attribute calls and prunes unused 
   );
 });
 
+test("inlines static options.attribute outside css tags and inside nested templates while preserving non-css when()", async () => {
+  const source = [
+    'import { css } from "meowcss/meowjsx";',
+    'import { demoOptions } from "./demo.options.js";',
+    'const attr = demoOptions.attribute("variant");',
+    "const helper = (sel) => sel;",
+    'export const s = css`${helper(`[${demoOptions.attribute("tone")}]`)} ${attr}`;',
+  ].join("\n");
+  const result = await inlineStaticOptionsCalls("fixture.js", source, async () => fakeOptions);
+  expect(result).not.toContain("demo.options.js");
+  expect(result).toContain('const attr = "data-option-demo-variant";');
+  expect(result).toContain('helper(`[${"data-option-demo-tone"}]`)');
+
+  const withWhen = [
+    'import { demoOptions } from "./demo.options.js";',
+    'export const cond = demoOptions.when({ size: "small" });',
+  ].join("\n");
+  const kept = await inlineStaticOptionsCalls("fixture.js", withWhen, async () => fakeOptions);
+  expect(kept).toBe(withWhen);
+});
+
+test("inlines only module-scope option calls when local bindings shadow an import", async () => {
+  const source = [
+    'import { demoOptions as options } from "./demo.options.js";',
+    'export const top = options.attribute("tone");',
+    'export const fromParameter = (options) => css`${options.attribute("tone")}`;',
+    'export const fromBlock = (() => {',
+    '  if (enabled) {',
+    '    const options = localOptions;',
+    '    return css`${options.when({ size: "small" })} ${options.attribute("tone")}`;',
+    '  }',
+    '})();',
+  ].join("\n");
+  const result = await inlineStaticOptionsCalls("fixture.js", source, async () => fakeOptions);
+  expect(result).toBe(
+    source.replace(
+      'export const top = options.attribute("tone");',
+      'export const top = "data-option-demo-tone";',
+    ),
+  );
+});
+
 test("keeps options import and leaves non-literal calls untouched", async () => {
   const source = [
     'import { css } from "meowcss/meowjsx";',

@@ -81,10 +81,10 @@ export const foundationStyles = css`
   }
   @media (min-width: 641px) and (max-width: 1024px) {
     :where([data-meowcss-theme="meowtail"], :scope[data-meowcss-theme="meowtail"]) {
-      ${String(uiTokens.space.pageInline).slice(4, -1)}: 28px;
-      ${String(uiTokens.space.pageBlock).slice(4, -1)}: 28px;
-      ${String(uiTokens.space.panel).slice(4, -1)}: 20px;
-      ${String(uiTokens.space.section).slice(4, -1)}: 18px;
+      ${uiTokens.space.pageInline.name}: 28px;
+      ${uiTokens.space.pageBlock.name}: 28px;
+      ${uiTokens.space.panel.name}: 20px;
+      ${uiTokens.space.section.name}: 18px;
     }
   }
   @media (max-width: 1024px) and (pointer: coarse) {

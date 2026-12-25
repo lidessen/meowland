@@ -1,4 +1,7 @@
 import { expect, test } from "bun:test";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 import { auditCSS } from "meowcss";
 import {
   composeUiTokenValues,
@@ -129,5 +132,37 @@ test("all built-in palettes compose synchronously with every preset base", () =>
         defineMeowtailTheme({ preset: composed, families: [chatStyles] }).cssText,
       );
     }
+  }
+});
+
+test("opt-in preset consumers tree-shake unused built-in palettes", async () => {
+  const repoRoot = resolve(import.meta.dir, "../../../..");
+  const dir = await mkdtemp(join(tmpdir(), "meowtail-palette-shake-"));
+  try {
+    const entry = join(dir, "iris-opt-in.ts");
+    await writeFile(
+      entry,
+      [
+        `import { assembleMeowtailTheme, buttonStyleGroup, irisPreset } from ${JSON.stringify(Bun.resolveSync("meowtail/theme", repoRoot))};`,
+        "export const theme = assembleMeowtailTheme({ preset: irisPreset, groups: [buttonStyleGroup] });",
+      ].join("\n"),
+    );
+    const result = await Bun.build({
+      entrypoints: [entry],
+      target: "browser",
+      format: "esm",
+      minify: true,
+    });
+    expect(result.success).toBe(true);
+    const text = await result.outputs[0]!.text();
+    expect(text).toContain("#5b5bd6");
+    // Colors unique to other built-in palettes must be dropped when only irisPreset is imported.
+    expect(text).not.toContain("#e71c22");
+    expect(text).not.toContain("#206347");
+    expect(text).not.toContain("#8a1c1c");
+    expect(text).not.toContain("#f6db87");
+    expect(text).not.toContain("#2c7765");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
   }
 });

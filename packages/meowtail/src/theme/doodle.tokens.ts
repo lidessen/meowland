@@ -11,6 +11,8 @@ const drawnEdge = [
   "0 0 0 1px #655d53, 0 3px 0 1px #0a0a09",
 ] as const;
 
+const pressedShadow = /* @__PURE__ */ String(tokenRef("ui", "shadow", "pressed"));
+
 export const doodleUiTokenValues = /* @__PURE__ */ patchUiTokenValues(standardUiTokenValues, {
   ...doodlePaletteOverrides,
   canvas: {
@@ -24,8 +26,8 @@ export const doodleUiTokenValues = /* @__PURE__ */ patchUiTokenValues(standardUi
     filledStroke: "2px",
     outlineStroke: "2px",
     pressOffset: "2px",
-    filledPressed: String(tokenRef("ui", "shadow", "pressed")),
-    outlinePressed: String(tokenRef("ui", "shadow", "pressed")),
+    filledPressed: pressedShadow,
+    outlinePressed: pressedShadow,
   },
   line: {
     ...doodlePaletteOverrides.line,

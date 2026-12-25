@@ -16,8 +16,21 @@ const codeRole = (...path: string[]) => String(tokenRef("code-highlight", ...pat
 /* @__NO_SIDE_EFFECTS__ */
 export function selectChevron(ink: string): string {
   const hex = ink.startsWith("#") ? ink.slice(1) : ink;
-  return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23${hex}' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`;
+  return maskSvg("1.75", "m6 9 6 6 6-6", `%23${hex}`);
 }
+
+/* @__NO_SIDE_EFFECTS__ */
+function maskSvg<const W extends string, const P extends string, const S extends string>(
+  width: W,
+  path: P,
+  stroke: S,
+) {
+  return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='${stroke}' stroke-width='${width}' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='${path}'/%3E%3C/svg%3E")` as const;
+}
+
+const systemSans =
+  '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif';
+const standardSecondaryInk = ["#636363", "#a3a3a3"] as const;
 
 /**
  * Shared standard-theme parameters; scheme is built in. `density` resolves to token values
@@ -118,7 +131,7 @@ export const standardUiTokenValues = {
    */
   ink: {
     primary: ["#0a0a0a", "#fafafa"],
-    secondary: ["#636363", "#a3a3a3"],
+    secondary: standardSecondaryInk,
     tertiary: ["#6e6e6e", "#8f8f8f"],
     chip: ["#636363", "#d4d4d4"],
     /** Long-form copy in Prose; headings inside it keep `primary`. */
@@ -187,13 +200,11 @@ export const standardUiTokenValues = {
   },
   /** The type ramp: sizes, the line box of each size, and weights. */
   type: {
-    sans: '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif',
+    sans: systemSans,
     /** Titles and headings: page, section, card, dialog and long-form headings. */
-    display:
-      '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif',
+    display: systemSans,
     /** Long-form reading copy in Prose; controls and compact UI text stay on `sans`. */
-    reading:
-      '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Helvetica, Arial, sans-serif',
+    reading: systemSans,
     mono: '"SF Mono", "JetBrains Mono", "Fira Code", Consolas, "Liberation Mono", Menlo, Courier, "PingFang SC", "Microsoft YaHei"',
     /** Key caps, compact counts and small-caps group labels. */
     micro: "11px",
@@ -367,11 +378,14 @@ export const standardUiTokenValues = {
   },
   /** Glyphs drawn by mask, so the theme's ink colors them; selectChevron is a background image. */
   glyph: {
-    chevron: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E")`,
-    check: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")`,
-    arrow: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E")`,
-    cross: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E")`,
-    selectChevron: [selectChevron("#636363"), selectChevron("#a3a3a3")],
+    chevron: /* @__PURE__ */ maskSvg("2", "m9 18 6-6-6-6", "black"),
+    check: /* @__PURE__ */ maskSvg("3", "M20 6 9 17l-5-5", "black"),
+    arrow: /* @__PURE__ */ maskSvg("2.5", "M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7", "black"),
+    cross: /* @__PURE__ */ maskSvg("3", "M18 6 6 18'/%3E%3Cpath d='m6 6 12 12", "black"),
+    selectChevron: [
+      /* @__PURE__ */ selectChevron(standardSecondaryInk[0]),
+      /* @__PURE__ */ selectChevron(standardSecondaryInk[1]),
+    ],
   },
 } as const;
 

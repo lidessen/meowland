@@ -1,6 +1,4 @@
-import { selectChevrons, type PalettePatch } from "./palette";
-
-const irisSecondaryInk = ["#55555e", "#a4a4ad"] as const;
+import { definePaletteOverrides } from "./palette";
 
 /**
  * Iris is a dense workbench for supervising agents: cool neutral surfaces, one iris accent for
@@ -9,7 +7,7 @@ const irisSecondaryInk = ["#55555e", "#a4a4ad"] as const;
  * The dark values are tuned on their own, not inverted. The theme opens at compact density; a host
  * can select `comfortable` for the standard scale.
  */
-export const irisPaletteOverrides = {
+export const irisPaletteOverrides = /* @__PURE__ */ definePaletteOverrides({
   surface: {
     canvas: ["#f4f4f6", "#0b0b0d"],
     // The inset content panel is raised, so the transcript reads on the same rung as the panel.
@@ -19,7 +17,6 @@ export const irisPaletteOverrides = {
     fill: ["#f4f4f6", "#1b1b1f"],
     field: ["#ffffff", "#101013"],
     tint: ["rgb(23 23 26 / 5%)", "rgb(237 237 240 / 8%)"],
-    knockout: ["#ffffff", "#141417"],
     scrim: ["rgb(23 23 26 / 28%)", "rgb(0 0 0 / 56%)"],
     glass: ["rgb(255 255 255 / 72%)", "rgb(20 20 23 / 72%)"],
   },
@@ -35,7 +32,7 @@ export const irisPaletteOverrides = {
   },
   ink: {
     primary: ["#17171a", "#ededf0"],
-    secondary: irisSecondaryInk,
+    secondary: ["#55555e", "#a4a4ad"],
     tertiary: ["#6b6b76", "#8a8a95"],
     chip: ["#55555e", "#c9c9d1"],
     reading: ["#17171a", "#ededf0"],
@@ -75,12 +72,7 @@ export const irisPaletteOverrides = {
     warningSoft: ["rgb(163 78 0 / 10%)", "rgb(240 164 60 / 14%)"],
     dangerSoft: ["rgb(189 49 41 / 10%)", "rgb(240 113 106 / 14%)"],
   },
-  glyph: {
-    selectChevron: /* @__PURE__ */ selectChevrons(irisSecondaryInk),
-  },
-} as const satisfies PalettePatch;
-
-const meowSecondaryInk = ["#5a5a5a", "#a8a8a8"] as const;
+});
 
 /**
  * Meow: the standard theme recolored after the Meowland mark. Black carries the page (ink, filled
@@ -89,7 +81,7 @@ const meowSecondaryInk = ["#5a5a5a", "#a8a8a8"] as const;
  * paper. Type, spacing, radii, control heights, depth and motion keep the standard values, so every
  * component keeps its geometry and behavior.
  */
-export const meowPaletteOverrides = {
+export const meowPaletteOverrides = /* @__PURE__ */ definePaletteOverrides({
   surface: {
     canvas: ["#faf8f3", "#0a0a0a"],
     reading: ["#fffdf8", "#0a0a0a"],
@@ -98,7 +90,6 @@ export const meowPaletteOverrides = {
     fill: ["#f0ece4", "#1f1f1f"],
     field: ["#fffdf8", "#101010"],
     tint: ["rgb(10 10 10 / 5%)", "rgb(255 255 255 / 8%)"],
-    knockout: ["#fffdf8", "#141414"],
     scrim: ["rgb(10 10 10 / 32%)", "rgb(0 0 0 / 64%)"],
     glass: ["rgb(255 253 248 / 72%)", "rgb(20 20 20 / 72%)"],
   },
@@ -114,7 +105,7 @@ export const meowPaletteOverrides = {
   },
   ink: {
     primary: ["#0a0a0a", "#f5f5f5"],
-    secondary: meowSecondaryInk,
+    secondary: ["#5a5a5a", "#a8a8a8"],
     tertiary: ["#666666", "#8f8f8f"],
     chip: ["#5a5a5a", "#d4d4d4"],
     reading: ["#1a1a1a", "#e5e5e5"],
@@ -143,10 +134,7 @@ export const meowPaletteOverrides = {
     danger: ["#c81e1e", "#ff5a5f"],
     dangerSoft: ["rgb(200 30 30 / 6%)", "rgb(255 90 95 / 12%)"],
   },
-  glyph: {
-    selectChevron: /* @__PURE__ */ selectChevrons(meowSecondaryInk),
-  },
-} as const satisfies PalettePatch;
+});
 
 const pineMuted = ["#4c5a51", "#adb8c2"] as const;
 const pineAccent = ["#206347", "#b7e9c5"] as const;
@@ -155,7 +143,7 @@ const pineAccent = ["#206347", "#b7e9c5"] as const;
  * Pine borrows Keyref's off-white and blue-black planes, evergreen/light mint actions, and
  * lavender-blue secondary cues. Thin dividers and soft elevation keep attention on the work.
  */
-export const pinePaletteOverrides = {
+export const pinePaletteOverrides = /* @__PURE__ */ definePaletteOverrides({
   surface: {
     canvas: ["#f7f8f5", "#11151a"],
     reading: ["#f7f8f5", "#11151a"],
@@ -164,7 +152,6 @@ export const pinePaletteOverrides = {
     fill: ["#edf0eb", "#202832"],
     field: ["#ffffff", "#151b21"],
     tint: ["rgb(23 31 27 / 5%)", "rgb(241 243 238 / 7%)"],
-    knockout: ["#ffffff", "#1a2027"],
     scrim: ["rgb(17 23 28 / 24%)", "rgb(6 9 13 / 55%)"],
     glass: ["rgb(255 255 255 / 72%)", "rgb(26 32 39 / 72%)"],
   },
@@ -233,12 +220,7 @@ export const pinePaletteOverrides = {
     info: "#afc6eb",
     reference: "#becbff",
   },
-  glyph: {
-    selectChevron: /* @__PURE__ */ selectChevrons(pineMuted),
-  },
-} as const satisfies PalettePatch;
-
-const journalSecondaryInk = ["#5c544a", "#b3ab9f"] as const;
+});
 
 /**
  * Journal: the same roles as the standard theme, valued for blogs and long-form reading, after an
@@ -249,7 +231,7 @@ const journalSecondaryInk = ["#5c544a", "#b3ab9f"] as const;
  * host loads. Control heights, icon sizes and code sizes keep the standard values, so every
  * component keeps its geometry and behavior.
  */
-export const journalPaletteOverrides = {
+export const journalPaletteOverrides = /* @__PURE__ */ definePaletteOverrides({
   surface: {
     canvas: ["#fbf9f4", "#121110"],
     reading: ["#fbf9f4", "#121110"],
@@ -258,7 +240,6 @@ export const journalPaletteOverrides = {
     fill: ["#f0ebe1", "#262421"],
     field: ["#fffefb", "#181715"],
     tint: ["rgb(40 30 20 / 5%)", "rgb(255 245 230 / 7%)"],
-    knockout: ["#fffefb", "#181715"],
     scrim: ["rgb(26 23 20 / 30%)", "rgb(0 0 0 / 60%)"],
     glass: ["rgb(255 254 251 / 72%)", "rgb(24 23 21 / 72%)"],
   },
@@ -275,7 +256,7 @@ export const journalPaletteOverrides = {
   },
   ink: {
     primary: ["#1a1714", "#ece7df"],
-    secondary: journalSecondaryInk,
+    secondary: ["#5c544a", "#b3ab9f"],
     tertiary: ["#665e54", "#958c80"],
     chip: ["#5c544a", "#c9c2b7"],
     reading: ["#3d3832", "#c9c2b7"],
@@ -313,19 +294,14 @@ export const journalPaletteOverrides = {
     warningSoft: ["rgb(138 90 14 / 7%)", "rgb(226 178 92 / 12%)"],
     dangerSoft: ["rgb(180 35 24 / 7%)", "rgb(242 131 111 / 12%)"],
   },
-  glyph: {
-    selectChevron: /* @__PURE__ */ selectChevrons(journalSecondaryInk),
-  },
-} as const satisfies PalettePatch;
-
-const doodleSecondaryInk = ["#57534c", "#c6bbab"] as const;
+});
 
 /**
  * Doodle is an editorial paper-and-ink theme. A crisp, slightly offset ink edge marks important
  * surfaces and actions; quiet dividers, clean type, and a sparse marker palette keep dense
  * content readable. Illustrations and brand marks belong to the application, not the theme.
  */
-export const doodlePaletteOverrides = {
+export const doodlePaletteOverrides = /* @__PURE__ */ definePaletteOverrides({
   marker: {
     blue: ["#a8d8ef", "#2d536d"],
     ochre: ["#f6db87", "#66512a"],
@@ -339,7 +315,6 @@ export const doodlePaletteOverrides = {
     fill: ["#f3f1ea", "#302d29"],
     field: ["#fffefa", "#201e1b"],
     tint: ["rgb(23 23 21 / 5%)", "rgb(251 243 229 / 8%)"],
-    knockout: ["#ffffff", "#24221f"],
     scrim: ["rgb(23 23 21 / 26%)", "rgb(0 0 0 / 58%)"],
     glass: ["rgb(255 255 255 / 72%)", "rgb(36 34 31 / 72%)"],
   },
@@ -352,7 +327,7 @@ export const doodlePaletteOverrides = {
   },
   ink: {
     primary: ["#171715", "#fbf3e5"],
-    secondary: doodleSecondaryInk,
+    secondary: ["#57534c", "#c6bbab"],
     tertiary: ["#685f52", "#b5a997"],
     chip: ["#50483c", "#e3d7c5"],
     reading: ["#292620", "#ebdfcc"],
@@ -390,19 +365,14 @@ export const doodlePaletteOverrides = {
     warningSoft: ["rgb(138 70 15 / 7%)", "rgb(255 210 154 / 12%)"],
     dangerSoft: ["rgb(185 49 37 / 7%)", "rgb(240 163 146 / 12%)"],
   },
-  glyph: {
-    selectChevron: /* @__PURE__ */ selectChevrons(doodleSecondaryInk),
-  },
-} as const satisfies PalettePatch;
-
-const ottrSecondaryInk = ["#6b675f", "#b4aea2"] as const;
+});
 
 /**
  * Ottr translates the Tasks prototype into shared roles: warm paper and charcoal, mint for
  * primary actions and selection, compact system type, soft corners, and hairline-separated planes.
  * Text uses stronger variants of the prototype colors where small labels need more contrast.
  */
-export const ottrPaletteOverrides = {
+export const ottrPaletteOverrides = /* @__PURE__ */ definePaletteOverrides({
   surface: {
     canvas: ["#faf9f5", "#1f1e1d"],
     reading: ["#faf9f5", "#1f1e1d"],
@@ -411,7 +381,6 @@ export const ottrPaletteOverrides = {
     fill: ["#f0eee6", "#34322f"],
     field: ["#ffffff", "#191918"],
     tint: ["rgb(20 20 19 / 4.5%)", "rgb(255 245 230 / 4.5%)"],
-    knockout: ["#ffffff", "#262523"],
     scrim: ["rgb(20 20 19 / 24%)", "rgb(0 0 0 / 56%)"],
     glass: ["rgb(255 255 255 / 72%)", "rgb(38 37 35 / 72%)"],
   },
@@ -428,7 +397,7 @@ export const ottrPaletteOverrides = {
   },
   ink: {
     primary: ["#141413", "#e8e6dc"],
-    secondary: ottrSecondaryInk,
+    secondary: ["#6b675f", "#b4aea2"],
     tertiary: ["#6b675f", "#a39e93"],
     chip: ["#5f5b52", "#c0baaf"],
     reading: ["#34322c", "#d1cdc1"],
@@ -466,7 +435,4 @@ export const ottrPaletteOverrides = {
     warningSoft: ["rgb(132 86 15 / 7%)", "rgb(227 178 95 / 12%)"],
     dangerSoft: ["rgb(168 57 42 / 7%)", "rgb(240 141 126 / 12%)"],
   },
-  glyph: {
-    selectChevron: /* @__PURE__ */ selectChevrons(ottrSecondaryInk),
-  },
-} as const satisfies PalettePatch;
+});

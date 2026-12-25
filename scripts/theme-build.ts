@@ -323,10 +323,25 @@ function pruneUnusedOptionImports(source: string, names: Set<string>): string {
   return applyEdits(source, edits);
 }
 
+// A module initializer can only introduce a shadowing binding inside a function or class.
+function visitModuleInitializers(program: AstNode, visit: (node: AstNode) => boolean): void {
+  const walk = (node: AstNode) => {
+    if (isFunctionLikeBoundary(node) || visit(node)) return;
+    forEachChild(node, walk);
+  };
+  for (const statement of program.body as AstNode[]) {
+    const declaration =
+      statement.type === "ExportNamedDeclaration" ? statement.declaration : statement;
+    if (!isAstNode(declaration) || declaration.type !== "VariableDeclaration") continue;
+    for (const { init } of declaration.declarations as AstNode[]) {
+      if (isAstNode(init)) walk(init);
+    }
+  }
+}
+
 /**
- * Resolves static `<options>.when({...})` and `<options>.attribute("...")` calls inside emitted
- * `css` tagged templates against their imported `*.options.js` module, inlining the resulting
- * selector text and pruning any options imports that become unused.
+ * Inlines static option selectors in module-scope initializers. Only css template
+ * interpolations can inline when(), whose result is a Condition rather than a string.
  */
 export async function inlineStaticOptionsCalls(
   fileName: string,
@@ -361,21 +376,33 @@ export async function inlineStaticOptionsCalls(
   if (!optionsMap.size) return source;
 
   const edits: TextEdit[] = [];
-  const visit = (node: AstNode) => {
-    if (isCssTag(node)) {
-      const rebuilt = rebuildTemplateWithInlinedOptions(source, node.quasi, optionsMap);
-      if (rebuilt !== undefined) {
-        edits.push({ start: node.quasi.start, end: node.quasi.end, text: rebuilt });
-        return;
-      }
-    }
-    forEachChild(node, visit);
-  };
-  visit(program);
-  if (!edits.length) return source;
+  visitModuleInitializers(program, (node) => {
+    if (!isCssTag(node)) return false;
+    const rebuilt = rebuildTemplateWithInlinedOptions(source, node.quasi, optionsMap);
+    if (rebuilt === undefined) return false;
+    edits.push({ start: node.quasi.start, end: node.quasi.end, text: rebuilt });
+    return true;
+  });
 
   const updated = applyEdits(source, edits);
-  return pruneUnusedOptionImports(updated, new Set(optionsMap.keys()));
+  const attributeEdits: TextEdit[] = [];
+  visitModuleInitializers(edits.length ? parseModule(updated) : program, (node) => {
+    const callee = node.type === "CallExpression" ? node.callee : undefined;
+    if (!isAstNode(callee) || callee.type !== "MemberExpression") return false;
+    const property = callee.property;
+    if (!isAstNode(property) || property.type !== "Identifier" || property.name !== "attribute") {
+      return false;
+    }
+    const resolved = resolveOptionCall(node, optionsMap);
+    if (resolved === undefined) return false;
+    attributeEdits.push({ start: node.start, end: node.end, text: JSON.stringify(resolved) });
+    return true;
+  });
+  if (!edits.length && !attributeEdits.length) return source;
+  return pruneUnusedOptionImports(
+    applyEdits(updated, attributeEdits),
+    new Set(optionsMap.keys()),
+  );
 }
 
 function findUiTokensLocal(program: AstNode): string | undefined {

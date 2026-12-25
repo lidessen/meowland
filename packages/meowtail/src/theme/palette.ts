@@ -32,7 +32,21 @@ export function definePalette(overrides: PalettePatch) {
   return palette(patchUiTokenValues(standardUiTokenValues, overrides));
 }
 
-/* @__NO_SIDE_EFFECTS__ */
-export function selectChevrons([light, dark]: readonly [string, string]) {
-  return [selectChevron(light), selectChevron(dark)] as const;
+type ColorPair = readonly [string, string];
+
+/** Shares the raised color and derives the select glyph from the palette ink. */
+export function definePaletteOverrides<
+  const P extends Omit<PalettePatch, "glyph"> & {
+    surface: Omit<NonNullable<PalettePatch["surface"]>, "knockout"> & { raised: ColorPair };
+    ink: NonNullable<PalettePatch["ink"]> & { secondary: ColorPair };
+  },
+>(overrides: P) {
+  const surface: P["surface"] = overrides.surface;
+  const raised: P["surface"]["raised"] = surface.raised;
+  const [light, dark] = overrides.ink.secondary;
+  return {
+    ...overrides,
+    surface: { ...surface, knockout: raised },
+    glyph: { selectChevron: [selectChevron(light), selectChevron(dark)] as const },
+  };
 }

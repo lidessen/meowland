@@ -1,5 +1,5 @@
 import { h } from "meowjsx";
-import { signal } from "meowjsx/signal";
+import { derived, signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import {
   Button,
@@ -82,7 +82,7 @@ export function RetryPolicyForm({ defaultValues, onSave }: RetryPolicyFormProps 
   const nameError = signal("");
   const maxAttemptsInvalid = signal(false);
   const initialDelayInvalid = signal(false);
-  const maxDelayInvalid = signal(false);
+  const maxDelayError = signal("");
   const notesError = signal("");
   const savedMessage = signal("");
 
@@ -111,18 +111,19 @@ export function RetryPolicyForm({ defaultValues, onSave }: RetryPolicyFormProps 
       attempts > MAX_ATTEMPTS_MAX;
     initialDelayInvalid.value =
       initialDelay === null || initialDelay < INITIAL_DELAY_MIN || initialDelay > INITIAL_DELAY_MAX;
-    maxDelayInvalid.value =
-      maxDelay === null ||
-      maxDelay < MAX_DELAY_MIN ||
-      maxDelay > MAX_DELAY_MAX ||
-      (initialDelay !== null && maxDelay < initialDelay);
+    maxDelayError.value =
+      maxDelay === null || maxDelay < MAX_DELAY_MIN || maxDelay > MAX_DELAY_MAX
+        ? "Enter a maximum delay from 500 to 300,000 ms."
+        : initialDelay !== null && maxDelay < initialDelay
+          ? "Maximum delay must be at least as long as the initial delay."
+          : "";
     notesError.value = trimmedNotes.length === 0 ? "Describe when to retry and who to notify." : "";
 
     const firstInvalid = [
       [nameError.value, () => nameController.focus()],
       [maxAttemptsInvalid.value, () => maxAttemptsController.focus()],
       [initialDelayInvalid.value, () => initialDelayController.focus()],
-      [maxDelayInvalid.value, () => maxDelayController.focus()],
+      [maxDelayError.value, () => maxDelayController.focus()],
       [notesError.value, () => notesController.focus()],
     ] as const;
     const invalidField = firstInvalid.find(([invalid]) => invalid);
@@ -154,7 +155,7 @@ export function RetryPolicyForm({ defaultValues, onSave }: RetryPolicyFormProps 
     nameError.value = "";
     maxAttemptsInvalid.value = false;
     initialDelayInvalid.value = false;
-    maxDelayInvalid.value = false;
+    maxDelayError.value = "";
     notesError.value = "";
     savedMessage.value = "";
   };
@@ -215,6 +216,9 @@ export function RetryPolicyForm({ defaultValues, onSave }: RetryPolicyFormProps 
                   <NumberInputIncrement />
                 </NumberInput>
               </FieldControl>
+              <FieldError hidden={derived(() => !maxAttemptsInvalid.value)}>
+                Enter 1 to 10 attempts.
+              </FieldError>
             </Field>
 
             <Field invalid={initialDelayInvalid}>
@@ -242,7 +246,7 @@ export function RetryPolicyForm({ defaultValues, onSave }: RetryPolicyFormProps 
                       maximum <= MAX_DELAY_MAX &&
                       (next === null || maximum >= next)
                     ) {
-                      maxDelayInvalid.value = false;
+                      maxDelayError.value = "";
                     }
                     clearSaved();
                   }}
@@ -252,9 +256,12 @@ export function RetryPolicyForm({ defaultValues, onSave }: RetryPolicyFormProps 
                   <NumberInputIncrement />
                 </NumberInput>
               </FieldControl>
+              <FieldError hidden={derived(() => !initialDelayInvalid.value)}>
+                Enter an initial delay from 100 to 60,000 ms.
+              </FieldError>
             </Field>
 
-            <Field invalid={maxDelayInvalid}>
+            <Field>
               <FieldLabel>Max delay (ms)</FieldLabel>
               <FieldDescription>500 to 300,000 ms.</FieldDescription>
               <FieldControl>
@@ -271,7 +278,7 @@ export function RetryPolicyForm({ defaultValues, onSave }: RetryPolicyFormProps 
                   }}
                   onValueChange={(next) => {
                     maxDelayMs.value = next;
-                    maxDelayInvalid.value = false;
+                    maxDelayError.value = "";
                     clearSaved();
                   }}
                 >
@@ -280,6 +287,7 @@ export function RetryPolicyForm({ defaultValues, onSave }: RetryPolicyFormProps 
                   <NumberInputIncrement />
                 </NumberInput>
               </FieldControl>
+              <FieldError>{maxDelayError}</FieldError>
             </Field>
           </Grid>
 

@@ -119,6 +119,8 @@ interface Scope {
   input: HTMLInputElement | null;
   editing: boolean;
   editEvent: Event | undefined;
+  draft: ReadableSignal<{ value: number | null; badInput: boolean } | null>;
+  syncDraft(): void;
   request(
     value: number | null,
     reason: NumberInputValueChangeReason,
@@ -188,6 +190,7 @@ export function NumberInput(
   let input: HTMLInputElement | null = null;
   let editing = false;
   let editEvent: Event | undefined;
+  const draft = signal<{ value: number | null; badInput: boolean } | null>(null);
   let alive = true;
   let revision = 0;
   const display = (n: number | null) => (n === null || !Number.isFinite(n) ? "" : String(n));
@@ -199,9 +202,19 @@ export function NumberInput(
     )
       input.value = display(state.value.value);
   };
+  const syncDraft = () => {
+    if (!editing || !input) {
+      draft.value = null;
+      return;
+    }
+    const badInput = input.validity.badInput;
+    const next = input.value === "" ? null : input.valueAsNumber;
+    draft.value = { value: next !== null && Number.isFinite(next) ? next : null, badInput };
+  };
   const settleDraft = () => {
     editing = false;
     editEvent = undefined;
+    draft.value = null;
     sync();
   };
   const unavailable = () =>
@@ -249,6 +262,7 @@ export function NumberInput(
       if (reason === "focus-out") {
         editing = false;
         editEvent = undefined;
+        draft.value = null;
       }
       return false;
     }
@@ -350,6 +364,8 @@ export function NumberInput(
     set editEvent(event) {
       editEvent = event;
     },
+    draft,
+    syncDraft,
     request,
     commit,
     nudge,
@@ -470,6 +486,7 @@ export function NumberInputControl({ render, ref, ...props }: NumberInputPartPro
       if (!scope.state.disabled.value && !scope.state.readOnly.value) {
         scope.editing = true;
         scope.editEvent = keyboard && event.timeStamp - keyboard.timeStamp < 750 ? keyboard : event;
+        scope.syncDraft();
       }
       keyboard = undefined;
       const handler = props.onInput ?? scope.rootProps.onInput;
@@ -494,7 +511,12 @@ export function NumberInputControl({ render, ref, ...props }: NumberInputPartPro
         event.key.length === 1 || event.key === "Backspace" || event.key === "Delete"
           ? event
           : undefined;
-      if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+      if (
+        (event.key === "ArrowUp" || event.key === "ArrowDown") &&
+        !event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey
+      ) {
         event.preventDefault();
         scope.nudge(event.key === "ArrowUp" ? 1 : -1, event, undefined, true);
       } else if (event.key === "Enter" && scope.editing) {
@@ -514,10 +536,30 @@ function stepPart(direction: 1 | -1, { render, ref, children, ...props }: Number
   const scope = useNumber();
   const origin = createActivationOrigin();
   const part = direction > 0 ? scope.parts.increment : scope.parts.decrement;
+  let button: HTMLButtonElement | null = null;
+  const atBoundary = derived(() => {
+    if (scope.state.disabled.value || scope.state.readOnly.value) return false;
+    const activeDraft = scope.draft.value;
+    if (activeDraft?.badInput) return false;
+    const current = activeDraft ? activeDraft.value : scope.state.value.value;
+    if (current === null || !Number.isFinite(current)) return false;
+    const min = unwrap(scope.min);
+    const max = unwrap(scope.max);
+    const lower = min !== undefined && Number.isFinite(min) ? min : -Infinity;
+    const upper = max !== undefined && Number.isFinite(max) ? Math.max(lower, max) : Infinity;
+    return direction < 0 ? current <= lower : current >= upper;
+  });
+  const isDisabled = derived(
+    () =>
+      !!unwrap(props.disabled) ||
+      scope.state.disabled.value ||
+      scope.state.readOnly.value ||
+      atBoundary.value,
+  );
   const bindings: Props = {
     ...props,
     type: "button",
-    disabled: derived(() => scope.state.disabled.value || scope.state.readOnly.value),
+    disabled: isDisabled,
     "aria-label":
       props["aria-label"] ??
       derived(() =>
@@ -531,9 +573,39 @@ function stepPart(direction: 1 | -1, { render, ref, children, ...props }: Number
     },
     onClick(event: MouseEvent) {
       if (typeof props.onClick === "function") props.onClick(event);
-      if (!event.defaultPrevented) scope.nudge(direction, origin.take(event));
+      if (event.defaultPrevented) return;
+      const activation = origin.take(event);
+      const wasFocused = !!button && activeElementInRoot(button) === button;
+      const byKeyboard = activation.type === "keydown";
+      const changed = scope.nudge(direction, activation);
+      // Avoid dropping keyboard focus to body when the activated stepper disables at its bound.
+      if (
+        changed &&
+        wasFocused &&
+        byKeyboard &&
+        !scope.state.disabled.value &&
+        !scope.state.readOnly.value
+      ) {
+        queueMicrotask(() => {
+          const active = button ? activeElementInRoot(button) : null;
+          if (
+            button?.disabled &&
+            (active === button || active === button.ownerDocument.body || active === null)
+          )
+            scope.focus();
+        });
+      }
     },
-    ref: [composePartRef(part), ref],
+    ref: [
+      composePartRef(part),
+      ref,
+      (element: HTMLButtonElement) => {
+        button = element;
+        return () => {
+          if (button === element) button = null;
+        };
+      },
+    ],
     children: children ?? <Icon name={direction > 0 ? "plus" : "minus"} size={16} />,
   };
   return render ? render(bindings, scope.state) : <button {...bindings} />;

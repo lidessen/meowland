@@ -16,12 +16,16 @@ export const numberInputStyles = css`
     align-items: center;
     width: max-content;
     max-width: 100%;
-    padding: 0 3px;
+    padding: 0
+      max(
+        ${uiTokens.line.width},
+        calc((${uiTokens.control.regular} - ${uiTokens.control.small}) / 2 - ${uiTokens.line.width})
+      );
   }
   ${control} {
     appearance: textfield;
     box-sizing: border-box;
-    flex: 0 0 auto;
+    flex: 1 1 4.5rem;
     width: 4.5rem;
     min-width: 0;
     align-self: stretch;
@@ -33,6 +37,13 @@ export const numberInputStyles = css`
     font-variant-numeric: tabular-nums;
     text-align: center;
     outline: none;
+  }
+  ${control}::placeholder {
+    color: ${uiTokens.ink.secondary};
+  }
+  ${control}:disabled {
+    opacity: 1;
+    cursor: not-allowed;
   }
   ${control}::-webkit-inner-spin-button,
   ${control}::-webkit-outer-spin-button {
@@ -51,7 +62,7 @@ export const numberInputStyles = css`
     margin: 0;
     padding: 0;
     border: 0;
-    border-radius: ${uiTokens.radius.md};
+    border-radius: ${uiTokens.radius.controlSmall};
     background: transparent;
     color: ${uiTokens.ink.secondary};
     font: inherit;
@@ -73,26 +84,32 @@ export const numberInputStyles = css`
     }
   }
   ${stepper}:active:not(:disabled) {
+    color: ${uiTokens.ink.primary};
     background: ${uiTokens.state.active};
   }
   ${stepper}:focus-visible {
-    ${ui.focus.ring}
+    ${ui.focus.inset}
   }
   ${root}:has(${control}:disabled) ${stepper},
   ${stepper}:disabled {
     cursor: not-allowed;
-    color: inherit;
-  }
-  ${root}[data-readonly] ${stepper}:disabled {
-    color: ${uiTokens.ink.tertiary};
+    color: color-mix(in srgb, ${uiTokens.ink.secondary} 45%, transparent);
   }
   @media (pointer: coarse) {
+    ${root} {
+      padding-inline: 0;
+    }
     ${stepper} {
       width: ${uiTokens.control.large};
       height: ${uiTokens.control.large};
       margin-block: calc(-1 * ${uiTokens.line.width});
-      padding-block: ${uiTokens.line.width};
+      padding: ${uiTokens.line.width};
       background-clip: content-box;
+    }
+  }
+  @media (forced-colors: active) {
+    ${stepper}:disabled {
+      color: GrayText;
     }
   }
   @media (prefers-reduced-motion: reduce) {

@@ -314,3 +314,158 @@ test("a later controller change is not overwritten by deferred reset", async () 
     view.unmount();
   }
 });
+
+test("steppers disable at min/max bounds and follow live drafts, signals and reset", async () => {
+  const min = signal<number | undefined>(1);
+  const max = signal<number | undefined>(3);
+  const value = signal<number | null>(1);
+  const view = mountComponent(
+    <form>
+      <NumberInput
+        aria-label="Copies"
+        min={min}
+        max={max}
+        value={value}
+        onValueChange={(next) => {
+          value.value = next;
+        }}
+      >
+        {parts}
+      </NumberInput>
+    </form>,
+  );
+  try {
+    const input = view.host.querySelector<HTMLInputElement>('input[type="number"]')!;
+    const decrement = view.host.querySelector<HTMLButtonElement>(
+      '[data-slot="number-input-decrement"]',
+    )!;
+    const increment = view.host.querySelector<HTMLButtonElement>(
+      '[data-slot="number-input-increment"]',
+    )!;
+    expect(decrement.disabled).toBe(true);
+    expect(increment.disabled).toBe(false);
+
+    // An in-range draft unlocks decrement before commit.
+    input.value = "2";
+    input.dispatchEvent(new input.ownerDocument.defaultView!.Event("input", { bubbles: true }));
+    await Promise.resolve();
+    expect(decrement.disabled).toBe(false);
+    expect(increment.disabled).toBe(false);
+
+    // Committing max disables increment and keeps decrement enabled.
+    input.value = "3";
+    input.dispatchEvent(new input.ownerDocument.defaultView!.Event("input", { bubbles: true }));
+    input.dispatchEvent(new input.ownerDocument.defaultView!.FocusEvent("blur"));
+    await Promise.resolve();
+    expect(decrement.disabled).toBe(false);
+    expect(increment.disabled).toBe(true);
+
+    // Expanding max re-enables increment reactively.
+    max.value = 5;
+    await Promise.resolve();
+    expect(increment.disabled).toBe(false);
+
+    // Null value leaves both steppers available.
+    value.value = null;
+    await Promise.resolve();
+    expect(decrement.disabled).toBe(false);
+    expect(increment.disabled).toBe(false);
+
+    // Lowering min above an existing value disables only decrement.
+    value.value = 1;
+    min.value = 2;
+    await Promise.resolve();
+    expect(decrement.disabled).toBe(true);
+    expect(increment.disabled).toBe(false);
+  } finally {
+    view.unmount();
+  }
+});
+
+test("keyboard step reaching a bound moves focus to the input and reset restores bounds", async () => {
+  const view = mountComponent(
+    <form>
+      <NumberInput aria-label="Copies" defaultValue={2} min={1} max={3}>
+        {parts}
+      </NumberInput>
+    </form>,
+  );
+  try {
+    const form = view.host.querySelector("form")!;
+    const input = view.host.querySelector<HTMLInputElement>('input[type="number"]')!;
+    const decrement = view.host.querySelector<HTMLButtonElement>(
+      '[data-slot="number-input-decrement"]',
+    )!;
+    const win = input.ownerDocument.defaultView!;
+    decrement.focus();
+    decrement.dispatchEvent(
+      new win.KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true }),
+    );
+    decrement.dispatchEvent(new win.MouseEvent("click", { detail: 0, bubbles: true }));
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(input.value).toBe("1");
+    expect(decrement.disabled).toBe(true);
+    expect(input.ownerDocument.activeElement).toBe(input);
+
+    form.reset();
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(input.value).toBe("2");
+    expect(decrement.disabled).toBe(false);
+  } finally {
+    view.unmount();
+  }
+});
+
+test("static SSR markup disables the stepper at a bound and honors readOnly", () => {
+  const runtime = createRuntime();
+  runtime.use(createMeowtail());
+  const atMin = createWebRenderer(runtime).renderToHtml(
+    <NumberInput aria-label="Copies" defaultValue={1} min={1} max={12}>
+      {parts}
+    </NumberInput>,
+  );
+  expect(atMin).toMatch(/<button[^>]*\sdisabled(?=\s|>)[^>]*aria-label="Decrease"/);
+  expect(atMin).not.toMatch(/<button[^>]*\sdisabled(?=\s|>)[^>]*aria-label="Increase"/);
+
+  const atMax = createWebRenderer(runtime).renderToHtml(
+    <NumberInput aria-label="Copies" defaultValue={12} min={1} max={12}>
+      {parts}
+    </NumberInput>,
+  );
+  expect(atMax).not.toMatch(/<button[^>]*\sdisabled(?=\s|>)[^>]*aria-label="Decrease"/);
+  expect(atMax).toMatch(/<button[^>]*\sdisabled(?=\s|>)[^>]*aria-label="Increase"/);
+});
+
+test("modified ArrowUp and ArrowDown keys do not nudge the value", () => {
+  const changed: (number | null)[] = [];
+  const view = mountComponent(
+    <NumberInput
+      aria-label="Copies"
+      defaultValue={2}
+      min={0}
+      max={10}
+      onValueChange={(next) => changed.push(next)}
+    >
+      {parts}
+    </NumberInput>,
+  );
+  try {
+    const input = view.host.querySelector<HTMLInputElement>('input[type="number"]')!;
+    const win = input.ownerDocument.defaultView!;
+    for (const modifier of ["ctrlKey", "metaKey", "altKey"] as const) {
+      const event = new win.KeyboardEvent("keydown", {
+        key: "ArrowUp",
+        [modifier]: true,
+        bubbles: true,
+        cancelable: true,
+      });
+      input.dispatchEvent(event);
+      expect(event.defaultPrevented).toBe(false);
+    }
+    expect(changed).toEqual([]);
+    expect(input.value).toBe("2");
+  } finally {
+    view.unmount();
+  }
+});

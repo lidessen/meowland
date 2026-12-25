@@ -124,7 +124,7 @@ Use the component when its behavior fits; semantic native HTML remains valid. Pa
 - CardFooter (card-footer): The row of actions at the end of a card; it stacks whole when it does not fit, like ActionRow. Parts: root. Options: none.
 - CardHeader (card-header): The top of a card: its title, description and actions. Parts: root. Options: none.
 - CardTitle (card-title): The title of a card. Parts: root. Options: none.
-- Chart (chart): A bar or line chart of host data. Color is never the only cue: a legend names every series, line markers differ by shape, and a data table carries every value. Parts: root, caption, title, description, legend, legendItem, swatch, plot, svg, grid, gridLine, tick, cursor, bar, series, line, marker, category, tooltip, live, data, dataToggle. Options: none.
+- Chart (chart): A bar or line chart of host data. Color is never the only cue: a legend names every series, line markers differ by shape, and a data table carries every value. Parts: root, caption, title, description, legend, legendItem, swatch, highlight, plot, svg, grid, gridLine, tick, cursor, bar, series, line, marker, valueLabel, category, tooltip, live, data, dataToggle. Options: none.
 - ChatBubble (chat-bubble): A message surface; placement and author metadata belong to Message. Parts: root. Options: variant=auto|plain|filled (default auto).
 - ChatFrame (chat-frame): The outer surface of a conversation that holds its header, messages and composer. Parts: root. Options: none.
 - ChatHeader (chat-header): The top of a conversation: its title and description, with optional `ChatHeaderControls` (holding `ChatHeaderStatus` and `ChatHeaderActions`) as children. Parts: root, identity, eyebrow, title, description, controls, status, actions. Options: none.

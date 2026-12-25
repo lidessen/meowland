@@ -150,9 +150,9 @@ export const chartStyles = css`
   }
   /* The inspected category and persistent target stay full; the others step back. */
   ${chart.plot}:has(${chart.bar}[data-highlighted])
-    ${chart.bar}:not([data-highlighted]):not([data-target]),
+  ${chart.bar}:not([data-highlighted]):not([data-target]),
   ${chart.plot}:has(${chart.bar}[data-target])
-    ${chart.bar}:not([data-target]):not([data-highlighted]) {
+  ${chart.bar}:not([data-target]):not([data-highlighted]) {
     opacity: 0.45;
   }
   ${chart.line} {

@@ -118,9 +118,7 @@ export function Chart(
   const cursor = signal<number | undefined>(undefined);
   const trackTarget =
     isSignal(highlightIndex) ||
-    (typeof highlightIndex === "number" &&
-      Number.isInteger(highlightIndex) &&
-      highlightIndex >= 0);
+    (typeof highlightIndex === "number" && Number.isInteger(highlightIndex) && highlightIndex >= 0);
   const showAllLabels = valueLabels === "all";
   let warned = false;
 

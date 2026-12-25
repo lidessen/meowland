@@ -1609,6 +1609,7 @@
       "legend",
       "legendItem",
       "swatch",
+      "highlight",
       "plot",
       "svg",
       "grid",
@@ -1619,6 +1620,7 @@
       "series",
       "line",
       "marker",
+      "valueLabel",
       "category",
       "tooltip",
       "live",
@@ -1626,7 +1628,13 @@
       "dataToggle"
     ],
     "options": {},
-    "dataAttributes": ["data-highlighted", "data-series", "data-zero"],
+    "dataAttributes": [
+      "data-highlighted",
+      "data-missing",
+      "data-series",
+      "data-target",
+      "data-zero"
+    ],
     "props": [
       {
         "name": "type",
@@ -1683,6 +1691,21 @@
         "description": "Plot height in px. The width follows the container.",
         "default": "240",
         "liveness": "unknown"
+      },
+      {
+        "name": "highlightIndex",
+        "type": "MaybeSignal<number | null>",
+        "optional": true,
+        "description": "Positional index in `categories` to keep emphasized on a single-series chart.",
+        "liveness": "signal"
+      },
+      {
+        "name": "valueLabels",
+        "type": "\"all\" | \"highlight\"",
+        "optional": true,
+        "description": "Direct value labels on a single-series chart: every valid value (`\"all\"`) or only the persistent highlight (`\"highlight\"`). Fixed for the mount. Defaults to `\"highlight\"`.",
+        "default": "\"highlight\"",
+        "liveness": "fixed"
       },
       {
         "name": "labels",

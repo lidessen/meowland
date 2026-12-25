@@ -273,9 +273,7 @@ test("seven-day single-series bar chart with valueLabels=all renders one label p
       highlightIndex={3}
       valueLabels="all"
       formatValue={formatUsd}
-      series={[
-        { id: "spend", label: "Spend", values: [1240, 980, 1520, 2150, 1890, 1120, 1460] },
-      ]}
+      series={[{ id: "spend", label: "Spend", values: [1240, 980, 1520, 2150, 1890, 1120, 1460] }]}
     />,
   );
   const labels = output.match(/data-slot="chart-value-label"/g) ?? [];
@@ -290,9 +288,7 @@ test("seven-day single-series bar chart with valueLabels=all renders one label p
       categories={["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]}
       valueLabels="all"
       formatValue={formatUsd}
-      series={[
-        { id: "spend", label: "Spend", values: [1240, null, 1520, 2150, 1890, 1120, 1460] },
-      ]}
+      series={[{ id: "spend", label: "Spend", values: [1240, null, 1520, 2150, 1890, 1120, 1460] }]}
     />,
   );
   expect(missingOne.match(/data-slot="chart-value-label"/g) ?? []).toHaveLength(6);
@@ -435,9 +431,7 @@ test("narrow single-series bar chart with valueLabels=all falls back consistentl
     await Promise.resolve();
     expect(labels()).toEqual(["$3,530"]);
     expect(
-      mounted.host
-        .querySelector('[data-slot="chart-value-label"]')
-        ?.hasAttribute("data-target"),
+      mounted.host.querySelector('[data-slot="chart-value-label"]')?.hasAttribute("data-target"),
     ).toBe(true);
     expect(highlight.hidden).toBe(false);
     expect(highlight.textContent).toBe("Sat · Spend: $3,530");

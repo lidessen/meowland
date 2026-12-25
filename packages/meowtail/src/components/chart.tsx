@@ -343,6 +343,12 @@ export function Chart(
     }
     return results;
   });
+  const categoryCenter = (index: number) => bandCenter(frame.value, names.value.length, index);
+  const cursorX = derived(() =>
+    cursor.value === undefined ? "0" : categoryCenter(cursor.value).toFixed(1),
+  );
+  const plotBottom = derived(() => String(frame.value.height - frame.value.bottom));
+
   const tableColumns = derived(
     () =>
       `${words.value.category}\u0002${admitted.value.map((entry) => `${entry.id}\u0000${entry.label}`).join("\u0001")}`,
@@ -477,17 +483,9 @@ export function Chart(
           </g>
           <line
             y1={derived(() => String(frame.value.top))}
-            y2={derived(() => String(frame.value.height - frame.value.bottom))}
-            x1={derived(() =>
-              cursor.value === undefined
-                ? "0"
-                : bandCenter(frame.value, names.value.length, cursor.value).toFixed(1),
-            )}
-            x2={derived(() =>
-              cursor.value === undefined
-                ? "0"
-                : bandCenter(frame.value, names.value.length, cursor.value).toFixed(1),
-            )}
+            y2={plotBottom}
+            x1={cursorX}
+            x2={cursorX}
             visibility={derived(() => (cursor.value === undefined ? "hidden" : "visible"))}
             ref={context.parts.cursor}
           />
@@ -535,17 +533,19 @@ export function Chart(
                   seriesEntries,
                   (item) => item.key,
                   (item) => {
+                    const target = derived(() => hasTargetValue.value && item.value.slot === 0);
                     const anchorX = trackTarget
                       ? derived(() =>
-                          hasTargetValue.value && item.value.slot === 0
-                            ? bandCenter(
-                                frame.value,
-                                names.value.length,
-                                targetIndex.value!,
-                              ).toFixed(1)
-                            : "0",
+                          target.value ? categoryCenter(targetIndex.value!).toFixed(1) : "0",
                         )
                       : undefined;
+                    const marker = (index: number, value: number, size: number) =>
+                      markerPath(
+                        item.value.slot,
+                        categoryCenter(index),
+                        valueY(frame.value, ticks.value, value),
+                        size,
+                      );
                     return (
                       <g
                         data-series={derived(() => String(item.value.slot + 1))}
@@ -556,18 +556,14 @@ export function Chart(
                             x1={anchorX}
                             x2={anchorX}
                             y1={derived(() => {
-                              if (!hasTargetValue.value || item.value.slot !== 0) return "0";
+                              if (!target.value) return "0";
                               const value = item.value.entry.values[targetIndex.value!];
                               if (value === null || value === undefined) return "0";
                               return valueY(frame.value, ticks.value, value).toFixed(1);
                             })}
-                            y2={derived(() => String(frame.value.height - frame.value.bottom))}
-                            visibility={derived(() =>
-                              hasTargetValue.value && item.value.slot === 0 ? "visible" : "hidden",
-                            )}
-                            data-target={derived(() =>
-                              hasTargetValue.value && item.value.slot === 0 ? "" : undefined,
-                            )}
+                            y2={plotBottom}
+                            visibility={derived(() => (target.value ? "visible" : "hidden"))}
+                            data-target={derived(() => (target.value ? "" : undefined))}
                           />
                         ) : null}
                         <path
@@ -589,12 +585,7 @@ export function Chart(
                                   (item.value.slot === 0 && activeTarget === index)
                                 )
                                   return "";
-                                return markerPath(
-                                  item.value.slot,
-                                  bandCenter(frame.value, names.value.length, index),
-                                  valueY(frame.value, ticks.value, value),
-                                  cursor.value === index ? 5 : 3.5,
-                                );
+                                return marker(index, value, cursor.value === index ? 5 : 3.5);
                               })
                               .join("");
                           })}
@@ -603,20 +594,13 @@ export function Chart(
                         {trackTarget ? (
                           <path
                             d={derived(() => {
-                              if (!hasTargetValue.value || item.value.slot !== 0) return "";
+                              if (!target.value) return "";
                               const index = targetIndex.value!;
                               const value = item.value.entry.values[index];
                               if (value === null || value === undefined) return "";
-                              return markerPath(
-                                item.value.slot,
-                                bandCenter(frame.value, names.value.length, index),
-                                valueY(frame.value, ticks.value, value),
-                                cursor.value === index ? 6 : 5.5,
-                              );
+                              return marker(index, value, cursor.value === index ? 6 : 5.5);
                             })}
-                            data-target={derived(() =>
-                              hasTargetValue.value && item.value.slot === 0 ? "" : undefined,
-                            )}
+                            data-target={derived(() => (target.value ? "" : undefined))}
                             ref={context.parts.marker}
                           />
                         ) : null}
@@ -651,9 +635,7 @@ export function Chart(
               (item) => item.key,
               (item) => (
                 <text
-                  x={derived(() =>
-                    bandCenter(frame.value, names.value.length, item.value.index).toFixed(1),
-                  )}
+                  x={derived(() => categoryCenter(item.value.index).toFixed(1))}
                   y={String(height - 8)}
                   text-anchor="middle"
                   visibility={derived(() =>

@@ -1,6 +1,6 @@
 import { defineController } from "../internal/controller";
 import { registerElementShortcut, shortcutOrigin } from "../internal/shortcuts";
-import { shortcutLayerPriority } from "../internal/popup";
+import { createPopupEngine, shortcutLayerPriority } from "../internal/popup-engine";
 import {
   composePartRef,
   createContext,
@@ -21,7 +21,6 @@ import {
   type WritableSignal,
 } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
-import { createPopup } from "../internal/popup";
 import { createPopupSession } from "../internal/popup-session";
 import { bindAgentActions } from "../internal/agent-actions";
 import { dialogAgentOwner } from "../internal/dialog-agent";
@@ -227,7 +226,7 @@ export function Dialog(
     },
     configure: (settings) => popup.configure(settings),
   };
-  const popup = createPopup({
+  const popup = createPopupEngine({
     target: "dialog",
     getOpen: () => unwrap(current),
     anchor: () => scope.opener ?? scope.trigger ?? scope.root,

@@ -47,7 +47,7 @@ test("long signed text wraps in regular and stacked Table cells with the full tr
   const delta = page.getByRole("group", { name: "Revenue change" });
   const value = delta.locator('[data-slot="delta-bar-value"]');
   const track = delta.locator('[data-slot="delta-bar-track"]');
-  const cell = page.locator('td[data-label="Change"]');
+  const cell = delta.locator("xpath=ancestor::td");
   await expect(track).toHaveAttribute("aria-hidden", "true");
   await expect(delta).not.toHaveAttribute("tabindex");
   await expect(delta.locator("[aria-live]")).toHaveCount(0);
@@ -89,4 +89,34 @@ test("the Delta Bar story updates a shared scale in place", async ({ page }) => 
   await page.getByRole("button", { name: "Change value and scale" }).click();
   await expect(page.getByText("−$40.00", { exact: true })).toBeVisible();
   await expect(page.getByRole("table", { name: "Revenue changes" })).toBeVisible();
+});
+
+test("stacked Table rows share a track and zero point at 360px", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await mount(page);
+  await page.locator("#table-host").evaluate((host) => {
+    host.style.width = "100%";
+  });
+  const table = page.getByRole("table", { name: "Changes" });
+  const cells = table.locator('td[data-label="Change"]');
+  await expect(cells).toHaveCount(6);
+  await expect(cells.first()).toHaveCSS("grid-template-columns", /px .*px/);
+  const rows = await Promise.all(
+    (await cells.all()).map(async (cell) => {
+      const { track, center } = await geometry(cell);
+      const fits = await cell.evaluate((node) => node.scrollWidth === node.clientWidth);
+      return { width: track.width, center, fits };
+    }),
+  );
+  expect(rows[0]!.width).toBeGreaterThan(0);
+  expect(rows).toEqual(rows.map(() => ({ ...rows[0], fits: true })));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+
+  for (const [index, content] of [
+    [3, "none"],
+    [4, '""'],
+  ] as const) {
+    const track = table.locator(`#stacked-${index} [data-slot="delta-bar-track"]`);
+    expect(await track.evaluate((node) => getComputedStyle(node, "::after").content)).toBe(content);
+  }
 });

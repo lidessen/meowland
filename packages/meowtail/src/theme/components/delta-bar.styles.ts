@@ -9,6 +9,9 @@ export const deltaBarStyles = css`
   ${deltaBar.root} {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
+    /* Give shrink-to-fit cells the same preferred width for every value. */
+    contain: inline-size;
+    contain-intrinsic-inline-size: 14rem;
     gap: ${uiTokens.space.group};
     min-width: 0;
   }
@@ -25,12 +28,15 @@ export const deltaBarStyles = css`
     inline-size: ${uiTokens.line.width};
     background: ${uiTokens.ink.tertiary};
   }
+  ${deltaBar.root}[data-delta-status="missing"] ${deltaBar.track}::after {
+    content: none;
+  }
   ${deltaBar.fill} {
     position: absolute;
     inset-block: 0;
     inset-inline-start: 50%;
     inline-size: var(--delta-bar-width);
-    background: ${uiTokens.ink.secondary};
+    background: ${uiTokens.accent.base};
   }
   ${deltaBar.fill}[data-negative] {
     inset-inline-start: auto;
@@ -40,6 +46,7 @@ export const deltaBarStyles = css`
     ${ui.text.caption}
     min-width: 0;
     overflow-wrap: anywhere;
+    text-align: end;
     font-variant-numeric: tabular-nums;
   }
 `;

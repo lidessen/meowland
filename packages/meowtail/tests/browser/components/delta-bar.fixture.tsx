@@ -47,6 +47,10 @@ createWebRenderer(createRuntime({ plugins: [createMeowtail()] })).render(
           { id: "change", header: "Change", width: 100 },
         ]}
         rows={[
+          ...[1, -1250, 123456789, null, 0].map((value, index) => ({
+            id: String(index),
+            cells: ["West", <DeltaBar id={`stacked-${index}`} value={value} maxAbs={2e8} />],
+          })),
           {
             id: "west",
             cells: [

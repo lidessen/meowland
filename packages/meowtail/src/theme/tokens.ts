@@ -63,7 +63,7 @@ export const standardUiTokenValues = {
   },
   /** The ink edge stays independent of the shadow that collapses when pressed. */
   button: {
-    filledStroke: "0",
+    filledStroke: "0px",
     outlineStroke: uiRole("line", "width"),
     pressOffset: "0.5px",
     filledPressed: "none",

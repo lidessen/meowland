@@ -534,96 +534,95 @@ export function Chart(
               : keyed(
                   seriesEntries,
                   (item) => item.key,
-                  (item) => (
-                    <g
-                      data-series={derived(() => String(item.value.slot + 1))}
-                      ref={context.parts.series}
-                    >
-                      {trackTarget ? (
-                        <line
-                          x1={derived(() =>
-                            hasTargetValue.value && item.value.slot === 0
-                              ? bandCenter(
-                                  frame.value,
-                                  names.value.length,
-                                  targetIndex.value!,
-                                ).toFixed(1)
-                              : "0",
+                  (item) => {
+                    const anchorX = trackTarget
+                      ? derived(() =>
+                          hasTargetValue.value && item.value.slot === 0
+                            ? bandCenter(
+                                frame.value,
+                                names.value.length,
+                                targetIndex.value!,
+                              ).toFixed(1)
+                            : "0",
+                        )
+                      : undefined;
+                    return (
+                      <g
+                        data-series={derived(() => String(item.value.slot + 1))}
+                        ref={context.parts.series}
+                      >
+                        {trackTarget ? (
+                          <line
+                            x1={anchorX}
+                            x2={anchorX}
+                            y1={derived(() => {
+                              if (!hasTargetValue.value || item.value.slot !== 0) return "0";
+                              const value = item.value.entry.values[targetIndex.value!];
+                              if (value === null || value === undefined) return "0";
+                              return valueY(frame.value, ticks.value, value).toFixed(1);
+                            })}
+                            y2={derived(() => String(frame.value.height - frame.value.bottom))}
+                            visibility={derived(() =>
+                              hasTargetValue.value && item.value.slot === 0 ? "visible" : "hidden",
+                            )}
+                            data-target={derived(() =>
+                              hasTargetValue.value && item.value.slot === 0 ? "" : undefined,
+                            )}
+                          />
+                        ) : null}
+                        <path
+                          d={derived(() =>
+                            linePath(frame.value, ticks.value, item.value.entry.values),
                           )}
-                          x2={derived(() =>
-                            hasTargetValue.value && item.value.slot === 0
-                              ? bandCenter(
-                                  frame.value,
-                                  names.value.length,
-                                  targetIndex.value!,
-                                ).toFixed(1)
-                              : "0",
-                          )}
-                          y1={derived(() => {
-                            if (!hasTargetValue.value || item.value.slot !== 0) return "0";
-                            const value = item.value.entry.values[targetIndex.value!];
-                            if (value === null || value === undefined) return "0";
-                            return valueY(frame.value, ticks.value, value).toFixed(1);
-                          })}
-                          y2={derived(() => String(frame.value.height - frame.value.bottom))}
-                          visibility={derived(() =>
-                            hasTargetValue.value && item.value.slot === 0 ? "visible" : "hidden",
-                          )}
-                          data-target={derived(() =>
-                            hasTargetValue.value && item.value.slot === 0 ? "" : undefined,
-                          )}
+                          fill="none"
+                          ref={context.parts.line}
                         />
-                      ) : null}
-                      <path
-                        d={derived(() =>
-                          linePath(frame.value, ticks.value, item.value.entry.values),
-                        )}
-                        fill="none"
-                        ref={context.parts.line}
-                      />
-                      <path
-                        d={derived(() => {
-                          const activeTarget = hasTargetValue.value ? targetIndex.value : undefined;
-                          return item.value.entry.values
-                            .map((value, index) => {
-                              if (
-                                value === null ||
-                                (item.value.slot === 0 && activeTarget === index)
-                              )
-                                return "";
+                        <path
+                          d={derived(() => {
+                            const activeTarget = hasTargetValue.value
+                              ? targetIndex.value
+                              : undefined;
+                            return item.value.entry.values
+                              .map((value, index) => {
+                                if (
+                                  value === null ||
+                                  (item.value.slot === 0 && activeTarget === index)
+                                )
+                                  return "";
+                                return markerPath(
+                                  item.value.slot,
+                                  bandCenter(frame.value, names.value.length, index),
+                                  valueY(frame.value, ticks.value, value),
+                                  cursor.value === index ? 5 : 3.5,
+                                );
+                              })
+                              .join("");
+                          })}
+                          ref={context.parts.marker}
+                        />
+                        {trackTarget ? (
+                          <path
+                            d={derived(() => {
+                              if (!hasTargetValue.value || item.value.slot !== 0) return "";
+                              const index = targetIndex.value!;
+                              const value = item.value.entry.values[index];
+                              if (value === null || value === undefined) return "";
                               return markerPath(
                                 item.value.slot,
                                 bandCenter(frame.value, names.value.length, index),
                                 valueY(frame.value, ticks.value, value),
-                                cursor.value === index ? 5 : 3.5,
+                                cursor.value === index ? 6 : 5.5,
                               );
-                            })
-                            .join("");
-                        })}
-                        ref={context.parts.marker}
-                      />
-                      {trackTarget ? (
-                        <path
-                          d={derived(() => {
-                            if (!hasTargetValue.value || item.value.slot !== 0) return "";
-                            const index = targetIndex.value!;
-                            const value = item.value.entry.values[index];
-                            if (value === null || value === undefined) return "";
-                            return markerPath(
-                              item.value.slot,
-                              bandCenter(frame.value, names.value.length, index),
-                              valueY(frame.value, ticks.value, value),
-                              cursor.value === index ? 6 : 5.5,
-                            );
-                          })}
-                          data-target={derived(() =>
-                            hasTargetValue.value && item.value.slot === 0 ? "" : undefined,
-                          )}
-                          ref={context.parts.marker}
-                        />
-                      ) : null}
-                    </g>
-                  ),
+                            })}
+                            data-target={derived(() =>
+                              hasTargetValue.value && item.value.slot === 0 ? "" : undefined,
+                            )}
+                            ref={context.parts.marker}
+                          />
+                        ) : null}
+                      </g>
+                    );
+                  },
                 )}
           </g>
           {trackTarget || showAllLabels ? (

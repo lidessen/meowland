@@ -31,7 +31,7 @@ export const StatStory = defineStory({
     <Measure>
       <Specimens>
         <Specimen label="Summary strip" note="Each card links to the records it counts.">
-          <Grid columns={4}>
+          <Grid minColumnWidth="compact">
             <Card>
               <Stat render={(part) => <a {...part} href="#runs" />}>
                 <StatLabel>{"Active runs"}</StatLabel>

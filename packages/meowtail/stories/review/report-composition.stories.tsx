@@ -72,16 +72,18 @@ function dollars(value: number): string {
   return Number.isInteger(value) ? wholeDollars.format(value) : exactDollars.format(value);
 }
 
-function signedDollars(value: number, format = dollars): string {
-  return value > 0 ? `+${format(value)}` : format(value);
+function signedDollars(value: number): string {
+  if (value > 0) return `+${dollars(value)}`;
+  if (value < 0) return `-${dollars(Math.abs(value))}`;
+  return dollars(0);
 }
 
 function baselineText(value: number | null): string {
-  return value === null ? "No baseline" : exactDollars.format(value);
+  return value === null ? "No baseline" : dollars(value);
 }
 
 function deltaText(value: number | null): string {
-  return value === null ? "No baseline" : signedDollars(value, exactDollars.format);
+  return value === null ? "No baseline" : signedDollars(value);
 }
 
 function deltaScale(rows: readonly ReportRow[]): {
@@ -199,7 +201,7 @@ function CostReport({ mode }: { mode: ReportMode }) {
       id: row.id,
       cells: [
         serviceLink(row),
-        exactDollars.format(row.cost),
+        dollars(row.cost),
         baselineText(row.baseline),
         mode === "drivers" ? (
           <DeltaBar
@@ -227,15 +229,15 @@ function CostReport({ mode }: { mode: ReportMode }) {
         entry.quantity == null
           ? "No quantity"
           : `${quantityFormat.format(entry.quantity)} ${entry.unit}`,
-        exactDollars.format(entry.cost),
+        dollars(entry.cost),
       ],
     }));
   });
 
-  const inspectButton = (variant: "quiet" | "outline") => (
+  const inspectButton = (
     <span hidden={derived(() => topDriver.value === undefined)}>
       <Button
-        variant={variant}
+        variant="outline"
         size="small"
         ref={(element: HTMLElement) => {
           summaryTrigger = element;
@@ -253,11 +255,9 @@ function CostReport({ mode }: { mode: ReportMode }) {
     </span>
   );
 
-  const peakDayDescription = (
-    <Text variant="secondary">
-      {derived(
-        () => `${report.value.peakDate} · Service costs on the highest-spend day of the week.`,
-      )}
+  const peakDayHeading = (
+    <Text variant="label" render={(part) => <h2 {...part} />}>
+      {derived(() => `Service costs · ${report.value.peakDate}`)}
     </Text>
   );
 
@@ -345,11 +345,11 @@ function CostReport({ mode }: { mode: ReportMode }) {
                     {derived(() => report.value.peakDate)}
                   </Text>
                 </Inline>
-                {inspectButton("outline")}
+                {inspectButton}
               </Inline>
 
               <CardContent edge="shared">
-                {peakDayDescription}
+                {peakDayHeading}
                 <Table
                   aria-label="Peak day service costs"
                   narrow="stack"
@@ -367,7 +367,7 @@ function CostReport({ mode }: { mode: ReportMode }) {
             </Stack>
           ) : (
             <Stack gap="panel">
-              <Grid minColumnWidth="wide" gap="panel" align="start">
+              <Grid minColumnWidth="wide" gap="panel" align="center">
                 <Stack gap="section" align="start">
                   <Section titled>
                     <SectionHeader>
@@ -396,7 +396,7 @@ function CostReport({ mode }: { mode: ReportMode }) {
                       </StatDetail>
                     </Stat>
                   </Section>
-                  {inspectButton("quiet")}
+                  {inspectButton}
                 </Stack>
 
                 <Stack gap="group">
@@ -420,7 +420,7 @@ function CostReport({ mode }: { mode: ReportMode }) {
               </Grid>
 
               <CardContent edge="shared">
-                {peakDayDescription}
+                {peakDayHeading}
                 <Table
                   aria-label="Service cost drivers"
                   narrow="stack"

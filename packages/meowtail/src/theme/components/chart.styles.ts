@@ -75,8 +75,6 @@ export const chartStyles = css`
   ${chart.highlight} {
     margin: 0;
     min-width: 0;
-    padding-inline-start: ${uiTokens.space.group};
-    border-inline-start: 2px solid ${uiTokens.accent.base};
     color: ${uiTokens.ink.secondary};
     font-size: ${uiTokens.type.caption};
     line-height: ${uiTokens.type.line.caption};
@@ -87,7 +85,7 @@ export const chartStyles = css`
     display: none;
   }
   ${chart.highlight} > strong {
-    color: ${uiTokens.accent.ink};
+    color: ${uiTokens.ink.primary};
     font-weight: ${uiTokens.type.weight.medium};
   }
   ${chart.highlight} > strong[data-missing] {
@@ -112,10 +110,12 @@ export const chartStyles = css`
   ${chart.gridLine} {
     stroke: ${uiTokens.line.divider};
     stroke-width: 1;
+    stroke-dasharray: 2 4;
     shape-rendering: crispEdges;
   }
   ${chart.gridLine}[data-zero="true"] {
     stroke: ${uiTokens.line.control};
+    stroke-dasharray: none;
   }
   :is(${chart.tick}, ${chart.category}) {
     fill: ${uiTokens.ink.tertiary};
@@ -160,14 +160,30 @@ export const chartStyles = css`
     stroke-width: 2;
     stroke-linejoin: round;
     stroke-linecap: round;
+    transition: stroke-opacity ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
   ${chart.marker} {
     fill: currentColor;
     stroke: ${uiTokens.surface.knockout};
     stroke-width: 1.5;
+    transition: opacity ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
   ${chart.marker}[data-target] {
     fill: ${uiTokens.accent.base};
+    stroke-width: 2;
+  }
+  ${chart.series} > line[data-target] {
+    stroke: ${uiTokens.accent.line};
+    stroke-width: 1;
+    pointer-events: none;
+  }
+  /* On a targeted line chart, non-target marks step back so the persistent target and its anchor lead. */
+  ${chart.plot}:has(${chart.marker}[data-target]) ${chart.line} {
+    stroke-opacity: 0.72;
+  }
+  ${chart.plot}:has(${chart.marker}[data-target]):not(:has(${chart.cursor}[visibility="visible"]))
+  ${chart.marker}:not([data-target]) {
+    opacity: 0.4;
   }
   ${chart.tooltip} {
     position: absolute;
@@ -212,7 +228,7 @@ export const chartStyles = css`
     margin-bottom: ${uiTokens.space.group};
   }
   @media (prefers-reduced-motion: reduce) {
-    ${chart.bar} {
+    :is(${chart.bar}, ${chart.line}, ${chart.marker}) {
       transition: none;
     }
   }

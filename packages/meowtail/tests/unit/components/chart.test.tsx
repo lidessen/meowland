@@ -497,3 +497,129 @@ test("narrow single-series bar chart with valueLabels=all falls back consistentl
     mounted.unmount();
   }
 });
+
+test("single-series line chart anchors the target dot to its x-axis category without shifting ticks or swallowing focus", async () => {
+  const categories = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  const values = [1260, 1310, 1240, 1380, 1290, 3530, 1170];
+  const series = signal<readonly ChartSeries[]>([{ id: "spend", label: "Spend", values }]);
+  const target = signal<number | null>(5);
+  const mounted = mountChart(
+    <Chart
+      type="line"
+      title="Daily trend"
+      categories={categories}
+      series={series}
+      highlightIndex={target}
+      valueLabels="highlight"
+      formatValue={formatUsd}
+      height={160}
+    />,
+  );
+  try {
+    const plot = mounted.host.querySelector('[data-slot="chart-plot"]')!;
+    const highlight = mounted.host.querySelector('[data-slot="chart-highlight"]') as HTMLElement;
+    const seriesGroup = mounted.host.querySelector('[data-slot="chart-series"]')!;
+    const anchor = seriesGroup.querySelector(":scope > line") as SVGLineElement;
+    const line = seriesGroup.querySelector('[data-slot="chart-line"]')!;
+    const cursor = mounted.host.querySelector('[data-slot="chart-cursor"]') as SVGLineElement;
+    const tickNodes = Array.from(mounted.host.querySelectorAll('[data-slot="chart-tick"]'));
+    const expectedTicks = valueDomain([{ id: "spend", label: "Spend", values }], false);
+
+    // Tick labels and domain match pure chart math regardless of target highlighting.
+    expect(tickNodes.map((node) => node.textContent)).toEqual(
+      expectedTicks.map((tick) => formatUsd(tick)),
+    );
+
+    // Persistent accessible target summary stays intact.
+    expect(highlight.hidden).toBe(false);
+    expect(highlight.textContent).toBe("Sat · Spend: $3,530");
+    expect(plot.getAttribute("aria-describedby")).toContain(highlight.id);
+
+    // Target anchor line renders before line/markers and aligns with Sat on the x-axis.
+    expect(anchor.getAttribute("data-target")).toBe("");
+    expect(anchor.getAttribute("visibility")).toBe("visible");
+    expect(anchor.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const targetCategory = mounted.host.querySelector('[data-slot="chart-category"][data-target]')!;
+    expect(targetCategory.textContent).toBe("Sat");
+    expect(anchor.getAttribute("x1")).toBe(targetCategory.getAttribute("x"));
+    expect(anchor.getAttribute("x2")).toBe(targetCategory.getAttribute("x"));
+    expect(anchor.getAttribute("y2")).toBe(cursor.getAttribute("y2"));
+
+    // Keyboard cursor inspection works independently without disturbing the target anchor or summary.
+    plot.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    await Promise.resolve();
+    expect(cursor.getAttribute("visibility")).toBe("visible");
+    expect(cursor.getAttribute("x1")).not.toBe(anchor.getAttribute("x1"));
+    expect(anchor.getAttribute("visibility")).toBe("visible");
+    expect(anchor.getAttribute("x1")).toBe(targetCategory.getAttribute("x"));
+    expect(highlight.textContent).toBe("Sat · Spend: $3,530");
+
+    plot.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await Promise.resolve();
+    expect(cursor.getAttribute("visibility")).toBe("hidden");
+    expect(anchor.getAttribute("visibility")).toBe("visible");
+
+    // Moving target updates the same DOM anchor node in place.
+    target.value = 1;
+    await Promise.resolve();
+    expect(seriesGroup.querySelector(":scope > line")).toBe(anchor);
+    const tueCategory = mounted.host.querySelector('[data-slot="chart-category"][data-target]')!;
+    expect(tueCategory.textContent).toBe("Tue");
+    expect(anchor.getAttribute("x1")).toBe(tueCategory.getAttribute("x"));
+    expect(highlight.textContent).toBe("Tue · Spend: $1,310");
+
+    // Clearing target or missing value hides the anchor and clears data-target.
+    target.value = null;
+    await Promise.resolve();
+    expect(anchor.getAttribute("visibility")).toBe("hidden");
+    expect(anchor.hasAttribute("data-target")).toBe(false);
+
+    target.value = 2;
+    series.value = [
+      { id: "spend", label: "Spend", values: [1260, 1310, null, 1380, 1290, 3530, 1170] },
+    ];
+    await Promise.resolve();
+    expect(anchor.getAttribute("visibility")).toBe("hidden");
+    expect(anchor.hasAttribute("data-target")).toBe(false);
+    expect(highlight.textContent).toBe("Wed · Spend: No value");
+
+    // Negative values keep tick zero marked data-zero="true" and anchor valid targets cleanly.
+    const signed = [-200, 100, 300, -50, 200, 400, 150];
+    target.value = 0;
+    series.value = [{ id: "spend", label: "Spend", values: signed }];
+    await Promise.resolve();
+    const zeroGrid = mounted.host.querySelector('[data-slot="chart-grid-line"][data-zero="true"]');
+    expect(zeroGrid).not.toBeNull();
+    expect(anchor.getAttribute("visibility")).toBe("visible");
+    expect(anchor.getAttribute("data-target")).toBe("");
+    expect(highlight.textContent).toBe("Mon · Spend: -$200");
+  } finally {
+    mounted.unmount();
+  }
+});
+
+test("line charts without highlightIndex and bar charts do not render a target anchor line", () => {
+  const plainLine = renderHtml(
+    <Chart
+      type="line"
+      title="Trend"
+      categories={["Mon", "Tue", "Wed"]}
+      series={[{ id: "s", label: "S", values: [10, 20, 30] }]}
+    />,
+  );
+  expect(plainLine).not.toMatch(/<g[^>]*data-slot="chart-series"[^>]*><line/);
+
+  const barWithTarget = renderHtml(
+    <Chart
+      type="bar"
+      title="Daily spend"
+      categories={["Mon", "Tue", "Wed"]}
+      highlightIndex={1}
+      valueLabels="all"
+      formatValue={formatUsd}
+      series={[{ id: "s", label: "S", values: [100, -50, 300] }]}
+    />,
+  );
+  expect(barWithTarget).not.toContain('data-slot="chart-series"');
+  expect(barWithTarget).toContain('data-zero="true"');
+});

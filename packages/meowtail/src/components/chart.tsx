@@ -539,6 +539,41 @@ export function Chart(
                       data-series={derived(() => String(item.value.slot + 1))}
                       ref={context.parts.series}
                     >
+                      {trackTarget ? (
+                        <line
+                          x1={derived(() =>
+                            hasTargetValue.value && item.value.slot === 0
+                              ? bandCenter(
+                                  frame.value,
+                                  names.value.length,
+                                  targetIndex.value!,
+                                ).toFixed(1)
+                              : "0",
+                          )}
+                          x2={derived(() =>
+                            hasTargetValue.value && item.value.slot === 0
+                              ? bandCenter(
+                                  frame.value,
+                                  names.value.length,
+                                  targetIndex.value!,
+                                ).toFixed(1)
+                              : "0",
+                          )}
+                          y1={derived(() => {
+                            if (!hasTargetValue.value || item.value.slot !== 0) return "0";
+                            const value = item.value.entry.values[targetIndex.value!];
+                            if (value === null || value === undefined) return "0";
+                            return valueY(frame.value, ticks.value, value).toFixed(1);
+                          })}
+                          y2={derived(() => String(frame.value.height - frame.value.bottom))}
+                          visibility={derived(() =>
+                            hasTargetValue.value && item.value.slot === 0 ? "visible" : "hidden",
+                          )}
+                          data-target={derived(() =>
+                            hasTargetValue.value && item.value.slot === 0 ? "" : undefined,
+                          )}
+                        />
+                      ) : null}
                       <path
                         d={derived(() =>
                           linePath(frame.value, ticks.value, item.value.entry.values),

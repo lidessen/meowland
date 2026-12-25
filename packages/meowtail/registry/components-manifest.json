@@ -1050,7 +1050,7 @@
   {
     "name": "avatar",
     "symbol": "Avatar",
-    "description": "A face or the initials that remain when the image is missing.",
+    "description": "A face or the initials that remain while the image is missing or fails to load.",
     "status": "Beta",
     "parts": ["root", "image", "initials"],
     "options": {
@@ -1064,19 +1064,21 @@
         "name": "name",
         "type": "string",
         "optional": false,
-        "description": "Used for initials and the accessible name.",
+        "description": "Used for initials and the default accessible name.",
         "liveness": "unknown"
       },
       {
         "name": "src",
-        "type": "string",
+        "type": "MaybeSignal<string | undefined>",
         "optional": true,
-        "liveness": "unknown"
+        "description": "Live when a Signal; initials stay visible until the image loads.",
+        "liveness": "signal"
       },
       {
         "name": "alt",
         "type": "string",
         "optional": true,
+        "description": "Overrides the accessible name; an empty string marks the avatar decorative.",
         "liveness": "unknown"
       },
       {
@@ -2807,6 +2809,57 @@
     "behaviors": [],
     "keyboard": [],
     "examples": []
+  },
+  {
+    "name": "delta-bar",
+    "symbol": "DeltaBar",
+    "description": "Compares a signed value against a shared zero-centered scale.",
+    "status": "Experimental",
+    "parts": ["root", "track", "fill", "value"],
+    "options": {},
+    "dataAttributes": ["data-delta-status", "data-negative"],
+    "props": [
+      {
+        "name": "value",
+        "type": "MaybeSignal<number | null>",
+        "optional": false,
+        "description": "Signed change. Null marks a missing value.",
+        "liveness": "signal"
+      },
+      {
+        "name": "maxAbs",
+        "type": "MaybeSignal<number>",
+        "optional": false,
+        "description": "Shared, finite, nonnegative absolute limit for the group.",
+        "liveness": "signal"
+      },
+      {
+        "name": "formatValue",
+        "type": "(magnitude: number) => string",
+        "optional": true,
+        "description": "Formats the unsigned magnitude. DeltaBar adds the sign. Fixed for the mount.",
+        "default": "String",
+        "liveness": "fixed"
+      },
+      {
+        "name": "missingLabel",
+        "type": "MaybeSignal<string>",
+        "optional": true,
+        "description": "Text for a missing value. Defaults to \"No value\".",
+        "liveness": "signal"
+      },
+      {
+        "name": "invalidLabel",
+        "type": "MaybeSignal<string>",
+        "optional": true,
+        "description": "Text for a non-finite value or invalid limit. Defaults to \"Invalid value\".",
+        "liveness": "signal"
+      }
+    ],
+    "extends": ["Props"],
+    "behaviors": [],
+    "keyboard": [],
+    "examples": ["delta-bar"]
   },
   {
     "name": "description-item",
@@ -5375,7 +5428,7 @@
       },
       {
         "name": "value",
-        "type": "MaybeSignal<number>",
+        "type": "MaybeSignal<number | undefined>",
         "optional": true,
         "description": "Omit for an indeterminate bar. Finite values are handed to the native progress element.",
         "liveness": "signal"
@@ -7306,7 +7359,7 @@
   {
     "name": "status-dot",
     "symbol": "StatusDot",
-    "description": "A decorative work-status mark; the owner supplies adjacent accessible text.",
+    "description": "A decorative work-status mark by default; supplying an accessible name exposes the status.",
     "status": "Beta",
     "parts": ["root"],
     "options": {

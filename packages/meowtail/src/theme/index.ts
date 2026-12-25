@@ -114,6 +114,7 @@ import { studioMediaStyles } from "./components/studio-media.styles";
 import { resourceCardStyles } from "./components/resource-card.styles";
 import { drawerStyles } from "./components/drawer.styles";
 import { windowTitleBarStyles } from "./components/window-title-bar.styles";
+import { deltaBarStyles } from "./components/delta-bar.styles";
 import { progressStyles } from "./components/progress.styles";
 import { avatarStyles } from "./components/avatar.styles";
 import { linkStyles } from "./components/link.styles";
@@ -228,6 +229,7 @@ const coreComponentStyles = [
   sidebarProviderStyles,
   resourceCardStyles,
   windowTitleBarStyles,
+  deltaBarStyles,
   progressStyles,
   avatarStyles,
   linkStyles,

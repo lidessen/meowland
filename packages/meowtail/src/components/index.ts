@@ -183,6 +183,7 @@ export {
   type SliderValueChangeReason,
   type SliderValueCommitReason,
 } from "./slider";
+export { DeltaBar, type DeltaBarProps } from "./delta-bar";
 export { Progress, type ProgressProps, progressOptions } from "./progress";
 export { Avatar, type AvatarProps, avatarOptions, initialsFromName } from "./avatar";
 export { Link, type LinkProps } from "./link";

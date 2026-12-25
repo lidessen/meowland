@@ -155,6 +155,19 @@ Unknown languages or failed highlight loads keep a plain-text display.
 
 `Markdown text` renders safe Markdown with the Assistant's content policy: raw HTML and images stay text and only explicit `http:`, `https:` and `mailto:` links navigate, in a new tab. Each top-level block is its own element, keyed by position and element, and is rewritten only when its own output changes, so a selection or copy in finished blocks survives streaming. With `streaming`, the open tail is completed before parsing (an unclosed code span, `**`, `~~` or `*` is closed and a half-typed link shows its text), and the root reports `aria-busy`; finished text is never repaired. `renderCode(block)` draws top-level fences, for example with `CodeBlock`, from a Signal of `{ code, language }`; without it fences stay a themed `pre`, so importing Markdown does not pull the highlighter. `repairMarkdownTail`, `markdownBlocks` and `renderMarkdown` expose the same steps.
 
+`<DeltaBar value={delta} maxAbs={sharedMax} formatValue={money} />` compares signed changes
+in a row or a `Table` cell. Pass the same finite, nonnegative `maxAbs` to every row in a group.
+Both inputs accept Signals. The mark starts at the centered zero axis and fills a fraction of
+one half of the track. Positive values extend toward inline-end and negative values toward
+inline-start. The optional formatter receives the full unsigned magnitude, and DeltaBar adds
+a plus or minus sign. Without a formatter, it uses the number's string representation.
+
+A zero value, including a zero in an all-zero group, shows zero with an empty mark. Null shows
+`missingLabel` (default “No value”). Non-finite numbers and invalid limits show `invalidLabel`
+(default “Invalid value”). Values beyond the limit fill one half of the track and keep the full
+magnitude for formatting. The root exposes `data-delta-status` as `value`, `zero`, `missing`,
+`invalid`, or `overflow`.
+
 `Chart type categories series` draws host data as bars (comparison, always from zero) or a line (trend), up to eight series in the fixed `chartTokens` order; later series are left out with a console warning, and values are padded or cut to the categories, with `null` as a missing value. A legend names every series when there are two or more, line markers differ by shape, the plot wrapper takes focus and reads each category through a polite status as the arrow keys move, and Show data opens every value as a `Table`. The width follows the container; `type` is fixed for the mount.
 
 `Checkbox`, `Switch`, and `SegmentedControl` provide native form selection; `Tabs` handles switching panels that stay mounted.

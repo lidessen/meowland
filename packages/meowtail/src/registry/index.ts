@@ -83,6 +83,7 @@ export const MeowtailComponent = {
   Checkbox: "checkbox",
   Switch: "switch",
   Slider: "slider",
+  DeltaBar: "delta-bar",
   Progress: "progress",
   Avatar: "avatar",
   Link: "link",
@@ -182,6 +183,7 @@ export const meowtailComponents = [
   Components.Checkbox,
   Components.Switch,
   Components.Slider,
+  Components.DeltaBar,
   Components.Progress,
   Components.Avatar,
   Components.Link,
@@ -441,6 +443,7 @@ declare module "meowjsx" {
     checkbox: { parts: ComponentParts<typeof import("../components/checkbox").Checkbox> };
     switch: { parts: ComponentParts<typeof import("../components/switch").Switch> };
     slider: { parts: ComponentParts<typeof import("../components/slider").Slider> };
+    "delta-bar": { parts: ComponentParts<typeof import("../components/delta-bar").DeltaBar> };
     progress: { parts: ComponentParts<typeof import("../components/progress").Progress> };
     avatar: { parts: ComponentParts<typeof import("../components/avatar").Avatar> };
     link: { parts: ComponentParts<typeof import("../components/link").Link> };

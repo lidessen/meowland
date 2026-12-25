@@ -190,6 +190,7 @@ export const chartStyles = css`
     /* Below the plot, so the readout never covers the marks it describes. */
     top: calc(100% + 4px);
     z-index: 1;
+    width: max-content;
     max-width: min(280px, 100%);
     padding: 6px 8px;
     border-radius: ${uiTokens.radius.md};

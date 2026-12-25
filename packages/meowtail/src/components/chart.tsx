@@ -678,7 +678,7 @@ export function Chart(
             const x = bandCenter(frame.value, names.value.length, index);
             const left = (x / frame.value.width) * 100;
             // Near an edge the readout grows inward so it never leaves the plot.
-            const shift = left < 25 ? "-12px" : left > 75 ? "calc(12px - 100%)" : "-50%";
+            const shift = `clamp(${-x}px, -50%, ${frame.value.width - x}px - 100%)`;
             return `left: ${left.toFixed(2)}%; transform: translateX(${shift})`;
           })}
           ref={context.parts.tooltip}

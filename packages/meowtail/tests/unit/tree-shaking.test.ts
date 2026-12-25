@@ -47,6 +47,14 @@ test("token and class-value imports leave components, the runtime and theme rule
   }
 });
 
+test("RegionLayout mounts without retaining the standard theme token definitions", async () => {
+  for (const entry of ["meowtail", "meowtail/components"]) {
+    const text = await bundle(entry, ["mountRegionLayout"]);
+    expect(text).toContain('"gridNormal"');
+    expect(text).not.toContain("Density needs a single value at ui.");
+  }
+});
+
 test("presentation options leave the assembled presentation theme out", async () => {
   const text = await bundle("meowslides/theme", ["presentationOptions"]);
   expect(found(text, [runtimeMarker, themeRulesMarker, chatRulesMarker])).toEqual([]);

@@ -1,8 +1,18 @@
 import { h, type Context } from "meowjsx";
 import { bindElementPart, render } from "meowjsx/web";
-import { uiTokens } from "../theme/tokens";
+import { tokenRef } from "meowcss";
 import { attachExistingScrollArea } from "../internal/existing-scroll-area";
 import { validateRegionLayout, type RegionLayoutDescription } from "./region-layout-types";
+
+// Role references stay local so a component entry never pulls the theme's token tree in.
+const layoutTokens = {
+  gridNormal: tokenRef("ui", "layout", "gridNormal"),
+  gridWide: tokenRef("ui", "layout", "gridWide"),
+  gridCompact: tokenRef("ui", "layout", "gridCompact"),
+  spaceGroup: tokenRef("ui", "space", "group"),
+  spacePanel: tokenRef("ui", "space", "panel"),
+  spaceSection: tokenRef("ui", "space", "section"),
+} as const;
 
 export type RegionRoots = Readonly<Record<string, HTMLElement>>;
 export interface RegionLayoutSurface {
@@ -32,10 +42,10 @@ function gapValue(gap: string | undefined) {
     ? "0px"
     : String(
         gap === "group"
-          ? uiTokens.space.group
+          ? layoutTokens.spaceGroup
           : gap === "panel"
-            ? uiTokens.space.panel
-            : uiTokens.space.section,
+            ? layoutTokens.spacePanel
+            : layoutTokens.spaceSection,
       );
 }
 function deepFocus(document: Document): Element | null {
@@ -207,8 +217,8 @@ export function mountRegionLayout(
   function track(value: string, axis: "inline" | "block") {
     if (value === "fill") return "minmax(0, 1fr)";
     if (axis === "block") return "minmax(0, max-content)";
-    if (value === "compact") return `minmax(0, ${uiTokens.layout.gridNormal})`;
-    return `fit-content(${uiTokens.layout.gridWide})`;
+    if (value === "compact") return `minmax(0, ${layoutTokens.gridNormal})`;
+    return `fit-content(${layoutTokens.gridWide})`;
   }
   function paint() {
     grid.style.gap = gapValue(layout.gap);
@@ -275,7 +285,7 @@ export function mountRegionLayout(
       (total, column) =>
         total +
         dimension(
-          column === "fill" ? uiTokens.layout.gridWide.name : uiTokens.layout.gridCompact.name,
+          column === "fill" ? layoutTokens.gridWide.name : layoutTokens.gridCompact.name,
           column === "fill" ? 320 : 160,
         ),
       0,
@@ -285,10 +295,10 @@ export function mountRegionLayout(
         ? 0
         : dimension(
             layout.gap === "group"
-              ? uiTokens.space.group.name
+              ? layoutTokens.spaceGroup.name
               : layout.gap === "panel"
-                ? uiTokens.space.panel.name
-                : uiTokens.space.section.name,
+                ? layoutTokens.spacePanel.name
+                : layoutTokens.spaceSection.name,
             20,
           );
     const next = columns.length > 1 && root.clientWidth < minimum + gap * (columns.length - 1);

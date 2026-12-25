@@ -56,12 +56,12 @@ test("inlines only module-scope option calls when local bindings shadow an impor
     'import { demoOptions as options } from "./demo.options.js";',
     'export const top = options.attribute("tone");',
     'export const fromParameter = (options) => css`${options.attribute("tone")}`;',
-    'export const fromBlock = (() => {',
-    '  if (enabled) {',
-    '    const options = localOptions;',
+    "export const fromBlock = (() => {",
+    "  if (enabled) {",
+    "    const options = localOptions;",
     '    return css`${options.when({ size: "small" })} ${options.attribute("tone")}`;',
-    '  }',
-    '})();',
+    "  }",
+    "})();",
   ].join("\n");
   const result = await inlineStaticOptionsCalls("fixture.js", source, async () => fakeOptions);
   expect(result).toBe(

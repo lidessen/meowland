@@ -399,10 +399,7 @@ export async function inlineStaticOptionsCalls(
     return true;
   });
   if (!edits.length && !attributeEdits.length) return source;
-  return pruneUnusedOptionImports(
-    applyEdits(updated, attributeEdits),
-    new Set(optionsMap.keys()),
-  );
+  return pruneUnusedOptionImports(applyEdits(updated, attributeEdits), new Set(optionsMap.keys()));
 }
 
 function findUiTokensLocal(program: AstNode): string | undefined {

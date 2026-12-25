@@ -65,8 +65,10 @@ function createCatalog() {
     p: spaceDecl("p", "padding"),
     px: spaceDecl("px", "padding-inline"),
     py: spaceDecl("py", "padding-block"),
-    gap: group("gap", ["group", "section", "panel", "prose"] as const, (key) =>
-      `gap:${uiTokens.space[key]};`,
+    gap: group(
+      "gap",
+      ["group", "section", "panel", "prose"] as const,
+      (key) => `gap:${uiTokens.space[key]};`,
     ),
     bg: mapGroup(
       "bg",
@@ -116,39 +118,36 @@ function createCatalog() {
       },
       (token) => `color:${token};`,
     ),
-    radius: group("radius", ["xs", "sm", "md", "lg", "xl", "xxl", "full"] as const, (key) =>
-      `border-radius:${radius[key]};`,
+    radius: group(
+      "radius",
+      ["xs", "sm", "md", "lg", "xl", "xxl", "full"] as const,
+      (key) => `border-radius:${radius[key]};`,
     ),
-    text: mapGroup(
-      "text",
-      {
-        eyebrow: `color:${ink.tertiary};font:${type.weight.medium} ${type.micro}/${type.line.micro} ${type.sans};letter-spacing:${type.trackingCaps};text-transform:uppercase;`,
-        caption: `color:${ink.secondary};font:${type.weight.regular} ${type.caption}/${type.line.caption} ${type.sans};`,
-        label: `color:${ink.primary};font:${type.weight.medium} ${type.label}/${type.line.label} ${type.sans};`,
-        body: `color:${ink.primary};font:${type.weight.regular} ${type.body}/${type.leading} ${type.sans};`,
-        secondary: `color:${ink.secondary};font:${type.weight.regular} ${type.body}/${type.leading} ${type.sans};`,
-        reading: `color:${ink.primary};font:${type.weight.regular} ${type.readingSize}/${type.line.reading} ${type.reading};`,
-        title: `color:${ink.primary};font:${type.weight.display} ${type.title}/${type.line.title} ${type.display};letter-spacing:${type.trackingTight};`,
-        heading: `color:${ink.primary};font:${type.weight.display} ${type.heading}/${type.line.heading} ${type.display};letter-spacing:${type.trackingTight};`,
-        pageTitle: `color:${ink.primary};font:${type.weight.display} ${type.pageTitle}/${type.line.pageTitle} ${type.display};letter-spacing:${type.trackingTight};`,
-      },
-    ),
-    surface: mapGroup(
-      "surface",
-      {
-        canvas: `background:${surface.canvas};color:${ink.primary};`,
-        raised: `border:${line.raisedWidth} solid ${line.edge};border-radius:${radius.card};background:${surface.raised};box-shadow:${shadow.raised};color:${ink.primary};--meowtail-focus-halo:${surface.raised};`,
-        overlay: `border:0;border-radius:${radius.overlay};background:${surface.overlay};box-shadow:${shadow.float};color:${ink.primary};--meowtail-focus-halo:${surface.overlay};`,
-        fill: `border:0;border-radius:${radius.lg};background:${surface.fill};box-shadow:none;color:${ink.primary};`,
-        // Chrome floating over scrolling content: translucent over a blur, solid where the blur is
-        // unavailable or the reader asks for less transparency.
-        glass: `border:${line.raisedWidth} solid ${line.edge};border-radius:${radius.overlay};background:${surface.overlay};box-shadow:${shadow.dock};color:${ink.primary};--meowtail-focus-halo:${surface.overlay};@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){background:${surface.glass};-webkit-backdrop-filter:${uiTokens.effect.backdrop};backdrop-filter:${uiTokens.effect.backdrop}}@media (prefers-reduced-transparency:reduce){background:${surface.overlay};-webkit-backdrop-filter:none;backdrop-filter:none}`,
-      },
-    ),
+    text: mapGroup("text", {
+      eyebrow: `color:${ink.tertiary};font:${type.weight.medium} ${type.micro}/${type.line.micro} ${type.sans};letter-spacing:${type.trackingCaps};text-transform:uppercase;`,
+      caption: `color:${ink.secondary};font:${type.weight.regular} ${type.caption}/${type.line.caption} ${type.sans};`,
+      label: `color:${ink.primary};font:${type.weight.medium} ${type.label}/${type.line.label} ${type.sans};`,
+      body: `color:${ink.primary};font:${type.weight.regular} ${type.body}/${type.leading} ${type.sans};`,
+      secondary: `color:${ink.secondary};font:${type.weight.regular} ${type.body}/${type.leading} ${type.sans};`,
+      reading: `color:${ink.primary};font:${type.weight.regular} ${type.readingSize}/${type.line.reading} ${type.reading};`,
+      title: `color:${ink.primary};font:${type.weight.display} ${type.title}/${type.line.title} ${type.display};letter-spacing:${type.trackingTight};`,
+      heading: `color:${ink.primary};font:${type.weight.display} ${type.heading}/${type.line.heading} ${type.display};letter-spacing:${type.trackingTight};`,
+      pageTitle: `color:${ink.primary};font:${type.weight.display} ${type.pageTitle}/${type.line.pageTitle} ${type.display};letter-spacing:${type.trackingTight};`,
+    }),
+    surface: mapGroup("surface", {
+      canvas: `background:${surface.canvas};color:${ink.primary};`,
+      raised: `border:${line.raisedWidth} solid ${line.edge};border-radius:${radius.card};background:${surface.raised};box-shadow:${shadow.raised};color:${ink.primary};--meowtail-focus-halo:${surface.raised};`,
+      overlay: `border:0;border-radius:${radius.overlay};background:${surface.overlay};box-shadow:${shadow.float};color:${ink.primary};--meowtail-focus-halo:${surface.overlay};`,
+      fill: `border:0;border-radius:${radius.lg};background:${surface.fill};box-shadow:none;color:${ink.primary};`,
+      // Chrome floating over scrolling content: translucent over a blur, solid where the blur is
+      // unavailable or the reader asks for less transparency.
+      glass: `border:${line.raisedWidth} solid ${line.edge};border-radius:${radius.overlay};background:${surface.overlay};box-shadow:${shadow.dock};color:${ink.primary};--meowtail-focus-halo:${surface.overlay};@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){background:${surface.glass};-webkit-backdrop-filter:${uiTokens.effect.backdrop};backdrop-filter:${uiTokens.effect.backdrop}}@media (prefers-reduced-transparency:reduce){background:${surface.overlay};-webkit-backdrop-filter:none;backdrop-filter:none}`,
+    }),
     focus: group(
       "focus",
       ["ring", "inset"] as const,
-      (key) => `outline:2px solid ${state.focus};outline-offset:${key === "inset" ? "-2px" : "2px"};`,
+      (key) =>
+        `outline:2px solid ${state.focus};outline-offset:${key === "inset" ? "-2px" : "2px"};`,
     ),
     interactive: group(
       "interactive",

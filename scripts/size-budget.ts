@@ -5,7 +5,8 @@ import meowtail from "../packages/meowtail/package.json";
 import budget from "../packages/meowtail/size-budget.json";
 
 /**
- * Checks the gzip size of each public Meowtail entry and of a few small consumers.
+ * Checks the gzip size of each public Meowtail entry, two minimal consumers, and four
+ * representative consumer fixture files (`packages/meowtail/tests/fixtures/size-budget/*.tsx`).
  *
  * Each target is bundled for the browser with code splitting, the way an app bundler serves it.
  * `initial` is what loads with the import: the entry chunk and every chunk it imports statically.
@@ -95,12 +96,38 @@ const consumers: Record<string, string> = {
     `export { applyTheme, mountStyles } from ${resolveFrom("meowcss/web")};`,
   ].join("\n"),
 };
-const targets: [name: string, source: string | null][] = [
-  ...Object.keys(meowtail.exports).map((entry): [string, string | null] => {
+/** Type-checked, runtime-tested consumer fixture files using public package imports. */
+const consumerFixtures: Record<string, string> = {
+  "consumer:form": resolve(root, "packages/meowtail/tests/fixtures/size-budget/form.tsx"),
+  "consumer:dashboard": resolve(root, "packages/meowtail/tests/fixtures/size-budget/dashboard.tsx"),
+  "consumer:agent-session": resolve(
+    root,
+    "packages/meowtail/tests/fixtures/size-budget/agent-session.tsx",
+  ),
+  "consumer:desktop": resolve(root, "packages/meowtail/tests/fixtures/size-budget/desktop.tsx"),
+};
+type TargetInput =
+  | { kind: "json" }
+  | { kind: "inline"; source: string }
+  | { kind: "file"; path: string };
+const targets: [name: string, input: TargetInput][] = [
+  ...Object.keys(meowtail.exports).map((entry): [string, TargetInput] => {
     const name = entry === "." ? "meowtail" : `meowtail${entry.slice(1)}`;
-    return [name, name.endsWith(".json") ? null : `export * from ${resolveFrom(name)};`];
+    return [
+      name,
+      name.endsWith(".json")
+        ? { kind: "json" }
+        : { kind: "inline", source: `export * from ${resolveFrom(name)};` },
+    ];
   }),
-  ...Object.entries(consumers),
+  ...Object.entries(consumers).map(([name, source]): [string, TargetInput] => [
+    name,
+    { kind: "inline", source },
+  ]),
+  ...Object.entries(consumerFixtures).map(([name, path]): [string, TargetInput] => [
+    name,
+    { kind: "file", path },
+  ]),
 ];
 
 type Limit = { initial: number; lazy?: number };
@@ -156,14 +183,21 @@ function buildBucket(
 }
 
 async function bundleSizes(
-  source: string,
+  input: { kind: "inline"; source: string } | { kind: "file"; path: string },
   includeAttribution: boolean,
 ): Promise<{ initial: number; lazy: number; attribution?: BundleAttribution }> {
   const directory = await mkdtemp(join(tmpdir(), "meowtail-size-"));
   try {
-    await writeFile(join(directory, "consumer.ts"), source + "\n");
+    const entrypoint =
+      input.kind === "file"
+        ? input.path
+        : await (async () => {
+            const path = join(directory, "consumer.ts");
+            await writeFile(path, input.source + "\n");
+            return path;
+          })();
     const result = await Bun.build({
-      entrypoints: [join(directory, "consumer.ts")],
+      entrypoints: [entrypoint],
       outdir: join(directory, "out"),
       target: "browser",
       format: "esm",
@@ -248,16 +282,16 @@ function printBucket(label: "initial" | "lazy", bucket: BucketAttribution, top: 
   }
 }
 
-for (const [name, source] of selectedTargets) {
+for (const [name, input] of selectedTargets) {
   let rawJsonBytes: number | undefined;
   const sizes: { initial: number; lazy: number; attribution?: BundleAttribution } =
-    source === null
+    input.kind === "json"
       ? await (async () => {
           const bytes = await Bun.file(Bun.resolveSync(name, root)).arrayBuffer();
           rawJsonBytes = bytes.byteLength;
           return { initial: gzip(bytes), lazy: 0 };
         })()
-      : await bundleSizes(source, attribute);
+      : await bundleSizes(input, attribute);
   if (measure) {
     console.log(`${name} initial ${sizes.initial} lazy ${sizes.lazy}`);
   } else {

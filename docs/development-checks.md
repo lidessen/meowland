@@ -1,12 +1,30 @@
 # Development checks
 
 After building, run `bun scripts/size-budget.ts` to check the gzip budgets for every public
-Meowtail entry and for two small consumers: `Button` alone, and `Button` with the core theme from
-`defineMeowtailTheme()` mounted. Each target is bundled with code splitting. `initial` is what loads with the import;
-`lazy` is what loads only behind a dynamic `import()`, such as syntax grammars and the diagram
-renderer. Run it with `--measure` to print the sizes without enforcing the limits in
-`packages/meowtail/size-budget.json`. The budget file holds the limits; take current sizes from a
-`--measure` run rather than from this page.
+Meowtail entry, two minimal consumers (`consumer:Button` and `consumer:Button+core theme`), and
+four type-checked, runtime-tested consumer fixture files under
+`packages/meowtail/tests/fixtures/size-budget/`:
+
+- `consumer:form` (`form.tsx`): settings form with `Card`, `Form`, `Fieldset`, `Field`, `Input`,
+  `Select`, `Textarea`, `Checkbox`, `Switch`, and `FormActions`.
+- `consumer:dashboard` (`dashboard.tsx`): product dashboard with `PageFrame`, `PageHeader`, `Grid`,
+  `Stat`, `Chart`, `Status`, and `Table`.
+- `consumer:agent-session` (`agent-session.tsx`): agent session with `ChatFrame`, `ChatHeader`,
+  `ChatStatus`, `AssistantView`, and `chatStyles` (syntax grammars load lazily).
+- `consumer:desktop` (`desktop.tsx`): desktop shell with `WindowTitleBar`, `SidebarProvider`,
+  `Sidebar`, `Command`/`CommandTrigger`, `SearchInput`, `Menu`, `AppBar`, `Drawer`, `PageFrame`,
+  and `ToastRegion`.
+
+Each fixture imports through public package exports, mounts and tears down the full theme and Web
+lifecycle, and is verified by `packages/meowtail/tests/unit/size-budget-consumers.test.ts`. Each
+target is bundled with code splitting. `initial` is what loads with the import; `lazy` is what loads
+only behind a dynamic `import()`, such as syntax grammars and the diagram renderer. Run it with
+`--measure` to print the sizes without enforcing the limits in `packages/meowtail/size-budget.json`,
+or pass `--attribute` (with optional `--entry <name>` and `--top <n>`) to inspect minified,
+un-gzipped per-module attribution. The budget file holds the limits; take current sizes from a
+`--measure` run rather than from this page. The four representative consumer budgets were baselined
+on commit `af7459d9` with Bun 1.5.0 (~2% margin on `initial`; `consumer:agent-session` shares the
+existing `lazy` limit with `meowtail/chat`).
 
 The build compacts the CSS inside every `css` template of the emitted JavaScript (comments,
 indentation and spaces beside `{`, `}`, `;` and `,`), so source comments in style files cost

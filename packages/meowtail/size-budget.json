@@ -44,6 +44,19 @@
     },
     "consumer:Button+core theme": {
       "initial": 59000
+    },
+    "consumer:form": {
+      "initial": 94000
+    },
+    "consumer:dashboard": {
+      "initial": 83000
+    },
+    "consumer:agent-session": {
+      "initial": 147000,
+      "lazy": 183000
+    },
+    "consumer:desktop": {
+      "initial": 100500
     }
   }
 }

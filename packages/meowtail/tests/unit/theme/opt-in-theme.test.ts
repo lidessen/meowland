@@ -7,8 +7,10 @@ import { css } from "meowcss/meowjsx";
 import {
   assembleMeowtailTheme,
   buttonStyleGroup,
+  cardStyleGroup,
   chatStyles,
   createMeowtailPreset,
+  dataDisplayStyleGroup,
   defineMeowtailTheme,
   doodlePreset,
   doodleUiTokenValues,
@@ -17,13 +19,16 @@ import {
   irisUiTokenValues,
   journalPreset,
   journalUiTokenValues,
+  layoutStyleGroup,
   meowPreset,
   ottrPreset,
+  pageShellStyleGroup,
   pinePreset,
   standardAuditRules,
   standardFoundationStyles,
   standardOptions,
   standardPreset,
+  statusStyleGroup,
   tableStyleGroup,
   uiTokens,
   utilityStyles,
@@ -32,17 +37,27 @@ import {
 } from "../../../src/theme";
 import { alertStyles } from "../../../src/theme/components/alert.styles";
 import { buttonStyles } from "../../../src/theme/components/button.styles";
+import { cardStyles } from "../../../src/theme/components/card.styles";
+import { chartStyles } from "../../../src/theme/components/chart.styles";
 import { checkboxSwitchStyles } from "../../../src/theme/components/checkbox-switch.styles";
 import { fieldStyles } from "../../../src/theme/components/field.styles";
 import { fieldsetStyles } from "../../../src/theme/components/fieldset.styles";
 import { formStyles } from "../../../src/theme/components/form.styles";
+import { layoutStyles } from "../../../src/theme/components/layout.styles";
 import { nativeInputStyles } from "../../../src/theme/components/native-input.styles";
+import { pageFrameStyles } from "../../../src/theme/components/page-frame.styles";
+import { pageHeaderStyles } from "../../../src/theme/components/page-header.styles";
 import { radioGroupStyles } from "../../../src/theme/components/radio-group.styles";
 import { selectStyles } from "../../../src/theme/components/select.styles";
+import { statStyles } from "../../../src/theme/components/stat.styles";
+import { statusDotStyles } from "../../../src/theme/components/status-dot.styles";
+import { statusStyles } from "../../../src/theme/components/status.styles";
 import { tableStyles } from "../../../src/theme/components/table.styles";
 import { cornerShapeStyles, baseStyles } from "../../../src/theme/base.styles";
 import { actionRowStyles } from "../../../src/theme/shared/action-row.styles";
+import { chartTokens } from "../../../src/theme/shared/chart.tokens";
 import { fieldSurfaceStyles } from "../../../src/theme/shared/field-surface.styles";
+import { stateBadgeStyles } from "../../../src/theme/shared/state-badge.styles";
 import { alertTokens } from "../../../src/theme/shared/alert.tokens";
 import { chatTokens } from "../../../src/theme/chat/tokens";
 import { defineTokens } from "meowcss";
@@ -205,7 +220,16 @@ describe("opt-in theme assembly", () => {
   test("preserves exact canonical cascade order regardless of group order", () => {
     const full = defineMeowtailTheme({ families: [chatStyles] }).cssText;
     const optIn = assembleMeowtailTheme({
-      groups: [formStyleGroup, tableStyleGroup, buttonStyleGroup],
+      groups: [
+        pageShellStyleGroup,
+        dataDisplayStyleGroup,
+        cardStyleGroup,
+        formStyleGroup,
+        statusStyleGroup,
+        layoutStyleGroup,
+        tableStyleGroup,
+        buttonStyleGroup,
+      ],
       families: [chatStyles],
     }).cssText;
 
@@ -213,17 +237,26 @@ describe("opt-in theme assembly", () => {
       standardFoundationStyles,
       cornerShapeStyles,
       fieldSurfaceStyles,
+      statusDotStyles,
+      statusStyles,
+      pageHeaderStyles,
       tableStyles,
       buttonStyles,
       nativeInputStyles,
       fieldStyles,
       checkboxSwitchStyles,
+      statStyles,
+      chartStyles,
       formStyles,
       alertStyles,
+      layoutStyles,
+      pageFrameStyles,
+      cardStyles,
       fieldsetStyles,
       radioGroupStyles,
       selectStyles,
       ...chatStyles.components,
+      stateBadgeStyles,
       actionRowStyles,
       ...chatStyles.shared,
       ...chatStyles.composites,
@@ -241,6 +274,23 @@ describe("opt-in theme assembly", () => {
       lastFull = fullAt;
       lastOptIn = optInAt;
     }
+
+    // Extra token sets emit identically to defineMeowtailTheme (order and scheme branches).
+    for (const name of [
+      chatTokens.fontBody.name,
+      alertTokens.accent.name,
+      chartTokens.series1.name,
+    ]) {
+      expect(optIn).toContain(`${name}:`);
+      expect(countOccurrences(optIn, `${name}:`)).toBe(countOccurrences(full, `${name}:`));
+    }
+    const tokenDeclarations = (cssText: string, prefix: string) =>
+      cssText
+        .split("\n")
+        .map((line) => line.trim())
+        .filter((line) => line.startsWith(prefix));
+    expect(tokenDeclarations(optIn, "--chart-")).toEqual(tokenDeclarations(full, "--chart-"));
+    expect(tokenDeclarations(optIn, "--alert-")).toEqual(tokenDeclarations(full, "--alert-"));
   });
 
   test("deduplicates shared fragments and tokens by reference across groups", () => {
@@ -250,41 +300,131 @@ describe("opt-in theme assembly", () => {
         { order: 0, style: standardFoundationStyles },
         { order: 42, style: buttonStyles },
         { order: 56, style: checkboxSwitchStyles },
+        { order: 81, style: layoutStyles },
       ],
-      shared: [{ order: 1, style: actionRowStyles }],
-      tokens: [{ order: 1, token: alertTokens }],
+      shared: [
+        { order: 0, style: stateBadgeStyles },
+        { order: 1, style: actionRowStyles },
+      ],
+      tokens: [
+        { order: 1, token: alertTokens },
+        { order: 3, token: chartTokens },
+      ],
     };
 
     const optIn = assembleMeowtailTheme({
-      groups: [buttonStyleGroup, formStyleGroup, tableStyleGroup, duplicateGroup],
+      groups: [
+        buttonStyleGroup,
+        layoutStyleGroup,
+        cardStyleGroup,
+        pageShellStyleGroup,
+        statusStyleGroup,
+        formStyleGroup,
+        tableStyleGroup,
+        dataDisplayStyleGroup,
+        duplicateGroup,
+      ],
       families: [chatStyles],
-      tokens: [alertTokens, hostToken, hostToken],
+      tokens: [alertTokens, chartTokens, hostToken, hostToken],
     });
 
     for (const fragment of [
       standardFoundationStyles,
       cornerShapeStyles,
       fieldSurfaceStyles,
+      statusDotStyles,
+      statusStyles,
+      pageHeaderStyles,
       tableStyles,
       buttonStyles,
       nativeInputStyles,
       fieldStyles,
       checkboxSwitchStyles,
+      statStyles,
+      chartStyles,
       formStyles,
       alertStyles,
+      layoutStyles,
+      pageFrameStyles,
+      cardStyles,
       fieldsetStyles,
       radioGroupStyles,
       selectStyles,
+      stateBadgeStyles,
       actionRowStyles,
       baseStyles,
       utilityStyles,
     ]) {
       expect(countOccurrences(optIn.cssText, fragment.text)).toBe(1);
     }
-    // alertTokens.accent has 5 conditional tone branches (neutral, info, success, warning, danger).
+    // alertTokens.accent has 5 conditional tone branches; chartTokens.series1 has 4 light/dark/auto branches.
     expect(countOccurrences(optIn.cssText, `${alertTokens.accent.name}:`)).toBe(5);
+    expect(countOccurrences(optIn.cssText, `${chartTokens.series1.name}:`)).toBe(4);
     expect(countOccurrences(optIn.cssText, `${chatTokens.fontBody.name}:`)).toBe(1);
     expect(countOccurrences(optIn.cssText, `${hostToken.accent.name}:`)).toBe(1);
+  });
+
+  test("assembles complete composable form and data-display page themes cleanly", () => {
+    const formTheme = assembleMeowtailTheme({
+      groups: [formStyleGroup, layoutStyleGroup, cardStyleGroup],
+    });
+    for (const fragment of [
+      fieldSurfaceStyles,
+      buttonStyles,
+      nativeInputStyles,
+      fieldStyles,
+      checkboxSwitchStyles,
+      formStyles,
+      alertStyles,
+      layoutStyles,
+      cardStyles,
+      fieldsetStyles,
+      radioGroupStyles,
+      selectStyles,
+      actionRowStyles,
+    ]) {
+      expect(formTheme.cssText).toContain(fragment.text);
+    }
+    expect(formTheme.cssText).toContain(alertTokens.accent.name);
+    expect(formTheme.cssText).not.toContain(chartTokens.series1.name);
+    expect(formTheme.cssText).not.toContain('data-slot="chart"');
+    expect(formTheme.cssText).not.toContain('data-slot="table"');
+    expect(formTheme.cssText).not.toContain('data-slot="page-frame"');
+    expect(formTheme.cssText).not.toContain('data-slot="status"');
+    expect(auditCSS(formTheme.cssText, standardAuditRules)).toEqual([]);
+
+    const reportPageTheme = assembleMeowtailTheme({
+      groups: [
+        buttonStyleGroup,
+        pageShellStyleGroup,
+        cardStyleGroup,
+        statusStyleGroup,
+        dataDisplayStyleGroup,
+      ],
+    });
+    for (const fragment of [
+      statusDotStyles,
+      statusStyles,
+      pageHeaderStyles,
+      tableStyles,
+      buttonStyles,
+      checkboxSwitchStyles,
+      statStyles,
+      chartStyles,
+      layoutStyles,
+      pageFrameStyles,
+      cardStyles,
+      stateBadgeStyles,
+      actionRowStyles,
+    ]) {
+      expect(reportPageTheme.cssText).toContain(fragment.text);
+    }
+    expect(reportPageTheme.cssText).toContain(chartTokens.series1.name);
+    expect(reportPageTheme.cssText).not.toContain(alertTokens.accent.name);
+    expect(reportPageTheme.cssText).not.toContain('data-slot="form"');
+    expect(reportPageTheme.cssText).not.toContain('data-slot="select"');
+    expect(reportPageTheme.cssText).not.toContain('data-slot="dialog"');
+    expect(auditCSS(reportPageTheme.cssText, standardAuditRules)).toEqual([]);
   });
 
   test("supports chatStyles family and host styles between components and utilities", () => {

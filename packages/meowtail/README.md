@@ -978,24 +978,45 @@ visual class names. See TypeScript tokens and parameterized configuration (histo
 #### Opt-in tree-shakeable assembly
 
 When an app only renders a subset of components, use `assembleMeowtailTheme` with static style
-groups (`buttonStyleGroup`, `formStyleGroup`, `tableStyleGroup`). The assembler automatically
-includes the shared theme shell (foundation, corner shape, base rules, responsive type and
-utilities), deduplicates shared fragments and tokens by reference, and keeps the canonical
+groups (`buttonStyleGroup`, `layoutStyleGroup`, `cardStyleGroup`, `pageShellStyleGroup`,
+`statusStyleGroup`, `tableStyleGroup`, `dataDisplayStyleGroup`, `formStyleGroup`). The assembler
+automatically includes the shared theme shell (foundation, corner shape, base rules, responsive type
+and utilities), deduplicates shared fragments and tokens by reference, and keeps the canonical
 `defineMeowtailTheme` cascade order without pulling in unused component styles, presets or token
 sets.
 
 ```ts
-import { assembleMeowtailTheme, buttonStyleGroup } from "meowtail/theme";
+import {
+  assembleMeowtailTheme,
+  buttonStyleGroup,
+  cardStyleGroup,
+  dataDisplayStyleGroup,
+  pageShellStyleGroup,
+  statusStyleGroup,
+} from "meowtail/theme";
 
-export const theme = assembleMeowtailTheme({ groups: [buttonStyleGroup] });
+export const theme = assembleMeowtailTheme({
+  groups: [
+    buttonStyleGroup,
+    pageShellStyleGroup,
+    cardStyleGroup,
+    statusStyleGroup,
+    dataDisplayStyleGroup,
+  ],
+});
 ```
 
 Pass `preset` (any of the 7 built-in presets, or `createMeowtailPreset({ ... })` for recipe axis
 overrides), `families: [chatStyles]`, `tokens` and host `styles` the same way as
-`defineMeowtailTheme`. `formStyleGroup` carries `Form` and the core form controls (`Field`,
-`Fieldset`, `Input`, `Textarea`, `NativeSelect`, `Select`, `Checkbox`, `Switch`, `RadioGroup`) plus
-their `Button`, `ActionRow`, `Alert` (`alertTokens`) and `fieldSurfaceStyles` dependencies.
-`tableStyleGroup` includes `Checkbox` styles for selectable rows.
+`defineMeowtailTheme`. `layoutStyleGroup` covers `Stack`, `Inline`, `Grid` and `Container`;
+`cardStyleGroup` adds `Card` and its parts with shared `actionRowStyles` for `CardFooter`;
+`pageShellStyleGroup` covers `PageFrame`, `PageHeader` and the layout primitives;
+`statusStyleGroup` covers `Status` and `StatusDot` with shared `stateBadgeStyles`;
+`tableStyleGroup` includes `Checkbox` styles for selectable rows; `dataDisplayStyleGroup` covers
+`Stat`, `Chart` (`chartTokens`) and `Table` (with `Checkbox` for `Chart`'s data view and selectable
+rows); and `formStyleGroup` carries `Form` and the core form controls (`Field`, `Fieldset`, `Input`,
+`Textarea`, `NativeSelect`, `Select`, `Checkbox`, `Switch`, `RadioGroup`) plus their `Button`,
+`ActionRow`, `Alert` (`alertTokens`) and `fieldSurfaceStyles` dependencies.
 
 ### Journal theme
 
@@ -1384,7 +1405,8 @@ original function in the view.
 - `src/theme/base.styles.ts` and the `*.styles.ts` files under `components/chat/icons/shared`: CSS templates written by responsibility;
   highlight-specific tokens live in `shared/code-highlight.tokens.ts`.
 - `src/theme/assemble.ts` and `src/theme/groups.ts`: `assembleMeowtailTheme` and the static opt-in
-  style groups (`buttonStyleGroup`, `formStyleGroup`, `tableStyleGroup`).
+  style groups (`buttonStyleGroup`, `layoutStyleGroup`, `cardStyleGroup`, `pageShellStyleGroup`,
+  `statusStyleGroup`, `tableStyleGroup`, `dataDisplayStyleGroup`, `formStyleGroup`).
 - `src/theme/index.ts`: `defineMeowtailTheme`, the presets, the core fragment order and the public
   theme exports; `src/theme/chat/family.ts` is the chat family and `src/theme/families.ts` names the
   components it paints.

@@ -1,5 +1,5 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   blockEnd,
@@ -59,6 +59,67 @@ function strings(source: string): string[] {
   return [...source.matchAll(/["']([^"']+)["']/g)].map((match) => match[1]!);
 }
 
+function parseImportSpecifiers(list: string): [local: string, original: string][] {
+  const result: [string, string][] = [];
+  for (const item of list.split(",")) {
+    const spec = /^(?!type\s)(\w+)(?:\s+as\s+(\w+))?$/.exec(item.trim());
+    if (spec) result.push([spec[2] ?? spec[1]!, spec[1]!]);
+  }
+  return result;
+}
+
+function extractBehaviorImports(source: string): Map<string, string> {
+  const imported = new Map<string, string>();
+  for (const match of source.matchAll(
+    /import\s*\{([^}]+)\}\s*from\s*["'][^"']*\bbehaviors(?:\/[^"']*)?["']/g,
+  )) {
+    for (const [local, original] of parseImportSpecifiers(match[1]!)) imported.set(local, original);
+  }
+  return imported;
+}
+
+function resolveRelativeSource(
+  fromFile: string,
+  specifier: string,
+  files: Map<string, string>,
+): string | undefined {
+  if (!specifier.startsWith(".")) return undefined;
+  const base = resolve(dirname(fromFile), specifier);
+  for (const candidate of [
+    base,
+    `${base}.ts`,
+    `${base}.tsx`,
+    join(base, "index.ts"),
+    join(base, "index.tsx"),
+  ]) {
+    if (files.has(candidate)) return candidate;
+  }
+  return undefined;
+}
+
+function declaredBehaviorsByExport(source: string, file: string): Map<string, string[]> {
+  const declared = new Map<string, string[]>();
+  const moduleBehaviors = new Set(extractBehaviorImports(source).values());
+  for (const match of source.matchAll(
+    /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export\s+(?:function|const)\s+([\w$]+)\b/g,
+  )) {
+    const tag = /@behaviors\s+([^\r\n]+)/.exec(match[1]!);
+    if (!tag) continue;
+    const symbol = match[2]!;
+    const names = tag[1]!.split(",").map((name) => name.trim());
+    if (!names.length || names.some((name) => !/^\w+$/.test(name)))
+      throw new Error(`Invalid @behaviors declaration on ${symbol} in ${file}: ${tag[1]!.trim()}`);
+    for (const name of names) {
+      if (!moduleBehaviors.has(name))
+        throw new Error(
+          `Invalid @behaviors declaration on ${symbol} in ${file}: ${name} is not imported from behaviors`,
+        );
+    }
+    declared.set(symbol, names);
+  }
+  return declared;
+}
+
 export async function buildComponentManifest(rootDir: string): Promise<ComponentEntry[]> {
   const root = resolve(rootDir);
   const sourceRoot = join(root, "packages/meowtail/src");
@@ -80,9 +141,19 @@ export async function buildComponentManifest(rootDir: string): Promise<Component
       text: await readFile(file, "utf8"),
     })),
   );
-  const metadata = new Map<string, { value: string; source: string }>();
+  const sourceMap = new Map(sources.map(({ file, text }) => [file, text]));
+  const helperBehaviors = new Map<string, Map<string, string[]>>();
+  const getHelperBehaviors = (file: string) => {
+    let cached = helperBehaviors.get(file);
+    if (!cached) {
+      cached = declaredBehaviorsByExport(sourceMap.get(file)!, file);
+      helperBehaviors.set(file, cached);
+    }
+    return cached;
+  };
+  const metadata = new Map<string, { value: string; source: string; file: string }>();
   const optionDefs = new Map<string, string>();
-  for (const { text } of sources) {
+  for (const { file, text } of sources) {
     for (const match of text.matchAll(/\b([\w$]+)\.meta\s*=\s*(\{|[\w$]+(?:\.meta)?\b)/g)) {
       const value = match[2]!;
       const constant =
@@ -97,6 +168,7 @@ export async function buildComponentManifest(rootDir: string): Promise<Component
               ? objectAfter(text, constant.index + constant[0].length - 1)
               : value,
         source: text,
+        file,
       });
     }
     for (const match of text.matchAll(
@@ -156,16 +228,20 @@ export async function buildComponentManifest(rootDir: string): Promise<Component
         };
       }
     }
-    const source =
-      sources.find(({ text }) => new RegExp(`\\b(?:function|const)\\s+${symbol}\\b`).test(text))
-        ?.text ?? meta.source;
-    const imported = new Map<string, string>();
-    for (const match of source.matchAll(
-      /import\s*\{([^}]+)\}\s*from\s*["'][^"']*\bbehaviors(?:\/[^"']*)?["']/g,
-    )) {
-      for (const item of match[1]!.split(",")) {
-        const spec = /^(?!type\s)(\w+)(?:\s+as\s+(\w+))?$/.exec(item.trim());
-        if (spec) imported.set(spec[2] ?? spec[1]!, spec[1]!);
+    const sourceEntry = sources.find(({ text }) =>
+      new RegExp(`\\b(?:function|const)\\s+${symbol}\\b`).test(text),
+    ) ?? { file: meta.file, text: meta.source };
+    const source = sourceEntry.text;
+    const imported = new Map<string, string[]>();
+    for (const [local, original] of extractBehaviorImports(source)) imported.set(local, [original]);
+    for (const match of source.matchAll(/import\s*\{([^}]+)\}\s*from\s*["'](\.[^"']+)["']/g)) {
+      const target = resolveRelativeSource(sourceEntry.file, match[2]!, sourceMap);
+      if (!target) continue;
+      const declared = getHelperBehaviors(target);
+      if (!declared.size) continue;
+      for (const [local, original] of parseImportSpecifiers(match[1]!)) {
+        const names = declared.get(original);
+        if (names) imported.set(local, names);
       }
     }
     const declaration = new RegExp(`\\b(?:function|const)\\s+${symbol}\\b`).exec(source);
@@ -175,10 +251,13 @@ export async function buildComponentManifest(rootDir: string): Promise<Component
       rest.slice(1),
     );
     const componentSource = end ? rest.slice(0, end.index + 1) : rest;
-    const behaviors = [...imported]
-      .filter(([local]) => new RegExp(`\\b${local}\\b`).test(componentSource))
-      .map(([, original]) => original)
-      .sort();
+    const behaviors = [
+      ...new Set(
+        [...imported]
+          .filter(([local]) => new RegExp(`\\b${local}\\b`).test(componentSource))
+          .flatMap(([, names]) => names),
+      ),
+    ].sort();
     const doc = docs.get(symbol);
     let props = doc?.props ?? [];
     if (!props.length && declaration) {

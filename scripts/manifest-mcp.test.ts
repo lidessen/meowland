@@ -35,9 +35,17 @@ describe("component manifest", () => {
     expect(sources.options.variant).toEqual({ values: ["list", "disclosure"], default: "list" });
     expect(sources.props.find((prop) => prop.name === "items")?.optional).toBe(false);
     const choice = entries.find((entry) => entry.name === "select")!;
-    expect(choice.behaviors).toContain("createListbox");
+    expect(choice.behaviors).toEqual(["createListbox", "isTypeaheadKey", "uniqueListboxItems"]);
     expect(choice.props.find((prop) => prop.name === "value")?.liveness).toBe("signal");
     expect(choice.examples).toContain("choice-select-grouped");
+    expect(entries.find((entry) => entry.name === "autocomplete")?.behaviors).toEqual([
+      "createListbox",
+      "uniqueListboxItems",
+    ]);
+    expect(entries.find((entry) => entry.name === "combobox")?.behaviors).toEqual([
+      "createListbox",
+      "uniqueListboxItems",
+    ]);
     expect(entries.find((entry) => entry.name === "button")?.options.variant).toEqual({
       values: ["solid", "soft", "outline", "quiet"],
       default: "solid",

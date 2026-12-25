@@ -77,7 +77,10 @@ export function focusPickerControl(element: HTMLElement | null, disabled: boolea
   return activeElementInRoot(element) === element;
 }
 
-/** Deduplicates picker records by value and tracks unique rendered option elements. */
+/**
+ * Deduplicates picker records by value and tracks unique rendered option elements.
+ * @behaviors uniqueListboxItems
+ */
 export function createPickerItemRegistry<T extends { value: string }>(
   name: string,
   id: string,
@@ -146,7 +149,10 @@ export interface SuggestionPickerConfig<TItem extends PickerItemRecord, TValue> 
   onItemsChange?(): void;
 }
 
-/** Shared virtual-focus listbox, keyboard, reveal, popup, and lifecycle engine for editable pickers. */
+/**
+ * Shared virtual-focus listbox, keyboard, reveal, popup, and lifecycle engine for editable pickers.
+ * @behaviors createListbox, uniqueListboxItems
+ */
 export function createSuggestionPicker<TItem extends PickerItemRecord, TValue>(
   config: SuggestionPickerConfig<TItem, TValue>,
 ) {

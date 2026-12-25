@@ -4,24 +4,28 @@ import { defineStory } from "meowbook";
 import {
   ActionRow,
   Button,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
   Chart,
+  Container,
   DeltaBar,
   Grid,
   Icon,
   Inline,
+  Item,
+  ItemContent,
+  ItemTitle,
+  ItemTrailing,
+  LayoutItem,
   NativeSelect,
   NativeSelectOption,
-  Page,
   PageHeader,
+  PageHeaderActions,
   PageHeaderCopy,
-  PageHeaderDescription,
   PageHeaderTitle,
-  PageToolbar,
+  Section,
+  SectionDescription,
+  SectionHeader,
+  SectionTitle,
+  Separator,
   Stack,
   Stat,
   StatDetail,
@@ -98,11 +102,10 @@ function deltaScale(rows: readonly ReportRow[]): { maxAbs: number; known: number
 
 function scaleBasisNote(rows: readonly ReportRow[]): string {
   const { known, missing } = deltaScale(rows);
-  if (known === 0) return "No service has a baseline on this peak day.";
-  if (missing === 0) return "Delta bars share one scale across all services on this peak day.";
-  const verb = missing === 1 ? "service has" : "services have";
-  const pronoun = missing === 1 ? "is" : "are";
-  return `Delta bars share one scale across services with a baseline; ${missing} ${verb} no baseline and ${pronoun} excluded from the scale.`;
+  if (known === 0) return "No baseline data for delta bars.";
+  if (missing === 0) return "Shared peak-day scale.";
+  const noun = missing === 1 ? "service" : "services";
+  return `Shared scale excludes ${missing} ${noun} without a baseline.`;
 }
 
 function isVisibleControl(element: HTMLElement | null | undefined): element is HTMLElement {
@@ -137,16 +140,6 @@ function CostReport({ mode }: { mode: ReportMode }) {
       : report.value.rows.find((row) => row.id === inspectedId.value),
   );
   const showingUsage = derived(() => detailRow.value !== undefined);
-  const weekStatus = derived(() => {
-    const data = report.value;
-    if (week.value === "oct-12" && stress.value) {
-      return `${data.label} · Peak day ${data.peakDate} · Higher compute baseline active`;
-    }
-    if (week.value === "oct-19" && stress.value) {
-      return `${data.label} · Peak day ${data.peakDate} · Baseline shift applies to Oct 12–18, 2026 only`;
-    }
-    return `${data.label} · Peak day ${data.peakDate}`;
-  });
 
   const openUsage = (serviceId: string, event: Event) => {
     returnTarget = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
@@ -169,21 +162,33 @@ function CostReport({ mode }: { mode: ReportMode }) {
     });
   };
 
-  const serviceButton = (row: ReportRow) => (
-    <Button
-      variant="quiet"
+  const serviceLink = (row: ReportRow) => (
+    <Item
       size="small"
-      aria-label={`${row.name}, inspect usage`}
+      density="compact"
+      render={(part) => (
+        <button
+          {...part}
+          type="button"
+          title={row.name}
+          aria-label={`${row.name}, inspect usage`}
+          onClick={(event: MouseEvent) => openUsage(row.id, event)}
+        />
+      )}
       ref={(element: HTMLElement) => {
         rowTriggers.set(row.id, element);
         return () => {
           if (rowTriggers.get(row.id) === element) rowTriggers.delete(row.id);
         };
       }}
-      onClick={(event: MouseEvent) => openUsage(row.id, event)}
     >
-      {row.name}
-    </Button>
+      <ItemContent>
+        <ItemTitle>{row.name}</ItemTitle>
+      </ItemContent>
+      <ItemTrailing>
+        <Icon name="arrow-right" size={14} />
+      </ItemTrailing>
+    </Item>
   );
 
   const serviceRows = derived<TableRow[]>(() => {
@@ -191,7 +196,7 @@ function CostReport({ mode }: { mode: ReportMode }) {
     return report.value.rows.map((row) => ({
       id: row.id,
       cells: [
-        serviceButton(row),
+        serviceLink(row),
         dollars(row.cost),
         baselineText(row.baseline),
         mode === "drivers" ? (
@@ -241,132 +246,114 @@ function CostReport({ mode }: { mode: ReportMode }) {
     </span>
   );
 
+  const baselineControls = (
+    <Stack gap="group">
+      <Separator />
+      <Inline align="center" justify="between" gap="group">
+        <Switch
+          checked={stress}
+          onCheckedChange={(next) => {
+            stress.value = next === true;
+          }}
+        >
+          <SwitchInput />
+          <SwitchTrack>
+            <SwitchThumb />
+          </SwitchTrack>
+          <SwitchLabel>Higher compute baseline</SwitchLabel>
+        </Switch>
+        <Text variant="caption" render={(part) => <span {...part} />}>
+          Applies to Oct 12–18 only.
+        </Text>
+      </Inline>
+    </Stack>
+  );
+
   return (
-    <Page width="wide">
-      <PageHeader>
-        <PageHeaderCopy>
-          <PageHeaderTitle>Cloud costs</PageHeaderTitle>
-          <PageHeaderDescription>{weekStatus}</PageHeaderDescription>
-        </PageHeaderCopy>
-      </PageHeader>
+    <Container width="page">
+      <Stack gap="panel">
+        <PageHeader>
+          <PageHeaderCopy>
+            <PageHeaderTitle>Cloud costs</PageHeaderTitle>
+          </PageHeaderCopy>
+          <PageHeaderActions>
+            <LayoutItem basis={200}>
+              <NativeSelect
+                aria-label="Week"
+                value={week}
+                onValueChange={(next) => {
+                  if (next === "oct-12" || next === "oct-19") week.value = next;
+                }}
+              >
+                {weeks.map((option) => (
+                  <NativeSelectOption value={option.value}>{option.label}</NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </LayoutItem>
+          </PageHeaderActions>
+        </PageHeader>
 
-      <PageToolbar>
-        <Inline align="center" gap="section">
-          <NativeSelect
-            aria-label="Week"
-            value={week}
-            onValueChange={(next) => {
-              if (next === "oct-12" || next === "oct-19") week.value = next;
-            }}
-          >
-            {weeks.map((option) => (
-              <NativeSelectOption value={option.value}>{option.label}</NativeSelectOption>
-            ))}
-          </NativeSelect>
-          <Switch
-            checked={stress}
-            onCheckedChange={(next) => {
-              stress.value = next === true;
-            }}
-          >
-            <SwitchInput />
-            <SwitchTrack>
-              <SwitchThumb />
-            </SwitchTrack>
-            <SwitchLabel>Higher compute baseline</SwitchLabel>
-          </Switch>
-        </Inline>
-      </PageToolbar>
+        <div hidden={showingUsage}>
+          {mode === "daily" ? (
+            <Stack gap="panel">
+              <Stat>
+                <StatLabel>Weekly total</StatLabel>
+                <StatValue>{derived(() => dollars(report.value.total))}</StatValue>
+              </Stat>
 
-      <div hidden={showingUsage}>
-        {mode === "daily" ? (
-          <Stack gap="section">
-            <Card>
-              <CardContent>
-                <Grid minColumnWidth="wide" gap="section">
-                  <Stat>
-                    <StatLabel>Weekly total</StatLabel>
-                    <StatValue>{derived(() => dollars(report.value.total))}</StatValue>
-                    <StatDetail>{derived(() => report.value.label)}</StatDetail>
-                  </Stat>
-                  <Stack gap="group" align="start">
-                    <Stat density="compact">
-                      <StatLabel>
-                        {derived(() => `Largest increase · ${report.value.peakDate}`)}
-                      </StatLabel>
-                      <StatValue>{derived(() => topDriver.value?.name ?? "No baseline")}</StatValue>
-                      <StatDetail>
-                        {derived(() => {
-                          const driver = topDriver.value;
-                          if (!driver || driver.baseline === null || driver.delta === null) {
-                            return "No service has a baseline for comparison.";
-                          }
-                          return `${signedDollars(driver.delta)} vs ${dollars(driver.baseline)} baseline`;
-                        })}
-                      </StatDetail>
-                    </Stat>
-                    {inspectButton("outline")}
-                  </Stack>
-                </Grid>
-              </CardContent>
-            </Card>
+              <Chart
+                type="bar"
+                title="Daily spend"
+                categories={categories}
+                series={dailySeries}
+                highlightIndex={peak}
+                valueLabels="all"
+                formatValue={dollars}
+                height={240}
+              />
 
-            <Card>
-              <CardContent>
-                <Chart
-                  type="bar"
-                  title="Daily spend"
-                  categories={categories}
-                  series={dailySeries}
-                  highlightIndex={peak}
-                  valueLabels="all"
-                  formatValue={dollars}
-                  height={240}
-                />
-              </CardContent>
-            </Card>
+              <Inline align="center" justify="between" gap="group">
+                <Inline align="baseline" gap="group">
+                  <Text variant="label" render={(part) => <span {...part} />}>
+                    {derived(() => topDriver.value?.name ?? "No baseline")}
+                  </Text>
+                  <Text variant="body" render={(part) => <strong {...part} />}>
+                    {derived(() => {
+                      const driver = topDriver.value;
+                      return driver && driver.delta !== null ? signedDollars(driver.delta) : "";
+                    })}
+                  </Text>
+                  <Text variant="caption" render={(part) => <span {...part} />}>
+                    {derived(() => report.value.peakDate)}
+                  </Text>
+                </Inline>
+                {inspectButton("outline")}
+              </Inline>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>Peak day by service</CardTitle>
-                <CardDescription>
-                  {derived(
-                    () =>
-                      `${report.value.peakDate} compared against each service baseline. Select a service to inspect usage.`,
-                  )}
-                </CardDescription>
-              </CardHeader>
-              <CardContent edge="shared">
-                <Table
-                  aria-label="Peak day service costs"
-                  narrow="stack"
-                  columns={[
-                    { id: "service", header: "Service", minWidth: 160 },
-                    { id: "cost", header: "Peak cost", align: "end", width: 116, minWidth: 96 },
-                    { id: "baseline", header: "Baseline", align: "end", width: 124, minWidth: 104 },
-                    { id: "delta", header: "vs baseline", align: "end", width: 124, minWidth: 104 },
-                  ]}
-                  rows={serviceRows}
-                />
-              </CardContent>
-            </Card>
-          </Stack>
-        ) : (
-          <Stack gap="section">
-            <Grid minColumnWidth="wide" gap="section">
-              <Card>
-                <CardContent>
-                  <Stack gap="section" align="start">
-                    <Text variant="eyebrow">Top driver on peak day</Text>
+              <Table
+                aria-label="Peak day service costs"
+                narrow="stack"
+                columns={[
+                  { id: "service", header: "Service", minWidth: 160 },
+                  { id: "cost", header: "Peak cost", align: "end", width: 120, minWidth: 96 },
+                  { id: "baseline", header: "Baseline", align: "end", width: 128, minWidth: 104 },
+                  { id: "delta", header: "vs baseline", align: "end", width: 128, minWidth: 104 },
+                ]}
+                rows={serviceRows}
+              />
+
+              {baselineControls}
+            </Stack>
+          ) : (
+            <Stack gap="panel">
+              <Grid minColumnWidth="wide" gap="panel" align="start">
+                <Stack gap="section" align="start">
+                  <Stack gap="group">
+                    <Text variant="label">
+                      {derived(() => topDriver.value?.name ?? "No baseline")}
+                    </Text>
                     <Stat>
-                      <StatLabel>
-                        {derived(() => {
-                          const driver = topDriver.value;
-                          return driver
-                            ? `${driver.name} · ${report.value.peakDate}`
-                            : report.value.peakDate;
-                        })}
-                      </StatLabel>
+                      <StatLabel>{derived(() => report.value.peakDate)}</StatLabel>
                       <StatValue>
                         {derived(() => {
                           const driver = topDriver.value;
@@ -379,48 +366,35 @@ function CostReport({ mode }: { mode: ReportMode }) {
                         {derived(() => {
                           const driver = topDriver.value;
                           if (!driver || driver.baseline === null) {
-                            return "No service has a baseline for comparison.";
+                            return "No baseline for comparison.";
                           }
                           return `${dollars(driver.cost)} peak vs ${dollars(driver.baseline)} baseline`;
                         })}
                       </StatDetail>
                     </Stat>
-                    {inspectButton("solid")}
                   </Stack>
-                </CardContent>
-              </Card>
+                  {inspectButton("solid")}
+                </Stack>
 
-              <Card>
-                <CardContent>
-                  <Stack gap="group">
-                    <Stat density="compact">
-                      <StatLabel>Weekly total</StatLabel>
-                      <StatValue>{derived(() => dollars(report.value.total))}</StatValue>
-                      <StatDetail>{derived(() => report.value.label)}</StatDetail>
-                    </Stat>
-                    <Chart
-                      type="line"
-                      title="Daily trend"
-                      categories={categories}
-                      series={dailySeries}
-                      highlightIndex={peak}
-                      valueLabels="highlight"
-                      formatValue={dollars}
-                      height={180}
-                    />
-                  </Stack>
-                </CardContent>
-              </Card>
-            </Grid>
+                <Stack gap="group">
+                  <Stat density="compact">
+                    <StatLabel>Weekly total</StatLabel>
+                    <StatValue>{derived(() => dollars(report.value.total))}</StatValue>
+                  </Stat>
+                  <Chart
+                    type="line"
+                    title="Daily trend"
+                    categories={categories}
+                    series={dailySeries}
+                    highlightIndex={peak}
+                    valueLabels="highlight"
+                    formatValue={dollars}
+                    height={160}
+                  />
+                </Stack>
+              </Grid>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>Service cost drivers</CardTitle>
-                <CardDescription>
-                  {derived(() => scaleBasisNote(report.value.rows))}
-                </CardDescription>
-              </CardHeader>
-              <CardContent edge="shared">
+              <Stack gap="group">
                 <Table
                   aria-label="Service cost drivers"
                   narrow="stack"
@@ -428,68 +402,70 @@ function CostReport({ mode }: { mode: ReportMode }) {
                     { id: "service", header: "Service", minWidth: 160 },
                     { id: "cost", header: "Peak cost", align: "end", width: 112, minWidth: 96 },
                     { id: "baseline", header: "Baseline", align: "end", width: 120, minWidth: 104 },
-                    { id: "delta", header: "Change vs baseline", minWidth: 200 },
+                    { id: "delta", header: "Change vs baseline", minWidth: 220 },
                   ]}
                   rows={serviceRows}
                 />
-              </CardContent>
-            </Card>
+                <Text variant="caption">{derived(() => scaleBasisNote(report.value.rows))}</Text>
+              </Stack>
+
+              {baselineControls}
+            </Stack>
+          )}
+        </div>
+
+        <div hidden={derived(() => !showingUsage.value)}>
+          <Stack gap="section">
+            <ActionRow>
+              <Button
+                variant="outline"
+                size="small"
+                ref={(element: HTMLElement) => {
+                  backButton = element;
+                  return () => {
+                    if (backButton === element) backButton = null;
+                  };
+                }}
+                onClick={closeUsage}
+              >
+                <Icon name="arrow-left" size={14} />
+                Back to overview
+              </Button>
+            </ActionRow>
+
+            <Section titled>
+              <SectionHeader>
+                <SectionTitle>{derived(() => detailRow.value?.name ?? "Service usage")}</SectionTitle>
+                <SectionDescription>
+                  {derived(() => {
+                    const row = detailRow.value;
+                    if (!row) return "";
+                    const base =
+                      row.baseline === null ? "no baseline" : `${dollars(row.baseline)} baseline`;
+                    const change =
+                      row.delta === null ? "no baseline delta" : signedDollars(row.delta);
+                    return `${report.value.peakDate} · ${dollars(row.cost)} peak · ${base} · ${change}`;
+                  })}
+                </SectionDescription>
+              </SectionHeader>
+            </Section>
+
+            <Table
+              aria-label="Service usage breakdown"
+              narrow="stack"
+              columns={[
+                { id: "resource", header: "Resource", minWidth: 140 },
+                { id: "sku", header: "SKU", minWidth: 140 },
+                { id: "region", header: "Region", width: 116, minWidth: 104 },
+                { id: "quantity", header: "Quantity", align: "end", width: 132, minWidth: 112 },
+                { id: "cost", header: "Cost", align: "end", width: 104, minWidth: 96 },
+              ]}
+              rows={usageRows}
+            />
           </Stack>
-        )}
-      </div>
-
-      <div hidden={derived(() => !showingUsage.value)}>
-        <Stack gap="section">
-          <ActionRow>
-            <Button
-              variant="outline"
-              size="small"
-              ref={(element: HTMLElement) => {
-                backButton = element;
-                return () => {
-                  if (backButton === element) backButton = null;
-                };
-              }}
-              onClick={closeUsage}
-            >
-              <Icon name="arrow-left" size={14} />
-              Back to overview
-            </Button>
-          </ActionRow>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>{derived(() => detailRow.value?.name ?? "Service usage")}</CardTitle>
-              <CardDescription>
-                {derived(() => {
-                  const row = detailRow.value;
-                  if (!row) return "";
-                  const base =
-                    row.baseline === null ? "no baseline" : `${dollars(row.baseline)} baseline`;
-                  const change =
-                    row.delta === null ? "no baseline delta" : `${signedDollars(row.delta)}`;
-                  return `${report.value.peakDate} · ${dollars(row.cost)} peak · ${base} · ${change}`;
-                })}
-              </CardDescription>
-            </CardHeader>
-            <CardContent edge="shared">
-              <Table
-                aria-label="Service usage breakdown"
-                narrow="stack"
-                columns={[
-                  { id: "resource", header: "Resource", minWidth: 140 },
-                  { id: "sku", header: "SKU", minWidth: 140 },
-                  { id: "region", header: "Region", width: 116, minWidth: 104 },
-                  { id: "quantity", header: "Quantity", align: "end", width: 132, minWidth: 112 },
-                  { id: "cost", header: "Cost", align: "end", width: 104, minWidth: 96 },
-                ]}
-                rows={usageRows}
-              />
-            </CardContent>
-          </Card>
-        </Stack>
-      </div>
-    </Page>
+        </div>
+      </Stack>
+    </Container>
   );
 }
 

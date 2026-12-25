@@ -75,7 +75,7 @@ function mountChart(node: unknown) {
     host,
     document,
     unmount() {
-      mounted.dispose();
+      mounted.unmount();
       host.remove();
       window.close();
       for (const key of keys) {
@@ -298,7 +298,7 @@ test("seven-day single-series bar chart with valueLabels=all renders one label p
   expect(missingOne.match(/data-slot="chart-value-label"/g) ?? []).toHaveLength(6);
 });
 
-test("signals switch cleanly between single/multi-series, target updates, data updates, and missing values", () => {
+test("signals switch cleanly between single/multi-series, target updates, data updates, and missing values", async () => {
   const categories = signal<readonly string[]>(["Mon", "Tue", "Wed", "Thu"]);
   const series = signal<readonly ChartSeries[]>([
     { id: "rev", label: "Revenue", values: [100, 200, 300, 400] },
@@ -329,6 +329,7 @@ test("signals switch cleanly between single/multi-series, target updates, data u
 
     // Move target and update data; existing SVG nodes keep their identity.
     target.value = 3;
+    await Promise.resolve();
     expect(highlight.textContent).toBe("Thu · Revenue: $400");
     expect(mounted.host.querySelector('[data-slot="chart-line"]')).toBe(line);
     expect(mounted.host.querySelector('[data-slot="chart-marker"]')).toBe(marker);
@@ -337,18 +338,22 @@ test("signals switch cleanly between single/multi-series, target updates, data u
     );
 
     series.value = [{ id: "rev", label: "Revenue", values: [100, 200, 300, 550] }];
+    await Promise.resolve();
     expect(highlight.textContent).toBe("Thu · Revenue: $550");
     expect(mounted.host.querySelector('[data-slot="chart-value-label"]')?.textContent).toBe("$550");
     expect(mounted.host.querySelector('[data-slot="chart-line"]')).toBe(line);
 
     // Keyboard cursor, Escape, and blur never clear the persistent target.
     plot.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    await Promise.resolve();
     expect(live.textContent).toBe("Mon. Revenue: $100");
     expect(highlight.textContent).toBe("Thu · Revenue: $550");
     plot.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await Promise.resolve();
     expect(live.textContent).toBe("");
     expect(highlight.textContent).toBe("Thu · Revenue: $550");
     plot.dispatchEvent(new FocusEvent("blur"));
+    await Promise.resolve();
     expect(highlight.textContent).toBe("Thu · Revenue: $550");
 
     // Table keeps all values untouched.
@@ -358,12 +363,14 @@ test("signals switch cleanly between single/multi-series, target updates, data u
 
     // Invalid target hides summary and drops aria-describedby reference.
     target.value = 9;
+    await Promise.resolve();
     expect(highlight.hidden).toBe(true);
     expect(plot.getAttribute("aria-describedby")).not.toContain(highlight.id);
 
     // Switching back to a valid index with a null value shows No value without marker/label.
     target.value = 2;
     series.value = [{ id: "rev", label: "Revenue", values: [100, 200, null, 550] }];
+    await Promise.resolve();
     expect(highlight.hidden).toBe(false);
     expect(highlight.textContent).toBe("Wed · Revenue: No value");
     expect(mounted.host.querySelector('[data-slot="chart-value-label"]')).toBeNull();
@@ -374,6 +381,7 @@ test("signals switch cleanly between single/multi-series, target updates, data u
       { id: "rev", label: "Revenue", values: [100, 200, 300, 550] },
       { id: "empty", label: "Empty", values: [null, null, null, null] },
     ];
+    await Promise.resolve();
     expect(highlight.hidden).toBe(true);
     expect(plot.getAttribute("aria-describedby")).not.toContain(highlight.id);
     expect(mounted.host.querySelector('[data-slot="chart-value-label"]')).toBeNull();
@@ -381,12 +389,14 @@ test("signals switch cleanly between single/multi-series, target updates, data u
 
     // Switching back to single-series restores highlight and target marker.
     series.value = [{ id: "rev", label: "Revenue", values: [100, 200, 300, 550] }];
+    await Promise.resolve();
     expect(highlight.hidden).toBe(false);
     expect(highlight.textContent).toBe("Wed · Revenue: $300");
     expect(mounted.host.querySelector('[data-slot="chart-marker"][data-target]')).not.toBeNull();
 
     // Shrinking categories makes index 2 still valid; shrinking to 2 makes it out-of-range.
     categories.value = ["Mon", "Tue"];
+    await Promise.resolve();
     expect(highlight.hidden).toBe(true);
     expect(plot.getAttribute("aria-describedby")).not.toContain(highlight.id);
   } finally {
@@ -394,7 +404,7 @@ test("signals switch cleanly between single/multi-series, target updates, data u
   }
 });
 
-test("narrow single-series bar chart with valueLabels=all falls back consistently without overlapping labels", () => {
+test("narrow single-series bar chart with valueLabels=all falls back consistently without overlapping labels", async () => {
   const categories = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const reported = [1260, 1310, 1240, 1380, 1290, 3530, 1170];
   const series = signal<readonly ChartSeries[]>([
@@ -422,6 +432,7 @@ test("narrow single-series bar chart with valueLabels=all falls back consistentl
 
     // At 328px content width, the 7 currency labels would collide; only the target label stays.
     FakeResizeObserver.resize(plot, 328);
+    await Promise.resolve();
     expect(labels()).toEqual(["$3,530"]);
     expect(
       mounted.host
@@ -434,6 +445,7 @@ test("narrow single-series bar chart with valueLabels=all falls back consistentl
 
     // Expanding back to 600px restores all seven formatted labels.
     FakeResizeObserver.resize(plot, 600);
+    await Promise.resolve();
     expect(labels()).toEqual([
       "$1,260",
       "$1,310",
@@ -447,6 +459,7 @@ test("narrow single-series bar chart with valueLabels=all falls back consistentl
     // Shrinking back to 328px with no valid target hides the entire direct label group.
     FakeResizeObserver.resize(plot, 328);
     target.value = null;
+    await Promise.resolve();
     expect(labels()).toEqual([]);
     expect(highlight.hidden).toBe(true);
     expect(plot.getAttribute("aria-describedby")).not.toContain(highlight.id);
@@ -456,22 +469,35 @@ test("narrow single-series bar chart with valueLabels=all falls back consistentl
     series.value = [
       { id: "spend", label: "Spend", values: [1260, 1310, null, 1380, 1290, 3530, 1170] },
     ];
+    await Promise.resolve();
     expect(labels()).toEqual([]);
     expect(highlight.hidden).toBe(false);
     expect(highlight.textContent).toBe("Wed · Spend: No value");
     expect(mounted.host.querySelector('[data-slot="chart-bar"][data-target]')).toBeNull();
 
-    // Dynamic data changes recompute collision checks at a fixed medium width (460px).
+    // Dynamic data changes recompute collision checks clearly at 460px:
+    // short ($300, band 58.3px >= 36px) fits; wide ($353,000, band 54.3px < 64px) collides.
     target.value = 5;
     FakeResizeObserver.resize(plot, 460);
     series.value = [{ id: "spend", label: "Spend", values: [100, 200, 150, 300, 250, 180, 220] }];
+    await Promise.resolve();
     expect(labels()).toHaveLength(7);
     series.value = [
-      { id: "spend", label: "Spend", values: [12600, 13100, 12400, 13800, 12900, 35300, 11700] },
+      {
+        id: "spend",
+        label: "Spend",
+        values: [126000, 131000, 124000, 138000, 129000, 353000, 117000],
+      },
     ];
-    expect(labels()).toEqual(["$35,300"]);
-    expect(highlight.textContent).toBe("Sat · Spend: $35,300");
+    await Promise.resolve();
+    expect(labels()).toEqual(["$353,000"]);
+    expect(highlight.textContent).toBe("Sat · Spend: $353,000");
+    target.value = null;
+    await Promise.resolve();
+    expect(labels()).toEqual([]);
+    expect(highlight.hidden).toBe(true);
     series.value = [{ id: "spend", label: "Spend", values: [100, 200, 150, 300, 250, 180, 220] }];
+    await Promise.resolve();
     expect(labels()).toHaveLength(7);
   } finally {
     mounted.unmount();

@@ -112,6 +112,19 @@ export interface TableProps extends Props {
 }
 
 const defaultMinWidth = 120;
+const maxQuantityLength = 20;
+const maxUnitLength = 8;
+const shortQuantityPattern =
+  /^[+\-\u2212]?(?:\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?)[ \t\u00a0\u202f]+([%\u2030]|[A-Za-z\u00b0\u00b5\u03bc\u03a9][A-Za-z0-9\u00b0\u00b5\u03bc\u03a9\u00b2\u00b3]*(?:\/[A-Za-z0-9\u00b0\u00b5\u03bc\u03a9\u00b2\u00b3]+)?)$/;
+
+function isShortQuantityCell(cell: unknown): boolean {
+  const value = unwrap(cell);
+  if (typeof value !== "string") return false;
+  const trimmed = value.replace(/^[ \t]+|[ \t]+$/g, "");
+  if (trimmed.length === 0 || trimmed.length > maxQuantityLength) return false;
+  const match = shortQuantityPattern.exec(trimmed);
+  return match !== null && match[1]!.length <= maxUnitLength;
+}
 
 function sortFor(column: TableColumn, current: TableSort | undefined): TableSort | undefined {
   if (!column.sortable) return current;
@@ -535,6 +548,15 @@ export function Table(
                         {columns.map((column, index) => (
                           <td
                             data-align={column.align}
+                            data-quantity={
+                              column.align === "end"
+                                ? derived(() =>
+                                    isShortQuantityCell(row.value.cells[index])
+                                      ? "true"
+                                      : undefined,
+                                  )
+                                : undefined
+                            }
                             /* The stacked reflow prints this beside the value; non-text headers stay out. */
                             data-label={
                               typeof column.header === "string" ? column.header : undefined

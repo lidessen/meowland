@@ -2,7 +2,8 @@ import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Table, createMeowtail, createTableController } from "../../../src/index";
+import { Table, createMeowtail, createTableController, type TableRow } from "../../../src/index";
+import { tableStyles } from "../../../src/theme/components/table.styles";
 import { createAgentBridge } from "../../../src/agent/bridge";
 import { mountComponent } from "./mount";
 
@@ -369,4 +370,174 @@ test("agent actions set the sort and selection through the cancelable change pat
   } finally {
     view.unmount();
   }
+});
+
+test("end-aligned cells mark short plain-text quantities without mutating textContent", () => {
+  const positives = [
+    "128.75 GB",
+    "100,200.50 USD",
+    "-4.2 ms",
+    "\u22124.2 ms",
+    "+4.2 ms",
+    "12.5 MiB/s",
+    "99.9 %",
+    "100.200,50 EUR",
+    "20 \u00b0C",
+    "250 \u03bcs",
+    "250 \u00b5s",
+    "12.5 m/s\u00b2",
+  ];
+  const view = mountComponent(
+    <Table
+      aria-label="Metrics"
+      columns={[
+        { id: "default", header: "Default" },
+        { id: "start", header: "Start", align: "start" },
+        { id: "center", header: "Center", align: "center" as never },
+        { id: "value", header: "Value", align: "end" },
+      ]}
+      rows={positives.map((sample, index) => ({
+        id: `pos-${index}`,
+        cells: [sample, sample, sample, sample],
+      }))}
+    />,
+  );
+  try {
+    for (const heading of view.host.querySelectorAll("th")) {
+      expect(heading.hasAttribute("data-quantity")).toBe(false);
+    }
+    positives.forEach((sample, index) => {
+      const cells = view.host.querySelectorAll(`tr[data-row-id="pos-${index}"] td`);
+      expect(cells[0]!.hasAttribute("data-quantity")).toBe(false);
+      expect(cells[1]!.hasAttribute("data-quantity")).toBe(false);
+      expect(cells[2]!.hasAttribute("data-quantity")).toBe(false);
+      expect(cells[3]!.getAttribute("data-quantity")).toBe("true");
+      expect(cells[3]!.textContent).toBe(sample);
+      expect(cells[3]!.textContent).not.toContain("\u00a0");
+    });
+  } finally {
+    view.unmount();
+  }
+});
+
+test("non-quantity text, long values, and nested content stay unmarked", () => {
+  const negatives: readonly (string | number | ReturnType<typeof h> | readonly string[])[] = [
+    "128.75 GB remaining",
+    "Total 100 USD",
+    "100 USD (estimated)",
+    "128.75 GB / 256 GB",
+    "12,345,678,901,234.56 USD",
+    "128.75 superlongunit",
+    "128.75",
+    "99.9%",
+    "1.2.3.4 host",
+    "128.75 GB.",
+    "128.75\nGB",
+    "128.75 GB\n",
+    "2026-12-25",
+    "12:30 PM",
+    "",
+    128.75,
+    <span>128.75 GB</span>,
+    ["128.75", " ", "GB"],
+  ];
+  const view = mountComponent(
+    <Table
+      aria-label="Metrics"
+      columns={[
+        { id: "label", header: "Label" },
+        { id: "value", header: "Value", align: "end" },
+      ]}
+      rows={negatives.map((sample, index) => ({
+        id: `neg-${index}`,
+        cells: [`Case ${index}`, sample as never],
+      }))}
+    />,
+  );
+  try {
+    negatives.forEach((_, index) => {
+      const cell = view.host.querySelector(`tr[data-row-id="neg-${index}"] td:last-child`)!;
+      expect(cell.hasAttribute("data-quantity")).toBe(false);
+    });
+  } finally {
+    view.unmount();
+  }
+});
+
+test("data-quantity updates reactively when row data or cell signals change", async () => {
+  const cellSignal = signal<unknown>("128.75 GB");
+  const rowsSignal = signal<readonly TableRow[]>([
+    { id: "row-replace", cells: ["Disk", "128.75 GB"] },
+    { id: "row-signal", cells: ["Throughput", cellSignal] },
+  ]);
+  const view = mountComponent(
+    <Table
+      aria-label="Metrics"
+      columns={[
+        { id: "name", header: "Name" },
+        { id: "value", header: "Value", align: "end" },
+      ]}
+      rows={rowsSignal}
+    />,
+  );
+  try {
+    const replacedCell = view.host.querySelector('tr[data-row-id="row-replace"] td:last-child')!;
+    const signalCell = view.host.querySelector('tr[data-row-id="row-signal"] td:last-child')!;
+    expect(replacedCell.getAttribute("data-quantity")).toBe("true");
+    expect(replacedCell.textContent).toBe("128.75 GB");
+    expect(signalCell.getAttribute("data-quantity")).toBe("true");
+    expect(signalCell.textContent).toBe("128.75 GB");
+
+    rowsSignal.value = [
+      { id: "row-replace", cells: ["Disk", "128.75 GB remaining"] },
+      { id: "row-signal", cells: ["Throughput", cellSignal] },
+    ];
+    await Promise.resolve();
+    expect(replacedCell.hasAttribute("data-quantity")).toBe(false);
+    expect(replacedCell.textContent).toBe("128.75 GB remaining");
+
+    rowsSignal.value = [
+      { id: "row-replace", cells: ["Disk", <span>128.75 GB</span>] },
+      { id: "row-signal", cells: ["Throughput", cellSignal] },
+    ];
+    await Promise.resolve();
+    expect(replacedCell.hasAttribute("data-quantity")).toBe(false);
+
+    rowsSignal.value = [
+      { id: "row-replace", cells: ["Disk", "-4.2 ms"] },
+      { id: "row-signal", cells: ["Throughput", cellSignal] },
+    ];
+    await Promise.resolve();
+    expect(replacedCell.getAttribute("data-quantity")).toBe("true");
+    expect(replacedCell.textContent).toBe("-4.2 ms");
+
+    cellSignal.value = "Total 100 USD";
+    await Promise.resolve();
+    expect(signalCell.hasAttribute("data-quantity")).toBe(false);
+    expect(signalCell.textContent).toBe("Total 100 USD");
+
+    cellSignal.value = <span>12.5 MiB/s</span>;
+    await Promise.resolve();
+    expect(signalCell.hasAttribute("data-quantity")).toBe(false);
+
+    cellSignal.value = "12.5 MiB/s";
+    await Promise.resolve();
+    expect(signalCell.getAttribute("data-quantity")).toBe("true");
+    expect(signalCell.textContent).toBe("12.5 MiB/s");
+  } finally {
+    view.unmount();
+  }
+});
+
+test("table stylesheet keeps nowrap scoped to non-stacked end-aligned quantity cells", () => {
+  const match = tableStyles.text.match(
+    /([^}]+table-cell[^}]*\[data-quantity="true"\][^{]*)\{([^}]*)\}/,
+  );
+  expect(match).not.toBeNull();
+  const [, selector, body] = match!;
+  expect(selector).toContain(':not([data-narrow="true"])');
+  expect(selector).toContain('[data-align="end"]');
+  expect(selector).toContain('[data-quantity="true"]');
+  expect(selector).not.toContain("table-heading");
+  expect(body).toContain("white-space: nowrap;");
 });

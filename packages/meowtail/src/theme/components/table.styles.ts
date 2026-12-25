@@ -291,4 +291,9 @@ export const tableStyles = css`
       transition: none;
     }
   }
+  /* Keep a single short plain-text quantity and its unit on one line in
+     end-aligned table columns, without changing stacked reflow wrapping. */
+  ${part("root")}:not([data-narrow="true"]) > ${part("scroller")} > ${part("table")} > ${part("body")} > ${part("row")} > ${part("cell")}[data-align="end"][data-quantity="true"] {
+    white-space: nowrap;
+  }
 `;

@@ -1,3 +1,4 @@
+import { definePalette, palette } from "./palette";
 import { css, type CSSFragment } from "meowcss/meowjsx";
 import {
   defineUiTokens,
@@ -8,12 +9,14 @@ import {
   uiTokens,
   type UiTokenValues,
 } from "./tokens";
-import { irisUiTokenValues } from "./iris.tokens";
-import { meowUiTokenValues } from "./meow.tokens";
-import { pineUiTokenValues } from "./pine.tokens";
-import { journalUiTokenValues } from "./journal.tokens";
-import { doodleUiTokenValues } from "./doodle.tokens";
-import { ottrUiTokenValues } from "./ottr.tokens";
+import {
+  irisPaletteOverrides,
+  meowPaletteOverrides,
+  pinePaletteOverrides,
+  journalPaletteOverrides,
+  doodlePaletteOverrides,
+  ottrPaletteOverrides,
+} from "./palettes";
 import type { MeowtailPreset } from "./assemble";
 
 export type ThemeSize = "compact" | "default" | "relaxed";
@@ -156,33 +159,14 @@ export const themeShadows = {
   ink: { raised: ink, action: ink, filled: ink, float: ink },
 } satisfies Record<ThemeShadow, Partial<UiTokenValues["shadow"]>>;
 
-/* @__NO_SIDE_EFFECTS__ */
-function palette(values: UiTokenValues) {
-  const { surface, line, ink, state, action, accent, status, terminal, inverse, marker, glyph } =
-    values;
-  const { width: _width, raisedWidth: _raisedWidth, ...colors } = line;
-  return {
-    surface,
-    line: colors,
-    ink,
-    state,
-    action,
-    accent,
-    status,
-    terminal,
-    inverse,
-    marker,
-    glyph: { selectChevron: glyph.selectChevron },
-  };
-}
 export const themePalettes = {
   neutral: palette(standardUiTokenValues),
-  iris: palette(irisUiTokenValues),
-  meow: palette(meowUiTokenValues),
-  pine: palette(pineUiTokenValues),
-  journal: palette(journalUiTokenValues),
-  doodle: palette(doodleUiTokenValues),
-  ottr: palette(ottrUiTokenValues),
+  iris: /* @__PURE__ */ definePalette(irisPaletteOverrides),
+  meow: /* @__PURE__ */ definePalette(meowPaletteOverrides),
+  pine: /* @__PURE__ */ definePalette(pinePaletteOverrides),
+  journal: /* @__PURE__ */ definePalette(journalPaletteOverrides),
+  doodle: /* @__PURE__ */ definePalette(doodlePaletteOverrides),
+  ottr: /* @__PURE__ */ definePalette(ottrPaletteOverrides),
 };
 
 const glowStyles = css`

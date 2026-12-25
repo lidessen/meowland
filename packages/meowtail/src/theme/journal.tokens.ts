@@ -1,7 +1,7 @@
+import { journalPaletteOverrides } from "./palettes";
 import {
   definePresetUiTokens,
   patchUiTokenValues,
-  selectChevron,
   standardUiTokenValues,
   type ResponsiveTypeScale,
 } from "./tokens";
@@ -13,82 +13,11 @@ const sans =
 const mono =
   '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "PingFang SC", monospace';
 
-/**
- * Journal: the same roles as the standard theme, valued for blogs and long-form reading, after an
- * editorial research site. Warm paper and ink, Newsreader titles and reading copy over Inter
- * controls, an oxblood accent, quiet hairlines, small radii and soft warm depth. Titles are set at
- * a book weight, reading copy sits in a softer ink under full-ink headings, and quotations are
- * italic. Fonts are named first and fall back to system faces; `journalFonts` lists the files a
- * host loads. Control heights, icon sizes and code sizes keep the standard values, so every
- * component keeps its geometry and behavior.
- */
 export const journalUiTokenValues = /* @__PURE__ */ patchUiTokenValues(standardUiTokenValues, {
-  surface: {
-    canvas: ["#fbf9f4", "#121110"],
-    reading: ["#fbf9f4", "#121110"],
-    raised: ["#fffefb", "#181715"],
-    overlay: ["#fffefb", "#24221f"],
-    fill: ["#f0ebe1", "#262421"],
-    field: ["#fffefb", "#181715"],
-    tint: ["rgb(40 30 20 / 5%)", "rgb(255 245 230 / 7%)"],
-    knockout: ["#fffefb", "#181715"],
-    scrim: ["rgb(26 23 20 / 30%)", "rgb(0 0 0 / 60%)"],
-    glass: ["rgb(255 254 251 / 72%)", "rgb(24 23 21 / 72%)"],
-  },
-  inverse: {
-    surface: ["#1c1a17", "#302d29"],
-    ink: "#ebe6dc",
-    action: "#ec9284",
-  },
-  line: {
-    edge: ["#e4ddd1", "#2c2925"],
-    divider: ["#ebe5da", "#24221f"],
-    control: ["#d3cabb", "#3a3631"],
-    controlHover: ["#958b7e", "#706960"],
-  },
-  ink: {
-    primary: ["#1a1714", "#ece7df"],
-    secondary: ["#5c544a", "#b3ab9f"],
-    tertiary: ["#665e54", "#958c80"],
-    chip: ["#5c544a", "#c9c2b7"],
-    reading: ["#3d3832", "#c9c2b7"],
-  },
-  state: {
-    hover: ["rgb(40 30 20 / 4.5%)", "rgb(255 245 230 / 6%)"],
-    active: ["rgb(40 30 20 / 8%)", "rgb(255 245 230 / 11%)"],
-    focus: ["#8a1c1c", "#e07a6a"],
-    focusRing: ["rgb(138 28 28 / 22%)", "rgb(224 122 106 / 30%)"],
-  },
-  action: {
-    primary: ["#1a1714", "#ece7df"],
-    primaryHover: ["#3d3832", "#c9c2b7"],
-    onPrimary: ["#fffefb", "#121110"],
-    soft: ["#f0ebe1", "#262421"],
-    danger: ["#b42318", "#f2836f"],
-    onDanger: ["#ffffff", "#121110"],
-  },
+  ...journalPaletteOverrides,
   control: {
     thumb: ["#fffefb", "#3a3631"],
     knob: ["#fffefb", "#c9c2b7"],
-  },
-  accent: {
-    base: ["#8a1c1c", "#e07a6a"],
-    soft: ["#f6e9e4", "#2a1a17"],
-    selected: ["#f3e3dd", "#311d19"],
-    ink: ["#8a1c1c", "#ec9284"],
-    line: ["#e3c3ba", "#5a3029"],
-    halo: ["rgb(138 28 28 / 22%)", "rgb(224 122 106 / 30%)"],
-  },
-  status: {
-    info: ["#2f5d8a", "#7fa8d4"],
-    success: ["#2d6a45", "#7cc79a"],
-    warning: ["#8a5a0e", "#e2b25c"],
-    danger: ["#b42318", "#f2836f"],
-    unknown: ["#a39a8c", "#6f675d"],
-    infoSoft: ["rgb(47 93 138 / 7%)", "rgb(127 168 212 / 12%)"],
-    successSoft: ["rgb(45 106 69 / 7%)", "rgb(124 199 154 / 12%)"],
-    warningSoft: ["rgb(138 90 14 / 7%)", "rgb(226 178 92 / 12%)"],
-    dangerSoft: ["rgb(180 35 24 / 7%)", "rgb(242 131 111 / 12%)"],
   },
   type: {
     sans,
@@ -162,9 +91,6 @@ export const journalUiTokenValues = /* @__PURE__ */ patchUiTokenValues(standardU
     containerContent: "680px",
     containerPage: "1180px",
     measure: "680px",
-  },
-  glyph: {
-    selectChevron: [selectChevron("#5c544a"), selectChevron("#b3ab9f")],
   },
 });
 

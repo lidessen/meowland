@@ -6,8 +6,22 @@ import {
   defineMeowtailTheme,
   defineUiTokens,
   irisPreset,
+  ottrPreset,
+  journalPreset,
+  doodlePreset,
+  pinePreset,
+  meowPreset,
+  standardPreset,
   standardAuditRules,
+  themePalettes,
+  chatStyles,
   standardUiTokenValues,
+  ottrUiTokenValues,
+  journalUiTokenValues,
+  doodleUiTokenValues,
+  pineUiTokenValues,
+  meowUiTokenValues,
+  irisUiTokenValues,
 } from "../../src/theme";
 
 test("axes preserve unrelated roles and sketch changes its own roles", () => {
@@ -64,4 +78,56 @@ test("tablet and touch rules are emitted", () => {
   expect(css).toContain("@media (min-width: 641px) and (max-width: 1024px)");
   expect(css).toContain("@media (max-width: 1024px) and (pointer: coarse)");
   expect(css).toContain("--ui-type-line-hero: 40px");
+});
+
+test("all built-in palettes compose synchronously with every preset base", () => {
+  const presets = {
+    neutral: [standardPreset, standardUiTokenValues],
+    iris: [irisPreset, irisUiTokenValues],
+    meow: [meowPreset, meowUiTokenValues],
+    pine: [pinePreset, pineUiTokenValues],
+    doodle: [doodlePreset, doodleUiTokenValues],
+    journal: [journalPreset, journalUiTokenValues],
+    ottr: [ottrPreset, ottrUiTokenValues],
+  } as const;
+  const names = Object.keys(presets) as (keyof typeof presets)[];
+  expect(new Set(names.map((name) => presets[name][1])).size).toBe(names.length);
+  for (const name of names) {
+    const [, source] = presets[name];
+    const { surface, ink, state, action, accent, status, terminal, inverse, marker, glyph, line } =
+      source;
+    const { width: _width, raisedWidth: _raisedWidth, ...lineColors } = line;
+    const projected = {
+      surface,
+      ink,
+      state,
+      action,
+      accent,
+      status,
+      terminal,
+      inverse,
+      marker,
+      glyph: { selectChevron: glyph.selectChevron },
+      line: lineColors,
+    };
+    expect(themePalettes[name]).toEqual(projected);
+    for (const baseName of names) {
+      const [preset, base] = presets[baseName];
+      expect(Object.isFrozen(base)).toBe(false);
+      const expected = {
+        ...base,
+        ...projected,
+        line: { ...base.line, ...lineColors },
+        glyph: { ...base.glyph, ...projected.glyph },
+      };
+      const recipe = { base, palette: name, density: preset.defaults.density };
+      expect(composeUiTokenValues(recipe)).toEqual(expected);
+      const composed = createMeowtailPreset(recipe);
+      expect(composed.values).toEqual(expected);
+      expect(composed.values).not.toBe(base);
+      expect(defineMeowtailTheme({ preset, palette: name, families: [chatStyles] }).cssText).toBe(
+        defineMeowtailTheme({ preset: composed, families: [chatStyles] }).cssText,
+      );
+    }
+  }
 });

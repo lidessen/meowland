@@ -496,13 +496,17 @@ describe("opt-in theme assembly", () => {
 
       const optIn = await buildConsumer("opt-in", buttonConsumer);
       const full = await buildConsumer("full", fullConsumer);
+      const presetValuesModule = /theme\/(journal|ottr|doodle|pine|iris|meow)\.tokens\.js$/;
+      expect(full.modules.some((modulePath) => modulePath.endsWith("theme/palettes.js"))).toBe(true);
+      expect(full.modules.filter((modulePath) => presetValuesModule.test(modulePath))).toEqual([]);
 
       const forbiddenPatterns = [
         /theme\/components\/(?!button\.styles\.)/,
         /theme\/shared\//,
         /theme\/chat\//,
         /theme\/compose\.js$/,
-        /theme\/(journal|ottr|doodle|pine|iris|meow)\.tokens\.js$/,
+        presetValuesModule,
+        /theme\/palettes?\.js$/,
         /components\/alert\.options\.js$/,
       ];
       for (const pattern of forbiddenPatterns) {

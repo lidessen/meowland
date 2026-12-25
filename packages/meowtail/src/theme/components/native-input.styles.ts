@@ -22,10 +22,13 @@ export const nativeInputStyles = css`
     text-overflow: ellipsis;
   }
   ${textareaPartRefs.root} {
+    display: block;
+    max-width: 100%;
     min-height: 88px;
-    /* Seven px above and below a 22px line: the same first-line position as a
-       36px single-line field. */
-    padding-block: 7px;
+    padding: ${uiTokens.control.inset} ${uiTokens.control.fieldInset};
+    line-height: ${uiTokens.type.leading};
+    overflow: auto;
+    overflow-wrap: break-word;
     resize: vertical;
   }
   :where(${inputPartRefs.root}, ${textareaPartRefs.root}, ${selectPartRefs.root})::placeholder {

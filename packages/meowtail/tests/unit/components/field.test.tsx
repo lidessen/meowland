@@ -236,20 +236,23 @@ test("empty top-level messages hide and remove their ids while zero remains cont
   try {
     const input = view.host.querySelector("input")!;
     const hint = view.host.querySelector<HTMLElement>("#count-help")!;
+    const feedback = view.host.querySelector<HTMLElement>("#count-error")!;
     expect(hint.hidden).toBe(false);
     expect(hint.textContent).toBe("0");
     await Promise.resolve();
     expect(input.getAttribute("aria-describedby")).toBe("count-help count-error");
-    for (const value of [null, undefined, false, ""]) {
+    for (const value of [null, undefined, false, "", "   ", "\n\t", [], [null, "", "  "]]) {
       message.value = value;
       await Promise.resolve();
       expect(hint.hidden).toBe(true);
+      expect(feedback.hidden).toBe(true);
       expect(input.hasAttribute("aria-describedby")).toBe(false);
       expect(input.getAttribute("aria-invalid")).toBe("false");
     }
     message.value = 0;
     await Promise.resolve();
     expect(hint.hidden).toBe(false);
+    expect(feedback.hidden).toBe(false);
     expect(hint.textContent).toBe("0");
     expect(input.getAttribute("aria-describedby")).toBe("count-help count-error");
   } finally {

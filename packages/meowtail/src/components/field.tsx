@@ -196,6 +196,15 @@ export function FieldControl({ render, ref, children, ...props }: FieldPartProps
   return render ? render(bindings, scope.state) : <div {...bindings} />;
 }
 
+function hasMessageContent(message: unknown): boolean {
+  if (message === undefined || message === null || message === false || message === "") {
+    return false;
+  }
+  if (typeof message === "string") return message.trim() !== "";
+  if (Array.isArray(message)) return message.some((entry) => hasMessageContent(unwrap(entry)));
+  return true;
+}
+
 function fieldMessage(
   { render, id, hidden, children, ref, ...props }: FieldPartProps,
   error: boolean,
@@ -206,16 +215,7 @@ function fieldMessage(
   const resolvedId = derived(
     () => (unwrap(id) as string | undefined) ?? (generated ??= elementId(`field-${kind}`)),
   );
-  const visible = derived(() => {
-    const message = unwrap(children);
-    return (
-      !unwrap(hidden) &&
-      message !== undefined &&
-      message !== null &&
-      message !== false &&
-      message !== ""
-    );
-  });
+  const visible = derived(() => !unwrap(hidden) && hasMessageContent(unwrap(children)));
   const release = scope.addMessage({ id: resolvedId, visible, error });
   const bindings: Props = {
     ...props,

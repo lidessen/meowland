@@ -70,8 +70,14 @@ export function Form(
 ) {
   // The first invalid control's native message, shown only when the host gives no error.
   const invalidMessage = signal<string | undefined>(undefined);
-  const message = derived(() => unwrap(error) ?? invalidMessage.value);
-  const receipt = derived(() => unwrap(status));
+  const message = derived(() => {
+    const raw = unwrap(error) ?? invalidMessage.value;
+    return typeof raw === "string" && raw.trim() === "" ? undefined : raw;
+  });
+  const receipt = derived(() => {
+    const raw = unwrap(status);
+    return typeof raw === "string" && raw.trim() === "" ? undefined : raw;
+  });
 
   const submit = (event: SubmitEvent) => {
     event.preventDefault();

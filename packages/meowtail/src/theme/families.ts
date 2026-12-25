@@ -1,4 +1,5 @@
-import type { CSSFragment } from "meowcss/meowjsx";
+import type { CSSFragment, ScopedTokens } from "meowcss/meowjsx";
+import type { TokenSet } from "meowcss";
 
 /** The families a theme can add to the core, by name. */
 export type ThemeFamilyName = "chat";
@@ -9,6 +10,8 @@ export type ThemeFamilyName = "chat";
  */
 export interface ThemeFamily {
   readonly name: ThemeFamilyName;
+  /** Optional token sets required by the family's rules. */
+  readonly tokens?: readonly (TokenSet | ScopedTokens)[];
   /** Component rules, after every core component rule. */
   readonly components: readonly CSSFragment[];
   /** Rules shared with core families, after the core's shared rules. */

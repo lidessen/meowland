@@ -1,5 +1,6 @@
 import { css, parts } from "meowcss/meowjsx";
-import { chatTokens, uiTokens } from "../tokens";
+import { uiTokens } from "../tokens";
+import { chatTokens } from "../chat/tokens";
 import { ui } from "../utilities";
 
 import type { Sources } from "../../components/sources";

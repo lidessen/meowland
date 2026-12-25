@@ -1,13 +1,8 @@
-import {
-  createMeowtailPreset,
-  themeDecorations,
-  type ThemeRecipe,
-  type ThemeDecoration,
-} from "./compose";
+import { createMeowtailPreset, themeDecorations, type ThemeRecipe } from "./compose";
 import { defineTheme, type CSSFragment, type ScopedTokens } from "meowcss/meowjsx";
-import type { ThemeDefinition } from "meowcss";
-import type { ThemeFamily, ThemeFamilyName } from "./families";
+import type { ThemeFamily } from "./families";
 import type { TokenSet } from "meowcss";
+import { standardPreset, type MeowtailPreset, type MeowtailTheme } from "./assemble";
 import { scrollAreaStyles } from "./components/scroll-area.styles";
 import { stateBadgeStyles } from "./shared/state-badge.styles";
 import {
@@ -31,13 +26,11 @@ import { alertDialogStyles } from "./components/alert-dialog.styles";
 import {
   standardOptions,
   standardResponsiveType,
-  uiTokens,
-  chatTokens,
-  alertTokens,
   getPresetResponsiveType,
   getPresetUiTokenValues,
-  type UiTokenValues,
 } from "./tokens";
+import { chatTokens } from "./chat/tokens";
+import { alertTokens } from "./shared/alert.tokens";
 import { journalUiTokens } from "./journal.tokens";
 import { ottrUiTokens } from "./ottr.tokens";
 import { doodleUiTokens } from "./doodle.tokens";
@@ -140,11 +133,11 @@ export {
   standardOptions,
   standardUiTokenValues,
   uiTokens,
-  chatTokens,
   logoTokens,
   type TokenValues,
   type UiTokenValues,
 } from "./tokens";
+export { chatTokens } from "./chat/tokens";
 export {
   journalFonts,
   journalUiTokenValues,
@@ -177,22 +170,20 @@ export { chartTokens } from "./shared/chart.tokens";
 
 export { chatStyles } from "./chat/family";
 export type { ThemeFamily, ThemeFamilyName } from "./families";
-
-/** The ui token values and the default selection a theme starts from. */
-export interface MeowtailPreset {
-  readonly ui: TokenSet;
-  readonly values?: UiTokenValues;
-  readonly decoration?: ThemeDecoration;
-  readonly defaults: {
-    readonly scheme: "light" | "dark" | "auto";
-    readonly density: "comfortable" | "compact";
-  };
-}
+export {
+  assembleMeowtailTheme,
+  standardPreset,
+  type AssembleMeowtailThemeConfig,
+  type MeowtailPreset,
+  type MeowtailStyleGroup,
+  type MeowtailTheme,
+  type OrderedStyleEntry,
+  type OrderedTokenEntry,
+} from "./assemble";
+export { buttonStyleGroup, formStyleGroup, tableStyleGroup } from "./groups";
 
 const comfortable = { scheme: "auto", density: "comfortable" } as const;
 
-/** The standard values: neutral surfaces, one blue accent, comfortable density. */
-export const standardPreset: MeowtailPreset = { ui: uiTokens, defaults: comfortable };
 /** Journal, for blogs and long-form reading. */
 export const journalPreset: MeowtailPreset = { ui: journalUiTokens, defaults: comfortable };
 /** Meow, after the Meowland mark: black with one red accent. Only the colors differ. */
@@ -318,11 +309,6 @@ const coreComponentStyles = [
   collapsibleStyles,
   accordionStyles,
 ] as const;
-
-/** A Meowtail theme: the assembled CSS and the families it carries. */
-export interface MeowtailTheme extends ThemeDefinition {
-  readonly families: readonly ThemeFamilyName[];
-}
 
 /**
  * Assembles a Meowtail theme: a preset's values, the core component rules, the families an app

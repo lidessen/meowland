@@ -1,6 +1,7 @@
 import { buttonOptions } from "../../components/button.options";
 import { css, parts } from "meowcss/meowjsx";
-import { chatTokens, uiTokens, logoTokens } from "../tokens";
+import { uiTokens, logoTokens } from "../tokens";
+import { chatTokens } from "./tokens";
 import type { ChatBubble } from "../../chat/bubble";
 import type { Message } from "../../chat/message";
 import type { MessageActions } from "../../chat/message-actions";

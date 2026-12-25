@@ -1,4 +1,5 @@
 import type { ThemeFamily } from "../families";
+import { chatTokens } from "./tokens";
 import { chatImagePreviewStyles } from "./image-preview.styles";
 import { chatPopoverStyles } from "./popover.styles";
 import { chatActionRowStyles } from "./action-row.styles";
@@ -25,6 +26,7 @@ import { taskStyles } from "./task.styles";
  */
 export const chatStyles: ThemeFamily = /* @__PURE__ */ Object.freeze({
   name: "chat",
+  tokens: [chatTokens],
   components: [
     taskStyles,
     chatPopoverStyles,

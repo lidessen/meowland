@@ -1,6 +1,7 @@
 import { buttonOptions } from "../../components/button.options";
 import { css, parts } from "meowcss/meowjsx";
-import { uiTokens, chatTokens } from "../tokens";
+import { uiTokens } from "../tokens";
+import { chatTokens } from "./tokens";
 import type { AssistantView } from "../../chat/assistant";
 import type { AssistantComposer } from "../../chat/assistant-composer";
 import type { AssistantMarkdown } from "../../chat/assistant-markdown";

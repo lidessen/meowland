@@ -1,5 +1,6 @@
 import { css, parts } from "meowcss/meowjsx";
-import { chatTokens, uiTokens } from "../tokens";
+import { uiTokens } from "../tokens";
+import { chatTokens } from "./tokens";
 import type { Attachments } from "../../chat/attachments";
 import type { PromptInput } from "../../chat/prompt-input";
 import type { ImagePreview } from "../../components/image-preview";

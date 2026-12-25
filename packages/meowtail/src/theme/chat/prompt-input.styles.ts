@@ -1,7 +1,8 @@
 import type { Button } from "../../components/button";
 import { buttonOptions } from "../../components/button.options";
 import { css, parts } from "meowcss/meowjsx";
-import { chatTokens, uiTokens } from "../tokens";
+import { uiTokens } from "../tokens";
+import { chatTokens } from "./tokens";
 import type { Attachments } from "../../chat/attachments";
 import type { PromptInput } from "../../chat/prompt-input";
 import type { ChatFrame } from "../../chat/frame";

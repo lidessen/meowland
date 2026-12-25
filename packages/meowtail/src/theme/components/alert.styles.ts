@@ -1,5 +1,6 @@
 import { css, parts } from "meowcss/meowjsx";
-import { alertTokens, uiTokens } from "../tokens";
+import { uiTokens } from "../tokens";
+import { alertTokens } from "../shared/alert.tokens";
 
 import type { Alert } from "../../components/alert";
 import { alertOptions } from "../../components/alert.options";

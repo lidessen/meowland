@@ -26,6 +26,7 @@ function typeDeclarations(step: ResponsiveTypeStep): string {
 }
 
 /** Emits a theme's responsive heading and reading type overrides before the shared floor. */
+/* @__NO_SIDE_EFFECTS__ */
 export function responsiveTypeStyles(scale: ResponsiveTypeScale) {
   const narrow = typeDeclarations(scale.narrow);
   const medium = typeDeclarations(scale.medium);

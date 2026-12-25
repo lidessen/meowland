@@ -327,6 +327,16 @@ function deliberately, call `runtime.replaceComponent(original, replacement)`.
 passed in `families`) before host fragments, and the shared utility sheet last. Part descriptors use zero-specificity selectors; complete rules
 retain their ordinary specificity. Class order in `cx` does not override stylesheet order.
 
+For a smaller bundle when rendering only a few components, use `assembleMeowtailTheme` with static
+style groups (`buttonStyleGroup`, `formStyleGroup`, `tableStyleGroup`); it preserves the same shell,
+token identity and cascade order while dropping unused component styles, presets and token sets:
+
+```ts
+import { assembleMeowtailTheme, buttonStyleGroup } from "meowtail/theme";
+
+const appTheme = assembleMeowtailTheme({ groups: [buttonStyleGroup] });
+```
+
 ## Tailwind utilities
 
 Styling needs no CSS file. Reach for each layer only when the one before it does not say it:

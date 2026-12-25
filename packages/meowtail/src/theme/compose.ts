@@ -1,12 +1,20 @@
 import { css, type CSSFragment } from "meowcss/meowjsx";
-import { defineUiTokens, standardUiTokenValues, uiTokens, type UiTokenValues } from "./tokens";
+import {
+  defineUiTokens,
+  getPresetResponsiveTypeForValues,
+  setPresetDecorationStyles,
+  setPresetResponsiveType,
+  standardUiTokenValues,
+  uiTokens,
+  type UiTokenValues,
+} from "./tokens";
 import { irisUiTokenValues } from "./iris.tokens";
 import { meowUiTokenValues } from "./meow.tokens";
 import { pineUiTokenValues } from "./pine.tokens";
 import { journalUiTokenValues } from "./journal.tokens";
 import { doodleUiTokenValues } from "./doodle.tokens";
 import { ottrUiTokenValues } from "./ottr.tokens";
-import type { MeowtailPreset } from "./index";
+import type { MeowtailPreset } from "./assemble";
 
 export type ThemeSize = "compact" | "default" | "relaxed";
 export type ThemeRadius = "none" | "sm" | "md" | "lg" | "pill";
@@ -148,6 +156,7 @@ export const themeShadows = {
   ink: { raised: ink, action: ink, filled: ink, float: ink },
 } satisfies Record<ThemeShadow, Partial<UiTokenValues["shadow"]>>;
 
+/* @__NO_SIDE_EFFECTS__ */
 function palette(values: UiTokenValues) {
   const { surface, line, ink, state, action, accent, status, terminal, inverse, marker, glyph } =
     values;
@@ -215,6 +224,7 @@ export const themeDecorations: Record<ThemeDecoration, DecorationValues> = {
   glass: { effect: { backdrop: "blur(20px) saturate(1.8)" }, styles: glassStyles },
 } as const;
 
+/* @__NO_SIDE_EFFECTS__ */
 export function composeUiTokenValues(recipe: ThemeRecipe = {}): UiTokenValues {
   const base = recipe.base ?? standardUiTokenValues;
   const colors = recipe.palette ? themePalettes[recipe.palette] : undefined;
@@ -259,10 +269,16 @@ export function composeUiTokenValues(recipe: ThemeRecipe = {}): UiTokenValues {
 }
 
 export function createMeowtailPreset(recipe: ThemeRecipe = {}): MeowtailPreset {
+  const values = composeUiTokenValues(recipe);
+  const ui = defineUiTokens(values);
+  const responsive = recipe.base ? getPresetResponsiveTypeForValues(recipe.base) : undefined;
+  if (responsive) setPresetResponsiveType(ui, responsive);
+  const decoration = recipe.decoration ? themeDecorations[recipe.decoration] : undefined;
+  if (decoration?.styles) setPresetDecorationStyles(ui, decoration.styles);
   return {
-    ui: defineUiTokens(composeUiTokenValues(recipe)),
+    ui,
     defaults: { scheme: "auto", density: recipe.density ?? "comfortable" },
-    values: composeUiTokenValues(recipe),
+    values,
     decoration: recipe.decoration,
   };
 }

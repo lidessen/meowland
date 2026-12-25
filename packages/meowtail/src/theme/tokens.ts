@@ -1,4 +1,3 @@
-import { alertOptions } from "../components/alert.options";
 import {
   defineOptions,
   defineTokens,
@@ -7,6 +6,7 @@ import {
   type TokenSet,
   type TokenTree,
 } from "meowcss";
+import type { CSSFragment } from "meowcss/meowjsx";
 
 // A component role can inherit a palette role while remaining independently overridable.
 const uiRole = (...path: string[]) => String(tokenRef("ui", ...path));
@@ -478,6 +478,8 @@ export const standardResponsiveType: ResponsiveTypeScale = {
 
 const presetValues = new WeakMap<TokenSet, UiTokenValues>();
 const presetResponsiveTypes = new WeakMap<TokenSet, ResponsiveTypeScale>();
+const presetValueResponsiveTypes = new WeakMap<UiTokenValues, ResponsiveTypeScale>();
+const presetDecorationStyles = new WeakMap<TokenSet, CSSFragment>();
 
 // Keep the base values with the built-in token set so composition only needs the token
 // instances a consumer imports.
@@ -487,7 +489,10 @@ export function definePresetUiTokens<const T extends UiTokenValues>(
 ) {
   const ui = defineUiTokens(values);
   presetValues.set(ui, values);
-  if (responsive) presetResponsiveTypes.set(ui, responsive);
+  if (responsive) {
+    presetResponsiveTypes.set(ui, responsive);
+    presetValueResponsiveTypes.set(values, responsive);
+  }
   return ui;
 }
 
@@ -495,8 +500,26 @@ export function getPresetUiTokenValues(ui: TokenSet): UiTokenValues | undefined 
   return presetValues.get(ui);
 }
 
+export function setPresetResponsiveType(ui: TokenSet, responsive: ResponsiveTypeScale): void {
+  presetResponsiveTypes.set(ui, responsive);
+}
+
 export function getPresetResponsiveType(ui: TokenSet): ResponsiveTypeScale | undefined {
   return presetResponsiveTypes.get(ui);
+}
+
+export function getPresetResponsiveTypeForValues(
+  values: UiTokenValues,
+): ResponsiveTypeScale | undefined {
+  return presetValueResponsiveTypes.get(values);
+}
+
+export function setPresetDecorationStyles(ui: TokenSet, styles: CSSFragment): void {
+  presetDecorationStyles.set(ui, styles);
+}
+
+export function getPresetDecorationStyles(ui: TokenSet): CSSFragment | undefined {
+  return presetDecorationStyles.get(ui);
 }
 
 export const uiTokens = /* @__PURE__ */ definePresetUiTokens(
@@ -504,33 +527,5 @@ export const uiTokens = /* @__PURE__ */ definePresetUiTokens(
   standardResponsiveType,
 );
 
-/** Chat-only measures; colors and surfaces come from uiTokens. */
-export const chatTokens = defineTokens("chat", {
-  /* Deliberately chat-local so enlarging the conversation does not resize other reading surfaces. */
-  fontBody: "14px",
-  leading: "1.7142857143",
-  listGap: "24px",
-  listMaxWidth: "720px",
-  readingInset: "24px",
-  /** Between a row's leading glyph and its label; expanded bodies indent by the same pair. */
-  leadingGap: "6px",
-  /** The line box of a process row; the list measures its own rows by it. */
-  rowLine: "24px",
-  userMaxWidth: "70.2%",
-  bubbleRadius: "18px",
-  /** The composer bar's rounded ends. */
-  composerRadius: "24px",
-});
-
 /** Optional brand ink; absence uses the surrounding currentColor. */
-export const logoTokens = { ink: tokenRef("meowland", "logo", "ink") } as const;
-
-export const alertTokens = defineTokens("alert", {
-  accent: alertOptions.by.tone({
-    neutral: `${uiTokens.ink.secondary}`,
-    info: `${uiTokens.status.info}`,
-    success: `${uiTokens.status.success}`,
-    warning: `${uiTokens.status.warning}`,
-    danger: `${uiTokens.status.danger}`,
-  }),
-});
+export const logoTokens = { ink: /* @__PURE__ */ tokenRef("meowland", "logo", "ink") } as const;

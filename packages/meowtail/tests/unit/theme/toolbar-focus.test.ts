@@ -79,9 +79,7 @@ describe("toolbar fine focus edge", () => {
     expect(focusRuleMatch![1]).not.toContain("box-shadow");
 
     expect(standardUiTokenValues.button.filledStroke).toBe("0px");
-    expect(toolbarCss).toContain(
-      `--toolbar-focus-color: color-mix(in oklab, currentColor 62%, ${uiTokens.state.focus} 38%);`,
-    );
+    expect(toolbarCss).toContain("--toolbar-focus-edge: currentColor;");
     expect(toolbarCss).toContain(`--toolbar-focus-border: ${uiTokens.button.filledStroke};`);
     expect(toolbarCss).toContain(`--toolbar-focus-border: ${uiTokens.button.outlineStroke};`);
     expect(toolbarCss).toContain("--toolbar-focus-border: 1px;");
@@ -92,9 +90,7 @@ describe("toolbar fine focus edge", () => {
       /\[data-option-button-variant="solid"\]:focus-visible\s*\{([^}]*)\}/,
     );
     expect(solidRuleMatch).not.toBeNull();
-    expect(solidRuleMatch![1]).toContain(
-      `--toolbar-focus-color: color-mix(in oklab, currentColor 62%, ${uiTokens.state.focus} 38%);`,
-    );
+    expect(solidRuleMatch![1]).toContain("--toolbar-focus-edge: currentColor;");
     expect(buttonStyles.text).toMatch(
       /variant="solid"[\s\S]*?color:\s*var\(--ui-action-on-primary\)/,
     );

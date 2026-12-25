@@ -96,8 +96,8 @@ export const toolbarStyles = css`
     outline-offset: -1px;
   }
   ${toolbarFocusSelectors(toolbarButtons, `[${buttonOptions.attribute("variant")}="solid"]:focus-visible`)} {
-    /* Every solid button variant sets color to its on-fill token (onPrimary / onDanger). */
-    --toolbar-focus-color: color-mix(in oklab, currentColor 62%, ${uiTokens.state.focus} 38%);
+    /* Solid button variants use their on-fill currentColor directly without mixing or translucency. */
+    --toolbar-focus-edge: currentColor;
     --toolbar-focus-border: ${uiTokens.button.filledStroke};
   }
   ${toolbarFocusSelectors(toolbarButtons, `[${buttonOptions.attribute("variant")}="outline"]:focus-visible`)} {

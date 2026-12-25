@@ -17,7 +17,7 @@ import {
   type MaybeSignal,
   type ReadableSignal,
 } from "meowjsx/signal";
-import { createListbox, isTypeaheadKey, uniqueListboxItems } from "../behaviors";
+import { createListbox, isTypeaheadKey } from "../behaviors";
 import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import { bindFormReset } from "../internal/native-form";
@@ -38,6 +38,7 @@ import {
 import { elementId } from "../shared/element-id";
 import { activeElementInRoot } from "../shared/dom-root";
 import { registerFieldControlId } from "../internal/field-control-context";
+import { createPickerItemRegistry } from "../internal/picker-listbox";
 import { Icon } from "../icons/icon";
 
 export interface SelectItemData {
@@ -206,10 +207,6 @@ function useItem() {
   if (!scope) throw new Error("Select item parts require a SelectItem");
   return scope;
 }
-const development =
-  (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !==
-  "production";
-
 /**
  * A button-triggered single selection with composable popup and native form participation.
  * @keyboard ArrowDown, ArrowUp | Open choices from the trigger or navigate available options. The search field also passes these keys to the list.
@@ -260,22 +257,8 @@ export function Select(
     disabled: derived(() => !!unwrap(disabled)),
     readOnly: derived(() => !!unwrap(readOnly)),
   };
-  const warned = new Set<string>();
-  const warn = (key: string, message: string) => {
-    if (development && !warned.has(key)) {
-      warned.add(key);
-      console.warn(message);
-    }
-  };
-  const records = derived(() => {
-    const unique = uniqueListboxItems(unwrap(items), (item) => item.value);
-    for (const key of unique.duplicates)
-      warn(
-        `duplicate:${key}`,
-        `Select ${id}: duplicate item value ${JSON.stringify(key)} cannot be selected.`,
-      );
-    return unique.items;
-  });
+  const registry = createPickerItemRegistry("Select", id, items);
+  const { records, elementFor: itemElement, register } = registry;
   const emptyCode = derived(() => {
     let code = "\u0001";
     while (records.value.some((item) => item.value === code)) code += "\u0001";
@@ -292,7 +275,6 @@ export function Select(
   const searching = signal(false);
   const invalid = signal(false);
   const validation = signal("");
-  const elements = new Map<string, Set<HTMLElement>>();
   let submission: HTMLInputElement | undefined;
   let disposed = false;
   const session = createPopupSession<SelectOpenChangeReason, SelectResult>(
@@ -305,13 +287,14 @@ export function Select(
     `${item.label} ${item.value}`
       .toLocaleLowerCase()
       .includes(query.value.trim().toLocaleLowerCase());
-  const eligibleSelected = () => {
-    const selected = state.value.value;
-    return selected !== null &&
-      records.value.some((item) => item.value === selected && !item.disabled)
-      ? selected
-      : null;
+  const findEligible = (key: string | null) =>
+    key === null ? undefined : records.value.find((item) => item.value === key && !item.disabled);
+  const availableItems = () => records.value.filter((item) => !item.disabled && matches(item));
+  const clearInvalid = () => {
+    invalid.value = false;
+    validation.value = "";
   };
+  const eligibleSelected = () => (findEligible(state.value.value) ? state.value.value : null);
   const scrollContentToTop = () => {
     if (scope.content) scope.content.scrollTop = 0;
   };
@@ -346,10 +329,6 @@ export function Select(
     else if (item.bottom > bottomEdge)
       scroller.scrollTop += Math.ceil((item.bottom - bottomEdge) / scale);
   };
-  const itemElement = (key: string) => {
-    const found = elements.get(key);
-    return found?.size === 1 ? [...found][0] : undefined;
-  };
   const listbox = createListbox({
     id,
     focus: "real",
@@ -363,10 +342,13 @@ export function Select(
           : [];
       }),
   });
-  const highlightAndReveal = (key: string) => {
-    if (!listbox.highlight(key)) return false;
+  const revealByKey = (key: string) => {
     const el = itemElement(key);
     if (el) revealItem(el);
+  };
+  const highlightAndReveal = (key: string) => {
+    if (!listbox.highlight(key)) return false;
+    revealByKey(key);
     return true;
   };
   const prepareOpen = () => {
@@ -396,8 +378,7 @@ export function Select(
   ) => {
     if (!canInteract() || next === state.value.value || (value !== undefined && !onValueChange))
       return false;
-    if (next !== null && !records.value.some((item) => item.value === next && !item.disabled))
-      return false;
+    if (next !== null && !findEligible(next)) return false;
     const details = createChangeDetails(reason, event, source);
     onValueChange?.(next, details);
     if (details.canceled) return false;
@@ -405,8 +386,7 @@ export function Select(
       revision++;
       localValue.value = next;
     }
-    invalid.value = false;
-    validation.value = "";
+    clearInvalid();
     syncForm();
     return true;
   };
@@ -467,7 +447,7 @@ export function Select(
           }
         }
       } else {
-        const available = records.value.filter((item) => !item.disabled && matches(item));
+        const available = availableItems();
         const key = available.some((item) => item.value === highlighted.value)
           ? highlighted.value
           : (available[0]?.value ?? null);
@@ -476,10 +456,7 @@ export function Select(
           const Keyboard = scope.trigger.ownerDocument.defaultView!.KeyboardEvent;
           listbox.keydown(new Keyboard("keydown", { key: typeahead, cancelable: true }));
           if (highlighted.value === null && key !== null) highlightAndReveal(key);
-          else if (highlighted.value !== null) {
-            const el = itemElement(highlighted.value);
-            if (el) revealItem(el);
-          }
+          else if (highlighted.value !== null) revealByKey(highlighted.value);
         } else if (key !== null) highlightAndReveal(key);
       }
     });
@@ -522,7 +499,7 @@ export function Select(
     }
     if (inSearch && !["ArrowDown", "ArrowUp", "Enter"].includes(event.key)) return;
     if (event.key === "Enter" || (event.key === " " && !inSearch)) {
-      const available = records.value.filter((item) => !item.disabled && matches(item));
+      const available = availableItems();
       const selected = available.some((item) => item.value === highlighted.value)
         ? highlighted.value!
         : available[0]?.value;
@@ -539,10 +516,7 @@ export function Select(
         return;
       }
     }
-    if (listbox.keydown(event) && highlighted.value !== null) {
-      const el = itemElement(highlighted.value);
-      if (el) revealItem(el);
-    }
+    if (listbox.keydown(event) && highlighted.value !== null) revealByKey(highlighted.value);
   };
   const popup = createPopup({
     getOpen: () => state.open.value,
@@ -579,25 +553,7 @@ export function Select(
     matches,
     eligibleSelected,
     scrollContentToTop,
-    register(key, element) {
-      let entries = elements.get(key);
-      if (!entries) elements.set(key, (entries = new Set()));
-      entries.add(element);
-      if (entries.size > 1)
-        warn(
-          `rendered:${key}`,
-          `Select ${id}: multiple rendered items use value ${JSON.stringify(key)}.`,
-        );
-      if (!records.value.some((item) => item.value === key))
-        warn(
-          `missing:${key}`,
-          `Select ${id}: rendered item ${JSON.stringify(key)} is not a unique record in items.`,
-        );
-      return () => {
-        entries!.delete(element);
-        if (!entries!.size) elements.delete(key);
-      };
-    },
+    register,
     requestValue,
     requestOpen,
     keydown,
@@ -630,27 +586,21 @@ export function Select(
     if (!next) highlighted.value = null;
     popup.sync();
   });
+  const activeInContent = () => {
+    const active = scope.trigger ? activeElementInRoot(scope.trigger) : null;
+    return active && active !== scope.search && scope.content?.contains(active) ? active : null;
+  };
   const unsubscribeValue = state.value.subscribe((next) => {
     if (!state.open.value || next === null) return;
-    const entry = records.value.find((item) => item.value === next && !item.disabled);
+    const entry = findEligible(next);
     if (!entry || !matches(entry) || highlighted.value === next) return;
-    const active = scope.trigger ? activeElementInRoot(scope.trigger) : null;
-    const focusInList = !!active && active !== scope.search && !!scope.content?.contains(active);
-    if (focusInList) highlightAndReveal(next);
+    if (activeInContent()) highlightAndReveal(next);
     else highlighted.value = next;
   });
   const unsubscribeItems = isSignal(items)
     ? items.subscribe(() => {
-        const hadFocusInList =
-          !!scope.content &&
-          !!scope.trigger &&
-          scope.content.contains(activeElementInRoot(scope.trigger)) &&
-          activeElementInRoot(scope.trigger) !== scope.search;
-        if (
-          highlighted.value !== null &&
-          !records.value.some((item) => item.value === highlighted.value && !item.disabled)
-        )
-          highlighted.value = null;
+        const hadFocusInList = !!activeInContent();
+        if (!findEligible(highlighted.value)) highlighted.value = null;
         if (state.open.value)
           queueMicrotask(() => {
             if (disposed || !state.open.value) return;
@@ -675,8 +625,7 @@ export function Select(
     : () => {};
   const unsubscribeReadOnly = state.readOnly.subscribe((next) => {
     if (!next) return;
-    invalid.value = false;
-    validation.value = "";
+    clearInvalid();
     if (requestedOpen()) requestOpen(false, "imperative");
   });
   const focus = () => {
@@ -732,8 +681,7 @@ export function Select(
         if (scope.native !== element) return;
         if (value === undefined && !superseded) localValue.value = defaultValue;
         syncForm();
-        invalid.value = false;
-        validation.value = "";
+        clearInvalid();
         requestOpen(false, "imperative");
       },
       { defer: "task" },

@@ -17,21 +17,21 @@ import {
   type MaybeSignal,
   type ReadableSignal,
 } from "meowjsx/signal";
-import { createListbox, uniqueListboxItems } from "../behaviors";
 import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import { bindFormReset } from "../internal/native-form";
 import { createEditableInput, type EditableInput } from "../internal/editable-input";
-import {
-  createPopup,
-  registerPopupShortcut,
-  type PopupEngineOptions,
-  type PopupAnchor,
-} from "../internal/popup";
-import { shortcutOrigin } from "../internal/shortcuts";
-import { createPopupSession } from "../internal/popup-session";
-import { activeElementInRoot } from "../shared/dom-root";
+import { type PopupEngineOptions, type PopupAnchor } from "../internal/popup";
 import { registerFieldControlId } from "../internal/field-control-context";
+import {
+  createSuggestionPicker,
+  suggestionEmptyBindings,
+  suggestionInputAriaBindings,
+  suggestionItemBindings,
+  suggestionListBindings,
+  suggestionTriggerBindings,
+  warnControlledConflict,
+} from "../internal/picker-listbox";
 import {
   createChangeDetails,
   type ChangeDetails,
@@ -208,10 +208,6 @@ function useItem() {
   if (!scope) throw new Error("Combobox item parts require an ComboboxItem");
   return scope;
 }
-const development =
-  (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !==
-  "production";
-
 /**
  * An editable, single-choice picker with a native form fallback.
  * @keyboardFrom Autocomplete
@@ -244,10 +240,8 @@ export function Combobox(
   }: ComboboxProps,
   component: Context<typeof Combobox>,
 ) {
-  if (development && value !== undefined && authoredDefaultValue !== undefined)
-    console.warn("Combobox received both value and defaultValue; value owns the state.");
-  if (development && open !== undefined && authoredDefaultOpen !== undefined)
-    console.warn("Combobox received both open and defaultOpen; open owns the state.");
+  warnControlledConflict("Combobox", "value", "defaultValue", value, authoredDefaultValue);
+  warnControlledConflict("Combobox", "open", "defaultOpen", open, authoredDefaultOpen);
   const defaultValue = authoredDefaultValue ?? null;
   const defaultOpen = authoredDefaultOpen ?? false;
   const base = typeof providedId === "string" ? providedId : elementId("combobox");
@@ -262,44 +256,63 @@ export function Combobox(
   const enhanced = signal(false);
   const compositionDirty = signal(false);
   const invalidated = signal(false);
-  const localOpen = signal(defaultOpen);
-  const hasEmpty = signal(false);
-  const requested = open === undefined ? localOpen : open;
-  const active = signal<string | null>(null);
-  const warned = new Set<string>();
-  const warn = (key: string, message: string) => {
-    if (development && !warned.has(key)) {
-      warned.add(key);
-      console.warn(message);
-    }
-  };
-  const records = derived(() => {
-    const data = uniqueListboxItems(unwrap(items), (item) => item.value);
-    for (const key of data.duplicates)
-      warn(
-        `duplicate:${key}`,
-        `Combobox ${base}: duplicate item value ${JSON.stringify(key)} cannot be selected.`,
-      );
-    return data.items;
+  const disabledState = derived(() => !!unwrap(disabled));
+  const readOnlyState = derived(() => !!unwrap(readOnly));
+  let alive = true;
+  const canWrite = () =>
+    !disabledState.value &&
+    !readOnlyState.value &&
+    !scope.input?.matches(":disabled") &&
+    !scope.native?.matches(":disabled");
+  const picker = createSuggestionPicker<ComboboxItemData, string | null>({
+    name: "Combobox",
+    id: base,
+    items,
+    open,
+    defaultOpen,
+    onOpenChange,
+    dismissible,
+    onDismissAttempt,
+    loading,
+    disabled: disabledState,
+    readOnly: readOnlyState,
+    getInput: () => scope.input,
+    getText: () => draft.value,
+    getValue: () => state.value.value,
+    canWrite,
+    onAccept: (key, event) => scope.accept(key, event),
+    onItemsChange: () => {
+      if (
+        !draftDirty &&
+        !compositionDirty.value &&
+        !scope.editing?.composing &&
+        draft.value === "" &&
+        eligible.value
+      ) {
+        draft.value = labelOf(eligible.value);
+        syncNative();
+      }
+    },
   });
-  const hasPopupContent = () =>
-    records.value.length > 0 || !!unwrap(loading) || (hasEmpty.value && draft.value.trim() !== "");
+  const { records, elementFor, requestOpen } = picker;
+  const labelOf = (item: ComboboxItemData) => item.label ?? item.value;
+  const findEligible = (key: string | null) =>
+    records.value.find((item) => item.value === key && !item.disabled);
+  const resetDraft = (item: ComboboxItemData | undefined) => {
+    draft.value = item ? labelOf(item) : "";
+    draftDirty = false;
+  };
   const state: ComboboxState = {
     value: derived(() => unwrap(value === undefined ? localValue : value)),
     inputValue: draft,
-    open: derived(
-      () => !!unwrap(requested) && !unwrap(disabled) && !unwrap(readOnly) && hasPopupContent(),
-    ),
-    disabled: derived(() => !!unwrap(disabled)),
-    readOnly: derived(() => !!unwrap(readOnly)),
+    open: picker.open,
+    disabled: disabledState,
+    readOnly: readOnlyState,
   };
-  const eligible = derived(() =>
-    records.value.find((item) => item.value === state.value.value && !item.disabled),
-  );
+  const eligible = derived(() => findEligible(state.value.value));
   const submitted = derived(() => {
     const item = eligible.value;
-    return item &&
-      (!enhanced.value || (!compositionDirty.value && draft.value === (item.label ?? item.value)))
+    return item && (!enhanced.value || (!compositionDirty.value && draft.value === labelOf(item)))
       ? item.value
       : null;
   });
@@ -323,41 +336,6 @@ export function Combobox(
           (draft.value.length > 0 || compositionDirty.value) &&
           submitted.value === null));
   };
-  let alive = true;
-  const session = createPopupSession<ComboboxOpenChangeReason, ComboboxResult>(
-    requested,
-    (origin) => ({
-      ...origin,
-      value: state.value.value,
-    }),
-  );
-  const elements = new Map<string, Set<HTMLElement>>();
-  const elementRevision = signal(0);
-  const elementFor = (key: string) => {
-    const found = elements.get(key);
-    return found?.size === 1 ? [...found][0] : undefined;
-  };
-  const listbox = createListbox({
-    id: base,
-    focus: "virtual",
-    loop: true,
-    highlighted: active,
-    get controller() {
-      return scope.input ?? undefined;
-    },
-    items: () =>
-      records.value.flatMap((item) => {
-        const el = elementFor(item.value);
-        return el
-          ? [{ key: item.value, label: item.label ?? item.value, disabled: item.disabled, el }]
-          : [];
-      }),
-  });
-  const canWrite = () =>
-    !state.disabled.value &&
-    !state.readOnly.value &&
-    !scope.input?.matches(":disabled") &&
-    !scope.native?.matches(":disabled");
   const requestValue = (
     next: string | null,
     reason: ComboboxValueChangeReason,
@@ -366,18 +344,13 @@ export function Combobox(
   ) => {
     if (!canWrite() || next === state.value.value || (value !== undefined && !onValueChange))
       return false;
-    if (next !== null && !records.value.some((item) => item.value === next && !item.disabled))
-      return false;
+    if (next !== null && !findEligible(next)) return false;
     const details = createChangeDetails(reason, event, source);
     onValueChange?.(next, details);
     if (details.canceled) return false;
     if (value === undefined || state.value.value === next) lastWrite = ++revision;
     if (value === undefined) localValue.value = next;
-    if (state.value.value === next) {
-      const item = records.value.find((item) => item.value === next && !item.disabled);
-      draft.value = item ? (item.label ?? item.value) : "";
-      draftDirty = false;
-    }
+    if (state.value.value === next) resetDraft(findEligible(next));
     invalidated.value = false;
     syncNative();
     return true;
@@ -394,107 +367,8 @@ export function Combobox(
     syncNative();
     return true;
   };
-  let tabClosing = false;
-  const requestOpen = (
-    next: boolean,
-    reason: ComboboxOpenChangeReason,
-    event?: Event,
-    source?: "agent",
-  ) => {
-    if (next) tabClosing = false;
-    if (
-      (next && !canWrite()) ||
-      next === !!unwrap(requested) ||
-      (open !== undefined && !onOpenChange)
-    )
-      return false;
-    if (
-      !next &&
-      (reason === "escape-key" || reason === "outside-press" || reason === "focus-out")
-    ) {
-      if (event) onDismissAttempt?.({ reason, event });
-      if (!unwrap(dismissible)) return false;
-    }
-    const details = createChangeDetails(reason, event, source);
-    const apply = () => {
-      onOpenChange?.(next, details);
-      if (details.canceled) return false;
-      if (next && reason === "arrow-key" && open === undefined && !hasPopupContent()) return false;
-      if (open === undefined) localOpen.value = next;
-      popup.sync();
-      return true;
-    };
-    return next ? apply() : session.close(details, apply);
-  };
-  const reveal = (key: string) =>
-    queueMicrotask(() => {
-      if (alive) elementFor(key)?.scrollIntoView?.({ block: "nearest" });
-    });
-  const keydown = (event: KeyboardEvent) => {
-    if (!canWrite() || event.isComposing || event.keyCode === 229) return;
-    const unmodified = !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
-    const altOpen = event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      if (!state.open.value) {
-        if (!unmodified && !altOpen) return;
-        if (!requestOpen(true, "arrow-key", event)) return;
-        event.preventDefault();
-        if (unmodified) {
-          const key = event.key;
-          queueMicrotask(() => {
-            if (!alive || !state.open.value || !scope.input) return;
-            const Keyboard = scope.input.ownerDocument.defaultView!.KeyboardEvent;
-            if (
-              listbox.keydown(new Keyboard("keydown", { key, cancelable: true })) &&
-              active.value !== null
-            )
-              reveal(active.value);
-          });
-        }
-        return;
-      }
-      if (!unmodified) return;
-      if (listbox.keydown(event) && active.value !== null) reveal(active.value);
-    } else if (
-      (event.key === "Home" || event.key === "End") &&
-      unmodified &&
-      state.open.value &&
-      active.value !== null
-    ) {
-      if (listbox.keydown(event) && active.value !== null) reveal(active.value);
-    } else if (event.key === "Enter" && unmodified) {
-      if (!state.open.value || active.value === null || !elementFor(active.value)) return;
-      event.preventDefault();
-      scope.accept(active.value, event);
-    } else if (event.key === "Escape" && state.open.value) {
-      event.preventDefault();
-      requestOpen(false, "escape-key", event);
-    } else if (
-      event.key === "Tab" &&
-      !event.altKey &&
-      !event.ctrlKey &&
-      !event.metaKey &&
-      state.open.value
-    ) {
-      tabClosing = true;
-      queueMicrotask(() => {
-        tabClosing = false;
-      });
-      requestOpen(false, "focus-out", event);
-    }
-  };
-  const popup = createPopup({
-    getOpen: () => state.open.value,
-    anchor: () => scope.input,
-    requestClose: (reason, event) => {
-      if (reason === "focus-out" && tabClosing) {
-        tabClosing = false;
-        return false;
-      }
-      return requestOpen(false, reason, event);
-    },
-  });
   const scope: Scope = {
+    ...picker,
     parts: component.parts,
     labels,
     state,
@@ -508,8 +382,6 @@ export function Combobox(
     form,
     required,
     loading,
-    records,
-    active,
     input: null,
     recordDraft: () => ++revision,
     native: null,
@@ -520,44 +392,14 @@ export function Combobox(
     submitted,
     requestValue,
     requestInputValue,
-    requestOpen,
-    keydown,
-    hasEmpty,
-    activeId: () => {
-      void elementRevision.value;
-      return state.open.value ? listbox.activeId() : undefined;
-    },
-    idForKey: listbox.idForKey,
-    register(key, element) {
-      let entries = elements.get(key);
-      if (!entries) elements.set(key, (entries = new Set()));
-      entries.add(element);
-      elementRevision.value++;
-      if (entries.size > 1)
-        warn(
-          `rendered:${key}`,
-          `Combobox ${base}: multiple rendered items use value ${JSON.stringify(key)}.`,
-        );
-      if (!records.value.some((item) => item.value === key))
-        warn(
-          `missing:${key}`,
-          `Combobox ${base}: no unique item has value ${JSON.stringify(key)}.`,
-        );
-      return () => {
-        entries!.delete(element);
-        if (!entries!.size) elements.delete(key);
-        elementRevision.value++;
-      };
-    },
     accept(key, event) {
-      const item = records.value.find((item) => item.value === key && !item.disabled);
+      const item = findEligible(key);
       if (!item || !elementFor(key)) return;
       const same = item.value === state.value.value;
       const accepted = same || requestValue(item.value, "item-press", event);
       if (!accepted) return;
       if (same) {
-        draft.value = item.label ?? item.value;
-        draftDirty = false;
+        resetDraft(item);
         invalidated.value = false;
       }
       scope.editing?.clearComposition();
@@ -566,45 +408,7 @@ export function Combobox(
       syncNative();
       requestOpen(false, "item-press", event);
     },
-    attach(element, settings) {
-      popup.configure(settings);
-      return popup.attach(element);
-    },
   };
-  const offOpen = state.open.subscribe((next) => {
-    if (!next) active.value = null;
-    popup.sync();
-  });
-  const offAvailability = derived(() => state.disabled.value || state.readOnly.value).subscribe(
-    (unavailable) => {
-      if (unavailable && open === undefined && localOpen.value) {
-        requestOpen(false, "imperative");
-        if (localOpen.value) {
-          localOpen.value = false;
-          popup.sync();
-        }
-      }
-    },
-  );
-  const offItems = isSignal(items)
-    ? items.subscribe(() => {
-        if (
-          active.value !== null &&
-          !records.value.some((item) => item.value === active.value && !item.disabled)
-        )
-          active.value = null;
-        if (
-          !draftDirty &&
-          !compositionDirty.value &&
-          !scope.editing?.composing &&
-          draft.value === "" &&
-          eligible.value
-        ) {
-          draft.value = eligible.value.label ?? eligible.value.value;
-          syncNative();
-        }
-      })
-    : () => {};
   const reconcileNativeItems = isSignal(items)
     ? items.subscribe(() => {
         queueMicrotask(() => {
@@ -613,29 +417,14 @@ export function Combobox(
       })
     : () => {};
   const offValue = isSignal(value)
-    ? value.subscribe((next) => {
-        const item = records.value.find((item) => item.value === next && !item.disabled);
-        draft.value = item ? (item.label ?? item.value) : "";
-        draftDirty = false;
-      })
+    ? value.subscribe((next) => resetDraft(findEligible(next)))
     : () => {};
   const offSubmitted = submittedIndex.subscribe(() => {
     queueMicrotask(() => {
       if (alive && scope.native) scope.native.selectedIndex = selectedIndex();
     });
   });
-  const focus = () => {
-    const input = scope.input;
-    if (
-      !input?.isConnected ||
-      state.disabled.value ||
-      input.matches(":disabled") ||
-      activeElementInRoot(input) === input
-    )
-      return false;
-    input.focus();
-    return activeElementInRoot(input) === input;
-  };
+  const { focus } = picker;
   const unbindController = comboboxController.bind(controller, {
     getValue: () => state.value.value,
     isOpen: () => state.open.value,
@@ -644,23 +433,14 @@ export function Combobox(
     setOpen: (next, options) => requestOpen(next, options?.reason ?? "imperative", options?.event),
     close: () => requestOpen(false, "imperative"),
     focus,
-    open: (options) =>
-      session.open(options?.signal, {
-        show: () => requestOpen(true, "imperative"),
-        hide: () => requestOpen(false, "imperative"),
-        focus,
-      }),
+    open: (options) => picker.openSession(options?.signal),
   });
   component.onCleanup(() => {
     alive = false;
-    offOpen();
-    offAvailability();
-    offItems();
     reconcileNativeItems();
     offValue();
     offSubmitted();
-    listbox.dispose();
-    session.dispose();
+    picker.dispose();
     unbindController();
   });
   const bindings: Props = {
@@ -734,9 +514,7 @@ export function Combobox(
                   if (lastWrite <= capturedRevision) {
                     if (value === undefined) localValue.value = defaultValue;
                     invalidated.value = false;
-                    draftDirty = false;
-                    const item = eligible.value;
-                    draft.value = item ? (item.label ?? item.value) : "";
+                    resetDraft(eligible.value);
                   }
                   if (scope.input) scope.editing?.reset(scope.input, capturedRevision);
                   syncNative();
@@ -829,32 +607,19 @@ export function ComboboxInput({ render, ref, ...props }: ComboboxPartProps) {
   const bindings: Props = {
     ...scope.rootProps,
     ...props,
+    ...suggestionInputAriaBindings(props, scope.rootProps, scope),
     id: deferStaticAttribute(
       derived(() => (scope.enhanced.value ? scope.inputId.value : undefined)),
     ),
     hidden: derived(() => !scope.enhanced.value),
-    type: "text",
-    autoComplete: props.autoComplete ?? scope.rootProps.autoComplete ?? "off",
-    role: "combobox",
     name: undefined,
     form: scope.form,
     required: undefined,
-    disabled: scope.state.disabled,
-    readOnly: scope.state.readOnly,
-    "data-required": derived(() => !!unwrap(scope.required)),
-    "data-disabled": scope.state.disabled,
-    "data-readonly": scope.state.readOnly,
     "data-invalid": derived(() => {
       const invalid = unwrap(props["aria-invalid"] ?? scope.rootProps["aria-invalid"]);
       return invalid === undefined ? scope.invalid.value : invalid === true || invalid === "true";
     }),
-    "aria-autocomplete": "list",
     "aria-required": derived(() => (unwrap(scope.required) ? "true" : undefined)),
-    "aria-haspopup": "listbox",
-    "aria-expanded": derived(() => String(scope.state.open.value)),
-    "aria-controls": deferStaticAttribute(scope.listId),
-    "aria-activedescendant": derived(() => scope.activeId()),
-    "aria-describedby": props["aria-describedby"] ?? scope.rootProps["aria-describedby"],
     "aria-invalid": derived(
       () =>
         unwrap(props["aria-invalid"] ?? scope.rootProps["aria-invalid"]) ??
@@ -896,32 +661,7 @@ export function ComboboxTrigger({
   ...props
 }: ComboboxTriggerProps) {
   const scope = useCombobox();
-  const bindings: Props = {
-    ...props,
-    type: "button",
-    disabled: derived(() => scope.state.disabled.value || scope.state.readOnly.value),
-    tabIndex: -1,
-    "aria-label":
-      props["aria-label"] ?? derived(() => unwrap(scope.labels)?.trigger ?? "Show suggestions"),
-    "aria-expanded": derived(() => String(scope.state.open.value)),
-    onMouseDown: (event: MouseEvent) => {
-      if (typeof props.onMouseDown === "function") props.onMouseDown(event);
-      if (!event.defaultPrevented) event.preventDefault();
-    },
-    onClick: (event: MouseEvent) => {
-      if (typeof props.onClick === "function") props.onClick(event);
-      if (!event.defaultPrevented) {
-        scope.requestOpen(!scope.state.open.value, "trigger-press", shortcutOrigin(event));
-        scope.input?.focus();
-      }
-    },
-    ref: [
-      composePartRef(scope.parts.trigger),
-      ref,
-      (element: HTMLElement) => registerPopupShortcut(element, shortcut),
-    ],
-    children,
-  };
+  const bindings = suggestionTriggerBindings(props, scope, ref, children, shortcut, true);
   return render ? render(bindings, scope.state) : <button {...bindings} />;
 }
 export interface ComboboxContentProps extends ComboboxPartProps {
@@ -966,26 +706,12 @@ export function ComboboxContent({
 }
 export function ComboboxList({ render, ref, children, ...props }: ComboboxPartProps) {
   const scope = useCombobox();
-  scope.listId.value = typeof props.id === "string" ? props.id : `${scope.base}-list`;
-  const bindings: Props = {
-    ...props,
-    id: scope.listId,
-    role: "listbox",
-    "aria-label": props["aria-label"] ?? derived(() => unwrap(scope.labels)?.list ?? "Suggestions"),
-    ref: [composePartRef(scope.parts.list), ref],
-    children:
-      children ??
-      keyed(
-        scope.records,
-        (item) => item.value,
-        (item) => (
-          <ComboboxItem value={item.value.value}>
-            <ComboboxItemLabel />
-            <ComboboxItemDescription />
-          </ComboboxItem>
-        ),
-      ),
-  };
+  const bindings = suggestionListBindings(props, scope, ref, children, (value) => (
+    <ComboboxItem value={value}>
+      <ComboboxItemLabel />
+      <ComboboxItemDescription />
+    </ComboboxItem>
+  ));
   return render ? render(bindings, scope.state) : <div {...bindings} />;
 }
 export function ComboboxItem({
@@ -1007,37 +733,18 @@ export function ComboboxItem({
     highlighted: derived(() => scope.active.value === value),
     itemDisabled: derived(() => scope.state.disabled.value || !item.value || !!item.value.disabled),
   };
-  const bindings: Props = {
-    ...props,
-    id: scope.idForKey(value),
-    role: "option",
-    "aria-selected": derived(() => String(state.selected.value)),
-    "aria-disabled": derived(() => (state.itemDisabled.value ? "true" : undefined)),
-    "data-selected": state.selected,
-    "data-highlighted": state.highlighted,
-    "data-disabled": state.itemDisabled,
-    hidden: derived(() => !item.value),
-    onMouseDown: (event: MouseEvent) => {
-      if (typeof props.onMouseDown === "function") props.onMouseDown(event);
-      if (!event.defaultPrevented) event.preventDefault();
-    },
-    onClick: (event: MouseEvent) => {
-      if (typeof props.onClick === "function") props.onClick(event);
-      if (!event.defaultPrevented) scope.accept(value, shortcutOrigin(event));
-    },
-    ref: [
-      composePartRef(scope.parts.item),
-      ref,
-      (element: HTMLElement) => scope.register(value, element),
-      (element: HTMLElement) =>
-        registerPopupShortcut(element, shortcut, () => scope.state.open.value),
-    ],
-    children: (
-      <itemContext.Provider value={{ scope, item, state }}>
-        {children ?? [<ComboboxItemLabel />, <ComboboxItemDescription />]}
-      </itemContext.Provider>
-    ),
-  };
+  const bindings = suggestionItemBindings(
+    props,
+    scope,
+    value,
+    item,
+    state,
+    ref,
+    shortcut,
+    <itemContext.Provider value={{ scope, item, state }}>
+      {children ?? [<ComboboxItemLabel />, <ComboboxItemDescription />]}
+    </itemContext.Provider>,
+  );
   return render ? render(bindings, state) : <div {...bindings} />;
 }
 export function ComboboxItemLabel({ render, ref, children, ...props }: ComboboxItemPartProps) {
@@ -1066,24 +773,7 @@ export function ComboboxItemDescription({
 }
 export function ComboboxEmpty({ render, ref, children, ...props }: ComboboxPartProps) {
   const scope = useCombobox();
-  scope.hasEmpty.value = true;
-  const bindings: Props = {
-    ...props,
-    hidden: derived(
-      () =>
-        !!unwrap(scope.loading) ||
-        scope.records.value.length > 0 ||
-        !scope.state.inputValue.value.trim(),
-    ),
-    ref: [
-      composePartRef(scope.parts.empty),
-      ref,
-      () => () => {
-        scope.hasEmpty.value = false;
-      },
-    ],
-    children: children ?? derived(() => unwrap(scope.labels)?.empty ?? "No matching suggestions"),
-  };
+  const bindings = suggestionEmptyBindings(props, scope, scope.state.inputValue, ref, children);
   return render ? render(bindings, scope.state) : <p {...bindings} />;
 }
 export function ComboboxStatus({ render, ref, children, ...props }: ComboboxPartProps) {

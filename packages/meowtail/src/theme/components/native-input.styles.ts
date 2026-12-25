@@ -17,6 +17,10 @@ export const nativeInputStyles = css`
     width: 100%;
     padding: 0 ${uiTokens.control.fieldInset};
   }
+  /* Truncate overflowing values only when unfocused so editing keeps native scrolling. */
+  :where(${input}:not(:focus)) {
+    text-overflow: ellipsis;
+  }
   ${textareaPartRefs.root} {
     min-height: 88px;
     /* Seven px above and below a 22px line: the same first-line position as a

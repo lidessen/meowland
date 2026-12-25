@@ -22,6 +22,10 @@ export const comboboxStyles = css`
     width: 100%;
     padding: 0 ${uiTokens.control.fieldInset};
   }
+  /* Truncate overflowing values only when unfocused so editing keeps native scrolling. */
+  :where(${input}:not(:focus)) {
+    text-overflow: ellipsis;
+  }
   /* A direct icon trigger shares the field box with the input. */
   ${paired} {
     --suggestion-trigger-width: calc(${uiTokens.icon.small} + 20px);

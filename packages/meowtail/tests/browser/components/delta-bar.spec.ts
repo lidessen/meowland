@@ -9,7 +9,7 @@ const bundle = Bun.build({
 async function mount(page: Page) {
   const result = await bundle;
   expect(result.success).toBe(true);
-  await page.setContent('<div id="host"></div>');
+  await page.setContent('<!doctype html><div id="host"></div>');
   await page.addScriptTag({ content: await result.outputs[0]!.text() });
 }
 
@@ -28,15 +28,16 @@ test("marks extend from the center in logical directions and have no floor", asy
     ["rtl-negative", 0.25, true],
     ["overflow", 0.5, true],
   ] as const) {
-    const { track, fill, center } = await geometry(page.locator(`#${id}`));
+    const { track, fill, center } = await geometry(page.locator(`#standalone-host #${id}`));
     expect(fill.width / track.width).toBeCloseTo(share, 4);
     expect(toRight ? fill.x : fill.x + fill.width).toBeCloseTo(center, 1);
   }
-  const { fill } = await geometry(page.locator("#tiny"));
+  const { fill, track } = await geometry(page.locator("#standalone-host #tiny"));
+  expect(track.width).toBeGreaterThanOrEqual(320);
   expect(fill.width).toBeGreaterThan(0);
   expect(fill.width).toBeLessThan(0.05);
   for (const id of ["zero", "missing", "invalid"]) {
-    expect((await geometry(page.locator(`#${id}`))).fill.width).toBe(0);
+    expect((await geometry(page.locator(`#standalone-host #${id}`))).fill.width).toBe(0);
   }
 });
 
@@ -44,7 +45,8 @@ test("long signed text wraps in regular and stacked Table cells with the full tr
   page,
 }) => {
   await mount(page);
-  const delta = page.getByRole("group", { name: "Revenue change" });
+  const tableHost = page.locator("#table-host");
+  const delta = tableHost.getByRole("group", { name: "Revenue change" });
   const value = delta.locator('[data-slot="delta-bar-value"]');
   const track = delta.locator('[data-slot="delta-bar-track"]');
   const cell = delta.locator("xpath=ancestor::td");
@@ -73,7 +75,7 @@ test("long signed text wraps in regular and stacked Table cells with the full tr
     const boxes = await geometry(delta);
     expect(boxes.track.width).toBeCloseTo((await delta.boundingBox())!.width, 1);
     expect(boxes.fill.width / boxes.track.width).toBeCloseTo(0.25, 3);
-    const scroller = page.locator('[data-slot="table-scroller"]');
+    const scroller = tableHost.locator('[data-slot="table-scroller"]');
     expect(await scroller.evaluate((node) => node.scrollWidth)).toBe(
       await scroller.evaluate((node) => node.clientWidth),
     );
@@ -97,7 +99,7 @@ test("stacked Table rows share a track and zero point at 360px", async ({ page }
   await page.locator("#table-host").evaluate((host) => {
     host.style.width = "100%";
   });
-  const table = page.getByRole("table", { name: "Changes" });
+  const table = page.locator("#table-host").getByRole("table", { name: "Changes", exact: true });
   const cells = table.locator('td[data-label="Change"]');
   await expect(cells).toHaveCount(6);
   await expect(cells.first()).toHaveCSS("grid-template-columns", /px .*px/);
@@ -126,7 +128,9 @@ test("wide Table rows align track and value inline with fixed zero points and re
 }) => {
   await page.setViewportSize({ width: 800, height: 900 });
   await mount(page);
-  const table = page.getByRole("table", { name: "Wide changes" });
+  const table = page
+    .locator("#wide-table-host")
+    .getByRole("table", { name: "Wide changes", exact: true });
   const ids = [
     "wide-short",
     "wide-negative",
@@ -229,7 +233,7 @@ test("RTL wide DeltaBar mirrors track and value order without shifting the zero 
   await mount(page);
   const rows = await Promise.all(
     (["wide-rtl-positive", "wide-rtl-missing", "wide-rtl-negative"] as const).map(async (id) => {
-      const root = page.locator(`#${id}`);
+      const root = page.locator(`#wide-rtl-host #${id}`);
       const track = root.locator('[data-slot="delta-bar-track"]');
       const value = root.locator('[data-slot="delta-bar-value"]');
       const fill = root.locator('[data-slot="delta-bar-fill"]');

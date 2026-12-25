@@ -170,3 +170,169 @@ test("Pine's fixed dark terminal preserves readable command, output and state co
   expect(contrast(focus, surface)).toBeGreaterThanOrEqual(3);
   expect(divider).not.toBe(focus);
 });
+
+const rootSelector =
+  ':where([data-meowcss-theme="meowtail"], :scope[data-meowcss-theme="meowtail"])';
+
+function declarationsInMedia(cssText: string, media: string): Record<string, string> {
+  const result: Record<string, string> = {};
+  const marker = `${media} {\n    ${rootSelector} {`;
+  let from = 0;
+  while (true) {
+    const start = cssText.indexOf(marker, from);
+    if (start < 0) break;
+    const bodyStart = start + marker.length;
+    const end = cssText.indexOf("\n    }", bodyStart);
+    for (const match of cssText.slice(bodyStart, end).matchAll(/(--ui-[a-z0-9-]+):\s*([^;]+);/g)) {
+      result[match[1]!] = match[2]!.trim();
+    }
+    from = end;
+  }
+  return result;
+}
+
+function desktopTypeTokens(cssText: string): Record<string, string> {
+  const result: Record<string, string> = {};
+  const marker = ':where([data-meowcss-theme="meowtail"]):where(:scope,*) {';
+  const start = cssText.indexOf(marker);
+  expect(start).toBeGreaterThanOrEqual(0);
+  const bodyStart = start + marker.length;
+  const end = cssText.indexOf("\n}", bodyStart);
+  for (const match of cssText
+    .slice(bodyStart, end)
+    .matchAll(/(--ui-type-[a-z0-9-]+):\s*([^;]+);/g)) {
+    result[match[1]!] = match[2]!.trim();
+  }
+  return result;
+}
+
+const typePairs = [
+  ["hero", "--ui-type-hero", "--ui-type-line-hero"],
+  ["pageTitle", "--ui-type-page-title", "--ui-type-line-page-title"],
+  ["heading", "--ui-type-heading", "--ui-type-line-heading"],
+  ["title", "--ui-type-title", "--ui-type-line-title"],
+  ["readingSize", "--ui-type-reading-size", "--ui-type-line-reading"],
+] as const;
+
+const px = (value: string) => {
+  const parsed = Number.parseFloat(value);
+  expect(Number.isFinite(parsed), `expected px length, got ${value}`).toBe(true);
+  return parsed;
+};
+
+test("every preset keeps descending responsive heading scales and synchronized line heights", () => {
+  for (const [name, preset] of [["standard", standardPreset], ...presets] as const) {
+    const cssText = assemble(preset).cssText;
+    const desktop = desktopTypeTokens(cssText);
+    const mediumOverrides = declarationsInMedia(
+      cssText,
+      "@media (min-width: 641px) and (max-width: 1024px)",
+    );
+    const narrowOverrides = declarationsInMedia(cssText, "@media (max-width: 640px)");
+
+    // Every font-size override in a responsive band must declare its paired line-height token.
+    for (const [band, overrides] of [
+      ["narrow", narrowOverrides],
+      ["medium", mediumOverrides],
+    ] as const) {
+      for (const [role, sizeToken, lineToken] of typePairs) {
+        if (sizeToken in overrides) {
+          expect(
+            lineToken in overrides,
+            `${name} ${band} overrides ${role} without ${lineToken}`,
+          ).toBe(true);
+        }
+      }
+    }
+
+    const medium = { ...desktop, ...mediumOverrides };
+    const narrow = { ...desktop, ...narrowOverrides };
+
+    for (const [band, tokens] of [
+      ["narrow", narrow],
+      ["medium", medium],
+      ["desktop", desktop],
+    ] as const) {
+      const hero = px(tokens["--ui-type-hero"]!);
+      const h1 = px(tokens["--ui-type-page-title"]!);
+      const h2 = px(tokens["--ui-type-heading"]!);
+      const h3 = px(tokens["--ui-type-title"]!);
+      const reading = px(tokens["--ui-type-reading-size"]!);
+      expect(
+        hero > h1 && h1 > h2 && h2 > h3 && h3 > reading,
+        `${name} ${band} order: ${hero}/${h1}/${h2}/${h3}/${reading}`,
+      ).toBe(true);
+
+      for (const [role, sizeToken, lineToken] of typePairs) {
+        const size = px(tokens[sizeToken]!);
+        const line = px(tokens[lineToken]!);
+        const ratio = line / size;
+        const min = role === "readingSize" ? 1.5 : 1.1;
+        const max = role === "readingSize" ? 1.85 : 1.6;
+        expect(ratio >= min && ratio <= max, `${name} ${band} ${role} line ratio ${ratio}`).toBe(
+          true,
+        );
+      }
+    }
+
+    for (const [role, sizeToken, lineToken] of typePairs.slice(0, 4)) {
+      const sNarrow = px(narrow[sizeToken]!);
+      const sMedium = px(medium[sizeToken]!);
+      const sDesktop = px(desktop[sizeToken]!);
+      expect(sNarrow <= sMedium && sMedium <= sDesktop, `${name} ${role} size progression`).toBe(
+        true,
+      );
+      const lNarrow = px(narrow[lineToken]!);
+      const lMedium = px(medium[lineToken]!);
+      const lDesktop = px(desktop[lineToken]!);
+      expect(lNarrow <= lMedium && lMedium <= lDesktop, `${name} ${role} line progression`).toBe(
+        true,
+      );
+    }
+  }
+});
+
+test("Journal uses its editorial responsive heading sizes and retains them when composed", () => {
+  const expected = {
+    narrow: {
+      "--ui-type-hero": "32px",
+      "--ui-type-line-hero": "38px",
+      "--ui-type-page-title": "24px",
+      "--ui-type-line-page-title": "30px",
+      "--ui-type-heading": "20px",
+      "--ui-type-line-heading": "26px",
+      "--ui-type-title": "17px",
+      "--ui-type-line-title": "24px",
+      "--ui-type-reading-size": "16px",
+      "--ui-type-line-reading": "26px",
+    },
+    medium: {
+      "--ui-type-hero": "40px",
+      "--ui-type-line-hero": "46px",
+      "--ui-type-page-title": "30px",
+      "--ui-type-line-page-title": "36px",
+      "--ui-type-heading": "24px",
+      "--ui-type-line-heading": "30px",
+      "--ui-type-title": "20px",
+      "--ui-type-line-title": "28px",
+      "--ui-type-reading-size": "17px",
+      "--ui-type-line-reading": "28px",
+    },
+  };
+
+  for (const theme of [
+    defineMeowtailTheme({ preset: journalPreset }),
+    defineMeowtailTheme({ preset: journalPreset, radius: "none", density: "compact" }),
+    defineMeowtailTheme({
+      preset: { ui: journalPreset.ui, defaults: journalPreset.defaults },
+      radius: "none",
+    }),
+  ]) {
+    expect(declarationsInMedia(theme.cssText, "@media (max-width: 640px)")).toMatchObject(
+      expected.narrow,
+    );
+    expect(
+      declarationsInMedia(theme.cssText, "@media (min-width: 641px) and (max-width: 1024px)"),
+    ).toMatchObject(expected.medium);
+  }
+});

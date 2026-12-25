@@ -1,7 +1,43 @@
 import { css } from "meowcss/meowjsx";
-import { uiTokens } from "./tokens";
+import { uiTokens, type ResponsiveTypeScale, type ResponsiveTypeStep } from "./tokens";
 import { ui } from "./utilities";
 import { pageAttribute } from "../shared/page-attribute";
+
+const themeRootSelector =
+  ':where([data-meowcss-theme="meowtail"], :scope[data-meowcss-theme="meowtail"])';
+
+function typeDeclarations(step: ResponsiveTypeStep): string {
+  const entries: readonly (readonly [string, string | undefined])[] = [
+    [uiTokens.type.pageTitle.name, step.pageTitle],
+    [uiTokens.type.line.pageTitle.name, step.line?.pageTitle],
+    [uiTokens.type.heading.name, step.heading],
+    [uiTokens.type.line.heading.name, step.line?.heading],
+    [uiTokens.type.title.name, step.title],
+    [uiTokens.type.line.title.name, step.line?.title],
+    [uiTokens.type.hero.name, step.hero],
+    [uiTokens.type.line.hero.name, step.line?.hero],
+    [uiTokens.type.readingSize.name, step.readingSize],
+    [uiTokens.type.line.reading.name, step.line?.reading],
+  ];
+  return entries
+    .filter((entry): entry is readonly [string, string] => entry[1] !== undefined)
+    .map(([name, value]) => `      ${name}: ${value};`)
+    .join("\n");
+}
+
+/** Emits a theme's responsive heading and reading type overrides before the shared floor. */
+export function responsiveTypeStyles(scale: ResponsiveTypeScale) {
+  const narrow = typeDeclarations(scale.narrow);
+  const medium = typeDeclarations(scale.medium);
+  const blocks = [
+    narrow && `  @media (max-width: 640px) {\n    ${themeRootSelector} {\n${narrow}\n    }\n  }`,
+    medium &&
+      `  @media (min-width: 641px) and (max-width: 1024px) {\n    ${themeRootSelector} {\n${medium}\n    }\n  }`,
+  ].filter(Boolean);
+  return css`
+    ${blocks.join("\n")}
+  `;
+}
 export const cornerShapeStyles = css`
   @supports (corner-shape: superellipse(1.5)) {
     :where([data-slot]),
@@ -38,14 +74,6 @@ export const foundationStyles = css`
       ${uiTokens.space.pageBlock.name}: 20px;
       ${uiTokens.space.insetInline.name}: 14px;
       ${uiTokens.space.insetBlock.name}: 10px;
-      ${uiTokens.type.pageTitle.name}: 22px;
-      ${uiTokens.type.line.pageTitle.name}: 28px;
-      ${uiTokens.type.heading.name}: 18px;
-      ${uiTokens.type.line.heading.name}: 24px;
-      ${uiTokens.type.hero.name}: 30px;
-      ${uiTokens.type.line.hero.name}: 36px;
-      ${uiTokens.type.readingSize.name}: 15px;
-      ${uiTokens.type.line.reading.name}: 24px;
       ${uiTokens.radius.dialog.name}: 16px;
       ${uiTokens.radius.panel.name}: 12px;
     }
@@ -56,9 +84,6 @@ export const foundationStyles = css`
       ${String(uiTokens.space.pageBlock).slice(4, -1)}: 28px;
       ${String(uiTokens.space.panel).slice(4, -1)}: 20px;
       ${String(uiTokens.space.section).slice(4, -1)}: 18px;
-      ${String(uiTokens.type.hero).slice(4, -1)}: 34px;
-      ${String(uiTokens.type.line.hero).slice(4, -1)}: 40px;
-      ${String(uiTokens.type.pageTitle).slice(4, -1)}: 24px;
     }
   }
   @media (max-width: 1024px) and (pointer: coarse) {

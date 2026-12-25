@@ -1,4 +1,9 @@
-import { definePresetUiTokens, standardUiTokenValues, type UiTokenValues } from "./tokens";
+import {
+  definePresetUiTokens,
+  standardUiTokenValues,
+  type ResponsiveTypeScale,
+  type UiTokenValues,
+} from "./tokens";
 
 const serif =
   '"Newsreader Variable", Newsreader, "Iowan Old Style", Charter, Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif';
@@ -182,8 +187,43 @@ export const journalUiTokenValues = {
   },
 } as const satisfies UiTokenValues;
 
+/** Responsive editorial heading and reading scale for Journal across viewport bands. */
+export const journalResponsiveType: ResponsiveTypeScale = {
+  narrow: {
+    hero: "32px",
+    pageTitle: "24px",
+    heading: "20px",
+    title: "17px",
+    readingSize: "16px",
+    line: {
+      hero: "38px",
+      pageTitle: "30px",
+      heading: "26px",
+      title: "24px",
+      reading: "26px",
+    },
+  },
+  medium: {
+    hero: "40px",
+    pageTitle: "30px",
+    heading: "24px",
+    title: "20px",
+    readingSize: "17px",
+    line: {
+      hero: "46px",
+      pageTitle: "36px",
+      heading: "30px",
+      title: "28px",
+      reading: "28px",
+    },
+  },
+};
+
 /** The Journal values under the shared `ui` names, so every standard theme rule paints with them. */
-export const journalUiTokens = /* @__PURE__ */ definePresetUiTokens(journalUiTokenValues);
+export const journalUiTokens = /* @__PURE__ */ definePresetUiTokens(
+  journalUiTokenValues,
+  journalResponsiveType,
+);
 
 /**
  * A web font a theme names in its type stacks, as a Fontsource variable package: `family` is the

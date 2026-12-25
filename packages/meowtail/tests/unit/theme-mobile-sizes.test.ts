@@ -10,11 +10,20 @@ test("mobile theme rules override the referenced tokens at the theme root", () =
   const css = defineMeowtailTheme().cssText;
   const selector = ':where([data-meowcss-theme="meowtail"], :scope[data-meowcss-theme="meowtail"])';
   const check = (media: string, values: readonly (readonly [string, string])[]) => {
-    const start = css.indexOf(`${media} {\n    ${selector} {`);
-    expect(start).toBeGreaterThanOrEqual(0);
-    const block = css.slice(start, css.indexOf("\n    }", start));
+    const marker = `${media} {\n    ${selector} {`;
+    const blocks: string[] = [];
+    let from = 0;
+    while (true) {
+      const start = css.indexOf(marker, from);
+      if (start < 0) break;
+      const end = css.indexOf("\n    }", start);
+      blocks.push(css.slice(start, end));
+      from = end;
+    }
+    expect(blocks.length).toBeGreaterThan(0);
+    const combined = blocks.join("\n");
     for (const [reference, value] of values) {
-      expect(block).toContain(`${reference.slice(4, -1)}: ${value};`);
+      expect(combined).toContain(`${reference.slice(4, -1)}: ${value};`);
     }
   };
   check("@media (max-width: 640px)", [

@@ -10,7 +10,12 @@ import type { ThemeFamily, ThemeFamilyName } from "./families";
 import type { TokenSet } from "meowcss";
 import { scrollAreaStyles } from "./components/scroll-area.styles";
 import { stateBadgeStyles } from "./shared/state-badge.styles";
-import { baseStyles, foundationStyles, cornerShapeStyles } from "./base.styles";
+import {
+  baseStyles,
+  foundationStyles,
+  cornerShapeStyles,
+  responsiveTypeStyles,
+} from "./base.styles";
 import { toggleStyles } from "./components/toggle.styles";
 import { imagePreviewStyles } from "./components/image-preview.styles";
 import { terminalStyles } from "./components/terminal.styles";
@@ -25,9 +30,11 @@ import { toastStyles } from "./components/toast.styles";
 import { alertDialogStyles } from "./components/alert-dialog.styles";
 import {
   standardOptions,
+  standardResponsiveType,
   uiTokens,
   chatTokens,
   alertTokens,
+  getPresetResponsiveType,
   getPresetUiTokenValues,
   type UiTokenValues,
 } from "./tokens";
@@ -365,6 +372,7 @@ export function defineMeowtailTheme(
         density: config.density ?? original.defaults.density,
       })
     : original;
+  const responsiveType = getPresetResponsiveType(original.ui) ?? standardResponsiveType;
   const decoration = preset.decoration ? themeDecorations[preset.decoration] : undefined;
   const families = config.families ?? [];
   const theme = defineTheme({
@@ -379,6 +387,8 @@ export function defineMeowtailTheme(
       ...(config.tokens ?? []),
     ],
     styles: [
+      // Per-theme responsive type overrides sit right after the base tokens and before the shared floor.
+      responsiveTypeStyles(responsiveType),
       ...coreComponentStyles,
       ...families.flatMap((family) => family.components),
       // One state badge and one fit rule for action rows, after every family that places them.

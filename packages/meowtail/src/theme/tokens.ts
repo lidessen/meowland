@@ -428,13 +428,66 @@ export function defineUiTokens<const T extends UiTokenValues>(
   return defineTokens("ui", densityTree(values, compact)) as unknown as TokenRefs<T> & TokenSet;
 }
 
+/** Responsive overrides for the heading and reading roles at one viewport band. */
+export interface ResponsiveTypeStep {
+  readonly hero?: string;
+  readonly pageTitle?: string;
+  readonly heading?: string;
+  readonly title?: string;
+  readonly readingSize?: string;
+  readonly line?: {
+    readonly hero?: string;
+    readonly pageTitle?: string;
+    readonly heading?: string;
+    readonly title?: string;
+    readonly reading?: string;
+  };
+}
+
+/** Per-theme responsive type overrides for narrow (`<= 640px`) and medium (`641–1024px`) viewports. */
+export interface ResponsiveTypeScale {
+  /** Viewport <= 640px. */
+  readonly narrow: ResponsiveTypeStep;
+  /** Viewport 641px – 1024px. */
+  readonly medium: ResponsiveTypeStep;
+}
+
+/** Default responsive heading and reading ramp shared by the standard-scaled themes. */
+export const standardResponsiveType: ResponsiveTypeScale = {
+  narrow: {
+    pageTitle: "22px",
+    heading: "18px",
+    hero: "30px",
+    readingSize: "15px",
+    line: {
+      pageTitle: "28px",
+      heading: "24px",
+      hero: "36px",
+      reading: "24px",
+    },
+  },
+  medium: {
+    hero: "34px",
+    pageTitle: "24px",
+    line: {
+      hero: "40px",
+      pageTitle: "32px",
+    },
+  },
+};
+
 const presetValues = new WeakMap<TokenSet, UiTokenValues>();
+const presetResponsiveTypes = new WeakMap<TokenSet, ResponsiveTypeScale>();
 
 // Keep the base values with the built-in token set so composition only needs the token
 // instances a consumer imports.
-export function definePresetUiTokens<const T extends UiTokenValues>(values: T) {
+export function definePresetUiTokens<const T extends UiTokenValues>(
+  values: T,
+  responsive?: ResponsiveTypeScale,
+) {
   const ui = defineUiTokens(values);
   presetValues.set(ui, values);
+  if (responsive) presetResponsiveTypes.set(ui, responsive);
   return ui;
 }
 
@@ -442,7 +495,14 @@ export function getPresetUiTokenValues(ui: TokenSet): UiTokenValues | undefined 
   return presetValues.get(ui);
 }
 
-export const uiTokens = /* @__PURE__ */ definePresetUiTokens(standardUiTokenValues);
+export function getPresetResponsiveType(ui: TokenSet): ResponsiveTypeScale | undefined {
+  return presetResponsiveTypes.get(ui);
+}
+
+export const uiTokens = /* @__PURE__ */ definePresetUiTokens(
+  standardUiTokenValues,
+  standardResponsiveType,
+);
 
 /** Chat-only measures; colors and surfaces come from uiTokens. */
 export const chatTokens = defineTokens("chat", {

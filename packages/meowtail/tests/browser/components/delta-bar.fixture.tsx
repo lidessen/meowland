@@ -66,6 +66,59 @@ createWebRenderer(createRuntime({ plugins: [createMeowtail()] })).render(
         ]}
       />
     </div>
+    <div id="wide-table-host" style={{ width: "640px" }}>
+      <Table
+        aria-label="Wide changes"
+        columns={[
+          { id: "region", header: "Region", width: 180 },
+          { id: "cost", header: "Cost", align: "end", width: 112 },
+          { id: "change", header: "Change", minWidth: 220 },
+        ]}
+        rows={[
+          {
+            id: "short",
+            cells: ["West", "$1,920", <DeltaBar id="wide-short" value={1} maxAbs={2e8} />],
+          },
+          {
+            id: "negative",
+            cells: [
+              "East",
+              "$384",
+              <DeltaBar id="wide-negative" value={-1250} maxAbs={2e8} formatValue={money} />,
+            ],
+          },
+          {
+            id: "missing",
+            cells: [
+              "North",
+              "$250",
+              <DeltaBar id="wide-missing" value={null} maxAbs={2e8} missingLabel="No baseline" />,
+            ],
+          },
+          {
+            id: "zero",
+            cells: ["South", "$100", <DeltaBar id="wide-zero" value={0} maxAbs={2e8} />],
+          },
+          {
+            id: "invalid",
+            cells: ["Central", "$90", <DeltaBar id="wide-invalid" value={NaN} maxAbs={2e8} />],
+          },
+          {
+            id: "long",
+            cells: [
+              "Edge",
+              "$10",
+              <DeltaBar id="wide-long" value={1e45} maxAbs={2e45} formatValue={money} />,
+            ],
+          },
+        ]}
+      />
+    </div>
+    <div id="wide-rtl-host" dir="rtl" style={{ width: "320px" }}>
+      <DeltaBar id="wide-rtl-positive" value={25} maxAbs={100} />
+      <DeltaBar id="wide-rtl-missing" value={null} maxAbs={100} missingLabel="No baseline" />
+      <DeltaBar id="wide-rtl-negative" value={-50} maxAbs={100} />
+    </div>
   </div>,
   host,
 );

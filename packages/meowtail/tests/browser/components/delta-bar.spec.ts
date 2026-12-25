@@ -120,3 +120,139 @@ test("stacked Table rows share a track and zero point at 360px", async ({ page }
     expect(await track.evaluate((node) => getComputedStyle(node, "::after").content)).toBe(content);
   }
 });
+
+test("wide Table rows align track and value inline with fixed zero points and readable text", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 800, height: 900 });
+  await mount(page);
+  const table = page.getByRole("table", { name: "Wide changes" });
+  const ids = [
+    "wide-short",
+    "wide-negative",
+    "wide-missing",
+    "wide-zero",
+    "wide-invalid",
+    "wide-long",
+  ] as const;
+
+  const costCell = table.locator("tbody tr").first().locator("td").nth(1);
+  const costStyle = await costCell.evaluate((node) => {
+    const style = getComputedStyle(node);
+    return {
+      color: style.color,
+      fontSize: style.fontSize,
+      fontWeight: style.fontWeight,
+    };
+  });
+
+  const metrics = await Promise.all(
+    ids.map(async (id) => {
+      const root = table.locator(`#${id}`);
+      const track = root.locator('[data-slot="delta-bar-track"]');
+      const value = root.locator('[data-slot="delta-bar-value"]');
+      const trackBox = (await track.boundingBox())!;
+      const valueBox = (await value.boundingBox())!;
+      const cell = root.locator("xpath=ancestor::td");
+      const fits = await cell.evaluate((node) => node.scrollWidth === node.clientWidth);
+      const valueStyle = await value.evaluate((node) => {
+        const style = getComputedStyle(node);
+        return {
+          color: style.color,
+          fontSize: style.fontSize,
+          fontWeight: style.fontWeight,
+          textAlign: style.textAlign,
+        };
+      });
+      const zeroContent = await track.evaluate((node) => getComputedStyle(node, "::after").content);
+      return { id, trackBox, valueBox, fits, valueStyle, zeroContent };
+    }),
+  );
+
+  const baseline = metrics[0]!;
+  for (const row of metrics) {
+    expect(row.fits, `${row.id} fits cell`).toBe(true);
+    expect(row.trackBox.width, `${row.id} track width`).toBeCloseTo(baseline.trackBox.width, 1);
+    expect(row.trackBox.x + row.trackBox.width / 2, `${row.id} zero point`).toBeCloseTo(
+      baseline.trackBox.x + baseline.trackBox.width / 2,
+      1,
+    );
+    expect(row.valueBox.x, `${row.id} value follows track`).toBeGreaterThanOrEqual(
+      row.trackBox.x + row.trackBox.width,
+    );
+    expect(row.valueStyle.fontSize, `${row.id} matches cost fontSize`).toBe(costStyle.fontSize);
+    expect(row.valueStyle.fontWeight, `${row.id} matches cost fontWeight`).toBe(
+      costStyle.fontWeight,
+    );
+    expect(row.valueStyle.textAlign, `${row.id} end-aligned`).toBe("end");
+    if (row.id !== "wide-long") {
+      expect(
+        Math.abs(
+          row.trackBox.y + row.trackBox.height / 2 - (row.valueBox.y + row.valueBox.height / 2),
+        ),
+        `${row.id} vertically centered`,
+      ).toBeLessThanOrEqual(1);
+    }
+  }
+
+  for (const id of ["wide-short", "wide-negative", "wide-zero", "wide-long"]) {
+    expect(metrics.find((row) => row.id === id)!.valueStyle.color, `${id} ink`).toBe(
+      costStyle.color,
+    );
+  }
+  const missing = metrics.find((row) => row.id === "wide-missing")!;
+  const zero = metrics.find((row) => row.id === "wide-zero")!;
+  const invalid = metrics.find((row) => row.id === "wide-invalid")!;
+  expect(missing.zeroContent).toBe("none");
+  expect(zero.zeroContent).toBe('""');
+  expect(invalid.zeroContent).toBe('""');
+  expect(missing.valueStyle.color).not.toBe(costStyle.color);
+  expect(invalid.valueStyle.color).not.toBe(costStyle.color);
+
+  const longValue = table.locator('#wide-long [data-slot="delta-bar-value"]');
+  const longLayout = await longValue.evaluate((element) => {
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    return {
+      lines: range.getClientRects().length,
+      clientWidth: element.clientWidth,
+      scrollWidth: element.scrollWidth,
+    };
+  });
+  expect(longLayout.lines).toBeGreaterThan(1);
+  expect(longLayout.scrollWidth).toBe(longLayout.clientWidth);
+});
+
+test("RTL wide DeltaBar mirrors track and value order without shifting the zero point", async ({
+  page,
+}) => {
+  await mount(page);
+  const rows = await Promise.all(
+    (["wide-rtl-positive", "wide-rtl-missing", "wide-rtl-negative"] as const).map(async (id) => {
+      const root = page.locator(`#${id}`);
+      const track = root.locator('[data-slot="delta-bar-track"]');
+      const value = root.locator('[data-slot="delta-bar-value"]');
+      const fill = root.locator('[data-slot="delta-bar-fill"]');
+      const trackBox = (await track.boundingBox())!;
+      const valueBox = (await value.boundingBox())!;
+      const fillBox = (await fill.boundingBox())!;
+      const zeroContent = await track.evaluate((node) => getComputedStyle(node, "::after").content);
+      return { id, trackBox, valueBox, fillBox, zeroContent };
+    }),
+  );
+
+  const [positive, missing, negative] = rows;
+  for (const row of rows) {
+    expect(row.valueBox.x + row.valueBox.width).toBeLessThanOrEqual(row.trackBox.x);
+    expect(row.trackBox.width).toBeCloseTo(positive!.trackBox.width, 1);
+    expect(row.trackBox.x + row.trackBox.width / 2).toBeCloseTo(
+      positive!.trackBox.x + positive!.trackBox.width / 2,
+      1,
+    );
+  }
+  const center = positive!.trackBox.x + positive!.trackBox.width / 2;
+  expect(positive!.fillBox.x + positive!.fillBox.width).toBeCloseTo(center, 1);
+  expect(negative!.fillBox.x).toBeCloseTo(center, 1);
+  expect(missing!.fillBox.width).toBe(0);
+  expect(missing!.zeroContent).toBe("none");
+});

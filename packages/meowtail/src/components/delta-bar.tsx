@@ -52,14 +52,16 @@ export function DeltaBar(
       data-delta-status={derived(() => delta.value.status)}
       ref={[context.parts.root, ref]}
     >
-      <span aria-hidden="true" ref={context.parts.track}>
-        <span
-          data-negative={derived(() => "sign" in delta.value && delta.value.sign === "−")}
-          style={derived(() => `--delta-bar-width: ${delta.value.width}%`)}
-          ref={context.parts.fill}
-        />
+      <span>
+        <span aria-hidden="true" ref={context.parts.track}>
+          <span
+            data-negative={derived(() => "sign" in delta.value && delta.value.sign === "−")}
+            style={derived(() => `--delta-bar-width: ${delta.value.width}%`)}
+            ref={context.parts.fill}
+          />
+        </span>
+        <bdi ref={context.parts.value}>{text}</bdi>
       </span>
-      <bdi ref={context.parts.value}>{text}</bdi>
     </span>
   );
 }

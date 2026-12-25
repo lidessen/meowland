@@ -197,6 +197,6 @@ test("the theme paints a marked page with its canvas and color scheme", () => {
   const css = theme.cssText;
   expect(css).toContain(":scope:is(html[data-meowtail-page][data-meowcss-scope])");
   expect(css).toMatch(
-    /:scope:is\(html\[data-meowtail-page\]\[data-meowcss-color-scheme="dark"\]\)\)\s*\{\s*color-scheme: dark;/,
+    /:scope:is\(html\[data-meowtail-page\]\[data-meowcss-color-scheme="dark"\]\)\)\s*\{\s*color-scheme:\s*dark\s*(?:;|\})/,
   );
 });

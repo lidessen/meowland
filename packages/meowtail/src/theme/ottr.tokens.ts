@@ -1,9 +1,10 @@
 import {
   definePresetUiTokens,
+  patchUiTokenValues,
+  selectChevron,
   standardResponsiveType,
   standardUiTokenValues,
   type ResponsiveTypeScale,
-  type UiTokenValues,
 } from "./tokens";
 
 const sans =
@@ -14,17 +15,12 @@ const softDepth = [
   "0 1px 2px rgb(0 0 0 / 25%), 0 10px 30px rgb(0 0 0 / 35%)",
 ] as const;
 
-function selectChevron(ink: string): string {
-  return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23${ink}' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`;
-}
-
 /**
  * Ottr translates the Tasks prototype into shared roles: warm paper and charcoal, mint for
  * primary actions and selection, compact system type, soft corners, and hairline-separated planes.
  * Text uses stronger variants of the prototype colors where small labels need more contrast.
  */
-export const ottrUiTokenValues = {
-  ...standardUiTokenValues,
+export const ottrUiTokenValues = /* @__PURE__ */ patchUiTokenValues(standardUiTokenValues, {
   surface: {
     canvas: ["#faf9f5", "#1f1e1d"],
     reading: ["#faf9f5", "#1f1e1d"],
@@ -43,8 +39,6 @@ export const ottrUiTokenValues = {
     action: "#8ad3bd",
   },
   line: {
-    ...standardUiTokenValues.line,
-    width: "1px",
     edge: ["#e3dfd3", "#3b3834"],
     divider: ["#ece9df", "#34322f"],
     control: ["#d4cfbf", "#514d47"],
@@ -72,9 +66,7 @@ export const ottrUiTokenValues = {
     onDanger: ["#fff8ee", "#211613"],
   },
   control: {
-    ...standardUiTokenValues.control,
     regular: "32px",
-    inset: "8px",
     fieldInset: "10px",
     thumb: ["#ffffff", "#4a4741"],
     knob: ["#ffffff", "#e8e6dc"],
@@ -99,7 +91,6 @@ export const ottrUiTokenValues = {
     dangerSoft: ["rgb(168 57 42 / 7%)", "rgb(240 141 126 / 12%)"],
   },
   type: {
-    ...standardUiTokenValues.type,
     sans,
     display: sans,
     reading: sans,
@@ -110,7 +101,6 @@ export const ottrUiTokenValues = {
     heading: "19px",
     pageTitle: "23px",
     line: {
-      ...standardUiTokenValues.type.line,
       label: "18px",
       body: "20px",
       reading: "22px",
@@ -118,14 +108,12 @@ export const ottrUiTokenValues = {
       pageTitle: "30px",
     },
     weight: {
-      ...standardUiTokenValues.type.weight,
       display: "650",
     },
     leading: "1.5",
     trackingTight: "-0.02em",
   },
   space: {
-    ...standardUiTokenValues.space,
     group: "6px",
     section: "18px",
     panel: "22px",
@@ -135,17 +123,14 @@ export const ottrUiTokenValues = {
     pageInline: "26px",
   },
   radius: {
-    ...standardUiTokenValues.radius,
     xs: "5px",
     sm: "7px",
     md: "8px",
     lg: "9px",
     xl: "11px",
     xxl: "14px",
-    full: "999px",
   },
   shadow: {
-    ...standardUiTokenValues.shadow,
     action: [
       "0 1px 2px rgb(20 20 19 / 3.5%)",
       "inset 0 1px 0 rgb(255 245 230 / 6%), 0 1px 2px rgb(0 0 0 / 22%)",
@@ -157,12 +142,11 @@ export const ottrUiTokenValues = {
     float: softDepth,
     dock: softDepth,
   },
-  motion: { ...standardUiTokenValues.motion, response: "120ms" },
+  motion: { response: "120ms" },
   glyph: {
-    ...standardUiTokenValues.glyph,
-    selectChevron: [selectChevron("6b675f"), selectChevron("b4aea2")],
+    selectChevron: [selectChevron("#6b675f"), selectChevron("#b4aea2")],
   },
-} as const satisfies UiTokenValues;
+});
 
 /** Responsive scale for Ottr: keeps desktop 23/30 pageTitle at medium with synchronized line height. */
 const ottrResponsiveType: ResponsiveTypeScale = {

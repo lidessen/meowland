@@ -1,6 +1,11 @@
 import { tokenRef } from "meowcss";
 import type { ThemeFont } from "./journal.tokens";
-import { definePresetUiTokens, standardUiTokenValues, type UiTokenValues } from "./tokens";
+import {
+  definePresetUiTokens,
+  patchUiTokenValues,
+  selectChevron,
+  standardUiTokenValues,
+} from "./tokens";
 
 const sans =
   '"Geist Variable", Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
@@ -15,8 +20,7 @@ const drawnEdge = [
  * surfaces and actions; quiet dividers, clean type, and a sparse marker palette keep dense
  * content readable. Illustrations and brand marks belong to the application, not the theme.
  */
-export const doodleUiTokenValues = {
-  ...standardUiTokenValues,
+export const doodleUiTokenValues = /* @__PURE__ */ patchUiTokenValues(standardUiTokenValues, {
   canvas: {
     wash: [
       "radial-gradient(ellipse 540px 430px at 0% 0%, #f1e5ca 0%, transparent 96%), radial-gradient(ellipse 500px 420px at 100% 60%, #dceef8 0%, transparent 96%)",
@@ -50,8 +54,6 @@ export const doodleUiTokenValues = {
   },
   inverse: { surface: ["#171715", "#393126"], ink: "#fbf3e5", action: "#acc7ec" },
   line: {
-    ...standardUiTokenValues.line,
-    width: "1px",
     raisedWidth: "2px",
     edge: ["#171715", "#746a5d"],
     divider: ["#ddd8ce", "#443e37"],
@@ -80,9 +82,7 @@ export const doodleUiTokenValues = {
     onDanger: ["#ffffff", "#fff2ee"],
   },
   control: {
-    ...standardUiTokenValues.control,
     regular: "40px",
-    large: "44px",
     thumb: ["#ffffff", "#514333"],
     knob: ["#ffffff", "#fbf3e5"],
   },
@@ -106,23 +106,20 @@ export const doodleUiTokenValues = {
     dangerSoft: ["rgb(185 49 37 / 7%)", "rgb(240 163 146 / 12%)"],
   },
   type: {
-    ...standardUiTokenValues.type,
     sans,
     display: sans,
     reading: sans,
-    weight: { ...standardUiTokenValues.type.weight, display: "700" },
+    weight: { display: "700" },
     leading: "1.55",
     trackingTight: "-0.035em",
   },
   radius: {
-    ...standardUiTokenValues.radius,
     md: "10px",
     lg: "12px",
     xl: "16px",
     xxl: "20px",
   },
   shadow: {
-    ...standardUiTokenValues.shadow,
     raised: inkLift,
     field: ["none", "none"],
     action: inkLift,
@@ -131,15 +128,11 @@ export const doodleUiTokenValues = {
     float: drawnEdge,
     dock: drawnEdge,
   },
-  motion: { ...standardUiTokenValues.motion, response: "150ms" },
+  motion: { response: "150ms" },
   glyph: {
-    ...standardUiTokenValues.glyph,
-    selectChevron: [
-      `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2357534c' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`,
-      `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23c6bbab' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`,
-    ],
+    selectChevron: [selectChevron("#57534c"), selectChevron("#c6bbab")],
   },
-} as const satisfies UiTokenValues;
+});
 
 export const doodleUiTokens = /* @__PURE__ */ definePresetUiTokens(doodleUiTokenValues);
 

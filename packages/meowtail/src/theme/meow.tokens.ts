@@ -1,4 +1,9 @@
-import { definePresetUiTokens, standardUiTokenValues, type UiTokenValues } from "./tokens";
+import {
+  definePresetUiTokens,
+  patchUiTokenValues,
+  selectChevron,
+  standardUiTokenValues,
+} from "./tokens";
 
 /**
  * Meow: the standard theme recolored after the Meowland mark. Black carries the page (ink, filled
@@ -7,8 +12,7 @@ import { definePresetUiTokens, standardUiTokenValues, type UiTokenValues } from 
  * paper. Type, spacing, radii, control heights, depth and motion keep the standard values, so every
  * component keeps its geometry and behavior.
  */
-export const meowUiTokenValues = {
-  ...standardUiTokenValues,
+export const meowUiTokenValues = /* @__PURE__ */ patchUiTokenValues(standardUiTokenValues, {
   surface: {
     canvas: ["#faf8f3", "#0a0a0a"],
     reading: ["#fffdf8", "#0a0a0a"],
@@ -23,12 +27,9 @@ export const meowUiTokenValues = {
   },
   inverse: {
     surface: ["#0a0a0a", "#262626"],
-    ink: "#ffffff",
     action: "#ff6b6e",
   },
   line: {
-    ...standardUiTokenValues.line,
-    width: "1px",
     edge: ["rgb(10 10 10 / 9%)", "rgb(255 255 255 / 9%)"],
     divider: ["rgb(10 10 10 / 6%)", "rgb(255 255 255 / 6%)"],
     control: ["rgb(10 10 10 / 13%)", "rgb(255 255 255 / 14%)"],
@@ -50,13 +51,10 @@ export const meowUiTokenValues = {
   action: {
     primary: ["#0a0a0a", "#f5f5f5"],
     primaryHover: ["#2a2a2a", "#d9d9d9"],
-    onPrimary: ["#ffffff", "#0a0a0a"],
     soft: ["#efebe3", "#262626"],
     danger: ["#b3141a", "#ff5a5f"],
-    onDanger: ["#ffffff", "#0a0a0a"],
   },
   control: {
-    ...standardUiTokenValues.control,
     thumb: ["#ffffff", "#333333"],
     knob: ["#ffffff", "#a8a8a8"],
   },
@@ -69,31 +67,13 @@ export const meowUiTokenValues = {
     halo: ["rgb(231 28 34 / 24%)", "rgb(255 59 64 / 30%)"],
   },
   status: {
-    info: ["#2563eb", "#60a5fa"],
-    success: ["#15803d", "#4ade80"],
-    warning: ["#a85c00", "#f0a04b"],
     danger: ["#c81e1e", "#ff5a5f"],
-    unknown: ["#a3a3a3", "#737373"],
-    infoSoft: ["rgb(37 99 235 / 6%)", "rgb(96 165 250 / 12%)"],
-    successSoft: ["rgb(21 128 61 / 6%)", "rgb(74 222 128 / 12%)"],
-    warningSoft: ["rgb(168 92 0 / 6%)", "rgb(240 160 75 / 12%)"],
     dangerSoft: ["rgb(200 30 30 / 6%)", "rgb(255 90 95 / 12%)"],
   },
-  type: standardUiTokenValues.type,
-  space: standardUiTokenValues.space,
-  icon: standardUiTokenValues.icon,
-  radius: standardUiTokenValues.radius,
-  shadow: standardUiTokenValues.shadow,
-  motion: standardUiTokenValues.motion,
-  layout: standardUiTokenValues.layout,
   glyph: {
-    ...standardUiTokenValues.glyph,
-    selectChevron: [
-      `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a5a5a' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`,
-      `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a8a8a8' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`,
-    ],
+    selectChevron: [selectChevron("#5a5a5a"), selectChevron("#a8a8a8")],
   },
-} as const satisfies UiTokenValues;
+});
 
 /** The Meow values under the shared `ui` names, so every standard theme rule paints with them. */
 export const meowUiTokens = /* @__PURE__ */ definePresetUiTokens(meowUiTokenValues);

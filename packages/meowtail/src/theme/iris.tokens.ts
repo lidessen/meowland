@@ -1,5 +1,10 @@
 import type { ThemeFont } from "./journal.tokens";
-import { definePresetUiTokens, standardUiTokenValues, type UiTokenValues } from "./tokens";
+import {
+  definePresetUiTokens,
+  patchUiTokenValues,
+  selectChevron,
+  standardUiTokenValues,
+} from "./tokens";
 
 const sans =
   '"Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif';
@@ -13,10 +18,6 @@ const floating = [
   "0 0 0 1px rgb(255 255 255 / 9%), 0 10px 30px rgb(0 0 0 / 50%)",
 ] as const;
 
-function selectChevron(ink: string): string {
-  return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23${ink}' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`;
-}
-
 /**
  * Iris is a dense workbench for supervising agents: cool neutral surfaces, one iris accent for
  * selection, progress and what needs you, status in green, amber and red, hairlines instead of
@@ -24,8 +25,7 @@ function selectChevron(ink: string): string {
  * The dark values are tuned on their own, not inverted. The theme opens at compact density; a host
  * can select `comfortable` for the standard scale.
  */
-export const irisUiTokenValues = {
-  ...standardUiTokenValues,
+export const irisUiTokenValues = /* @__PURE__ */ patchUiTokenValues(standardUiTokenValues, {
   surface: {
     canvas: ["#f4f4f6", "#0b0b0d"],
     // The inset content panel is raised, so the transcript reads on the same rung as the panel.
@@ -41,11 +41,9 @@ export const irisUiTokenValues = {
   },
   inverse: {
     surface: ["#17171a", "#34343b"],
-    ink: "#ffffff",
     action: "#b9baff",
   },
   line: {
-    ...standardUiTokenValues.line,
     edge: ["#e6e6ea", "#26262c"],
     divider: ["#f0f0f2", "#1f1f24"],
     control: ["#dcdce2", "#34343b"],
@@ -73,7 +71,6 @@ export const irisUiTokenValues = {
     onDanger: ["#ffffff", "#111114"],
   },
   control: {
-    ...standardUiTokenValues.control,
     thumb: ["#ffffff", "#2f2f36"],
     knob: ["#ffffff", "#a4a4ad"],
   },
@@ -99,7 +96,6 @@ export const irisUiTokenValues = {
     dangerSoft: ["rgb(189 49 41 / 10%)", "rgb(240 113 106 / 14%)"],
   },
   type: {
-    ...standardUiTokenValues.type,
     sans,
     display,
     reading: sans,
@@ -107,7 +103,6 @@ export const irisUiTokenValues = {
     trackingTight: "-0.015em",
   },
   radius: {
-    ...standardUiTokenValues.radius,
     xxl: "18px",
     // Toggle controls and fields; rows, panel and cards follow E's 12, 16 and 14px.
     control: standardUiTokenValues.radius.full,
@@ -117,7 +112,6 @@ export const irisUiTokenValues = {
     panel: "16px",
   },
   shadow: {
-    ...standardUiTokenValues.shadow,
     raised: ["none", "none"],
     field: ["none", "none"],
     action: ["0 1px 1px rgb(23 23 26 / 4%)", "none"],
@@ -126,10 +120,9 @@ export const irisUiTokenValues = {
     float: floating,
   },
   glyph: {
-    ...standardUiTokenValues.glyph,
-    selectChevron: [selectChevron("55555e"), selectChevron("a4a4ad")],
+    selectChevron: [selectChevron("#55555e"), selectChevron("#a4a4ad")],
   },
-} as const satisfies UiTokenValues;
+});
 
 /** The Iris values under the shared `ui` token names. */
 export const irisUiTokens = /* @__PURE__ */ definePresetUiTokens(irisUiTokenValues);

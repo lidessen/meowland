@@ -1,5 +1,10 @@
 import type { ThemeFont } from "./journal.tokens";
-import { definePresetUiTokens, standardUiTokenValues, type UiTokenValues } from "./tokens";
+import {
+  definePresetUiTokens,
+  patchUiTokenValues,
+  selectChevron,
+  standardUiTokenValues,
+} from "./tokens";
 
 const sans =
   '"Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif';
@@ -8,18 +13,12 @@ const accent = ["#206347", "#b7e9c5"] as const;
 const muted = ["#4c5a51", "#adb8c2"] as const;
 const depth = ["0 14px 36px rgb(20 33 26 / 5%)", "0 16px 36px rgb(6 9 13 / 25%)"] as const;
 
-function selectChevron(ink: string): string {
-  return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23${ink.slice(1)}' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`;
-}
-
 /**
  * Pine borrows Keyref's off-white and blue-black planes, evergreen/light mint actions, and
  * lavender-blue secondary cues. Thin dividers and soft elevation keep attention on the work.
  */
-export const pineUiTokenValues = {
-  ...standardUiTokenValues,
+export const pineUiTokenValues = /* @__PURE__ */ patchUiTokenValues(standardUiTokenValues, {
   surface: {
-    ...standardUiTokenValues.surface,
     canvas: ["#f7f8f5", "#11151a"],
     reading: ["#f7f8f5", "#11151a"],
     raised: ["#ffffff", "#1a2027"],
@@ -37,7 +36,6 @@ export const pineUiTokenValues = {
     action: "#a6e4bd",
   },
   line: {
-    ...standardUiTokenValues.line,
     edge: ["#d8ddd6", "#343e4a"],
     divider: ["#e1e5df", "#303b42"],
     control: ["#c9d1ca", "#404d5a"],
@@ -65,7 +63,6 @@ export const pineUiTokenValues = {
     onDanger: ["#ffffff", "#28120f"],
   },
   control: {
-    ...standardUiTokenValues.control,
     thumb: ["#ffffff", "#343e4a"],
     knob: ["#ffffff", "#e1efe6"],
   },
@@ -103,7 +100,6 @@ export const pineUiTokenValues = {
     reference: "#becbff",
   },
   type: {
-    ...standardUiTokenValues.type,
     sans,
     display: sans,
     reading: sans,
@@ -111,23 +107,20 @@ export const pineUiTokenValues = {
     trackingTight: "-0.025em",
   },
   radius: {
-    ...standardUiTokenValues.radius,
     lg: "8px",
     xl: "14px",
     xxl: "18px",
   },
   shadow: {
-    ...standardUiTokenValues.shadow,
     action: ["none", "none"],
     filled: ["none", "none"],
     dock: depth,
     float: depth,
   },
   glyph: {
-    ...standardUiTokenValues.glyph,
     selectChevron: [selectChevron(muted[0]), selectChevron(muted[1])],
   },
-} as const satisfies UiTokenValues;
+});
 
 export const pineUiTokens = /* @__PURE__ */ definePresetUiTokens(pineUiTokenValues);
 

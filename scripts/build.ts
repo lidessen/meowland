@@ -2,6 +2,7 @@ import { chmod, cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/prom
 import { dirname, extname, join, resolve } from "node:path";
 import { compactCssTemplates } from "./css-templates";
 import { rewriteRelativeImports } from "./esm-specifiers";
+import { hoistSharedUiTokenRefs, inlineStaticOptionsCalls } from "./theme-build";
 
 const root = resolve(import.meta.dir, "..");
 const allPackages = ["meowjsx", "meowcss", "meowtail", "meowslides", "meowpress", "meowbook"];
@@ -85,12 +86,29 @@ for (const name of packages) {
   }
   // Preserve one ESM module graph while making emitted relative imports usable in Node, and ship
   // css templates without the comments and indentation kept in source.
-  for (const file of await files(join(directory, "dist"))) {
+  const distFiles = await files(join(directory, "dist"));
+  for (const file of distFiles) {
     if (!file.endsWith(".js") && !file.endsWith(".d.ts")) continue;
     const original = await readFile(file, "utf8");
     let updated = await rewriteRelativeImports(file, original);
-    if (file.endsWith(".js")) updated = compactCssTemplates(file, updated);
     if (updated !== original) await writeFile(file, updated);
+  }
+  const themeDir = join(directory, "dist", "src", "theme");
+  for (const file of distFiles) {
+    if (!file.endsWith(".js")) continue;
+    const original = await readFile(file, "utf8");
+    let updated = original;
+    if (name === "meowtail" && file.startsWith(themeDir)) {
+      updated = await inlineStaticOptionsCalls(file, updated);
+    }
+    updated = compactCssTemplates(file, updated);
+    if (updated !== original) await writeFile(file, updated);
+  }
+  if (name === "meowtail") {
+    const themeJsFiles = distFiles.filter(
+      (file) => file.startsWith(themeDir) && file.endsWith(".js"),
+    );
+    await hoistSharedUiTokenRefs(themeDir, themeJsFiles);
   }
   const manifest = JSON.parse(await readFile(join(directory, "package.json"), "utf8")) as {
     bin?: Record<string, string>;

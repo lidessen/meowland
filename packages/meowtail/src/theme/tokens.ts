@@ -12,6 +12,13 @@ import type { CSSFragment } from "meowcss/meowjsx";
 const uiRole = (...path: string[]) => String(tokenRef("ui", ...path));
 const codeRole = (...path: string[]) => String(tokenRef("code-highlight", ...path));
 
+/** Encodes the shared dropdown chevron SVG as a CSS data URI for a hex ink color. */
+/* @__NO_SIDE_EFFECTS__ */
+export function selectChevron(ink: string): string {
+  const hex = ink.startsWith("#") ? ink.slice(1) : ink;
+  return `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23${hex}' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`;
+}
+
 /**
  * Shared standard-theme parameters; scheme is built in. `density` resolves to token values
  * (body size, control height, panel spacing), so a host sets it instead of redefining roles.
@@ -364,10 +371,7 @@ export const standardUiTokenValues = {
     check: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")`,
     arrow: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='m12 5 7 7-7 7'/%3E%3C/svg%3E")`,
     cross: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E")`,
-    selectChevron: [
-      `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23636363' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`,
-      `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a3a3a3' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`,
-    ],
+    selectChevron: [selectChevron("#636363"), selectChevron("#a3a3a3")],
   },
 } as const;
 
@@ -384,6 +388,62 @@ export type TokenValues<T> = {
  * values those roles carry.
  */
 export type UiTokenValues = TokenValues<typeof standardUiTokenValues>;
+
+/** Recursive partial patch over a token value tree; `[light, dark]` tuples replace atomically. */
+export type UiTokenPatch<T = UiTokenValues> = {
+  readonly [K in keyof T]?: T[K] extends string | readonly [string, string]
+    ? string | readonly [string, string]
+    : UiTokenPatch<T[K]>;
+};
+
+type PatchedTokenValues<B, P> = {
+  readonly [K in keyof B]: K extends keyof P
+    ? B[K] extends string | readonly [string, string]
+      ? P[K] extends undefined
+        ? B[K]
+        : P[K]
+      : P[K] extends undefined
+        ? B[K]
+        : PatchedTokenValues<B[K], P[K]>
+    : B[K];
+};
+
+/**
+ * Derives a fresh `UiTokenValues` tree from `base` with `patch` applied recursively. Plain objects
+ * merge key-by-key while `[light, dark]` tuples and strings replace atomically, keeping a unique
+ * root object per preset for `WeakMap` identity.
+ */
+/* @__NO_SIDE_EFFECTS__ */
+export function patchUiTokenValues<const P extends UiTokenPatch>(
+  base: typeof standardUiTokenValues,
+  patch: P,
+): PatchedTokenValues<typeof standardUiTokenValues, P> {
+  function merge(
+    target: Record<string, unknown>,
+    overrides: Record<string, unknown>,
+  ): Record<string, unknown> {
+    const out: Record<string, unknown> = { ...target };
+    for (const key of Object.keys(overrides)) {
+      const value = overrides[key];
+      if (value === undefined) continue;
+      const existing = target[key];
+      out[key] =
+        typeof value === "object" &&
+        value !== null &&
+        !Array.isArray(value) &&
+        typeof existing === "object" &&
+        existing !== null &&
+        !Array.isArray(existing)
+          ? merge(existing as Record<string, unknown>, value as Record<string, unknown>)
+          : value;
+    }
+    return out;
+  }
+  return merge(
+    base as unknown as Record<string, unknown>,
+    patch as unknown as Record<string, unknown>,
+  ) as unknown as PatchedTokenValues<typeof standardUiTokenValues, P>;
+}
 
 /**
  * The roles density moves, with their `compact` values. A theme's own value is the `comfortable`

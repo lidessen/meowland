@@ -1,8 +1,9 @@
 import {
   definePresetUiTokens,
+  patchUiTokenValues,
+  selectChevron,
   standardUiTokenValues,
   type ResponsiveTypeScale,
-  type UiTokenValues,
 } from "./tokens";
 
 const serif =
@@ -21,8 +22,7 @@ const mono =
  * host loads. Control heights, icon sizes and code sizes keep the standard values, so every
  * component keeps its geometry and behavior.
  */
-export const journalUiTokenValues = {
-  ...standardUiTokenValues,
+export const journalUiTokenValues = /* @__PURE__ */ patchUiTokenValues(standardUiTokenValues, {
   surface: {
     canvas: ["#fbf9f4", "#121110"],
     reading: ["#fbf9f4", "#121110"],
@@ -41,8 +41,6 @@ export const journalUiTokenValues = {
     action: "#ec9284",
   },
   line: {
-    ...standardUiTokenValues.line,
-    width: "1px",
     edge: ["#e4ddd1", "#2c2925"],
     divider: ["#ebe5da", "#24221f"],
     control: ["#d3cabb", "#3a3631"],
@@ -70,7 +68,6 @@ export const journalUiTokenValues = {
     onDanger: ["#ffffff", "#121110"],
   },
   control: {
-    ...standardUiTokenValues.control,
     thumb: ["#fffefb", "#3a3631"],
     knob: ["#fffefb", "#c9c2b7"],
   },
@@ -94,7 +91,6 @@ export const journalUiTokenValues = {
     dangerSoft: ["rgb(180 35 24 / 7%)", "rgb(242 131 111 / 12%)"],
   },
   type: {
-    ...standardUiTokenValues.type,
     sans,
     display: serif,
     reading: serif,
@@ -105,7 +101,6 @@ export const journalUiTokenValues = {
     pageTitle: "36px",
     hero: "48px",
     line: {
-      ...standardUiTokenValues.type.line,
       reading: "28px",
       title: "28px",
       heading: "30px",
@@ -113,7 +108,6 @@ export const journalUiTokenValues = {
       hero: "54px",
     },
     weight: {
-      ...standardUiTokenValues.type.weight,
       display: "500",
     },
     trackingTight: "-0.015em",
@@ -121,9 +115,7 @@ export const journalUiTokenValues = {
     quoteStyle: "italic",
   },
   space: {
-    group: "8px",
     section: "24px",
-    panel: "24px",
     prose: "20px",
     insetBlock: "16px",
     insetInline: "20px",
@@ -132,19 +124,15 @@ export const journalUiTokenValues = {
     pageBlockCompact: "28px",
     pageInlineCompact: "20px",
   },
-  icon: standardUiTokenValues.icon,
   radius: {
-    ...standardUiTokenValues.radius,
     xs: "3px",
     sm: "4px",
     md: "4px",
     lg: "6px",
     xl: "8px",
     xxl: "10px",
-    full: "999px",
   },
   shadow: {
-    raised: ["none", "inset 0 1px 0 rgb(255 255 255 / 3%)"],
     field: ["0 1px 1px rgb(40 30 20 / 3%)", "none"],
     action: [
       "0 1px 1px rgb(40 30 20 / 4%)",
@@ -168,24 +156,17 @@ export const journalUiTokenValues = {
     ],
   },
   motion: {
-    ...standardUiTokenValues.motion,
     ease: "cubic-bezier(0.2, 0.8, 0.2, 1)",
-    enter: "cubic-bezier(0.16, 1, 0.3, 1)",
   },
   layout: {
-    ...standardUiTokenValues.layout,
     containerContent: "680px",
     containerPage: "1180px",
     measure: "680px",
   },
   glyph: {
-    ...standardUiTokenValues.glyph,
-    selectChevron: [
-      `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c544a' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`,
-      `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b3ab9f' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")`,
-    ],
+    selectChevron: [selectChevron("#5c544a"), selectChevron("#b3ab9f")],
   },
-} as const satisfies UiTokenValues;
+});
 
 /** Responsive editorial heading and reading scale for Journal across viewport bands. */
 export const journalResponsiveType: ResponsiveTypeScale = {

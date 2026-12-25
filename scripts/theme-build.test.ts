@@ -1,0 +1,131 @@
+import { expect, test } from "bun:test";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { hoistSharedUiTokenRefs, inlineStaticOptionsCalls } from "./theme-build";
+
+const fakeOptions = {
+  when(values: Record<string, string>) {
+    const attrs = Object.entries(values)
+      .map(([k, v]) => `[data-option-demo-${k}="${v}"]`)
+      .join("");
+    return { toString: () => `&:where(${attrs})` };
+  },
+  attribute(axis: string) {
+    return `data-option-demo-${axis}`;
+  },
+};
+
+test("inlines static options.when and options.attribute calls and prunes unused import", async () => {
+  const source = [
+    'import { css } from "meowcss/meowjsx";',
+    'import { demoOptions } from "./demo.options.js";',
+    'export const s = css`.a { ${demoOptions.when({ size: "small" })} { color: red; } } .b[${demoOptions.attribute("tone")}] {}`;',
+  ].join("\n");
+  const result = await inlineStaticOptionsCalls("fixture.js", source, async () => fakeOptions);
+  expect(result).not.toContain("demo.options.js");
+  expect(result).toBe(
+    'import { css } from "meowcss/meowjsx";\n' +
+      'export const s = css`.a { &:where([data-option-demo-size="small"]) { color: red; } } .b[data-option-demo-tone] {}`;',
+  );
+});
+
+test("keeps options import and leaves non-literal calls untouched", async () => {
+  const source = [
+    'import { css } from "meowcss/meowjsx";',
+    'import { demoOptions, other } from "./demo.options.js";',
+    "const size = 'small';",
+    'export const s = css`${demoOptions.when({ size })} ${demoOptions.attribute(axis)} ${demoOptions.when({ size: "lg" })}`;',
+  ].join("\n");
+  const result = await inlineStaticOptionsCalls("fixture.js", source, async (_spec, name) =>
+    name === "demoOptions" ? fakeOptions : undefined,
+  );
+  expect(result).toContain('import { demoOptions, other } from "./demo.options.js";');
+  expect(result).toContain("${demoOptions.when({ size })}");
+  expect(result).toContain("${demoOptions.attribute(axis)}");
+  expect(result).toContain('&:where([data-option-demo-size="lg"])');
+});
+
+test("keeps template spans when an options call throws", async () => {
+  const source = [
+    'import { demoOptions } from "./demo.options.js";',
+    'export const s = css`${demoOptions.when({ size: "bad" })}`;',
+  ].join("\n");
+  const result = await inlineStaticOptionsCalls("fixture.js", source, async () => ({
+    when() {
+      throw new Error("invalid");
+    },
+    attribute() {
+      throw new Error("invalid");
+    },
+  }));
+  expect(result).toBe(source);
+});
+
+test("hoists aliased uiTokens leaf chains used >= 3 times into one shared module and avoids collisions", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "meow-theme-build-"));
+  try {
+    const a = join(dir, "a.styles.js");
+    const b = join(dir, "b.styles.js");
+    await writeFile(
+      a,
+      [
+        'import { css } from "meowcss/meowjsx";',
+        'import { uiTokens as t } from "./tokens.js";',
+        "const _t0 = 1;",
+        "export const s = css`",
+        "  .a { color: ${t.ink.primary}; border-color: ${t.ink.primary}; }",
+        "  .b { background: ${t.surface.canvas}; outline: ${t.space.group}; }",
+        "  .d { prop: ${t.ink.primary.name}; dyn: ${t.space[key]}; }",
+        "`;",
+      ].join("\n"),
+    );
+    await writeFile(
+      b,
+      [
+        'import { css } from "meowcss/meowjsx";',
+        'import { uiTokens } from "./tokens.js";',
+        "export const s = css`.x { color: ${uiTokens.ink.primary}; background: ${uiTokens.surface.canvas}; }`;",
+      ].join("\n"),
+    );
+    const result = await hoistSharedUiTokenRefs(dir, [a, b]);
+    expect(result.hoistedCount).toBe(1);
+    expect(result.updatedFiles).toBe(2);
+    const helper = await readFile(result.helperFile!, "utf8");
+    expect(helper).toContain('import { uiTokens as _u } from "./tokens.js";');
+    expect(helper).toContain("export const t0 = _u.ink.primary;");
+    const outA = await readFile(a, "utf8");
+    const outB = await readFile(b, "utf8");
+    // `_t0` is already declared in a.styles.js, so its alias picks the next free name (`_t1`).
+    expect(outA).toContain('import { t0 as _t1 } from "./_token-refs.js";');
+    expect(outA).toContain("color: ${_t1};");
+    expect(outA).toContain("const _t0 = 1;");
+    expect(outA).toContain("background: ${t.surface.canvas};");
+    expect(outA).toContain("${t.ink.primary.name}");
+    expect(outA).toContain("${t.space[key]}");
+    expect(outB).toContain('import { t0 as _t0 } from "./_token-refs.js";');
+    expect(outB).toContain("color: ${_t0};");
+    expect(outB).toContain("background: ${uiTokens.surface.canvas};");
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("does not hoist uiTokens accesses inside nested functions", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "meow-theme-build-"));
+  try {
+    const file = join(dir, "a.styles.js");
+    const source = [
+      'import { css } from "meowcss/meowjsx";',
+      'import { uiTokens } from "./tokens.js";',
+      "export const make = () => css`${uiTokens.ink.primary} ${uiTokens.ink.primary} ${uiTokens.ink.primary}`;",
+      "export const top = css`${uiTokens.ink.primary} ${uiTokens.ink.primary} ${() => uiTokens.ink.primary}`;",
+    ].join("\n");
+    await writeFile(file, source);
+    const result = await hoistSharedUiTokenRefs(dir, [file]);
+    expect(result.hoistedCount).toBe(0);
+    expect(await readFile(file, "utf8")).toBe(source);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

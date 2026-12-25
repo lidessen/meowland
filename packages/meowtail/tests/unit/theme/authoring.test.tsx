@@ -116,18 +116,18 @@ describe("host authoring floor", () => {
     const raised = css`
       ${ui.surface.raised}
     `.text;
-    expect(raised).toContain(`border: ${uiTokens.line.raisedWidth} solid ${uiTokens.line.edge};`);
-    expect(raised).toContain(`background: ${uiTokens.surface.raised};`);
+    expect(raised).toContain(`border:${uiTokens.line.raisedWidth} solid ${uiTokens.line.edge};`);
+    expect(raised).toContain(`background:${uiTokens.surface.raised};`);
     const flat = css`
       ${ui.interactive.flat}
     `.text;
-    expect(flat).toContain("@media (hover: hover)");
+    expect(flat).toContain("@media (hover:hover)");
     expect(flat).toContain("&:focus-visible");
     expect(
       css`
         ${ui.interactive.raised}
       `.text,
-    ).toContain("background-image: linear-gradient(");
+    ).toContain("background-image:linear-gradient(");
     expect(String(cx(ui.p.group, ui.bg.fill, ui.radius.lg))).toBe(
       "ui-p-group ui-bg-fill ui-radius-lg",
     );

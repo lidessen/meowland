@@ -3,9 +3,11 @@
  * and indentation for readers; a JS minifier never touches template text, so without this pass every
  * comment and indent ships to the browser.
  *
- * Comments are removed, whitespace runs become one space, and spaces next to `{`, `}`, `;` and `,`
- * are dropped. Quoted CSS strings and escapes are copied unchanged, and a space next to an
- * interpolation is kept because the interpolated value may be a selector or a word.
+ * Comments are removed, whitespace runs become one space, spaces next to `{`, `}`, `;` and `,`
+ * are dropped, spaces strictly after `:` are dropped (preserving spaces before `:`, empty custom
+ * property values like `--x: ;`, and spaces beside interpolations), and trailing `;` before `}` is
+ * dropped when not part of an empty custom property value. Quoted CSS strings and escapes are
+ * copied unchanged.
  */
 export function compactCssTemplates(fileName: string, source: string): string {
   const pattern = /(?<![\w$.])css\s*`/g;
@@ -71,6 +73,7 @@ function skipExpression(fileName: string, source: string, from: number): number 
 
 const tight = new Set(["{", "}", ";", ","]);
 const space = /\s/;
+const customPropColon = /--[\w-]+:$/;
 
 function createCompactor(fileName: string) {
   // A quoted CSS string may span an interpolation (`url("${path}")`), so the state carries over.
@@ -80,8 +83,22 @@ function createCompactor(fileName: string) {
     let pending = false;
     let i = 0;
     const emit = (text: string) => {
-      if (pending && out !== "" && !tight.has(out.at(-1)!) && !tight.has(text[0]!)) out += " ";
-      else if (pending && out === "" && !first && !tight.has(text[0]!)) out += " ";
+      const prev = out.at(-1);
+      const next = text[0]!;
+      if (next === "}" && prev === ";" && !/:\s*;$/.test(out)) {
+        out = out.slice(0, -1);
+      }
+      if (pending) {
+        if (out !== "") {
+          if (prev === ":" && (next === ";" || next === "}") && customPropColon.test(out)) {
+            out += " ";
+          } else if (prev !== ":" && !tight.has(prev!) && !tight.has(next)) {
+            out += " ";
+          }
+        } else if (!first && !tight.has(next)) {
+          out += " ";
+        }
+      }
       pending = false;
       out += text;
     };

@@ -27,7 +27,7 @@ function catalogGroups() {
 }
 
 function declaration(property: string, value: unknown): string {
-  return `${property}: ${String(value)};`;
+  return `${property}:${String(value)};`;
 }
 
 const spaceKeys = [
@@ -49,15 +49,15 @@ type SurfaceKey = (typeof surfaceKeys)[number];
 
 function textDeclarations(key: TextKey): string {
   const declarations: Record<TextKey, string> = {
-    eyebrow: `color: ${uiTokens.ink.tertiary}; font: ${uiTokens.type.weight.medium} ${uiTokens.type.micro} / ${uiTokens.type.line.micro} ${uiTokens.type.sans}; letter-spacing: ${uiTokens.type.trackingCaps}; text-transform: uppercase;`,
-    caption: `color: ${uiTokens.ink.secondary}; font: ${uiTokens.type.weight.regular} ${uiTokens.type.caption} / ${uiTokens.type.line.caption} ${uiTokens.type.sans};`,
-    label: `color: ${uiTokens.ink.primary}; font: ${uiTokens.type.weight.medium} ${uiTokens.type.label} / ${uiTokens.type.line.label} ${uiTokens.type.sans};`,
-    body: `color: ${uiTokens.ink.primary}; font: ${uiTokens.type.weight.regular} ${uiTokens.type.body} / ${uiTokens.type.leading} ${uiTokens.type.sans};`,
-    secondary: `color: ${uiTokens.ink.secondary}; font: ${uiTokens.type.weight.regular} ${uiTokens.type.body} / ${uiTokens.type.leading} ${uiTokens.type.sans};`,
-    reading: `color: ${uiTokens.ink.primary}; font: ${uiTokens.type.weight.regular} ${uiTokens.type.readingSize} / ${uiTokens.type.line.reading} ${uiTokens.type.reading};`,
-    title: `color: ${uiTokens.ink.primary}; font: ${uiTokens.type.weight.display} ${uiTokens.type.title} / ${uiTokens.type.line.title} ${uiTokens.type.display}; letter-spacing: ${uiTokens.type.trackingTight};`,
-    heading: `color: ${uiTokens.ink.primary}; font: ${uiTokens.type.weight.display} ${uiTokens.type.heading} / ${uiTokens.type.line.heading} ${uiTokens.type.display}; letter-spacing: ${uiTokens.type.trackingTight};`,
-    pageTitle: `color: ${uiTokens.ink.primary}; font: ${uiTokens.type.weight.display} ${uiTokens.type.pageTitle} / ${uiTokens.type.line.pageTitle} ${uiTokens.type.display}; letter-spacing: ${uiTokens.type.trackingTight};`,
+    eyebrow: `color:${uiTokens.ink.tertiary};font:${uiTokens.type.weight.medium} ${uiTokens.type.micro}/${uiTokens.type.line.micro} ${uiTokens.type.sans};letter-spacing:${uiTokens.type.trackingCaps};text-transform:uppercase;`,
+    caption: `color:${uiTokens.ink.secondary};font:${uiTokens.type.weight.regular} ${uiTokens.type.caption}/${uiTokens.type.line.caption} ${uiTokens.type.sans};`,
+    label: `color:${uiTokens.ink.primary};font:${uiTokens.type.weight.medium} ${uiTokens.type.label}/${uiTokens.type.line.label} ${uiTokens.type.sans};`,
+    body: `color:${uiTokens.ink.primary};font:${uiTokens.type.weight.regular} ${uiTokens.type.body}/${uiTokens.type.leading} ${uiTokens.type.sans};`,
+    secondary: `color:${uiTokens.ink.secondary};font:${uiTokens.type.weight.regular} ${uiTokens.type.body}/${uiTokens.type.leading} ${uiTokens.type.sans};`,
+    reading: `color:${uiTokens.ink.primary};font:${uiTokens.type.weight.regular} ${uiTokens.type.readingSize}/${uiTokens.type.line.reading} ${uiTokens.type.reading};`,
+    title: `color:${uiTokens.ink.primary};font:${uiTokens.type.weight.display} ${uiTokens.type.title}/${uiTokens.type.line.title} ${uiTokens.type.display};letter-spacing:${uiTokens.type.trackingTight};`,
+    heading: `color:${uiTokens.ink.primary};font:${uiTokens.type.weight.display} ${uiTokens.type.heading}/${uiTokens.type.line.heading} ${uiTokens.type.display};letter-spacing:${uiTokens.type.trackingTight};`,
+    pageTitle: `color:${uiTokens.ink.primary};font:${uiTokens.type.weight.display} ${uiTokens.type.pageTitle}/${uiTokens.type.line.pageTitle} ${uiTokens.type.display};letter-spacing:${uiTokens.type.trackingTight};`,
   };
   return declarations[key];
 }
@@ -77,67 +77,30 @@ type TextKey = (typeof textKeys)[number];
 function surfaceDeclarations(key: SurfaceKey): string {
   switch (key) {
     case "canvas":
-      return `background: ${uiTokens.surface.canvas}; color: ${uiTokens.ink.primary};`;
+      return `background:${uiTokens.surface.canvas};color:${uiTokens.ink.primary};`;
     case "raised":
-      return `border: ${uiTokens.line.raisedWidth} solid ${uiTokens.line.edge}; border-radius: ${uiTokens.radius.card}; background: ${uiTokens.surface.raised}; box-shadow: ${uiTokens.shadow.raised}; color: ${uiTokens.ink.primary}; --meowtail-focus-halo: ${uiTokens.surface.raised};`;
+      return `border:${uiTokens.line.raisedWidth} solid ${uiTokens.line.edge};border-radius:${uiTokens.radius.card};background:${uiTokens.surface.raised};box-shadow:${uiTokens.shadow.raised};color:${uiTokens.ink.primary};--meowtail-focus-halo:${uiTokens.surface.raised};`;
     case "overlay":
-      return `border: 0; border-radius: ${uiTokens.radius.overlay}; background: ${uiTokens.surface.overlay}; box-shadow: ${uiTokens.shadow.float}; color: ${uiTokens.ink.primary}; --meowtail-focus-halo: ${uiTokens.surface.overlay};`;
+      return `border:0;border-radius:${uiTokens.radius.overlay};background:${uiTokens.surface.overlay};box-shadow:${uiTokens.shadow.float};color:${uiTokens.ink.primary};--meowtail-focus-halo:${uiTokens.surface.overlay};`;
     case "fill":
-      return `border: 0; border-radius: ${uiTokens.radius.lg}; background: ${uiTokens.surface.fill}; box-shadow: none; color: ${uiTokens.ink.primary};`;
+      return `border:0;border-radius:${uiTokens.radius.lg};background:${uiTokens.surface.fill};box-shadow:none;color:${uiTokens.ink.primary};`;
     // Chrome floating over scrolling content: translucent over a blur, solid where the blur is
     // unavailable or the reader asks for less transparency.
     case "glass":
-      return `border: ${uiTokens.line.raisedWidth} solid ${uiTokens.line.edge}; border-radius: ${uiTokens.radius.overlay}; background: ${uiTokens.surface.overlay}; box-shadow: ${uiTokens.shadow.dock}; color: ${uiTokens.ink.primary}; --meowtail-focus-halo: ${uiTokens.surface.overlay};
-        @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
-          background: ${uiTokens.surface.glass};
-          -webkit-backdrop-filter: ${uiTokens.effect.backdrop};
-          backdrop-filter: ${uiTokens.effect.backdrop};
-        }
-        @media (prefers-reduced-transparency: reduce) {
-          background: ${uiTokens.surface.overlay};
-          -webkit-backdrop-filter: none;
-          backdrop-filter: none;
-        }`;
+      return `border:${uiTokens.line.raisedWidth} solid ${uiTokens.line.edge};border-radius:${uiTokens.radius.overlay};background:${uiTokens.surface.overlay};box-shadow:${uiTokens.shadow.dock};color:${uiTokens.ink.primary};--meowtail-focus-halo:${uiTokens.surface.overlay};@supports (backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px)){background:${uiTokens.surface.glass};-webkit-backdrop-filter:${uiTokens.effect.backdrop};backdrop-filter:${uiTokens.effect.backdrop}}@media (prefers-reduced-transparency:reduce){background:${uiTokens.surface.overlay};-webkit-backdrop-filter:none;backdrop-filter:none}`;
   }
 }
 
 function interactiveDeclarations(on: "flat" | "raised", pressed: "active" | "shadow"): string {
   const overlay =
     on === "raised"
-      ? (tone: string) => `background-image: linear-gradient(${tone}, ${tone});`
-      : (tone: string) => `background-color: ${tone};`;
+      ? (tone: string) => `background-image:linear-gradient(${tone},${tone});`
+      : (tone: string) => `background-color:${tone};`;
   const active =
     pressed === "shadow"
-      ? `box-shadow: ${uiTokens.shadow.pressed};`
+      ? `box-shadow:${uiTokens.shadow.pressed};`
       : overlay(String(uiTokens.state.active));
-  return `
-    cursor: pointer;
-    transition:
-      background-color ${uiTokens.motion.response} ${uiTokens.motion.ease},
-      box-shadow ${uiTokens.motion.response} ${uiTokens.motion.ease},
-      color ${uiTokens.motion.response} ${uiTokens.motion.ease};
-    @media (hover: hover) {
-      &:hover:not(:disabled, [aria-disabled="true"]) {
-        ${overlay(String(uiTokens.state.hover))}
-      }
-    }
-    &:active:not(:disabled, [aria-disabled="true"]) {
-      ${active}
-      transition-duration: ${uiTokens.motion.instant};
-    }
-    &:focus-visible {
-      outline: 2px solid ${uiTokens.state.focus};
-      outline-offset: 2px;
-    }
-    &:is(:disabled, [aria-disabled="true"]) {
-      color: ${uiTokens.ink.tertiary};
-      box-shadow: none;
-      cursor: not-allowed;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
-  `;
+  return `cursor:pointer;transition:background-color ${uiTokens.motion.response} ${uiTokens.motion.ease},box-shadow ${uiTokens.motion.response} ${uiTokens.motion.ease},color ${uiTokens.motion.response} ${uiTokens.motion.ease};@media (hover:hover){&:hover:not(:disabled,[aria-disabled="true"]){${overlay(String(uiTokens.state.hover))}}}&:active:not(:disabled,[aria-disabled="true"]){${active}transition-duration:${uiTokens.motion.instant}}&:focus-visible{outline:2px solid ${uiTokens.state.focus};outline-offset:2px}&:is(:disabled,[aria-disabled="true"]){color:${uiTokens.ink.tertiary};box-shadow:none;cursor:not-allowed}@media (prefers-reduced-motion:reduce){transition:none}`;
 }
 
 /* @__NO_SIDE_EFFECTS__ */
@@ -255,7 +218,7 @@ function createCatalog() {
       "focus",
       ["ring", "inset"] as const,
       (key) =>
-        `outline: 2px solid ${uiTokens.state.focus}; outline-offset: ${key === "inset" ? "-2px" : "2px"};`,
+        `outline:2px solid ${uiTokens.state.focus};outline-offset:${key === "inset" ? "-2px" : "2px"};`,
     ),
     interactive: group(
       "interactive",
@@ -288,7 +251,7 @@ function createCatalog() {
       (key) =>
         key === "width"
           ? declaration("border-width", uiTokens.line.width)
-          : `border: ${uiTokens.line.width} solid ${uiTokens.line[key]};`,
+          : `border:${uiTokens.line.width} solid ${uiTokens.line[key]};`,
     ),
     font: group("font", ["sans", "mono"] as const, (key) =>
       declaration("font-family", uiTokens.type[key]),

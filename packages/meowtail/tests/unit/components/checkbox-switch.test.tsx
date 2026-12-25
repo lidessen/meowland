@@ -175,6 +175,102 @@ test("direct clicks on toggle root activate writable controls, preserve source, 
   }
 });
 
+test("direct clicks on a toggle root inside an enclosing label do not double-toggle", async () => {
+  const changes: string[] = [];
+  const view = mountComponent(
+    <div>
+      <label class="implicit-checkbox-row">
+        <Checkbox
+          onCheckedChange={(next) => {
+            changes.push(`implicit-checkbox:${next}`);
+          }}
+        >
+          <CheckboxInput id="implicit-cb" />
+        </Checkbox>
+        <span>Implicit checkbox</span>
+      </label>
+      <label htmlFor="explicit-sw" class="explicit-switch-row">
+        <Switch
+          onCheckedChange={(next) => {
+            changes.push(`explicit-switch:${next}`);
+          }}
+        >
+          <SwitchInput id="explicit-sw" />
+          <SwitchTrack>
+            <SwitchThumb />
+          </SwitchTrack>
+        </Switch>
+        <span>Explicit switch</span>
+      </label>
+      <label htmlFor="unrelated-target" class="unrelated-label-row">
+        <Checkbox
+          onCheckedChange={(next) => {
+            changes.push(`unrelated-checkbox:${next}`);
+          }}
+        >
+          <CheckboxInput id="own-cb" />
+        </Checkbox>
+        <input id="unrelated-target" type="text" />
+      </label>
+    </div>,
+  );
+  try {
+    const implicitRoot = view.host.querySelector<HTMLElement>(
+      '.implicit-checkbox-row [data-slot="checkbox"]',
+    )!;
+    const implicitInput = implicitRoot.querySelector<HTMLInputElement>("input")!;
+    const explicitRoot = view.host.querySelector<HTMLElement>(
+      '.explicit-switch-row [data-slot="switch"]',
+    )!;
+    const explicitInput = explicitRoot.querySelector<HTMLInputElement>("input")!;
+    const unrelatedRoot = view.host.querySelector<HTMLElement>(
+      '.unrelated-label-row [data-slot="checkbox"]',
+    )!;
+    const unrelatedInput = unrelatedRoot.querySelector<HTMLInputElement>("input")!;
+    const MouseEvent = implicitRoot.ownerDocument.defaultView!.MouseEvent;
+
+    // Clicking the root directly inside an enclosing label for the same input leaves activation
+    // to the native label instead of calling input.click() a second time (no double-toggle).
+    let syntheticCalls = 0;
+    const origImplicitClick = implicitInput.click.bind(implicitInput);
+    const origExplicitClick = explicitInput.click.bind(explicitInput);
+    implicitInput.click = () => {
+      syntheticCalls++;
+      origImplicitClick();
+    };
+    explicitInput.click = () => {
+      syntheticCalls++;
+      origExplicitClick();
+    };
+    implicitRoot.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
+    );
+    explicitRoot.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
+    );
+    await Promise.resolve();
+    expect(syntheticCalls).toBe(0);
+    expect(changes).toEqual(["implicit-checkbox:true", "explicit-switch:true"]);
+    expect(implicitInput.checked).toBe(true);
+    expect(explicitInput.checked).toBe(true);
+
+    // An enclosing label explicitly bound to a different control does not activate this toggle,
+    // so direct root clicks still forward once.
+    unrelatedRoot.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, cancelable: true, detail: 1 }),
+    );
+    await Promise.resolve();
+    expect(unrelatedInput.checked).toBe(true);
+    expect(changes).toEqual([
+      "implicit-checkbox:true",
+      "explicit-switch:true",
+      "unrelated-checkbox:true",
+    ]);
+  } finally {
+    view.unmount();
+  }
+});
+
 test("checkbox and switch styles keep gap inside label, real switch border, and accessible disabled contrast across all themes", () => {
   const css = checkboxSwitchStyles.text;
   expect(auditCSS(checkboxSwitchStyles, standardAuditRules)).toEqual([]);

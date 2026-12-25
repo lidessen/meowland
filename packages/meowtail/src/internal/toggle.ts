@@ -158,6 +158,17 @@ export function createToggle<T extends ToggleChecked>(
     request,
     activateFromRoot(event) {
       if (!input || unavailable()) return false;
+      const enclosingLabel = (event.currentTarget as Element | null)?.closest?.(
+        "label",
+      ) as HTMLLabelElement | null;
+      if (
+        enclosingLabel &&
+        (enclosingLabel.control === input ||
+          (enclosingLabel.control === undefined &&
+            (!enclosingLabel.htmlFor || enclosingLabel.htmlFor === input.id)))
+      ) {
+        return false;
+      }
       rootActivationEvent = event;
       try {
         input.click();

@@ -31,8 +31,7 @@ export const formStyles = css`
   ${form.actions} {
     order: 2;
     min-width: 0;
-    padding-top: ${uiTokens.space.section};
-    border-top: ${uiTokens.line.width} solid ${uiTokens.line.divider};
+    padding-top: ${uiTokens.space.group};
   }
   ${form.error}:is([hidden]:not([hidden="until-found"]), :empty),
   ${form.status}:is([hidden]:not([hidden="until-found"]), :empty) {

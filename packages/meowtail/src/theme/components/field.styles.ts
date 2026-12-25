@@ -36,8 +36,6 @@ export const fieldStyles = css`
   ${fieldPartRefs.error} {
     color: ${uiTokens.status.danger};
     font-weight: ${uiTokens.type.weight.medium};
-    padding-inline-start: ${uiTokens.space.group};
-    border-inline-start: 2px solid currentColor;
   }
   :where(${fieldPartRefs.description}, ${fieldPartRefs.error}):is(
   [hidden]:not([hidden="until-found"]),

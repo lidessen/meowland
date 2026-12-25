@@ -97,7 +97,6 @@ export const segmentedControlStyles = css`
   }
   ${part.item}[data-disabled] > ${part.itemContent} {
     color: ${uiTokens.ink.tertiary};
-    opacity: 0.55;
     box-shadow: none;
     cursor: not-allowed;
   }

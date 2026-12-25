@@ -20,6 +20,9 @@ export const toggleStyles = css`
     background: ${uiTokens.surface.fill};
     white-space: nowrap;
   }
+  :where([role="toolbar"]) ${togglePartRefs.root}[aria-pressed] {
+    min-height: ${uiTokens.control.small};
+  }
   ${togglePartRefs.root}[aria-pressed] {
     border-color: ${uiTokens.line.control};
     cursor: pointer;

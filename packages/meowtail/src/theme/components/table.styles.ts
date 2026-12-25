@@ -27,7 +27,7 @@ export const tableStyles = css`
     width: 100%;
     min-width: max(24rem, ${tableMinWidth});
     border-collapse: collapse;
-    table-layout: fixed;
+    table-layout: auto;
   }
   ${part("heading")},
   ${part("cell")} {
@@ -44,6 +44,8 @@ export const tableStyles = css`
   }
   ${part("cell")}[data-align="end"] {
     font-variant-numeric: tabular-nums;
+    /* Keep signed figures and amounts whole; a column grows or scrolls instead. */
+    overflow-wrap: normal;
   }
   ${part("heading")} {
     position: sticky;
@@ -249,6 +251,7 @@ export const tableStyles = css`
     & > ${part("scroller")} > ${part("table")} > ${part("body")} > ${part("row")} > ${part("cell")} {
       /* The row owns the divider in stacked mode. */
       border-top: 0;
+      overflow-wrap: anywhere;
     }
     & > ${part("scroller")} > ${part("table")} > ${part("body")} > ${part("row")} > ${part("cell")}[data-label] {
       display: grid;

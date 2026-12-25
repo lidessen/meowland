@@ -3,7 +3,7 @@ import type { ThemeFont } from "./journal.tokens";
 import { definePresetUiTokens, standardUiTokenValues, type UiTokenValues } from "./tokens";
 
 const sans =
-  '"Geist Variable", Geist, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif';
+  '"Geist Variable", Geist, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
 const inkLift = ["0 2px 0 #171715", "0 2px 0 #0a0a09"] as const;
 const drawnEdge = [
   "0 0 0 1px #171715, 0 3px 0 1px #171715",

@@ -119,6 +119,24 @@ test("the last column fills the row while the table keeps a minimum width", () =
   expect(html).toContain("--table-min-width:324px");
 });
 
+test("column minimums reach the headings and the last column fills by width alone", () => {
+  const runtime = createRuntime();
+  runtime.use(createMeowtail());
+  const html = createWebRenderer(runtime).renderToHtml(
+    <Table
+      aria-label="Amounts"
+      columns={[
+        { id: "amount", header: "Amount", align: "end", width: 82 },
+        { id: "note", header: "Note", width: 120 },
+      ]}
+      rows={[{ id: "row", cells: ["8,928.00", "Routine line item"] }]}
+    />,
+  );
+  expect(html).toContain("width:82px;min-inline-size:82px");
+  expect(html).toContain("min-inline-size:120px");
+  expect(html).not.toContain("width:120px");
+});
+
 test("selection and sort callbacks run before local writes and may reject them", async () => {
   const seen: string[] = [];
   const view = mountComponent(

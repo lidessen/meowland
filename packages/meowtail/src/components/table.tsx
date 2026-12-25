@@ -355,12 +355,15 @@ export function Table(
         scope={"col"}
         aria-sort={derived(() => ariaSort(column, sortState.value))}
         data-align={column.align}
-        /* The last column takes the space the fixed widths leave; otherwise */ /* a fixed layout scales every column, the selection column included. */ style={derived(
-          () =>
+        /* The last column takes the space the fixed widths leave; content-aware
+           auto layout still lets any column grow enough to keep values whole. */
+        style={derived(() => {
+          const width =
             column !== lastColumn && widths.value[column.id] !== undefined
-              ? { width: `${widths.value[column.id]}px` }
-              : undefined,
-        )}
+              ? `${widths.value[column.id]}px`
+              : undefined;
+          return { width, minInlineSize: `${columnWidth(column)}px` };
+        })}
         ref={[context.parts.heading]}
       >
         {heading}

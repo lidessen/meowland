@@ -64,4 +64,9 @@ export const deltaBarStyles = css`
   ${deltaBar.root}:is([data-delta-status="missing"], [data-delta-status="invalid"]) ${deltaBar.value} {
     color: ${uiTokens.ink.secondary};
   }
+  /* A table column owns its width, so the shrink-to-fit fallback does not
+     force a minimum column width in the content-aware table layout. */
+  [data-slot="table"]:not([data-narrow="true"]) [data-slot="table-cell"] ${deltaBar.root} {
+    contain-intrinsic-inline-size: 0;
+  }
 `;

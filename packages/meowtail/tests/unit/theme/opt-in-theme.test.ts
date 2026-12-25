@@ -497,7 +497,9 @@ describe("opt-in theme assembly", () => {
       const optIn = await buildConsumer("opt-in", buttonConsumer);
       const full = await buildConsumer("full", fullConsumer);
       const presetValuesModule = /theme\/(journal|ottr|doodle|pine|iris|meow)\.tokens\.js$/;
-      expect(full.modules.some((modulePath) => modulePath.endsWith("theme/palettes.js"))).toBe(true);
+      expect(full.modules.some((modulePath) => modulePath.endsWith("theme/palettes.js"))).toBe(
+        true,
+      );
       expect(full.modules.filter((modulePath) => presetValuesModule.test(modulePath))).toEqual([]);
 
       const forbiddenPatterns = [

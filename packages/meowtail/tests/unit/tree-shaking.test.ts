@@ -48,7 +48,9 @@ async function bundleInputs(specifier: string, names: readonly string[]): Promis
 }
 
 function markdownHits(inputs: readonly string[]): string[] {
-  return inputs.filter((input) => markedModuleInput.test(input) || markdownComponentInput.test(input));
+  return inputs.filter(
+    (input) => markedModuleInput.test(input) || markdownComponentInput.test(input),
+  );
 }
 
 /** The markers a bundle contains, so a failure names them instead of printing the bundle. */

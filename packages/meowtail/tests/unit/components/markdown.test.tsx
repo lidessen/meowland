@@ -157,7 +157,9 @@ test("streaming standalone task marker preserves its text until item text arrive
   await Promise.resolve();
   const items = [...root.querySelectorAll("ul > li")];
   expect(items).toHaveLength(2);
-  const checkboxes = items.map((item) => item.querySelector<HTMLInputElement>('input[type="checkbox"]'));
+  const checkboxes = items.map((item) =>
+    item.querySelector<HTMLInputElement>('input[type="checkbox"]'),
+  );
   expect(checkboxes.map((box) => [box?.checked, box?.disabled])).toEqual([
     [true, true],
     [false, true],
@@ -180,10 +182,9 @@ test("GFM nested lists and task items preserve list hierarchy and states", () =>
   const orderedItems = [...root.querySelectorAll(":scope > ol > li")];
   expect(orderedItems).toHaveLength(2);
   expect(orderedItems[0]!.firstChild?.textContent?.trim()).toBe("First");
-  expect([...orderedItems[0]!.querySelectorAll(":scope > ul > li")].map((li) => li.textContent?.trim())).toEqual([
-    "Alpha",
-    "Beta",
-  ]);
+  expect(
+    [...orderedItems[0]!.querySelectorAll(":scope > ul > li")].map((li) => li.textContent?.trim()),
+  ).toEqual(["Alpha", "Beta"]);
   expect(orderedItems[1]!.textContent?.trim()).toBe("Second");
 
   const parentTask = root.querySelector(":scope > ul > li")!;

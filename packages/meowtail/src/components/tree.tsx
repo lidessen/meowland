@@ -2,6 +2,7 @@ import { composePartRef, h, keyed, type Child, type Context, type Props } from "
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { createRovingFocus, createTypeahead, isTypeaheadKey } from "../behaviors";
 import { Icon, type IconName } from "../icons/icon";
+import { warnWithoutName } from "../internal/accessible-name";
 import { bindAgentActions } from "../internal/agent-actions";
 import { defineController } from "../internal/controller";
 import {
@@ -494,11 +495,7 @@ export function Tree(input: TreeProps, context: Context<typeof Tree>) {
       },
     );
 
-  const development =
-    (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !==
-    "production";
-  if (development && !unwrap(props["aria-label"]) && !unwrap(props["aria-labelledby"]))
-    console.warn("Tree requires aria-label or aria-labelledby.");
+  warnWithoutName("Tree", props);
   const rootProps: Props = {
     ...props,
     role: "tree",

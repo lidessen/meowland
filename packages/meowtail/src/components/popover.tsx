@@ -1,15 +1,7 @@
 import { defineController } from "../internal/controller";
 import { registerElementShortcut, shortcutOrigin } from "../internal/shortcuts";
 import { shortcutLayerPriority } from "../internal/popup";
-import {
-  composePartRef,
-  createContext,
-  h,
-  useContext,
-  type Child,
-  type Context,
-  type Props,
-} from "meowjsx";
+import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
 import {
   derived,
   mapSignal,
@@ -22,8 +14,9 @@ import {
 } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
 import { bindAgentActions } from "../internal/agent-actions";
+import { createStatePartScope, development, warnControlledConflict } from "../internal/part-scope";
 import { createPopup, readPopupAnchor, type PopupAnchor } from "../internal/popup";
-import { createPopupSession } from "../internal/popup-session";
+import { canDismissPopup, createPopupSession } from "../internal/popup-session";
 import {
   createChangeDetails,
   type ChangeDetails,
@@ -142,7 +135,7 @@ interface PopoverScope {
   }): void;
   sync(): void;
 }
-const scopeContext = createContext<PopoverScope | undefined>(undefined);
+const scopeContext = createStatePartScope<PopoverScope>("Popover");
 function exitDuration(element: HTMLElement): number {
   const view = element.ownerDocument.defaultView;
   if (!view || view.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return 0;
@@ -161,9 +154,7 @@ function exitDuration(element: HTMLElement): number {
   );
 }
 function usePopover(): PopoverScope {
-  const scope = useContext(scopeContext);
-  if (!scope) throw new Error("Popover parts must be rendered inside Popover");
-  return scope;
+  return scopeContext.use();
 }
 
 /**
@@ -191,10 +182,7 @@ export function Popover(
   }: PopoverProps,
   context: Context<typeof Popover>,
 ) {
-  const nodeEnv = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
-    ?.NODE_ENV;
-  if (nodeEnv !== "production" && open !== undefined && defaultOpen !== undefined)
-    console.warn("Popover received both open and defaultOpen; open owns the state.");
+  warnControlledConflict("Popover", "open", "defaultOpen", open, defaultOpen);
   const local = signal(defaultOpen ?? false);
   const current = open === undefined ? local : open;
   const state = derived(() => unwrap(current));
@@ -238,13 +226,7 @@ export function Popover(
     request(next, reason, event, result, source) {
       if (next === unwrap(current)) return false;
       if (next && reason === "trigger-press") scope.imperativeAnchor = undefined;
-      if (
-        !next &&
-        (reason === "escape-key" || reason === "outside-press" || reason === "focus-out")
-      ) {
-        if (event) onDismissAttempt?.({ reason, event });
-        if (!unwrap(dismissible)) return false;
-      }
+      if (!canDismissPopup(next, reason, event, dismissible, onDismissAttempt)) return false;
       if (open !== undefined && !onOpenChange) return false;
       const details = createChangeDetails(reason, event, source);
       const apply = () => {
@@ -358,7 +340,7 @@ export function Popover(
   const unsubscribeModal = isSignal(modal) ? modal.subscribe(() => popup.sync()) : () => {};
   let previousDefined = open === undefined ? false : unwrap(open) !== undefined;
   const unsubscribeOpenDiagnostic =
-    isSignal(open) && nodeEnv !== "production"
+    isSignal(open) && development()
       ? open.subscribe((value) => {
           const defined = value !== undefined;
           if (defined !== previousDefined)

@@ -10,19 +10,16 @@ import {
   type WritableSignal,
 } from "meowjsx/signal";
 import { createListbox, uniqueListboxItems } from "../behaviors";
-import { activeElementInRoot } from "../shared/dom-root";
+import { focusElementIfAvailable } from "../shared/dom-root";
 import {
   createChangeDetails,
   type ChangeDetails,
   type PopupChangeReason,
 } from "../shared/change-details";
 import { createPopup, registerPopupShortcut, type PopupEngineOptions } from "./popup";
-import { createPopupSession } from "./popup-session";
+import { canDismissPopup, createPopupSession } from "./popup-session";
+import { development } from "./part-scope";
 import { shortcutOrigin } from "./shortcuts";
-
-const development =
-  (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env?.NODE_ENV !==
-  "production";
 
 export interface PickerItemRecord {
   value: string;
@@ -40,43 +37,6 @@ export interface SuggestionLabels {
 
 export type SuggestionOpenReason = PopupChangeReason | "input-edit" | "item-press" | "arrow-key";
 
-export function warnControlledConflict(
-  name: string,
-  prop: string,
-  defaultProp: string,
-  value: unknown,
-  defaultValue: unknown,
-) {
-  if (development && value !== undefined && defaultValue !== undefined)
-    console.warn(`${name} received both ${prop} and ${defaultProp}; ${prop} owns the state.`);
-}
-
-export function canDismissPopup<Reason extends string>(
-  next: boolean,
-  reason: Reason,
-  event: Event | undefined,
-  dismissible: MaybeSignal<boolean>,
-  onDismissAttempt?: (attempt: { reason: Reason; event: Event }) => void,
-): boolean {
-  if (!next && (reason === "escape-key" || reason === "outside-press" || reason === "focus-out")) {
-    if (event) onDismissAttempt?.({ reason, event });
-    if (!unwrap(dismissible)) return false;
-  }
-  return true;
-}
-
-export function focusPickerControl(element: HTMLElement | null, disabled: boolean): boolean {
-  if (
-    !element?.isConnected ||
-    disabled ||
-    element.matches(":disabled") ||
-    activeElementInRoot(element) === element
-  )
-    return false;
-  element.focus();
-  return activeElementInRoot(element) === element;
-}
-
 /**
  * Deduplicates picker records by value and tracks unique rendered option elements.
  * @behaviors uniqueListboxItems
@@ -89,7 +49,7 @@ export function createPickerItemRegistry<T extends { value: string }>(
 ) {
   const warned = new Set<string>();
   const warn = (key: string, message: string) => {
-    if (development && !warned.has(key)) {
+    if (development() && !warned.has(key)) {
       warned.add(key);
       console.warn(message);
     }
@@ -323,7 +283,7 @@ export function createSuggestionPicker<TItem extends PickerItemRecord, TValue>(
         config.onItemsChange?.();
       })
     : () => {};
-  const focus = () => focusPickerControl(config.getInput(), config.disabled.value);
+  const focus = () => focusElementIfAvailable(config.getInput(), config.disabled.value);
   return {
     records,
     elementFor,

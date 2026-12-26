@@ -1,12 +1,5 @@
-import {
-  composePartRef,
-  createContext,
-  h,
-  useContext,
-  type Child,
-  type Context,
-  type Props,
-} from "meowjsx";
+import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
+import { createPartScope } from "../internal/part-scope";
 export interface PageHeaderProps extends Props {
   title?: never;
   description?: never;
@@ -18,12 +11,7 @@ export interface PageHeaderProps extends Props {
 export interface PageHeaderPartProps extends Props {
   render?: (props: Props) => Child;
 }
-const headerContext = createContext<Context<typeof PageHeader>["parts"] | null>(null);
-function useParts() {
-  const parts = useContext(headerContext);
-  if (!parts) throw new Error("PageHeader parts require a PageHeader");
-  return parts;
-}
+const headerScope = createPartScope<Context<typeof PageHeader>["parts"]>("PageHeader");
 /** A page-level title block; heading depth stays owned by the surrounding Page and Section. */
 export function PageHeader(
   { children, render, ref, ...props }: PageHeaderProps,
@@ -32,7 +20,7 @@ export function PageHeader(
   const bindings: Props = {
     ...props,
     ref: [composePartRef(context.parts.root), ref],
-    children: <headerContext.Provider value={context.parts}>{children}</headerContext.Provider>,
+    children: <headerScope.Provider value={context.parts}>{children}</headerScope.Provider>,
   };
   return render ? render(bindings) : <header {...bindings} />;
 }
@@ -40,33 +28,21 @@ PageHeader.meta = {
   name: "page-header",
   parts: ["root", "copy", "heading", "leading", "title", "description", "actions"],
 } as const;
-export function PageHeaderCopy({ render, ref, ...props }: PageHeaderPartProps) {
-  const parts = useParts();
-  const bindings: Props = { ...props, ref: [composePartRef(parts.copy), ref] };
-  return render ? render(bindings) : <div {...bindings} />;
+export function PageHeaderCopy(props: PageHeaderPartProps) {
+  return headerScope.part("copy", "div", props);
 }
-export function PageHeaderHeading({ render, ref, ...props }: PageHeaderPartProps) {
-  const parts = useParts();
-  const bindings: Props = { ...props, ref: [composePartRef(parts.heading), ref] };
-  return render ? render(bindings) : <div {...bindings} />;
+export function PageHeaderHeading(props: PageHeaderPartProps) {
+  return headerScope.part("heading", "div", props);
 }
-export function PageHeaderLeading({ render, ref, ...props }: PageHeaderPartProps) {
-  const parts = useParts();
-  const bindings: Props = { ...props, ref: [composePartRef(parts.leading), ref] };
-  return render ? render(bindings) : <div {...bindings} />;
+export function PageHeaderLeading(props: PageHeaderPartProps) {
+  return headerScope.part("leading", "div", props);
 }
-export function PageHeaderTitle({ render, ref, ...props }: PageHeaderPartProps) {
-  const parts = useParts();
-  const bindings: Props = { ...props, ref: [composePartRef(parts.title), ref] };
-  return render ? render(bindings) : <h1 {...bindings} />;
+export function PageHeaderTitle(props: PageHeaderPartProps) {
+  return headerScope.part("title", "h1", props);
 }
-export function PageHeaderDescription({ render, ref, ...props }: PageHeaderPartProps) {
-  const parts = useParts();
-  const bindings: Props = { ...props, ref: [composePartRef(parts.description), ref] };
-  return render ? render(bindings) : <p {...bindings} />;
+export function PageHeaderDescription(props: PageHeaderPartProps) {
+  return headerScope.part("description", "p", props);
 }
-export function PageHeaderActions({ render, ref, ...props }: PageHeaderPartProps) {
-  const parts = useParts();
-  const bindings: Props = { ...props, ref: [composePartRef(parts.actions), ref] };
-  return render ? render(bindings) : <div {...bindings} />;
+export function PageHeaderActions(props: PageHeaderPartProps) {
+  return headerScope.part("actions", "div", props);
 }

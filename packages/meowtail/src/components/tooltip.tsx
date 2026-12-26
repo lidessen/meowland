@@ -9,10 +9,10 @@ import {
 } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
-import { bindAgentActions } from "../internal/agent-actions";
 import {
   createHoverPopup,
   createHoverPopupController,
+  hoverPopupRootBindings,
   type HoverPopupChangeReason,
   type HoverPopupController,
 } from "../internal/hover-popup";
@@ -122,20 +122,8 @@ export function Tooltip(
       (generated ??= typeof id === "string" ? `${id}-content` : elementId("tooltip")),
   };
   const bindings: Props = {
-    ...props,
-    ...popup.rootEvents(props),
-    id,
+    ...hoverPopupRootBindings(props, context.parts.root, popup, id, ref),
     "data-open": derived(() => (popup.state.open.value ? "" : undefined)),
-    ref: [
-      composePartRef(context.parts.root),
-      popup.rootRef,
-      (root: HTMLElement) =>
-        bindAgentActions(root, context.parts.root, {
-          setOpen: (next) =>
-            typeof next === "boolean" && popup.request(next, "imperative", undefined, "agent"),
-        }),
-      ref,
-    ],
     children: <tooltipScope.Provider value={scope}>{children}</tooltipScope.Provider>,
   };
   return render ? render(bindings, popup.state) : <span {...bindings} />;

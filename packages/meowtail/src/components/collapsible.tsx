@@ -1,15 +1,7 @@
-import {
-  composePartRef,
-  createContext,
-  h,
-  useContext,
-  type Child,
-  type Props,
-  type Context,
-} from "meowjsx";
+import { h, type Child, type Props, type Context } from "meowjsx";
 import { type MaybeSignal } from "meowjsx/signal";
 import { Icon } from "../icons/icon";
-import { takeParts } from "../internal/part-scope";
+import { createPartScope, takeParts } from "../internal/part-scope";
 
 export interface CollapsibleProps extends Props {
   summary?: never;
@@ -23,7 +15,7 @@ export interface CollapsibleSummaryProps extends Props {
   render?: (props: Props) => Child;
 }
 
-const collapsibleParts = createContext<Context<typeof Collapsible>["parts"] | null>(null);
+const collapsibleScope = createPartScope<Context<typeof Collapsible>["parts"]>("Collapsible");
 
 /**
  * A section the reader can expand and collapse. Native details owns expansion and keyboard
@@ -42,9 +34,9 @@ export function Collapsible(
   } = takeParts(children, CollapsibleSummary);
   return (
     <details {...props} className={className} ref={[context.parts.root, ref]}>
-      <collapsibleParts.Provider value={context.parts}>
+      <collapsibleScope.Provider value={context.parts}>
         {summary.length ? summary : <CollapsibleSummary />}
-      </collapsibleParts.Provider>
+      </collapsibleScope.Provider>
       <div className={contentClassName} ref={context.parts.content}>
         {rest}
       </div>
@@ -55,17 +47,17 @@ Collapsible.meta = { name: "collapsible", parts: ["root", "summary", "icon", "co
 
 /** The always-visible line that toggles the disclosure, led by the expand chevron. */
 export function CollapsibleSummary({ children, render, ref, ...props }: CollapsibleSummaryProps) {
-  const parts = useContext(collapsibleParts);
+  const parts = collapsibleScope.peek();
   if (!parts) throw new Error("CollapsibleSummary must be a direct child of Collapsible");
-  const bindings: Props = {
+  return collapsibleScope.part("summary", "summary", {
     ...props,
-    ref: [composePartRef(parts.summary), ref],
+    render,
+    ref,
     children: [
       <span aria-hidden="true" ref={parts.icon}>
         <Icon name="chevron-right" />
       </span>,
       children,
     ],
-  };
-  return render ? render(bindings) : <summary {...bindings} />;
+  });
 }

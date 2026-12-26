@@ -1,4 +1,4 @@
-import type { Props } from "meowjsx";
+import { composePartRef, type PartDescriptor, type Props } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import {
   createChangeDetails,
@@ -6,6 +6,7 @@ import {
   type ChangeDetails,
   type PopupChangeReason,
 } from "../shared/change-details";
+import { bindAgentActions } from "./agent-actions";
 import { createPopup } from "./popup";
 import { defineController } from "./controller";
 
@@ -183,5 +184,29 @@ export function createHoverPopup(options: HoverPopupOptions) {
       releaseDisabled();
       unbindController();
     },
+  };
+}
+
+export function hoverPopupRootBindings(
+  props: Props,
+  part: PartDescriptor,
+  popup: ReturnType<typeof createHoverPopup>,
+  id: Props["id"],
+  ref: Props["ref"],
+): Props {
+  return {
+    ...props,
+    ...popup.rootEvents(props),
+    id,
+    ref: [
+      composePartRef(part),
+      popup.rootRef,
+      (root: HTMLElement) =>
+        bindAgentActions(root, part, {
+          setOpen: (next) =>
+            typeof next === "boolean" && popup.request(next, "imperative", undefined, "agent"),
+        }),
+      ref,
+    ],
   };
 }

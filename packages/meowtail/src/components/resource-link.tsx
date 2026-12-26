@@ -1,13 +1,6 @@
-import {
-  composePartRef,
-  createContext,
-  h,
-  useContext,
-  type Child,
-  type Context,
-  type Props,
-} from "meowjsx";
+import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
 import { Icon } from "../icons/icon";
+import { createPartScope } from "../internal/part-scope";
 
 export interface ResourceLinkPartProps extends Props {
   render?: (props: Props) => Child;
@@ -19,7 +12,7 @@ export interface ResourceLinkProps extends ResourceLinkPartProps {
   icon?: never;
   trailing?: never;
 }
-const linkScope = createContext<Context<typeof ResourceLink>["parts"] | null>(null);
+const linkScope = createPartScope<Context<typeof ResourceLink>["parts"]>("ResourceLink");
 
 /**
  * An actionable reference to an openable file, record or artifact.
@@ -42,34 +35,24 @@ ResourceLink.meta = {
   parts: ["root", "icon", "copy", "title", "detail", "trailing"],
 } as const;
 
-function resourceLinkPart(
-  name: keyof Context<typeof ResourceLink>["parts"],
-  { render, ref, ...props }: ResourceLinkPartProps,
-  Tag: "span" | "strong" = "span",
-) {
-  const scope = useContext(linkScope);
-  if (!scope) throw new Error("ResourceLink parts require ResourceLink");
-  const bindings: Props = { ...props, ref: [composePartRef(scope[name]), ref] };
-  return render ? render(bindings) : <Tag {...bindings} />;
-}
 export function ResourceLinkIcon({ children, ...props }: ResourceLinkPartProps) {
-  return resourceLinkPart("icon", {
+  return linkScope.part("icon", "span", {
     ...props,
     "aria-hidden": "true",
     children: children ?? <Icon name="file-text" />,
   });
 }
 export function ResourceLinkCopy(props: ResourceLinkPartProps) {
-  return resourceLinkPart("copy", props);
+  return linkScope.part("copy", "span", props);
 }
 export function ResourceLinkTitle(props: ResourceLinkPartProps) {
-  return resourceLinkPart("title", props, "strong");
+  return linkScope.part("title", "strong", props);
 }
 export function ResourceLinkDetail(props: ResourceLinkPartProps) {
-  return resourceLinkPart("detail", props);
+  return linkScope.part("detail", "span", props);
 }
 export function ResourceLinkTrailing({ children, ...props }: ResourceLinkPartProps) {
-  return resourceLinkPart("trailing", {
+  return linkScope.part("trailing", "span", {
     ...props,
     "aria-hidden": "true",
     children: children ?? <Icon name="arrow-up-right" size={16} />,

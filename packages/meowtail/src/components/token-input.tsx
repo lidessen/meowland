@@ -1,10 +1,11 @@
 import { h, keyed, type Context, type Props } from "meowjsx";
-import { deferStaticAttribute } from "meowjsx/web";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { createRovingFocus } from "../behaviors/roving-focus";
 import { Icon } from "../icons/icon";
 import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
+import { warnControlledConflict } from "../internal/part-scope";
+import { fieldInvalidAttributes } from "../internal/field-control-context";
 import { createEditableInput } from "../internal/editable-input";
 import { bindFormReset } from "../internal/native-form";
 import {
@@ -13,7 +14,7 @@ import {
   type ChangeDetails,
   type TokenChangeReason,
 } from "../shared/change-details";
-import { activeElementInRoot } from "../shared/dom-root";
+import { activeElementInRoot, focusElementIfAvailable } from "../shared/dom-root";
 import { elementId } from "../shared/element-id";
 
 export type TokenInputValueChangeReason = TokenChangeReason;
@@ -144,10 +145,7 @@ export function TokenInput(
   context: Context<typeof TokenInput>,
 ) {
   const controlled = value !== undefined;
-  const nodeEnv = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
-    ?.NODE_ENV;
-  if (controlled && defaultValue !== undefined && nodeEnv !== "production")
-    console.warn("TokenInput received both value and defaultValue; value owns the state.");
+  warnControlledConflict("TokenInput", "value", "defaultValue", value, defaultValue);
 
   const initial = [...new Set(defaultValue)];
   const local = signal<readonly string[]>(initial);
@@ -160,11 +158,8 @@ export function TokenInput(
   const copy = derived(() => ({ ...defaultLabels, ...unwrap(labels) }));
   const locked = derived(() => unwrap(disabled) || unwrap(readOnly));
   const needsValue = derived(() => unwrap(required) && selection.value.length === 0);
-  const invalidAttribute = deferStaticAttribute(
-    derived(() => {
-      const authored = unwrap(invalid) ?? unwrap(props["aria-invalid"]);
-      return typeof authored === "boolean" ? String(authored) : authored;
-    }),
+  const invalidAttributes = fieldInvalidAttributes(
+    derived(() => unwrap(invalid) ?? unwrap(props["aria-invalid"])),
   );
   const mounted = signal(false);
   // Until mounted, typing into an empty required draft cannot create a submitted token.
@@ -189,12 +184,7 @@ export function TokenInput(
     const stop = roving.stop.value;
     return stop !== null && values.includes(stop) ? stop : values.at(-1);
   });
-  const focusDraft = () => {
-    if (!input?.isConnected || input.matches(":disabled") || activeElementInRoot(input) === input)
-      return false;
-    input.focus();
-    return activeElementInRoot(input) === input;
-  };
+  const focusDraft = () => focusElementIfAvailable(input);
   const validate = () => {
     const missing = needsValue.value;
     const message = copy.value.required;
@@ -466,11 +456,11 @@ export function TokenInput(
           required={needsValue}
           pattern={staticPattern}
           aria-required={derived(() => (unwrap(required) ? "true" : undefined))}
-          aria-invalid={invalidAttribute}
+          aria-invalid={invalidAttributes.aria}
           data-disabled={disabled}
           data-readonly={readOnly}
           data-required={required}
-          data-invalid={deferStaticAttribute(derived(() => invalidAttribute.value === "true"))}
+          data-invalid={invalidAttributes.data}
           autoComplete="off"
           {...editing.bindings}
           onBeforeInput={(event: InputEvent) => {

@@ -1,15 +1,8 @@
-import {
-  composePartRef,
-  createContext,
-  h,
-  useContext,
-  type Child,
-  type Context,
-  type Props,
-} from "meowjsx";
+import { composePartRef, h, useContext, type Child, type Context, type Props } from "meowjsx";
 import { defineStyleProps } from "meowcss/meowjsx";
 import { Card } from "./card";
 import { sectionLevelContext } from "./heading-level";
+import { createStatePartScope } from "../internal/part-scope";
 import { sectionOptions } from "./section.options";
 
 export { sectionOptions } from "./section.options";
@@ -39,16 +32,10 @@ export interface SectionPartProps extends Props {
   render?: (props: Props, state: SectionState) => Child;
 }
 
-const sectionScope = createContext<{
+const sectionScope = createStatePartScope<{
   parts: Context<typeof Section>["parts"];
   state: SectionState;
-} | null>(null);
-
-function useSection() {
-  const scope = useContext(sectionScope);
-  if (!scope) throw new Error("Section parts require a Section");
-  return scope;
-}
+}>("Section");
 
 /** A content region; declare `titled` when it has a SectionTitle. */
 export function Section(
@@ -78,40 +65,29 @@ Section.meta = {
 } as const;
 
 /** Groups the heading, supporting copy, and actions. */
-export function SectionHeader({ render, ref, ...props }: SectionPartProps) {
-  const scope = useSection();
-  const bindings: Props = { ...props, ref: [composePartRef(scope.parts.header), ref] };
-  return render ? render(bindings, scope.state) : <header {...bindings} />;
+export function SectionHeader(props: SectionPartProps) {
+  return sectionScope.part("header", "header", props);
 }
 
 /** Renders the section's heading at its declared document level. */
-export function SectionTitle({ render, ref, ...props }: SectionPartProps) {
-  const scope = useSection();
+export function SectionTitle(props: SectionPartProps) {
+  const scope = sectionScope.use();
   if (!scope.state.titled) throw new Error("SectionTitle requires a titled Section");
-  const bindings: Props = { ...props, ref: [composePartRef(scope.parts.title), ref] };
-  return render ? render(bindings, scope.state) : h(`h${scope.state.level}`, bindings);
+  return sectionScope.part("title", `h${scope.state.level}`, props);
 }
 
-export function SectionDescription({ render, ref, ...props }: SectionPartProps) {
-  const scope = useSection();
-  const bindings: Props = { ...props, ref: [composePartRef(scope.parts.description), ref] };
-  return render ? render(bindings, scope.state) : <p {...bindings} />;
+export function SectionDescription(props: SectionPartProps) {
+  return sectionScope.part("description", "p", props);
 }
 
-export function SectionActions({ render, ref, ...props }: SectionPartProps) {
-  const scope = useSection();
-  const bindings: Props = { ...props, ref: [composePartRef(scope.parts.actions), ref] };
-  return render ? render(bindings, scope.state) : <div {...bindings} />;
+export function SectionActions(props: SectionPartProps) {
+  return sectionScope.part("actions", "div", props);
 }
 
-export function SectionContent({ render, ref, ...props }: SectionPartProps) {
-  const scope = useSection();
-  const bindings: Props = { ...props, ref: [composePartRef(scope.parts.content), ref] };
-  return render ? render(bindings, scope.state) : <div {...bindings} />;
+export function SectionContent(props: SectionPartProps) {
+  return sectionScope.part("content", "div", props);
 }
 
-export function SectionFooter({ render, ref, ...props }: SectionPartProps) {
-  const scope = useSection();
-  const bindings: Props = { ...props, ref: [composePartRef(scope.parts.footer), ref] };
-  return render ? render(bindings, scope.state) : <footer {...bindings} />;
+export function SectionFooter(props: SectionPartProps) {
+  return sectionScope.part("footer", "footer", props);
 }

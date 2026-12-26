@@ -1,13 +1,6 @@
-import {
-  composePartRef,
-  createContext,
-  h,
-  useContext,
-  type Child,
-  type Context,
-  type Props,
-} from "meowjsx";
+import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
+import { createPartScope } from "../internal/part-scope";
 import { alertOptions } from "./alert.options";
 export { alertOptions } from "./alert.options";
 
@@ -24,12 +17,7 @@ export interface AlertProps extends Props, ThemedProps<typeof alertOptions> {
 export interface AlertPartProps extends Props {
   render?: (props: Props) => Child;
 }
-const alertContext = createContext<Context<typeof Alert>["parts"] | null>(null);
-function useParts() {
-  const parts = useContext(alertContext);
-  if (!parts) throw new Error("Alert parts require an Alert");
-  return parts;
-}
+const alertScope = createPartScope<Context<typeof Alert>["parts"]>("Alert");
 /** One live message. Its priority controls the native announcement role. */
 export function Alert(
   { children, priority = "polite", render, ref, ...props }: AlertProps,
@@ -40,7 +28,7 @@ export function Alert(
     role: priority === "assertive" ? "alert" : "status",
     "aria-atomic": "true",
     ref: [composePartRef(context.parts.root), ref],
-    children: <alertContext.Provider value={context.parts}>{children}</alertContext.Provider>,
+    children: <alertScope.Provider value={context.parts}>{children}</alertScope.Provider>,
   };
   return render ? render(bindings) : <div {...bindings} />;
 }
@@ -52,27 +40,15 @@ Alert.meta = {
     parts: ["root", "title"],
   }),
 } as const;
-export function AlertTitle({ render, ref, ...props }: AlertPartProps) {
-  const parts = useParts();
-  const bindings: Props = { ...props, ref: [composePartRef(parts.title), ref] };
-  return render ? render(bindings) : <strong {...bindings} />;
+export function AlertTitle(props: AlertPartProps) {
+  return alertScope.part("title", "strong", props);
 }
-export function AlertDescription({ render, ref, ...props }: AlertPartProps) {
-  const parts = useParts();
-  const bindings: Props = { ...props, ref: [composePartRef(parts.description), ref] };
-  return render ? render(bindings) : <div {...bindings} />;
+export function AlertDescription(props: AlertPartProps) {
+  return alertScope.part("description", "div", props);
 }
-export function AlertIcon({ render, ref, ...props }: AlertPartProps) {
-  const parts = useParts();
-  const bindings: Props = {
-    ...props,
-    "aria-hidden": "true",
-    ref: [composePartRef(parts.icon), ref],
-  };
-  return render ? render(bindings) : <span {...bindings} />;
+export function AlertIcon(props: AlertPartProps) {
+  return alertScope.part("icon", "span", { ...props, "aria-hidden": "true" });
 }
-export function AlertActions({ render, ref, ...props }: AlertPartProps) {
-  const parts = useParts();
-  const bindings: Props = { ...props, ref: [composePartRef(parts.actions), ref] };
-  return render ? render(bindings) : <div {...bindings} />;
+export function AlertActions(props: AlertPartProps) {
+  return alertScope.part("actions", "div", props);
 }

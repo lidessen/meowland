@@ -1,8 +1,6 @@
 import {
   composePartRef,
-  createContext,
   h,
-  useContext,
   type Child,
   type Context,
   type PartDescriptor,
@@ -11,7 +9,7 @@ import {
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
 import { elementId } from "../shared/element-id";
-import { development } from "../internal/part-scope";
+import { createStatePartScope, development } from "../internal/part-scope";
 import { useSidebarShell } from "../internal/sidebar-shell";
 import { useSidebarMenuParts } from "./sidebar-content";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
@@ -47,11 +45,9 @@ interface ItemScope {
   hasIcon: boolean;
   add(target: "labels" | "descriptions", id: MaybeSignal<string>): () => void;
 }
-const itemContext = createContext<ItemScope | null>(null);
+const itemContext = createStatePartScope<ItemScope>("SidebarMenuButton");
 function useItem(): ItemScope {
-  const item = useContext(itemContext);
-  if (!item) throw new Error("SidebarMenuButton parts require a SidebarMenuButton");
-  return item;
+  return itemContext.use();
 }
 
 /**
@@ -201,15 +197,11 @@ SidebarMenuButton.meta = {
 } as const;
 
 function part(name: "icon" | "badge" | "meta", props: SidebarMenuPartProps) {
-  const item = useItem();
-  const { render, ref, ...rest } = props;
-  if (name === "icon") item.hasIcon = true;
-  const bindings: Props = {
-    ...rest,
+  if (name === "icon") useItem().hasIcon = true;
+  return itemContext.part(name, "span", {
+    ...props,
     ...(name === "icon" ? { "aria-hidden": "true" } : {}),
-    ref: [composePartRef(item.parts[name]), ref],
-  };
-  return render ? render(bindings, item.state) : <span {...bindings} />;
+  });
 }
 export function SidebarMenuIcon(props: SidebarMenuPartProps) {
   return part("icon", props);

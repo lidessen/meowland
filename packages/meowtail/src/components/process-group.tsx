@@ -1,14 +1,7 @@
-import {
-  composePartRef,
-  createContext,
-  h,
-  useContext,
-  type Child,
-  type Props,
-  type Context,
-} from "meowjsx";
+import { composePartRef, h, type Child, type Props, type Context } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Icon } from "../icons/icon";
+import { createPartScope } from "../internal/part-scope";
 
 export interface ProcessGroupProps extends Props {
   open?: MaybeSignal<boolean>;
@@ -19,12 +12,7 @@ export interface ProcessGroupPartProps extends Props {
   render?: (props: Props) => Child;
 }
 
-const processScope = createContext<Context<typeof ProcessGroup>["parts"] | null>(null);
-function useProcess() {
-  const parts = useContext(processScope);
-  if (!parts) throw new Error("ProcessGroup parts require a ProcessGroup");
-  return parts;
-}
+const processScope = createPartScope<Context<typeof ProcessGroup>["parts"]>("ProcessGroup");
 
 /** Collapsible record of what the assistant did; native details owns expansion and keyboard. */
 export function ProcessGroup(
@@ -45,44 +33,29 @@ ProcessGroup.meta = {
 } as const;
 
 export function ProcessGroupSummary({ render, ref, children, ...props }: ProcessGroupPartProps) {
-  const parts = useProcess();
-  const bindings: Props = {
+  const parts = processScope.use();
+  return processScope.part("summary", "summary", {
     ...props,
-    ref: [composePartRef(parts.summary), ref],
+    render,
+    ref,
     children: [
       <span aria-hidden="true" ref={parts.chevron}>
         <Icon name="chevron-right" />
       </span>,
       children,
     ],
-  };
-  return render ? render(bindings) : <summary {...bindings} />;
-}
-
-type ProcessPart = "title" | "status" | "trailing" | "body";
-function renderProcessPart(
-  part: ProcessPart,
-  tag: string,
-  { render, ref, ...props }: ProcessGroupPartProps,
-) {
-  const parts = useProcess();
-  const bindings: Props = {
-    ...(part === "trailing" ? { "aria-hidden": "true" } : {}),
-    ...props,
-    ref: [composePartRef(parts[part]), ref],
-  };
-  return render ? render(bindings) : h(tag, bindings);
+  });
 }
 
 export function ProcessGroupTitle(props: ProcessGroupPartProps) {
-  return renderProcessPart("title", "strong", props);
+  return processScope.part("title", "strong", props);
 }
 export function ProcessGroupStatus(props: ProcessGroupPartProps) {
-  return renderProcessPart("status", "span", props);
+  return processScope.part("status", "span", props);
 }
 export function ProcessGroupTrailing(props: ProcessGroupPartProps) {
-  return renderProcessPart("trailing", "span", props);
+  return processScope.part("trailing", "span", { ...props, "aria-hidden": "true" });
 }
 export function ProcessGroupBody(props: ProcessGroupPartProps) {
-  return renderProcessPart("body", "div", props);
+  return processScope.part("body", "div", props);
 }

@@ -1,13 +1,6 @@
-import {
-  composePartRef,
-  createContext,
-  h,
-  useContext,
-  type Child,
-  type Context,
-  type Props,
-} from "meowjsx";
+import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
 import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
+import { createPartScope } from "../internal/part-scope";
 
 export interface BreadcrumbLabels {
   /** The navigation landmark's accessible name when no `aria-label` or `aria-labelledby` is given. Defaults to "Current location". */
@@ -30,12 +23,7 @@ export interface BreadcrumbLinkProps extends Props {
   /** Forward the bindings to a native anchor with its destination. */
   render: (props: Props) => Child;
 }
-const breadcrumbContext = createContext<Context<typeof Breadcrumb>["parts"] | null>(null);
-function useParts() {
-  const parts = useContext(breadcrumbContext);
-  if (!parts) throw new Error("Breadcrumb parts require a Breadcrumb");
-  return parts;
-}
+const breadcrumbScope = createPartScope<Context<typeof Breadcrumb>["parts"]>("Breadcrumb");
 
 /** An explicitly named path to the current location. */
 export function Breadcrumb(
@@ -50,9 +38,7 @@ export function Breadcrumb(
         ? undefined
         : derived(() => unwrap(labels)?.navigation ?? "Current location")),
     ref: [composePartRef(context.parts.root), ref],
-    children: (
-      <breadcrumbContext.Provider value={context.parts}>{children}</breadcrumbContext.Provider>
-    ),
+    children: <breadcrumbScope.Provider value={context.parts}>{children}</breadcrumbScope.Provider>,
   };
   return render ? render(bindings) : <nav {...bindings} />;
 }
@@ -61,35 +47,27 @@ Breadcrumb.meta = {
   parts: ["root", "list", "item", "link", "current", "separator"],
 } as const;
 
-export function BreadcrumbList({ render, ref, ...props }: BreadcrumbPartProps) {
-  const parts = useParts();
-  const bindings: Props = { ...props, ref: [composePartRef(parts.list), ref] };
-  return render ? render(bindings) : <ol {...bindings} />;
+export function BreadcrumbList(props: BreadcrumbPartProps) {
+  return breadcrumbScope.part("list", "ol", props);
 }
-export function BreadcrumbItem({ render, ref, ...props }: BreadcrumbPartProps) {
-  const parts = useParts();
-  const bindings: Props = { ...props, ref: [composePartRef(parts.item), ref] };
-  return render ? render(bindings) : <li {...bindings} />;
+export function BreadcrumbItem(props: BreadcrumbPartProps) {
+  return breadcrumbScope.part("item", "li", props);
 }
 export function BreadcrumbLink({ current = false, render, ref, ...props }: BreadcrumbLinkProps) {
-  const parts = useParts();
-  const bindings: Props = {
+  return breadcrumbScope.part("link", "span", {
     ...props,
     "aria-current": derived(
       () => unwrap(props["aria-current"]) ?? (unwrap(current) ? "page" : undefined),
     ),
-    ref: [composePartRef(parts.link), ref],
-  };
-  return render(bindings);
+    render,
+    ref,
+  });
 }
-export function BreadcrumbCurrent({ render, ref, ...props }: BreadcrumbPartProps) {
-  const parts = useParts();
-  const bindings: Props = {
+export function BreadcrumbCurrent(props: BreadcrumbPartProps) {
+  return breadcrumbScope.part("current", "span", {
     ...props,
     "aria-current": props["aria-current"] ?? "page",
-    ref: [composePartRef(parts.current), ref],
-  };
-  return render ? render(bindings) : <span {...bindings} />;
+  });
 }
 export function BreadcrumbSeparator({
   children = "/",
@@ -97,12 +75,11 @@ export function BreadcrumbSeparator({
   ref,
   ...props
 }: BreadcrumbPartProps) {
-  const parts = useParts();
-  const bindings: Props = {
+  return breadcrumbScope.part("separator", "span", {
     ...props,
     "aria-hidden": "true",
     children,
-    ref: [composePartRef(parts.separator), ref],
-  };
-  return render ? render(bindings) : <span {...bindings} />;
+    render,
+    ref,
+  });
 }

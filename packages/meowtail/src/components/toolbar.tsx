@@ -1,14 +1,7 @@
-import {
-  composePartRef,
-  createContext,
-  h,
-  useContext,
-  type Child,
-  type Context,
-  type Props,
-} from "meowjsx";
+import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
 import { Button, type ButtonProps } from "./button";
 import { createRovingFocus } from "../behaviors";
+import { createStatePartScope } from "../internal/part-scope";
 import { activeElementInRoot } from "../shared/dom-root";
 
 export interface ToolbarProps extends Props {
@@ -28,13 +21,9 @@ export interface ToolbarItemProps extends ButtonProps {
 interface ToolbarScope {
   parts: Context<typeof Toolbar>["parts"];
   orientation: "horizontal" | "vertical";
+  state: "horizontal" | "vertical";
 }
-const toolbarContext = createContext<ToolbarScope | null>(null);
-function useToolbar() {
-  const scope = useContext(toolbarContext);
-  if (!scope) throw new Error("Toolbar parts require a Toolbar");
-  return scope;
-}
+const toolbarScope = createStatePartScope<ToolbarScope>("Toolbar");
 
 const actionSelector =
   'button, a[href], input[type="button"], input[type="submit"], input[type="reset"]';
@@ -187,7 +176,11 @@ export function Toolbar(
   { children, orientation = "horizontal", render, ref, ...props }: ToolbarProps,
   context: Context<typeof Toolbar>,
 ) {
-  const scope = { parts: context.parts, orientation };
+  const scope: ToolbarScope = {
+    parts: context.parts,
+    orientation,
+    state: orientation,
+  };
   const bindings: Props = {
     ...props,
     role: "toolbar",
@@ -198,35 +191,27 @@ export function Toolbar(
       ref,
       (root: HTMLElement) => mountToolbar(root, orientation),
     ],
-    children: <toolbarContext.Provider value={scope}>{children}</toolbarContext.Provider>,
+    children: <toolbarScope.Provider value={scope}>{children}</toolbarScope.Provider>,
   };
   return render ? render(bindings) : <div {...bindings} />;
 }
 Toolbar.meta = { name: "toolbar", parts: ["root", "group", "separator", "item"] } as const;
 
 /** Groups related toolbar actions without claiming their keyboard events. */
-export function ToolbarGroup({ render, ref, ...props }: ToolbarPartProps) {
-  const scope = useToolbar();
-  const bindings: Props = {
-    ...props,
-    role: "group",
-    ref: [composePartRef(scope.parts.group), ref],
-  };
-  return render ? render(bindings) : <div {...bindings} />;
+export function ToolbarGroup(props: ToolbarPartProps) {
+  return toolbarScope.part("group", "div", { ...props, role: "group" });
 }
 /** A non-focusable divider across the toolbar's action axis. */
-export function ToolbarSeparator({ render, ref, ...props }: ToolbarPartProps) {
-  const scope = useToolbar();
-  const bindings: Props = {
+export function ToolbarSeparator(props: ToolbarPartProps) {
+  const scope = toolbarScope.use();
+  return toolbarScope.part("separator", "span", {
     ...props,
     role: "separator",
     "aria-orientation": scope.orientation === "horizontal" ? "vertical" : "horizontal",
-    ref: [composePartRef(scope.parts.separator), ref],
-  };
-  return render ? render(bindings) : <span {...bindings} />;
+  });
 }
 /** A Button in the toolbar; render may forward its bindings to a native link. */
 export function ToolbarItem({ ref, ...props }: ToolbarItemProps) {
-  const scope = useToolbar();
+  const scope = toolbarScope.use();
   return <Button {...props} ref={[composePartRef(scope.parts.item), ref]} />;
 }

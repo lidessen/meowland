@@ -1,15 +1,8 @@
 import { defineController } from "../internal/controller";
 import { registerElementShortcut, shortcutOrigin } from "../internal/shortcuts";
 import { createPopupEngine, shortcutLayerPriority } from "../internal/popup-engine";
-import {
-  composePartRef,
-  createContext,
-  h,
-  useContext,
-  type Child,
-  type Context,
-  type Props,
-} from "meowjsx";
+import { createStatePartScope, warnControlledConflict } from "../internal/part-scope";
+import { composePartRef, h, useContext, type Child, type Context, type Props } from "meowjsx";
 import {
   derived,
   isSignal,
@@ -117,11 +110,9 @@ interface DialogScope {
     onKeyDown?: (event: KeyboardEvent) => void;
   }): void;
 }
-const contextValue = createContext<DialogScope | undefined>(undefined);
+const contextValue = createStatePartScope<DialogScope>("Dialog");
 function useDialog(): DialogScope {
-  const scope = useContext(contextValue);
-  if (!scope) throw new Error("Dialog parts must be rendered inside Dialog");
-  return scope;
+  return contextValue.use();
 }
 
 /**
@@ -149,10 +140,7 @@ export function Dialog(
   context: Context<typeof Dialog>,
 ) {
   const agentOwner = useContext(dialogAgentOwner) ?? context.parts.root;
-  const environment = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
-    ?.NODE_ENV;
-  if (environment !== "production" && open !== undefined && defaultOpen !== undefined)
-    console.warn("Dialog received both open and defaultOpen; open owns the state.");
+  warnControlledConflict("Dialog", "open", "defaultOpen", open, defaultOpen);
   const local = signal(defaultOpen ?? false);
   const current = open === undefined ? local : open;
   const state = derived(() => unwrap(current));

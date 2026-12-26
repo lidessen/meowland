@@ -1,13 +1,6 @@
-import {
-  composePartRef,
-  createContext,
-  h,
-  useContext,
-  type Child,
-  type Context,
-  type Props,
-} from "meowjsx";
+import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
 import { derived, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
+import { createStatePartScope } from "../internal/part-scope";
 import { StatusDot, type WorkStatus } from "./status-dot";
 
 export interface TimelineProps extends Props {
@@ -40,10 +33,10 @@ export interface TimelineItemProps extends TimelineItemPartProps {
   description?: never;
   actions?: never;
 }
-const timelineItemScope = createContext<{
+const timelineItemScope = createStatePartScope<{
   parts: Context<typeof TimelineItem>["parts"];
   state: TimelineItemState;
-} | null>(null);
+}>("TimelineItem");
 /** One event on a Timeline: a marker, a title, its state and optional details. */
 export function TimelineItem(
   { status = "unknown", render, children, ref, ...props }: TimelineItemProps,
@@ -67,50 +60,35 @@ TimelineItem.meta = {
   parts: ["root", "marker", "content", "head", "title", "state", "description", "actions"],
 } as const;
 
-function timelinePart(
-  name: keyof Context<typeof TimelineItem>["parts"],
-  { render, ref, ...props }: TimelineItemPartProps,
-  Tag: "span" | "div" | "strong" | "p" = "div",
-) {
-  const scope = useContext(timelineItemScope);
-  if (!scope) throw new Error("TimelineItem parts require TimelineItem");
-  const bindings: Props = { ...props, ref: [composePartRef(scope.parts[name]), ref] };
-  return render ? render(bindings, scope.state) : <Tag {...bindings} />;
-}
 export function TimelineItemMarker({ children, ...props }: TimelineItemPartProps) {
-  const scope = useContext(timelineItemScope);
-  if (!scope) throw new Error("TimelineItem parts require TimelineItem");
-  return timelinePart(
-    "marker",
-    {
-      ...props,
-      "aria-hidden": "true",
-      children: children ?? (
-        <StatusDot
-          status={scope.state.status}
-          size={10}
-          halo={derived(() => scope.state.status.value === "running")}
-        />
-      ),
-    },
-    "span",
-  );
+  const scope = timelineItemScope.use();
+  return timelineItemScope.part("marker", "span", {
+    ...props,
+    "aria-hidden": "true",
+    children: children ?? (
+      <StatusDot
+        status={scope.state.status}
+        size={10}
+        halo={derived(() => scope.state.status.value === "running")}
+      />
+    ),
+  });
 }
 export function TimelineItemContent(props: TimelineItemPartProps) {
-  return timelinePart("content", props);
+  return timelineItemScope.part("content", "div", props);
 }
 export function TimelineItemHead(props: TimelineItemPartProps) {
-  return timelinePart("head", props);
+  return timelineItemScope.part("head", "div", props);
 }
 export function TimelineItemTitle(props: TimelineItemPartProps) {
-  return timelinePart("title", props, "strong");
+  return timelineItemScope.part("title", "strong", props);
 }
 export function TimelineItemStatus(props: TimelineItemPartProps) {
-  return timelinePart("state", props, "span");
+  return timelineItemScope.part("state", "span", props);
 }
 export function TimelineItemDescription(props: TimelineItemPartProps) {
-  return timelinePart("description", props, "p");
+  return timelineItemScope.part("description", "p", props);
 }
 export function TimelineItemActions(props: TimelineItemPartProps) {
-  return timelinePart("actions", props);
+  return timelineItemScope.part("actions", "div", props);
 }

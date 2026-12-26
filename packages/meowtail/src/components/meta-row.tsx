@@ -1,14 +1,7 @@
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
-import {
-  composePartRef,
-  createContext,
-  h,
-  useContext,
-  type Child,
-  type Context,
-  type Props,
-} from "meowjsx";
+import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
 import { derived, mapSignal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
+import { createStatePartScope } from "../internal/part-scope";
 import { metaRowOptions, metaRowProgressOptions } from "./meta-row.options";
 export { metaRowOptions, metaRowProgressOptions } from "./meta-row.options";
 
@@ -35,19 +28,10 @@ export interface MetaRowProgressProps extends Props, ThemedProps<typeof metaRowP
   value?: MaybeSignal<number | undefined>;
   render?: (props: Props, state: MetaRowProgressState) => Child;
 }
-interface MetaRowScope {
+const metaRowScope = createStatePartScope<{
   parts: Context<typeof MetaRow>["parts"];
-  labels: MaybeSignal<MetaRowLabels> | undefined;
-}
-const metaRowContext = createContext<MetaRowScope | null>(null);
-function useScope() {
-  const scope = useContext(metaRowContext);
-  if (!scope) throw new Error("MetaRow parts require a MetaRow");
-  return scope;
-}
-function useParts() {
-  return useScope().parts;
-}
+  state: MaybeSignal<MetaRowLabels> | undefined;
+}>("MetaRow");
 function separator(parts: Context<typeof MetaRow>["parts"]) {
   return <span aria-hidden="true" ref={parts.separator} />;
 }
@@ -60,9 +44,9 @@ export function MetaRow(
     ...props,
     ref: [composePartRef(context.parts.root), ref],
     children: (
-      <metaRowContext.Provider value={{ parts: context.parts, labels }}>
+      <metaRowScope.Provider value={{ parts: context.parts, state: labels }}>
         {children}
-      </metaRowContext.Provider>
+      </metaRowScope.Provider>
     ),
   };
   return render ? render(bindings) : <div {...bindings} />;
@@ -72,35 +56,25 @@ MetaRow.meta = {
   parts: ["root", "item", "icon", "label", "separator"],
   style: defineStyleProps(metaRowOptions, { defaults: { align: "start" } }),
 } as const;
-export function MetaRowItem({ children, render, ref, ...props }: MetaRowPartProps) {
-  const parts = useParts();
-  const bindings: Props = {
+export function MetaRowItem({ children, ...props }: MetaRowPartProps) {
+  const scope = metaRowScope.use();
+  return metaRowScope.part("item", "span", {
     ...props,
-    ref: [composePartRef(parts.item), ref],
-    children: [separator(parts), children],
-  };
-  return render ? render(bindings) : <span {...bindings} />;
+    children: [separator(scope.parts), children],
+  });
 }
-export function MetaRowIcon({ render, ref, ...props }: MetaRowPartProps) {
-  const parts = useParts();
-  const bindings: Props = {
-    ...props,
-    "aria-hidden": "true",
-    ref: [composePartRef(parts.icon), ref],
-  };
-  return render ? render(bindings) : <span {...bindings} />;
+export function MetaRowIcon(props: MetaRowPartProps) {
+  return metaRowScope.part("icon", "span", { ...props, "aria-hidden": "true" });
 }
-export function MetaRowLabel({ render, ref, ...props }: MetaRowPartProps) {
-  const parts = useParts();
-  const bindings: Props = { ...props, ref: [composePartRef(parts.label), ref] };
-  return render ? render(bindings) : <span {...bindings} />;
+export function MetaRowLabel(props: MetaRowPartProps) {
+  return metaRowScope.part("label", "span", props);
 }
 /** Shows only an explicit finite percentage; out-of-range values clamp to 0–100. */
 export function MetaRowProgress(
   { value, render, ref, tone: _tone, ...props }: MetaRowProgressProps,
   context: Context<typeof MetaRowProgress>,
 ) {
-  const { parts, labels } = useScope();
+  const { parts, state: labels } = metaRowScope.use();
   const percent = derived(() => {
     const next = unwrap(value);
     return next === undefined || !Number.isFinite(next)

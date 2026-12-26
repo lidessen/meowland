@@ -1,12 +1,5 @@
-import {
-  composePartRef,
-  createContext,
-  h,
-  useContext,
-  type Child,
-  type Context,
-  type Props,
-} from "meowjsx";
+import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
+import { createPartScope } from "../internal/part-scope";
 
 export interface DialogHeaderPartProps extends Props {
   render?: (bindings: Props) => Child;
@@ -21,8 +14,7 @@ export interface DialogHeaderProps extends DialogHeaderPartProps {
   descriptionId?: never;
 }
 
-type Parts = Context<typeof DialogHeader>["parts"];
-const headerContext = createContext<Parts | null>(null);
+const headerScope = createPartScope<Context<typeof DialogHeader>["parts"]>("DialogHeader");
 
 /** Arrange a dialog's identity and header actions in a shared title block. */
 export function DialogHeader(
@@ -32,7 +24,7 @@ export function DialogHeader(
   const bindings: Props = {
     ...props,
     ref: [composePartRef(context.parts.root), ref],
-    children: <headerContext.Provider value={context.parts}>{children}</headerContext.Provider>,
+    children: <headerScope.Provider value={context.parts}>{children}</headerScope.Provider>,
   };
   return render ? render(bindings) : <header {...bindings} />;
 }
@@ -41,33 +33,18 @@ DialogHeader.meta = {
   parts: ["root", "identity", "eyebrow", "title", "description", "actions"],
 } as const;
 
-function headerPart(
-  key: keyof Parts,
-  tag: string,
-  { render, ref, ...props }: DialogHeaderPartProps,
-) {
-  const parts = useContext(headerContext);
-  if (!parts) throw new Error("DialogHeader parts must be rendered inside DialogHeader");
-  const bindings: Props = { ...props, ref: [composePartRef(parts[key]), ref] };
-  return render ? render(bindings) : h(tag, bindings);
-}
-
 export function DialogHeaderIdentity(props: DialogHeaderPartProps) {
-  return headerPart("identity", "div", props);
+  return headerScope.part("identity", "div", props);
 }
-
 export function DialogHeaderEyebrow(props: DialogHeaderPartProps) {
-  return headerPart("eyebrow", "span", props);
+  return headerScope.part("eyebrow", "span", props);
 }
-
 export function DialogHeaderTitle(props: DialogHeaderPartProps) {
-  return headerPart("title", "h2", props);
+  return headerScope.part("title", "h2", props);
 }
-
 export function DialogHeaderDescription(props: DialogHeaderPartProps) {
-  return headerPart("description", "p", props);
+  return headerScope.part("description", "p", props);
 }
-
 export function DialogHeaderActions(props: DialogHeaderPartProps) {
-  return headerPart("actions", "div", props);
+  return headerScope.part("actions", "div", props);
 }

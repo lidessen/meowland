@@ -1,14 +1,7 @@
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
-import {
-  composePartRef,
-  createContext,
-  h,
-  useContext,
-  type Child,
-  type Props,
-  type Context,
-} from "meowjsx";
+import { composePartRef, h, useContext, type Child, type Props, type Context } from "meowjsx";
 import { derived, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
+import { createStatePartScope } from "../internal/part-scope";
 import { itemGroupScope } from "./item-group";
 import { itemOptions } from "./item.options";
 
@@ -39,9 +32,10 @@ export interface ItemProps extends ItemPartProps, ThemedProps<typeof itemOptions
   expanded?: MaybeSignal<boolean>;
 }
 
-const itemScope = createContext<{ parts: Context<typeof Item>["parts"]; state: ItemState } | null>(
-  null,
-);
+const itemScope = createStatePartScope<{
+  parts: Context<typeof Item>["parts"];
+  state: ItemState;
+}>("Item");
 
 /**
  * A selectable, navigable or expandable row. Native action elements come from the host via
@@ -100,20 +94,12 @@ Item.meta = {
   }),
 } as const;
 
-function itemPart(
-  name: keyof Context<typeof Item>["parts"],
-  { render, ref, ...props }: ItemPartProps,
-) {
-  const scope = useContext(itemScope);
-  if (!scope) throw new Error("Item parts require Item");
-  const bindings: Props = {
+function itemPart(name: keyof Context<typeof Item>["parts"], props: ItemPartProps) {
+  const scope = itemScope.use();
+  return itemScope.part(name, name === "line" || name === "panel" ? "div" : "span", {
     ...props,
     ...(name === "panel" ? { hidden: derived(() => !scope.state.expanded.value) } : {}),
-    ref: [composePartRef(scope.parts[name]), ref],
-  };
-  return render
-    ? render(bindings, scope.state)
-    : h(name === "line" || name === "panel" ? "div" : "span", bindings);
+  });
 }
 export function ItemLeading(props: ItemPartProps) {
   return itemPart("leading", props);

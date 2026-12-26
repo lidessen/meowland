@@ -1,15 +1,8 @@
-import {
-  composePartRef,
-  createContext,
-  h,
-  useContext,
-  type Child,
-  type Props,
-  type Context,
-} from "meowjsx";
+import { composePartRef, h, useContext, type Child, type Props, type Context } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { copyTextToClipboard } from "../clipboard";
 import { createAnnouncements } from "../internal/announcer";
+import { createPartScope } from "../internal/part-scope";
 import { ScrollArea, ScrollAreaContent, ScrollAreaViewport } from "./scroll-area";
 import { StatusDot } from "./status-dot";
 import { HostContext, hostEdgeSignal } from "../shared/host-context";
@@ -76,13 +69,10 @@ export interface TerminalTitleProps extends Props {
   render?: (props: Props) => Child;
 }
 
-const outputScope = createContext<Context<typeof Terminal>["parts"] | null>(null);
+const outputScope = createPartScope<Context<typeof Terminal>["parts"]>("Terminal");
 
-export function TerminalTitle({ render, ref, ...props }: TerminalTitleProps) {
-  const parts = useContext(outputScope);
-  if (!parts) throw new Error("TerminalTitle requires an Terminal");
-  const bindings: Props = { ...props, ref: [composePartRef(parts.title), ref] };
-  return render ? render(bindings) : <div {...bindings} />;
+export function TerminalTitle(props: TerminalTitleProps) {
+  return outputScope.part("title", "div", props);
 }
 
 export interface TerminalSpan {

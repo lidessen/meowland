@@ -1,13 +1,6 @@
-import {
-  composePartRef,
-  createContext,
-  h,
-  useContext,
-  type Child,
-  type Context,
-  type Props,
-} from "meowjsx";
+import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
+import { createPartScope } from "../internal/part-scope";
 import { statOptions } from "./stat.options";
 
 export { statOptions } from "./stat.options";
@@ -22,7 +15,7 @@ export interface StatProps extends StatPartProps, ThemedProps<typeof statOptions
   detail?: never;
 }
 
-const statScope = createContext<Context<typeof Stat>["parts"] | null>(null);
+const statScope = createPartScope<Context<typeof Stat>["parts"]>("Stat");
 
 /** A summary figure with a label, a value, and optional supporting detail. */
 export function Stat(
@@ -42,21 +35,12 @@ Stat.meta = {
   style: defineStyleProps(statOptions, { defaults: { density: "default" } }),
 } as const;
 
-function statPart(
-  name: keyof Context<typeof Stat>["parts"],
-  { render, ref, ...props }: StatPartProps,
-) {
-  const scope = useContext(statScope);
-  if (!scope) throw new Error("Stat parts require Stat");
-  const bindings: Props = { ...props, ref: [composePartRef(scope[name]), ref] };
-  return render ? render(bindings) : <span {...bindings} />;
-}
 export function StatLabel(props: StatPartProps) {
-  return statPart("label", props);
+  return statScope.part("label", "span", props);
 }
 export function StatValue(props: StatPartProps) {
-  return statPart("value", props);
+  return statScope.part("value", "span", props);
 }
 export function StatDetail(props: StatPartProps) {
-  return statPart("detail", props);
+  return statScope.part("detail", "span", props);
 }

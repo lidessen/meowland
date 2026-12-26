@@ -12,10 +12,11 @@ import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "
 import { Icon } from "../icons/icon";
 import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
+import { warnControlledConflict, warnWhenUnnamed } from "../internal/part-scope";
 import { fieldInvalidAttributes, registerFieldControlId } from "../internal/field-control-context";
 import { bindFormReset } from "../internal/native-form";
 import { normalizeNumeric } from "../internal/numeric";
-import { activeElementInRoot } from "../shared/dom-root";
+import { activeElementInRoot, focusElementIfAvailable } from "../shared/dom-root";
 import {
   createActivationOrigin,
   createChangeDetails,
@@ -138,8 +139,6 @@ function useNumber() {
   if (!scope) throw new Error("NumberInput parts require a NumberInput");
   return scope;
 }
-const environment = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
-  ?.NODE_ENV;
 /**
  * A native number control that commits a valid value on blur, Enter or a step.
  * @keyboard ArrowUp, ArrowDown | Request one step up or down from the writable number field.
@@ -171,8 +170,7 @@ export function NumberInput(
   }: NumberInputProps,
   component: Context<typeof NumberInput>,
 ) {
-  if (value !== undefined && defaultValue !== undefined && environment !== "production")
-    console.warn("NumberInput received both value and defaultValue; value owns the state.");
+  warnControlledConflict("NumberInput", "value", "defaultValue", value, defaultValue);
   const initial = defaultValue ?? null;
   const initialValue = value === undefined ? initial : unwrap(value);
   const local = signal<number | null>(initial);
@@ -373,22 +371,11 @@ export function NumberInput(
       input = element;
       // The value attribute is the native step base when min is absent.
       element.defaultValue = display(initialValue);
-      if (environment !== "production")
-        queueMicrotask(() =>
-          queueMicrotask(() => {
-            if (
-              alive &&
-              input === element &&
-              element.isConnected &&
-              !element.labels?.length &&
-              !element.getAttribute("aria-label") &&
-              !element.getAttribute("aria-labelledby")
-            )
-              console.warn(
-                "NumberInput has no accessible name; add a FieldLabel or an aria label.",
-              );
-          }),
-        );
+      warnWhenUnnamed(
+        element,
+        () => alive && input === element,
+        "NumberInput has no accessible name; add a FieldLabel or an aria label.",
+      );
       const releaseReset = bindFormReset(
         element,
         () => revision,
@@ -403,17 +390,7 @@ export function NumberInput(
         if (input === element) input = null;
       };
     },
-    focus() {
-      if (
-        !input?.isConnected ||
-        state.disabled.value ||
-        input.matches(":disabled") ||
-        activeElementInRoot(input) === input
-      )
-        return false;
-      input.focus();
-      return activeElementInRoot(input) === input;
-    },
+    focus: () => focusElementIfAvailable(input, state.disabled.value),
   };
   component.onCleanup(
     numberInputController.bind(controller, {

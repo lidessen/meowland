@@ -13,10 +13,11 @@ import {
   type ChangeDetails,
   type ToggleChangeReason,
 } from "../shared/change-details";
-import { activeElementInRoot } from "../shared/dom-root";
+import { focusElementIfAvailable } from "../shared/dom-root";
 import { elementId } from "../shared/element-id";
 import { fieldInvalidAttributes, registerFieldControlId } from "./field-control-context";
 import { bindFormReset } from "./native-form";
+import { warnControlledConflict, warnWhenUnnamed } from "./part-scope";
 
 export type ToggleChecked = boolean | "indeterminate";
 export interface ToggleState<T extends ToggleChecked> {
@@ -88,10 +89,7 @@ export function createToggle<T extends ToggleChecked>(
     form,
     value,
   } = options;
-  const environment = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
-    ?.NODE_ENV;
-  if (checked !== undefined && defaultChecked !== undefined && environment !== "production")
-    console.warn(`${name} received both checked and defaultChecked; checked owns the state.`);
+  warnControlledConflict(name, "checked", "defaultChecked", checked, defaultChecked);
   const initial = defaultChecked ?? fallback;
   const nativeDefault = checked === undefined ? initial : unwrap(checked);
   const local = signal<T>(initial);
@@ -186,20 +184,11 @@ export function createToggle<T extends ToggleChecked>(
       input = element;
       element.defaultChecked = nativeDefault === true;
       sync();
-      if (environment !== "production")
-        queueMicrotask(() =>
-          queueMicrotask(() => {
-            if (
-              alive &&
-              input === element &&
-              element.isConnected &&
-              !element.labels?.length &&
-              !element.getAttribute("aria-label") &&
-              !element.getAttribute("aria-labelledby")
-            )
-              console.warn(`${name} has no accessible name; add a Label part or an aria label.`);
-          }),
-        );
+      warnWhenUnnamed(
+        element,
+        () => alive && input === element,
+        `${name} has no accessible name; add a Label part or an aria label.`,
+      );
       const releaseReset = bindFormReset(
         element,
         () => revision,
@@ -215,17 +204,7 @@ export function createToggle<T extends ToggleChecked>(
         if (input === element) input = null;
       };
     },
-    focus() {
-      if (
-        !input?.isConnected ||
-        state.disabled.value ||
-        input.matches(":disabled") ||
-        activeElementInRoot(input) === input
-      )
-        return false;
-      input.focus();
-      return activeElementInRoot(input) === input;
-    },
+    focus: () => focusElementIfAvailable(input, state.disabled.value),
   };
   return scope;
 }

@@ -37,6 +37,8 @@ export interface PopupEngineOptions {
   onNativeSubmit?(event: SubmitEvent, returnValue: string): void;
 }
 
+const focusableSelector =
+  "button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])";
 const layers = new WeakMap<Document, HTMLElement[]>();
 /** Limit keyboard actions to the current managed layer and any native modal above it. */
 export function shortcutLayerPriority(element: HTMLElement): number {
@@ -119,9 +121,7 @@ export function createPopupEngine(
   const focusInside = (surface: HTMLElement) => {
     (
       options.initialFocus?.() ??
-      surface.querySelector<HTMLElement>(
-        "button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])",
-      ) ??
+      surface.querySelector<HTMLElement>(focusableSelector) ??
       surface
     ).focus();
   };
@@ -370,11 +370,9 @@ export function createPopupEngine(
     doc.addEventListener("focusin", focus);
     const trap = (event: KeyboardEvent) => {
       if (event.key !== "Tab" || !topmost() || !options.modal?.()) return;
-      const items = [
-        ...element.querySelectorAll<HTMLElement>(
-          "button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])",
-        ),
-      ].filter((item) => item.getClientRects().length > 0);
+      const items = [...element.querySelectorAll<HTMLElement>(focusableSelector)].filter(
+        (item) => item.getClientRects().length > 0,
+      );
       if (!items.length) {
         event.preventDefault();
         element.focus();

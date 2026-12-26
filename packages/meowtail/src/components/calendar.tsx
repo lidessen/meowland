@@ -15,6 +15,7 @@ import {
   type WeekStart,
 } from "../internal/calendar-date";
 import { defineController } from "../internal/controller";
+import { warnControlledConflict } from "../internal/part-scope";
 import {
   createActivationOrigin,
   createChangeDetails,
@@ -150,14 +151,8 @@ export function Calendar(
   }: CalendarProps,
   context: Context<typeof Calendar>,
 ) {
-  const nodeEnv = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
-    ?.NODE_ENV;
-  if (nodeEnv !== "production") {
-    if (value !== undefined && defaultValue !== undefined)
-      console.warn("Calendar received both value and defaultValue; value owns the selection.");
-    if (month !== undefined && defaultMonth !== undefined)
-      console.warn("Calendar received both month and defaultMonth; month owns the visible month.");
-  }
+  warnControlledConflict("Calendar", "value", "defaultValue", value, defaultValue, "selection");
+  warnControlledConflict("Calendar", "month", "defaultMonth", month, defaultMonth, "visible month");
   const localValue = signal(defaultValue ?? null);
   const selected = derived(() => {
     const date = value === undefined ? localValue.value : unwrap(value);

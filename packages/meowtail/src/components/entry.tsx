@@ -8,6 +8,7 @@ import {
   type Props,
 } from "meowjsx";
 import { defineStyleProps, type ThemedProps } from "meowcss/meowjsx";
+import { createPartScope } from "../internal/part-scope";
 import { entryOptions } from "./entry.options";
 import { nestedHeadingLevel } from "./heading-level";
 
@@ -46,7 +47,7 @@ export interface EntryProps extends EntryPartProps, ThemedProps<typeof entryOpti
   meta?: never;
 }
 
-const entryScope = createContext<Context<typeof Entry>["parts"] | null>(null);
+const entryScope = createPartScope<Context<typeof Entry>["parts"]>("Entry");
 
 /** A content summary with the list semantics and heading depth of its surrounding region. */
 export function Entry(
@@ -67,29 +68,18 @@ Entry.meta = {
   style: defineStyleProps(entryOptions, { defaults: { size: "default" } }),
 } as const;
 
-function entryPart(
-  name: keyof Context<typeof Entry>["parts"],
-  Tag: string,
-  { render, ref, ...props }: EntryPartProps,
-) {
-  const scope = useContext(entryScope);
-  if (!scope) throw new Error("Entry parts require Entry");
-  const bindings: Props = { ...props, ref: [composePartRef(scope[name]), ref] };
-  return render ? render(bindings) : <Tag {...bindings} />;
-}
-
 export function EntryTitle(props: EntryPartProps) {
-  return entryPart("title", `h${nestedHeadingLevel()}`, props);
+  return entryScope.part("title", `h${nestedHeadingLevel()}`, props);
 }
 export function EntryEyebrow(props: EntryPartProps) {
-  return entryPart("eyebrow", "p", props);
+  return entryScope.part("eyebrow", "p", props);
 }
 export function EntryLink(props: EntryPartProps) {
-  return entryPart("link", "a", props);
+  return entryScope.part("link", "a", props);
 }
 export function EntryDescription(props: EntryPartProps) {
-  return entryPart("description", "p", props);
+  return entryScope.part("description", "p", props);
 }
 export function EntryMeta(props: EntryPartProps) {
-  return entryPart("meta", "div", props);
+  return entryScope.part("meta", "div", props);
 }

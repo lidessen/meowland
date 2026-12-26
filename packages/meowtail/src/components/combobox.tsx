@@ -1,13 +1,4 @@
-import {
-  composePartRef,
-  createContext,
-  h,
-  keyed,
-  useContext,
-  type Child,
-  type Context,
-  type Props,
-} from "meowjsx";
+import { composePartRef, h, keyed, type Child, type Context, type Props } from "meowjsx";
 import { deferStaticAttribute } from "meowjsx/web";
 import {
   derived,
@@ -18,6 +9,7 @@ import {
   type ReadableSignal,
 } from "meowjsx/signal";
 import { defineController } from "../internal/controller";
+import { createStatePartScope, warnControlledConflict } from "../internal/part-scope";
 import { bindAgentActions } from "../internal/agent-actions";
 import { bindFormReset } from "../internal/native-form";
 import { createEditableInput, type EditableInput } from "../internal/editable-input";
@@ -30,7 +22,6 @@ import {
   suggestionItemBindings,
   suggestionListBindings,
   suggestionTriggerBindings,
-  warnControlledConflict,
 } from "../internal/picker-listbox";
 import {
   createChangeDetails,
@@ -193,20 +184,17 @@ interface Scope {
 }
 interface ItemScope {
   scope: Scope;
+  parts: Scope["parts"];
   item: ReadableSignal<ComboboxItemData | undefined>;
   state: ComboboxItemState;
 }
-const context = createContext<Scope | null>(null);
-const itemContext = createContext<ItemScope | null>(null);
-function useCombobox() {
-  const scope = useContext(context);
-  if (!scope) throw new Error("Combobox parts require an Combobox");
-  return scope;
+const context = createStatePartScope<Scope>("Combobox");
+const itemContext = createStatePartScope<ItemScope>("ComboboxItem");
+function useCombobox(): Scope {
+  return context.use();
 }
-function useItem() {
-  const scope = useContext(itemContext);
-  if (!scope) throw new Error("Combobox item parts require an ComboboxItem");
-  return scope;
+function useItem(): ItemScope {
+  return itemContext.use();
 }
 /**
  * An editable, single-choice picker with a native form fallback.
@@ -741,49 +729,40 @@ export function ComboboxItem({
     state,
     ref,
     shortcut,
-    <itemContext.Provider value={{ scope, item, state }}>
+    <itemContext.Provider value={{ scope, parts: scope.parts, item, state }}>
       {children ?? [<ComboboxItemLabel />, <ComboboxItemDescription />]}
     </itemContext.Provider>,
   );
   return render ? render(bindings, state) : <div {...bindings} />;
 }
-export function ComboboxItemLabel({ render, ref, children, ...props }: ComboboxItemPartProps) {
+export function ComboboxItemLabel(props: ComboboxItemPartProps) {
   const item = useItem();
-  const bindings: Props = {
+  return itemContext.part("itemLabel", "span", {
     ...props,
-    ref: [composePartRef(item.scope.parts.itemLabel), ref],
-    children: children ?? derived(() => item.item.value?.label ?? item.item.value?.value ?? ""),
-  };
-  return render ? render(bindings, item.state) : <span {...bindings} />;
+    children:
+      props.children ?? derived(() => item.item.value?.label ?? item.item.value?.value ?? ""),
+  });
 }
-export function ComboboxItemDescription({
-  render,
-  ref,
-  children,
-  ...props
-}: ComboboxItemPartProps) {
+export function ComboboxItemDescription(props: ComboboxItemPartProps) {
   const item = useItem();
-  const bindings: Props = {
+  return itemContext.part("itemDescription", "span", {
     ...props,
-    hidden: derived(() => children === undefined && !item.item.value?.description),
-    ref: [composePartRef(item.scope.parts.itemDescription), ref],
-    children: children ?? derived(() => item.item.value?.description ?? ""),
-  };
-  return render ? render(bindings, item.state) : <span {...bindings} />;
+    hidden: derived(() => props.children === undefined && !item.item.value?.description),
+    children: props.children ?? derived(() => item.item.value?.description ?? ""),
+  });
 }
 export function ComboboxEmpty({ render, ref, children, ...props }: ComboboxPartProps) {
   const scope = useCombobox();
   const bindings = suggestionEmptyBindings(props, scope, scope.state.inputValue, ref, children);
   return render ? render(bindings, scope.state) : <p {...bindings} />;
 }
-export function ComboboxStatus({ render, ref, children, ...props }: ComboboxPartProps) {
+export function ComboboxStatus(props: ComboboxPartProps) {
   const scope = useCombobox();
-  const bindings: Props = {
+  return context.part("status", "p", {
     ...props,
     role: "status",
     hidden: derived(() => !unwrap(scope.loading)),
-    ref: [composePartRef(scope.parts.status), ref],
-    children: children ?? derived(() => unwrap(scope.labels)?.loading ?? "Loading suggestions"),
-  };
-  return render ? render(bindings, scope.state) : <p {...bindings} />;
+    children:
+      props.children ?? derived(() => unwrap(scope.labels)?.loading ?? "Loading suggestions"),
+  });
 }

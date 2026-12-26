@@ -1,13 +1,6 @@
-import {
-  composePartRef,
-  createContext,
-  h,
-  useContext,
-  type Child,
-  type Context,
-  type Props,
-} from "meowjsx";
+import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal, type Signal } from "meowjsx/signal";
+import { createStatePartScope } from "../internal/part-scope";
 import { Button, type ButtonProps, type ButtonState } from "./button";
 
 export type ToastPriority = "normal" | "high";
@@ -37,12 +30,7 @@ interface ToastScope {
   state: ToastState;
   labels: MaybeSignal<ToastLabels> | undefined;
 }
-const toastContext = createContext<ToastScope | undefined>(undefined);
-function useToast() {
-  const scope = useContext(toastContext);
-  if (!scope) throw new Error("Toast parts must be inside Toast");
-  return scope;
-}
+const toastScope = createStatePartScope<ToastScope>("Toast");
 
 /**
  * A notification surface; the host owns its lifetime and announcement.
@@ -58,7 +46,7 @@ export function Toast(
     ...props,
     "data-priority": state.priority,
     ref: [composePartRef(context.parts.root), ref],
-    children: <toastContext.Provider value={scope}>{children}</toastContext.Provider>,
+    children: <toastScope.Provider value={scope}>{children}</toastScope.Provider>,
   };
   return render ? render(bindings, state) : <div {...bindings} />;
 }
@@ -66,35 +54,24 @@ Toast.meta = { name: "toast", parts: ["root", "title", "description", "action", 
 export interface ToastPartProps extends Props {
   render?: (props: Props, state: ToastState) => Child;
 }
-function textPart(name: "title" | "description", props: ToastPartProps) {
-  const scope = useToast();
-  const { children, render, ref, ...rest } = props;
-  const bindings: Props = { ...rest, ref: [composePartRef(scope.parts[name]), ref] };
-  return render ? render(bindings, scope.state) : <div {...bindings}>{children}</div>;
-}
 export function ToastTitle(props: ToastPartProps) {
-  return textPart("title", props);
+  return toastScope.part("title", "div", props);
 }
 export function ToastDescription(props: ToastPartProps) {
-  return textPart("description", props);
+  return toastScope.part("description", "div", props);
 }
 export function ToastClose({ render, children, ref, ...props }: ToastPartProps) {
-  const scope = useToast();
-  const bindings: Props = {
+  const scope = toastScope.use();
+  return toastScope.part("close", "button", {
     ...props,
     type: "button",
-    ref: [composePartRef(scope.parts.close), ref],
-  };
-  return render ? (
-    render(bindings, scope.state)
-  ) : (
-    <button {...bindings}>
-      {children ?? derived(() => unwrap(scope.labels)?.close ?? "Close")}
-    </button>
-  );
+    render,
+    ref,
+    children: children ?? derived(() => unwrap(scope.labels)?.close ?? "Close"),
+  });
 }
 export function ToastAction({ render, children, ref, ...props }: ButtonProps) {
-  const scope = useToast();
+  const scope = toastScope.use();
   return (
     <Button
       {...props}

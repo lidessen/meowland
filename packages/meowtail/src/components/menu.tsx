@@ -1,16 +1,9 @@
-import {
-  composePartRef,
-  createContext,
-  h,
-  useContext,
-  type Child,
-  type Context,
-  type Props,
-} from "meowjsx";
+import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
 import { derived, mapSignal, signal, unwrap, type MaybeSignal, type Signal } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
 import { createRovingFocus, createTypeahead, isTypeaheadKey } from "../behaviors";
 import { defineController } from "../internal/controller";
+import { createStatePartScope } from "../internal/part-scope";
 import { bindAgentActions } from "../internal/agent-actions";
 import { createAnnouncements } from "../internal/announcer";
 import {
@@ -102,11 +95,9 @@ interface MenuScope {
   attach(element: HTMLElement): () => void;
   configure(settings: Parameters<ReturnType<typeof createPopup>["configure"]>[0]): void;
 }
-const menuContext = createContext<MenuScope | undefined>(undefined);
+const menuContext = createStatePartScope<MenuScope>("Menu");
 export function useMenuScope(): MenuScope {
-  const scope = useContext(menuContext);
-  if (!scope) throw new Error("Menu parts must be rendered inside Menu");
-  return scope;
+  return menuContext.use();
 }
 /**
  * A command menu. Use MenuTrigger and MenuContent to compose its surface.
@@ -130,7 +121,7 @@ export function Menu(
   }: MenuProps,
   context: Context<typeof Menu>,
 ) {
-  const parent = useContext(menuContext);
+  const parent = menuContext.peek() ?? undefined;
   const local = signal(defaultOpen ?? false);
   const current = open === undefined ? local : open;
   const state = derived(() => Boolean(unwrap(current)));

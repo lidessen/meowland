@@ -1,12 +1,5 @@
-import {
-  composePartRef,
-  createContext,
-  h,
-  useContext,
-  type Child,
-  type Context,
-  type Props,
-} from "meowjsx";
+import { h, type Child, type Context, type Props } from "meowjsx";
+import { createPartScope } from "../internal/part-scope";
 import {
   RadioGroup,
   createRadioGroupController,
@@ -37,12 +30,8 @@ export interface SegmentedControlPartProps extends Props {
   render?: (props: Props) => Child;
 }
 
-const segmentedParts = createContext<Context<typeof SegmentedControl>["parts"] | null>(null);
-function useParts() {
-  const parts = useContext(segmentedParts);
-  if (!parts) throw new Error("SegmentedControl parts require a SegmentedControl");
-  return parts;
-}
+const segmentedParts =
+  createPartScope<Context<typeof SegmentedControl>["parts"]>("SegmentedControl");
 
 /**
  * Scrolls a focused pill that sits outside the track's visible span into view; a squeezed track
@@ -105,9 +94,7 @@ export function SegmentedControlLabel(props: SegmentedControlLabelProps) {
 }
 /** A track holding the choices in reading order. */
 export function SegmentedControlList({ render, ref, ...props }: SegmentedControlPartProps) {
-  const parts = useParts();
-  const bindings: Props = { ...props, ref: [composePartRef(parts.list), revealFocusedItem, ref] };
-  return render ? render(bindings) : <div {...bindings} />;
+  return segmentedParts.part("list", "div", { ...props, render, ref: [revealFocusedItem, ref] });
 }
 /** One selectable native radio with an author-supplied item label. */
 export function SegmentedControlItem(props: SegmentedControlItemProps) {
@@ -123,11 +110,10 @@ export function SegmentedControlItemCount({
   ref,
   ...props
 }: SegmentedControlPartProps) {
-  const parts = useParts();
-  const bindings: Props = {
+  return segmentedParts.part("count", "span", {
     ...props,
-    ref: [composePartRef(parts.count), ref],
+    render,
+    ref,
     children: [" ", children],
-  };
-  return render ? render(bindings) : <span {...bindings} />;
+  });
 }

@@ -19,6 +19,7 @@ import {
 } from "meowjsx/signal";
 import { createListbox, isTypeaheadKey } from "../behaviors";
 import { defineController } from "../internal/controller";
+import { createStatePartScope } from "../internal/part-scope";
 import { bindAgentActions } from "../internal/agent-actions";
 import { bindFormReset } from "../internal/native-form";
 import {
@@ -27,7 +28,7 @@ import {
   type PopupEngineOptions,
   type PopupAnchor,
 } from "../internal/popup";
-import { createPopupSession } from "../internal/popup-session";
+import { canDismissPopup, createPopupSession } from "../internal/popup-session";
 import { shortcutOrigin } from "../internal/shortcuts";
 import {
   createChangeDetails,
@@ -36,8 +37,8 @@ import {
   type SelectionChangeReason,
 } from "../shared/change-details";
 import { elementId } from "../shared/element-id";
-import { activeElementInRoot } from "../shared/dom-root";
-import { registerFieldControlId } from "../internal/field-control-context";
+import { activeElementInRoot, focusElementIfAvailable } from "../shared/dom-root";
+import { fieldInvalidAttributes, registerFieldControlId } from "../internal/field-control-context";
 import { createPickerItemRegistry } from "../internal/picker-listbox";
 import { Icon } from "../icons/icon";
 
@@ -189,23 +190,20 @@ interface SelectScope {
 }
 interface ItemScope {
   group: SelectScope;
+  parts: SelectScope["parts"];
   item: ReadableSignal<SelectItemData | undefined>;
   state: SelectItemState;
 }
-const selectContext = createContext<SelectScope | null>(null);
-const itemContext = createContext<ItemScope | null>(null);
+const selectContext = createStatePartScope<SelectScope>("Select");
+const itemContext = createStatePartScope<ItemScope>("SelectItem");
 const groupContext = createContext<{
   labelId: ReturnType<typeof signal<string | undefined>>;
 } | null>(null);
-function useSelect() {
-  const scope = useContext(selectContext);
-  if (!scope) throw new Error("Select parts require a Select");
-  return scope;
+function useSelect(): SelectScope {
+  return selectContext.use();
 }
-function useItem() {
-  const scope = useContext(itemContext);
-  if (!scope) throw new Error("Select item parts require a SelectItem");
-  return scope;
+function useItem(): ItemScope {
+  return itemContext.use();
 }
 /**
  * A button-triggered single selection with composable popup and native form participation.
@@ -402,13 +400,7 @@ export function Select(
       (open !== undefined && !onOpenChange)
     )
       return false;
-    if (
-      !next &&
-      (reason === "escape-key" || reason === "outside-press" || reason === "focus-out")
-    ) {
-      if (event) onDismissAttempt?.({ reason, event });
-      if (!unwrap(dismissible)) return false;
-    }
+    if (!canDismissPopup(next, reason, event, dismissible, onDismissAttempt)) return false;
     const details = createChangeDetails(reason, event, source);
     const apply = () => {
       onOpenChange?.(next, details);
@@ -628,17 +620,7 @@ export function Select(
     clearInvalid();
     if (requestedOpen()) requestOpen(false, "imperative");
   });
-  const focus = () => {
-    if (
-      !scope.trigger?.isConnected ||
-      state.disabled.value ||
-      scope.trigger.matches(":disabled") ||
-      scope.trigger === activeElementInRoot(scope.trigger)
-    )
-      return false;
-    scope.trigger.focus();
-    return scope.trigger === activeElementInRoot(scope.trigger);
-  };
+  const focus = () => focusElementIfAvailable(scope.trigger, state.disabled.value);
   const unbindController = selectController.bind(controller, {
     getValue: () => state.value.value,
     isOpen: () => state.open.value,
@@ -808,12 +790,12 @@ export function SelectTrigger({ render, ref, children, shortcut, ...props }: Sel
   const scope = useSelect();
   if (props.id !== undefined) scope.triggerIdInput.value = props.id as MaybeSignal<string>;
   const releaseFieldId = registerFieldControlId(scope.triggerId);
-  const ariaInvalid = deferStaticAttribute(
-    derived(() => {
-      const authored = unwrap(props["aria-invalid"] ?? scope.triggerProps["aria-invalid"]);
-      if (typeof authored === "boolean") return String(authored);
-      return authored ?? (scope.invalid.value ? "true" : undefined);
-    }),
+  const invalid = fieldInvalidAttributes(
+    derived(
+      () =>
+        unwrap(props["aria-invalid"] ?? scope.triggerProps["aria-invalid"]) ??
+        (scope.invalid.value ? "true" : undefined),
+    ),
   );
   const bindings: Props = {
     ...scope.triggerProps,
@@ -829,7 +811,7 @@ export function SelectTrigger({ render, ref, children, shortcut, ...props }: Sel
     "data-disabled": scope.state.disabled,
     "data-readonly": scope.state.readOnly,
     "data-required": scope.required,
-    "data-invalid": deferStaticAttribute(derived(() => ariaInvalid.value === "true")),
+    "data-invalid": invalid.data,
     tabIndex: render
       ? derived(() => (scope.state.disabled.value ? -1 : (unwrap(props.tabIndex) ?? 0)))
       : props.tabIndex,
@@ -841,7 +823,7 @@ export function SelectTrigger({ render, ref, children, shortcut, ...props }: Sel
     "aria-controls": deferStaticAttribute(
       derived(() => (scope.searching.value ? scope.contentId.value : scope.listId.value)),
     ),
-    "aria-invalid": ariaInvalid,
+    "aria-invalid": invalid.aria,
     "aria-describedby": deferStaticAttribute(
       derived(() =>
         [
@@ -895,44 +877,39 @@ export function SelectValue({ render, ref, children, ...props }: SelectPartProps
   const scope = useSelect();
   scope.valueId.value = typeof props.id === "string" ? props.id : `${scope.id}-value`;
   scope.hasValuePart.value = true;
-  const caption = derived(
-    () =>
-      scope.records.value.find((item) => item.value === scope.state.value.value)?.label ??
-      scope.labels.value.placeholder,
-  );
-  const bindings: Props = {
+  return selectContext.part("value", "span", {
     ...props,
     id: scope.valueId,
     "data-empty": derived(() => scope.state.value.value === null),
+    render,
     ref: [
-      composePartRef(scope.parts.value),
       ref,
       () => () => {
         scope.hasValuePart.value = false;
       },
     ],
-    children: children ?? caption,
-  };
-  return render ? render(bindings, scope.state) : <span {...bindings} />;
+    children:
+      children ??
+      derived(
+        () =>
+          scope.records.value.find((item) => item.value === scope.state.value.value)?.label ??
+          scope.labels.value.placeholder,
+      ),
+  });
 }
 export function SelectIndicator({ render, ref, children, ...props }: SelectPartProps) {
-  const scope = useSelect();
-  const bindings: Props = {
+  useSelect();
+  return selectContext.part("indicator", "span", {
     ...props,
     "aria-hidden": "true",
-    ref: [composePartRef(scope.parts.indicator), ref],
+    render,
+    ref,
     children: children ?? <Icon name="chevron-down" />,
-  };
-  return render ? render(bindings, scope.state) : <span {...bindings} />;
+  });
 }
-export function SelectIcon({ render, ref, ...props }: SelectPartProps) {
-  const scope = useSelect();
-  const bindings: Props = {
-    ...props,
-    "aria-hidden": "true",
-    ref: [composePartRef(scope.parts.icon), ref],
-  };
-  return render ? render(bindings, scope.state) : <span {...bindings} />;
+export function SelectIcon(props: SelectPartProps) {
+  useSelect();
+  return selectContext.part("icon", "span", { ...props, "aria-hidden": "true" });
 }
 export function SelectContent({
   side = "bottom",
@@ -1055,7 +1032,7 @@ export function SelectItem({ value, render, ref, children, shortcut, ...props }:
     highlighted: derived(() => group.highlighted.value === value),
     itemDisabled: derived(() => group.state.disabled.value || !item.value || !!item.value.disabled),
   };
-  const itemScope = { group, item, state };
+  const itemScope = { group, parts: group.parts, item, state };
   let pointer: PointerEvent | undefined;
   const bindings: Props = {
     ...props,
@@ -1101,24 +1078,20 @@ export function SelectItem({ value, render, ref, children, shortcut, ...props }:
   };
   return render ? render(bindings, state) : <button {...bindings} />;
 }
-export function SelectItemLabel({ render, ref, children, ...props }: SelectItemPartProps) {
+export function SelectItemLabel(props: SelectItemPartProps) {
   const item = useItem();
-  const bindings: Props = {
+  return itemContext.part("itemLabel", "span", {
     ...props,
-    ref: [composePartRef(item.group.parts.itemLabel), ref],
-    children: children ?? derived(() => item.item.value?.label ?? ""),
-  };
-  return render ? render(bindings, item.state) : <span {...bindings} />;
+    children: props.children ?? derived(() => item.item.value?.label ?? ""),
+  });
 }
-export function SelectItemDescription({ render, ref, children, ...props }: SelectItemPartProps) {
+export function SelectItemDescription(props: SelectItemPartProps) {
   const item = useItem();
-  const bindings: Props = {
+  return itemContext.part("itemDescription", "span", {
     ...props,
-    hidden: derived(() => children === undefined && !item.item.value?.description),
-    ref: [composePartRef(item.group.parts.itemDescription), ref],
-    children: children ?? derived(() => item.item.value?.description ?? ""),
-  };
-  return render ? render(bindings, item.state) : <span {...bindings} />;
+    hidden: derived(() => props.children === undefined && !item.item.value?.description),
+    children: props.children ?? derived(() => item.item.value?.description ?? ""),
+  });
 }
 export function SelectGroup({ render, ref, children, ...props }: SelectPartProps) {
   const scope = useSelect();
@@ -1135,18 +1108,18 @@ export function SelectGroup({ render, ref, children, ...props }: SelectPartProps
   return render ? render(bindings, scope.state) : <div {...bindings} />;
 }
 export function SelectGroupLabel({ render, ref, ...props }: SelectPartProps) {
-  const scope = useSelect();
   const group = useContext(groupContext);
   const id = typeof props.id === "string" ? props.id : elementId("select-group-label");
   if (group) group.labelId.value = id;
-  const bindings: Props = {
+  return selectContext.part("groupLabel", "div", {
     ...props,
     id: group ? id : props.id,
     role: "presentation",
-    ref: [composePartRef(scope.parts.groupLabel), ref],
-  };
-  return render ? render(bindings, scope.state) : <div {...bindings} />;
+    render,
+    ref,
+  });
 }
+
 export function SelectSearch({ render, ref, ...props }: SelectPartProps) {
   const scope = useSelect();
   scope.searching.value = true;
@@ -1185,14 +1158,12 @@ export function SelectSearch({ render, ref, ...props }: SelectPartProps) {
   };
   return render ? render(bindings, scope.state) : <input {...bindings} />;
 }
-export function SelectEmpty({ render, ref, children, ...props }: SelectPartProps) {
+export function SelectEmpty(props: SelectPartProps) {
   const scope = useSelect();
-  const bindings: Props = {
+  return selectContext.part("empty", "p", {
     ...props,
     role: "status",
     hidden: derived(() => scope.records.value.some((item) => scope.matches(item))),
-    ref: [composePartRef(scope.parts.empty), ref],
-    children: children ?? derived(() => scope.labels.value.empty),
-  };
-  return render ? render(bindings, scope.state) : <p {...bindings} />;
+    children: props.children ?? derived(() => scope.labels.value.empty),
+  });
 }

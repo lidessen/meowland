@@ -1,17 +1,9 @@
-import {
-  composePartRef,
-  createContext,
-  h,
-  useContext,
-  type Child,
-  type Context,
-  type Props,
-  type VNode,
-} from "meowjsx";
+import { composePartRef, h, type Child, type Context, type Props, type VNode } from "meowjsx";
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
 import { elementId } from "../shared/element-id";
 import { fieldControlContext } from "../internal/field-control-context";
+import { createStatePartScope } from "../internal/part-scope";
 
 export interface FieldState {
   readonly invalid: ReadableSignal<boolean | undefined>;
@@ -54,13 +46,7 @@ interface FieldScope {
   addMessage(message: Message): () => void;
 }
 
-const fieldScope = createContext<FieldScope | null>(null);
-
-function useField() {
-  const scope = useContext(fieldScope);
-  if (!scope) throw new Error("Field parts require a Field");
-  return scope;
-}
+const fieldScope = createStatePartScope<FieldScope & { state: FieldState }>("Field");
 
 /** Coordinates a label, one control and its messages. */
 export function Field(
@@ -78,7 +64,7 @@ export function Field(
       return errors.length ? errors.some((entry) => entry.visible.value) : undefined;
     }),
   };
-  const scope: FieldScope = {
+  const scope: FieldScope & { state: FieldState } = {
     parts: context.parts,
     state,
     labelCount,
@@ -119,14 +105,14 @@ Field.meta = {
 
 /** Labels the native element bound by FieldControl. */
 export function FieldLabel({ render, ref, ...props }: FieldLabelProps) {
-  const scope = useField();
+  const scope = fieldScope.use();
   const release = scope.addLabel();
-  const bindings: Props = {
+  return fieldScope.part("label", "label", {
     ...props,
     htmlFor: deferStaticAttribute(scope.controlId),
-    ref: [composePartRef(scope.parts.label), () => release, ref],
-  };
-  return render ? render(bindings, scope.state) : <label {...bindings} />;
+    render,
+    ref: [() => release, ref],
+  });
 }
 
 function isVNode(value: Child | undefined): value is VNode {
@@ -135,7 +121,7 @@ function isVNode(value: Child | undefined): value is VNode {
 
 /** Wraps and wires one native control or a component that forwards native control attributes. */
 export function FieldControl({ render, ref, children, ...props }: FieldPartProps) {
-  const scope = useField();
+  const scope = fieldScope.use();
   const control = Array.isArray(children) && children.length === 1 ? children[0] : children;
   if (!isVNode(control)) throw new Error("FieldControl requires one control element");
   let generated: string | undefined;
@@ -209,7 +195,7 @@ function fieldMessage(
   { render, id, hidden, children, ref, ...props }: FieldPartProps,
   error: boolean,
 ) {
-  const scope = useField();
+  const scope = fieldScope.use();
   const kind = error ? "error" : "description";
   let generated: string | undefined;
   const resolvedId = derived(
@@ -217,14 +203,14 @@ function fieldMessage(
   );
   const visible = derived(() => !unwrap(hidden) && hasMessageContent(unwrap(children)));
   const release = scope.addMessage({ id: resolvedId, visible, error });
-  const bindings: Props = {
+  return fieldScope.part(kind, "span", {
     ...props,
     id: deferStaticAttribute(resolvedId),
     children,
     hidden: derived(() => !visible.value),
-    ref: [composePartRef(scope.parts[kind]), () => release, ref],
-  };
-  return render ? render(bindings, scope.state) : <span {...bindings} />;
+    render,
+    ref: [() => release, ref],
+  });
 }
 
 /** Associates visible help text with the control. */

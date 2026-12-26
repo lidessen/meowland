@@ -18,10 +18,11 @@ import {
 } from "meowjsx/signal";
 import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
+import { warnControlledConflict, warnWhenUnnamed } from "../internal/part-scope";
 import { fieldInvalidAttributes, registerFieldControlId } from "../internal/field-control-context";
 import { bindFormReset } from "../internal/native-form";
 import { normalizeNumeric } from "../internal/numeric";
-import { activeElementInRoot } from "../shared/dom-root";
+import { focusElementIfAvailable } from "../shared/dom-root";
 import {
   createChangeDetails,
   type ChangeDetails,
@@ -97,8 +98,6 @@ function useSlider() {
   if (!scope) throw new Error("Slider parts require a Slider");
   return scope;
 }
-const environment = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
-  ?.NODE_ENV;
 /**
  * A native range whose effective value follows its live constraints.
  * @keyboard ArrowUp, ArrowDown | Increase or decrease the writable range through its native control.
@@ -129,8 +128,7 @@ export function Slider(
   }: SliderProps,
   component: Context<typeof Slider>,
 ) {
-  if (value !== undefined && defaultValue !== undefined && environment !== "production")
-    console.warn("Slider received both value and defaultValue; value owns the state.");
+  warnControlledConflict("Slider", "value", "defaultValue", value, defaultValue);
   const normalize = (next: number) => {
     const rawMin = unwrap(min),
       rawMax = unwrap(max);
@@ -202,20 +200,11 @@ export function Slider(
     commit,
     attach(element) {
       input = element;
-      if (environment !== "production")
-        queueMicrotask(() =>
-          queueMicrotask(() => {
-            if (
-              alive &&
-              input === element &&
-              element.isConnected &&
-              !element.labels?.length &&
-              !element.getAttribute("aria-label") &&
-              !element.getAttribute("aria-labelledby")
-            )
-              console.warn("Slider has no accessible name; add a FieldLabel or an aria label.");
-          }),
-        );
+      warnWhenUnnamed(
+        element,
+        () => alive && input === element,
+        "Slider has no accessible name; add a FieldLabel or an aria label.",
+      );
       element.defaultValue = String(initial);
       const releaseReset = bindFormReset(
         element,
@@ -231,17 +220,7 @@ export function Slider(
         if (input === element) input = null;
       };
     },
-    focus() {
-      if (
-        !input?.isConnected ||
-        state.disabled.value ||
-        input.matches(":disabled") ||
-        activeElementInRoot(input) === input
-      )
-        return false;
-      input.focus();
-      return activeElementInRoot(input) === input;
-    },
+    focus: () => focusElementIfAvailable(input, state.disabled.value),
   };
   component.onCleanup(
     sliderController.bind(controller, {

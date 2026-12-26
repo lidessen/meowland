@@ -11,13 +11,15 @@ import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "
 import { deferStaticAttribute } from "meowjsx/web";
 import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
+import { fieldInvalidAttributes } from "../internal/field-control-context";
+import { warnControlledConflict } from "../internal/part-scope";
 import { bindFormReset } from "../internal/native-form";
 import {
   createChangeDetails,
   type ChangeDetails,
   type InputChangeReason,
 } from "../shared/change-details";
-import { activeElementInRoot } from "../shared/dom-root";
+import { focusElementIfAvailable } from "../shared/dom-root";
 
 export type NativeSelectValue = string | null | readonly string[];
 export type NativeSelectValueChangeReason = InputChangeReason;
@@ -168,10 +170,7 @@ export function NativeSelect(
 ) {
   const controlled = value !== undefined;
   const picker = !multiple && (size ?? 1) <= 1;
-  const nodeEnv = (globalThis as { process?: { env?: { NODE_ENV?: string } } }).process?.env
-    ?.NODE_ENV;
-  if (controlled && defaultValue !== undefined && nodeEnv !== "production")
-    console.warn("NativeSelect received both value and defaultValue; value owns the state.");
+  warnControlledConflict("NativeSelect", "value", "defaultValue", value, defaultValue);
   const initial = controlled ? unwrap(value) : defaultValue;
   const wantedInitially = new Set(initial === undefined ? [] : valueList(initial));
   let initialOptionFound = false;
@@ -292,17 +291,7 @@ export function NativeSelect(
     getValue: () => (element ? read(element) : last),
     setValue: (next, options) => request(next, options?.reason ?? "imperative", options?.event),
     clear: () => request(multiple ? [] : null, "imperative"),
-    focus() {
-      if (
-        !element?.isConnected ||
-        state.disabled.value ||
-        element.matches(":disabled") ||
-        activeElementInRoot(element) === element
-      )
-        return false;
-      element.focus();
-      return activeElementInRoot(element) === element;
-    },
+    focus: () => focusElementIfAvailable(element, state.disabled.value),
   };
   const preventPicker = (event: MouseEvent) => {
     if (!picker || !state.readOnly.value || event.defaultPrevented || event.button !== 0) return;
@@ -314,24 +303,19 @@ export function NativeSelect(
     const next = desired();
     if (element) sync(element, next);
   });
-  const ariaInvalid = deferStaticAttribute(
-    derived(() => {
-      const invalid = unwrap(props["aria-invalid"]);
-      return typeof invalid === "boolean" ? String(invalid) : invalid;
-    }),
-  );
+  const invalidAttributes = fieldInvalidAttributes(props["aria-invalid"]);
   const bindings: Props = {
     ...props,
     multiple,
     size,
     disabled: state.disabled,
     required: derived(() => !state.readOnly.value && unwrap(required) === true),
-    "aria-invalid": ariaInvalid,
+    "aria-invalid": invalidAttributes.aria,
     "aria-readonly": derived(() => (state.readOnly.value ? "true" : undefined)),
     "data-disabled": state.disabled,
     "data-readonly": state.readOnly,
     "data-required": derived(() => unwrap(required) === true),
-    "data-invalid": deferStaticAttribute(derived(() => ariaInvalid.value === "true")),
+    "data-invalid": invalidAttributes.data,
     onKeyDown(event: KeyboardEvent) {
       if (typeof props.onKeyDown === "function") props.onKeyDown(event);
       if (state.readOnly.value) {

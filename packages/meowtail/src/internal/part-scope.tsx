@@ -21,6 +21,74 @@ export function development(): boolean {
   );
 }
 
+/** Warn when controlled and default ownership are passed together. */
+export function warnControlledConflict(
+  name: string,
+  prop: string,
+  defaultProp: string,
+  value: unknown,
+  defaultValue: unknown,
+  owner = "state",
+): void {
+  if (development() && value !== undefined && defaultValue !== undefined)
+    console.warn(`${name} received both ${prop} and ${defaultProp}; ${prop} owns the ${owner}.`);
+}
+
+/** Warn after mount when the bound native control still has no accessible name. */
+export function warnWhenUnnamed(
+  control: HTMLInputElement | null,
+  when: () => boolean,
+  message: string,
+): void {
+  if (!development()) return;
+  queueMicrotask(() =>
+    queueMicrotask(() => {
+      if (
+        when() &&
+        control?.isConnected &&
+        !control.labels?.length &&
+        !control.getAttribute("aria-label") &&
+        !control.getAttribute("aria-labelledby")
+      )
+        console.warn(message);
+    }),
+  );
+}
+
+/** Like `createPartScope`, for part families whose parts also receive a scoped value. */
+interface StatePartInput<State> extends Omit<PartProps, "render" | "ref"> {
+  render?: (props: Props, state: State) => Child;
+  ref?: Props["ref"];
+}
+
+export function createStatePartScope<Value extends { parts: object; state: unknown }>(
+  owner: string,
+) {
+  const scope = createContext<Value | null>(null);
+  const use = () => {
+    const value = useContext(scope);
+    if (!value) throw new Error(`${owner} parts require ${owner}`);
+    return value;
+  };
+  const part = (
+    name: keyof Value["parts"],
+    tag: string,
+    input: StatePartInput<Value["state"]>,
+  ): Child => {
+    const { render, ref, ...props } = input;
+    const value = use();
+    const bindings: Props = {
+      ...(props as Props),
+      ref: [
+        composePartRef((value.parts as Record<string, unknown>)[name as string] as PartDescriptor),
+        ref,
+      ],
+    };
+    return render ? render(bindings, value.state) : h(tag, bindings);
+  };
+  return { Provider: scope.Provider, use, peek: () => useContext(scope), part };
+}
+
 /**
  * Lets a component expose some of its own `meta.parts` as public part components. The owner
  * provides its part descriptors to its subtree; each part component reads them during setup, so
@@ -35,18 +103,23 @@ export function development(): boolean {
 export function createPartScope<Parts extends object>(owner: string) {
   const scope = createContext<Parts | null>(null);
   const region = createContext<Parts | null>(null);
-  /** Renders the owner's part `name` as `tag`, or as the host's `render` element. */
-  const part = (name: keyof Parts, tag: string, { render, ref, ...props }: PartProps): Child => {
+  const use = (): Parts => {
     const parts = useContext(scope);
     if (!parts) throw new Error(`${owner} parts require ${owner}`);
+    return parts;
+  };
+  /** Renders the owner's part `name` as `tag`, or as the host's `render` element. */
+  const part = (name: keyof Parts, tag: string, { render, ref, ...props }: PartProps): Child => {
     const bindings: Props = {
       ...props,
-      ref: [composePartRef(parts[name] as unknown as PartDescriptor), ref],
+      ref: [composePartRef(use()[name] as unknown as PartDescriptor), ref],
     };
     return render ? render(bindings) : h(tag, bindings);
   };
   return {
     Provider: scope.Provider,
+    use,
+    peek: () => useContext(scope),
     part,
     /**
      * Marks the owner's lifted parts as correctly placed. Give it the owner's `parts` when no

@@ -1,21 +1,14 @@
-import {
-  composePartRef,
-  createContext,
-  h,
-  useContext,
-  type Child,
-  type Context,
-  type Props,
-} from "meowjsx";
+import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
 import { deferStaticAttribute } from "meowjsx/web";
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { defineController } from "../internal/controller";
+import { createStatePartScope, warnControlledConflict } from "../internal/part-scope";
 import { bindAgentActions } from "../internal/agent-actions";
 import { bindFormReset } from "../internal/native-form";
 import { createEditableInput, type EditableInput } from "../internal/editable-input";
 import { type PopupEngineOptions, type PopupAnchor } from "../internal/popup";
 import { normalizeSingleLineText } from "../internal/text-control";
-import { registerFieldControlId } from "../internal/field-control-context";
+import { fieldInvalidAttributes, registerFieldControlId } from "../internal/field-control-context";
 import {
   createSuggestionPicker,
   suggestionEmptyBindings,
@@ -23,7 +16,6 @@ import {
   suggestionItemBindings,
   suggestionListBindings,
   suggestionTriggerBindings,
-  warnControlledConflict,
 } from "../internal/picker-listbox";
 import {
   createChangeDetails,
@@ -181,20 +173,17 @@ interface Scope {
 }
 interface ItemScope {
   scope: Scope;
+  parts: Scope["parts"];
   item: ReadableSignal<AutocompleteItemData | undefined>;
   state: AutocompleteItemState;
 }
-const context = createContext<Scope | null>(null);
-const itemContext = createContext<ItemScope | null>(null);
-function useAutocomplete() {
-  const scope = useContext(context);
-  if (!scope) throw new Error("Autocomplete parts require an Autocomplete");
-  return scope;
+const context = createStatePartScope<Scope>("Autocomplete");
+const itemContext = createStatePartScope<ItemScope>("AutocompleteItem");
+function useAutocomplete(): Scope {
+  return context.use();
 }
-function useItem() {
-  const scope = useContext(itemContext);
-  if (!scope) throw new Error("Autocomplete item parts require an AutocompleteItem");
-  return scope;
+function useItem(): ItemScope {
+  return itemContext.use();
 }
 /**
  * A free-text input with host-provided suggestions.
@@ -398,12 +387,7 @@ export function AutocompleteInput({ render, ref, ...props }: AutocompletePartPro
     },
     onNavigate: scope.keydown,
   });
-  const invalid = deferStaticAttribute(
-    derived(() => {
-      const value = unwrap(props["aria-invalid"] ?? scope.rootProps["aria-invalid"]);
-      return typeof value === "boolean" ? String(value) : value;
-    }),
-  );
+  const invalid = fieldInvalidAttributes(props["aria-invalid"] ?? scope.rootProps["aria-invalid"]);
   const bindings: Props = {
     ...scope.rootProps,
     ...props,
@@ -412,8 +396,8 @@ export function AutocompleteInput({ render, ref, ...props }: AutocompletePartPro
     name: scope.name,
     form: scope.form,
     required: scope.required,
-    "data-invalid": deferStaticAttribute(derived(() => invalid.value === "true")),
-    "aria-invalid": invalid,
+    "data-invalid": invalid.data,
+    "aria-invalid": invalid.aria,
     value: editing.displayedValue,
     ...editing.bindings,
     ref: [
@@ -516,54 +500,40 @@ export function AutocompleteItem({
     state,
     ref,
     shortcut,
-    <itemContext.Provider value={{ scope, item, state }}>
+    <itemContext.Provider value={{ scope, parts: scope.parts, item, state }}>
       {children ?? [<AutocompleteItemLabel />, <AutocompleteItemDescription />]}
     </itemContext.Provider>,
   );
   return render ? render(bindings, state) : <div {...bindings} />;
 }
-export function AutocompleteItemLabel({
-  render,
-  ref,
-  children,
-  ...props
-}: AutocompleteItemPartProps) {
+export function AutocompleteItemLabel(props: AutocompleteItemPartProps) {
   const item = useItem();
-  const bindings: Props = {
+  return itemContext.part("itemLabel", "span", {
     ...props,
-    ref: [composePartRef(item.scope.parts.itemLabel), ref],
-    children: children ?? derived(() => item.item.value?.label ?? item.item.value?.value ?? ""),
-  };
-  return render ? render(bindings, item.state) : <span {...bindings} />;
+    children:
+      props.children ?? derived(() => item.item.value?.label ?? item.item.value?.value ?? ""),
+  });
 }
-export function AutocompleteItemDescription({
-  render,
-  ref,
-  children,
-  ...props
-}: AutocompleteItemPartProps) {
+export function AutocompleteItemDescription(props: AutocompleteItemPartProps) {
   const item = useItem();
-  const bindings: Props = {
+  return itemContext.part("itemDescription", "span", {
     ...props,
-    hidden: derived(() => children === undefined && !item.item.value?.description),
-    ref: [composePartRef(item.scope.parts.itemDescription), ref],
-    children: children ?? derived(() => item.item.value?.description ?? ""),
-  };
-  return render ? render(bindings, item.state) : <span {...bindings} />;
+    hidden: derived(() => props.children === undefined && !item.item.value?.description),
+    children: props.children ?? derived(() => item.item.value?.description ?? ""),
+  });
 }
 export function AutocompleteEmpty({ render, ref, children, ...props }: AutocompletePartProps) {
   const scope = useAutocomplete();
   const bindings = suggestionEmptyBindings(props, scope, scope.state.value, ref, children);
   return render ? render(bindings, scope.state) : <p {...bindings} />;
 }
-export function AutocompleteStatus({ render, ref, children, ...props }: AutocompletePartProps) {
+export function AutocompleteStatus(props: AutocompletePartProps) {
   const scope = useAutocomplete();
-  const bindings: Props = {
+  return context.part("status", "p", {
     ...props,
     role: "status",
     hidden: derived(() => !unwrap(scope.loading)),
-    ref: [composePartRef(scope.parts.status), ref],
-    children: children ?? derived(() => unwrap(scope.labels)?.loading ?? "Loading suggestions"),
-  };
-  return render ? render(bindings, scope.state) : <p {...bindings} />;
+    children:
+      props.children ?? derived(() => unwrap(scope.labels)?.loading ?? "Loading suggestions"),
+  });
 }

@@ -11,6 +11,7 @@ import {
 import { derived, signal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
 import { createRovingFocus } from "../behaviors/roving-focus";
+import { createStatePartScope } from "../internal/part-scope";
 import { defineController } from "../internal/controller";
 import { bindAgentActions } from "../internal/agent-actions";
 import { fieldInvalidAttributes } from "../internal/field-control-context";
@@ -104,6 +105,7 @@ interface RadioGroupScope {
 }
 interface RadioItemScope {
   group: RadioGroupScope;
+  parts: RadioGroupParts;
   state: RadioGroupItemState;
   labelIds: ReturnType<typeof signal<readonly string[]>>;
   descriptionIds: ReturnType<typeof signal<readonly string[]>>;
@@ -112,17 +114,13 @@ interface RadioItemScope {
 }
 // Internal presentation hook: another composition may reuse this native radio owner with its own parts.
 export const radioGroupPresentation = createContext<RadioGroupParts | null>(null);
-const groupContext = createContext<RadioGroupScope | null>(null);
-const itemContext = createContext<RadioItemScope | null>(null);
+const groupContext = createStatePartScope<RadioGroupScope>("RadioGroup");
+const itemContext = createStatePartScope<RadioItemScope>("RadioGroupItem");
 function useGroup(): RadioGroupScope {
-  const scope = useContext(groupContext);
-  if (!scope) throw new Error("RadioGroup parts require a RadioGroup");
-  return scope;
+  return groupContext.use();
 }
 function useItem(): RadioItemScope {
-  const scope = useContext(itemContext);
-  if (!scope) throw new Error("RadioGroup item parts require a RadioGroupItem");
-  return scope;
+  return itemContext.use();
 }
 
 /**
@@ -339,10 +337,8 @@ RadioGroup.meta = {
 } as const;
 
 /** The native group name, rendered as the fieldset's legend. */
-export function RadioGroupLabel({ render, ref, ...props }: RadioGroupPartProps) {
-  const scope = useGroup();
-  const bindings: Props = { ...props, ref: [composePartRef(scope.parts.label), ref] };
-  return render ? render(bindings, scope.state) : <legend {...bindings} />;
+export function RadioGroupLabel(props: RadioGroupPartProps) {
+  return groupContext.part("label", "legend", props);
 }
 
 /** A label wrapper containing a native radio; custom wrappers must forward their bindings. */
@@ -377,6 +373,7 @@ export function RadioGroupItem({
   };
   const itemScope: RadioItemScope = {
     group,
+    parts: group.parts,
     state,
     labelIds,
     descriptionIds,
@@ -516,31 +513,29 @@ export function RadioGroupItemLabel({ render, id, ref, ...props }: RadioGroupIte
   const item = useItem();
   const labelId = typeof id === "string" ? id : elementId("radio-group-item-label");
   const release = item.addLabel(labelId);
-  const bindings: Props = {
-    ...props,
-    id: labelId,
-    ref: [composePartRef(item.group.parts.itemLabel), () => release, ref],
-  };
   try {
-    return render ? render(bindings, item.state) : <span {...bindings} />;
+    return itemContext.part("itemLabel", "span", {
+      ...props,
+      id: labelId,
+      render,
+      ref: [() => release, ref],
+    });
   } catch (error) {
     release();
     throw error;
   }
 }
-
-/** Adds a description to its native radio input. */
 export function RadioGroupItemDescription({ render, id, ref, ...props }: RadioGroupItemPartProps) {
   const item = useItem();
   const descriptionId = typeof id === "string" ? id : elementId("radio-group-item-description");
   const release = item.addDescription(descriptionId);
-  const bindings: Props = {
-    ...props,
-    id: descriptionId,
-    ref: [composePartRef(item.group.parts.itemDescription), () => release, ref],
-  };
   try {
-    return render ? render(bindings, item.state) : <span {...bindings} />;
+    return itemContext.part("itemDescription", "span", {
+      ...props,
+      id: descriptionId,
+      render,
+      ref: [() => release, ref],
+    });
   } catch (error) {
     release();
     throw error;

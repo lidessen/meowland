@@ -8,7 +8,7 @@ import {
   type ActionChangeReason,
   type ChangeDetails,
 } from "../shared/change-details";
-import { activeElementInRoot } from "../shared/dom-root";
+import { focusElementIfAvailable } from "../shared/dom-root";
 
 export type TogglePressedChangeReason = ActionChangeReason;
 
@@ -95,12 +95,7 @@ export function Toggle(
     if (!controlled) local.value = next;
     return true;
   };
-  const focus = () => {
-    if (!element?.isConnected || unavailable() || activeElementInRoot(element) === element)
-      return false;
-    element.focus();
-    return activeElementInRoot(element) === element;
-  };
+  const focus = () => focusElementIfAvailable(element, unavailable());
   context.onCleanup(
     toggleController.bind(controller, {
       isPressed: () => state.pressed.value,

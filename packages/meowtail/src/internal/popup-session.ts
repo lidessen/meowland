@@ -2,6 +2,21 @@ import { isSignal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import type { ChangeDetails } from "../shared/change-details";
 
 type Origin<Reason extends string> = Pick<ChangeDetails<Reason>, "reason" | "source">;
+
+/** Whether a dismissal proposal is allowed and notifies the host attempt first. */
+export function canDismissPopup<Reason extends string>(
+  next: boolean,
+  reason: Reason,
+  event: Event | undefined,
+  dismissible: MaybeSignal<boolean>,
+  onDismissAttempt?: (attempt: { reason: Reason; event: Event }) => void,
+): boolean {
+  if (!next && (reason === "escape-key" || reason === "outside-press" || reason === "focus-out")) {
+    if (event) onDismissAttempt?.({ reason, event });
+    if (!unwrap(dismissible)) return false;
+  }
+  return true;
+}
 type SessionReason<Reason extends string> = Reason | "imperative" | "abort" | "unmount";
 
 interface Session<Result, Reason extends string, Data> {

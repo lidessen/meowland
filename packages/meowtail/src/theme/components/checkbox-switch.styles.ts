@@ -3,7 +3,6 @@ import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
 import type { Checkbox } from "../../components/checkbox";
 import type { Switch } from "../../components/switch";
-import { ui } from "../utilities";
 const checkboxPartRefs = parts<typeof Checkbox>("checkbox");
 const checkboxInput = checkboxPartRefs.input;
 const switchPartRefs = parts<typeof Switch>("switch");
@@ -178,12 +177,12 @@ export const checkboxSwitchStyles = css`
       background-color ${uiTokens.motion.settle} ${uiTokens.motion.ease};
   }
   ${switchPartRefs.track}[data-checked] {
-    border-color: transparent;
-    background: ${uiTokens.action.primary};
+    border-color: ${uiTokens.accent.base};
+    background: ${uiTokens.accent.base};
   }
   ${switchPartRefs.track}[data-checked] ${switchPartRefs.thumb} {
     transform: translateX(16px);
-    background: ${uiTokens.action.onPrimary};
+    background: ${uiTokens.surface.knockout};
   }
   ${switchPartRefs.track}[data-checked]:dir(rtl) ${switchPartRefs.thumb} {
     transform: translateX(-16px);
@@ -194,14 +193,20 @@ export const checkboxSwitchStyles = css`
       background: color-mix(in srgb, ${uiTokens.ink.primary} 26%, ${uiTokens.surface.fill});
     }
     ${switchPartRefs.root}:not([data-disabled], [data-readonly]):has(${switchPartRefs.input}:not(:disabled)):hover ${switchPartRefs.track}[data-checked] {
-      background: ${uiTokens.action.primaryHover};
+      border-color: color-mix(in srgb, ${uiTokens.accent.base} 85%, ${uiTokens.ink.primary});
+      background: color-mix(in srgb, ${uiTokens.accent.base} 94%, ${uiTokens.ink.primary});
     }
   }
   ${switchPartRefs.root}:not([data-disabled], [data-readonly]):has(${switchPartRefs.input}:not(:disabled)):active ${switchPartRefs.track} {
     box-shadow: ${uiTokens.shadow.pressed};
   }
-  :where(${switchPartRefs.root}:has(${switchPartRefs.input}:focus-visible) ${switchPartRefs.track}) {
-    ${ui.focus.ring}
+  ${switchPartRefs.root}:not(:where([data-meowtail-focus-modality="pointer"] *)):has(${switchPartRefs.input}:focus-visible) ${switchPartRefs.track} {
+    outline: 2px solid ${uiTokens.state.focus};
+    outline-offset: -1px;
+    &[data-checked] {
+      outline-color: ${uiTokens.ink.primary};
+      outline-offset: 0;
+    }
   }
   /* Keep disabled label text at full opacity in ink.tertiary (WCAG AA) while dimming only the control graphic. */
   :where(${checkboxPartRefs.root}, ${switchPartRefs.root}):has(input:disabled) {

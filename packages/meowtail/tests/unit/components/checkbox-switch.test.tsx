@@ -382,6 +382,32 @@ test("checkbox paints a 14px theme-accented silhouette inside the 16px hit box w
   expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{[\s\S]*?transition: none;/);
 });
 
+test("switch aligns its checked state with the theme accent and hugs keyboard focus to the track", () => {
+  const css = checkboxSwitchStyles.text;
+  expect(auditCSS(checkboxSwitchStyles, standardAuditRules)).toEqual([]);
+  // The checked track and thumb reuse the accent and knockout pair that Checkbox paints.
+  expect(css).toContain(`border-color: ${uiTokens.accent.base};`);
+  expect(css).toContain(`background: ${uiTokens.accent.base};`);
+  expect(css).toContain(`background: ${uiTokens.surface.knockout};`);
+  expect(css).not.toContain("var(--ui-action-primary)");
+  // The unchecked thumb and RTL travel stay intact.
+  expect(css).toContain(`background: ${uiTokens.control.knob};`);
+  expect(css).toContain("transform: translateX(16px);");
+  expect(css).toContain("transform: translateX(-16px);");
+  // Checked hover stays on the accent ladder instead of flipping to the inverse action fill.
+  expect(css.replace(/\s+/g, " ")).toContain(
+    `border-color: color-mix(in srgb, ${uiTokens.accent.base} 85%, ${uiTokens.ink.primary});`,
+  );
+  expect(css.replace(/\s+/g, " ")).toContain(
+    `background: color-mix(in srgb, ${uiTokens.accent.base} 94%, ${uiTokens.ink.primary});`,
+  );
+  // Keyboard focus hugs the track, pointer modality shows no ring, and checked focus flips to ink.
+  expect(css).toMatch(
+    /:not\(:where\(\[data-meowtail-focus-modality="pointer"\] \*\)\):has\([^{]*?data-slot="switch-input"[^{]*?:focus-visible\)\s+:where\(\[data-slot="switch-track"\][^{]*?\)\s*\{\s*outline: 2px solid var\(--ui-state-focus\);\s*outline-offset: -1px;\s*&\[data-checked\]\s*\{\s*outline-color: var\(--ui-ink-primary\);\s*outline-offset: 0;/,
+  );
+  expect(css).not.toContain("outline-offset: 2px");
+});
+
 test.each([
   <Checkbox aria-label="Choice">
     <CheckboxInput />

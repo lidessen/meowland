@@ -46,7 +46,7 @@
       "initial": 60500
     },
     "consumer:form-groups": {
-      "initial": 58100,
+      "initial": 60000,
       "lazy": 0
     },
     "consumer:dashboard-groups": {

@@ -56,6 +56,11 @@ At commit `f89bb920` under Bun 1.5.0, `consumer:Button+core theme` measured 5906
 for `initial` after changes to Checkbox theme graphics and states. The same rule adds 2%
 headroom and rounds up to the nearest 500 bytes (`59067 × 1.02 = 60248.34`, rounded up to `60500`).
 
+At commit `221be21e` under Bun 1.5.0, `consumer:form-groups` measured 58629 gzip bytes for
+`initial` after Select multi-word key handling and the popup/overlay scroll position fix, with no
+new external dependencies. The same rule adds 2% headroom and rounds up to the nearest 500 bytes
+(`58629 × 1.02 = 59801.58`, rounded up to `60000`).
+
 ### Size budget scopes and summary
 
 A normal check run ends with a summary that counts passed and over-budget entries separately for

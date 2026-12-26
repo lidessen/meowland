@@ -1,4 +1,4 @@
-import { h } from "meowjsx";
+import { Fragment, h } from "meowjsx";
 import { defineStory } from "meowbook";
 import {
   Checkbox,
@@ -18,7 +18,7 @@ function renderSwitch(direction: "ltr" | "rtl", multiline: boolean, labelFirst: 
   const label = (
     <SwitchLabel>
       {multiline ? (
-        <>
+        <Fragment>
           {`First ${prefix}switch line`}
           <br />
           {`Second ${prefix}switch line`}
@@ -26,7 +26,7 @@ function renderSwitch(direction: "ltr" | "rtl", multiline: boolean, labelFirst: 
           {`Third ${prefix}switch line`}
           <br />
           {`Fourth ${prefix}switch line`}
-        </>
+        </Fragment>
       ) : (
         `Single-line ${prefix}switch option`
       )}
@@ -42,17 +42,17 @@ function renderSwitch(direction: "ltr" | "rtl", multiline: boolean, labelFirst: 
     <div data-testid={`switch-${labelFirst ? "label-first-" : ""}${kind}-${direction}`}>
       <Switch>
         {labelFirst ? (
-          <>
+          <Fragment>
             {label}
             {input}
             {track}
-          </>
+          </Fragment>
         ) : (
-          <>
+          <Fragment>
             {input}
             {track}
             {label}
-          </>
+          </Fragment>
         )}
       </Switch>
     </div>

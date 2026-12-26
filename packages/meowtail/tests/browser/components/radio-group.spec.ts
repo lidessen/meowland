@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { h } from "meowjsx";
 import { renderToHtml } from "meowjsx/web";
-import { RadioGroup, RadioGroupItem } from "../../../src/components/radio-group";
+import { RadioGroup, RadioGroupItem } from "meowtail";
 
 test("static read-only radios submit the selected value by native HTML rules", async ({ page }) => {
   const group = (name: string, value: string | null) =>

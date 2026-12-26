@@ -39,5 +39,8 @@
     "oxlint": "1.88.0",
     "semver": "7.8.6",
     "typescript": "7.0.2"
+  },
+  "patchedDependencies": {
+    "tinypool@2.2.0": "patches/tinypool@2.2.0.patch"
   }
 }

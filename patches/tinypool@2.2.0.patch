@@ -1,0 +1,131 @@
+diff --git a/dist/index.js b/dist/index.js
+index a38174cbbd0853d598a64a50b251cfc6d3af7528..66fd8c2e9ac261fad25621e4b71ca74208fd2031 100644
+--- a/dist/index.js
++++ b/dist/index.js
+@@ -57,6 +57,7 @@ var ProcessWorker = class {
+ 	name = "ProcessWorker";
+ 	runtime = "child_process";
+ 	isTerminating = false;
++	terminatePromise = null;
+ 	initialize(options) {
+ 		this.process = fork(fileURLToPath(import.meta.url + "/../entry/process.js"), options.argv, {
+ 			...options,
+@@ -77,17 +78,38 @@ var ProcessWorker = class {
+ 	onUnexpectedExit = () => {
+ 		this.process.emit("error", new Error("Worker exited unexpectedly"));
+ 	};
+-	async terminate() {
++	terminate() {
++		if (this.terminatePromise !== null) return this.terminatePromise;
+ 		this.isTerminating = true;
++		this.terminatePromise = this._terminate();
++		return this.terminatePromise;
++	}
++	async _terminate() {
+ 		this.process.off("exit", this.onUnexpectedExit);
+-		const sigkillTimeout = setTimeout(() => this.process.kill("SIGKILL"), SIGKILL_TIMEOUT);
+-		this.process.kill();
++		const alreadyExited = this.process.exitCode !== null || this.process.signalCode !== null;
++		const sigkillTimeout = alreadyExited ? null : setTimeout(() => {
++			if (this.process.exitCode !== null || this.process.signalCode !== null) return;
++			try {
++				this.process.kill("SIGKILL");
++			} catch {}
++		}, SIGKILL_TIMEOUT);
++		sigkillTimeout?.unref?.();
++		if (!alreadyExited) {
++			this.process.ref?.();
++			let signaled = false;
++			try {
++				signaled = Boolean(this.process.kill());
++			} catch {}
++			if (!signaled && this.process.connected) try {
++				this.process.disconnect();
++			} catch {}
++		}
+ 		await this.waitForExit;
+ 		this.process.stdout?.unpipe(process.stdout);
+ 		this.process.stderr?.unpipe(process.stderr);
+ 		this.port?.close();
+ 		this.channel?.onClose?.();
+-		clearTimeout(sigkillTimeout);
++		if (sigkillTimeout !== null) clearTimeout(sigkillTimeout);
+ 	}
+ 	setChannel(channel) {
+ 		if (this.channel && this.channel !== channel) this.channel.onClose?.();
+@@ -372,13 +394,16 @@ var WorkerInfo = class extends AsynchronouslyCreatedResource {
+ 		this.taskInfos = new Map();
+ 		this.sharedBuffer = new Int32Array(new SharedArrayBuffer(kFieldCount * Int32Array.BYTES_PER_ELEMENT));
+ 	}
++	destroyPromise = null;
+ 	async destroy(timeout) {
++		if (this.destroyPromise !== null) return this.destroyPromise;
+ 		let resolve;
+ 		let reject;
+ 		const ret = new Promise((res, rej) => {
+ 			resolve = res;
+ 			reject = rej;
+ 		});
++		this.destroyPromise = ret;
+ 		if (this.teardown && this.filename) {
+ 			const { teardown, filename } = this;
+ 			await new Promise((resolve$1, reject$1) => {
+@@ -393,6 +418,9 @@ var WorkerInfo = class extends AsynchronouslyCreatedResource {
+ 			for (const taskInfo of this.taskInfos.values()) taskInfo.done(Errors.ThreadTermination());
+ 			this.taskInfos.clear();
+ 			resolve();
++		}, (err) => {
++			if (timer !== null) clearTimeout(timer);
++			reject(err);
+ 		});
+ 		return ret;
+ 	}
+@@ -462,6 +490,7 @@ var ThreadPool = class {
+ 	start = performance.now();
+ 	inProcessPendingMessages = false;
+ 	startingUp = false;
++	destroying = false;
+ 	workerFailsDuringBootstrap = false;
+ 	constructor(publicInterface, options) {
+ 		this.publicInterface = publicInterface;
+@@ -546,6 +575,7 @@ var ThreadPool = class {
+ 			worker.emit("error", new Error(`Unexpected message on Worker: ${inspect(message$1)}`));
+ 		});
+ 		worker.on("error", (err) => {
++			if (this.destroying || worker.isTerminating) return;
+ 			worker.ref = () => {};
+ 			const taskInfos = [...workerInfo.taskInfos.values()];
+ 			workerInfo.taskInfos.clear();
+@@ -664,6 +694,7 @@ var ThreadPool = class {
+ 		if (this.taskQueue.size === 0 && this.skipQueue.length === 0) this.publicInterface.emit("drain");
+ 	}
+ 	async destroy() {
++		this.destroying = true;
+ 		while (this.skipQueue.length > 0) {
+ 			const taskInfo = this.skipQueue.shift();
+ 			taskInfo.done(new Error("Terminating worker thread"));
+@@ -675,8 +706,7 @@ var ThreadPool = class {
+ 		const exitEvents = [];
+ 		while (this.workers.size > 0) {
+ 			const [workerInfo] = this.workers;
+-			exitEvents.push(once(workerInfo.worker, "exit"));
+-			this._removeWorker(workerInfo);
++			exitEvents.push(this._removeWorker(workerInfo));
+ 		}
+ 		await Promise.all(exitEvents);
+ 	}
+@@ -688,12 +718,11 @@ var ThreadPool = class {
+ 		const exitEvents = [];
+ 		Array.from(this.workers).filter((workerInfo) => {
+ 			if (workerInfo.currentUsage() === 0) {
+-				exitEvents.push(once(workerInfo.worker, "exit"));
+-				this._removeWorker(workerInfo);
++				exitEvents.push(this._removeWorker(workerInfo));
+ 			} else workerInfo.shouldRecycle = true;
+ 		});
+ 		await Promise.all(exitEvents);
+-		this._ensureMinimumWorkers();
++		if (!this.destroying) this._ensureMinimumWorkers();
+ 	}
+ };
+ var Tinypool = class extends EventEmitterAsyncResource {

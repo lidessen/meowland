@@ -195,3 +195,132 @@ test("CustomersTable empty state sits outside the scroller, clears filters with 
     ctx.cleanup();
   }
 });
+
+test("CustomersTable keeps selections across pages, previews bulk scope, and clears all with focus recovery", async () => {
+  const ctx = mountCustomersTable();
+  try {
+    const rowCheckbox = (name: string) =>
+      ctx.tableRoot.querySelector<HTMLInputElement>(`tbody input[aria-label="Select ${name}"]`)!;
+    const headerCheckbox = () =>
+      ctx.tableRoot.querySelector<HTMLInputElement>('thead input[type="checkbox"]')!;
+    const clearSelection = () =>
+      ctx.host.querySelector<HTMLButtonElement>(
+        'button[aria-label="Clear selection on all pages"]',
+      )!;
+    const notice = () =>
+      ctx.host.querySelector<HTMLElement>('[data-slot="text"][aria-live="polite"]')!;
+    const bulkButton = (label: string) =>
+      ctx.bulkButtons().find((button) => button.textContent?.trim() === label)!;
+
+    expect(headerCheckbox().getAttribute("aria-label")).toBe(
+      "Select or deselect all customers on this page",
+    );
+    expect(clearSelection().hidden).toBe(true);
+
+    rowCheckbox("Aiko Tanaka").click();
+    await flush();
+    expect(ctx.summary.textContent).toBe("1 of 14 selected");
+    await ctx.clickPage(2);
+    expect(ctx.summary.textContent).toBe("1 of 14 selected · 1 on another page");
+
+    // Select all on page 2 adds to the page 1 selection.
+    headerCheckbox().click();
+    await flush();
+    expect(ctx.summary.textContent).toBe("6 of 14 selected · 1 on another page");
+    expect(
+      ctx
+        .bodyRows()
+        .every((row) => row.querySelector<HTMLInputElement>('input[type="checkbox"]')?.checked),
+    ).toBe(true);
+
+    // Bulk actions describe scope without clearing selection or claiming completion.
+    bulkButton("Send reminder").click();
+    await flush();
+    expect(ctx.summary.textContent).toBe("6 of 14 selected · 1 on another page");
+    expect(notice().hidden).toBe(false);
+    expect(notice().textContent).toBe(
+      "Send reminder would apply to 6 selected customers, including 1 on another page. No requests were sent.",
+    );
+    expect(clearSelection().hidden).toBe(false);
+
+    // Unchecking page 2 keeps the page 1 selection.
+    headerCheckbox().click();
+    await flush();
+    expect(ctx.summary.textContent).toBe("1 of 14 selected · 1 on another page");
+    expect(notice().hidden).toBe(true);
+    await ctx.clickPage(1);
+    expect(rowCheckbox("Aiko Tanaka").checked).toBe(true);
+
+    // Clear selection clears every page and moves focus to the page select-all checkbox.
+    await ctx.clickPage(2);
+    headerCheckbox().click();
+    await flush();
+    expect(ctx.summary.textContent).toBe("6 of 14 selected · 1 on another page");
+    clearSelection().click();
+    await flush();
+    expect(ctx.summary.textContent).toBe("14 customers");
+    expect(clearSelection().hidden).toBe(true);
+    expect(notice().hidden).toBe(true);
+    expect(ctx.host.ownerDocument.activeElement).toBe(headerCheckbox());
+    await ctx.clickPage(1);
+    expect(rowCheckbox("Aiko Tanaka").checked).toBe(false);
+  } finally {
+    ctx.cleanup();
+  }
+});
+
+test("CustomersTable keeps selected IDs through sorting and clears selection when filters change", async () => {
+  const ctx = mountCustomersTable();
+  try {
+    const rowCheckbox = (name: string) =>
+      ctx.tableRoot.querySelector<HTMLInputElement>(`tbody input[aria-label="Select ${name}"]`)!;
+    const clearSelection = () =>
+      ctx.host.querySelector<HTMLButtonElement>(
+        'button[aria-label="Clear selection on all pages"]',
+      )!;
+
+    rowCheckbox("Aiko Tanaka").click();
+    await flush();
+    await ctx.clickPage(2);
+    rowCheckbox("Kenji Watanabe").click();
+    await flush();
+    expect(ctx.summary.textContent).toBe("2 of 14 selected · 1 on another page");
+
+    // Sorting returns to page 1 while the same stable IDs stay selected across pages.
+    const nameSort = [...ctx.tableRoot.querySelectorAll<HTMLButtonElement>("thead button")].find(
+      (button) => button.textContent?.trim() === "Name",
+    )!;
+    nameSort.click();
+    await flush();
+    expect(nameSort.closest("th")?.getAttribute("aria-sort")).toBe("descending");
+    expect(ctx.summary.textContent).toBe("2 of 14 selected · 2 on other pages");
+    expect(
+      ctx.pagination
+        .querySelector('[data-slot="pagination-page"][aria-current="page"]')
+        ?.getAttribute("aria-label"),
+    ).toBe("Page 1");
+    await ctx.clickPage(2);
+    expect(rowCheckbox("Kenji Watanabe").checked).toBe(true);
+    await ctx.clickPage(3);
+    expect(rowCheckbox("Aiko Tanaka").checked).toBe(true);
+
+    // Filtering clears the whole cross-page selection and returns to page 1.
+    await ctx.setStatus("Active");
+    expect(ctx.summary.textContent).toBe("9 customers");
+    expect(clearSelection().hidden).toBe(true);
+    expect(ctx.tableRoot.querySelectorAll('tbody input[type="checkbox"]:checked')).toHaveLength(0);
+    expect(
+      ctx.pagination
+        .querySelector('[data-slot="pagination-page"][aria-current="page"]')
+        ?.getAttribute("aria-label"),
+    ).toBe("Page 1");
+    expect(ctx.bodyRows()).toHaveLength(5);
+
+    await ctx.setStatus("all");
+    expect(ctx.summary.textContent).toBe("14 customers");
+    expect(ctx.bodyRows()).toHaveLength(5);
+    expect(ctx.tableRoot.querySelectorAll('tbody input[type="checkbox"]:checked')).toHaveLength(0);
+  } finally {
+    ctx.cleanup();
+  }
+});

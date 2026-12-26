@@ -57,6 +57,7 @@ const customers: readonly Customer[] = [
 
 const PAGE_SIZE = 5;
 const statusTone = { Active: "success", Invited: "waiting", Suspended: "warning" } as const;
+const SELECT_PAGE_LABEL = "Select or deselect all customers on this page";
 
 /**
  * A data table page: a filter toolbar, sortable columns, row selection with bulk actions and
@@ -68,6 +69,7 @@ export function CustomersTable() {
   const status = signal("all");
   const sort = signal<TableSort | undefined>({ columnId: "name", direction: "asc" });
   const selected = signal<readonly string[]>([]);
+  const bulkNotice = signal("");
   const page = signal(1);
   const searchController = createSearchInputController();
   let tableRoot: HTMLElement | undefined;
@@ -99,8 +101,20 @@ export function CustomersTable() {
     return "none";
   });
   const pageCount = derived(() => Math.ceil(matches.value.length / PAGE_SIZE));
+  const pageRecords = derived(() =>
+    matches.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE),
+  );
+  const pageIds = derived(() => pageRecords.value.map((customer) => customer.id));
+  const pageSelected = derived(() => {
+    const onPage = new Set(pageIds.value);
+    return selected.value.filter((id) => onPage.has(id));
+  });
+  const offPageSelectedCount = derived(() => {
+    const onPage = new Set(pageIds.value);
+    return selected.value.filter((id) => !onPage.has(id)).length;
+  });
   const rows = derived<TableRow[]>(() =>
-    matches.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE).map((customer) => ({
+    pageRecords.value.map((customer) => ({
       id: customer.id,
       label: `Select ${customer.name}`,
       cells: [
@@ -114,13 +128,29 @@ export function CustomersTable() {
   const summary = derived(() => {
     const total = matches.value.length;
     const count = selected.value.length;
-    return count === 0
-      ? `${total} ${total === 1 ? "customer" : "customers"}`
-      : `${count} of ${total} selected`;
+    if (count === 0) return `${total} ${total === 1 ? "customer" : "customers"}`;
+    const other = offPageSelectedCount.value;
+    const offPage =
+      other === 0 ? "" : ` · ${other} on ${other === 1 ? "another page" : "other pages"}`;
+    return `${count} of ${total} selected${offPage}`;
   });
+  const applyPageSelection = (ids: readonly string[]) => {
+    const onPage = new Set(pageIds.value);
+    const next = selected.value.filter((id) => !onPage.has(id));
+    const seen = new Set(next);
+    for (const id of ids) {
+      if (!seen.has(id)) {
+        seen.add(id);
+        next.push(id);
+      }
+    }
+    selected.value = next;
+    bulkNotice.value = "";
+  };
   const reset = () => {
     page.value = 1;
     selected.value = [];
+    bulkNotice.value = "";
     const scroller = tableRoot?.querySelector<HTMLElement>('[data-slot="table-scroller"]');
     if (scroller) scroller.scrollLeft = 0;
   };
@@ -129,6 +159,25 @@ export function CustomersTable() {
     status.value = "all";
     reset();
     searchController.focus();
+  };
+  const clearSelection = () => {
+    selected.value = [];
+    bulkNotice.value = "";
+    const headerCheckbox = tableRoot?.querySelector<HTMLInputElement>(
+      'thead input[type="checkbox"]',
+    );
+    if (headerCheckbox) headerCheckbox.focus();
+    else searchController.focus();
+  };
+  const previewBulkAction = (action: "Send reminder" | "Suspend") => {
+    const count = selected.value.length;
+    const other = offPageSelectedCount.value;
+    const customers = `${count} selected ${count === 1 ? "customer" : "customers"}`;
+    const scope =
+      other === 0
+        ? customers
+        : `${customers}, including ${other} on ${other === 1 ? "another page" : "other pages"}`;
+    bulkNotice.value = `${action} would apply to ${scope}. No requests were sent.`;
   };
 
   return (
@@ -182,9 +231,7 @@ export function CustomersTable() {
               size="small"
               disabled={derived(() => selected.value.length === 0)}
               hidden={noMatches}
-              onClick={() => {
-                selected.value = [];
-              }}
+              onClick={() => previewBulkAction("Send reminder")}
             >
               Send reminder
             </Button>
@@ -193,15 +240,29 @@ export function CustomersTable() {
               size="small"
               disabled={derived(() => selected.value.length === 0)}
               hidden={noMatches}
-              onClick={() => {
-                selected.value = [];
-              }}
+              onClick={() => previewBulkAction("Suspend")}
             >
               Suspend
+            </Button>
+            <Button
+              variant="quiet"
+              size="small"
+              aria-label="Clear selection on all pages"
+              hidden={derived(() => selected.value.length === 0)}
+              onClick={clearSelection}
+            >
+              Clear selection
             </Button>
           </Inline>
           <Text variant="caption" role="status" hidden={noMatches}>
             {summary}
+          </Text>
+          <Text
+            variant="caption"
+            aria-live="polite"
+            hidden={derived(() => bulkNotice.value === "")}
+          >
+            {bulkNotice}
           </Text>
           <Card>
             <CardContent edge="shared">
@@ -225,11 +286,11 @@ export function CustomersTable() {
                 onSortChange={(next) => {
                   sort.value = next;
                   page.value = 1;
+                  bulkNotice.value = "";
                 }}
-                selected={selected}
-                onSelectedChange={(ids) => {
-                  selected.value = ids;
-                }}
+                selected={pageSelected}
+                onSelectedChange={applyPageSelection}
+                labels={{ selectAll: SELECT_PAGE_LABEL }}
               />
               <Empty
                 density="compact"
@@ -260,6 +321,7 @@ export function CustomersTable() {
             hidden={derived(() => pageCount.value <= 1)}
             onPageChange={(next) => {
               page.value = next;
+              bulkNotice.value = "";
             }}
           />
         </Stack>

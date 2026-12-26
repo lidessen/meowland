@@ -3,8 +3,6 @@ import { derived, mapSignal, signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import {
   Button,
-  Card,
-  CardContent,
   Empty,
   EmptyAction,
   Inline,
@@ -18,6 +16,7 @@ import {
   SegmentedControlItemLabel,
   SegmentedControlLabel,
   SegmentedControlList,
+  Status,
   Table,
   Text,
   createSearchInputController,
@@ -42,8 +41,7 @@ export const PaginationStory = defineStory({
   group: "Navigation",
   groupOrder: 20,
   component: "Pagination",
-  description:
-    "Moves through pages of host records. The build runs report pairs filtering, distinct empty states, and numbered pages while reserving full-page table height across partial last pages. With an unknown total it shows the page and asks the host whether a later page exists.",
+  description: "Moves through pages of host records with a known or unknown total.",
   covers: [
     "Pagination known total",
     "Pagination filtering and empty states",
@@ -83,7 +81,11 @@ export const PaginationStory = defineStory({
     const pageRows = derived<TableRow[]>(() =>
       matches.value.slice((page.value - 1) * pageSize, page.value * pageSize).map((run) => ({
         id: run.id,
-        cells: [run.name, run.result, run.duration],
+        cells: [
+          run.name,
+          <Status status={run.result === "Failed" ? "error" : "success"}>{run.result}</Status>,
+          run.duration,
+        ],
       })),
     );
     const rangeSummary = derived(() => {
@@ -97,15 +99,19 @@ export const PaginationStory = defineStory({
       }
       return `Showing ${range} of ${total} runs.`;
     });
+    const reservedTableHeight = signal<number | undefined>(undefined);
+    let tableRoot: HTMLElement | undefined;
+    const resetTableScroll = () => {
+      const scroller = tableRoot?.querySelector<HTMLElement>('[data-slot="table-scroller"]');
+      if (scroller) scroller.scrollLeft = 0;
+    };
     const clearFilters = () => {
       query.value = "";
       resultFilter.value = "all";
       page.value = 1;
+      resetTableScroll();
       searchController.focus();
     };
-
-    const reservedTableHeight = signal<number | undefined>(undefined);
-    let tableRoot: HTMLElement | undefined;
     const measureFullPageHeight = () => {
       if (
         !tableRoot ||
@@ -126,10 +132,7 @@ export const PaginationStory = defineStory({
 
     return (
       <Specimens>
-        <Specimen
-          label="Known total"
-          note="A filterable table page with numbered pages beneath it. Changing filters returns to page 1; empty states distinguish no source data from no matches."
-        >
+        <Specimen label="Known total" note="Filterable runs with numbered pages.">
           <Inline gap="group" align="center" wrap>
             <LayoutItem grow basis={220}>
               <SearchInput
@@ -141,6 +144,7 @@ export const PaginationStory = defineStory({
                 onValueChange={(next) => {
                   query.value = next;
                   page.value = 1;
+                  resetTableScroll();
                 }}
               />
             </LayoutItem>
@@ -153,6 +157,7 @@ export const PaginationStory = defineStory({
                   if (next === "all" || next === "Passed" || next === "Failed") {
                     resultFilter.value = next;
                     page.value = 1;
+                    resetTableScroll();
                   }
                 }}
               >
@@ -161,75 +166,64 @@ export const PaginationStory = defineStory({
                 <NativeSelectOption value="Failed">Failed</NativeSelectOption>
               </NativeSelect>
             </LayoutItem>
-            <Button
-              variant="outline"
-              hidden={derived(() => !hasActiveFilters.value || emptyKind.value !== "none")}
-              onClick={clearFilters}
-            >
-              Clear filters
-            </Button>
           </Inline>
-          <Card>
-            <CardContent edge="shared">
-              <div
-                style={derived(() => ({
-                  minWidth: 0,
-                  minHeight:
-                    pageCount.value > 1 && reservedTableHeight.value !== undefined
-                      ? `${reservedTableHeight.value}px`
-                      : undefined,
-                }))}
-              >
-                <Table
-                  aria-label="Build runs"
-                  ref={(element: HTMLElement) => {
-                    tableRoot = element;
-                    const view = element.ownerDocument?.defaultView;
-                    const observer = view?.ResizeObserver
-                      ? new view.ResizeObserver(measureFullPageHeight)
-                      : undefined;
-                    observer?.observe(element);
-                    measureFullPageHeight();
-                    return () => {
-                      observer?.disconnect();
-                      if (tableRoot === element) tableRoot = undefined;
-                    };
-                  }}
-                  columns={[
-                    { id: "name", header: "Run", width: 200 },
-                    { id: "result", header: "Result", width: 120 },
-                    { id: "duration", header: "Duration", align: "end", width: 100 },
-                  ]}
-                  rows={pageRows}
-                />
-              </div>
-              <Empty
-                density="compact"
-                role="status"
-                title="No build runs yet"
-                copy="Runs will appear here after the first build completes."
-                hidden={derived(() => emptyKind.value !== "source")}
-              />
-              <Empty
-                density="compact"
-                role="status"
-                title="No matching build runs"
-                copy="No runs match the current search or result filter."
-                hidden={derived(() => emptyKind.value !== "filtered")}
-              >
-                <EmptyAction>
-                  <Button variant="outline" size="small" onClick={clearFilters}>
-                    Clear filters
-                  </Button>
-                </EmptyAction>
-              </Empty>
-            </CardContent>
-          </Card>
+          <div
+            style={derived(() => ({
+              minWidth: 0,
+              minHeight:
+                pageCount.value > 1 && reservedTableHeight.value !== undefined
+                  ? `${reservedTableHeight.value}px`
+                  : undefined,
+            }))}
+          >
+            <Table
+              aria-label="Build runs"
+              ref={(element: HTMLElement) => {
+                tableRoot = element;
+                const view = element.ownerDocument?.defaultView;
+                const observer = view?.ResizeObserver
+                  ? new view.ResizeObserver(measureFullPageHeight)
+                  : undefined;
+                observer?.observe(element);
+                measureFullPageHeight();
+                return () => {
+                  observer?.disconnect();
+                  if (tableRoot === element) tableRoot = undefined;
+                };
+              }}
+              columns={[
+                { id: "name", header: "Run", width: 200 },
+                { id: "result", header: "Result", width: 120 },
+                { id: "duration", header: "Duration", align: "end", width: 100 },
+              ]}
+              rows={pageRows}
+            />
+          </div>
+          <Empty
+            density="compact"
+            role="status"
+            title="No runs yet"
+            copy="Completed builds appear here."
+            hidden={derived(() => emptyKind.value !== "source")}
+          />
+          <Empty
+            density="compact"
+            role="status"
+            title="No matching runs"
+            copy="Try a different search or filter."
+            hidden={derived(() => emptyKind.value !== "filtered")}
+          >
+            <EmptyAction>
+              <Button variant="outline" size="small" onClick={clearFilters}>
+                Clear filters
+              </Button>
+            </EmptyAction>
+          </Empty>
           <Pagination
             aria-label="Build run pages"
             page={page}
             pageCount={pageCount}
-            hidden={derived(() => pageCount.value === 0)}
+            hidden={derived(() => pageCount.value <= 1)}
             onPageChange={(next) => {
               page.value = next;
             }}
@@ -245,6 +239,7 @@ export const PaginationStory = defineStory({
                 if (next === "loaded" || next === "empty") {
                   dataset.value = next;
                   page.value = 1;
+                  resetTableScroll();
                 }
               }}
             >
@@ -262,7 +257,7 @@ export const PaginationStory = defineStory({
         </Specimen>
         <Specimen
           label="Unknown total"
-          note="A cursor-based feed: the host says whether a later page exists and reports loading."
+          note="Cursor-based feed with host loading state."
           align="start"
         >
           <Pagination

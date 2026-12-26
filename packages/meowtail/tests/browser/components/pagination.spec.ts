@@ -161,3 +161,223 @@ test("unknown-total status reserves a stable centered slot at wide width", async
   expect(metrics.textAlign).toBe("center");
   expect(metrics.width).toBeGreaterThanOrEqual(metrics.minWidth - 0.5);
 });
+
+test("build runs filtering keeps the desktop toolbar fixed, shows Status badges, hides single-page pagination, and anchors multi-page last pages", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/canvas.html?story=pagination");
+  await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+
+  const tableRoot = page.locator('[data-slot="table"]').first();
+  const table = page.getByRole("table", { name: "Build runs" });
+  const search = page.getByRole("searchbox", { name: "Search build runs" });
+  const resultSelect = page.getByRole("combobox", { name: "Filter by result" });
+  const runs = page.getByRole("navigation", { name: "Build run pages" });
+  const clearButton = page.getByRole("button", { name: "Clear filters" });
+
+  // Table is not wrapped inside an extra Card that squeezes it.
+  await expect(tableRoot.locator("xpath=ancestor::*[@data-slot='card']")).toHaveCount(0);
+  await expect(page.getByText("Showing 1–5 of 112 runs.")).toBeVisible();
+  await expect(clearButton).toBeHidden();
+
+  const initialSearchBox = await search.boundingBox();
+  const initialSelectBox = await resultSelect.boundingBox();
+  const initialNavBox = await runs.boundingBox();
+  const initialTableBox = await tableRoot.boundingBox();
+  expect(initialSearchBox).not.toBeNull();
+  expect(initialSelectBox).not.toBeNull();
+  expect(initialNavBox).not.toBeNull();
+  expect(initialTableBox).not.toBeNull();
+
+  // Search from page 3 resets to page 1 without shifting the toolbar or adding a toolbar clear button.
+  await runs.getByRole("button", { name: "Page 3", exact: true }).click();
+  await expect(page.getByText("Showing 11–15 of 112 runs.")).toBeVisible();
+  await search.fill("#11");
+  await expect(page.getByText("Showing 1–4 of 4 matching runs.")).toBeVisible();
+  await expect(clearButton).toBeHidden();
+  await expect(runs).toBeHidden();
+  await expect(table.locator("tbody tr")).toHaveCount(4);
+
+  const afterSearchBox = await search.boundingBox();
+  const afterSelectBox = await resultSelect.boundingBox();
+  expect(Math.abs(afterSearchBox!.x - initialSearchBox!.x)).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(afterSearchBox!.width - initialSearchBox!.width)).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(afterSelectBox!.x - initialSelectBox!.x)).toBeLessThanOrEqual(0.5);
+  expect(Math.abs(afterSelectBox!.width - initialSelectBox!.width)).toBeLessThanOrEqual(0.5);
+
+  // Status badges distinguish failed vs passed runs.
+  const firstRow = table.locator("tbody tr").first();
+  await expect(firstRow.locator("td").first()).toHaveText("Nightly build #11");
+  await expect(firstRow.locator('[data-slot="status"]')).toHaveAttribute("data-status", "error");
+  await expect(firstRow.locator('[data-slot="status"]')).toHaveText("Failed");
+  const secondRow = table.locator("tbody tr").nth(1);
+  await expect(secondRow.locator("td").first()).toHaveText("Nightly build #110");
+  await expect(secondRow.locator('[data-slot="status"]')).toHaveAttribute("data-status", "success");
+  await expect(secondRow.locator('[data-slot="status"]')).toHaveText("Passed");
+
+  // Single-page filtered result releases the reserved multi-page height.
+  const singlePageTableBox = await tableRoot.boundingBox();
+  expect(singlePageTableBox!.height).toBeLessThan(initialTableBox!.height);
+
+  // Clearing search restores all 112 runs and pagination; filtering Failed keeps last page anchored.
+  await search.fill("");
+  await expect(runs).toBeVisible();
+  await expect(page.getByText("Showing 1–5 of 112 runs.")).toBeVisible();
+  await runs.getByRole("button", { name: "Page 23", exact: true }).click();
+  await expect(page.getByText("Showing 111–112 of 112 runs.")).toBeVisible();
+  const lastPageNavBox = await runs.boundingBox();
+  expect(Math.abs(lastPageNavBox!.y - initialNavBox!.y)).toBeLessThanOrEqual(0.5);
+
+  await resultSelect.selectOption("Failed");
+  await expect(page.getByText("Showing 1–5 of 16 matching runs.")).toBeVisible();
+  await expect(runs.getByRole("button", { name: "Page 1", exact: true })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await runs.getByRole("button", { name: "Page 4", exact: true }).click();
+  await expect(page.getByText("Showing 16 of 16 matching runs.")).toBeVisible();
+  await expect(table.locator("tbody tr")).toHaveCount(1);
+  const filteredLastNavBox = await runs.boundingBox();
+  expect(Math.abs(filteredLastNavBox!.y - initialNavBox!.y)).toBeLessThanOrEqual(0.5);
+
+  // Narrowing to a single matching run hides pagination and releases reserved height.
+  await search.fill("#109");
+  await expect(page.getByText("Showing 1 of 1 matching run.")).toBeVisible();
+  await expect(runs).toBeHidden();
+  await expect(table.locator("tbody tr")).toHaveCount(1);
+});
+
+test("no-match and empty-source states stay compact, preserve headers, and restore cleanly", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/canvas.html?story=pagination");
+  await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+
+  const table = page.getByRole("table", { name: "Build runs" });
+  const search = page.getByRole("searchbox", { name: "Search build runs" });
+  const resultSelect = page.getByRole("combobox", { name: "Filter by result" });
+  const runs = page.getByRole("navigation", { name: "Build run pages" });
+  const filteredEmpty = page.locator('[data-slot="empty"]').filter({ hasText: "No matching runs" });
+  const sourceEmpty = page.locator('[data-slot="empty"]').filter({ hasText: "No runs yet" });
+
+  await runs.getByRole("button", { name: "Page 2", exact: true }).click();
+  await resultSelect.selectOption("Failed");
+  await search.fill("no-such-build-run");
+
+  await expect(search).toHaveValue("no-such-build-run");
+  await expect(resultSelect).toHaveValue("Failed");
+  await expect(table.getByRole("columnheader")).toHaveText(["Run", "Result", "Duration"]);
+  await expect(table.locator("tbody tr")).toHaveCount(0);
+  await expect(runs).toBeHidden();
+  await expect(filteredEmpty).toBeVisible();
+  await expect(filteredEmpty).toHaveAttribute("data-option-empty-density", "compact");
+  await expect(filteredEmpty.getByText("Try a different search or filter.")).toBeVisible();
+  await expect(sourceEmpty).toBeHidden();
+
+  const clearButtons = page.getByRole("button", { name: "Clear filters" });
+  await expect(clearButtons).toHaveCount(1);
+  await expect(filteredEmpty.getByRole("button", { name: "Clear filters" })).toBeVisible();
+  await clearButtons.click();
+
+  await expect(search).toHaveValue("");
+  await expect(search).toBeFocused();
+  await expect(resultSelect).toHaveValue("all");
+  await expect(page.getByText("Showing 1–5 of 112 runs.")).toBeVisible();
+  await expect(runs).toBeVisible();
+  await expect(runs.getByRole("button", { name: "Page 1", exact: true })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(filteredEmpty).toBeHidden();
+
+  // Distinguish source-empty from filtered no-match and disable filter controls while source is empty.
+  const sourceData = page.getByRole("radiogroup", { name: "Source data" });
+  await search.fill("zzz");
+  await expect(filteredEmpty).toBeVisible();
+  await sourceData.getByRole("radio", { name: "Empty" }).check();
+  await expect(sourceEmpty).toBeVisible();
+  await expect(sourceEmpty).toHaveAttribute("data-option-empty-density", "compact");
+  await expect(sourceEmpty.getByText("Completed builds appear here.")).toBeVisible();
+  await expect(filteredEmpty).toBeHidden();
+  await expect(clearButtons).toBeHidden();
+  await expect(search).toBeDisabled();
+  await expect(resultSelect).toBeDisabled();
+  await expect(table.getByRole("columnheader")).toHaveText(["Run", "Result", "Duration"]);
+  await expect(runs).toBeHidden();
+
+  await sourceData.getByRole("radio", { name: "Loaded" }).check();
+  await expect(search).toBeEnabled();
+  await expect(resultSelect).toBeEnabled();
+  await expect(search).toHaveValue("zzz");
+  await expect(sourceEmpty).toBeHidden();
+  await expect(filteredEmpty).toBeVisible();
+});
+
+test("on a 360px viewport, filtering and clearing reset horizontal scroll while paging preserves it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/canvas.html?story=pagination");
+  await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+
+  const tableRoot = page.locator('[data-slot="table"]').first();
+  const scroller = tableRoot.locator('[data-slot="table-scroller"]');
+  const search = page.getByRole("searchbox", { name: "Search build runs" });
+  const resultSelect = page.getByRole("combobox", { name: "Filter by result" });
+  const runs = page.getByRole("navigation", { name: "Build run pages" });
+
+  await expect(tableRoot.locator("xpath=ancestor::*[@data-slot='card']")).toHaveCount(0);
+  const maxScroll = await scroller.evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(maxScroll).toBeGreaterThan(0);
+
+  // Scroll right; normal page turns must preserve horizontal scroll.
+  await scroller.evaluate((el) => {
+    el.scrollLeft = el.scrollWidth;
+  });
+  const scrolledLeft = await scroller.evaluate((el) => el.scrollLeft);
+  expect(scrolledLeft).toBeGreaterThan(0);
+
+  await runs.getByRole("button", { name: "Next" }).click();
+  await expect(runs.getByText("Page 2 of 23")).toBeVisible();
+  expect(await scroller.evaluate((el) => el.scrollLeft)).toBe(scrolledLeft);
+
+  await runs.getByRole("button", { name: "Next" }).click();
+  await expect(runs.getByText("Page 3 of 23")).toBeVisible();
+  expect(await scroller.evaluate((el) => el.scrollLeft)).toBe(scrolledLeft);
+
+  // Searching "#11" resets horizontal scroll so the build identifier is visible and hides single-page pagination.
+  await search.fill("#11");
+  await expect(page.getByText("Showing 1–4 of 4 matching runs.")).toBeVisible();
+  await expect(runs).toBeHidden();
+  expect(await scroller.evaluate((el) => el.scrollLeft)).toBe(0);
+  const scrollerBox = await scroller.boundingBox();
+  const build11Box = await page.getByRole("cell", { name: "Nightly build #11" }).boundingBox();
+  expect(scrollerBox).not.toBeNull();
+  expect(build11Box).not.toBeNull();
+  expect(build11Box!.x).toBeGreaterThanOrEqual(scrollerBox!.x - 1);
+  expect(build11Box!.x + build11Box!.width).toBeLessThanOrEqual(
+    scrollerBox!.x + scrollerBox!.width + 1,
+  );
+
+  // Changing result filter resets horizontal scroll.
+  await scroller.evaluate((el) => {
+    el.scrollLeft = el.scrollWidth;
+  });
+  expect(await scroller.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  await resultSelect.selectOption("Failed");
+  await expect(page.getByText("Showing 1 of 1 matching run.")).toBeVisible();
+  expect(await scroller.evaluate((el) => el.scrollLeft)).toBe(0);
+
+  // Clearing filters from the empty state resets horizontal scroll and restores pagination.
+  await scroller.evaluate((el) => {
+    el.scrollLeft = el.scrollWidth;
+  });
+  expect(await scroller.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  await search.fill("no-such-run");
+  await page.getByRole("button", { name: "Clear filters" }).click();
+  await expect(runs).toBeVisible();
+  await expect(runs.getByText("Page 1 of 23")).toBeVisible();
+  expect(await scroller.evaluate((el) => el.scrollLeft)).toBe(0);
+});

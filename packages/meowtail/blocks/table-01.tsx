@@ -92,9 +92,10 @@ export function CustomersTable() {
         key(left) < key(right) ? -1 * factor : key(left) > key(right) ? factor : 0,
       );
   });
+  const noMatches = derived(() => matches.value.length === 0);
   const emptyKind = derived<"none" | "source" | "filtered">(() => {
     if (customers.length === 0) return "source";
-    if (matches.value.length === 0) return "filtered";
+    if (noMatches.value) return "filtered";
     return "none";
   });
   const pageCount = derived(() => Math.ceil(matches.value.length / PAGE_SIZE));
@@ -180,6 +181,7 @@ export function CustomersTable() {
               variant="outline"
               size="small"
               disabled={derived(() => selected.value.length === 0)}
+              hidden={noMatches}
               onClick={() => {
                 selected.value = [];
               }}
@@ -190,6 +192,7 @@ export function CustomersTable() {
               variant="outline"
               size="small"
               disabled={derived(() => selected.value.length === 0)}
+              hidden={noMatches}
               onClick={() => {
                 selected.value = [];
               }}
@@ -197,7 +200,7 @@ export function CustomersTable() {
               Suspend
             </Button>
           </Inline>
-          <Text variant="caption" role="status">
+          <Text variant="caption" role="status" hidden={noMatches}>
             {summary}
           </Text>
           <Card>
@@ -239,7 +242,7 @@ export function CustomersTable() {
                 density="compact"
                 role="status"
                 title="No matching customers"
-                copy="No customers match the current search or status filter."
+                copy="Try another name or status."
                 hidden={derived(() => emptyKind.value !== "filtered")}
               >
                 <EmptyAction>

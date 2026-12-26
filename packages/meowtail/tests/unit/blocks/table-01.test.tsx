@@ -110,7 +110,10 @@ test("CustomersTable empty state sits outside the scroller, clears filters with 
     expect(ctx.filterEmpty.hidden).toBe(true);
     expect(ctx.sourceEmpty.hidden).toBe(true);
     expect(ctx.pagination.hidden).toBe(false);
+    expect(ctx.summary.hidden).toBe(false);
     expect(ctx.summary.textContent).toBe("14 customers");
+    expect(ctx.bulkButtons()).toHaveLength(2);
+    expect(ctx.bulkButtons().every((button) => !button.hidden && button.disabled)).toBe(true);
     expect(ctx.visibleClearButtons()).toHaveLength(0);
 
     // Select a row, go to page 2, scroll right, then filter to zero matches.
@@ -119,26 +122,29 @@ test("CustomersTable empty state sits outside the scroller, clears filters with 
     )!;
     firstCheckbox.click();
     await flush();
+    expect(ctx.summary.hidden).toBe(false);
     expect(ctx.summary.textContent).toBe("1 of 14 selected");
-    expect(ctx.bulkButtons().every((button) => !button.disabled)).toBe(true);
+    expect(ctx.bulkButtons().every((button) => !button.hidden && !button.disabled)).toBe(true);
 
     await ctx.clickPage(2);
     ctx.scroller.scrollLeft = 240;
     await ctx.setStatus("Invited");
     expect(ctx.bodyRows()).toHaveLength(3);
     expect(ctx.pagination.hidden).toBe(true);
+    expect(ctx.summary.hidden).toBe(false);
     expect(ctx.summary.textContent).toBe("3 customers");
-    expect(ctx.bulkButtons().every((button) => button.disabled)).toBe(true);
+    expect(ctx.bulkButtons().every((button) => !button.hidden && button.disabled)).toBe(true);
     expect(ctx.scroller.scrollLeft).toBe(0);
 
     // Singular grammar for one match.
     await ctx.setStatus("all");
     await ctx.setSearch("Priya");
     expect(ctx.bodyRows()).toHaveLength(1);
+    expect(ctx.summary.hidden).toBe(false);
     expect(ctx.summary.textContent).toBe("1 customer");
     expect(ctx.pagination.hidden).toBe(true);
 
-    // Zero matches show only the filtered compact empty state and keep header + controls visible.
+    // Zero matches show only the filtered compact empty state and hide bulk actions + count line.
     ctx.scroller.scrollLeft = 180;
     await ctx.setStatus("Invited");
     await ctx.setSearch("no-such-customer");
@@ -146,14 +152,18 @@ test("CustomersTable empty state sits outside the scroller, clears filters with 
     expect(ctx.tableRoot.hidden).toBe(false);
     expect(ctx.search.closest("[hidden]")).toBeNull();
     expect(ctx.statusSelect.closest("[hidden]")).toBeNull();
+    expect(ctx.bulkButtons()).toHaveLength(2);
+    expect(ctx.bulkButtons().every((button) => button.hidden)).toBe(true);
     expect(ctx.filterEmpty.hidden).toBe(false);
+    expect(ctx.filterEmpty.textContent).toContain("Try another name or status.");
+    expect(ctx.filterEmpty.textContent).not.toContain("0 customers");
     expect(ctx.sourceEmpty.hidden).toBe(true);
     expect(ctx.visibleClearButtons()).toHaveLength(1);
     expect(ctx.pagination.hidden).toBe(true);
-    expect(ctx.summary.textContent).toBe("0 customers");
+    expect(ctx.summary.hidden).toBe(true);
     expect(ctx.scroller.scrollLeft).toBe(0);
 
-    // Clear filters clears both inputs, restores page 1, resets scroll, and focuses SearchInput.
+    // Clear filters clears both inputs, restores page 1, count, bulk buttons, resets scroll, and focuses SearchInput.
     ctx.scroller.scrollLeft = 200;
     ctx.clearButton.click();
     await flush();
@@ -162,7 +172,9 @@ test("CustomersTable empty state sits outside the scroller, clears filters with 
     expect(ctx.host.ownerDocument.activeElement).toBe(ctx.search);
     expect(ctx.bodyRows()).toHaveLength(5);
     expect(ctx.pagination.hidden).toBe(false);
+    expect(ctx.summary.hidden).toBe(false);
     expect(ctx.summary.textContent).toBe("14 customers");
+    expect(ctx.bulkButtons().every((button) => !button.hidden && button.disabled)).toBe(true);
     expect(ctx.filterEmpty.hidden).toBe(true);
     expect(ctx.sourceEmpty.hidden).toBe(true);
     expect(ctx.scroller.scrollLeft).toBe(0);

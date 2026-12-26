@@ -74,7 +74,7 @@ test("CustomersTable filters, clears to page 1 with focus, hides single-page pag
   await expect(summary).toHaveText("1 customer");
   await expect(pagination).toBeHidden();
 
-  // Zero matches with both filters active: keep header/inputs visible and show one compact Empty.
+  // Zero matches with both filters active: hide bulk actions + count line, keep header/inputs visible, and show one compact Empty.
   await statusSelect.selectOption("Invited");
   await search.fill("no-such-customer");
   await expect(table.getByRole("columnheader", { name: "Name" })).toBeVisible();
@@ -82,24 +82,30 @@ test("CustomersTable filters, clears to page 1 with focus, hides single-page pag
   await expect(search).toBeVisible();
   await expect(statusSelect).toBeVisible();
   await expect(table.locator("tbody tr")).toHaveCount(0);
-  await expect(summary).toHaveText("0 customers");
+  await expect(summary).toBeHidden();
   await expect(pagination).toBeHidden();
-  await expect(sendReminder).toBeDisabled();
-  await expect(suspend).toBeDisabled();
+  await expect(sendReminder).toBeHidden();
+  await expect(suspend).toBeHidden();
 
   await expect(page.locator('[data-slot="empty"]:visible')).toHaveCount(1);
   await expect(filterEmpty).toBeVisible();
+  await expect(filterEmpty).toContainText("Try another name or status.");
   await expect(filterEmpty).toHaveAttribute("data-option-empty-density", "compact");
   await expect(page.getByText("No customers yet")).toBeHidden();
   await expect(clearButtons).toHaveCount(1);
 
-  // Clear filters clears both inputs, restores page 1, and returns focus to the search input.
+  // Clear filters clears both inputs, restores page 1, count, bulk buttons, and returns focus to the search input.
   await clearButtons.click();
   await expect(search).toHaveValue("");
   await expect(statusSelect).toHaveValue("all");
   await expect(search).toBeFocused();
   await expect(table.locator("tbody tr")).toHaveCount(5);
+  await expect(summary).toBeVisible();
   await expect(summary).toHaveText("14 customers");
+  await expect(sendReminder).toBeVisible();
+  await expect(sendReminder).toBeDisabled();
+  await expect(suspend).toBeVisible();
+  await expect(suspend).toBeDisabled();
   await expect(pagination).toBeVisible();
   await expect(pagination.getByRole("button", { name: "Page 1", exact: true })).toHaveAttribute(
     "aria-current",

@@ -1,0 +1,13 @@
+diff --git a/dist/cli.js b/dist/cli.js
+index aa04cd6bfed6c35c5f36c27535935e12fb26452a..fcf48e3166cdf6871171c58278131743857af74a 100644
+--- a/dist/cli.js
++++ b/dist/cli.js
+@@ -15,7 +15,7 @@ async function getPool() {
+ 		filename: new URL("./cli-worker.js", import.meta.url).href,
+ 		minThreads: poolSize,
+ 		maxThreads: poolSize,
+-		runtime: "child_process",
++		runtime: "worker_threads",
+ 		env: process.env
+ 	});
+ 	return pool;

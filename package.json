@@ -41,6 +41,6 @@
     "typescript": "7.0.2"
   },
   "patchedDependencies": {
-    "tinypool@2.2.0": "patches/tinypool@2.2.0.patch"
+    "oxfmt@0.73.0": "patches/oxfmt@0.73.0.patch"
   }
 }

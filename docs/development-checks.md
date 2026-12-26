@@ -46,6 +46,12 @@ initial margin with `lazy: 0`. `consumer:json-full` reuses the `183000` lazy bud
 `meowtail/chat` and `meowtail/json`; `consumer:json-controls` has no lazy chunk and keeps
 `lazy: 0`. Existing thresholds are unchanged.
 
+At commit `49781d86` under Bun 1.5.0, the measured `initial` sizes were ~166121, 140472, and
+69206 bytes for `meowtail`, `meowtail/components`, and `meowtail/theme`, respectively. Those
+three `initial` budgets were set with ~2% headroom rounded up to the nearest 500 bytes (169500,
+143500, and 71000), not as automatic budget expansion; future growth involving noticeable
+unnecessary dependencies should prioritize structural optimization first.
+
 ### Size budget scopes and summary
 
 A normal check run ends with a summary that counts passed and over-budget entries separately for

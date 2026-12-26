@@ -721,8 +721,8 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 test("submenu ignores touch hover events while preserving mouse hover open and close", async () => {
   const view = mountComponent(
-    <Menu defaultOpen>
-      <MenuTrigger>Actions</MenuTrigger>
+    <Menu>
+      <MenuTrigger id="actions">Actions</MenuTrigger>
       <MenuContent>
         <MenuSub>
           <MenuSubTrigger id="formats">Export format</MenuSubTrigger>
@@ -738,23 +738,33 @@ test("submenu ignores touch hover events while preserving mouse hover open and c
   try {
     const document = view.host.ownerDocument;
     const Pointer = document.defaultView!.PointerEvent;
+    const rootTrigger = document.getElementById("actions")!;
     const branch = document.querySelector<HTMLElement>('[data-slot="menu-branch"]')!;
     const trigger = document.getElementById("formats")!;
 
+    rootTrigger.focus();
+    press(rootTrigger, "ArrowDown");
+    await Promise.resolve();
+    expect(document.activeElement?.id).toBe("formats");
+
     branch.dispatchEvent(new Pointer("pointerenter", { pointerType: "touch" }));
+    await Promise.resolve();
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
 
     // Touch tap fires pointerleave(touch) right before click; the submenu must stay open.
     branch.dispatchEvent(new Pointer("pointerleave", { pointerType: "touch" }));
     trigger.click();
+    await Promise.resolve();
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
     await wait(240);
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
 
     press(document.getElementById("markdown")!, "ArrowLeft");
+    await Promise.resolve();
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
 
     branch.dispatchEvent(new Pointer("pointerenter", { pointerType: "mouse" }));
+    await Promise.resolve();
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
     branch.dispatchEvent(new Pointer("pointerleave", { pointerType: "mouse" }));
     await wait(240);
@@ -766,8 +776,8 @@ test("submenu ignores touch hover events while preserving mouse hover open and c
 
 test("submenu opened by click or keyboard stays open when mouse leaves its branch", async () => {
   const view = mountComponent(
-    <Menu defaultOpen>
-      <MenuTrigger>Actions</MenuTrigger>
+    <Menu>
+      <MenuTrigger id="actions">Actions</MenuTrigger>
       <MenuContent>
         <MenuSub>
           <MenuSubTrigger id="formats">Export format</MenuSubTrigger>
@@ -783,34 +793,47 @@ test("submenu opened by click or keyboard stays open when mouse leaves its branc
   try {
     const document = view.host.ownerDocument;
     const Pointer = document.defaultView!.PointerEvent;
+    const rootTrigger = document.getElementById("actions")!;
     const branch = document.querySelector<HTMLElement>('[data-slot="menu-branch"]')!;
     const trigger = document.getElementById("formats")!;
     const markdown = document.getElementById("markdown")!;
 
+    rootTrigger.focus();
+    press(rootTrigger, "ArrowDown");
+    await Promise.resolve();
+    expect(document.activeElement?.id).toBe("formats");
+
     // Opened via keyboard ArrowRight, then hovered and left by mouse.
     press(trigger, "ArrowRight");
+    await Promise.resolve();
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
     branch.dispatchEvent(new Pointer("pointerenter", { pointerType: "mouse" }));
     branch.dispatchEvent(new Pointer("pointerleave", { pointerType: "mouse" }));
     await wait(240);
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
     press(markdown, "ArrowLeft");
+    await Promise.resolve();
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
 
     // Hovered open on desktop, then clicked before mouse leaves.
     branch.dispatchEvent(new Pointer("pointerenter", { pointerType: "mouse" }));
+    await Promise.resolve();
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
     trigger.click();
+    await Promise.resolve();
     branch.dispatchEvent(new Pointer("pointerleave", { pointerType: "mouse" }));
     await wait(240);
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
     press(markdown, "ArrowLeft");
+    await Promise.resolve();
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
 
     // Hovered open, then entered via keyboard ArrowRight before mouse leaves.
     branch.dispatchEvent(new Pointer("pointerenter", { pointerType: "mouse" }));
+    await Promise.resolve();
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
     press(trigger, "ArrowRight");
+    await Promise.resolve();
     branch.dispatchEvent(new Pointer("pointerleave", { pointerType: "mouse" }));
     await wait(240);
     expect(trigger.getAttribute("aria-expanded")).toBe("true");

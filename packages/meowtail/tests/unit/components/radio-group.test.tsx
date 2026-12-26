@@ -649,6 +649,10 @@ test("radio group paints a 14px ring and 6px knockout dot inside the 16px grid c
   expect(css).toContain("padding-inline: 8px 12px");
   expect(css).toContain('[data-meowtail-focus-modality="pointer"]');
   expect(css).toContain("z-index: 1");
+  // The row focus outline sits inside the row edge so it does not intrude on the next option.
+  expect(compact).toContain(
+    `:has(input:focus-visible)) { z-index: 1; outline:2px solid ${uiTokens.state.focus};outline-offset:-2px; }`,
+  );
   // Scope hover feedback (without double-tinting the unchecked circle interior), dim disabled chrome, and keep checked+disabled distinct.
   expect(css).toContain("@media (hover: hover)");
   expect(compact).toContain(`color-mix(in srgb, ${uiTokens.ink.primary} 55%, transparent);`);
@@ -666,6 +670,12 @@ test("radio group paints a 14px ring and 6px knockout dot inside the 16px grid c
   );
   expect(css).toMatch(
     /@media \(forced-colors: active\)[\s\S]*content: none;[\s\S]*opacity: 1;[\s\S]*border-color: Highlight;[\s\S]*color: GrayText;/,
+  );
+  // Under forced colors, keep the native input ring as a fallback but drop it while the row paints focus.
+  const forcedColors = compact.slice(compact.indexOf("@media (forced-colors: active)"));
+  expect(forcedColors).toContain("outline: revert; outline-offset: revert;");
+  expect(forcedColors).toContain(
+    `:not(:where([data-meowtail-focus-modality="pointer"] *)):has(input:focus-visible)) > input:focus-visible { outline: none; outline-offset: 0; }`,
   );
 
   const parseColor = (value: string): [number, number, number, number] => {

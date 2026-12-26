@@ -120,7 +120,7 @@ export const radioGroupStyles = css`
   }
   :where(${radioGroupPartRefs.item}:not(:where([data-meowtail-focus-modality="pointer"] *)):has(input:focus-visible)) {
     z-index: 1;
-    ${ui.focus.ring}
+    ${ui.focus.inset}
   }
   :where(${radioGroupPartRefs.item}:has(input:disabled)) {
     color: ${uiTokens.ink.tertiary};
@@ -186,6 +186,11 @@ export const radioGroupStyles = css`
         outline: revert;
         outline-offset: revert;
       }
+    }
+    /* The row already paints the keyboard focus outline; keep the input's own native ring only as a fallback. */
+    :where(${radioGroupPartRefs.item}:not(:where([data-meowtail-focus-modality="pointer"] *)):has(input:focus-visible)) > input:focus-visible {
+      outline: none;
+      outline-offset: 0;
     }
     :where(${radioGroupPartRefs.item}:has(input:checked)) {
       border-color: Highlight;

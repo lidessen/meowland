@@ -159,7 +159,7 @@ export function publicImportProbe(selected: readonly string[]) {
   return `import {readFile,access} from "node:fs/promises";
 const names=${JSON.stringify(selected)};
 const imported=[];
-const bunTools=new Set(["meowbook/bun","meowslides/build","meowpress/build"]);
+const bunTools=new Set(["meowbook/bun","meowbook/catalog","meowslides/build","meowpress/build"]);
 const hasJsx=await access("node_modules/meowjsx/package.json").then(()=>true,()=>false);
 for(const name of names){
  const pkg=JSON.parse(await readFile("node_modules/"+name+"/package.json","utf8"));

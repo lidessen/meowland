@@ -2,7 +2,8 @@ import { expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { consumerInput, consumerOptions, publicImportProbe } from "./release-consumer";
 
 test("consumer requires explicit unique supported selection and rejects execution flags", () => {
@@ -158,6 +159,85 @@ test(
       expect(code).toBe(0);
       expect(stderr).toBe("");
       expect(JSON.parse(stdout)).toEqual([]);
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  },
+  nodeProbeTimeout,
+);
+
+test(
+  "the native Node public probe excludes the Book Bun-only tool entries",
+  async () => {
+    const directory = await mkdtemp(join(tmpdir(), "release-consumer-book-node-test-"));
+    try {
+      const packageDirectory = join(directory, "node_modules/meowbook");
+      await mkdir(packageDirectory, { recursive: true });
+      await writeFile(
+        join(packageDirectory, "package.json"),
+        JSON.stringify({
+          name: "meowbook",
+          type: "module",
+          exports: { ".": "./index.js", "./bun": "./bun.js", "./catalog": "./catalog.js" },
+        }),
+      );
+      const bunOnly =
+        'if(!process.versions.bun)throw Error("Bun-only Book tooling was executed under Node");export const tool=true;';
+      await writeFile(join(packageDirectory, "index.js"), "export const runtime = true;");
+      await writeFile(join(packageDirectory, "bun.js"), bunOnly);
+      await writeFile(join(packageDirectory, "catalog.js"), bunOnly);
+      await writeFile(join(directory, "public-imports.mjs"), publicImportProbe(["meowbook"]));
+      const run = async (runtime: string) => {
+        const child = Bun.spawn([runtime, "public-imports.mjs"], {
+          cwd: directory,
+          stdout: "pipe",
+          stderr: "pipe",
+        });
+        const [code, stdout, stderr] = await Promise.all([
+          child.exited,
+          new Response(child.stdout).text(),
+          new Response(child.stderr).text(),
+        ]);
+        return { code, stdout, stderr };
+      };
+      const node = await run("node");
+      expect(node.code).toBe(0);
+      expect(node.stderr).toBe("");
+      expect(JSON.parse(node.stdout)).toEqual(["meowbook"]);
+      const bun = await run("bun");
+      expect(bun.code).toBe(0);
+      expect(bun.stderr).toBe("");
+      expect(JSON.parse(bun.stdout)).toEqual(["meowbook", "meowbook/bun", "meowbook/catalog"]);
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
+  },
+  nodeProbeTimeout,
+);
+
+test(
+  "the Book catalog entry imports under native Node without evaluating Bun at module load",
+  async () => {
+    const directory = await mkdtemp(join(tmpdir(), "release-consumer-catalog-node-test-"));
+    try {
+      const entry = resolve(import.meta.dir, "../packages/meowbook/dist/src/catalog/index.js");
+      await writeFile(
+        join(directory, "catalog-import.mjs"),
+        `await import(${JSON.stringify(pathToFileURL(entry).href)});`,
+      );
+      const child = Bun.spawn(["node", "catalog-import.mjs"], {
+        cwd: directory,
+        stdout: "pipe",
+        stderr: "pipe",
+      });
+      const [code, stdout, stderr] = await Promise.all([
+        child.exited,
+        new Response(child.stdout).text(),
+        new Response(child.stderr).text(),
+      ]);
+      expect(code).toBe(0);
+      expect(stderr).toBe("");
+      expect(stdout).toBe("");
     } finally {
       await rm(directory, { recursive: true, force: true });
     }

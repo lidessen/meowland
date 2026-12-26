@@ -6,15 +6,26 @@ interface SourceBindings {
   imports: Map<string, { file: string; name: string }>;
 }
 
-const ts = new Bun.Transpiler({ loader: "ts" });
-const tsx = new Bun.Transpiler({ loader: "tsx" });
+let transpilers: { ts: Bun.Transpiler; tsx: Bun.Transpiler } | undefined;
+
+/**
+ * Both transpilers are created on first use, so importing the catalog never requires Bun at
+ * module load; `readSourceBindings` is only called from Bun-side catalog reads.
+ */
+function sourceTranspiler(tsxLoader: boolean): Bun.Transpiler {
+  transpilers ??= {
+    ts: new Bun.Transpiler({ loader: "ts" }),
+    tsx: new Bun.Transpiler({ loader: "tsx" }),
+  };
+  return tsxLoader ? transpilers.tsx : transpilers.ts;
+}
 
 /**
  * JSX and binding objects both become quoted prop keys. Read the emitted functions so
  * JSX comments, TypeScript declarations and selectors in styles do not become DOM props.
  */
 export function readSourceBindings(file: string, source: string): SourceBindings {
-  const code = (file.endsWith(".tsx") ? tsx : ts).transformSync(source);
+  const code = sourceTranspiler(file.endsWith(".tsx")).transformSync(source);
   const functions = new Map<string, string>();
   for (const match of code.matchAll(/^(?:export )?(?:async )?function ([\w$]+)\(/gm)) {
     const parameters = blockEnd(code, match.index + match[0].length - 1);

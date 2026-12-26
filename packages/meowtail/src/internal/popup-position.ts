@@ -185,7 +185,7 @@ export function createPopupPosition(
     const side = options.side ?? "bottom";
     const padding = options.collisionPadding ?? 8;
     const horizontal = side === "left" || side === "right";
-    const baseFlip = flip({ padding });
+    const baseFlip = flip({ padding, fallbackAxisSideDirection: horizontal ? "end" : "none" });
     const flipMiddleware: Middleware = {
       name: "flip",
       async fn(state) {

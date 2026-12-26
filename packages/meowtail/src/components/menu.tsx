@@ -344,6 +344,8 @@ export function MenuTrigger({
 }: MenuPartProps & { shortcut?: string }) {
   const scope = useMenuScope();
   const sub = !!scope.parent;
+  // Some browsers deliver touch clicks as MouseEvents; remember the pointerdown type.
+  let touchPress = false;
   const id = typeof props.id === "string" ? props.id : `${scope.id}-trigger`;
   scope.triggerId.value = id;
   const bindings: Props = {
@@ -361,11 +363,21 @@ export function MenuTrigger({
       ref,
       (element: HTMLElement) => {
         scope.trigger = element;
+        const rememberPointer = (event: PointerEvent) => {
+          touchPress = event.pointerType === "touch";
+        };
+        const clearPointer = () => {
+          touchPress = false;
+        };
+        element.addEventListener("pointerdown", rememberPointer);
+        element.addEventListener("pointercancel", clearPointer);
         const releaseShortcut = registerElementShortcut(element, shortcut, () =>
           sub && !scope.parent?.state.value ? -1 : shortcutLayerPriority(element),
         );
         scope.sync();
         return () => {
+          element.removeEventListener("pointerdown", rememberPointer);
+          element.removeEventListener("pointercancel", clearPointer);
           releaseShortcut();
           if (scope.trigger === element) {
             scope.trigger = null;
@@ -402,7 +414,12 @@ export function MenuTrigger({
         (event.currentTarget as HTMLElement).matches(':disabled, [aria-disabled="true"]')
       )
         return;
-      scope.request(sub ? true : !scope.state.value, "trigger-press", shortcutOrigin(event));
+      const pointerType = (event as PointerEvent).pointerType;
+      const touch = typeof pointerType === "string" ? pointerType === "touch" : touchPress;
+      touchPress = false;
+      // A touch tap on an open submenu trigger closes only that level; hover-pinned clicks keep it.
+      const next = sub ? !(touch && scope.state.value) : !scope.state.value;
+      scope.request(next, "trigger-press", shortcutOrigin(event));
       if (scope.state.value) scope.focusEdge();
     },
   };

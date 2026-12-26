@@ -121,6 +121,31 @@ for (const width of [320, 360]) {
   });
 }
 
+test.describe("touch tap on an open submenu trigger", () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 700 } });
+
+  test("steps back one level per tap and keeps the root action reachable", async ({ page }) => {
+    await page.goto("/canvas.html?story=menu-nested");
+    await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+    const menus = page.getByRole("menu");
+    const tapItem = (name: string) => page.getByRole("menuitem", { name, exact: true }).tap();
+
+    await page.getByRole("button", { name: "Format actions", exact: true }).tap();
+    await expect(menus).toHaveCount(1);
+    await tapItem("Export format");
+    await expect(menus).toHaveCount(2);
+    await tapItem("More formats");
+    await expect(menus).toHaveCount(3);
+    await tapItem("More formats");
+    await expect(menus).toHaveCount(2);
+    await tapItem("Export format");
+    await expect(menus).toHaveCount(1);
+    await tapItem("Copy");
+    await expect(menus).toHaveCount(0);
+    await expect(page.getByRole("status").filter({ hasText: "Selected Copy." })).toBeVisible();
+  });
+});
+
 test.describe("coarse pointer", () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
 

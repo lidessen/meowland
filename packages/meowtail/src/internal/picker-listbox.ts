@@ -17,6 +17,7 @@ import {
   type PopupChangeReason,
 } from "../shared/change-details";
 import { createPopup, registerPopupShortcut, type PopupEngineOptions } from "./popup";
+import { revealPopupItem } from "./popup-position";
 import { canDismissPopup, createPopupSession } from "./popup-session";
 import { development } from "./part-scope";
 import { shortcutOrigin } from "./shortcuts";
@@ -155,6 +156,7 @@ export function createSuggestionPicker<TItem extends PickerItemRecord, TValue>(
       !!unwrap(requested) && !config.disabled.value && !config.readOnly.value && hasPopupContent(),
   );
   let alive = true;
+  let popupElement: HTMLElement | null = null;
   let tabClosing = false;
   const triggers = new Set<HTMLElement>();
   const session = createPopupSession<
@@ -186,7 +188,9 @@ export function createSuggestionPicker<TItem extends PickerItemRecord, TValue>(
   });
   const reveal = (key: string) =>
     queueMicrotask(() => {
-      if (alive) elementFor(key)?.scrollIntoView?.({ block: "nearest" });
+      if (!alive || !popupElement) return;
+      const target = elementFor(key);
+      if (target) revealPopupItem(target, popupElement);
     });
   const requestOpen = (
     next: boolean,
@@ -331,8 +335,13 @@ export function createSuggestionPicker<TItem extends PickerItemRecord, TValue>(
     },
     idForKey: listbox.idForKey,
     attach(element: HTMLElement, settings: Partial<PopupEngineOptions>) {
+      popupElement = element;
       popup.configure(settings);
-      return popup.attach(element);
+      const detach = popup.attach(element);
+      return () => {
+        detach();
+        if (popupElement === element) popupElement = null;
+      };
     },
     triggerRef(element: HTMLElement) {
       triggers.add(element);
@@ -343,6 +352,7 @@ export function createSuggestionPicker<TItem extends PickerItemRecord, TValue>(
     focus,
     dispose() {
       alive = false;
+      popupElement = null;
       triggers.clear();
       offOpen();
       offAvailability();

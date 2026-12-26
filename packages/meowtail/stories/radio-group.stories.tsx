@@ -2,11 +2,13 @@ import { h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
 import {
+  Button,
   RadioGroup,
   RadioGroupLabel,
   RadioGroupItem,
   RadioGroupItemLabel,
   RadioGroupItemDescription,
+  Stack,
 } from "meowtail";
 
 export const RadioGroupControlsStory = defineStory({
@@ -22,7 +24,7 @@ export const RadioGroupControlsStory = defineStory({
     const readOnly = signal(false);
     const result = signal("No change");
     return (
-      <form>
+      <Stack render={(props) => <form {...props} />}>
         <RadioGroup
           name="delivery"
           value={selected}
@@ -49,14 +51,22 @@ export const RadioGroupControlsStory = defineStory({
             <RadioGroupItemLabel>Disabled</RadioGroupItemLabel>
           </RadioGroupItem>
         </RadioGroup>
-        <button type="button" onClick={() => (readOnly.value = !readOnly.value)}>
-          Toggle read-only delivery
-        </button>
-        <button type="button" onClick={() => (selected.value = null)}>
-          Clear delivery from host
-        </button>
-        <output data-testid="change">{result}</output>
-      </form>
+        <div className="workshop-row">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => (readOnly.value = !readOnly.value)}
+          >
+            Toggle read-only delivery
+          </Button>
+          <Button type="button" variant="outline" onClick={() => (selected.value = null)}>
+            Clear delivery from host
+          </Button>
+        </div>
+        <output className="workshop-note" data-testid="change">
+          {result}
+        </output>
+      </Stack>
     );
   },
 });

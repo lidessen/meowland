@@ -36,6 +36,7 @@
 | 断点两侧的排印层级 | 响应式断点、排印层级、段间距、宿主组件、扫读顺序、组内与组间 | [场景推演与验证 § 空间先服务阅读](references/scenarios-and-validation.md#空间先服务阅读) | 当前技能（参考） |
 | 等宽数字与窄列验证 | tabular-nums、回退字体、数位对齐、渲染宽度、窄列、长金额、单位换行 | [场景推演与验证 § 换数据复验矩阵](references/scenarios-and-validation.md#3-换数据复验矩阵data-swap-re-verification) | 当前技能（参考） |
 | 靠后页筛选、空态语义与恢复 | 靠后页、越界空页、结果集一致、无匹配、源数据为空、横向滚动末端、恢复入口、焦点去向 | [场景推演与验证 § 换数据复验矩阵](references/scenarios-and-validation.md#3-换数据复验矩阵data-swap-re-verification) | 当前技能（参考） |
+| 跨页选择与批量作用范围 | 可见集合、可选集合、实际受影响集合、分页、表头全选、选择策略、跨页保留、全部匹配、稳定身份、批量目标集合、预览、确认摘要、桩 | [场景推演与验证 § 换数据复验矩阵](references/scenarios-and-validation.md#3-换数据复验矩阵data-swap-re-verification) | 当前技能（参考） |
 | 数据报表与验证 | 组装报表、无专用 CSS、换数据复验、量级、空值、判断分离、基线缺失、用户排序、汇总粒度、下钻对象、第一问、近邻读数、继续操作、量值柱截轴、增减条共用尺度、同尺度验证、可绘制长度、零点对齐、等绝对值、共同降级、未知与零、沿行比较、横向扫读、文字基线、纵向比较、行内图形让位、成组重排、标签归属、隐藏说明、窄屏抽样、省略位置、近旁注记、基线变化 | [报表组装](references/scenarios-and-validation.md#agent-组装数据报表与跨组件组合)、[三层关系](references/scenarios-and-validation.md#1-先定报表的三层关系)、[换数据复验](references/scenarios-and-validation.md#3-换数据复验矩阵data-swap-re-verification) | 当前技能（参考） |
 | 外部参考研究 | 问题、机制、失效边界、Apple、Mica、Linear、Cuvii、字体排版、Geist、Stripe、Radix、Material、Carbon | [参考研究 § 已初步整理的参考](references/reference-research.md#一已初步整理的参考apple--mica--linear--cuvii) | 当前技能（参考；部分待研究） |
 | 实践后交接与回写 | 证据、反例、下一未知、通用方法、方言、留在项目、脱敏 | [实践后交接与回写](references/handoff-and-writeback.md) | 当前技能（参考） |

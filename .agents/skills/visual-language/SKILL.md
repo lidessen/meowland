@@ -60,7 +60,7 @@ metadata:
 
 ## 外部参考研究与方言（按需加载）
 
-- **外部参考研究**：按**问题 / 机制 / 失效边界**整理了已初步梳理的 **Apple / Mica / Linear**，以及待研究、不预设结论的 **Geist、Stripe、Radix、Material、Carbon**。见 [参考研究](references/reference-research.md)。
+- **外部参考研究**：按**问题 / 机制 / 失效边界**整理了已初步梳理的 **Apple / Mica / Linear / Cuvii**，以及待研究、不预设结论的 **Geist、Stripe、Radix、Material、Carbon**。见 [参考研究](references/reference-research.md)。
 - **方言（Dialect）**：一套已校准、可按需加载的成套表现层决策。默认从任务推导；“现代”“精致”“高级感”或“森林配色”等泛化词不触发任何方言。只有明确点名时才加载对应方言，具体任务明确要求优先，且不得破坏层 1/2。
 
 | 方言 | 触发词（含容错） | 适用与不适用 | 入口 |
@@ -77,7 +77,7 @@ metadata:
 | 六条核心判断推导、暗色独立分层、无阴影替代矩阵 | [可迁移设计判断](references/design-judgments.md) |
 | 三方向对照、三态与易混淆对照、选择提交、Tabs vs 分段、控件族与组合 | [方向对照、控件族与组合辨析](references/styles-and-controls.md) |
 | 空间与材质回退、状态与组合验证、失败回退、按模式重点、无专用 CSS 与换数据复验 | [场景推演、数据报表与验证](references/scenarios-and-validation.md) |
-| Apple / Mica / Linear 整理及 Geist / Stripe / Radix / Material / Carbon 待研究方向 | [参考研究](references/reference-research.md) |
+| Apple / Mica / Linear / Cuvii 整理及 Geist / Stripe / Radix / Material / Carbon 待研究方向 | [参考研究](references/reference-research.md) |
 | 实践后校准：记录证据/反例/下一未知、三路回写判定（通用/方言/项目）与脱敏边界 | [实践后交接与回写](references/handoff-and-writeback.md) |
 | 按需加载方言的覆写约定与新增步骤（内置 `frosted-ui`） | [方言架构](references/dialects/README.md) |
 | 按主题快速检索 | [原则索引](PRINCIPLES-INDEX.md) |

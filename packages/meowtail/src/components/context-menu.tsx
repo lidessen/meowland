@@ -75,7 +75,14 @@ export function ContextMenuTrigger({ children, render, ref, ...props }: ContextM
       (element: HTMLElement) => {
         scope.trigger = element;
         scope.sync();
+        const dismiss = (event: PointerEvent) => {
+          if (event.button !== 0 || !scope.state.value) return;
+          if (scope.content && event.composedPath().includes(scope.content)) return;
+          scope.request(false, "outside-press", event);
+        };
+        element.addEventListener("pointerdown", dismiss, true);
         return () => {
+          element.removeEventListener("pointerdown", dismiss, true);
           if (scope.trigger === element) {
             scope.trigger = null;
             if (scope.triggerId.value === id) scope.triggerId.value = undefined;

@@ -80,6 +80,98 @@ test("keyboard context menu entry focuses the first available action", async () 
   }
 });
 
+test("a primary press on the uncovered trigger closes while secondary press and child clicks are preserved", async () => {
+  const events: string[] = [];
+  const clicks: string[] = [];
+  const view = mountComponent(
+    <ContextMenu onOpenChange={(open, details) => events.push(`${open}:${details.reason}`)}>
+      <ContextMenuTrigger id="region">
+        <button id="child" type="button" onClick={() => clicks.push("child")}>
+          Child
+        </button>
+      </ContextMenuTrigger>
+      <MenuContent>
+        <MenuItem>Open</MenuItem>
+      </MenuContent>
+    </ContextMenu>,
+    createRuntime(),
+    { popover: true },
+  );
+  try {
+    const document = view.host.ownerDocument;
+    const win = document.defaultView!;
+    const region = document.getElementById("region")!;
+    const child = document.getElementById("child")!;
+    region.dispatchEvent(
+      new win.MouseEvent("contextmenu", {
+        clientX: 24,
+        clientY: 48,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await Promise.resolve();
+    expect(events).toEqual(["true:trigger-press"]);
+    child.dispatchEvent(new win.PointerEvent("pointerdown", { bubbles: true, button: 2 }));
+    await Promise.resolve();
+    expect(events).toEqual(["true:trigger-press"]);
+    expect(region.getAttribute("aria-expanded")).toBe("true");
+    child.dispatchEvent(new win.PointerEvent("pointerdown", { bubbles: true, button: 0 }));
+    await Promise.resolve();
+    expect(events).toEqual(["true:trigger-press", "false:outside-press"]);
+    expect(region.getAttribute("aria-expanded")).toBe("false");
+    child.dispatchEvent(new win.MouseEvent("click", { bubbles: true }));
+    expect(clicks).toEqual(["child"]);
+  } finally {
+    view.unmount();
+  }
+});
+
+test("a controlled context menu can refuse primary trigger press dismissal", async () => {
+  const events: string[] = [];
+  let refuse = true;
+  const view = mountComponent(
+    <ContextMenu
+      onOpenChange={(open, details) => {
+        events.push(`${open}:${details.reason}`);
+        if (!open && refuse) details.cancel();
+      }}
+    >
+      <ContextMenuTrigger id="region">Region</ContextMenuTrigger>
+      <MenuContent>
+        <MenuItem>Open</MenuItem>
+      </MenuContent>
+    </ContextMenu>,
+    createRuntime(),
+    { popover: true },
+  );
+  try {
+    const document = view.host.ownerDocument;
+    const win = document.defaultView!;
+    const region = document.getElementById("region")!;
+    region.dispatchEvent(
+      new win.MouseEvent("contextmenu", {
+        clientX: 24,
+        clientY: 48,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
+    await Promise.resolve();
+    region.dispatchEvent(new win.PointerEvent("pointerdown", { bubbles: true, button: 0 }));
+    await Promise.resolve();
+    expect(events).toEqual(["true:trigger-press", "false:outside-press"]);
+    expect(region.getAttribute("aria-expanded")).toBe("true");
+    refuse = false;
+    region.dispatchEvent(new win.PointerEvent("pointerdown", { bubbles: true, button: 0 }));
+    await Promise.resolve();
+    expect(events).toEqual(["true:trigger-press", "false:outside-press", "false:outside-press"]);
+    expect(region.getAttribute("aria-expanded")).toBe("false");
+  } finally {
+    view.unmount();
+  }
+});
+
 test("context menu controller opens it at an anchor through the cancelable change path", async () => {
   const controller = createContextMenuController();
   const changes: string[] = [];

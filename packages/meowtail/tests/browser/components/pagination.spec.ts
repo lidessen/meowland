@@ -68,3 +68,48 @@ test("a narrow bar shows the page fact instead of wrapping the numbered pages", 
   await runs.getByRole("button", { name: "Next" }).click();
   await expect(runs.getByText("Page 2 of 23")).toBeVisible();
 });
+
+test("Next stays horizontally anchored while paging across gaps and digit counts", async ({
+  page,
+}) => {
+  await page.goto("/canvas.html?story=pagination");
+  await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+  const runs = page.getByRole("navigation", { name: "Build run pages" });
+  const next = runs.getByRole("button", { name: "Next" });
+  const initial = await next.boundingBox();
+  expect(initial).not.toBeNull();
+
+  // Cross 1-gap -> 2-gap -> 2-digit window -> last-page 2-digit edge.
+  await runs.getByRole("button", { name: "Page 4", exact: true }).click();
+  for (let step = 0; step < 6; step++) {
+    await next.click();
+    const box = await next.boundingBox();
+    expect(Math.abs(box!.x - initial!.x)).toBeLessThanOrEqual(0.5);
+    expect(box!.y).toBe(initial!.y);
+  }
+  await runs.getByRole("button", { name: "Page 23", exact: true }).click();
+  const last = await next.boundingBox();
+  expect(Math.abs(last!.x - initial!.x)).toBeLessThanOrEqual(0.5);
+  expect(last!.y).toBe(initial!.y);
+});
+
+test("a very narrow bar hides button text visually while keeping accessible names and one row", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 240, height: 800 });
+  await page.goto("/canvas.html?story=pagination");
+  await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+  const runs = page.getByRole("navigation", { name: "Build run pages" });
+  await expect(runs.getByRole("list")).toBeHidden();
+  await expect(runs.getByText("Page 1 of 23")).toBeVisible();
+
+  const previous = runs.getByRole("button", { name: "Previous" });
+  const next = runs.getByRole("button", { name: "Next" });
+  const previousBox = await previous.boundingBox();
+  const nextBox = await next.boundingBox();
+  expect(previousBox!.y).toBe(nextBox!.y);
+  expect(previousBox!.width).toBe(36);
+  expect(nextBox!.width).toBe(36);
+  const overflow = await runs.evaluate((node) => node.scrollWidth - node.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+});

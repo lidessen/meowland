@@ -195,7 +195,7 @@ export function Pagination(
       <span>{derived(() => unwrap(labels)?.previous ?? "Previous")}</span>
     </button>,
     known ? (
-      <ul ref={context.parts.list}>
+      <ul ref={context.parts.list} hidden={derived(() => count.value === 0)}>
         {keyed(
           entries,
           (entry) => (entry.kind === "page" ? entry.page : `gap-${entry.side}`),

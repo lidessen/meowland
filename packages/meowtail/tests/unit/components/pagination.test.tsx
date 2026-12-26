@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { auditCSS } from "meowcss";
 import { createRuntime, h } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import {
@@ -7,6 +8,8 @@ import {
   createPaginationController,
   paginationEntries,
 } from "../../../src/index";
+import { standardAuditRules } from "../../../src/theme";
+import { paginationStyles } from "../../../src/theme/components/pagination.styles";
 import { mountComponent } from "./mount";
 
 function runtime() {
@@ -180,4 +183,52 @@ test("pagination shares cancellation, bounds and live copy with its controller",
   expect(controller.setPage(2)).toBe(true);
   unmount();
   expect(controller.setPage(1)).toBe(false);
+});
+
+test("empty page counts hide the list and keep the empty status visible", async () => {
+  const pageCount = signal(0);
+  const mounted = mountComponent(
+    <Pagination page={1} pageCount={pageCount} onPageChange={() => {}} />,
+    runtime(),
+  );
+  const nav = mounted.host.querySelector("nav")!;
+  const list = nav.querySelector<HTMLUListElement>('[data-slot="pagination-list"]')!;
+  const status = nav.querySelector<HTMLSpanElement>('[data-slot="pagination-status"]')!;
+  const previous = nav.querySelector<HTMLButtonElement>('[data-slot="pagination-previous"]')!;
+  const next = nav.querySelector<HTMLButtonElement>('[data-slot="pagination-next"]')!;
+
+  expect(list.hasAttribute("hidden")).toBe(true);
+  expect(list.matches(":empty")).toBe(true);
+  expect(status.textContent).toBe("No pages");
+  expect(previous.getAttribute("aria-disabled")).toBe("true");
+  expect(next.getAttribute("aria-disabled")).toBe("true");
+  expect(previous.hasAttribute("disabled")).toBe(false);
+  expect(next.hasAttribute("disabled")).toBe(false);
+
+  pageCount.value = 3;
+  await Promise.resolve();
+  expect(list.hasAttribute("hidden")).toBe(false);
+  expect(list.querySelectorAll('[data-slot="pagination-page"]').length).toBe(3);
+  expect(status.textContent).toBe("Page 1 of 3");
+
+  pageCount.value = 0;
+  await Promise.resolve();
+  expect(list.hasAttribute("hidden")).toBe(true);
+  expect(list.matches(":empty")).toBe(true);
+  expect(status.textContent).toBe("No pages");
+  mounted.unmount();
+});
+
+test("pagination styles satisfy audit rules and encode stable slot and narrow-bar contracts", () => {
+  expect(auditCSS(paginationStyles, standardAuditRules)).toEqual([]);
+  const text = paginationStyles.text;
+  expect(text).toContain("flex-wrap: nowrap");
+  expect(text).toContain("grid-auto-flow: column");
+  expect(text).toContain("grid-auto-columns: minmax(max-content, 1fr)");
+  expect(text).toContain(":where(:not([hidden]):not(:empty))");
+  expect(text).toContain("[hidden]");
+  expect(text).toContain(":empty");
+  expect(text).toContain("@container meowui-pagination (max-width: 38rem)");
+  expect(text).toContain("@container meowui-pagination (max-width: 20rem)");
+  expect(text).toContain("clip-path: inset(50%)");
 });

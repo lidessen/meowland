@@ -4,27 +4,34 @@ import type { Pagination } from "../../components/pagination";
 import { ui } from "../utilities";
 const pagination = parts<typeof Pagination>("pagination");
 export const paginationStyles = css`
-  /* A container, so a narrow bar trades the numbered pages for the page fact instead of wrapping. */
+  /* A container, so narrower bars trade numbered pages for the page fact and then icon controls. */
   ${pagination.root} {
     container: meowui-pagination / inline-size;
     box-sizing: border-box;
     width: 100%;
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     gap: ${uiTokens.space.group};
     min-width: 0;
     ${ui.text.body}
   }
+  /* Equal tracks sized to the widest entry (always pageCount) keep Next stationary while paging. */
   ${pagination.list} {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(max-content, 1fr);
     align-items: center;
     gap: 4px;
     min-width: 0;
     margin: 0;
     padding: 0;
+    overflow-x: auto;
     list-style: none;
+  }
+  ${pagination.list}[hidden],
+  ${pagination.list}:empty {
+    display: none;
   }
   ${pagination.item} {
     display: contents;
@@ -56,6 +63,19 @@ export const paginationStyles = css`
       opacity: 0.4;
     }
   }
+  ${pagination.previous}, ${pagination.next} {
+    position: relative;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  /* Keep 1–2 digit pages square while giving wider totals room without shifting neighbors. */
+  ${pagination.page} {
+    width: 100%;
+    padding: 0 6px;
+    &:focus-visible {
+      outline-offset: -2px;
+    }
+  }
   ${pagination.previous} svg,
   ${pagination.next} svg {
     width: ${uiTokens.icon.size};
@@ -77,25 +97,51 @@ export const paginationStyles = css`
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: ${uiTokens.control.small};
+    min-width: ${uiTokens.control.regular};
     min-height: ${uiTokens.control.regular};
     color: ${uiTokens.ink.tertiary};
   }
   ${pagination.status} {
+    min-width: 0;
     padding-inline: ${uiTokens.space.group};
     color: ${uiTokens.ink.secondary};
     font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
   }
-  /* With a known total the numbered pages carry the position; the fact stands in when they do not fit. */
-  ${pagination.list} + ${pagination.status} {
+  /* With a non-empty list the numbered pages carry the position; empty or narrow bars show the fact. */
+  ${pagination.list}:where(:not([hidden]):not(:empty)) + ${pagination.status} {
     display: none;
   }
-  @container meowui-pagination (max-width: 32rem) {
+  @container meowui-pagination (max-width: 38rem) {
     ${pagination.list} {
       display: none;
     }
     ${pagination.list} + ${pagination.status} {
-      display: inline;
+      display: block;
+    }
+    ${pagination.status} {
+      flex: 1 1 auto;
+      padding-inline: 0;
+      text-align: center;
+    }
+  }
+  @container meowui-pagination (max-width: 20rem) {
+    ${pagination.previous}, ${pagination.next} {
+      width: ${uiTokens.control.regular};
+      padding: 0;
+      gap: 0;
+    }
+    ${pagination.previous} > span,
+    ${pagination.next} > span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
     }
   }
   ${pagination.root}[aria-busy="true"] {

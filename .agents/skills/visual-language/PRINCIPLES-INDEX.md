@@ -19,7 +19,7 @@
 | 相邻三态反例 | 选中、焦点、悬停、三个相连按键、防碰撞 | [方向与控件](references/styles-and-controls.md#三真实反例剖析相邻选中--焦点--悬停挤作三个相连按键) | 当前技能（参考） |
 | 视图导航 vs 分段选择 | Tabs、Segmented、tablist、radiogroup、时间窗 | [方向与控件](references/styles-and-controls.md#四视图导航tabsvs-分段互斥选择segmented-control) | 当前技能（参考） |
 | 易混淆对照组与假差异 | 并排、同值隔离、交换复验、滑杆反例、假通过、跨族复验 | [方向与控件](references/styles-and-controls.md#五易混淆对照组先并排再排除假差异) | 当前技能（参考） |
-| 选择类控件的确认后果 | 已提交值、草稿、候选高亮、显示标签、提交键、取消、重新打开、真实提交、combobox | [方向与控件](references/styles-and-controls.md#六选择自动完成与可编辑建议已提交值草稿与候选高亮) | 当前技能（参考） |
+| 选择类控件的确认后果 | 已提交值、草稿、候选高亮、显示标签、提交键、取消、重新打开、真实提交、combobox、键盘与鼠标交替、指针静止、End、方向键、同色高亮、真实鼠标移动、父级展开路径 | [方向与控件](references/styles-and-controls.md#六选择自动完成与可编辑建议已提交值草稿与候选高亮)、[键盘与鼠标交替时的确认目标](references/styles-and-controls.md#键盘与鼠标交替时的确认目标) | 当前技能（参考） |
 | 五类常见控件族 | 按钮、输入、选择器、开关、Tabs | [方向与控件](references/styles-and-controls.md#七核心控件族辨析按钮--输入--选择器--开关--tabs) | 当前技能（参考） |
 | 单一目标的焦点归属 | 单选行、圆点、整行说明、重复焦点环、原生输入、整行容器、目标数、选中标记、双线焦点环、嵌套独立控件 | [方向与控件 § 单一目标的焦点归属](references/styles-and-controls.md#单一目标的焦点归属)、[场景推演与验证 § 操作状态要成组试](references/scenarios-and-validation.md#操作状态要成组试) | 当前技能（参考） |
 | 常见组合与交互面 | 表格、弹层、工具栏、Agent 动态报表 | [方向与控件](references/styles-and-controls.md#八常见组合与交互面表格--弹层--工具栏--agent-动态报表) | 当前技能（参考） |

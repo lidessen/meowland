@@ -353,7 +353,9 @@ test("on a 360px viewport, filtering and clearing reset horizontal scroll while 
   await expect(runs).toBeHidden();
   expect(await scroller.evaluate((el) => el.scrollLeft)).toBe(0);
   const scrollerBox = await scroller.boundingBox();
-  const build11Box = await page.getByRole("cell", { name: "Nightly build #11" }).boundingBox();
+  const build11Box = await page
+    .getByRole("cell", { name: "Nightly build #11", exact: true })
+    .boundingBox();
   expect(scrollerBox).not.toBeNull();
   expect(build11Box).not.toBeNull();
   expect(build11Box!.x).toBeGreaterThanOrEqual(scrollerBox!.x - 1);

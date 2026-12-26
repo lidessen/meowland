@@ -643,16 +643,24 @@ test("menu styles paint submenu chevrons, distinct open/focus states, and per-le
   );
   expect(css).toContain(":dir(rtl)::after { transform: scaleX(-1); }");
   expect(css).toMatch(/\[data-slot="menu-shortcut"\][^{]*::after \{ margin-inline-start: 0; \}/);
-  // Open parent rows keep subtle feedback; keyboard focus stands out with active fill and inset ring.
+  // Open parent rows keep subtle feedback; keyboard focus uses accent/danger fills without an outline.
   expect(css).toContain(
     '[aria-haspopup="menu"]:is([data-open], [aria-expanded="true"]):not(:disabled, [aria-disabled="true"]):not(:focus-visible) { background: var(--ui-state-hover); }',
   );
   expect(css).toContain(
-    ':focus-visible:not(:disabled, [aria-disabled="true"]) { background: var(--ui-state-active); outline:2px solid var(--ui-state-focus);outline-offset:-2px; }',
+    ':focus-visible:not(:disabled, [aria-disabled="true"]) { background: var(--ui-accent-selected); outline: none; }',
   );
-  // Hovering a focused danger row must not clobber its danger background.
   expect(css).toContain(
-    ':focus-visible:hover:not(:disabled, [aria-disabled="true"]):not([data-danger="true"])',
+    '[data-danger="true"]:focus-visible:not(:disabled, [aria-disabled="true"]) { background: color-mix(in srgb, var(--ui-status-danger) 17%, transparent); }',
+  );
+  // Hovering a focused row must not override its focus accent or danger fill.
+  expect(css).not.toContain(":focus-visible:hover");
+  // Hovering another row while keyboard focus is inside the menu uses lighter feedback without overriding open parent triggers.
+  expect(css).toContain(
+    ':has(:where([data-slot="menu-item"],[data-meowcss-part~="menu-item"]):where(:scope,*):focus-visible:not(:disabled, [aria-disabled="true"])) :where([data-slot="menu-item"],[data-meowcss-part~="menu-item"]):where(:scope,*):hover:not(:disabled, [aria-disabled="true"]):not(:focus-visible, [aria-haspopup="menu"]:is([data-open], [aria-expanded="true"])) { background: color-mix(in srgb, var(--ui-state-hover) 50%, transparent); }',
+  );
+  expect(css).toContain(
+    '[data-danger="true"]:hover:not(:disabled, [aria-disabled="true"]):not(:focus-visible) { background: color-mix(in srgb, var(--ui-status-danger) 5%, transparent); }',
   );
   // Forced colors preserve submenu arrows, open parent vs focus distinction, and readable disabled state.
   expect(css).toContain("background-color: CanvasText;");
@@ -661,6 +669,6 @@ test("menu styles paint submenu chevrons, distinct open/focus states, and per-le
     '[aria-haspopup="menu"]:is([data-open], [aria-expanded="true"]):not(:disabled, [aria-disabled="true"]):not(:focus-visible) { outline: 1px solid CanvasText; outline-offset: -1px; }',
   );
   expect(css).toContain(
-    ':focus-visible:not(:disabled, [aria-disabled="true"]) { outline-color: Highlight; }',
+    ':focus-visible:not(:disabled, [aria-disabled="true"]) { outline: 2px solid Highlight; outline-offset: -2px; }',
   );
 });

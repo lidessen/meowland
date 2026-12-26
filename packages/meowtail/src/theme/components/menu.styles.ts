@@ -2,7 +2,6 @@ import { css, parts } from "meowcss/meowjsx";
 
 import { selectorForPart } from "../selectors";
 import { uiTokens } from "../tokens";
-import { ui } from "../utilities";
 import type { Menu } from "../../components/menu";
 
 const menuPartRefs = parts<typeof Menu>("menu");
@@ -72,10 +71,10 @@ export const menuStyles = css`
   ${openSubmenu}${enabled}:not(:focus-visible) {
     background: ${uiTokens.state.hover};
   }
-  /* Keyboard-active row stays clearly distinct from hover and an open parent path. */
+  /* Keyboard-active row highlights with the selection accent and no outline in standard mode. */
   ${menuPartRefs.item}:focus-visible${enabled} {
-    background: ${uiTokens.state.active};
-    ${ui.focus.inset}
+    background: ${uiTokens.accent.selected};
+    outline: none;
   }
   ${menuPartRefs.item}${disabled} {
     opacity: 0.4;
@@ -85,7 +84,7 @@ export const menuStyles = css`
     color: ${uiTokens.status.danger};
   }
   ${menuPartRefs.item}[data-danger="true"]:focus-visible${enabled} {
-    background: color-mix(in srgb, ${uiTokens.status.danger} 14%, transparent);
+    background: color-mix(in srgb, ${uiTokens.status.danger} 17%, transparent);
   }
   /* Trailing chevron on real submenu triggers only; mirrors in RTL and skips custom chevrons. */
   ${submenuArrow}::after {
@@ -155,14 +154,18 @@ export const menuStyles = css`
     ${menuPartRefs.item}:hover${enabled}:not(:focus-visible) {
       background: ${uiTokens.state.hover};
     }
-    ${menuPartRefs.item}:focus-visible:hover${enabled}:not([data-danger="true"]) {
-      background: color-mix(in srgb, ${uiTokens.state.active}, ${uiTokens.ink.primary} 4%);
+    /* Keep pointer feedback subtle when another row in the menu holds keyboard focus. */
+    ${menuPartRefs.content}:has(${item}:focus-visible${enabled}) ${menuPartRefs.item}:hover${enabled}:not(:focus-visible, [aria-haspopup="menu"]:is([data-open], [aria-expanded="true"])) {
+      background: color-mix(in srgb, ${uiTokens.state.hover} 50%, transparent);
     }
     ${submenuArrow}:hover${enabled}:not(:focus-visible)::after {
       background-color: ${uiTokens.ink.secondary};
     }
     ${menuPartRefs.item}[data-danger="true"]:hover${enabled}:not(:focus-visible) {
       background: color-mix(in srgb, ${uiTokens.status.danger} 10%, transparent);
+    }
+    ${menuPartRefs.content}:has(${item}:focus-visible${enabled}) ${menuPartRefs.item}[data-danger="true"]:hover${enabled}:not(:focus-visible) {
+      background: color-mix(in srgb, ${uiTokens.status.danger} 5%, transparent);
     }
   }
   @media (forced-colors: active) {
@@ -182,7 +185,8 @@ export const menuStyles = css`
       outline-offset: -1px;
     }
     ${menuPartRefs.item}:focus-visible${enabled} {
-      outline-color: Highlight;
+      outline: 2px solid Highlight;
+      outline-offset: -2px;
     }
   }
   @media (prefers-reduced-motion: reduce) {

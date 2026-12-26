@@ -2,9 +2,14 @@
 
 After building, run `bun scripts/size-budget.ts` to check the gzip budgets for every public
 Meowtail entry, two minimal consumers (`consumer:Button` and `consumer:Button+core theme`), and
-four type-checked, runtime-tested consumer fixture files under
+six type-checked, runtime-tested consumer fixture files under
 `packages/meowtail/tests/fixtures/size-budget/`:
 
+- `consumer:form-groups` (`form-groups.tsx`): the same settings form page as `consumer:form`,
+  assembled with `layoutStyleGroup`, `cardStyleGroup`, and `formStyleGroup` only.
+- `consumer:dashboard-groups` (`dashboard-groups.tsx`): the same product dashboard page as
+  `consumer:dashboard`, assembled with `buttonStyleGroup`, `cardStyleGroup`,
+  `pageShellStyleGroup`, `statusStyleGroup`, and `dataDisplayStyleGroup` only.
 - `consumer:form` (`form.tsx`): settings form with `Card`, `Form`, `Fieldset`, `Field`, `Input`,
   `Select`, `Textarea`, `Checkbox`, `Switch`, and `FormActions`.
 - `consumer:dashboard` (`dashboard.tsx`): product dashboard with `PageFrame`, `PageHeader`, `Grid`,
@@ -15,16 +20,40 @@ four type-checked, runtime-tested consumer fixture files under
   `Sidebar`, `Command`/`CommandTrigger`, `SearchInput`, `Menu`, `AppBar`, `Drawer`, `PageFrame`,
   and `ToastRegion`.
 
-Each fixture imports through public package exports, mounts and tears down the full theme and Web
-lifecycle, and is verified by `packages/meowtail/tests/unit/size-budget-consumers.test.ts`. Each
-target is bundled with code splitting. `initial` is what loads with the import; `lazy` is what loads
-only behind a dynamic `import()`, such as syntax grammars and the diagram renderer. Run it with
+Each fixture imports through public package exports, mounts and tears down the theme and Web
+lifecycle, and is verified by `packages/meowtail/tests/unit/size-budget-consumers.test.ts`. The four
+full-theme fixtures use `defineMeowtailTheme`; the two group fixtures use `assembleMeowtailTheme`
+for the static groups their fixed page renders and are verified to match their full-theme
+counterparts. This is a static known-page boundary: the group budgets cover only those exact form
+and dashboard pages and group lists, not arbitrary pages or group combinations. Each target is
+bundled with code splitting. `initial` is what loads with the import; `lazy` is what loads only
+behind a dynamic `import()`, such as syntax grammars and the diagram renderer. Run it with
 `--measure` to print the sizes without enforcing the limits in `packages/meowtail/size-budget.json`,
 or pass `--attribute` (with optional `--entry <name>` and `--top <n>`) to inspect minified,
 un-gzipped per-module attribution. The budget file holds the limits; take current sizes from a
-`--measure` run rather than from this page. The four representative consumer budgets were baselined
-on commit `af7459d9` with Bun 1.5.0 (~2% margin on `initial`; `consumer:agent-session` shares the
-existing `lazy` limit with `meowtail/chat`).
+`--measure` run rather than from this page. The four full-theme consumer budgets were baselined on
+commit `af7459d9` with Bun 1.5.0 (~2% margin on `initial`; `consumer:agent-session` shares the
+existing `lazy` limit with `meowtail/chat`). The two static group fixtures keep the same ~2%
+initial margin with `lazy: 0`.
+
+### Size budget scopes and summary
+
+A normal check run ends with a summary that counts passed and over-budget entries separately for
+package targets (all public entries and assets whose names do not start with `consumer:`) and
+consumer targets (entries whose names start with `consumer:`). For example:
+
+```text
+summary:
+  package: 11 passed, 0 over budget
+  consumer: 8 passed, 0 over budget
+```
+
+Pass `--scope package` or `--scope consumer` (or `--scope=package` / `--scope=consumer`) to check
+only one group for diagnostics. The summary then prints only the selected group, rather than
+reporting the unchecked group as zero. A missing or invalid `--scope` value, an empty selection,
+and an `--entry` that belongs to the other scope are rejected. `--measure`, `--attribute`,
+`--entry` and `--top` keep their existing filtering and output formats, and the budget file still
+has to list exactly every configured target regardless of scope.
 
 The build compacts the CSS inside every `css` template of the emitted JavaScript (comments,
 indentation and spaces beside `{`, `}`, `;` and `,`), so source comments in style files cost

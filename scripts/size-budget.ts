@@ -5,8 +5,10 @@ import meowtail from "../packages/meowtail/package.json";
 import budget from "../packages/meowtail/size-budget.json";
 
 /**
- * Checks the gzip size of each public Meowtail entry, two minimal consumers, and four
+ * Checks the gzip size of each public Meowtail entry, two minimal consumers, and six
  * representative consumer fixture files (`packages/meowtail/tests/fixtures/size-budget/*.tsx`).
+ * The group fixtures assemble static style groups for their known form and dashboard pages; the
+ * other fixtures use the full theme.
  *
  * Each target is bundled for the browser with code splitting, the way an app bundler serves it.
  * `initial` is what loads with the import: the entry chunk and every chunk it imports statically.
@@ -16,6 +18,10 @@ import budget from "../packages/meowtail/size-budget.json";
  * Pass `--attribute` to print an opt-in per-module breakdown from the Bun.build metafile,
  * separating `initial` and `lazy` chunks/modules. Per-module attribution figures are minified,
  * un-gzipped bytes (not gzipped), while the entry totals and budgets remain gzipped bytes.
+ *
+ * Pass `--scope package` or `--scope consumer` to check only one group. Normal check runs end with
+ * a summary that counts passed and over-budget entries separately for package and consumer targets;
+ * when `--scope` is set, the summary reports only the selected group.
  */
 
 const USAGE = `Usage: bun scripts/size-budget.ts [options]
@@ -25,26 +31,33 @@ Options:
   --attribute     Print opt-in initial vs lazy per-module bundle attribution from the metafile.
                   Note: per-module breakdown values are minified, un-gzipped bytes (not gzipped).
                   Entry totals and budgets remain gzipped bytes.
-  --entry <name>  Filter attribution output to a specific entry (repeatable; requires --attribute).
+  --scope <kind>  Check only one group: "package" (public Meowtail entries) or "consumer"
+                  (entries named consumer:*). Accepts --scope=<kind> as well.
+  --entry <name>  Filter attribution output to a specific entry (repeatable; requires --attribute;
+                  must belong to --scope when --scope is given).
   --top <n>       Show the top N modules per initial/lazy section (default: 15; requires --attribute).
   -h, --help      Show this help message.
 `;
 
-interface CliOptions {
+export type Scope = "package" | "consumer";
+
+export interface CliOptions {
   help: boolean;
   measure: boolean;
   attribute: boolean;
   entries: string[];
   top: number;
+  scope: Scope | undefined;
 }
 
-function parseArgs(args: string[]): CliOptions {
+export function parseArgs(args: string[]): CliOptions {
   const options: CliOptions = {
     help: false,
     measure: false,
     attribute: false,
     entries: [],
     top: 15,
+    scope: undefined,
   };
   let hasTop = false;
   for (let i = 0; i < args.length; i++) {
@@ -55,6 +68,13 @@ function parseArgs(args: string[]): CliOptions {
       options.measure = true;
     } else if (arg === "--attribute") {
       options.attribute = true;
+    } else if (arg === "--scope" || arg.startsWith("--scope=")) {
+      const value = arg === "--scope" ? args[++i] : arg.slice("--scope=".length);
+      if (!value || value.startsWith("-"))
+        throw new Error("Missing value for --scope (expected: package or consumer)");
+      if (value !== "package" && value !== "consumer")
+        throw new Error(`Invalid --scope value: ${value} (expected: package or consumer)`);
+      options.scope = value;
     } else if (arg === "--entry") {
       const value = args[++i];
       if (!value || value.startsWith("-")) throw new Error("Missing value for --entry");
@@ -76,26 +96,101 @@ function parseArgs(args: string[]): CliOptions {
   return options;
 }
 
-const root = resolve(import.meta.dir, "..");
-const options = parseArgs(process.argv.slice(2));
-if (options.help) {
-  console.log(USAGE);
-  process.exit(0);
+export function scopeOfEntry(name: string): Scope {
+  return name.startsWith("consumer:") ? "consumer" : "package";
 }
-const { measure, attribute } = options;
+
+export function selectTargets<T extends readonly [string, ...unknown[]]>(
+  targets: readonly T[],
+  options: Pick<CliOptions, "scope" | "entries">,
+): T[] {
+  const known = new Set(targets.map(([name]) => name));
+  const unknown = options.entries.filter((name) => !known.has(name));
+  if (unknown.length)
+    throw new Error(
+      `Unknown entry for --entry: ${unknown.join(", ")} (available: ${[...known].join(", ")})`,
+    );
+  if (options.scope) {
+    const mismatched = options.entries.filter((name) => scopeOfEntry(name) !== options.scope);
+    if (mismatched.length)
+      throw new Error(
+        `--entry ${mismatched.map((name) => `"${name}"`).join(", ")} is outside --scope ${options.scope}`,
+      );
+  }
+  const requested = new Set(options.entries);
+  const selected = targets.filter(
+    ([name]) =>
+      (!options.scope || scopeOfEntry(name) === options.scope) &&
+      (requested.size === 0 || requested.has(name)),
+  );
+  if (selected.length === 0) {
+    const filters = [
+      options.scope ? `--scope ${options.scope}` : "",
+      options.entries.length > 0 ? `--entry ${options.entries.join(", ")}` : "",
+    ].filter(Boolean);
+    throw new Error(`Empty selection${filters.length ? ` for ${filters.join(" ")}` : ""}`);
+  }
+  return selected;
+}
+
+export type Limit = { initial: number; lazy?: number };
+
+export interface EntrySizes {
+  initial: number;
+  lazy: number;
+}
+
+export function isOverBudget(sizes: EntrySizes, limit: Limit): boolean {
+  return sizes.initial > limit.initial || sizes.lazy > (limit.lazy ?? 0);
+}
+
+export function formatMeasureLine(name: string, sizes: EntrySizes): string {
+  return `${name} initial ${sizes.initial} lazy ${sizes.lazy}`;
+}
+
+export function formatCheckLine(name: string, sizes: EntrySizes, limit: Limit): string {
+  return (
+    `${name} initial ${sizes.initial} / ${limit.initial}` +
+    (limit.lazy === undefined && sizes.lazy === 0
+      ? ""
+      : `, lazy ${sizes.lazy} / ${limit.lazy ?? 0}`) +
+    ` gzip bytes${isOverBudget(sizes, limit) ? "  OVER BUDGET" : ""}`
+  );
+}
+
+export type ScopeCounts = Record<Scope, { passed: number; failed: number }>;
+
+export interface CheckOutcome {
+  name: string;
+  overBudget: boolean;
+}
+
+export function summarizeOutcomes(outcomes: readonly CheckOutcome[]): ScopeCounts {
+  const counts: ScopeCounts = {
+    package: { passed: 0, failed: 0 },
+    consumer: { passed: 0, failed: 0 },
+  };
+  for (const outcome of outcomes) {
+    const bucket = counts[scopeOfEntry(outcome.name)];
+    if (outcome.overBudget) bucket.failed++;
+    else bucket.passed++;
+  }
+  return counts;
+}
+
+export function formatSummary(counts: ScopeCounts, scope?: Scope): string {
+  const scopes: readonly Scope[] = scope ? [scope] : ["package", "consumer"];
+  return [
+    "summary:",
+    ...scopes.map(
+      (kind) => `  ${kind}: ${counts[kind].passed} passed, ${counts[kind].failed} over budget`,
+    ),
+  ].join("\n");
+}
+
+const root = resolve(import.meta.dir, "..");
 const resolveFrom = (specifier: string) => JSON.stringify(Bun.resolveSync(specifier, root));
 
-/** Small apps whose cost a reader can compare with their own. */
-const consumers: Record<string, string> = {
-  "consumer:Button": `export { Button } from ${resolveFrom("meowtail")};`,
-  "consumer:Button+core theme": [
-    `export { Button } from ${resolveFrom("meowtail")};`,
-    `export { render } from ${resolveFrom("meowjsx/web")};`,
-    `import { defineMeowtailTheme } from ${resolveFrom("meowtail/theme")};`,
-    `export const theme = defineMeowtailTheme();`,
-    `export { applyTheme, mountStyles } from ${resolveFrom("meowcss/web")};`,
-  ].join("\n"),
-};
 /** Type-checked, runtime-tested consumer fixture files using public package imports. */
 const consumerFixtures: Record<string, string> = {
   "consumer:form-groups": resolve(
@@ -123,29 +218,42 @@ type TargetInput =
   | { kind: "json" }
   | { kind: "inline"; source: string }
   | { kind: "file"; path: string };
-const targets: [name: string, input: TargetInput][] = [
-  ...Object.keys(meowtail.exports).map((entry): [string, TargetInput] => {
-    const name = entry === "." ? "meowtail" : `meowtail${entry.slice(1)}`;
-    return [
-      name,
-      name.endsWith(".json")
-        ? { kind: "json" }
-        : { kind: "inline", source: `export * from ${resolveFrom(name)};` },
-    ];
-  }),
-  ...Object.entries(consumers).map(([name, source]): [string, TargetInput] => [
-    name,
-    { kind: "inline", source },
-  ]),
-  ...Object.entries(consumerFixtures).map(([name, path]): [string, TargetInput] => [
-    name,
-    { kind: "file", path },
-  ]),
-];
+export type SizeTarget = [name: string, input: TargetInput];
 
-type Limit = { initial: number; lazy?: number };
-const limits: Record<string, Limit> = budget.gzipBytes;
-if (!measure) {
+function buildTargets(): SizeTarget[] {
+  /** Small apps whose cost a reader can compare with their own. */
+  const consumers: Record<string, string> = {
+    "consumer:Button": `export { Button } from ${resolveFrom("meowtail")};`,
+    "consumer:Button+core theme": [
+      `export { Button } from ${resolveFrom("meowtail")};`,
+      `export { render } from ${resolveFrom("meowjsx/web")};`,
+      `import { defineMeowtailTheme } from ${resolveFrom("meowtail/theme")};`,
+      `export const theme = defineMeowtailTheme();`,
+      `export { applyTheme, mountStyles } from ${resolveFrom("meowcss/web")};`,
+    ].join("\n"),
+  };
+  return [
+    ...Object.keys(meowtail.exports).map((entry): SizeTarget => {
+      const name = entry === "." ? "meowtail" : `meowtail${entry.slice(1)}`;
+      return [
+        name,
+        name.endsWith(".json")
+          ? { kind: "json" }
+          : { kind: "inline", source: `export * from ${resolveFrom(name)};` },
+      ];
+    }),
+    ...Object.entries(consumers).map(([name, source]): SizeTarget => [
+      name,
+      { kind: "inline", source },
+    ]),
+    ...Object.entries(consumerFixtures).map(([name, path]): SizeTarget => [
+      name,
+      { kind: "file", path },
+    ]),
+  ];
+}
+
+function validateBudgets(targets: readonly SizeTarget[], limits: Record<string, Limit>): void {
   const names = targets.map(([name]) => name);
   const missing = names.filter((name) => !Number.isSafeInteger(limits[name]?.initial));
   const stale = Object.keys(limits).filter((name) => !names.includes(name));
@@ -154,20 +262,6 @@ if (!measure) {
       `Size budget must list exactly the public entries and consumers (missing: ${missing.join(", ") || "none"}; stale: ${stale.join(", ") || "none"})`,
     );
 }
-
-const selectedTargets =
-  options.entries.length === 0
-    ? targets
-    : (() => {
-        const known = new Set(targets.map(([name]) => name));
-        const unknown = options.entries.filter((name) => !known.has(name));
-        if (unknown.length)
-          throw new Error(
-            `Unknown entry for --entry: ${unknown.join(", ")} (available: ${[...known].join(", ")})`,
-          );
-        const requested = new Set(options.entries);
-        return targets.filter(([name]) => requested.has(name));
-      })();
 
 interface BucketAttribution {
   chunks: number;
@@ -295,42 +389,52 @@ function printBucket(label: "initial" | "lazy", bucket: BucketAttribution, top: 
   }
 }
 
-for (const [name, input] of selectedTargets) {
-  let rawJsonBytes: number | undefined;
-  const sizes: { initial: number; lazy: number; attribution?: BundleAttribution } =
-    input.kind === "json"
-      ? await (async () => {
-          const bytes = await Bun.file(Bun.resolveSync(name, root)).arrayBuffer();
-          rawJsonBytes = bytes.byteLength;
-          return { initial: gzip(bytes), lazy: 0 };
-        })()
-      : await bundleSizes(input, attribute);
-  if (measure) {
-    console.log(`${name} initial ${sizes.initial} lazy ${sizes.lazy}`);
-  } else {
-    const limit = limits[name]!;
-    const over =
-      sizes.initial > limit.initial || sizes.lazy > (limit.lazy ?? 0) ? "  OVER BUDGET" : "";
-    console.log(
-      `${name} initial ${sizes.initial} / ${limit.initial}` +
-        (limit.lazy === undefined && sizes.lazy === 0
-          ? ""
-          : `, lazy ${sizes.lazy} / ${limit.lazy ?? 0}`) +
-        ` gzip bytes${over}`,
-    );
-    if (over) process.exitCode = 1;
+async function main(): Promise<void> {
+  const options = parseArgs(process.argv.slice(2));
+  if (options.help) {
+    console.log(USAGE);
+    return;
   }
-  if (attribute) {
-    if (sizes.attribution) {
-      console.log(
-        "  attribution (minified, un-gzipped bytes; entry totals above are gzipped bytes):",
-      );
-      printBucket("initial", sizes.attribution.initial, options.top);
-      printBucket("lazy", sizes.attribution.lazy, options.top);
-    } else if (rawJsonBytes !== undefined) {
-      console.log(
-        `  attribution: single JSON asset (${rawJsonBytes} raw un-gzipped bytes; no module graph; entry total above is gzipped bytes)`,
-      );
+  const { measure, attribute } = options;
+  const targets = buildTargets();
+  const limits: Record<string, Limit> = budget.gzipBytes;
+  if (!measure) validateBudgets(targets, limits);
+  const selectedTargets = selectTargets(targets, options);
+  const outcomes: CheckOutcome[] = [];
+  for (const [name, input] of selectedTargets) {
+    let rawJsonBytes: number | undefined;
+    const sizes: { initial: number; lazy: number; attribution?: BundleAttribution } =
+      input.kind === "json"
+        ? await (async () => {
+            const bytes = await Bun.file(Bun.resolveSync(name, root)).arrayBuffer();
+            rawJsonBytes = bytes.byteLength;
+            return { initial: gzip(bytes), lazy: 0 };
+          })()
+        : await bundleSizes(input, attribute);
+    if (measure) {
+      console.log(formatMeasureLine(name, sizes));
+    } else {
+      const limit = limits[name]!;
+      const overBudget = isOverBudget(sizes, limit);
+      console.log(formatCheckLine(name, sizes, limit));
+      outcomes.push({ name, overBudget });
+      if (overBudget) process.exitCode = 1;
+    }
+    if (attribute) {
+      if (sizes.attribution) {
+        console.log(
+          "  attribution (minified, un-gzipped bytes; entry totals above are gzipped bytes):",
+        );
+        printBucket("initial", sizes.attribution.initial, options.top);
+        printBucket("lazy", sizes.attribution.lazy, options.top);
+      } else if (rawJsonBytes !== undefined) {
+        console.log(
+          `  attribution: single JSON asset (${rawJsonBytes} raw un-gzipped bytes; no module graph; entry total above is gzipped bytes)`,
+        );
+      }
     }
   }
+  if (!measure) console.log(formatSummary(summarizeOutcomes(outcomes), options.scope));
 }
+
+if (import.meta.main) await main();

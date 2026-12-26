@@ -37,6 +37,20 @@ test("only a confirmed available choice participates in native form validation",
   await expect.poll(status).toEqual({ valid: false, value: null, has: false });
 });
 
+test("pressing the trigger twice opens then closes the list", async ({ page }) => {
+  await page.goto("/canvas.html?story=combobox");
+  await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+  const input = page.getByRole("combobox", { name: "Environment" });
+  const trigger = page.getByRole("button", { name: "Show environment options" });
+  const listbox = page.getByRole("listbox");
+  await trigger.click();
+  await expect(input).toHaveAttribute("aria-expanded", "true");
+  await expect(listbox).toBeVisible();
+  await trigger.click();
+  await expect(input).toHaveAttribute("aria-expanded", "false");
+  await expect(listbox).toBeHidden();
+});
+
 test("shifted selection keys extend the text selection in the editable input", async ({ page }) => {
   await page.goto("/canvas.html?story=combobox");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");

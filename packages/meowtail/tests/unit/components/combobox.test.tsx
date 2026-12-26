@@ -802,6 +802,47 @@ test("late-loaded items sync initial draft when untouched without overwriting a 
   }
 });
 
+test("pressing the trigger while open closes once without a dismiss attempt", async () => {
+  const changes: boolean[] = [];
+  const attempts: string[] = [];
+  const view = mount(
+    <Combobox
+      id="trigger-close"
+      items={items}
+      onOpenChange={(next) => changes.push(next)}
+      onDismissAttempt={(attempt) => attempts.push(attempt.reason)}
+    >
+      <ComboboxInput />
+      <ComboboxTrigger />
+      <ComboboxContent>
+        <ComboboxList />
+      </ComboboxContent>
+    </Combobox>,
+  );
+  try {
+    const input = view.root.querySelector<HTMLInputElement>('[role="combobox"]')!;
+    const trigger = view.root.querySelector<HTMLButtonElement>("button")!;
+    const win = input.ownerDocument.defaultView!;
+    const press = () => {
+      trigger.dispatchEvent(
+        new win.PointerEvent("pointerdown", { bubbles: true }) as unknown as Event,
+      );
+      trigger.click();
+    };
+    press();
+    await Promise.resolve();
+    expect(input.getAttribute("aria-expanded")).toBe("true");
+    expect(changes).toEqual([true]);
+    press();
+    await Promise.resolve();
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+    expect(changes).toEqual([true, false]);
+    expect(attempts).toEqual([]);
+  } finally {
+    await view.unmount();
+  }
+});
+
 test("reopen after Escape preserves @keyboardFrom Autocomplete contract and draft", async () => {
   const controller = createComboboxController();
   const view = mount(

@@ -109,6 +109,17 @@ test("nested menus enter and return by keyboard, close the chain on selection, a
   await expect(page.getByRole("menu")).toHaveCount(0);
 });
 
+test("pressing the root trigger closes the whole nested menu", async ({ page }) => {
+  await page.goto("/canvas.html?story=menu-nested");
+  await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+  const trigger = page.getByRole("button", { name: "Format actions", exact: true });
+  await trigger.click();
+  await page.getByRole("menuitem", { name: "Export format", exact: true }).click();
+  await expect(page.getByRole("menuitem", { name: "Markdown", exact: true })).toBeVisible();
+  await trigger.click();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+});
+
 test("Menu skips disabled actions, supports typeahead and returns focus after Escape and selection", async ({
   page,
 }) => {

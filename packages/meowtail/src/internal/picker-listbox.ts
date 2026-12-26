@@ -156,6 +156,7 @@ export function createSuggestionPicker<TItem extends PickerItemRecord, TValue>(
   );
   let alive = true;
   let tabClosing = false;
+  const triggers = new Set<HTMLElement>();
   const session = createPopupSession<
     SuggestionOpenReason,
     {
@@ -271,6 +272,10 @@ export function createSuggestionPicker<TItem extends PickerItemRecord, TValue>(
   const popup = createPopup({
     getOpen: () => isOpen.value,
     anchor: config.getInput,
+    isInside: (path) => {
+      for (const trigger of triggers) if (path.includes(trigger)) return true;
+      return false;
+    },
     requestClose: (reason, event) => {
       if (reason === "focus-out" && tabClosing) {
         tabClosing = false;
@@ -329,9 +334,16 @@ export function createSuggestionPicker<TItem extends PickerItemRecord, TValue>(
       popup.configure(settings);
       return popup.attach(element);
     },
+    triggerRef(element: HTMLElement) {
+      triggers.add(element);
+      return () => {
+        triggers.delete(element);
+      };
+    },
     focus,
     dispose() {
       alive = false;
+      triggers.clear();
       offOpen();
       offAvailability();
       offItems();
@@ -353,6 +365,7 @@ export function suggestionTriggerBindings(
     };
     input: HTMLInputElement | null;
     requestOpen(open: boolean, reason: "trigger-press", event?: Event): boolean;
+    triggerRef(element: HTMLElement): () => void;
   },
   ref: Props["ref"],
   children: Child | undefined,
@@ -384,6 +397,7 @@ export function suggestionTriggerBindings(
     },
     ref: [
       composePartRef(scope.parts.trigger),
+      scope.triggerRef,
       ref,
       ...(shortcut ? [(element: HTMLElement) => registerPopupShortcut(element, shortcut)] : []),
     ],

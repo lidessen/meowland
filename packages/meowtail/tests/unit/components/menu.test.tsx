@@ -153,6 +153,50 @@ test("nested menu arrows stay with the active surface and close to its trigger",
   }
 });
 
+test("pressing the root trigger while a submenu is open closes the whole tree", async () => {
+  const view = mountComponent(
+    <Menu>
+      <MenuTrigger id="root-trigger">Actions</MenuTrigger>
+      <MenuContent id="root-menu">
+        <MenuSub>
+          <MenuSubTrigger id="sub-trigger">Export</MenuSubTrigger>
+          <MenuSubContent id="sub-menu">
+            <MenuItem id="plain">Plain text</MenuItem>
+          </MenuSubContent>
+        </MenuSub>
+      </MenuContent>
+    </Menu>,
+    createRuntime(),
+    { popover: true },
+  );
+  try {
+    const document = view.host.ownerDocument;
+    const win = document.defaultView!;
+    const trigger = document.getElementById("root-trigger")!;
+    const subTrigger = document.getElementById("sub-trigger")!;
+    const rootContent = document.getElementById("root-menu")!;
+    const subContent = document.getElementById("sub-menu")!;
+    const press = (target: Element) => {
+      target.dispatchEvent(
+        new win.PointerEvent("pointerdown", { bubbles: true }) as unknown as Event,
+      );
+      (target as HTMLElement).click();
+    };
+    press(trigger);
+    await Promise.resolve();
+    press(subTrigger);
+    await Promise.resolve();
+    expect(rootContent.matches(":popover-open")).toBe(true);
+    expect(subContent.matches(":popover-open")).toBe(true);
+    press(trigger);
+    await Promise.resolve();
+    expect(rootContent.matches(":popover-open")).toBe(false);
+    expect(subContent.matches(":popover-open")).toBe(false);
+  } finally {
+    view.unmount();
+  }
+});
+
 test("an approved agent item press keeps its source through both menu closures", async () => {
   const events: string[] = [];
   let approved = false;

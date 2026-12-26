@@ -208,9 +208,15 @@ export function Menu(
     },
     configure: (settings) => popup.configure(settings),
   };
+  let rootScope: MenuScope = scope;
+  while (rootScope.parent) rootScope = rootScope.parent;
   const popup = createPopup({
     getOpen: () => state.value,
     anchor: () => scope.trigger ?? scope.root,
+    isInside: (path) => {
+      const trigger = rootScope === scope ? null : rootScope.trigger;
+      return !!trigger && path.includes(trigger);
+    },
     requestClose(reason, event) {
       if (reason === "outside-press" && parent) {
         let insideAncestor = false;

@@ -21,6 +21,8 @@ export interface PopupEngineOptions {
   requestClose(reason: "escape-key" | "outside-press" | "focus-out", event: Event): boolean | void;
   onKeyDown?(event: KeyboardEvent): void;
   anchor(): HTMLElement | null;
+  /** Extra nodes that count as inside for dismissal, such as a separate trigger part. */
+  isInside?(path: EventTarget[]): boolean;
   positionAnchor?: PopupAnchor;
   side?: "top" | "bottom" | "left" | "right";
   align?: "start" | "center" | "end";
@@ -291,6 +293,7 @@ export function createPopupEngine(
     };
     const outside = (event: PointerEvent) => {
       const anchor = options.anchor();
+      const path = event.composedPath();
       const bounds = element.getBoundingClientRect();
       const backdrop =
         isDialog &&
@@ -305,8 +308,9 @@ export function createPopupEngine(
         topmost() &&
         (backdrop ||
           (!isDialog &&
-            !event.composedPath().includes(element) &&
-            (!anchor || !event.composedPath().includes(anchor))))
+            !path.includes(element) &&
+            (!anchor || !path.includes(anchor)) &&
+            !options.isInside?.(path)))
       ) {
         dismissedEvents.add(event);
         // A native modal backdrop cannot transfer focus to the inert page beneath it.
@@ -356,7 +360,8 @@ export function createPopupEngine(
         !isDialog &&
         topmost() &&
         !path.includes(element) &&
-        (!anchor || !path.includes(anchor))
+        (!anchor || !path.includes(anchor)) &&
+        !options.isInside?.(path)
       ) {
         restore = false;
         if (options.requestClose("focus-out", event) === false) restore = true;

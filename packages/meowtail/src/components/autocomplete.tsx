@@ -169,6 +169,7 @@ interface Scope {
   activeId(): string | undefined;
   idForKey(value: string): string;
   register(value: string, element: HTMLElement): () => void;
+  triggerRef(element: HTMLElement): () => void;
   attach(element: HTMLElement, settings: Partial<PopupEngineOptions>): () => void;
 }
 interface ItemScope {

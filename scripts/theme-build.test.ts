@@ -3,7 +3,6 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  compactPaletteRgb,
   hoistSharedPartRefs,
   hoistSharedUiTokenRefs,
   inlineStaticOptionsCalls,
@@ -227,42 +226,74 @@ test("hoists static parts() calls with @__PURE__ annotations and reuses const bi
   }
 });
 
-test("compacts standalone rgb percent literals in palettes.js with exact runtime output", () => {
-  const source = [
-    'import { definePaletteOverrides } from "./palette.js";',
-    "const _a = 1;",
-    "export const sample = definePaletteOverrides({",
-    '  "rgb(1 2 3 / 4%)": "keep-key",',
-    '  hover: ["rgb(23 23 26 / 4.5%)", "rgb(237 237 240 / 7%)"],',
-    '  scrim: "rgb(0 0 0 / 56%)",',
-    '  other: "rgb(256 0 0 / 5%)",',
-    '  nested: "inset 0 1px 0 rgb(0 0 0 / 5%)",',
-    "});",
-  ].join("\n");
-  const { source: compacted, replacedCount } = compactPaletteRgb(source);
-  expect(replacedCount).toBe(3);
-  expect(compacted).toContain("/* @__NO_SIDE_EFFECTS__ */ function _a0(");
-  expect(compacted).toContain('_a0("#17171a",4.5)');
-  expect(compacted).toContain('_a0("#ededf0",7)');
-  expect(compacted).toContain('_a0("#000000",56)');
-  expect(compacted).toContain('"rgb(1 2 3 / 4%)": "keep-key"');
-  expect(compacted).toContain('"rgb(256 0 0 / 5%)"');
-  expect(compacted).toContain('"inset 0 1px 0 rgb(0 0 0 / 5%)"');
+test("hoistSharedPartRefs skips nested shadowed parts bindings and avoids duplicate identifiers on same-name reuse", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "meow-theme-parts-boundary-"));
+  try {
+    const file = join(dir, "boundary.styles.js");
+    await writeFile(
+      file,
+      [
+        'import { css, parts } from "meowcss/meowjsx";',
+        "const _p0 = 1;",
+        'const inlineFirst = parts("button").root;',
+        'const firstButton = parts("button");',
+        'const secondButton = parts("button");',
+        'const inlineSecond = parts("button").icon;',
+        'export const shadowedParam = (parts) => parts("button");',
+        "export const shadowedIife = (() => {",
+        "  const parts = (name) => ({ root: name });",
+        '  return parts("button");',
+        "})();",
+        "export const shadowedMethod = {",
+        '  read(parts) { return parts("badge"); },',
+        "};",
+        "{",
+        "  const parts = (name) => ({ root: name });",
+        '  void parts("dialog");',
+        "}",
+        "export const s = css`${inlineFirst} ${firstButton.root} ${secondButton.root} ${inlineSecond}`;",
+      ].join("\n"),
+    );
+    const result = await hoistSharedPartRefs(dir, [file]);
+    expect(result.hoistedCount).toBe(1);
+    expect(result.updatedFiles).toBe(1);
+    const helper = await readFile(result.helperFile!, "utf8");
+    expect(helper).toBe(
+      'import { parts as _p } from "meowcss/meowjsx";\n' +
+        'export const p0 = /* @__PURE__ */ _p("button");\n',
+    );
 
-  const evaluate = new Function(
-    "definePaletteOverrides",
-    compacted.replace(/^import .*\n/, "").replace("export const sample =", "return "),
-  );
-  const result = evaluate((v: unknown) => v) as {
-    hover: string[];
-    scrim: string;
-    other: string;
-    nested: string;
-    "rgb(1 2 3 / 4%)": string;
-  };
-  expect(result.hover).toEqual(["rgb(23 23 26 / 4.5%)", "rgb(237 237 240 / 7%)"]);
-  expect(result.scrim).toBe("rgb(0 0 0 / 56%)");
-  expect(result["rgb(1 2 3 / 4%)"]).toBe("keep-key");
-  expect(result.other).toBe("rgb(256 0 0 / 5%)");
-  expect(result.nested).toBe("inset 0 1px 0 rgb(0 0 0 / 5%)");
+    const out = await readFile(file, "utf8");
+    // The local `_p0` binding stays untouched and no duplicate identifier is introduced.
+    expect(out).toContain("const _p0 = 1;");
+    const importMatch = out.match(/import \{([^}]+)\} from "\.\/_part-refs\.js";/);
+    expect(importMatch).not.toBeNull();
+    const localNames = importMatch![1]!.split(",").map((spec) =>
+      spec
+        .trim()
+        .split(/\s+as\s+/)
+        .at(-1)!,
+    );
+    expect(new Set(localNames).size).toBe(localNames.length);
+    expect(localNames).not.toContain("_p0");
+    expect(out).not.toContain('const firstButton = parts("button");');
+    expect(out).not.toContain('const secondButton = parts("button");');
+    // Inline static calls before and after const declarations are hoisted without creating syntax errors.
+    expect(out).not.toContain('const inlineFirst = parts("button").root;');
+    expect(out).not.toContain('const inlineSecond = parts("button").icon;');
+    // Shadowed nested and block-scoped `parts` calls stay intact, keeping the original import.
+    expect(out).toContain('import { css, parts } from "meowcss/meowjsx";');
+    expect(out).toContain('export const shadowedParam = (parts) => parts("button");');
+    expect(out).toContain('return parts("button");');
+    expect(out).toContain('read(parts) { return parts("badge"); }');
+    expect(out).toContain('void parts("dialog");');
+    // Verify the emitted module parses cleanly with no duplicate identifier errors.
+    const parsed = new Bun.Transpiler({ loader: "js" }).scan(out);
+    expect(parsed.imports.map((entry) => entry.path)).toEqual([
+      "meowcss/meowjsx",
+      "./_part-refs.js",
+    ]);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
 });

@@ -69,7 +69,7 @@ test("a narrow bar shows the page fact instead of wrapping the numbered pages", 
   await expect(runs.getByText("Page 2 of 23")).toBeVisible();
 });
 
-test("Next stays horizontally anchored while paging across gaps and digit counts", async ({
+test("Next stays horizontally anchored under fixed-coordinate clicks across gaps and digit counts", async ({
   page,
 }) => {
   await page.goto("/canvas.html?story=pagination");
@@ -78,11 +78,16 @@ test("Next stays horizontally anchored while paging across gaps and digit counts
   const next = runs.getByRole("button", { name: "Next" });
   const initial = await next.boundingBox();
   expect(initial).not.toBeNull();
+  const pointerX = initial!.x + 4;
+  const pointerY = initial!.y + initial!.height / 2;
 
-  // Cross 1-gap -> 2-gap -> 2-digit window -> last-page 2-digit edge.
+  // Cross 1-gap -> 2-gap -> 2-digit window using the same pointer coordinates.
   await runs.getByRole("button", { name: "Page 4", exact: true }).click();
-  for (let step = 0; step < 6; step++) {
-    await next.click();
+  for (let expected = 5; expected <= 10; expected++) {
+    await page.mouse.click(pointerX, pointerY);
+    await expect(
+      runs.getByRole("button", { name: `Page ${expected}`, exact: true }),
+    ).toHaveAttribute("aria-current", "page");
     const box = await next.boundingBox();
     expect(Math.abs(box!.x - initial!.x)).toBeLessThanOrEqual(0.5);
     expect(box!.y).toBe(initial!.y);
@@ -93,10 +98,25 @@ test("Next stays horizontally anchored while paging across gaps and digit counts
   expect(last!.y).toBe(initial!.y);
 });
 
-test("a very narrow bar hides button text visually while keeping accessible names and one row", async ({
+test("a 600px bar still shows numbered pages for 23 pages without wrapping Next", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 240, height: 800 });
+  await page.setViewportSize({ width: 600, height: 800 });
+  await page.goto("/canvas.html?story=pagination");
+  await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+  const runs = page.getByRole("navigation", { name: "Build run pages" });
+  await expect(runs.getByRole("list")).toBeVisible();
+  const previousBox = await runs.getByRole("button", { name: "Previous" }).boundingBox();
+  const nextBox = await runs.getByRole("button", { name: "Next" }).boundingBox();
+  expect(previousBox!.y).toBe(nextBox!.y);
+  const overflow = await runs.evaluate((node) => node.scrollWidth - node.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+});
+
+test("a 340px bar hides button text visually while keeping accessible names and one row", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 340, height: 800 });
   await page.goto("/canvas.html?story=pagination");
   await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
   const runs = page.getByRole("navigation", { name: "Build run pages" });
@@ -112,4 +132,23 @@ test("a very narrow bar hides button text visually while keeping accessible name
   expect(nextBox!.width).toBe(36);
   const overflow = await runs.evaluate((node) => node.scrollWidth - node.clientWidth);
   expect(overflow).toBeLessThanOrEqual(1);
+});
+
+test("unknown-total status reserves a stable centered slot at wide width", async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 800 });
+  await page.goto("/canvas.html?story=pagination");
+  await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+  const activity = page.getByRole("navigation", { name: "Activity pages" });
+  const status = activity.locator('[data-slot="pagination-status"]');
+  const metrics = await status.evaluate((node) => {
+    const style = getComputedStyle(node);
+    return {
+      minWidth: parseFloat(style.minWidth),
+      textAlign: style.textAlign,
+      width: node.getBoundingClientRect().width,
+    };
+  });
+  expect(metrics.minWidth).toBeGreaterThan(0);
+  expect(metrics.textAlign).toBe("center");
+  expect(metrics.width).toBeGreaterThanOrEqual(metrics.minWidth);
 });

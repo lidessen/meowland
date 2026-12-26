@@ -219,16 +219,48 @@ test("empty page counts hide the list and keep the empty status visible", async 
   mounted.unmount();
 });
 
+test("unknown total updates cleanly across digit boundaries without mounting a list", async () => {
+  const page = signal(99);
+  const calls: number[] = [];
+  const mounted = mountComponent(
+    <Pagination
+      page={page}
+      hasNext
+      onPageChange={(next) => {
+        calls.push(next);
+        page.value = next;
+      }}
+    />,
+    runtime(),
+  );
+  const nav = mounted.host.querySelector("nav")!;
+  const status = nav.querySelector<HTMLSpanElement>('[data-slot="pagination-status"]')!;
+  const next = nav.querySelector<HTMLButtonElement>('[data-slot="pagination-next"]')!;
+
+  expect(nav.querySelector('[data-slot="pagination-list"]')).toBeNull();
+  expect(status.textContent).toBe("Page 99");
+  next.click();
+  await Promise.resolve();
+  expect(status.textContent).toBe("Page 100");
+  next.click();
+  await Promise.resolve();
+  expect(status.textContent).toBe("Page 101");
+  expect(calls).toEqual([100, 101]);
+  mounted.unmount();
+});
+
 test("pagination styles satisfy audit rules and encode stable slot and narrow-bar contracts", () => {
   expect(auditCSS(paginationStyles, standardAuditRules)).toEqual([]);
   const text = paginationStyles.text;
   expect(text).toContain("flex-wrap: nowrap");
   expect(text).toContain("grid-auto-flow: column");
   expect(text).toContain("grid-auto-columns: minmax(max-content, 1fr)");
+  expect(text).toContain("min-width: 12ch");
+  expect(text).toContain("text-align: center");
   expect(text).toContain(":where(:not([hidden]):not(:empty))");
   expect(text).toContain("[hidden]");
   expect(text).toContain(":empty");
-  expect(text).toContain("@container meowui-pagination (max-width: 38rem)");
-  expect(text).toContain("@container meowui-pagination (max-width: 20rem)");
+  expect(text).toContain("@container meowui-pagination (max-width: 32rem)");
+  expect(text).toContain("@container meowui-pagination (max-width: 24rem)");
   expect(text).toContain("clip-path: inset(50%)");
 });

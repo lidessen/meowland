@@ -102,17 +102,19 @@ export const paginationStyles = css`
     color: ${uiTokens.ink.tertiary};
   }
   ${pagination.status} {
-    min-width: 0;
+    box-sizing: border-box;
+    min-width: 12ch;
     padding-inline: ${uiTokens.space.group};
     color: ${uiTokens.ink.secondary};
     font-variant-numeric: tabular-nums;
+    text-align: center;
     overflow-wrap: anywhere;
   }
   /* With a non-empty list the numbered pages carry the position; empty or narrow bars show the fact. */
   ${pagination.list}:where(:not([hidden]):not(:empty)) + ${pagination.status} {
     display: none;
   }
-  @container meowui-pagination (max-width: 38rem) {
+  @container meowui-pagination (max-width: 32rem) {
     ${pagination.list} {
       display: none;
     }
@@ -121,11 +123,11 @@ export const paginationStyles = css`
     }
     ${pagination.status} {
       flex: 1 1 auto;
+      min-width: 0;
       padding-inline: 0;
-      text-align: center;
     }
   }
-  @container meowui-pagination (max-width: 20rem) {
+  @container meowui-pagination (max-width: 24rem) {
     ${pagination.previous}, ${pagination.next} {
       width: ${uiTokens.control.regular};
       padding: 0;

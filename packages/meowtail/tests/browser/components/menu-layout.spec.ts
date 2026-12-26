@@ -24,14 +24,14 @@ async function expectInsideViewport(menu: Locator, viewportWidth: number) {
   await expect(menu).toHaveAttribute("data-side", /^(top|bottom|left|right)$/);
   await expect
     .poll(() =>
-      menu.evaluate((node) => {
+      menu.evaluate((node, viewportWidth) => {
         const rect = node.getBoundingClientRect();
         return {
           inViewport: rect.x >= -0.5 && rect.right <= viewportWidth + 0.5,
           readableWidth: rect.width >= 144,
           noHorizontalOverflow: node.scrollWidth <= node.clientWidth + 1,
         };
-      }),
+      }, viewportWidth),
     )
     .toEqual({ inViewport: true, readableWidth: true, noHorizontalOverflow: true });
 }

@@ -95,7 +95,9 @@ for (const width of [320, 360]) {
     expect(leafBox.width).toBeGreaterThanOrEqual(120);
     expect(leafBox.height).toBeLessThanOrEqual(48);
     await leaf.click();
-    await expect(page.getByRole("status").filter({ hasText: "Selected Plain text." })).toBeVisible();
+    await expect(
+      page.getByRole("status").filter({ hasText: "Selected Plain text." }),
+    ).toBeVisible();
   });
 
   test(`long-label nested menus stay inside the ${width}px viewport without overflow`, async ({

@@ -667,33 +667,74 @@ export interface MenuSubProps {
 export function MenuSub({ children }: MenuSubProps) {
   const parent = useMenuScope();
   let close: ReturnType<typeof setTimeout> | undefined;
+  let openedByHover = false;
+  const clearClose = () => {
+    clearTimeout(close);
+    close = undefined;
+  };
+  const ownTrigger = (branch: HTMLElement) => {
+    const trigger = branch.querySelector<HTMLElement>('[aria-haspopup="menu"]');
+    return trigger && !trigger.matches(':disabled, [aria-disabled="true"]') ? trigger : null;
+  };
   const open = signal(false);
   return (
     <div
-      ref={[composePartRef(parent.parts.branch), () => () => clearTimeout(close)]}
+      ref={[
+        composePartRef(parent.parts.branch),
+        (node: HTMLElement) => {
+          const pinOnArrowRight = (event: KeyboardEvent) => {
+            if (
+              !open.value ||
+              event.key !== "ArrowRight" ||
+              event.isComposing ||
+              event.altKey ||
+              event.ctrlKey ||
+              event.metaKey
+            )
+              return;
+            if (ownTrigger(node)?.contains(event.target as Node | null)) {
+              clearClose();
+              openedByHover = false;
+            }
+          };
+          node.addEventListener("keydown", pinOnArrowRight, true);
+          return () => {
+            node.removeEventListener("keydown", pinOnArrowRight, true);
+            clearClose();
+          };
+        },
+      ]}
       onPointerEnter={(event: PointerEvent) => {
-        const trigger = (event.currentTarget as HTMLElement).querySelector<HTMLElement>(
-          '[aria-haspopup="menu"]',
-        );
-        if (
-          event.pointerType !== "touch" &&
-          trigger &&
-          !trigger.matches(':disabled, [aria-disabled="true"]')
-        ) {
-          clearTimeout(close);
+        if (event.pointerType === "touch") return;
+        if (!ownTrigger(event.currentTarget as HTMLElement)) return;
+        clearClose();
+        if (!open.value) {
+          openedByHover = true;
           open.value = true;
         }
       }}
-      onPointerLeave={() => {
-        clearTimeout(close);
+      onPointerLeave={(event: PointerEvent) => {
+        if (event.pointerType === "touch" || !openedByHover) return;
+        clearClose();
         close = setTimeout(() => {
+          close = undefined;
+          openedByHover = false;
           open.value = false;
         }, 180);
+      }}
+      onClick={(event: MouseEvent) => {
+        if (event.defaultPrevented) return;
+        const trigger = ownTrigger(event.currentTarget as HTMLElement);
+        if (!trigger?.contains(event.target as Node | null)) return;
+        clearClose();
+        openedByHover = false;
       }}
     >
       <Menu
         open={open}
         onOpenChange={(value) => {
+          clearClose();
+          openedByHover = false;
           open.value = value;
         }}
       >

@@ -60,6 +60,7 @@ export const checkboxSwitchStyles = css`
       grid-column: 1;
       inset-block-start: calc((${uiTokens.type.line.bodyCompact} - 14px) / 2);
       inset-inline-start: 1px;
+      box-sizing: border-box;
       width: 14px;
       height: 14px;
       pointer-events: none;

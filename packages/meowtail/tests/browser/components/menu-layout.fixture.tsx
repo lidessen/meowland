@@ -4,7 +4,6 @@ import { createWebRenderer } from "meowjsx/web";
 import { themeAttributes } from "meowcss";
 import {
   Button,
-  Icon,
   Menu,
   MenuContent,
   MenuIcon,
@@ -16,6 +15,7 @@ import {
   MenuSubTrigger,
   MenuTrigger,
 } from "../../../src/components";
+import { Icon } from "../../../src/icons";
 import { createMeowtail } from "../../../src/registry/factory";
 import { defineMeowtailTheme, standardOptions } from "../../../src/theme";
 

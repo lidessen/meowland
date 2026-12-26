@@ -63,6 +63,14 @@
       "initial": 147000,
       "lazy": 183000
     },
+    "consumer:json-full": {
+      "initial": 147300,
+      "lazy": 183000
+    },
+    "consumer:json-controls": {
+      "initial": 77800,
+      "lazy": 0
+    },
     "consumer:desktop": {
       "initial": 100500
     }

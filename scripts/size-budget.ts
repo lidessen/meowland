@@ -113,6 +113,11 @@ const consumerFixtures: Record<string, string> = {
     "packages/meowtail/tests/fixtures/size-budget/agent-session.tsx",
   ),
   "consumer:desktop": resolve(root, "packages/meowtail/tests/fixtures/size-budget/desktop.tsx"),
+  "consumer:json-full": resolve(root, "packages/meowtail/tests/fixtures/size-budget/json-full.ts"),
+  "consumer:json-controls": resolve(
+    root,
+    "packages/meowtail/tests/fixtures/size-budget/json-controls.ts",
+  ),
 };
 type TargetInput =
   | { kind: "json" }

@@ -2,7 +2,7 @@
 
 After building, run `bun scripts/size-budget.ts` to check the gzip budgets for every public
 Meowtail entry, two minimal consumers (`consumer:Button` and `consumer:Button+core theme`), and
-six type-checked, runtime-tested consumer fixture files under
+eight type-checked, runtime-tested consumer fixture files under
 `packages/meowtail/tests/fixtures/size-budget/`:
 
 - `consumer:form-groups` (`form-groups.tsx`): the same settings form page as `consumer:form`,
@@ -19,12 +19,20 @@ six type-checked, runtime-tested consumer fixture files under
 - `consumer:desktop` (`desktop.tsx`): desktop shell with `WindowTitleBar`, `SidebarProvider`,
   `Sidebar`, `Command`/`CommandTrigger`, `SearchInput`, `Menu`, `AppBar`, `Drawer`, `PageFrame`,
   and `ToastRegion`.
+- `consumer:json-full` (`json-full.ts`): the full `meowtail/json` catalog (`AssistantView`,
+  `Button`, `Input`, and `Stack`) mounted through the shared JSON filter panel.
+- `consumer:json-controls` (`json-controls.ts`): the controls-only catalog (`Button`, `Input`,
+  and `Stack`) mounted through the same shared JSON filter panel.
 
 Each fixture imports through public package exports, mounts and tears down the theme and Web
-lifecycle, and is verified by `packages/meowtail/tests/unit/size-budget-consumers.test.ts`. The four
-full-theme fixtures use `defineMeowtailTheme`; the two group fixtures use `assembleMeowtailTheme`
-for the static groups their fixed page renders and are verified to match their full-theme
-counterparts. This is a static known-page boundary: the group budgets cover only those exact form
+lifecycle, and is verified by unit tests: the six earlier fixtures by
+`packages/meowtail/tests/unit/size-budget-consumers.test.ts` and the two JSON fixtures by
+`packages/meowtail/tests/unit/json-controls.test.ts`. The two JSON fixtures share the same
+`defineMeowtailTheme({ families: [chatStyles] })` theme so their measured difference isolates the
+catalog and bundle difference rather than the theme. See `packages/meowtail/JSON.md` for the two
+catalogs and their finite component sets. The six full-theme fixtures use `defineMeowtailTheme`;
+the two group fixtures use `assembleMeowtailTheme` for the static groups their fixed page renders
+and are verified to match their full-theme counterparts. This is a static known-page boundary: the group budgets cover only those exact form
 and dashboard pages and group lists, not arbitrary pages or group combinations. Each target is
 bundled with code splitting. `initial` is what loads with the import; `lazy` is what loads only
 behind a dynamic `import()`, such as syntax grammars and the diagram renderer. Run it with
@@ -34,19 +42,25 @@ un-gzipped per-module attribution. The budget file holds the limits; take curren
 `--measure` run rather than from this page. The four full-theme consumer budgets were baselined on
 commit `af7459d9` with Bun 1.5.0 (~2% margin on `initial`; `consumer:agent-session` shares the
 existing `lazy` limit with `meowtail/chat`). The two static group fixtures keep the same ~2%
-initial margin with `lazy: 0`.
+initial margin with `lazy: 0`. `consumer:json-full` reuses the `183000` lazy budget shared with
+`meowtail/chat` and `meowtail/json`; `consumer:json-controls` has no lazy chunk and keeps
+`lazy: 0`. Existing thresholds are unchanged.
 
 ### Size budget scopes and summary
 
 A normal check run ends with a summary that counts passed and over-budget entries separately for
 package targets (all public entries and assets whose names do not start with `consumer:`) and
-consumer targets (entries whose names start with `consumer:`). For example:
+consumer targets (entries whose names start with `consumer:`). There are currently 11 package
+targets and 10 consumer targets (2 minimal consumers and 8 fixture targets). For example, with
+placeholder counts:
 
 ```text
 summary:
-  package: 11 passed, 0 over budget
-  consumer: 8 passed, 0 over budget
+  package: <passed> passed, <over-budget> over budget
+  consumer: <passed> passed, <over-budget> over budget
 ```
+
+The numbers above are placeholders for whatever the current run reports, not a recorded result.
 
 Pass `--scope package` or `--scope consumer` (or `--scope=package` / `--scope=consumer`) to check
 only one group for diagnostics. The summary then prints only the selected group, rather than

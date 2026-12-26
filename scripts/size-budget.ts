@@ -5,8 +5,9 @@ import meowtail from "../packages/meowtail/package.json";
 import budget from "../packages/meowtail/size-budget.json";
 
 /**
- * Checks the gzip size of each public Meowtail entry, two minimal consumers, and six
- * representative consumer fixture files (`packages/meowtail/tests/fixtures/size-budget/*.tsx`).
+ * Checks the gzip size of each public Meowtail entry, two minimal consumers, and eight
+ * representative consumer fixture files
+ * (`packages/meowtail/tests/fixtures/size-budget/*.{ts,tsx}`).
  * The group fixtures assemble static style groups for their known form and dashboard pages; the
  * other fixtures use the full theme.
  *

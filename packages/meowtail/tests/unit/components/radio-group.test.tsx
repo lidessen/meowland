@@ -20,7 +20,18 @@ import {
 } from "../../../src/components/segmented-control";
 import { auditCSS } from "meowcss";
 import { radioGroupStyles } from "../../../src/theme/components/radio-group.styles";
-import { standardAuditRules, uiTokens } from "../../../src/theme";
+import {
+  doodleUiTokenValues,
+  irisUiTokenValues,
+  journalUiTokenValues,
+  meowUiTokenValues,
+  ottrUiTokenValues,
+  pineUiTokenValues,
+  standardAuditRules,
+  standardUiTokenValues,
+  uiTokens,
+  type UiTokenValues,
+} from "../../../src/theme";
 import { mountComponent } from "./mount";
 
 test("radio group preserves native form semantics and wires composed item text in SSR", () => {
@@ -596,29 +607,154 @@ test("space activation keeps the keyboard source until its native click", async 
   view.unmount();
 });
 
-test("radio group styles align with checkbox/switch family tokens, first-line rhythm, focus, disabled, and media rules", () => {
+test("radio group paints a 14px ring and 6px knockout dot inside the 16px grid cell with theme contrast", () => {
   const css = radioGroupStyles.text;
+  const compact = css.replace(/\s+/g, " ");
   expect(auditCSS(radioGroupStyles, standardAuditRules)).toEqual([]);
-  // Align native dot accent with Checkbox and Switch across themes (including Ottr, Doodle, and Pine).
-  expect(css).toContain(`accent-color: ${uiTokens.action.primary}`);
-  expect(css).not.toContain(`accent-color: ${uiTokens.ink.primary}`);
+  // Native radio paint is hidden so browsers do not render gray unchecked fills or harsh white rings.
+  expect(css).not.toContain("accent-color");
+  expect(css).toContain("opacity: 0;");
   // Match Checkbox/Switch first-line box instead of hardcoded 4px margin against varying line.reading heights.
   expect(css).toContain(`calc((${uiTokens.type.line.bodyCompact} - 16px) / 2)`);
+  expect(css).toContain(`calc((${uiTokens.type.line.bodyCompact} - 14px) / 2)`);
+  expect(css).toContain(`calc((${uiTokens.type.line.bodyCompact} - 6px) / 2)`);
   expect(css).not.toContain("margin: 4px 0 0");
   expect(css).toContain(`line-height: ${uiTokens.type.line.bodyCompact}`);
-  // Keep cursor consistent, RTL-safe inline padding, and focus ring painted above sibling rows.
+  // Stack hidden input and pseudo-element indicator in cell (1, 1), anchored to the first line.
+  expect(css).toContain("grid-row: 1;");
+  expect(css).toContain("grid-column: 1;");
+  expect(css).toContain("grid-column: 2;");
+  expect(css).toContain("justify-self: center;");
+  expect(css).toContain("align-self: start;");
+  expect(css).toContain("box-sizing: border-box;");
+  expect(css).toContain("width: 16px;");
+  expect(css).toContain("height: 16px;");
+  expect(css).toContain("width: 14px;");
+  expect(css).toContain("height: 14px;");
+  expect(css).toContain("width: 6px;");
+  expect(css).toContain("height: 6px;");
+  expect(css).toContain("border-radius: 50%;");
+  expect(css).toContain("corner-shape: round;");
+  expect(compact).toContain(
+    `border: ${uiTokens.line.width} solid color-mix(in srgb, ${uiTokens.ink.primary} 45%, transparent);`,
+  );
+  expect(css).toContain("background-color: transparent;");
+  expect(css).toContain(`border-color: ${uiTokens.accent.base};`);
+  expect(css).toContain(`background-color: ${uiTokens.accent.base};`);
+  expect(css).toContain(`background-color: ${uiTokens.surface.knockout};`);
+  // Keep full-row selected styling, cursor consistency, RTL-safe inline padding, and pointer-modality focus ring.
+  expect(css).toContain(`border-color: ${uiTokens.accent.line};`);
+  expect(css).toContain(`background: ${uiTokens.accent.selected};`);
   expect(css).toContain("cursor: inherit");
   expect(css).toContain("padding-inline: 8px 12px");
+  expect(css).toContain('[data-meowtail-focus-modality="pointer"]');
   expect(css).toContain("z-index: 1");
-  // Scope hover feedback, dim disabled descriptions, and distinguish disabled+checked rows.
+  // Scope hover feedback (without double-tinting the unchecked circle interior), dim disabled chrome, and keep checked+disabled distinct.
   expect(css).toContain("@media (hover: hover)");
+  expect(compact).toContain(`color-mix(in srgb, ${uiTokens.ink.primary} 55%, transparent);`);
+  expect(compact).toContain(
+    `border-color: color-mix(in srgb, ${uiTokens.accent.base} 85%, ${uiTokens.ink.primary});`,
+  );
+  expect(compact).toMatch(/input:disabled[\s\S]*::before\s*\{[^}]*opacity:\s*0\.55;/);
   expect(css).toMatch(/input:checked:disabled[\s\S]*surface-fill/);
   expect(css).toMatch(/input:disabled[\s\S]*radio-group-item-description[\s\S]*ink-tertiary/);
-  // Honor coarse-pointer target height, reduced motion, and forced colors.
+  // Honor coarse-pointer target height, reduced motion on row and indicator, and forced colors native fallback.
   expect(css).toContain("@media (pointer: coarse)");
   expect(css).toContain(`min-height: ${uiTokens.control.large}`);
-  expect(css).toContain("@media (prefers-reduced-motion: reduce)");
-  expect(css).toContain("@media (forced-colors: active)");
-  expect(css).toContain("border-color: Highlight");
-  expect(css).toContain("color: GrayText");
+  expect(css).toMatch(
+    /@media \(prefers-reduced-motion: reduce\)[\s\S]*::before[\s\S]*::after[\s\S]*transition: none;/,
+  );
+  expect(css).toMatch(
+    /@media \(forced-colors: active\)[\s\S]*content: none;[\s\S]*opacity: 1;[\s\S]*border-color: Highlight;[\s\S]*color: GrayText;/,
+  );
+
+  const parseColor = (value: string): [number, number, number, number] => {
+    const clean = value.trim();
+    if (clean.startsWith("#")) {
+      const hex = clean.slice(1);
+      const full =
+        hex.length === 3
+          ? hex
+              .split("")
+              .map((char) => char + char)
+              .join("")
+          : hex;
+      return [
+        parseInt(full.slice(0, 2), 16),
+        parseInt(full.slice(2, 4), 16),
+        parseInt(full.slice(4, 6), 16),
+        1,
+      ];
+    }
+    const rgb = clean.match(/rgb\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+)(%)?)?\s*\)/);
+    if (!rgb) throw new Error(`Unsupported color token: ${clean}`);
+    return [
+      Number(rgb[1]),
+      Number(rgb[2]),
+      Number(rgb[3]),
+      rgb[4] === undefined ? 1 : rgb[5] ? Number(rgb[4]) / 100 : Number(rgb[4]),
+    ];
+  };
+  const over = (
+    fg: [number, number, number, number],
+    bg: [number, number, number, number],
+  ): [number, number, number, number] => [
+    fg[0] * fg[3] + bg[0] * (1 - fg[3]),
+    fg[1] * fg[3] + bg[1] * (1 - fg[3]),
+    fg[2] * fg[3] + bg[2] * (1 - fg[3]),
+    1,
+  ];
+  const luminance = (rgb: [number, number, number, number]) => {
+    const channel = (value: number) => {
+      const s = value / 255;
+      return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    };
+    return 0.2126 * channel(rgb[0]) + 0.7152 * channel(rgb[1]) + 0.0722 * channel(rgb[2]);
+  };
+  const contrast = (a: [number, number, number, number], b: [number, number, number, number]) => {
+    const l1 = luminance(a);
+    const l2 = luminance(b);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  };
+  const pick = (value: string | readonly [string, string], index: number) =>
+    typeof value === "string" ? value : value[index]!;
+  const themes: Record<string, UiTokenValues> = {
+    standard: standardUiTokenValues,
+    journal: journalUiTokenValues,
+    meow: meowUiTokenValues,
+    ottr: ottrUiTokenValues,
+    doodle: doodleUiTokenValues,
+    pine: pineUiTokenValues,
+    iris: irisUiTokenValues,
+  };
+  for (const [name, tokens] of Object.entries(themes)) {
+    for (const index of [0, 1]) {
+      const raised = parseColor(pick(tokens.surface.raised, index));
+      const fill = parseColor(pick(tokens.surface.fill, index));
+      const knockout = parseColor(pick(tokens.surface.knockout, index));
+      const inkTertiary = parseColor(pick(tokens.ink.tertiary, index));
+      const accent = over(parseColor(pick(tokens.accent.base, index)), raised);
+      const selectedRow = over(parseColor(pick(tokens.accent.selected, index)), raised);
+      expect(
+        contrast(knockout, accent),
+        `${name} scheme ${index} radio dot on checked fill`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrast(accent, raised),
+        `${name} scheme ${index} checked radio on raised`,
+      ).toBeGreaterThanOrEqual(3);
+      expect(
+        contrast(accent, selectedRow),
+        `${name} scheme ${index} checked radio on selected row`,
+      ).toBeGreaterThanOrEqual(3);
+      expect(
+        contrast(inkTertiary, raised),
+        `${name} scheme ${index} disabled label on raised`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrast(inkTertiary, fill),
+        `${name} scheme ${index} disabled label on fill`,
+      ).toBeGreaterThanOrEqual(4.5);
+    }
+  }
 });

@@ -32,6 +32,7 @@ export const radioGroupStyles = css`
     gap: 1px;
   }
   ${radioGroupPartRefs.item} {
+    position: relative;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
@@ -49,9 +50,46 @@ export const radioGroupStyles = css`
       background-color ${uiTokens.motion.response} ${uiTokens.motion.ease},
       border-color ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
+  /* The 16px input keeps the hit area and line rhythm; pseudo-elements paint a 14px ring and 6px dot in its grid cell. */
+  ${radioGroupPartRefs.item}::before,
+  ${radioGroupPartRefs.item}::after {
+    content: "";
+    grid-row: 1;
+    grid-column: 1;
+    justify-self: center;
+    align-self: start;
+    box-sizing: border-box;
+    border-radius: 50%;
+    corner-shape: round;
+    pointer-events: none;
+  }
+  ${radioGroupPartRefs.item}::before {
+    width: 14px;
+    height: 14px;
+    margin-block-start: calc((${uiTokens.type.line.bodyCompact} - 14px) / 2);
+    border: ${uiTokens.line.width} solid
+      color-mix(in srgb, ${uiTokens.ink.primary} 45%, transparent);
+    background-color: transparent;
+    transition:
+      background-color ${uiTokens.motion.response} ${uiTokens.motion.ease},
+      border-color ${uiTokens.motion.response} ${uiTokens.motion.ease};
+  }
+  ${radioGroupPartRefs.item}::after {
+    width: 6px;
+    height: 6px;
+    margin-block-start: calc((${uiTokens.type.line.bodyCompact} - 6px) / 2);
+    background-color: ${uiTokens.surface.knockout};
+    opacity: 0;
+    transition: opacity ${uiTokens.motion.instant} ${uiTokens.motion.ease};
+  }
   @media (hover: hover) {
     :where(${radioGroupPartRefs.item}:hover:not([data-readonly], :has(input:disabled))) {
       background: ${uiTokens.state.hover};
+    }
+    :where(
+    ${radioGroupPartRefs.item}:hover:not([data-readonly], :has(input:disabled), :has(input:checked))
+    )::before {
+      border-color: color-mix(in srgb, ${uiTokens.ink.primary} 55%, transparent);
     }
   }
   :where(${radioGroupPartRefs.item}:active:not([data-readonly], :has(input:disabled))) {
@@ -65,8 +103,22 @@ export const radioGroupStyles = css`
     border-color: ${uiTokens.accent.line};
     background: ${uiTokens.accent.selected};
   }
-  :where(${radioGroupPartRefs.item}:has(input:focus-visible)) {
-    position: relative;
+  :where(${radioGroupPartRefs.item}:has(input:checked))::before {
+    border-color: ${uiTokens.accent.base};
+    background-color: ${uiTokens.accent.base};
+  }
+  :where(${radioGroupPartRefs.item}:has(input:checked))::after {
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    :where(
+    ${radioGroupPartRefs.item}:hover:not([data-readonly], :has(input:disabled)):has(input:checked)
+    )::before {
+      border-color: color-mix(in srgb, ${uiTokens.accent.base} 85%, ${uiTokens.ink.primary});
+      background-color: color-mix(in srgb, ${uiTokens.accent.base} 94%, ${uiTokens.ink.primary});
+    }
+  }
+  :where(${radioGroupPartRefs.item}:not(:where([data-meowtail-focus-modality="pointer"] *)):has(input:focus-visible)) {
     z-index: 1;
     ${ui.focus.ring}
   }
@@ -74,21 +126,25 @@ export const radioGroupStyles = css`
     color: ${uiTokens.ink.tertiary};
     cursor: not-allowed;
   }
+  :where(${radioGroupPartRefs.item}:has(input:disabled))::before {
+    opacity: 0.55;
+  }
   :where(${radioGroupPartRefs.item}:has(input:checked:disabled)) {
     border-color: ${uiTokens.line.control};
     background: ${uiTokens.surface.fill};
   }
   ${radioGroupPartRefs.item} > input {
+    grid-row: 1;
+    grid-column: 1;
     width: 16px;
     height: 16px;
     margin: calc((${uiTokens.type.line.bodyCompact} - 16px) / 2) 0 0;
-    accent-color: ${uiTokens.action.primary};
+    opacity: 0;
     cursor: inherit;
   }
-  ${radioGroupPartRefs.item} > input:disabled {
-    opacity: 1;
-  }
   ${radioGroupPartRefs.itemContent} {
+    grid-row: 1;
+    grid-column: 2;
     display: grid;
     gap: 4px;
     min-width: 0;
@@ -113,11 +169,24 @@ export const radioGroupStyles = css`
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    ${radioGroupPartRefs.item} {
+    ${radioGroupPartRefs.item},
+    ${radioGroupPartRefs.item}::before,
+    ${radioGroupPartRefs.item}::after {
       transition: none;
     }
   }
   @media (forced-colors: active) {
+    ${radioGroupPartRefs.item}::before,
+    ${radioGroupPartRefs.item}::after {
+      content: none;
+    }
+    ${radioGroupPartRefs.item} > input {
+      opacity: 1;
+      &:focus-visible {
+        outline: revert;
+        outline-offset: revert;
+      }
+    }
     :where(${radioGroupPartRefs.item}:has(input:checked)) {
       border-color: Highlight;
     }

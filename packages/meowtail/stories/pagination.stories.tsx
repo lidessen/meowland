@@ -1,7 +1,28 @@
 import { h } from "meowjsx";
-import { mapSignal, signal } from "meowjsx/signal";
+import { derived, mapSignal, signal } from "meowjsx/signal";
 import { defineStory } from "meowbook";
-import { Pagination, Table, type TableRow } from "meowtail";
+import {
+  Button,
+  Card,
+  CardContent,
+  Empty,
+  EmptyAction,
+  Inline,
+  LayoutItem,
+  NativeSelect,
+  NativeSelectOption,
+  Pagination,
+  SearchInput,
+  SegmentedControl,
+  SegmentedControlItem,
+  SegmentedControlItemLabel,
+  SegmentedControlLabel,
+  SegmentedControlList,
+  Table,
+  Text,
+  createSearchInputController,
+  type TableRow,
+} from "meowtail";
 import { Note, Specimen, Specimens } from "./specimen";
 
 const pageSize = 5;
@@ -12,12 +33,8 @@ const runs = Array.from({ length: 112 }, (_, index) => ({
   duration: `${4 + (index % 5)} min`,
 }));
 
-function rowsFor(page: number): TableRow[] {
-  return runs.slice((page - 1) * pageSize, page * pageSize).map((run) => ({
-    id: run.id,
-    cells: [run.name, run.result, run.duration],
-  }));
-}
+type ResultFilter = "all" | "Passed" | "Failed";
+type DatasetMode = "loaded" | "empty";
 
 export const PaginationStory = defineStory({
   id: "pagination",
@@ -26,20 +43,76 @@ export const PaginationStory = defineStory({
   groupOrder: 20,
   component: "Pagination",
   description:
-    "Moves through pages of host records. With a known total it shows numbered pages; with an unknown total it shows the page and asks the host whether a later page exists. The host owns the page, loading and the records.",
+    "Moves through pages of host records. The build runs report pairs filtering, distinct empty states, and numbered pages while reserving full-page table height across partial last pages. With an unknown total it shows the page and asks the host whether a later page exists.",
   covers: [
     "Pagination known total",
+    "Pagination filtering and empty states",
     "Pagination unknown total",
     "Pagination busy",
     "Pagination boundaries",
   ],
   render: () => {
+    const dataset = signal<DatasetMode>("loaded");
+    const query = signal("");
+    const resultFilter = signal<ResultFilter>("all");
     const page = signal(1);
-    const pageCount = Math.ceil(runs.length / pageSize);
+    const searchController = createSearchInputController();
+
+    const sourceRuns = derived(() => (dataset.value === "empty" ? [] : runs));
+    const isSourceEmpty = derived(() => sourceRuns.value.length === 0);
+    const hasActiveFilters = derived(
+      () => query.value.trim() !== "" || resultFilter.value !== "all",
+    );
+    const matches = derived(() => {
+      const needle = query.value.trim().toLowerCase();
+      const result = resultFilter.value;
+      return sourceRuns.value.filter(
+        (run) =>
+          (result === "all" || run.result === result) &&
+          (needle === "" ||
+            run.name.toLowerCase().includes(needle) ||
+            run.result.toLowerCase().includes(needle)),
+      );
+    });
+    const emptyKind = derived<"none" | "source" | "filtered">(() => {
+      if (isSourceEmpty.value) return "source";
+      if (matches.value.length === 0) return "filtered";
+      return "none";
+    });
+    const pageCount = derived(() => Math.ceil(matches.value.length / pageSize));
+    const pageRows = derived<TableRow[]>(() =>
+      matches.value.slice((page.value - 1) * pageSize, page.value * pageSize).map((run) => ({
+        id: run.id,
+        cells: [run.name, run.result, run.duration],
+      })),
+    );
+    const rangeSummary = derived(() => {
+      const total = matches.value.length;
+      if (total === 0) return "";
+      const from = (page.value - 1) * pageSize + 1;
+      const to = Math.min(page.value * pageSize, total);
+      const range = from === to ? `${from}` : `${from}–${to}`;
+      if (hasActiveFilters.value) {
+        return `Showing ${range} of ${total} matching ${total === 1 ? "run" : "runs"}.`;
+      }
+      return `Showing ${range} of ${total} runs.`;
+    });
+    const clearFilters = () => {
+      query.value = "";
+      resultFilter.value = "all";
+      page.value = 1;
+      searchController.focus();
+    };
+
     const reservedTableHeight = signal<number | undefined>(undefined);
     let tableRoot: HTMLElement | undefined;
     const measureFullPageHeight = () => {
-      if (!tableRoot || rowsFor(page.value).length !== pageSize) return;
+      if (
+        !tableRoot ||
+        pageRows.value.length !== pageSize ||
+        tableRoot.querySelectorAll("tbody tr").length !== pageSize
+      )
+        return;
       const height = tableRoot.getBoundingClientRect().height;
       if (height > 0 && height !== reservedTableHeight.value) {
         reservedTableHeight.value = height;
@@ -53,51 +126,139 @@ export const PaginationStory = defineStory({
 
     return (
       <Specimens>
-        <Specimen label="Known total" note="A table page with numbered pages beneath it.">
-          <div
-            style={mapSignal(reservedTableHeight, (height) => ({
-              minWidth: 0,
-              minHeight: height === undefined ? undefined : `${height}px`,
-            }))}
-          >
-            <Table
-              aria-label="Build runs"
-              ref={(element: HTMLElement) => {
-                tableRoot = element;
-                const view = element.ownerDocument?.defaultView;
-                const observer = view?.ResizeObserver
-                  ? new view.ResizeObserver(measureFullPageHeight)
-                  : undefined;
-                observer?.observe(element);
-                measureFullPageHeight();
-                return () => {
-                  observer?.disconnect();
-                  if (tableRoot === element) tableRoot = undefined;
-                };
-              }}
-              columns={[
-                { id: "name", header: "Run", width: 200 },
-                { id: "result", header: "Result", width: 120 },
-                { id: "duration", header: "Duration", align: "end", width: 100 },
-              ]}
-              rows={mapSignal(page, rowsFor)}
-            />
-          </div>
+        <Specimen
+          label="Known total"
+          note="A filterable table page with numbered pages beneath it. Changing filters returns to page 1; empty states distinguish no source data from no matches."
+        >
+          <Inline gap="group" align="center" wrap>
+            <LayoutItem grow basis={220}>
+              <SearchInput
+                aria-label="Search build runs"
+                placeholder="Search runs"
+                controller={searchController}
+                value={query}
+                disabled={isSourceEmpty}
+                onValueChange={(next) => {
+                  query.value = next;
+                  page.value = 1;
+                }}
+              />
+            </LayoutItem>
+            <LayoutItem basis={148}>
+              <NativeSelect
+                aria-label="Filter by result"
+                value={resultFilter}
+                disabled={isSourceEmpty}
+                onValueChange={(next) => {
+                  if (next === "all" || next === "Passed" || next === "Failed") {
+                    resultFilter.value = next;
+                    page.value = 1;
+                  }
+                }}
+              >
+                <NativeSelectOption value="all">All results</NativeSelectOption>
+                <NativeSelectOption value="Passed">Passed</NativeSelectOption>
+                <NativeSelectOption value="Failed">Failed</NativeSelectOption>
+              </NativeSelect>
+            </LayoutItem>
+            <Button
+              variant="outline"
+              hidden={derived(() => !hasActiveFilters.value || emptyKind.value !== "none")}
+              onClick={clearFilters}
+            >
+              Clear filters
+            </Button>
+          </Inline>
+          <Card>
+            <CardContent edge="shared">
+              <div
+                style={derived(() => ({
+                  minWidth: 0,
+                  minHeight:
+                    pageCount.value > 1 && reservedTableHeight.value !== undefined
+                      ? `${reservedTableHeight.value}px`
+                      : undefined,
+                }))}
+              >
+                <Table
+                  aria-label="Build runs"
+                  ref={(element: HTMLElement) => {
+                    tableRoot = element;
+                    const view = element.ownerDocument?.defaultView;
+                    const observer = view?.ResizeObserver
+                      ? new view.ResizeObserver(measureFullPageHeight)
+                      : undefined;
+                    observer?.observe(element);
+                    measureFullPageHeight();
+                    return () => {
+                      observer?.disconnect();
+                      if (tableRoot === element) tableRoot = undefined;
+                    };
+                  }}
+                  columns={[
+                    { id: "name", header: "Run", width: 200 },
+                    { id: "result", header: "Result", width: 120 },
+                    { id: "duration", header: "Duration", align: "end", width: 100 },
+                  ]}
+                  rows={pageRows}
+                />
+              </div>
+              <Empty
+                density="compact"
+                role="status"
+                title="No build runs yet"
+                copy="Runs will appear here after the first build completes."
+                hidden={derived(() => emptyKind.value !== "source")}
+              />
+              <Empty
+                density="compact"
+                role="status"
+                title="No matching build runs"
+                copy="No runs match the current search or result filter."
+                hidden={derived(() => emptyKind.value !== "filtered")}
+              >
+                <EmptyAction>
+                  <Button variant="outline" size="small" onClick={clearFilters}>
+                    Clear filters
+                  </Button>
+                </EmptyAction>
+              </Empty>
+            </CardContent>
+          </Card>
           <Pagination
             aria-label="Build run pages"
             page={page}
             pageCount={pageCount}
+            hidden={derived(() => pageCount.value === 0)}
             onPageChange={(next) => {
               page.value = next;
             }}
           />
-          <Note role="status">
-            {mapSignal(page, (value) => {
-              const from = (value - 1) * pageSize + 1;
-              const to = Math.min(value * pageSize, runs.length);
-              return `Showing ${from}–${to} of ${runs.length} runs.`;
-            })}
+          <Note role="status" hidden={derived(() => emptyKind.value !== "none")}>
+            {rangeSummary}
           </Note>
+          <Inline gap="group" align="center" wrap>
+            <Text variant="caption">Source data</Text>
+            <SegmentedControl
+              value={dataset}
+              onValueChange={(next) => {
+                if (next === "loaded" || next === "empty") {
+                  dataset.value = next;
+                  page.value = 1;
+                }
+              }}
+            >
+              <SegmentedControlLabel>Source data</SegmentedControlLabel>
+              <SegmentedControlList>
+                <SegmentedControlItem value="loaded">
+                  <SegmentedControlItemLabel>Loaded</SegmentedControlItemLabel>
+                </SegmentedControlItem>
+                <SegmentedControlItem value="empty">
+                  <SegmentedControlItemLabel>Empty</SegmentedControlItemLabel>
+                </SegmentedControlItem>
+              </SegmentedControlList>
+            </SegmentedControl>
+          </Inline>
         </Specimen>
         <Specimen
           label="Unknown total"

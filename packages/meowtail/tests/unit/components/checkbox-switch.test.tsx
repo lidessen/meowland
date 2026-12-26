@@ -337,8 +337,42 @@ test("checkbox and switch styles keep gap inside label, real switch border, and 
         contrast(inkTertiary, pick(tokens.surface.fill, index)),
         `${name} scheme ${index} disabled label on fill`,
       ).toBeGreaterThanOrEqual(4.5);
+      const checkedFill = pick(tokens.accent.base, index);
+      const mark = pick(tokens.surface.knockout, index);
+      const ground = pick(tokens.surface.raised, index);
+      expect(
+        contrast(mark, checkedFill),
+        `${name} scheme ${index} checkbox mark on checked fill`,
+      ).toBeGreaterThanOrEqual(4.5);
+      expect(
+        contrast(checkedFill, ground),
+        `${name} scheme ${index} checked checkbox on raised`,
+      ).toBeGreaterThanOrEqual(3);
     }
   }
+});
+
+test("checkbox paints a 14px theme-accented silhouette inside the 16px hit box with matching SVG glyphs", () => {
+  const css = checkboxSwitchStyles.text;
+  expect(auditCSS(checkboxSwitchStyles, standardAuditRules)).toEqual([]);
+  expect(css).not.toContain("accent-color");
+  // The input keeps its 16px layout box; the root paints the 14px silhouette in the same grid cell.
+  expect(css).toContain(`inset-block-start: calc((${uiTokens.type.line.bodyCompact} - 14px) / 2);`);
+  expect(css).toContain(`margin: calc((${uiTokens.type.line.bodyCompact} - 16px) / 2) 0;`);
+  expect(css).toContain("width: 14px;");
+  expect(css).toContain("height: 14px;");
+  expect(css).toContain(`border-radius: ${uiTokens.radius.xs};`);
+  expect(css).toContain(`border: ${uiTokens.line.width} solid ${uiTokens.line.control};`);
+  expect(css).toContain(`background-color: ${uiTokens.accent.base};`);
+  expect(css).toContain(`background-color: ${uiTokens.surface.knockout};`);
+  expect(css).toContain(`mask: ${uiTokens.glyph.check} center / 10px 10px no-repeat;`);
+  const stroke = "stroke-width='3' stroke-linecap='round' stroke-linejoin='round'";
+  expect(standardUiTokenValues.glyph.check).toContain(stroke);
+  const dash = css.match(/mask: url\("data:image\/svg\+xml,[^"]*M6 12h12[^"]*"\).*?;/)?.[0] ?? "";
+  expect(dash).toContain(stroke);
+  expect(css).toMatch(/outline:\s*2px solid var\(--ui-state-focus\)/);
+  expect(css).toMatch(/forced-colors: active\)\s*\{[\s\S]*content: none;[\s\S]*opacity: 1;/);
+  expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{[\s\S]*?transition: none;/);
 });
 
 test.each([

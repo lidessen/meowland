@@ -5,7 +5,10 @@ import type { Checkbox } from "../../components/checkbox";
 import type { Switch } from "../../components/switch";
 import { ui } from "../utilities";
 const checkboxPartRefs = parts<typeof Checkbox>("checkbox");
+const checkboxInput = checkboxPartRefs.input;
 const switchPartRefs = parts<typeof Switch>("switch");
+/* The indeterminate dash matches the check glyph's slender round-cap stroke. */
+const checkboxDashGlyph = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12h12'/%3E%3C/svg%3E")`;
 export const checkboxSwitchStyles = css`
   :where(${checkboxPartRefs.root}, ${switchPartRefs.root}) {
     position: relative;
@@ -26,13 +29,13 @@ export const checkboxSwitchStyles = css`
   }
   /* Carry the visual gap inside the native label so clicking between control and text activates the toggle. */
   :where(
-  ${checkboxPartRefs.input} + ${checkboxPartRefs.label},
+  ${checkboxInput} + ${checkboxPartRefs.label},
   ${switchPartRefs.track} + ${switchPartRefs.label}
   ) {
     padding-inline-start: 8px;
   }
   :where(
-  ${checkboxPartRefs.label}:has(+ ${checkboxPartRefs.input}),
+  ${checkboxPartRefs.label}:has(+ ${checkboxInput}),
   ${switchPartRefs.label}:has(+ ${switchPartRefs.input}, + ${switchPartRefs.track})
   ) {
     padding-inline-end: 8px;
@@ -40,13 +43,78 @@ export const checkboxSwitchStyles = css`
   :where(${checkboxPartRefs.root}[data-readonly], ${switchPartRefs.root}[data-readonly]) {
     cursor: default;
   }
-  ${checkboxPartRefs.input} {
+  ${checkboxInput} {
     width: 16px;
     height: 16px;
     margin: calc((${uiTokens.type.line.bodyCompact} - 16px) / 2) 0;
-    accent-color: ${uiTokens.action.primary};
+    opacity: 0;
     cursor: inherit;
-    transition: outline-color ${uiTokens.motion.response} ${uiTokens.motion.ease};
+  }
+  ${checkboxPartRefs.root} {
+    /* The 16px input keeps the hit area and line rhythm; the root paints a 14px box in its grid cell. */
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      grid-row: 1;
+      grid-column: 1;
+      inset-block-start: calc((${uiTokens.type.line.bodyCompact} - 14px) / 2);
+      inset-inline-start: 1px;
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+    }
+    &:has(> label + input) {
+      &::before,
+      &::after {
+        grid-column: 2;
+      }
+    }
+    &::before {
+      border: ${uiTokens.line.width} solid ${uiTokens.line.control};
+      border-radius: ${uiTokens.radius.xs};
+      background-color: ${uiTokens.surface.tint};
+      transition:
+        background-color ${uiTokens.motion.response} ${uiTokens.motion.ease},
+        border-color ${uiTokens.motion.response} ${uiTokens.motion.ease};
+    }
+    &::after {
+      background-color: ${uiTokens.surface.knockout};
+      opacity: 0;
+      transition: opacity ${uiTokens.motion.instant} ${uiTokens.motion.ease};
+    }
+    &:is([data-checked], [data-indeterminate]) {
+      &::before {
+        border-color: ${uiTokens.accent.base};
+        background-color: ${uiTokens.accent.base};
+      }
+      &::after {
+        opacity: 1;
+      }
+    }
+    &[data-checked]::after {
+      mask: ${uiTokens.glyph.check} center / 10px 10px no-repeat;
+    }
+    &[data-indeterminate]::after {
+      mask: ${checkboxDashGlyph} center / 10px 10px no-repeat;
+    }
+    @media (hover: hover) {
+      &:not([data-disabled], [data-readonly]):has(${checkboxInput}:not(:disabled)):hover::before {
+        box-shadow: 0 0 0 3px ${uiTokens.state.hover};
+      }
+    }
+    &:has(${checkboxInput}:focus-visible)::before {
+      ${ui.focus.ring}
+    }
+    &:has(${checkboxInput}:disabled)::before {
+      opacity: 0.55;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &::before,
+      &::after {
+        transition: none;
+      }
+    }
   }
   ${switchPartRefs.input} {
     position: absolute;
@@ -101,10 +169,6 @@ export const checkboxSwitchStyles = css`
     transform: translateX(-16px);
   }
   @media (hover: hover) {
-    ${checkboxPartRefs.root}:not([data-disabled], [data-readonly]):hover ${checkboxPartRefs.input}:not(:disabled, :focus-visible) {
-      outline: 3px solid ${uiTokens.state.hover};
-      outline-offset: 0;
-    }
     ${switchPartRefs.root}:not([data-disabled], [data-readonly]):has(${switchPartRefs.input}:not(:disabled)):hover ${switchPartRefs.track}:not([data-checked]) {
       border-color: ${uiTokens.line.controlHover};
       background: color-mix(in srgb, ${uiTokens.ink.primary} 26%, ${uiTokens.surface.fill});
@@ -113,14 +177,10 @@ export const checkboxSwitchStyles = css`
       background: ${uiTokens.action.primaryHover};
     }
   }
-  ${checkboxPartRefs.root}:not([data-disabled], [data-readonly]):active ${checkboxPartRefs.input}:not(:disabled, :focus-visible) {
-    outline: 3px solid ${uiTokens.state.active};
-    outline-offset: 0;
-  }
   ${switchPartRefs.root}:not([data-disabled], [data-readonly]):has(${switchPartRefs.input}:not(:disabled)):active ${switchPartRefs.track} {
     box-shadow: ${uiTokens.shadow.pressed};
   }
-  :where(${checkboxPartRefs.input}:focus-visible, ${switchPartRefs.root}:has(${switchPartRefs.input}:focus-visible) ${switchPartRefs.track}) {
+  :where(${switchPartRefs.root}:has(${switchPartRefs.input}:focus-visible) ${switchPartRefs.track}) {
     ${ui.focus.ring}
   }
   /* Keep disabled label text at full opacity in ink.tertiary (WCAG AA) while dimming only the control graphic. */
@@ -140,11 +200,20 @@ export const checkboxSwitchStyles = css`
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    :where(${checkboxPartRefs.input}, ${switchPartRefs.track}, ${switchPartRefs.thumb}) {
+    :where(${switchPartRefs.track}, ${switchPartRefs.thumb}) {
       transition: none;
     }
   }
   @media (forced-colors: active) {
+    ${checkboxPartRefs.root} {
+      &::before,
+      &::after {
+        content: none;
+      }
+      input {
+        opacity: 1;
+      }
+    }
     ${switchPartRefs.track} {
       border-color: ButtonText;
     }

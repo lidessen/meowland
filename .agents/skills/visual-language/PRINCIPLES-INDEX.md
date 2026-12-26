@@ -21,6 +21,7 @@
 | 易混淆对照组与假差异 | 并排、同值隔离、交换复验、滑杆反例、假通过、跨族复验 | [方向与控件](references/styles-and-controls.md#五易混淆对照组先并排再排除假差异) | 当前技能（参考） |
 | 选择类控件的确认后果 | 已提交值、草稿、候选高亮、显示标签、提交键、取消、重新打开、真实提交、combobox | [方向与控件](references/styles-and-controls.md#六选择自动完成与可编辑建议已提交值草稿与候选高亮) | 当前技能（参考） |
 | 五类常见控件族 | 按钮、输入、选择器、开关、Tabs | [方向与控件](references/styles-and-controls.md#七核心控件族辨析按钮--输入--选择器--开关--tabs) | 当前技能（参考） |
+| 单一目标的焦点归属 | 单选行、圆点、整行说明、重复焦点环、原生输入、整行容器、目标数、选中标记、双线焦点环、嵌套独立控件 | [方向与控件 § 单一目标的焦点归属](references/styles-and-controls.md#单一目标的焦点归属)、[场景推演与验证 § 操作状态要成组试](references/scenarios-and-validation.md#操作状态要成组试) | 当前技能（参考） |
 | 常见组合与交互面 | 表格、弹层、工具栏、Agent 动态报表 | [方向与控件](references/styles-and-controls.md#八常见组合与交互面表格--弹层--工具栏--agent-动态报表) | 当前技能（参考） |
 | 逐层退出与焦点恢复 | 弹层、同页视图切换、详情返回、挂载时序、焦点落回 body | [方向与控件](references/styles-and-controls.md#2-弹层dialog--drawer--popover--menu) | 当前技能（参考） |
 | 工具栏的焦点与结果 | 方向键、互斥分段、叠加筛选、手动激活、结果核对、focus-visible、细内缘、overflow、防裁切、forced-colors、无阴影 | [方向与控件 § 工具栏](references/styles-and-controls.md#3-工具栏toolbar) | 当前技能（参考） |

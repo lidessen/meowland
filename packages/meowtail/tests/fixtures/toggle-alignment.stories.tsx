@@ -12,6 +12,53 @@ import {
   SwitchTrack,
 } from "meowtail";
 
+function renderSwitch(direction: "ltr" | "rtl", multiline: boolean, labelFirst: boolean) {
+  const prefix = direction === "rtl" ? "RTL " : "";
+  const kind = multiline ? "multi" : "single";
+  const label = (
+    <SwitchLabel>
+      {multiline ? (
+        <>
+          {`First ${prefix}switch line`}
+          <br />
+          {`Second ${prefix}switch line`}
+          <br />
+          {`Third ${prefix}switch line`}
+          <br />
+          {`Fourth ${prefix}switch line`}
+        </>
+      ) : (
+        `Single-line ${prefix}switch option`
+      )}
+    </SwitchLabel>
+  );
+  const input = <SwitchInput />;
+  const track = (
+    <SwitchTrack>
+      <SwitchThumb />
+    </SwitchTrack>
+  );
+  return (
+    <div data-testid={`switch-${labelFirst ? "label-first-" : ""}${kind}-${direction}`}>
+      <Switch>
+        {labelFirst ? (
+          <>
+            {label}
+            {input}
+            {track}
+          </>
+        ) : (
+          <>
+            {input}
+            {track}
+            {label}
+          </>
+        )}
+      </Switch>
+    </div>
+  );
+}
+
 function renderGroup(direction: "ltr" | "rtl") {
   const prefix = direction === "rtl" ? "RTL " : "";
   return (
@@ -37,32 +84,10 @@ function renderGroup(direction: "ltr" | "rtl") {
             </CheckboxLabel>
           </Checkbox>
         </div>
-        <div data-testid={`switch-single-${direction}`}>
-          <Switch>
-            <SwitchInput />
-            <SwitchTrack>
-              <SwitchThumb />
-            </SwitchTrack>
-            <SwitchLabel>{`Single-line ${prefix}switch option`}</SwitchLabel>
-          </Switch>
-        </div>
-        <div data-testid={`switch-multi-${direction}`}>
-          <Switch>
-            <SwitchInput />
-            <SwitchTrack>
-              <SwitchThumb />
-            </SwitchTrack>
-            <SwitchLabel>
-              {`First ${prefix}switch line`}
-              <br />
-              {`Second ${prefix}switch line`}
-              <br />
-              {`Third ${prefix}switch line`}
-              <br />
-              {`Fourth ${prefix}switch line`}
-            </SwitchLabel>
-          </Switch>
-        </div>
+        {renderSwitch(direction, false, false)}
+        {renderSwitch(direction, true, false)}
+        {renderSwitch(direction, false, true)}
+        {renderSwitch(direction, true, true)}
       </Stack>
     </section>
   );

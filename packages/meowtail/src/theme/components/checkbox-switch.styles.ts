@@ -137,7 +137,7 @@ export const checkboxSwitchStyles = css`
   }
   ${switchPartRefs.input} {
     position: absolute;
-    /* Anchor to cell (1, 1) so the overlay tracks align-content: center and RTL mirroring. */
+    /* Anchor to the track's grid cell so the overlay tracks align-content: center and RTL mirroring. */
     grid-row: 1 / 2;
     grid-column: 1 / 2;
     inset-block-start: calc((${uiTokens.type.line.bodyCompact} - 20px) / 2);
@@ -147,6 +147,12 @@ export const checkboxSwitchStyles = css`
     margin: 0;
     opacity: 0;
     cursor: inherit;
+  }
+  ${switchPartRefs.root}:has(
+  > ${switchPartRefs.label} + ${switchPartRefs.input},
+  > ${switchPartRefs.label} + ${switchPartRefs.track}
+  ) ${switchPartRefs.input} {
+    grid-column: 2;
   }
   ${switchPartRefs.track} {
     box-sizing: border-box;

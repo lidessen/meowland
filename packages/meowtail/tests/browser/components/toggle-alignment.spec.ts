@@ -5,6 +5,7 @@ interface ToggleCase {
   kind: "checkbox" | "switch";
   multiline: boolean;
   dir: "ltr" | "rtl";
+  labelFirst?: boolean;
 }
 
 interface ToggleGeometry {
@@ -27,10 +28,38 @@ const CASES: ToggleCase[] = [
   { id: "checkbox-multi-ltr", kind: "checkbox", multiline: true, dir: "ltr" },
   { id: "switch-single-ltr", kind: "switch", multiline: false, dir: "ltr" },
   { id: "switch-multi-ltr", kind: "switch", multiline: true, dir: "ltr" },
+  {
+    id: "switch-label-first-single-ltr",
+    kind: "switch",
+    multiline: false,
+    dir: "ltr",
+    labelFirst: true,
+  },
+  {
+    id: "switch-label-first-multi-ltr",
+    kind: "switch",
+    multiline: true,
+    dir: "ltr",
+    labelFirst: true,
+  },
   { id: "checkbox-single-rtl", kind: "checkbox", multiline: false, dir: "rtl" },
   { id: "checkbox-multi-rtl", kind: "checkbox", multiline: true, dir: "rtl" },
   { id: "switch-single-rtl", kind: "switch", multiline: false, dir: "rtl" },
   { id: "switch-multi-rtl", kind: "switch", multiline: true, dir: "rtl" },
+  {
+    id: "switch-label-first-single-rtl",
+    kind: "switch",
+    multiline: false,
+    dir: "rtl",
+    labelFirst: true,
+  },
+  {
+    id: "switch-label-first-multi-rtl",
+    kind: "switch",
+    multiline: true,
+    dir: "rtl",
+    labelFirst: true,
+  },
 ];
 
 async function openFixture(page: Page) {
@@ -136,7 +165,17 @@ async function assertAlignmentSuite(page: Page, pointer: "fine" | "coarse") {
       expect(measured.overlayTrackDelta, `${item.id} switch overlay alignment`).toBe(0);
     }
 
-    if (item.dir === "ltr") {
+    if (item.labelFirst) {
+      if (item.dir === "ltr") {
+        expect(measured.labelRight, `${item.id} LTR label-first order`).toBeLessThanOrEqual(
+          measured.controlLeft,
+        );
+      } else {
+        expect(measured.labelLeft, `${item.id} RTL label-first order`).toBeGreaterThanOrEqual(
+          measured.controlRight,
+        );
+      }
+    } else if (item.dir === "ltr") {
       expect(measured.controlRight, `${item.id} LTR order`).toBeLessThanOrEqual(measured.labelLeft);
     } else {
       expect(measured.controlLeft, `${item.id} RTL order`).toBeGreaterThanOrEqual(

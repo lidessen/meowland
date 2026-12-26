@@ -529,6 +529,219 @@ test("data-quantity updates reactively when row data or cell signals change", as
   }
 });
 
+test("resize handles expose distinct names, focusability and width values", async () => {
+  const runtime = createRuntime();
+  runtime.use(createMeowtail());
+  const html = createWebRenderer(runtime).renderToHtml(
+    <Table
+      aria-label="Files"
+      columns={[
+        { id: "name", header: "Name", width: 160 },
+        { id: "size", header: "Size", width: 120, minWidth: 100 },
+        { id: "locked", header: "Locked", resizable: false },
+      ]}
+      rows={rows}
+    />,
+  );
+  expect(html).toContain('aria-label="Resize column Name"');
+  expect(html).toContain('aria-label="Resize column Size"');
+  expect(html).not.toContain('aria-label="Resize column Locked"');
+  expect(html).toContain('role="separator"');
+  expect(html).toContain('aria-orientation="vertical"');
+  expect(html).toContain('tabindex="0"');
+  expect(html).toContain('aria-valuenow="160"');
+  expect(html).toContain('aria-valuemin="120"');
+  expect(html).toContain('aria-valuetext="160px"');
+  expect(html).toContain('aria-valuemin="100"');
+
+  const labels = signal<{ resizeColumn?: string }>({});
+  const view = mountComponent(
+    <Table
+      aria-label="Files"
+      columns={[{ id: "name", header: "Name", width: 160 }]}
+      rows={rows}
+      labels={labels}
+    />,
+  );
+  try {
+    const handle = view.host.querySelector("[data-slot='table-resize']")!;
+    expect(handle.getAttribute("aria-label")).toBe("Resize column Name");
+    labels.value = { resizeColumn: "Adjust width for" };
+    await Promise.resolve();
+    expect(handle.getAttribute("aria-label")).toBe("Adjust width for Name");
+  } finally {
+    view.unmount();
+  }
+});
+
+test("keyboard arrows resize a focused column without sorting and clamp at its minimum", async () => {
+  const seen: string[] = [];
+  const view = mountComponent(
+    <Table
+      aria-label="Files"
+      columns={[
+        { id: "name", header: "Name", sortable: true, width: 104, minWidth: 100 },
+        { id: "size", header: "Size", width: 120 },
+      ]}
+      rows={rows}
+      onSortChange={(sort) => seen.push(`${sort.columnId}:${sort.direction}`)}
+    />,
+  );
+  try {
+    const handle = view.host.querySelector<HTMLElement>('[aria-label="Resize column Name"]')!;
+    const heading = handle.closest("th")!;
+    const key = (name: string) =>
+      handle.dispatchEvent(
+        new document.defaultView!.KeyboardEvent("keydown", {
+          key: name,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    expect(handle.tabIndex).toBe(0);
+    key("ArrowRight");
+    await Promise.resolve();
+    expect(heading.style.width).toBe("112px");
+    expect(handle.getAttribute("aria-valuenow")).toBe("112");
+    expect(handle.getAttribute("aria-valuetext")).toBe("112px");
+    key("ArrowLeft");
+    await Promise.resolve();
+    key("ArrowLeft");
+    await Promise.resolve();
+    expect(heading.style.width).toBe("100px");
+    expect(handle.getAttribute("aria-valuenow")).toBe("100");
+    key("ArrowLeft");
+    await Promise.resolve();
+    expect(heading.style.width).toBe("100px");
+    expect(handle.getAttribute("aria-valuenow")).toBe("100");
+    key("Enter");
+    key(" ");
+    handle.click();
+    await Promise.resolve();
+    expect(seen).toEqual([]);
+    expect(heading.getAttribute("aria-sort")).toBe("none");
+  } finally {
+    view.unmount();
+  }
+});
+
+test("keyboard resizing follows text direction in RTL", async () => {
+  const view = mountComponent(
+    <div style={{ direction: "rtl" }}>
+      <Table
+        aria-label="Files"
+        columns={[
+          { id: "name", header: "Name", width: 160 },
+          { id: "size", header: "Size", width: 120 },
+        ]}
+        rows={rows}
+      />
+    </div>,
+  );
+  try {
+    const handle = view.host.querySelector<HTMLElement>('[aria-label="Resize column Name"]')!;
+    const heading = handle.closest("th")!;
+    const key = (name: string) =>
+      handle.dispatchEvent(
+        new document.defaultView!.KeyboardEvent("keydown", { key: name, bubbles: true }),
+      );
+    key("ArrowLeft");
+    await Promise.resolve();
+    expect(heading.style.width).toBe("168px");
+    key("ArrowRight");
+    await Promise.resolve();
+    expect(heading.style.width).toBe("160px");
+  } finally {
+    view.unmount();
+  }
+});
+
+test("the filling last column ignores keyboard shrinking and grows from its rendered width", async () => {
+  const view = mountComponent(
+    <Table
+      aria-label="Files"
+      columns={[
+        { id: "name", header: "Name", width: 160 },
+        { id: "size", header: "Size", width: 88, minWidth: 80 },
+      ]}
+      rows={rows}
+    />,
+  );
+  try {
+    const handle = view.host.querySelector<HTMLElement>('[aria-label="Resize column Size"]')!;
+    const heading = handle.closest("th")!;
+    const scroller = view.host.querySelector("[data-slot='table-scroller']")!;
+    const table = view.host.querySelector("table")!;
+    Object.defineProperty(heading, "offsetWidth", { configurable: true, get: () => 200 });
+    Object.defineProperty(table, "offsetWidth", { configurable: true, get: () => 360 });
+    Object.defineProperty(scroller, "clientWidth", { configurable: true, get: () => 360 });
+    const key = (name: string) =>
+      handle.dispatchEvent(
+        new document.defaultView!.KeyboardEvent("keydown", { key: name, bubbles: true }),
+      );
+    expect(handle.getAttribute("aria-valuenow")).toBe("88");
+    handle.focus();
+    await Promise.resolve();
+    expect(handle.getAttribute("aria-valuenow")).toBe("200");
+    key("ArrowLeft");
+    await Promise.resolve();
+    expect(handle.getAttribute("aria-valuenow")).toBe("200");
+    expect(heading.style.minInlineSize).toBe("88px");
+    key("ArrowRight");
+    await Promise.resolve();
+    expect(handle.getAttribute("aria-valuenow")).toBe("208");
+    expect(heading.style.minInlineSize).toBe("208px");
+  } finally {
+    view.unmount();
+  }
+});
+
+test("pointer dragging still resizes a column and reports its width", async () => {
+  const view = mountComponent(
+    <Table
+      aria-label="Files"
+      columns={[
+        { id: "name", header: "Name", width: 180 },
+        { id: "size", header: "Size", width: 120 },
+      ]}
+      rows={rows}
+    />,
+  );
+  try {
+    const handle = view.host.querySelector<HTMLElement>('[aria-label="Resize column Name"]')!;
+    const heading = handle.closest("th")!;
+    Object.defineProperty(heading, "offsetWidth", { configurable: true, get: () => 180 });
+    const Pointer = document.defaultView!.PointerEvent;
+    handle.dispatchEvent(
+      new Pointer("pointerdown", { bubbles: true, button: 0, clientX: 100, pointerId: 1 }),
+    );
+    handle.dispatchEvent(new Pointer("pointermove", { bubbles: true, clientX: 145, pointerId: 1 }));
+    handle.dispatchEvent(new Pointer("pointerup", { bubbles: true, clientX: 145, pointerId: 1 }));
+    await Promise.resolve();
+    expect(heading.style.width).toBe("225px");
+    expect(handle.getAttribute("aria-valuenow")).toBe("225");
+  } finally {
+    view.unmount();
+  }
+});
+
+test("resize focus reuses the divider line and keeps forced colors legible", () => {
+  const rules = [...tableStyles.text.matchAll(/([^{}]*:focus-visible[^{}]*)\{([^}]*)\}/g)];
+  const handleRule = rules.find(
+    ([, selector]) => selector!.includes("table-resize") && !selector!.includes("::after"),
+  );
+  expect(handleRule).toBeDefined();
+  expect(handleRule![2]).toMatch(/outline:\s*none;/);
+  const focusRule = rules.find(
+    ([, selector]) => selector!.includes("table-resize") && selector!.includes("::after"),
+  );
+  expect(focusRule).toBeDefined();
+  expect(focusRule![1]).toContain(":has(");
+  expect(focusRule![2]).toContain("background: var(--ui-state-focus);");
+  expect(tableStyles.text).toContain("forced-color-adjust: none;");
+  expect(tableStyles.text).toContain("background: Highlight;");
+});
+
 test("table stylesheet keeps nowrap scoped to non-stacked end-aligned quantity cells", () => {
   const match = tableStyles.text.match(
     /([^}]+table-cell[^}]*\[data-quantity="true"\][^{]*)\{([^}]*)\}/,

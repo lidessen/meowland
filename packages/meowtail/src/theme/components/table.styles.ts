@@ -127,6 +127,26 @@ export const tableStyles = css`
       width: 2px;
     }
   }
+  /* Keyboard focus lights the existing divider instead of drawing another ring around the handle. */
+  ${part("resize")}:focus-visible {
+    outline: none;
+  }
+  ${part("heading")}:has(> ${part("resize")}:focus-visible) ${part("resize")}::after {
+    background: ${uiTokens.state.focus};
+    width: 2px;
+    opacity: 1;
+  }
+  @media (forced-colors: active) {
+    ${part("resize")}::after {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+    ${part("heading")}:hover ${part("resize")}::after,
+    ${part("resize")}:hover::after,
+    ${part("heading")}:has(> ${part("resize")}:focus-visible) ${part("resize")}::after {
+      background: Highlight;
+    }
+  }
   ${part("body")} > ${part("row")} > ${part("cell")} {
     transition: background-color ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }

@@ -113,6 +113,43 @@ test("a below-threshold container stacks and an above-threshold one does not", a
   }
 });
 
+test("stacking removes resize handles from the tab order and preserves column widths", async () => {
+  const view = narrowTable();
+  try {
+    const root = view.host.querySelector('[data-slot="table"]')!;
+    const scroller = view.host.querySelector('[data-slot="table-scroller"]')!;
+    const handles = view.host.querySelectorAll<HTMLElement>('[data-slot="table-resize"]');
+    const handle = handles[0]!;
+    const heading = handle.closest("th")!;
+    expect(handle.tabIndex).toBe(0);
+    expect(handle.hidden).toBe(false);
+    FakeResizeObserver.resize(scroller, threshold - 1);
+    await flush();
+    expect(root.getAttribute("data-narrow")).toBe("true");
+    expect([...handles].map((item) => item.tabIndex)).toEqual([-1, -1, -1, -1]);
+    expect(handle.hidden).toBe(true);
+
+    const arrow = new document.defaultView!.KeyboardEvent("keydown", {
+      key: "ArrowRight",
+      bubbles: true,
+      cancelable: true,
+    });
+    handle.dispatchEvent(arrow);
+    await flush();
+    expect(arrow.defaultPrevented).toBe(false);
+    expect(heading.style.width).toBe("124px");
+    expect(handle.getAttribute("aria-valuenow")).toBe("124");
+
+    FakeResizeObserver.resize(scroller, threshold);
+    await flush();
+    expect(root.hasAttribute("data-narrow")).toBe(false);
+    expect(handle.tabIndex).toBe(0);
+    expect(handle.hidden).toBe(false);
+  } finally {
+    view.unmount();
+  }
+});
+
 test("narrow=scroll-inline never sets data-narrow even below the threshold", async () => {
   const view = narrowTable({ narrow: "scroll-inline" });
   try {

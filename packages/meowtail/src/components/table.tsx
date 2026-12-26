@@ -75,7 +75,10 @@ export interface TableLabels {
   selectAll?: string;
   /** A row checkbox's accessible name when the row has no `label`, from its 1-based position. */
   selectRow?: (position: number) => string;
-  /** A column resize handle's accessible name. Defaults to "Resize column". */
+  /**
+   * A column resize handle's accessible name base, combined with the column's header or id.
+   * Defaults to "Resize column".
+   */
   resizeColumn?: string;
 }
 
@@ -112,6 +115,7 @@ export interface TableProps extends Props {
 }
 
 const defaultMinWidth = 120;
+const resizeStep = 8;
 const maxQuantityLength = 20;
 const maxUnitLength = 8;
 const shortQuantityPattern =
@@ -141,6 +145,7 @@ function ariaSort(column: TableColumn, current: TableSort | undefined): string |
 /**
  * Data table. Sorting and selection are reported; row order and records stay with the caller.
  * @keyboard Enter, Space | Request sorting from a focused sortable column header.
+ * @keyboard ArrowRight, ArrowLeft | Resize a focused column boundary in the reading direction.
  * @keyboard Space | Toggle selection with a focused row or header checkbox in multiple selection mode.
  */
 export function Table(
@@ -176,6 +181,8 @@ export function Table(
       columns.flatMap((column) => (column.width !== undefined ? [[column.id, column.width]] : [])),
     ),
   );
+  // Last rendered width per column for ARIA feedback and keyboard continuity; never layout state.
+  const measuredWidths = signal<Record<string, number>>({});
   const requestSortValue = (
     next: TableSort,
     reason: TableSortChangeReason,
@@ -277,6 +284,7 @@ export function Table(
     const delta = event.clientX - resize.startX;
     const next = Math.max(resize.minWidth, resize.startWidth + delta);
     widths.value = { ...widths.value, [resize.id]: next };
+    measuredWidths.value = { ...measuredWidths.value, [resize.id]: next };
   };
   const onResizeUp = (event: PointerEvent) => {
     if (!resize) return;
@@ -286,6 +294,45 @@ export function Table(
   const lastColumn = columns.at(-1);
   const columnWidth = (column: TableColumn) =>
     widths.value[column.id] ?? column.width ?? column.minWidth ?? defaultMinWidth;
+  const columnMinWidth = (column: TableColumn) => column.minWidth ?? defaultMinWidth;
+  const measuredWidth = (column: TableColumn) =>
+    measuredWidths.value[column.id] ?? columnWidth(column);
+  const recordMeasuredWidth = (id: string, width: number) => {
+    measuredWidths.value = { ...measuredWidths.value, [id]: width };
+  };
+  const resizeLabel = (column: TableColumn) => {
+    const base = unwrap(labels)?.resizeColumn ?? "Resize column";
+    const columnName =
+      typeof column.header === "string" && column.header.trim() ? column.header.trim() : column.id;
+    return `${base} ${columnName}`.trim();
+  };
+  const resizeFromKeyboard = (column: TableColumn, event: KeyboardEvent) => {
+    if (narrowActive.value) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const handle = event.currentTarget as HTMLElement;
+    event.preventDefault();
+    const rtl = handle.ownerDocument.defaultView?.getComputedStyle(handle).direction === "rtl";
+    const step = (event.key === "ArrowRight" ? 1 : -1) * (rtl ? -1 : 1) * resizeStep;
+    const current = handle.parentElement?.offsetWidth || columnWidth(column);
+    recordMeasuredWidth(column.id, current);
+    const minWidth = columnMinWidth(column);
+    let floor = minWidth;
+    if (column === lastColumn) {
+      // The last column fills the remaining width, so shrinking it only takes effect while the
+      // table overflows its viewport. Clamp to the width it fills to avoid invisible state changes.
+      const table = handle.closest("table");
+      const viewport = table?.parentElement;
+      const tableWidth = table?.offsetWidth ?? 0;
+      const available = viewport?.clientWidth ?? 0;
+      if (tableWidth > 0 && available > 0)
+        floor = Math.max(minWidth, current - Math.max(0, tableWidth - available));
+    }
+    const next = Math.max(floor, current + step);
+    if (next === current) return;
+    widths.value = { ...widths.value, [column.id]: next };
+    recordMeasuredWidth(column.id, next);
+  };
   const minTableWidth = derived(
     () =>
       `${columns.reduce((sum, column) => sum + columnWidth(column), selectable ? selectColumnWidth : 0)}px`,
@@ -384,7 +431,17 @@ export function Table(
           <span
             role={"separator"}
             aria-orientation={"vertical"}
-            aria-label={derived(() => unwrap(labels)?.resizeColumn ?? "Resize column")}
+            hidden={derived(() => Boolean(narrowActive.value))}
+            tabIndex={derived(() => (narrowActive.value ? -1 : 0))}
+            aria-label={derived(() => resizeLabel(column))}
+            aria-valuemin={columnMinWidth(column)}
+            aria-valuenow={derived(() => Math.round(measuredWidth(column)))}
+            aria-valuetext={derived(() => `${Math.round(measuredWidth(column))}px`)}
+            onFocus={(event: FocusEvent) => {
+              const rendered = (event.currentTarget as HTMLElement).parentElement?.offsetWidth ?? 0;
+              if (rendered > 0) recordMeasuredWidth(column.id, rendered);
+            }}
+            onKeyDown={(event: KeyboardEvent) => resizeFromKeyboard(column, event)}
             onPointerDown={(event: PointerEvent) => {
               if (event.button !== 0) return;
               event.preventDefault();
@@ -392,11 +449,12 @@ export function Table(
               handle.setPointerCapture(event.pointerId);
               // A flexible column may have grown well beyond its minimum before the drag.
               const startWidth = handle.parentElement?.offsetWidth || columnWidth(column);
+              recordMeasuredWidth(column.id, startWidth);
               resize = {
                 id: column.id,
                 startX: event.clientX,
                 startWidth,
-                minWidth: column.minWidth ?? defaultMinWidth,
+                minWidth: columnMinWidth(column),
               };
             }}
             onPointerMove={onResizeMove}

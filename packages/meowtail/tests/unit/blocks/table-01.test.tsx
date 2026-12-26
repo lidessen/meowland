@@ -215,7 +215,8 @@ test("CustomersTable keeps selections across pages, previews bulk scope, and cle
     expect(headerCheckbox().getAttribute("aria-label")).toBe(
       "Select or deselect all customers on this page",
     );
-    expect(clearSelection().hidden).toBe(true);
+    expect(clearSelection().hidden).toBe(false);
+    expect(clearSelection().disabled).toBe(true);
 
     rowCheckbox("Aiko Tanaka").click();
     await flush();
@@ -242,6 +243,7 @@ test("CustomersTable keeps selections across pages, previews bulk scope, and cle
       "Send reminder would apply to 6 selected customers, including 1 on another page. No requests were sent.",
     );
     expect(clearSelection().hidden).toBe(false);
+    expect(clearSelection().disabled).toBe(false);
 
     // Unchecking page 2 keeps the page 1 selection.
     headerCheckbox().click();
@@ -259,7 +261,8 @@ test("CustomersTable keeps selections across pages, previews bulk scope, and cle
     clearSelection().click();
     await flush();
     expect(ctx.summary.textContent).toBe("14 customers");
-    expect(clearSelection().hidden).toBe(true);
+    expect(clearSelection().hidden).toBe(false);
+    expect(clearSelection().disabled).toBe(true);
     expect(notice().hidden).toBe(true);
     expect(ctx.host.ownerDocument.activeElement).toBe(headerCheckbox());
     await ctx.clickPage(1);
@@ -307,7 +310,8 @@ test("CustomersTable keeps selected IDs through sorting and clears selection whe
     // Filtering clears the whole cross-page selection and returns to page 1.
     await ctx.setStatus("Active");
     expect(ctx.summary.textContent).toBe("9 customers");
-    expect(clearSelection().hidden).toBe(true);
+    expect(clearSelection().hidden).toBe(false);
+    expect(clearSelection().disabled).toBe(true);
     expect(ctx.tableRoot.querySelectorAll('tbody input[type="checkbox"]:checked')).toHaveLength(0);
     expect(
       ctx.pagination

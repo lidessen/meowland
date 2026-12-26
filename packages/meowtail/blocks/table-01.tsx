@@ -104,14 +104,12 @@ export function CustomersTable() {
   const pageRecords = derived(() =>
     matches.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE),
   );
-  const pageIds = derived(() => pageRecords.value.map((customer) => customer.id));
-  const pageSelected = derived(() => {
-    const onPage = new Set(pageIds.value);
-    return selected.value.filter((id) => onPage.has(id));
-  });
-  const offPageSelectedCount = derived(() => {
-    const onPage = new Set(pageIds.value);
-    return selected.value.filter((id) => !onPage.has(id)).length;
+  const noSelection = derived(() => selected.value.length === 0);
+  const onPageIds = derived(() => new Set(pageRecords.value.map((customer) => customer.id)));
+  const pageSelected = derived(() => selected.value.filter((id) => onPageIds.value.has(id)));
+  const offPageText = derived(() => {
+    const other = selected.value.length - pageSelected.value.length;
+    return other === 0 ? "" : `${other} on ${other === 1 ? "another page" : "other pages"}`;
   });
   const rows = derived<TableRow[]>(() =>
     pageRecords.value.map((customer) => ({
@@ -129,22 +127,12 @@ export function CustomersTable() {
     const total = matches.value.length;
     const count = selected.value.length;
     if (count === 0) return `${total} ${total === 1 ? "customer" : "customers"}`;
-    const other = offPageSelectedCount.value;
-    const offPage =
-      other === 0 ? "" : ` · ${other} on ${other === 1 ? "another page" : "other pages"}`;
-    return `${count} of ${total} selected${offPage}`;
+    const other = offPageText.value;
+    return `${count} of ${total} selected${other ? ` · ${other}` : ""}`;
   });
   const applyPageSelection = (ids: readonly string[]) => {
-    const onPage = new Set(pageIds.value);
-    const next = selected.value.filter((id) => !onPage.has(id));
-    const seen = new Set(next);
-    for (const id of ids) {
-      if (!seen.has(id)) {
-        seen.add(id);
-        next.push(id);
-      }
-    }
-    selected.value = next;
+    const onPage = onPageIds.value;
+    selected.value = [...new Set([...selected.value.filter((id) => !onPage.has(id)), ...ids])];
     bulkNotice.value = "";
   };
   const reset = () => {
@@ -171,12 +159,9 @@ export function CustomersTable() {
   };
   const previewBulkAction = (action: "Send reminder" | "Suspend") => {
     const count = selected.value.length;
-    const other = offPageSelectedCount.value;
     const customers = `${count} selected ${count === 1 ? "customer" : "customers"}`;
-    const scope =
-      other === 0
-        ? customers
-        : `${customers}, including ${other} on ${other === 1 ? "another page" : "other pages"}`;
+    const other = offPageText.value;
+    const scope = other ? `${customers}, including ${other}` : customers;
     bulkNotice.value = `${action} would apply to ${scope}. No requests were sent.`;
   };
 
@@ -198,72 +183,83 @@ export function CustomersTable() {
               </Button>
             </PageHeaderActions>
           </PageHeader>
-          <Inline gap="group" align="center" wrap>
-            <LayoutItem grow basis={240}>
-              <SearchInput
-                aria-label="Search customers"
-                placeholder="Search by name"
-                controller={searchController}
-                value={query}
-                onValueChange={(next) => {
-                  query.value = next ?? "";
-                  reset();
-                }}
-              />
-            </LayoutItem>
-            <LayoutItem basis={180}>
-              <NativeSelect
-                aria-label="Filter by status"
-                value={status}
-                onValueChange={(next) => {
-                  status.value = next ?? "all";
-                  reset();
-                }}
-              >
-                <NativeSelectOption value="all">All statuses</NativeSelectOption>
-                <NativeSelectOption value="Active">Active</NativeSelectOption>
-                <NativeSelectOption value="Invited">Invited</NativeSelectOption>
-                <NativeSelectOption value="Suspended">Suspended</NativeSelectOption>
-              </NativeSelect>
-            </LayoutItem>
-            <Button
-              variant="outline"
-              size="small"
-              disabled={derived(() => selected.value.length === 0)}
-              hidden={noMatches}
-              onClick={() => previewBulkAction("Send reminder")}
+          <Stack gap="group">
+            <Inline gap="group" align="center" wrap>
+              <LayoutItem grow basis={240}>
+                <SearchInput
+                  aria-label="Search customers"
+                  placeholder="Search by name"
+                  controller={searchController}
+                  value={query}
+                  onValueChange={(next) => {
+                    query.value = next ?? "";
+                    reset();
+                  }}
+                />
+              </LayoutItem>
+              <LayoutItem basis={180}>
+                <NativeSelect
+                  aria-label="Filter by status"
+                  value={status}
+                  onValueChange={(next) => {
+                    status.value = next ?? "all";
+                    reset();
+                  }}
+                >
+                  <NativeSelectOption value="all">All statuses</NativeSelectOption>
+                  <NativeSelectOption value="Active">Active</NativeSelectOption>
+                  <NativeSelectOption value="Invited">Invited</NativeSelectOption>
+                  <NativeSelectOption value="Suspended">Suspended</NativeSelectOption>
+                </NativeSelect>
+              </LayoutItem>
+            </Inline>
+            <Inline gap="group" align="center" justify="between" wrap hidden={noMatches}>
+              <LayoutItem grow basis={240}>
+                <Text variant="caption" role="status" hidden={noMatches}>
+                  {summary}
+                </Text>
+              </LayoutItem>
+              <LayoutItem>
+                <Inline gap="group" align="center" wrap>
+                  <Button
+                    variant="outline"
+                    size="small"
+                    disabled={noSelection}
+                    hidden={noMatches}
+                    onClick={() => previewBulkAction("Send reminder")}
+                  >
+                    Send reminder
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="small"
+                    disabled={noSelection}
+                    hidden={noMatches}
+                    onClick={() => previewBulkAction("Suspend")}
+                  >
+                    Suspend
+                  </Button>
+                  <Button
+                    variant="quiet"
+                    size="small"
+                    aria-label="Clear selection on all pages"
+                    disabled={noSelection}
+                    hidden={noMatches}
+                    onClick={clearSelection}
+                  >
+                    Clear
+                  </Button>
+                </Inline>
+              </LayoutItem>
+            </Inline>
+            <Text
+              variant="caption"
+              aria-live="polite"
+              hidden={derived(() => bulkNotice.value === "")}
             >
-              Send reminder
-            </Button>
-            <Button
-              variant="outline"
-              size="small"
-              disabled={derived(() => selected.value.length === 0)}
-              hidden={noMatches}
-              onClick={() => previewBulkAction("Suspend")}
-            >
-              Suspend
-            </Button>
-            <Button
-              variant="quiet"
-              size="small"
-              aria-label="Clear selection on all pages"
-              hidden={derived(() => selected.value.length === 0)}
-              onClick={clearSelection}
-            >
-              Clear selection
-            </Button>
-          </Inline>
-          <Text variant="caption" role="status" hidden={noMatches}>
-            {summary}
-          </Text>
-          <Text
-            variant="caption"
-            aria-live="polite"
-            hidden={derived(() => bulkNotice.value === "")}
-          >
-            {bulkNotice}
-          </Text>
+              {bulkNotice}
+            </Text>
+          </Stack>
           <Card>
             <CardContent edge="shared">
               <Table

@@ -28,7 +28,10 @@ test("CustomersTable keeps selections across pages, scopes bulk feedback, and cl
   const clearSelection = page.getByRole("button", { name: clearSelectionLabel });
 
   await expect(headerSelect).toBeVisible();
-  await expect(clearSelection).toBeHidden();
+  await expect(clearSelection).toBeVisible();
+  await expect(clearSelection).toBeDisabled();
+  await expect(sendReminder).toBeDisabled();
+  await expect(suspend).toBeDisabled();
   await expect(notice).toBeHidden();
 
   // One row on page 1 plus the five rows on page 2 is six selected customers.
@@ -54,6 +57,7 @@ test("CustomersTable keeps selections across pages, scopes bulk feedback, and cl
     "Suspend would apply to 6 selected customers, including 1 on another page. No requests were sent.",
   );
   await expect(clearSelection).toBeVisible();
+  await expect(clearSelection).toBeEnabled();
 
   // Unchecking the page checkbox clears only page 2 and keeps the page 1 selection.
   await headerSelect.uncheck();
@@ -70,7 +74,8 @@ test("CustomersTable keeps selections across pages, scopes bulk feedback, and cl
   await clearSelection.click();
   await expect(summary).toHaveText("14 customers");
   await expect(table.locator("tbody input[type=checkbox]:checked")).toHaveCount(0);
-  await expect(clearSelection).toBeHidden();
+  await expect(clearSelection).toBeVisible();
+  await expect(clearSelection).toBeDisabled();
   await expect(sendReminder).toBeDisabled();
   await expect(suspend).toBeDisabled();
   await expect(headerSelect).toBeFocused();
@@ -119,7 +124,8 @@ test("CustomersTable keeps selected IDs through sorting and clears selection whe
   // Filtering clears the whole cross-page selection and returns to page 1.
   await statusSelect.selectOption("Active");
   await expect(summary).toHaveText("9 customers");
-  await expect(clearSelection).toBeHidden();
+  await expect(clearSelection).toBeVisible();
+  await expect(clearSelection).toBeDisabled();
   await expect(table.locator("tbody input[type=checkbox]:checked")).toHaveCount(0);
   await expect(pagination.getByRole("button", { name: "Page 1", exact: true })).toHaveAttribute(
     "aria-current",
@@ -157,11 +163,23 @@ test("CustomersTable cross-page selection controls stay inside a 360px viewport"
   const sendReminder = page.getByRole("button", { name: "Send reminder" });
   const suspend = page.getByRole("button", { name: "Suspend" });
 
-  await table.getByRole("checkbox", { name: "Select Aiko Tanaka" }).check();
-  await pagination.getByRole("button", { name: "Page 2", exact: true }).click();
+  const firstRow = table.locator("tbody tr").first();
+  const initialFirstRowY = (await firstRow.boundingBox())!.y;
+  const firstRowCheckbox = table.getByRole("checkbox", { name: "Select Aiko Tanaka" });
+
+  await firstRowCheckbox.check();
+  await expect(summary).toHaveText("1 of 14 selected");
+  expect((await firstRow.boundingBox())!.y).toBe(initialFirstRowY);
+  await firstRowCheckbox.uncheck();
+  await expect(summary).toHaveText("14 customers");
+  expect((await firstRow.boundingBox())!.y).toBe(initialFirstRowY);
+  await firstRowCheckbox.check();
+  await pagination.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(pagination.getByText("Page 2 of 3")).toBeVisible();
   await headerSelect.check();
   await expect(summary).toHaveText("6 of 14 selected · 1 on another page");
   await expect(clearSelection).toBeVisible();
+  await expect(clearSelection).toBeEnabled();
 
   const overflow = await page.evaluate(() => {
     const frame = document.querySelector<HTMLElement>("[data-block-frame]");

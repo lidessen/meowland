@@ -2,7 +2,11 @@ import { h } from "meowjsx";
 import { derived, signal } from "meowjsx/signal";
 import {
   Button,
+  Card,
+  CardContent,
   Container,
+  Empty,
+  EmptyAction,
   Icon,
   Inline,
   LayoutItem,
@@ -20,6 +24,7 @@ import {
   Status,
   Table,
   Text,
+  createSearchInputController,
   type TableRow,
   type TableSort,
 } from "meowtail";
@@ -64,6 +69,8 @@ export function CustomersTable() {
   const sort = signal<TableSort | undefined>({ columnId: "name", direction: "asc" });
   const selected = signal<readonly string[]>([]);
   const page = signal(1);
+  const searchController = createSearchInputController();
+  let tableRoot: HTMLElement | undefined;
 
   const matches = derived(() => {
     const needle = query.value.trim().toLowerCase();
@@ -85,7 +92,12 @@ export function CustomersTable() {
         key(left) < key(right) ? -1 * factor : key(left) > key(right) ? factor : 0,
       );
   });
-  const pageCount = derived(() => Math.max(1, Math.ceil(matches.value.length / PAGE_SIZE)));
+  const emptyKind = derived<"none" | "source" | "filtered">(() => {
+    if (customers.length === 0) return "source";
+    if (matches.value.length === 0) return "filtered";
+    return "none";
+  });
+  const pageCount = derived(() => Math.ceil(matches.value.length / PAGE_SIZE));
   const rows = derived<TableRow[]>(() =>
     matches.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE).map((customer) => ({
       id: customer.id,
@@ -99,14 +111,23 @@ export function CustomersTable() {
     })),
   );
   const summary = derived(() => {
+    const total = matches.value.length;
     const count = selected.value.length;
     return count === 0
-      ? `${matches.value.length} customers`
-      : `${count} of ${matches.value.length} selected`;
+      ? `${total} ${total === 1 ? "customer" : "customers"}`
+      : `${count} of ${total} selected`;
   });
   const reset = () => {
     page.value = 1;
     selected.value = [];
+    const scroller = tableRoot?.querySelector<HTMLElement>('[data-slot="table-scroller"]');
+    if (scroller) scroller.scrollLeft = 0;
+  };
+  const clearFilters = () => {
+    query.value = "";
+    status.value = "all";
+    reset();
+    searchController.focus();
   };
 
   return (
@@ -132,6 +153,7 @@ export function CustomersTable() {
               <SearchInput
                 aria-label="Search customers"
                 placeholder="Search by name"
+                controller={searchController}
                 value={query}
                 onValueChange={(next) => {
                   query.value = next ?? "";
@@ -178,30 +200,61 @@ export function CustomersTable() {
           <Text variant="caption" role="status">
             {summary}
           </Text>
-          <Table
-            aria-label="Customers"
-            selectable
-            columns={[
-              { id: "name", header: "Name", sortable: true, width: 190 },
-              { id: "plan", header: "Plan", sortable: true, width: 110 },
-              { id: "status", header: "Status", width: 130 },
-              { id: "joined", header: "Joined", sortable: true, align: "end", width: 120 },
-            ]}
-            rows={rows}
-            sort={sort}
-            onSortChange={(next) => {
-              sort.value = next;
-              page.value = 1;
-            }}
-            selected={selected}
-            onSelectedChange={(ids) => {
-              selected.value = ids;
-            }}
-          />
+          <Card>
+            <CardContent edge="shared">
+              <Table
+                aria-label="Customers"
+                selectable
+                ref={(element: HTMLElement) => {
+                  tableRoot = element;
+                  return () => {
+                    if (tableRoot === element) tableRoot = undefined;
+                  };
+                }}
+                columns={[
+                  { id: "name", header: "Name", sortable: true, width: 190 },
+                  { id: "plan", header: "Plan", sortable: true, width: 110 },
+                  { id: "status", header: "Status", width: 130 },
+                  { id: "joined", header: "Joined", sortable: true, align: "end", width: 120 },
+                ]}
+                rows={rows}
+                sort={sort}
+                onSortChange={(next) => {
+                  sort.value = next;
+                  page.value = 1;
+                }}
+                selected={selected}
+                onSelectedChange={(ids) => {
+                  selected.value = ids;
+                }}
+              />
+              <Empty
+                density="compact"
+                role="status"
+                title="No customers yet"
+                copy="Customers will appear here once an account is added or invited."
+                hidden={derived(() => emptyKind.value !== "source")}
+              />
+              <Empty
+                density="compact"
+                role="status"
+                title="No matching customers"
+                copy="No customers match the current search or status filter."
+                hidden={derived(() => emptyKind.value !== "filtered")}
+              >
+                <EmptyAction>
+                  <Button variant="outline" size="small" onClick={clearFilters}>
+                    Clear filters
+                  </Button>
+                </EmptyAction>
+              </Empty>
+            </CardContent>
+          </Card>
           <Pagination
             aria-label="Customer pages"
             page={page}
             pageCount={pageCount}
+            hidden={derived(() => pageCount.value <= 1)}
             onPageChange={(next) => {
               page.value = next;
             }}

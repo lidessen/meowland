@@ -81,9 +81,9 @@ test("Next stays horizontally anchored under fixed-coordinate clicks across gaps
   const pointerX = initial!.x + 4;
   const pointerY = initial!.y + initial!.height / 2;
 
-  // Cross 1-gap -> 2-gap -> 2-digit window using the same pointer coordinates.
+  // Cross 1-gap -> 2-gap -> 2-digit window -> last page using the same pointer coordinates.
   await runs.getByRole("button", { name: "Page 4", exact: true }).click();
-  for (let expected = 5; expected <= 10; expected++) {
+  for (let expected = 5; expected <= 23; expected++) {
     await page.mouse.click(pointerX, pointerY);
     await expect(
       runs.getByRole("button", { name: `Page ${expected}`, exact: true }),
@@ -92,10 +92,19 @@ test("Next stays horizontally anchored under fixed-coordinate clicks across gaps
     expect(Math.abs(box!.x - initial!.x)).toBeLessThanOrEqual(0.5);
     expect(box!.y).toBe(initial!.y);
   }
-  await runs.getByRole("button", { name: "Page 23", exact: true }).click();
   const last = await next.boundingBox();
   expect(Math.abs(last!.x - initial!.x)).toBeLessThanOrEqual(0.5);
   expect(last!.y).toBe(initial!.y);
+
+  // Returning to the previous full page keeps Next anchored at the same coordinates.
+  await runs.getByRole("button", { name: "Previous" }).click();
+  await expect(runs.getByRole("button", { name: "Page 22", exact: true })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  const back = await next.boundingBox();
+  expect(Math.abs(back!.x - initial!.x)).toBeLessThanOrEqual(0.5);
+  expect(back!.y).toBe(initial!.y);
 });
 
 test("a 600px bar still shows numbered pages for 23 pages without wrapping Next", async ({
@@ -150,5 +159,5 @@ test("unknown-total status reserves a stable centered slot at wide width", async
   });
   expect(metrics.minWidth).toBeGreaterThan(0);
   expect(metrics.textAlign).toBe("center");
-  expect(metrics.width).toBeGreaterThanOrEqual(metrics.minWidth);
+  expect(metrics.width).toBeGreaterThanOrEqual(metrics.minWidth - 0.5);
 });

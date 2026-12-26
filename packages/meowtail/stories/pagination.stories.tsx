@@ -36,6 +36,15 @@ export const PaginationStory = defineStory({
   render: () => {
     const page = signal(1);
     const pageCount = Math.ceil(runs.length / pageSize);
+    const reservedTableHeight = signal<number | undefined>(undefined);
+    let tableRoot: HTMLElement | undefined;
+    const measureFullPageHeight = () => {
+      if (!tableRoot || rowsFor(page.value).length !== pageSize) return;
+      const height = tableRoot.getBoundingClientRect().height;
+      if (height > 0 && height !== reservedTableHeight.value) {
+        reservedTableHeight.value = height;
+      }
+    };
 
     const cursorPage = signal(1);
     const loading = signal(false);
@@ -45,15 +54,35 @@ export const PaginationStory = defineStory({
     return (
       <Specimens>
         <Specimen label="Known total" note="A table page with numbered pages beneath it.">
-          <Table
-            aria-label="Build runs"
-            columns={[
-              { id: "name", header: "Run", width: 200 },
-              { id: "result", header: "Result", width: 120 },
-              { id: "duration", header: "Duration", align: "end", width: 100 },
-            ]}
-            rows={mapSignal(page, rowsFor)}
-          />
+          <div
+            style={mapSignal(reservedTableHeight, (height) => ({
+              minWidth: 0,
+              minHeight: height === undefined ? undefined : `${height}px`,
+            }))}
+          >
+            <Table
+              aria-label="Build runs"
+              ref={(element: HTMLElement) => {
+                tableRoot = element;
+                const view = element.ownerDocument?.defaultView;
+                const observer = view?.ResizeObserver
+                  ? new view.ResizeObserver(measureFullPageHeight)
+                  : undefined;
+                observer?.observe(element);
+                measureFullPageHeight();
+                return () => {
+                  observer?.disconnect();
+                  if (tableRoot === element) tableRoot = undefined;
+                };
+              }}
+              columns={[
+                { id: "name", header: "Run", width: 200 },
+                { id: "result", header: "Result", width: 120 },
+                { id: "duration", header: "Duration", align: "end", width: 100 },
+              ]}
+              rows={mapSignal(page, rowsFor)}
+            />
+          </div>
           <Pagination
             aria-label="Build run pages"
             page={page}

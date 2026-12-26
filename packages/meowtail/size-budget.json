@@ -45,6 +45,14 @@
     "consumer:Button+core theme": {
       "initial": 59000
     },
+    "consumer:form-groups": {
+      "initial": 58100,
+      "lazy": 0
+    },
+    "consumer:dashboard-groups": {
+      "initial": 48700,
+      "lazy": 0
+    },
     "consumer:form": {
       "initial": 94000
     },

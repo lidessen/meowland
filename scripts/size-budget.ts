@@ -98,6 +98,14 @@ const consumers: Record<string, string> = {
 };
 /** Type-checked, runtime-tested consumer fixture files using public package imports. */
 const consumerFixtures: Record<string, string> = {
+  "consumer:form-groups": resolve(
+    root,
+    "packages/meowtail/tests/fixtures/size-budget/form-groups.tsx",
+  ),
+  "consumer:dashboard-groups": resolve(
+    root,
+    "packages/meowtail/tests/fixtures/size-budget/dashboard-groups.tsx",
+  ),
   "consumer:form": resolve(root, "packages/meowtail/tests/fixtures/size-budget/form.tsx"),
   "consumer:dashboard": resolve(root, "packages/meowtail/tests/fixtures/size-budget/dashboard.tsx"),
   "consumer:agent-session": resolve(

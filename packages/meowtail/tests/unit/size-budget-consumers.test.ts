@@ -1,7 +1,9 @@
 import { expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { mountForm } from "../fixtures/size-budget/form";
+import { mountFormGroups } from "../fixtures/size-budget/form-groups";
 import { mountDashboard } from "../fixtures/size-budget/dashboard";
+import { mountDashboardGroups } from "../fixtures/size-budget/dashboard-groups";
 import { mountAgentSession } from "../fixtures/size-budget/agent-session";
 import { mountDesktop } from "../fixtures/size-budget/desktop";
 
@@ -86,11 +88,12 @@ function createFixtureDom(): FixtureRun {
   };
 }
 
-function verifyLifecycle(
+function verifyLifecycle<T>(
   mount: (root: HTMLElement) => () => void,
-  checkMounted: (ctx: FixtureRun) => void | Promise<void>,
-): Promise<void> {
+  checkMounted: (ctx: FixtureRun) => T | Promise<T>,
+): Promise<T[]> {
   return (async () => {
+    const results: T[] = [];
     const ctx = createFixtureDom();
     try {
       for (let cycle = 0; cycle < 2; cycle++) {
@@ -106,7 +109,7 @@ function verifyLifecycle(
           "keyboard",
         );
 
-        await checkMounted(ctx);
+        results.push(await checkMounted(ctx));
 
         unmount();
         expect(ctx.root.innerHTML).toBe("");
@@ -118,44 +121,78 @@ function verifyLifecycle(
       }
       expect(ctx.errors).toEqual([]);
       expect(ctx.unhandled).toEqual([]);
+      return results;
     } finally {
       ctx.restore();
     }
   })();
 }
 
+interface MountedSnapshot {
+  beforeInteraction: string;
+  afterInteraction: string;
+}
+
+const normalizeElementIds = (html: string) =>
+  html.replace(
+    /\b(id|for|aria-[a-z]+)="([^"]*)"/g,
+    (_, attribute: string, value: string) => `${attribute}="${value.replace(/-\d+/g, "-{id}")}"`,
+  );
+
+const snapshotRoot = (root: HTMLElement) => normalizeElementIds(root.innerHTML);
+
+async function verifyFormMounted({ root }: FixtureRun): Promise<MountedSnapshot> {
+  const beforeInteraction = snapshotRoot(root);
+  expect(root.textContent).toContain("Workspace settings");
+  expect(root.querySelector("form")).not.toBeNull();
+  expect(root.querySelector('input[name="name"]')).not.toBeNull();
+  expect(root.querySelector('input[name="email"]')).not.toBeNull();
+  expect(root.querySelector('textarea[name="notes"]')).not.toBeNull();
+  expect(root.querySelector('input[type="checkbox"][name="digest"]')).not.toBeNull();
+  const submit = root.querySelector<HTMLButtonElement>('button[type="submit"]');
+  expect(submit).not.toBeNull();
+  submit!.click();
+  await Promise.resolve();
+  expect(root.textContent).toContain("Saved settings for Alex Morgan.");
+  return { beforeInteraction, afterInteraction: snapshotRoot(root) };
+}
+
+async function verifyDashboardMounted({ root }: FixtureRun): Promise<MountedSnapshot> {
+  const beforeInteraction = snapshotRoot(root);
+  expect(root.textContent).toContain("Overview");
+  expect(root.textContent).toContain("Orders and revenue for the last 30 days.");
+  expect(root.textContent).toContain("$48,290");
+  expect(root.textContent).toContain("Priya Nair");
+  expect(root.textContent).toContain("Paid");
+  const ordersTable = root.querySelector('table[aria-label="Recent orders"]');
+  expect(ordersTable).not.toBeNull();
+  expect(ordersTable!.querySelectorAll("tbody tr")).toHaveLength(2);
+  const exportButton = root.querySelector<HTMLButtonElement>("button");
+  expect(exportButton?.textContent).toContain("Export");
+  exportButton!.click();
+  await Promise.resolve();
+  expect(root.textContent).toContain("Last 7 days.");
+  return { beforeInteraction, afterInteraction: snapshotRoot(root) };
+}
+
 test("form consumer mounts, interacts, and unmounts cleanly", async () => {
-  await verifyLifecycle(mountForm, async ({ root }) => {
-    expect(root.textContent).toContain("Workspace settings");
-    expect(root.querySelector("form")).not.toBeNull();
-    expect(root.querySelector('input[name="name"]')).not.toBeNull();
-    expect(root.querySelector('input[name="email"]')).not.toBeNull();
-    expect(root.querySelector('textarea[name="notes"]')).not.toBeNull();
-    expect(root.querySelector('input[type="checkbox"][name="digest"]')).not.toBeNull();
-    const submit = root.querySelector<HTMLButtonElement>('button[type="submit"]');
-    expect(submit).not.toBeNull();
-    submit!.click();
-    await Promise.resolve();
-    expect(root.textContent).toContain("Saved settings for Alex Morgan.");
-  });
+  await verifyLifecycle(mountForm, verifyFormMounted);
+});
+
+test("form-groups consumer matches form and unmounts cleanly", async () => {
+  const full = await verifyLifecycle(mountForm, verifyFormMounted);
+  const grouped = await verifyLifecycle(mountFormGroups, verifyFormMounted);
+  expect(grouped).toEqual(full);
 });
 
 test("dashboard consumer mounts, updates period, and unmounts cleanly", async () => {
-  await verifyLifecycle(mountDashboard, async ({ root }) => {
-    expect(root.textContent).toContain("Overview");
-    expect(root.textContent).toContain("Orders and revenue for the last 30 days.");
-    expect(root.textContent).toContain("$48,290");
-    expect(root.textContent).toContain("Priya Nair");
-    expect(root.textContent).toContain("Paid");
-    const ordersTable = root.querySelector('table[aria-label="Recent orders"]');
-    expect(ordersTable).not.toBeNull();
-    expect(ordersTable!.querySelectorAll("tbody tr")).toHaveLength(2);
-    const exportButton = root.querySelector<HTMLButtonElement>("button");
-    expect(exportButton?.textContent).toContain("Export");
-    exportButton!.click();
-    await Promise.resolve();
-    expect(root.textContent).toContain("Last 7 days.");
-  });
+  await verifyLifecycle(mountDashboard, verifyDashboardMounted);
+});
+
+test("dashboard-groups consumer matches dashboard and unmounts cleanly", async () => {
+  const full = await verifyLifecycle(mountDashboard, verifyDashboardMounted);
+  const grouped = await verifyLifecycle(mountDashboardGroups, verifyDashboardMounted);
+  expect(grouped).toEqual(full);
 });
 
 test("agent-session consumer mounts and unmounts cleanly", async () => {

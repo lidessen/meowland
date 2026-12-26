@@ -17,6 +17,7 @@ import { defineMeowtailTheme, standardPreset, standardOptions } from "meowtail/t
 const fixture = Bun.build({
   entrypoints: [import.meta.path],
   target: "browser",
+  format: "iife",
   plugins: [
     {
       name: "picker-fixture",

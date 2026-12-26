@@ -619,3 +619,48 @@ test("menu styles align item text with the reading direction and keep shortcut h
   expect(/\[data-slot="menu-label"\][^{}]*\{[^}]*text-overflow: ellipsis;/.test(css)).toBe(true);
   expect(/\[data-slot="menu-shortcut"\][^{}]*\{[^}]*white-space: nowrap;/.test(css)).toBe(true);
 });
+
+test("menu styles paint submenu chevrons, distinct open/focus states, and per-level icon alignment", () => {
+  const css = defineMeowtailTheme().cssText.replace(/\s+/g, " ");
+  // Per-level leading icon inset resets on every menu popup so nested levels stay isolated.
+  expect(css).toContain("--menu-icon-inset: 0px;");
+  expect(css).toContain("--menu-icon-inset: calc(var(--ui-icon-size) + var(--ui-space-group));");
+  expect(css).toContain("padding-inline-start: calc(10px + var(--menu-icon-inset));");
+  expect(css).not.toMatch(
+    /\[data-slot="menu-content"\][^}]*:has\(\s*:where\(\[data-slot="menu-icon"/,
+  );
+  // Keep shortcut hints flush to the trailing edge even without a MenuLabel wrapper.
+  expect(
+    /\[data-slot="menu-shortcut"\][^{}]*\{[^}]*flex: none; margin-inline-start: auto;/.test(css),
+  ).toBe(true);
+  // Submenu chevrons attach only to submenu menu-items, skip custom chevrons, and mirror in RTL.
+  expect(css).toContain(
+    '[aria-haspopup="menu"]:not(:has(> :is([data-icon="chevron-right"], [data-icon="chevron-left"])',
+  );
+  expect(css).not.toMatch(/\[data-slot="menu-trigger"\][^{]*::after/);
+  expect(css).toContain(
+    "mask: var(--ui-glyph-chevron) center / var(--ui-icon-small) var(--ui-icon-small) no-repeat;",
+  );
+  expect(css).toContain(":dir(rtl)::after { transform: scaleX(-1); }");
+  expect(css).toMatch(/\[data-slot="menu-shortcut"\][^{]*::after \{ margin-inline-start: 0; \}/);
+  // Open parent rows keep subtle feedback; keyboard focus stands out with active fill and inset ring.
+  expect(css).toContain(
+    '[aria-haspopup="menu"]:is([data-open], [aria-expanded="true"]):not(:disabled, [aria-disabled="true"]):not(:focus-visible) { background: var(--ui-state-hover); }',
+  );
+  expect(css).toContain(
+    ':focus-visible:not(:disabled, [aria-disabled="true"]) { background: var(--ui-state-active); outline:2px solid var(--ui-state-focus);outline-offset:-2px; }',
+  );
+  // Hovering a focused danger row must not clobber its danger background.
+  expect(css).toContain(
+    ':focus-visible:hover:not(:disabled, [aria-disabled="true"]):not([data-danger="true"])',
+  );
+  // Forced colors preserve submenu arrows, open parent vs focus distinction, and readable disabled state.
+  expect(css).toContain("background-color: CanvasText;");
+  expect(css).toContain("background-color: GrayText;");
+  expect(css).toContain(
+    '[aria-haspopup="menu"]:is([data-open], [aria-expanded="true"]):not(:disabled, [aria-disabled="true"]):not(:focus-visible) { outline: 1px solid CanvasText; outline-offset: -1px; }',
+  );
+  expect(css).toContain(
+    ':focus-visible:not(:disabled, [aria-disabled="true"]) { outline-color: Highlight; }',
+  );
+});

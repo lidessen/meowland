@@ -44,13 +44,17 @@ commit `af7459d9` with Bun 1.5.0 (~2% margin on `initial`; `consumer:agent-sessi
 existing `lazy` limit with `meowtail/chat`). The two static group fixtures keep the same ~2%
 initial margin with `lazy: 0`. `consumer:json-full` reuses the `183000` lazy budget shared with
 `meowtail/chat` and `meowtail/json`; `consumer:json-controls` has no lazy chunk and keeps
-`lazy: 0`. Existing thresholds are unchanged.
+`lazy: 0`.
 
 At commit `49781d86` under Bun 1.5.0, the measured `initial` sizes were ~166121, 140472, and
 69206 bytes for `meowtail`, `meowtail/components`, and `meowtail/theme`, respectively. Those
 three `initial` budgets were set with ~2% headroom rounded up to the nearest 500 bytes (169500,
 143500, and 71000), not as automatic budget expansion; future growth involving noticeable
 unnecessary dependencies should prioritize structural optimization first.
+
+At commit `f89bb920` under Bun 1.5.0, `consumer:Button+core theme` measured 59067 gzip bytes
+for `initial` after changes to Checkbox theme graphics and states. The same rule adds 2%
+headroom and rounds up to the nearest 500 bytes (`59067 × 1.02 = 60248.34`, rounded up to `60500`).
 
 ### Size budget scopes and summary
 

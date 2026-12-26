@@ -69,9 +69,9 @@ test("desktop menus cap long labels at 360px, align icons/shortcuts, and open su
   const subMenu = compactRoot.getByRole("menu");
   await expect(subMenu).toBeVisible();
   await expect(subMenu).toHaveAttribute("data-side", /^(left|right)$/);
-  const compactBox = (await compactRoot.boundingBox())!;
+  const anchor = (await compactRoot.locator('[aria-haspopup="menu"]').boundingBox())!;
   const subBox = (await subMenu.boundingBox())!;
-  expect(subBox.x).toBeGreaterThanOrEqual(compactBox.x + compactBox.width - 0.5);
+  expect(subBox.x - (anchor.x + anchor.width)).toBeCloseTo(6, 0);
 });
 
 for (const width of [320, 360]) {

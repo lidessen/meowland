@@ -66,7 +66,8 @@ export function createListbox<T extends string = string>(options: ListboxOptions
       event.altKey ||
       event.ctrlKey ||
       event.metaKey ||
-      event.isComposing
+      event.isComposing ||
+      event.keyCode === 229
     )
       return false;
     const available = eligible();
@@ -74,6 +75,7 @@ export function createListbox<T extends string = string>(options: ListboxOptions
     let current = available.findIndex((item) => item.key === highlighted.value);
     let next = current;
     const page = Math.max(1, Math.floor(options.pageSize ?? 10));
+    let navKey = true;
     if (event.key === "Home") next = 0;
     else if (event.key === "End") next = available.length - 1;
     else if (event.key === "ArrowDown") next = current < 0 ? 0 : current + 1;
@@ -85,6 +87,7 @@ export function createListbox<T extends string = string>(options: ListboxOptions
       isTypeaheadKey(event) &&
       (event.key !== " " || typeahead.active())
     ) {
+      navKey = false;
       next = typeahead(
         event.key,
         available.map((item) => item.label),
@@ -95,6 +98,7 @@ export function createListbox<T extends string = string>(options: ListboxOptions
         return true;
       }
     } else return false;
+    if (navKey) typeahead.reset();
     if (next < 0 || next >= available.length) {
       if (options.loop && (event.key === "ArrowUp" || event.key === "ArrowDown"))
         next = (next + available.length) % available.length;
@@ -110,6 +114,8 @@ export function createListbox<T extends string = string>(options: ListboxOptions
     highlight,
     reconcile,
     keydown,
+    typeaheadActive: typeahead.active,
+    resetTypeahead: typeahead.reset,
     dispose: typeahead.reset,
   };
 }

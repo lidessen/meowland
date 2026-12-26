@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
 import { Window } from "happy-dom";
 import { checkSsrPurity } from "../pattern-kit";
 import { createRuntime, h } from "meowjsx";
@@ -1082,6 +1082,93 @@ test("SelectValue marks unselected state with data-empty until an item is select
     expect(value.hasAttribute("data-empty")).toBe(false);
     expect(value.textContent).toBe("Submit for review");
   } finally {
+    await view.unmount();
+  }
+});
+
+test("Select supports multi-word typeahead, preserves standalone/timeout Space, prevents no-match Space click, and resets on close", async () => {
+  let now = 1000;
+  const clock = spyOn(Date, "now").mockImplementation(() => now);
+  const cities: SelectItemData[] = [
+    { value: "nj", label: "New Jersey" },
+    { value: "ny-disabled", label: "New York", disabled: true },
+    { value: "ny", label: "New Yard" },
+    { value: "alpha", label: "Alpha" },
+    { value: "alpine", label: "Alpine" },
+  ];
+  const changes: (string | null)[] = [];
+  const view = mount(
+    <Select id="city-typeahead" items={cities} onValueChange={(next) => changes.push(next)}>
+      <SelectTrigger>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <input id="custom-note" type="text" />
+        <SelectList />
+      </SelectContent>
+    </Select>,
+  );
+  try {
+    const trigger = view.root.querySelector<HTMLButtonElement>("#city-typeahead")!;
+    const buttons = [...view.root.querySelectorAll<HTMLButtonElement>('[role="option"]')];
+    const note = view.root.querySelector<HTMLInputElement>("#custom-note")!;
+    // Multi-word search ("new y") skips disabled "New York", lands on "New Yard",
+    // and Space during active search does not select or close.
+    trigger.click();
+    await Promise.resolve();
+    expect(view.active()).toBe(buttons[0]);
+    for (const ch of ["n", "e", "w"]) view.key(view.active()!, ch);
+    const midSpace = view.key(view.active()!, " ");
+    expect(midSpace.defaultPrevented).toBe(true);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(changes).toEqual([]);
+    view.key(view.active()!, "y");
+    expect(view.active()).toBe(buttons[2]);
+    // No-match Space still prevents default so a native button cannot click on keyup.
+    view.key(view.active()!, "z");
+    const noMatchSpace = view.key(view.active()!, " ");
+    expect(noMatchSpace.defaultPrevented).toBe(true);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(changes).toEqual([]);
+    // After timeout, Space selects the highlighted option and closes.
+    now += 701;
+    view.key(view.active()!, " ");
+    await Promise.resolve();
+    expect(changes).toEqual(["ny"]);
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    // Reopening resets typeahead buffer so pressing "a" matches "Alpha" instead of "ny za".
+    // Repeated "a" cycles to "Alpine".
+    now += 50;
+    trigger.click();
+    await Promise.resolve();
+    view.key(view.active()!, "a");
+    expect(view.active()).toBe(buttons[3]);
+    view.key(view.active()!, "a");
+    expect(view.active()).toBe(buttons[4]);
+    // Close via Escape and immediately reopen with "a": buffer must be clean.
+    view.key(view.active()!, "Escape");
+    await Promise.resolve();
+    now += 50;
+    view.key(trigger, "a");
+    await Promise.resolve();
+    expect(view.active()).toBe(buttons[3]);
+    // Arbitrary editable input and IME keyCode 229 are left untouched.
+    note.focus();
+    expect(view.key(note, "n").defaultPrevented).toBe(false);
+    expect(view.key(note, " ").defaultPrevented).toBe(false);
+    expect(view.active()).toBe(note);
+    buttons[3]!.focus();
+    expect(view.key(buttons[3]!, "a", { isComposing: true }).defaultPrevented).toBe(false);
+    expect(view.key(buttons[3]!, "a", { keyCode: 229 }).defaultPrevented).toBe(false);
+    expect(view.active()).toBe(buttons[3]);
+    // Standalone Space on a freshly focused option (after arrow navigation) selects it.
+    view.key(buttons[3]!, "ArrowDown");
+    expect(view.active()).toBe(buttons[4]);
+    view.key(buttons[4]!, " ");
+    await Promise.resolve();
+    expect(changes).toEqual(["ny", "alpine"]);
+  } finally {
+    clock.mockRestore();
     await view.unmount();
   }
 });

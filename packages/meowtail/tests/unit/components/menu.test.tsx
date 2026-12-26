@@ -1,4 +1,4 @@
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
 import { createRuntime, h, type Props } from "meowjsx";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
@@ -838,6 +838,147 @@ test("submenu opened by click or keyboard stays open when mouse leaves its branc
     await wait(240);
     expect(trigger.getAttribute("aria-expanded")).toBe("true");
   } finally {
+    view.unmount();
+  }
+});
+
+test("menu handles multi-word typeahead across buttons and links, prevents no-match Space click, and resets on close", async () => {
+  let now = 2000;
+  const clock = spyOn(Date, "now").mockImplementation(() => now);
+  const actions: string[] = [];
+  const view = mountComponent(
+    <Menu>
+      <MenuTrigger id="places">Places</MenuTrigger>
+      <MenuContent id="places-list">
+        <MenuItem
+          id="new-jersey"
+          onAction={() => {
+            actions.push("nj");
+          }}
+        >
+          New Jersey
+        </MenuItem>
+        <MenuItem
+          id="new-disabled"
+          disabled
+          onAction={() => {
+            actions.push("disabled");
+          }}
+        >
+          New Yard
+        </MenuItem>
+        <MenuItem
+          id="new-aria-disabled"
+          aria-disabled="true"
+          onAction={() => {
+            actions.push("aria");
+          }}
+        >
+          New Yacht
+        </MenuItem>
+        <MenuItem
+          id="new-york"
+          onAction={() => {
+            actions.push("ny");
+          }}
+          render={(props) => (
+            <a {...props} href="#ny">
+              New York
+            </a>
+          )}
+        />
+        <MenuItem
+          id="alpha"
+          onAction={() => {
+            actions.push("alpha");
+          }}
+        >
+          Alpha
+        </MenuItem>
+        <MenuItem
+          id="alpine"
+          onAction={() => {
+            actions.push("alpine");
+          }}
+        >
+          Alpine
+        </MenuItem>
+        <input id="menu-note" type="text" />
+      </MenuContent>
+    </Menu>,
+    createRuntime(),
+    { popover: true },
+  );
+  try {
+    const document = view.host.ownerDocument;
+    const KeyboardEvent = document.defaultView!.KeyboardEvent;
+    const fire = (target: Element, key: string, extra: KeyboardEventInit = {}) => {
+      const event = new KeyboardEvent("keydown", {
+        key,
+        bubbles: true,
+        cancelable: true,
+        ...extra,
+      });
+      target.dispatchEvent(event);
+      return event;
+    };
+    const trigger = document.getElementById("places")!;
+    const nj = document.getElementById("new-jersey")!;
+    const ny = document.getElementById("new-york")!;
+    const alpha = document.getElementById("alpha")!;
+    const alpine = document.getElementById("alpine")!;
+    const note = document.getElementById("menu-note")!;
+    // Multi-word search ("new y") skips disabled/aria-disabled items and focuses <a href>.
+    trigger.focus();
+    fire(trigger, "ArrowDown");
+    await Promise.resolve();
+    expect(document.activeElement).toBe(nj);
+    for (const ch of ["n", "e", "w"]) fire(document.activeElement!, ch);
+    expect(fire(nj, " ").defaultPrevented).toBe(true);
+    expect(actions).toEqual([]);
+    fire(nj, "y");
+    expect(document.activeElement).toBe(ny);
+    // Active typeahead Space on <a href> must not activate the link.
+    expect(fire(ny, " ").defaultPrevented).toBe(true);
+    expect(actions).toEqual([]);
+    // No-match Space on both <a> and <button> prevents default to block activation.
+    fire(ny, "z");
+    expect(fire(ny, " ").defaultPrevented).toBe(true);
+    expect(actions).toEqual([]);
+    nj.focus();
+    expect(fire(nj, " ").defaultPrevented).toBe(true);
+    expect(actions).toEqual([]);
+    // After timeout, Space activates the focused <a href> and closes the menu.
+    ny.focus();
+    now += 501;
+    expect(fire(ny, " ").defaultPrevented).toBe(true);
+    await Promise.resolve();
+    expect(actions).toEqual(["ny"]);
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    // Reopening resets the buffer; repeated "a" cycles Alpha -> Alpine -> Alpha.
+    now += 50;
+    fire(trigger, "ArrowDown");
+    await Promise.resolve();
+    fire(document.activeElement!, "a");
+    expect(document.activeElement).toBe(alpha);
+    fire(document.activeElement!, "a");
+    expect(document.activeElement).toBe(alpine);
+    // Arrow navigation resets active typeahead so an immediately following Space activates.
+    fire(alpine, "ArrowUp");
+    expect(document.activeElement).toBe(alpha);
+    // Editable target and IME composition (isComposing / keyCode 229) are ignored.
+    note.focus();
+    expect(fire(note, "a").defaultPrevented).toBe(false);
+    expect(fire(note, " ").defaultPrevented).toBe(false);
+    ny.focus();
+    expect(fire(ny, " ", { isComposing: true }).defaultPrevented).toBe(false);
+    expect(fire(ny, " ", { keyCode: 229 }).defaultPrevented).toBe(false);
+    expect(actions).toEqual(["ny"]);
+    // Standalone Space after ArrowUp activates the focused <a href> link.
+    expect(fire(ny, " ").defaultPrevented).toBe(true);
+    expect(actions).toEqual(["ny", "ny"]);
+  } finally {
+    clock.mockRestore();
     view.unmount();
   }
 });

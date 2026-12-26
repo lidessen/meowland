@@ -7,6 +7,7 @@ import {
   createListbox,
   createRovingFocus,
   createTypeahead,
+  isEditableTarget,
   isTypeaheadKey,
 } from "../../src/behaviors";
 
@@ -59,18 +60,35 @@ test("typeahead accumulates normalized prefixes, times out, and cycles repeated 
   }
 });
 
-test("typeahead ignores shortcuts, controls and IME composition", () => {
-  const { key } = setup();
+test("typeahead ignores shortcuts, controls, IME composition and editable targets", () => {
+  const { doc, key } = setup();
   expect(isTypeaheadKey(key("a"))).toBe(true);
   for (const extra of [
     { ctrlKey: true },
     { altKey: true },
     { metaKey: true },
     { isComposing: true },
+    { keyCode: 229 },
   ])
     expect(isTypeaheadKey(key("a", extra))).toBe(false);
   expect(isTypeaheadKey(key("ArrowDown"))).toBe(false);
   expect(isTypeaheadKey(key("\n"))).toBe(false);
+  const input = doc.createElement("input");
+  const textarea = doc.createElement("textarea");
+  const select = doc.createElement("select");
+  const editable = doc.createElement("div");
+  editable.setAttribute("contenteditable", "");
+  const editableOff = doc.createElement("span");
+  editableOff.setAttribute("contenteditable", "false");
+  editable.append(editableOff);
+  doc.body.append(input, textarea, select, editable);
+  for (const el of [input, textarea, select, editable]) {
+    expect(isEditableTarget(el)).toBe(true);
+    const event = key("a");
+    el.dispatchEvent(event);
+    expect(isTypeaheadKey(event)).toBe(false);
+  }
+  expect(isEditableTarget(editableOff)).toBe(false);
 });
 
 test("roving focus respects orientation, direction, boundaries and controlled signals", () => {
@@ -165,7 +183,15 @@ test("real listbox skips unavailable items, navigates pages and uses typeahead",
   expect(list.keydown(key(" "))).toBe(false);
   list.keydown(key("c"));
   expect(doc.activeElement).toBe(buttons[3]!.el);
-  expect(list.keydown(key(" "))).toBe(true);
+  expect(list.typeaheadActive()).toBe(true);
+  const spaceNoMatch = key(" ");
+  expect(list.keydown(spaceNoMatch)).toBe(true);
+  expect(spaceNoMatch.defaultPrevented).toBe(true);
+  list.keydown(key("ArrowDown"));
+  expect(list.typeaheadActive()).toBe(false);
+  list.keydown(key("c"));
+  list.resetTypeahead();
+  expect(list.typeaheadActive()).toBe(false);
   list.dispose();
 });
 

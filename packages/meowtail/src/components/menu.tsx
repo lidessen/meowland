@@ -1,7 +1,7 @@
 import { composePartRef, h, type Child, type Context, type Props } from "meowjsx";
 import { derived, mapSignal, signal, unwrap, type MaybeSignal, type Signal } from "meowjsx/signal";
 import { deferStaticAttribute } from "meowjsx/web";
-import { createRovingFocus, createTypeahead, isTypeaheadKey } from "../behaviors";
+import { createRovingFocus, createTypeahead, isEditableTarget, isTypeaheadKey } from "../behaviors";
 import { defineController } from "../internal/controller";
 import { createStatePartScope } from "../internal/part-scope";
 import { bindAgentActions } from "../internal/agent-actions";
@@ -80,6 +80,7 @@ interface MenuScope {
   /** Item activations by `value`, for `MenuController.select`. */
   items: Map<string, (source?: "agent") => boolean>;
   roving: ReturnType<typeof createRovingFocus>;
+  typeahead: ReturnType<typeof createTypeahead>;
   root: HTMLElement | null;
   trigger: HTMLElement | null;
   content: HTMLElement | null;
@@ -144,6 +145,7 @@ export function Menu(
         });
     },
   });
+  const typeahead = createTypeahead(500);
   const scope: MenuScope = {
     id,
     state,
@@ -152,6 +154,7 @@ export function Menu(
     children: new Set(),
     items: new Map(),
     roving,
+    typeahead,
     root: null,
     trigger: null,
     content: null,
@@ -233,8 +236,10 @@ export function Menu(
   parent?.children.add(scope);
   // A controlled proposal can be accepted before the owner changes the open state.
   const unsubscribe = state.subscribe((value) => {
-    if (!value) scope.children.forEach((child) => child.request(false, "close-press"));
-    else
+    if (!value) {
+      typeahead.reset();
+      scope.children.forEach((child) => child.request(false, "close-press"));
+    } else
       parent?.children.forEach((child) => {
         if (child !== scope) child.request(false, "close-press");
       });
@@ -279,6 +284,7 @@ export function Menu(
   }
   context.onCleanup(() => {
     unsubscribe();
+    typeahead.reset();
     roving.dispose();
     parent?.children.delete(scope);
     session.dispose();
@@ -443,7 +449,6 @@ export function MenuContent({
   ...props
 }: MenuContentProps) {
   const scope = useMenuScope();
-  const search = createTypeahead(500);
   const id = typeof props.id === "string" ? props.id : scope.id;
   scope.contentId.value = id;
   scope.configure({
@@ -466,7 +471,7 @@ export function MenuContent({
     ref: [composePartRef(scope.parts.content), ref, scope.attach],
     onKeyDown: (event: KeyboardEvent) => {
       if (typeof props.onKeyDown === "function") props.onKeyDown(event);
-      if (event.defaultPrevented || event.isComposing) return;
+      if (event.defaultPrevented || event.isComposing || event.keyCode === 229) return;
       const target = event.target as Element | null;
       const content = scope.content;
       if (!content || target?.closest('[role="menu"]') !== content) return;
@@ -475,21 +480,31 @@ export function MenuContent({
         event.stopPropagation();
         return;
       }
-      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || isEditableTarget(target)) return;
       if (event.key === "ArrowLeft" && scope.parent) {
+        scope.typeahead.reset();
         event.preventDefault();
         event.stopPropagation();
         scope.request(false, "close-press", event);
         return;
       }
-      if (!isTypeaheadKey(event) || (event.key === " " && !search.active())) {
-        scope.roving.keydown(event, { allowShift: true, enterFromEdge: target === content });
+      if (event.key === "Enter") {
+        scope.typeahead.reset();
+        return;
+      }
+      if (!isTypeaheadKey(event) || (event.key === " " && !scope.typeahead.active())) {
+        if (scope.roving.keydown(event, { allowShift: true, enterFromEdge: target === content }))
+          scope.typeahead.reset();
         return;
       }
       const items = scope.roving.available();
-      if (!items.length) return;
+      if (!items.length) {
+        if (event.key === " " && scope.typeahead.active()) event.preventDefault();
+        return;
+      }
+      event.preventDefault();
       const focused = activeElementInRoot(content);
-      const next = search(
+      const next = scope.typeahead(
         event.key,
         items.map(
           ({ el }) =>
@@ -500,7 +515,7 @@ export function MenuContent({
         items.findIndex(({ el }) => el === focused),
       );
       const match = items[next];
-      if (match && scope.roving.focus(match.key)) event.preventDefault();
+      if (match) scope.roving.focus(match.key);
     },
   };
   return render ? render(bindings, { open: scope.state }) : <div {...bindings}>{children}</div>;
@@ -542,7 +557,10 @@ export function MenuItem(
   context: Context<typeof Menu>,
 ) {
   const scope = useMenuScope();
-  const unavailable = derived(() => Boolean(unwrap(disabled)));
+  const unavailable = derived(() => {
+    const ariaDisabled = unwrap(props["aria-disabled"]);
+    return Boolean(unwrap(disabled)) || ariaDisabled === "true" || ariaDisabled === true;
+  });
   const pending = signal(false),
     error = signal(false);
   const announcements = onAction ? createAnnouncements(context.runtime) : undefined;
@@ -578,7 +596,7 @@ export function MenuItem(
     role: "menuitem",
     type: "button",
     tabIndex: -1,
-    disabled: unavailable,
+    disabled: derived(() => Boolean(unwrap(disabled))),
     "aria-disabled": mapSignal(unavailable, (value) => (value ? "true" : undefined)),
     ref: [
       composePartRef(scope.parts.item),
@@ -606,7 +624,9 @@ export function MenuItem(
       if (
         !event.defaultPrevented &&
         event.key === " " &&
+        !scope.typeahead.active() &&
         !event.isComposing &&
+        event.keyCode !== 229 &&
         !event.altKey &&
         !event.ctrlKey &&
         !event.metaKey &&

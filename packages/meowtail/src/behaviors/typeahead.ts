@@ -4,6 +4,20 @@ export interface Typeahead {
   active(): boolean;
 }
 
+/** Returns true when typing or Space belongs to text editing rather than typeahead or activation. */
+export function isEditableTarget(target: EventTarget | null): boolean {
+  if (!target || typeof target !== "object" || !("nodeType" in target)) return false;
+  const element =
+    (target as Node).nodeType === 1 ? (target as Element) : (target as Node).parentElement;
+  if (!element) return false;
+  if (element.matches("input, textarea, select")) return true;
+  if ((element as HTMLElement).isContentEditable) return true;
+  const editable = element.closest("[contenteditable]");
+  if (!editable) return false;
+  const value = editable.getAttribute("contenteditable")?.toLowerCase();
+  return value === "" || value === "true" || value === "plaintext-only";
+}
+
 export function isTypeaheadKey(event: KeyboardEvent): boolean {
   return (
     Array.from(event.key).length === 1 &&
@@ -12,7 +26,9 @@ export function isTypeaheadKey(event: KeyboardEvent): boolean {
     !event.ctrlKey &&
     !event.metaKey &&
     !event.altKey &&
-    !event.isComposing
+    !event.isComposing &&
+    event.keyCode !== 229 &&
+    !isEditableTarget(event.target)
   );
 }
 

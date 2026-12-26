@@ -17,7 +17,7 @@ import {
   type MaybeSignal,
   type ReadableSignal,
 } from "meowjsx/signal";
-import { createListbox, isTypeaheadKey } from "../behaviors";
+import { createListbox, isEditableTarget, isTypeaheadKey } from "../behaviors";
 import { defineController } from "../internal/controller";
 import { createStatePartScope } from "../internal/part-scope";
 import { bindAgentActions } from "../internal/agent-actions";
@@ -356,6 +356,7 @@ export function Select(
     return true;
   };
   const prepareOpen = () => {
+    listbox.resetTypeahead();
     query.value = "";
     highlighted.value = eligibleSelected();
     scrollContentToTop();
@@ -423,6 +424,7 @@ export function Select(
         pendingOpenFocus = false;
         if (!isNowOpen && wasOpen) {
           wasOpen = false;
+          listbox.resetTypeahead();
           highlighted.value = null;
         }
       }
@@ -459,7 +461,14 @@ export function Select(
       }
     });
   const keydown = (event: KeyboardEvent) => {
-    if (!canInteract() || event.isComposing || event.altKey || event.ctrlKey || event.metaKey)
+    if (
+      !canInteract() ||
+      event.isComposing ||
+      event.keyCode === 229 ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey
+    )
       return;
     const inSearch = event.target === scope.search;
     if (event.key === "Tab" && state.open.value) {
@@ -472,6 +481,7 @@ export function Select(
       return;
     }
     if (!state.open.value) {
+      if (isEditableTarget(event.target)) return;
       if (
         ["ArrowDown", "ArrowUp", "Home", "End", "Enter", " "].includes(event.key) ||
         isTypeaheadKey(event)
@@ -497,7 +507,9 @@ export function Select(
       return;
     }
     if (inSearch && !["ArrowDown", "ArrowUp", "Enter"].includes(event.key)) return;
-    if (event.key === "Enter" || (event.key === " " && !inSearch)) {
+    if (!inSearch && isEditableTarget(event.target)) return;
+    if (event.key === "Enter" || (event.key === " " && !inSearch && !listbox.typeaheadActive())) {
+      listbox.resetTypeahead();
       const available = availableItems();
       const selected = available.some((item) => item.value === highlighted.value)
         ? highlighted.value!
@@ -516,9 +528,13 @@ export function Select(
         return;
       }
     }
-    if (listbox.keydown(event) && highlighted.value !== null) {
-      highlightModality.keyboard.value = true;
-      revealByKey(highlighted.value);
+    if (listbox.keydown(event)) {
+      if (highlighted.value !== null) {
+        highlightModality.keyboard.value = true;
+        revealByKey(highlighted.value);
+      }
+    } else if (event.key === " " && !inSearch && listbox.typeaheadActive()) {
+      event.preventDefault();
     }
   };
   const popup = createPopup({
@@ -587,7 +603,10 @@ export function Select(
       }
       return;
     }
-    if (!next) highlighted.value = null;
+    if (!next) {
+      listbox.resetTypeahead();
+      highlighted.value = null;
+    }
     popup.sync();
   });
   const activeInContent = () => {

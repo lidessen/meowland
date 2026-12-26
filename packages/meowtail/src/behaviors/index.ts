@@ -1,4 +1,4 @@
-export { createTypeahead, isTypeaheadKey, type Typeahead } from "./typeahead";
+export { createTypeahead, isEditableTarget, isTypeaheadKey, type Typeahead } from "./typeahead";
 export { createRovingFocus, type FocusItem, type RovingFocusOptions } from "./roving-focus";
 export {
   createListbox,

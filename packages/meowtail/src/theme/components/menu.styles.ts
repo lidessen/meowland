@@ -40,10 +40,10 @@ export const menuStyles = css`
   }
   /* Reserve a leading icon column only for the current menu level, never leaking into nested popups. */
   ${menuPartRefs.content}:has(
-    > ${visibleItem} > ${visibleIcon},
-    > ${group} > ${visibleItem} > ${visibleIcon},
-    > ${branch} > ${root} > ${visibleItem} > ${visibleIcon},
-    > ${group} > ${branch} > ${root} > ${visibleItem} > ${visibleIcon}
+  > ${visibleItem} > ${visibleIcon},
+  > ${group} > ${visibleItem} > ${visibleIcon},
+  > ${branch} > ${root} > ${visibleItem} > ${visibleIcon},
+  > ${group} > ${branch} > ${root} > ${visibleItem} > ${visibleIcon}
   ) {
     --menu-icon-inset: calc(${uiTokens.icon.size} + ${uiTokens.space.group});
   }

@@ -26,6 +26,8 @@ export const menuStyles = css`
   }
   ${menuPartRefs.content} {
     --menu-icon-inset: 0px;
+    --menu-max-width: min(360px, var(--available-width, calc(100vw - 16px)));
+    box-sizing: border-box;
     width: max-content;
     margin: 0;
     padding: 6px;
@@ -33,8 +35,9 @@ export const menuStyles = css`
     border-radius: ${uiTokens.radius.lg};
     background: ${uiTokens.surface.overlay};
     box-shadow: ${uiTokens.shadow.float};
-    min-width: 144px;
-    max-width: min(360px, 100%);
+    min-width: min(144px, var(--menu-max-width));
+    /* Override the popup engine's inline max-width so long labels stay capped at 360px. */
+    max-width: var(--menu-max-width) !important;
     font: ${uiTokens.type.body} / ${uiTokens.type.line.bodyCompact} ${uiTokens.type.sans};
     color: ${uiTokens.ink.primary};
   }
@@ -48,10 +51,12 @@ export const menuStyles = css`
     --menu-icon-inset: calc(${uiTokens.icon.size} + ${uiTokens.space.group});
   }
   ${menuPartRefs.item} {
+    box-sizing: border-box;
     display: flex;
     align-items: center;
     gap: ${uiTokens.space.group};
     width: 100%;
+    min-width: 0;
     min-height: 32px;
     padding: 6px 10px;
     border: 0;
@@ -61,6 +66,7 @@ export const menuStyles = css`
     color: inherit;
     font: inherit;
     text-align: start;
+    overflow-wrap: anywhere;
     cursor: pointer;
     transition: background-color ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
@@ -187,6 +193,11 @@ export const menuStyles = css`
     ${menuPartRefs.item}:focus-visible${enabled} {
       outline: 2px solid Highlight;
       outline-offset: -2px;
+    }
+  }
+  @media (pointer: coarse) {
+    ${menuPartRefs.item} {
+      min-height: 44px;
     }
   }
   @media (prefers-reduced-motion: reduce) {

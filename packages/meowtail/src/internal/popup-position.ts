@@ -106,15 +106,18 @@ export function createPopupPosition(
     const reference = referenceFor(anchor);
     const align = options.align ?? "start";
     const side = options.side ?? "bottom";
+    const collisionPadding = options.collisionPadding ?? 8;
+    const horizontal = side === "left" || side === "right";
     void computePosition(reference, element, {
       strategy: "fixed",
       placement: align === "center" ? side : `${side}-${align}`,
       middleware: [
         offset({ mainAxis: options.sideOffset ?? 6, alignmentAxis: options.alignOffset ?? 0 }),
-        flip({ padding: options.collisionPadding ?? 8 }),
-        shift({ padding: options.collisionPadding ?? 8 }),
+        flip({ padding: collisionPadding }),
+        // Allow horizontal popups (submenus) to shift into view when neither side fits.
+        shift({ padding: collisionPadding, crossAxis: horizontal }),
         size({
-          padding: options.collisionPadding ?? 8,
+          padding: collisionPadding,
           apply({ availableWidth, availableHeight, rects }) {
             if (!alive || version !== positionVersion) return;
             const width = Math.max(0, Math.floor(availableWidth));

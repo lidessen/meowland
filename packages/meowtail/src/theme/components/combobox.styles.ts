@@ -153,10 +153,6 @@ export const comboboxStyles = css`
     ${pointerContent} ${hoveredItem}[data-highlighted] {
       background-color: color-mix(in srgb, ${uiTokens.state.active}, ${uiTokens.ink.primary} 4%);
     }
-    /* Pointer movement owns the fill while an enabled option is under the pointer. */
-    ${pointerContent}:has(:where(${hoveredItem})) ${combobox.item}[data-highlighted]:not([aria-disabled="true"]):where(:not(:hover)) {
-      background-color: transparent;
-    }
   }
   ${combobox.itemLabel},
   ${combobox.itemDescription} {

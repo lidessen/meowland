@@ -103,6 +103,11 @@ function paint(option: Locator) {
   });
 }
 
+function fillAlpha(color: string) {
+  const match = color.match(/^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)$/);
+  return match ? Number(match[1]) : 1;
+}
+
 for (const theme of themes) {
   for (const scheme of schemes) {
     test(`${theme} ${scheme} picker states and narrow form alignment`, async ({ page }, info) => {
@@ -295,9 +300,7 @@ for (const theme of themes) {
         await expect.poll(async () => (await paint(draft)).fill).not.toBe(resting.fill);
         const hovered = await paint(draft);
         expect(hovered.fill).not.toBe(highlighted.fill);
-        expect(await paint(review)).toEqual(
-          select || combobox ? { ...highlighted, fill: resting.fill } : highlighted,
-        );
+        expect(await paint(review)).toEqual(highlighted);
         await page.screenshot({ path: info.outputPath(`picker-${index}.png`) });
 
         await review.hover();
@@ -374,17 +377,20 @@ for (const picker of [
     await expect(last).toHaveAttribute("data-highlighted", "");
     expect(await first.evaluate((row) => row.matches(":hover"))).toBe(true);
     expect(await paint(first)).toEqual({ fill: resting, mark: firstMark });
-    expect((await paint(last)).fill).not.toBe(resting);
+    const highlighted = await paint(last);
+    expect(highlighted.fill).not.toBe(resting);
 
-    // Motion inside the same row restores hover without changing the keyboard target.
+    // Real pointer movement over another option restores its lighter hover fill
+    // while the keyboard target stays highlighted.
     await first.hover({ position: { x: 5, y: 5 } });
-    expect((await paint(first)).fill).not.toBe(resting);
-    expect((await paint(last)).fill).toBe(resting);
+    const hoverFill = (await paint(first)).fill;
+    expect(hoverFill).not.toBe(resting);
+    expect(hoverFill).not.toBe(highlighted.fill);
+    expect(fillAlpha(hoverFill)).toBeGreaterThan(fillAlpha(resting));
+    expect(fillAlpha(hoverFill)).toBeLessThan(fillAlpha(highlighted.fill));
+    expect(await paint(last)).toEqual(highlighted);
     await expect(last).toHaveAttribute("data-highlighted", "");
 
-    await page.keyboard.press("Home");
-    await page.keyboard.press("End");
-    expect((await paint(first)).fill).toBe(resting);
     await page.keyboard.press("Enter");
     await expect(control).toHaveAttribute("aria-expanded", "false");
     if (picker.slot === "combobox-input") await expect(control).toHaveValue(picker.choice);

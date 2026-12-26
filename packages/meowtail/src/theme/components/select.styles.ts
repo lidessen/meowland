@@ -209,10 +209,6 @@ export const selectStyles = css`
     ${pointerContent} ${hoveredItem}[data-highlighted] {
       background-color: color-mix(in srgb, ${uiTokens.state.active}, ${uiTokens.ink.primary} 4%);
     }
-    /* Pointer movement owns the fill while an enabled option is under the pointer. */
-    ${pointerContent}:has(:where(${hoveredItem})) ${selectPartRefs.item}[data-highlighted]:not(:disabled):where(:not(:hover)) {
-      background-color: transparent;
-    }
   }
   @media (pointer: coarse) {
     ${selectPartRefs.trigger},

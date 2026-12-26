@@ -39,7 +39,10 @@ import {
 import { elementId } from "../shared/element-id";
 import { activeElementInRoot, focusElementIfAvailable } from "../shared/dom-root";
 import { fieldInvalidAttributes, registerFieldControlId } from "../internal/field-control-context";
-import { createPickerItemRegistry } from "../internal/picker-listbox";
+import {
+  createPickerHighlightModality,
+  createPickerItemRegistry,
+} from "../internal/picker-listbox";
 import { Icon } from "../icons/icon";
 
 export interface SelectItemData {
@@ -160,6 +163,7 @@ interface SelectScope {
   records: ReadableSignal<readonly SelectItemData[]>;
   query: ReturnType<typeof signal<string>>;
   highlighted: ReturnType<typeof signal<string | null>>;
+  highlightModality: ReturnType<typeof createPickerHighlightModality>;
   searching: ReturnType<typeof signal<boolean>>;
   invalid: ReturnType<typeof signal<boolean>>;
   validation: ReturnType<typeof signal<string>>;
@@ -255,6 +259,8 @@ export function Select(
     disabled: derived(() => !!unwrap(disabled)),
     readOnly: derived(() => !!unwrap(readOnly)),
   };
+  const highlightModality = createPickerHighlightModality(state.open);
+  context.onCleanup(highlightModality.dispose);
   const registry = createPickerItemRegistry("Select", id, items);
   const { records, elementFor: itemElement, register } = registry;
   const emptyCode = derived(() => {
@@ -473,6 +479,7 @@ export function Select(
         const typeahead = isTypeaheadKey(event) && event.key !== " " ? event.key : undefined;
         event.preventDefault();
         if (requestOpen(true, "trigger-press", event)) {
+          if (state.open.value) highlightModality.keyboard.value = true;
           const available = records.value.filter((item) => !item.disabled);
           if (event.key === "Home") highlighted.value = available[0]?.value ?? null;
           else if (
@@ -505,10 +512,14 @@ export function Select(
       const current = highlighted.value;
       if (current !== null && highlightAndReveal(current)) {
         event.preventDefault();
+        highlightModality.keyboard.value = true;
         return;
       }
     }
-    if (listbox.keydown(event) && highlighted.value !== null) revealByKey(highlighted.value);
+    if (listbox.keydown(event) && highlighted.value !== null) {
+      highlightModality.keyboard.value = true;
+      revealByKey(highlighted.value);
+    }
   };
   const popup = createPopup({
     getOpen: () => state.open.value,
@@ -535,6 +546,7 @@ export function Select(
     records,
     query,
     highlighted,
+    highlightModality,
     searching,
     invalid,
     validation,
@@ -936,6 +948,7 @@ export function SelectContent({
         derived(() => (scope.searching.value ? scope.triggerId.value : undefined)),
       ),
     "data-open": scope.state.open,
+    ...scope.highlightModality.contentBindings(props),
     onKeyDown: (event: KeyboardEvent) => {
       if (typeof props.onKeyDown === "function") props.onKeyDown(event);
       if (!event.defaultPrevented) scope.keydown(event);

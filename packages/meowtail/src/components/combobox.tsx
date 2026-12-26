@@ -16,6 +16,7 @@ import { createEditableInput, type EditableInput } from "../internal/editable-in
 import { type PopupEngineOptions, type PopupAnchor } from "../internal/popup";
 import { registerFieldControlId } from "../internal/field-control-context";
 import {
+  createPickerHighlightModality,
   createSuggestionPicker,
   suggestionEmptyBindings,
   suggestionInputAriaBindings,
@@ -153,6 +154,7 @@ interface Scope {
   hasEmpty: ReturnType<typeof signal<boolean>>;
   records: ReadableSignal<readonly ComboboxItemData[]>;
   active: ReturnType<typeof signal<string | null>>;
+  highlightModality: ReturnType<typeof createPickerHighlightModality>;
   input: HTMLInputElement | null;
   editing?: EditableInput;
   recordDraft(): number;
@@ -282,6 +284,8 @@ export function Combobox(
       }
     },
   });
+  const highlightModality = createPickerHighlightModality(picker.open);
+  component.onCleanup(highlightModality.dispose);
   const { records, elementFor, requestOpen } = picker;
   const labelOf = (item: ComboboxItemData) => item.label ?? item.value;
   const findEligible = (key: string | null) =>
@@ -357,6 +361,11 @@ export function Combobox(
   };
   const scope: Scope = {
     ...picker,
+    highlightModality,
+    keydown(event) {
+      picker.keydown(event);
+      if (event.defaultPrevented && picker.open.value) highlightModality.keyboard.value = true;
+    },
     parts: component.parts,
     labels,
     state,
@@ -676,6 +685,7 @@ export function ComboboxContent({
     ...props,
     popover: "manual",
     "data-open": scope.state.open,
+    ...scope.highlightModality.contentBindings(props),
     ref: [
       composePartRef(scope.parts.content),
       ref,

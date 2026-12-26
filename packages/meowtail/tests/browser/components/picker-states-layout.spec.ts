@@ -108,7 +108,9 @@ for (const theme of themes) {
     test(`${theme} ${scheme} picker states and narrow form alignment`, async ({ page }, info) => {
       await page.setViewportSize({ width: 375, height: 540 });
       await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.setContent(`<body data-theme-name="${theme}" data-scheme="${scheme}"></body>`);
+      await page.setContent(
+        `<!doctype html><body data-theme-name="${theme}" data-scheme="${scheme}"></body>`,
+      );
       const built = await fixture;
       expect(built.success).toBe(true);
       await page.addScriptTag({ content: await built.outputs[0]!.text() });
@@ -158,6 +160,8 @@ for (const theme of themes) {
         textOverflow: "ellipsis",
         whiteSpace: "nowrap",
       });
+
+      await page.mouse.move(0, 0);
 
       for (const [index, control] of (await controls.all()).entries()) {
         const select = index === 0;
@@ -288,10 +292,12 @@ for (const theme of themes) {
         const highlighted = await paint(review);
         expect(highlighted.fill).not.toBe(resting.fill);
         await draft.hover();
+        await expect.poll(async () => (await paint(draft)).fill).not.toBe(resting.fill);
         const hovered = await paint(draft);
-        expect(hovered.fill).not.toBe(resting.fill);
         expect(hovered.fill).not.toBe(highlighted.fill);
-        expect(await paint(review)).toEqual(highlighted);
+        expect(await paint(review)).toEqual(
+          select || combobox ? { ...highlighted, fill: resting.fill } : highlighted,
+        );
         await page.screenshot({ path: info.outputPath(`picker-${index}.png`) });
 
         await review.hover();
@@ -332,6 +338,63 @@ for (const theme of themes) {
       }
     });
   }
+}
+
+for (const picker of [
+  { story: "choice-select-grouped", slot: "select-trigger", choice: "Claude" },
+  { story: "combobox", slot: "combobox-input", choice: "Production" },
+]) {
+  test(`Iris ${picker.story} prioritizes keyboard navigation over stationary hover`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`/canvas.html?story=${picker.story}&theme=iris`);
+    await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+    const control = page.locator(`[data-slot="${picker.slot}"]`);
+    const edge = () =>
+      control.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return { border: style.borderColor, shadow: style.boxShadow };
+      });
+    const closed = await edge();
+    await control.press("ArrowDown");
+    await expect(control).toHaveAttribute("aria-expanded", "true");
+    const opened = await edge();
+    expect(opened.border).not.toBe(closed.border);
+    expect(opened.shadow).toBe(closed.shadow);
+    const options = page.getByRole("listbox").getByRole("option");
+    const first = options.first();
+    const last = options.filter({ hasText: picker.choice });
+    const resting = (await paint(last)).fill;
+    const firstMark = (await paint(first)).mark;
+    await first.hover();
+    expect((await paint(first)).fill).not.toBe(resting);
+
+    await page.keyboard.press("End");
+    await expect(last).toHaveAttribute("data-highlighted", "");
+    expect(await first.evaluate((row) => row.matches(":hover"))).toBe(true);
+    expect(await paint(first)).toEqual({ fill: resting, mark: firstMark });
+    expect((await paint(last)).fill).not.toBe(resting);
+
+    // Motion inside the same row restores hover without changing the keyboard target.
+    await first.hover({ position: { x: 5, y: 5 } });
+    expect((await paint(first)).fill).not.toBe(resting);
+    expect((await paint(last)).fill).toBe(resting);
+    await expect(last).toHaveAttribute("data-highlighted", "");
+
+    await page.keyboard.press("Home");
+    await page.keyboard.press("End");
+    expect((await paint(first)).fill).toBe(resting);
+    await page.keyboard.press("Enter");
+    await expect(control).toHaveAttribute("aria-expanded", "false");
+    if (picker.slot === "combobox-input") await expect(control).toHaveValue(picker.choice);
+    else await expect(control).toHaveText(picker.choice);
+
+    await page.emulateMedia({ forcedColors: "active" });
+    await control.press("ArrowDown");
+    await expect(control).toHaveAttribute("aria-expanded", "true");
+    await expect(control).toHaveCSS("outline-style", "solid");
+  });
 }
 
 test("unenhanced Combobox hides its orphaned trigger and styles the native fallback", async ({

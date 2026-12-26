@@ -21,6 +21,27 @@ import { canDismissPopup, createPopupSession } from "./popup-session";
 import { development } from "./part-scope";
 import { shortcutOrigin } from "./shortcuts";
 
+/** Popup-local paint priority. Hover never moves real or virtual keyboard focus. */
+export function createPickerHighlightModality(open: ReadableSignal<boolean>) {
+  const keyboard = signal(false);
+  const dispose = open.subscribe((next) => {
+    if (!next) keyboard.value = false;
+  });
+  const contentBindings = (props: Props): Props => ({
+    "data-keyboard-navigation": keyboard,
+    onPointerMove: (event: PointerEvent) => {
+      if (typeof props.onPointerMove === "function") props.onPointerMove(event);
+      if (
+        !event.defaultPrevented &&
+        event.pointerType !== "touch" &&
+        (event.movementX !== 0 || event.movementY !== 0)
+      )
+        keyboard.value = false;
+    },
+  });
+  return { keyboard, contentBindings, dispose };
+}
+
 export interface PickerItemRecord {
   value: string;
   label?: string;

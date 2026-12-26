@@ -1,8 +1,11 @@
 import { css, parts } from "meowcss/meowjsx";
 import { uiTokens } from "../tokens";
+import { selectorForPart } from "../selectors";
 
 import type { Select } from "../../components/select";
 const selectPartRefs = parts<typeof Select>("select");
+const pointerContent = `:where(${selectorForPart(selectPartRefs.content)}:not([data-keyboard-navigation]))`;
+const hoveredItem = `${selectorForPart(selectPartRefs.item)}:hover:not(:disabled)`;
 export const selectStyles = css`
   ${selectPartRefs.root} {
     position: relative;
@@ -19,6 +22,10 @@ export const selectStyles = css`
     padding-inline: ${uiTokens.control.fieldInset} 10px;
     text-align: start;
     cursor: pointer;
+  }
+  ${selectPartRefs.trigger}[aria-expanded="true"]:not([aria-invalid="true"]) {
+    border-color: ${uiTokens.state.focus};
+    box-shadow: ${uiTokens.shadow.field};
   }
   ${selectPartRefs.trigger}[data-readonly] {
     cursor: default;
@@ -130,9 +137,7 @@ export const selectStyles = css`
     text-align: start;
     cursor: pointer;
     overflow-wrap: anywhere;
-    transition:
-      background-color ${uiTokens.motion.response} ${uiTokens.motion.ease},
-      color ${uiTokens.motion.response} ${uiTokens.motion.ease};
+    transition: color ${uiTokens.motion.response} ${uiTokens.motion.ease};
   }
   ${selectPartRefs.item}::after {
     content: "";
@@ -195,14 +200,18 @@ export const selectStyles = css`
     display: none;
   }
   @media (hover: hover) {
-    ${selectPartRefs.trigger}:hover:not(:disabled):not([data-readonly]):not([aria-invalid="true"]) {
+    ${selectPartRefs.trigger}:hover:not(:disabled):not([data-readonly]):not([aria-invalid="true"]):not([aria-expanded="true"]) {
       border-color: ${uiTokens.line.controlHover};
     }
-    ${selectPartRefs.item}:hover:not(:disabled):where(:not([data-highlighted])) {
+    ${pointerContent} ${hoveredItem}:where(:not([data-highlighted])) {
       background-color: ${uiTokens.state.hover};
     }
-    ${selectPartRefs.item}[data-highlighted]:hover:not(:disabled) {
+    ${pointerContent} ${hoveredItem}[data-highlighted] {
       background-color: color-mix(in srgb, ${uiTokens.state.active}, ${uiTokens.ink.primary} 4%);
+    }
+    /* Pointer movement owns the fill while an enabled option is under the pointer. */
+    ${pointerContent}:has(:where(${hoveredItem})) ${selectPartRefs.item}[data-highlighted]:not(:disabled):where(:not(:hover)) {
+      background-color: transparent;
     }
   }
   @media (pointer: coarse) {

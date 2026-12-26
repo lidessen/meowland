@@ -9,6 +9,8 @@ const input = selectorForPart(combobox.input);
 const triggerPart = selectorForPart(combobox.trigger);
 const trigger = `${triggerPart}:where(:not([hidden]):has(> svg:only-child))`;
 const paired = `:where(${root}:has(> ${input}:not([hidden])):has(> ${triggerPart}:not([hidden]) > svg:only-child))`;
+const pointerContent = `:where(${selectorForPart(combobox.content)}:not([data-keyboard-navigation]))`;
+const hoveredItem = `${selectorForPart(combobox.item)}:hover:not([aria-disabled="true"])`;
 export const comboboxStyles = css`
   ${combobox.root} {
     min-width: 0;
@@ -45,6 +47,10 @@ export const comboboxStyles = css`
   ${combobox.input} {
     width: 100%;
     padding: 0 ${uiTokens.control.fieldInset};
+  }
+  ${combobox.input}[aria-expanded="true"]:not([aria-invalid="true"]) {
+    border-color: ${uiTokens.state.focus};
+    box-shadow: ${uiTokens.shadow.field};
   }
   /* Truncate overflowing values only when unfocused so editing keeps native scrolling. */
   :where(${input}:not(:focus)) {
@@ -141,11 +147,15 @@ export const comboboxStyles = css`
     cursor: not-allowed;
   }
   @media (hover: hover) {
-    ${combobox.item}:hover:not([aria-disabled="true"]):where(:not([data-highlighted])) {
+    ${pointerContent} ${hoveredItem}:where(:not([data-highlighted])) {
       background-color: ${uiTokens.state.hover};
     }
-    ${combobox.item}[data-highlighted]:hover:not([aria-disabled="true"]) {
+    ${pointerContent} ${hoveredItem}[data-highlighted] {
       background-color: color-mix(in srgb, ${uiTokens.state.active}, ${uiTokens.ink.primary} 4%);
+    }
+    /* Pointer movement owns the fill while an enabled option is under the pointer. */
+    ${pointerContent}:has(:where(${hoveredItem})) ${combobox.item}[data-highlighted]:not([aria-disabled="true"]):where(:not(:hover)) {
+      background-color: transparent;
     }
   }
   ${combobox.itemLabel},

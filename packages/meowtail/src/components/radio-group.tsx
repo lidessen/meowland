@@ -21,7 +21,25 @@ import {
   type ChangeDetails,
   type SelectionChangeReason,
 } from "../shared/change-details";
+import { focusElementIfAvailable } from "../shared/dom-root";
 import { elementId } from "../shared/element-id";
+
+const interactiveDescendantSelector =
+  'a[href], area[href], button, input, select, textarea, label, summary, audio[controls], video[controls], iframe, [contenteditable]:not([contenteditable="false" i]), [role="button"], [role="link"], [role="checkbox"], [role="radio"], [role="switch"], [role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"], [role="tab"], [role="slider"], [role="spinbutton"], [role="combobox"], [role="textbox"], [role="searchbox"], [role="treeitem"]';
+
+function asElement(target: EventTarget | null): Element | null {
+  if (!target || typeof target !== "object" || !("nodeType" in target)) return null;
+  const node = target as Node;
+  return node.nodeType === 1 ? (node as Element) : node.parentElement;
+}
+
+function hasSelectionInElement(element: Element): boolean {
+  const selection = element.ownerDocument.defaultView?.getSelection?.();
+  if (!selection || selection.isCollapsed || selection.rangeCount === 0) return false;
+  const range = selection.getRangeAt(0);
+  if (typeof range.intersectsNode === "function") return range.intersectsNode(element);
+  return element.contains(range.startContainer) || element.contains(range.endContainer);
+}
 
 export type RadioGroupValueChangeReason = SelectionChangeReason;
 export interface RadioGroupState {
@@ -382,6 +400,7 @@ export function RadioGroupItem({
   };
   let lastEvent: Event | undefined;
   let keyboardPress: KeyboardEvent | undefined;
+  let wrapperActivation: { event: MouseEvent; handled: boolean } | undefined;
   let eventTimer: ReturnType<typeof setTimeout> | undefined;
   let keyTimer: ReturnType<typeof setTimeout> | undefined;
   const remember = (event: Event) => {
@@ -447,7 +466,10 @@ export function RadioGroupItem({
           if (state.readOnly.value) event.preventDefault();
           return;
         }
-        const origin = keyboardPress ?? event;
+        const activation = wrapperActivation;
+        const origin =
+          keyboardPress ?? (activation && !activation.handled ? activation.event : event);
+        if (activation) activation.handled = true;
         keyboardPress = undefined;
         clearTimeout(keyTimer);
         if (state.readOnly.value) {
@@ -477,6 +499,7 @@ export function RadioGroupItem({
     "aria-label": _label,
     "aria-labelledby": _labelledBy,
     "aria-describedby": _describedBy,
+    onClick: consumerOnClick,
     ...wrapperProps
   } = props;
   const bindings: Props = {
@@ -484,6 +507,39 @@ export function RadioGroupItem({
     "data-checked": derived(() => (state.checked.value ? "" : undefined)),
     "data-disabled": derived(() => (state.itemDisabled.value ? "" : undefined)),
     "data-readonly": state.readOnly,
+    onClick(event: MouseEvent) {
+      // Ignore the bubbled click from our own forwarded input.click() call.
+      if (wrapperActivation) return;
+      if (typeof consumerOnClick === "function") consumerOnClick(event);
+      if (event.defaultPrevented || event.button !== 0) return;
+      const input = record.input;
+      const currentTarget = asElement(event.currentTarget);
+      if (!input || !currentTarget || currentTarget.closest("label")) return;
+      const target = asElement(event.target);
+      if (!target || target === input || !currentTarget.contains(target)) return;
+      const interactive = target.closest(interactiveDescendantSelector);
+      if (interactive && interactive !== currentTarget && currentTarget.contains(interactive)) {
+        return;
+      }
+      if (hasSelectionInElement(currentTarget)) return;
+      if (state.itemDisabled.value || input.matches(":disabled")) return;
+      focusElementIfAvailable(input, state.itemDisabled.value);
+      if (
+        !input.isConnected ||
+        state.itemDisabled.value ||
+        state.readOnly.value ||
+        input.matches(":disabled")
+      ) {
+        return;
+      }
+      const activation = { event, handled: false };
+      wrapperActivation = activation;
+      try {
+        input.click();
+      } finally {
+        if (wrapperActivation === activation) wrapperActivation = undefined;
+      }
+    },
     ref: [
       composePartRef(group.parts.item),
       () => () => {

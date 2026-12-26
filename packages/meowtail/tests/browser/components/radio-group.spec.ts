@@ -272,3 +272,113 @@ test("segmented control shares native keyboard event semantics and form reset", 
   await expect(day).toBeChecked();
   await expect(week).not.toBeChecked();
 });
+
+test("custom non-label radio item forwards label and description clicks once with focus", async ({
+  page,
+}) => {
+  await page.goto("/canvas.html?story=radio-group-controls");
+  await expect(page.locator("#story-state")).toHaveAttribute("data-status", "ready");
+  const form = page.locator("form").first();
+  await form.evaluate((element: HTMLFormElement) => {
+    const record: { events: string[] } = { events: [] };
+    (element as HTMLFormElement & { __eventLog?: typeof record }).__eventLog = record;
+    for (const type of ["input", "change"] as const) {
+      element.addEventListener(type, (event) => {
+        const target = event.target as HTMLInputElement;
+        record.events.push(
+          `${type}:${target.value}:checked=${target.checked}:active=${document.activeElement === target}`,
+        );
+      });
+    }
+  });
+  const readLog = () =>
+    form.evaluate(
+      (element: HTMLFormElement) =>
+        (element as HTMLFormElement & { __eventLog?: { events: string[] } }).__eventLog!.events,
+    );
+  const clearLog = () =>
+    form.evaluate((element: HTMLFormElement) => {
+      (element as HTMLFormElement & { __eventLog?: { events: string[] } }).__eventLog!.events = [];
+    });
+
+  const group = page.getByRole("radiogroup", { name: "Delivery target" });
+  const draft = group.getByRole("radio", { name: "Draft" });
+  const review = group.getByRole("radio", { name: "Review" });
+
+  // Clicking the label text inside the custom div wrapper selects and focuses once.
+  await group.getByText("Review", { exact: true }).click();
+  await expect(review).toBeChecked();
+  await expect(review).toBeFocused();
+  await expect(page.getByTestId("change")).toHaveText("review:item-press:mouse");
+  expect(await readLog()).toEqual([
+    "input:review:checked=true:active=true",
+    "change:review:checked=true:active=true",
+  ]);
+
+  // Clicking an already-checked custom item keeps focus without extra change events.
+  await clearLog();
+  await group.getByText("Review", { exact: true }).click();
+  await expect(review).toBeChecked();
+  await expect(review).toBeFocused();
+  expect(await readLog()).toEqual([]);
+
+  // Clicking the description text inside the custom div wrapper selects and focuses once.
+  await group.getByText("Draft", { exact: true }).click();
+  await expect(draft).toBeChecked();
+  await clearLog();
+  await group.getByText("Send for review", { exact: true }).click();
+  await expect(review).toBeChecked();
+  await expect(review).toBeFocused();
+  await expect(page.getByTestId("change")).toHaveText("review:item-press:mouse");
+  expect(await readLog()).toEqual([
+    "input:review:checked=true:active=true",
+    "change:review:checked=true:active=true",
+  ]);
+
+  // Independent interactive descendants inside the custom wrapper do not change selection.
+  await group.getByText("Draft", { exact: true }).click();
+  await expect(draft).toBeChecked();
+  await clearLog();
+  await group.getByText("Send for review", { exact: true }).evaluate((description) => {
+    const link = document.createElement("a");
+    link.href = "#docs";
+    link.textContent = "Docs";
+    link.addEventListener("click", (event) => event.preventDefault());
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = "Details";
+    description.append(" ", link, " ", button);
+  });
+  await group.getByRole("link", { name: "Docs" }).click();
+  await group.getByRole("button", { name: "Details" }).click();
+  await expect(draft).toBeChecked();
+  await expect(review).not.toBeChecked();
+  expect(await readLog()).toEqual([]);
+
+  // Read-only custom wrapper retains focus without changing selection or firing events.
+  await page.getByRole("button", { name: "Toggle read-only delivery" }).click();
+  await clearLog();
+  await group.getByText("Review", { exact: true }).click();
+  await expect(draft).toBeChecked();
+  await expect(review).not.toBeChecked();
+  await expect(review).toBeFocused();
+  expect(await readLog()).toEqual([]);
+
+  // Enclosing disabled fieldset prevents the custom wrapper from focusing or activating.
+  await page.getByRole("button", { name: "Toggle read-only delivery" }).click();
+  await draft.focus();
+  await form.evaluate((element: HTMLFormElement) => {
+    const wrapper = document.createElement("fieldset");
+    wrapper.disabled = true;
+    const target = element.querySelector('[role="radiogroup"]')!;
+    target.before(wrapper);
+    wrapper.append(target);
+  });
+  await clearLog();
+  await expect(review).toBeDisabled();
+  await group.getByText("Review", { exact: true }).click({ force: true });
+  await expect(draft).toBeChecked();
+  await expect(review).not.toBeChecked();
+  await expect(review).not.toBeFocused();
+  expect(await readLog()).toEqual([]);
+});

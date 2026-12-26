@@ -758,3 +758,393 @@ test("radio group paints a 14px ring and 6px knockout dot inside the 16px grid c
     }
   }
 });
+
+test("custom non-label wrapper forwards non-interactive clicks once with focus and original event source", async () => {
+  const changes: string[] = [];
+  const seenEvents: Array<Event | undefined> = [];
+  const formEvents: string[] = [];
+  const reviewWrapperClicks: number[] = [];
+  const view = mountComponent(
+    <form>
+      <RadioGroup
+        name="delivery"
+        defaultValue="draft"
+        onValueChange={(value, details) => {
+          changes.push(`${value}:${details.reason}:${details.source}`);
+          seenEvents.push(details.event);
+        }}
+      >
+        <RadioGroupLabel>Delivery</RadioGroupLabel>
+        <RadioGroupItem value="draft">
+          <RadioGroupItemLabel>Draft</RadioGroupItemLabel>
+        </RadioGroupItem>
+        <RadioGroupItem
+          value="review"
+          onClick={() => reviewWrapperClicks.push(1)}
+          render={(props) => <div {...props} />}
+        >
+          <RadioGroupItemLabel>Review</RadioGroupItemLabel>
+          <RadioGroupItemDescription>Send for review</RadioGroupItemDescription>
+        </RadioGroupItem>
+        <RadioGroupItem value="archive" render={(props) => <div {...props} />}>
+          <RadioGroupItemLabel>Archive</RadioGroupItemLabel>
+          <RadioGroupItemDescription>Move to archive</RadioGroupItemDescription>
+        </RadioGroupItem>
+      </RadioGroup>
+    </form>,
+  );
+  try {
+    const form = view.host.querySelector("form")!;
+    for (const type of ["input", "change"] as const) {
+      form.addEventListener(type, (event) => {
+        const target = event.target as HTMLInputElement;
+        formEvents.push(
+          `${type}:${target.value}:checked=${target.checked}:active=${target.ownerDocument.activeElement === target}`,
+        );
+      });
+    }
+    const win = form.ownerDocument.defaultView!;
+    const dispatchPrimaryClick = (element: Element) => {
+      const event = new win.MouseEvent("click", {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+        detail: 1,
+      });
+      element.dispatchEvent(event);
+      return event;
+    };
+
+    const reviewInput = view.host.querySelector<HTMLInputElement>('input[value="review"]')!;
+    const archiveInput = view.host.querySelector<HTMLInputElement>('input[value="archive"]')!;
+    const draftInput = view.host.querySelector<HTMLInputElement>('input[value="draft"]')!;
+    const reviewLabel = view.host.querySelectorAll('[data-slot="radio-group-item-label"]')[1]!;
+    const archiveDescription = view.host.querySelectorAll(
+      '[data-slot="radio-group-item-description"]',
+    )[1]!;
+
+    const labelClick = dispatchPrimaryClick(reviewLabel);
+    await Promise.resolve();
+    expect(reviewInput.checked).toBe(true);
+    expect(draftInput.checked).toBe(false);
+    expect(form.ownerDocument.activeElement).toBe(reviewInput);
+    expect(changes).toEqual(["review:item-press:mouse"]);
+    expect(seenEvents).toEqual([labelClick]);
+    expect(formEvents).toEqual([
+      "input:review:checked=true:active=true",
+      "change:review:checked=true:active=true",
+    ]);
+    expect(reviewWrapperClicks).toHaveLength(1);
+
+    const descriptionClick = dispatchPrimaryClick(archiveDescription);
+    await Promise.resolve();
+    expect(archiveInput.checked).toBe(true);
+    expect(reviewInput.checked).toBe(false);
+    expect(form.ownerDocument.activeElement).toBe(archiveInput);
+    expect(changes).toEqual(["review:item-press:mouse", "archive:item-press:mouse"]);
+    expect(seenEvents).toEqual([labelClick, descriptionClick]);
+    expect(formEvents).toEqual([
+      "input:review:checked=true:active=true",
+      "change:review:checked=true:active=true",
+      "input:archive:checked=true:active=true",
+      "change:archive:checked=true:active=true",
+    ]);
+
+    // Direct input click on a custom wrapper should not double-trigger wrapper forwarding.
+    const inputClicks: number[] = [];
+    reviewInput.addEventListener("click", () => inputClicks.push(1));
+    dispatchPrimaryClick(reviewInput);
+    await Promise.resolve();
+    expect(reviewInput.checked).toBe(true);
+    expect(inputClicks).toHaveLength(1);
+    expect(reviewWrapperClicks).toHaveLength(2);
+    expect(changes).toEqual([
+      "review:item-press:mouse",
+      "archive:item-press:mouse",
+      "review:item-press:mouse",
+    ]);
+
+    // Default <label> wrapper does not run synthetic forwarding.
+    const draftLabel = view.host.querySelectorAll('[data-slot="radio-group-item-label"]')[0]!;
+    const draftInputClicks: number[] = [];
+    draftInput.addEventListener("click", () => draftInputClicks.push(1));
+    dispatchPrimaryClick(draftLabel);
+    await Promise.resolve();
+    expect(draftInputClicks.length).toBeLessThanOrEqual(1);
+    expect(changes.length).toBeLessThanOrEqual(4);
+  } finally {
+    view.unmount();
+  }
+});
+
+test("custom non-label wrapper ignores interactive descendants, non-primary clicks, prevented events, and text selection", async () => {
+  const changes: string[] = [];
+  const formEvents: string[] = [];
+  const descendantClicks: string[] = [];
+  const pointerDowns: number[] = [];
+  const preventNextWrapperClick = signal(false);
+  const view = mountComponent(
+    <form>
+      <p id="outside-text">Unrelated selectable text</p>
+      <RadioGroup
+        name="delivery"
+        defaultValue="draft"
+        onValueChange={(value) => changes.push(value ?? "none")}
+      >
+        <RadioGroupLabel>Delivery</RadioGroupLabel>
+        <RadioGroupItem value="draft">
+          <RadioGroupItemLabel>Draft</RadioGroupItemLabel>
+        </RadioGroupItem>
+        <RadioGroupItem
+          value="review"
+          onPointerDown={() => pointerDowns.push(1)}
+          onClick={(event: MouseEvent) => {
+            if (preventNextWrapperClick.value) event.preventDefault();
+          }}
+          render={(props) => <div {...props} />}
+        >
+          <RadioGroupItemLabel>Review</RadioGroupItemLabel>
+          <RadioGroupItemDescription>
+            Send for review{" "}
+            <a
+              href="#docs"
+              data-test="link"
+              onClick={(event: MouseEvent) => {
+                event.preventDefault();
+                descendantClicks.push("link");
+              }}
+            >
+              Docs
+            </a>{" "}
+            <button type="button" data-test="button" onClick={() => descendantClicks.push("btn")}>
+              <span data-test="button-inner">Details</span>
+            </button>{" "}
+            <input type="text" data-test="input" aria-label="Note" />{" "}
+            <textarea data-test="textarea" aria-label="Comment" />{" "}
+            <select data-test="select" aria-label="Priority">
+              <option value="high">High</option>
+            </select>{" "}
+            <span contentEditable="true" data-test="editable">
+              <span data-test="editable-inner">Editable note</span>
+            </span>{" "}
+            <label data-test="nested-label">Nested label</label>{" "}
+            <span role="button" data-test="role-button">
+              Action
+            </span>{" "}
+            <details>
+              <summary data-test="summary">More</summary>
+            </details>
+          </RadioGroupItemDescription>
+        </RadioGroupItem>
+      </RadioGroup>
+    </form>,
+  );
+  try {
+    const form = view.host.querySelector("form")!;
+    for (const type of ["input", "change"] as const) {
+      form.addEventListener(type, () => formEvents.push(type));
+    }
+    const win = form.ownerDocument.defaultView!;
+    const draftInput = view.host.querySelector<HTMLInputElement>('input[value="draft"]')!;
+    const reviewInput = view.host.querySelector<HTMLInputElement>('input[value="review"]')!;
+    const reviewLabel = view.host.querySelectorAll('[data-slot="radio-group-item-label"]')[1]!;
+    const click = (target: Element, button = 0) =>
+      target.dispatchEvent(
+        new win.MouseEvent("click", { bubbles: true, cancelable: true, button, detail: 1 }),
+      );
+
+    for (const selector of [
+      '[data-test="link"]',
+      '[data-test="button"]',
+      '[data-test="button-inner"]',
+      '[data-test="input"]',
+      '[data-test="textarea"]',
+      '[data-test="select"]',
+      '[data-test="editable"]',
+      '[data-test="editable-inner"]',
+      '[data-test="nested-label"]',
+      '[data-test="role-button"]',
+      '[data-test="summary"]',
+    ]) {
+      click(view.host.querySelector(selector)!);
+      await Promise.resolve();
+      expect(draftInput.checked).toBe(true);
+      expect(reviewInput.checked).toBe(false);
+    }
+    expect(descendantClicks).toEqual(["link", "btn", "btn"]);
+    expect(changes).toEqual([]);
+    expect(formEvents).toEqual([]);
+
+    // Non-primary button clicks must not select.
+    click(reviewLabel, 2);
+    click(reviewLabel, 1);
+    await Promise.resolve();
+    expect(draftInput.checked).toBe(true);
+    expect(changes).toEqual([]);
+
+    // Preserved onPointerDown handler and defaultPrevented cancellation.
+    reviewLabel.dispatchEvent(new win.Event("pointerdown", { bubbles: true }));
+    expect(pointerDowns).toHaveLength(1);
+    preventNextWrapperClick.value = true;
+    click(reviewLabel);
+    await Promise.resolve();
+    expect(draftInput.checked).toBe(true);
+    expect(changes).toEqual([]);
+    preventNextWrapperClick.value = false;
+
+    // Non-collapsed text selection inside the wrapper suppresses activation.
+    const selection = win.getSelection?.();
+    if (selection) {
+      const insideRange = form.ownerDocument.createRange();
+      insideRange.selectNodeContents(reviewLabel);
+      selection.removeAllRanges();
+      selection.addRange(insideRange);
+      click(reviewLabel);
+      await Promise.resolve();
+      expect(draftInput.checked).toBe(true);
+      expect(changes).toEqual([]);
+
+      // Unrelated text selection outside the wrapper does not block activation.
+      const outsideRange = form.ownerDocument.createRange();
+      outsideRange.selectNodeContents(view.host.querySelector("#outside-text")!);
+      selection.removeAllRanges();
+      selection.addRange(outsideRange);
+      click(reviewLabel);
+      await Promise.resolve();
+      expect(reviewInput.checked).toBe(true);
+      expect(changes).toEqual(["review"]);
+      selection.removeAllRanges();
+    }
+  } finally {
+    view.unmount();
+  }
+});
+
+test("custom non-label wrapper preserves disabled, readOnly, controlled mode, and outer label delegation", async () => {
+  const changes: string[] = [];
+  const formEvents: string[] = [];
+  const selected = signal<string | null>("draft");
+  const readOnly = signal(false);
+  const mode = signal<"accept" | "cancel" | "silent">("cancel");
+  const outerLabelInputClicks: number[] = [];
+  const view = mountComponent(
+    <form>
+      <RadioGroup
+        name="delivery"
+        value={selected}
+        readOnly={readOnly}
+        onValueChange={(value, details) => {
+          changes.push(`${value}:${details.reason}:${details.source}`);
+          if (mode.value === "cancel") details.cancel();
+          else if (mode.value === "accept") selected.value = value;
+        }}
+      >
+        <RadioGroupLabel>Delivery</RadioGroupLabel>
+        <RadioGroupItem value="draft" render={(props) => <div {...props} />}>
+          <RadioGroupItemLabel>Draft</RadioGroupItemLabel>
+        </RadioGroupItem>
+        <RadioGroupItem value="review" render={(props) => <div {...props} />}>
+          <RadioGroupItemLabel>Review</RadioGroupItemLabel>
+        </RadioGroupItem>
+        <RadioGroupItem value="locked" disabled render={(props) => <div {...props} />}>
+          <RadioGroupItemLabel>Locked</RadioGroupItemLabel>
+        </RadioGroupItem>
+      </RadioGroup>
+      <RadioGroup name="inactive" defaultValue="a" disabled aria-label="Inactive">
+        <RadioGroupItem value="a" render={(props) => <div {...props} />}>
+          <RadioGroupItemLabel>Alpha</RadioGroupItemLabel>
+        </RadioGroupItem>
+        <RadioGroupItem value="b" render={(props) => <div {...props} />}>
+          <RadioGroupItemLabel>Beta</RadioGroupItemLabel>
+        </RadioGroupItem>
+      </RadioGroup>
+      <RadioGroup name="wrapped" defaultValue="x" aria-label="Wrapped">
+        <RadioGroupItem value="x">
+          <RadioGroupItemLabel>X</RadioGroupItemLabel>
+        </RadioGroupItem>
+        <label>
+          <RadioGroupItem value="y" render={(props) => <div {...props} />}>
+            <RadioGroupItemLabel>Y</RadioGroupItemLabel>
+          </RadioGroupItem>
+        </label>
+      </RadioGroup>
+    </form>,
+  );
+  try {
+    const form = view.host.querySelector("form")!;
+    for (const type of ["input", "change"] as const) {
+      form.addEventListener(type, (event) => {
+        formEvents.push(`${type}:${(event.target as HTMLInputElement).value}`);
+      });
+    }
+    const win = form.ownerDocument.defaultView!;
+    const click = (target: Element) =>
+      target.dispatchEvent(
+        new win.MouseEvent("click", { bubbles: true, cancelable: true, button: 0, detail: 1 }),
+      );
+    const labelByText = (text: string) =>
+      [...view.host.querySelectorAll('[data-slot="radio-group-item-label"]')].find(
+        (el) => el.textContent === text,
+      )!;
+    const draftInput = view.host.querySelector<HTMLInputElement>('input[value="draft"]')!;
+    const reviewInput = view.host.querySelector<HTMLInputElement>('input[value="review"]')!;
+    const lockedInput = view.host.querySelector<HTMLInputElement>('input[value="locked"]')!;
+    const betaInput = view.host.querySelector<HTMLInputElement>('input[value="b"]')!;
+    const yInput = view.host.querySelector<HTMLInputElement>('input[value="y"]')!;
+    yInput.addEventListener("click", () => outerLabelInputClicks.push(1));
+
+    // Controlled cancel: input reconciles back while keeping focus.
+    click(labelByText("Review"));
+    await Promise.resolve();
+    expect(draftInput.checked).toBe(true);
+    expect(reviewInput.checked).toBe(false);
+    expect(form.ownerDocument.activeElement).toBe(reviewInput);
+    expect(changes).toEqual(["review:item-press:mouse"]);
+
+    // Controlled silent rejection: input reconciles back.
+    mode.value = "silent";
+    click(labelByText("Review"));
+    await Promise.resolve();
+    expect(draftInput.checked).toBe(true);
+    expect(reviewInput.checked).toBe(false);
+    expect(changes).toEqual(["review:item-press:mouse", "review:item-press:mouse"]);
+
+    // Controlled accept.
+    mode.value = "accept";
+    formEvents.length = 0;
+    click(labelByText("Review"));
+    await Promise.resolve();
+    expect(reviewInput.checked).toBe(true);
+    expect(draftInput.checked).toBe(false);
+    expect(formEvents).toEqual(["input:review", "change:review"]);
+
+    // Disabled item and disabled group do not focus or activate.
+    formEvents.length = 0;
+    click(labelByText("Locked"));
+    click(labelByText("Beta"));
+    await Promise.resolve();
+    expect(lockedInput.checked).toBe(false);
+    expect(betaInput.checked).toBe(false);
+    expect(form.ownerDocument.activeElement).toBe(reviewInput);
+    expect(changes).toHaveLength(3);
+    expect(formEvents).toEqual([]);
+
+    // Read-only focuses the radio without firing change or mutating selection.
+    readOnly.value = true;
+    await Promise.resolve();
+    click(labelByText("Draft"));
+    await Promise.resolve();
+    expect(reviewInput.checked).toBe(true);
+    expect(draftInput.checked).toBe(false);
+    expect(form.ownerDocument.activeElement).toBe(draftInput);
+    expect(changes).toHaveLength(3);
+    expect(formEvents).toEqual([]);
+
+    // Outer enclosing <label> leaves activation to native browser handling without synthetic double-click.
+    click(labelByText("Y"));
+    await Promise.resolve();
+    expect(outerLabelInputClicks.length).toBeLessThanOrEqual(1);
+  } finally {
+    view.unmount();
+  }
+});

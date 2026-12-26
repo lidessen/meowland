@@ -18,15 +18,19 @@ before migrating. The exported API is `analyzeMeowtailThemePage(source)` and
 ## Usage
 
 ```sh
-bun scripts/meowtail-theme-advisor.ts packages/meowtail/tests/fixtures/size-budget/form.tsx
-bun scripts/meowtail-theme-advisor.ts packages/meowtail/tests/fixtures/size-budget/dashboard.tsx
+bun scripts/meowtail-theme-advisor.ts packages/meowtail/tests/fixtures/size-budget/form-page.tsx
+bun scripts/meowtail-theme-advisor.ts packages/meowtail/tests/fixtures/size-budget/dashboard-page.tsx
 ```
 
-For the rules above, the CLI reports:
+For the size-budget fixtures, `form.tsx` and `dashboard.tsx` are thin re-export entry shells so
+the bundle/file-size entries stay narrow, while the real single-file JSX lives in `form-page.tsx`
+and `dashboard-page.tsx`. For the rules above, the CLI reports:
 
-- `form.tsx`: candidate (`layoutStyleGroup`, `cardStyleGroup`, `formStyleGroup`).
-- `dashboard.tsx`: candidate (`buttonStyleGroup`, `cardStyleGroup`, `pageShellStyleGroup`,
+- `form-page.tsx`: candidate (`layoutStyleGroup`, `cardStyleGroup`, `formStyleGroup`).
+- `dashboard-page.tsx`: candidate (`buttonStyleGroup`, `cardStyleGroup`, `pageShellStyleGroup`,
   `statusStyleGroup`, `dataDisplayStyleGroup`).
+- `form.tsx` / `dashboard.tsx`: keep the full theme (conservative bailout on module re-export
+  entry shells without a direct `defineMeowtailTheme` import and call).
 - `desktop.tsx`: keep the full theme (uncovered shell components such as `AppBar`, `Sidebar*`,
   `WindowTitleBar`, `Badge` and `Drawer`).
 - `agent-session.tsx`: keep the full theme (`meowtail/chat`, `chatStyles`, and the `families`

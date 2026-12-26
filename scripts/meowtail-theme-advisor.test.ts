@@ -32,8 +32,10 @@ function expectBailWith(prefix: string, body: string, reason: string): void {
   expectBail([prefix, THEME_IMPORT, SIMPLE_THEME, body], reason);
 }
 
+// form.tsx and dashboard.tsx are thin re-export entry shells for size-budget fixtures;
+// the real single-file JSX lives in form-page.tsx and dashboard-page.tsx.
 test("form fixture recommends assembleMeowtailTheme with exact groups", async () => {
-  const advice = analyzeMeowtailThemePage(await fixture("form.tsx"));
+  const advice = analyzeMeowtailThemePage(await fixture("form-page.tsx"));
   expect(advice.safe).toBe(true);
   expect(advice.groups).toEqual(["layoutStyleGroup", "cardStyleGroup", "formStyleGroup"]);
   expect(advice.preset).toBeUndefined();
@@ -45,7 +47,7 @@ test("form fixture recommends assembleMeowtailTheme with exact groups", async ()
 });
 
 test("dashboard fixture recommends assembleMeowtailTheme with exact groups", async () => {
-  const advice = analyzeMeowtailThemePage(await fixture("dashboard.tsx"));
+  const advice = analyzeMeowtailThemePage(await fixture("dashboard-page.tsx"));
   expect(advice.safe).toBe(true);
   expect(advice.groups).toEqual([
     "buttonStyleGroup",
@@ -59,6 +61,24 @@ test("dashboard fixture recommends assembleMeowtailTheme with exact groups", asy
   expect(advice.snippet).toContain("dataDisplayStyleGroup,");
   expect(advice.snippet).not.toContain("layoutStyleGroup");
   expect(advice.snippet).not.toContain("tableStyleGroup,");
+});
+
+test("re-export entry shells bail out conservatively", async () => {
+  for (const [entry, target] of [
+    ["form.tsx", "./form-page"],
+    ["dashboard.tsx", "./dashboard-page"],
+  ] as const) {
+    const advice = analyzeMeowtailThemePage(await fixture(entry));
+    expect(advice.safe).toBe(false);
+    expect(advice.groups).toEqual([]);
+    expect(advice.snippet).toBeUndefined();
+    const reasons = advice.reasons.join("\n");
+    expect(reasons).toContain(`module re-export from "${target}"`);
+    expect(reasons).toContain(
+      'missing direct value import of defineMeowtailTheme from "meowtail/theme"',
+    );
+    expect(reasons).toContain("expected exactly one defineMeowtailTheme call, found 0");
+  }
 });
 
 test("desktop fixture bails out on uncovered shell components", async () => {
@@ -465,7 +485,7 @@ test("allows intrinsic HTML tags, unshadowed known named imports, and renamed ob
 });
 
 test("formatThemeAdvice avoids claiming absolute safety and warns about host dynamic content", async () => {
-  const safeOutput = formatThemeAdvice(analyzeMeowtailThemePage(await fixture("form.tsx")));
+  const safeOutput = formatThemeAdvice(analyzeMeowtailThemePage(await fixture("form-page.tsx")));
   expect(safeOutput).not.toContain("Safe to migrate");
   expect(safeOutput.toLowerCase()).toContain("host");
   expect(safeOutput.toLowerCase()).toContain("dynamic");

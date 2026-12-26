@@ -32,6 +32,7 @@
 | 无阴影表达状态 | 降级、回退、高对比、轮廓环、指示条 | [可迁移设计判断](references/design-judgments.md#六无阴影时同样表达状态) | 当前技能（参考） |
 | 空间与材质回退 | 对齐、分组、字段归属、可见边缘、辅助信息、Liquid Glass、Mica、纯色回退 | [空间](references/scenarios-and-validation.md#空间先服务阅读)、[材质](references/scenarios-and-validation.md#材质要有任务与回退) | 当前技能（参考） |
 | 状态并发、模式验证与加压 | 手动激活、自动激活、同项叠加、报错焦点、清单高亮、易混淆并排、确认后果、可选附属操作、有界步进、上下限、草稿态、失败回退、fix/polish/redesign、压力测试 | [状态](references/scenarios-and-validation.md#操作状态要成组试)、[加压](references/scenarios-and-validation.md#用能推翻方案的场景加压) | 当前技能（参考） |
+| 原生小控件与重复语境 | 复选框、表格连续多行、整行高亮、实际显示尺寸、累积视觉重量、半选、原生绘制、渲染来源、命中区、forced-colors | [场景推演与验证 § 操作状态要成组试](references/scenarios-and-validation.md#操作状态要成组试) | 当前技能（参考） |
 | 禁用时的保留值 | 偏好设置、单选、混合态、原生禁用、父级透明度、键盘焦点、重新启用 | [场景推演与验证 § 禁用时仍能辨认保留的值](references/scenarios-and-validation.md#禁用时仍能辨认保留的值) | 当前技能（参考） |
 | 断点两侧的排印层级 | 响应式断点、排印层级、段间距、宿主组件、扫读顺序、组内与组间 | [场景推演与验证 § 空间先服务阅读](references/scenarios-and-validation.md#空间先服务阅读) | 当前技能（参考） |
 | 等宽数字与窄列验证 | tabular-nums、回退字体、数位对齐、渲染宽度、窄列、长金额、单位换行 | [场景推演与验证 § 换数据复验矩阵](references/scenarios-and-validation.md#3-换数据复验矩阵data-swap-re-verification) | 当前技能（参考） |

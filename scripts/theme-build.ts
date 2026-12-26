@@ -261,7 +261,11 @@ function rebuildTemplateWithInlinedOptions(
   return out + "`";
 }
 
-function pruneUnusedOptionImports(source: string, names: Set<string>): string {
+function pruneUnusedNamedImports(
+  source: string,
+  matchesSpecifier: (specifier: string) => boolean,
+  names: Set<string>,
+): string {
   if (!names.size) return source;
   const program = parseModule(source);
   const used = new Set<string>();
@@ -281,10 +285,7 @@ function pruneUnusedOptionImports(source: string, names: Set<string>): string {
   for (const stmt of program.body as AstNode[]) {
     if (stmt.type !== "ImportDeclaration") continue;
     const sourceNode = stmt.source as AstNode | undefined;
-    if (
-      sourceNode?.type !== "StringLiteral" ||
-      !(sourceNode.value as string).endsWith(".options.js")
-    )
+    if (sourceNode?.type !== "StringLiteral" || !matchesSpecifier(sourceNode.value as string))
       continue;
     const specifiers = stmt.specifiers as AstNode[];
     const named = specifiers.filter((s) => s.type === "ImportSpecifier");
@@ -321,6 +322,10 @@ function pruneUnusedOptionImports(source: string, names: Set<string>): string {
     }
   }
   return applyEdits(source, edits);
+}
+
+function pruneUnusedOptionImports(source: string, names: Set<string>): string {
+  return pruneUnusedNamedImports(source, (specifier) => specifier.endsWith(".options.js"), names);
 }
 
 // A module initializer can only introduce a shadowing binding inside a function or class.
@@ -591,4 +596,241 @@ export async function hoistSharedUiTokenRefs(
     return { helperFile, hoistedCount: hoisted.length, updatedFiles };
   }
   return { hoistedCount: 0, updatedFiles: 0 };
+}
+
+function findPartsLocal(program: AstNode): string | undefined {
+  for (const stmt of program.body as AstNode[]) {
+    if (stmt.type !== "ImportDeclaration") continue;
+    const sourceNode = stmt.source as AstNode | undefined;
+    if (sourceNode?.type !== "StringLiteral" || sourceNode.value !== "meowcss/meowjsx") continue;
+    for (const spec of stmt.specifiers as AstNode[]) {
+      if (spec.type !== "ImportSpecifier" || spec.importKind === "type") continue;
+      const imported = spec.imported as AstNode;
+      const name =
+        imported.type === "Identifier" ? (imported.name as string) : (imported.value as string);
+      if (name === "parts") return (spec.local as AstNode).name as string;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * Hoists module-scope static `parts("<name>")` calls from theme `.styles.js` files into one shared
+ * `_part-refs.js` module with `@__PURE__` annotations. Sharing one module eliminates
+ * duplicate `parts()` calls, keeps style templates contiguous for gzip, and preserves full
+ * tree-shaking for on-demand consumers.
+ */
+export async function hoistSharedPartRefs(
+  themeDir: string,
+  jsFiles: readonly string[],
+): Promise<{ helperFile?: string; hoistedCount: number; updatedFiles: number }> {
+  const entries: {
+    file: string;
+    source: string;
+    program: AstNode;
+    local: string;
+    calls: { name: string; node: AstNode; bindingName?: string; declaratorStmt?: AstNode }[];
+  }[] = [];
+  const counts = new Map<string, number>();
+
+  for (const file of [...jsFiles].sort()) {
+    if (!file.endsWith(".styles.js")) continue;
+    const source = await readFile(file, "utf8");
+    if (!source.includes("meowcss/meowjsx")) continue;
+    const program = parseModule(source);
+    const local = findPartsLocal(program);
+    if (!local) continue;
+    const calls: { name: string; node: AstNode; bindingName?: string; declaratorStmt?: AstNode }[] =
+      [];
+    for (const stmt of program.body as AstNode[]) {
+      const declaration = stmt.type === "ExportNamedDeclaration" ? stmt.declaration : stmt;
+      if (
+        isAstNode(declaration) &&
+        declaration.type === "VariableDeclaration" &&
+        declaration.kind === "const" &&
+        Array.isArray(declaration.declarations) &&
+        declaration.declarations.length === 1
+      ) {
+        const declarator = declaration.declarations[0] as AstNode;
+        const id = declarator.id as AstNode | undefined;
+        const init = declarator.init as AstNode | undefined;
+        if (
+          stmt.type !== "ExportNamedDeclaration" &&
+          id?.type === "Identifier" &&
+          init?.type === "CallExpression"
+        ) {
+          const callee = init.callee as AstNode;
+          const args = init.arguments as AstNode[];
+          if (callee.type === "Identifier" && callee.name === local && args.length === 1) {
+            const componentName = staticStringValue(args[0]!);
+            if (componentName !== undefined) {
+              calls.push({
+                name: componentName,
+                node: init,
+                bindingName: id.name as string,
+                declaratorStmt: stmt,
+              });
+              continue;
+            }
+          }
+        }
+      }
+      const walk = (node: AstNode) => {
+        if (isFunctionLikeBoundary(node)) return;
+        if (node.type === "CallExpression") {
+          const callee = node.callee as AstNode;
+          const args = node.arguments as AstNode[];
+          if (callee.type === "Identifier" && callee.name === local && args.length === 1) {
+            const componentName = staticStringValue(args[0]!);
+            if (componentName !== undefined) {
+              calls.push({ name: componentName, node });
+              return;
+            }
+          }
+        }
+        forEachChild(node, walk);
+      };
+      if (isAstNode(declaration) && declaration.type === "VariableDeclaration") {
+        for (const { init } of declaration.declarations as AstNode[]) {
+          if (isAstNode(init)) walk(init);
+        }
+      }
+    }
+    if (!calls.length) continue;
+    entries.push({ file, source, program, local, calls });
+    for (const call of calls) counts.set(call.name, (counts.get(call.name) ?? 0) + 1);
+  }
+
+  const hoisted = [...counts.entries()].sort(
+    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "en"),
+  );
+  if (!hoisted.length) return { hoistedCount: 0, updatedFiles: 0 };
+
+  const helperFile = resolve(themeDir, "_part-refs.js");
+  const nameToExport = new Map<string, string>();
+  const exportLines = ['import { parts as _p } from "meowcss/meowjsx";'];
+  hoisted.forEach(([name], index) => {
+    const id = `p${index}`;
+    nameToExport.set(name, id);
+    exportLines.push(`export const ${id} = /* @__PURE__ */ _p(${JSON.stringify(name)});`);
+  });
+
+  let updatedFiles = 0;
+  for (const entry of entries) {
+    const edits: TextEdit[] = [];
+    const usedIds = collectAllIdentifiers(entry.program);
+    const aliasByName = new Map<string, string>();
+    const importedBindings = new Set<string>();
+    const importSpecs: string[] = [];
+    let counter = 0;
+    const nextAlias = (preferred: string): string => {
+      let candidate = preferred;
+      while (usedIds.has(candidate)) candidate = `_p${counter++}`;
+      usedIds.add(candidate);
+      return candidate;
+    };
+
+    for (const call of entry.calls) {
+      const exportId = nameToExport.get(call.name);
+      if (!exportId) continue;
+      if (call.bindingName && call.declaratorStmt && !importedBindings.has(call.bindingName)) {
+        // Reuse the file's own const identifier as the import alias to avoid an extra binding.
+        importedBindings.add(call.bindingName);
+        if (!aliasByName.has(call.name)) aliasByName.set(call.name, call.bindingName);
+        importSpecs.push(`${exportId} as ${call.bindingName}`);
+        let end = call.declaratorStmt.end;
+        if (entry.source[end] === "\r") end++;
+        if (entry.source[end] === "\n") end++;
+        edits.push({ start: call.declaratorStmt.start, end, text: "" });
+      } else {
+        let localAlias = aliasByName.get(call.name);
+        if (!localAlias) {
+          localAlias = nextAlias(`_${exportId}`);
+          aliasByName.set(call.name, localAlias);
+          importSpecs.push(`${exportId} as ${localAlias}`);
+        }
+        edits.push({ start: call.node.start, end: call.node.end, text: localAlias });
+      }
+    }
+    if (!importSpecs.length) continue;
+
+    let rel = relative(dirname(entry.file), helperFile).replace(/\\/g, "/");
+    if (!rel.startsWith(".")) rel = `./${rel}`;
+    edits.push(
+      insertAfterImports(
+        entry.source,
+        entry.program,
+        `import { ${importSpecs.join(", ")} } from ${JSON.stringify(rel)};\n`,
+      ),
+    );
+    const updated = pruneUnusedNamedImports(
+      applyEdits(entry.source, edits),
+      (specifier) => specifier === "meowcss/meowjsx",
+      new Set([entry.local]),
+    );
+    await writeFile(entry.file, updated);
+    updatedFiles++;
+  }
+
+  if (updatedFiles > 0) {
+    await writeFile(helperFile, exportLines.join("\n") + "\n");
+    return { helperFile, hoistedCount: hoisted.length, updatedFiles };
+  }
+  return { hoistedCount: 0, updatedFiles: 0 };
+}
+
+const RGB_PERCENT_LITERAL = /^rgb\((\d{1,3}) (\d{1,3}) (\d{1,3}) \/ (\d+(?:\.\d+)?)%\)$/;
+
+/**
+ * Rewrites standalone `"rgb(R G B / A%)"` string literals inside `palettes.js` to calls to a local
+ * hex-alpha formatter so repeated `rgb(... / ...%)` syntax shrinks while producing byte-for-byte
+ * identical runtime CSS color strings.
+ */
+export function compactPaletteRgb(source: string): { source: string; replacedCount: number } {
+  if (!source.includes("rgb(")) return { source, replacedCount: 0 };
+  const program = parseModule(source);
+  const usedIds = collectAllIdentifiers(program);
+  let helperName = "_a";
+  let suffix = 0;
+  while (usedIds.has(helperName)) helperName = `_a${suffix++}`;
+
+  const edits: TextEdit[] = [];
+  const visit = (node: AstNode, parent: AstNode | null, key: string | null) => {
+    if (
+      node.type === "StringLiteral" &&
+      !(parent?.type === "ObjectProperty" && key === "key" && !parent.computed) &&
+      parent?.type !== "ImportDeclaration"
+    ) {
+      const value = node.value as string;
+      const match = RGB_PERCENT_LITERAL.exec(value);
+      if (match) {
+        const r = Number(match[1]);
+        const g = Number(match[2]);
+        const b = Number(match[3]);
+        const alpha = match[4]!;
+        if (r <= 255 && g <= 255 && b <= 255) {
+          const hex =
+            "#" + [r, g, b].map((channel) => channel.toString(16).padStart(2, "0")).join("");
+          edits.push({
+            start: node.start,
+            end: node.end,
+            text: `${helperName}(${JSON.stringify(hex)},${alpha})`,
+          });
+        }
+      }
+      return;
+    }
+    forEachChild(node, visit);
+  };
+  visit(program, null, null);
+  if (!edits.length) return { source, replacedCount: 0 };
+
+  edits.push(
+    insertAfterImports(
+      source,
+      program,
+      `/* @__NO_SIDE_EFFECTS__ */ function ${helperName}(h,a){const n=parseInt(h.slice(1),16);return \`rgb(\${n>>16} \${n>>8&255} \${n&255} / \${a}%)\`;}\n`,
+    ),
+  );
+  return { source: applyEdits(source, edits), replacedCount: edits.length - 1 };
 }

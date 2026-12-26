@@ -2,7 +2,12 @@ import { expect, test } from "bun:test";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { hoistSharedUiTokenRefs, inlineStaticOptionsCalls } from "./theme-build";
+import {
+  compactPaletteRgb,
+  hoistSharedPartRefs,
+  hoistSharedUiTokenRefs,
+  inlineStaticOptionsCalls,
+} from "./theme-build";
 
 const fakeOptions = {
   when(values: Record<string, string>) {
@@ -170,4 +175,94 @@ test("does not hoist uiTokens accesses inside nested functions", async () => {
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test("hoists static parts() calls with @__PURE__ annotations and reuses const bindings", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "meow-theme-parts-"));
+  try {
+    const a = join(dir, "a.styles.js");
+    const b = join(dir, "b.styles.js");
+    await writeFile(
+      a,
+      [
+        'import { css, parts } from "meowcss/meowjsx";',
+        'const buttonPartRefs = parts("button");',
+        'const inlineRoot = parts("button").root;',
+        "const dyn = (name) => parts(name);",
+        "export const s = css`${buttonPartRefs.root} ${inlineRoot}`;",
+        "export { dyn };",
+      ].join("\n"),
+    );
+    await writeFile(
+      b,
+      [
+        'import { css, parts as makeParts } from "meowcss/meowjsx";',
+        'const btn = makeParts("button");',
+        'const badge = makeParts("badge");',
+        "export const s = css`${btn.root} ${badge.root}`;",
+      ].join("\n"),
+    );
+    const result = await hoistSharedPartRefs(dir, [a, b]);
+    expect(result.hoistedCount).toBe(2);
+    expect(result.updatedFiles).toBe(2);
+    const helper = await readFile(result.helperFile!, "utf8");
+    expect(helper).toContain('import { parts as _p } from "meowcss/meowjsx";');
+    expect(helper).toContain('export const p0 = /* @__PURE__ */ _p("button");');
+    expect(helper).toContain('export const p1 = /* @__PURE__ */ _p("badge");');
+
+    const outA = await readFile(a, "utf8");
+    expect(outA).toContain('import { p0 as buttonPartRefs } from "./_part-refs.js";');
+    expect(outA).not.toContain('const buttonPartRefs = parts("button");');
+    expect(outA).toContain("const inlineRoot = buttonPartRefs.root;");
+    // Nested dynamic parts(name) keeps the original parts import.
+    expect(outA).toContain('import { css, parts } from "meowcss/meowjsx";');
+    expect(outA).toContain("const dyn = (name) => parts(name);");
+
+    const outB = await readFile(b, "utf8");
+    expect(outB).toContain('import { css } from "meowcss/meowjsx";');
+    expect(outB).not.toContain("makeParts");
+    expect(outB).toContain('import { p0 as btn, p1 as badge } from "./_part-refs.js";');
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test("compacts standalone rgb percent literals in palettes.js with exact runtime output", () => {
+  const source = [
+    'import { definePaletteOverrides } from "./palette.js";',
+    "const _a = 1;",
+    "export const sample = definePaletteOverrides({",
+    '  "rgb(1 2 3 / 4%)": "keep-key",',
+    '  hover: ["rgb(23 23 26 / 4.5%)", "rgb(237 237 240 / 7%)"],',
+    '  scrim: "rgb(0 0 0 / 56%)",',
+    '  other: "rgb(256 0 0 / 5%)",',
+    '  nested: "inset 0 1px 0 rgb(0 0 0 / 5%)",',
+    "});",
+  ].join("\n");
+  const { source: compacted, replacedCount } = compactPaletteRgb(source);
+  expect(replacedCount).toBe(3);
+  expect(compacted).toContain("/* @__NO_SIDE_EFFECTS__ */ function _a0(");
+  expect(compacted).toContain('_a0("#17171a",4.5)');
+  expect(compacted).toContain('_a0("#ededf0",7)');
+  expect(compacted).toContain('_a0("#000000",56)');
+  expect(compacted).toContain('"rgb(1 2 3 / 4%)": "keep-key"');
+  expect(compacted).toContain('"rgb(256 0 0 / 5%)"');
+  expect(compacted).toContain('"inset 0 1px 0 rgb(0 0 0 / 5%)"');
+
+  const evaluate = new Function(
+    "definePaletteOverrides",
+    compacted.replace(/^import .*\n/, "").replace("export const sample =", "return "),
+  );
+  const result = evaluate((v: unknown) => v) as {
+    hover: string[];
+    scrim: string;
+    other: string;
+    nested: string;
+    "rgb(1 2 3 / 4%)": string;
+  };
+  expect(result.hover).toEqual(["rgb(23 23 26 / 4.5%)", "rgb(237 237 240 / 7%)"]);
+  expect(result.scrim).toBe("rgb(0 0 0 / 56%)");
+  expect(result["rgb(1 2 3 / 4%)"]).toBe("keep-key");
+  expect(result.other).toBe("rgb(256 0 0 / 5%)");
+  expect(result.nested).toBe("inset 0 1px 0 rgb(0 0 0 / 5%)");
 });

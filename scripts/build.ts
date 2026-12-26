@@ -2,7 +2,12 @@ import { chmod, cp, mkdir, readdir, readFile, rm, writeFile } from "node:fs/prom
 import { dirname, extname, join, resolve } from "node:path";
 import { compactCssTemplates } from "./css-templates";
 import { rewriteRelativeImports } from "./esm-specifiers";
-import { hoistSharedUiTokenRefs, inlineStaticOptionsCalls } from "./theme-build";
+import {
+  compactPaletteRgb,
+  hoistSharedPartRefs,
+  hoistSharedUiTokenRefs,
+  inlineStaticOptionsCalls,
+} from "./theme-build";
 
 const root = resolve(import.meta.dir, "..");
 const allPackages = ["meowjsx", "meowcss", "meowtail", "meowslides", "meowpress", "meowbook"];
@@ -100,6 +105,9 @@ for (const name of packages) {
     let updated = original;
     if (name === "meowtail" && file.startsWith(themeDir)) {
       updated = await inlineStaticOptionsCalls(file, updated);
+      if (file === join(themeDir, "palettes.js")) {
+        updated = compactPaletteRgb(updated).source;
+      }
     }
     updated = compactCssTemplates(file, updated);
     if (updated !== original) await writeFile(file, updated);
@@ -109,6 +117,7 @@ for (const name of packages) {
       (file) => file.startsWith(themeDir) && file.endsWith(".js"),
     );
     await hoistSharedUiTokenRefs(themeDir, themeJsFiles);
+    await hoistSharedPartRefs(themeDir, themeJsFiles);
   }
   const manifest = JSON.parse(await readFile(join(directory, "package.json"), "utf8")) as {
     bin?: Record<string, string>;

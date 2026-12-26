@@ -1,14 +1,10 @@
+// Re-export `cn` and import non-CSS token modules before style modules so tailwind-merge and
+// preset data do not fragment CSS templates across gzip's 32KB sliding window.
+export { cn, type CnInput } from "./cn";
 import { createMeowtailPreset, themeDecorations, type ThemeRecipe } from "./compose";
 import { defineTheme, type CSSFragment, type ScopedTokens } from "meowcss/meowjsx";
 import type { ThemeFamily } from "./families";
 import type { TokenSet } from "meowcss";
-import { standardPreset, type MeowtailPreset, type MeowtailTheme } from "./assemble";
-import {
-  baseStyles,
-  foundationStyles,
-  cornerShapeStyles,
-  responsiveTypeStyles,
-} from "./base.styles";
 import {
   standardOptions,
   standardResponsiveType,
@@ -23,9 +19,16 @@ import { doodleUiTokens } from "./doodle.tokens";
 import { pineUiTokens } from "./pine.tokens";
 import { irisUiTokens } from "./iris.tokens";
 import { meowUiTokens } from "./meow.tokens";
-import { utilityStyles } from "./utilities";
 import { codeHighlightTokens } from "./shared/code-highlight.tokens";
 import { chartTokens } from "./shared/chart.tokens";
+import { standardPreset, type MeowtailPreset, type MeowtailTheme } from "./assemble";
+import {
+  baseStyles,
+  foundationStyles,
+  cornerShapeStyles,
+  responsiveTypeStyles,
+} from "./base.styles";
+import { utilityStyles } from "./utilities";
 
 import { scrollAreaStyles } from "./components/scroll-area.styles";
 import { fieldSurfaceStyles } from "./shared/field-surface.styles";
@@ -166,7 +169,6 @@ export {
   type ThemeRecipe,
 } from "./compose";
 export { ui, utilityStyles } from "./utilities";
-export { cn, type CnInput } from "./cn";
 export { chartTokens } from "./shared/chart.tokens";
 
 export { chatStyles } from "./chat/family";

@@ -71,9 +71,10 @@ export const checkboxSwitchStyles = css`
       }
     }
     &::before {
-      border: ${uiTokens.line.width} solid ${uiTokens.line.control};
+      border: ${uiTokens.line.width} solid
+        color-mix(in srgb, ${uiTokens.ink.primary} 45%, transparent);
       border-radius: ${uiTokens.radius.xs};
-      background-color: ${uiTokens.surface.tint};
+      background-color: transparent;
       transition:
         background-color ${uiTokens.motion.response} ${uiTokens.motion.ease},
         border-color ${uiTokens.motion.response} ${uiTokens.motion.ease};
@@ -93,18 +94,36 @@ export const checkboxSwitchStyles = css`
       }
     }
     &[data-checked]::after {
-      mask: ${uiTokens.glyph.check} center / 10px 10px no-repeat;
+      mask: ${uiTokens.glyph.check} center / 11px 11px no-repeat;
     }
     &[data-indeterminate]::after {
-      mask: ${checkboxDashGlyph} center / 10px 10px no-repeat;
+      mask: ${checkboxDashGlyph} center / 11px 11px no-repeat;
     }
     @media (hover: hover) {
-      &:not([data-disabled], [data-readonly]):has(${checkboxInput}:not(:disabled)):hover::before {
-        box-shadow: 0 0 0 3px ${uiTokens.state.hover};
+      &:not([data-disabled], [data-readonly]):has(${checkboxInput}:not(:disabled)):hover {
+        &::before {
+          border-color: color-mix(in srgb, ${uiTokens.ink.primary} 55%, transparent);
+          background-color: ${uiTokens.state.hover};
+        }
+        &:is([data-checked], [data-indeterminate])::before {
+          border-color: color-mix(in srgb, ${uiTokens.accent.base} 85%, ${uiTokens.ink.primary});
+          background-color: color-mix(
+            in srgb,
+            ${uiTokens.accent.base} 94%,
+            ${uiTokens.ink.primary}
+          );
+        }
       }
     }
-    &:has(${checkboxInput}:focus-visible)::before {
-      ${ui.focus.ring}
+    &:not(:where([data-meowtail-focus-modality="pointer"] *)):has(${checkboxInput}:focus-visible) {
+      &::before {
+        outline: 2px solid ${uiTokens.state.focus};
+        outline-offset: -1px;
+      }
+      &:is([data-checked], [data-indeterminate])::before {
+        outline-color: ${uiTokens.ink.primary};
+        outline-offset: 0;
+      }
     }
     &:has(${checkboxInput}:disabled)::before {
       opacity: 0.55;
@@ -212,6 +231,10 @@ export const checkboxSwitchStyles = css`
       }
       input {
         opacity: 1;
+        &:focus-visible {
+          outline: revert;
+          outline-offset: revert;
+        }
       }
     }
     ${switchPartRefs.track} {

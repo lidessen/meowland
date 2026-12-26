@@ -362,15 +362,22 @@ test("checkbox paints a 14px theme-accented silhouette inside the 16px hit box w
   expect(css).toContain("width: 14px;");
   expect(css).toContain("height: 14px;");
   expect(css).toContain(`border-radius: ${uiTokens.radius.xs};`);
-  expect(css).toContain(`border: ${uiTokens.line.width} solid ${uiTokens.line.control};`);
+  expect(css.replace(/\s+/g, " ")).toContain(
+    `border: ${uiTokens.line.width} solid color-mix(in srgb, ${uiTokens.ink.primary} 45%, transparent);`,
+  );
+  expect(css).toContain("background-color: transparent;");
   expect(css).toContain(`background-color: ${uiTokens.accent.base};`);
   expect(css).toContain(`background-color: ${uiTokens.surface.knockout};`);
-  expect(css).toContain(`mask: ${uiTokens.glyph.check} center / 10px 10px no-repeat;`);
+  expect(css).toContain(`mask: ${uiTokens.glyph.check} center / 11px 11px no-repeat;`);
   const stroke = "stroke-width='3' stroke-linecap='round' stroke-linejoin='round'";
   expect(standardUiTokenValues.glyph.check).toContain(stroke);
   const dash = css.match(/mask: url\("data:image\/svg\+xml,[^"]*M6 12h12[^"]*"\).*?;/)?.[0] ?? "";
   expect(dash).toContain(stroke);
-  expect(css).toMatch(/outline:\s*2px solid var\(--ui-state-focus\)/);
+  expect(dash).toContain("center / 11px 11px no-repeat;");
+  expect(css).not.toContain(`box-shadow: 0 0 0 3px ${uiTokens.state.hover};`);
+  expect(css).toContain('[data-meowtail-focus-modality="pointer"]');
+  expect(css).toMatch(/outline: 2px solid var\(--ui-state-focus\);\s*outline-offset: -1px;/);
+  expect(css).toMatch(/outline-color: var\(--ui-ink-primary\);\s*outline-offset: 0;/);
   expect(css).toMatch(/forced-colors: active\)\s*\{[\s\S]*content: none;[\s\S]*opacity: 1;/);
   expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{[\s\S]*?transition: none;/);
 });

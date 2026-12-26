@@ -278,10 +278,12 @@ export function Table(
     Array.isArray(value) &&
     value.every((id) => typeof id === "string") &&
     setSelectedIds(value as string[], "imperative", undefined, "agent");
-  let resize: { id: string; startX: number; startWidth: number; minWidth: number } | undefined;
+  let resize:
+    | { id: string; startX: number; startWidth: number; minWidth: number; rtl: boolean }
+    | undefined;
   const onResizeMove = (event: PointerEvent) => {
     if (!resize) return;
-    const delta = event.clientX - resize.startX;
+    const delta = (event.clientX - resize.startX) * (resize.rtl ? -1 : 1);
     const next = Math.max(resize.minWidth, resize.startWidth + delta);
     widths.value = { ...widths.value, [resize.id]: next };
     measuredWidths.value = { ...measuredWidths.value, [resize.id]: next };
@@ -294,7 +296,8 @@ export function Table(
   const lastColumn = columns.at(-1);
   const columnWidth = (column: TableColumn) =>
     widths.value[column.id] ?? column.width ?? column.minWidth ?? defaultMinWidth;
-  const columnMinWidth = (column: TableColumn) => column.minWidth ?? defaultMinWidth;
+  const columnMinWidth = (column: TableColumn) =>
+    column.minWidth ?? Math.min(defaultMinWidth, column.width ?? defaultMinWidth);
   const measuredWidth = (column: TableColumn) =>
     measuredWidths.value[column.id] ?? columnWidth(column);
   const recordMeasuredWidth = (id: string, width: number) => {
@@ -455,6 +458,7 @@ export function Table(
                 startX: event.clientX,
                 startWidth,
                 minWidth: columnMinWidth(column),
+                rtl: handle.ownerDocument.defaultView?.getComputedStyle(handle).direction === "rtl",
               };
             }}
             onPointerMove={onResizeMove}

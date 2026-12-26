@@ -696,34 +696,76 @@ test("the filling last column ignores keyboard shrinking and grows from its rend
   }
 });
 
-test("pointer dragging still resizes a column and reports its width", async () => {
+test("an explicit narrow width sets the default resize minimum", async () => {
   const view = mountComponent(
     <Table
       aria-label="Files"
       columns={[
-        { id: "name", header: "Name", width: 180 },
-        { id: "size", header: "Size", width: 120 },
+        { id: "size", header: "Size", width: 88 },
+        { id: "name", header: "Name", width: 160 },
       ]}
-      rows={rows}
+      rows={[]}
     />,
   );
   try {
-    const handle = view.host.querySelector<HTMLElement>('[aria-label="Resize column Name"]')!;
-    const heading = handle.closest("th")!;
-    Object.defineProperty(heading, "offsetWidth", { configurable: true, get: () => 180 });
-    const Pointer = document.defaultView!.PointerEvent;
+    const handle = view.host.querySelector<HTMLElement>('[aria-label="Resize column Size"]')!;
+    expect(handle.getAttribute("aria-valuemin")).toBe("88");
+    expect(handle.getAttribute("aria-valuenow")).toBe("88");
     handle.dispatchEvent(
-      new Pointer("pointerdown", { bubbles: true, button: 0, clientX: 100, pointerId: 1 }),
+      new document.defaultView!.KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }),
     );
-    handle.dispatchEvent(new Pointer("pointermove", { bubbles: true, clientX: 145, pointerId: 1 }));
-    handle.dispatchEvent(new Pointer("pointerup", { bubbles: true, clientX: 145, pointerId: 1 }));
     await Promise.resolve();
-    expect(heading.style.width).toBe("225px");
-    expect(handle.getAttribute("aria-valuenow")).toBe("225");
+    expect(handle.getAttribute("aria-valuenow")).toBe("88");
   } finally {
     view.unmount();
   }
 });
+
+test.each([
+  { direction: "ltr", growX: 130, shrinkX: 0 },
+  { direction: "rtl", growX: 70, shrinkX: 200 },
+])(
+  "pointer dragging follows $direction direction and clamps at the minimum",
+  async ({ direction, growX, shrinkX }) => {
+    const view = mountComponent(
+      <div style={{ direction }}>
+        <Table
+          aria-label="Files"
+          columns={[
+            { id: "name", header: "Name", width: 180 },
+            { id: "size", header: "Size", width: 120 },
+          ]}
+          rows={rows}
+        />
+      </div>,
+    );
+    try {
+      const handle = view.host.querySelector<HTMLElement>('[aria-label="Resize column Name"]')!;
+      const heading = handle.closest("th")!;
+      Object.defineProperty(heading, "offsetWidth", { configurable: true, get: () => 180 });
+      const Pointer = document.defaultView!.PointerEvent;
+      handle.dispatchEvent(
+        new Pointer("pointerdown", { bubbles: true, button: 0, clientX: 100, pointerId: 1 }),
+      );
+      handle.dispatchEvent(
+        new Pointer("pointermove", { bubbles: true, clientX: growX, pointerId: 1 }),
+      );
+      await Promise.resolve();
+      expect(heading.style.width).toBe("210px");
+      expect(handle.getAttribute("aria-valuenow")).toBe("210");
+      handle.dispatchEvent(
+        new Pointer("pointermove", { bubbles: true, clientX: shrinkX, pointerId: 1 }),
+      );
+      handle.dispatchEvent(
+        new Pointer("pointerup", { bubbles: true, clientX: shrinkX, pointerId: 1 }),
+      );
+      await Promise.resolve();
+      expect(handle.getAttribute("aria-valuenow")).toBe("120");
+    } finally {
+      view.unmount();
+    }
+  },
+);
 
 test("resize focus reuses the divider line and keeps forced colors legible", () => {
   const rules = [...tableStyles.text.matchAll(/([^{}]*:focus-visible[^{}]*)\{([^}]*)\}/g)];

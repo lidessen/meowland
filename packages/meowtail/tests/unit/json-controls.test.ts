@@ -151,10 +151,20 @@ async function verifyFilterPanel(mount: (root: HTMLElement) => () => void): Prom
       const status = panel!.querySelector<HTMLInputElement>('input[placeholder="Status"]')!;
       const buttons = [...panel!.querySelectorAll<HTMLButtonElement>("button")];
       expect(buttons.map((button) => button.textContent)).toEqual(["Apply filter", "Reset"]);
-      const count = panel!.querySelector<HTMLOutputElement>("[data-filter-count]")!;
+      const outputs = [...panel!.querySelectorAll<HTMLOutputElement>("output")];
+      expect(outputs).toHaveLength(1);
+      expect(panel!.querySelector("[data-filter-count]")).toBeNull();
       const summary = panel!.querySelector<HTMLOutputElement>("[data-filter-summary]")!;
-      expect(count.textContent).toBe("3");
-      expect(summary.textContent).toContain("Archive old invoices");
+      expect(summary).toBe(outputs[0]!);
+      const initialSummary =
+        "3 matching tasks: Review billing export, Approve refund request, Archive old invoices";
+      const expectSummary = (expected: string) => {
+        expect(panel!.querySelectorAll("output")).toHaveLength(1);
+        expect(panel!.querySelector("[data-filter-count]")).toBeNull();
+        expect(summary.textContent).toBe(expected);
+        expect(panel!.textContent).toBe(`Apply filterReset${expected}`);
+      };
+      expectSummary(initialSummary);
 
       query.value = "billing";
       query.dispatchEvent(new view.Event("input", { bubbles: true }));
@@ -163,24 +173,26 @@ async function verifyFilterPanel(mount: (root: HTMLElement) => () => void): Prom
       status.value = "open";
       status.dispatchEvent(new view.Event("input", { bubbles: true }));
       await Promise.resolve();
-      expect(count.textContent).toBe("3");
+      expectSummary(initialSummary);
 
       buttons[0]!.click();
       await Promise.resolve();
-      expect(count.textContent).toBe("1");
-      expect(summary.textContent).toBe(
+      expectSummary(
         '1 matching task for query="billing", owner="mina", status="open": Review billing export',
       );
+
+      query.value = "nonexistent";
+      query.dispatchEvent(new view.Event("input", { bubbles: true }));
+      buttons[0]!.click();
+      await Promise.resolve();
+      expectSummary('0 matching tasks for query="nonexistent", owner="mina", status="open"');
 
       buttons[1]!.click();
       await Promise.resolve();
       expect(query.value).toBe("");
       expect(owner.value).toBe("");
       expect(status.value).toBe("all");
-      expect(count.textContent).toBe("3");
-      expect(summary.textContent).toBe(
-        "3 matching tasks: Review billing export, Approve refund request, Archive old invoices",
-      );
+      expectSummary(initialSummary);
 
       unmount();
       expect(ctx.root.innerHTML).toBe("");

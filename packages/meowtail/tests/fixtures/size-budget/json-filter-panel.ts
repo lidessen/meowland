@@ -144,11 +144,6 @@ export function mountJsonFilterPanel(root: HTMLElement, catalog: JsonCatalog): (
         "div",
         { "data-json-filter-panel": "" },
         panel,
-        h(
-          "output",
-          { "data-filter-count": "" },
-          derived(() => String(matches.value.length)),
-        ),
         h("output", { "data-filter-summary": "" }, summary),
       ),
       root,

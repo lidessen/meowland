@@ -147,23 +147,33 @@ import { createMeowtail } from "meowtail";
 import { defineMeowtailTheme } from "meowtail/theme";
 import { installFocusModality } from "meowtail/web";
 
-// `theme = defineMeowtailTheme({ families: [chatStyles] })` when the page also uses chat components.
-const theme = defineMeowtailTheme();
-const runtime = createRuntime({ plugins: [createMeowtail()] });
-const web = createWebRenderer(runtime);
-const document = root.ownerDocument;
-const stopStyles = mountStyles(document, theme.cssText);
-const stopTheme = applyTheme(root, theme);
-const stopFocus = installFocusModality(document);
+function mountJsonPanel(root: HTMLElement): () => void {
+  // `theme = defineMeowtailTheme({ families: [chatStyles] })` when the page also uses chat components.
+  const theme = defineMeowtailTheme();
+  const runtime = createRuntime({ plugins: [createMeowtail()] });
+  const web = createWebRenderer(runtime);
+  const document = root.ownerDocument;
+  const stopStyles = mountStyles(document, theme.cssText);
+  const stopTheme = applyTheme(root, theme);
+  const stopFocus = installFocusModality(document);
 
-// Build `child` from your JSON spec, bindings, and actions as above.
-const mounted = web.render(child, root);
+  function release() {
+    stopFocus();
+    stopTheme();
+    stopStyles();
+  }
 
-function cleanup() {
-  mounted.unmount();
-  stopFocus();
-  stopTheme();
-  stopStyles();
+  try {
+    // Build `child` from your JSON spec, bindings, and actions as above.
+    const mounted = web.render(child, root);
+    return () => {
+      mounted.unmount();
+      release();
+    };
+  } catch (error) {
+    release();
+    throw error;
+  }
 }
 ```
 

@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 const bundle = Bun.build({
   entrypoints: [resolve(import.meta.dir, "progress-spinner.fixture.tsx")],
   target: "browser",
+  format: "iife",
 });
 
 async function mount(page: import("@playwright/test").Page) {

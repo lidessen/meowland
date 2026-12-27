@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 const bundle = Bun.build({
   entrypoints: [resolve(import.meta.dir, "delta-bar.fixture.tsx")],
   target: "browser",
+  format: "iife",
 });
 
 async function mount(page: Page) {

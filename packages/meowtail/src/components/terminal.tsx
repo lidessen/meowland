@@ -248,13 +248,31 @@ export function Terminal(
       const other = next[index]!;
       return span.text === other.text && span.color === other.color && span.bold === other.bold;
     });
-  type Entry = { index: number; row: Child | readonly TerminalSpan[] };
+  type Entry = { index: number; row: Child | readonly TerminalSpan[]; live?: true };
   type View = {
     input: string | readonly Child[];
     entries: readonly Entry[];
     window: ReturnType<typeof sliceWindow<Entry>>;
+    tail?: { index: number; prefix: string; row: readonly TerminalSpan[]; priorVisible: boolean };
   };
   const custom = givenRows !== undefined;
+  const streamText = !custom && isSignal<string>(output);
+  const readTail = (text: string, rows: readonly (readonly TerminalSpan[])[]): View["tail"] => {
+    if (!streamText || !rows.length) return undefined;
+    const start = text.lastIndexOf("\n") + 1;
+    const after = text.slice(start);
+    if (!after || after.includes("\u001b")) return undefined;
+    const index = rows.length - 1;
+    const row = rows[index]!;
+    if (row.length !== 1) return undefined;
+    return {
+      index,
+      prefix: text.slice(0, start),
+      row,
+      priorVisible:
+        commandMode && running && rows.some((item, i) => i < index && hasVisibleSpan(item)),
+    };
+  };
   let previous: View | undefined;
   const view = projectValue<string | readonly Child[], View>(
     custom ? givenRows : output,
@@ -269,17 +287,39 @@ export function Terminal(
             previous.entries.every((entry, index) => Object.is(entry.row, input[index]))))
       )
         return previous;
+      // Plain tail-line edits preserve the window reference; changes to prior text or control sequences fall back to the full parse.
+      if (
+        previous &&
+        isText &&
+        previous.tail &&
+        input.slice(0, previous.tail.prefix.length) === previous.tail.prefix
+      ) {
+        const after = input.slice(previous.tail.prefix.length);
+        if (after && !after.includes("\n") && !after.includes("\u001b")) {
+          const { color, bold } = previous.tail.row[0]!;
+          return (previous = {
+            input,
+            entries: previous.entries,
+            window: previous.window,
+            tail: { ...previous.tail, row: [{ text: after, color, bold }] },
+          });
+        }
+      }
       const rows: readonly Entry["row"][] = isText ? parseOutput(input) : input;
-      const entries = rows.map((row, index) => {
+      const tail = isText ? readTail(input, rows as readonly (readonly TerminalSpan[])[]) : undefined;
+      const entries = rows.map((row, index): Entry => {
         const entry = previous?.entries[index];
-        return entry &&
-          (isText
-            ? sameSpanRow(entry.row as readonly TerminalSpan[], row as readonly TerminalSpan[])
-            : Object.is(entry.row, row))
-          ? entry
-          : { index, row };
+        if (!isText) return entry && Object.is(entry.row, row) ? entry : { index, row };
+        const live = tail?.index === index;
+        const prior = (
+          previous?.tail?.index === index ? previous.tail.row : entry?.row
+        ) as readonly TerminalSpan[] | undefined;
+        const current = row as readonly TerminalSpan[];
+        const nextRow = prior && sameSpanRow(prior, current) ? prior : current;
+        if (entry && Boolean(entry.live) === live && nextRow === entry.row) return entry;
+        return live ? { index, row: nextRow, live: true } : { index, row: nextRow };
       });
-      return (previous = { input, entries, window: sliceWindow(entries, maxLines) });
+      return (previous = { input, entries, window: sliceWindow(entries, maxLines), tail });
     },
   );
   const renderLine = (row: MaybeSignal<Entry["row"]>) => (
@@ -300,7 +340,17 @@ export function Terminal(
       ? keyed(
           derived(() => view.value.window[part]),
           (entry) => entry.index,
-          (entry) => renderLine(derived(() => entry.value.row)),
+          (entry) =>
+            renderLine(
+              derived(() => {
+                const current = entry.value;
+                if (!current.live) return current.row;
+                const { tail, entries } = view.value;
+                return tail?.index === current.index
+                  ? tail.row
+                  : (entries[current.index]?.row ?? current.row);
+              }),
+            ),
         )
       : view.window[part].map((entry) => renderLine(entry.row));
   const terminalBody = commandMode
@@ -310,7 +360,11 @@ export function Terminal(
         ? projectValue(output, (text) => String(parseOutput(text).some(hasVisibleSpan)))
         : projectValue(view, (value) =>
             String(
-              value.entries.some((entry) => hasVisibleSpan(entry.row as readonly TerminalSpan[])),
+              value.tail
+                ? value.tail.priorVisible || hasVisibleSpan(value.tail.row)
+                : value.entries.some((entry) =>
+                    hasVisibleSpan(entry.row as readonly TerminalSpan[]),
+                  ),
             ),
           )
     : undefined;

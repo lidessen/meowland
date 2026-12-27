@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import {
   createContext,
   createRuntime,
+  derived,
   h,
   keyed,
   mapSignal,
@@ -35,6 +36,9 @@ function fixture() {
   };
   const strategy: RenderStrategy<Node> = {
     createText: (value) => node("text", value),
+    setText(child, value) {
+      child.value = value;
+    },
     createElement: (value) => node("element", value),
     createMarker: (value) => node("marker", value),
     getNextSibling: (child) =>
@@ -63,6 +67,29 @@ const flush = async () => {
 const text = (node: Node): string =>
   node.kind === "text" ? node.value : node.children.map(text).join("");
 const elements = (node: Node) => node.children.filter((child) => child.kind === "element");
+function externalSource<T>(initial: T) {
+  let current = initial;
+  let listener: ((value: T) => void) | undefined;
+  const source: ReadableSignal<T> = {
+    get value() {
+      return current;
+    },
+    subscribe(next) {
+      listener = next;
+      return () => {
+        listener = undefined;
+      };
+    },
+  };
+  return {
+    source,
+    emit(next: T) {
+      current = next;
+      listener?.(next);
+    },
+    isSubscribed: () => listener !== undefined,
+  };
+}
 
 test("keyed rows retain their nodes, context, observation parents and local state", async () => {
   const { strategy, moved, root } = fixture();
@@ -110,7 +137,7 @@ test("keyed rows retain their nodes, context, observation parents and local stat
   items.value = [...items.value, { id: "c", label: "C" }];
   await flush();
   expect(moved).toHaveLength(0);
-  items.value = [{ id: "x", label: "X" }, ...items.value];
+  items.value = [{ id: "x", label: "X" }, ...items.value, { id: "y", label: "Y" }];
   await flush();
   expect(moved).toHaveLength(0);
   expect(elements(root)[1]).toBe(a);
@@ -124,27 +151,11 @@ test("keyed rows retain their nodes, context, observation parents and local stat
   expect(text(root)).toBe("scope:B2scope:A");
   expect(rowInstances.every((item) => observed.has(item))).toBe(true);
   expect(mounted.filter((id) => id === "a")).toHaveLength(1);
-  expect(cleaned.sort()).toEqual(["c", "x"]);
+  expect(cleaned.sort()).toEqual(["c", "x", "y"]);
   mount.unmount();
   expect(root.children).toHaveLength(0);
-  expect(cleaned.sort()).toEqual(["a", "b", "c", "x"]);
+  expect(cleaned.sort()).toEqual(["a", "b", "c", "x", "y"]);
   expect(observed.size).toBe(0);
-  moved.length = 0;
-  const both = signal([{ id: "m", label: "M" }]);
-  const bothMount = render.render(
-    keyed(
-      both,
-      (item) => item.id,
-      (item) => h("article", { id: item.value.id }, item.value.id),
-    ),
-    root,
-  );
-  const [m] = elements(root);
-  both.value = [{ id: "h", label: "H" }, ...both.value, { id: "t", label: "T" }];
-  await flush();
-  expect(moved).toHaveLength(0);
-  expect(elements(root)[1]).toBe(m);
-  bothMount.unmount();
 });
 
 test("moving a keyed range includes live Signal and Promise output", async () => {
@@ -176,7 +187,10 @@ test("duplicate keys and failed new mounts leave existing rows and values intact
   const failures: unknown[] = [];
   const child = keyed(
     items,
-    (item) => item.id,
+    (item) => {
+      if (item.id === "throw") throw new Error("key failed");
+      return item.id;
+    },
     (item) => {
       if (item.value.id === "broken") throw new Error("new row failed");
       return h(
@@ -193,9 +207,11 @@ test("duplicate keys and failed new mounts leave existing rows and values intact
   items.value = [
     { id: "a", label: "changed" },
     { id: "a", label: "duplicate" },
+    { id: "throw", label: "throw" },
   ];
   await flush();
   expect(text(root)).toBe("A");
+  expect((failures[0] as Error).message).toContain("unique keys");
   items.value = [
     { id: "a", label: "changed" },
     { id: "broken", label: "broken" },
@@ -300,16 +316,7 @@ test("static keyed HTML uses the same context without subscribing and rejects in
 
 test("re-entrant synchronous keyed updates during row cleanup settle on the latest value", async () => {
   const { strategy, root } = fixture();
-  let current: readonly string[] = ["a1", "b1", "c1"];
-  let listener: ((value: readonly string[]) => void) | undefined;
-  const source: ReadableSignal<readonly string[]> = {
-    get value() { return current; },
-    subscribe(next) {
-      listener = next;
-      return () => { listener = undefined; };
-    },
-  };
-  const emit = (next: readonly string[]) => { current = next; listener?.(next); };
+  const external = externalSource<readonly string[]>(["a1", "b1", "c1"]);
   const errors: unknown[] = [];
   let triggered = false;
   type RowProps = { item: ReadableSignal<string> };
@@ -318,21 +325,141 @@ test("re-entrant synchronous keyed updates during row cleanup settle on the late
     context.onCleanup(() => {
       if (key === "b" && !triggered) {
         triggered = true;
-        emit(["a3", "d3"]);
+        external.emit(["a3", "d3"]);
       }
     });
     return item;
   }
   const mount = createRuntime()
     .createRenderer(strategy, { onError: (error) => errors.push(error) })
-    .render(keyed(source, (item) => item[0]!, (item) => h(Row, { item })), root);
-  emit(["a2", "x2", "c2"]);
+    .render(
+      keyed(
+        external.source,
+        (item) => item[0]!,
+        (item) => h(Row, { item }),
+      ),
+      root,
+    );
+  external.emit(["a2", "x2", "c2"]);
   await flush();
   expect(triggered).toBe(true);
   expect(errors).toEqual([]);
   expect(text(root)).toBe("a3d3");
   mount.unmount();
-  expect(listener).toBeUndefined();
-  emit(["e4"]);
+  expect(external.isSubscribed()).toBe(false);
+  external.emit(["e4"]);
   expect(root.children).toHaveLength(0);
+});
+
+test.each([8, 128])("keyed updates stay targeted (%i rows)", async (count) => {
+  const { strategy, moved, root } = fixture();
+  const counts = { computes: 0, keys: 0, siblingReads: 0 };
+  const getNextSibling = strategy.getNextSibling;
+  strategy.getNextSibling = (child) => {
+    counts.siblingReads += 1;
+    return getNextSibling(child);
+  };
+  const makeRow = (id: number, label = `${id}:`) => ({ id, label, note: signal("") });
+  const items = signal(Array.from({ length: count }, (_, id) => makeRow(id)));
+  const child = keyed(
+    items,
+    (item) => {
+      counts.keys += 1;
+      return item.id;
+    },
+    (item) =>
+      h(
+        "p",
+        {},
+        derived(() => {
+          counts.computes += 1;
+          return `${item.value.label}${item.value.note.value}`;
+        }),
+      ),
+  );
+  const mount = createRuntime().createRenderer(strategy).render(child, root);
+  const initial = elements(root);
+  const mid = count >> 1;
+  const measure = async (update: () => void) => {
+    moved.length = 0;
+    counts.computes = 0;
+    counts.keys = 0;
+    counts.siblingReads = 0;
+    update();
+    await flush();
+    return {
+      computes: counts.computes,
+      keys: counts.keys,
+      siblingReads: counts.siblingReads,
+      moved: moved.length,
+    };
+  };
+
+  expect(
+    await measure(() => {
+      items.value = items.value.map((item, index) =>
+        index === mid ? { ...item, label: "updated:" } : item,
+      );
+    }),
+  ).toEqual({ computes: 1, keys: count, siblingReads: 0, moved: 0 });
+  expect(elements(root)[mid]).toBe(initial[mid]);
+  expect(text(elements(root)[mid]!)).toBe("updated:");
+
+  const appended = await measure(() => {
+    items.value = [...items.value, makeRow(count, "appended:")];
+  });
+  expect(appended).toMatchObject({ computes: 1, keys: count + 1, moved: 0 });
+  expect(appended.siblingReads).toBeLessThanOrEqual(1);
+  expect(text(elements(root)[count]!)).toBe("appended:");
+
+  expect(
+    await measure(() => {
+      items.value = items.value.slice(0, count);
+    }),
+  ).toEqual({ computes: 0, keys: count, siblingReads: 0, moved: 0 });
+  expect(elements(root)).toHaveLength(count);
+
+  const swap = await measure(() => {
+    const swapped = items.value.slice();
+    [swapped[mid], swapped[mid + 1]] = [swapped[mid + 1]!, swapped[mid]!];
+    items.value = swapped;
+  });
+  expect(swap).toMatchObject({ computes: 0, keys: count });
+  expect(swap.siblingReads).toBeLessThan(8);
+  expect(elements(root)[mid]).toBe(initial[mid + 1]);
+  expect(elements(root)[mid + 1]).toBe(initial[mid]);
+
+  expect(
+    await measure(() => {
+      items.value[mid]!.note.value = "!";
+    }),
+  ).toEqual({ computes: 1, keys: 0, siblingReads: 0, moved: 0 });
+  expect(text(elements(root)[mid]!)).toBe(`${items.value[mid]!.label}!`);
+
+  mount.unmount();
+});
+
+test("reused arrays and mutated keys replace the changed row", () => {
+  const { strategy, root } = fixture();
+  const list = [{ id: "a" }];
+  const external = externalSource(list);
+  const mount = createRuntime()
+    .createRenderer(strategy)
+    .render(
+      keyed(
+        external.source,
+        (item) => item.id,
+        (item) => h("p", {}, item.value.id),
+      ),
+      root,
+    );
+  const [first] = elements(root);
+  list[0]!.id = "b";
+  list.push({ id: "c" });
+  external.emit(list);
+  const [second] = elements(root);
+  expect(second).not.toBe(first);
+  expect(text(root)).toBe("bc");
+  mount.unmount();
+  expect(external.isSubscribed()).toBe(false);
 });

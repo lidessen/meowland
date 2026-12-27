@@ -48,6 +48,8 @@ export function Reasoning(
     splitParagraphs,
     (paragraph) => paragraph.index,
     (read) => <p ref={context.parts.text}>{derived(() => read().content)}</p>,
+    // Plain text has no cross-block references. Only the last paragraph needs a clear boundary.
+    (source) => /(?:^|\n\n)\p{L}[^\r\n]*$/u.test(source),
   );
   return (
     <details

@@ -25,6 +25,7 @@ export function streamingParagraphs<T extends object>(
   parse: (source: string, streaming: boolean) => readonly T[],
   key: (entry: T) => Key,
   render: (read: () => T) => Child,
+  canIsolateTail = simpleDocument,
 ): Child {
   if (!isSignal(text) && !isSignal(streaming)) {
     return keyed(parse(unwrap(text), unwrap(streaming)), key, (entry) => render(() => entry.value));
@@ -51,7 +52,7 @@ export function streamingParagraphs<T extends object>(
     const entries = parse(source, active);
     const separator = source.lastIndexOf("\n\n");
     const prefix =
-      active && entries.length > 0 && simpleDocument(source)
+      active && entries.length > 0 && canIsolateTail(source)
         ? separator < 0
           ? ""
           : source.slice(0, separator + 2)

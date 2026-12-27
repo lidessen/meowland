@@ -144,6 +144,21 @@ The English Welcome courseware's classroom state and browser acceptance are desc
 
 Protecting pandas is another standalone courseware; its entry and build/browser checks are described in the [pandas courseware README](../examples/protecting-pandas/README.md). Root typecheck also covers its work project; its browser config uses the dedicated port `13034` and user previews use `13014`, without reusing or overwriting Sunshine's work and server.
 
+## DOM update CPU benchmark
+
+After `bun run build`, run `bun run scripts/benchmark-bindings.ts` (uses built public `meowjsx`
+and `meowtail` entrypoints and existing Playwright Chromium; installs nothing). It prints JSON with
+OS, arch, Bun, and Chromium metadata plus median and p95 in `us/op` across 25 batches (5 warmup).
+
+Deterministic unit tests in `bun run check` (`reactive.test.ts`, `keyed.test.ts`,
+`terminal.test.tsx`, `task-list.test.tsx`, `markdown.test.tsx`) remain the regression gate; this
+script measures real CPU work invisible to counters for two fixed-delta comparisons at `8` vs `128`
+items/lines: `direct-binding` (attribute + text) and `terminal-last-line` (`maxLines={Infinity}`).
+
+Timing wraps only `batch()`-flushed updates; mount, inputs, final DOM/node-reuse checks, and
+unmount sit outside timing. Scope is synchronous flushed DOM updates only—not layout, paint, or FPS.
+No CI timing gates exist; compare before/after commits on the same machine under similar load.
+
 ## CI and release validation
 
 `.github/workflows/checks.yml` is the development check workflow; it runs on main pushes, pull requests, or manual triggers with read-only repository permission. The `checks` job runs frozen install → build → docs build → `bun run check` (format, lint, typecheck, unit tests). The `plan` job runs `scripts/browser-suites.ts`, which owns the browser suite list: a pull request runs the suites its changed files reach through the workspace dependency graph (a change under a workspace's `tests/` stays with that workspace, Markdown selects nothing, and a file outside every workspace selects everything), while a push to main or a manual run runs them all. The `browser` job then runs one matrix entry per Playwright config for MeowJSX, Meowtail (the largest, split into four entries: its tests and its `@story-matrix` slices each as two `--shard`s), Meowbook, the three Meowslides suites, the showcase board and the three example works (each work is built first because its server serves the build output), each after its own package build, with `PLAYWRIGHT_CHANNEL=chromium` so the bundled Chromium replaces the system Chrome default; failed entries upload their `test-results` for 7 days. The workflow does not pack, tag, publish to npm, or deploy.

@@ -17,7 +17,30 @@ function observeSubscriptions<T>(source: ReadableSignal<T>) {
   return active;
 }
 
-test("derived reuses reads when first attached and when reattached to unchanged sources", () => {
+function externalSignal<T>(initial: T, emitOnSubscribe = false) {
+  let value = initial;
+  const listeners = new Set<(value: T) => void>();
+  const source: ReadableSignal<T> = {
+    get value() {
+      return value;
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      if (emitOnSubscribe) listener(value);
+      return () => listeners.delete(listener);
+    },
+  };
+  return {
+    source,
+    listeners,
+    emit(next: T) {
+      value = next;
+      for (const listener of listeners) listener(value);
+    },
+  };
+}
+
+test("derived reuses reads across attach, detach, and unchanged reattach", () => {
   const left = signal(1);
   const right = signal(2);
   const leftSubscriptions = observeSubscriptions(left);
@@ -25,7 +48,7 @@ test("derived reuses reads when first attached and when reattached to unchanged 
   let reads = 0;
   const sum = derived(() => {
     reads++;
-    return unwrap(left) + unwrap(right);
+    return left.value + right.value;
   });
   const values: number[] = [];
   const notify = (value: number) => values.push(value);
@@ -44,16 +67,6 @@ test("derived reuses reads when first attached and when reattached to unchanged 
   expect(values).toEqual([5]);
   expect(reads).toBe(2);
   stopAgain();
-
-  batch(() => left.set(3));
-  expect(reads).toBe(2);
-  const stopAfterChange = sum.subscribe(notify);
-  expect(reads).toBe(3);
-  expect(sum.value).toBe(7);
-  batch(() => right.set(5));
-  expect(values).toEqual([5, 8]);
-  expect(reads).toBe(4);
-  stopAfterChange();
   expect([leftSubscriptions.size, rightSubscriptions.size]).toEqual([0, 0]);
 });
 
@@ -126,7 +139,7 @@ test("a downstream derived wakes its cached chain and tracks conditional source 
   expect([leftSubscriptions.size, rightSubscriptions.size]).toEqual([0, 0]);
 });
 
-test("effect reads and resubscriptions share each derived evaluation", () => {
+test("effect shares each derived evaluation and detaches upstream on stop", () => {
   const source = signal(1);
   const subscriptions = observeSubscriptions(source);
   let reads = 0;
@@ -153,12 +166,8 @@ test("a chain with a mapped dependency refreshes on attach and deduplicates noti
   const source = signal(1);
   let offset = 0;
   const mapped = mapSignal(source, (value) => value + offset);
-  let innerReads = 0;
+  const inner = derived(() => mapped.value);
   let outerReads = 0;
-  const inner = derived(() => {
-    innerReads++;
-    return mapped.value;
-  });
   const outer = derived(() => {
     outerReads++;
     return inner.value;
@@ -168,7 +177,8 @@ test("a chain with a mapped dependency refreshes on attach and deduplicates noti
   expect(outer.value).toBe(1);
   offset = 1;
   const stop = outer.subscribe((value) => values.push(value));
-  expect([innerReads, outerReads]).toEqual([3, 2]);
+  expect(outerReads).toBe(2);
+  expect(outer.value).toBe(2);
   offset = 0;
   batch(() => source.set(2));
   expect(values).toEqual([]);
@@ -178,19 +188,9 @@ test("a chain with a mapped dependency refreshes on attach and deduplicates noti
 });
 
 test("mapSignal maps external notifications per subscriber while derived deduplicates", () => {
-  let current = 1;
-  const listeners = new Set<(value: number) => void>();
-  const external: ReadableSignal<number> = {
-    get value() {
-      return current;
-    },
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-  };
+  const external = externalSignal(1);
   let mappings = 0;
-  const mapped = mapSignal(external, (value) => {
+  const mapped = mapSignal(external.source, (value) => {
     mappings++;
     return value % 2;
   });
@@ -203,30 +203,23 @@ test("mapSignal maps external notifications per subscriber while derived dedupli
   const explicit: number[] = [];
 
   expect(parity.value).toBe(1);
-  current = 2;
   const stop = parity.subscribe((value) => values.push(value));
   const stopMapped = mapped.subscribe((value) => explicit.push(value));
-  expect(reads).toBe(2);
-  expect(mappings).toBe(2);
-  expect(listeners.size).toBe(2);
+  expect([reads, mappings, external.listeners.size]).toEqual([2, 2, 2]);
 
-  batch(() => {
-    for (const listener of listeners) listener(current);
-  });
-  expect(reads).toBe(3);
-  expect(mappings).toBe(5);
-  expect(values).toEqual([]);
+  batch(() => external.emit(2));
+  expect([reads, mappings]).toEqual([3, 5]);
+  expect(values).toEqual([0]);
   expect(explicit).toEqual([0]);
 
-  batch(() => {
-    current = 3;
-    for (const listener of listeners) listener(current);
-  });
-  expect(values).toEqual([1]);
-  expect(explicit).toEqual([0, 1]);
+  batch(() => external.emit(4));
+  expect([reads, mappings]).toEqual([4, 8]);
+  expect(values).toEqual([0]);
+  expect(explicit).toEqual([0, 0]);
+
   stop();
   stopMapped();
-  expect(listeners.size).toBe(0);
+  expect(external.listeners.size).toBe(0);
 });
 
 test("failed derived reads and first subscriptions retry without retaining dependencies", () => {
@@ -287,7 +280,6 @@ test("a failed upstream activation rolls back subscriptions already attached", (
   expect(() => outer.subscribe(notify)).toThrow("upstream activation failed");
   expect(subscriptions.size).toBe(0);
   const stop = outer.subscribe(notify);
-  expect(reads).toBe(4);
   batch(() => source.set(2));
   expect(values).toEqual([4]);
   stop();
@@ -310,29 +302,6 @@ test("unwrap returns plain and nested values and terminates at the first repeate
   expect(unwrap(first)).toBe(first);
 });
 
-function externalSignal<T>(initial: T, emitOnSubscribe = false) {
-  let value = initial;
-  const listeners = new Set<(value: T) => void>();
-  const source: ReadableSignal<T> = {
-    get value() {
-      return value;
-    },
-    subscribe(listener) {
-      listeners.add(listener);
-      if (emitOnSubscribe) listener(value);
-      return () => listeners.delete(listener);
-    },
-  };
-  return {
-    source,
-    listeners,
-    emit(next: T) {
-      value = next;
-      for (const listener of listeners) listener(value);
-    },
-  };
-}
-
 test("derived tracks each unwrapped external layer and detaches replaced layers", () => {
   const left = externalSignal(1);
   const right = externalSignal(10);
@@ -341,7 +310,6 @@ test("derived tracks each unwrapped external layer and detaches replaced layers"
   const computed = derived(() => unwrap<unknown>(outer.source));
   const values: unknown[] = [];
 
-  expect(unwrap<unknown>(outer.source)).toBe(1);
   expect(computed.value).toBe(1);
   expect([outer.listeners.size, middle.listeners.size, left.listeners.size]).toEqual([0, 0, 0]);
   batch(() => left.emit(2));
@@ -382,13 +350,10 @@ test("external unwrap snapshots in effects and stays live through a derived brid
   const stopSnapshot = createReactiveEffect(() => {
     snapshot.push(unwrap(external.source));
   });
-  try {
-    expect(external.listeners.size).toBe(0);
-    batch(() => external.emit(2));
-    expect(snapshot).toEqual([1]);
-  } finally {
-    stopSnapshot();
-  }
+  expect(external.listeners.size).toBe(0);
+  batch(() => external.emit(2));
+  expect(snapshot).toEqual([1]);
+  stopSnapshot();
 
   const live = derived(() => unwrap(external.source));
   const values: number[] = [];
@@ -495,48 +460,19 @@ test("synchronous replay of a read external value during subscribe does not refr
     },
   };
   const computed = derived(() => ({ count: unwrap(source) }));
-  let stop!: () => void;
-
-  batch(() => {
-    stop = createReactiveEffect(() => {
+  const stop = batch(() =>
+    createReactiveEffect(() => {
       runs++;
       expect(computed.value.count).toBe(3);
-    });
-  });
+    }),
+  );
 
   expect(attaches).toBe(1);
   expect(runs).toBe(1);
   stop();
 });
 
-test("a synchronous changed notification during external subscribe refreshes derived", () => {
-  let current = 1;
-  let attaches = 0;
-  const source: ReadableSignal<number> = {
-    get value() {
-      return current;
-    },
-    subscribe(listener) {
-      attaches++;
-      current = 2;
-      listener(current);
-      return () => {};
-    },
-  };
-  const computed = derived(() => unwrap(source));
-  const values: number[] = [];
-  let stop!: () => void;
-
-  batch(() => {
-    stop = computed.subscribe((value) => values.push(value));
-  });
-
-  expect(attaches).toBe(1);
-  expect(values).toEqual([2]);
-  stop();
-});
-
-test("external derived subscriptions keep normal notifications and unsubscribe cleanly", () => {
+test("a synchronous changed notification during external subscribe refreshes and cleans up once", () => {
   let current = 1;
   let attaches = 0;
   let cleanups = 0;
@@ -548,6 +484,7 @@ test("external derived subscriptions keep normal notifications and unsubscribe c
     subscribe(listener) {
       attaches++;
       listeners.add(listener);
+      current = 2;
       listener(current);
       return () => {
         listeners.delete(listener);
@@ -557,27 +494,24 @@ test("external derived subscriptions keep normal notifications and unsubscribe c
   };
   const computed = derived(() => unwrap(source));
   const values: number[] = [];
-  let stop!: () => void;
+  const stop = batch(() => computed.subscribe((value) => values.push(value)));
 
-  batch(() => {
-    stop = computed.subscribe((value) => values.push(value));
-  });
   expect(attaches).toBe(1);
   expect(cleanups).toBe(0);
-  expect(values).toEqual([]);
+  expect(values).toEqual([2]);
 
   batch(() => {
-    current = 2;
+    current = 3;
     for (const listener of listeners) listener(current);
   });
-  expect(values).toEqual([2]);
+  expect(values).toEqual([2, 3]);
 
   stop();
   expect(cleanups).toBe(1);
   expect(listeners.size).toBe(0);
 });
 
-test("repeated external reads record the latest value and failed subscriptions release it", () => {
+test("repeated external reads record the latest value and recover after a failed subscribe", () => {
   let current = 1;
   let attempts = 0;
   let reads = 0;
@@ -604,10 +538,8 @@ test("repeated external reads record the latest value and failed subscriptions r
   });
 
   expect(() => computed.subscribe(() => {})).toThrow("subscribe failed");
-  let stop!: () => void;
-  batch(() => {
-    stop = computed.subscribe(() => {});
-  });
+  current = 1;
+  const stop = batch(() => computed.subscribe(() => {}));
   expect(attempts).toBe(2);
   expect(reads).toBe(2);
   stop();

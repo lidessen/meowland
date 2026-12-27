@@ -805,4 +805,12 @@ export const galleryStyles = css`
     margin: 0 16px;
     min-height: 0;
   }
+  /* A phone runs the preview edge to edge at the exact viewport width. */
+  @media (max-width: 640px) {
+    #gallery-stage {
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+    }
+  }
 `;

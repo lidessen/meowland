@@ -8,6 +8,6 @@ test("story feedback is visible while inspection stays collapsed", async ({ page
   await expect(page.locator("#latest-event")).toBeVisible();
   await expect(page.locator("#latest-event")).not.toBeEmpty();
   await expect(page.locator("#inspection-panel")).not.toHaveAttribute("open", "");
-  await page.getByRole("button", { name: "Reset sample" }).click();
+  await page.getByRole("button", { name: "Reload preview", exact: true }).click();
   await expect(page.locator("#latest-event")).toBeHidden();
 });

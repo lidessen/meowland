@@ -37,49 +37,50 @@ real browser explicitly as unverified.
 
 ## Component model: MeowJSX is not React
 
-A component function body is setup. It runs once for that mount. Nothing runs it again: there is no
-re-render and no hook order. A later change reaches the DOM only through a Signal that setup bound
-to a prop, an attribute, a text node, or a child.
+A component function body is setup. It runs once per mount with no implicit setup effect scope and
+no re-render or hook order. Later updates reach the DOM only through Signals bound to supported host
+props, attributes, text nodes, or children. See the
+[MeowJSX binding model](../meowjsx/README.md#binding-model) for the full contract.
 
-Import `signal`, `isSignal`, `mapSignal`, `derived`, `unwrap` and Signal types from `meowjsx/signal`;
-create local state inside setup. `context.effect` and `context.onCleanup` belong to that mount; the
-context does not create or dispose Signals. `Context`, `keyed` and `useContext` come from `meowjsx`.
-There is no `useState`, `useEffect`, `useMemo`, `useCallback`, or `useRef`. Do not add a helper with
-that shape.
+Import `signal`, `isSignal`, `mapSignal`, `derived`, `unwrap` and Signal types from `meowjsx/signal`
+and create local state inside setup. `context.effect` and `context.onCleanup` belong to that mount.
+The context does not create or dispose Signals. `Context`, `keyed` and `useContext` come from
+`meowjsx`. There is no `useState`, `useEffect`, `useMemo`, `useCallback`, or `useRef`. Do not add a
+helper with that shape.
 
-| Do                                                                                                                                                                                                                          | Don't                                                                                                                                                  |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Type a prop the host may change as `MaybeSignal<T>` and pass that Signal through to the attribute or child.                                                                                                                 | Call `unwrap(prop)` in the setup body and treat the result as live. Setup reads it once.                                                               |
-| Pick the owner when setup runs: `const current = pressed !== undefined ? pressed : local`. A passed `false`, `0`, or `""` is the controlled value. Omitting the prop uses the local signal. The choice stays for the mount. | Copy a prop into local state with an effect: `effect(() => { local.value = unwrap(value) })`.                                                          |
-| Derive with `mapSignal(source, fn)` for one source, or `derived(read)` when the value is computed from the signals `read` touches. Bind that signal.                                                                        | Store a derived value by writing another signal from `context.effect`, or keep a per-file helper that does that.                                       |
-| Bind Signals to attributes and text. Use `keyed(items, key, render)` for lists and the `hidden` attribute to show or hide a mounted child.                                                                                  | Return `h(Component, …)` from a Signal to refresh a subtree. The renderer replaces that child wholesale, so focus, drafts, and child state go with it. |
-| Use `context.effect` for an outside-world side effect (a DOM API that has no prop, a timer, an observer) and release it with `onCleanup` or the function returned from `ref`.                                               | Use an effect to move data into state, or `queueMicrotask` plus `querySelector` to patch a child the parent can bind through a prop.                   |
-| In an event handler, read the live value with `unwrap(current)` or `signal.value`.                                                                                                                                          | Close over a setup-time snapshot and reuse that snapshot in the handler.                                                                               |
-| Call `useContext` during setup. Pass a Signal as the Provider value when descendants need a changing value.                                                                                                                 | Expect a new plain Provider value to run descendant setup again.                                                                                       |
-| Treat a static prop (`items`, `options`) as fixed for the mount and say so in the JSDoc. Make it `MaybeSignal` and render it with `keyed()` when the host must change it.                                                   | Leave later changes to a static prop ignored and unmentioned in the prop docs.                                                                         |
+| Do                                                                                                                                                                                                                                    | Don't                                                                                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Type a prop the host may change as `MaybeSignal<T>` and pass that Signal through to the attribute or child.                                                                                                                           | Call `unwrap(prop)` in the setup body and treat the result as live. Setup reads it once.                                                                                              |
+| Pick the owner when setup runs with `const current = pressed !== undefined ? pressed : local`. A passed `false`, `0`, or `""` is the controlled value. Omitting the prop uses the local signal. The choice stays for the mount.       | Copy a prop into local state with an effect such as `effect(() => { local.value = unwrap(value) })`.                                                                                  |
+| Pass Signals through first. When transformation is needed, use `derived(() => ...)` with `.value` for built-in sources (including `keyed` row Signals) and explicit `mapSignal(source, fn)` for external `SignalLike` inputs.         | Read an external `SignalLike` source inside `derived(() => unwrap(source))`, store a derived value by writing another signal from `context.effect`, or keep a helper that does that.  |
+| Bind Signals to attributes and text. Use `keyed(items, key, render)` for stable lists and the `hidden` attribute to show or hide a mounted child.                                                                                     | Return `h(Component, …)` from a Signal to refresh a subtree. The renderer replaces that child wholesale, so focus, drafts, and child state go with it.                                |
+| Use `context.effect` for an outside-world side effect (a DOM API without a prop, a timer, or an observer). Release it with `onCleanup` or a ref cleanup, and register manual subscriptions with `context.onCleanup`.                  | Use an effect to move data into state, or `queueMicrotask` plus `querySelector` to patch a child the parent can bind through a prop.                                                  |
+| In an event handler, read the live value with `unwrap(current)` or `signal.value`.                                                                                                                                                    | Close over a setup-time snapshot and reuse that snapshot in the handler.                                                                                                              |
+| Call `useContext` during setup. Pass a Signal as the Provider value when descendants need a changing value.                                                                                                                           | Expect a new plain Provider value to run descendant setup again.                                                                                                                      |
+| Treat a static prop (`items`, `options`) as fixed for the mount and say so in the JSDoc. Make it `MaybeSignal` and render it with `keyed()` when the host must change it.                                                             | Leave later changes to a static prop ignored and unmentioned in the prop docs.                                                                                                        |
 
 ### Canonical component
 
 `Switch` remains the product control for a boolean field. This toggle shows the setup rules and the
-v2 change contract only: a change callback takes `(value, details)` from `createChangeDetails`, runs
-before the change applies and can `cancel()` it, and state shows as a presence attribute such as
+v2 change contract only. A change callback takes `(value, details)` from `createChangeDetails`, runs
+before the change applies and can `cancel()` it. State shows as a presence attribute such as
 `data-pressed`.
 
 ```tsx
 import { h, type Context, type Props } from "meowjsx";
-import { derived, mapSignal, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
+import { isSignal, mapSignal, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { createChangeDetails, type ChangeDetails } from "../shared/change-details";
 
 export interface ToggleProps extends Props {
-  /** Controlled when provided; a Signal keeps it live. */
+  /** Controlled when provided. A Signal keeps it live. */
   pressed?: MaybeSignal<boolean>;
   defaultPressed?: boolean;
   disabled?: MaybeSignal<boolean>;
-  /** Proposes a change before it applies; `details.cancel()` rejects it. */
+  /** Proposes a change before it applies. Calling `details.cancel()` rejects it. */
   onPressedChange?: (pressed: boolean, details: ChangeDetails<"action-press">) => void;
 }
 
-/** Setup runs once; only the bound Signals below change after mount. */
+/** Setup runs once. Only the bound Signals below change after mount. */
 export function Toggle(
   {
     pressed,
@@ -95,19 +96,19 @@ export function Toggle(
   const local = signal(defaultPressed);
   // Presence decides the owner. false is a controlled value.
   const current = pressed !== undefined ? pressed : local;
-  const state = derived(() => unwrap(current));
+  const ariaPressed = isSignal<boolean>(current) ? mapSignal(current, String) : String(current);
   return (
     <button
       {...props}
       ref={[context.parts.root, ref]}
       type="button"
-      aria-pressed={mapSignal(state, (value) => String(value))}
-      data-pressed={state}
+      aria-pressed={ariaPressed}
+      data-pressed={current}
       disabled={disabled}
       onClick={(event: MouseEvent) => {
         // A controlled Toggle with no handler cannot change.
         if (pressed !== undefined && !onPressedChange) return;
-        const next = !state.value;
+        const next = !unwrap(current);
         const details = createChangeDetails("action-press", event);
         onPressedChange?.(next, details);
         if (details.canceled) return;
@@ -121,8 +122,9 @@ export function Toggle(
 Toggle.meta = { name: "toggle", parts: ["root"] } as const;
 ```
 
-Before handoff, check three things. Does a setup-time `unwrap`, or a branch on a prop, have to stay
-live? Does a `context.effect` only write another signal? Does a Signal's value return a VNode?
+Before handoff, check four things. Does a setup-time `unwrap`, or a branch on a prop, have to stay
+live? Does a `derived` read an external `SignalLike` source instead of using `mapSignal`? Does a
+`context.effect` only write another signal? Does a Signal's value return a VNode?
 
 ## Styling: MeowCSS is not ordinary CSS
 

@@ -245,7 +245,7 @@ changes which object is selected or where its painted area ends.
 
 | shadcn + Tailwind                       | Meowland                                                                                            |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| A function component that re-renders    | An ordinary function whose setup runs once per mount; bound Signals carry later updates             |
+| A function component that re-renders    | An ordinary function whose setup runs once per mount with bound Signals carrying later updates      |
 | `data-slot="card-title"`                | `meta.parts` and `ref={context.parts.title}`                                                        |
 | `cva({ variants })` + `VariantProps`    | `defineOptions` + `meta.style: defineStyleProps(...)`, `ThemedProps` and `options.when(...)` in CSS |
 | Utility classes in `className`          | The same classes; `createMeowtailTheme` compiles them at runtime with Tailwind's own compiler       |
@@ -295,9 +295,13 @@ or component instance. A ref array can also contain local callbacks, nested forw
 false/nullish omissions. Callbacks run in order, and their synchronous cleanups run in reverse order.
 Static HTML reads part identity without invoking callbacks.
 
-Setup still runs only once. Type a changing prop as `MaybeSignal<T>` and pass the Signal through to
-its text, attribute or child binding. An event handler reads the live value with `unwrap` or
-`.value`. A setup-time `unwrap` reads once and does not make a plain variable reactive.
+Setup still runs once per mount with no implicit setup effect scope. Type a changing prop as
+`MaybeSignal<T>` and pass the Signal through to its supported host attribute, text or child binding.
+When transformation is needed, use `derived(() => ...)` with `.value` for built-in sources
+(including `keyed` row Signals) and `mapSignal` for external `SignalLike` inputs. Use `keyed` for
+stable lists and register manual subscriptions with `context.onCleanup`. An event handler reads the
+live value with `unwrap` or `.value`. A setup-time `unwrap` reads once and does not make a plain
+variable reactive. See the [MeowJSX binding model](../meowjsx/README.md#binding-model).
 
 ## Wiring
 

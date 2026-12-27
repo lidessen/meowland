@@ -5,7 +5,7 @@
  * this file's location. Teaching fixtures only: not registered, not exported from the package.
  */
 import { h, type Child, type Context, type Props } from "meowjsx";
-import { derived, mapSignal, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
+import { isSignal, mapSignal, signal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { defineOptions } from "meowcss";
 import { css, defineStyleProps, parts, type ThemedProps } from "meowcss/meowjsx";
 import { createChangeDetails, type ChangeDetails } from "../../src/shared/change-details";
@@ -13,15 +13,15 @@ import { uiTokens } from "../../src/theme/tokens";
 import { ui } from "../../src/theme/utilities";
 
 export interface ToggleProps extends Props {
-  /** Controlled when provided; a Signal keeps it live. */
+  /** Controlled when provided. A Signal keeps it live. */
   pressed?: MaybeSignal<boolean>;
   defaultPressed?: boolean;
   disabled?: MaybeSignal<boolean>;
-  /** Proposes a change before it applies; `details.cancel()` rejects it. */
+  /** Proposes a change before it applies. Calling `details.cancel()` rejects it. */
   onPressedChange?: (pressed: boolean, details: ChangeDetails<"action-press">) => void;
 }
 
-/** Setup runs once; only the bound Signals below change after mount. */
+/** Setup runs once. Only the bound Signals below change after mount. */
 export function Toggle(
   {
     pressed,
@@ -37,19 +37,19 @@ export function Toggle(
   const local = signal(defaultPressed);
   // Presence decides the owner. false is a controlled value.
   const current = pressed !== undefined ? pressed : local;
-  const state = derived(() => unwrap(current));
+  const ariaPressed = isSignal<boolean>(current) ? mapSignal(current, String) : String(current);
   return (
     <button
       {...props}
       ref={[context.parts.root, ref]}
       type="button"
-      aria-pressed={mapSignal(state, (value) => String(value))}
-      data-pressed={state}
+      aria-pressed={ariaPressed}
+      data-pressed={current}
       disabled={disabled}
       onClick={(event: MouseEvent) => {
         // A controlled Toggle with no handler cannot change.
         if (pressed !== undefined && !onPressedChange) return;
-        const next = !state.value;
+        const next = !unwrap(current);
         const details = createChangeDetails("action-press", event);
         onPressedChange?.(next, details);
         if (details.canceled) return;

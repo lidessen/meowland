@@ -1,5 +1,5 @@
-import { h, type Context, type Props } from "meowjsx";
-import { derived, unwrap, type MaybeSignal } from "meowjsx/signal";
+import { h, keyed, type Context, type Props } from "meowjsx";
+import { derived, isSignal, mapSignal, unwrap, type MaybeSignal } from "meowjsx/signal";
 import { Icon } from "../icons/icon";
 import { Shimmer } from "../components/shimmer";
 
@@ -13,6 +13,13 @@ export interface ReasoningProps extends Props {
   /** The reasoning text the host streams in; shown as plain text, never as markup. */
   text: MaybeSignal<string>;
   active?: MaybeSignal<boolean>;
+}
+
+function splitParagraphs(value: string) {
+  return value
+    .split(/\n\s*\n/)
+    .filter((paragraph) => paragraph.trim() !== "")
+    .map((content, index) => ({ index, content }));
 }
 
 /**
@@ -34,11 +41,13 @@ export function Reasoning(
       <Icon name="chevron-right" />
     ),
   );
-  const paragraphs = derived(() =>
-    unwrap(text)
-      .split(/\n\s*\n/)
-      .filter((paragraph) => paragraph.trim() !== "")
-      .map((paragraph) => <p ref={context.parts.text}>{paragraph}</p>),
+  const paragraphItems = isSignal<string>(text)
+    ? mapSignal(text, splitParagraphs)
+    : splitParagraphs(text);
+  const paragraphs = keyed(
+    paragraphItems,
+    (paragraph) => paragraph.index,
+    (paragraph) => <p ref={context.parts.text}>{derived(() => paragraph.value.content)}</p>,
   );
   return (
     <details

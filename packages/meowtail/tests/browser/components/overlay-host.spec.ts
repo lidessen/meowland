@@ -113,6 +113,9 @@ test("alertdialog ignores backdrop and Escape resolves cancel", async ({ page })
 test("a failing asynchronous toast action stays available and reports one attempt", async ({
   page,
 }) => {
+  const start = new Date("2026-01-01T00:00:00.000Z");
+  await page.clock.install({ time: start });
+  await page.clock.pauseAt(new Date(start.getTime() + 60_000));
   await page.goto("/canvas.html?story=overlay-host");
   await page.getByRole("button", { name: "Show retry toast" }).click();
   const toast = page.locator('[data-slot="toast"]').filter({ hasText: "Retry notification" });
@@ -122,6 +125,7 @@ test("a failing asynchronous toast action stays available and reports one attemp
   await expect(action).toHaveAttribute("aria-busy", "true");
   await action.evaluate((node: HTMLElement) => node.click());
   await expect(page.getByLabel("Retry attempts")).toHaveText("1");
+  await page.clock.runFor(100);
   await expect(action).toHaveAttribute("data-error", "");
   await expect(toast).toBeVisible();
   await expect(action).toBeFocused();

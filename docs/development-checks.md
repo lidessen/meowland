@@ -167,11 +167,19 @@ line or paragraph of an uncapped Terminal, an active Reasoning component, or a s
 component. Terminal and Reasoning use 1,001 updates per batch. Markdown uses 101 to keep slower
 baselines practical. Each case verifies that all row or paragraph elements keep
 their DOM identity, that the first and last entries have the expected content, and that existing
-text nodes stay in place except for Markdown's rewritten last paragraph. It times synchronous
-updates through the DOM write, excluding setup, verification and teardown. After five warmup
-batches, it reports the median and p95 of 25 batch averages in microseconds per update. Compare
-runs on the same machine under similar load. Elapsed time is diagnostic only. Layout, paint and
-frame rate require a separate browser profile.
+text nodes stay in place except for Markdown's rewritten last paragraph.
+
+At 8 and 128 rows, `keyed-array-edit` and `keyed-array-edit-all-new-objects` alternate between two
+prebuilt arrays with the same keys in the same order. Only the middle label changes. The first
+case shares every unchanged row object across both arrays. The second uses distinct objects for
+every row. The timed operation assigns the array in a batch and includes reconciliation and the
+derived text update. Both cases verify the identity of every row element and text node, and check
+the first, middle and last labels after warmup and measurement.
+
+The benchmark times synchronous updates through the DOM write, excluding setup, verification and
+teardown. After five warmup batches, it reports the median and p95 of 25 batch averages in
+microseconds per update. Compare runs on the same machine under similar load. Elapsed time is
+diagnostic only. Layout, paint and frame rate require a separate browser profile.
 
 ## CI and release validation
 

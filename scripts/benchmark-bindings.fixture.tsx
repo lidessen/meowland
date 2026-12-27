@@ -1,5 +1,5 @@
-import { createRuntime, h } from "meowjsx";
-import { batch, signal, type WritableSignal } from "meowjsx/signal";
+import { createRuntime, h, keyed } from "meowjsx";
+import { batch, derived, signal, type WritableSignal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { Markdown, Reasoning, Terminal, createMeowtail } from "meowtail";
 
@@ -112,6 +112,64 @@ const runDirect = (count: number) =>
     };
   });
 
+type KeyedRow = { readonly id: number; readonly label: string };
+
+function runKeyedEdit(name: string, count: number, replaceAll: boolean) {
+  return measure(name, count, 1_001, (host, render) => {
+    const middle = Math.floor(count / 2);
+    const initial: readonly KeyedRow[] = Array.from({ length: count }, (_, id) => ({
+      id,
+      label: `Item ${id} step 0`,
+    }));
+    const edited: readonly KeyedRow[] = initial.map((row, index) => {
+      if (index === middle) return { ...row, label: `Item ${row.id} step 1` };
+      return replaceAll ? { ...row } : row;
+    });
+    const values = [initial, edited] as const;
+    const items = signal(initial);
+    const mounted = render(
+      <div>
+        {keyed(
+          items,
+          (row) => row.id,
+          (row) => <div className="bench-item">{derived(() => row.value.label)}</div>,
+        )}
+      </div>,
+      host,
+    );
+    const read = () => {
+      const els = [...host.querySelectorAll(".bench-item")];
+      return { els, texts: els.map(textOf) };
+    };
+    const before = read();
+    return {
+      unmount: mounted.unmount,
+      update: (p) =>
+        batch(() => {
+          items.value = values[p]!;
+        }),
+      verify: (p) => {
+        const after = read();
+        assert(
+          before.els.length === count &&
+            before.texts.every((node) => node !== null) &&
+            same(after.els, before.els) &&
+            same(after.texts, before.texts),
+          `${name} node reuse failed (${count})`,
+        );
+        const expected = values[p]!;
+        assert(
+          after.texts[0]?.textContent === expected[0]!.label &&
+            after.texts[middle]?.textContent === expected[middle]!.label &&
+            after.texts[count - 1]?.textContent === expected[count - 1]!.label,
+          `${name} final DOM mismatch (${count})`,
+        );
+        return after.els.length;
+      },
+    };
+  });
+}
+
 type TailOptions = {
   label: string;
   slot: string;
@@ -207,4 +265,6 @@ const runMarkdown = (count: number) =>
     runTerminal(count),
     runReasoning(count),
     runMarkdown(count),
+    runKeyedEdit("keyed-array-edit", count, false),
+    runKeyedEdit("keyed-array-edit-all-new-objects", count, true),
   ]);

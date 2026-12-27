@@ -158,8 +158,8 @@ with Playwright Chromium installed.
 
 The benchmark alternates equal-length values on the last row of a direct binding, or in the last
 line or paragraph of an uncapped Terminal, an active Reasoning component, or a streaming Markdown
-component. Terminal and Reasoning cases run 1,001 updates per batch; Markdown cases run 101 so
-older baselines stay comparable. Each case verifies that all row or paragraph elements keep
+component. Terminal and Reasoning use 1,001 updates per batch. Markdown uses 101 to keep slower
+baselines practical. Each case verifies that all row or paragraph elements keep
 their DOM identity, that the first and last entries have the expected content, and that existing
 text nodes stay in place except for Markdown's rewritten last paragraph. It times synchronous
 updates through the DOM write, excluding setup, verification and teardown. After five warmup

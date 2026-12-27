@@ -253,6 +253,8 @@ test.each([8, 128])("streaming appends one row without mutating %i existing rows
     markdown: "markdown-block",
   };
   const rows = (slot: string) => [...view.host.querySelectorAll(`[data-slot="${slot}"]`)];
+  text.value += " edited";
+  await Promise.resolve();
   const before = Object.entries(slots).map(([name, slot]) => ({
     name,
     slot,
@@ -370,6 +372,8 @@ test.each([8, 128])("reasoning and markdown edit the last of %i segments locally
     text.value += " edited";
     await Promise.resolve();
     text.value = text.value.replace("Entry 0", "First entry");
+    await Promise.resolve();
+    text.value = text.value.replace("\n\nNew entry", "\n\n\nNew entry");
     await Promise.resolve();
     const cur = rows();
     expect([cur[0], cur[size - 1], cur[size]].map((row) => row?.[key])).toEqual(expected);

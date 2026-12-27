@@ -64,6 +64,8 @@ export function streamingParagraphs<T extends object>(
       last: prefix === undefined ? undefined : entries[entries.length - 1],
     });
   });
+  // Project the last value separately so appending a paragraph never replays its old text.
+  const last = derived(() => snapshot.value.last);
   return keyed(
     derived(() => snapshot.value.entries),
     key,
@@ -71,7 +73,7 @@ export function streamingParagraphs<T extends object>(
       render(() => {
         const current = entry.value;
         return previous?.prefix !== undefined && previous.entries.at(-1) === current
-          ? (snapshot.value.last ?? current)
+          ? (last.value ?? current)
           : current;
       }),
   );

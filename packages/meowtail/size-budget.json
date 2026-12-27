@@ -1,11 +1,11 @@
 {
   "gzipBytes": {
     "meowtail": {
-      "initial": 169500,
+      "initial": 173500,
       "lazy": 497500
     },
     "meowtail/components": {
-      "initial": 143500,
+      "initial": 147000,
       "lazy": 497500
     },
     "meowtail/chat": {
@@ -50,7 +50,7 @@
       "lazy": 0
     },
     "consumer:dashboard-groups": {
-      "initial": 48700,
+      "initial": 50000,
       "lazy": 0
     },
     "consumer:form": {

@@ -2,36 +2,31 @@
 
 ## Binding model
 
-MeowJSX binds reactive values directly to props and children instead of re-running components:
+MeowJSX binds reactive values directly to supported host props and children. Component functions do
+not re-run after mount.
 
 - **Components run once per mount** with no implicit setup effect scope.
-- **Plain values are snapshots; Signals bind locally.** Host props and children accept any
-  `{ value, subscribe }` Signal (`SignalLike`), keeping updates at the binding site.
+- **Plain values are snapshots. Signals bind locally.** Supported host props and children accept
+  any `{ value, subscribe }` Signal (`SignalLike`). Updates stay at the binding site.
 - **Pass Signals straight through first.** When transformation is needed, use `derived(() => ...)`
-  with `.value` for built-in sources (including `keyed` row Signals), and an explicit adapter such
+  with `.value` for built-in sources (including `keyed` row Signals). Use an explicit adapter such
   as `mapSignal` for external `SignalLike` sources.
 - **Keep dependency tracking separate from cleanup.** `derived` and `context.effect` track only
-  built-in signal reads; mount-scoped side effects and manual subscriptions are cleaned up through
-  `context.effect` and `context.onCleanup`, while renderer bindings unsubscribe on unmount.
-- **Use `keyed` for stable lists** and keep per-row Signals alive instead of changing keys or
-  returning a fresh subtree to refresh row content.
+  built-in signal reads. Renderer bindings unsubscribe on unmount. Register manual subscriptions
+  with `context.onCleanup`.
+- **Use `keyed` for stable lists.** Keep keys stable and per-row Signals alive when refreshing row
+  content.
 
 ```tsx
-import { derived, mapSignal, signal, type ReadableSignal } from "meowjsx/signal";
-import type { SignalLike } from "meowjsx/renderer";
+import { derived, signal } from "meowjsx/signal";
 
-export function StatusAction({
-  title, busy, status,
-}: { title: string; busy: ReadableSignal<boolean>; status: SignalLike<string> }) {
-  const clicks = signal(0);
+export function Counter() {
+  const count = signal(0);
+  const atLimit = derived(() => count.value >= 3);
   return (
-    <section>
-      <h2>{title}</h2>
-      <p>{mapSignal(status, (value) => `Status: ${value}`)}</p>
-      <button disabled={busy} onClick={() => (clicks.value += 1)}>
-        {derived(() => `Retry (${clicks.value})`)}
-      </button>
-    </section>
+    <button disabled={atLimit} onClick={() => (count.value += 1)}>
+      Count {count}
+    </button>
   );
 }
 ```
@@ -478,18 +473,19 @@ for an explicit source, or subscribe directly and register the unsubscribe funct
 ## Derived signals
 
 `derived(read)` is a read-only signal. `read` runs again when any tracked built-in signal it read
-changes, and subscribers are always notified only when `Object.is` reports a new value — whether or
-not dependencies are cacheable. Version-based caching of `read` applies only when all dependencies
-are versioned built-in signals (`signal` or `derived`); reading an unversioned source such as
-`mapSignal` disables caching so `read` re-evaluates on each read or refresh (still deduplicated by
-`Object.is` for subscribers). Updates schedule on microtasks (coalesced with `batch`), not per
-frame. `read` must not write signals; cyclic reads throw. A computation is not stored by writing
+changes, and subscribers are always notified only when `Object.is` reports a new value. This holds
+whether or not dependencies are cacheable. Version-based caching of `read` applies only when all
+dependencies are versioned built-in signals (`signal` or `derived`). Reading an unversioned source
+such as `mapSignal` disables caching so `read` re-evaluates on each read or refresh. Subscribers
+still get `Object.is` deduplication. Normal built-in signal updates schedule on microtasks, not per
+frame. Calling `batch(fn)` defers notifications and flushes synchronously when the outermost `batch`
+returns. `read` must not write signals. Cyclic reads throw. A computation is not stored by writing
 another signal from `effect`.
 
 ## Keyed dynamic lists
 
 `keyed(items, key, render)` keeps rows with the same key holding the same components, nodes, Context and observation parent chain; an update only changes that row's read-only item Signal,
-a deletion releases that row's lifecycle, and reordering moves the existing range. Plain arrays and non-text Signals still replace their subtree rather than diffing VNodes.
+a deletion releases that row's lifecycle, and reordering moves the existing range. Plain arrays and non-text Signals replace their subtree without automatic VNode diffing.
 
 ```ts
 import { h, keyed } from "meowjsx";
@@ -508,7 +504,7 @@ const rows = keyed(
 );
 ```
 
-`render` constructs a Child and is not an extra lifecycle hook; it receives a built-in per-row Signal (typed `ReadableSignal<T>`), so pass it directly or transform it with `derived`.
+`render` constructs a Child and is not an extra lifecycle hook. It receives a built-in per-row Signal (typed `ReadableSignal<T>`). Pass it directly or transform it with `derived`.
 Keys must be unique and must be strings or finite numbers; duplicate/invalid keys and new-row mount failures keep the original rows and values, and later valid updates still continue.
 Target insert/remove failures provide no transactional rollback. Ordinary appends at either end do not move old rows; whether native focus survives arbitrary reordering depends on the target's move capability.
 Static HTML reads the list once and does not subscribe or mount a DOM.

@@ -28,6 +28,35 @@ function mount(node: Child) {
   return mountComponent(node, runtime);
 }
 
+function mountCounted(node: Child) {
+  const runtime = createRuntime({ plugins: [createMeowtail()] });
+  const counts = { reads: 0, texts: 0, properties: 0 };
+  const view = mountComponent(node, {
+    ...runtime,
+    createRenderer: (strategy, options) =>
+      runtime.createRenderer(
+        {
+          ...strategy,
+          getNextSibling(...args) {
+            counts.reads += 1;
+            return strategy.getNextSibling(...args);
+          },
+          setText(...args) {
+            counts.texts += 1;
+            strategy.setText?.(...args);
+          },
+          setProperty(...args) {
+            counts.properties += 1;
+            return strategy.setProperty(...args);
+          },
+        },
+        options,
+      ),
+  });
+  const reset = () => Object.assign(counts, { reads: 0, texts: 0, properties: 0 });
+  return { view, counts, reset };
+}
+
 const lineNodes = (root: Element) => [...root.querySelectorAll("[data-slot='terminal-line']")];
 
 test("output cap keeps head and tail, with a native expandable middle", () => {
@@ -287,39 +316,19 @@ test.each([8, 128])("streaming appends one row without mutating %i existing rows
 
 test.each([8, 128])("terminal edits the last line without traversing %i rows", async (size) => {
   const output = signal(Array.from({ length: size }, (_, index) => `Line ${index}`).join("\n"));
-  const runtime = createRuntime({ plugins: [createMeowtail()] });
-  let reads = 0;
-  let writes = 0;
-  const view = mountComponent(<Terminal output={output} />, {
-    ...runtime,
-    createRenderer: (strategy, options) =>
-      runtime.createRenderer(
-        {
-          ...strategy,
-          getNextSibling(target) {
-            reads += 1;
-            return strategy.getNextSibling(target);
-          },
-          setText(target, value) {
-            writes += 1;
-            strategy.setText?.(target, value);
-          },
-        },
-        options,
-      ),
-  });
+  const { view, counts, reset } = mountCounted(<Terminal output={output} />);
   const texts = () => lineNodes(view.host).map((row) => row.querySelector("span")!.lastChild!);
   await Promise.resolve();
   const history = texts().slice(0, -1);
   expect(history).toHaveLength(size - 1);
-  reads = writes = 0;
+  reset();
   output.value += " edited";
   await Promise.resolve();
   const edited = texts();
   expect(edited.at(-1)?.nodeValue).toBe(`Line ${size - 1} edited`);
   expect(history.every((node, index) => node === edited[index])).toBe(true);
-  expect(reads).toBeLessThanOrEqual(1);
-  expect(writes).toBe(1);
+  expect(counts.reads).toBeLessThanOrEqual(1);
+  expect(counts.texts).toBe(1);
   output.value += "\nNew line";
   await Promise.resolve();
   output.value += " edited";
@@ -332,6 +341,41 @@ test.each([8, 128])("terminal edits the last line without traversing %i rows", a
   );
   expect(last?.nodeValue).toBe("New line edited");
   view.unmount();
+});
+
+test.each([8, 128])("reasoning and markdown edit the last of %i segments locally", async (size) => {
+  const initial = Array.from({ length: size }, (_, index) => `Entry ${index}`).join("\n\n");
+  const text = signal(initial);
+  const cases = [
+    ["reasoning-text", "textContent", <Reasoning activity="Thinking" text={text} active />],
+    ["markdown-block", "innerHTML", <Markdown text={text} streaming />],
+  ] as const;
+  for (const [slot, key, node] of cases) {
+    text.value = initial;
+    const { view, counts, reset } = mountCounted(node);
+    const rows = () => [...view.host.querySelectorAll(`[data-slot='${slot}']`)];
+    await Promise.resolve();
+    const history = rows().slice(0, -1);
+    reset();
+    text.value += " edited";
+    await Promise.resolve();
+    const edited = rows();
+    const expected = ["First entry", `Entry ${size - 1} edited`, "New entry edited"];
+    expect(edited[size - 1]?.[key]).toBe(expected[1]);
+    expect(history.every((element, index) => element === edited[index])).toBe(true);
+    const writes = slot === "reasoning-text" ? counts.texts : counts.texts + counts.properties;
+    expect([counts.reads, writes]).toEqual([0, 1]);
+    text.value += "\n\nNew entry";
+    await Promise.resolve();
+    text.value += " edited";
+    await Promise.resolve();
+    text.value = text.value.replace("Entry 0", "First entry");
+    await Promise.resolve();
+    const cur = rows();
+    expect([cur[0], cur[size - 1], cur[size]].map((row) => row?.[key])).toEqual(expected);
+    expect(cur[size - 1] === edited[size - 1]).toBe(true);
+    view.unmount();
+  }
 });
 
 test("terminal updates ANSI styling on a streamed replacement", async () => {

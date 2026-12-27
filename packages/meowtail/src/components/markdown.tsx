@@ -1,6 +1,7 @@
-import { h, keyed, type Child, type Context, type Props } from "meowjsx";
+import { h, type Child, type Context, type Props } from "meowjsx";
 import { derived, mapSignal, unwrap, type MaybeSignal, type ReadableSignal } from "meowjsx/signal";
-import { markdownBlocks, repairMarkdownTail, type MarkdownBlock } from "./markdown-blocks";
+import { markdownBlocks, repairMarkdownTail } from "./markdown-blocks";
+import { streamingParagraphs } from "../internal/streaming-paragraphs";
 export {
   markdownBlocks,
   renderMarkdown,
@@ -37,21 +38,19 @@ export function markdownBlockChildren(
   renderCode: MarkdownProps["renderCode"],
   part: Props["ref"],
 ): Child {
-  const blocks = derived(() => {
-    const source = unwrap(text);
-    return markdownBlocks(unwrap(streaming) ? repairMarkdownTail(source) : source);
-  });
-  return keyed(
-    blocks,
+  return streamingParagraphs(
+    text,
+    streaming,
+    (source, active) => markdownBlocks(active ? repairMarkdownTail(source) : source),
     (block) => (renderCode && block.code ? `${block.key}:custom` : block.key),
-    (block: ReadableSignal<MarkdownBlock>) => {
-      const first = block.value;
+    (read) => {
+      const first = read();
       if (renderCode && first.code)
-        return renderCode(derived(() => block.value.code ?? { code: "", language: undefined }));
+        return renderCode(derived(() => read().code ?? { code: "", language: undefined }));
       // Only this block's own output is written, so selections in other blocks survive.
       // The string is compared first: an unchanged block is never rewritten.
       const html = mapSignal(
-        derived(() => block.value.html),
+        derived(() => read().html),
         (value) => ({ __html: value }),
       );
       return h(first.tag, {

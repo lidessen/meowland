@@ -285,6 +285,51 @@ test.each([8, 128])("streaming appends one row without mutating %i existing rows
   }
 });
 
+test.each([8, 128])("terminal edits the last line without traversing %i rows", async (size) => {
+  const output = signal(Array.from({ length: size }, (_, index) => `Line ${index}`).join("\n"));
+  const runtime = createRuntime({ plugins: [createMeowtail()] });
+  let reads = 0;
+  let writes = 0;
+  const view = mountComponent(<Terminal output={output} />, {
+    ...runtime,
+    createRenderer: (strategy, options) =>
+      runtime.createRenderer(
+        {
+          ...strategy,
+          getNextSibling(target) {
+            reads += 1;
+            return strategy.getNextSibling(target);
+          },
+          setText(target, value) {
+            writes += 1;
+            strategy.setText?.(target, value);
+          },
+        },
+        options,
+      ),
+  });
+  const texts = () => lineNodes(view.host).map((row) => row.querySelector("span")!.lastChild!);
+  await Promise.resolve();
+  const history = texts().slice(0, -1);
+  expect(history).toHaveLength(size - 1);
+  reads = writes = 0;
+  output.value += " edited";
+  await Promise.resolve();
+  const edited = texts();
+  expect(edited.at(-1)?.nodeValue).toBe(`Line ${size - 1} edited`);
+  expect(history.every((node, index) => node === edited[index])).toBe(true);
+  expect(reads).toBeLessThanOrEqual(1);
+  expect(writes).toBe(1);
+  output.value += "\nNew line";
+  await Promise.resolve();
+  output.value += " edited";
+  await Promise.resolve();
+  const [previous, last] = texts().slice(-2);
+  expect(previous === edited.at(-1) && previous?.nodeValue === `Line ${size - 1} edited`).toBe(true);
+  expect(last?.nodeValue).toBe("New line edited");
+  view.unmount();
+});
+
 test("terminal updates ANSI styling on a streamed replacement", async () => {
   const output = signal("\u001b[31;1mheader\nprogress");
   const view = mount(<Terminal output={output} />);
@@ -298,6 +343,10 @@ test("terminal updates ANSI styling on a streamed replacement", async () => {
   expect(text.parentNode === span && text.nodeValue === "progress 2").toBe(true);
   expect(span.hasAttribute("data-ansi-color")).toBe(false);
   expect(span.hasAttribute("data-ansi-bold")).toBe(false);
+  output.value = "\u001b[32mupdated header\nprogress 2";
+  await Promise.resolve();
+  expect(lineNodes(view.host)[0]?.textContent).toBe("updated header");
+  expect(span.getAttribute("data-ansi-color")).toBe("32");
   view.unmount();
 });
 
@@ -350,6 +399,12 @@ test("terminal handles duplicate output lines and resumes after clearing", async
   const output = signal("same\nsame");
   const view = mount(<Terminal output={output} labels={{ empty: "Waiting" }} />);
   expect(lineNodes(view.host).map((row) => row.textContent)).toEqual(["same", "same"]);
+  output.value = "changed\nsame\n";
+  await Promise.resolve();
+  expect(lineNodes(view.host).map((row) => row.textContent)).toEqual(["changed", "same"]);
+  output.value = output.value.slice(0, -1);
+  await Promise.resolve();
+  expect(lineNodes(view.host).map((row) => row.textContent)).toEqual(["changed", "same"]);
 
   output.value = "";
   await Promise.resolve();

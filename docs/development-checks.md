@@ -156,11 +156,16 @@ one text write and at most one sibling lookup. Comparing the prefix still depend
 Measure update time with `bun run build` and `bun run scripts/benchmark-bindings.ts`
 with Playwright Chromium installed.
 
-The benchmark alternates equal-length values on the last row of a direct binding or an uncapped
-Terminal. It times synchronous updates through the DOM write, excluding setup, verification and
-teardown. After five warmup batches, it reports the median and p95 of 25 batch averages in
-microseconds per update. Compare runs on the same machine under similar load. Elapsed time is
-diagnostic only. Layout, paint and frame rate require a separate browser profile.
+The benchmark alternates equal-length values on the last row of a direct binding, or in the last
+line or paragraph of an uncapped Terminal, an active Reasoning component, or a streaming Markdown
+component. Terminal and Reasoning cases run 1,001 updates per batch; Markdown cases run 101 so
+older baselines stay comparable. Each case verifies that all row or paragraph elements keep
+their DOM identity, that the first and last entries have the expected content, and that existing
+text nodes stay in place except for Markdown's rewritten last paragraph. It times synchronous
+updates through the DOM write, excluding setup, verification and teardown. After five warmup
+batches, it reports the median and p95 of 25 batch averages in microseconds per update. Compare
+runs on the same machine under similar load. Elapsed time is diagnostic only. Layout, paint and
+frame rate require a separate browser profile.
 
 ## CI and release validation
 

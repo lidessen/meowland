@@ -1,7 +1,7 @@
 import { createRuntime, h } from "meowjsx";
-import { batch, signal } from "meowjsx/signal";
+import { batch, signal, type WritableSignal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
-import { Terminal, createMeowtail } from "meowtail";
+import { Markdown, Reasoning, Terminal, createMeowtail } from "meowtail";
 
 const WARMUP = 5,
   ROUNDS = 25;
@@ -112,45 +112,99 @@ const runDirect = (count: number) =>
     };
   });
 
-const runTerminal = (count: number) =>
-  measure("terminal-last-line", count, 1_001, (host, render) => {
-    const prefix = `${Array.from({ length: count - 1 }, (_, i) => `line ${String(i).padStart(3, "0")}: steady payload`).join("\n")}\n`;
+type TailOptions = {
+  label: string;
+  slot: string;
+  nested?: string;
+  separator: string;
+  ops: number;
+  reuseTextNodes?: "all" | "except-last";
+  mount: (text: WritableSignal<string>, host: Element, render: Render) => { unmount: () => void };
+};
+
+function runTail(name: string, count: number, options: TailOptions) {
+  const { label, slot, nested, separator, ops, reuseTextNodes = "all", mount } = options;
+  return measure(name, count, ops, (host, render) => {
+    const prefix = `${Array.from(
+      { length: count - 1 },
+      (_, i) => `${label} ${String(i).padStart(3, "0")}: steady payload`,
+    ).join(separator)}${separator}`;
     const last = String(count - 1).padStart(3, "0");
-    const lines = [`line ${last}: tick 0000`, `line ${last}: tick 0001`] as const;
-    const outputs = [`${prefix}${lines[0]}`, `${prefix}${lines[1]}`] as const;
-    const output = signal(`${prefix}line ${last}: tick init`);
-    const mounted = render(<Terminal output={output} maxLines={Infinity} />, host);
+    const tails = [`${label} ${last}: tick 0000`, `${label} ${last}: tick 0001`] as const;
+    const values = [`${prefix}${tails[0]}`, `${prefix}${tails[1]}`] as const;
+    const text = signal(`${prefix}${label} ${last}: tick init`);
+    const mounted = mount(text, host, render);
     const read = () => {
-      const els = [...host.querySelectorAll("[data-slot='terminal-line']")];
-      const spans = els.map((el) => el.querySelector("[data-slot='terminal-span']"));
-      return { els, spans, texts: spans.map(textOf) };
+      const els = [...host.querySelectorAll(`[data-slot='${slot}']`)];
+      const parts = nested ? els.map((el) => el.querySelector(`[data-slot='${nested}']`)) : [];
+      return { els, parts, texts: (nested ? parts : els).map(textOf) };
     };
     const before = read();
     return {
       unmount: mounted.unmount,
       update: (p) =>
         batch(() => {
-          output.value = outputs[p]!;
+          text.value = values[p]!;
         }),
       verify: (p) => {
         const after = read();
+        const reusedTexts =
+          reuseTextNodes === "all"
+            ? same(after.texts, before.texts)
+            : same(after.texts.slice(0, -1), before.texts.slice(0, -1));
         assert(
           before.els.length === count &&
             after.els.length === count &&
             same(after.els, before.els) &&
-            same(after.spans, before.spans) &&
-            same(after.texts, before.texts),
-          `terminal-last-line node reuse failed (${count})`,
+            same(after.parts, before.parts) &&
+            reusedTexts,
+          `${name} node reuse failed (${count})`,
         );
         assert(
-          after.texts[count - 1]?.textContent === lines[p] &&
-            after.texts[0]?.textContent === "line 000: steady payload",
-          "terminal-last-line final DOM mismatch",
+          after.texts[count - 1]?.textContent === tails[p] &&
+            after.texts[0]?.textContent === `${label} 000: steady payload`,
+          `${name} final DOM mismatch`,
         );
         return after.els.length;
       },
     };
   });
+}
+
+const runTerminal = (count: number) =>
+  runTail("terminal-last-line", count, {
+    label: "line",
+    slot: "terminal-line",
+    nested: "terminal-span",
+    separator: "\n",
+    ops: 1_001,
+    mount: (text, host, render) => render(<Terminal output={text} maxLines={Infinity} />, host),
+  });
+
+const runReasoning = (count: number) =>
+  runTail("reasoning-last-paragraph", count, {
+    label: "paragraph",
+    slot: "reasoning-text",
+    separator: "\n\n",
+    ops: 1_001,
+    mount: (text, host, render) =>
+      render(<Reasoning activity="Thinking" text={text} active />, host),
+  });
+
+const runMarkdown = (count: number) =>
+  runTail("markdown-last-paragraph", count, {
+    label: "paragraph",
+    slot: "markdown-block",
+    separator: "\n\n",
+    ops: 101,
+    reuseTextNodes: "except-last",
+    mount: (text, host, render) => render(<Markdown text={text} streaming />, host),
+  });
 
 (globalThis as unknown as { __bench: () => unknown }).__bench = () =>
-  [8, 128].flatMap((count) => [runDirect(count), runTerminal(count)]);
+  [8, 128].flatMap((count) => [
+    runDirect(count),
+    runTerminal(count),
+    runReasoning(count),
+    runMarkdown(count),
+  ]);

@@ -123,8 +123,8 @@ Toggle.meta = { name: "toggle", parts: ["root"] } as const;
 ```
 
 Before handoff, check four things. Does a setup-time `unwrap`, or a branch on a prop, have to stay
-live? Does a `derived` read an external `SignalLike` source instead of using `mapSignal`? Does a
-`context.effect` only write another signal? Does a Signal's value return a VNode?
+live? Are external `SignalLike` sources adapted with `mapSignal` so `derived` reads only built-in
+signals? Does a `context.effect` only write another signal? Does a Signal's value return a VNode?
 
 ## Styling: MeowCSS is not ordinary CSS
 

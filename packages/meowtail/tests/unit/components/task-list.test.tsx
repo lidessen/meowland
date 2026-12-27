@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { Window } from "happy-dom";
 import { createRuntime, h } from "meowjsx";
+import type { SignalLike } from "meowjsx/renderer";
 import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { Reasoning } from "../../../src/chat/reasoning";
@@ -101,6 +102,85 @@ test("reasoning stays open while active and folds to its done label afterwards",
   expect(root.querySelector("summary")!.textContent).toContain("Thought for 12s");
   expect(root.querySelector("p")!.textContent).toContain("Checking the deploy policy.");
   view.unmount();
+});
+
+test("reasoning preserves paragraph nodes while streaming, duplicating, shrinking and clearing", async () => {
+  const text = signal("First.\n\nSecond");
+  const view = mount(<Reasoning activity="Thinking" text={text} active />);
+  const paragraphs = () => [...view.host.querySelectorAll("[data-slot='reasoning-text']")];
+  const [first, second] = paragraphs();
+  expect(paragraphs().map((node) => node.textContent)).toEqual(["First.", "Second"]);
+
+  text.value = "First.\n\nSecond more";
+  await Promise.resolve();
+  expect(paragraphs()[0]).toBe(first!);
+  expect(paragraphs()[1]).toBe(second!);
+  expect(second!.textContent).toBe("Second more");
+
+  text.value = "First.\n\nSecond more\n\nSame\n\nSame";
+  await Promise.resolve();
+  const grown = paragraphs();
+  expect(grown).toHaveLength(4);
+  expect(new Set(grown).size).toBe(4);
+  expect(grown[0]).toBe(first!);
+  expect(grown[1]).toBe(second!);
+  expect(grown.map((node) => node.textContent)).toEqual(["First.", "Second more", "Same", "Same"]);
+
+  const third = grown[2];
+  text.value = "First.\n\nSecond more\n\nSame";
+  await Promise.resolve();
+  expect(paragraphs()).toHaveLength(3);
+  expect(paragraphs()[0]).toBe(first!);
+  expect(paragraphs()[1]).toBe(second!);
+  expect(paragraphs()[2]).toBe(third!);
+
+  text.value = "   \n\n  ";
+  await Promise.resolve();
+  expect(paragraphs()).toHaveLength(0);
+
+  text.value = "Fresh one\n\nFresh two";
+  await Promise.resolve();
+  expect(paragraphs().map((node) => node.textContent)).toEqual(["Fresh one", "Fresh two"]);
+  view.unmount();
+});
+
+test("reasoning tracks an external SignalLike text source and unsubscribes on unmount", async () => {
+  let current = "Intro\n\nWorking";
+  const listeners = new Set<(value: string) => void>();
+  const text: SignalLike<string> = {
+    get value() {
+      return current;
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  };
+  const emit = (next: string) => {
+    current = next;
+    for (const listener of [...listeners]) listener(next);
+  };
+  const view = mount(<Reasoning activity="Thinking" text={text} active />);
+  const paragraphs = () => [...view.host.querySelectorAll("[data-slot='reasoning-text']")];
+  expect(listeners.size).toBe(1);
+  const [first, second] = paragraphs();
+
+  emit("Intro\n\nWorking harder");
+  await Promise.resolve();
+  expect(paragraphs()[0]).toBe(first!);
+  expect(paragraphs()[1]).toBe(second!);
+  expect(second!.textContent).toBe("Working harder");
+
+  emit("Intro\n\nWorking harder\n\nDone");
+  await Promise.resolve();
+  expect(paragraphs()[0]).toBe(first!);
+  expect(paragraphs()[1]).toBe(second!);
+  expect(paragraphs()[2]!.textContent).toBe("Done");
+
+  view.unmount();
+  expect(listeners.size).toBe(0);
 });
 
 test("only confirmed successes count; canceled, returned and unknown do not imply group success", async () => {

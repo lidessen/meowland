@@ -29,19 +29,30 @@ export function isKeyedChild(value: unknown): value is KeyedChild<unknown> {
   return typeof value === "object" && value !== null && keyedBrand in value;
 }
 
+export function readKeyedItems<T>(
+  child: KeyedChild<T>,
+  items: readonly T[] = isSignal<readonly T[]>(child.items) ? child.items.value : child.items,
+): readonly T[] {
+  if (!Array.isArray(items)) throw new Error("Keyed children require an array");
+  return items;
+}
+
+export function checkKeyedKey(key: Key, seen: Set<Key>): Key {
+  if (typeof key !== "string" && (typeof key !== "number" || !Number.isFinite(key)))
+    throw new Error("Keyed children require string or finite number keys");
+  if (seen.has(key)) throw new Error("Keyed children require unique keys");
+  seen.add(key);
+  return key;
+}
+
 /** Shared admission for target mounting and static HTML; invalid keys never alter rows. */
 export function readKeyedEntries<T>(
   child: KeyedChild<T>,
-  items: readonly T[] = isSignal<readonly T[]>(child.items) ? child.items.value : child.items,
+  items?: readonly T[],
 ): readonly { key: Key; value: T }[] {
-  if (!Array.isArray(items)) throw new Error("Keyed children require an array");
   const seen = new Set<Key>();
-  return items.map((value) => {
-    const key = child.key(value);
-    if (typeof key !== "string" && (typeof key !== "number" || !Number.isFinite(key)))
-      throw new Error("Keyed children require string or finite number keys");
-    if (seen.has(key)) throw new Error("Keyed children require unique keys");
-    seen.add(key);
-    return { key, value };
-  });
+  return readKeyedItems(child, items).map((value) => ({
+    key: checkKeyedKey(child.key(value), seen),
+    value,
+  }));
 }

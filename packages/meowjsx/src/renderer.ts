@@ -1,5 +1,5 @@
 import type { ContextScope } from "./context";
-import { isKeyedChild, readKeyedEntries, type KeyedChild } from "./keyed";
+import { checkKeyedKey, isKeyedChild, readKeyedItems, type KeyedChild } from "./keyed";
 import { isAsyncIterable, isPromiseLike, isSignal, signal } from "./reactive";
 import { normalizeClassName } from "./style";
 import { isNormalizedRef, mountRefBindings, type NormalizedRef } from "./parts";
@@ -8,7 +8,7 @@ export {
   type ComponentObservation,
   type ComponentObservationOptions,
 } from "./observation";
-import type { ComponentAnnotation } from "./types";
+import type { ComponentAnnotation, Key } from "./types";
 
 /** A target-owned cleanup operation. */
 export type RendererCleanup = () => void;
@@ -421,12 +421,14 @@ export function createRenderer<TNode>(
     const start = strategy.createMarker("keyed");
     const end = strategy.createMarker("keyed-end");
     type Row = {
+      key: Key;
+      raw: unknown;
       start: TNode;
       end: TNode;
       value: ReturnType<typeof signal<unknown>>;
       content: Mounted;
     };
-    let rows = new Map<string | number, Row>();
+    let rows: Row[] = [];
     let disposed = false;
     let unsubscribe: RendererCleanup = noop;
     const range = (first: TNode, last: TNode): TNode[] => {
@@ -443,7 +445,7 @@ export function createRenderer<TNode>(
         () => strategy.remove(row.start),
         () => strategy.remove(row.end),
       ]);
-    const createRow = (value: unknown, anchor: TNode): Row => {
+    const createRow = (key: Key, value: unknown, anchor: TNode): Row => {
       const rowStart = strategy.createMarker("keyed-item");
       const rowEnd = strategy.createMarker("keyed-item-end");
       strategy.insert(parent, rowStart, anchor);
@@ -451,6 +453,8 @@ export function createRenderer<TNode>(
       const item = signal(value);
       try {
         return {
+          key,
+          raw: value,
           start: rowStart,
           end: rowEnd,
           value: item,
@@ -463,60 +467,129 @@ export function createRenderer<TNode>(
     };
     const update = (items?: readonly unknown[]) => {
       if (disposed) return;
-      const entries = readKeyedEntries(child, items);
-      const next = new Map<string | number, Row>();
-      const added: Row[] = [];
-      let anchor = end;
-      try {
-        // Place new ranges beside their intended neighbour so append/prepend
-        // never moves an existing row, including its focused native controls.
-        for (let index = entries.length - 1; index >= 0; index--) {
-          const entry = entries[index]!;
-          let row = rows.get(entry.key);
-          if (!row) {
-            row = createRow(entry.value, anchor);
-            added.push(row);
-          }
-          next.set(entry.key, row);
-          anchor = row.start;
+      const list = readKeyedItems(child, items);
+      const rest: { key: Key; value: unknown }[] = [];
+      let updates: [Row, unknown][] | undefined;
+      let seen: Set<Key> | undefined;
+      let prefix = 0;
+      for (let i = 0; i < list.length; i++) {
+        const value = list[i];
+        const key = child.key(value);
+        // Keys in the matching prefix already match previously validated row keys.
+        if (!seen && i < rows.length && key === rows[i]!.key) {
+          const row = rows[i]!;
+          if (!Object.is(row.raw, value)) (updates ??= []).push([row, value]);
+          prefix++;
+          continue;
         }
-      } catch (error) {
-        tryCleanups(added.map((row) => () => disposeRow(row)));
-        throw error;
+        if (!seen) {
+          seen = new Set<Key>();
+          for (let j = 0; j < prefix; j++) seen.add(rows[j]!.key);
+        }
+        rest.push({ key: checkKeyedKey(key, seen), value });
       }
-      const removed = [...rows].filter(([key]) => !next.has(key)).map(([, row]) => row);
-      rows = next;
-      // Remove obsolete ranges first: deleting the trailing row must not move
-      // its retained neighbour merely to make it adjacent to the end marker.
-      const cleanup = tryCleanups(removed.map((row) => () => disposeRow(row)));
-      anchor = end;
-      for (let index = entries.length - 1; index >= 0; index--) {
-        const row = next.get(entries[index]!.key)!;
-        if (strategy.getNextSibling(row.end) !== anchor)
-          for (const node of range(row.start, row.end)) strategy.insert(parent, node, anchor);
-        anchor = row.start;
+      let cleanup: { failed: boolean; error?: unknown } | undefined;
+      if (prefix !== rows.length || rest.length) {
+        let oldEnd = rows.length;
+        let middleLength = rest.length;
+        while (
+          oldEnd > prefix &&
+          middleLength &&
+          rest[middleLength - 1]!.key === rows[oldEnd - 1]!.key
+        ) {
+          oldEnd--;
+          middleLength--;
+        }
+        const previous = new Map<Key, Row>();
+        for (let i = prefix; i < oldEnd; i++) previous.set(rows[i]!.key, rows[i]!);
+        const next = rows.slice(0, prefix);
+        const added: Row[] = [];
+        const suffixAnchor = oldEnd < rows.length ? rows[oldEnd]!.start : end;
+        let anchor = suffixAnchor;
+        try {
+          // Place new ranges beside their intended neighbour so append/prepend
+          // never moves an existing row, including its focused native controls.
+          for (let i = middleLength - 1; i >= 0; i--) {
+            const entry = rest[i]!;
+            let row = previous.get(entry.key);
+            if (row) previous.delete(entry.key);
+            else {
+              row = createRow(entry.key, entry.value, anchor);
+              added.push(row);
+            }
+            next[prefix + i] = row;
+            anchor = row.start;
+          }
+        } catch (error) {
+          tryCleanups(added.map((row) => () => disposeRow(row)));
+          throw error;
+        }
+        rows = next.concat(rows.slice(oldEnd));
+        // Remove obsolete ranges first: deleting the trailing row must not move
+        // its retained neighbour merely to make it adjacent to the end marker.
+        cleanup = tryCleanups([...previous.values()].map((row) => () => disposeRow(row)));
+        if (added.length < middleLength) {
+          anchor = suffixAnchor;
+          for (let i = middleLength - 1; i >= 0; i--) {
+            const row = rows[prefix + i]!;
+            if (strategy.getNextSibling(row.end) !== anchor)
+              for (const node of range(row.start, row.end)) strategy.insert(parent, node, anchor);
+            anchor = row.start;
+          }
+        }
       }
-      for (const entry of entries) rows.get(entry.key)!.value.value = entry.value;
+      if (updates) {
+        for (const [row, value] of updates) {
+          row.raw = value;
+          row.value.value = value;
+        }
+      }
+      for (let i = 0; i < rest.length; i++) {
+        const row = rows[prefix + i]!;
+        const value = rest[i]!.value;
+        if (!Object.is(row.raw, value)) {
+          row.raw = value;
+          row.value.value = value;
+        }
+      }
       invalidate(owner);
-      if (cleanup.failed) throw cleanup.error;
+      if (cleanup?.failed) throw cleanup.error;
     };
     strategy.insert(parent, start, before);
     strategy.insert(parent, end, before);
     try {
       update();
-      if (isSignal(child.items)) {
+      if (isSignal<readonly unknown[]>(child.items)) {
+        let updating = false;
+        let pending: readonly unknown[] | undefined;
         unsubscribe = child.items.subscribe((items) => {
+          if (disposed) return;
+          // Capture nested notifications so the active update drains the latest list synchronously.
+          pending = items;
+          if (updating) return;
+          updating = true;
           try {
-            update(items as readonly unknown[]);
-          } catch (error) {
-            if (options.onError) options.onError(error, "async");
-            else throw error;
+            while (!disposed && pending !== undefined) {
+              const next = pending;
+              pending = undefined;
+              try {
+                update(next);
+              } catch (error) {
+                if (options.onError) options.onError(error, "async");
+                else throw error;
+              }
+            }
+          } finally {
+            updating = false;
+            pending = undefined;
           }
         });
       }
     } catch (error) {
+      const previous = rows;
+      rows = [];
       tryCleanups([
-        ...[...rows.values()].map((row) => () => disposeRow(row)),
+        ...previous.map((row) => () => disposeRow(row)),
         () => strategy.remove(start),
         () => strategy.remove(end),
       ]);
@@ -529,8 +602,8 @@ export function createRenderer<TNode>(
       dispose() {
         if (disposed) return;
         disposed = true;
-        const previous = [...rows.values()];
-        rows.clear();
+        const previous = rows;
+        rows = [];
         runCleanups([
           unsubscribe,
           ...previous.map((row) => () => disposeRow(row)),

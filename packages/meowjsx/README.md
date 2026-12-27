@@ -502,10 +502,14 @@ const rows = keyed(
       derived(() => item.value.label),
     ),
 );
+items.update((rows) =>
+  rows.map((row) => (row.id === "one" ? { ...row, label: "Updated" } : row)),
+);
 ```
 
 `render` constructs a Child and is not an extra lifecycle hook. It receives a built-in per-row Signal (typed `ReadableSignal<T>`). Pass it directly or transform it with `derived`.
 Keys must be unique and must be strings or finite numbers; duplicate/invalid keys and new-row mount failures keep the original rows and values, and later valid updates still continue.
+Every list update validates keys across the full array, and in-order updates only notify rows whose value differs by `Object.is` without scanning sibling DOM nodes. Updates to Signals bound inside a row bypass list validation.
 Target insert/remove failures provide no transactional rollback. Ordinary appends at either end do not move old rows; whether native focus survives arbitrary reordering depends on the target's move capability.
 Static HTML reads the list once and does not subscribe or mount a DOM.
 

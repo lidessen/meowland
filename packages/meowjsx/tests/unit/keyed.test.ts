@@ -129,6 +129,22 @@ test("keyed rows retain their nodes, context, observation parents and local stat
   expect(root.children).toHaveLength(0);
   expect(cleaned.sort()).toEqual(["a", "b", "c", "x"]);
   expect(observed.size).toBe(0);
+  moved.length = 0;
+  const both = signal([{ id: "m", label: "M" }]);
+  const bothMount = render.render(
+    keyed(
+      both,
+      (item) => item.id,
+      (item) => h("article", { id: item.value.id }, item.value.id),
+    ),
+    root,
+  );
+  const [m] = elements(root);
+  both.value = [{ id: "h", label: "H" }, ...both.value, { id: "t", label: "T" }];
+  await flush();
+  expect(moved).toHaveLength(0);
+  expect(elements(root)[1]).toBe(m);
+  bothMount.unmount();
 });
 
 test("moving a keyed range includes live Signal and Promise output", async () => {
@@ -279,5 +295,44 @@ test("static keyed HTML uses the same context without subscribing and rejects in
         root,
       ),
   ).toThrow("unique keys");
+  expect(root.children).toHaveLength(0);
+});
+
+test("re-entrant synchronous keyed updates during row cleanup settle on the latest value", async () => {
+  const { strategy, root } = fixture();
+  let current: readonly string[] = ["a1", "b1", "c1"];
+  let listener: ((value: readonly string[]) => void) | undefined;
+  const source: ReadableSignal<readonly string[]> = {
+    get value() { return current; },
+    subscribe(next) {
+      listener = next;
+      return () => { listener = undefined; };
+    },
+  };
+  const emit = (next: readonly string[]) => { current = next; listener?.(next); };
+  const errors: unknown[] = [];
+  let triggered = false;
+  type RowProps = { item: ReadableSignal<string> };
+  function Row({ item }: RowProps, context: Context<typeof Row, RowProps>) {
+    const key = item.value[0];
+    context.onCleanup(() => {
+      if (key === "b" && !triggered) {
+        triggered = true;
+        emit(["a3", "d3"]);
+      }
+    });
+    return item;
+  }
+  const mount = createRuntime()
+    .createRenderer(strategy, { onError: (error) => errors.push(error) })
+    .render(keyed(source, (item) => item[0]!, (item) => h(Row, { item })), root);
+  emit(["a2", "x2", "c2"]);
+  await flush();
+  expect(triggered).toBe(true);
+  expect(errors).toEqual([]);
+  expect(text(root)).toBe("a3d3");
+  mount.unmount();
+  expect(listener).toBeUndefined();
+  emit(["e4"]);
   expect(root.children).toHaveLength(0);
 });

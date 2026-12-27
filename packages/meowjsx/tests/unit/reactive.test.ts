@@ -480,3 +480,135 @@ test.each([
     stop();
   },
 );
+
+test("synchronous replay of a read external value during subscribe does not refresh derived", () => {
+  let attaches = 0;
+  let runs = 0;
+  const source: ReadableSignal<number> = {
+    get value() {
+      return 3;
+    },
+    subscribe(listener) {
+      attaches++;
+      if (attaches <= 10) listener(3);
+      return () => {};
+    },
+  };
+  const computed = derived(() => ({ value: unwrap(source) }));
+  let stop!: () => void;
+
+  batch(() => {
+    stop = createReactiveEffect(() => {
+      runs++;
+      computed.value;
+    });
+  });
+
+  expect(attaches).toBe(1);
+  expect(runs).toBe(1);
+  stop();
+});
+
+test("a synchronous changed notification during external subscribe refreshes derived", () => {
+  let current = 1;
+  let attaches = 0;
+  const source: ReadableSignal<number> = {
+    get value() {
+      return current;
+    },
+    subscribe(listener) {
+      attaches++;
+      current = 2;
+      listener(current);
+      return () => {};
+    },
+  };
+  const computed = derived(() => unwrap(source));
+  const values: number[] = [];
+  let stop!: () => void;
+
+  batch(() => {
+    stop = computed.subscribe((value) => values.push(value));
+  });
+
+  expect(attaches).toBe(1);
+  expect(values).toEqual([2]);
+  stop();
+});
+
+test("external derived subscriptions keep normal notifications and unsubscribe cleanly", () => {
+  let current = 1;
+  let attaches = 0;
+  let cleanups = 0;
+  const listeners = new Set<(value: number) => void>();
+  const source: ReadableSignal<number> = {
+    get value() {
+      return current;
+    },
+    subscribe(listener) {
+      attaches++;
+      listeners.add(listener);
+      listener(current);
+      return () => {
+        listeners.delete(listener);
+        cleanups++;
+      };
+    },
+  };
+  const computed = derived(() => unwrap(source));
+  const values: number[] = [];
+  let stop!: () => void;
+
+  batch(() => {
+    stop = computed.subscribe((value) => values.push(value));
+  });
+  expect(attaches).toBe(1);
+  expect(cleanups).toBe(0);
+  expect(values).toEqual([]);
+
+  batch(() => {
+    current = 2;
+    for (const listener of listeners) listener(current);
+  });
+  expect(values).toEqual([2]);
+
+  stop();
+  expect(cleanups).toBe(1);
+  expect(listeners.size).toBe(0);
+});
+
+test("repeated external reads record the latest value and failed subscriptions release it", () => {
+  let current = 1;
+  let attempts = 0;
+  let reads = 0;
+  const source: ReadableSignal<number> = {
+    get value() {
+      return current;
+    },
+    subscribe(listener) {
+      attempts++;
+      if (attempts === 1) {
+        current = 2;
+        listener(2);
+        throw new Error("subscribe failed");
+      }
+      listener(current);
+      return () => {};
+    },
+  };
+  const computed = derived(() => {
+    reads++;
+    const first = unwrap(source);
+    current = 2;
+    return first + unwrap(source);
+  });
+
+  expect(() => computed.subscribe(() => {})).toThrow("subscribe failed");
+  let stop!: () => void;
+  batch(() => {
+    stop = computed.subscribe(() => {});
+  });
+  expect(attempts).toBe(2);
+  expect(reads).toBe(2);
+  stop();
+});

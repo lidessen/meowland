@@ -5,6 +5,7 @@ type Job = () => void;
 type DependencyCollector = {
   dependencies: Set<ReadableSignal<unknown>>;
   trackUnwrap?: true;
+  readValues?: Map<ReadableSignal<unknown>, unknown>;
 };
 type ReactiveEffectState = DependencyCollector & {
   subscriptions: Cleanup[];
@@ -189,6 +190,9 @@ export function unwrap<T>(value: MaybeSignal<T>): T {
   const dependencies = collector?.trackUnwrap ? collector.dependencies : undefined;
   dependencies?.add(value);
   const first = value.value;
+  if (collector && dependencies && !versions.has(value)) {
+    (collector.readValues ??= new Map()).set(value, first);
+  }
   if (!isSignal(first)) return first as T;
   const seen = new Set<ReadableSignal<unknown>>();
   seen.add(value);
@@ -197,6 +201,9 @@ export function unwrap<T>(value: MaybeSignal<T>): T {
     seen.add(current);
     dependencies?.add(current);
     const next = current.value;
+    if (collector && dependencies && !versions.has(current)) {
+      (collector.readValues ??= new Map()).set(current, next);
+    }
     if (!isSignal(next)) return next as T;
     current = next;
   }
@@ -252,6 +259,7 @@ export function derived<T>(read: () => T): ReadableSignal<T> {
     dependencies:
       | ReadonlySet<ReadableSignal<unknown>>
       | ReadonlyMap<ReadableSignal<unknown>, unknown>,
+    readValues?: ReadonlyMap<ReadableSignal<unknown>, unknown>,
   ): void => {
     const added: ReadableSignal<unknown>[] = [];
     let attaching = true;
@@ -261,10 +269,29 @@ export function derived<T>(read: () => T): ReadableSignal<T> {
       if (attaching) emitted = true;
       else onDepChange();
     };
+    // Replaying the value read during collection is not a change.
+    const createReplayAwareChange = (
+      dep: ReadableSignal<unknown>,
+      recorded: unknown,
+    ): ((next?: unknown) => void) => {
+      return function (next?: unknown): void {
+        if (!attaching) {
+          onDepChange();
+          return;
+        }
+        const replayed =
+          (arguments.length === 0 || Object.is(next, recorded)) &&
+          Object.is(dep.value, recorded);
+        if (!replayed) emitted = true;
+      };
+    };
     try {
       for (const dep of dependencies.keys()) {
         if (subscriptions.has(dep)) continue;
-        const cleanup = dep.subscribe(onChange);
+        const listener = readValues?.has(dep)
+          ? createReplayAwareChange(dep, readValues.get(dep))
+          : onChange;
+        const cleanup = dep.subscribe(listener);
         if (typeof cleanup !== "function") {
           throw new TypeError("Signal subscribe must return an unsubscribe function");
         }
@@ -306,29 +333,35 @@ export function derived<T>(read: () => T): ReadableSignal<T> {
     allVersioned = false;
     const dependencies = new Set<ReadableSignal<unknown>>();
     const previousCollector = activeCollector;
-    activeCollector = { dependencies, trackUnwrap: true };
+    const collector: DependencyCollector = { dependencies, trackUnwrap: true };
+    activeCollector = collector;
     computing = true;
     let next: T;
     try {
-      next = outsideComponentBody(read);
+      try {
+        next = outsideComponentBody(read);
+      } finally {
+        activeCollector = previousCollector;
+        computing = false;
+      }
+      depVersions.clear();
+      let versioned = true;
+      for (const dep of dependencies) {
+        const depVersion = versions.get(dep)?.();
+        depVersions.set(dep, depVersion);
+        if (depVersion === undefined) versioned = false;
+      }
+      if (listeners.size > 0) syncSubscriptions(dependencies, collector.readValues);
+      if (!ready || !Object.is(previous, next)) {
+        previous = next;
+        version += 1;
+      }
+      ready = true;
+      allVersioned = versioned;
     } finally {
-      activeCollector = previousCollector;
-      computing = false;
+      collector.readValues?.clear();
+      collector.readValues = undefined;
     }
-    depVersions.clear();
-    let versioned = true;
-    for (const dep of dependencies) {
-      const depVersion = versions.get(dep)?.();
-      depVersions.set(dep, depVersion);
-      if (depVersion === undefined) versioned = false;
-    }
-    if (listeners.size > 0) syncSubscriptions(dependencies);
-    if (!ready || !Object.is(previous, next)) {
-      previous = next;
-      version += 1;
-    }
-    ready = true;
-    allVersioned = versioned;
   };
   const computed: ReadableSignal<T> = {
     get value(): T {

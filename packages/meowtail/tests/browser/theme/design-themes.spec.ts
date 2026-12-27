@@ -1,3 +1,4 @@
+import { doodleUiTokenValues } from "meowtail/theme";
 import { expect, test, type Page } from "@playwright/test";
 
 async function open(page: Page, story: string, theme: string) {
@@ -19,7 +20,7 @@ test("Doodle keeps the ink stroke while the pressed action loses its lift", asyn
   await expect(card).toHaveCSS("border-top-width", "2px");
   await expect(page.locator("html")).toHaveCSS("background-image", /radial-gradient/);
   for (const action of actions) {
-    await expect(action).toHaveCSS("min-height", "44px");
+    await expect(action).toHaveCSS("min-height", doodleUiTokenValues.control.regular);
     await expect(action).toHaveCSS("border-top-width", "2px");
     await expect(action).not.toHaveCSS("box-shadow", "none");
     await action.hover();

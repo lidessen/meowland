@@ -7,7 +7,8 @@ export const canvasStyles = css`
     margin: 0;
     min-width: 0;
   }
-  html {
+  /* Keep the fallback at the same specificity as the scheme rules below. */
+  :where(html) {
     color-scheme: light dark;
     background: transparent;
   }

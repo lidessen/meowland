@@ -23,7 +23,8 @@ test("page containers inherit semantic insets while retaining natural flow and t
     });
   expect(await insets()).toEqual(["48px", "36px", "60px", "1136px"]);
   await page.setViewportSize({ width: 390, height: 330 });
-  expect(await insets()).toEqual(["16px", "20px", "40px", "1072px"]);
+  // The narrow foundation sets section spacing to 16px, added to the 20px block inset.
+  expect(await insets()).toEqual(["16px", "20px", "36px", "1072px"]);
   await page.locator("[data-container-page-scope]").evaluate(
     (node, properties) => {
       for (const [property, value] of properties)
@@ -35,10 +36,10 @@ test("page containers inherit semantic insets while retaining natural flow and t
       [uiTokens.space.panel.name, "32px"],
       [uiTokens.space.pageInlineCompact.name, "24px"],
       [uiTokens.space.pageBlockCompact.name, "24px"],
-      [uiTokens.space.section.name, "12px"],
+      [uiTokens.space.section.name, "14px"],
     ],
   );
-  expect(await insets()).toEqual(["24px", "24px", "36px", "1088px"]);
+  expect(await insets()).toEqual(["24px", "24px", "38px", "1088px"]);
   await input.focus();
   await expect(input).toHaveValue("Draft remains in the same natural page");
   await expect(input).toBeFocused();

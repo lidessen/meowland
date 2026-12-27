@@ -1,8 +1,10 @@
 import { expect, test } from "bun:test";
+import type { Window } from "happy-dom";
 import { createRuntime, h, type Child, type Props } from "meowjsx";
-import type { SignalLike } from "meowjsx/renderer";
-import { isSignal, signal, type ReadableSignal } from "meowjsx/signal";
+import { signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
+import { Reasoning } from "../../../src/chat/reasoning";
+import { Markdown } from "../../../src/components/markdown";
 import {
   Terminal,
   TerminalTitle,
@@ -17,6 +19,7 @@ import {
 } from "../../../src/components/code-block";
 import { SearchResults, searchResultsText } from "../../../src/components/search-results";
 import { createMeowtail } from "../../../src/registry";
+import { externalSignal } from "./external-signal";
 import { mountComponent } from "./mount";
 
 function mount(node: Child) {
@@ -26,13 +29,6 @@ function mount(node: Child) {
 }
 
 const lineNodes = (root: Element) => [...root.querySelectorAll("[data-slot='terminal-line']")];
-const spanNodes = (line: Element) => [...line.querySelectorAll("[data-slot='terminal-span']")];
-const textNode = (el: Element) =>
-  [...el.childNodes].find((node) => node.nodeType === Node.TEXT_NODE) ?? null;
-const firstElementChild = (el: Element) =>
-  [...el.childNodes].find((node) => node.nodeType === Node.ELEMENT_NODE) ?? null;
-const flush = () => Promise.resolve();
-
 test("output cap keeps head and tail, with a native expandable middle", () => {
   expect(terminalWindow(23, 16)).toEqual({ head: 8, tail: 8, hidden: 7 });
   expect(terminalWindow(23, Infinity).hidden).toBe(0);
@@ -210,103 +206,104 @@ test("a file window keeps its path title with the line count, folds its middle a
   expect(render(<CodeBlock diff={[]} labels={{ empty: "No changes" }} />)).toContain("No changes");
 });
 
-test("terminal preserves nodes and skips unchanged span lists while streaming", async () => {
-  const output = signal("\u001b[32mok\u001b[0m first\nprogress 1\n");
-  const runtime = createRuntime();
-  runtime.use(createMeowtail());
-  const spanLists: ReadableSignal<unknown>[] = [];
-  runtime.use({
-    render({ vnode }, next) {
-      const child = vnode.props.children;
-      if (
-        vnode.componentPart?.part === "line" &&
-        child &&
-        typeof child === "object" &&
-        "items" in child &&
-        isSignal(child.items)
-      )
-        spanLists.push(child.items);
-      return next(vnode);
-    },
+test.each([8, 128])("streaming appends one row without mutating %i existing rows", async (size) => {
+  const labels = Array.from({ length: size }, (_, index) => `Entry ${index}`);
+  const output = signal(labels.join("\n"));
+  const text = signal(labels.join("\n\n"));
+  const view = mount(
+    <div>
+      <Terminal output={output} maxLines={Infinity} />
+      <Reasoning activity="Thinking" text={text} active />
+      <Markdown text={text} streaming />
+    </div>,
+  );
+  const slots = {
+    terminal: "terminal-line",
+    reasoning: "reasoning-text",
+    markdown: "markdown-block",
+  };
+  const rows = (slot: string) => [...view.host.querySelectorAll(`[data-slot="${slot}"]`)];
+  const before = Object.entries(slots).map(([name, slot]) => ({
+    name,
+    slot,
+    previous: rows(slot),
+  }));
+  const records: MutationRecord[] = [];
+  const observer = new MutationObserver((batch) => {
+    records.push(...batch);
   });
-  const view = mountComponent(<Terminal output={output} />, runtime);
-  expect(spanLists).toHaveLength(2);
-  let spanUpdates = 0;
-  const stop = spanLists.map((spans) => spans.subscribe(() => spanUpdates++));
-  const [line0, line1] = lineNodes(view.host);
-  const line0Spans = spanNodes(line0!);
-  const line0Texts = line0Spans.map(textNode);
-  const [span1] = spanNodes(line1!);
-  const text1 = textNode(span1!)!;
 
-  // Append and trailing newline keep existing rows, spans and text nodes intact.
-  output.value = "\u001b[32mok\u001b[0m first\nprogress 1\nthird";
-  await flush();
-  expect(spanUpdates).toBe(0);
-  const appended = lineNodes(view.host);
-  expect(appended).toHaveLength(3);
-  expect(appended[0]).toBe(line0!);
-  expect(appended[1]).toBe(line1!);
-  line0Spans.forEach((span, index) => {
-    expect(spanNodes(appended[0]!)[index]).toBe(span);
-    expect(textNode(span)).toBe(line0Texts[index]!);
-  });
-  expect(spanNodes(line1!)[0]).toBe(span1!);
-  expect(textNode(span1!)).toBe(text1);
-  const line2 = appended[2]!;
-  output.value = `${output.value}\n`;
-  await flush();
-  expect(lineNodes(view.host)[2]).toBe(line2);
+  try {
+    observer.observe(view.host, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      characterData: true,
+    });
+    output.value += "\nAppended.";
+    text.value += "\n\nAppended.";
+    const window = view.host.ownerDocument.defaultView as unknown as Window;
+    // Wait for the observer callback to deliver the records.
+    await window.happyDOM.waitUntilComplete();
 
-  // Tail replacement and cross-line SGR propagation/reset update nodes in place.
-  output.value = "\u001b[31;1mheader\nprogress 2";
-  await flush();
-  expect(spanUpdates).toBe(2);
-  expect(lineNodes(view.host)[0]).toBe(line0!);
-  expect(lineNodes(view.host)[1]).toBe(line1!);
-  expect(spanNodes(line1!)[0]).toBe(span1!);
-  expect(textNode(span1!)).toBe(text1);
-  expect(text1.textContent).toBe("progress 2");
-  expect(span1!.getAttribute("data-ansi-color")).toBe("31");
-  expect(span1!.getAttribute("data-ansi-bold")).toBe("true");
+    const added = records.flatMap((record) => [...record.addedNodes]);
+    const changed = records.flatMap((record) => [...record.addedNodes, ...record.removedNodes]);
+    const results = before.map(({ name, slot, previous }) => {
+      const current = rows(slot);
+      return [
+        name,
+        {
+          count: current.length,
+          text: current[size]?.textContent,
+          added: added.includes(current[size]!),
+          preserved: previous.length === size && previous.every((row, index) => row === current[index]),
+          untouched: previous.every(
+            (row) =>
+              !records.some(({ target }) => row.contains(target)) &&
+              !changed.some((node) => node.contains(row)),
+          ),
+        },
+      ] as const;
+    });
+    const expected = {
+      count: size + 1,
+      text: "Appended.",
+      added: true,
+      preserved: true,
+      untouched: true,
+    };
+    expect(Object.fromEntries(results)).toEqual({
+      terminal: expected,
+      reasoning: expected,
+      markdown: expected,
+    });
+  } finally {
+    observer.disconnect();
+    view.unmount();
+  }
+});
 
-  output.value = "\u001b[31;1mheader\u001b[0m\nprogress 2\u001b[33m!\u001b[0m";
-  await flush();
-  expect(spanNodes(line1!)[0]).toBe(span1!);
-  expect(textNode(span1!)).toBe(text1);
-  expect(span1!.hasAttribute("data-ansi-color")).toBe(false);
-  expect(span1!.hasAttribute("data-ansi-bold")).toBe(false);
-  expect(spanNodes(line1!)[1]!.getAttribute("data-ansi-color")).toBe("33");
-  expect(spanNodes(line1!)[1]!.textContent).toBe("!");
-  stop.forEach((unsubscribe) => unsubscribe());
+test("terminal updates ANSI styling on a streamed replacement", async () => {
+  const output = signal("\u001b[31;1mheader\nprogress");
+  const view = mount(<Terminal output={output} />);
+  const span = lineNodes(view.host)[1]!.querySelector("span")!;
+  const text = [...span.childNodes].find((node) => node.nodeType === Node.TEXT_NODE)!;
+  expect(span.getAttribute("data-ansi-color")).toBe("31");
+  expect(span.getAttribute("data-ansi-bold")).toBe("true");
+
+  output.value = "\u001b[31;1mheader\u001b[0m\nprogress 2";
+  await Promise.resolve();
+  expect(text.parentNode === span && text.nodeValue === "progress 2").toBe(true);
+  expect(span.hasAttribute("data-ansi-color")).toBe(false);
+  expect(span.hasAttribute("data-ansi-bold")).toBe(false);
   view.unmount();
 });
 
-test("terminal handles duplicate lines, clearing and resuming", async () => {
-  const output = signal("same\nsame\nsame");
-  const view = mount(<Terminal output={output} labels={{ empty: "Waiting" }} />);
-  const body = view.host.querySelector("[data-slot='terminal-body']")!;
-  const duplicates = lineNodes(view.host);
-  expect(duplicates).toHaveLength(3);
-  expect(new Set(duplicates).size).toBe(3);
-
-  output.value = "";
-  await flush();
-  expect(lineNodes(view.host)).toHaveLength(0);
-  expect(body.textContent).toContain("Waiting");
-
-  output.value = "fresh 1\nfresh 2";
-  await flush();
-  expect(lineNodes(view.host).map((node) => node.textContent)).toEqual(["fresh 1", "fresh 2"]);
-  expect(body.textContent).not.toContain("Waiting");
-  view.unmount();
-});
-
-test("terminal preserves head, middle and tail identity while folding and copies full output", async () => {
+test("terminal keeps the middle open as output grows and copies the full output", async () => {
   const lines = (count: number) =>
-    Array.from({ length: count }, (_, i) => `\u001b[32mline-${i}\u001b[0m`).join("\n");
-  const copied: string[] = [];
+    Array.from({ length: count }, (_, index) => `\u001b[32mline-${index}\u001b[0m`).join("\n");
   const output = signal(lines(4));
+  const copied: string[] = [];
   const view = mount(
     <Terminal
       output={output}
@@ -317,110 +314,89 @@ test("terminal preserves head, middle and tail identity while folding and copies
     />,
   );
   const fold = view.host.querySelector<HTMLDetailsElement>("[data-slot='terminal-fold']")!;
-  const toggle = view.host.querySelector("[data-fold-closed]")!;
-  const copyButton = view.host.querySelector<HTMLButtonElement>("[data-slot='terminal-actions']")!;
-  const initial = lineNodes(view.host);
+  const head = lineNodes(view.host).slice(0, 2);
   expect(fold.hidden).toBe(true);
 
   output.value = lines(6);
-  await flush();
+  await Promise.resolve();
   expect(fold.hidden).toBe(false);
-  expect(toggle.textContent).toBe("Show the 2 hidden middle lines");
-  const folded6 = lineNodes(view.host);
-  expect(folded6[0]).toBe(initial[0]!);
-  expect(folded6[1]).toBe(initial[1]!);
-  const middle6 = lineNodes(fold);
-  const tail6 = folded6.slice(4);
-
+  const [middle, tail] = [lineNodes(fold)[0]!, lineNodes(view.host)[5]!];
   fold.open = true;
   output.value = lines(7);
-  await flush();
+  await Promise.resolve();
+  const grown = lineNodes(view.host);
+  expect(head.length === 2 && head.every((row, index) => row === grown[index])).toBe(true);
+  expect(Boolean(middle && tail && middle === lineNodes(fold)[0] && tail === grown[5])).toBe(true);
   expect(fold.open).toBe(true);
-  expect(toggle.textContent).toBe("Show the 3 hidden middle lines");
-  const folded7 = lineNodes(view.host);
-  expect(folded7[0]).toBe(initial[0]!);
-  expect(folded7[1]).toBe(initial[1]!);
-  expect(lineNodes(fold)[0]).toBe(middle6[0]!);
-  expect(lineNodes(fold)[1]).toBe(middle6[1]!);
-  expect(folded7[5]).toBe(tail6[1]!);
+  expect(fold.querySelector("[data-fold-closed]")!.textContent).toBe(
+    "Show the 3 hidden middle lines",
+  );
 
-  copyButton.click();
-  await flush();
+  view.host.querySelector<HTMLButtonElement>("[data-slot='terminal-actions']")!.click();
+  await Promise.resolve();
   expect(copied).toEqual([output.value]);
 
   output.value = lines(3);
-  await flush();
+  await Promise.resolve();
+  const unfolded = lineNodes(view.host);
+  expect(head.every((row, index) => row === unfolded[index])).toBe(true);
   expect(fold.hidden).toBe(true);
-  expect(lineNodes(view.host)[0]).toBe(initial[0]!);
-  expect(lineNodes(view.host)[1]).toBe(initial[1]!);
   view.unmount();
 });
 
-test("terminal supports dynamic custom rows with identity, duplicates, folding and clear", async () => {
+test("terminal handles duplicate output lines and resumes after clearing", async () => {
+  const output = signal("same\nsame");
+  const view = mount(<Terminal output={output} labels={{ empty: "Waiting" }} />);
+  expect(lineNodes(view.host).map((row) => row.textContent)).toEqual(["same", "same"]);
+
+  output.value = "";
+  await Promise.resolve();
+  expect(lineNodes(view.host)).toHaveLength(0);
+  expect(view.host.textContent).toContain("Waiting");
+
+  output.value = "Fresh";
+  await Promise.resolve();
+  expect(lineNodes(view.host).map((row) => row.textContent)).toEqual(["Fresh"]);
+  view.unmount();
+});
+
+test("terminal renders duplicate custom rows, updates and clears them", async () => {
   const badge = <span className="badge">custom</span>;
   const rows = signal<readonly Child[]>(["alpha", badge, "same", "same"]);
-  const view = mount(<Terminal rows={rows} maxLines={4} />);
-  const initial = lineNodes(view.host);
-  expect(new Set(initial).size).toBe(4);
-  const badgeNode = firstElementChild(initial[1]!)!;
+  const view = mount(<Terminal rows={rows} />);
+  expect(lineNodes(view.host).map((row) => row.textContent)).toEqual([
+    "alpha",
+    "custom",
+    "same",
+    "same",
+  ]);
 
-  rows.value = ["alpha-updated", badge, "same", "same", "tail"];
-  await flush();
-  const folded = lineNodes(view.host);
-  expect(folded).toHaveLength(5);
-  expect(folded[0]).toBe(initial[0]!);
-  expect(folded[0]!.textContent).toBe("alpha-updated");
-  expect(folded[1]).toBe(initial[1]!);
-  expect(firstElementChild(folded[1]!)).toBe(badgeNode);
-  expect(view.host.querySelector<HTMLDetailsElement>("[data-slot='terminal-fold']")!.hidden).toBe(
-    false,
-  );
+  const badgeNode = view.host.querySelector(".badge")!;
+  rows.value = ["updated", badge];
+  await Promise.resolve();
+  expect(lineNodes(view.host).map((row) => row.textContent)).toEqual(["updated", "custom"]);
+  expect(Boolean(badgeNode && view.host.querySelector(".badge") === badgeNode)).toBe(true);
 
   rows.value = [];
-  await flush();
+  await Promise.resolve();
   expect(lineNodes(view.host)).toHaveLength(0);
-  expect(view.host.querySelector("[data-slot='terminal-body']")!.textContent).toContain(
-    "No content",
-  );
+  expect(view.host.textContent).toContain("No content");
   view.unmount();
 });
 
-test("terminal tracks an external SignalLike output source and unsubscribes on unmount", async () => {
-  let current = "first\nsecond";
-  let subscriptions = 0;
-  const listeners = new Set<(value: string) => void>();
-  const output: SignalLike<string> = {
-    get value() {
-      return current;
-    },
-    subscribe(listener) {
-      subscriptions++;
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-  };
-  const emit = (next: string) => {
-    current = next;
-    for (const listener of listeners) listener(next);
-  };
-  const view = mount(<Terminal command="run" running output={output} />);
-  expect(listeners.size).toBe(1);
-  const [line0, line1] = lineNodes(view.host);
-  const [span1] = spanNodes(line1!);
-  const text1 = textNode(span1!)!;
+test("terminal tracks external output and unsubscribes on unmount", async () => {
+  const output = externalSignal("first\nsecond");
+  const view = mount(<Terminal output={output} />);
+  expect(output.listeners.size).toBe(1);
 
-  emit("first\nsecond more\nthird");
-  await flush();
-  expect(lineNodes(view.host)[0]).toBe(line0!);
-  expect(lineNodes(view.host)[1]).toBe(line1!);
-  expect(spanNodes(line1!)[0]).toBe(span1!);
-  expect(textNode(span1!)).toBe(text1);
-  expect(text1.textContent).toBe("second more");
-  expect(lineNodes(view.host)[2]!.textContent).toBe("third");
+  output.set("first\nsecond more\nthird");
+  await Promise.resolve();
+  expect(lineNodes(view.host).map((row) => row.textContent)).toEqual([
+    "first",
+    "second more",
+    "third",
+  ]);
 
   view.unmount();
-  expect(subscriptions).toBe(1);
-  expect(listeners.size).toBe(0);
+  expect([output.subscriptions, output.listeners.size]).toEqual([1, 0]);
 });

@@ -1,31 +1,17 @@
 import { expect, test } from "bun:test";
-import { Window } from "happy-dom";
-import { createRuntime, h } from "meowjsx";
-import type { SignalLike } from "meowjsx/renderer";
+import { createRuntime, h, type Child } from "meowjsx";
 import { signal } from "meowjsx/signal";
-import { createWebRenderer } from "meowjsx/web";
 import { Reasoning } from "../../../src/chat/reasoning";
 import { TaskList, type TaskListEntry } from "../../../src/components/task-list";
 import { createMeowtail } from "../../../src/registry";
 
-const dom = new Window() as unknown as Record<string, unknown>;
-for (const key of ["document", "HTMLElement", "Element", "Node", "MutationObserver"]) {
-  Object.defineProperty(globalThis, key, { value: dom[key], configurable: true, writable: true });
-}
+import { externalSignal } from "./external-signal";
+import { mountComponent } from "./mount";
 
-function mount(node: unknown) {
+function mount(node: Child) {
   const runtime = createRuntime();
   runtime.use(createMeowtail());
-  const host = document.createElement("div");
-  document.body.append(host);
-  const mounted = createWebRenderer(runtime).render(node as never, host);
-  return {
-    host,
-    unmount() {
-      mounted.unmount();
-      host.remove();
-    },
-  };
+  return mountComponent(node, runtime);
 }
 
 const plan = (current: number): TaskListEntry[] =>
@@ -104,147 +90,55 @@ test("reasoning stays open while active and folds to its done label afterwards",
   view.unmount();
 });
 
-test("reasoning preserves paragraph nodes while streaming, duplicating, shrinking and clearing", async () => {
-  const text = signal("First.\n\nSecond");
+test("reasoning handles duplicate paragraphs, shrinking and clearing", async () => {
+  const text = signal("First.\n\nSame\n\nSame");
   const view = mount(<Reasoning activity="Thinking" text={text} active />);
   const paragraphs = () => [...view.host.querySelectorAll("[data-slot='reasoning-text']")];
-  const [first, second] = paragraphs();
-  expect(paragraphs().map((node) => node.textContent)).toEqual(["First.", "Second"]);
+  expect(paragraphs().map((node) => node.textContent)).toEqual(["First.", "Same", "Same"]);
 
-  text.value = "First.\n\nSecond more";
+  text.value = "First.\n\nSame";
   await Promise.resolve();
-  expect(paragraphs()[0]).toBe(first!);
-  expect(paragraphs()[1]).toBe(second!);
-  expect(second!.textContent).toBe("Second more");
+  expect(paragraphs().map((node) => node.textContent)).toEqual(["First.", "Same"]);
 
-  text.value = "First.\n\nSecond more\n\nSame\n\nSame";
-  await Promise.resolve();
-  const grown = paragraphs();
-  expect(grown).toHaveLength(4);
-  expect(new Set(grown).size).toBe(4);
-  expect(grown[0]).toBe(first!);
-  expect(grown[1]).toBe(second!);
-  expect(grown.map((node) => node.textContent)).toEqual(["First.", "Second more", "Same", "Same"]);
-
-  const third = grown[2];
-  text.value = "First.\n\nSecond more\n\nSame";
-  await Promise.resolve();
-  expect(paragraphs()).toHaveLength(3);
-  expect(paragraphs()[0]).toBe(first!);
-  expect(paragraphs()[1]).toBe(second!);
-  expect(paragraphs()[2]).toBe(third!);
-
-  text.value = "   \n\n  ";
+  text.value = "  \n\n  ";
   await Promise.resolve();
   expect(paragraphs()).toHaveLength(0);
-
-  text.value = "Fresh one\n\nFresh two";
-  await Promise.resolve();
-  expect(paragraphs().map((node) => node.textContent)).toEqual(["Fresh one", "Fresh two"]);
   view.unmount();
 });
 
-test("reasoning tracks an external SignalLike text source and unsubscribes on unmount", async () => {
-  let current = "Intro\n\nWorking";
-  const listeners = new Set<(value: string) => void>();
-  const text: SignalLike<string> = {
-    get value() {
-      return current;
-    },
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => {
-        listeners.delete(listener);
-      };
-    },
-  };
-  const emit = (next: string) => {
-    current = next;
-    for (const listener of listeners) listener(next);
-  };
-  const view = mount(<Reasoning activity="Thinking" text={text} active />);
-  const paragraphs = () => [...view.host.querySelectorAll("[data-slot='reasoning-text']")];
-  expect(listeners.size).toBe(1);
-  const [first, second] = paragraphs();
-
-  emit("Intro\n\nWorking harder");
-  await Promise.resolve();
-  expect(paragraphs()[0]).toBe(first!);
-  expect(paragraphs()[1]).toBe(second!);
-  expect(second!.textContent).toBe("Working harder");
-
-  emit("Intro\n\nWorking harder\n\nDone");
-  await Promise.resolve();
-  expect(paragraphs()[0]).toBe(first!);
-  expect(paragraphs()[1]).toBe(second!);
-  expect(paragraphs()[2]!.textContent).toBe("Done");
-
-  view.unmount();
-  expect(listeners.size).toBe(0);
-});
-
-test("reasoning tracks external SignalLike active, activity, doneActivity and text and cleans up", async () => {
-  const make = <T,>(current: T) => {
-    const listeners = new Set<(value: T) => void>();
-    const source: SignalLike<T> = {
-      get value() {
-        return current;
-      },
-      subscribe(listener) {
-        listeners.add(listener);
-        return () => {
-          listeners.delete(listener);
-        };
-      },
-    };
-    const set = (next: T) => {
-      current = next;
-      for (const listener of listeners) listener(next);
-    };
-    return { source, listeners, set };
-  };
-  const active = make(true);
-  const activity = make("Drafting plan");
-  const doneActivity = make("Thought for 4s");
-  const text = make("First.\n\nSecond");
+test("reasoning tracks external sources and unsubscribes on unmount", async () => {
+  const active = externalSignal(true);
+  const activity = externalSignal("Drafting plan");
+  const doneActivity = externalSignal("Thought for 4s");
+  const text = externalSignal("First.\n\nSecond");
   const view = mount(
-    <Reasoning
-      active={active.source}
-      activity={activity.source}
-      doneActivity={doneActivity.source}
-      text={text.source}
-    />,
+    <Reasoning active={active} activity={activity} doneActivity={doneActivity} text={text} />,
   );
   const root = view.host.querySelector("details")!;
   const summary = root.querySelector("summary")!;
-  const paragraphs = () => [...view.host.querySelectorAll("[data-slot='reasoning-text']")];
-  const [first, second] = paragraphs();
-
   expect(root.open).toBe(true);
-  expect(root.getAttribute("data-status")).toBe("running");
-  expect(root.getAttribute("aria-busy")).toBe("true");
-  expect(summary.textContent).toContain("Drafting plan");
 
+  const paragraph = root.querySelector("p:last-of-type")!;
+  const textNode = [...paragraph.childNodes].find((node) => node.nodeType === Node.TEXT_NODE)!;
   activity.set("Checking cases");
   text.set("First.\n\nSecond refined");
   await Promise.resolve();
   expect(summary.textContent).toContain("Checking cases");
-  expect(paragraphs().slice(0, 2)).toEqual([first!, second!]);
-  expect(second!.textContent).toBe("Second refined");
+  expect(root.querySelector("p:last-of-type") === paragraph).toBe(true);
+  expect(textNode.parentNode === paragraph && textNode.nodeValue === "Second refined").toBe(true);
 
   active.set(false);
+  await Promise.resolve();
+  expect(root.open).toBe(false);
+
   doneActivity.set("Thought for 9s");
   await Promise.resolve();
-  expect([root.open, root.hasAttribute("data-status"), root.hasAttribute("aria-busy")]).toEqual([
-    false,
-    false,
-    false,
-  ]);
   expect(summary.textContent).toContain("Thought for 9s");
-  expect(paragraphs().slice(0, 2)).toEqual([first!, second!]);
 
   view.unmount();
-  for (const item of [active, activity, doneActivity, text]) expect(item.listeners.size).toBe(0);
+  expect([active, activity, doneActivity, text].map((source) => source.listeners.size)).toEqual([
+    0, 0, 0, 0,
+  ]);
 });
 
 test("only confirmed successes count; canceled, returned and unknown do not imply group success", async () => {

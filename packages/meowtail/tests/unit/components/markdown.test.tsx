@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h } from "meowjsx";
+import type { SignalLike } from "meowjsx/renderer";
 import { derived, signal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import { Markdown, createMeowtail, markdownBlocks, repairMarkdownTail } from "../../../src/index";
@@ -263,4 +264,54 @@ test("streaming half-typed link hides its target until the link closes", async (
   expect(link.getAttribute("target")).toBe("_blank");
   expect(link.getAttribute("rel")).toBe("noreferrer");
   mounted.unmount();
+});
+
+test("Markdown tracks external SignalLike text and streaming, preserves blocks and cleans up", async () => {
+  const make = <T,>(current: T) => {
+    const listeners = new Set<(value: T) => void>();
+    const source: SignalLike<T> = {
+      get value() {
+        return current;
+      },
+      subscribe(listener) {
+        listeners.add(listener);
+        return () => {
+          listeners.delete(listener);
+        };
+      },
+    };
+    const set = (next: T) => {
+      current = next;
+      for (const listener of listeners) listener(next);
+    };
+    return { source, listeners, set };
+  };
+  const text = make("First paragraph.\n\nSecond **bol");
+  const streaming = make(true);
+  const mounted = mountComponent(
+    <Markdown text={text.source} streaming={streaming.source} />,
+    runtime(),
+  );
+  const root = mounted.host.querySelector('[data-slot="markdown"]')!;
+  const first = root.children[0]!;
+  const firstText = first.firstChild;
+
+  expect(root.getAttribute("aria-busy")).toBe("true");
+  expect(root.children[1]!.innerHTML).toBe("Second <strong>bol</strong>");
+
+  text.set("First paragraph.\n\nSecond **bold");
+  await Promise.resolve();
+  expect(root.children[0]).toBe(first);
+  expect(first.firstChild).toBe(firstText);
+  expect(root.children[1]!.innerHTML).toBe("Second <strong>bold</strong>");
+
+  streaming.set(false);
+  await Promise.resolve();
+  expect(root.hasAttribute("aria-busy")).toBe(false);
+  expect(root.children[0]).toBe(first);
+  expect(first.firstChild).toBe(firstText);
+  expect(root.children[1]!.textContent).toBe("Second **bold");
+
+  mounted.unmount();
+  expect([text.listeners.size, streaming.listeners.size]).toEqual([0, 0]);
 });

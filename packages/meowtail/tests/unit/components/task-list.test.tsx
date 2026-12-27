@@ -183,6 +183,70 @@ test("reasoning tracks an external SignalLike text source and unsubscribes on un
   expect(listeners.size).toBe(0);
 });
 
+test("reasoning tracks external SignalLike active, activity, doneActivity and text and cleans up", async () => {
+  const make = <T,>(current: T) => {
+    const listeners = new Set<(value: T) => void>();
+    const source: SignalLike<T> = {
+      get value() {
+        return current;
+      },
+      subscribe(listener) {
+        listeners.add(listener);
+        return () => {
+          listeners.delete(listener);
+        };
+      },
+    };
+    const set = (next: T) => {
+      current = next;
+      for (const listener of listeners) listener(next);
+    };
+    return { source, listeners, set };
+  };
+  const active = make(true);
+  const activity = make("Drafting plan");
+  const doneActivity = make("Thought for 4s");
+  const text = make("First.\n\nSecond");
+  const view = mount(
+    <Reasoning
+      active={active.source}
+      activity={activity.source}
+      doneActivity={doneActivity.source}
+      text={text.source}
+    />,
+  );
+  const root = view.host.querySelector("details")!;
+  const summary = root.querySelector("summary")!;
+  const paragraphs = () => [...view.host.querySelectorAll("[data-slot='reasoning-text']")];
+  const [first, second] = paragraphs();
+
+  expect(root.open).toBe(true);
+  expect(root.getAttribute("data-status")).toBe("running");
+  expect(root.getAttribute("aria-busy")).toBe("true");
+  expect(summary.textContent).toContain("Drafting plan");
+
+  activity.set("Checking cases");
+  text.set("First.\n\nSecond refined");
+  await Promise.resolve();
+  expect(summary.textContent).toContain("Checking cases");
+  expect(paragraphs().slice(0, 2)).toEqual([first!, second!]);
+  expect(second!.textContent).toBe("Second refined");
+
+  active.set(false);
+  doneActivity.set("Thought for 9s");
+  await Promise.resolve();
+  expect([root.open, root.hasAttribute("data-status"), root.hasAttribute("aria-busy")]).toEqual([
+    false,
+    false,
+    false,
+  ]);
+  expect(summary.textContent).toContain("Thought for 9s");
+  expect(paragraphs().slice(0, 2)).toEqual([first!, second!]);
+
+  view.unmount();
+  for (const item of [active, activity, doneActivity, text]) expect(item.listeners.size).toBe(0);
+});
+
 test("only confirmed successes count; canceled, returned and unknown do not imply group success", async () => {
   const items = signal<TaskListEntry[]>([
     { id: "a", label: "Canceled", status: "canceled", claim: "done" },

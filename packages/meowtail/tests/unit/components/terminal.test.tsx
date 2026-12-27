@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { createRuntime, h, type Child, type Props } from "meowjsx";
 import type { SignalLike } from "meowjsx/renderer";
-import { signal } from "meowjsx/signal";
+import { isSignal, signal, type ReadableSignal } from "meowjsx/signal";
 import { createWebRenderer } from "meowjsx/web";
 import {
   Terminal,
@@ -135,11 +135,17 @@ test("terminal SGR state crosses lines, resets and preserves unsupported control
       .map((span) => span.text)
       .join(""),
   ).toBe("\u001b[38;5;12mtext");
-  const html = createWebRenderer(createRuntime()).renderToHtml(
-    <Terminal command="echo a" output="a\n" />,
+  const runtime = createRuntime();
+  runtime.use(createMeowtail());
+  const html = createWebRenderer(runtime).renderToHtml(
+    <Terminal command="echo a" output={"\u001b[31;1ma\nb\u001b[0m plain\n"} />,
   );
   expect(html).toContain("Unknown exit status");
   expect(html).not.toContain("Completed");
+  expect(html.match(/data-slot="terminal-line"/g)).toHaveLength(2);
+  expect(html.match(/data-ansi-color="31"/g)).toHaveLength(2);
+  expect(html.match(/data-ansi-bold="true"/g)).toHaveLength(2);
+  expect(html).toContain("> plain</span>");
 });
 
 test("terminal presents one truthful call state and preserves multiline prompt whitespace", () => {
@@ -204,9 +210,29 @@ test("a file window keeps its path title with the line count, folds its middle a
   expect(render(<CodeBlock diff={[]} labels={{ empty: "No changes" }} />)).toContain("No changes");
 });
 
-test("terminal preserves nodes on streaming append, tail updates and cross-line ANSI state", async () => {
+test("terminal preserves nodes and skips unchanged span lists while streaming", async () => {
   const output = signal("\u001b[32mok\u001b[0m first\nprogress 1\n");
-  const view = mount(<Terminal output={output} />);
+  const runtime = createRuntime();
+  runtime.use(createMeowtail());
+  const spanLists: ReadableSignal<unknown>[] = [];
+  runtime.use({
+    render({ vnode }, next) {
+      const child = vnode.props.children;
+      if (
+        vnode.componentPart?.part === "line" &&
+        child &&
+        typeof child === "object" &&
+        "items" in child &&
+        isSignal(child.items)
+      )
+        spanLists.push(child.items);
+      return next(vnode);
+    },
+  });
+  const view = mountComponent(<Terminal output={output} />, runtime);
+  expect(spanLists).toHaveLength(2);
+  let spanUpdates = 0;
+  const stop = spanLists.map((spans) => spans.subscribe(() => spanUpdates++));
   const [line0, line1] = lineNodes(view.host);
   const line0Spans = spanNodes(line0!);
   const line0Texts = line0Spans.map(textNode);
@@ -216,6 +242,7 @@ test("terminal preserves nodes on streaming append, tail updates and cross-line 
   // Append and trailing newline keep existing rows, spans and text nodes intact.
   output.value = "\u001b[32mok\u001b[0m first\nprogress 1\nthird";
   await flush();
+  expect(spanUpdates).toBe(0);
   const appended = lineNodes(view.host);
   expect(appended).toHaveLength(3);
   expect(appended[0]).toBe(line0!);
@@ -234,6 +261,7 @@ test("terminal preserves nodes on streaming append, tail updates and cross-line 
   // Tail replacement and cross-line SGR propagation/reset update nodes in place.
   output.value = "\u001b[31;1mheader\nprogress 2";
   await flush();
+  expect(spanUpdates).toBe(2);
   expect(lineNodes(view.host)[0]).toBe(line0!);
   expect(lineNodes(view.host)[1]).toBe(line1!);
   expect(spanNodes(line1!)[0]).toBe(span1!);
@@ -250,6 +278,7 @@ test("terminal preserves nodes on streaming append, tail updates and cross-line 
   expect(span1!.hasAttribute("data-ansi-bold")).toBe(false);
   expect(spanNodes(line1!)[1]!.getAttribute("data-ansi-color")).toBe("33");
   expect(spanNodes(line1!)[1]!.textContent).toBe("!");
+  stop.forEach((unsubscribe) => unsubscribe());
   view.unmount();
 });
 
@@ -358,12 +387,14 @@ test("terminal supports dynamic custom rows with identity, duplicates, folding a
 
 test("terminal tracks an external SignalLike output source and unsubscribes on unmount", async () => {
   let current = "first\nsecond";
+  let subscriptions = 0;
   const listeners = new Set<(value: string) => void>();
   const output: SignalLike<string> = {
     get value() {
       return current;
     },
     subscribe(listener) {
+      subscriptions++;
       listeners.add(listener);
       return () => {
         listeners.delete(listener);
@@ -374,8 +405,8 @@ test("terminal tracks an external SignalLike output source and unsubscribes on u
     current = next;
     for (const listener of listeners) listener(next);
   };
-  const view = mount(<Terminal output={output} />);
-  expect(listeners.size).toBeGreaterThan(0);
+  const view = mount(<Terminal command="run" running output={output} />);
+  expect(listeners.size).toBe(1);
   const [line0, line1] = lineNodes(view.host);
   const [span1] = spanNodes(line1!);
   const text1 = textNode(span1!)!;
@@ -390,5 +421,6 @@ test("terminal tracks an external SignalLike output source and unsubscribes on u
   expect(lineNodes(view.host)[2]!.textContent).toBe("third");
 
   view.unmount();
+  expect(subscriptions).toBe(1);
   expect(listeners.size).toBe(0);
 });
